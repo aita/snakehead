@@ -279,6 +279,64 @@ VM, start included: 59.5 M to 18.3 M.
 | `bench/shadow_stack/words.py` | 84.6 M | 76.0 M | -10.2% |
 | `bench/vm_jit/typed.py` | 678.9 M | 677.4 M | -0.2% |
 
+### bounds (built)
+
+- **A loop for ints within a bound.** An innermost loop whose ints have no range (a parameter, a field's value, a sum under a
+  `while`) is written a second time, for ints within a power of two, where the range pass (integers.md, section 2) proves its
+  arithmetic in 64 bits:
+
+  ```python
+  rest = True
+  if within(i) and within(n) and within(total) and within(k):      # -2**B <= x <= 2**B, B of each name's own
+      rest = False
+      i2 = i; n2 = n; total2 = total; k2 = k                       # std::int64_t in C++
+      while i2 < n2:
+          if not within(total2): rest = True; break
+          total2 += i2 * k2
+          i2 += 1
+      i = i2; total = total2
+  if rest:
+      while i < n: ...                                             # the loop as it is written
+  ```
+
+  Every condition is one the range pass reads anyway, so nothing is assumed and it has no rule for this. A test at the
+  entry is not enough for a sum under a `while`, which has no count: the guard at the head of the body gives its range
+  for the round, and the loop as it is written goes on from where the copy stopped.
+
+  *Preconditions*: the loop holds no other, no `try`, `with`, `yield` or nested function, calls no function of the
+  program's (beside a call its ints are little), and is in no `try` or `with` (a handler would see the names as they
+  were before the copy); it is not `while True:`; a name the loop reads before it sets it has a value before it; where
+  there is a guard, the condition has no effect, as the loop asks it again (`while xs.pop() > 0:` has none).
+
+  **A round done again.** An int that a round makes of something else (`int(x)` of a float, an item of a `list[int]`)
+  is tested where it is made, and past the bound the loop does that round again from its head. Nothing sees it: up to
+  there the round has only evaluated expressions of level `Pure`, which store and call nothing, and set names that no
+  round reads before it sets them. An exception on the way leaves the copy as it would leave the loop, once. Another
+  thread may store between the two reads of an item: the first value is dropped, so the run is one in which the item
+  was read later.
+- **The bound** is not a constant of the compiler. The copy is analysed with a small bound (2**24) for every name: if
+  that puts fewer than 4 operations of a round more in 64 bits (on the way through it that has the most) than the loop
+  has now, there is no copy. Then the largest bound, up to 2**61, with which as many are, by halves; then the guards
+  that change nothing are taken away; then each name's own bound is raised as far as it goes. In `(y * w + x) * 3` `y`
+  may be 2**30, `w` 2**31 and `x` 2**47.
+- In dynamic code the loop is the typed copy of one written twice already (dynamic-speed.md, "Loops written twice"): it takes the
+  copy's place, and what is beyond a bound goes to the loop of `Any`s, so there is no third version.
+- Not on the VM, whose ints are tagged words either way, nor with ints of a fixed size.
+
+| columns of textured, shaded pixels (12.8 million), release | as it was | with | ints that wrap (`--no-bigint`) |
+|---|---|---|---|
+| with hints: instructions | 2,102 M | 1,090 M | 931 M |
+| the same, ms | 90 | 46 | 46 |
+| without: instructions | 3,676 M | 1,976 M | |
+| the same, ms | 163 | 86 | |
+| a sum over a `list[int]` with hints (10 million items): instructions | 622 M | 392 M | 222 M |
+| the same, ms | 30 | 13 | 14 |
+
+Of 3,002 innermost loops of the test programs and benchmarks 5 have a copy (and those written for it); the C++ of all golden files
+grows by 167 lines of 505,000, the engine of dynamic-speed.md section 9 by 0.1% of its machine code. A build for size
+(`--size=small`) has none. `tests/ranges_random_test.py` (typed) and `tests/typed_loops_random_test.py --cpp` (dynamic) have every
+loop that can be written twice so, with values at the bounds; `--assert-ranges` checks each proof as the program runs.
+
 ### presize (tried, dropped)
 
 A list comprehension with one `for` and no `if` over something of a known length asked for its room before

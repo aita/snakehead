@@ -45,7 +45,7 @@ void change(::snk::threading::Event* done)
     for (std::int64_t k = 0; k < 1500; ) {  SNK_GC_POLL(16);
         const std::int64_t k_end_1 = py::range_block_end(k, 1500, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            py::load_global(threads_whole_reads::ONES).extend(list<Int>{1} * 64);
+            py::load_global(threads_whole_reads::ONES).extend(list<Int>::filled(64, 1));
             py::load_global(threads_whole_reads::WORDS).extend(new_);
             py::load_global(threads_whole_reads::BYTES).extend(
                     list<bytes>{py::bytes_literal<"x">()} * 64);
@@ -189,7 +189,7 @@ void look(::snk::threading::Event* done, list<str> torn)
         Int value_2;  SNK_KEEP(value_2);
         if (py::len(py::load_global(threads_whole_reads::ONES)) != 0) {
             str tmp_19 = str(repr_text(py::load_global(threads_whole_reads::ONES)));  SNK_CHECK(60);
-            value_2 = Int(py::len(
+            value_2 = py::small(py::len(
                     py::line_arg(tmp_19)).value() - 2 + 2);  SNK_KEEP(value_2);
         } else {
             value_2 = Int(0);  SNK_KEEP(value_2);

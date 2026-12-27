@@ -24,4 +24,4 @@ def names(o):
 
 
 print(names(Plain()))
-print(names(Either(1)))
+print(names(Either(1)), vars(Either(0)))

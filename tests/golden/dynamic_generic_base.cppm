@@ -34,7 +34,7 @@ struct A : Object {
     virtual Int v();
 
     // L9: def w(self):
-    Int w();
+    SNK_SMALL Int w();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -46,7 +46,7 @@ template <class T> Int A<T>::v()
 }
 
 // L9: def w(self):
-template <class T> Int A<T>::w()
+template <class T> SNK_SMALL Int A<T>::w()
 {
     SNK_DEF("w", 9, Int);
 
@@ -58,7 +58,8 @@ template <class T> void A<T>::trace_fields(py::Tracer&) const {}
 template <class T> const py::GcType A<T>::gc_type{sizeof(A<T>), &py::trace_object<A<T>>, nullptr,
         false, 0, &A<T>::descriptor};
 template <class T> const py::Descriptor A<T>::descriptor{"A", nullptr, &A<T>::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A<T>>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A<T>>};
 
 // L13: class B(A[int]):
 struct B : A<Int> {
@@ -80,7 +81,7 @@ struct C : B {
 };
 
 // L22: def f(o):
-Any f(B* o);
+std::tuple<Int, Int, bool, Int> f(B* o);
 
 // dynamic_generic_base.py's top, which the initialisation runs.
 void snk_h_top();

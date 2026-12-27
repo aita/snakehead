@@ -85,6 +85,7 @@ void show(Base* o)
             names.append(k);
         }
     }
+            SNK_CHECK(36);
     py::print(py::type_attr_name(py::type_of(o)), names);  SNK_DROP(names, o); SNK_CHECK_GC(38);
 }
 
@@ -123,8 +124,8 @@ const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, f
         &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
         py::type_id("__main__", "Base"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
-        &Base_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Base>, 0, nullptr, &Base_table_};
 
 void Lazy::trace_fields(py::Tracer& t) const
 {
@@ -135,8 +136,9 @@ void Lazy::trace_fields(py::Tracer& t) const
 const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Base::gc_type.finalize, false,
         0, &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
-        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Lazy>, 1, py::ancestors<Base>, &Lazy_table_};
+        py::type_id("__main__", "Lazy"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Lazy>, 1,
+        py::ancestors<Base>, &Lazy_table_};
 
 void Patch::trace_fields(py::Tracer& t) const
 {
@@ -147,8 +149,9 @@ void Patch::trace_fields(py::Tracer& t) const
 const py::GcType Patch::gc_type{sizeof(Patch), &py::trace_object<Patch>, Base::gc_type.finalize,
         false, 0, &Patch::descriptor};
 const py::Descriptor Patch::descriptor{"Patch", &Base::descriptor, &Patch::gc_type, "__main__",
-        py::type_id("__main__", "Patch"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Patch>, 1, py::ancestors<Base>, &Patch_table_};
+        py::type_id("__main__", "Patch"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Patch>, 1,
+        py::ancestors<Base>, &Patch_table_};
 
 void Top::trace_fields(py::Tracer& t) const
 {
@@ -159,7 +162,8 @@ void Top::trace_fields(py::Tracer& t) const
 const py::GcType Top::gc_type{sizeof(Top), &py::trace_object<Top>, Lazy::gc_type.finalize, false, 0,
         &Top::descriptor};
 const py::Descriptor Top::descriptor{"Top", &Lazy::descriptor, &Top::gc_type, "__main__",
-        py::type_id("__main__", "Top"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Top>, 2, py::ancestors<Base, Lazy>, &Top_table_};
+        py::type_id("__main__", "Top"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Top>, 2,
+        py::ancestors<Base, Lazy>, &Top_table_};
 
 }  // namespace snk::super_init_skipped_vars

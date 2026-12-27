@@ -49,6 +49,11 @@ bool gen::snk_h_step(str& out)
         case 1:;  SNK_LEAVE_CHECK(23);
         }
                 SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 22);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
     }
     state = -1;
     return false;

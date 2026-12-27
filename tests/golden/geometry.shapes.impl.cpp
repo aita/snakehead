@@ -103,8 +103,8 @@ void Shape::trace_fields(py::Tracer& t) const
 const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>, nullptr, false, 0,
         &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, &Shape::gc_type,
-        "geometry.shapes", py::type_id("geometry.shapes", "Shape"), py::Kind::Class, 0,
-        py::object_offset_of<Shape>};
+        "geometry.shapes", py::type_id("geometry.shapes", "Shape"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Shape>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -116,6 +116,7 @@ const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shap
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape::descriptor,
         &Square::gc_type, "geometry.shapes", py::type_id("geometry.shapes", "Square"),
-        py::Kind::Class, 0, py::object_offset_of<Square>, 1, py::ancestors<Shape>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<Square>, 1,
+        py::ancestors<Shape>};
 
 }  // namespace snk::geometry::shapes

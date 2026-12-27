@@ -1,0 +1,8 @@
+16: bounds: ints within a bound
+25: bounds: ints within a bound: not rewritten: 3 of a round's 5 operations on ints without a range would be in 64 bits: too few
+35: bounds: ints within a bound
+44: bounds: ints within a bound
+51: bounds: ints within a bound: not rewritten: 1 of a round's 1 operations on ints without a range would be in 64 bits: too few
+57: bounds: ints within a bound: not rewritten: it ends by a break alone
+76: bounds: ints within a bound: not rewritten: it calls a function
+86: bounds: ints within a bound: not rewritten: it calls a function

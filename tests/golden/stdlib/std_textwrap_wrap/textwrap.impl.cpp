@@ -617,7 +617,7 @@ void TextWrapper::trace_fields(py::Tracer& t) const
 const py::GcType TextWrapper::gc_type{sizeof(TextWrapper), &py::trace_object<TextWrapper>, nullptr,
         false, 0, &TextWrapper::descriptor};
 const py::Descriptor TextWrapper::descriptor{"textwrap.TextWrapper", nullptr, &TextWrapper::gc_type,
-        "textwrap", py::type_id("textwrap", "TextWrapper"), py::Kind::Class, 0,
-        py::object_offset_of<TextWrapper>};
+        "textwrap", py::type_id("textwrap", "TextWrapper"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<TextWrapper>};
 
 }  // namespace snk::textwrap

@@ -111,8 +111,8 @@ inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<V>(), a0_))); }, "V.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<V>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
+        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 // the names of class D for dynamic code (snakehead::dyn::ClassTable)
@@ -135,7 +135,7 @@ inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<V>(a[0], false);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<D>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_, a1_))); },
         "D.__init__", 131, snk_dyn_D_data_, 2, &py::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
@@ -154,8 +154,8 @@ inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1
         snk_dyn_E_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<D>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<E>(), a0_))); }, "E.__init__",
-        131, snk_dyn_E_data_, 1, &py::dyn::clone_object<E>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
+        "E.__init__", 131, snk_dyn_E_data_, 1, &py::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_object_text

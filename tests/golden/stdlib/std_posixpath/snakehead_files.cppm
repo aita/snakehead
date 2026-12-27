@@ -447,6 +447,7 @@ struct PathLike : Object {
     virtual str snk_u_ZuZufspath_Zu() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to PathLike, stored as a PathLike (type erasure): its functions call the
@@ -462,6 +463,8 @@ struct PathLike_of final : PathLike {
     str snk_u_ZuZufspath_Zu() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

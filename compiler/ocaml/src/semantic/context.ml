@@ -332,6 +332,7 @@ type comp_state = {
   cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
+  cs_hinted : bool;  (** these are a hint's of the source *)
   cs_name : string;
   cs_loc : A.loc;
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
@@ -370,6 +371,8 @@ type fscope = {
   mutable comp_state : comp_state option;  (** inside a comprehension: its variables are its own *)
   mutable uses_self : bool;  (** a closure in a method that reads self: it captures it *)
   mutable nonlocals : string list;  (** a closure's `nonlocal` names *)
+  mutable bound_methods : (string * (string * string)) list;
+      (** a local that names a method of a built-in object (add = xs.append): the local that holds the object, the method *)
   mutable local_funcs : (int * param list) list;  (** nested functions with defaults: their variable, parameters *)
 }
 

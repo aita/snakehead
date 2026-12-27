@@ -248,6 +248,7 @@ void Pop::trace_fields(py::Tracer&) const {}
 
 const py::GcType Pop::gc_type{sizeof(Pop), nullptr, nullptr, false, 0, &Pop::descriptor};
 const py::Descriptor Pop::descriptor{"Pop", nullptr, &Pop::gc_type, "__main__",
-        py::type_id("__main__", "Pop"), py::Kind::Class, 0, py::object_offset_of<Pop>};
+        py::type_id("__main__", "Pop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pop>};
 
 }  // namespace snk::text_order_later

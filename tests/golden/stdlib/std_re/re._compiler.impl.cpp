@@ -471,7 +471,7 @@ SNK_SMALL Int snk_u_Zutolower(Int mode, Int c)
     if (mode == UNICODE_CASE) {
         return py::re::lower(c);
     }
-    return 65 <= c && c <= 90 ? Int(c.value() + 32) : c;
+    return 65 <= c && c <= 90 ? py::small(c.value() + 32) : c;
 }
 
 // L47: def _iscased(mode: int, c: int) -> bool:
@@ -1248,7 +1248,7 @@ list<Int> _generate_overlap_table(list<Int> prefix)
     SNK_LIB_FRAME(list<Int>);
 
     // L504: table = [0] * len(prefix)
-    list<Int> value_1 = list<Int>{0} * py::len(prefix);  SNK_CHECK(504);
+    list<Int> value_1 = list<Int>::filled(py::len(prefix), 0);  SNK_CHECK(504);
     list<Int> table = value_1;
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]
@@ -1660,8 +1660,8 @@ void Prefix_::trace_fields(py::Tracer& t) const
 const py::GcType Prefix_::gc_type{sizeof(Prefix_), &py::trace_object<Prefix_>, nullptr, false, 0,
         &Prefix_::descriptor};
 const py::Descriptor Prefix_::descriptor{"re._compiler._Prefix", nullptr, &Prefix_::gc_type,
-        "re._compiler", py::type_id("re._compiler", "_Prefix"), py::Kind::Class, 0,
-        py::object_offset_of<Prefix_>};
+        "re._compiler", py::type_id("re._compiler", "_Prefix"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Prefix_>};
 
 void Dis_::trace_fields(py::Tracer& t) const
 {
@@ -1674,6 +1674,7 @@ void Dis_::trace_fields(py::Tracer& t) const
 const py::GcType Dis_::gc_type{sizeof(Dis_), &py::trace_object<Dis_>, nullptr, false, 0,
         &Dis_::descriptor};
 const py::Descriptor Dis_::descriptor{"re._compiler._Dis", nullptr, &Dis_::gc_type, "re._compiler",
-        py::type_id("re._compiler", "_Dis"), py::Kind::Class, 0, py::object_offset_of<Dis_>};
+        py::type_id("re._compiler", "_Dis"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dis_>};
 
 }  // namespace snk::re::_compiler

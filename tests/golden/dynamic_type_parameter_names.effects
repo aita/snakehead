@@ -1,0 +1,13 @@
+T.__init__: noraise; noalloc
+parameter: noraise; may allocate: line 22 allocates a list
+local: noraise; may allocate: line 26 allocates a list
+of_class: noraise; noalloc
+of_hint: noraise; noalloc
+of_variable: noraise; noalloc
+nested: noraise; may allocate: line 47 makes a function value, which allocates
+looped: noraise; noalloc
+Holder.kept: noraise; noalloc
+Holder.made: noraise; may allocate: line 69 allocates a list
+$init: noraise; may allocate: line 72 calls parameter, which allocates a list (line 22)
+$start: noraise; may allocate: line 17 calls $init, which calls parameter, which allocates a list (line 22)
+add (line 47): noraise; may allocate: line 48 makes an int that has no range (`T` is a parameter of plain int), which may be a big int, which allocates

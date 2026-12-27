@@ -364,7 +364,7 @@ void snk_h_top()
                     (Any) tmp_2, (Any) tmp_3, (Any) _dyn_with_mgr_11_5, (Any) _dyn_with_got_11_5,
                     (Any) tmp_5, (Any) tmp_6, (Any) _dyn_with_mgr_13_9, (Any) tmp_8, (Any) tmp_9,
                     (R*) r_1, (Any) _dyn_with_mgr_21_5, (Any) _dyn_with_got_21_5, (Any) q_1,
-                    (Any) tmp_11, (Any) q_2, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_17,
                     (Any) contextmanager_2, (Any) _dyn_with_mgr_27_5, (Any) tmp_18, (Any) tmp_19,
                     (py::shadow::ErasedWide) held, (Any) tmp_21);
     py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
@@ -504,11 +504,10 @@ void snk_h_top()
             // L21: print(q.n, r is q)
             Any q_1 = dynamic_contextmanager::q;  SNK_KEEP(q_1);
             Any tmp_11 = py::dyn::is_exactly<R>(q_1) ? py::dyn::as_a<R>(q_1)->n
-                    : py::dyn::getattr(site_n_1, q_1);  SNK_KEEP(tmp_11); SNK_CHECK(21);
-            Any q_2 = dynamic_contextmanager::q;  SNK_KEEP(q_2);
-            bool tmp_12 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(21), "", {dynamic_contextmanager::r, q_2}));
-                    SNK_DROP(q_1, q_2); SNK_CHECK_GC(21);
+                    : py::dyn::getattr(site_n_1, q_1);
+                    SNK_KEEP(tmp_11); SNK_DROP(q_1); SNK_CHECK(21);
+            Any q_2 = dynamic_contextmanager::q;
+            bool tmp_12 = py::dyn::is_same(dynamic_contextmanager::r, q_2);  SNK_CHECK_GC(21);
             py::print(tmp_11, tmp_12);  SNK_DROP(tmp_11); SNK_CHECK_GC(21);
         } SNK_EXCEPT(BaseException, _dyn_with_e_21_5) {
             _dyn_with_left_21_5 = true;

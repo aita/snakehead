@@ -372,7 +372,7 @@ SUITES: dict[str, Suite] = {
                                                     (r"\bfn=fnmatch\b", "fn=None"), (r"(?m)^        if should_match:$", "        fn = fn or fnmatch\n        if should_match:")], not_run={
         "FnmatchTestCase.test_bytes": BYTES,
         "FilterTestCase.test_filter": BYTES, "FilterFalseTestCase.test_filterfalse": BYTES,
-        "FnmatchTestCase.test_warnings": "needs warnings", "TranslateTestCase.test_translate": RE,
+        "FnmatchTestCase.test_warnings": "needs warnings",
         "TranslateTestCase.test_star_indices_locations": "imports a private name",
     }),
     "calendar": Suite(["test_calendar.py"], changes=[
@@ -399,7 +399,7 @@ SUITES: dict[str, Suite] = {
             "deepcopy_dict_subclass", "copy_list_subclass", "deepcopy_list_subclass", "copy_tuple_subclass", "deepcopy_tuple_subclass")},
         **{f"TestCopy.test_{t}": "weak references" for t in (
             "copy_weakref", "deepcopy_weakref", "copy_weakkeydict", "copy_weakvaluedict", "deepcopy_weakkeydict", "deepcopy_weakvaluedict")},
-        **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reconstruct_state", "reconstruct_state_setstate", "reduce_6tuple", "reduce_6tuple_none")},
+        **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reconstruct_state", "reconstruct_state_setstate", "reduce_6tuple")},
         **{f"TestCopy.test_{t}": "a class whose methods read a local of the test" for t in ("copy_reduce_ex", "copy_reduce", "deepcopy_reduce_ex", "deepcopy_reduce")},
         **{f"TestCopy.test_{t}": "defines __getattribute__" for t in ("copy_cant", "deepcopy_cant")},
         "TestCopy.test_deepcopy_bound_method": "copies a bound method with its object",
@@ -457,7 +457,6 @@ SUITES: dict[str, Suite] = {
         **{f"ExceptionTestCase.{t}": "calls a function as a value without zdict, whose default is a bytes" for t in (
             "test_badcompressobj", "test_baddecompressobj")},
         "CompressTestCase.test_keywords": "a call that is an error when compiling",
-        **{f"{t}": "takes a bytearray as data (bytes only)" for t in ("CompressTestCase.test_speech128", "CompressObjectTestCase.test_pair")},
         **{f"{t}": "an object with __index__ as an int" for t in (
             "CompressTestCase.test_custom_bufsize", "CompressObjectTestCase.test_maxlen_custom", "CompressObjectTestCase.test_flush_custom_length")},
         "CompressObjectTestCase.test_flushes": "a module as a value",
@@ -482,7 +481,7 @@ SUITES: dict[str, Suite] = {
             "ClosedConTests.test_closed_set_authorizer", "ClosedConTests.test_closed_set_progress_callback", "RegressionTests.test_collation",
             "RegressionTests.test_executescript_step_through_select", "IsolationLevelFromInit.*", "IsolationLevelPostInit.*")},
         **{f"{t}": "needs adapters, converters or detect_types" for t in (
-            "DeclTypesTests.*", "ColNamesTests.test_col_name", "ColNamesTests.test_case_in_converter_name", "ObjectAdaptationTests.*",
+            "DeclTypesTests.test_float", "DeclTypesTests.test_bool", "DeclTypesTests.test_foo", "DeclTypesTests.test_error_in_conform", "DeclTypesTests.test_blob", "DeclTypesTests.test_number1", "DeclTypesTests.test_number2", "DeclTypesTests.test_convert_zero_sized_blob", "ColNamesTests.test_col_name", "ColNamesTests.test_case_in_converter_name", "ObjectAdaptationTests.*",
             "BinaryConverterTests.*", "DateTimeTests.*", "ConstructorTests.*", "RegressionTests.test_type_map_usage",
             "RegressionTests.test_register_adapter", "RegressionTests.test_convert_timestamp_microsecond_padding", "RecursiveUseOfCursors.*")},
         "RowTests.test_row_is_a_sequence": "collections.abc.Sequence", "RowFactoryTests.test_sqlite_row_as_sequence": "collections.abc.Sequence",
@@ -534,12 +533,11 @@ SUITES: dict[str, Suite] = {
         (r"\bself\.test_write\(\)", 'with gzip.GzipFile(self.filename, "wb") as written: written.write(data1 * 50)'),
         (r"(?m)^from test\.support import os_helper$", "import os_helper"), (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
         **{f"TestGzip.test_{t}": ARRAYS for t in (
-            "write_memoryview write_bytearray write_array readinto1 issue44439").split()},
+            "write_memoryview write_array readinto1 issue44439").split()},
         **{f"TestGzip.test_{t}": PRIVATE_READER for t in (
             "mode peek decompress_limited prepend_error flush_flushes_compressor flush_modes").split()},
         **{f"TestGzip.test_{t}": "an assertion the tests' unittest does not have" for t in (
             "gzip_BadGzipFile_exception fileobj_mode refloop_unraisable").split()},
-        "TestGzip.test_write": "a module as a value",
         "TestGzip.test_read_large": "asks for 4 GiB of a test decorator's",
         "TestGzip.test_buffered_reader": "io.BufferedReader of a file that is no FileIO",
         "TestGzip.test_metadata_ascii_name": "os_helper's names of files",
@@ -586,8 +584,6 @@ SUITES: dict[str, Suite] = {
             "read_from_file_with_bytes_filename write_to_file_with_bytes_filename").split()},
         **{f"FileTestCase.test_{t}": FD_NAME for t in (
             "read_from_fileobj_with_int_name write_to_fileobj_with_int_name").split()},
-        **{f"FileTestCase.test_{t}": "b\"\".join() of an Any" for t in (
-            "write_append write_append_to_file").split()},
         "FileTestCase.test_seekable": SET_METHOD,
         "FileTestCase.test_writelines": LINES_ANY,
         "FileTestCase.test_issue44439": ARRAYS,
@@ -634,14 +630,12 @@ class Pieces:
         "FileTestCase.test_seekable": SET_METHOD,
         "FileTestCase.test_readinto": ARRAYS,
         "FileTestCase.test_decompress_limited": PRIVATE_READER,
-        "FileTestCase.test_write_append": "b\"\".join() of an Any",
         "FileTestCase.test_writelines": LINES_ANY,
         "FileTestCase.test_zstdfile_flush_mode": "a regular expression",
         "OpenTestCase.test_option": "a member of an Enum as a dynamic value",
         "OpenTestCase.test_encoding": UTF16,
         "OpenTestCase.test_buffer_protocol": ARRAYS,
         "FreeThreadingMethodTests.*": "threads in dynamic code",
-        "FunctionsTestCase.test_version": "iterates a tuple of typed code",
         **{"CompressorTestCase.test_" + n: "a member of an Enum as a dynamic value, or a regular expression" for n in (
             "simple_compress_bad_args", "compress_parameters", "unknown_compression_parameter", "zstd_multithread_compress",
             "set_pledged_input_size")},
@@ -879,7 +873,6 @@ class Pieces:
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
-        "UsabilityTest.test_as_integer_ratio": "a method of a class as a value",
         "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
@@ -976,7 +969,6 @@ class Pieces:
         **dict.fromkeys([
             "UrlParseTestCase.test_Quoter_repr",
             "UrlParseTestCase.test_clear_cache_for_code_coverage",
-            "UrlParseTestCase.test_urllib_parse_getattr_failure",
             "Utility_Tests.test_splittype",
             "Utility_Tests.test_splithost",
             "Utility_Tests.test_splituser",
@@ -1099,19 +1091,12 @@ class Pieces:
         "TestDialectRegistry.test_copy": "the file's import of copy",
         "TestDialectRegistry.test_pickle": "the file's import of pickle",
         **dict.fromkeys([
-            "TestDictFields.test_write_multiple_dict_rows",
-            "TestDictFields.test_typo_in_extrasaction_raises_error",
-            "TestDictFields.test_write_field_not_in_field_names_raise",
-            "TestDictFields.test_write_field_not_in_field_names_ignore",
-            "TestDictFields.test_dict_writer_fieldnames_rejects_iter",
-            "TestDictFields.test_dict_writer_fieldnames_accepts_list",
         ], "dynamic code cannot pass a writer's file to DictWriter"),
         **dict.fromkeys([
             "TestDictFields.test_dict_reader_fieldnames_accepts_iter",
             "TestDictFields.test_dict_reader_fieldnames_accepts_list",
             "TestDictFields.test_dict_reader_set_fieldnames",
             "TestDictFields.test_dict_reader_fieldnames_is_optional",
-            "KeyOrderingTest.test_ordered_dict_reader",
         ], "dynamic code cannot iterate or pass what a typed signature gives"),
         **dict.fromkeys([
             "TestArrayWrites.test_int_write",
@@ -1226,12 +1211,11 @@ class Pieces:
             "TestDistributions.test_gammavariate_alpha_between_zero_and_one", "TestModule.testMagicConstants",
         ), "reads the module's private constants"),
         **dict.fromkeys((
-            "MersenneTwister_TestBasicOps.test_choices_algorithms", "MersenneTwister_TestBasicOps.test_sample_counts_equivalence",
+            "MersenneTwister_TestBasicOps.test_sample_counts_equivalence",
             "MersenneTwister_TestBasicOps.test_sample_on_dicts",
-            "MersenneTwister_TestBasicOps.test_sample_on_sets", "MersenneTwister_TestBasicOps.test_sample_with_counts",
+            "MersenneTwister_TestBasicOps.test_sample_with_counts",
             "MersenneTwister_TestBasicOps.test_choices",
-            "MersenneTwister_TestBasicOps.test_choices_with_all_zero_weights", "MersenneTwister_TestBasicOps.test_choices_negative_total",
-            "MersenneTwister_TestBasicOps.test_choices_infinite_total", "MersenneTwister_TestBasicOps.test_randrange_errors",
+            "MersenneTwister_TestBasicOps.test_randrange_errors",
             "TestDistributions.test_binomialvariate",
         ), 'gives choices() a str or a range, or sample() counts, a set or a dict, from dynamic code; or needs partial, Fraction or Counter'),
         **dict.fromkeys((
@@ -1272,7 +1256,7 @@ class Pieces:
         **dict.fromkeys((
             "TestModule.test_constants", "TestModule.test_all", "TestModule.test_name_cleanup", "TestModule.test_divide_and_round",
             "TestTZInfo.test_refcnt_crash_bug_22044", "TestTimeZone.test_repr", "TestTimeDelta.test_roundtrip", "TestTimeDelta.test_division",
-            "TestTimeDelta.test_remainder", "TestTimeDelta.test_divmod", "TestTimeDelta.test_issue31752", "TestDate.test_roundtrip",
+            "TestTimeDelta.test_remainder", "TestTimeDelta.test_issue31752", "TestDate.test_roundtrip",
             "TestDate.test_fromtimestamp", "*.test_strftime_trailing_percent", "TestDateTime.test_roundtrip", "*.test_more_ctime",
             "TestDateTime.test_fromtimestamp", "*.test_utcfromtimestamp", "TestSubclassDateTime.test_fromtimestamp", "TestTime.test_roundtrip",
             "TestTimeTZ.test_roundtrip", "TestDateTimeTZ.test_tz_aware_arithmetic", "TestDateTimeTZ.test_roundtrip",
@@ -1289,7 +1273,6 @@ class Pieces:
             "TestDateTimeTZ.test_microsecond_rounding", "TestDateTimeTZ.test_harmless_mixed_comparison", "Oddballs.test_extra_attributes",
         ), "needs a part of unittest or test.support the tests' own does not have"),
         **dict.fromkeys((
-            "TestDateTimeTZ.test_more_astimezone",
         ), "a tzinfo subclass of dynamic code whose method gives another type than the base's"),
         **dict.fromkeys((
             "TestTZInfo.test_pickling_base", "TestTZInfo.test_pickling_subclass", "TestTimeZone.test_pickle", "*.test_pickling",
@@ -1307,8 +1290,7 @@ class Pieces:
         **dict.fromkeys((
             "TestTimeZone.test_class_members", "*.test_utcoffset", "TestTimeZone.test_tzname", "TestTimeZone.test_comparison",
             "HarmlessMixedComparison.test_harmless_mixed_comparison", "HarmlessMixedComparison.test_harmful_mixed_comparison", "*.test_format",
-            "*.test_subclass_replace", "*.test_fromisoformat_subclass", "TestDateTime.test_fromisoformat_timezone",
-            "TestSubclassDateTime.test_fromisoformat_timezone", "TestDateTimeTZ.test_fromisoformat_timezone",
+            "*.test_subclass_replace", "*.test_fromisoformat_subclass",
             "TestLocalTimeDisambiguation.test_vilnius_1941_fromutc", "TestLocalTimeDisambiguation.test_vilnius_1941_toutc",
             "TestLocalTimeDisambiguation.test_replace", "TestLocalTimeDisambiguation.test_dst", "TestLocalTimeDisambiguation.test_fromutc",
             "TestLocalTimeDisambiguation.test_mixed_compare_regular", "TestLocalTimeDisambiguation.test_mixed_compare_fold",
@@ -1324,14 +1306,12 @@ class Pieces:
             "TestDateTimeTZ.test_replace",
         ), "needs copy of an object"),
         **dict.fromkeys((
-            "*.test_computations", "TestDateOnly.test_delta_non_days_ignored", "*.test_extreme_ordinals", "TestDate.test_overflow",
-            "TestDate.test_extreme_timedelta", "*.test_fromtimestamp_limits", "TestDateTime.test_overflow", "TestSubclassDateTime.test_overflow",
-            "TestDateTimeTZ.test_overflow", "Oddballs.test_date_datetime_comparison",
+            "TestTimeDelta.test_computations",
+            "Oddballs.test_date_datetime_comparison",
             "TestDateTime.test_combine", "TestSubclassDateTime.test_combine",
         ), "d - delta, or a date and a datetime mixed: methods cannot be overloaded yet, and datetime is no date"),
         **dict.fromkeys((
-            "TestTimeDelta.test_disallowed_computations", "TestTimeDelta.test_disallowed_special", "TestTimeDelta.test_overflow",
-            "TestTimeDelta.test_microsecond_rounding", "*.test_isoformat_timezone", "TestTimeTZ.test_fromisoformat_timezone",
+            "TestTimeDelta.test_microsecond_rounding",
         ), "an operator of one type only, and no reflected operators"),
         **dict.fromkeys((
             "TestTimeDelta.test_subclass_date", "TestTimeDelta.test_subclass_datetime",
@@ -1351,7 +1331,6 @@ class Pieces:
             "TestLocalTimeDisambiguation.test_timestamp",
         ), "fails under CPython too: the cut takes out what it needs (run_with_tz, an import)"),
         **dict.fromkeys((
-            "TestDateTime.test_extreme_timedelta", "TestSubclassDateTime.test_extreme_timedelta", "TestDateTimeTZ.test_extreme_timedelta",
         ), "dynamic code gives an int | float parameter a float: an int past 2**53 is rounded"),
     }),
     "pprint": Suite(["test_pprint.py"], changes=[
@@ -1361,7 +1340,7 @@ class Pieces:
         **{f"QueryTestCase.test_{t}": COLLECTIONS for t in (
             "ordered_dict", "mapping_proxy", "default_dict", "counter", "chainmap", "deque", "user_dict", "user_list", "user_string")},
         **{f"QueryTestCase.test_{t}": "lays out a dataclass, which is its repr() here" for t in (
-            "empty_dataclass", "small_dataclass", "larger_dataclass", "dataclass_with_repr", "dataclass_no_repr", "recursive_dataclass", "cyclic_dataclass")},
+            "empty_dataclass", "larger_dataclass", "dataclass_no_repr", "recursive_dataclass", "cyclic_dataclass")},
         **{f"QueryTestCase.test_{t}": "types.SimpleNamespace" for t in (
             "empty_simple_namespace", "small_simple_namespace", "simple_namespace", "simple_namespace_subclass")},
         **{f"QueryTestCase.test_{t}": "derives a class from a built-in type" for t in (
@@ -1530,9 +1509,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PathWalkTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "walk_follow_symlinks"
         ).split()},
-        **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv"
-        ).split()},
     },
     "pathlib.windows": {
         **{f"PureWindowsPathTest.test_{t}": "derives a class from a built-in type" for t in (
@@ -1571,9 +1547,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PathWalkTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "walk_follow_symlinks"
         ).split()},
-        **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv"
-        ).split()},
     },
     "pathlib": {
         **{f"PathTest.test_{t}": "reads what is private to CPython's module" for t in (
@@ -1608,33 +1581,27 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "walk_above_recursion_limit"
         ).split()},
         **{f"PathTest.test_{t}": "a module as a value" for t in (
-            "copy_file_preserve_metadata copy_error_handling copy_dir_preserve_metadata complex_symlinks_absolute complex_symlinks_relative "
+            "copy_error_handling complex_symlinks_absolute complex_symlinks_relative "
             "complex_symlinks_relative_dot_dot resolve_common resolve_dot samefile glob_dotdot concrete_parser different_parsers_unequal "
             "different_parsers_unordered"
         ).split()},
         **{f"PathTest.test_{t}": "needs a function Snakehead's module does not have" for t in (
-            "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
+            "copy_file_preserve_metadata_xattrs copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
         ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "glob_pathlike glob_dot rglob_pathlike"
+            "glob_pathlike rglob_pathlike"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "walk_bad_dir walk_many_open_files walk_symlink_location"
+            "walk_bad_dir"
         ).split()},
         **{f"PathTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "chmod_follow_symlinks_true owner_no_follow_symlinks group_no_follow_symlinks"
-        ).split()},
-        **{f"PathWalkTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
-            "walk_follow_symlinks"
         ).split()},
         **{f"PathTest.test_{t}": "Path.info" for t in (
             "info_exists_caching info_is_dir_caching info_is_file_caching info_is_symlink_caching glob_posix"
         ).split()},
         **{f"PathTest.test_{t}": "a call that is an error when compiling" for t in (
             "passing_kwargs_errors"
-        ).split()},
-        **{f"PathTest.test_{t}": "a method of overloads (Path.open) of an Any" for t in (
-            "open_mode"
         ).split()},
         **{f"PathTest.test_{t}": "needs urllib" for t in (
             "from_uri_pathname2url_posix"
@@ -1654,9 +1621,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PathTest.test_{t}": "a method whose signature names Self as a value" for t in (
             "with_name_empty with_stem_empty"
         ).split()},
-        **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv"
-        ).split()},
     },
     "shutil": {
         **{f"TestRmTree.test_{t}": BYTES for t in (
@@ -1673,7 +1637,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "copytree_with_exclude copytree_arg_types_of_ignore copytree_custom_copy_function copytree_special_func"
         ).split()},
         **{f"TestMove.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "move_file_to_dir_pathlike_src move_file_to_dir_pathlike_dst move_file_special_function move_dir_special_function"
+            "move_file_special_function move_dir_special_function"
         ).split()},
         **{f"TestRmTree.test_{t}": "needs a function Snakehead's module does not have" for t in (
             "rmtree_fails_on_junctions_onexc rmtree_works_on_junctions rmtree_uses_safe_fd_version_if_available rmtree_on_junction "
@@ -1708,11 +1672,8 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"TestRmTree.test_{t}": "a module as a value" for t in (
             "rmtree_fails_on_close"
         ).split()},
-        **{f"TestCopyTree.test_{t}": "a module as a value" for t in (
-            "copytree_symlinks"
-        ).split()},
         **{f"TestCopy.test_{t}": "a module as a value" for t in (
-            "copystat_symlinks copy_symlinks copy2 copy2_symlinks"
+            "copystat_symlinks copy2_symlinks"
         ).split()},
         **{f"TestCopyFile.test_{t}": "a module as a value" for t in (
             "w_source_open_fails w_dest_open_fails w_dest_close_fails w_source_close_fails"
@@ -2184,6 +2145,10 @@ def main() -> int:
                 listed += 1
                 if args.v:
                     print(f"note {module} {c.name}: not run ({why})")
+            elif vm.startswith("skip ") and vm == py:  # (CPython skips it here too: a test that root cannot run)
+                listed += 1
+                if args.v:
+                    print(f"note {module} {c.name}: {vm}")
             else:
                 failures += 1
                 print(f"FAIL {module} {c.name}: {vm}" + ("" if py == "ok" else f"  [CPython: {py}]"))
@@ -2210,6 +2175,8 @@ def main() -> int:
                         print(f"FAIL {module} {c.name} (C++): {got}")
             text += f", {built} of those {len(passed)} through C++"
         print(text)
+    if args.lib is None and not args.modules:   # (every file is there: the CI keeps them)
+        (WORK / "Lib" / "done").touch()
     print("ALL OK" if failures == 0 else f"{failures} failures")
     return 1 if failures else 0
 

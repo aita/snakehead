@@ -10,7 +10,7 @@ import circus
 
 MODULES = ["acts", "troupe"]
 # what an Any does not carry yet, which the compiled record lists with a null call (CPython calls anything)
-REFUSED = {"troupe.first", "troupe.tally", "acts.Juggler.tempo", "acts.Juggler.seen", "acts.Box"}
+REFUSED = {"troupe.first", "acts.Juggler.tempo", "acts.Box"}
 
 
 def show(what: str, f: Callable[..., object], *args: object, **named: object) -> object:

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module snakehead_rational (../../stdlib/snakehead_rational.py)
+imports 
+class Rational: heap
+  def _snakehead_ratio() -> tuple[int, int]: virtual; may raise NotImplementedError; noalloc; overridden in fractions.Fraction
+cpp-interface ccbfa801f92ec97b59a63a7b9f539211

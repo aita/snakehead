@@ -216,7 +216,7 @@ void main()
             }
             py::print(py::repr(py::own::share(doc, doc_room)));  SNK_CHECK(70);
             std_htmlparser::run(py::own::share(doc, doc_room), py::mod64(n, 2) == 0,
-                    py::mod64(n, 3) != 0 ? Int(py::mod64(n, 5) + 1) : Int(1000));
+                    py::mod64(n, 3) != 0 ? py::small(py::mod64(n, 5) + 1) : Int(1000));
                     SNK_DROP(doc); SNK_CHECK(71);
         }
     }
@@ -309,8 +309,8 @@ void P::trace_fields(py::Tracer& t) const
 const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>,
         ::snk::html::parser::HTMLParser::gc_type.finalize, false, 0, &P::descriptor};
 const py::Descriptor P::descriptor{"P", &::snk::html::parser::HTMLParser::descriptor, &P::gc_type,
-        "__main__", py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>, 1,
-        py::ancestors<::snk::html::parser::HTMLParser>};
+        "__main__", py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>, 1, py::ancestors<::snk::html::parser::HTMLParser>};
 
 void Q::trace_fields(py::Tracer& t) const
 {
@@ -320,7 +320,7 @@ void Q::trace_fields(py::Tracer& t) const
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>,
         ::snk::html::parser::HTMLParser::gc_type.finalize, false, 0, &Q::descriptor};
 const py::Descriptor Q::descriptor{"Q", &::snk::html::parser::HTMLParser::descriptor, &Q::gc_type,
-        "__main__", py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
-        py::ancestors<::snk::html::parser::HTMLParser>};
+        "__main__", py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>, 1, py::ancestors<::snk::html::parser::HTMLParser>};
 
 }  // namespace snk::std_htmlparser

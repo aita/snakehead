@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_struct_parameters {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::str;
 
 }  // namespace snk::dynamic_struct_parameters
 
@@ -31,14 +31,14 @@ struct M : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    Any acc2(Any d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
+    Any acc2(bytes d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any D{};
 inline Any snk_u_Zudyndef_accZd_got{};
 inline Any snk_u_Zudyndef_MZd_acc2Zd_got{};
+inline bytes D{};
 inline Int snk_u_Zudyndef_kkZd_k{};
 inline bool snk_h_set_Zudyndef_kkZd_k{};
 inline bool snk_h_set_Zudyndef_MZd_acc2Zd_got{};
@@ -51,7 +51,7 @@ struct g_closure_0 {
 };
 
 // L8: def f(d, fmt):
-Any f(Any d, str fmt);
+Any f(bytes d, str fmt);
 
 // L18: def g():
 struct g_closure_1 {
@@ -61,7 +61,7 @@ struct g_closure_1 {
 };
 
 // L17: def e(d, fmt):
-Any e(Any d, str fmt);
+Any e(bytes d, str fmt);
 
 // L24: def g():
 struct g_closure_2 {
@@ -79,7 +79,7 @@ struct w_closure_3 {
 
 // L29: def nn():
 struct nn_closure_4 {
-    py::Cell<Any>* fmt;
+    py::Cell<str>* fmt;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -114,23 +114,23 @@ struct lambda_closure_8 {
 };
 
 // L23: def h(d, fmt):
-Any h(Any d, Any fmt_arg);
+Any h(bytes d, str fmt_arg);
 
 // L44: def acc(d, fmt, got=[]):
-Any acc(Any d, Any fmt, Any got = Any::of_type(&py::dyn::omitted));
+Any acc(bytes d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
 
 // L48: def t():
 SNK_SMALL Int t();
 
 // L51: def kk(d, fmt, k=t()):
-Any kk(Any d, str fmt, Any k = Any::of_type(&py::dyn::omitted));
+SNK_SMALL Any kk(bytes d, str fmt, Any k = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, D);
     py::trace(tracer, snk_u_Zudyndef_accZd_got);
     py::trace(tracer, snk_u_Zudyndef_MZd_acc2Zd_got);
+    py::trace(tracer, D);
     py::trace(tracer, snk_u_Zudyndef_kkZd_k);
 }
 
@@ -150,10 +150,9 @@ inline const py::dyn::Param snk_dyn_M_params0_[] =
 inline const py::dyn::Method snk_dyn_M_methods_[] = {
     {"acc2", snk_dyn_M_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_str(a[1]);
+         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any::of_type(&py::dyn::omitted))
-        : a[2]); if (py::raised()) return Any(); return static_cast<M*>(o)->acc2(a[0], a1_, a2_);
-        }},
+        : a[2]); if (py::raised()) return Any(); return static_cast<M*>(o)->acc2(a0_, a1_, a2_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,

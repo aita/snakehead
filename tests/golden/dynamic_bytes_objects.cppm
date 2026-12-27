@@ -89,7 +89,7 @@ void t(fn<Any()> f);
 // L47: def iadd(x, y):
 SNK_SMALL Any iadd(Any x, R* y);
 
-template <class T> Any imul(Any x, T y);
+template <class T> SNK_SMALL Any imul(Any x, T y);
 
 template <> inline Any imul<R*>(Any x, R* y)
 {
@@ -435,8 +435,8 @@ inline const py::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_
         [](Object* o) -> Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Ix>(), a0_))); }, "Ix.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Ix>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ix>(), a0_))); },
+        "Ix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ix>};
 inline const bool snk_dyn_Ix_registered_ = py::dyn::register_class(&snk_dyn_Ix_);
 
 // the names of class Sh for dynamic code (snakehead::dyn::ClassTable)
@@ -462,7 +462,7 @@ inline const py::dyn::ClassTable snk_dyn_Sh_{&Sh::descriptor, snk_dyn_Sh_fields_
         [](Object* o) -> Any* { return &static_cast<Sh*>(o)->dyn_attrs_; }, snk_dyn_Sh_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Sh>(), a[0], a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sh>(), a[0], a1_))); },
         "Sh.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sh>};
 inline const bool snk_dyn_Sh_registered_ = py::dyn::register_class(&snk_dyn_Sh_);
 

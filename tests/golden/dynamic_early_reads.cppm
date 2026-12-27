@@ -37,7 +37,6 @@ struct K : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any GIVEN{};
 inline K* k{};
 inline Any fs{};
 inline Int LATER{};
@@ -46,6 +45,7 @@ inline Int ADDED{};
 inline bool snk_h_set_ADDED{};
 inline Int SHOWN{};
 inline bool snk_h_set_SHOWN{};
+inline Int GIVEN{};
 inline bool snk_h_set_GIVEN{};
 
 // L6: def apply(f, *a):
@@ -81,12 +81,12 @@ struct lambda_closure_2 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, GIVEN);
     py::trace(tracer, k);
     py::trace(tracer, fs);
     py::trace(tracer, LATER);
     py::trace(tracer, ADDED);
     py::trace(tracer, SHOWN);
+    py::trace(tracer, GIVEN);
 }
 
 // dynamic_early_reads.py's top, which the initialisation runs.
@@ -125,8 +125,8 @@ inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1
         [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<K>(), a0_))); }, "K.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<K>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a0_))); },
+        "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
 inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_early_reads

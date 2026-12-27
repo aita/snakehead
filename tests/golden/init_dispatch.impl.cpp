@@ -366,7 +366,7 @@ void Derived::trace_fields(py::Tracer& t) const
 const py::GcType Derived::gc_type{sizeof(Derived), &py::trace_object<Derived>,
         Base::gc_type.finalize, false, 0, &Derived::descriptor};
 const py::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Derived>, 1, py::ancestors<Base>};
 
 void grow_closure_0::trace_fields(py::Tracer& t) const
@@ -391,8 +391,8 @@ void BigWidget::trace_fields(py::Tracer& t) const
 const py::GcType BigWidget::gc_type{sizeof(BigWidget), &py::trace_object<BigWidget>,
         Widget::gc_type.finalize, false, 0, &BigWidget::descriptor};
 const py::Descriptor BigWidget::descriptor{"BigWidget", &Widget::descriptor, &BigWidget::gc_type,
-        "__main__", py::type_id("__main__", "BigWidget"), py::Kind::Class, 0,
-        py::object_offset_of<BigWidget>, 1, py::ancestors<Widget>};
+        "__main__", py::type_id("__main__", "BigWidget"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BigWidget>, 1, py::ancestors<Widget>};
 
 void Named::trace_fields(py::Tracer& t) const
 {
@@ -409,7 +409,7 @@ void Special::trace_fields(py::Tracer& t) const
 const py::GcType Special::gc_type{sizeof(Special), &py::trace_object<Special>,
         Named::gc_type.finalize, false, 0, &Special::descriptor};
 const py::Descriptor Special::descriptor{"Special", &Named::descriptor, &Special::gc_type,
-        "__main__", py::type_id("__main__", "Special"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Special"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Special>, 1, py::ancestors<Named>};
 
 void Shape::trace_fields(py::Tracer& t) const
@@ -418,7 +418,10 @@ void Shape::trace_fields(py::Tracer& t) const
     py::trace(t, this->area);
 }
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>, nullptr, false, 0,
+        &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -459,8 +462,8 @@ void Middle::trace_fields(py::Tracer& t) const
 const py::GcType Middle::gc_type{sizeof(Middle), &py::trace_object<Middle>, Root::gc_type.finalize,
         false, 0, &Middle::descriptor};
 const py::Descriptor Middle::descriptor{"Middle", &Root::descriptor, &Middle::gc_type, "__main__",
-        py::type_id("__main__", "Middle"), py::Kind::Class, 0, py::object_offset_of<Middle>, 1,
-        py::ancestors<Root>};
+        py::type_id("__main__", "Middle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Middle>, 1, py::ancestors<Root>};
 
 void Leaf::trace_fields(py::Tracer& t) const
 {
@@ -470,8 +473,8 @@ void Leaf::trace_fields(py::Tracer& t) const
 const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Middle::gc_type.finalize,
         false, 0, &Leaf::descriptor};
 const py::Descriptor Leaf::descriptor{"Leaf", &Middle::descriptor, &Leaf::gc_type, "__main__",
-        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>, 2,
-        py::ancestors<Root, Middle>};
+        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Leaf>, 2, py::ancestors<Root, Middle>};
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -495,8 +498,8 @@ void FromOrder::trace_fields(py::Tracer& t) const
 const py::GcType FromOrder::gc_type{sizeof(FromOrder), &py::trace_object<FromOrder>,
         Counted::gc_type.finalize, false, 0, &FromOrder::descriptor};
 const py::Descriptor FromOrder::descriptor{"FromOrder", &Counted::descriptor, &FromOrder::gc_type,
-        "__main__", py::type_id("__main__", "FromOrder"), py::Kind::Class, 0,
-        py::object_offset_of<FromOrder>, 1, py::ancestors<Counted>};
+        "__main__", py::type_id("__main__", "FromOrder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<FromOrder>, 1, py::ancestors<Counted>};
 
 void FromComprehension::trace_fields(py::Tracer& t) const
 {
@@ -508,6 +511,7 @@ const py::GcType FromComprehension::gc_type{sizeof(FromComprehension),
         &FromComprehension::descriptor};
 const py::Descriptor FromComprehension::descriptor{"FromComprehension", &Counted::descriptor,
         &FromComprehension::gc_type, "__main__", py::type_id("__main__", "FromComprehension"),
-        py::Kind::Class, 0, py::object_offset_of<FromComprehension>, 1, py::ancestors<Counted>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<FromComprehension>, 1,
+        py::ancestors<Counted>};
 
 }  // namespace snk::init_dispatch

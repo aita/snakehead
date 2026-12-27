@@ -235,7 +235,10 @@ void Tagged::trace_fields(py::Tracer& t) const
     py::trace(t, this->items);
 }
 
-SNK_CLASS_TABLES(Tagged, "Tagged", "__main__");
+const py::GcType Tagged::gc_type{sizeof(Tagged), &py::trace_object<Tagged>, nullptr, false, 0,
+        &Tagged::descriptor};
+const py::Descriptor Tagged::descriptor{"Tagged", nullptr, &Tagged::gc_type, "__main__",
+        py::type_id("__main__", "Tagged"), py::Kind::Class, 0, py::object_offset_of<Tagged>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

@@ -252,8 +252,8 @@ void Cat::trace_fields(py::Tracer& t) const
 const py::GcType Cat::gc_type{sizeof(Cat), &py::trace_object<Cat>,
         ::snk::creatures::Animal::gc_type.finalize, false, 0, &Cat::descriptor};
 const py::Descriptor Cat::descriptor{"Cat", &::snk::creatures::Animal::descriptor, &Cat::gc_type,
-        "__main__", py::type_id("__main__", "Cat"), py::Kind::Class, 0, py::object_offset_of<Cat>,
-        1, py::ancestors<::snk::creatures::Animal>};
+        "__main__", py::type_id("__main__", "Cat"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Cat>, 1, py::ancestors<::snk::creatures::Animal>};
 
 void Lion::trace_fields(py::Tracer& t) const
 {
@@ -264,8 +264,8 @@ void Lion::trace_fields(py::Tracer& t) const
 const py::GcType Lion::gc_type{sizeof(Lion), &py::trace_object<Lion>, Cat::gc_type.finalize, false,
         0, &Lion::descriptor};
 const py::Descriptor Lion::descriptor{"Lion", &Cat::descriptor, &Lion::gc_type, "__main__",
-        py::type_id("__main__", "Lion"), py::Kind::Class, 0, py::object_offset_of<Lion>, 2,
-        py::ancestors<::snk::creatures::Animal, Cat>};
+        py::type_id("__main__", "Lion"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lion>, 2, py::ancestors<::snk::creatures::Animal, Cat>};
 
 void Medal::trace_fields(py::Tracer& t) const
 {

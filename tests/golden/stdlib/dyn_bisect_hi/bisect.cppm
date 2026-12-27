@@ -132,7 +132,7 @@ template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort_right(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL void insort_right(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
@@ -153,7 +153,7 @@ template <class T> void insort_right(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort_left(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL void insort_left(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, x);
@@ -176,7 +176,7 @@ template <class T> void insort_left(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> Int bisect(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL Int bisect(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(Int);
@@ -197,7 +197,7 @@ template <class T> Int bisect(list<T> a, T x, Int lo = 0,
 // A custom key function can be supplied to customize the sort order.
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
-template <class T> void insort(list<T> a, T x, Int lo = 0,
+template <class T> SNK_SMALL void insort(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
     SNK_LIB_FRAME(void);

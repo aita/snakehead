@@ -118,11 +118,11 @@ struct Waiter_ : Object {
     bool first{};
     bool stop_on_exception{};
 
-    void init_(Int awaited, bool first, bool stop_on_exception);
+    SNK_SMALL void init_(Int awaited, bool first, bool stop_on_exception);
 
     void add(Future<T>* future, bool raised);
 
-    void count(bool raised);
+    SNK_SMALL void count(bool raised);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -141,8 +141,8 @@ template <class T> const py::GcType Waiter_<T>::gc_type{sizeof(Waiter_<T>),
         &py::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor};
 template <class T> const py::Descriptor Waiter_<T>::descriptor{"concurrent.futures._base._Waiter",
         nullptr, &Waiter_<T>::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "_Waiter"), py::Kind::Class, 0,
-        py::object_offset_of<Waiter_<T>>};
+        py::type_id("concurrent.futures._base", "_Waiter"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Waiter_<T>>};
 
 }  // namespace snk::concurrent::futures::_base
 
@@ -161,7 +161,7 @@ struct Future : Object {
     list<Waiter_<T>*> _waiters{};
     list<py::fn<Any(Future<T>*)>> _done_callbacks{};
 
-    void init_();
+    SNK_SMALL void init_();
 
     void _call_back(py::fn<Any(Future<T>*)> fn);
 
@@ -211,8 +211,8 @@ template <class T> const py::GcType Future<T>::gc_type{sizeof(Future<T>),
         &py::trace_object<Future<T>>, nullptr, false, 0, &Future<T>::descriptor};
 template <class T> const py::Descriptor Future<T>::descriptor{"concurrent.futures._base.Future",
         nullptr, &Future<T>::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "Future"), py::Kind::Class, 0,
-        py::object_offset_of<Future<T>>};
+        py::type_id("concurrent.futures._base", "Future"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Future<T>>};
 template <class T> inline std::uint64_t hash_key(Future<T>* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 template <class T> inline bool key_equal(Future<T>* a, Future<T>* b) { return a == b; }
@@ -229,15 +229,15 @@ struct DoneAndNotDoneFutures : Object {
     set<Future<T>*> done{};
     set<Future<T>*> not_done{};
 
-    void init_(set<Future<T>*> done, set<Future<T>*> not_done);
+    SNK_SMALL void init_(set<Future<T>*> done, set<Future<T>*> not_done);
 
-    std::pair<set<Future<T>*>, set<Future<T>*>> _pair();
+    SNK_SMALL std::pair<set<Future<T>*>, set<Future<T>*>> _pair();
 
-    Iterator<set<Future<T>*>>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<set<Future<T>*>>* snk_u_ZuZuiter_Zu();
 
-    Int snk_u_ZuZulen_Zu();
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    set<Future<T>*> snk_u_ZuZugetitem_Zu(Int i);
+    SNK_SMALL set<Future<T>*> snk_u_ZuZugetitem_Zu(Int i);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -254,8 +254,8 @@ template <class T> const py::GcType DoneAndNotDoneFutures<T>::gc_type{
 template <class T> const py::Descriptor DoneAndNotDoneFutures<T>::descriptor{
         "concurrent.futures._base.DoneAndNotDoneFutures", nullptr,
         &DoneAndNotDoneFutures<T>::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "DoneAndNotDoneFutures"), py::Kind::Class, 0,
-        py::object_offset_of<DoneAndNotDoneFutures<T>>};
+        py::type_id("concurrent.futures._base", "DoneAndNotDoneFutures"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DoneAndNotDoneFutures<T>>};
 
 inline std::tuple<str, str, str, str, str> NAMES_{};
 inline std::tuple<str, str, str, str, str> SHOWN_{};

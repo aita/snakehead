@@ -186,7 +186,7 @@ template <class T> const py::Descriptor both<T>::descriptor{"both", nullptr, &bo
 
 // L8: @noalloc
 // L9: def pick[T](a: T, b: T, c: bool) -> T:
-template <class T> T pick(T a, T b, bool c)
+template <class T> SNK_SMALL T pick(T a, T b, bool c)
 {
     T r = py::unset<T>();
     if (c) {
@@ -204,7 +204,7 @@ SNK_SMALL list<Int> longer(list<Int> a, list<Int> b);
 // L35: @noalloc
 // L36: def swapped[K](a: dict[str, int], b: frozenset[int], k: K, c: bool) -> tuple[dict[str, int],
 //         frozenset[int], tuple[K, int]]:
-template <class K> std::tuple<dict<str, Int>, frozenset<Int>, std::pair<K, Int>> swapped(
+template <class K> SNK_SMALL std::tuple<dict<str, Int>, frozenset<Int>, std::pair<K, Int>> swapped(
         dict<str, Int> a, frozenset<Int> b, K k, bool c)
 {
     dict<str, Int> d = py::unset<dict<str, Int>>();

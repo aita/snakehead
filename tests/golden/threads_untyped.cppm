@@ -20,7 +20,7 @@ import threading;
 namespace snk::threads_untyped {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::threads_untyped
 
@@ -65,7 +65,7 @@ inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 
 // L25: def pick(table, key, other=None):
-SNK_SMALL Any pick(Any table, Any key, Any other = Any());
+SNK_SMALL Any pick(Any table, str key, Optional<Int> other = Optional<Int>{py::nothing});
 
 // L38: def work(n):
 Any work(Any n);
@@ -123,7 +123,7 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         snk_dyn_Box_methods_, 2, snk_dyn_Box_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
@@ -137,7 +137,7 @@ inline const py::dyn::Param snk_dyn_Named_init_[] = {{"v", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, nullptr, 0,
         snk_dyn_Named_methods_, 1, nullptr, 0, nullptr, snk_dyn_Named_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Named>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named>(), a[0]))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>};
 inline const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
 

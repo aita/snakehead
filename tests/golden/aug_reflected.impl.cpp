@@ -365,7 +365,8 @@ void Many::trace_fields(py::Tracer&) const {}
 
 const py::GcType Many::gc_type{sizeof(Many), nullptr, nullptr, false, 0, &Many::descriptor};
 const py::Descriptor Many::descriptor{"Many", nullptr, &Many::gc_type, "__main__",
-        py::type_id("__main__", "Many"), py::Kind::Class, 0, py::object_offset_of<Many>};
+        py::type_id("__main__", "Many"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Many>};
 
 void Plain::trace_fields(py::Tracer& t) const
 {
@@ -378,7 +379,8 @@ void Adds::trace_fields(py::Tracer&) const {}
 
 const py::GcType Adds::gc_type{sizeof(Adds), nullptr, nullptr, false, 0, &Adds::descriptor};
 const py::Descriptor Adds::descriptor{"Adds", nullptr, &Adds::gc_type, "__main__",
-        py::type_id("__main__", "Adds"), py::Kind::Class, 0, py::object_offset_of<Adds>};
+        py::type_id("__main__", "Adds"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Adds>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {

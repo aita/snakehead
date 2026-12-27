@@ -464,8 +464,8 @@ void Bad::trace_fields(py::Tracer& t) const
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &Exception::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 
 void Base::trace_fields(py::Tracer& t) const
 {
@@ -484,8 +484,8 @@ void Half::trace_fields(py::Tracer& t) const
 const py::GcType Half::gc_type{sizeof(Half), &py::trace_object<Half>, Base::gc_type.finalize, false,
         0, &Half::descriptor};
 const py::Descriptor Half::descriptor{"Half", &Base::descriptor, &Half::gc_type, "__main__",
-        py::type_id("__main__", "Half"), py::Kind::Class, 0, py::object_offset_of<Half>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Half"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Half>, 1, py::ancestors<Base>};
 
 void Matched::trace_fields(py::Tracer& t) const
 {
@@ -496,7 +496,7 @@ void Matched::trace_fields(py::Tracer& t) const
 const py::GcType Matched::gc_type{sizeof(Matched), &py::trace_object<Matched>,
         Base::gc_type.finalize, false, 0, &Matched::descriptor};
 const py::Descriptor Matched::descriptor{"Matched", &Base::descriptor, &Matched::gc_type,
-        "__main__", py::type_id("__main__", "Matched"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Matched"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Matched>, 1, py::ancestors<Base>};
 
 void Tried::trace_fields(py::Tracer& t) const
@@ -508,14 +508,15 @@ void Tried::trace_fields(py::Tracer& t) const
 const py::GcType Tried::gc_type{sizeof(Tried), &py::trace_object<Tried>, Base::gc_type.finalize,
         false, 0, &Tried::descriptor};
 const py::Descriptor Tried::descriptor{"Tried", &Base::descriptor, &Tried::gc_type, "__main__",
-        py::type_id("__main__", "Tried"), py::Kind::Class, 0, py::object_offset_of<Tried>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Tried"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tried>, 1, py::ancestors<Base>};
 
 void Quiet::trace_fields(py::Tracer&) const {}
 
 const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>};
 
 void Within::trace_fields(py::Tracer& t) const
 {
@@ -526,8 +527,8 @@ void Within::trace_fields(py::Tracer& t) const
 const py::GcType Within::gc_type{sizeof(Within), &py::trace_object<Within>, Base::gc_type.finalize,
         false, 0, &Within::descriptor};
 const py::Descriptor Within::descriptor{"Within", &Base::descriptor, &Within::gc_type, "__main__",
-        py::type_id("__main__", "Within"), py::Kind::Class, 0, py::object_offset_of<Within>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Within"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Within>, 1, py::ancestors<Base>};
 
 void A::trace_fields(py::Tracer& t) const
 {
@@ -544,8 +545,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -556,8 +557,8 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
         &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
-        py::ancestors<A, B>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 2, py::ancestors<A, B>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -568,8 +569,8 @@ void D::trace_fields(py::Tracer& t) const
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
         &D::descriptor};
 const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
-        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 3,
-        py::ancestors<A, B, C>};
+        py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<D>, 3, py::ancestors<A, B, C>};
 
 void Checked::trace_fields(py::Tracer& t) const
 {
@@ -588,8 +589,8 @@ void Picky::trace_fields(py::Tracer& t) const
 const py::GcType Picky::gc_type{sizeof(Picky), &py::trace_object<Picky>, Checked::gc_type.finalize,
         false, 0, &Picky::descriptor};
 const py::Descriptor Picky::descriptor{"Picky", &Checked::descriptor, &Picky::gc_type, "__main__",
-        py::type_id("__main__", "Picky"), py::Kind::Class, 0, py::object_offset_of<Picky>, 1,
-        py::ancestors<Checked>};
+        py::type_id("__main__", "Picky"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Picky>, 1, py::ancestors<Checked>};
 
 void Lazy::trace_fields(py::Tracer& t) const
 {
@@ -600,7 +601,7 @@ void Lazy::trace_fields(py::Tracer& t) const
 const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Picky::gc_type.finalize,
         false, 0, &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", &Picky::descriptor, &Lazy::gc_type, "__main__",
-        py::type_id("__main__", "Lazy"), py::Kind::Class, 0, py::object_offset_of<Lazy>, 2,
-        py::ancestors<Checked, Picky>};
+        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lazy>, 2, py::ancestors<Checked, Picky>};
 
 }  // namespace snk::super_init_branches

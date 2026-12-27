@@ -4,13 +4,13 @@ imports _dyn_builtins
 class Square: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-  def label(sep: Any, end: Any) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end; overridden in dynamic_evaluation_order.Tile
-  def $dflt_label($mask: int, sep: Any, end: Any) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end; overridden in dynamic_evaluation_order.Tile
+  def label(sep: str, end: str) -> str: virtual; may raise ValueError, RecursionError; may allocate; overridden in dynamic_evaluation_order.Tile
+  def $dflt_label($mask: int, sep: str, end: str) -> str: virtual; may raise ValueError, RecursionError; may allocate; overridden in dynamic_evaluation_order.Tile
 class Tile(Square): heap
-  def label(sep: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end
-  def $dflt_label($mask: int, sep: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes sep, end
-def show(s: Square) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-def grow(xs: Any, x: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, x
+  def label(sep: str, end: str) -> str: may raise ValueError, RecursionError; may allocate
+  def $dflt_label($mask: int, sep: str, end: str) -> str: may raise ValueError, RecursionError; may allocate
+def show(s: Square) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
+def grow(xs: Any, x: str) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, x
 def only(_dyn_a: tuple[Any, ...], start: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_a, start, end
 def ended(first: Any, _dyn_a: tuple[Any, ...], end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes first, _dyn_a, end
 class Row: heap
@@ -25,4 +25,4 @@ class Bag: heap
 def Bag___iter__(self: Bag) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
 def $start() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
-cpp-interface bc8954009390cf1d9447e33a4d4c07f8
+cpp-interface bdd3d62c012cc5067ab7ea1d209819a2

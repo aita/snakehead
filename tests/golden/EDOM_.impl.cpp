@@ -38,6 +38,7 @@ void Err::trace_fields(py::Tracer& t) const
 const py::GcType Err::gc_type{sizeof(Err), &py::trace_object<Err>, nullptr, false, 0,
         &Err::descriptor};
 const py::Descriptor Err::descriptor{"EDOM.Err", nullptr, &Err::gc_type, "EDOM",
-        py::type_id("EDOM", "Err"), py::Kind::Class, 0, py::object_offset_of<Err>};
+        py::type_id("EDOM", "Err"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Err>};
 
 }  // namespace snk::EDOM_

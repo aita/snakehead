@@ -509,8 +509,9 @@ void AppError::trace_fields(py::Tracer&) const {}
 const py::GcType AppError::gc_type{sizeof(AppError), &py::trace_object<AppError>, nullptr, false, 0,
         &AppError::descriptor};
 const py::Descriptor AppError::descriptor{"AppError", &Exception::descriptor, &AppError::gc_type,
-        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class, 0,
-        py::object_offset_of<AppError>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<AppError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void DiskError::trace_fields(py::Tracer& t) const
 {
@@ -520,8 +521,9 @@ void DiskError::trace_fields(py::Tracer& t) const
 const py::GcType DiskError::gc_type{sizeof(DiskError), &py::trace_object<DiskError>,
         AppError::gc_type.finalize, false, 0, &DiskError::descriptor};
 const py::Descriptor DiskError::descriptor{"DiskError", &AppError::descriptor, &DiskError::gc_type,
-        "__main__", py::type_id("__main__", "DiskError"), py::Kind::Class, 0,
-        py::object_offset_of<DiskError>, 3, py::ancestors<BaseException, Exception, AppError>};
+        "__main__", py::type_id("__main__", "DiskError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DiskError>, 3,
+        py::ancestors<BaseException, Exception, AppError>};
 
 void Resource::trace_fields(py::Tracer& t) const
 {
@@ -539,7 +541,8 @@ void Only::trace_fields(py::Tracer& t) const
 
 const py::GcType Only::gc_type{sizeof(Only), nullptr, nullptr, false, 0, &Only::descriptor};
 const py::Descriptor Only::descriptor{"Only", nullptr, &Only::gc_type, "__main__",
-        py::type_id("__main__", "Only"), py::Kind::Class, 0, py::object_offset_of<Only>};
+        py::type_id("__main__", "Only"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Only>};
 
 void lookups::trace_fields(py::Tracer& t) const
 {

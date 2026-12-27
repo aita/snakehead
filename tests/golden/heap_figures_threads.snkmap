@@ -140,23 +140,23 @@ f 118 131 35 late
 133 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
 f 134 140 45 <lambda>
 143 42 def main() -> None:
-148 43 LONG.extend([i for i in range(20000)])
-163 44 texts: list[str] = []
-166 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-193 46 for t in ts:
-195 47 t.start()
-197 48 time.sleep(0.02)
-198 49 for t in ts:
-200 50 t.join()
-203 51 h = heap_info()
-206 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
-225 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
-f 144 227 42 main
-230 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-236 17 LONG: list[int] = []
-238 18 SHARED: list[Node] = []
-240 19 OK: list[bool] = []
-f 231 242 1 <module>
-246 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
-262 42 def main() -> None:
-267 57 main()
+154 43 LONG.extend([i for i in range(20000)])
+156 44 texts: list[str] = []
+159 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+186 46 for t in ts:
+188 47 t.start()
+190 48 time.sleep(0.02)
+191 49 for t in ts:
+193 50 t.join()
+196 51 h = heap_info()
+199 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
+218 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
+f 144 220 42 main
+223 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+229 17 LONG: list[int] = []
+231 18 SHARED: list[Node] = []
+233 19 OK: list[bool] = []
+f 224 235 1 <module>
+239 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
+255 42 def main() -> None:
+260 57 main()

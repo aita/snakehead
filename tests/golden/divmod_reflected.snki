@@ -1,0 +1,14 @@
+snakehead-interface 1
+module divmod_reflected (divmod_reflected.py)
+imports decimal fractions
+class Mine: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __divmod__(other: int) -> tuple[int, int]: noalloc; escapes other
+  def __rdivmod__(other: int | str) -> tuple[str, int]: may raise ValueError, RecursionError; may allocate
+class Below(decimal.Decimal): heap
+def first() -> int: may raise RecursionError; noalloc
+def second() -> Mine: may raise RecursionError; may allocate
+def $init() -> None: may raise ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, OverflowError, RecursionError, KeyboardInterrupt, decimal.InvalidOperation, decimal.FloatOperation, decimal.DivisionByZero, decimal.Overflow, decimal.Underflow, decimal.Subnormal, decimal.Inexact, decimal.Rounded, decimal.Clamped, MemoryError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, KeyError, IndexError, TypeError, ZeroDivisionError, OverflowError, RecursionError, KeyboardInterrupt, decimal.InvalidOperation, decimal.FloatOperation, decimal.DivisionByZero, decimal.Overflow, decimal.Underflow, decimal.Subnormal, decimal.Inexact, decimal.Rounded, decimal.Clamped, MemoryError, UnicodeEncodeError; may allocate
+cpp-interface db380ded17bd81281932ffe367ddad04

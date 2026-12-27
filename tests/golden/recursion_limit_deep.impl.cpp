@@ -274,7 +274,10 @@ void Sum::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(Sum, "Sum", "__main__");
+const py::GcType Sum::gc_type{sizeof(Sum), &py::trace_object<Sum>, nullptr, false, 0,
+        &Sum::descriptor};
+const py::Descriptor Sum::descriptor{"Sum", nullptr, &Sum::gc_type, "__main__",
+        py::type_id("__main__", "Sum"), py::Kind::Class, 0, py::object_offset_of<Sum>};
 
 void count::trace_fields(py::Tracer& t) const
 {

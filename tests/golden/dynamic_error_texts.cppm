@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_error_texts {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::str;
 
 }  // namespace snk::dynamic_error_texts
 
@@ -36,7 +36,7 @@ struct A : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline A* a{};
+inline Any a{};
 inline Int i{};
 inline bool snk_h_set_i{};
 inline Int k{};
@@ -52,7 +52,7 @@ Any snk_h_ov250_g(A* o, str n);
 Any snk_h_ov300_g(A* o, str n);
 
 // L6: def g(o, n):
-Any snk_h_ov350_g(A* o, str n);
+bytes snk_h_ov350_g(A* o, str n);
 
 // L9: def tried(k):
 void tried(Int k);
@@ -75,7 +75,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L8: a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a" def tried(k):
+// L0: """CPython's errors for a value of the wrong type in code without hints: `in` on a str or a
+//         bytes, an attribute stored on a number or None, an index past 64 bits.""" def g(o, n):
 void snk_h_start();
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)

@@ -1,0 +1,81 @@
+snakehead-sourcemap 1
+file dynamic_unbound_instances.cppm dynamic_unbound_instances.py
+30 23 class Box:
+40 24 def pick(self, x, bind):
+46 25 if bind:
+51 26 y = [x]
+53 27 try:
+55 28 return y
+l 54 58
+60 30 return x
+l 59 62
+63 27 try:
+f 41 66 24 pick
+68 24 def pick(self, x, bind):
+74 25 if bind:
+79 26 y = [x]
+81 27 try:
+83 28 return y
+l 82 86
+88 30 return x
+l 87 90
+91 27 try:
+f 69 94 24 pick
+98 5 def maybe(x, bind):
+104 6 if bind:
+109 7 y = x
+112 8 try:
+114 9 return y
+l 113 117
+120 11 return str(e)
+l 118 123
+124 8 try:
+f 99 127 5 maybe
+129 5 def maybe(x, bind):
+135 6 if bind:
+140 7 y = x
+143 8 try:
+145 9 return y
+l 144 148
+151 11 return str(e)
+l 149 154
+155 8 try:
+f 130 158 5 maybe
+162 14 def last(xs):
+168 15 for x in xs:
+170 16 found = x
+173 17 try:
+175 18 return found
+l 174 178
+180 20 return "none"
+l 179 182
+183 17 try:
+f 163 186 14 last
+188 14 def last(xs):
+194 15 for x in xs:
+196 16 found = x
+199 17 try:
+201 18 return found
+l 200 204
+206 20 return "none"
+l 205 208
+209 17 try:
+f 189 212 14 last
+file dynamic_unbound_instances.impl.cpp dynamic_unbound_instances.py
+24 33 def alone(bind):
+30 34 if bind:
+35 35 y = 1
+37 36 try:
+39 37 y
+l 38 40
+41 39 return "a name alone is read"
+l 41 43
+44 36 try:
+46 40 return "bound"
+f 25 47 33 alone
+50 43 print(alone(False), alone(True))
+72 44 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
+83 45 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+95 46 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
+f 51 104 1 <module>
+108 43 print(alone(False), alone(True))

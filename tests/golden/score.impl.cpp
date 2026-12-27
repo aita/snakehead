@@ -153,7 +153,8 @@ void Board::trace_fields(py::Tracer&) const {}
 
 const py::GcType Board::gc_type{sizeof(Board), nullptr, nullptr, false, 0, &Board::descriptor};
 const py::Descriptor Board::descriptor{"score.Board", nullptr, &Board::gc_type, "score",
-        py::type_id("score", "Board"), py::Kind::Class, 0, py::object_offset_of<Board>};
+        py::type_id("score", "Board"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Board>};
 
 void ticker::trace_fields(py::Tracer& t) const
 {

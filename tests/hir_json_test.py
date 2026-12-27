@@ -32,6 +32,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import shard
+
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = ROOT / "docs" / "design" / "hir-json.md"
 CODEC = ROOT / "compiler" / "ocaml" / "src" / "hirjson"
@@ -163,10 +165,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
+    shard.add_option(ap)
     ap.add_argument("names", nargs="*", help="only the programs whose path holds one of these")
     args = ap.parse_args()
     sources = [s for s in programs() if not args.names or any(n in s for n in args.names)]
-    failures = specification() + refused(str(args.snakehead))
+    sources = args.shard.of(sources)
+    failures = specification() + refused(str(args.snakehead)) if args.shard.k == 1 else []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for found in pool.map(lambda s: check(str(args.snakehead), s), sources):
             failures += found

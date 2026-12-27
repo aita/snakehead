@@ -268,7 +268,8 @@ void Plain::trace_fields(py::Tracer&) const {}
 
 const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void Listed::trace_fields(py::Tracer& t) const
 {

@@ -76,6 +76,14 @@ let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_n
 (* A C++ type that is one name: a type parameter, or a class of the module's own *)
 let bare_name t = t <> "" && String.for_all Syntax.Lexer.is_ident_char t && not (List.mem t [ "bool"; "double"; "float"; "int" ])
 
+(* A type that is a raw pointer for some arguments of a type parameter, which C++ leaves unset where no value is given: a T, or its
+   `T | None` (snakehead::Optional<T>) *)
+let maybe_pointer t =
+  let p = "snakehead::Optional<" in
+  bare_name t
+  || (String.starts_with ~prefix:p t && String.ends_with ~suffix:">" t
+      && bare_name (String.sub t (String.length p) (String.length t - String.length p - 1)))
+
 (* An object in its function's frame (snakehead::stack<T>, SPEC.md 5.1): its storage is a slot
    from its declaration on, whatever the liveness of the locals that point to it. *)
 let is_stack t =
@@ -186,8 +194,8 @@ type reach = Quiet | Steps | Bulk
 
 let quiet_calls = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
-    [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
-      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "not_none"; "not_none_attr_ok";
+    [ "len"; "Octets"; "within"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "holds_value"; "some_of"; "none_of"; "value_of"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "py_lt"; "py_le"; "py_gt"; "py_ge"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_step"; "range_bounds";
       "structs::read_uint"; "structs::read_int"; "structs::read_bool"; "structs::read_float"; "structs::write_int";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "abs64"; "counted"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
@@ -200,8 +208,8 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
    run a key's __hash__ and makes the table anew, is Effects' to say (stmt_makes) *)
 let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
-    [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
-      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "not_none"; "not_none_attr_ok";
+    [ "len"; "Octets"; "within"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_own_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
+      "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "holds_value"; "some_of"; "none_of"; "value_of"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "py_lt"; "py_le"; "py_gt"; "py_ge"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_step";
       "structs::read_bool"; "structs::read_float"; "structs::write_int"; "abs64"; "counted"; "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
@@ -238,10 +246,13 @@ let is_dyn_operation f =
     [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
       "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_there"; "setattr"; "callmethod"; "call"; "index_value"; "str_to_find"; "unpacked"; "lesser"; "greater"; "run" ]
 
+(* list<T>::filled(n, x): what it allocates is said by its operand's mark (mark_bulk), as for xs * n *)
+let filled = "::filled"
+
 let reach_of (g : C.expr) =
   match g with
   | C.Id f when List.mem f dyn_quiet || starts "snakehead::dyn::is_a" f || starts "snakehead::dyn::is_exactly" f || starts "snakehead::dyn::as_a<" f -> Quiet
-  | C.Id f when is_dyn_operation f -> Steps
+  | C.Id f when is_dyn_operation f || starts "snakehead::dyn::attr_as<" f || starts "snakehead::dyn::object_attr<" f -> Steps
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet
@@ -249,7 +260,7 @@ let reach_of (g : C.expr) =
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
                 || starts "snakehead::unset<" f || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
-  | C.Id f when is_access f -> Quiet
+  | C.Id f when is_access f || String.ends_with ~suffix:filled f -> Quiet
   | C.Id f when starts "::snk::" f -> Steps
   | C.Dot (_, m) when List.mem m quiet_methods -> Quiet
   | C.Arrow _ -> Steps
@@ -757,6 +768,7 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
           (* what no value was given yet is null until it has one *)
           | C.Decl (t, v, C.NoInit) when slotted v && pointer t -> C.Decl (t, v, C.Eq (C.Id "nullptr"))
           | C.Decl (t, v, C.NoInit) when slotted v && bare_name t -> C.Decl (t, v, C.Brace [])
+          | C.Decl (t, v, C.NoInit) when slotted v && maybe_pointer t -> C.Decl (t, v, Cnames.unset_value t)
           | C.If (c, a, d) -> C.If (c, sub a, sub d)
           | C.Check (c, s) -> C.Check (c, one scopes s)
           | C.While (c, a) -> C.While (c, loop a)
@@ -810,9 +822,72 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
     Fun.protect ~finally:(fun () -> in_roots := false) (fun () -> go body)
   end
 
+(* SNAKEHEAD_SHADOW_STACK=check: after a statement that no test of the pending exception follows, a test that ends the
+   program where one is pending all the same (snakehead::expect_tested): what may raise was taken for an operation that
+   cannot. A branch taken by such a value starts with it. (A debug build finds one at the next function's entry only.)
+   In a generator's machine the GeneratorExit of close() may be pending by design (expect_tested_but_exit). What a return
+   gives, and the last statement of the function, is tested by the caller. *)
+let tested_checks (body : C.stmt list) : C.stmt list =
+  let rec labels (x : C.stmt) = (match x.st with C.Case _ | C.Switch _ -> true | _ -> false) || List.exists labels (sub_stmts x) in
+  let machine = List.exists labels body in
+  begin
+    let test () = C.s (C.ExprS (C.Call (C.Id (if machine then "snakehead::expect_tested_but_exit" else "snakehead::expect_tested"), [ C.Id "__func__"; C.Id "__LINE__" ]))) in
+    let own f = starts "snakehead::shadow::" f || starts "SNK_" f in
+    let passes (x : C.stmt) = match x.st with   (* what this pass's own statements are, between a call and its test *)
+      | C.ExprS (C.Call (C.Id f, _)) -> own f
+      | C.Decl (_, v, _) -> starts "snk_" v
+      | C.Comment _ | C.Blank -> true
+      | _ -> false in
+    (* (a machine's tests are written out: if (raised()) { ... }, and a raise is a call) *)
+    let rec asks = function
+      | C.Call (C.Id f, _) -> f = "snakehead::raised" || starts "snakehead::raised_is" f || List.mem f [ "snakehead::after_finally"; "snakehead::exit_with" ]
+      | C.Bin (_, a, b) -> asks a || asks b
+      | C.Un (_, a) | C.Lined (_, a) -> asks a
+      | _ -> false in
+    let raises (x : C.stmt) = match x.st with C.ExprS (C.Call (C.Id ("snakehead::raise" | "snakehead::reraise" | "snakehead::tb_here"), _)) -> true | _ -> false in
+    let rec tested = function
+      | { C.st = C.Test _ | C.Check _; _ } :: _ -> true
+      | { C.st = C.If (c, _, _) | C.While (c, _); _ } :: _ when asks c -> true
+      | x :: rest when passes x -> tested rest
+      | _ -> false in
+    let does (x : C.stmt) = List.exists (function C.Id _ | C.Line _ -> false | _ -> true) (own_exprs x) in
+    (* A machine is entered, and goes on after a yield (a case), with what throw() or close() delivers pending: from the
+       next test on. *)
+    let armed = ref (not machine) in
+    let head () = if !armed then [ test () ] else [] in
+    let fails = function x :: _ -> raises x | [] -> false in   (* (a branch where the operation it asks has failed) *)
+    (* [last]: the function ends after these *)
+    let rec go ?(last = false) = function
+      | [] -> []
+      | x :: rest when raises x -> x :: rest
+      | ({ C.st = C.If (c, a, d); _ } as x) :: rest when asks c || fails (List.filter (fun x -> not (passes x)) a) ->
+        armed := true;
+        let d = go ~last d in
+        { x with C.st = C.If (c, a, d) } :: go ~last rest
+      | (x : C.stmt) :: rest ->
+        (match x.st with C.Case _ -> armed := false | C.Test _ | C.Check _ -> armed := true | _ -> ());
+        let ends = last && List.for_all passes rest in
+        let after = if !armed && (match x.st with C.Decl _ | C.ExprS _ -> true | _ -> false) && does x && not (passes x) && not ends && not (tested rest) then [ test () ] else [] in
+        let x = one ~last:ends x in
+        x :: after @ go ~last rest
+    and one ~last (x : C.stmt) =
+      let st = match x.st with
+        | C.If (c, a, d) -> C.If (c, head () @ go ~last a, if d = [] then [] else head () @ go ~last d)
+        | C.While (c, a) -> C.While (c, head () @ go a)
+        | C.For (h, a) -> C.For (h, head () @ go a)
+        | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, head () @ go a)
+        | C.Block a -> C.Block (go a)
+        | C.Switch (e, a) -> C.Switch (e, go a)
+        | C.TryGuard (a, hs, o, fin) -> C.TryGuard (go a, List.map (fun (t, v, h) -> (t, v, go h)) hs, Option.map go o, Option.map go fin)
+        | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (m, t, v, go a, go c, l)
+        | st -> st in
+      { x with C.st } in
+    go ~last:true body
+  end
+
 let rec frame ?context ?always ?owned ?recursive ~allocates ~enter ~params body =
   let out = frame_ ?context ?always ?owned ?recursive ~allocates ~enter ~params body in
-  if Lazy.force checked then quiet_checks out else out
+  if Lazy.force checked then tested_checks (quiet_checks out) else out
 and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
   on_cycle := recursive;
@@ -926,7 +1001,8 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         (* (a member of a union read, by the union's address: a value class's fields are not assigned) *)
         | C.Call (C.Id f, _) when starts "std::get_if<" f -> []
         | C.Call (C.Dot (C.Id v, _), xs) when in_place v -> v :: List.concat_map named xs
-        (* a generator's next, a host's method *)
+        (* a generator's next, a host's method, a loop's next over a value of dynamic code *)
+        | C.Call (C.Dot (_, "next"), xs) -> List.concat_map named xs
         | C.Call (C.Arrow _, xs) -> List.concat_map named xs
         | C.Call (C.Id f, xs) when Hashtbl.mem result_last (bare f) -> last xs
         | C.Call (C.Id f, xs) when Hashtbl.mem writes_args (bare f) -> List.concat_map named xs
@@ -1026,7 +1102,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
          which its declaration would leave unset (what the stack held), and its slot takes the
          local's value at the declaration *)
       let valued (x : C.stmt) = match x.st with
-        | C.Decl (t, name, C.NoInit) when slotted name && bare_name t -> { x with st = C.Decl (t, name, Cnames.unset_value t) }
+        | C.Decl (t, name, C.NoInit) when slotted name && maybe_pointer t -> { x with st = C.Decl (t, name, Cnames.unset_value t) }
         | _ -> x in
       (* A slot whose local is not used again holds an object the program no longer reaches (a
          large structure, for as long as the function runs: a tree that main() built, walked and

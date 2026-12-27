@@ -416,7 +416,7 @@ void learn(Cell* cell, std::uint64_t place)
 void learn(CallCell* cell, const Target* to)
 {
     int at = 0;
-    const auto same = [&](const Target* old) { return old->cls == to->cls && (old->callee == to->callee || old->cls != &fn_class_gctype()); };
+    const auto same = [&](const Target* old) { return old->cls == to->cls && (old->callee == to->callee || (reinterpret_cast<std::uintptr_t>(old->cls) & ~converts) != reinterpret_cast<std::uintptr_t>(&fn_class_gctype())); };
     while (at < ways && cell->target[at]->cls != nullptr && !same(cell->target[at]))
         at++;
     __atomic_store_n(&cell->target[at < ways ? at : 1 + static_cast<int>((reinterpret_cast<std::uintptr_t>(to->cls) ^ reinterpret_cast<std::uintptr_t>(to->callee)) / 64 % (ways - 1))], to, __ATOMIC_RELEASE);
@@ -443,7 +443,8 @@ JH(h_attr)
             const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
             if (e->c == c && e->at >= 0 && e->at % 8 == 0 && e->at / 8 <= 0xffff && (cls >> 48) == 0)
                 learn(cell, cls | static_cast<std::uint64_t>(e->at / 8) << 48);
-            else if (e->c == c && e->i >= 0 && e->i < (c->set_slot < 0 ? 256 : 60) && e->how != 0 && (cls >> 48) == 0)
+            else if (e->c == c && e->i >= 0 && e->i < (c->set_slot < 0 ? 256 : 60) && e->how != 0 && (cls >> 48) == 0
+                     && (op == DOp::GetAttr || e->how != 4 || c->image->types[c->field_types[static_cast<std::size_t>(e->i)]].tag == T_ANY))   // (an object stored is looked at)
                 learn(cell, cls | other_way | static_cast<std::uint64_t>(static_cast<std::uint32_t>(e->i) | (e->how - 1u) << how_shift | (c->set_slot < 0 ? 0 : recorded)) << 48);
             return 0;
         }
@@ -478,7 +479,7 @@ std::uint8_t boxes_of(const Func* f)
     }
     return f->boxes;
 }
-const Target* target_of(const VClass* c, const Func* f, bool box)
+const Target* target_of(const VClass* c, const Func* f, bool box, bool convert)
 {
     if (box)
         (void)boxes_of(f);
@@ -486,7 +487,7 @@ const Target* target_of(const VClass* c, const Func* f, bool box)
     if (c != nullptr && snakehead::load(c->hides))   // (set by another thread since h_fill asked: hides() voids what is here, and no more after)
         return &no_target;
     const auto bytes = [](std::uint32_t n) { return n * static_cast<std::uint32_t>(sizeof(Word)); };
-    return &targets.try_emplace({c, f, f->nregs}, Target{c != nullptr ? &c->gctype : &fn_class_gctype(), f, bytes(f->nregs), bytes(f->nparams), box ? std::uint32_t{M_BOXRET} << 16 : 0}).first->second;
+    return &targets.try_emplace({c, f, f->nregs}, Target{reinterpret_cast<const void*>(reinterpret_cast<std::uintptr_t>(c != nullptr ? &c->gctype : &fn_class_gctype()) | (convert ? converts : 0)), f, bytes(f->nregs), bytes(f->nparams), box ? std::uint32_t{M_BOXRET} << 16 : 0}).first->second;
 }
 
 // PUSHED's: the frame of a call of f from the instruction at ip (its `words` with it), its
@@ -540,10 +541,10 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
     std::uint8_t flags;
     const Func* f = dyn_direct(op, x, n, im, w, e, &skip, &fn_value, &flags);
     cache.asked += cell != nullptr && f != nullptr;
-    if (cell != nullptr && f != nullptr && (flags & ~D_BOX) == D_DIRECT && f->jit_code != nullptr
+    if (cell != nullptr && f != nullptr && (flags & ~(D_BOX | D_CONVERT)) == D_DIRECT && f->jit_code != nullptr
         && (c != nullptr ? !snakehead::load(c->hides) : fn_value && static_cast<FnObj*>(x[0].p)->self_ == nullptr)) {
         // (what DCALL does without a call from now on)
-        const Target* const to = target_of(c, f, (flags & D_BOX) != 0);
+        const Target* const to = target_of(c, f, (flags & D_BOX) != 0, (flags & D_CONVERT) != 0);
         learn(cell, to);
         if (to != &no_target)
             return 1;
@@ -600,6 +601,25 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
         (void)boxes_of(f);
     frames[nframes - 1].jret = box ? boxed : cont;
     return counted(f) && f->jit_code != nullptr ? reinterpret_cast<std::uint64_t>(f->jit_code) : 3;
+}
+// The arguments at base of a call that `to` says are converted, as h_fill does it; 1 with an exception pending
+std::uint64_t h_convert(Word* base, const Target* to)
+{
+    const Func* const f = static_cast<const Func*>(to->callee);
+    const bool method = (reinterpret_cast<std::uintptr_t>(to->cls) & ~converts) != reinterpret_cast<std::uintptr_t>(&fn_class_gctype());
+    for (std::uint32_t i = method ? 1 : 0; i < f->nparams; i++) {
+        const std::uint32_t t = f->ptypes[i] - 1;
+        if (f->image->types[t].any_value())
+            continue;
+        Word v;
+        if (!plain_word(f->image, t, base[i], &v)) {
+            v = dyn_convert(base[i], f->image, t, nullptr, lent_to(f, i));
+            if (raised())
+                return 1;
+        }
+        base[i] = v;
+    }
+    return 0;
 }
 // BOXED's, for a type of box_asked: the word at `at`, which callee returned; 1 with an exception pending (a typed dict that
 // no Any holds)
@@ -2018,6 +2038,7 @@ bool Compiler::run(FnCode* out)
 #endif
             case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;
             case H_boxed: v = reinterpret_cast<std::uint64_t>(&h_boxed); break;
+            case H_convert: v = reinterpret_cast<std::uint64_t>(&h_convert); break;
             default: v = p.v[h.sym];
             }
             v += static_cast<std::uint64_t>(static_cast<std::int64_t>(h.add));

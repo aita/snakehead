@@ -1030,7 +1030,7 @@ inline const py::dyn::ClassTable snk_dyn_timedelta_{&timedelta::descriptor, null
         : py::dyn::to_union<std::variant<double, Int>>(a[6], "float | int"));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<timedelta>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); },
+        py::init_rooted(py::make<timedelta>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); },
         "timedelta.__init__", 0, nullptr, 0, &py::dyn::clone_object<timedelta>};
 inline const bool snk_dyn_timedelta_registered_ = py::dyn::register_class(&snk_dyn_timedelta_);
 
@@ -1223,8 +1223,8 @@ inline const py::dyn::ClassTable snk_dyn_date_{&snk_h_type_date::descriptor, nul
         const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_h_type_date>(), a0_, a1_, a2_))); }, "date.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<snk_h_type_date>};
+        py::init_rooted(py::make<snk_h_type_date>(), a0_, a1_, a2_))); }, "date.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<snk_h_type_date>};
 inline const bool snk_dyn_date_registered_ = py::dyn::register_class(&snk_dyn_date_);
 
 // the names of class tzinfo for dynamic code (snakehead::dyn::ClassTable)
@@ -1315,8 +1315,8 @@ inline const py::dyn::ClassTable snk_dyn_timezone_{&timezone::descriptor, nullpt
         const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<timezone>(), a0_, a1_))); },
-        "timezone.__init__", 0, nullptr, 0, &py::dyn::clone_object<timezone>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<timezone>(), a0_, a1_)));
+        }, "timezone.__init__", 0, nullptr, 0, &py::dyn::clone_object<timezone>};
 inline const bool snk_dyn_timezone_registered_ = py::dyn::register_class(&snk_dyn_timezone_);
 
 // the names of class time for dynamic code (snakehead::dyn::ClassTable)
@@ -1461,8 +1461,8 @@ inline const py::dyn::ClassTable snk_dyn_time_{&snk_h_type_time::descriptor, nul
         const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Int>(0) : py::dyn::to_int(a[5]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_h_type_time>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "time.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<snk_h_type_time>};
+        py::init_rooted(py::make<snk_h_type_time>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        "time.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_h_type_time>};
 inline const bool snk_dyn_time_registered_ = py::dyn::register_class(&snk_dyn_time_);
 
 // the names of class datetime for dynamic code (snakehead::dyn::ClassTable)
@@ -1718,7 +1718,7 @@ inline const py::dyn::ClassTable snk_dyn_datetime_{&datetime::descriptor, nullpt
         const auto a8_ = (py::dyn::missing(a[8]) ? static_cast<Int>(0) : py::dyn::to_int(a[8]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<datetime>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
+        py::init_rooted(py::make<datetime>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
         "datetime.__init__", 0, nullptr, 0, &py::dyn::clone_object<datetime>};
 inline const bool snk_dyn_datetime_registered_ = py::dyn::register_class(&snk_dyn_datetime_);
 

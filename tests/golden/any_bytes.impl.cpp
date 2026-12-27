@@ -264,7 +264,8 @@ void Shape::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 void Sq::trace_fields(py::Tracer& t) const
 {
@@ -274,7 +275,7 @@ void Sq::trace_fields(py::Tracer& t) const
 const py::GcType Sq::gc_type{sizeof(Sq), nullptr, Shape::gc_type.finalize, false, 0,
         &Sq::descriptor};
 const py::Descriptor Sq::descriptor{"Sq", &Shape::descriptor, &Sq::gc_type, "__main__",
-        py::type_id("__main__", "Sq"), py::Kind::Class, 0, py::object_offset_of<Sq>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Sq"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sq>, 1, py::ancestors<Shape>};
 
 }  // namespace snk::any_bytes

@@ -35,44 +35,44 @@ l 180 183
 215 154 thrown = e
 253 157 def bind_(name, names, kinds, given, defaults, args, keywords, module):
 262 158 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-308 161 kwds = {}
-316 162 for part in keywords:
-327 163 for key in part:
-335 164 if key in kwds:
-340 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-351 166 kwds[key] = part[key]
-357 167 values = list(defaults)
-358 168 have = [c == "1" for c in given]
-371 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-394 170 for i, value in zip(positional, args):
-404 171 values[i] = value
-405 172 have[i] = True
-416 173 if "*" in kinds:
-420 174 values[kinds.index("*")] = tuple(args[len(positional):])
-435 175 elif len(args) > len(positional):
-439 176 least = len([i for i in positional if given[i] == "0"]) + 1
-456 177 most = len(positional) + 1
-460 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-478 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-490 180 rest = {}
-503 181 for key in kwds:
-508 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-539 183 if at:
-543 184 if at[0] in positional[:len(args)]:
-553 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-563 186 values[at[0]] = kwds[key]
-567 187 have[at[0]] = True
-575 188 elif "K" in kinds:
-579 189 rest[key] = kwds[key]
-583 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-597 192 if "K" in kinds:
-601 193 values[kinds.index("K")] = rest
-605 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-614 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-652 196 if missing:
-656 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-688 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-707 199 return values
+303 161 kwds = {}
+311 162 for part in keywords:
+320 163 for key in part:
+326 164 if key in kwds:
+331 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+342 166 kwds[key] = part[key]
+348 167 values = list(defaults)
+349 168 have = [c == "1" for c in given]
+360 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+381 170 for i, value in zip(positional, args):
+389 171 values[i] = value
+390 172 have[i] = True
+401 173 if "*" in kinds:
+405 174 values[kinds.index("*")] = tuple(args[len(positional):])
+420 175 elif len(args) > len(positional):
+424 176 least = len([i for i in positional if given[i] == "0"]) + 1
+438 177 most = len(positional) + 1
+442 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+460 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+472 180 rest = {}
+485 181 for key in kwds:
+488 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+517 183 if at:
+521 184 if at[0] in positional[:len(args)]:
+531 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+541 186 values[at[0]] = kwds[key]
+545 187 have[at[0]] = True
+553 188 elif "K" in kinds:
+557 189 rest[key] = kwds[key]
+561 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+575 192 if "K" in kinds:
+579 193 values[kinds.index("K")] = rest
+583 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+592 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+628 196 if missing:
+632 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+664 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+683 199 return values
 file dynamic_generator_kwargs.cppm dynamic_generator_kwargs.py
 30 5 class S:
 54 27 class T(S):
@@ -130,35 +130,35 @@ c 310 341 9 S_h
 383 13 def where(self, **kw):
 384 14 for it in [1, 2, 3]:
 394 15 if all(it == v if not callable(v) else v(it) for v in kw.values()):
-l 397 456
-l 457 465
-468 16 yield it
-c 371 479 13 S_where
-518 19 def s(**kw):
-520 20 yield kw
-c 509 533 19 S_s
-577 23 def c(cls, *a, **kw):
-580 24 yield cls.__name__, a, kw
-c 568 599 23 S_c
-644 28 def g(self, a, *xs, **kw):
-647 29 yield a
-658 30 yield from super().g(a, *xs, x=1, **kw)
-c 635 779 28 T_g
-806 33 def go(o):
-817 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
-f 807 845 33 go
-847 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-f 848 854 38 <lambda>
-f 857 863 38 <lambda>
-866 0 
-877 37 s = S()
-880 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 897
-898 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 903
-904 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-910 39 go(s)
-911 40 go(T())
-913 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
-f 867 933 1 <module>
-937 0 
+l 397 454
+l 455 463
+466 16 yield it
+c 371 477 13 S_where
+516 19 def s(**kw):
+518 20 yield kw
+c 507 531 19 S_s
+575 23 def c(cls, *a, **kw):
+578 24 yield cls.__name__, a, kw
+c 566 597 23 S_c
+642 28 def g(self, a, *xs, **kw):
+645 29 yield a
+656 30 yield from super().g(a, *xs, x=1, **kw)
+c 633 777 28 T_g
+804 33 def go(o):
+815 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
+f 805 843 33 go
+845 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+f 846 852 38 <lambda>
+f 855 861 38 <lambda>
+864 0 
+875 37 s = S()
+878 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 895
+896 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 901
+902 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+908 39 go(s)
+909 40 go(T())
+911 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
+f 865 931 1 <module>
+935 0 

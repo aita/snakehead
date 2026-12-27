@@ -1,0 +1,103 @@
+snakehead-sourcemap 1
+file protocol_generic_forms.cppm protocol_generic_forms.py
+536 39 class Queue:
+558 56 class Link:
+577 70 class Lists:
+588 75 class Colors:
+599 80 class Deep:
+610 87 class Holder:
+626 96 class Maybe:
+641 104 def through(p: Pipe[int]) -> int:
+645 105 p.put(3)
+646 106 p.put(4)
+648 107 return p.get() * 10 + p.size
+f 642 650 104 through
+653 110 def two(p: IntPipe) -> int:
+658 111 return p.get() + p.more()
+f 654 661 110 two
+667 122 def color(s: Source[Color]) -> str:
+672 123 return s.get().name
+f 668 674 122 color
+677 126 def deep(s: Source[Source[int]]) -> int:
+682 127 return s.get().get()
+f 678 685 126 deep
+688 130 def maybe(s: Source[int | None]) -> str:
+692 131 v = s.get()
+694 132 return "none" if v is None else str(v + 1)
+f 689 702 130 maybe
+705 135 def apply(f: Callable[[Source[int]], int], s: Source[int]) -> int:
+710 136 return f(s)
+f 706 713 135 apply
+716 139 def plus(s: Source[int]) -> int:
+721 140 return s.get() + 100
+f 717 723 139 plus
+file protocol_generic_forms.impl.cpp protocol_generic_forms.py
+28 40 def __init__(self) -> None:
+32 41 self.xs: list[int] = []
+33 42 self.size = 0
+f 29 34 40 __init__
+37 44 def get(self) -> int:
+41 45 self.size -= 1
+43 46 return self.xs.pop()
+f 38 45 44 get
+48 48 def put(self, x: int) -> None:
+50 49 self.size += 1
+51 50 self.xs.append(x)
+55 52 def more(self) -> int:
+57 53 return len(self.xs)
+61 57 def __init__(self, v: str, rest: "Link | None" = None) -> None:
+63 58 self.v = v
+64 59 self.rest = rest
+68 61 def value(self) -> str:
+70 62 return self.v
+74 64 def next(self) -> "Node[str] | None":
+78 65 if self.rest is None:
+79 66 return None
+83 67 return self.rest
+f 75 85 64 next
+88 71 def get(self) -> list[int]:
+92 72 return [1, 2]
+f 89 93 71 get
+96 76 def get(self) -> Color:
+98 77 return Color.BLUE
+102 81 def get(self) -> Source[int]:
+106 82 q = Queue()
+107 83 q.put(8)
+108 84 return q
+f 103 109 81 get
+112 88 def __init__(self, s: IntSource) -> None:
+114 89 self.s = s
+115 90 self.t: Source[list[int]] | None = None
+119 92 def both(self) -> int:
+124 93 return self.s.get() + (len(self.t.get()) if self.t is not None else 0)
+f 120 134 92 both
+137 97 def __init__(self, v: int | None) -> None:
+139 98 self.v = v
+143 100 def get(self) -> int | None:
+145 101 return self.v
+149 114 def joined(n: Node[str] | None) -> str:
+154 115 out = ""
+156 116 while n is not None:
+158 117 out += n.value()
+160 118 n = n.next()
+162 119 return out
+f 150 163 114 joined
+166 143 def main() -> None:
+179 144 q = Queue()
+180 145 q.put(1)
+182 146 print(through(q), two(q), q.size)
+187 147 print(joined(Link("a", Link("b", Link("c")))), color(Colors()), deep(Deep()), maybe(Maybe(None)), maybe(Maybe(4)))
+202 148 q.put(5)
+203 149 q.put(6)
+204 150 h = Holder(q)
+207 151 print(h.both())
+209 152 h.t = Lists()
+211 153 print(h.both())
+213 154 q.put(7)
+215 155 print(apply(plus, q))
+218 156 d: dict[str, Source[int]] = {"q": q}
+220 157 q.put(9)
+222 158 print(d["q"].get(), [s.get() for s in d.values()] if q.size else [])
+f 167 242 143 main
+245 161 main()
+f 246 250 1 <module>

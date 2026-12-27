@@ -27,7 +27,7 @@ inline constexpr const char* snk_file_ = "dynamic_percent_huge_width.py";
 inline Int w{};
 inline bool snk_h_set_w{};
 
-template <class T> str shown(Int w, T x, str conv);
+template <class T> SNK_SMALL str shown(Int w, T x, str conv);
 
 template <> inline str shown<Int>(Int w, Int x, str conv)
 {

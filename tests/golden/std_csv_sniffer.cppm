@@ -168,8 +168,8 @@ inline const py::dyn::Method snk_dyn_Out_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1,
         snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Out>()))); }, "Out.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Out>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Out>()))); },
+        "Out.__init__", 0, nullptr, 0, &py::dyn::clone_object<Out>};
 inline const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::std_csv_sniffer

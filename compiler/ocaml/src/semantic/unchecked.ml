@@ -40,7 +40,7 @@ let text op (args : expr list) =
   | "format", _ -> some "formatting it" first
   | ("len" | "int" | "float" | "str" | "repr" | "abs" | "next"), _ -> some (Printf.sprintf "passing it to %s()" head) first
   | "builtin", ("isinstance" | "isinstance_builtin" | "union" | "unbound" | "defined" | "omitted" | "answer" | "peek" | "bound?" | "notimplemented"
-               | "declined" | "typeobj" | "enum_twin" | "module_attribute" | "members" | "float_result") -> None
+               | "declined" | "typeobj" | "enum_twin" | "module_attribute" | "members" | "float_result" | "exact") -> None
   | "builtin", ("type" | "typeis" | "typename") -> some "type() of it" first
   | "builtin", ("getattr" | "setattr" | "hasattr" | "delattr") -> some (name ^ "() of it") first
   | "builtin", ("seq_index" | "slice_bound") -> some "indexing with it" first
@@ -482,7 +482,7 @@ let add_warnings ~reported (p : program) =
                | _ -> ())
            | Call (Builtin { bk = DynTo (t, _); _ }, [ y ], _) -> (
              match y.e with
-             | Call (Builtin { bk = Dyn op; _ }, _, _) when known_result op -> ()
+             | Call (Builtin { bk = Dyn op; _ }, _, _) when known_result op || Hashtbl.mem Whose.checked (!Syntax.Diag.file, x.loc) -> ()
              (* (its result is its argument's type) *)
              | Call (Func { name = "copy" | "deepcopy"; fmod = "copy"; _ }, _, _) -> ()
              | _ ->

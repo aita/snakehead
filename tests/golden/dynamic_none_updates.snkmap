@@ -50,13 +50,13 @@ f 101 110 22 go
 164 10 print(b.xs)
 173 15 b2 = B2(); b2.fill()
 176 16 b2.xs += b2.swap()
-181 17 print(b2.xs)
-183 23 b = B3(); b.fill()
-195 24 print(b.go())
-200 25 c = B3()
-202 26 try: c.xs += c.swap()
-l 203 209
-211 27 except TypeError as e: print(e, c.xs)
-l 210 214
-f 114 215 1 <module>
-219 0 
+183 17 print(b2.xs)
+185 23 b = B3(); b.fill()
+197 24 print(b.go())
+202 25 c = B3()
+204 26 try: c.xs += c.swap()
+l 205 211
+213 27 except TypeError as e: print(e, c.xs)
+l 212 216
+f 114 217 1 <module>
+221 0 

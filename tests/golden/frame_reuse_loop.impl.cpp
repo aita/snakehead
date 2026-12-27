@@ -134,16 +134,16 @@ void plain()
 void fresh()
 {
     SNK_DEF("fresh", 60, void);
-    SNK_ROOTS((py::stack<Peek>) peek_obj, (py::stack<Sub>) sub_obj, (Peek*) p, (Int) i, (Sub*) s);
+    SNK_ROOTS((py::stack<Peek>) peek_obj, (py::stack<Sub>) sub_obj, (Peek*) p, (Sub*) s);
 
     py::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     Peek* p = py::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_CHECK_GC(61);
-    Int i = 0;  SNK_KEEP(i);
+    std::int64_t i = 0;
     while (i < 4) {  SNK_GC_POLL(63);
-        p = py::init(py::make<Peek>(), p, i);  SNK_KEEP(p); SNK_CHECK(64);
+        p = py::init(py::make<Peek>(), p, py::small(i));  SNK_KEEP(p); SNK_CHECK(64);
         py::print(p->k, p->seen);  SNK_CHECK(65);
-        i += 1;  SNK_KEEP(i);
+        i += 1;
     }
             SNK_DROP(p);
     Sub* s = py::init(sub_obj.make(), nullptr, 9);  SNK_KEEP(s); SNK_CHECK_GC(67);
@@ -286,7 +286,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void Peek::trace_fields(py::Tracer& t) const
 {
@@ -312,8 +314,8 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Base::gc_type.finalize, false, 0,
         &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 1, py::ancestors<Base>};
 
 void Even::trace_fields(py::Tracer& t) const
 {

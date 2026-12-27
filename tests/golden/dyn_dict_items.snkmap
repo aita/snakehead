@@ -73,58 +73,58 @@ l 263 266
 f 193 267 53 objects
 270 71 def mixed(n):
 276 72 d, seed, seen = {}, 12345, 0
-314 73 for i in range(n):
-328 74 seed = (seed * 1103515245 + 12345) % 2147483648
+313 73 for i in range(n):
+327 74 seed = (seed * 1103515245 + 12345) % 2147483648
 333 75 r = seed >> 8
-334 76 k = r % 97
+335 76 k = r % 97
 336 77 kind = r // 97 % 7
-344 78 if kind < 3:
-347 79 k = "k" + str(k)
-355 80 elif kind == 3:
-357 81 k = k + 0.0
-361 82 elif kind == 4:
-363 83 k = (k, "t")
-368 84 what = r // 700 % 5
-377 85 if what < 3:
-379 86 d[k] = i
-386 87 elif what == 3:
-389 88 seen += k in d
-396 89 elif k in d:
-400 90 seen += d[k]
-402 91 del d[k]
-411 92 print(len(d), seen, sum(d.values()), list(d.items())[:6])
-422 93 out = []
-423 94 try:
-429 95 for k in d:
-434 96 out.append(k)
-435 97 if len(out) == 3:
-436 98 d["new"] = 1
-l 424 440
-442 100 print(e, len(out))
-l 441 444
-f 271 445 71 mixed
-448 103 def grown():
-455 104 d = {}
-460 105 for i in range(240):
-461 106 d["w" + str(i)] = [i]
-463 107 if i % 3 == 0:
-465 108 d[i] = d["w" + str(i // 2)]
-470 109 total = 0
-471 110 for i in range(0, 240, 3):
-473 111 d[i].append(1)
-477 112 total += len(d["w" + str(i // 2)])
-483 113 print(len(d), total)
-485 114 e = d.copy()
-486 115 d.clear()
-488 116 print(lookup(d, "w1"), len(e), e["w1"])
-495 117 d["w1"] = 1
-496 118 print(d)
-f 449 497 103 grown
-500 0 
-505 7 calls = 0
-507 121 numbers()
-508 122 objects()
-509 123 mixed(20000)
-510 124 grown()
-f 501 511 1 <module>
-515 0 
+337 78 if kind < 3:
+339 79 k = "k" + str(k)
+342 80 elif kind == 3:
+343 81 k = k + 0.0
+344 82 elif kind == 4:
+345 83 k = (k, "t")
+347 84 what = r // 700 % 5
+348 85 if what < 3:
+349 86 d[k] = i
+350 87 elif what == 3:
+352 88 seen += k in d
+359 89 elif k in d:
+363 90 seen += d[k]
+365 91 del d[k]
+373 92 print(len(d), seen, sum(d.values()), list(d.items())[:6])
+386 93 out = []
+387 94 try:
+393 95 for k in d:
+396 96 out.append(k)
+397 97 if len(out) == 3:
+398 98 d["new"] = 1
+l 388 402
+404 100 print(e, len(out))
+l 403 406
+f 271 407 71 mixed
+410 103 def grown():
+417 104 d = {}
+422 105 for i in range(240):
+423 106 d["w" + str(i)] = [i]
+425 107 if i % 3 == 0:
+427 108 d[i] = d["w" + str(i // 2)]
+432 109 total = 0
+433 110 for i in range(0, 240, 3):
+435 111 d[i].append(1)
+439 112 total += len(d["w" + str(i // 2)])
+445 113 print(len(d), total)
+447 114 e = d.copy()
+448 115 d.clear()
+450 116 print(lookup(d, "w1"), len(e), e["w1"])
+457 117 d["w1"] = 1
+458 118 print(d)
+f 411 459 103 grown
+462 0 
+467 7 calls = 0
+469 121 numbers()
+470 122 objects()
+471 123 mixed(20000)
+472 124 grown()
+f 463 473 1 <module>
+477 0 

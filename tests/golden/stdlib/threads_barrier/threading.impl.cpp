@@ -995,7 +995,8 @@ void Lock::trace_fields(py::Tracer& t) const
 const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
         &Lock::descriptor};
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
-        py::type_id("threading", "Lock"), py::Kind::Class, 0, py::object_offset_of<Lock>};
+        py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lock>};
 
 void RLock::trace_fields(py::Tracer& t) const
 {
@@ -1007,7 +1008,8 @@ void RLock::trace_fields(py::Tracer& t) const
 const py::GcType RLock::gc_type{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0,
         &RLock::descriptor};
 const py::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock::gc_type, "threading",
-        py::type_id("threading", "RLock"), py::Kind::Class, 0, py::object_offset_of<RLock>};
+        py::type_id("threading", "RLock"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<RLock>};
 
 void Condition::trace_fields(py::Tracer& t) const
 {
@@ -1019,8 +1021,8 @@ void Condition::trace_fields(py::Tracer& t) const
 const py::GcType Condition::gc_type{sizeof(Condition), &py::trace_object<Condition>, nullptr, false,
         0, &Condition::descriptor};
 const py::Descriptor Condition::descriptor{"threading.Condition", nullptr, &Condition::gc_type,
-        "threading", py::type_id("threading", "Condition"), py::Kind::Class, 0,
-        py::object_offset_of<Condition>};
+        "threading", py::type_id("threading", "Condition"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Condition>};
 
 void BrokenBarrierError::trace_fields(py::Tracer&) const {}
 
@@ -1028,7 +1030,7 @@ const py::GcType BrokenBarrierError::gc_type{sizeof(BrokenBarrierError),
         &py::trace_object<BrokenBarrierError>, nullptr, false, 0, &BrokenBarrierError::descriptor};
 const py::Descriptor BrokenBarrierError::descriptor{"threading.BrokenBarrierError",
         &RuntimeError::descriptor, &BrokenBarrierError::gc_type, "threading",
-        py::type_id("threading", "BrokenBarrierError"), py::Kind::Class, 0,
+        py::type_id("threading", "BrokenBarrierError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<BrokenBarrierError>, 3,
         py::ancestors<BaseException, Exception, RuntimeError>};
 
@@ -1050,8 +1052,8 @@ void Barrier::trace_fields(py::Tracer& t) const
 const py::GcType Barrier::gc_type{sizeof(Barrier), &py::trace_object<Barrier>, nullptr, false, 0,
         &Barrier::descriptor};
 const py::Descriptor Barrier::descriptor{"threading.Barrier", nullptr, &Barrier::gc_type,
-        "threading", py::type_id("threading", "Barrier"), py::Kind::Class, 0,
-        py::object_offset_of<Barrier>};
+        "threading", py::type_id("threading", "Barrier"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Barrier>};
 
 void Thread::trace_fields(py::Tracer& t) const
 {
@@ -1065,6 +1067,7 @@ void Thread::trace_fields(py::Tracer& t) const
 const py::GcType Thread::gc_type{sizeof(Thread), &py::trace_object<Thread>, nullptr, false, 0,
         &Thread::descriptor};
 const py::Descriptor Thread::descriptor{"threading.Thread", nullptr, &Thread::gc_type, "threading",
-        py::type_id("threading", "Thread"), py::Kind::Class, 0, py::object_offset_of<Thread>};
+        py::type_id("threading", "Thread"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Thread>};
 
 }  // namespace snk::threading

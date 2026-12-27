@@ -324,6 +324,9 @@ let width r = if not (is_full r) then Tagged else if within i64_lo i64_hi r then
 (* the small range, -2**62 to 2**62 - 1: a machine integer inside it is encoded by a shift *)
 let in_small r = within small_lo small_hi r
 
+(* the ints that a float holds exactly *)
+let in_double r = within (B.neg (B.pow2 53)) (B.pow2 53) r
+
 (* A selection (min, max, a conditional expression, a read) gives one of its operands back:
    held as a machine integer only if every operand it can give back is. *)
 let selection r hs = if List.for_all (fun h -> h <> Tagged) hs then width r else Tagged
@@ -411,6 +414,7 @@ type def = {
   dkind : dkind;
   drange : range;
   dheld : bool;  (** what it stores is a machine integer *)
+  dplain : bool;  (** it stores a tagged int of the small range, read from a local or from bytes, or one of two: a shift makes it one *)
   ddeps : int list;  (** 2.5's graph: the locals it depends on *)
   dvars : int list;  (** the locals its own expressions read *)
   dopaque : bool;  (** a row of 2.5's table that gives none whatever it reads (an unpacking, a with) *)
@@ -611,7 +615,9 @@ and ev_ st facts (x : expr) : info =
   | Index (l, i) ->
     ignore (ev st facts l);
     ignore (ev st facts i);   (* an index is read as one: no conversion *)
-    by_type ()
+    (match l.ty with
+     | (TBytes | TByteArray) when is_int_ty x.ty -> { range = of_ints B.zero (B.of_int 255); held = Tagged }
+     | _ -> by_type ())
   | ToFloat y ->
     ignore (ev st facts y);
     by_type ()
@@ -703,10 +709,10 @@ and pair_facts st op (a : expr) ia (b : expr) ib =
 
 (* -- statements ---------------------------------------------------------------------- *)
 
-and define ?(opaque = false) st facts (v : var) (s : stmt) kind (r : range) held deps =
+and define ?(opaque = false) ?(plain = false) st facts (v : var) (s : stmt) kind (r : range) held deps =
   if Hashtbl.mem st.locals v.vid then begin
     let fdeps = List.concat_map (fun f -> f.fvars) facts in
-    let d = { dline = s.sloc.line; dtext = st.text s.sloc; dkind = kind; drange = r; dheld = held; ddeps = deps @ fdeps; dvars = deps; dopaque = opaque } in
+    let d = { dline = s.sloc.line; dtext = st.text s.sloc; dkind = kind; drange = r; dheld = held; dplain = plain; ddeps = deps @ fdeps; dvars = deps; dopaque = opaque } in
     Hashtbl.replace st.defs v.vid (d :: Option.value (Hashtbl.find_opt st.defs v.vid) ~default:[])
   end
 
@@ -757,7 +763,8 @@ and walk_stmt_ st facts (s : stmt) : fact list =
   | Assign (v, e) ->
     let i = ev st facts e in
     if not (Hashtbl.mem st.lheld v.vid) then converts st e i;
-    define st facts v s Base i.range (i.held <> Tagged) (locals_in e);
+    let plain = i.held = Tagged && is_full i.range && in_small i.range && (match e.e with Local _ | Index _ | IfExp _ -> true | _ -> false) in
+    define ~plain st facts v s Base i.range (i.held <> Tagged) (locals_in e);
     drop v.vid facts
   | AugLocal (v, op, e) ->
     let ie = ev st facts e in
@@ -992,6 +999,24 @@ let rule3 (ds : def list) : (range, string) result =
         else if not (is_full (wrapping r)) then Error (Printf.sprintf "the sum its counts give may leave %d bits, where an int wraps (--int %d)" (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()))
         else Ok r)
 
+(* 2.6: a local that only goes one way, whatever the number of rounds: every `+=` and `-=` of it moves it up (or every one
+   down), so it is never below (above) what its other definitions give; its other end is what they and the facts in force at
+   each step leave, from a walk where it and the other unsettled locals have no range (`i += 1` under `while i < n`) *)
+let one_way (ds : def list) : range option =
+  let bases, augs = List.partition (fun d -> d.dkind = Base || is_full d.drange) ds in
+  let moves sign d = match d.dkind with
+    | Aug (A.Add, e, _) -> if sign > 0 then bsign e.lo >= 0 else bsign e.hi <= 0
+    | Aug (A.Sub, e, _) -> if sign > 0 then bsign e.hi <= 0 else bsign e.lo >= 0
+    | _ -> false in
+  if bases = [] || List.exists (fun d -> not (is_full d.drange)) bases then None
+  else
+    let b = hull_of bases and h = hull_of ds in
+    let r =
+      if List.for_all (moves 1) augs then make b.lo h.hi
+      else if List.for_all (moves (-1)) augs then make h.lo b.hi
+      else none "" in
+    if is_full r && is_full (wrapping r) then Some r else None
+
 (* Tarjan's strongly connected components, dependencies first *)
 let components (nodes : int list) (succ : int -> int list) : int list list =
   let index = Hashtbl.create 16 and low = Hashtbl.create 16 and on = Hashtbl.create 16 in
@@ -1076,7 +1101,12 @@ let analyse ?(text = fun _ -> "the expression") ?fields ~(params : var list) (bo
               if ds <> [] && List.for_all (fun d -> is_full d.drange) ds then Some (v, hull_of ds, Rounds) else None) !unsettled in
           let settled =
             if settled <> [] then settled
-            else List.filter_map (fun v -> match rule3 (defs_of st v) with Ok r -> Some (v, r, Rule3) | Error _ -> None) !unsettled
+            else List.filter_map (fun v ->
+                let ds = defs_of st v in
+                match (one_way ds, rule3 ds) with
+                | Some a, Ok b -> Some (v, meet a b, Rule3)
+                | Some r, _ | _, Ok r -> Some (v, r, Rule3)
+                | None, Error _ -> None) !unsettled
           in
           if settled = [] then continue := false
           else begin
@@ -1099,15 +1129,17 @@ let analyse ?(text = fun _ -> "the expression") ?fields ~(params : var list) (bo
             let h = hull_of ds in
             if h.lo <> NegInf || h.hi <> PosInf then Hashtbl.replace st.env v { h with why = Some ("`" ^ (Hashtbl.find st.locals v).vname ^ "` has no range") }) !unsettled;
         List.iter finish comp) comps;
-  (* 2.7: a local is held as a machine integer when it has a range and every definition is;
-     clear locals until nothing changes *)
+  (* 2.7: a local is held as a machine integer when it has a range and every definition is, but for plain copies of
+     small tagged ints beside one that is, or in a local of the compiler's own; clear locals until nothing changes *)
   List.iter (fun v -> match Hashtbl.find_opt st.env v with Some r when is_full r -> Hashtbl.replace st.lheld v () | _ -> ()) order;
   let changed = ref true in
   while !changed do
     changed := false;
     run st body;
     List.iter (fun v ->
-        if Hashtbl.mem st.lheld v && List.exists (fun d -> not d.dheld) (defs_of st v) then begin
+        let ds = defs_of st v in
+        if Hashtbl.mem st.lheld v && (List.exists (fun d -> not (d.dheld || d.dplain)) ds
+                                        || not (Names.is_hidden (Hashtbl.find st.locals v).vname || List.exists (fun d -> d.dheld) ds)) then begin
           Hashtbl.remove st.lheld v;
           changed := true
         end) order

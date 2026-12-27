@@ -45,8 +45,8 @@ from oracle import require_oracle
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
-ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators")
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
+ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
@@ -79,8 +79,8 @@ sys.path.insert(0, sys.argv[1])
 importlib.import_module(sys.argv[2])
 """
 NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
-    "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",
-    "functools_cache", "generator_throw_context", "global_narrowed_again", "heapq_raising", "int_big_containers", "int_huge_positions",
+    "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dyn_vars_order_by_path", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",
+    "functools_cache", "generator_made_for_loop", "generator_throw_context", "global_narrowed_again", "heapq_raising", "init_fields_in_branches", "int_big_containers", "int_huge_positions",
     "map_goes_on", "match_or_nested", "match_or_tested", "module_var_augmented_unassigned", "narrow_unions",
     "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
     "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",

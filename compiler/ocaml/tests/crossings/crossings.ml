@@ -113,9 +113,14 @@ let stack : crossing option list ref = ref []
 let name : type a. a Crossing.asked -> string = function
   | Expr _ -> "expr" | Cond _ -> "cond" | Call _ -> "call" | Block _ -> "block" | Stmt _ -> "stmt" | Match _ -> "match" | Fields _ -> "fields"
 
+(* the load of the program that the log is of. A program may be loaded several times (names that become Anys, the
+   types that Flow tries), each with classes of its own, and what is written beside the log is the last load's *)
+let load = ref 0
+
 let hear : type a. fscope -> a Crossing.asked -> (unit -> a) -> a = fun fs asked k ->
   if !Implicit.active then k ()
   else begin
+    if !load <> !Flow.every_load && !stack = [] then (load := !Flow.every_load; log := []);
     let ours = mine (name asked) and asker = match !stack with [] -> None | c :: _ -> c in
     (* a question of the part to itself is no crossing, nor is one between two others *)
     let made = if ours = (Option.is_none asker) then
@@ -214,7 +219,7 @@ let program (m : string) =
 let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
 
 let one source out =
-  log := []; stack := [];
+  log := []; stack := []; load := 0;
   let project = Project.load source in
   Syntax.Int_mode.set (Option.value project.int_size ~default:Syntax.Int_mode.Big);
   let p, result = match Front.load_program ~project source with

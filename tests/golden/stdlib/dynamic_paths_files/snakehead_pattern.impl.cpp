@@ -258,8 +258,8 @@ Piece* _set(str stuff)
         for (; k_range_1.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_1);
             str chunk = chunks.unchecked(k.value());  SNK_KEEP(chunk);
             std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
-            std::int64_t end = (k < py::small(py::len(chunks).value() - 1)
-                    ? Int(py::len(chunk).value() - 1) : py::len(chunk)).value();
+            std::int64_t end = k < py::small(py::len(chunks).value() - 1)
+                    ? py::len(chunk).value() - 1 : py::len(chunk).value();
             if (start < end) {
                 chars = py::own::append(chars, chars_room, chunk.slice(start, end));
                         SNK_KEEP(chars);
@@ -435,8 +435,8 @@ void Piece::trace_fields(py::Tracer& t) const
 const py::GcType Piece::gc_type{sizeof(Piece), &py::trace_object<Piece>, nullptr, false, 0,
         &Piece::descriptor};
 const py::Descriptor Piece::descriptor{"snakehead_pattern.Piece", nullptr, &Piece::gc_type,
-        "snakehead_pattern", py::type_id("snakehead_pattern", "Piece"), py::Kind::Class, 0,
-        py::object_offset_of<Piece>};
+        "snakehead_pattern", py::type_id("snakehead_pattern", "Piece"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Piece>};
 
 void Pattern::trace_fields(py::Tracer& t) const
 {
@@ -448,8 +448,8 @@ void Pattern::trace_fields(py::Tracer& t) const
 const py::GcType Pattern::gc_type{sizeof(Pattern), &py::trace_object<Pattern>, nullptr, false, 0,
         &Pattern::descriptor};
 const py::Descriptor Pattern::descriptor{"snakehead_pattern.Pattern", nullptr, &Pattern::gc_type,
-        "snakehead_pattern", py::type_id("snakehead_pattern", "Pattern"), py::Kind::Class, 0,
-        py::object_offset_of<Pattern>};
+        "snakehead_pattern", py::type_id("snakehead_pattern", "Pattern"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pattern>};
 
 void Segment::trace_fields(py::Tracer& t) const
 {
@@ -461,7 +461,7 @@ void Segment::trace_fields(py::Tracer& t) const
 const py::GcType Segment::gc_type{sizeof(Segment), &py::trace_object<Segment>, nullptr, false, 0,
         &Segment::descriptor};
 const py::Descriptor Segment::descriptor{"snakehead_pattern.Segment", nullptr, &Segment::gc_type,
-        "snakehead_pattern", py::type_id("snakehead_pattern", "Segment"), py::Kind::Class, 0,
-        py::object_offset_of<Segment>};
+        "snakehead_pattern", py::type_id("snakehead_pattern", "Segment"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Segment>};
 
 }  // namespace snk::snakehead_pattern

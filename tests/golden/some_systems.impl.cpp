@@ -200,6 +200,7 @@ void Runner::trace_fields(py::Tracer&) const {}
 
 const py::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0, &Runner::descriptor};
 const py::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
-        py::type_id("__main__", "Runner"), py::Kind::Class, 0, py::object_offset_of<Runner>};
+        py::type_id("__main__", "Runner"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Runner>};
 
 }  // namespace snk::some_systems

@@ -163,9 +163,9 @@ void loop_before_def()
 
     py::Cell<Node*>* n = py::make<py::Cell<Node*>>();
     n->value = py::stored<Node*>(n, py::init(py::make<Node>(), 3));
-            SNK_ROOTS(n, (Int) i, (fn<void()>) clear);
+            SNK_ROOTS(n, (fn<void()>) clear);
     if (n->value != none) {
-        Int i = 0;  SNK_KEEP(i);
+        std::int64_t i = 0;
         while (i < 2) {  SNK_GC_POLL(81);
             SNK_TRY {
                 // L83: print(n.v)
@@ -176,7 +176,7 @@ void loop_before_def()
             } SNK_END_TRY
             fn<void()> clear = clear_closure_3{n};  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(89);
-            i = py::own::add<1>(i, Int(1));  SNK_KEEP(i);
+            i += 1;
         }
     }
 }
@@ -194,10 +194,9 @@ void loop_before_def_subclass()
     py::Cell<Node*>* m = py::make<py::Cell<Node*>>();
     // L94: m: Node | None = Big(4)
     Big* big_1 = py::init(py::make<Big>(), 4);  SNK_CHECK(94);
-    m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(94);
-            SNK_ROOTS(m, (Int) i, (fn<void()>) clear);
+    m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(94);  SNK_ROOTS(m, (fn<void()>) clear);
     if (py::is<Big>(m->value)) {
-        Int i = 0;  SNK_KEEP(i);
+        std::int64_t i = 0;
         while (i < 2) {  SNK_GC_POLL(97);
             SNK_TRY {
                 // L99: print(m.w)
@@ -208,7 +207,7 @@ void loop_before_def_subclass()
             } SNK_END_TRY
             fn<void()> clear = clear_closure_4{m};  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(105);
-            i = py::own::add<1>(i, Int(1));  SNK_KEEP(i);
+            i += 1;
         }
     }
 }
@@ -281,7 +280,7 @@ void handler_loop_before_def()
     SNK_DEF("handler_loop_before_def", 129, void);
 
     py::Cell<AppError*>* e = py::make<py::Cell<AppError*>>();
-            SNK_ROOTS(e, (BigError*) bigerror_1, (Int) i, (BigError*) value_1, (fn<void()>) clear);
+            SNK_ROOTS(e, (BigError*) bigerror_1, (BigError*) value_1, (fn<void()>) clear);
     SNK_TRY {
         // L131: raise BigError(3)
         BigError* bigerror_1 = py::init_rooted(py::make<BigError>(), 3);
@@ -290,7 +289,7 @@ void handler_loop_before_def()
     } SNK_EXCEPT(AppError, e_value) {
         e->value = py::stored<AppError*>(e, e_value);
         if (py::is<BigError>(e->value)) {
-            Int i = 0;  SNK_KEEP(i);
+            std::int64_t i = 0;
             while (i < 2) {  SNK_GC_POLL(135);
                 SNK_TRY {
                     // L137: print(e.w)
@@ -307,7 +306,7 @@ void handler_loop_before_def()
                 } SNK_END_TRY
                 fn<void()> clear = clear_closure_6{e};  SNK_KEEP(clear);
                 clear();  SNK_DROP(clear); SNK_CHECK(143);
-                i = py::own::add<1>(i, Int(1));  SNK_KEEP(i);
+                i += 1;
             }
         }
     } SNK_END_TRY
@@ -345,8 +344,8 @@ void Big::trace_fields(py::Tracer& t) const
 const py::GcType Big::gc_type{sizeof(Big), &py::trace_object<Big>, Node::gc_type.finalize, false, 0,
         &Big::descriptor};
 const py::Descriptor Big::descriptor{"Big", &Node::descriptor, &Big::gc_type, "__main__",
-        py::type_id("__main__", "Big"), py::Kind::Class, 0, py::object_offset_of<Big>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Big"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Big>, 1, py::ancestors<Node>};
 
 void AppError::trace_fields(py::Tracer& t) const
 {
@@ -356,8 +355,9 @@ void AppError::trace_fields(py::Tracer& t) const
 const py::GcType AppError::gc_type{sizeof(AppError), &py::trace_object<AppError>, nullptr, false, 0,
         &AppError::descriptor};
 const py::Descriptor AppError::descriptor{"AppError", &Exception::descriptor, &AppError::gc_type,
-        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class, 0,
-        py::object_offset_of<AppError>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<AppError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void BigError::trace_fields(py::Tracer& t) const
 {
@@ -368,8 +368,9 @@ void BigError::trace_fields(py::Tracer& t) const
 const py::GcType BigError::gc_type{sizeof(BigError), &py::trace_object<BigError>,
         AppError::gc_type.finalize, false, 0, &BigError::descriptor};
 const py::Descriptor BigError::descriptor{"BigError", &AppError::descriptor, &BigError::gc_type,
-        "__main__", py::type_id("__main__", "BigError"), py::Kind::Class, 0,
-        py::object_offset_of<BigError>, 3, py::ancestors<BaseException, Exception, AppError>};
+        "__main__", py::type_id("__main__", "BigError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BigError>, 3,
+        py::ancestors<BaseException, Exception, AppError>};
 
 void clear_closure_0::trace_fields(py::Tracer& t) const
 {

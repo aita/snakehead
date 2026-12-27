@@ -87,7 +87,7 @@ SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_slice_size(std::int64_t given, std::int64_t positions);
 // The raises int.hpp's operations use (exceptions.hpp declares them with the rest of
 // the family; errors.cpp): ZeroDivisionError("division by zero"), E(text) of a kind, and a float
-// result out of range (OverflowError, CPython's errno form: (34, strerror(ERANGE))).
+// result out of range (OverflowError, CPython's errno form, two args: 34, strerror(ERANGE)).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
 // The element reads and stores that say whether they failed (item(), put()): a list's index past either
 // end, read and stored.
@@ -723,6 +723,22 @@ SNAKEHEAD_INLINE void expect_none_left()
     if (raised()) [[unlikely]]
         detail::pending_where_none_may("after a statement that lets none out");
 }
+// After a statement that no test follows, in the code SNAKEHEAD_SHADOW_STACK=check makes (lower/shadow.ml, tested_checks): what
+// the compiler took for an operation that cannot raise left an exception pending.
+namespace detail {
+SNAKEHEAD_COLD void untested(const char* function, int line);
+}
+SNAKEHEAD_INLINE void expect_tested(const char* function, int line)
+{
+    if (raised()) [[unlikely]]
+        detail::untested(function, line);
+}
+SNAKEHEAD_COLD void expect_tested_but_exit_(const char* function, int line);
+SNAKEHEAD_INLINE void expect_tested_but_exit(const char* function, int line)
+{
+    if (raised()) [[unlikely]]
+        expect_tested_but_exit_(function, line);
+}
 // The same in a generator's body, where a GeneratorExit that close() delivered at a yield is
 // pending by design (Effects does not count it): that one stays pending, for close().
 SNAKEHEAD_COLD void expect_only_exit_left_();
@@ -1156,6 +1172,19 @@ template <class Manager, class Body>
 bool with_(const Function* fn, std::int32_t line, Manager* manager, Body&& body)
 {
     return detail::with_at(fn, line, manager, body);
+}
+// `with v:` of a value (a frozen dataclass held by value), a copy of which is entered and left.
+template <class Manager, class Body>
+    requires std::is_class_v<Manager>
+bool with_(Manager manager, Body&& body)
+{
+    return detail::with_at(nullptr, 0, &manager, body);
+}
+template <class Manager, class Body>
+    requires std::is_class_v<Manager>
+bool with_(const Function* fn, std::int32_t line, Manager manager, Body&& body)
+{
+    return detail::with_at(fn, line, &manager, body);
 }
 // `with self.gate:`: a field, whose object is taken once, before the body can store another.
 template <class Manager, class Body>

@@ -328,14 +328,16 @@ void Guard::trace_fields(py::Tracer&) const {}
 
 const py::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0, &Guard::descriptor};
 const py::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
-        py::type_id("__main__", "Guard"), py::Kind::Class, 0, py::object_offset_of<Guard>};
+        py::type_id("__main__", "Guard"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Guard>};
 
 void BadEnter::trace_fields(py::Tracer&) const {}
 
 const py::GcType BadEnter::gc_type{sizeof(BadEnter), nullptr, nullptr, false, 0,
         &BadEnter::descriptor};
 const py::Descriptor BadEnter::descriptor{"BadEnter", nullptr, &BadEnter::gc_type, "__main__",
-        py::type_id("__main__", "BadEnter"), py::Kind::Class, 0, py::object_offset_of<BadEnter>};
+        py::type_id("__main__", "BadEnter"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<BadEnter>};
 
 void gen::trace_fields(py::Tracer& t) const
 {

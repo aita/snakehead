@@ -22,8 +22,7 @@ import copy;
 namespace snk::dynamic_dataclass_attributes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::Iterator, py::Object, py::TypeError, py::dict,
-        py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_dataclass_attributes.py";
 
@@ -211,8 +210,8 @@ void generated(G* o)
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(o, (py::stack<G>) g_obj, (Any) c, (Any) d, (Any) r, (Any) print_arg1,
                     (Any) print_arg2, (Any) print_arg3, (Any) print_arg4, (G*) tcall_value,
-                    (list<Any>) comp, (Any) x, (Any) fields_1, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) snk_u, (const py::Descriptor*) tcall_type);
+                    (list<Any>) comp, (Any) x, (Any) fields_1, (py::dyn::Loop) loop_1, (Any) snk_u,
+                    (const py::Descriptor*) tcall_type);
     py::stack<G> g_obj;  SNK_KEEP(g_obj);
     dynamic_dataclass_attributes::sets(py::box(o));  SNK_CHECK_GC(48);
     Any c = ::snk::copy::copy(py::box(o));  SNK_KEEP(c); SNK_CHECK_GC(49);
@@ -233,16 +232,14 @@ void generated(G* o)
     Any x;  SNK_KEEP(x);
     Any fields_1 = ::snk::_dyn_dataclasses::fields(py::box(o));
             SNK_KEEP(fields_1); SNK_CHECK_GC(53);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {fields_1}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(53);
-        Any tmp_2 = py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(x)
+    py::dyn::Loop loop_1 = py::dyn::loop(fields_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(53);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(53);
+        Any tmp_1 = py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(x)
                 ? py::dyn::as_a<::snk::_dyn_dataclasses::Field>(x)->name
                 : py::dyn::getattr(site_name_1, x);  SNK_CHECK(53);
-        comp.append(tmp_2);  SNK_CHECK(53);
+        comp.append(tmp_1);  SNK_CHECK(53);
     }
-            SNK_KEEP(x); SNK_CHECK(53);
+            SNK_KEEP(x); SNK_CHECK_GC(53);
     Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_GC();
     const py::Descriptor* tcall_type = py::type_of(o);  SNK_KEEP(tcall_type);
     if (tcall_type == &G::descriptor) {
@@ -255,11 +252,11 @@ void generated(G* o)
                 "a class derived from G that this call does not know (calling a type[G] makes the program's classes known where it is checked)"))),
                 53);
     }
-            SNK_DROP(d, fields_1, generator_1, r, comp, print_arg1, print_arg2, print_arg3);
-            SNK_DROP(print_arg4, tcall_type, x, tmp_1);
+            SNK_DROP(d, fields_1, loop_1, r, comp, print_arg1, print_arg2, print_arg3);
+            SNK_DROP(print_arg4, tcall_type, x);
     bool snk_u_1 = o->eq_(tcall_value);  SNK_DROP(tcall_value);
-    bool tmp_3 = py::dyn::eq(c, py::box(o));  SNK_DROP(c, o); SNK_CHECK_GC(53);
-    py::print(snk_u, snk_u_1, tmp_3);  SNK_DROP(snk_u); SNK_CHECK_GC(53);
+    bool tmp_2 = py::dyn::eq(c, py::box(o));  SNK_DROP(c, o); SNK_CHECK_GC(53);
+    py::print(snk_u, snk_u_1, tmp_2);  SNK_DROP(snk_u); SNK_CHECK_GC(53);
 }
 
 // L74: def swap(o):
@@ -279,7 +276,8 @@ Any swap(A* o)
     Any tmp_2 = py::dyn::getattr(site_other_2, py::box(o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("b"))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
-    Any tmp_4 = py::dyn::callmethod(site_get_1, py::box(o), {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
+    Any tmp_4 = py::dyn::is_exactly_plainly<A>(py::box(o)) ? static_cast<A*>(o)->get()
+            : py::dyn::callmethod(site_get_1, py::box(o), {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
     return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, py::box(o)});
 }
 
@@ -451,7 +449,9 @@ void L::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(L, "L", "__main__");
+const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, nullptr, false, 0, &L::descriptor};
+const py::Descriptor L::descriptor{"L", nullptr, &L::gc_type, "__main__",
+        py::type_id("__main__", "L"), py::Kind::Class, 0, py::object_offset_of<L>};
 static const bool L_repr_registered_ =
         py::register_object_repr(&L::descriptor,
         [](Object* o) -> str { return static_cast<L*>(o)->repr_(); });
@@ -485,7 +485,9 @@ void G::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(G, "G", "__main__");
+const py::GcType G::gc_type{sizeof(G), &py::trace_object<G>, nullptr, false, 0, &G::descriptor};
+const py::Descriptor G::descriptor{"G", nullptr, &G::gc_type, "__main__",
+        py::type_id("__main__", "G"), py::Kind::Class, 0, py::object_offset_of<G>};
 static const bool G_repr_registered_ =
         py::register_object_repr(&G::descriptor,
         [](Object* o) -> str { return static_cast<G*>(o)->repr_(); });
@@ -496,14 +498,18 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
 void F::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(F, "F", "__main__");
+const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, nullptr, false, 0, &F::descriptor};
+const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
+        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>};
 static const bool F_repr_registered_ =
         py::register_object_repr(&F::descriptor,
         [](Object* o) -> str { return static_cast<F*>(o)->repr_(); });

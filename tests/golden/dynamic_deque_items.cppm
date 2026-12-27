@@ -19,7 +19,7 @@ import _dyn_collections;
 namespace snk::dynamic_deque_items {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::set, py::str;
 
 }  // namespace snk::dynamic_deque_items
 
@@ -59,23 +59,21 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_get_1{"get"};
-    static inline constinit const py::dyn::Site site_add_1{"add"};
     Q* self = nullptr;
     Any g;
     Int s;
-    Any seen;
     Any n;
     Any m;
     ::snk::_dyn_collections::deque* q = nullptr;
+    set<Int> seen;
     Any _dyn_m_28_12;
     ::snk::_dyn_collections::deque* deque_1 = nullptr;
-    Any tmp_1;
     Int _len_1;
     Any popleft_1;
-    Any tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    bool tmp_4;
+    Any tmp_1;
+    py::dyn::Loop loop_1;
+    Int tmp_2;
+    Int tmp_3;
 
     Q_bfs(Q* self, Any g, Int s);
 
@@ -158,8 +156,8 @@ inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a0_))); }, "Q.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Q>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_))); },
+        "Q.__init__", 0, nullptr, 0, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_deque_items

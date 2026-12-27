@@ -118,7 +118,7 @@ inline const py::dyn::ClassTable snk_dyn_GeneratorContextManager_{
         snk_dyn_GeneratorContextManager_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<GeneratorContextManager>(), a[0], a[1], a[2]))); },
+        py::init_rooted(py::make<GeneratorContextManager>(), a[0], a[1], a[2]))); },
         "GeneratorContextManager.__init__", 0, nullptr, 0,
         &py::dyn::clone_object<GeneratorContextManager>};
 inline const bool snk_dyn_GeneratorContextManager_registered_ =

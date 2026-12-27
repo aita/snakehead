@@ -29,6 +29,7 @@ struct Closable : Object {
     virtual void close() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Closable, stored as a Closable (type erasure): its functions call the
@@ -44,6 +45,8 @@ struct Closable_of final : Closable {
     void close() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -83,6 +86,7 @@ struct Reader : Object {
     virtual str read(Int n) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Reader, stored as a Reader (type erasure): its functions call the object's
@@ -97,6 +101,8 @@ struct Reader_of final : Reader {
     str read(Int n) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -132,6 +138,7 @@ struct Seekable : Object {
     virtual Int tell() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Seekable, stored as a Seekable (type erasure): its functions call the
@@ -149,6 +156,8 @@ struct Seekable_of final : Seekable {
     Int tell() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -197,6 +206,7 @@ struct ReadSeeker : Object {
     virtual Int tell() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to ReadSeeker, stored as a ReadSeeker (type erasure): its functions call the
@@ -216,6 +226,8 @@ struct ReadSeeker_of final : ReadSeeker {
     Int tell() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -277,6 +289,7 @@ struct File : Object {
     virtual void flush() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to File, stored as a File (type erasure): its functions call the object's
@@ -299,6 +312,8 @@ struct File_of final : File {
     void flush() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -396,7 +411,7 @@ inline Closable* c{};
 inline bool snk_h_set_c{};
 
 // L66: def head(f: Reader) -> str:
-template <Reader_protocol Reader_f> str head(Reader_f f)
+template <Reader_protocol Reader_f> SNK_SMALL str head(Reader_f f)
 {
     SNK_DEF("head", 66, str);  SNK_ROOTS(f, (str) read_1);
 
@@ -406,7 +421,7 @@ template <Reader_protocol Reader_f> str head(Reader_f f)
 }
 
 // L70: def twice(f: ReadSeeker) -> str:
-template <ReadSeeker_protocol ReadSeeker_f> str twice(ReadSeeker_f f)
+template <ReadSeeker_protocol ReadSeeker_f> SNK_SMALL str twice(ReadSeeker_f f)
 {
     SNK_DEF("twice", 70, str);
 
@@ -419,7 +434,7 @@ template <ReadSeeker_protocol ReadSeeker_f> str twice(ReadSeeker_f f)
 }
 
 // L77: def same[T: ReadSeeker](f: T) -> T:
-template <class T> T same(T f)
+template <class T> SNK_SMALL T same(T f)
 {
     SNK_DEF("same", 77, T);
 
@@ -428,7 +443,7 @@ template <class T> T same(T f)
 }
 
 // L82: def finish(f: File) -> int:
-template <File_protocol File_f> Int finish(File_f f)
+template <File_protocol File_f> SNK_SMALL Int finish(File_f f)
 {
     SNK_DEF("finish", 82, Int);
 
@@ -438,7 +453,7 @@ template <File_protocol File_f> Int finish(File_f f)
 }
 
 // L88: def shut(c: Closable) -> None:
-template <Closable_protocol Closable_c> void shut(Closable_c c)
+template <Closable_protocol Closable_c> SNK_SMALL void shut(Closable_c c)
 {
     SNK_DEF("shut", 88, void);
 

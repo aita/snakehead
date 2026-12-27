@@ -62,6 +62,7 @@ void C::trace_fields(py::Tracer&) const {}
 
 const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"methlib.C", nullptr, &C::gc_type, "methlib",
-        py::type_id("methlib", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
+        py::type_id("methlib", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>};
 
 }  // namespace snk::methlib

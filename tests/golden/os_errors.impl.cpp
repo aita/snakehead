@@ -222,7 +222,8 @@ const py::GcType DeviceError::gc_type{sizeof(DeviceError), &py::trace_object<Dev
         false, 0, &DeviceError::descriptor};
 const py::Descriptor DeviceError::descriptor{"DeviceError", &OSError::descriptor,
         &DeviceError::gc_type, "__main__", py::type_id("__main__", "DeviceError"), py::Kind::Class,
-        0, py::object_offset_of<DeviceError>, 3, py::ancestors<BaseException, Exception, OSError>};
+        py::DescFlags::identity_eq, py::object_offset_of<DeviceError>, 3,
+        py::ancestors<BaseException, Exception, OSError>};
 
 void NamedError::trace_fields(py::Tracer& t) const
 {
@@ -232,7 +233,8 @@ void NamedError::trace_fields(py::Tracer& t) const
 const py::GcType NamedError::gc_type{sizeof(NamedError), &py::trace_object<NamedError>, nullptr,
         false, 0, &NamedError::descriptor};
 const py::Descriptor NamedError::descriptor{"NamedError", &OSError::descriptor,
-        &NamedError::gc_type, "__main__", py::type_id("__main__", "NamedError"), py::Kind::Class, 0,
-        py::object_offset_of<NamedError>, 3, py::ancestors<BaseException, Exception, OSError>};
+        &NamedError::gc_type, "__main__", py::type_id("__main__", "NamedError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NamedError>, 3,
+        py::ancestors<BaseException, Exception, OSError>};
 
 }  // namespace snk::os_errors

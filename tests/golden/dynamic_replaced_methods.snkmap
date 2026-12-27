@@ -97,140 +97,140 @@ f 27 31 5 __init__
 36 9 return self.n
 40 11 def twice(self):
 48 12 return self.total() + self.total()
-f 41 54 11 twice
-57 29 def __init__(self, fast):
-63 30 if fast:
-65 31 self.run = self.quick
-f 58 72 29 __init__
-75 33 def run(self):
-77 34 return "slow"
-81 36 def quick(self):
-83 37 return "quick"
-87 39 def go(self):
-93 40 return self.run()
-f 88 96 39 go
-99 44 def run(self):
-101 45 return "below"
-105 52 def __init__(self, f):
-109 53 self.step = f
-111 54 self.make = f
-f 106 113 52 __init__
-116 56 def step(self):
-118 57 return 1
-122 60 def make():
-124 61 return 2
-128 63 def both(self):
-136 64 return self.step(), self.make()
-f 129 141 63 both
-144 71 def __init__(self, n):
-148 72 self.size = n
-f 145 149 71 __init__
-152 74 def show(self):
-154 75 return self.size
-158 79 def size(self):
-160 80 return 5
-164 82 def reset(self):
-170 83 self.show = lambda: "shown"
-g 174
-175 83 self.show = lambda: "shown"
-177 84 return self
-f 165 178 82 reset
-181 92 def plain():
-183 93 return 1
-187 96 def named(cls):
-193 97 return cls.__name__
-f 188 196 96 named
-199 99 def __len__(self):
-201 100 return 4
-205 102 def go(self):
-213 103 return self.plain(), self.named(), len(self)
-f 206 219 102 go
-222 117 def total(self):
-224 118 return 1
-228 120 def go(self):
-234 121 return self.total()
-f 229 237 120 go
-240 130 def run(self): return "method"
-246 133 def __init__(self): self.k = 1
-f 247 251 133 __init__
-254 134 def __repr__(self): return "inner"
-260 137 def __init__(self, f): self.run = f
-266 140 def go(self): return self.take()
-f 267 275 140 go
-278 141 def take(self): return "base"
-284 143 def __init__(self): self.take = lambda: "k2"
-g 293
+f 41 58 11 twice
+61 29 def __init__(self, fast):
+67 30 if fast:
+69 31 self.run = self.quick
+f 62 76 29 __init__
+79 33 def run(self):
+81 34 return "slow"
+85 36 def quick(self):
+87 37 return "quick"
+91 39 def go(self):
+97 40 return self.run()
+f 92 102 39 go
+105 44 def run(self):
+107 45 return "below"
+111 52 def __init__(self, f):
+115 53 self.step = f
+117 54 self.make = f
+f 112 119 52 __init__
+122 56 def step(self):
+124 57 return 1
+128 60 def make():
+130 61 return 2
+134 63 def both(self):
+142 64 return self.step(), self.make()
+f 135 149 63 both
+152 71 def __init__(self, n):
+156 72 self.size = n
+f 153 157 71 __init__
+160 74 def show(self):
+162 75 return self.size
+166 79 def size(self):
+168 80 return 5
+172 82 def reset(self):
+178 83 self.show = lambda: "shown"
+g 182
+183 83 self.show = lambda: "shown"
+185 84 return self
+f 173 186 82 reset
+189 92 def plain():
+191 93 return 1
+195 96 def named(cls):
+201 97 return cls.__name__
+f 196 204 96 named
+207 99 def __len__(self):
+209 100 return 4
+213 102 def go(self):
+221 103 return self.plain(), self.named(), len(self)
+f 214 227 102 go
+230 117 def total(self):
+232 118 return 1
+236 120 def go(self):
+242 121 return self.total()
+f 237 247 120 go
+250 130 def run(self): return "method"
+256 133 def __init__(self): self.k = 1
+f 257 261 133 __init__
+264 134 def __repr__(self): return "inner"
+270 137 def __init__(self, f): self.run = f
+276 140 def go(self): return self.take()
+f 277 285 140 go
+288 141 def take(self): return "base"
 294 143 def __init__(self): self.take = lambda: "k2"
-f 285 296 143 __init__
-299 150 def __init__(self, f):
-301 151 self.held = f
-302 152 self.run = self.held
-306 83 self.show = lambda: "shown"
-f 307 311 83 <lambda>
-314 143 def __init__(self): self.take = lambda: "k2"
-f 315 319 143 <lambda>
-321 16 t.total = lambda: v
-f 322 326 16 <lambda>
-329 15 def patch(t, v):
-335 16 t.total = lambda: v
-g 339
-340 16 t.total = lambda: v
-f 330 342 15 patch
-345 112 def put(o, name, v):
-349 113 setattr(o, name, v)
-f 346 351 112 put
-354 135 def other(self): return "other"
-f 355 359 135 other
-362 138 def go(x): return x.run()
-f 363 371 138 go
-373 22 setattr(b, "total", lambda: 1.5)
-f 374 378 22 <lambda>
-380 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-f 381 385 67 <lambda>
-387 107 k.plain = lambda: 11
-f 388 392 107 <lambda>
-394 108 k.named = lambda: 12
-f 395 399 108 <lambda>
-401 145 print(go(A()), go(B()), go(E(lambda: "field")))
-f 402 406 145 <lambda>
-408 155 print(go(Field(lambda: "held")))
-f 409 413 155 <lambda>
-416 0 
-450 19 a, b = Task(3), Task(4)
-470 20 patch(a, 7)
-472 21 print(a.total(), a.twice(), b.total(), b.twice())
-482 22 setattr(b, "total", lambda: 1.5)
-g 487
-488 22 setattr(b, "total", lambda: 1.5)
-491 23 print(b.twice(), Task(5).twice())
-498 24 f = a.total
-502 25 print(f())
-506 48 print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
-559 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-g 562
-563 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-g 575
-576 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-589 87 print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
-609 106 k = Kinds()
-611 107 k.plain = lambda: 11
-g 614
-615 107 k.plain = lambda: 11
-618 108 k.named = lambda: 12
-g 621
-622 108 k.named = lambda: 12
-625 109 print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
-633 124 p = Kept()
-634 125 put(p, "tot" + "als", 2)
-637 126 print(p.go(), p.totals)
-642 134 def __repr__(self): return "inner"
-646 144 class K3(Base): take = str
-652 145 print(go(A()), go(B()), go(E(lambda: "field")))
-g 658
-659 145 print(go(A()), go(B()), go(E(lambda: "field")))
-664 146 print(Base().go(), K2().go(), K3().go())
-674 155 print(go(Field(lambda: "held")))
-g 677
-678 155 print(go(Field(lambda: "held")))
-f 417 689 1 <module>
-693 0 
+g 303
+304 143 def __init__(self): self.take = lambda: "k2"
+f 295 306 143 __init__
+309 150 def __init__(self, f):
+311 151 self.held = f
+312 152 self.run = self.held
+316 83 self.show = lambda: "shown"
+f 317 321 83 <lambda>
+324 143 def __init__(self): self.take = lambda: "k2"
+f 325 329 143 <lambda>
+331 16 t.total = lambda: v
+f 332 336 16 <lambda>
+339 15 def patch(t, v):
+345 16 t.total = lambda: v
+g 349
+350 16 t.total = lambda: v
+f 340 352 15 patch
+355 112 def put(o, name, v):
+359 113 setattr(o, name, v)
+f 356 361 112 put
+364 135 def other(self): return "other"
+f 365 369 135 other
+372 138 def go(x): return x.run()
+f 373 381 138 go
+383 22 setattr(b, "total", lambda: 1.5)
+f 384 388 22 <lambda>
+390 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+f 391 395 67 <lambda>
+397 107 k.plain = lambda: 11
+f 398 402 107 <lambda>
+404 108 k.named = lambda: 12
+f 405 409 108 <lambda>
+411 145 print(go(A()), go(B()), go(E(lambda: "field")))
+f 412 416 145 <lambda>
+418 155 print(go(Field(lambda: "held")))
+f 419 423 155 <lambda>
+426 0 
+460 19 a, b = Task(3), Task(4)
+480 20 patch(a, 7)
+482 21 print(a.total(), a.twice(), b.total(), b.twice())
+500 22 setattr(b, "total", lambda: 1.5)
+g 505
+506 22 setattr(b, "total", lambda: 1.5)
+509 23 print(b.twice(), Task(5).twice())
+520 24 f = a.total
+524 25 print(f())
+528 48 print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
+583 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 586
+587 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 601
+602 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+615 87 print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
+641 106 k = Kinds()
+643 107 k.plain = lambda: 11
+g 646
+647 107 k.plain = lambda: 11
+650 108 k.named = lambda: 12
+g 653
+654 108 k.named = lambda: 12
+657 109 print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
+665 124 p = Kept()
+666 125 put(p, "tot" + "als", 2)
+669 126 print(p.go(), p.totals)
+674 134 def __repr__(self): return "inner"
+678 144 class K3(Base): take = str
+684 145 print(go(A()), go(B()), go(E(lambda: "field")))
+g 690
+691 145 print(go(A()), go(B()), go(E(lambda: "field")))
+696 146 print(Base().go(), K2().go(), K3().go())
+706 155 print(go(Field(lambda: "held")))
+g 709
+710 155 print(go(Field(lambda: "held")))
+f 427 721 1 <module>
+725 0 

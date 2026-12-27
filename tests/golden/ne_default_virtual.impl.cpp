@@ -209,7 +209,10 @@ void Base::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
 void Sub::trace_fields(py::Tracer& t) const
 {
@@ -238,7 +241,10 @@ void AnyBase::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(AnyBase, "AnyBase", "__main__");
+const py::GcType AnyBase::gc_type{sizeof(AnyBase), &py::trace_object<AnyBase>, nullptr, false, 0,
+        &AnyBase::descriptor};
+const py::Descriptor AnyBase::descriptor{"AnyBase", nullptr, &AnyBase::gc_type, "__main__",
+        py::type_id("__main__", "AnyBase"), py::Kind::Class, 0, py::object_offset_of<AnyBase>};
 
 void Typed::trace_fields(py::Tracer& t) const
 {

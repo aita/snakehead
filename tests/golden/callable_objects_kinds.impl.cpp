@@ -462,8 +462,8 @@ void Op::trace_fields(py::Tracer& t) const
 const py::GcType Op::gc_type{sizeof(Op), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
         &Op::descriptor};
 const py::Descriptor Op::descriptor{"Op", &::snk::abc::ABC::descriptor, &Op::gc_type, "__main__",
-        py::type_id("__main__", "Op"), py::Kind::Class, 0, py::object_offset_of<Op>, 1,
-        py::ancestors<::snk::abc::ABC>};
+        py::type_id("__main__", "Op"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Op>, 1, py::ancestors<::snk::abc::ABC>};
 
 void Plus::trace_fields(py::Tracer& t) const
 {
@@ -473,8 +473,8 @@ void Plus::trace_fields(py::Tracer& t) const
 const py::GcType Plus::gc_type{sizeof(Plus), nullptr, Op::gc_type.finalize, false, 0,
         &Plus::descriptor};
 const py::Descriptor Plus::descriptor{"Plus", &Op::descriptor, &Plus::gc_type, "__main__",
-        py::type_id("__main__", "Plus"), py::Kind::Class, 0, py::object_offset_of<Plus>, 2,
-        py::ancestors<::snk::abc::ABC, Op>};
+        py::type_id("__main__", "Plus"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plus>, 2, py::ancestors<::snk::abc::ABC, Op>};
 
 void Times::trace_fields(py::Tracer& t) const
 {
@@ -484,40 +484,43 @@ void Times::trace_fields(py::Tracer& t) const
 const py::GcType Times::gc_type{sizeof(Times), nullptr, Op::gc_type.finalize, false, 0,
         &Times::descriptor};
 const py::Descriptor Times::descriptor{"Times", &Op::descriptor, &Times::gc_type, "__main__",
-        py::type_id("__main__", "Times"), py::Kind::Class, 0, py::object_offset_of<Times>, 2,
-        py::ancestors<::snk::abc::ABC, Op>};
+        py::type_id("__main__", "Times"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Times>, 2, py::ancestors<::snk::abc::ABC, Op>};
 
 void Gen::trace_fields(py::Tracer&) const {}
 
 const py::GcType Gen::gc_type{sizeof(Gen), nullptr, nullptr, false, 0, &Gen::descriptor};
 const py::Descriptor Gen::descriptor{"Gen", nullptr, &Gen::gc_type, "__main__",
-        py::type_id("__main__", "Gen"), py::Kind::Class, 0, py::object_offset_of<Gen>};
+        py::type_id("__main__", "Gen"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Gen>};
 
 void Dbl::trace_fields(py::Tracer&) const {}
 
 const py::GcType Dbl::gc_type{sizeof(Dbl), nullptr, nullptr, false, 0, &Dbl::descriptor};
 const py::Descriptor Dbl::descriptor{"Dbl", nullptr, &Dbl::gc_type, "__main__",
-        py::type_id("__main__", "Dbl"), py::Kind::Class, 0, py::object_offset_of<Dbl>};
+        py::type_id("__main__", "Dbl"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dbl>};
 
 void E1::trace_fields(py::Tracer&) const {}
 
 const py::GcType E1::gc_type{sizeof(E1), &py::trace_object<E1>, nullptr, false, 0, &E1::descriptor};
 const py::Descriptor E1::descriptor{"E1", &Exception::descriptor, &E1::gc_type, "__main__",
-        py::type_id("__main__", "E1"), py::Kind::Class, 0, py::object_offset_of<E1>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "E1"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E1>, 2, py::ancestors<BaseException, Exception>};
 
 void E2::trace_fields(py::Tracer&) const {}
 
 const py::GcType E2::gc_type{sizeof(E2), &py::trace_object<E2>, nullptr, false, 0, &E2::descriptor};
 const py::Descriptor E2::descriptor{"E2", &Exception::descriptor, &E2::gc_type, "__main__",
-        py::type_id("__main__", "E2"), py::Kind::Class, 0, py::object_offset_of<E2>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "E2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E2>, 2, py::ancestors<BaseException, Exception>};
 
 void Prop::trace_fields(py::Tracer&) const {}
 
 const py::GcType Prop::gc_type{sizeof(Prop), nullptr, nullptr, false, 0, &Prop::descriptor};
 const py::Descriptor Prop::descriptor{"Prop", nullptr, &Prop::gc_type, "__main__",
-        py::type_id("__main__", "Prop"), py::Kind::Class, 0, py::object_offset_of<Prop>};
+        py::type_id("__main__", "Prop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Prop>};
 
 void Gen_ZuZucall_Zu::trace_fields(py::Tracer& t) const
 {

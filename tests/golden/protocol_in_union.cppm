@@ -34,6 +34,7 @@ struct Named : Object {
     virtual str name() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -48,6 +49,8 @@ struct Named_of final : Named {
     str name() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -111,7 +114,7 @@ inline bool snk_h_set_p{};
 SNK_SMALL str f(std::variant<Named*, Plain*, Int, std::monostate> x);
 
 // L34: def g(p: Named) -> str:
-template <Named_protocol Named_p> str g(Named_p p)
+template <Named_protocol Named_p> SNK_SMALL str g(Named_p p)
 {
     SNK_DEF("g", 34, str);
 

@@ -125,14 +125,25 @@ void own(Int k, Int rounds)
                 } SNK_END_WITH
             }
                     SNK_PASS();
-            for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
-                py::load_global(threads_opt::OWN).set(
-                        py::own::add<1>(py::own::add<1>(k * 1000,
-                        py::small((i_big_1 % 50).value() * 4)), py::small(j)),
-                        py::own::add<1>(py::load_global(threads_opt::OWN).get(
-                        py::own::add<1>(py::own::add<1>(k * 1000,
-                        py::small((i_big_1 % 50).value() * 4)), py::small(j)), 0) + py::small(j),
-                        Int(1)));
+            // ints within these bounds: the loop in 64 bits; any other: the loop as written
+            if (py::within<53>(k) && py::within<53>(i_big_1)) {
+                std::int64_t k_2 = k.value();
+                std::int64_t i_2 = i_big_1.value();
+                for (std::int64_t j_2 = 0; j_2 < 3; j_2++) {  SNK_GC();
+                    py::load_global(threads_opt::OWN).set(k_2 * 1000 + py::mod64(i_2, 50) * 4 + j_2,
+                            py::own::add<1>(py::load_global(threads_opt::OWN).get(k_2 * 1000 +
+                            py::mod64(i_2, 50) * 4 + j_2, 0) + py::small(j_2), Int(1)));
+                }
+            } else {
+                for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
+                    py::load_global(threads_opt::OWN).set(
+                            py::own::add<1>(py::own::add<1>(k * 1000,
+                            py::small((i_big_1 % 50).value() * 4)), py::small(j)),
+                            py::own::add<1>(py::load_global(threads_opt::OWN).get(
+                            py::own::add<1>(py::own::add<1>(k * 1000,
+                            py::small((i_big_1 % 50).value() * 4)), py::small(j)), 0) +
+                            py::small(j), Int(1)));
+                }
             }
         }
                 SNK_GC();
@@ -158,14 +169,26 @@ void own(Int k, Int rounds)
                     } SNK_END_WITH
                 }
                         SNK_PASS();
-                for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
-                    py::load_global(threads_opt::OWN).set(
-                            py::own::add<1>(py::own::add<1>(k * 1000,
-                            py::small((Int(i) % 50).value() * 4)), py::small(j)),
-                            py::own::add<1>(py::load_global(threads_opt::OWN).get(
-                            py::own::add<1>(py::own::add<1>(k * 1000,
-                            py::small((Int(i) % 50).value() * 4)), py::small(j)), 0) + py::small(j),
-                            Int(1)));
+                // ints within these bounds: the loop in 64 bits; any other: the loop as written
+                if (py::within<53>(k) && py::within<53>(i)) {
+                    std::int64_t k_2 = k.value();
+                    std::int64_t i_2 = i;
+                    for (std::int64_t j_2 = 0; j_2 < 3; j_2++) {  SNK_GC();
+                        py::load_global(threads_opt::OWN).set(k_2 * 1000 + py::mod64(i_2, 50) * 4 +
+                                j_2,
+                                py::own::add<1>(py::load_global(threads_opt::OWN).get(k_2 * 1000 +
+                                py::mod64(i_2, 50) * 4 + j_2, 0) + py::small(j_2), Int(1)));
+                    }
+                } else {
+                    for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
+                        py::load_global(threads_opt::OWN).set(
+                                py::own::add<1>(py::own::add<1>(k * 1000,
+                                py::small((Int(i) % 50).value() * 4)), py::small(j)),
+                                py::own::add<1>(py::load_global(threads_opt::OWN).get(
+                                py::own::add<1>(py::own::add<1>(k * 1000,
+                                py::small((Int(i) % 50).value() * 4)), py::small(j)), 0) +
+                                py::small(j), Int(1)));
+                    }
                 }
             }
         }
@@ -267,7 +290,7 @@ void main()
             (Int) snk_u_3, (Int) snk_u_4);
 
     Counter* c = py::init_rooted(py::make<Counter>());  SNK_KEEP(c); SNK_CHECK_GC(58);
-    list<Int> out_ = list<Int>{0} * 4;  SNK_KEEP(out_); SNK_GC();
+    list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu60_14 = 0; ZuZu60_14 < 4; ) {  SNK_GC_POLL(60);
         const std::int64_t ZuZu60_14_end_1 = py::range_block_end(ZuZu60_14, 4, 1);

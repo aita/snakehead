@@ -18,6 +18,7 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <charconv>
 #include <cctype>
 #include <cerrno>
 #include <climits>
@@ -280,6 +281,21 @@ void detail::pending_where_none_may(const char* where)
     char text[200];
     detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending ", where, ": a test after the operation that raised it is missing");
     fatal(Fatal::host_contract, text);
+}
+
+void detail::untested(const char* function, int line)
+{
+    char text[300], number[16];
+    *std::to_chars(number, number + sizeof number - 1, line).ptr = '\0';
+    detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending at line ", number, " of the generated ", function,
+                    ": a test after the operation that raised it is missing");
+    fatal(Fatal::host_contract, text);
+}
+
+void expect_tested_but_exit_(const char* function, int line)
+{
+    if (!raised_is<GeneratorExit>())
+        detail::untested(function, line);
 }
 
 void restart()
@@ -915,7 +931,6 @@ Any os_error_attribute(const BaseException* e, int which)
     return e->os_error_ == nullptr ? Any() : detail::ListSlot<Any>::get(os_error_values(e)->items[static_cast<std::size_t>(which)]);
 }
 
-namespace {
 // The bits of an OSError's own attributes that are there: a file name of None that was set is one, as in CPython
 unsigned os_error_there(const BaseException* e)
 {
@@ -925,6 +940,8 @@ unsigned os_error_there(const BaseException* e)
         return static_cast<unsigned>(os_error_attribute(e, 5).int_value().value());
     return 3U | (os_error_attribute(e, 2).is_none() ? 0U : 4U) | (os_error_attribute(e, 3).is_none() ? 0U : 8U);
 }
+
+namespace {
 }  // namespace
 
 void set_own_value(BaseException* e, int which, const Any& v)
@@ -939,6 +956,33 @@ void set_own_value(BaseException* e, int which, const Any& v)
     }
     store(e->os_error_, stored(e, static_cast<Object*>(own.object())));
 }
+
+void exception_set_value(BaseException* e, const Int& which, const Any& v)
+{
+    link_argument_texts();
+    if (which.value() >= 0)
+        return set_own_value(e, static_cast<int>(which.value()), v);
+    // (a StopIteration's value and a SystemExit's code are of the args it was made with)
+    if (e->os_error_ == nullptr) {
+        const std::size_t n = args_size(e);
+        if (is_instance(e, &StopIteration::descriptor) || (n < 2 && is_instance(e, &SystemExit::descriptor)))
+            set_own_value(e, 0, exception_value(e));
+        else if (is_instance(e, &SystemExit::descriptor))
+            set_own_value(e, 0, Any::of_object(&tuple_type, e->args_));
+    }
+    e->key_text_ = nullptr;
+    store(e->args_, stored(e, static_cast<Object*>(v.object())));
+}
+
+void exception_set_cause(BaseException* e, BaseException* c)
+{
+    store(e->cause, stored(e, c));
+    e->suppress_context = true;
+}
+
+void exception_set_context(BaseException* e, BaseException* c) { store(e->context, stored(e, c)); }
+
+void exception_set_suppress_context(BaseException* e, bool v) { e->suppress_context = v; }
 
 namespace {
 // raise TypeError: an errno or a strerror of a type that typeshed's does not allow
@@ -1619,16 +1663,26 @@ void detail::request_refused(std::uint64_t cpython_bytes)
 void raise_float_range()
 {
     // the C library's text, as CPython's PyErr_SetFromErrno takes it ("Numerical result out of
-    // range" on glibc, "Result too large" on Windows)
+    // range" on glibc, "Result too large" on Windows and macOS), and its number, but on WebAssembly Linux's, as
+    // every errno of the program there (stdlib/errno.py), not the C library's own (68)
+#if defined(__EMSCRIPTEN__)
+    constexpr int number = 34;
+#else
+    constexpr int number = ERANGE;
+#endif
 #if defined(_WIN32)
     char why[96];
     strerror_s(why, sizeof why, ERANGE);
 #else
     const char* why = std::strerror(ERANGE);
 #endif
-    char text[128];
-    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
-    raise_kind(FaultKind::OverflowError, text, n);
+    link_argument_texts();
+    OverflowError* const e = make<OverflowError>();
+    tuple_of<Any> args;
+    args.append(box(Int(number)));
+    args.append(box(str(std::string_view(why))));
+    e->args_ = stored(e, static_cast<Object*>(args.object()));
+    raise(e);
 }
 
 // -- the native stack and the recursion limit (SPEC.md 4.3) ----------------------------------

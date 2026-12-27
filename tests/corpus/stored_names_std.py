@@ -6,7 +6,6 @@ import datetime
 import decimal
 import io
 import json
-import pathlib
 import random
 from collections import Counter, OrderedDict, defaultdict
 from fractions import Fraction
@@ -36,10 +35,6 @@ class T(datetime.timedelta):
 
 
 class D(decimal.Decimal):
-    pass
-
-
-class Pa(pathlib.PurePosixPath):
     pass
 
 
@@ -92,7 +87,7 @@ store([r2, p], "_ind" + "ex", 7)
 print(r2._index, p._index, r2.random(), r2.sample([1, 2, 3, 4], 2))
 setattr(r, "_st" + "ate", 8)
 print(r._state, r.random())
-print(S("text").read(), B(b"ab").read(), T(3).days, T(1) + T(2), D("1.5") + 1, Pa("a/b").name)
+print(S("text").read(), B(b"ab").read(), T(3).days, T(1) + T(2), D("1.5") + 1)
 print(hasattr(r2, "_sta" + "te"), getattr(r2, "_in" + "dex"), hasattr(r, "_ran" + "dbelow"))
 h = H()
 h.feed("<b>x</b>")
@@ -123,8 +118,7 @@ go([d2, Mine(), d2], 9)
 print(d2.random(), d2._index)
 setattr(d2, "_st" + "ate", 5)
 print(d2._state, d2.random())
-for k, v in vars(d2).items():
-    print(k)
+# (vars(d2) is refused by now: tests/expect/dynamic/vars_set_later.py)
 r3 = random.Random(3)
 for k, v in vars(r3).items():
     print(k)

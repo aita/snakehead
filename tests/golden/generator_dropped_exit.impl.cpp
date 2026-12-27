@@ -257,7 +257,8 @@ void Scope::trace_fields(py::Tracer&) const {}
 
 const py::GcType Scope::gc_type{sizeof(Scope), nullptr, nullptr, false, 0, &Scope::descriptor};
 const py::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type, "__main__",
-        py::type_id("__main__", "Scope"), py::Kind::Class, 0, py::object_offset_of<Scope>};
+        py::type_id("__main__", "Scope"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Scope>};
 
 void scoped::trace_fields(py::Tracer& t) const
 {

@@ -797,10 +797,7 @@ void equal()
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_7;
             SNK_KEEP(memoryview_obj_7);
     // L86: a = bytearray(range(250, 256)) + bytearray(10)
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 250; elt < 256; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(250, 256, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray tmp_1 = bytearray::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(86);
     bytearray tmp_2 = bytearray::of_count(10);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
     bytearray a = tmp_1 + tmp_2;  SNK_KEEP(a); SNK_DROP(tmp_1, tmp_2); SNK_GC();
@@ -925,10 +922,7 @@ void main()
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_2;
             SNK_KEEP(memoryview_obj_2);
     // L97: a = bytearray(range(1, 17))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 1; elt < 17; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(1, 17, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray a = bytearray::of_ints(comp);  SNK_KEEP(a); SNK_DROP(comp); SNK_CHECK_GC(97);
     // L98: kinds(memoryview(a))
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
@@ -938,10 +932,7 @@ void main()
             SNK_KEEP(memoryview_1); SNK_CHECK_GC(98);
     memoryview_cast::kinds(memoryview_1);  SNK_DROP(memoryview_1); SNK_CHECK(98);
     // L99: kinds(memoryview(bytes(range(240, 256))))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t elt_2 = 240; elt_2 < 256; elt_2++) {  SNK_GC();
-        comp_2.append(py::small(elt_2));
-    }
+    list<Int> comp_2 = py::range_list(240, 256, 1);  SNK_KEEP(comp_2); SNK_GC();
     bytes tmp_1 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2); SNK_CHECK_GC(99);
     ::snk::snakehead_memoryview::memoryview* memoryview_2 =
             py::init_rooted(memoryview_obj_1.make(),

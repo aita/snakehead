@@ -62,6 +62,7 @@ PUSH = "push"                    # at once, on every push to a release branch: u
 SAMPLE = "sample"                # with it: of the other toolchains and variants the programs that changed, and a part in turn
 NIGHT = "night"                  # every night on which the branch moved: what often fails, or takes little
 TURN = ("night-1", "night-2", "night-3")   # one of these a night, beside NIGHT: about as long as each other
+WEEK = "week"                    # with the full set alone, on Sundays, and for a release: what never found a fault that no other job did
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
 AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
@@ -76,10 +77,11 @@ class Tools:
     names: tuple[str, ...]
 
 
-FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
+FRONT = Tools(LINUX, ("llvm", "pip", "cpython-lib"))   # (cpython-lib: the files of CPython's own tests, kept in the CI's cache)
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
-DEBUG = Tools(LINUX, ("llvm", "gdb", "libs"))       # (libs: the system's zlib, sqlite3..., which native_test takes)
+DEBUG = Tools(LINUX, ("llvm", "gdb", "libs", "typing-suite"))   # (libs: the system's zlib, sqlite3..., which native_test takes)
+SUITES = Tools(LINUX, ("llvm", "typing-suite", "pypy-suite"))     # (outside suites, fetched at a fixed commit and kept in the CI's cache)
 SHIP = Tools(LINUX, ("llvm", "squashfs", "libs"))
 DOCS = Tools(LINUX, ("docs",))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
@@ -139,7 +141,7 @@ JOBS = [
     Job("front-end", PUSH, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -150,15 +152,19 @@ JOBS = [
     ]),
     Job("front-end-slow", NIGHT, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
-        py("tests/hir_json_test.py"),
+        py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/marker_test.py"),
+        py("tests/flow_test.py"),
+        py("tests/flow_random_test.py", "--count", "60"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
+        py("tests/whose_random_test.py", "--seeds", "0:100"),
+        py("tests/class_proof_random_test.py", "--seeds", "0:200"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
-        py("tests/escape_forms_test.py", "--programs"),
+        py("tests/escape_forms_test.py", "--programs", "--jobs", "1", sharded=True),
         py("tests/cpython_lib_test.py", "--listed"),
-    ]),
+    ], 2),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
@@ -198,7 +204,12 @@ JOBS = [
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
         py("tests/border_test.py"), py("tests/border_test.py", "--stress"),
+        # (a push does not fail for github.com's sake: run() says that it was skipped, and by night a failed fetch fails)
+        py("tests/typing_suite.py", "--skip-unfetched"),
     ]),
+    # what others wrote to test a type checker and a Python, held against what each test gave before (tests/ratchet.py)
+    Job("suites", NIGHT, SUITES, [py("tests/typing_suite.py"), py("tests/pypy_apptests.py")]),
+    Job("suites-cpp", TURN[2], SUITES, [py("tests/pypy_apptests.py", "--engine", "cpp")]),
     # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
     Job("ship-linux", NIGHT, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
     # the documentation as Sphinx builds it: links, anchors, tables of contents
@@ -221,6 +232,7 @@ JOBS = [
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
         # the program's tests on the VM, and against its compiled C++
         py("tests/test_command_test.py"),
+        py("tests/pytested_test.py"),
     ]),
     Job("ffi-linux", PUSH, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
@@ -253,10 +265,10 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--store-entry", "--assert-ranges", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--assert-ranges", sharded=True),
     ], 2),
-    corpus("clang-assert-wrapping", TURN[0], LLVM, "--cc", "clang", "--assert-wrapping"),
+    corpus("clang-assert-wrapping", WEEK, LLVM, "--cc", "clang", "--assert-wrapping"),
     # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
     # and the VM's below run it rewritten
-    corpus("clang-no-opt", TURN[1], LLVM, "--cc", "clang", "--no-opt", machines=3),
+    corpus("clang-no-opt", WEEK, LLVM, "--cc", "clang", "--no-opt", machines=3),
     # (the VM's JIT: every function compiled at its first call, and in the other job none)
     Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
                                   py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1")]),
@@ -269,7 +281,7 @@ JOBS = [
     corpus("clang-stress", TURN[0], LLVM, "--cc", "clang", "--stress", machines=4),
     # every program as one that imports threading: a store into a shared object that does not publish is fatal
     corpus("clang-all-threads", TURN[1], LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),
-    corpus("clang-one-thread", TURN[2], LLVM, "--cc", "clang", "--all-threads", "--one-thread", machines=2),
+    corpus("clang-one-thread", WEEK, LLVM, "--cc", "clang", "--all-threads", "--one-thread", machines=2),
     corpus("clang-share-at-call", TURN[2], LLVM, "--cc", "clang", "--all-threads", "--share-at-call", "--stress", machines=4),
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
     Job("threads-clang", TURN[1], FFI, [
@@ -283,7 +295,7 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
     ]),
-    Job("threads-clang-builds", TURN[2], FFI, [
+    Job("threads-clang-builds", TURN[1], FFI, [
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
@@ -304,6 +316,8 @@ JOBS = [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/generic_optional_random_test.py", "--seeds", "0:20", "--vm"),
+        py("tests/generic_optional_random_test.py", "--seeds", "0:6", "--stress"),
         py("tests/escape_forms_test.py", "--build"),
     ]),
     Job("random-gcc", NIGHT, GCC, [
@@ -330,6 +344,7 @@ JOBS = [
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
         py("tests/io_test.py", "--cc", "msvc", "--no-vm"),
+        py("tests/hash_seed_test.py", "--cc", "msvc", "--no-vm"),
         # (shvm with the image's clang++, which finds MSVC's libraries; of vm_test the REPL alone)
         py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
         py("tests/vm_test.py", "--repl"),
@@ -341,7 +356,7 @@ JOBS = [
     ]),
     expect("msvc", TURN[1], MSVC, "--cc", "msvc"),
     corpus("msvc", TURN[1], MSVC, "--cc", "msvc", machines=4),
-    corpus("msvc-modules", NIGHT, MSVC, "--cc", "msvc", "--modules", machines=4),
+    corpus("msvc-modules", TURN[2], MSVC, "--cc", "msvc", "--modules", machines=4),
     # (the release profile alone: corpus-msvc runs these programs in the dev profile, as all others. Link-time code
     # generation of the runtime in each: an hour on one machine)
     Job("threads-msvc", TURN[0], MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
@@ -369,13 +384,13 @@ JOBS = [
     # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
     Job("boards", BY_HAND, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
-assert len({j.name for j in JOBS}) == len(JOBS) and {j.set for j in JOBS} == {PUSH, SAMPLE, NIGHT, *TURN, BY_HAND}
+assert len({j.name for j in JOBS}) == len(JOBS) and {j.set for j in JOBS} == {PUSH, SAMPLE, NIGHT, *TURN, WEEK, BY_HAND}
 
 
 # -- the matrix --------------------------------------------------------------------------------
 
 SETS: dict[str, tuple[str, ...]] = {
-    PUSH: (PUSH, SAMPLE), "fast": (PUSH, SAMPLE), **{t: (NIGHT, t) for t in TURN}, FULL: (PUSH, NIGHT, *TURN), RELEASE: (PUSH, NIGHT, *TURN)}   # (what SAMPLE has is in the others whole)
+    PUSH: (PUSH, SAMPLE), "fast": (PUSH, SAMPLE), **{t: (NIGHT, t) for t in TURN}, FULL: (PUSH, NIGHT, *TURN, WEEK), RELEASE: (PUSH, NIGHT, *TURN, WEEK)}   # (what SAMPLE has is in the others whole)
 
 
 def select(words: str) -> tuple[list[Job], int]:
@@ -447,7 +462,7 @@ def matrix() -> int:
 # has a key without the compiler and the programs, and leaves an artifact of that key with the keys of its programs (corpus_test
 # --record): so a compiler that generates the same C++ for a program carries that program's result.
 
-CARRYING = (RELEASE, PUSH)       # (never a night, nor `full`: what a carried result hides is found there)
+CARRYING = (RELEASE, PUSH, *TURN)   # (never `full`, on Sundays: what a carried result hides is found there)
 STEADY = 20                      # a key that has failed too, a fault that shows by chance, is carried after so many passes in a row
 KEPT_DAYS = 14
 # what a job does not see, unless it is among the jobs named: any other file is in every key, a new one as well
@@ -464,7 +479,7 @@ UNSEEN = (
 UNSEEN_BY_PROGRAMS = re.compile(
     r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
-FETCHES = ("programs-clang", "build-msvc", "ship-linux")   # (from the network: never carried)
+FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp")   # (from the network: never carried)
 
 
 @cache
@@ -751,6 +766,8 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool)
             sys.stdout.buffer.flush()
             if in_actions and r.returncode == 0:
                 print("::endgroup::", flush=True)
+                for line in re.findall(r"^.*\bSKIPPED, .*$", r.stdout.decode("utf-8", "replace"), re.MULTILINE):
+                    print(f"::warning title={job.name}::{line.strip()}", flush=True)
         return title, r.returncode, took
 
     said: dict[str, str] = {}     # (what a command that failed printed)

@@ -310,24 +310,28 @@ void Plain::trace_fields(py::Tracer&) const {}
 
 const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void One::trace_fields(py::Tracer&) const {}
 
 const py::GcType One::gc_type{sizeof(One), nullptr, nullptr, false, 0, &One::descriptor};
 const py::Descriptor One::descriptor{"One", nullptr, &One::gc_type, "__main__",
-        py::type_id("__main__", "One"), py::Kind::Class, 0, py::object_offset_of<One>};
+        py::type_id("__main__", "One"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<One>};
 
 void Logged::trace_fields(py::Tracer&) const {}
 
 const py::GcType Logged::gc_type{sizeof(Logged), nullptr, nullptr, false, 0, &Logged::descriptor};
 const py::Descriptor Logged::descriptor{"Logged", nullptr, &Logged::gc_type, "__main__",
-        py::type_id("__main__", "Logged"), py::Kind::Class, 0, py::object_offset_of<Logged>};
+        py::type_id("__main__", "Logged"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Logged>};
 
 void Typed::trace_fields(py::Tracer&) const {}
 
 const py::GcType Typed::gc_type{sizeof(Typed), nullptr, nullptr, false, 0, &Typed::descriptor};
 const py::Descriptor Typed::descriptor{"Typed", nullptr, &Typed::gc_type, "__main__",
-        py::type_id("__main__", "Typed"), py::Kind::Class, 0, py::object_offset_of<Typed>};
+        py::type_id("__main__", "Typed"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Typed>};
 
 }  // namespace snk::decorators_exit

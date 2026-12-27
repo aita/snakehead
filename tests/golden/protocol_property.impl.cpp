@@ -343,8 +343,8 @@ void Dog::trace_fields(py::Tracer& t) const
 const py::GcType Dog::gc_type{sizeof(Dog), &py::trace_object<Dog>, Animal::gc_type.finalize, false,
         0, &Dog::descriptor};
 const py::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc_type, "__main__",
-        py::type_id("__main__", "Dog"), py::Kind::Class, 0, py::object_offset_of<Dog>, 1,
-        py::ancestors<Animal>};
+        py::type_id("__main__", "Dog"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dog>, 1, py::ancestors<Animal>};
 
 void Field::trace_fields(py::Tracer& t) const
 {
@@ -370,8 +370,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Property::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Property::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Property>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Property>};
 
 void Data::trace_fields(py::Tracer& t) const
 {
@@ -380,7 +380,10 @@ void Data::trace_fields(py::Tracer& t) const
     py::trace(t, this->pet);
 }
 
-SNK_CLASS_TABLES(Data, "Data", "__main__");
+const py::GcType Data::gc_type{sizeof(Data), &py::trace_object<Data>, nullptr, false, 0,
+        &Data::descriptor};
+const py::Descriptor Data::descriptor{"Data", nullptr, &Data::gc_type, "__main__",
+        py::type_id("__main__", "Data"), py::Kind::Class, 0, py::object_offset_of<Data>};
 
 void Kennel::trace_fields(py::Tracer& t) const
 {
@@ -393,7 +396,8 @@ void House::trace_fields(py::Tracer&) const {}
 
 const py::GcType House::gc_type{sizeof(House), nullptr, nullptr, false, 0, &House::descriptor};
 const py::Descriptor House::descriptor{"House", nullptr, &House::gc_type, "__main__",
-        py::type_id("__main__", "House"), py::Kind::Class, 0, py::object_offset_of<House>};
+        py::type_id("__main__", "House"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<House>};
 
 void Cat::trace_fields(py::Tracer& t) const
 {

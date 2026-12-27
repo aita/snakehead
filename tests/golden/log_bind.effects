@@ -37,7 +37,7 @@ Json: may raise IndexError, KeyError; may allocate: line 263 calls _planned, whi
 _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -68,8 +68,8 @@ evaluated: noraise; may allocate: line 41 writes a log record, which allocates a
 numbers: noraise; may allocate: line 50 is a generator, whose call allocates its frame
 places: noraise; may allocate: line 57 makes a function value, which allocates
 tested: noraise; may allocate: line 72 converts log values into a dict, which allocates
-main: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 79 allocates a dict
-$init: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 5 calls $init, which allocates a list (line 185)
-$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 5 calls $init, which calls $init, which allocates a list (line 185)
+main: may raise IndexError, KeyError, RuntimeError, ValueError; may allocate: line 79 allocates a dict
+$init: may raise IndexError, KeyError, RuntimeError, ValueError; may allocate: line 5 calls $init, which allocates a list (line 185)
+$start: may raise IndexError, KeyError, RuntimeError, ValueError; may allocate: line 5 calls $init, which calls $init, which allocates a list (line 185)
 inner (line 57): noraise; may allocate: line 58 writes a log record, which allocates and may run a sink
 lambda (line 61): noraise; may allocate: line 61 writes a log record, which allocates and may run a sink

@@ -20,7 +20,7 @@ import _dyn_collections;
 namespace snk::dynamic_deque_items {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::set, py::str;
 
 Q_bfs::Q_bfs(Q* self, Any g, Int s) : self(self), g(g), s(s) {}
 
@@ -35,7 +35,6 @@ bool Q_bfs::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        seen = py::dyn::unbound();
         n = py::dyn::unbound();
         m = py::dyn::unbound();
         // L24: q = deque([s]); seen = {s}
@@ -47,13 +46,7 @@ bool Q_bfs::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         q = deque_1;
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(s)});  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 24);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        seen = tmp_1;
+        seen = set<Int>{s};
         // L25: while q:
         //          n = q.popleft()
         //          yield n
@@ -73,18 +66,16 @@ bool Q_bfs::snk_h_step(Any& out)
         case 1:;  SNK_LEAVE_CHECK(27);
             // L28: for m in g.get(n, []):
             //          if m not in seen: seen.add(m); q.append(m)
-            tmp_2 = py::dyn::callmethod(site_get_1, g, {n, py::box(list<Any>())});
+            tmp_1 = py::dyn::callmethod(site_get_1, g, {n, py::box(list<Any>())});
                     SNK_LEAVE_CHECK(28);
-            tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-                    SNK_LEAVE_CHECK(28);
-            generator_1 = tmp_3;
-            while (generator_1->next(_dyn_m_28_12)) {  SNK_GC(); SNK_LEAVE_POLL();
+            loop_1 = py::dyn::loop(tmp_1);  SNK_LEAVE_CHECK(28);
+            while (loop_1.next(_dyn_m_28_12)) {  SNK_GC(); SNK_LEAVE_POLL();
                 m = _dyn_m_28_12;
                 // L29: if m not in seen: seen.add(m); q.append(m)
-                tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {m, seen}));
-                        SNK_LEAVE_CHECK(29);
-                if (tmp_4) {
-                    py::dyn::callmethod(site_add_1, seen, {m});  SNK_LEAVE_CHECK(29);
+                tmp_2 = py::unbox_int(m, nullptr);  SNK_LEAVE_CHECK(29);
+                if (!seen.contains(tmp_2)) {
+                    tmp_3 = py::unbox_int(m, nullptr);  SNK_LEAVE_CHECK(29);
+                    seen.add(tmp_3);
                     q->append(m);  SNK_LEAVE_CHECK(29);
                 }
             }
@@ -152,29 +143,26 @@ Any f(Any d, Any x)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
-            SNK_ROOTS(d, x, (Any) y, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (Any) held13, (Any) held13_2, (Any) tmp_2, (Any) held13_4, (str) held13_5,
-                    (Any) c);
+            SNK_ROOTS(d, x, (Any) y, (py::dyn::Loop) loop_1, (Any) held13, (Any) held13_2,
+                    (Any) tmp_1, (Any) held13_4, (str) held13_5, (Any) c);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(d)
             ? (py::dyn::as_a<::snk::_dyn_collections::deque>(d)->append(x) , Any())
             : py::dyn::callmethod(site_append_1, d, {x}));  SNK_KEEP(x); SNK_CHECK_GC(10);
     d = py::dyn::iadd(d, py::box(list<Any>{py::box(Int(1))}));  SNK_KEEP(d); SNK_CHECK_GC(11);
     Any y;  SNK_KEEP(y);
     // L12: for y in d: print(y, end=" ")
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {d}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(12);
+    py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(12);
+    while (loop_1.next(y)) {  SNK_KEEP(y); SNK_GC_POLL(12);
         py::print_with(" ", " ", y);  SNK_CHECK(12);
     }
-            SNK_KEEP(y); SNK_CHECK(12);
+            SNK_KEEP(y); SNK_CHECK_GC(12);
     // L13: print(d[-1], d[0], bool(d), sorted(d, key=str), type(d).__name__, isinstance(d, deque))
     Any held13 = py::dyn::getitem(d, py::box(Int(-1)));  SNK_KEEP(held13); SNK_CHECK_GC(13);
     Any held13_2 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(held13_2); SNK_CHECK_GC(13);
     bool held13_3 = py::dyn::truth(d);  SNK_CHECK(13);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Any held13_4 = py::dyn::run(py::dyn::Op(49), "sorted/key", {d, tmp_2});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    Any held13_4 = py::dyn::run(py::dyn::Op(49), "sorted/key", {d, tmp_1});
             SNK_KEEP(held13_4); SNK_CHECK_GC(13);
     str held13_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {d}));
             SNK_KEEP(held13_5); SNK_CHECK_GC(13);
@@ -188,8 +176,7 @@ Any f(Any d, Any x)
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(c)
             ? (py::dyn::as_a<::snk::_dyn_collections::deque>(c)->clear() , Any())
             : py::dyn::callmethod(site_clear_1, c, {}));
-            SNK_DROP(generator_1, held13, held13_2, held13_4, held13_5, tmp_1, tmp_2, x);
-            SNK_DROP(y); SNK_CHECK_GC(16);
+            SNK_DROP(loop_1, held13, held13_2, held13_4, held13_5, tmp_1, x, y); SNK_CHECK_GC(16);
     return py::box(std::pair<Any, Any>{d, c});
 }
 
@@ -385,19 +372,18 @@ void Q_bfs::trace_fields(py::Tracer& t) const
     py::trace(t, this->self);
     py::trace(t, this->g);
     py::trace(t, this->s);
-    py::trace(t, this->seen);
     py::trace(t, this->n);
     py::trace(t, this->m);
     py::trace(t, this->q);
+    py::trace(t, this->seen);
     py::trace(t, this->_dyn_m_28_12);
     py::trace(t, this->deque_1);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->_len_1);
     py::trace(t, this->popleft_1);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->loop_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tmp_4);
 }
 
 SNK_GENERATOR_TABLES(Q_bfs, "Q_bfs");

@@ -79,7 +79,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>,
         ::snk::tcheck_shapes::Shape::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"tcheck_b.B", &::snk::tcheck_shapes::Shape::descriptor,
-        &B::gc_type, "tcheck_b", py::type_id("tcheck_b", "B"), py::Kind::Class, 0,
-        py::object_offset_of<B>, 1, py::ancestors<::snk::tcheck_shapes::Shape>};
+        &B::gc_type, "tcheck_b", py::type_id("tcheck_b", "B"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<B>, 1,
+        py::ancestors<::snk::tcheck_shapes::Shape>};
 
 }  // namespace snk::tcheck_b

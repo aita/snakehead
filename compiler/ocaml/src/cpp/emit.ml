@@ -867,7 +867,7 @@ let comment_lines = comment
 let file_names : names list ref = ref []
 
 (* A class's tables (Lower.Decls) with the words of check.hpp, where they are the usual ones: the texts of its GcType
-   and its Descriptor. *)
+   and its Descriptor. The usual class has no base and no finalizer, and == of its objects is `is` (DescFlags::identity_eq). *)
 let tables gc_type descriptor =
   let quoted s = String.length s >= 2 && s.[0] = '"' in
   match String.split_on_char ' ' gc_type with
@@ -876,16 +876,16 @@ let tables gc_type descriptor =
     let c = if String.ends_with ~suffix:"::gc_type" c then String.sub c 0 (String.length c - 9) else "" in
     let gc flag = Printf.sprintf "const snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, nullptr, %s, 0, &%s::descriptor};" c c c flag c in
     let head = Printf.sprintf "const snakehead::Descriptor %s::descriptor{" c in
-    let tail = Printf.sprintf "snakehead::Kind::Class, 0, snakehead::object_offset_of<%s>};" c in
+    let tail_of flags = Printf.sprintf "snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>};" flags c in
     let mid s = String.sub s (String.length head) (String.length s - String.length head) in
     if is_name c && starts head descriptor then
       match String.split_on_char ',' (mid descriptor) with
       | name :: " nullptr" :: _ :: md :: _ when quoted name && gc_type = gc "false" && String.length md > 1 && quoted (after " " md) ->
         let md = after " " md in
-        if descriptor = Printf.sprintf "%s%s, nullptr, &%s::gc_type, %s, snakehead::type_id(%s, %s), %s" head name c md md name tail
+        if descriptor = Printf.sprintf "%s%s, nullptr, &%s::gc_type, %s, snakehead::type_id(%s, %s), %s" head name c md md name (tail_of "snakehead::DescFlags::identity_eq")
         then Some (Printf.sprintf "SNK_CLASS_TABLES(%s, %s, %s);" c name md) else None
       | name :: _ when quoted name && gc_type = gc "true"
-                       && descriptor = Printf.sprintf "%s%s, nullptr, &%s::gc_type, nullptr, 0, %s" head name c tail ->
+                       && descriptor = Printf.sprintf "%s%s, nullptr, &%s::gc_type, nullptr, 0, %s" head name c (tail_of "0") ->
         Some (Printf.sprintf "SNK_GENERATOR_TABLES(%s, %s);" c name)
       | _ -> None
     else None

@@ -42,7 +42,76 @@ Any _group(Any group);
 
 export namespace snk::_dyn_re {
 
-// L48: class Match:
+// L48: class mappingproxy:
+// Read-only proxy of a mapping: what Pattern.groupindex gives.
+struct mappingproxy : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_d{};
+    Any dyn_attrs_{};
+
+    // L51: def __init__(self, mapping):
+    SNK_SMALL void init_(Any mapping);
+
+    // L54: def __len__(self):
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
+
+    // L57: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L60: def __reversed__(self):
+    SNK_SMALL Any snk_u_ZuZureversed_Zu();
+
+    // L63: def __contains__(self, key):
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key);
+
+    // L66: def __getitem__(self, key):
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key);
+
+    // L69: def __eq__(self, other):
+    SNK_SMALL bool eq_(Any other);
+
+    // L72: def __hash__(self):
+    SNK_SMALL Int hash_();
+
+    // L75: def __or__(self, other):
+    Any snk_u_ZuZuor_Zu(Any other);
+
+    // L80: def __ror__(self, other):
+    SNK_SMALL Any snk_u_ZuZuror_Zu(Any other);
+
+    // L85: def __str__(self):
+    SNK_SMALL str str_();
+
+    // L88: def __repr__(self):
+    SNK_SMALL str repr_();
+
+    // L91: def get(self, key, default=None, /):
+    // Return the value for key if key is in the mapping, else default.
+    SNK_SMALL Any get(Any key, Any default_ = Any());
+
+    // L95: def keys(self):
+    // D.keys() -> a set-like object providing a view on D's keys
+    SNK_SMALL Any keys();
+
+    // L99: def values(self):
+    // D.values() -> an object providing a view on D's values
+    SNK_SMALL Any values();
+
+    // L103: def items(self):
+    // D.items() -> a set-like object providing a view on D's items
+    SNK_SMALL Any items();
+
+    // L107: def copy(self):
+    // D.copy() -> a shallow copy of D
+    SNK_SMALL Any copy();
+
+    void trace_fields(py::Tracer& t) const;
+};
+inline std::uint64_t hash_key(mappingproxy* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(mappingproxy* a, mappingproxy* b) { return py::py_eq(a, b); }
+
+// L112: class Match:
 // The result of re.match() and re.search().
 // Match objects always have a boolean value of True.
 struct Match : Object {
@@ -54,71 +123,71 @@ struct Match : Object {
     py::member<::snk::re::Match<bytes>> _snk_b{};
     Any dyn_attrs_{};
 
-    // L52: def __init__(self, of, string, s: re.Match[str] | None, b: re.Match[bytes] | None):
+    // L116: def __init__(self, of, string, s: re.Match[str] | None, b: re.Match[bytes] | None):
     SNK_SMALL void init_(Any of, Any string, ::snk::re::Match<str>* s, ::snk::re::Match<bytes>* b);
 
-    // L58: def _snk_of_b(self) -> re.Match[bytes]:
+    // L122: def _snk_of_b(self) -> re.Match[bytes]:
     ::snk::re::Match<bytes>* _snk_of_b();
 
-    // L64: def _snk_one(self, group):
+    // L128: def _snk_one(self, group):
     Any _snk_one(Any group);
 
-    // L69: def group(self, *groups):
+    // L133: def group(self, *groups):
     Any group(tuple_of<Any> _dyn_groups);
 
-    // L79: def __getitem__(self, group, /):
+    // L143: def __getitem__(self, group, /):
     // Return self[key].
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any group);
 
-    // L83: def groups(self, default=None):
+    // L147: def groups(self, default=None):
     Any groups(Any default_ = Any());
 
-    // L94: def groupdict(self, default=None):
+    // L158: def groupdict(self, default=None):
     Any groupdict(Any default_ = Any());
 
-    // L105: def start(self, group=0, /):
+    // L169: def start(self, group=0, /):
     // Return index of the start of the substring matched by group.
     Any start(Any group = py::box(Int(0)));
 
-    // L109: def end(self, group=0, /):
+    // L173: def end(self, group=0, /):
     // Return index of the end of the substring matched by group.
     Any end(Any group = py::box(Int(0)));
 
-    // L113: def span(self, group=0, /):
+    // L177: def span(self, group=0, /):
     // For match object m, return the 2-tuple (m.start(group), m.end(group)).
     SNK_SMALL Any span(Any group = py::box(Int(0)));
 
-    // L117: def expand(self, template):
+    // L181: def expand(self, template):
     // Return the string obtained by doing backslash substitution on the string template, as done by
     //         the sub() method.
     SNK_SMALL Any expand(Any template_);
 
-    // L124: def pos(self):
+    // L188: def pos(self):
     // The index into the string at which the RE engine started looking for a match.
     SNK_SMALL Any pos();
 
-    // L129: def endpos(self):
+    // L193: def endpos(self):
     // The index into the string beyond which the RE engine will not go.
     SNK_SMALL Any endpos();
 
-    // L134: def lastindex(self):
+    // L198: def lastindex(self):
     // The integer index of the last matched capturing group.
     SNK_SMALL Any lastindex();
 
-    // L139: def lastgroup(self):
+    // L203: def lastgroup(self):
     // The name of the last matched capturing group.
     SNK_SMALL Any lastgroup();
 
-    // L144: def regs(self):
+    // L208: def regs(self):
     Any regs();
 
-    // L147: def __repr__(self):
+    // L211: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L167: class Pattern:
+// L231: class Pattern:
 // Compiled regular expression object.
 struct Pattern : Object {
     static const py::GcType gc_type;
@@ -188,7 +257,7 @@ inline Any _known{};
 
 namespace snk::_dyn_re {
 
-// L151: def _each_str(of, string, found: Iterator[re.Match[str]]):
+// L215: def _each_str(of, string, found: Iterator[re.Match[str]]):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _each_str final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -216,7 +285,7 @@ struct _each_str final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L159: def _each_bytes(of, string, found: Iterator[re.Match[bytes]]):
+// L223: def _each_bytes(of, string, found: Iterator[re.Match[bytes]]):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _each_bytes final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -262,15 +331,15 @@ Any _group(Any group);
 
 export namespace snk::_dyn_re {
 
-// L296: def compile(pattern, flags: int = 0):
+// L360: def compile(pattern, flags: int = 0):
 Any compile(Any pattern, Int flags = 0);
 
-// L316: def match(pattern, string, flags: int = 0):
+// L380: def match(pattern, string, flags: int = 0):
 // Try to apply the pattern at the start of the string, returning
 // a Match object, or None if no match was found.
 SNK_SMALL Any match(Any pattern, Any string, Int flags = 0);
 
-// L334: def sub(pattern, repl, string, count=0, flags: int = 0):
+// L398: def sub(pattern, repl, string, count=0, flags: int = 0):
 // Return the string obtained by replacing the leftmost
 // non-overlapping occurrences of the pattern in string by the
 // replacement repl.  repl can be either a string or a callable;
@@ -279,7 +348,7 @@ SNK_SMALL Any match(Any pattern, Any string, Int flags = 0);
 // a replacement string to be used.
 SNK_SMALL Any sub(Any pattern, Any repl, Any string, Any count = py::box(Int(0)), Int flags = 0);
 
-// L344: def subn(pattern, repl, string, count=0, flags: int = 0):
+// L408: def subn(pattern, repl, string, count=0, flags: int = 0):
 // Return a 2-tuple containing (new_string, number).
 // new_string is the string obtained by replacing the leftmost
 // non-overlapping occurrences of the pattern in the source
@@ -290,7 +359,7 @@ SNK_SMALL Any sub(Any pattern, Any repl, Any string, Any count = py::box(Int(0))
 // return a replacement string to be used.
 SNK_SMALL Any subn(Any pattern, Any repl, Any string, Any count = py::box(Int(0)), Int flags = 0);
 
-// L356: def split(pattern, string, maxsplit=0, flags: int = 0):
+// L420: def split(pattern, string, maxsplit=0, flags: int = 0):
 // Split the source string by the occurrences of the pattern,
 // returning a list containing the resulting substrings.  If
 // capturing parentheses are used in pattern, then the text of all
@@ -300,7 +369,7 @@ SNK_SMALL Any subn(Any pattern, Any repl, Any string, Any count = py::box(Int(0)
 // of the list.
 SNK_SMALL Any split(Any pattern, Any string, Any maxsplit = py::box(Int(0)), Int flags = 0);
 
-// L367: def findall(pattern, string, flags: int = 0):
+// L431: def findall(pattern, string, flags: int = 0):
 // Return a list of all non-overlapping matches in the string.
 //
 // If one or more capturing groups are present in the pattern, return
@@ -310,7 +379,7 @@ SNK_SMALL Any split(Any pattern, Any string, Any maxsplit = py::box(Int(0)), Int
 // Empty matches are included in the result.
 SNK_SMALL Any findall(Any pattern, Any string, Int flags = 0);
 
-// L386: def escape(pattern):
+// L450: def escape(pattern):
 // Escape special characters in a string.
 SNK_SMALL Any escape(Any pattern);
 
@@ -333,6 +402,85 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/_dyn_re.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init();
+
+// the names of class mappingproxy for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_mappingproxy_fields_[] = {
+    py::dyn::any_field("_snk_d",
+        [](Object* o) -> Any* { return &static_cast<mappingproxy*>(o)->_snk_d; }),
+};
+inline const py::dyn::Param snk_dyn_mappingproxy_params0_[] = {{"mapping", 0, false}};
+inline const py::dyn::Param snk_dyn_mappingproxy_params4_[] = {{"key", 0, false}};
+inline const py::dyn::Param snk_dyn_mappingproxy_params5_[] = {{"key", 0, false}};
+inline const py::dyn::Param snk_dyn_mappingproxy_params6_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_mappingproxy_params8_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_mappingproxy_params9_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_mappingproxy_params12_[] =
+        {{"key", 1, false}, {"default", 1, true}};
+inline const py::dyn::Method snk_dyn_mappingproxy_methods_[] = {
+    {"__init__", snk_dyn_mappingproxy_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<mappingproxy*>(o)->init_(a[0]); return Any(); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<mappingproxy*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__reversed__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->snk_u_ZuZureversed_Zu(); }},
+    {"__contains__", snk_dyn_mappingproxy_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<mappingproxy*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
+    {"__getitem__", snk_dyn_mappingproxy_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+    {"__eq__", snk_dyn_mappingproxy_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<mappingproxy*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<mappingproxy*>(o)->hash_()); }},
+    {"__or__", snk_dyn_mappingproxy_params8_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->snk_u_ZuZuor_Zu(a[0]); }},
+    {"__ror__", snk_dyn_mappingproxy_params9_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->snk_u_ZuZuror_Zu(a[0]); }},
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<mappingproxy*>(o)->str_()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<mappingproxy*>(o)->repr_()); }},
+    {"get", snk_dyn_mappingproxy_params12_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); return static_cast<mappingproxy*>(o)->get(a[0], a1_); }},
+    {"keys", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->keys(); }},
+    {"values", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->values(); }},
+    {"items", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->items(); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<mappingproxy*>(o)->copy(); }},
+};
+inline const py::dyn::Param snk_dyn_mappingproxy_init_[] = {{"mapping", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_mappingproxy_{&mappingproxy::descriptor,
+        snk_dyn_mappingproxy_fields_, 1, snk_dyn_mappingproxy_methods_, 17, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<mappingproxy*>(o)->dyn_attrs_; },
+        snk_dyn_mappingproxy_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<mappingproxy>(), a[0]))); }, "mappingproxy.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<mappingproxy>};
+inline const bool snk_dyn_mappingproxy_registered_ =
+        py::dyn::register_class(&snk_dyn_mappingproxy_);
 
 // the names of class Match for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Match_fields_[] = {
@@ -431,8 +579,8 @@ inline const py::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Matc
         const auto a3_ = py::dyn::to_object<::snk::re::Match<bytes>>(a[3], true);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Match>(), a[0], a[1], a2_, a3_))); }, "Match.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Match>};
+        py::init_rooted(py::make<Match>(), a[0], a[1], a2_, a3_))); }, "Match.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<Match>};
 inline const bool snk_dyn_Match_registered_ = py::dyn::register_class(&snk_dyn_Match_);
 
 // the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
@@ -569,8 +717,8 @@ inline const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, snk_dyn_
          const auto a0_ = py::dyn::to_object<::snk::re::Pattern<str>>(a[0], true);
         const auto a1_ = py::dyn::to_object<::snk::re::Pattern<bytes>>(a[1], true);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Pattern>(), a0_, a1_))); },
-        "Pattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pattern>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pattern>(), a0_, a1_)));
+        }, "Pattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pattern>};
 inline const bool snk_dyn_Pattern_registered_ = py::dyn::register_class(&snk_dyn_Pattern_);
 
 }  // namespace snk::_dyn_re

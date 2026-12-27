@@ -1,20 +1,28 @@
-dynamic_none_lists.py:5: def D.__init__(self, n: int) -> None
+dynamic_none_lists.py:5: def D.__init__(self: D, n: int) -> None
 dynamic_none_lists.py:5: self.next: D | None
+dynamic_none_lists.py:5: self.n: int
+dynamic_none_lists.py:7: def Piles.__init__(self: Piles) -> None
+dynamic_none_lists.py:7: self.count: int
 dynamic_none_lists.py:7: self.piles: list[D | None] | None
-dynamic_none_lists.py:8: def Piles.push(self, d: D, i: int) -> None
-dynamic_none_lists.py:13: def Piles.pop(self, i: int) -> D
-dynamic_none_lists.py:19: def Piles.go(self) -> tuple[int, bool]
+dynamic_none_lists.py:8: def Piles.push(self: Piles, d: D, i: int) -> None
+dynamic_none_lists.py:9: top: D | None
+dynamic_none_lists.py:13: def Piles.pop(self: Piles, i: int) -> D
+dynamic_none_lists.py:14: top: D | None
+dynamic_none_lists.py:19: def Piles.go(self: Piles) -> tuple[int, bool]
+dynamic_none_lists.py:26: def Late.__init__(self: Late) -> None
 dynamic_none_lists.py:26: self.v: list[int] | None
-dynamic_none_lists.py:27: def Late.go(self) -> int
-dynamic_none_lists.py:33: def Cells.__init__(self, n: int) -> None
+dynamic_none_lists.py:27: def Late.go(self: Late) -> int
+dynamic_none_lists.py:33: def Cells.__init__(self: Cells, n: int) -> None
 dynamic_none_lists.py:34: self.cells: list[int | None]
 dynamic_none_lists.py:35: self.rows: dict[str, list[int]] | None
-dynamic_none_lists.py:36: def Cells.fill(self) -> tuple[int, int]
+dynamic_none_lists.py:36: def Cells.fill(self: Cells) -> tuple[int, int]
 dynamic_none_lists.py:41: def table(n: int) -> list[str | None]
 dynamic_none_lists.py:42: t: list[str | None]
 dynamic_none_lists.py:45: def early(n: int) -> None
 dynamic_none_lists.py:46: xs: list[int | None]
 dynamic_none_lists.py:51: def leaf(n: int) -> list[Any]
+dynamic_none_lists.py:52: c: Cells
+dynamic_none_lists.py:54: g: Cells
 dynamic_none_lists.py:62: def build(depth: int) -> list[Any]
 dynamic_none_lists.py:65: arr: list[Any]
 dynamic_none_lists.py: 39 names without hints: 0 are Any (parameters 0 of 9, results 0 of 9, locals 0 of 11, fields 0 of 7, module variables 0 of 3), 4 hold Any items

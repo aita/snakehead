@@ -328,7 +328,7 @@ void IntBox::trace_fields(py::Tracer& t) const
 const py::GcType IntBox::gc_type{sizeof(IntBox), &py::trace_object<IntBox>,
         Box<Int>::gc_type.finalize, false, 0, &IntBox::descriptor};
 const py::Descriptor IntBox::descriptor{"IntBox", &Box<Int>::descriptor, &IntBox::gc_type,
-        "__main__", py::type_id("__main__", "IntBox"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "IntBox"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IntBox>, 1, py::ancestors<Box<Int>>};
 
 void Named::trace_fields(py::Tracer& t) const
@@ -340,8 +340,8 @@ void Named::trace_fields(py::Tracer& t) const
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Box<str>::gc_type.finalize,
         false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &Box<str>::descriptor, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
-        py::ancestors<Box<str>>};
+        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Named>, 1, py::ancestors<Box<str>>};
 
 void Deep::trace_fields(py::Tracer& t) const
 {
@@ -351,8 +351,8 @@ void Deep::trace_fields(py::Tracer& t) const
 const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, IntBox::gc_type.finalize,
         false, 0, &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", &IntBox::descriptor, &Deep::gc_type, "__main__",
-        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>, 2,
-        py::ancestors<Box<Int>, IntBox>};
+        py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Deep>, 2, py::ancestors<Box<Int>, IntBox>};
 
 void Words::trace_fields(py::Tracer& t) const
 {
@@ -362,7 +362,7 @@ void Words::trace_fields(py::Tracer& t) const
 const py::GcType Words::gc_type{sizeof(Words), &py::trace_object<Words>,
         Lists<str>::gc_type.finalize, false, 0, &Words::descriptor};
 const py::Descriptor Words::descriptor{"Words", &Lists<str>::descriptor, &Words::gc_type,
-        "__main__", py::type_id("__main__", "Words"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Words"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Words>, 3,
         py::ancestors<Box<list<str>>, Stack<list<str>>, Lists<str>>};
 
@@ -381,7 +381,7 @@ void ItemBox::trace_fields(py::Tracer& t) const
 const py::GcType ItemBox::gc_type{sizeof(ItemBox), &py::trace_object<ItemBox>,
         Box<Item*>::gc_type.finalize, false, 0, &ItemBox::descriptor};
 const py::Descriptor ItemBox::descriptor{"ItemBox", &Box<Item*>::descriptor, &ItemBox::gc_type,
-        "__main__", py::type_id("__main__", "ItemBox"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "ItemBox"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<ItemBox>, 1, py::ancestors<Box<Item*>>};
 
 void IntFault::trace_fields(py::Tracer& t) const
@@ -392,7 +392,8 @@ void IntFault::trace_fields(py::Tracer& t) const
 const py::GcType IntFault::gc_type{sizeof(IntFault), &py::trace_object<IntFault>,
         Fault<Int>::gc_type.finalize, false, 0, &IntFault::descriptor};
 const py::Descriptor IntFault::descriptor{"IntFault", &Fault<Int>::descriptor, &IntFault::gc_type,
-        "__main__", py::type_id("__main__", "IntFault"), py::Kind::Class, 0,
-        py::object_offset_of<IntFault>, 3, py::ancestors<BaseException, Exception, Fault<Int>>};
+        "__main__", py::type_id("__main__", "IntFault"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<IntFault>, 3,
+        py::ancestors<BaseException, Exception, Fault<Int>>};
 
 }  // namespace snk::generic_base
