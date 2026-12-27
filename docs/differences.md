@@ -424,7 +424,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `pickle.dumps()` writes values nested to any depth, where CPython raises `RecursionError` at some thousands. A stream that uses a tuple nested
   very deep as a key is a `RecursionError` in `loads()`, where CPython 3.14 ends with a segmentation fault.
 - `pickle.dumps()` gives CPython's bytes, but where one object is written once and referred to afterwards, and only CPython has it as one object:
-  a str or bytes that it computes when compiling (`"ab" + "c"`, `"x" * 9` twice in a program); a tuple of typed code, and a frozen dataclass of
+  a str or bytes that it computes when compiling (`"ab" + "c"`, `"x" * 9` twice in a program); a tuple and, compiled, a frozenset of typed code, and a frozen dataclass of
   numbers, which are values here (no `is` of a program told two of them apart before either); a word of the program that is an attribute's name too; and a str that the program
   writes in two places, where the C++ compiler or the linker keeps two (in two modules, or MSVC without optimisation). What is read back is equal.
 - `pickle.loads()` gives an object all its attributes or raises: one that the stream lacks and that has no default, one that the class has not, and a value that its hint

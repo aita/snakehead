@@ -98,6 +98,7 @@ def held_twice(root: Any) -> bool:
     """Whether a list that typed code holds in a form of its own (list[int]), or a tuple with one, is anywhere else too: what
     Snakehead may refuse"""
     places: Counter[int] = Counter()
+    fields: Counter[int] = Counter()   # those that are a field list[int] or list[int] | None of an object: they share one
     typed: set[int] = set()
     keep: list[Any] = []
     todo: list[Any] = [root]
@@ -128,8 +129,9 @@ def held_twice(root: Any) -> bool:
                 put(v, id(x) in typed and isinstance(v, (list, dict)))
         elif hasattr(x, "__dict__"):
             for name, v in vars(x).items():
+                fields[id(v)] += name in ("xs", "ys", "some")
                 put(v, name in ("xs", "ys", "grid", "some", "two", "kids", "names", "lists", "deep"))
-    return any(places[i] > 1 for i in typed)
+    return any(places[i] > 1 and places[i] != fields[i] for i in typed)
 
 
 def great() -> list[Any]:

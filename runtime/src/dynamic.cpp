@@ -6625,11 +6625,16 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return attribute_error(x[0], attr), Any();
     }
     if (is("setattr") || is("__put__")) {
-        if (!only({}) || !arity(3, 3))
+        if (!only({}) || !arity(3, is("__put__") ? 4 : 3))
             return Any();
         if (x[1].kind() != Kind::Str)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
-        if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
+        if (npos == 4)   // (__put__(y, name, x, True): x, and what is in it, is to be y's alone: pickle)
+            hand_list(nullptr, -100, ctx().depth_left);
+        const bool there = object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__");
+        if (npos == 4)
+            snakehead::handed_now = 0;
+        if (there)
             return Any();
         if (x[0].kind() == Kind::Type)
             return eval(Op::SetAttr, str_of(x[1]).view(), {x[0], x[2]});

@@ -3674,6 +3674,10 @@ bool type_getattr(Word v, std::string_view name, Word* out)
                 *out = raised() || f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
                 return true;
             }
+            if (c->namedtuple && field_of(c, name) >= 0) {   // (a descriptor there, whatever its default is)
+                *out = wp(nullptr);
+                return throw_refused<snakehead::NotImplementedError>("reading '" + std::string(name) + "' of the class '" + short_name(c) + "' is not supported by Snakehead yet"), true;
+            }
             if (class_default(c, name, out))
                 return true;
 #if SNAKEHEAD_VM_LOADING
@@ -3685,10 +3689,6 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             if (c->namedtuple && (name == "_fields" || name == "_make")) {
                 *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
                 return true;
-            }
-            if (c->namedtuple && field_of(c, name) >= 0) {
-                *out = wp(nullptr);
-                return throw_refused<snakehead::NotImplementedError>("reading '" + std::string(name) + "' of the class '" + short_name(c) + "' is not supported by Snakehead yet"), true;
             }
             if (find_method(c, name) != nullptr && !is_property(c, name) && !name.starts_with("$")) {   // C.m: a function of an object of C
                 *out = new_native_bound(v, name);
@@ -6628,8 +6628,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>(std::string("ord() expected string of length 1, but ") + any_tp_name(x[0]) + " found"), Word();
         return box_int(snakehead::ord(as_str(x[0])).value());
     }
-    if (name == "__put__") {   // (y, name, x): setattr() of a copy being made
+    if (name == "__put__") {   // (y, name, x): setattr() of a copy being made; and True: x, and what is in it, is to be y's alone (pickle)
+        if (npos == 4)
+            snakehead::dyn::hand_list(nullptr, -100, nframes);
         dyn_setattr(x[0], as_str(x[1]).view(), x[2], true);
+        snakehead::handed_now = 0;
         return wp(nullptr);
     }
     if (name == "getattr" || name == "hasattr" || name == "setattr") {
@@ -6643,8 +6646,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return wp(nullptr);
         }
         Word out;
-        if (name == "hasattr")   // (a NamedTuple class has a property there, which type_getattr refuses)
-            if (const VClass* const c = pickled_class(x[0]); c != nullptr && c->namedtuple && field_of(c, attr) >= 0)
+        if (name == "hasattr")   // (a NamedTuple class has a property there, and a dataclass may have a default, which type_getattr refuses)
+            if (const VClass* const c = pickled_class(x[0]); c != nullptr && ((c->namedtuple && field_of(c, attr) >= 0) || (!c->slots && std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 3 && m.first == attr; }))))
                 return box_bool(true);
         if (try_getattr(x[0], attr, &out))
             return raised() ? Word() : name == "hasattr" ? box_bool(true) : out;

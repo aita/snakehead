@@ -876,43 +876,43 @@ Any _shared(Any value, Any name);
 // L784: def _truncated():
 SNK_SMALL Any _truncated();
 
-// L1640: def _raw_unicode_unescape(line):
+// L1647: def _raw_unicode_unescape(line):
 Any _raw_unicode_unescape(Any line);
 
-// L1678: def _escape_decode(s):
+// L1685: def _escape_decode(s):
 Any _escape_decode(Any s);
 
-// L1721: def _codecs_encode(s, encoding="utf-8", errors="strict"):
+// L1728: def _codecs_encode(s, encoding="utf-8", errors="strict"):
 Any _codecs_encode(Any s, Any encoding = py::box(str("utf-8")),
         Any errors = py::box(str("strict")));
 
-// L1729: def _getattr(cls, name):
+// L1736: def _getattr(cls, name):
 Any _getattr(Any cls, Any name);
 
-// L1738: def _reconstructor(cls, base, state):
+// L1745: def _reconstructor(cls, base, state):
 // copyreg's, by which protocols 0 and 1 make an object: _Reader.reconstruct does it. For a program
 //         that a stream gives
 // the function itself
 void _reconstructor(Any cls, Any base, Any state_);
 
-// L1771: def _only_ints(items):
+// L1778: def _only_ints(items):
 void _only_ints(Any items);
 
-// L1778: def _held(x):
+// L1785: def _held(x):
 // Whether the items of x are in memory already
 Any _held(Any x);
 
-// L1783: def _call(func, args):
+// L1790: def _call(func, args):
 Any _call(Any func, Any args);
 
 }  // namespace snk::pickle
 
 export namespace snk::pickle {
 
-// L1838: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+// L1845: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
 bytes dumps(Any obj, Optional<Int> protocol = Optional<Int>{py::nothing}, bool fix_imports = true);
 
-// L1862: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
+// L1869: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
 //         "ASCII", errors: str = "strict") -> Any:
 // Read and return an object from the given pickle data.
 //

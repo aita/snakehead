@@ -3,7 +3,7 @@
 """What a class itself has of its fields: the default of a dataclass's, and never that of an __init__'s parameter."""
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, NamedTuple
 
 
 class Col(Enum):
@@ -63,3 +63,11 @@ for c in (D, E, F, G, H, P):
         if c is G and n == "p":
             continue
         print(c.__name__, n, hasattr(c, n), getattr(c, n, "none"))
+
+
+class T(NamedTuple):
+    first: int
+    second: int = 1
+
+
+print([hasattr(T, name) for name in ("first", "second", "third")])
