@@ -409,6 +409,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `--gc mini`, whose collector scans the stack in some collections
   ([design/microcontroller.md](design/microcontroller.md)), a leftover word there may keep one for longer.
 
+- **A function that `sqlite3` calls** (`create_function()`, `create_aggregate()`) may use its connection, but not close it: `close()` in it is a
+  `ProgrammingError`, where CPython ends the statement that runs. A cursor used again in a function that its own statement calls is
+  CPython's `ProgrammingError`, and the statement goes on; CPython's cursor loses its rows then, and may crash.
 - `decimal`'s exceptions have one base each (multiple inheritance is not supported):
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
   no `Rounded`, `Underflow` an `Inexact` and neither `Rounded` nor `Subnormal`, `FloatOperation`

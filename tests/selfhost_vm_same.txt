@@ -1324,6 +1324,7 @@ std_re_walrus
 std_shlex
 std_shutil
 std_sqlite3
+std_sqlite3_functions
 std_statistics
 std_statistics_normal
 std_statistics_spread

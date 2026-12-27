@@ -2834,7 +2834,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     if base <> d then abc fc "MOV" d base 0
   | Runtime when (match b.info.bcall with CFunc ("snakehead::log::same_function" | "snakehead::log::set_deliver") -> true | _ -> false) ->
     native_call (match b.info.bcall with CFunc n -> "log." ^ String.sub n 16 (String.length n - 16) | _ -> "")
-  | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
+  (* (a C library's module may call it: vm_natives.hpp makes a snakehead::fn of it) *)
+  | Runtime when (match b.info.bcall with CFunc n -> n <> "snakehead::free_var" && Semantic.Stdmods.native_function n = None | _ -> true) && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
     match b.info.bcall with
