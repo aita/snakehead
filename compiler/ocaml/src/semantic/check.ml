@@ -289,20 +289,22 @@ let forget_met (es : A.expr list) =
 (* the names whose first `:=` is being typed (bound_in_unit) *)
 let typing : string list ref = ref []
 
+(* How many types [t] holds one inside another *)
+let rec type_depth (t : ty) =
+  let d = ref 0 in
+  ignore (Types.map_ty (fun u -> d := max !d (1 + type_depth u); u) t);
+  !d
+
 (* Whether an instance of [fkey] for [tys] ([key] both), about to be checked, is one of a chain with no end:
    the function is being checked ten times already, each inside the one before for a deeper type
    (def f(x): f([x])), or a larger one: a tuple of one item more (def f(x, acc=()): f(x, acc + (1,))); or thirty times for
    the same types but for the numbers of those not known yet (def f(d): f({}): each {} is another). *)
 let endless ~key fkey (tys : ty list) =
-  let rec depth (t : ty) =
-    let d = ref 0 in
-    ignore (Types.map_ty (fun u -> d := max !d (1 + depth u); u) t);
-    !d in
   let rec size (t : ty) =
     let n = ref 1 in
     ignore (Types.map_ty (fun u -> n := !n + size u; u) t);
     !n in
-  let deepest tys = List.fold_left (fun d t -> max d (depth t)) 0 tys and largest tys = List.fold_left (fun n t -> n + size t) 0 tys in
+  let deepest tys = List.fold_left (fun d t -> max d (type_depth t)) 0 tys and largest tys = List.fold_left (fun n t -> n + size t) 0 tys in
   let rec chain measure n d = function
     | [] -> false
     | i :: rest when i.Implicit.fkey <> fkey -> chain measure n d rest
@@ -11688,6 +11690,9 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | None -> error loc "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
     end;
     (match Implicit.find_guess ~by:i key with
+     (* (a result that holds the last guess gains a level each run, without end: each run slower than the last) *)
+     | Some text when text <> ty_name result && type_depth result > 32 ->
+       error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
      | Some text when text <> ty_name result -> guessed result
      | _ -> ());
     i.ret <- Some result;
