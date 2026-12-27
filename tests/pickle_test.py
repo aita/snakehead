@@ -6,6 +6,10 @@
 - --fuzz: N streams (default 20000): values of each protocol as CPython writes them, then with bytes changed, cut out,
   doubled and put in, with opcodes at random, and made of opcodes alone. Each is read by tests/pickle/streams.py under CPython
   and on the register VM (--compiled: compiled to C++ too): the same value, or the same exception with the same message.
+- As many streams of objects (tests/pickle/shapes.py), read by tests/pickle/objects.py: where both give a value it is the same one, read by
+  typed code; where CPython gives one Snakehead may refuse it, with a message (what a field's hint does not take, an attribute that is
+  missing): the test counts these, and an undamaged stream is none of them.
+- tests/pickle/edges.py on each engine: its lines are those of edges.txt (--update writes them), where a refusal names its reason.
 - Where Snakehead's differs on purpose, `allowed` says how; a line that no rule allows fails the test. It never ends the program.
 
 With --sanitize address shvm and the compiled program are built under Clang's AddressSanitizer. Not in the CI.
@@ -26,7 +30,7 @@ from typing import Any
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
-PROGRAM = ROOT / "tests" / "pickle" / "streams.py"
+HERE = ROOT / "tests" / "pickle"
 OPCODES = [getattr(pickle, n)[0] for n in dir(pickle) if n.isupper() and isinstance(getattr(pickle, n), bytes) and len(getattr(pickle, n)) == 1]
 
 
@@ -85,6 +89,15 @@ def streams(n: int, seed: int) -> list[bytes]:
     return whole + [damaged(r, whole) for _ in range(n)]
 
 
+def object_streams(n: int, seed: int) -> tuple[list[bytes], int]:
+    """Streams of objects: the undamaged ones first, and how many these are"""
+    sys.path.insert(0, str(HERE))
+    import shapes  # type: ignore[import-not-found]
+    whole = [pickle.dumps(v, p) for v in shapes.made() for p in range(6)]
+    r = random.Random(seed)
+    return whole + [damaged(r, whole) for _ in range(n)], len(whole)
+
+
 def allowed(stream: bytes, py: str, ours: str) -> bool:
     """Whether the outcome is one that Snakehead gives on purpose where CPython's is [py]"""
     kind, _, said = ours.partition(": ")
@@ -122,16 +135,14 @@ def main() -> int:
     ap.add_argument("--compiled", action="store_true", help="the program compiled to C++ too")
     ap.add_argument("--fuzz", type=int, default=20000, metavar="N")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--update", action="store_true", help="write tests/pickle/edges.txt")
     args = ap.parse_args()
     require_oracle("tests/pickle_test.py")
     out = ROOT / "build" / "pickle_tests"
     out.mkdir(parents=True, exist_ok=True)
 
-    made = streams(args.fuzz, args.seed)
-    file = out / f"streams-{args.seed}-{args.fuzz}.bin"
-    file.write_bytes(b"".join(len(s).to_bytes(4, "little") + s for s in made))
     env = dict(os.environ)
-    shvm = args.shvm
+    shvm = args.shvm.resolve() if args.shvm else None
     if shvm is None:
         kind = "vm" + (f"-{args.sanitize}" if args.sanitize else "")
         b = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(ROOT / "build" / kind), *(["--sanitize", args.sanitize] if args.sanitize else [])],
@@ -140,52 +151,89 @@ def main() -> int:
             print(b.stdout + b.stderr + "FAIL: shvm does not build")
             return 1
         shvm = Path(b.stdout.strip().splitlines()[-1])
-    image = out / "streams.shbc"
-    c = subprocess.run([str(args.snakehead), "vm", PROGRAM.name, "-o", str(image)], cwd=PROGRAM.parent, capture_output=True, text=True)
-    if c.returncode != 0:
-        print(c.stderr + "FAIL: streams.py does not compile for the VM")
-        return 1
-    engines = [("vm", [str(shvm), str(image), str(file)])]
-    if args.compiled:
-        if args.sanitize:
-            env["SNAKEHEAD_CLANG_FLAGS"] = f"-fsanitize={args.sanitize}"
-        where = out / ("cpp" + (f"-{args.sanitize}" if args.sanitize else ""))
-        c = subprocess.run([str(args.snakehead), "build", PROGRAM.name, "-o", str(where)], cwd=PROGRAM.parent, capture_output=True, text=True, env=env)
-        exe = next(where.rglob("streams.exe"), None)
-        if c.returncode != 0 or exe is None:
-            print(c.stdout + c.stderr + "FAIL: streams.py does not build")
+    failures = edges(args, shvm, out, env)
+    for program in ("streams", "objects"):
+        source = HERE / f"{program}.py"
+        whole = 0
+        if program == "streams":
+            made = streams(args.fuzz, args.seed)
+        else:
+            made, whole = object_streams(args.fuzz, args.seed)
+        file = out / f"{program}-{args.seed}-{args.fuzz}.bin"
+        file.write_bytes(b"".join(len(s).to_bytes(4, "little") + s for s in made))
+        image = out / f"{program}.shbc"
+        c = subprocess.run([str(args.snakehead), "vm", source.name, "-o", str(image)], cwd=HERE, capture_output=True, text=True)
+        if c.returncode != 0:
+            print(c.stderr + f"FAIL: {source.name} does not compile for the VM")
             return 1
-        engines.append(("cpp", [str(exe), str(file)]))
-
-    py = subprocess.run([sys.executable, "-W", "ignore", str(PROGRAM), str(file)], capture_output=True, text=True, preexec_fn=little_memory)
-    want = py.stdout.splitlines()
-    if len(want) != len(made):
-        print(f"FAIL: CPython read {len(want)} of {len(made)} streams\n{py.stderr[-2000:]}")
-        return 1
-    failures = 0
-    for name, command in engines:
-        run = subprocess.run(command, capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"), preexec_fn=None if args.sanitize else little_memory)
-        got = run.stdout.splitlines()
-        if run.returncode != 0 or len(got) != len(made):
-            failures += 1
-            print(f"FAIL {name}: exit status {run.returncode} after {len(got)} of {len(made)} streams\n{run.stderr[-3000:]}")
-            print(f"the stream: {made[len(got)][:400]!r}" if len(got) < len(made) else "")
-        same = on_purpose = 0
-        shown: dict[str, int] = {}
-        for stream, a, b in zip(made, want, got):
-            if a == b:
-                same += 1
-            elif allowed(stream, a.split(" ", 1)[1], b.split(" ", 1)[1]):
-                on_purpose += 1
-            else:
+        engines = [("vm", [str(shvm), str(image), str(file)])]
+        if args.compiled:
+            if args.sanitize:
+                env["SNAKEHEAD_CLANG_FLAGS"] = f"-fsanitize={args.sanitize}"
+            where = out / ("cpp" + (f"-{args.sanitize}" if args.sanitize else ""))
+            c = subprocess.run([str(args.snakehead), "build", source.name, "-o", str(where)], cwd=HERE, capture_output=True, text=True, env=env)
+            exe = next(where.rglob(f"{program}.exe"), None)
+            if c.returncode != 0 or exe is None:
+                print(c.stdout + c.stderr + f"FAIL: {source.name} does not build")
+                return 1
+            engines.append(("cpp", [str(exe), str(file)]))
+        py = subprocess.run([sys.executable, "-W", "ignore", str(source), str(file)], capture_output=True, text=True, preexec_fn=little_memory)
+        want = py.stdout.splitlines()
+        if len(want) != len(made):
+            print(f"FAIL: CPython read {len(want)} of {len(made)} streams\n{py.stderr[-2000:]}")
+            return 1
+        for name, command in engines:
+            run = subprocess.run(command, capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"),
+                                 preexec_fn=None if args.sanitize else little_memory)
+            got = run.stdout.splitlines()
+            if run.returncode != 0 or len(got) != len(made):
                 failures += 1
-                key = " | ".join(re.sub(r"'.*?'|\d+", "N", x.split(" ", 1)[1])[:50] for x in (a, b))
-                shown[key] = shown.get(key, 0) + 1
-                if shown[key] <= 2 and len(shown) <= 40:
-                    print(f"differs ({name}) {stream[:120]!r}\n    CPython   {a[:300]}\n    Snakehead {b[:300]}")
-        kinds = len({re.sub(r"[\d'].*", "", line.split(" ", 1)[1]) for line in want})
-        print(f"{name}: {len(made)} streams, {same} the same, {on_purpose} different on purpose, {len(made) - same - on_purpose} wrong; {kinds} kinds of outcome")
+                print(f"FAIL {name}: exit status {run.returncode} after {len(got)} of {len(made)} streams\n{run.stderr[-3000:]}")
+                print(f"the stream: {made[len(got)][:400]!r}" if len(got) < len(made) else "")
+            failures += compare(program, name, made, whole, want, got)
     return 1 if failures else 0
+
+
+def edges(args: argparse.Namespace, shvm: Path, out: Path, env: dict[str, str]) -> int:
+    """tests/pickle/edges.py on each engine"""
+    text = HERE / "edges.txt"
+    command = [str(args.snakehead), "vm", "edges.py", "-o", str(out / "edges.shbc"), "--run"]
+    runs = [("vm", subprocess.run(command, cwd=HERE, capture_output=True, text=True, env=dict(env, SNAKEHEAD_SHVM=str(shvm))))]
+    if args.compiled:
+        runs.append(("cpp", subprocess.run([str(args.snakehead), "run", "edges.py", "-o", str(out / "edges")], cwd=HERE, capture_output=True, text=True, env=env)))
+    if args.update:
+        text.write_text(runs[0][1].stdout, encoding="utf-8")
+    failures = 0
+    for engine, run in runs:
+        # (what an attribute of an Enum's says is each engine's own)
+        want, got = ([line for line in t.splitlines() if not line.startswith("an Enum's member")] for t in (text.read_text(encoding="utf-8"), run.stdout))
+        failures += run.returncode != 0 or want != got
+        print(f"edges, {engine}: " + ("as edges.txt" if run.returncode == 0 and want == got else f"FAIL\n{run.stderr[-2000:]}"
+              + "\n".join(f"- {a}\n+ {b}" for a, b in zip(want, got) if a != b)))
+    return failures
+
+
+def compare(program: str, engine: str, made: list[bytes], whole: int, want: list[str], got: list[str]) -> int:
+    """How many outcomes are wrong, some of them printed, and the counts"""
+    same = on_purpose = wrong = 0
+    shown: dict[str, int] = {}
+    for n, (stream, a, b) in enumerate(zip(made, want, got)):
+        py, ours = a.split(" ", 1)[1], b.split(" ", 1)[1]
+        if a == b or (program == "objects" and (py[0] == ours[0] == "!" or py == "! MemoryError: ")):
+            same += 1
+        elif (ours[0] == "!" and n >= whole) if program == "objects" else allowed(stream, py, ours):
+            on_purpose += 1
+        else:
+            wrong += 1
+            key = " | ".join(re.sub(r"'.*?'|\d+", "N", x)[:50] for x in (py, ours))
+            shown[key] = shown.get(key, 0) + 1
+            if shown[key] <= 2 and len(shown) <= 40:
+                print(f"differs ({program}, {engine}) {stream[:120]!r}\n    CPython   {a[:300]}\n    Snakehead {b[:300]}")
+    kinds = len({re.sub(r"[\d'].*", "", line.split(" ", 1)[1]) for line in want})
+    values = sum(line.split(" ", 1)[1][0] == "=" for line in got)
+    print(f"{program}, {engine}: {len(made)} streams, {same} the same, {on_purpose} different on purpose, {wrong} wrong; {kinds} kinds of outcome"
+          + (f"; {values} values" if program == "objects" else ""))
+    return wrong
 
 
 if __name__ == "__main__":

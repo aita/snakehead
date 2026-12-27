@@ -40,6 +40,7 @@
 // Changes: written in the Snakehead subset.
 module;
 
+#include <cstddef>
 #include <cstdint>
 #include <string_view>
 #include <tuple>
@@ -57,6 +58,8 @@ namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str,
         py::tuple_of;
 
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "";
 str _limits(Int size, bool signed_);
 
 constexpr std::int64_t MAX_ = std::int64_t{9223372036854775807};
@@ -72,6 +75,16 @@ struct error : Exception {
 
     void trace_fields(py::Tracer&) const;
 };
+// error's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable error_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline Int AS_INT_{};
 inline Int AS_FLOAT_{};

@@ -385,6 +385,9 @@ Object* extra_attrs(Object* o);
 Word* class_attr_of(Object* o, std::string_view name);
 Word of_class(Word o, Word x);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
+Word pickle_classes();   // (dynamic.inc)
+Word pickle_blank(Word type);
+Word pickle_facts(Word type);
 std::string set_text(Object* s);
 void throw_key(Word key);
 bool sets_equal(Object* a, Object* b);
@@ -2932,6 +2935,9 @@ constexpr NativeEntry native_table[] = {
     {"log.set_deliver", NV(x) *r = wp(nullptr); NE},   // (a host's own records reach the built-in sinks alone here)
     {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
     {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
+    {"pickle.classes", NV(x) *r = pickle_classes(); NE},
+    {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
+    {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
 #if SNAKEHEAD_VM_LOADING
     {"import.module", NV(x) *r = import_module(as_str(a[0]).text(), false); NE},
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},

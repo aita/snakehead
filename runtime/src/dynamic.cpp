@@ -6793,7 +6793,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
                 known = false;
         if (!known && names != "? ")   // ("? ": it does not show)
             return refusal(std::string("vars() of a '") + type_name(x[0]) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Any();
-        if (dict<str, Any> in_order; reflect::vars_status(x[0].object(), &in_order) == reflect::Status::ok) {
+        // (a value in its box: reflection's offsets are from the value, not from the box; its fields below, all set by __init__)
+        if (dict<str, Any> in_order; x[0].kind() != Kind::Value && reflect::vars_status(x[0].object(), &in_order) == reflect::Status::ok) {
             for (auto [k, v] : in_order.items())
                 dict_set(out, of_str(k), v);
             return out;
@@ -9930,6 +9931,76 @@ dict<str, Any> to_dict(const Any& a) { return strs_dict(a, true); }
 dict<str, Any> to_dict_read(const Any& a) { return strs_dict(a, false); }
 
 }  // namespace snakehead::dyn
+
+namespace snakehead::dyn {
+
+static PickledClass* pickled_classes = nullptr;
+bool register_pickled(PickledClass* c)
+{
+    c->next = pickled_classes;
+    pickled_classes = c;
+    return true;
+}
+
+}  // namespace snakehead::dyn
+
+namespace snakehead::pickle {
+
+using namespace dyn;
+
+Any classes()
+{
+    list<Any> out;
+    for (const PickledClass* c = pickled_classes; c != nullptr; c = c->next)
+        out.append(Any::of_type(c->table->type));
+    return list_any(out);
+}
+
+Any blank(const Any& type)
+{
+    for (const PickledClass* c = pickled_classes; c != nullptr; c = c->next)
+        if (type.kind() == Kind::Type && c->table->type == type.type_value())
+            return c->blank();
+    return Any();
+}
+
+Any facts(const Any& type)
+{
+    if (type.kind() != Kind::Type || table_of(type.type_value()) == nullptr)
+        return Any();
+    std::vector<const ClassTable*> chain;
+    bool exception = false;
+    for (const Descriptor* d = type.type_value(); d != nullptr; d = d->base) {
+        exception = exception || d == &BaseException::descriptor;
+        if (const ClassTable* t = table_of(d))
+            chain.push_back(t);
+    }
+    const std::uint8_t made = chain.front()->generated;
+    list<Any> out;
+    out.append(of_str(str(std::string_view(exception ? "exception" : (made & data_tuple_bit) != 0 ? "namedtuple" : (made & no_dict) != 0 ? "slots" : (made & data_frozen) != 0 ? "frozen" : "object"))));
+    std::string special;
+    for (const ClassTable* t : chain) {
+        for (std::uint16_t i = 0; i < t->nmethods; i++)
+            if (std::string_view(t->methods[i].name).starts_with("__"))
+                special += std::string(t->methods[i].name) + " ";
+        for (std::uint16_t i = 0; i < t->nattrs; i++)
+            if (std::string_view(t->attrs[i].name) == "__slots__")
+                special += "__slots__ ";
+    }
+    out.append(of_str(str(std::string_view(special))));
+    std::string modules;
+    for (const ClassTable* t : chain)
+        modules += type_attr_module(t->type).text() + " ";
+    out.append(of_str(str(std::string_view(modules))));
+    for (auto t = chain.rbegin(); t != chain.rend(); ++t)
+        for (std::uint16_t i = 0; i < (*t)->nfields; i++) {
+            out.append(of_str(str((*t)->fields[i].name)));
+            out.append(Any::of_bool((*t)->fields[i].has == nullptr));
+        }
+    return list_any(out);
+}
+
+}  // namespace snakehead::pickle
 
 namespace snakehead::detail {
 

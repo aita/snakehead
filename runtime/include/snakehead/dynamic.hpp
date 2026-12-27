@@ -1808,6 +1808,28 @@ Any clone_object(const Object* o)
 
 // Files a class's table (the value is for a static initialiser).
 bool register_class(const ClassTable* t);
+// The classes of a program that imports pickle (stdlib/pickle.py): each with what makes an object of it whose
+// fields are not set yet
+struct PickledClass {
+    const ClassTable* table;
+    Any (*blank)();
+    const PickledClass* next = nullptr;
+};
+bool register_pickled(PickledClass* c);
+template <class T>
+Any blank_object()
+{
+    if constexpr (BoxedValue<T>)
+        return box(T{});
+    else if constexpr (std::is_abstract_v<T>)
+        return Any();
+    else if constexpr (snakehead::detail::has_init<T>)
+        return box(static_cast<const Object*>(make<T>().object));
+    else if constexpr (std::is_default_constructible_v<T>)
+        return box(static_cast<const Object*>(make<T>()));
+    else
+        return Any();
+}
 // Whether an argument was omitted: its parameter's default is taken.
 bool missing(const Any& a);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".

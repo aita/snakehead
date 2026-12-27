@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided** (2026-12-26); step 1 of the order below is built. For 0.4 (SPEC.md section 10). What is measured below is measured on
+**Status: decided** (2026-12-26); steps 1 and a part of 2 of the order below are built. For 0.4 (SPEC.md section 10). What is measured below is measured on
 this repository's compiler and on CPython 3.14.6.
 
 `stdlib/pickle.py` is CPython's `Lib/pickle.py` as dynamic code, as `copy` and `argparse` are, over a few functions of the runtime's.
@@ -101,7 +101,9 @@ Data from a stranger must not be loaded, as with CPython: it can call any functi
 ## Order
 
 1. Built-in types, `dumps()` and `loads()` (built).
-2. Classes, dataclasses, enums, named tuples; typed containers; sharing and cycles; the rules for unfinished objects.
+2. Classes, dataclasses, named tuples, typed containers, cycles, and `datetime.date`, which pyperformance's benchmark has (built, for classes that define nothing of
+   the protocol; what is left is refused by name). Typed dicts and sets are held by reference since ([typed-tables.md](typed-tables.md)), so that no table opens them. A typed list
+   is a copy of the stream's: two fields of one type share one again, any other sharing is refused. Rules 1, 2 and 4 are built; 3 and 5 come with `__setstate__`. Not built: enums.
 3. `__reduce__`, `__reduce_ex__`, `__getstate__`, `__setstate__`, `__getnewargs__`, `__getnewargs_ex__`, `copyreg`; exceptions; then `copy`.
 4. `dump()`, `load()`, `Pickler`, `Unpickler` and classes derived from them: `persistent_id`, `persistent_load`, `find_class`, `reducer_override`, `dispatch_table`.
 

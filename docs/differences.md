@@ -424,7 +424,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `pickle.dumps()` writes values nested to any depth, where CPython raises `RecursionError` at some thousands. A stream that uses a tuple nested
   very deep as a key is a `RecursionError` in `loads()`, where CPython 3.14 ends with a segmentation fault.
 - `pickle.dumps()` gives CPython's bytes, but where one object is written once and referred to afterwards, and only CPython has it as one object:
-  a str or bytes that it computes when compiling (`"ab" + "c"`, `"x" * 9` twice in a program). What is read back is equal.
+  a str or bytes that it computes when compiling (`"ab" + "c"`, `"x" * 9` twice in a program); a tuple of typed code, and a frozen dataclass of
+  numbers, which are values here (no `is` of a program told two of them apart before either); a word of the program that is an attribute's name too. What is read back is equal.
+- `pickle.loads()` gives an object all its attributes or raises: one that the stream lacks and that has no default, one that the class has not, and a value that its hint
+  does not take are an `UnpicklingError` or a `TypeError` at once, which names the class and the attribute; CPython loads the object, and may fail when it is used. An object used as a key,
+  or reached by one, before its attributes have come is an `UnpicklingError` too, and so is a list that the stream has in two places, one of them typed (`list[int]`) and one not
+  a field of that type: CPython has one list in both.
 - `pickle.loads()` imports no module: a stream that names one that the program does not hold is a `ModuleNotFoundError`, and one that names a
   function of `builtins` (`eval`, `getattr`) an `UnpicklingError`. A stream calls the types with what a pickle gives them alone: `bytes` of a number or `list` of a
   `range` is a `TypeError`, as a few bytes could ask for all memory so.

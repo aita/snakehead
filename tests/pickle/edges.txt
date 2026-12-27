@@ -1,0 +1,29 @@
+two fields, one list gives Pair [1, 2, 5] [1, 2, 5]
+two fields, equal lists gives Pair [1, 5] [1]
+a list inside a tuple and a field raises UnpicklingError a list that is also elsewhere in the stream is in the attribute 't' of a 'Deep' object, whose hint makes it a list of its own: pickle of Snakehead does not load that yet
+an object, twice gives [Pair [1, 2, 5] [3], Pair [1, 2, 5, 5] [3]]
+a loop through a list gives Loop 1 True
+a loop through an Any gives Loop 0 None
+all attributes gives Late(a=1, b='B', c=2) 2 B
+later ones have defaults gives Late(a=1, b='default', c=7) 2 DEFAULT
+one without a default raises UnpicklingError the state of a 'Late' object lacks its attribute 'a'
+no state raises UnpicklingError the state of a 'Late' object lacks its attribute 'a'
+one that the class has not raises UnpicklingError the state of a 'Late' object has 'zz', which the class has not: 'Late' object has no attribute 'zz'
+a method's name raises UnpicklingError the state of a 'Never' object has 'say', which its class defines and no object has by itself
+another type raises TypeError the attribute 'a' of a 'Late' object: expected int, got str
+None raises TypeError the attribute 'a' of a 'Late' object: expected int, got NoneType
+a list for a state raises UnpicklingError state is not a dictionary
+a class that nothing else names gives seen!
+arguments raises TypeError Late() takes no arguments
+a call raises UnpicklingError a stream that calls Late(): pickle of Snakehead makes objects of classes without a __reduce__() alone
+no such class raises AttributeError module '__main__' has no attribute 'Later'
+no such module raises ModuleNotFoundError No module named 'nowhere' that the program holds: pickle of Snakehead imports none
+a key that refers to its unfinished owner raises UnpicklingError a key is, or refers to, a 'Holder' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+an unfinished key raises UnpicklingError a key is, or refers to, a 'Key' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+an unfinished object in a list raises UnpicklingError the state of a 'Never' object lacks its attribute 'text'
+an Enum's member in a field raises TypeError cannot pickle 'Colour' object: pickle of Snakehead takes the built-in types and the program's classes alone
+__reduce__ raises TypeError cannot pickle 'Reduced' object: it defines __reduce__, which pickle of Snakehead does not use yet
+__getstate__ raises TypeError cannot pickle 'Stated' object: it defines __getstate__, which pickle of Snakehead does not use yet
+an exception raises TypeError cannot pickle 'Oops' object: pickle of Snakehead does not take exceptions yet
+slots raises TypeError cannot pickle 'Slotted' object: its objects have slots alone, which pickle of Snakehead does not write yet
+__reduce__ raises UnpicklingError a stream that calls Reduced(): pickle of Snakehead makes objects of classes without a __reduce__() alone

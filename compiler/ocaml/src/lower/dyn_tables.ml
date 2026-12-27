@@ -102,6 +102,11 @@ let why_not (ps : param list) (ret : ty) =
   | Some p -> Some (Printf.sprintf "its parameter %s is of type %s" p.pname (ty_name p.pty))
   | None -> if ret <> TNone && box_text ret "x" = None then Some (Printf.sprintf "its result is of type %s" (ty_name ret)) else None
 
+(* Whether pickle finds the class by its name: the program's own, and the one of the library whose pickle it knows *)
+let pickled (c : cls) =
+  Hashtbl.mem Semantic.Types.dynamic_mods "pickle" && Semantic.Stdmods.is_std_module "pickle"
+  && (not (Semantic.Stdmods.is_std_module c.cmod) || (c.cmod = "datetime" && c.cname = "date"))
+
 (* A class's table and the name of it; [default_of] a parameter's default as C++ (Decls.default_text's) *)
 let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option -> string option) (mod_vars : var list) (c : cls) =
   begin
@@ -182,9 +187,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         Option.map (fun b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string k.kname) b)
           (box_text k.kty read)) c.classvars in
     (* the values of its body that are no constants of C++ (`kind = "box"`, Class_consts.moved), and what the class itself has of a
-       dataclass's defaults, for the modules that the program loads: an object finds its field first *)
-    let loaded = if purpose <> Dynamic_code || not !Dyn_conv.callables then [] else
-        let entry n t read = match Option.bind read (fun x -> box_text t (Printf.sprintf "%s(%s)" (cty t) x)) with
+       dataclass's defaults, for the modules that the program loads, and for pickle: an object finds its field first *)
+    let loaded = if purpose <> Dynamic_code || not (!Dyn_conv.callables || (pickled c && not (Semantic.Stdmods.is_std_module c.cmod))) then [] else
+        let entry n t read = match Option.bind read (fun x -> box_text t (Printf.sprintf (if String.ends_with ~suffix:"*" (cty t) then "static_cast<%s>(%s)" else "%s(%s)") (cty t) x)) with
           | Some b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string n) b
           | None -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }, nullptr}," (c_string n)
                       (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname))) in
@@ -353,4 +358,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
 
 let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
   if c.tparams <> [] || not (dynamic c || reached c) then []   (* (a generic class is a template: no table of T) *)
-  else (let text, _, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in [ text ])
+  else
+    let text, table, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in
+    (* (pickle finds the program's own classes and makes objects of them: stdlib/_snakehead_pickle.py) *)
+    if not (pickled c) then [ text ]
+    else [ text; Printf.sprintf "inline snakehead::dyn::PickledClass %spickled_{&%s, &snakehead::dyn::blank_object<%s>};\ninline const bool %sfiled_ = snakehead::dyn::register_pickled(&%spickled_);"
+                   table table (cls_cpp c) table table ]

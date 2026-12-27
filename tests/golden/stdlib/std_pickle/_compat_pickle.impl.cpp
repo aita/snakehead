@@ -15,6 +15,7 @@
 // tables written out, those of both directions once, and made when a name is first asked for.
 module;
 
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <variant>
@@ -397,6 +398,7 @@ const py::GcType Table_::gc_type{sizeof(Table_), &py::trace_object<Table_>, null
         &Table_::descriptor};
 const py::Descriptor Table_::descriptor{"_compat_pickle._Table", nullptr, &Table_::gc_type,
         "_compat_pickle", py::type_id("_compat_pickle", "_Table"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Table_>};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Table_>, 0, nullptr, &Table_Zutable_};
 
 }  // namespace snk::_compat_pickle

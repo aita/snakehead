@@ -367,6 +367,9 @@ ose.strerror
 ose.winerror
 percent_chr = snakehead::percent_chr
 percent_spec = snakehead::percent_spec
+pickle.blank = snakehead::pickle::blank
+pickle.classes = snakehead::pickle::classes
+pickle.facts = snakehead::pickle::facts
 pow_mod
 put_aside = snakehead::put_aside
 put_back = snakehead::put_back

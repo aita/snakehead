@@ -7422,3 +7422,53 @@ Word job_new(Word ex)
         return raise_text<RuntimeError>("cannot schedule new futures after shutdown"), wp(nullptr);
     return wp(new_words(future_class, "Future", 3, 0));
 }
+
+// -- pickle (stdlib/_snakehead_pickle.py; snakehead::pickle in modules.hpp says what each gives) --
+
+VClass* pickled_class(Word type)
+{
+    if (is_typebox(type))
+        for (const auto& [n, c] : linker.classes)
+            if (c->descp == reinterpret_cast<const Descriptor*>(fields_of(type.p)[0].p))
+                return c->image == nullptr || c->host_based ? nullptr : c;
+    return nullptr;
+}
+Word pickle_classes()
+{
+    list<Word> out;
+    for (const auto& [n, c] : linker.classes)
+        if (c->image != nullptr && !c->host_based)
+            out.append(box_type(c->descp));
+    return wp(out.object());
+}
+Word pickle_blank(Word type)
+{
+    VClass* c = pickled_class(type);
+    return c == nullptr || c->exception ? wp(nullptr) : wp(new_object(c));
+}
+Word pickle_facts(Word type)
+{
+    const VClass* c = pickled_class(type);
+    if (c == nullptr)
+        return wp(nullptr);
+    list<Word> out;
+    out.append(of_str(str(std::string_view(c->exception ? "exception" : c->namedtuple ? "namedtuple" : c->slots ? "slots" : c->frozen ? "frozen" : "object"))));
+    std::string special;
+    for (const VClass* k = c; k != nullptr; k = k->base_vc)
+        for (const auto& [n, f] : k->methods)
+            if (n.starts_with("__"))
+                special += std::string(n) + " ";
+    if (class_attr(c, "__slots__") != nullptr)
+        special += "__slots__ ";
+    out.append(of_str(str(std::string_view(special))));
+    std::string modules;
+    for (const VClass* k = c; k != nullptr; k = k->base_vc)
+        modules += snakehead::type_attr_module(k->descp).text() + " ";
+    out.append(of_str(str(std::string_view(modules))));
+    for (const std::string_view f : c->fields)
+        if (!f.starts_with("<")) {
+            out.append(of_str(str(f)));
+            out.append(box_bool(c->set_slot < 0));
+        }
+    return wp(out.object());
+}
