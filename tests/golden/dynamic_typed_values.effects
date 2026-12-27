@@ -1,0 +1,8 @@
+Grid.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 11 allocates a list
+Grid.__getitem__: may raise IndexError; noalloc
+Grid.__setitem__: may raise IndexError, OverflowError; noalloc
+Grid.copy_from: may raise ValueError, IndexError, OverflowError, TypeError, MemoryError; may allocate: line 22 allocates an iterator
+run: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 27 calls Grid.__init__, which allocates a list (line 11)
+pairs: may raise ValueError, IndexError; may allocate: line 37 allocates an iterator
+$init: may raise OverflowError, MemoryError, IndexError, ValueError, TypeError; may allocate: line 43 makes a function value, which allocates
+$start: may raise OverflowError, MemoryError, IndexError, ValueError, TypeError; may allocate: line 43 calls $init, which makes a function value, which allocates (line 43)

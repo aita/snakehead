@@ -1,0 +1,12 @@
+dynamic_typed_values.py:9: def Grid.__init__(self: Grid, w: int, h: int) -> None
+dynamic_typed_values.py:10: self.w: int
+dynamic_typed_values.py:11: self.rows: list[array[float]]
+dynamic_typed_values.py:13: def Grid.__getitem__(self: Grid, at: tuple[int, int]) -> float
+dynamic_typed_values.py:17: def Grid.__setitem__(self: Grid, at: tuple[int, int], v: float) -> None
+dynamic_typed_values.py:21: def Grid.copy_from(self: Grid, other: Grid) -> None
+dynamic_typed_values.py:26: def run(n: int, scale: float) -> float
+dynamic_typed_values.py:27: g: Grid
+dynamic_typed_values.py:28: h: Grid
+dynamic_typed_values.py:35: def pairs(xs: list[int], ys: list[str]) -> int
+dynamic_typed_values.py:36: n: int
+dynamic_typed_values.py: 22 names without hints: 0 are Any (parameters 0 of 10, results 0 of 4, locals 0 of 5, fields 0 of 2, module variables 0 of 1), 1 hold Any items

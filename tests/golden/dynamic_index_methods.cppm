@@ -10,6 +10,7 @@
 // __iter__, and with anything where the object has gone into what is not followed.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -17,12 +18,11 @@ module;
 export module dynamic_index_methods;
 
 import snakehead;
-import json;
 
 namespace snk::dynamic_index_methods {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_index_methods
 
@@ -30,65 +30,65 @@ export namespace snk::dynamic_index_methods {
 
 inline constexpr const char* snk_file_ = "dynamic_index_methods.py";
 
-// L10: class Seen:
+// L8: class Seen:
 struct Seen : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any log{};
     Any dyn_attrs_{};
 
-    // L11: def __init__(self):
+    // L9: def __init__(self):
     SNK_SMALL void init_();
 
-    // L14: def __getitem__(self, at):
-    Any snk_u_ZuZugetitem_Zu(Any at);
+    // L12: def __getitem__(self, at):
+    Any snk_u_ZuZugetitem_Zu(Int at);
 
-    // L20: def __setitem__(self, at, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
+    // L18: def __setitem__(self, at, v):
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(str at, Int v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L24: class ByInt:
+// L22: class ByInt:
 struct ByInt : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L25: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    // L23: def __getitem__(self, at):
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L29: class ByStr:
+// L27: class ByStr:
 struct ByStr : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L30: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    // L28: def __getitem__(self, at):
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(str at);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L34: class ByBoth:
+// L32: class ByBoth:
 struct ByBoth : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L35: def __getitem__(self, at):
+    // L33: def __getitem__(self, at):
     Any snk_u_ZuZugetitem_Zu(Any at);
 
-    // L40: def __setitem__(self, at, v):
+    // L38: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L45: class Kept(ByBoth):
+// L43: class Kept(ByBoth):
 struct Kept : ByBoth {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -96,116 +96,118 @@ struct Kept : ByBoth {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L49: class Asked:
+// L47: class Asked:
 struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L50: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    // L48: def __getitem__(self, at):
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L54: class Spread:
+// L52: class Spread:
 struct Spread : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L55: def __getitem__(self, at):
+    // L53: def __getitem__(self, at):
     SNK_SMALL Int snk_u_ZuZugetitem_Zu(Any at);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L59: class Unpacked:
+// L57: class Unpacked:
 struct Unpacked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L60: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    // L58: def __getitem__(self, at):
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L64: class Hidden:
+// L62: class Hidden:
 struct Hidden : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    double v{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L65: def __getitem__(self, at):
-    SNK_SMALL str snk_u_ZuZugetitem_Zu(Any at);
+    // L63: def __getitem__(self, at):
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
-    // L68: def __setitem__(self, at, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
+    // L66: def __setitem__(self, at, v):
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(str at, double v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L73: class Keyed:
+// L71: class Keyed:
 struct Keyed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L74: def keys(self):
-    SNK_SMALL Any keys();
+    // L72: def keys(self):
+    SNK_SMALL list<str> keys();
 
-    // L77: def __getitem__(self, at):
+    // L75: def __getitem__(self, at):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L81: class Dropped:
+// L79: class Dropped:
 struct Dropped : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L82: def __getitem__(self, at):
+    // L80: def __getitem__(self, at):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
-    // L85: def __delitem__(self, at):
+    // L83: def __delitem__(self, at):
     SNK_SMALL void snk_u_ZuZudelitem_Zu(Any at);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L89: class Library:
+// L87: class Library:
 struct Library : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L90: def __getitem__(self, at):
+    // L88: def __getitem__(self, at):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
-    // L93: def __setitem__(self, at, v):
+    // L91: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L97: class Added:
+// L95: class Added:
 struct Added : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any held{};
     Any dyn_attrs_{};
 
-    // L98: def __init__(self):
+    // L96: def __init__(self):
     SNK_SMALL void init_();
 
-    // L101: def __getitem__(self, at):
+    // L99: def __getitem__(self, at):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
-    // L104: def __setitem__(self, at, v):
+    // L102: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
 
     void trace_fields(py::Tracer& t) const;
@@ -226,41 +228,25 @@ template <class T> SNK_SMALL Any anything(T x);
 
 template <> inline Any anything<Int>(Int x)
 {
-    SNK_DEF("anything", 108, Any);  SNK_ROOTS(x, (str) dumps_1, (Any) loads_1, (Any) tmp_1);
+    SNK_DEF("anything", 106, Any);  SNK_ROOTS(x);
 
-    // L109: return json.loads(json.dumps([x]))[0]
-    str dumps_1 = ::snk::json::dumps(py::box(list<Any>{py::box(x)}), false, true, true, true, Any(),
-            Any(), Any(), Any(), false, dict<str, Any>());
-            SNK_KEEP(dumps_1); SNK_DROP(x); SNK_CHECK_GC(109);
-    Any loads_1 = ::snk::json::loads(dumps_1, Any(), Any(), Any(), Any(), Any(), Any(),
-            dict<str, Any>());  SNK_KEEP(loads_1); SNK_DROP(dumps_1); SNK_CHECK_GC(109);
-    Any tmp_1 = py::dyn::getitem(loads_1, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(109);
-    return tmp_1;
+    return list<Any>{py::box(x), py::box(str("s")), py::box(2.5), Any()}.unchecked(0);
 }
 
 template <> inline Any anything<str>(str x)
 {
-    SNK_DEF("anything", 108, Any);  SNK_ROOTS(x, (str) dumps_1, (Any) loads_1, (Any) tmp_1);
+    SNK_DEF("anything", 106, Any);  SNK_ROOTS(x);
 
-    // L109: return json.loads(json.dumps([x]))[0]
-    str dumps_1 = ::snk::json::dumps(py::box(list<Any>{py::box(x)}), false, true, true, true, Any(),
-            Any(), Any(), Any(), false, dict<str, Any>());
-            SNK_KEEP(dumps_1); SNK_DROP(x); SNK_CHECK_GC(109);
-    Any loads_1 = ::snk::json::loads(dumps_1, Any(), Any(), Any(), Any(), Any(), Any(),
-            dict<str, Any>());  SNK_KEEP(loads_1); SNK_DROP(dumps_1); SNK_CHECK_GC(109);
-    Any tmp_1 = py::dyn::getitem(loads_1, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(109);
-    return tmp_1;
+    return list<Any>{py::box(x), py::box(str("s")), py::box(2.5), Any()}.unchecked(0);
 }
 
-// L112: def index_any(box, k):
+// L110: def index_any(box, k):
 Any index_any(Hidden* box, std::pair<Int, str> k);
 
-// L118: def store_any(box, k, v):
+// L116: def store_any(box, k, v):
 SNK_SMALL void store_any(Hidden* box, str k, double v);
 
-// L123: def takes(a, b):
+// L121: def takes(a, b):
 SNK_SMALL Any takes(Any a, Any b);
 
 // The module variables that hold references: roots of the collector.
@@ -285,7 +271,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import copy import json import operator class Seen:
+// L5: import operator class Seen:
 void snk_h_start();
 
 }  // namespace snk::dynamic_index_methods

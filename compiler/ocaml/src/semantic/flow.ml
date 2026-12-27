@@ -2868,7 +2868,7 @@ let worth () =
 
 let () = Anys.flow_untyped := (fun k -> !solved && hint_of k = None)
 let () = Anys.flow_operand := (fun k fname ->
-    !solved && List.mem fname (Lazy.force operator_methods)
+    !solved && (List.mem fname (Lazy.force operator_methods) || List.mem fname item_methods)
     && (if !all_names then not (Hashtbl.mem Anys.names k || Hashtbl.mem postponed k) && candidate k else Hashtbl.mem live k))
 
 (* The names among [tried] that the checked program [p] only ever makes Anys of: a parameter or a local, a field,
