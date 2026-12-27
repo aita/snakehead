@@ -43,7 +43,9 @@ let module_ ~md (m : A.module_) : A.module_ =
   List.iter (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c when List.exists (is "Protocol") c.bases -> Hashtbl.replace protocols c.cname c
       | _ -> ()) m.body;
-  if Hashtbl.length protocols = 0 then m
+  (* (one whose name a function has for something else is not known by its name) *)
+  let inner = if Hashtbl.length protocols = 0 then Hashtbl.create 1 else Ast_walk.inner_names ~functions:true m.body in
+  if Hashtbl.length protocols = 0 || Hashtbl.fold (fun n _ any -> any || Hashtbl.mem inner n) protocols false then m
   else begin
     let own (e : A.expr) = match e.desc with A.Name n -> Hashtbl.find_opt protocols n | _ -> None in
     let base (e : A.expr) = match e.desc with A.Subscript (b, _) -> b | _ -> e in
@@ -51,8 +53,8 @@ let module_ ~md (m : A.module_) : A.module_ =
     (* the members isinstance() looks for; None where a base is not the module's own *)
     let rec members (c : A.classdef) =
       let own_members = List.concat_map (fun (s : A.stmt) -> match s.s with
-          | A.FunctionDef f -> [ f.fname ]
-          | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.Assign ([ { desc = A.Name n; _ } ], _) -> [ n ]
+          | A.FunctionDef f -> [ (f.fname, true) ]
+          | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.Assign ([ { desc = A.Name n; _ } ], _) -> [ (n, false) ]
           | _ -> []) c.cbody in
       List.fold_left (fun ms b -> match ms, Option.bind (own b) members with
           | Some ms, Some more -> Some (more @ ms)
@@ -91,7 +93,11 @@ let module_ ~md (m : A.module_) : A.module_ =
         match Option.bind (own p) members with
         | None -> e
         | Some ms ->
-          let has n = mk (A.Call (mk (A.Name "hasattr"), [ x; mk (A.Constant (A.Str n)) ], [])) in
+          (* (a method that is None says that the class has it not, as __hash__ = None does) *)
+          let has (n, is_method) =
+            let name = mk (A.Constant (A.Str n)) and none = mk (A.Constant A.None_) in
+            if is_method then mk (A.Compare (mk (A.Call (mk (A.Name "getattr"), [ x; name; none ], [])), [ A.IsNot ], [ none ]))
+            else mk (A.Call (mk (A.Name "hasattr"), [ x; name ], [])) in
           (* (the `and` at another place than the `or`, by whose places the checker names their values) *)
           (* (an object of a class that derives from P is one, whatever it has) *)
           let derived = mk (A.Call (mk (A.Name "isinstance"), [ x; { p with desc = A.Name (nominal ^ (Option.get (own p)).cname) } ], [])) in

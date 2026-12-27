@@ -50,17 +50,10 @@ let module_ (m : A.module_) : A.module_ =
     List.iter (find defs) m.body;
     if Hashtbl.length stored = 0 then m
     else begin
-      let once f = List.length (List.filter (( = ) f) defs) = 1 && W.binding_sites m.body f <= 1 && not (List.mem f (W.rebound_globals m.body)) in
+      let once f = List.length (List.filter (( = ) f) defs) = 1 && W.binding_sites m.body f <= 1 && not (List.mem f (W.rebound_globals m.body))
+                   && not (List.mem f (W.other_bindings m.body)) in
       (* (a lambda's parameter or a comprehension's variable of the same name) *)
-      let hidden = Hashtbl.create 4 in
-      let note (e : A.expr) =
-        (match e.desc with
-         | A.Lambda (a, _) -> List.iter (fun (x : A.arg) -> Hashtbl.replace hidden x.name ()) (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg)
-         | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
-           List.iter (fun (g : A.comprehension) -> List.iter (fun n -> Hashtbl.replace hidden n ()) (W.target_names g.target)) gs
-         | _ -> ());
-        e in
-      List.iter (fun s -> ignore (Ctxmgr.map_stmt note s)) m.body;
+      let hidden = W.inner_names ~functions:false m.body in
       let taken = List.filter (fun f -> once f && not (Hashtbl.mem hidden f)) defs in
       let is names f n = List.mem f names && Hashtbl.mem stored (f, n) in
       let read (e : A.expr) f n args = { e with A.desc = A.Call (A.mk (A.Name (reader f n)) e.loc, args, []) } in
@@ -76,7 +69,7 @@ let module_ (m : A.module_) : A.module_ =
         let inside = List.concat_map (stmt names globals) in
         match s.s with
         | A.FunctionDef g ->
-          let bound = W.scope_bindings g in
+          let bound = W.own_names g in
           let names' = List.filter (fun n -> not (Hashtbl.mem bound n)) names in
           let own = Hashtbl.create 4 in
           let body = List.concat_map (stmt names' own) g.body in

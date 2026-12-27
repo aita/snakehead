@@ -600,7 +600,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one, by its name or as a value (`for p in [P, Q]`), reads the
   members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`
   written out, which is CPython's TypeError.
-- A coroutine that dynamic code drives with `send()` gives no `RuntimeWarning` where it is never awaited, its class is `_dyn_coroutines.coroutine`, not a built-in one, and
+- A coroutine that dynamic code drives with `send()` gives no `RuntimeWarning` where it is never awaited, the `RuntimeError` of a `StopIteration` that
+  leaves it, or of a `GeneratorExit` that it ignores, says `generator` where CPython's says `coroutine`, its class is `_dyn_coroutines.coroutine`, not a built-in one, and
   it has no `cr_await`, `cr_code`, `cr_frame` and `cr_running` ([concurrency.md](concurrency.md)).
 - `m.f = v` in dynamic code gives a function or a variable of another module of the program another value, for all that read it, and so it does for the functions of `re`
   (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on

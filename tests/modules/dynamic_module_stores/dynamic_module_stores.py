@@ -49,3 +49,17 @@ def captured(text):
 print(captured("a cat, a Dog"))
 print(captured("one dog"), re.compile("a").pattern)
 print(re.I | re.M, repr(re.S), f"{re.X}", re.I == 2, re.NOFLAG, [re.I & re.M])
+
+# the function that had the name first keeps its own
+helper.work = louder
+print(helper.work.__name__, first.__name__, helper.LIMIT)
+helper.work = first
+
+
+def own_import():
+    import patterns as helper   # (this function's, not the module's)
+
+    return helper.first_of("a dog")
+
+
+print(own_import(), louder.__name__)

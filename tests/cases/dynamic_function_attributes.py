@@ -65,3 +65,27 @@ class Has:
 print(shadowed(Has()), [count() for _ in range(3)])
 for count.n in (10, 20):
     print(count())
+
+
+# a name that a function binds itself is not the module's function
+def counted():
+    return 0
+
+
+counted.data = 1
+
+
+def by_import():
+    from math import floor as counted
+
+    return counted(2.5), hasattr(counted, "data")
+
+
+def by_class():
+    class counted:
+        data = "the class's"
+
+    return counted.data
+
+
+print(counted.data, by_import(), by_class(), counted.data)

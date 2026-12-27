@@ -28,6 +28,14 @@ let inner (h : A.expr) = match h.desc with
 let key path (h : A.expr) = (path, Anys.at (A.written h.loc))
 let gone path h = Hashtbl.mem dropped (key path h)
 
+(* Whether the statements of a function give [n] a hint and never a value *)
+let only_declared (body : A.stmt list) n =
+  let rec bare (s : A.stmt) = match s.s with
+    | A.AnnAssign ({ desc = A.Name x; _ }, _, None, _) when x = n -> 1
+    | A.FunctionDef _ | A.ClassDef _ -> 0
+    | _ -> List.fold_left (List.fold_left (fun k s -> k + bare s)) 0 (W.blocks s) in
+  W.binding_sites body n = List.fold_left (fun k s -> k + bare s) 0 body
+
 (* The module without them *)
 let without path (m : A.module_) : A.module_ =
   if not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) dropped false) then m
@@ -35,13 +43,19 @@ let without path (m : A.module_) : A.module_ =
     let hint = function Some h when gone path h -> None | h -> h in
     let any (h : A.expr) = { h with desc = A.Name "Any" } in
     let arg (a : A.arg) = { a with annotation = hint a.annotation } in
-    let rec stmt ~in_class (s : A.stmt) : A.stmt =
+    (* (within: the body of the function around, none in a class or at the top) *)
+    let rec stmts ?within ~in_class ss = List.concat_map (fun (s : A.stmt) -> match s.s with
+        (* (`y: range` alone makes y the function's own, which a read before a value finds unbound) *)
+        | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, _) when gone path h && Option.fold ~none:false ~some:(fun b -> only_declared b n) within ->
+          [ { s with s = A.Assign ([ t ], { h with desc = A.Constant A.None_ }) }; { s with s = A.Delete [ t ] } ]
+        | _ -> [ stmt ?within ~in_class s ]) ss
+    and stmt ?within ~in_class (s : A.stmt) : A.stmt =
       match s.s with
       | A.FunctionDef f ->
         let a = f.fargs in
         let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
                              kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
-        { s with s = A.FunctionDef { f with fargs; returns = hint f.returns; body = List.map (stmt ~in_class:false) f.body } }
+        { s with s = A.FunctionDef { f with fargs; returns = hint f.returns; body = stmts ~within:f.body ~in_class:false f.body } }
       | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (stmt ~in_class:true) c.cbody } }
       | A.AnnAssign (t, h, v, simple) -> (
         match inner h with
@@ -52,7 +66,7 @@ let without path (m : A.module_) : A.module_ =
         | _ when not (gone path h) -> s
         | _ when in_class -> { s with s = A.AnnAssign (t, any h, v, simple) }
         | _ -> { s with s = (match v with Some v -> A.Assign ([ t ], v) | None -> A.Pass) })
-      | _ -> W.map_blocks (List.map (stmt ~in_class)) s in
+      | _ -> W.map_blocks (stmts ?within ~in_class) s in
     { A.body = List.map (stmt ~in_class:false) m.body }
   end
 

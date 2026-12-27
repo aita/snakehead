@@ -76,6 +76,9 @@ let calls ~own ~std (m : A.module_) : A.module_ =
                       error a.alias_loc "from %s import %s of a name that %s gives another value is not supported yet: write %s.%s" md a.aname
                         (fst (Hashtbl.find stored (md, a.aname))) md a.aname) als
       | _ -> ()) m.body;
+  (* (a name that another statement of the module binds too) *)
+  let bound = W.import_class_names m.body in
+  Hashtbl.filter_map_inplace (fun n of_ -> if List.length (List.filter (( = ) n) bound) = 1 then Some of_ else None) mods;
   if Hashtbl.length mods = 0 then m
   else
     let assigned = W.assigned_names m.body in
@@ -87,7 +90,7 @@ let calls ~own ~std (m : A.module_) : A.module_ =
         let of_ = Hashtbl.find mods a in
         if not (Hashtbl.mem stored (of_, n)) then Hashtbl.replace stored (of_, n) (!Diag.file, s.sloc);
         { s with s = A.Expr (A.mk (A.Call (A.mk (A.Attribute (md, setter n)) s.sloc, [ v ], [])) s.sloc) }
-      | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map (stmt (W.scope_bindings f :: hidden)) f.body } }
+      | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map (stmt (W.own_names f :: hidden)) f.body } }
       | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (stmt hidden) c.cbody } }
       | _ -> W.map_blocks (List.map (stmt hidden)) s in
     { A.body = List.map (stmt []) m.body }
@@ -112,6 +115,7 @@ let settable ~md ~apart (m : A.module_) : A.module_ =
         match s.s with
         | A.FunctionDef f when List.mem f.fname names ->
           let e desc = A.mk desc s.sloc in
+          Ctxmgr.name_source (first f.fname) s.sloc.line f.fname;   (* (its __name__, and a traceback's) *)
           [ { s with s = A.FunctionDef { f with fname = first f.fname } };
             { s with s = A.Assign ([ e (A.Name f.fname) ], e (A.Name (first f.fname))) } ]
         | _ -> [ s ]) m.body in

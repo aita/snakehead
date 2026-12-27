@@ -1267,6 +1267,37 @@ let rec import_class_names (body : A.stmt list) =
 let other_bindings (body : A.stmt list) =
   import_class_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
 
+(* All the names a function binds in its own body: scope_bindings with those of its imports and classes *)
+let own_names (f : A.funcdef) =
+  let s = scope_bindings f in
+  let others = List.map fst (global_decls f.body) @ nonlocal_names f.body in
+  List.iter (fun n -> if not (List.mem n others) then Hashtbl.replace s n ()) (import_class_names f.body);
+  s
+
+(* The names that the lambdas and the comprehensions of a module bind, and those of its functions with [functions]:
+   where one of them is the module's too, a name is not known by its text alone *)
+let inner_names ~functions (body : A.stmt list) =
+  let found = Hashtbl.create 32 in
+  let add n = Hashtbl.replace found n () in
+  let note (e : A.expr) =
+    (match e.desc with
+     | A.Lambda (a, _) -> List.iter (fun (x : A.arg) -> add x.name) (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg)
+     | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
+       List.iter (fun (g : A.comprehension) -> List.iter add (target_names g.target)) gs
+     | _ -> ());
+    false in
+  let rec stmt (s : A.stmt) =
+    List.iter (fun e -> ignore (exists_expr note e)) (own_exprs s);
+    match s.s with
+    | A.FunctionDef f ->
+      if functions then Hashtbl.iter (fun n () -> add n) (own_names f);
+      List.iter (fun e -> ignore (exists_expr note e)) (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
+      List.iter stmt f.body
+    | A.ClassDef c -> List.iter (fun e -> ignore (exists_expr note e)) (c.bases @ c.cdecorators); List.iter stmt c.cbody
+    | _ -> List.iter (List.iter stmt) (blocks s) in
+  List.iter stmt body;
+  found
+
 (* The names a module's `if TYPE_CHECKING:` blocks import that nothing else at the module's
    level binds (an assignment, a def or class, another import, a function's `global`): CPython
    never binds them, as it does not run the blocks. *)
