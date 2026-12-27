@@ -3313,6 +3313,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
               List.map (fun (loc, name) -> (display, loc, name, true)) (Unreached.left_out found path (Syntax.Mangle.module_ (Syntax.Parse.module_ m.source)))
             | _ -> []) p.modules) in
     let reported = Untyped.warn ~left_out p in
+    Hint_conflicts.check p;
     Unchecked.warn ~reported p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;

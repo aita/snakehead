@@ -1,0 +1,41 @@
+snakehead-sourcemap 1
+file dynamic_hint_fits.cppm dynamic_hint_fits.py
+25 10 class P:
+41 21 class Near(P):
+g 97
+98 21 class Near(P):
+g 101
+102 21 class Near(P):
+file dynamic_hint_fits.impl.cpp dynamic_hint_fits.py
+23 13 def __init__(self, x: int) -> None:
+25 14 self.x = x
+29 16 def add(self, n: int) -> int:
+31 17 self.x = self.x + n
+32 18 return self.x
+36 25 def f(n: int) -> int:
+38 26 return n + 1
+42 29 def of(p: P | None) -> int:
+44 30 return 0 if p is None else p.x
+48 33 def size(xs: list[int]) -> int:
+50 34 return len(xs)
+54 0 
+64 38 v = "a"
+65 39 v = 1
+67 40 print(f(v))
+69 41 for w in [1, "b", None, 2]:
+77 42 if isinstance(w, int):
+80 43 print(f(w))
+88 46 s = "a"
+89 47 if isinstance(s, int):
+91 48 print(f(s))
+97 51 a: Any = 3
+99 52 print(f(a))
+102 55 p = Near(5)
+103 56 print(of(p), of(None))
+106 57 p.x = v
+109 58 print(p.add(v), p.x)
+112 59 for o in [P(1), Near(2)]:
+119 60 print(o.add(3))
+125 62 print(size([]), size([1, 2]))
+f 55 127 1 <module>
+131 0 

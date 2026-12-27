@@ -164,7 +164,8 @@ as plain machine values. A name with a type costs nothing extra. So:
    ```
 
 3. **Write a hint where it helps most**, on a parameter above all: what is computed from it often gets its
-   type back.
+   type back. A hint is kept: a value that cannot fit it is an error when you compile (`expected int, got str`), one
+   that may not is a `TypeError` when it runs. Where a value of any type is meant, write `Any`.
 4. **Build with `--release`** before you time anything. The default `dev` build is not optimised.
 
 `--pedantic` turns the `untyped` warning into an error, and also reports an `Any` that is used before its
