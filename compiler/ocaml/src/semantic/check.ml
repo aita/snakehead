@@ -305,7 +305,9 @@ let endless fkey (tys : ty list) =
   let rec chain measure n d = function
     | [] -> false
     | i :: rest when i.Implicit.fkey <> fkey -> chain measure n d rest
-    | i :: rest -> let e = measure (List.map snd i.Implicit.args) in e < d && (n = 1 || chain measure (n - 1) e rest) in
+    | i :: rest -> let e = measure (List.map snd i.Implicit.args) in
+      (* (an instance for types of the same measure, f(x, 1.5) before f([x], 1), neither counts nor ends it) *)
+      if e = d then chain measure n d rest else e < d && (n = 1 || chain measure (n - 1) e rest) in
   chain deepest 10 (deepest tys) !Implicit.stack || chain largest 10 (largest tys) !Implicit.stack
 
 (* Whether a display with nothing expected holds Anys: in a dynamic module, but not where types are
