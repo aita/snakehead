@@ -105,6 +105,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL | built in part | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
 | A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
+| The JIT after 0.4: an optimising tier, deoptimisation, what the bytecode carries, compiled code beside it | proposed | [docs/design/jit.md](docs/design/jit.md#9-after-04-tiers-and-a-jit-beside-compiled-code) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
 | Faster than PyPy and Node, without hints: what it takes | proposed | [docs/design/faster-than-node.md](docs/design/faster-than-node.md) |
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
