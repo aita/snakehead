@@ -2,25 +2,25 @@ snakehead-sourcemap 1
 file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
-145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
+147 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
-62 495 def __init__(self, format: str | bytes) -> None:
-66 497 text = _text(format)
-68 498 size = _groups(text)[1]
-71 499 self.format = text
-72 500 self.size = size
-76 502 def __repr__(self) -> str:
-79 503 return f"{type(self).__name__}({self.format!r})"
-84 505 def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-89 507 return unpack(self.format, buffer)
-97 509 def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-102 511 return unpack_from(self.format, buffer, offset)
-110 513 def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-115 515 return iter_unpack(self.format, buffer)
-123 517 def pack(self, *values: Any) -> bytes:
-128 519 return pack(self.format, *values)
-135 521 def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-139 523 pack_into(self.format, buffer, offset, *values)
+62 497 def __init__(self, format: str | bytes) -> None:
+66 499 text = _text(format)
+68 500 size = _groups(text)[1]
+71 501 self.format = text
+72 502 self.size = size
+76 504 def __repr__(self) -> str:
+79 505 return f"{type(self).__name__}({self.format!r})"
+84 507 def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+89 509 return unpack(self.format, buffer)
+97 511 def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+102 513 return unpack_from(self.format, buffer, offset)
+110 515 def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+115 517 return iter_unpack(self.format, buffer)
+123 519 def pack(self, *values: Any) -> bytes:
+128 521 return pack(self.format, *values)
+135 523 def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+139 525 pack_into(self.format, buffer, offset, *values)
 164 458 for k in range(records):
 169 459 yield tuple(_items(format, buffer, k * size))
 203 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
@@ -340,7 +340,8 @@ l 868 869
 1314 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
 1315 117 _AS_BOOL = 2  # bool() of it, and of any value
 1316 118 _TYPE_NAME = 3  # the name of any value's type
-1321 115 _AS_INT = 0  # its __index__()
+1318 495 size: int = -1  # (what an object of a subclass has before its __init__ calls this one)
+1323 115 _AS_INT = 0  # its __index__()
 file std_struct_formats.cppm std_struct_formats.py
 file std_struct_formats.impl.cpp std_struct_formats.py
 29 12 def anys(x: Any) -> str:
@@ -356,41 +357,41 @@ f 30 46 12 anys
 85 23 magic, count, at = struct.unpack("<4sii", data)
 97 24 print(magic, count + 1, at)
 99 25 print(HEADER.unpack_from(data, 0), HEADER.size, HEADER.format)
-114 26 m, n, o = HEADER.unpack(data)
-126 27 print(m == b"PWAD", n, o)
-127 28 buf = bytearray(20)
-129 29 HEADER.pack_into(buf, 4, b"ab", 1, 2)
-161 30 print(buf)
-163 31 struct.pack_into("<h", buf, 0, -2)
-178 32 print(buf, struct.unpack_from("<h", buf))
-194 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
-244 34 print(a + b)
-248 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
-268 36 (x,) = struct.unpack("?", b"\x02")
-277 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
-289 38 try:
-291 39 struct.unpack("<I", b"abc")
-l 290 298
-299 41 print("error", e)
-l 299 300
-301 42 try:
-303 43 pack("<B", 256)
-l 302 310
-311 45 print("error", e)
-l 311 312
-314 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
-f 50 329 20 main
-332 52 def at_top() -> None:
-339 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
-f 333 360 52 at_top
-363 4 import struct
-379 8 HEADER = struct.Struct("<4sii")
-385 9 FMT = "<" + "HB"
-387 49 main()
-389 57 at_top()
-391 58 PAIR = Struct(FMT)
-398 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
-422 60 for h, b in PAIR.iter_unpack(b"abcdef"):
-477 61 print(h, b)
-f 364 482 1 <module>
-486 4 import struct
+125 26 m, n, o = HEADER.unpack(data)
+137 27 print(m == b"PWAD", n, o)
+138 28 buf = bytearray(20)
+140 29 HEADER.pack_into(buf, 4, b"ab", 1, 2)
+172 30 print(buf)
+174 31 struct.pack_into("<h", buf, 0, -2)
+189 32 print(buf, struct.unpack_from("<h", buf))
+205 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
+255 34 print(a + b)
+259 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
+279 36 (x,) = struct.unpack("?", b"\x02")
+288 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
+300 38 try:
+302 39 struct.unpack("<I", b"abc")
+l 301 309
+310 41 print("error", e)
+l 310 311
+312 42 try:
+314 43 pack("<B", 256)
+l 313 321
+322 45 print("error", e)
+l 322 323
+325 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
+f 50 340 20 main
+343 52 def at_top() -> None:
+350 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
+f 344 371 52 at_top
+374 4 import struct
+390 8 HEADER = struct.Struct("<4sii")
+396 9 FMT = "<" + "HB"
+398 49 main()
+400 57 at_top()
+402 58 PAIR = Struct(FMT)
+409 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
+433 60 for h, b in PAIR.iter_unpack(b"abcdef"):
+488 61 print(h, b)
+f 375 493 1 <module>
+497 4 import struct

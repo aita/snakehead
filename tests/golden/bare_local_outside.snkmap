@@ -1,0 +1,9 @@
+snakehead-sourcemap 1
+file bare_local_outside.cppm bare_local_outside.py
+file bare_local_outside.impl.cpp bare_local_outside.py
+23 4 def g() -> int:
+25 6 return a
+29 1 a = 5
+35 9 print(g())
+f 30 36 1 <module>
+40 1 a = 5

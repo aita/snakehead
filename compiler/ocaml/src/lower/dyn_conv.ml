@@ -168,7 +168,7 @@ let rec to_text (t : ty) (v : string) =
       let body = if r = TNone then Printf.sprintf "static_cast<void>(%s);" call
         else Printf.sprintf "const snakehead::Any r = %s; if (snakehead::raised()) return snakehead::unfilled<%s>(); return %s;" call (cty r) (Option.get (to_text r "r")) in
       let params = String.concat "" (List.mapi (fun i p -> Printf.sprintf ", %s a%d" (cty p) i) ps) in
-      let ret = if r = TNone then "void" else cty r in
+      let ret = ret_cty r in
       Some (Printf.sprintf "snakehead::dyn::to_callable<%s>(%s, %s, [](const snakehead::Any& f%s) -> %s { %s })"
               (String.concat ", " (ret :: List.map cty ps)) v (c_string (ty_name t)) params ret body)
   | TOptional (TFunc _ as e) when !callables ->
@@ -264,7 +264,7 @@ let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list
         | None -> None
         | Some x ->
           match p with
-          | Some ({ pdefault = Some _; _ } as p) ->
+          | Some p when default_of_param p <> None ->
             Option.map (fun d -> or_default ~arg:a t d x) (default_of p)
           | _ -> Some x) ps in
   let held, given = held_args (List.filter_map Fun.id args) in

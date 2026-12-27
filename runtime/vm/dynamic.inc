@@ -811,7 +811,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
         return true;
     }
     if (is_typebox(o)) {   // a type object: by its class
-        *out = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(fields_of(o)[0].p) >> 4);
+        *out = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(snakehead::dyn::type_identity(reinterpret_cast<const Descriptor*>(fields_of(o)[0].p))) >> 4);
         return true;
     }
     if (const EnumBox* e = enum_box(w)) {   // Enum.__hash__: its name's; an IntEnum's or a StrEnum's value's
@@ -2007,6 +2007,9 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
         while (i < np && !(param(i) != nullptr && (param(i)->kind == 0 || param(i)->kind == 2) && param(i)->name == kws[k]))
             i++;
         if (i == np && varkw != np) {
+            // (the default of **kwargs is the name of the method's self or cls, where one may give it: Decl.plain_signature)
+            if (const Func::Param* const rest = param(varkw); skip != 0 && rest != nullptr && rest->dflt == 6 && rest->s() == kws[k])
+                return throw_text<TypeError>(std::string(shown) + "() got multiple values for argument '" + std::string(kws[k]) + "'"), out;
             dict_a(out[varkw]).set(AnyKey{of_str(str(kws[k]))}, named[k]);
             continue;
         }
@@ -2700,6 +2703,9 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
             return dyn_binary(op, first ? a : times, first ? times : b, inplace);
         }
     }
+    if (op == DOp::Or)
+        if (const Descriptor* const t = snakehead::dyn::type_union(x, y); t != nullptr || raised())
+            return raised() ? Word() : box_type(t);
     return snakehead::dyn::binary_error(op, x, y, inplace), Word();
 }
 
@@ -3045,6 +3051,8 @@ bool enum_find(Word members, Word x, Word* out)
     return raised();
 }
 
+Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n);
+
 // What dynamic_bytes.cpp asks of this engine
 constexpr snakehead::dyn::BytesHost bytes_host{
     [](const snakehead::Any& a, list<snakehead::Any>& out) {
@@ -3059,11 +3067,29 @@ constexpr snakehead::dyn::BytesHost bytes_host{
         return true;
     },
     [](const snakehead::Any& a) { return to_any(indexed(from_any(a))); },
-    [](const snakehead::Any& a) { return any_truth(from_any(a)); }};
+    [](const snakehead::Any& a) { return any_truth(from_any(a)); },
+    [](const snakehead::Any& a) {
+        Word v = from_any(a);
+        const AnyKind k = any_kind(v);
+        if (k != A_INT && k != A_BOOL && k != A_FLOAT && !has_method(v, "__float__") && !has_method(v, "__index__"))
+            return snakehead::Any();
+        const Word r = dyn_exec(DOp::Float, "", &v, 1);
+        return raised() ? snakehead::Any() : snakehead::Any::of_float(r.f);
+    }};
 
 Word dyn_getitem(Word v, Word key)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))
+    if (is_typebox(v)) {
+        std::vector<snakehead::Any> args;
+        if (is_tuple_w(key))
+            for (std::int64_t i = 0; i < tuple_size(key.p); i++)
+                args.push_back(to_any(fields_of(key.p)[i]));
+        else
+            args.push_back(to_any(key));
+        if (const Descriptor* const t = snakehead::dyn::type_subscript(to_any(v), args); t != nullptr || raised())
+            return raised() ? Word() : box_type(t);
+    }
     if (Word members; enum_members(v, &members))
         return dyn_getitem(members, key);
     const bool of_program = script_class(v) != nullptr;
@@ -3709,13 +3735,23 @@ bool type_getattr(Word v, std::string_view name, Word* out)
     return false;
 }
 
+bool native_bound_text(Word w, std::string* out)
+{
+    if (!is_native_bound(w))
+        return false;
+    const Word* const bound = fields_of(static_cast<const DynIter*>(w.p)->src.p);
+    *out = snakehead::dyn::native_method_text(to_any(bound[0]), as_str(bound[1]).view());
+    return true;
+}
+
 // a function value's __name__ and __qualname__
 bool function_attr(Word v, std::string_view name, Word* out)
 {
     if (name != "__name__" && name != "__qualname__")
         return false;
     if (is_native_bound(v)) {
-        *out = fields_of(static_cast<DynIter*>(v.p)->src.p)[1];
+        const Word* const bound = fields_of(static_cast<DynIter*>(v.p)->src.p);
+        *out = name == "__name__" ? bound[1] : of_str(str(snakehead::dyn::native_method_qualname(to_any(bound[0]), as_str(bound[1]).view())));
         return true;
     }
     if (any_kind(v) != A_OBJ || v.p->type != &fn_class_gctype())
@@ -5490,8 +5526,18 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         auto* const g = static_cast<GenObj*>(static_cast<Object*>(v.p));
         if (name == "close" && n == 1)
             return gen_close(g), Word();
-        if (name == "throw" && n == 2) {
+        if (name == "throw" && (n == 1 || n > 4))
+            return throw_text<TypeError>(n == 1 ? "throw expected at least 1 argument, got 0" : "throw expected at most 3 arguments, got " + std::to_string(n - 1)), Word();
+        if (name == "throw") {
             const Word e = args[1];
+            // (the signature of old, throw(type, value, traceback): the exception made is a call's of the class)
+            if (n == 4 && any_kind(args[3]) != A_NONE)
+                return throw_refused<TypeError>("throw() with a traceback is not supported in dynamic code yet"), Word();
+            if (n > 2 && any_kind(args[2]) != A_NONE) {
+                if (any_kind(e) != A_OBJ || is_typebox(e) || !is_instance(e.p, &BaseException::descriptor))
+                    return throw_refused<TypeError>("throw() of a class and a value is not supported in dynamic code yet: give it an exception"), Word();
+                return throw_text<TypeError>("instance exception may not have a separate value"), Word();
+            }
             if (is_typebox(e))   // (a class written in the call is made an exception by the compiler)
                 return throw_refused<TypeError>("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Word();
             if (any_kind(e) != A_OBJ || !is_instance(e.p, &BaseException::descriptor))

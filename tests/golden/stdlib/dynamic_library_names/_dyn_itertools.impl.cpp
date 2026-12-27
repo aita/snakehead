@@ -6,9 +6,12 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of
-//         any
-// types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as
-//         they are.
+//         any types,
+// and the iterators that read what they are given only as far as they are read themselves (islice,
+//         tee, takewhile,
+// ...): compiler/ocaml/src/syntax/twins.ml. The others are the typed module's, which is given the
+//         values of an
+// iterable as a list, read before the call.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
@@ -16,6 +19,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_itertools;
@@ -25,18 +29,19 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Object, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::StopIteration, py::TypeError, py::ValueError,
+        py::str, py::tuple_of;
 
 _chained::_chained(Any iterables) : iterables(iterables) {}
 
-// L52: for: the body, to its next yield (false when it ends)
+// L71: for: the body, to its next yield (false when it ends)
 bool _chained::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_it_52_4)) {
-            it = _dyn_it_52_4;
-            // L53: for element in it:
+        while (generator_1->next(_dyn_it_71_4)) {
+            it = _dyn_it_71_4;
+            // L72: for element in it:
             tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));
             if (py::raised()) {
                 tstate_1 = 0;
@@ -62,14 +67,14 @@ bool _chained::body_1(Any& out)
     return false;
 }
 
-// L53: for: the body, to its next yield (false when it ends)
+// L72: for: the body, to its next yield (false when it ends)
 bool _chained::body_2(Any& out)
 {
     switch (tstate_2) {
     case 0:
-        while (generator_2->next(_dyn_element_53_8)) {
-            element = _dyn_element_53_8;
-            // L54: yield element
+        while (generator_2->next(_dyn_element_72_8)) {
+            element = _dyn_element_72_8;
+            // L73: yield element
             out = element;
             tstate_2 = 1;
             return true;
@@ -100,7 +105,7 @@ bool _chained::snk_h_step(Any& out)
     case 0:
         it = py::dyn::unbound();
         element = py::dyn::unbound();
-        // L52: for it in iterables:
+        // L71: for it in iterables:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterables}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
@@ -144,7 +149,7 @@ void _chained::snk_h_release()
 
 namespace snk::_dyn_itertools {
 
-// L34: def __init__(self, *iterables):
+// L53: def __init__(self, *iterables):
 void chain::init_(tuple_of<Any> _dyn_iterables)
 {
     SNK_ROOTS_IN(py::ctx(), this, (Any) iterables);
@@ -154,7 +159,7 @@ void chain::init_(tuple_of<Any> _dyn_iterables)
             py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterables)));
 }
 
-// L38: def from_iterable(iterable):
+// L57: def from_iterable(iterable):
 Any chain::from_iterable(Any iterable)
 {
     SNK_LIB_FRAME(Any);
@@ -167,25 +172,325 @@ Any chain::from_iterable(Any iterable)
             py::stored<Any>(py::dyn::as_a<chain>(c),
             py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))))
             : py::dyn::setattr(site_snk_items_1, c,
-            py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))));  SNK_CHECK(41);
+            py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))));  SNK_CHECK(60);
     return c;
 }
 
-// L44: def __iter__(self):
+// L63: def __iter__(self):
 Any chain::snk_u_ZuZuiter_Zu()
 {
     return py::box(this);
 }
 
-// L47: def __next__(self):
+// L66: def __next__(self):
 Any chain::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L48: return next(self._snk_items)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->_snk_items});  SNK_CHECK(48);
+    // L67: return next(self._snk_items)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->_snk_items});  SNK_CHECK(67);
     return tmp_1;
 }
+
+// L176: def __init__(self, iterable, /, *args):
+void islice::init_(Any iterable, tuple_of<Any> _dyn_args)
+{
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS_IN(py::ctx(), this, iterable, _dyn_args, (Any) args, (Any) n, (Any) given, (Any) stop,
+            (Any) number, (Any) start, (Any) step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5,
+            (Any) value_1, (Any) value_2, (Any) value_3, (Any) value_4);
+
+    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any n = py::dyn::unbound();  SNK_KEEP(n);
+    Any given = py::dyn::unbound();  SNK_KEEP(given);
+    Any stop = py::dyn::unbound();  SNK_KEEP(stop);
+    Any number = py::dyn::unbound();  SNK_KEEP(number);
+    Any start = py::dyn::unbound();  SNK_KEEP(start);
+    Any step = py::dyn::unbound();  SNK_KEEP(step);
+    // L177: n = len(args)
+    Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(177);
+    n = py::box(tmp_1);  SNK_KEEP(n);
+    // L178: if n < 1:
+    //           raise TypeError("islice expected at least 2 arguments, got 1")
+    bool tmp_2 = py::dyn::lt(n, py::box(Int(1)));  SNK_CHECK(178);
+    if (tmp_2) {
+        // L179: raise TypeError("islice expected at least 2 arguments, got 1")
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(str("islice expected at least 2 arguments, got 1"))), 179);
+    }
+    // L180: if n > 3:
+    //           raise TypeError(f"islice expected at most 4 arguments, got {n + 1}")
+    bool tmp_3 = py::dyn::gt(n, py::box(Int(3)));  SNK_CHECK(180);
+    if (tmp_3) {
+        // L181: raise TypeError(f"islice expected at most 4 arguments, got {n + 1}")
+        Any tmp_4 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK(181);
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_4}));
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(181);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("islice expected at most 4 arguments, got ", tmp_5))), 181);
+    }
+    // L182: given = args[0] if n == 1 else args[1]
+    bool tmp_6 = py::dyn::eq(n, py::box(Int(1)));  SNK_CHECK(182);
+    Any value_1;  SNK_KEEP(value_1);
+    if (tmp_6) {
+        Any tmp_7 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(182);
+        value_1 = tmp_7;  SNK_KEEP(value_1);
+    } else {
+        Any tmp_8 = py::dyn::getitem(args, py::box(Int(1)));  SNK_CHECK(182);
+        value_1 = tmp_8;  SNK_KEEP(value_1);
+    }
+    given = value_1;  SNK_KEEP(given);
+    stop = _dyn_itertools::_position(given,
+            py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
+            SNK_KEEP(stop); SNK_CHECK(183);
+    this->_snk_ends = py::stored<Any>(this, py::box(!given.is_none()));
+    // L186: number = None if given is None else _index(given)
+    Any value_2;  SNK_KEEP(value_2);
+    if (given.is_none()) {
+        value_2 = Any();  SNK_KEEP(value_2);
+    } else {
+        Any _index_1 = _dyn_itertools::_index(given);  SNK_CHECK(186);
+        value_2 = _index_1;  SNK_KEEP(value_2);
+    }
+    number = value_2;  SNK_KEEP(number);
+    // L187: if stop < 0 and (number is None or number == -1 or number > sys.maxsize or number <
+    //         -sys.maxsize - 1):
+    //           raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <=
+    //         sys.maxsize.")
+    bool tmp_9 = py::dyn::lt(stop, py::box(Int(0)));  SNK_CHECK(187);
+    if (tmp_9) {
+        bool or_1 = number.is_none();
+        if (!or_1) {
+            bool tmp_10 = py::dyn::eq(number, py::box(Int(-1)));  SNK_CHECK(187);
+            or_1 = tmp_10;
+        }
+        if (!or_1) {
+            bool tmp_11 = py::dyn::gt(number,
+                    py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
+                    SNK_CHECK(187);
+            or_1 = tmp_11;
+        }
+        if (!or_1) {
+            bool tmp_12 = py::dyn::lt(number,
+                    py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()));
+                    SNK_CHECK(187);
+            or_1 = tmp_12;
+        }
+        if (or_1) {
+            // L188: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
+            //         <= sys.maxsize.")
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(
+                    str(
+                    "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
+                    188);
+        }
+    }
+    // L189: start = _position(None if n == 1 else args[0], 0)
+    bool tmp_13 = py::dyn::eq(n, py::box(Int(1)));  SNK_CHECK(189);
+    Any value_3;  SNK_KEEP(value_3);
+    if (tmp_13) {
+        value_3 = Any();  SNK_KEEP(value_3);
+    } else {
+        Any tmp_14 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(189);
+        value_3 = tmp_14;  SNK_KEEP(value_3);
+    }
+    start = _dyn_itertools::_position(value_3, py::box(Int(0)));  SNK_KEEP(start); SNK_CHECK(189);
+    // L190: if start < 0 or stop < 0:
+    //           raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+    //         sys.maxsize.")
+    bool tmp_15 = py::dyn::lt(start, py::box(Int(0)));  SNK_CHECK(190);
+    bool or_2 = tmp_15;
+    if (!or_2) {
+        bool tmp_16 = py::dyn::lt(stop, py::box(Int(0)));  SNK_CHECK(190);
+        or_2 = tmp_16;
+    }
+    if (or_2) {
+        // L191: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+        //         sys.maxsize.")
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(
+                str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
+                191);
+    }
+    // L192: step = _position(args[2] if n == 3 else None, 1)
+    bool tmp_17 = py::dyn::eq(n, py::box(Int(3)));  SNK_CHECK(192);
+    Any value_4;  SNK_KEEP(value_4);
+    if (tmp_17) {
+        Any tmp_18 = py::dyn::getitem(args, py::box(Int(2)));  SNK_CHECK(192);
+        value_4 = tmp_18;  SNK_KEEP(value_4);
+    } else {
+        value_4 = Any();  SNK_KEEP(value_4);
+    }
+    step = _dyn_itertools::_position(value_4, py::box(Int(1)));  SNK_KEEP(step); SNK_CHECK(192);
+    // L193: if step < 1:
+    //           raise ValueError("Step for islice() must be a positive integer or None.")
+    bool tmp_19 = py::dyn::lt(step, py::box(Int(1)));  SNK_CHECK(193);
+    if (tmp_19) {
+        // L194: raise ValueError("Step for islice() must be a positive integer or None.")
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("Step for islice() must be a positive integer or None."))), 194);
+    }
+            SNK_DROP(_dyn_args, args, given, n, number, value_1, value_2, value_3);
+            SNK_DROP(value_4);
+    // L195: self._snk_it = iter(iterable)
+    Any tmp_20 = py::dyn::iterator_of(iterable);  SNK_DROP(iterable); SNK_CHECK(195);
+    this->_snk_it = py::stored<Any>(this, tmp_20);
+    this->_snk_next = py::stored<Any>(this, start);  SNK_DROP(start);
+    this->_snk_stop = py::stored<Any>(this, stop);  SNK_DROP(stop);
+    this->_snk_step = py::stored<Any>(this, step);  SNK_DROP(step);
+    this->_snk_taken = py::stored<Any>(this, py::box(Int(0)));
+    this->_snk_done = py::stored<Any>(this, py::box(false));
+}
+
+// L202: def __iter__(self):
+Any islice::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L205: def __next__(self):
+Any islice::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    Any value = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, value, (Any) aug_item212_12, (Any) aug_item220_8,
+                    (Any) aug_item221_8);
+    // L206: if self._snk_done:
+    //           raise StopIteration
+    bool tmp_1 = py::dyn::truth(this->_snk_done);  SNK_CHECK(206);
+    if (tmp_1) {
+        // L207: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 207);
+    }
+    // L208: while self._snk_taken < self._snk_next:
+    //           if next(self._snk_it, _missing) is _missing:
+    //               self._snk_done = True
+    //               raise StopIteration
+    //           self._snk_taken += 1
+    while (true) {
+        bool tmp_2 = py::dyn::lt(this->_snk_taken, this->_snk_next);  SNK_CHECK(208);
+        if (!tmp_2)
+            break;
+        // L209: if next(self._snk_it, _missing) is _missing:
+        //           self._snk_done = True
+        //           raise StopIteration
+        Any tmp_3 = py::dyn::run(py::dyn::Op(42), "", {this->_snk_it, _dyn_itertools::_missing});
+                SNK_CHECK(209);
+        bool tmp_4 = py::dyn::is_same(tmp_3, _dyn_itertools::_missing);  SNK_CHECK(209);
+        if (tmp_4) {
+            this->_snk_done = py::stored<Any>(this, py::box(true));
+            // L211: raise StopIteration
+            SNK_RAISE(py::exception_with<StopIteration>(), 211);
+        }
+        Any aug_item212_12 = this->_snk_taken;  SNK_KEEP(aug_item212_12);
+        aug_item212_12 = py::dyn::iadd(aug_item212_12, py::box(Int(1)));
+                SNK_KEEP(aug_item212_12); SNK_CHECK(212);
+        this->_snk_taken = py::stored<Any>(this, aug_item212_12);  SNK_DROP(aug_item212_12);
+    }
+    // L213: if self._snk_ends and self._snk_taken >= self._snk_stop:
+    //           self._snk_done = True
+    //           raise StopIteration
+    bool tmp_5 = py::dyn::truth(this->_snk_ends);  SNK_CHECK(213);
+    if (tmp_5) {
+        bool tmp_6 = py::dyn::ge(this->_snk_taken, this->_snk_stop);  SNK_CHECK(213);
+        if (tmp_6) {
+            this->_snk_done = py::stored<Any>(this, py::box(true));
+            // L215: raise StopIteration
+            SNK_RAISE(py::exception_with<StopIteration>(), 215);
+        }
+    }
+    value = py::dyn::run(py::dyn::Op(42), "", {this->_snk_it, _dyn_itertools::_missing});
+            SNK_KEEP(value); SNK_CHECK(216);
+    // L217: if value is _missing:
+    //           self._snk_done = True
+    //           raise StopIteration
+    bool tmp_7 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(217);
+    if (tmp_7) {
+        this->_snk_done = py::stored<Any>(this, py::box(true));
+        // L219: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 219);
+    }
+    Any aug_item220_8 = this->_snk_taken;  SNK_KEEP(aug_item220_8);
+    aug_item220_8 = py::dyn::iadd(aug_item220_8, py::box(Int(1)));
+            SNK_KEEP(aug_item220_8); SNK_CHECK(220);
+    this->_snk_taken = py::stored<Any>(this, aug_item220_8);  SNK_DROP(aug_item220_8);
+    Any aug_item221_8 = this->_snk_next;  SNK_KEEP(aug_item221_8);
+    aug_item221_8 = py::dyn::iadd(aug_item221_8, this->_snk_step);
+            SNK_KEEP(aug_item221_8); SNK_CHECK(221);
+    this->_snk_next = py::stored<Any>(this, aug_item221_8);  SNK_DROP(aug_item221_8);
+    // L222: if self._snk_ends and self._snk_next > self._snk_stop:
+    //           self._snk_next = self._snk_stop
+    bool tmp_8 = py::dyn::truth(this->_snk_ends);  SNK_CHECK(222);
+    if (tmp_8) {
+        bool tmp_9 = py::dyn::gt(this->_snk_next, this->_snk_stop);  SNK_CHECK(222);
+        if (tmp_9) {
+            this->_snk_next = py::stored<Any>(this, this->_snk_stop);
+        }
+    }
+    return value;
+}
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L18: def _index(x):
+// operator.index(x), or None where x has none.
+SNK_SMALL Any _index(Any x)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_index_1{"__index__"};
+            SNK_ROOTS_IN(py::ctx(), x, (Any) value_1);
+    if (py::any_is_int(x)) {
+        return x;
+    }
+    // L22: return x.__index__() if hasattr(x, "__index__") else None
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, py::box(str("__index__"))});
+            SNK_CHECK(22);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(22);
+    Any value_1;  SNK_KEEP(value_1);
+    if (tmp_2) {
+        Any tmp_3 = py::dyn::callmethod(site_index_1, x, {});  SNK_CHECK(22);
+        value_1 = tmp_3;  SNK_KEEP(value_1);
+    } else {
+        value_1 = Any();  SNK_KEEP(value_1);
+    }
+    return value_1;
+}
+
+// L156: def _position(x, otherwise):
+Any _position(Any x, Any otherwise)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any n = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), x, otherwise, n);
+    if (x.is_none()) {
+        return otherwise;
+    }
+            SNK_DROP(otherwise);
+    n = _dyn_itertools::_index(x);  SNK_KEEP(n); SNK_DROP(x); SNK_CHECK(160);
+    // L161: return n if n is not None and 0 <= n <= sys.maxsize else -1
+    bool and_1 = !n.is_none();
+    if (and_1) {
+        bool tmp_1 = py::dyn::le(py::box(Int(0)), n);  SNK_CHECK(161);
+        bool and_2 = tmp_1;
+        if (and_2) {
+            bool tmp_2 =
+                    py::dyn::le(n, py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
+                    SNK_CHECK(161);
+            and_2 = tmp_2;
+        }
+        and_1 = and_2;
+    }
+    return and_1 ? n : py::box(Int(-1));
+}
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.
 void snk_h_top()
@@ -194,9 +499,9 @@ void snk_h_top()
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L11: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(11);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(11);
+    // L15: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(15);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -233,14 +538,32 @@ const py::Descriptor chain::descriptor{"itertools.chain", nullptr, &chain::gc_ty
         py::type_id("itertools", "chain"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<chain>};
 
+void islice::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->_snk_ends);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->_snk_next);
+    py::trace(t, this->_snk_stop);
+    py::trace(t, this->_snk_step);
+    py::trace(t, this->_snk_taken);
+    py::trace(t, this->_snk_done);
+    py::trace(t, this->dyn_attrs_);
+}
+
+const py::GcType islice::gc_type{sizeof(islice), &py::trace_object<islice>, nullptr, false, 0,
+        &islice::descriptor};
+const py::Descriptor islice::descriptor{"itertools.islice", nullptr, &islice::gc_type, "itertools",
+        py::type_id("itertools", "islice"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<islice>};
+
 void _chained::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->iterables);
     py::trace(t, this->it);
     py::trace(t, this->element);
-    py::trace(t, this->_dyn_it_52_4);
-    py::trace(t, this->_dyn_element_53_8);
+    py::trace(t, this->_dyn_it_71_4);
+    py::trace(t, this->_dyn_element_72_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->generator_1);
@@ -286,5 +609,47 @@ static const py::dyn::ClassTable snk_dyn_chain_{&chain::descriptor, snk_dyn_chai
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<chain>(), a0_))); },
         "chain.__init__", 0, nullptr, 0, &py::dyn::clone_object<chain>};
 static const bool snk_dyn_chain_registered_ = py::dyn::register_class(&snk_dyn_chain_);
+// the names of class islice for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_islice_fields_[] = {
+    py::dyn::any_field("_snk_ends",
+        [](Object* o) -> Any* { return &static_cast<islice*>(o)->_snk_ends; }),
+    py::dyn::any_field("_snk_it", [](Object* o) -> Any* { return &static_cast<islice*>(o)->_snk_it;
+        }),
+    py::dyn::any_field("_snk_next",
+        [](Object* o) -> Any* { return &static_cast<islice*>(o)->_snk_next; }),
+    py::dyn::any_field("_snk_stop",
+        [](Object* o) -> Any* { return &static_cast<islice*>(o)->_snk_stop; }),
+    py::dyn::any_field("_snk_step",
+        [](Object* o) -> Any* { return &static_cast<islice*>(o)->_snk_step; }),
+    py::dyn::any_field("_snk_taken",
+        [](Object* o) -> Any* { return &static_cast<islice*>(o)->_snk_taken; }),
+    py::dyn::any_field("_snk_done",
+        [](Object* o) -> Any* { return &static_cast<islice*>(o)->_snk_done; }),
+};
+static const py::dyn::Param snk_dyn_islice_params0_[] =
+        {{"iterable", 1, false}, {"_dyn_args", 3, false}};
+static const py::dyn::Method snk_dyn_islice_methods_[] = {
+    {"__init__", snk_dyn_islice_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        static_cast<islice*>(o)->init_(a[0], a1_); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<islice*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<islice*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_islice_init_[] =
+        {{"iterable", 1, false}, {"_dyn_args", 3, false}};
+static const py::dyn::ClassTable snk_dyn_islice_{&islice::descriptor, snk_dyn_islice_fields_, 7,
+        snk_dyn_islice_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<islice*>(o)->dyn_attrs_; },
+        snk_dyn_islice_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<islice>(), a[0], a1_)));
+        }, "islice.__init__", 0, nullptr, 0, &py::dyn::clone_object<islice>};
+static const bool snk_dyn_islice_registered_ = py::dyn::register_class(&snk_dyn_islice_);
 
 }  // namespace snk::_dyn_itertools

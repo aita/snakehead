@@ -950,6 +950,7 @@ inline std::string to_text(std::uint32_t v) { return to_text(static_cast<std::in
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
+inline std::string to_text(NoneType) { return "None"; }            // ... held in a dict or a field
 // a type object (an element of a list[type[C]], a value of get_type_hints()): <class 'mod.C'>
 inline std::string to_text(const Descriptor* d) { return d ? type_repr(d).text() : "None"; }
 

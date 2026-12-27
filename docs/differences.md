@@ -602,7 +602,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython, and so are those of a typed module that dynamic code imports. Not yet: `Flag` and `IntFlag`, and
   the Enums of a standard module or of one in an import cycle with the dynamic one, whose members dynamic
   code does not hold in an untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`;
-  another base class beside `Enum`; a base `Enum` of another module; a member that is not written as a
+  another base class beside `Enum`; a base `Enum` of another module; an Enum made by a call but for
+  `E = Enum("E", names)` at a module's top, the names and the values written there as literals; a member that is not written as a
   literal where the Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code
   that imports such an Enum of a dynamic module reads a member's `value` as an `Any`. A `StrEnum`'s member is
   taken where a str is by a str's methods, `ord()`, a str parameter and `%`, not by every built-in

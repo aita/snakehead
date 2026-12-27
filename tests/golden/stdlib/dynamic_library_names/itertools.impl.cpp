@@ -33,8 +33,6 @@
 // loops.
 module;
 
-#include <cstdint>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module itertools;
@@ -87,17 +85,6 @@ bool count::next(Int& out)
     const bool yielded_ = snk_h_next(out);
     py::unlink_running(running_);
     return yielded_;
-}
-
-}  // namespace snk::itertools
-
-namespace snk::itertools {
-
-// L46: def _fits(n: int) -> bool:
-// Whether a C integer holds n (a Py_ssize_t).
-SNK_SMALL bool _fits(Int n)
-{
-    return (-std::int64_t{9223372036854775807} - 1) <= n && n <= std::int64_t{9223372036854775807};
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

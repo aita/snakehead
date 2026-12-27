@@ -27,10 +27,7 @@ SNK_SMALL Any declared()
 {
     SNK_DEF("declared", 7, Any);
 
-    Any y = py::dyn::unbound();  SNK_ROOTS(y);
-    y = Any();  SNK_KEEP(y); SNK_GC();
-    // L8: y: range
-    y = py::dyn::unbound();  SNK_KEEP(y);
+    Any y = py::dyn::unbound();
     // L9: return y
     Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);
     return tmp_1;
@@ -57,11 +54,8 @@ SNK_SMALL Any in_a_block(Int n)
 {
     SNK_DEF("in_a_block", 19, Any);
 
-    Any y = py::dyn::unbound();  SNK_ROOTS(n, y);
+    Any y = py::dyn::unbound();
     if (n != 0) {
-        y = Any();  SNK_KEEP(y); SNK_GC();
-        // L21: y: range
-        y = py::dyn::unbound();  SNK_KEEP(y);
     }
     // L22: return y
     Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(22);

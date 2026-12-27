@@ -6,9 +6,12 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of
-//         any
-// types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as
-//         they are.
+//         any types,
+// and the iterators that read what they are given only as far as they are read themselves (islice,
+//         tee, takewhile,
+// ...): compiler/ocaml/src/syntax/twins.ml. The others are the typed module's, which is given the
+//         values of an
+// iterable as a list, read before the call.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
@@ -34,14 +37,14 @@ accumulate::accumulate(Any iterable, Any func, Any initial)
 {
 }
 
-// L23: for: the body, to its next yield (false when it ends)
+// L42: for: the body, to its next yield (false when it ends)
 bool accumulate::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_element_23_4)) {
-            element = _dyn_element_23_4;
-            // L24: total = total + element if func is None else func(total, element)
+        while (generator_1->next(_dyn_element_42_4)) {
+            element = _dyn_element_42_4;
+            // L43: total = total + element if func is None else func(total, element)
             if (func.is_none()) {
                 tmp_5 = py::dyn::add(total, element);
                 if (py::raised()) {
@@ -58,7 +61,7 @@ bool accumulate::body_1(Any& out)
                 value_1 = tmp_6;
             }
             total = value_1;
-            // L25: yield total
+            // L44: yield total
             out = total;
             tstate_1 = 1;
             return true;
@@ -90,32 +93,32 @@ bool accumulate::snk_h_step(Any& out)
         it = py::dyn::unbound();
         total = py::dyn::unbound();
         element = py::dyn::unbound();
-        // L16: it = iter(iterable)
+        // L35: it = iter(iterable)
         tmp_1 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
         it = tmp_1;
         total = initial;
         if (initial.is_none()) {
-            // L19: total = next(it, _missing)
+            // L38: total = next(it, _missing)
             tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_itertools::_missing});
                     SNK_LEAVE_PASS();
             total = tmp_2;
-            // L20: if total is _missing:
+            // L39: if total is _missing:
             //          return
             tmp_3 = py::dyn::is_same(total, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
             if (tmp_3) {
-                // L21: return
+                // L40: return
                 returned = Any();
                 state = -1;
                 return false;
             }
         }
-        // L22: yield total
+        // L41: yield total
         out = total;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;  SNK_LEAVE_PASS();
         sent = py::none_value<decltype(sent)>();
-        // L23: for element in it:
+        // L42: for element in it:
         tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
         generator_1 = tmp_4;
     case 2:;
@@ -156,14 +159,14 @@ void accumulate::snk_h_release()
 
 starmap::starmap(Any function, Any iterable) : function(function), iterable(iterable) {}
 
-// L111: for: the body, to its next yield (false when it ends)
+// L130: for: the body, to its next yield (false when it ends)
 bool starmap::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_args_111_4)) {
-            args = _dyn_args_111_4;
-            // L112: yield function(*args)
+        while (generator_1->next(_dyn_args_130_4)) {
+            args = _dyn_args_130_4;
+            // L131: yield function(*args)
             tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
             if (py::raised()) {
                 tstate_1 = 0;
@@ -208,7 +211,7 @@ bool starmap::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         args = py::dyn::unbound();
-        // L111: for args in iterable:
+        // L130: for args in iterable:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
@@ -254,9 +257,9 @@ void snk_h_top()
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L11: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(11);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(11);
+    // L15: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(15);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -290,7 +293,7 @@ void accumulate::trace_fields(py::Tracer& t) const
     py::trace(t, this->it);
     py::trace(t, this->total);
     py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_23_4);
+    py::trace(t, this->_dyn_element_42_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
@@ -314,7 +317,7 @@ void starmap::trace_fields(py::Tracer& t) const
     py::trace(t, this->function);
     py::trace(t, this->iterable);
     py::trace(t, this->args);
-    py::trace(t, this->_dyn_args_111_4);
+    py::trace(t, this->_dyn_args_130_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);

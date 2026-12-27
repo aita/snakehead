@@ -10,7 +10,7 @@ def basename(p: PathLike | str) -> str: may raise RecursionError, KeyboardInterr
 def _is_word(c: str) -> bool: noalloc
 def expandvars(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes path
 def normpath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate; escapes path
-def abspath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path
-def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path, start
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+def abspath(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path
+def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path, start
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
 cpp-interface 828951bb1e0ada3823e2cad77343820f

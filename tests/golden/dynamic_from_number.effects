@@ -1,0 +1,5 @@
+Index.__index__: noraise; noalloc
+Float.__float__: noraise; noalloc
+says: noraise; may allocate: line 17 runs a dynamic operation, which may do anything
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 22 allocates a list
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 22 calls $init, which allocates a list (line 22)

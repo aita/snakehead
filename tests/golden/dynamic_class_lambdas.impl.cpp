@@ -1420,7 +1420,7 @@ static const py::dyn::Param snk_dyn_L_params0_[] = {{"a0", 0, false}};
 static const py::dyn::Param snk_dyn_L_params3_[] = {{"a0", 0, false}};
 static const py::dyn::Param snk_dyn_L_params4_[] = {{"a0", 0, false}};
 static const py::dyn::Param snk_dyn_L_params5_[] = {{"a0", 0, false}};
-static const py::dyn::Param snk_dyn_L_params6_[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
+static const py::dyn::Param snk_dyn_L_params6_[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, true}};
 static const py::dyn::Param snk_dyn_L_params8_[] = {{"a0", 0, false}};
 static const py::dyn::Method snk_dyn_L_methods_[] = {
     {"__eq__", snk_dyn_L_params0_, 1,

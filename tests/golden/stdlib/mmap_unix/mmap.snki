@@ -23,7 +23,7 @@ class mmap(snakehead_memoryview.Memory): heap
   field _pos: int
   field _length: int
   field _base: i64
-  def __init__(fileno: int, length: int, flags: int | None, prot: int | None, access: int, offset: int) -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fileno, length, prot, access, offset
+  def __init__(fileno: int, length: int, flags: int | None, prot: int | None, access: int, offset: int) -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes fileno, length, prot, access, offset
   def _pin() -> None: may raise Exception, ValueError; may allocate
   def _open() -> None: may raise Exception, ValueError; may allocate
   def _writable() -> None: may raise TypeError; noalloc
@@ -48,9 +48,9 @@ class mmap(snakehead_memoryview.Memory): heap
   def write(data: bytes) -> int: may raise ValueError, TypeError, Exception; may allocate
   def write_byte(byte: int) -> None: may raise ValueError, OverflowError, TypeError, Exception; may allocate; escapes byte
   def move(dest: int, src: int, count: int) -> None: may raise ValueError, TypeError, Exception; may allocate; escapes dest, src, count
-  def size() -> int: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
-  def flush(offset: int, size: int | None) -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes offset, size
-  def madvise(option: int, start: int, length: int | None) -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes option, start, length
+  def size() -> int: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
+  def flush(offset: int, size: int | None) -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes offset, size
+  def madvise(option: int, start: int, length: int | None) -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes option, start, length
   def closed() -> bool: may raise Exception; may allocate
   def close() -> None: may raise Exception, ValueError, KeyboardInterrupt, BufferError; may allocate
   def __enter__() -> mmap: may raise Exception, ValueError; may allocate; escapes self

@@ -1,0 +1,4 @@
+tell: may raise LookupError; may allocate: line 7 allocates a bytes
+main: may raise LookupError; may allocate: line 17 calls tell, which allocates a bytes (line 7)
+$init: may raise LookupError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 calls main, which calls tell, which allocates a bytes (line 7)
+$start: may raise LookupError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 calls $init, which calls main, which calls tell, which allocates a bytes (line 7)

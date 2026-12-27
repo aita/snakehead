@@ -928,8 +928,9 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Colour*) self_1, (Any) _dyncls_Colour_members_1, (Any) tmp_2,
-            (Any) _add_1, (Any) tmp_3, (Any) _dyncls_Word_members_1, (Any) tmp_4);
+    SNK_ROOTS((Any) tmp_1, (Colour*) self_1, (Any) _dyncls_Colour_members_1, (Colour*) colour_1,
+            (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (Any) _dyncls_Word_members_1, (Word*) word_1,
+            (Any) tmp_4);
 
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     dynamic_type_questions::snk_u_Zudyncls_TwoZd_Zufields =
@@ -959,8 +960,9 @@ void snk_h_top()
     Colour* self_1 = py::class_object<Colour>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_Colour_members_1 = dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Colour_members_1);
-    Any tmp_2 = py::box(py::init(py::make<Colour>(), py::box(str("RED")), py::box(Int(1))));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+    Colour* colour_1 = py::init_rooted(py::make<Colour>(), py::box(str("RED")), py::box(Int(1)));
+            SNK_KEEP(colour_1); SNK_CHECK_GC(24);
+    Any tmp_2 = py::box(colour_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     Any _add_1 = Colour::_add_(_dyncls_Colour_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(24);
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED = py::stored_global<Any>(_add_1);
             SNK_CHECK(24);
@@ -969,7 +971,8 @@ void snk_h_top()
     // L27: class Word(enum.StrEnum):
     //          YES = "yes"
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_3); SNK_DROP(_add_1, _dyncls_Colour_members_1, self_1, tmp_1, tmp_2);
+            SNK_KEEP(tmp_3);
+            SNK_DROP(_add_1, _dyncls_Colour_members_1, colour_1, self_1, tmp_1, tmp_2);
             SNK_CHECK_GC(27);
     dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_3);
             SNK_DROP(tmp_3); SNK_CHECK(27);
@@ -979,8 +982,9 @@ void snk_h_top()
     Word* self_2 = py::class_object<Word>();  SNK_GC();
     Any _dyncls_Word_members_1 = dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Word_members_1);
-    Any tmp_4 = py::box(py::init(py::make<Word>(), py::box(str("YES")), py::box(str("yes"))));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    Word* word_1 = py::init_rooted(py::make<Word>(), py::box(str("YES")), py::box(str("yes")));
+            SNK_KEEP(word_1); SNK_CHECK_GC(28);
+    Any tmp_4 = py::box(word_1);  SNK_KEEP(tmp_4); SNK_DROP(word_1); SNK_CHECK_GC(28);
     Any _add_2 = Word::_add_(_dyncls_Word_members_1, tmp_4);
             SNK_DROP(_dyncls_Word_members_1, tmp_4); SNK_CHECK(28);
     dynamic_type_questions::snk_u_Zudyncls_WordZd_YES = py::stored_global<Any>(_add_2);

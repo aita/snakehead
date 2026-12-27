@@ -337,18 +337,19 @@ void snk_h_top()
     dyn_identity_keys::c = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_keys::d = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1,
-                    (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (std::tuple<Any, Any, Any>) values_1,
-                    (Any) a_1, (Any) b_1, (Any) a_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) a, (Any) a_3, (Any) tmp_9, (Any) a_4, (Any) a_5,
-                    (Any) tmp_10, (Any) a_6, (Any) a_7, (Any) tmp_11, (Any) tmp_12, (Any) a_8,
-                    (Any) tmp_13, (Any) a_9, (Any) tmp_14, (Any) a_10, (Any) tmp_15, (Any) tmp_16,
-                    (Any) _dyncls_Color_RED_1, (Any) _dyncls_Color_RED_2, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) a_11, (Any) tmp_24, (Any) use_1, (Any) d_1, (Int) held72,
-                    (Any) d_2, (Any) a_12, (Any) held72_2, (Any) d_3, (Any) b_2, (Any) held72_3,
-                    (Any) d_4, (Any) held72_4, (Any) d_5, (Any) a_13, (Any) a_14, (Any) held72_5,
-                    (Any) d_6, (Any) a_15, (Any) held72_6, (Any) d_7, (Any) _dyncls_Color_RED_3,
-                    (Any) held72_7), ((Any) d_8, (Any) tmp_25, (Any) held72_8, (Any) tmp_26,
+                    (Color*) color_1, (Any) tmp_2, (Any) _add_1, (Any) tmp_3,
+                    (std::tuple<Any, Any, Any>) values_1, (Any) a_1, (Any) b_1, (Any) a_2,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) a,
+                    (Any) a_3, (Any) tmp_9, (Any) a_4, (Any) a_5, (Any) tmp_10, (Any) a_6,
+                    (Any) a_7, (Any) tmp_11, (Any) tmp_12, (Any) a_8, (Any) tmp_13, (Any) a_9,
+                    (Any) tmp_14, (Any) a_10, (Any) tmp_15, (Any) tmp_16, (Any) _dyncls_Color_RED_1,
+                    (Any) _dyncls_Color_RED_2, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
+                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) a_11,
+                    (Any) tmp_24, (Any) use_1, (Any) d_1, (Int) held72, (Any) d_2, (Any) a_12,
+                    (Any) held72_2, (Any) d_3, (Any) b_2, (Any) held72_3, (Any) d_4, (Any) held72_4,
+                    (Any) d_5, (Any) a_13, (Any) a_14, (Any) held72_5, (Any) d_6, (Any) a_15,
+                    (Any) held72_6, (Any) d_7, (Any) _dyncls_Color_RED_3),
+                    ((Any) held72_7, (Any) d_8, (Any) tmp_25, (Any) held72_8, (Any) tmp_26,
                     (Any) d_9, (Any) d_10, (Any) tmp_27, (Any) held73_2, (Any) d_11, (Any) b_3,
                     (Any) held73_3, (Any) b_4, (Any) d_12, (Any) a_16, (Any) d_13, (Any) d_14,
                     (Int) held73_6, (Any) d_15, (Any) d_16, (Any) d_17, (Any) tmp_28, (Any) tmp_29,
@@ -359,7 +360,7 @@ void snk_h_top()
                     (Any) tmp_44, (Int) tmp_45, (Any) d_21, (Any) tmp_46, (Any) tmp_47,
                     (Int) tmp_48, (Any) a_23, (Any) tmp_49, (Any) a_24, (Any) tmp_50, (Any) tmp_52,
                     (Any) tmp_53, (Any) a_25, (Any) tmp_55, (Any) b_7, (Any) tmp_56, (Any) a_26,
-                    (Any) tmp_58, (Any) a_27), ((Any) tmp_59));
+                    (Any) tmp_58), ((Any) a_27, (Any) tmp_59));
 
     dyn_identity_keys::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::box(
@@ -380,8 +381,9 @@ void snk_h_top()
     Color* self_1 = py::class_object<Color>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_Color_members_1 = dyn_identity_keys::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Color_members_1);
-    Any tmp_2 = py::box(py::init(py::make<Color>(), py::box(str("RED")), py::box(Int(1))));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+    Color* color_1 = py::init_rooted(py::make<Color>(), py::box(str("RED")), py::box(Int(1)));
+            SNK_KEEP(color_1); SNK_CHECK_GC(56);
+    Any tmp_2 = py::box(color_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
     Any _add_1 = Color::_add_(_dyncls_Color_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(56);
     dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(_add_1);  SNK_CHECK(56);
     dyn_identity_keys::snk_h_set_Zudyncls_ColorZd_RED = true;
@@ -616,17 +618,17 @@ void snk_h_top()
             SNK_DROP(a_15, a_16, a_17, a_18, a_19, a_2, a_20, a_21);
             SNK_DROP(a_22, a_23, a_24, a_25, a_26, a_27, a_3, a_4);
             SNK_DROP(a_5, a_6, a_7, a_8, a_9, b_1, b_2, b_3);
-            SNK_DROP(b_4, b_5, b_6, b_7, d_1, d_10, d_11, d_12);
-            SNK_DROP(d_13, d_14, d_15, d_16, d_17, d_18, d_19, d_2);
-            SNK_DROP(d_20, d_21, d_3, d_4, d_5, d_6, d_7, d_8);
-            SNK_DROP(d_9, self_1, held72_2, held72_3, held72_4, held72_5, held72_6, held72_7);
-            SNK_DROP(held72_8, held73_2, held73_3, held75_3, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
-            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34);
-            SNK_DROP(tmp_37, tmp_4, tmp_40, tmp_41, tmp_43, tmp_44, tmp_46, tmp_47);
-            SNK_DROP(tmp_49, tmp_5, tmp_50, tmp_52, tmp_53, tmp_55, tmp_56, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9, use_1, values_1); SNK_CHECK_GC(78);
+            SNK_DROP(b_4, b_5, b_6, b_7, color_1, d_1, d_10, d_11);
+            SNK_DROP(d_12, d_13, d_14, d_15, d_16, d_17, d_18, d_19);
+            SNK_DROP(d_2, d_20, d_21, d_3, d_4, d_5, d_6, d_7);
+            SNK_DROP(d_8, d_9, self_1, held72_2, held72_3, held72_4, held72_5, held72_6);
+            SNK_DROP(held72_7, held72_8, held73_2, held73_3, held75_3, tmp_1, tmp_10, tmp_11);
+            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
+            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26);
+            SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33);
+            SNK_DROP(tmp_34, tmp_37, tmp_4, tmp_40, tmp_41, tmp_43, tmp_44, tmp_46);
+            SNK_DROP(tmp_47, tmp_49, tmp_5, tmp_50, tmp_52, tmp_53, tmp_55, tmp_56);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, use_1, values_1); SNK_CHECK_GC(78);
     bool tmp_60 = py::dyn::eq(tmp_58, tmp_59);  SNK_DROP(tmp_58, tmp_59); SNK_CHECK(78);
     py::print(tmp_51, tmp_54, tmp_57, tmp_60);  SNK_GC();
 

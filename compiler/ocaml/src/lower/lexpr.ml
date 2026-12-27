@@ -1228,7 +1228,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       let call = Printf.sprintf "%s(%s)" (func_cpp f) (String.concat ", " (List.map snd ps)) in
       let lambda = Printf.sprintf "+[](%s) -> %s { %s }"
           (String.concat ", " (List.map (fun (t, n) -> t ^ " " ^ n) ps))
-          (if f.fsig.ret = TNone then "snakehead::NoneType" else cty f.fsig.ret)
+          (cty f.fsig.ret)
           (if f.fsig.ret = TNone then call ^ "; return {};" else "return " ^ call ^ ";") in
       C.Call (C.Id "snakehead::submit_job", List.hd cargs :: C.Id lambda :: List.tl (List.tl cargs))
     | _ -> internal "line %d: submit() of no module function (Check rejects it)" e.loc.line)
@@ -1592,7 +1592,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | FuncRef ({ generator = Some _; _ } as f) ->   (* a class in C++: what makes one *)
     let ps = List.mapi (fun i (p : param) -> (cty p.pty, Printf.sprintf "a%d" i)) f.fsig.params in
     ([], C.Id (Printf.sprintf "+[](%s) -> %s { return snakehead::make<%s>(%s); }" (String.concat ", " (List.map (fun (t, a) -> t ^ " " ^ a) ps))
-                 (cty f.fsig.ret) (func_cpp f) (String.concat ", " (List.map snd ps))), KNone)
+                 (ret_cty f.fsig.ret) (func_cpp f) (String.concat ", " (List.map snd ps))), KNone)
   | FuncRef f -> ([], C.Id (func_cpp f), KNone)
   | GenericRef (f, tys) -> ([], C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), KNone)
   | BoundMethod (x, m) ->

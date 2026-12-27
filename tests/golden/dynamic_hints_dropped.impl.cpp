@@ -210,12 +210,12 @@ Any grouped(list<Int> xs)
 }
 
 // L59: def again(y, *rest, k=2):
-SNK_SMALL Any again(Int y, tuple_of<Any> _dyn_rest, Int k)
+SNK_SMALL Any again(Any y, tuple_of<Any> _dyn_rest, Any k)
 {
     SNK_DEF("again", 59, Any);
 
     Any rest = py::box(_dyn_rest);  SNK_GC_WITH(y, k, rest);
-    return py::box(std::tuple<Any, Any, Any>{py::box(y), rest, py::box(k)});
+    return py::box(std::tuple<Any, Any, Any>{y, rest, k});
 }
 
 // dynamic_hints_dropped.py's top, which the initialisation runs.
@@ -317,10 +317,10 @@ void snk_h_top()
     py::print_in_turn(held55, held55_2, held55_3);  SNK_DROP(held55_2, held55_3); SNK_CHECK_GC(55);
 
     // L66: print(again(5), again(6, 7, k=8))
-    Any again_1 = dynamic_hints_dropped::again(5, tuple_of<Any>(), 2);
+    Any again_1 = dynamic_hints_dropped::again(py::box(Int(5)), tuple_of<Any>(), py::box(Int(2)));
             SNK_KEEP(again_1); SNK_CHECK_GC(66);
-    Any again_2 = dynamic_hints_dropped::again(6, tuple_of<Any>{py::box(Int(7))}, 8);
-            SNK_KEEP(again_2); SNK_CHECK_GC(66);
+    Any again_2 = dynamic_hints_dropped::again(py::box(Int(6)), tuple_of<Any>{py::box(Int(7))},
+            py::box(Int(8)));  SNK_KEEP(again_2); SNK_CHECK_GC(66);
     py::print(again_1, again_2);  SNK_DROP(again_1, again_2); SNK_CHECK_GC(66);
 }
 

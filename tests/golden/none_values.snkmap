@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file none_values.cppm none_values.py
+25 4 class Seen:
+file none_values.impl.cpp none_values.py
+23 5 def __init__(self) -> None:
+27 6 self.names: dict[str, None] = {}
+28 7 self.last: None = None
+f 24 29 5 __init__
+32 9 def add(self, n: str) -> None:
+36 10 self.names[n] = None
+f 33 37 9 add
+40 12 def __iter__(self) -> Iterator[str]:
+44 13 return iter(list(self.names))
+f 41 45 12 __iter__
+48 16 def nothing(x: dict[int, None], k: int) -> None:
+53 17 return x[k]
+f 49 56 16 nothing
+59 20 def main() -> None:
+72 21 s = Seen()
+73 22 for n in ["b", "a", "b"]:
+76 23 s.add(n)
+80 24 print(list(s), len(s.names), s.last)
+l 85 89
+l 90 91
+93 25 try:
+94 26 nothing({1: None}, 2)
+l 94 95
+96 28 print("KeyError", e)
+l 96 97
+98 29 d: dict[str, dict[int, None]] = {"x": {1: None}}
+102 30 d["x"][2] = None
+106 31 print(len(d["x"]), [k for k in d["x"]], sum(k for k in d["x"]))
+125 32 print(len({3: None}), {3: None}[3])
+131 33 for k, v in d["x"].items():
+137 34 print(k, v)
+140 35 c = {(1, "a"): None, (2, "b"): None}
+144 36 print((1, "a") in c, len(c), list(c)[0])
+f 60 149 20 main
+152 39 main()
+f 153 157 1 <module>

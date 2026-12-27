@@ -509,7 +509,7 @@ and runtime_raises_ (call : bcpp) =
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
      handler (LookupError), a NUL in either (ValueError) *)
-  | "decode_named" -> [ unicode_decode; find "LookupError"; value_error ]
+  | "decode_named" -> [ unicode_decode; unicode_encode; find "LookupError"; value_error ]
   | "snakehead::encode_named" -> [ unicode_encode; find "LookupError"; value_error ]
   | _ when prefix "decode_" -> [ unicode_decode ]
   | _ when prefix "snakehead::encode_" -> [ unicode_encode ]

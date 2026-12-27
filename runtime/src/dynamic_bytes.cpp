@@ -957,6 +957,14 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
         out = type == "bytes" ? box(bytes::fromhex(text_in(args[0]))) : box(bytearray::fromhex(text_in(args[0])));
         return true;
     }
+    if (type == "float" && name == "from_number") {
+        if (nkw != 0 || npos != 1)
+            return bad_type(std::string("float.from_number() takes ") + (nkw != 0 ? "no keyword arguments" : "exactly one argument (" + std::to_string(npos) + " given)")), true;
+        out = host.real(args[0]);
+        if (!raised() && out.kind() != Kind::Float)
+            return bad_type("must be real number, not " + tp_name(args[0])), true;
+        return true;
+    }
     if (type != "int" || name != "from_bytes")
         return false;
     const Args a{name, args, npos, kw, nkw};

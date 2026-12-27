@@ -517,7 +517,7 @@ static const py::dyn::Field snk_dynp_lru_cache_wrapper_fields_[] = {
 static const py::dyn::Param snk_dynp_lru_cache_wrapper_params0_[] =
         {{"function", 0, false}, {"maxsize", 0, false}, {"typed", 0, false}};
 static const py::dyn::Param snk_dynp_lru_cache_wrapper_params1_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 static const py::dyn::Method snk_dynp_lru_cache_wrapper_methods_[] = {
     {"__init__", snk_dynp_lru_cache_wrapper_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

@@ -27,28 +27,28 @@ l 54 58
 file itertools.cppm ../../stdlib/itertools.py
 file itertools.impl.cpp ../../stdlib/itertools.py
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-38 14 def accumulate(iterable, func=None, *, initial=None):
-85 109 def starmap(function, iterable, /):
+41 33 def accumulate(iterable, func=None, *, initial=None):
+88 128 def starmap(function, iterable, /):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-43 23 for element in it:
-45 24 total = total + element if func is None else func(total, element)
-62 25 yield total
-90 15 """Return series of accumulated sums (or other binary function results)."""
-94 16 it = iter(iterable)
-96 17 total = initial
-97 18 if initial is None:
-99 19 total = next(it, _missing)
-104 20 if total is _missing:
-107 21 return
-113 22 yield total
-119 23 for element in it:
-165 111 for args in iterable:
-167 112 yield function(*args)
-210 110 """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
-212 111 for args in iterable:
-251 0 
-258 11 _missing = object()
-264 0 
+46 42 for element in it:
+48 43 total = total + element if func is None else func(total, element)
+65 44 yield total
+93 34 """Return series of accumulated sums (or other binary function results)."""
+97 35 it = iter(iterable)
+99 36 total = initial
+100 37 if initial is None:
+102 38 total = next(it, _missing)
+107 39 if total is _missing:
+110 40 return
+116 41 yield total
+122 42 for element in it:
+168 130 for args in iterable:
+170 131 yield function(*args)
+213 129 """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
+215 130 for args in iterable:
+254 0 
+261 15 _missing = object()
+267 0 
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 47 46 inf: Final = float("inf")

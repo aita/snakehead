@@ -1,0 +1,30 @@
+snakehead-sourcemap 1
+file dynamic_from_number.cppm dynamic_from_number.py
+28 5 class Index:
+40 10 class Float:
+file dynamic_from_number.impl.cpp dynamic_from_number.py
+27 6 def __index__(self):
+29 7 return 5
+33 11 def __float__(self):
+35 12 return 2.5
+39 15 def says(*args):
+48 16 try:
+50 17 print(repr(float.from_number(*args)))
+l 49 63
+65 19 print(type(e).__name__ + ":", e)
+l 64 67
+f 40 68 15 says
+71 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
+g 112
+113 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
+125 23 says(x)
+129 24 says()
+130 25 says(1, 2)
+132 26 make = float.from_number
+137 27 print(make(3), hasattr(float, "from_number"), list(map(float.from_number, [1, 2])))
+f 72 154 1 <module>
+158 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
+g 202
+203 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
+g 215
+216 22 for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:

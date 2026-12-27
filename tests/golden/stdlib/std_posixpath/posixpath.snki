@@ -14,5 +14,5 @@ def normpath(path: PathLike | str) -> str: may raise ValueError; may allocate; e
 def _common(a: list[str], b: list[str]) -> int: noalloc
 def commonpath(paths: Iterator[str]) -> str: may raise ValueError; may allocate
 def commonprefix(m: Iterator[str]) -> str: may raise ValueError; may allocate
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
 cpp-interface d6e2ec878d098754364c5840bf080f07

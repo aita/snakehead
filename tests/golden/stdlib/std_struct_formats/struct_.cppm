@@ -97,33 +97,34 @@ struct error : Exception {
 struct Struct : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str format{};
     Int size{};
+    str format{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L495: def __init__(self, format: str | bytes) -> None:
+    // L497: def __init__(self, format: str | bytes) -> None:
     SNK_SMALL void init_(std::variant<bytes, str> format);
 
-    // L502: def __repr__(self) -> str:
+    // L504: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
-    // L505: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+    // L507: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
     // Return a tuple containing unpacked values.
     SNK_SMALL tuple_of<Any> unpack(std::variant<bytearray, bytes> buffer);
 
-    // L509: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+    // L511: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
     // Return a tuple containing unpacked values.
     SNK_SMALL tuple_of<Any> unpack_from(std::variant<bytearray, bytes> buffer,
             Any offset = py::box(Int(0)));
 
-    // L513: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+    // L515: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
     // Return an iterator yielding tuples.
     SNK_SMALL Iterator<tuple_of<Any>>* iter_unpack(std::variant<bytearray, bytes> buffer);
 
-    // L517: def pack(self, *values: Any) -> bytes:
+    // L519: def pack(self, *values: Any) -> bytes:
     // Return a bytes object containing values packed according to the format string.
     SNK_SMALL bytes pack(tuple_of<Any> values);
 
-    // L521: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+    // L523: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
     // Pack the values and write the packed bytes into the buffer starting at offset.
     SNK_SMALL void pack_into(bytearray buffer, Any offset, tuple_of<Any> values);
 
@@ -134,6 +135,7 @@ inline Int AS_INT_{};
 inline Int AS_FLOAT_{};
 inline Int AS_BOOL_{};
 inline Int TYPE_NAME_{};
+inline Int snk_h_class_StructZd_size{};
 
 }  // namespace snk::struct_
 
@@ -358,6 +360,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, AS_FLOAT_);
     py::trace(tracer, AS_BOOL_);
     py::trace(tracer, TYPE_NAME_);
+    py::trace(tracer, snk_h_class_StructZd_size);
 }
 
 // ../../stdlib/struct.py's top, which the initialisation runs.

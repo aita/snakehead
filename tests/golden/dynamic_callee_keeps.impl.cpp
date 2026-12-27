@@ -951,7 +951,7 @@ static const py::dyn::Field snk_dyn_Node_fields_[] = {
 static const py::dyn::Param snk_dyn_Node_params0_[] = {{"name", 0, false}};
 static const py::dyn::Param snk_dyn_Node_params2_[] = {{"other", 0, false}};
 static const py::dyn::Param snk_dyn_Node_params3_[] =
-        {{"first", 0, false}, {"_dyn_rest", 3, false}, {"last", 2, true}, {"_dyn_more", 4, false}};
+        {{"first", 0, false}, {"_dyn_rest", 3, false}, {"last", 2, true}, {"_dyn_more", 4, true}};
 static const py::dyn::Param snk_dyn_Node_params4_[] =
         {{"a", 0, false}, {"b", 0, true}, {"c", 0, true}};
 static const py::dyn::Param snk_dyn_Node_params5_[] = {{"x", 0, false}};

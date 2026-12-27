@@ -7,7 +7,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_itertools_given;
@@ -85,7 +84,7 @@ void changed();
 
 // L52: lambda x:
 struct lambda_closure_0 {
-    bool operator()(Any x);
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };

@@ -1,0 +1,12 @@
+outside: noraise; noalloc
+never: noraise; may allocate: line 15 makes the text it prints, which allocates
+sometimes: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 27 allocates a list
+hint_only: noraise; noalloc
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 45 calls never, which makes the text it prints, which allocates (line 15)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 4 calls $init, which calls never, which makes the text it prints, which allocates (line 15)
+lambda (line 28): may raise NameError; noalloc
+lambda (line 28): may raise NameError; noalloc
+lambda (line 28): may raise NameError; noalloc
+lambda (line 28): may raise NameError; noalloc
+lambda (line 28): may raise NameError; noalloc
+lambda (line 28): may raise NameError; noalloc

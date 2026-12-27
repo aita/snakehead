@@ -2054,23 +2054,23 @@ static const py::dyn::Param snk_dyn_Logger_params8_[] =
         {{"level", 0, false}, {"msg", 0, false}, {"args", 0, false}, {"kwargs", 0, false}};
 static const py::dyn::Param snk_dyn_Logger_params9_[] = {{"record", 0, false}};
 static const py::dyn::Param snk_dyn_Logger_params10_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params11_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params12_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params13_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params14_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params15_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params16_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params17_[] =
-        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Logger_params18_[] =
-        {{"level", 0, false}, {"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+        {{"level", 0, false}, {"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, true}};
 static const py::dyn::Method snk_dyn_Logger_methods_[] = {
     {"__init__", snk_dyn_Logger_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
