@@ -44,6 +44,7 @@ u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the inst
 u64 J_BOXED(W*, F*, i64, double);    // this instruction's third, BOXED
 u64 J_fill(W* R, u32 ins, const u32* ip, CallCell* cell, void* cont, void* boxed);
 u64 J_boxed(const void* callee, W* at);
+u64 J_convert(W* base, const Target* to);
 u64 J_new(void* cls);
 u64 J_arith(W* R, F* fr);
 u64 J_holds(W* R, u32 ins);
@@ -1220,7 +1221,26 @@ STENCIL(SETATTR_MORE)
     W* const w = (place & other_way) == 0 ? reinterpret_cast<W*>(b) + (place >> 48) : other_field(b, place);
     if (unlikely(w == nullptr))
         SLOW;
-    w->i = REG(C).i;
+    i64 v = REG(C).i;
+    if ((place & other_way) != 0) {
+        const u32 how = static_cast<u32>(place >> (48 + how_shift)) & 3;
+        if (how == box_int_ - 1) {
+            if (unlikely(!is_int48(static_cast<u64>(v))))
+                SLOW;
+            v = payload(static_cast<u64>(v)) * 2;
+        } else if (how == box_float_ - 1) {
+            if (unlikely(!is_float(static_cast<u64>(v))))
+                SLOW;
+            W of;
+            of.f = as_double(static_cast<u64>(v));
+            v = of.i;
+        } else if (how == box_bool_ - 1) {
+            if (unlikely((static_cast<u64>(v) & ~u64{1}) != 6))
+                SLOW;
+            v = (v - 6) * 2;
+        }
+    }
+    w->i = v;
     REG(A).i = 0;
     t = 0;
     NEXT;
@@ -1295,6 +1315,14 @@ STENCIL(DCALL)
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
     CALL_TO(to);
 }
+// (the class of a target, and its arguments converted where it says so; with an exception pending they are not)
+AI const void* class_of(const Target* to) { return reinterpret_cast<const void*>(reinterpret_cast<std::uintptr_t>(to->cls) & ~converts); }
+#define CONVERTED(to) \
+    if ((reinterpret_cast<std::uintptr_t>(to->cls) & converts) != 0) { \
+        fr->ip = reinterpret_cast<const u32*>(H64(J_IP)); \
+        if (unlikely(J_convert(base, to) != 0)) \
+            return H64(J_RAISED); \
+    }
 STENCIL(DCALL_MORE)
 {
     const CallCell* const cell = reinterpret_cast<const CallCell*>(H64(J_CELL));
@@ -1306,11 +1334,12 @@ STENCIL(DCALL_MORE)
     const Target* to = cell->target[0];   // (DAPPEND and DSETADD come here too)
     if (to->cls == nullptr)   // (nothing yet, or a method that has no place in a cell: a list's)
         SLOW;
-    for (int i = 1; to->cls != cls; i++) {
+    for (int i = 1; class_of(to) != cls; i++) {
         if (i == ways)
             SLOW;
         to = cell->target[i];
     }
+    CONVERTED(to)
     CALL_TO(to);
 }
 // f(args) of a function value, a function that the cell holds (J_fill, as for a method)
@@ -1339,14 +1368,15 @@ STENCIL(DCALLF_MORE)
     W* const base = &REG(B) + 1;
     const u64 b = base[-1].u;
     const Fn* const o = reinterpret_cast<const Fn*>(b);
-    if (unlikely(!is_ref(b) || o->type != cell->target[0]->cls || o->self != nullptr))
+    if (unlikely(!is_ref(b) || o->type != class_of(cell->target[0]) || o->self != nullptr))
         SLOW;
-    const Target* to = cell->target[1];
-    for (int i = 2; to->callee != o->fn; i++) {
+    const Target* to = cell->target[0];
+    for (int i = 1; to->callee != o->fn; i++) {
         if (i == ways)
             SLOW;
         to = cell->target[i];
     }
+    CONVERTED(to)
     CALL_VALUE(to);
 }
 

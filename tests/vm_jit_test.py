@@ -903,13 +903,14 @@ def classes(snakehead: Path, shvm: Path, out: Path) -> int:
     # (a method hidden by an object's own attribute, once compiled code calls it)
     hidden = "x = A(4)\nx.m = lambda a: 'its own'\nprint([call(o, 1) for o in (Base(1), x, A(4), B(2), C(1), x)])\nprint(rounds(ALL[:4], 100))\n"
     kinds = "for n in (3, 30, 700):\n    print(values(n))\n"
-    # (B's m with a str: a parameter that is seen with ints alone has their type, and a cell holds no method whose
-    # arguments are converted at the call)
+    # (B's m with a str: a parameter that is seen with ints alone has their type, and its argument is converted at the call:
+    # classes_converted)
     kept = "for c in (Base, A, B, C):\n    print(get(c(2)))\nprint(call(B(2), 's'))\nprint(len(rounds([Base, A, B, C], ROUNDS)))\n"
     # (every attribute set from the start, none of the class: what a cell can hold)
     steady = CLASSES.replace("if k % 2 == 0:\n            self.maybe", "self.maybe").replace("self.last = k\n", "self.last = self.maybe = k\n").replace('maybe = "of the class"', "pass")
     for name, text, modes in (("classes", CLASSES + runs + hidden + kinds, ("1", "2", "50", "off")),
-                              ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",))):
+                              ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",)),
+                              ("classes_converted", steady + kept.replace("ROUNDS", "40000").replace("print(call(B(2), 's'))\n", ""), ("stats,100",))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text, encoding="utf-8")
         c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
