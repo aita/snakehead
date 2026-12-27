@@ -300,6 +300,7 @@ dynamic_declared_only
 dynamic_declined_by_name
 dynamic_decorated_names
 dynamic_decorated_qualnames
+dynamic_deepcopy_fields
 dynamic_default_calls_later
 dynamic_defaultdict_inside
 dynamic_defaults_left_out
@@ -314,6 +315,7 @@ dynamic_dict_probes
 dynamic_early_calls
 dynamic_early_reads
 dynamic_ellipsis_body
+dynamic_enum_reflected
 dynamic_eq_declined
 dynamic_eq_no_method
 dynamic_equal_raises
@@ -335,8 +337,11 @@ dynamic_expandtabs
 dynamic_fall_off
 dynamic_field_of_base_joined
 dynamic_float_power_args
+dynamic_flow_containers_leave
 dynamic_flow_converted
+dynamic_flow_namespace_by_name
 dynamic_flow_proofs
+dynamic_flow_wider
 dynamic_fraction_args
 dynamic_free_unbound
 dynamic_function_attributes
@@ -359,6 +364,8 @@ dynamic_hasattr_iterators
 dynamic_hash_of_large
 dynamic_hash_secret
 dynamic_heapq_no_list
+dynamic_hint_fits
+dynamic_hint_guarded
 dynamic_hints_dropped
 dynamic_hints_import
 dynamic_import_dataclasses
@@ -1101,6 +1108,7 @@ ownnames
 parsing
 paths
 percent_order
+pickle_classes
 pixels
 places_in_lists
 poison
@@ -1316,6 +1324,7 @@ std_mmap
 std_names_by_text
 std_ordered_dict
 std_pathlib
+std_pickle
 std_posixpath
 std_pprint
 std_quopri
@@ -1452,6 +1461,7 @@ typing_forms
 typing_names
 typing_self
 typing_self_more
+uncalled
 uncaught
 uncaught_nul
 unhashable_below_hashed
@@ -1518,6 +1528,7 @@ vm_dynamic_cache_keys
 vm_dynamic_calls
 vm_dynamic_calls_typed_methods
 vm_dynamic_class_attrs_hide
+vm_dynamic_class_defaults
 vm_dynamic_class_details
 vm_dynamic_class_unpacked
 vm_dynamic_classes
@@ -1614,6 +1625,11 @@ vm_dynamic_objects
 vm_dynamic_one_tuple
 vm_dynamic_order
 vm_dynamic_oserror
+vm_dynamic_pickle_batches
+vm_dynamic_pickle_date
+vm_dynamic_pickle_deep
+vm_dynamic_pickle_objects
+vm_dynamic_pickle_values
 vm_dynamic_place_caches
 vm_dynamic_range_bounds
 vm_dynamic_range_ends

@@ -383,7 +383,10 @@ def members_of(g: Gen, c: Cls) -> list[Member]:
             moved = [v.value for v in k.class_vars if v.name == name]
             own.append((name, 2, moved[0] if len(moved) > 0 else None))
         for name, kind, x in own:
-            value = None if x is None else constant(g, x)
+            value: tuple[int, Ty | None] | None = None
+            found = None if x is None else constant(g, x)
+            if found is not None:
+                value = (found[0], found[1])
             if name not in seen:
                 seen[name] = True
                 out.append(Member(name, kind, value))
@@ -394,7 +397,7 @@ def class_value_of(g: Gen, c: Cls, f: FieldRec) -> tuple[int, Ty | None] | None:
     """What the class has of a field, its default: a constant, or the name of the __init__ that has it as its parameter's."""
     k = None if f.default is None else constant(g, f.default)
     if k is not None:
-        return k
+        return (k[0], k[1])
     for base in chain(c):
         d = generic_of(base)
         if d.dataclass and d.dinit is not None and any(x is f for x in dc_init_fields(d)):
@@ -519,7 +522,8 @@ def emit_class(g: Gen, c: Cls) -> None:
                 u32(b, NO_TYPE)
             else:
                 u32(b, value[0])
-                u32(b, NO_TYPE if value[1] is None else type_index(g, value[1], line))
+                of = value[1]
+                u32(b, NO_TYPE if of is None else type_index(g, of, line))
     # the class defaults a read of a field not set finds
     defaults: list[tuple[int, int]] = []
     if tracked(c):
