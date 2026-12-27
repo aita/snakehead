@@ -10,6 +10,8 @@ with SNAKEHEAD_INFER_RESTART=records (Implicit, "records settled within a run"),
 reference takes a program, the other must say the same, word for word. (Not =1, which reuses no instances: dynamic code
 may get other types so.) One that only the reference refuses must run in CPython.
 As many programs of two modules whose functions call each other in circles (tangled) must end, and say the same.
+As many programs have records of a module's top (`xs = []` there, read by functions) and fields that take two classes. A program
+with many of both must settle them in a few runs (FEW_RUNS), not a run each.
 With --against PATH the reference is another compiler, an older one: what changed in both modes shows only so. Where that one has no end, nothing is compared.
 """
 from __future__ import annotations
@@ -297,6 +299,64 @@ class Program:
         return "\n".join([*(["# snakehead: dynamic"] if self.dynamic else []), *self.out, "    print(t)", "", "", "main()", ""])
 
 
+def with_top(seed: int) -> str:
+    """A program of Program's whose main() is the module's top, with records of the module's own that functions read, and
+    a class whose field gets two others with a common base."""
+    r = random.Random(seed)
+    text = Program(random.Random(seed)).text()
+    at = text.index("def main():\n")
+    first, *middle, last = [ln[4:] for ln in text[at + 12:text.index("\n\n\nmain()")].split("\n")]
+    names = [(f"G{k}", r.choice(["[]", "{}", "None", "set()"])) for k in range(r.randrange(1, 4))]
+    fill: list[str] = []
+    looks: list[str] = []
+    for k, (n, v) in enumerate(names):
+        fill += {"[]": [f"{n}.append({r.choice(['1', 't', '2.5'])})"], "{}": [f"{n}['a'] = {r.choice(['1', 't'])}"], "set()": [f"{n}.add(t)"],
+                 "None": ["for i in range(2):", f"    {n} = i"]}[v]
+        looks += [f"def look{k}(q):", "    return q + " + (f"(0 if {n} is None else {n})" if v == "None" else f"len({n})"), "", ""]
+    fill += [f"t += look{k}(1)" for k in range(len(names))]
+    if r.randrange(2):
+        looks += JOINED.format(k=0).split("\n")
+        fill += r.sample(["t += Box0(Left0(t)).get()", "t += Box0(Right0(2)).get()", "t += use0()"], r.randrange(1, 4))
+    body = [first, *fill, *middle, last] if r.randrange(2) else [first, *middle, *fill, last]
+    return text[:at] + "\n".join([*(f"{n} = {v}" for n, v in names), "", "", *looks, *body, ""])
+
+
+JOINED = """class Base{k}:
+    def __init__(self, v):
+        self.v = v
+
+
+class Left{k}(Base{k}):
+    pass
+
+
+class Right{k}(Base{k}):
+    pass
+
+
+class Box{k}:
+    def __init__(self, a):
+        self.a = a
+
+    def get(self):
+        return self.a.v
+
+
+def use{k}():
+    x = Box{k}(Left{k}(1))
+    y = Box{k}(Right{k}(2))
+    return x.get() + y.get()
+
+"""
+FEW_RUNS = 4
+
+
+def many_records(n: int) -> str:
+    """[n] each of: a list and a None of the module's top, and a field that joins two classes."""
+    top = "LOG{k} = []\nBEST{k} = None\n\n\ndef note{k}(x):\n    LOG{k}.append(x)\n    return len(LOG{k})\n\n\nLOG{k}.append(0)\nfor i in range(2):\n    BEST{k} = i\nprint(note{k}(2), use{k}())\n\n\n"
+    return "".join(JOINED.format(k=k) + "\n" + top.format(k=k) for k in range(n))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -310,7 +370,7 @@ def main() -> int:
     old = str(a.against.resolve()) if a.against else exe
     seeds = range(a.seed, a.seed + a.n)
     single = [(f"ended {i}", (p,)) for i, p in enumerate(ENDED)] + [(f"seed {s}", (Program(random.Random(s)).text(),)) for s in seeds]
-    programs: list[tuple[str, tuple[str, ...]]] = single + [("endless", ENDLESS)] + [(f"tangled {s}", tangled(random.Random(s))) for s in seeds]
+    programs: list[tuple[str, tuple[str, ...]]] = single + [("endless", ENDLESS)] + [(f"tangled {s}", tangled(random.Random(s))) for s in seeds] + [(f"top {s}", (with_top(s),)) for s in seeds]
 
     with tempfile.TemporaryDirectory() as tmp:
         def one(job: tuple[str, tuple[str, ...]]) -> tuple[str | None, bool, bool]:
@@ -357,6 +417,13 @@ def main() -> int:
                     print(f"FAIL {what}: {wrong}")
                     if a.keep:
                         shutil.copytree(Path(tmp) / what.replace(" ", "_"), a.keep / what.replace(" ", "_"), dirs_exist_ok=True)
+        many = Path(tmp) / "many.py"
+        many.write_text(many_records(40), encoding="utf-8")
+        said = subprocess.run([exe, "check", "--no-ast-compare", many.name], cwd=tmp, env={**os.environ, "SNAKEHEAD_INFER_STATS": "1"}, capture_output=True, text=True, timeout=LIMIT)
+        runs = [int(ln.split()[1]) for ln in said.stderr.splitlines() if ln.startswith("inference:")]
+        if said.returncode != 0 or not runs or max(runs) > FEW_RUNS:
+            failed += 1
+            print(f"FAIL many records of a module's top and joined fields: {runs} runs, not {FEW_RUNS} at most\n{said.stderr}")
     if not a.against and (taken * 4 < len(single) or settled * 3 < len(single)):
         print(f"FAIL {taken} programs are taken and {settled} settle a record within a run, of {len(single)}: too few to say much")
         failed += 1
