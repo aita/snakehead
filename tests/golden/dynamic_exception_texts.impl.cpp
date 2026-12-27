@@ -170,7 +170,7 @@ void snk_h_top()
             SNK_CHECK_GC(48);
     dynamic_exception_texts::show<OSError*>(
             py::exception_with<OSError>(py::box(Int(2)), py::box(str("x")), py::box(str("a")),
-            Any(), py::box(str("b"))));  SNK_CHECK_GC(49);
+            py::box(Int(2)), py::box(str("b"))));  SNK_CHECK_GC(49);
     dynamic_exception_texts::show<OSError*>(
             py::exception_with<OSError>(py::box(
             std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})));  SNK_CHECK_GC(50);

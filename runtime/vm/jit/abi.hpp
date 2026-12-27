@@ -54,11 +54,13 @@ struct TupleHead {
 // A method a call of dynamic code goes to, for objects of one class. Never changed once made but for `cls` (hides), and one for
 // a class and a function (jit.inc: target_of): a cell takes another in one store.
 struct Target {
-    const void* cls;       // the objects' type
+    const void* cls;       // the objects' type; with `converts` in it where the arguments are converted at the call (h_convert):
+                           // so the first test never finds it, and the cold code does
     const void* callee;    // the function
     std::uint32_t end, args;   // its registers and its parameters, in bytes
     std::uint32_t mode;        // the frame's mode where Frame has it, beside `ret`: its result is made an Any (M_BOXRET), or 0
 };
+constexpr std::uintptr_t converts = 1;
 // An instruction's inline cache (dynamic code): what it learnt of the first classes it met. Data, not
 // code: the VM fills it while the code stays read-only. One word a class, so that a thread that reads it
 // finds a class and what belongs to it, never halves of two. The instruction's own code compares the first;

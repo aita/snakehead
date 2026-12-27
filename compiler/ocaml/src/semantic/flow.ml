@@ -1250,12 +1250,7 @@ and falls (body : A.stmt list) =
   | (s : A.stmt) :: _ -> (match s.s with
       | A.Return _ | A.Raise _ -> false
       | A.If (_, a, b) -> falls a || falls b
-      | A.While ({ desc = A.Constant (A.Bool true); _ }, b, _) ->
-        let rec breaks (b : A.stmt list) = List.exists (fun (s : A.stmt) -> match s.s with
-            | A.Break -> true
-            | A.While _ | A.For _ | A.FunctionDef _ | A.ClassDef _ -> false
-            | _ -> List.exists breaks (W.blocks s)) b in
-        breaks b
+      | A.While ({ desc = A.Constant (A.Bool true); _ }, b, _) -> W.breaks b
       | A.Try (b, hs, o, f) -> falls f && (falls (b @ o) || List.exists (fun (h : A.handler) -> falls h.hbody) hs)
       | _ -> true)
 

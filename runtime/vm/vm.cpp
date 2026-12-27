@@ -5480,10 +5480,11 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     }
 }
 
+// (where: K[where - 1] names the field read, 0: none)
 // R[A] = an Any read as `what` (UNBOX): true with the value in *out; false with TypeError
 // pending (snakehead.narrow()'s text when `narrow`), as the C++ path's unbox_* and narrow_any_*. `member`: of a union,
 // which a bool of dynamic code is in as it was given: narrowed to int it is that int
-bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narrow, const char* where, Word* out, bool member = false)
+bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narrow, std::uint32_t where, Word* out, bool member = false)
 {
     const AnyKind k = any_kind(w);
     bool ok = false;
@@ -5568,7 +5569,8 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
 #if SNAKEHEAD_VM_LOADING
         snakehead::loading::note_hint(expected, any_type_name(w));
 #endif
-        snakehead::detail::raise_unbox(to_any(w), expected, where);
+        const std::string field = where != 0 ? as_str_text(im->consts[where - 1]) : std::string();
+        snakehead::detail::raise_unbox(to_any(w), expected, where != 0 ? field.c_str() : nullptr);
     }
     return false;
 }
@@ -8696,9 +8698,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t what = *ip++;
             const std::uint32_t where = *ip++;
             Word out;
-            const std::string field_text = where != 0 ? as_str_text(im->consts[where - 1]) : std::string();
-            if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0,
-                           where != 0 ? field_text.c_str() : nullptr, &out, (opC(ins) & 4) != 0))
+            if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0, where, &out, (opC(ins) & 4) != 0))
                 return {false, {}};
             R[a] = out;
             break;

@@ -76,7 +76,7 @@ def run(cmd: list[str], seed: str | None, name: str = VARIABLE) -> subprocess.Co
     env["PYTHONUTF8"] = "1"
     if seed is not None:
         env[name] = seed
-    return subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    return subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)   # (the first may build the VM)
 
 
 def check_program(shown: list[str], no_hash: list[str], source: Path) -> list[str]:
@@ -122,7 +122,7 @@ def main() -> int:
         (tmp / "project" / "snakehead.build").write_text("build(hash_seed=42)\n", encoding="utf-8")
 
         def built(name: str, *options: str) -> list[str]:
-            out = tmp / name / ("out" + "".join(options).replace("=", "_"))
+            out = tmp / name / ("out" + "".join(options))
             r = subprocess.run([snakehead, "build", str(tmp / name / f"{name}.py"), "--cc", args.cc, "-o", str(out), *options], capture_output=True, text=True, encoding="utf-8")
             if r.returncode != 0:
                 raise SystemExit(f"{name} {options}: does not build\n{r.stderr}")

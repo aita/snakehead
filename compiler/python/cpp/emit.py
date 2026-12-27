@@ -1581,7 +1581,8 @@ def func_text(o: Out, ind: int, inline: bool, f: Func) -> None:
 
 def tables(gc_type: str, descriptor: str) -> str | None:
     """A class's tables (Lower.Decls) with the words of check.hpp, where they are the usual ones: the
-    texts of its GcType and its Descriptor."""
+    texts of its GcType and its Descriptor. The usual class has no base and no finalizer, and == of its objects is `is`
+    (DescFlags::identity_eq)."""
     c = gc_type.removeprefix("const snakehead::GcType ").split(" ")[0].split("{")[0]
     if not c.endswith("::gc_type"):
         return None
@@ -1591,19 +1592,19 @@ def tables(gc_type: str, descriptor: str) -> str | None:
         return None
     gc = f"const snakehead::GcType {c}::gc_type{{sizeof({c}), &snakehead::trace_object<{c}>, nullptr, "
     gc_end = f", 0, &{c}::descriptor}};"
-    offset = f"snakehead::object_offset_of<{c}>}};"
+    at = f"snakehead::object_offset_of<{c}>}};"
     parts = descriptor[len(head) :].split(",")
     name = parts[0]
     if not is_quoted(name):
         return None
     if gc_type == gc + "true" + gc_end:
-        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, nullptr, 0, snakehead::Kind::Class, 0, {offset}":
+        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, nullptr, 0, snakehead::Kind::Class, 0, {at}":
             return f"SNK_GENERATOR_TABLES({c}, {name});"
         return None
     if gc_type == gc + "false" + gc_end and len(parts) > 4 and parts[1] == " nullptr" and is_quoted(parts[3][1:]):
         md = parts[3][1:]
-        ident = f"snakehead::type_id({md}, {name}), snakehead::Kind::Class, snakehead::DescFlags::identity_eq, {offset}"
-        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, {md}, {ident}":
+        flags = "snakehead::DescFlags::identity_eq"
+        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, {md}, snakehead::type_id({md}, {name}), snakehead::Kind::Class, {flags}, {at}":
             return f"SNK_CLASS_TABLES({c}, {name}, {md});"
     return None
 

@@ -13,6 +13,7 @@ run the VM's whole suite so compiled.)
 from __future__ import annotations
 
 import argparse
+import ast
 import concurrent.futures
 import os
 import random
@@ -786,6 +787,160 @@ main()
 """
 
 
+# Calls whose arguments are converted, where there is no room for one more frame
+CONVERTING = """# snakehead: dynamic
+import sys
+
+
+class N:
+    def __init__(self, f=None):
+        self.d = 0
+        self.f = f
+
+    def down(self, o, n: int, x: float, s: str, b: bool):
+        o.d = o.d + 1
+        if n == 0:
+            return (o.d, x, s, b)
+        return o.down(o, n - 1, x, s, not b)
+
+
+def walk(g, o, n: int, x: float):
+    o.d = o.d + 1
+    if n == 0:
+        return o.d
+    return g(g, o, n - 1, x)
+
+
+def by_field(o, n: int, b: bool):
+    return b if n == 0 else o.f(o, n - 1, not b)
+
+
+def deepest(f):
+    try:
+        return f()
+    except RecursionError:
+        return "RecursionError"
+
+
+def main():
+    for limit in (1000, 300, 3000):
+        sys.setrecursionlimit(limit)
+        for n in (3, 10, 250, 500, 900, 2500, 10**6):
+            print(limit, n, deepest(lambda: walk(walk, N(), n, 1.0)), deepest(lambda: N().down(N(), n, 1.0, "s", n > 5)), deepest(lambda: by_field(N(by_field), n, True)))
+
+
+main()
+"""
+
+
+def without_hints(text: str) -> str:
+    """The same program as dynamic code."""
+    tree = ast.parse(text)
+    for n in ast.walk(tree):
+        if isinstance(n, ast.FunctionDef):
+            n.returns = None
+        elif isinstance(n, ast.arg):
+            n.annotation = None
+        for field, body in list(ast.iter_fields(n)):
+            if isinstance(body, list):
+                setattr(n, field, [ast.copy_location(ast.Assign([x.target], x.value), x) if isinstance(x, ast.AnnAssign) and x.value else x for x in body])
+    return "# snakehead: dynamic\n" + ast.unparse(tree) + "\n"
+
+
+# An Any read as what a test said it is, or the code around it: classes and their subclasses, typed lists and dicts, functions, strs
+READ_AS = """from collections.abc import Callable
+
+
+class Shape:
+    def __init__(self, k: int) -> None:
+        self.k = k
+        self.ints: list[int] | None = None
+        self.either: list[str] | int | None = None
+        self.table: dict[str, int] | None = None
+        self.word: str | int | None = None
+
+    def area(self) -> int:
+        return self.k
+
+
+class Square(Shape):
+    def area(self) -> int:
+        return self.k * self.k
+
+
+class Cube(Square):
+    pass
+
+
+class Other:
+    def __init__(self, k: int) -> None:
+        self.k = k
+
+
+def read(o: Shape, i: int) -> int:
+    t = 0
+    if o.ints is not None:
+        o.ints[i % 3] += 1
+        t += o.ints[i % 3] + len(o.ints)
+    e = o.either
+    if isinstance(e, list):
+        t += len(e[i % len(e)])
+    elif isinstance(e, int):
+        t -= e
+    if o.table is not None:
+        o.table["a"] = i
+        t += o.table["a"] + len(o.table)
+    if o.word == "yes" or o.word == 7:
+        t += 1000
+    return t
+
+
+def kind(x: object) -> str:
+    if isinstance(x, Square):
+        return f"square {x.area()}"
+    if isinstance(x, Shape):
+        return f"shape {x.area()}"
+    if isinstance(x, list):
+        return f"list {len(x)}"
+    if isinstance(x, dict):
+        return f"dict {len(x)}"
+    if isinstance(x, str):
+        return "str " + x
+    return "none of them"
+
+
+def same(a: str | None, b: str | None) -> int:
+    return (a == b) + 2 * (a != b)
+
+
+def main() -> None:
+    shapes = [Shape(3), Square(4), Cube(5), Shape(6)]
+    shapes[0].ints = [1, 2, 3]
+    shapes[1].either = ["a", "bcd"]
+    shapes[1].word = "yes"
+    shapes[2].table = {"a": 1, "b": 2}
+    shapes[2].either = 5
+    shapes[3].ints = [7, 8, 9]
+    shapes[3].word = 7
+    values: list[object] = [*shapes, Other(1), [1], ["a"], [2.5], {"a": 1}, {"b": 2, "c": 3}, "text", 5, 2.5, None, True, (1, 2)]
+    total = 0
+    seen: dict[str, int] = {}
+    for i in range(400):
+        total += read(shapes[i % 4], i)
+        k = kind(values[(i * 7) % len(values)])
+        seen[k] = seen.get(k, 0) + 1
+    print(total, sorted(seen.items()))
+    words: list[str | None] = [None, "", "a", "b", "\\0", "a\\0", "\u00e9", "\u00e8", "e\u00e9"]
+    for n in (6, 7, 8, 9, 15, 16, 17, 40):
+        words += ["x" * n, "x" * (n - 1) + "y", "y" + "x" * (n - 1)]
+    copies = [None if w is None else "".join(list(w)) for w in words]
+    print([sum(same(a, b) * (i + j) for j, b in enumerate(copies)) for i, a in enumerate(words)])
+
+
+main()
+"""
+
+
 def classes(snakehead: Path, shvm: Path, out: Path) -> int:
     """An instruction that meets several classes answers as CPython; one that meets four asks the VM for each class
     a few times, not at each round."""
@@ -794,13 +949,14 @@ def classes(snakehead: Path, shvm: Path, out: Path) -> int:
     # (a method hidden by an object's own attribute, once compiled code calls it)
     hidden = "x = A(4)\nx.m = lambda a: 'its own'\nprint([call(o, 1) for o in (Base(1), x, A(4), B(2), C(1), x)])\nprint(rounds(ALL[:4], 100))\n"
     kinds = "for n in (3, 30, 700):\n    print(values(n))\n"
-    # (B's m with a str: a parameter that is seen with ints alone has their type, and a cell holds no method whose
-    # arguments are converted at the call)
+    # (B's m with a str: a parameter that is seen with ints alone has their type, and its argument is converted at the call:
+    # classes_converted)
     kept = "for c in (Base, A, B, C):\n    print(get(c(2)))\nprint(call(B(2), 's'))\nprint(len(rounds([Base, A, B, C], ROUNDS)))\n"
     # (every attribute set from the start, none of the class: what a cell can hold)
     steady = CLASSES.replace("if k % 2 == 0:\n            self.maybe", "self.maybe").replace("self.last = k\n", "self.last = self.maybe = k\n").replace('maybe = "of the class"', "pass")
     for name, text, modes in (("classes", CLASSES + runs + hidden + kinds, ("1", "2", "50", "off")),
-                              ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",))):
+                              ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",)),
+                              ("classes_converted", steady + kept.replace("ROUNDS", "40000").replace("print(call(B(2), 's'))\n", ""), ("stats,100",))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text, encoding="utf-8")
         c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
@@ -839,6 +995,9 @@ def redefined(snakehead: Path, shvm: Path) -> int:
         if k % 7 == 0:
             text += [f"class C:\n    def m(self, x):\n        return x * {k}\n"]
         text += ["h(200)"]
+    # (a function that a value and compiled code still call when its name has another: its code is gone, its arguments are converted)
+    text += ["def typed(n: int, b: bool, x: float):\n    return (n, b, x)\n", "def use(fn, n):\n    r = None\n    for i in range(n):\n        r = fn(i, i % 2 == 0, 0.5)\n    return r\n",
+             "kept = typed", "use(kept, 300)", "def typed(n: int, b: bool, x: float):\n    return n\n", "use(kept, 4)", "use(typed, 300)", "use(kept, 301)"]
     failures = 0
     outs = {}
     for how in ("off", "stats,1", "stats,30"):
@@ -1448,7 +1607,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("slices", SLICES),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("converting", CONVERTING), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
