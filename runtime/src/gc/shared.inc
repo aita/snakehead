@@ -1098,7 +1098,7 @@ bool mark_elsewhere(Heap &h, const Object *o, std::uint16_t entry) noexcept
         } else {
             /* a region-bound object that came out of a shared one: its region keeps it while
              * something here refers to it */
-            if (region_bound(o->type) && detail::shared_marking.load(std::memory_order_acquire) &&
+            if (region_bound(o->type.get_beside()) && detail::shared_marking.load(std::memory_order_acquire) &&
                 inbound_keep(id, o))
                 return false;
             Records &r = records(h);

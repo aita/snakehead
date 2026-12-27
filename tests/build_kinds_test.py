@@ -242,6 +242,7 @@ class Test:
             got = last_line(r.stdout) if r.returncode == 0 else last_line(r.stderr)
             if got != ends:
                 self.fail(f"--gc: {what}: {got!r}, not {ends!r}")
+                print("\n".join((r.stdout + r.stderr).splitlines()[-40:]), flush=True)   # (the C++ compiler's own words)
             else:
                 print(f"ok   --gc: {what}", flush=True)
         for gc in ("mini", "incremental", "default"):
