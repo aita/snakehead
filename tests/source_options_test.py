@@ -119,6 +119,7 @@ SAID = [
     ("# snakehead: int=64\n", ["--show-options"], "int=64                       program.py:1\n"),
     ("# snakehead: int=64\n", ["--show-options", "--int", "32"], "int=32                       the command line\n"),
     ("# snakehead: int=big\nassert 2**64 > 0\n", ["--show-options", "PROJECT", 'build(int=32, static_cxx=True)'], "static-cxx                   snakehead.build\n"),
+    ("x = 1\n", ["--show-options", "PROJECT", "build(separate_methods=True)"], "separate-methods             snakehead.build\n"),
     ("x = 1\n", ["--show-options", "PROJECT", "build(int=32)"], "int=32                       snakehead.build\n"),
     ("# snakehead: dynamic, pedantic\nimport json\nd = json.loads('1')\nprint(d)\n", [], "[untyped]"),
     # the warnings' levels are the module's
