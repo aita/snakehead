@@ -122,7 +122,7 @@ def main() -> int:
         (tmp / "project" / "snakehead.build").write_text("build(hash_seed=42)\n", encoding="utf-8")
 
         def built(name: str, *options: str) -> list[str]:
-            out = tmp / name / ("out" + "".join(options).replace("=", "_"))
+            out = tmp / name / ("out" + "".join(options))
             r = subprocess.run([snakehead, "build", str(tmp / name / f"{name}.py"), "--cc", args.cc, "-o", str(out), *options], capture_output=True, text=True, encoding="utf-8")
             if r.returncode != 0:
                 raise SystemExit(f"{name} {options}: does not build\n{r.stderr}")

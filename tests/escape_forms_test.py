@@ -46,6 +46,8 @@ NO_OBJECT = {
     "if": "a bool, as not", "while": "a bool, as not",
     "for_range": "ints", "for_list": "a list, or what the loop's iter() gives", "for_iter": "a generator",
     "yield_from": "a generator", "await": "a coroutine", "unpack": "a tuple or a list",
+    "operator": "no longer made: an operator of a class held by value is its method's call",
+    "chain": "numbers, text and containers: one of objects is dynamic code's, its comparisons two at a time",
 }
 
 # taken alone, but not beside the others, whose subclasses of N have an == of their own

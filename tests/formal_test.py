@@ -172,6 +172,10 @@ INTERP_GAPS = {
     "tests/cases/int_text_order.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
     "tests/cases/int_big_conversions.py": "the text of the error of an index past 64 bits, and a round() to such a number of places",
+    "tests/cases/protocol_values_equal.py": "a value of a Protocol in a container is compared as a value of its own, not as the object it was made from",
+    "tests/cases/min_max_key_changes_list.py": "max() and min() with a key walk the list as it was at the start, not what the key makes of it",
+    "tests/cases/yield_from_iterators.py": "an iterator that a yield from walked is over once the generator is closed or thrown into",
+    "tests/cases/repr_holds_itself.py": "a list, a dict or a tuple that holds itself is printed without an end, not as [...]",
 }
 
 # The functions the verified inference finds no type for, and what it does not know.
@@ -228,6 +232,17 @@ UNTYPED = {
     ("tests/cases/none_lists_hinted.py", "f"): "a list that starts as [None] * k, by its hint",
     ("tests/cases/dynamic_recursion_displays.py", "mixed"): "out, a list of ints, of strs and of None",
     ("tests/cases/dynamic_struct_formats.py", "join[tuple[int, int, int]]"): "the parameters of an instance no call of the program makes",
+    ("tests/cases/dyn_init_calls_method.py", "peek"): "o, which only an __init__ gives, before its fields",
+    ("tests/cases/dynamic_callee_keeps.py", "Node.defaulted"): "b, which no call gives: None alone",
+    ("tests/cases/dynamic_class_called.py", "churn"): "a list of an int and a str",
+    ("tests/cases/dynamic_override_defaults.py", "B.label"): "end, which no call of B's own gives",
+    ("tests/cases/dynamic_repr_holds_itself.py", "main"): "lists of an int, then of the object that holds the list",
+    **{("tests/cases/dynamic_slots.py", f"f[{c}, str]"): "o, a parameter given objects of five classes" for c in "DEOST"},
+    ("tests/cases/flow_none_joins.py", "Node.last"): "node.next, a field that starts as None (NARROWER)",
+    ("tests/cases/threads_dynamic_list_store.py", "main"): "a list that starts as [None] * n, which the threads say the rest of",
+    ("tests/cases/tuple_wider_items.py", "$init"): "tuples of narrower items than the type they go to",
+    **{("tests/expect/dynamic/vars_set_later.py", f"put[{t}]"): "xs, a list of objects of several classes" for t in ("int", "str")},
+    ("tests/corpus/std_names_by_text.py", "store"): "o, a parameter given objects of several classes",
 }
 
 
@@ -240,7 +255,7 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
+DISPLAYS = {("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
@@ -262,7 +277,20 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (val
             ("dyn_exception_attributes.py", "of_the_base"), ("dynamic_union_alias.py", "g"),
             ("dynamic_import_dataclasses.py", "S.f"),   # (an abstract method's `...`, None: the compiler has its override's int)
             ("dynamic_none.py", "Box.__init__"), ("dynamic_none.py", "Item.__init__"),
-            *(("dynamic_none_lists.py", u) for u in ("Cells.__init__", "Late.__init__", "Piles.__init__", "leaf"))}
+            *(("dynamic_none_lists.py", u) for u in ("Cells.__init__", "Late.__init__", "Piles.__init__", "leaf")),
+            *((f"{f}.py", "lambda (value)") for f in ("dyn_typed_dict_reads", "dynamic_any_at_one_place", "dynamic_early_reads", "dynamic_exception_texts",
+                                                     "dynamic_set_looked_for", "std_names_by_text")),
+            # (a list display of ints, of strs or of objects that goes where the compiler has Anys)
+            ("dynamic_class_called.py", "main"), ("dynamic_list_items_stored.py", "main"), ("dynamic_list_items_stored.py", "tree"),
+            ("dynamic_list_of_tuples.py", "nested"), ("dynamic_recursion_displays.py", "$init"),
+            *(("exception_own_attributes.py", u) for u in ("Early.__init__", "Field.__init__", "main", "outside")),
+            # (abstract methods and the defaults of a base, None: the compiler has what the overrides give)
+            ("dynamic_abstract_family.py", "Circle.area"), ("dynamic_abstract_family.py", "Shape.area"),
+            ("dynamic_methods_give_family.py", "Value.__init__"), ("dynamic_methods_give_family.py", "Value.as_object"),
+            # (what a later store, or another call, makes wider)
+            ("dynamic_callee_keeps.py", "Holder.__init__"), ("dynamic_flow_converted.py", "start[bool]"), ("dynamic_itertools_given.py", "raising"),
+            ("dynamic_repr_holds_itself.py", "InList.__init__"), ("dynamic_repr_holds_itself.py", "Nested.__init__"),
+            ("flow_none_joins.py", "Node.__init__"), ("threads_dynamic_places.py", "A.__init__")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -910,7 +938,9 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # a condition's call of it is the test itself (Check.told): the one call left gives a V
             ("type_is_dynamic.py", "is_v"),
             # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
-            ("or_and_values.py", "C.__init__")}
+            ("or_and_values.py", "C.__init__"),
+            # an if whose branches cover every value: nothing is given past it; and a union's one base
+            ("if_covers_every_value.py", "optional"), ("if_covers_every_value.py", "objs")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
