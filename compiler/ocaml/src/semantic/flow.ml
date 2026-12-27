@@ -135,6 +135,7 @@ type state = {
   strange : (int, unit) Hashtbl.t;   (** the classes that count as among those *)
   mutable any_types : bool;   (** the class of what may be anything is asked for *)
   mutable any_given : bool;   (** what may be anything goes to code that is not followed *)
+  gone_through : (int, unit) Hashtbl.t;   (** the classes whose objects something goes through by __getitem__, with ints *)
   mutable any_index : bool;   (** what may be anything is indexed, or gone through: it may be an object of a class among [mixed] *)
   mutable any_called : bool;   (** a value that may be anything was called: it may be such a class *)
   deleted : (string, unit) Hashtbl.t;   (** the attributes that a del may take from a class *)
@@ -854,7 +855,7 @@ let rec items v = joins (List.map (function
        | Some r -> nexts r
        | None ->
          if (cls_of c).outside then Top
-         else (match own_method c x "__getitem__" [ one a; one Int ] with Some r -> r | None -> none))
+         else (Hashtbl.replace (s ()).gone_through c (); match own_method c x "__getitem__" [ one a; one Int ] with Some r -> r | None -> none))
     | _ -> none) (atoms v))
   |> fun r -> if v = Top then (iterated (); Top) else r
 
@@ -866,7 +867,7 @@ and iterated () =
 and by_index c =
   let k = cls_of c in
   if not (k.opaque || k.outside) && static_binding c "__iter__" = None then
-    Option.iter leave (own_method c 0 "__getitem__" [ one (Obj (c, 0)); one Int ])
+    (Hashtbl.replace (s ()).gone_through c (); Option.iter leave (own_method c 0 "__getitem__" [ one (Obj (c, 0)); one Int ]))
 
 (* A built-in goes through [v], and what the items are is not asked: `x in v`, any(v) *)
 and walked v = match v with
@@ -2128,7 +2129,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
             cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; receivers = Hashtbl.create 256;
-            leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; any_index = false; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
+            leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
             named = Hashtbl.create 64; methods_named = Hashtbl.create 64; cur = -1; steps = 0 } in
   st := Some s;
   List.iter (fun (u : unit_in) ->

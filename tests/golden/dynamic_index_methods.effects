@@ -9,7 +9,8 @@ Seen.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, K
 Seen.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
 ByInt.__getitem__: may raise IndexError; may allocate: line 24 allocates a list
 ByStr.__getitem__: may raise KeyError; may allocate: line 29 allocates a dict
-ByBoth.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
+ByBoth.__getitem__: noraise; may allocate: line 35 makes an int that has no range (`at[0]` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+ByBoth.$ov240___getitem__: noraise; may allocate: line 36 allocates a str
 ByBoth.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 39 runs a dynamic operation, which may do anything
 Asked.__getitem__: may raise IndexError; may allocate: line 49 allocates a list
 Spread.__getitem__: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 54 allocates a list
