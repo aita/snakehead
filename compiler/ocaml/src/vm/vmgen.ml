@@ -1365,7 +1365,9 @@ and into fc (x : expr) d =
        | KeyOf -> (4, "") in
      abc fc "NOTNONE" d kind 0;
      word fc (const_index (KStr text));
-     if union then member_of_reg fc loc d x.ty into_d
+     (* (the union's own member: a tuple's is read as the list of its items in some places, Check.as_seq) *)
+     let member = match base_ty a.ty with TUnion ts -> (match List.filter (fun u -> u <> TNone) ts with [ m ] -> m | _ -> x.ty) | _ -> x.ty in
+     if union then member_of_reg fc loc d member into_d
      else if d <> into_d then abc fc "MOV" into_d d 0
    | NarrowedAs (a, c, attr, use) ->
      (* the object if it is a c still; otherwise TypeError, or for None read for an attribute
