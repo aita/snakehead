@@ -197,6 +197,7 @@ inline const py::dyn::Field snk_dyn_L_fields_[] = {
         static_cast<L*>(o)->h = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Field snk_dyn_L_attrs_[] = {
+    {"h", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
     {"kind", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind; },
         [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
@@ -212,7 +213,7 @@ inline const py::dyn::DataField snk_dyn_L_data_[] = {
     {"h", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, snk_dyn_L_fields_, 1, nullptr, 0,
-        snk_dyn_L_attrs_, 2, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; },
+        snk_dyn_L_attrs_, 3, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; },
         snk_dyn_L_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
@@ -228,6 +229,8 @@ inline const py::dyn::Field snk_dyn_M_fields_[] = {
         static_cast<M*>(o)->z = py::stored<str>(o, x); }, true},
 };
 inline const py::dyn::Field snk_dyn_M_attrs_[] = {
+    {"h", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+    {"z", [](Object*) -> Any { return py::box(str("z")); }, nullptr},
     {"kind", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_MZd_kind; },
         [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_MZd_kind =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
@@ -239,7 +242,7 @@ inline const py::dyn::DataField snk_dyn_M_data_[] = {
     {"z", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 1, nullptr, 0,
-        snk_dyn_M_attrs_, 1, nullptr, snk_dyn_M_init_, 2,
+        snk_dyn_M_attrs_, 3, nullptr, snk_dyn_M_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("z") : py::dyn::to_str(a[1]));
@@ -282,6 +285,7 @@ inline const py::dyn::Field snk_dyn_G_fields_[] = {
          return py::dyn::field_list(o, static_cast<G*>(o)->xs, set, fill); }},
 };
 inline const py::dyn::Field snk_dyn_G_attrs_[] = {
+    {"h", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
     {"kind", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind; },
         [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
@@ -298,7 +302,7 @@ inline const py::dyn::DataField snk_dyn_G_data_[] = {
     {"xs", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, snk_dyn_G_fields_, 2, nullptr, 0,
-        snk_dyn_G_attrs_, 2, [](Object* o) -> Any* { return &static_cast<G*>(o)->dyn_attrs_; },
+        snk_dyn_G_attrs_, 3, [](Object* o) -> Any* { return &static_cast<G*>(o)->dyn_attrs_; },
         snk_dyn_G_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
@@ -343,6 +347,7 @@ inline const py::dyn::Field snk_dyn_F_fields_[] = {
         static_cast<F*>(o)->a = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Field snk_dyn_F_attrs_[] = {
+    {"a", [](Object*) -> Any { return py::box(Int(1)); }, nullptr},
     {"k", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k; },
         [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
@@ -353,7 +358,7 @@ inline const py::dyn::DataField snk_dyn_F_data_[] = {
     {"a", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 1, nullptr, 0,
-        snk_dyn_F_attrs_, 1, nullptr, snk_dyn_F_init_, 1,
+        snk_dyn_F_attrs_, 2, nullptr, snk_dyn_F_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();

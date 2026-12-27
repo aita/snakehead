@@ -10,6 +10,9 @@
   typed code; where CPython gives one Snakehead may refuse it, with a message (what a field's hint does not take, an attribute that is
   missing): the test counts these, and an undamaged stream is none of them.
 - tests/pickle/edges.py and reached.py on each engine: their lines are those of edges.txt and reached.txt (--update writes them), where a refusal names its reason.
+- --graphs: N random graphs of objects (tests/pickle/tangles.py), shared, round and deep, in typed fields and others, with some great ones:
+  graphs.py reads each, writes it again, changes every object and writes that: the bytes are CPython's, so that what is one object is
+  one, or the graph is refused, which only one where a list that typed code holds is in two places may be. In a limited time.
 - Where Snakehead's differs on purpose, `allowed` says how; a line that no rule allows fails the test. It never ends the program.
 
 With --sanitize address shvm and the compiled program are built under Clang's AddressSanitizer. Not in the CI.
@@ -24,6 +27,7 @@ import re
 import resource
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -99,6 +103,14 @@ def object_streams(n: int, seed: int) -> tuple[list[bytes], int]:
     return whole + [damaged(r, whole) for _ in range(n)], len(whole)
 
 
+def graphs(n: int, seed: int) -> tuple[list[bytes], list[bool]]:
+    """Streams of random graphs of objects, and whether each must be read"""
+    sys.path.insert(0, str(HERE))
+    import tangles  # type: ignore[import-not-found]
+    streams, must = tangles.tangles(n, seed)
+    return streams, must
+
+
 def allowed(stream: bytes, py: str, ours: str) -> bool:
     """Whether the outcome is one that Snakehead gives on purpose where CPython's is [py]"""
     kind, _, said = ours.partition(": ")
@@ -138,6 +150,8 @@ def main() -> int:
     ap.add_argument("--sanitize", choices=["address"])
     ap.add_argument("--compiled", action="store_true", help="the program compiled to C++ too")
     ap.add_argument("--fuzz", type=int, default=20000, metavar="N")
+    ap.add_argument("--graphs", type=int, default=3000, metavar="N", help="random graphs of objects")
+    ap.add_argument("--limit", type=float, default=120, metavar="S", help="the seconds that an engine has for the graphs")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--update", action="store_true", help="write tests/pickle/edges.txt and reached.txt")
     args = ap.parse_args()
@@ -158,11 +172,14 @@ def main() -> int:
             return 1
         shvm = Path(b.stdout.strip().splitlines()[-1])
     failures = edges("edges", args, shvm, out, env) + edges("reached", args, shvm, out, env)
-    for program in ("streams", "objects"):
+    for program in ("streams", "objects", "graphs"):
         source = HERE / f"{program}.py"
         whole = 0
+        must: list[bool] = []
         if program == "streams":
             made = streams(args.fuzz, args.seed)
+        elif program == "graphs":
+            made, must = graphs(args.graphs, args.seed)
         else:
             made, whole = object_streams(args.fuzz, args.seed)
         file = out / f"{program}-{args.seed}-{args.fuzz}.bin"
@@ -189,14 +206,24 @@ def main() -> int:
             print(f"FAIL: CPython read {len(want)} of {len(made)} streams\n{py.stderr[-2000:]}")
             return 1
         for name, command in engines:
-            run = subprocess.run(command, capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"),
-                                 preexec_fn=None if args.sanitize else little_memory)
+            start = time.monotonic()
+            try:
+                run = subprocess.run(command, capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"),
+                                     preexec_fn=None if args.sanitize else little_memory, timeout=args.limit if program == "graphs" else None)
+            except subprocess.TimeoutExpired as e:
+                failures += 1
+                print(f"FAIL {name}: {program}: {len((e.stdout or b'').splitlines())} of {len(made)} streams in {args.limit} s")
+                continue
+            took = time.monotonic() - start
             got = run.stdout.splitlines()
             if run.returncode != 0 or len(got) != len(made):
                 failures += 1
                 print(f"FAIL {name}: exit status {run.returncode} after {len(got)} of {len(made)} streams\n{run.stderr[-3000:]}")
                 print(f"the stream: {made[len(got)][:400]!r}" if len(got) < len(made) else "")
-            failures += compare(program, name, made, whole, want, got)
+            if program == "graphs":
+                failures += compare_graphs(name, made, must, want, got, took)
+            else:
+                failures += compare(program, name, made, whole, want, got)
     return 1 if failures else 0
 
 
@@ -217,6 +244,25 @@ def edges(program: str, args: argparse.Namespace, shvm: Path, out: Path, env: di
         print(f"{program}, {engine}: " + (f"as {program}.txt" if run.returncode == 0 and want == got else f"FAIL\n{run.stderr[-2000:]}"
               + "\n".join(f"- {a}\n+ {b}" for a, b in zip(want, got) if a != b)))
     return failures
+
+
+def compare_graphs(engine: str, made: list[bytes], must: list[bool], want: list[str], got: list[str], took: float) -> int:
+    """The same: a graph gives what it gives in CPython, or is refused where a list that typed code holds is in two places (the VM: or where
+    it is given a dict of a type that it does not take yet)"""
+    same = refused = wrong = 0
+    for n, (stream, a, b) in enumerate(zip(made, want, got)):
+        if a == b:
+            same += 1
+        elif not a.split(" ", 2)[1] == "!" and ((not must[n] and "pickle of Snakehead does not load that yet" in b)
+                                                or (engine == "vm" and "is not supported in the VM yet" in b)):
+            refused += 1
+        else:
+            wrong += 1
+            if wrong <= 5:
+                print(f"differs (graphs, {engine}, {'must be read' if must[n] else 'may be refused'}) {len(stream)} bytes {stream[:1500]!r}\n"
+                      f"    CPython   {a[:1500]}\n    Snakehead {b[:1500]}")
+    print(f"graphs, {engine}: {len(made)} streams, {same} the same, {refused} refused, {wrong} wrong; {took:.1f} s")
+    return wrong
 
 
 def compare(program: str, engine: str, made: list[bytes], whole: int, want: list[str], got: list[str]) -> int:

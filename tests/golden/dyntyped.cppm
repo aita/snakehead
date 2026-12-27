@@ -255,6 +255,9 @@ inline const py::dyn::Field snk_dyn_Bag_fields_[] = {
         [](Object* o, Object* set, bool fill) {
          return py::dyn::field_list(o, static_cast<Bag*>(o)->ks, set, fill); }},
 };
+inline const py::dyn::Field snk_dyn_Bag_attrs_[] = {
+    {"n", [](Object*) -> Any { return py::box(Int(3)); }, nullptr},
+};
 inline const py::dyn::Param snk_dyn_Bag_init_[] =
         {{"name", 0, false}, {"xs", 0, true}, {"n", 0, true}, {"ks", 0, true}};
 inline const py::dyn::DataField snk_dyn_Bag_data_[] = {
@@ -264,7 +267,7 @@ inline const py::dyn::DataField snk_dyn_Bag_data_[] = {
     {"ks", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 4, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Bag_init_, 4,
+        snk_dyn_Bag_attrs_, 1, nullptr, snk_dyn_Bag_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Int>>(list<Int>())
         : py::dyn::given<py::dyn::Given::Keep>(a[1],

@@ -135,7 +135,12 @@ class _Class:
         self.fields = []
         self.needed = []      # those that every object has
         self.properties = [name[1:] for name in facts[1].split() if name[0] == "="]
-        for i in range(3, len(facts), 2):
+        self.held = {}        # of the fields that typed code holds in a form of its own, what that is (_parsed)
+        for one in facts[3].split(";"):
+            if one:
+                name, _, what = one.partition(":")
+                self.held[name] = _parsed(what, 0)[0]
+        for i in range(4, len(facts), 2):
             self.fields.append(facts[i])
             if facts[i + 1]:
                 self.needed.append(facts[i])
@@ -155,6 +160,38 @@ class _Class:
             for name in facts[2].split():
                 if name != "abc" and name not in _program_modules.split(" "):
                     self.why = "pickle of Snakehead does not take objects of the library's classes yet"
+
+
+def _parsed(text, i):
+    """What facts() says of a field, from text[i] on, and where it ends: None for a place that takes a list, a dict, a set or a
+    tuple as it is, or a pair of a letter and what the items are held as (snakehead::dyn::PickledClass::held)"""
+    kind = text[i]
+    if kind == ".":
+        return None, i + 1
+    if kind == "s":
+        return ("s", None), i + 1
+    if kind in "ldu":
+        items, i = _parsed(text, i + 1)
+        return (kind, items), i
+    all = []
+    i += 1
+    while text[i] not in ")>":
+        one, i = _parsed(text, i)
+        all.append(one)
+    return (kind, all), i + 1
+
+
+_forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
+
+
+def _form(held, kind):
+    """The form in which a place that is held so takes a value of the kind; None: as it is"""
+    if held is not None and held[0] == "<":
+        for one in held[1]:
+            if one is not None and _forms[one[0]] is kind:
+                return one
+        return None
+    return held if held is not None and _forms[held[0]] is kind else None
 
 
 _cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
@@ -739,6 +776,11 @@ def _place(name):
     return "a dict or a list" if name is None else "the attribute '%s' of an object" % name
 
 
+def _shared(value, name):
+    return UnpicklingError("a %s in %s, whose hint makes it one of its own, is also elsewhere in the stream: "
+                           "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
+
+
 def _truncated():
     return UnpicklingError("pickle data was truncated")
 
@@ -761,10 +803,15 @@ class _Reader:
         # what a key reaches, by id(): none of it is, or refers to, an object in self.open. What is put into one of
         # these later is looked through as the key was (check_added), so this stays so for the whole load
         self.clean = {}
-        # the lists that a field took a copy of, by id(): each with itself, the object and the field's name, or None
-        # where the copy is inside of what the field holds
+        # What typed code holds has a form of its own (list[int]): a list is copied into it, a dict takes it itself. So one
+        # that the stream has in two places could be two, which CPython has not. (docs/design/pickle.md, "One object in two places")
+        # The lists and dicts that have such a form, by id(): each with itself and what its items are held as
+        self.typed = {}
+        # Those of the stream that were copied, by id(): each itself, the object and the name of its attribute that has
+        # the copy (None: it is further in), and how many attributes have that one
         self.copied = {}
-        self.given = False    # whether an attribute was given a list, a dict or a tuple: typed code may hold it from then on
+        # How often the stream referred to each again, by id(), before it was copied: each itself and the count
+        self.again = {}
 
     def load(self):
         data = self.data
@@ -795,7 +842,7 @@ class _Reader:
                 if idx not in memo:
                     raise UnpicklingError("Memo value not found at index %d" % idx)
                 x = memo[idx]
-                stack.append(self.again(x) if type(x) is list and self.copied else x)
+                stack.append(self.refer(x) if type(x) in _holders else x)
             elif op == 0x8c:  # SHORT_BINUNICODE
                 if pos >= size:
                     raise _truncated()
@@ -815,7 +862,7 @@ class _Reader:
                 if idx not in memo:
                     raise UnpicklingError("Memo value not found at index %d" % idx)
                 x = memo[idx]
-                stack.append(self.again(x) if type(x) is list and self.copied else x)
+                stack.append(self.refer(x) if type(x) in _holders else x)
             elif op == 0x4d:  # BININT2
                 if pos + 2 > size:
                     raise _truncated()
@@ -832,6 +879,9 @@ class _Reader:
                 x = stack.pop()
                 while self.open:
                     self.finish(next(iter(self.open.values())), {})
+                for value, _, name, places in self.copied.values():
+                    if id(value) in self.again and self.again[id(value)][1] >= places:
+                        raise _shared(value, name)
                 return x
             else:
                 self.pos = pos
@@ -851,10 +901,11 @@ class _Reader:
                 raise TypeError("%s.__new__() takes %d fields, %d given" % (cls.__name__, len(c.fields), len(args)))
             if self.loose:
                 self.check_values(args)
+            plans = [self.plan(args[i], c.held.get(name)) for i, name in enumerate(c.fields)] if c.held else []
             x = cls(*args)
-            for i, name in enumerate(c.fields):
-                if type(args[i]) in _holders:
-                    self.held_by_tuple(x, name, args[i], getattr(x, name))
+            for i, plan in enumerate(plans):
+                if plan is not None:
+                    self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
             return x
         if c.date:
             if len(args) != 3 or type(args[0]) is not int or type(args[1]) is not int or type(args[2]) is not int:
@@ -870,17 +921,6 @@ class _Reader:
             if c.value:
                 self.loose[id(x)] = x
         return x
-
-    def held_by_tuple(self, x, name, value, held):
-        """Notes the lists that a named tuple has copies of: no other place can have the same one"""
-        self.given = True
-        if type(value) is not list:
-            self.copies(x, name, value, held)
-        elif id(held) != id(value):
-            if id(value) in self.copied:
-                raise self.shared_list(x, name)
-            self.copied[id(value)] = (value, None, name)
-            self.copies(x, name, value, held)
 
     def check_values(self, value):
         """What takes an object that is held by value has a copy of it: not before it has its attributes"""
@@ -931,8 +971,10 @@ class _Reader:
     def put(self, x, name, value):
         if self.loose:
             self.check_values(value)
+        c = _class_of(type(x))
+        plan = self.plan(value, c.held.get(name))
         try:
-            if _class_of(type(x)).frozen:
+            if c.frozen:
                 __put__(x, name, value)
             else:
                 setattr(x, name, value)
@@ -943,62 +985,75 @@ class _Reader:
             if why.startswith("field '"):
                 why = why.partition(": ")[2]
             raise TypeError("the attribute '%s' of a '%s' object: %s" % (name, type(x).__name__, why)) from None
-        kind = type(value)
-        if kind in _holders:
-            self.given = True
-        if kind is list:
-            if id(getattr(x, name)) != id(value):   # (`is` of the two is refused: they may be one in CPython)
-                first = self.copied.get(id(value))
-                if first is not None:   # the one that another attribute has already
-                    if first[1] is None or not __alias__(x, name, first[1], first[2]):
-                        raise self.shared_list(x, name)
-                    return
-                self.copied[id(value)] = (value, x, name)
-                self.copies(x, name, value, getattr(x, name))
-        elif kind is dict or kind is tuple:
-            self.copies(x, name, value, getattr(x, name))
+        if plan is not None:
+            self.note(plan, getattr(x, name), x, name)
 
-    def copies(self, x, name, value, held):
-        """Notes the lists in value that held, what x has of it, has a copy of"""
+    def plan(self, value, held):
+        """What note() is to look at once a place that is held so has taken value: value, its form and the same for what is in
+        it; None: nothing. Before it is taken, as a dict's items change with it. No deeper than the hint is"""
         kind = type(value)
-        if kind is dict:
-            pairs = [(v, held[k]) for k, v in value.items() if type(v) in _holders]
-        else:
-            pairs = [(v, held[i]) for i, v in enumerate(value) if type(v) in _holders]
-        for v, h in pairs:
-            if type(v) is list and id(h) != id(v):
-                if id(v) in self.copied:
-                    raise self.shared_list(x, name)
-                self.copied[id(v)] = (v, None, name)
-            self.copies(x, name, v, h)
+        form = _form(held, kind)
+        if form is None:
+            return None
+        parts = []
+        items = form[1]
+        if items is not None and id(value) not in self.typed:
+            if kind is dict:
+                parts = [(k, self.plan(v, items)) for k, v in value.items() if type(v) in _holders]
+            elif form[0] == "(":
+                parts = [(i, self.plan(v, items[i])) for i, v in enumerate(value) if i < len(items) and type(v) in _holders]
+            else:
+                parts = [(i, self.plan(v, items)) for i, v in enumerate(value) if type(v) in _holders]
+            parts = [part for part in parts if part[1] is not None]
+        return value, items, parts
 
-    def stored(self, x, key, value):
-        """Notes the lists in value, just stored as x[key], that x has copies of: a dict or a list that typed code holds"""
-        held = x[key]
-        if type(value) is list:
-            if id(held) == id(value):
+    def note(self, plan, held, x, name):
+        """Notes what became of a planned value: the place, x's attribute of the name or (x is None) one further in, has held"""
+        value, items, parts = plan
+        if id(held) != id(value) and (type(value) is not tuple or parts):   # (`is` of the two is refused: they may be one in CPython)
+            first = self.copied.get(id(value))
+            if first is not None:   # the one that another attribute has already
+                if x is None or first[1] is None or type(value) is not list or not __alias__(x, name, first[1], first[2]):
+                    raise _shared(value, name)
+                first[3] += 1
                 return
-            if id(value) in self.copied:
-                raise self.shared_list(x, None)
-            self.copied[id(value)] = (value, None, None)
-        self.copies(x, None, value, held)
+            if id(value) in self.typed:
+                raise _shared(value, name)
+            self.copied[id(value)] = [value, x, name, 1]
+        if type(value) is not tuple:
+            if id(held) in self.typed:   # (a dict that is twice in the value)
+                return
+            self.typed[id(held)] = (held, items)
+        for key, part in parts:
+            self.note(part, held[key], None, name)
 
-    def shared_list(self, x, name):
-        if name is None:
-            return UnpicklingError("a list that is also elsewhere in the stream is in a %s whose hint makes it a list of its own: "
-                                   "pickle of Snakehead does not load that yet" % type(x).__name__)
-        return UnpicklingError("a list that is also elsewhere in the stream is in the attribute '%s' of a '%s' object, whose hint makes it a list of its own: "
-                               "pickle of Snakehead does not load that yet" % (name, type(x).__name__))
-
-    def again(self, value):
-        """A list that the stream refers to again: that of the field that took a copy of it"""
+    def refer(self, value):
+        """A list, dict, set or tuple that the stream refers to again: that of the attribute that has a copy of it"""
         held = self.copied.get(id(value))
         if held is None:
+            self.count(value, 1)
             return value
         if held[1] is None:
-            raise UnpicklingError("a list in %s, whose hint makes it a list of its own, is also elsewhere in the stream: "
-                                  "pickle of Snakehead does not load that yet" % _place(held[2]))
+            raise _shared(value, held[2])
         return getattr(held[1], held[2])
+
+    def drop(self, x):
+        """One reference less: a tuple that refers to itself is written so (save_tuple)"""
+        if type(x) in _holders:
+            self.count(x, -1)
+
+    def count(self, x, n):
+        known = self.again.get(id(x))
+        if known is None:
+            self.again[id(x)] = [x, n]
+        else:
+            known[1] += n
+
+    def check_whole(self, x):
+        """No more goes into what was copied"""
+        if self.copied and id(x) in self.copied:
+            raise UnpicklingError("a %s refers to itself through %s, whose hint makes it one of its own: "
+                                  "pickle of Snakehead does not load that yet" % (type(x).__name__, _place(self.copied[id(x)][2])))
 
     def check_key(self, key):
         """A key is hashed and compared, by code of the program perhaps, which must reach no object that has not
@@ -1258,21 +1313,20 @@ class _Reader:
             self.add_items(x, items)
 
     def add_items(self, x, items):
-        if id(x) in self.copied and self.copied[id(x)][0] is x:
-            raise UnpicklingError("a list refers to itself through %s, whose hint makes it a list of its own: "
-                                  "pickle of Snakehead does not load that yet" % _place(self.copied[id(x)][2]))
+        self.check_whole(x)
         if type(x) is list:
             self.check_added(x, items)
-            if self.given:
-                if self.loose:
-                    self.check_values(items)
-                first = len(x)
+            if self.loose and self.typed:
+                self.check_values(items)
+            held = self.typed.get(id(x))
+            if held is None or held[1] is None:
                 x.extend(items)
-                for i, value in enumerate(items, first):
-                    if type(value) in _holders:
-                        self.stored(x, i, value)
             else:
-                x.extend(items)
+                for value in items:
+                    plan = self.plan(value, held[1])
+                    x.append(value)
+                    if plan is not None:
+                        self.note(plan, x[-1], None, None)
         elif isinstance(x, bytearray):
             _only_ints(items)
             x.extend(items)
@@ -1322,13 +1376,16 @@ class _Reader:
                     raise TypeError("%s indices must be integers or slices, not %s" % (type(x).__name__, _type_name(key)))
             if isinstance(x, bytearray):
                 _only_ints(items[1::2])
+        self.check_whole(x)
         self.check_added(x, items)
-        if self.given and self.loose:
+        if self.loose and self.typed:
             self.check_values(items)
+        held = self.typed.get(id(x))
         for i in range(0, len(items), 2):
+            plan = self.plan(items[i + 1], held[1]) if held is not None else None
             x[items[i]] = items[i + 1]
-            if self.given and type(items[i + 1]) in _holders:
-                self.stored(x, items[i], items[i + 1])
+            if plan is not None:
+                self.note(plan, x[items[i]], None, None)
 
     def load_empty_set(self):
         self.stack.append(set())
@@ -1340,8 +1397,9 @@ class _Reader:
             if type(x) is not set:
                 raise _no_attribute(x, "add")
             self.check_key(items)   # (which is check_added's too)
-            if self.given and self.loose:
+            if self.loose and self.typed:
                 self.check_values(items)
+            self.check_whole(x)
             x.update(items)
 
     def load_frozenset(self):
@@ -1351,24 +1409,26 @@ class _Reader:
 
     def load_pop(self):
         if self.stack:
-            self.stack.pop()
+            self.drop(self.stack.pop())
         elif self.metastack:
             self.stack = self.metastack.pop()
         else:
             raise self.underflow()
 
     def load_pop_mark(self):
-        self.pop_mark()
+        for x in self.pop_mark():
+            self.drop(x)
 
     def load_dup(self):
-        self.stack.append(self.top())
+        x = self.top()
+        self.stack.append(self.refer(x) if type(x) in _holders else x)
 
     def load_get(self):
         idx = _digits(self.read_line(1) + b"\n")
         if idx not in self.memo:
             raise UnpicklingError("Memo value not found at index %d" % idx)
         x = self.memo[idx]
-        self.stack.append(self.again(x) if type(x) is list and self.copied else x)
+        self.stack.append(self.refer(x) if type(x) in _holders else x)
 
     def load_put(self):
         line = self.read_line(1)
@@ -1682,7 +1742,7 @@ def _reconstructor(cls, base, state):
 
 
 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
-_holders = {list: 1, dict: 1, tuple: 1}
+_holders = {list: 1, dict: 1, tuple: 1, set: 1}
 
 
 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,

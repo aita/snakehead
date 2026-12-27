@@ -561,8 +561,8 @@ file dynamic_import_dataclasses.cppm dynamic_import_dataclasses.py
 51 10 class I(enum.IntEnum): B = 2
 59 11 class S(abc.ABC):
 71 14 class T(S):
-g 191
-192 14 class T(S):
+g 194
+195 14 class T(S):
 file dynamic_import_dataclasses.impl.cpp dynamic_import_dataclasses.py
 34 13 def f(self): ...
 f 35 40 13 f

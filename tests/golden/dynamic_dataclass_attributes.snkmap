@@ -218,10 +218,10 @@ file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 82 40 class G:
 106 61 class A:
 126 83 class F:
-g 321
-322 83 class F:
-g 324
-325 83 class F:
+g 325
+326 83 class F:
+g 328
+329 83 class F:
 file dynamic_dataclass_attributes.impl.cpp dynamic_dataclass_attributes.py
 g 36
 g 42

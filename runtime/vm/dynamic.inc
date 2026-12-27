@@ -3512,6 +3512,7 @@ const Func* seen_method(const VClass* c, std::string_view name)
     return nullptr;
 }
 
+VClass* pickled_class(Word type);
 Word* class_attr(const VClass* c, std::string_view name)
 {
     const int i = class_attr_place(c, name);
@@ -6642,6 +6643,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return wp(nullptr);
         }
         Word out;
+        if (name == "hasattr")   // (a NamedTuple class has a property there, which type_getattr refuses)
+            if (const VClass* const c = pickled_class(x[0]); c != nullptr && c->namedtuple && field_of(c, attr) >= 0)
+                return box_bool(true);
         if (try_getattr(x[0], attr, &out))
             return raised() ? Word() : name == "hasattr" ? box_bool(true) : out;
         if (script_class(x[0]) == nullptr && snakehead::dyn::builtin_attribute(to_any(x[0]), attr)) {
@@ -7459,6 +7463,33 @@ Word pickle_blank(Word type)
     VClass* c = pickled_class(type);
     return c == nullptr || c->exception ? wp(nullptr) : wp(new_object(c));
 }
+// Dyn_tables.held_text's
+std::string held_text(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    std::string all;
+    switch (d.tag) {
+    case T_OPT: return held_text(im, d.a);
+    case T_LIST: return "l" + held_text(im, d.a);
+    case T_DICT: return "d" + held_text(im, d.b);
+    case T_TUPOF:
+        all = held_text(im, d.a);
+        return all == "." ? all : "u" + all;
+    case T_TUPLE:
+        for (const std::uint32_t i : d.items)
+            all += held_text(im, i);
+        return all.find_first_not_of('.') == std::string::npos ? "." : "(" + all + ")";
+    case T_ANY:   // (a union's: the types of its containers)
+    case T_UNION: {
+        int n = 0;
+        for (const std::uint32_t i : d.items)
+            if (const std::string one = held_text(im, i); one != ".")
+                all += one, n++;
+        return n == 0 ? "." : n == 1 ? all : "<" + all + ">";
+    }
+    default: return ".";
+    }
+}
 Word pickle_facts(Word type)
 {
     const VClass* c = pickled_class(type);
@@ -7481,6 +7512,12 @@ Word pickle_facts(Word type)
     for (const VClass* k = c; k != nullptr; k = k->base_vc)
         modules += snakehead::type_attr_module(k->descp).text() + " ";
     out.append(of_str(str(std::string_view(modules))));
+    std::string held;
+    for (std::size_t i = 0; i < c->fields.size(); i++)
+        if (!c->fields[i].starts_with("<"))
+            if (const std::string what = held_text(c->image, c->field_types[i]); what != ".")
+                held += std::string(c->fields[i]) + ":" + what + ";";
+    out.append(of_str(str(std::string_view(held))));
     for (const std::string_view f : c->fields)
         if (!f.starts_with("<")) {
             out.append(of_str(str(f)));

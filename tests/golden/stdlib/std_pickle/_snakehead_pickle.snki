@@ -4,4 +4,4 @@ imports
 def classes() -> Any: may allocate
 def blank(cls: Any) -> Any: may allocate; escapes cls
 def facts(cls: Any) -> Any: may allocate; escapes cls
-cpp-interface c03a8565978bdff4de01fdf547cf5788
+cpp-interface 23716de9e6280b9dce09c6e409222879

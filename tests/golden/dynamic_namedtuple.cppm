@@ -194,13 +194,16 @@ inline const py::dyn::Field snk_dyn_F_fields_[] = {
     py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<F*>(o)->a; }),
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<F*>(o)->b; }),
 };
+inline const py::dyn::Field snk_dyn_F_attrs_[] = {
+    {"b", [](Object*) -> Any { return Any(py::box(Int(0))); }, nullptr},
+};
 inline const py::dyn::Param snk_dyn_F_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const py::dyn::DataField snk_dyn_F_data_[] = {
     {"a", 15},
     {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_F_init_, 2,
+        snk_dyn_F_attrs_, 1, nullptr, snk_dyn_F_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
         if (py::raised()) return Any();

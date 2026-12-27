@@ -1813,6 +1813,7 @@ bool register_class(const ClassTable* t);
 struct PickledClass {
     const ClassTable* table;
     Any (*blank)();
+    const char* held;   // which of its own fields typed code holds in a form of its own: "name:what;name:what" (Dyn_tables.held_text)
     const PickledClass* next = nullptr;
 };
 bool register_pickled(PickledClass* c);

@@ -1,6 +1,6 @@
 two fields, one list gives Pair [1, 2, 5] [1, 2, 5]
 two fields, equal lists gives Pair [1, 5] [1]
-a list inside a tuple and a field raises UnpicklingError a list that is also elsewhere in the stream is in the attribute 't' of a 'Deep' object, whose hint makes it a list of its own: pickle of Snakehead does not load that yet
+a list inside a tuple and a field raises UnpicklingError a list in the attribute 't' of an object, whose hint makes it one of its own, is also elsewhere in the stream: pickle of Snakehead does not load that yet
 an object, twice gives [Pair [1, 2, 5] [3], Pair [1, 2, 5, 5] [3]]
 a loop through a list gives Loop 1 True
 a loop through an Any gives Loop 0 None

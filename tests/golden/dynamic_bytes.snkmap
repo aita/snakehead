@@ -177,12 +177,12 @@ file dynamic_bytes.cppm dynamic_bytes.py
 56 10 class Rec:
 79 17 class Free:
 93 23 class Ix:
-g 224
-225 23 class Ix:
-g 243
-244 23 class Ix:
-g 246
-247 23 class Ix:
+g 230
+231 23 class Ix:
+g 249
+250 23 class Ix:
+g 252
+253 23 class Ix:
 file dynamic_bytes.impl.cpp dynamic_bytes.py
 g 42
 g 51

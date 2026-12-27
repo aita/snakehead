@@ -455,13 +455,19 @@ inline const py::dyn::Field snk_dyn_Box_fields_[] = {
         py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
         static_cast<Box*>(o)->w = py::stored<std::variant<double, Int>>(o, x); }, true},
 };
+inline const py::dyn::Field snk_dyn_Box_attrs_[] = {
+    {"w",
+        [](Object*) -> Any { return py::dyn::boxed(
+        std::variant<double, Int>(std::variant<double, Int>{std::in_place_index<1>, 7})); },
+        nullptr},
+};
 inline const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
 inline const py::dyn::DataField snk_dyn_Box_data_[] = {
     {"v", 15},
     {"w", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
+        snk_dyn_Box_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
         snk_dyn_Box_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");

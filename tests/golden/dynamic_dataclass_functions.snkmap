@@ -1671,12 +1671,12 @@ file dynamic_dataclass_functions.cppm dynamic_dataclass_functions.py
 91 23 class C(A): pass
 99 24 P = collections.namedtuple("P", "u v")
 119 25 class Plain:
-g 291
-292 25 class Plain:
-g 294
-295 25 class Plain:
-g 322
-323 25 class Plain:
+g 304
+305 25 class Plain:
+g 307
+308 25 class Plain:
+g 335
+336 25 class Plain:
 file dynamic_dataclass_functions.impl.cpp dynamic_dataclass_functions.py
 71 24 P = collections.namedtuple("P", "u v")
 f 72 85 24 _make

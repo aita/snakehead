@@ -186,6 +186,12 @@ inline const py::dyn::Field snk_dyn_Rec_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Rec*>(o)->n = py::stored<Int>(o, x); }, true},
 };
+inline const py::dyn::Field snk_dyn_Rec_attrs_[] = {
+    {"opt",
+        [](Object*) -> Any { return py::dyn::boxed(Optional<bytes>(Optional<bytes>{py::nothing}));
+        }, nullptr},
+    {"n", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+};
 inline const py::dyn::Param snk_dyn_Rec_init_[] =
         {{"tag", 0, false}, {"buf", 0, false}, {"opt", 0, true}, {"n", 0, true}};
 inline const py::dyn::DataField snk_dyn_Rec_data_[] = {
@@ -195,7 +201,7 @@ inline const py::dyn::DataField snk_dyn_Rec_data_[] = {
     {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fields_, 4, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Rec*>(o)->dyn_attrs_; },
+        snk_dyn_Rec_attrs_, 2, [](Object* o) -> Any* { return &static_cast<Rec*>(o)->dyn_attrs_; },
         snk_dyn_Rec_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bytes(a[0]);
         const auto a1_ = py::dyn::to_bytearray(a[1]);

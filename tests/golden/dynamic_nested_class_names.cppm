@@ -196,6 +196,7 @@ inline const py::dyn::Field snk_dyn_snk_u_OuterZpItem_fields_[] = {
         static_cast<snk_u_OuterZpItem*>(o)->n = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Field snk_dyn_snk_u_OuterZpItem_attrs_[] = {
+    {"n", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
     {"Deep",
         [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep;
         },
@@ -209,7 +210,7 @@ inline const py::dyn::DataField snk_dyn_snk_u_OuterZpItem_data_[] = {
     {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::descriptor,
-        snk_dyn_snk_u_OuterZpItem_fields_, 2, nullptr, 0, snk_dyn_snk_u_OuterZpItem_attrs_, 1,
+        snk_dyn_snk_u_OuterZpItem_fields_, 2, nullptr, 0, snk_dyn_snk_u_OuterZpItem_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpItem*>(o)->dyn_attrs_; },
         snk_dyn_snk_u_OuterZpItem_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
@@ -323,6 +324,10 @@ inline const py::dyn::Field snk_dyn_Sub_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Sub*>(o)->z = py::stored<Int>(o, x); }, true},
 };
+inline const py::dyn::Field snk_dyn_Sub_attrs_[] = {
+    {"n", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+    {"z", [](Object*) -> Any { return py::box(Int(5)); }, nullptr},
+};
 inline const py::dyn::Param snk_dyn_Sub_init_[] = {{"k", 0, false}, {"n", 0, true}, {"z", 0, true}};
 inline const py::dyn::DataField snk_dyn_Sub_data_[] = {
     {"k", 15},
@@ -330,7 +335,7 @@ inline const py::dyn::DataField snk_dyn_Sub_data_[] = {
     {"z", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Sub_init_, 3,
+        snk_dyn_Sub_attrs_, 2, nullptr, snk_dyn_Sub_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(5) : py::dyn::to_int(a[2]));

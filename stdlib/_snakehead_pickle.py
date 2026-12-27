@@ -23,4 +23,5 @@ def blank(cls: Any, /) -> Any:
 
 @cpp("snakehead::pickle::facts", raises=False, allocates="a list")
 def facts(cls: Any, /) -> Any:
-    """[what the class is, its special methods in a str, its and its bases' modules in another, then a name and whether every object has it for each field]"""
+    """[what the class is, its special methods in a str, its and its bases' modules in another, in a third what of its fields typed
+    code holds in a form of its own ("name:what;", snakehead::dyn::PickledClass::held), then a name and whether every object has it for each field]"""

@@ -108,6 +108,21 @@ let pickled (c : cls) =
   Hashtbl.mem Semantic.Types.dynamic_mods "pickle" && Semantic.Stdmods.is_std_module "pickle"
   && (not (Semantic.Stdmods.is_std_module c.cmod) || (c.cmod = "datetime" && c.cname = "date"))
 
+(* What of a field of type [t] typed code holds in a form of its own, for pickle (snakehead::dyn::PickledClass::held): l a list,
+   d a dict, s a set, u a tuple[T, ...], each but s with what its items are; ( ) a tuple, < > a union's; . nothing *)
+let rec held_text (t : ty) = match base_ty t with
+  | TOptional t -> held_text t
+  | TList e -> "l" ^ held_text e
+  | TDict (_, v) -> "d" ^ held_text v
+  | TSet _ -> "s"
+  | TTupleOf e -> (match held_text e with "." -> "." | h -> "u" ^ h)
+  | TTuple ts -> let h = List.map held_text ts in if List.for_all (( = ) ".") h then "." else "(" ^ String.concat "" h ^ ")"
+  | TUnion ts -> (match List.filter (( <> ) ".") (List.map held_text ts) with [] -> "." | [ h ] -> h | h -> "<" ^ String.concat "" h ^ ">")
+  | _ -> "."
+
+let held_fields (c : cls) =
+  String.concat ";" (List.filter_map (fun (f : field) -> match held_text f.fty with "." -> None | h -> Some (f.fname ^ ":" ^ h)) c.fields)
+
 (* A class's table and the name of it; [default_of] a parameter's default as C++ (Decls.default_text's) *)
 let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option -> string option) (mod_vars : var list) (c : cls) =
   begin
@@ -191,13 +206,13 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let read = if k.kty = TInt then "snakehead::Int(" ^ read ^ ")" else read in
         Option.map (fun b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string k.kname) b)
           (box_text k.kty read)) c.classvars in
-    (* the values of its body that are no constants of C++ (`kind = "box"`, Class_consts.moved), and what the class itself has of a
-       dataclass's defaults, for the modules that the program loads, and for pickle: an object finds its field first *)
+    (* the values of its body that are no constants of C++ (`kind = "box"`, Class_consts.moved), for the modules that the
+       program loads, and for pickle *)
+    let entry n t read = match Option.bind read (fun x -> box_text t (Printf.sprintf (if String.ends_with ~suffix:"*" (cty t) then "static_cast<%s>(%s)" else "%s(%s)") (cty t) x)) with
+      | Some b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string n) b
+      | None -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }, nullptr}," (c_string n)
+                  (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname))) in
     let loaded = if purpose <> Dynamic_code || not (!Dyn_conv.callables || (pickled c && not (Semantic.Stdmods.is_std_module c.cmod))) then [] else
-        let entry n t read = match Option.bind read (fun x -> box_text t (Printf.sprintf (if String.ends_with ~suffix:"*" (cty t) then "static_cast<%s>(%s)" else "%s(%s)") (cty t) x)) with
-          | Some b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string n) b
-          | None -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }, nullptr}," (c_string n)
-                      (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname))) in
         List.map (fun (n, _) ->
             let getter = List.find_opt (fun (m : meth) -> Semantic.Class_consts.is_getter m.mname && Semantic.Class_consts.getter_of m.mname = Some n) c.methods in
             match getter with
@@ -205,13 +220,15 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" n v.vty (Lexpr.var_id v)
             | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
             | _ -> entry n TNone None) c.moved
-        @ List.filter_map (fun (f : field) -> match (f.fdefault, Hir.computed_default f) with
-            | Some v, _ when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
-            | None, Some v when not c.dslots -> Some (entry f.fname f.fty (Some (Lexpr.var_id v)))
-            | _ -> None) c.dfields
         (* (a class with __slots__ has that name, and a descriptor for each: refused) *)
         @ List.map (fun n -> entry n TNone None) (Semantic.Decl.slot_names c) in
-    let attrs = props @ constants @ loaded @ attrs in
+    (* what the class itself has of a dataclass's defaults: an object finds its field first *)
+    let defaults = if purpose <> Dynamic_code || Semantic.Stdmods.is_std_module c.cmod || not c.dataclass || is_namedtuple c then [] else
+        List.filter_map (fun (f : field) -> match (f.fdefault, Hir.computed_default f) with
+            | Some v, _ when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
+            | None, Some v when not c.dslots -> Some (entry f.fname f.fty (Some (Lexpr.var_id v)))
+            | _ -> None) c.dfields in
+    let attrs = props @ constants @ loaded @ defaults @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
                                                && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
                                                && not (Hir.is_user_property me)
@@ -368,5 +385,5 @@ let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
     let text, table, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in
     (* (pickle finds the program's own classes and makes objects of them: stdlib/_snakehead_pickle.py) *)
     if not (pickled c) then [ text ]
-    else [ text; Printf.sprintf "inline snakehead::dyn::PickledClass %spickled_{&%s, &snakehead::dyn::blank_object<%s>};\ninline const bool %sfiled_ = snakehead::dyn::register_pickled(&%spickled_);"
-                   table table (cls_cpp c) table table ]
+    else [ text; Printf.sprintf "inline snakehead::dyn::PickledClass %spickled_{&%s, &snakehead::dyn::blank_object<%s>, %s};\ninline const bool %sfiled_ = snakehead::dyn::register_pickled(&%spickled_);"
+                   table table (cls_cpp c) (c_string (held_fields c)) table table ]

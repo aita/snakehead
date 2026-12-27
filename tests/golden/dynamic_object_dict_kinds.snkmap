@@ -290,16 +290,16 @@ l 354 358
 l 359 365
 366 5 try: return vars(x)
 f 348 367 4 f
-g 424
-425 5 try: return vars(x)
 g 427
 428 5 try: return vars(x)
-g 447
-448 5 try: return vars(x)
-g 467
-468 5 try: return vars(x)
-g 491
-492 5 try: return vars(x)
+g 430
+431 5 try: return vars(x)
+g 450
+451 5 try: return vars(x)
+g 470
+471 5 try: return vars(x)
+g 494
+495 5 try: return vars(x)
 file dynamic_object_dict_kinds.impl.cpp dynamic_object_dict_kinds.py
 35 17 def __init__(self): self.p2 = 1; self.p1 = 2; self.setup()
 f 36 42 17 __init__

@@ -441,16 +441,16 @@ g 603
 604 112 def inner():
 g 606
 607 112 def inner():
-g 681
-682 112 def inner():
-g 684
-685 112 def inner():
-g 700
-701 112 def inner():
-g 730
-731 112 def inner():
-g 735
-736 112 def inner():
+g 685
+686 112 def inner():
+g 688
+689 112 def inner():
+g 704
+705 112 def inner():
+g 734
+735 112 def inner():
+g 739
+740 112 def inner():
 file dynamic_local_classes.impl.cpp dynamic_local_classes.py
 32 9 def name(self):
 36 10 return "base of " + type(self).__name__

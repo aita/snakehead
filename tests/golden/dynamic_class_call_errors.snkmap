@@ -16,8 +16,8 @@ g 188
 189 63 class Y(X):
 g 221
 222 63 class Y(X):
-g 335
-336 63 class Y(X):
+g 342
+343 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 26 10 def __init__(self, x, *, k=1):
 28 11 self.x = x

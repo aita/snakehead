@@ -6589,6 +6589,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         Any out;
         const std::string_view attr = str_of(x[1]).view();
+        if (x[0].kind() == Kind::Type)   // (a NamedTuple class has a property there)
+            if (const ClassTable* t = namedtuple_of(x[0].type_value()))
+                for (std::uint16_t i = 0; i < t->nfields; i++)
+                    if (attr == t->fields[i].name)
+                        return is("hasattr") ? Any::of_bool(true) : (not_yet("reading '" + std::string(attr) + "' of the class '" + type_attr_name(t->type).text() + "'"), Any());
         if (object_getattr(x[0], attr, out)) {
             if (raised()) {   // a property's getter raised: an AttributeError is "not there"
                 if (is("getattr") && npos == 2)
@@ -9994,6 +9999,11 @@ Any facts(const Any& type)
     for (const ClassTable* t : chain)
         modules += type_attr_module(t->type).text() + " ";
     out.append(of_str(str(std::string_view(modules))));
+    std::string held;
+    for (const PickledClass* c = pickled_classes; c != nullptr; c = c->next)
+        if (*c->held != 0 && std::find(chain.begin(), chain.end(), c->table) != chain.end())
+            held += std::string(c->held) + ";";
+    out.append(of_str(str(std::string_view(held))));
     for (auto t = chain.rbegin(); t != chain.rend(); ++t)
         for (std::uint16_t i = 0; i < (*t)->nfields; i++) {
             out.append(of_str(str((*t)->fields[i].name)));

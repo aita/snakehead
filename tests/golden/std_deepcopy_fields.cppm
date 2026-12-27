@@ -195,12 +195,15 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
 };
+inline const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"x", [](Object*) -> Any { return py::box(Int(1)); }, nullptr},
+};
 inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, true}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
     {"x", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_P_init_, 1,
+        snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
