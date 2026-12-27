@@ -505,8 +505,10 @@ void snk_h_top()
             py::stored_global<py::array<double>>(ov240_ZuZugetitem_Zu_5);  SNK_CHECK(113);
     dynamic_index_apart_typed::r->snk_h_ov240_ZuZusetitem_Zu(0,
             dynamic_index_apart_typed::snk_h_put4);  SNK_CHECK(113);
-    dynamic_index_apart_typed::r->snk_h_ov240_ZuZusetitem_Zu(1, dynamic_index_apart_typed::top);
-            SNK_CHECK(114);
+    dynamic_index_apart_typed::snk_h_put5 =
+            py::stored_global<py::array<double>>(dynamic_index_apart_typed::top);
+    dynamic_index_apart_typed::r->snk_h_ov240_ZuZusetitem_Zu(1,
+            dynamic_index_apart_typed::snk_h_put5);  SNK_CHECK(114);
     dynamic_index_apart_typed::e = py::stored_global<Early*>(py::init(py::make<Early>()));
     // L116: print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
     str ov240_ZuZugetitem_Zu_6 = dynamic_index_apart_typed::e->snk_h_ov240_ZuZugetitem_Zu(4);

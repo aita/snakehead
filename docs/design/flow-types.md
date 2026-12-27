@@ -542,7 +542,11 @@ on the program so written):
 A set is an upper bound, so this is what every run does. All of a name stays as it is written where one place of it is not sure: an index
 or an object of either kind or of any; an object without an `__iter__` that something goes through (by ints, which no place writes),
 where the ints' method would be the copy; the method called by its name; `m[i] += x` of the copy's kind; an attribute that the program or a
-standard module names in another way. Where the inference then has an `Any` for an object that the solver knew
+standard module names in another way (a class pattern's `B(data=x)`, a text such as `"{0.data}"`, a class's hint, `__match_args__`), or that an
+object may be without, whose error would say another name. A branch is not taken out of a method where the text of a function says more than what it does:
+a name that this branch alone makes the function's own and the rest reads, a `global`, a yield; nor where `tuple` or `isinstance` is not the built-in all
+through the module. A place in code that runs for which the solver has no set counts as not sure. The rewriting counts what it changes: with a place that was decided on
+and not met again, the program is loaded with nothing apart. Where the inference then has an `Any` for an object that the solver knew
 (`Class_consts.Together`), or the solver's hints are given up for the program so written, it is loaded from the start with nothing apart. `SNAKEHEAD_APART=0` is without it, `SNAKEHEAD_DYNAMIC_WHY=1` says
 what was put apart. A traceback, an error and `--show-inferred` have the names as they are written, but for a field's in the last.
 

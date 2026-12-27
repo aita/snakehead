@@ -763,7 +763,7 @@ and star_names st (u : unit_) (v : unit_) loc : (string * target) list * A.stmt 
   miss st v;
   let all = all_names v.ast.body in
   let wanted n =
-    (match all with Some names -> List.mem n names | None -> n <> "" && n.[0] <> '_' && not (String.contains n '.'))
+    (match all with Some names -> List.mem n names | None -> n <> "" && n.[0] <> '_' && not (String.contains n '.') && not (Apart.is_temp n))
     && not (hidden v n) in
   let keys tbl = Hashtbl.fold (fun k _ acc -> k :: acc) tbl [] in
   let candidates = List.sort_uniq compare (List.filter wanted (keys v.defs @ keys v.names @ keys v.aliases @ Option.value all ~default:[])) in
