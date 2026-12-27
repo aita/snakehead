@@ -6693,7 +6693,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                                                any_type_name(x[0]));
         return Word();
     }
-    if (name == "protocol")   // (P, its methods, its other members, whether it is @runtime_checkable)
+    if (name == "protocol") {   // (P, its methods, its other members, whether it is @runtime_checkable)
+        if (!is_typebox(x[0]))   // (a loaded module's image may say anything)
+            return throw_text<TypeError>("a protocol must be a class"), Word();
         return snakehead::dyn::note_protocol(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p), as_str(x[1]).view(), as_str(x[2]).view(),
                                              any_truth(x[3]), [](const snakehead::Any& a, std::string_view attr) {
             Word out;
@@ -6707,6 +6709,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             }
             return any_kind(out) == A_NONE ? 2 : 1;
         }), Word();
+    }
     if (name == "issubclass") {   // (a bool of typed code too)
         if (!is_typebox(x[0]))
             return throw_text<TypeError>("issubclass() arg 1 must be a class"), Word();
