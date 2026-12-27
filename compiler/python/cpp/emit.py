@@ -1591,18 +1591,19 @@ def tables(gc_type: str, descriptor: str) -> str | None:
         return None
     gc = f"const snakehead::GcType {c}::gc_type{{sizeof({c}), &snakehead::trace_object<{c}>, nullptr, "
     gc_end = f", 0, &{c}::descriptor}};"
-    tail = f"snakehead::Kind::Class, 0, snakehead::object_offset_of<{c}>}};"
+    offset = f"snakehead::object_offset_of<{c}>}};"
     parts = descriptor[len(head) :].split(",")
     name = parts[0]
     if not is_quoted(name):
         return None
     if gc_type == gc + "true" + gc_end:
-        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, nullptr, 0, {tail}":
+        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, nullptr, 0, snakehead::Kind::Class, 0, {offset}":
             return f"SNK_GENERATOR_TABLES({c}, {name});"
         return None
     if gc_type == gc + "false" + gc_end and len(parts) > 4 and parts[1] == " nullptr" and is_quoted(parts[3][1:]):
         md = parts[3][1:]
-        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, {md}, snakehead::type_id({md}, {name}), {tail}":
+        ident = f"snakehead::type_id({md}, {name}), snakehead::Kind::Class, snakehead::DescFlags::identity_eq, {offset}"
+        if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, {md}, {ident}":
             return f"SNK_CLASS_TABLES({c}, {name}, {md});"
     return None
 

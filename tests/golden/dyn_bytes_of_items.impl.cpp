@@ -17,7 +17,7 @@ namespace snk::dyn_bytes_of_items {
 
 namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::RuntimeError, py::StopIteration, py::TypeError,
-        py::ValueError, py::list, py::str;
+        py::ValueError, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_bytes_of_items.py";
 
@@ -25,28 +25,29 @@ constexpr const char* snk_file_ = "dyn_bytes_of_items.py";
 void f(Any row)
 {
     SNK_DEF("f", 3, void);
-    SNK_ROOTS(row, (Any) tmp_1, (Any) a, (Any) tmp_2, (Any) b, (Any) tmp_3, (Any) c, (Any) held7,
-            (Any) held7_2, (Any) held7_3, (Any) held7_4, (list<Any>) comp, (Any) x,
-            (py::dyn::Loop) loop_1, (Any) held7_5);
+    SNK_ROOTS(row, (Any) tmp_1, (Any) tmp_2, (bytes) a, (Any) tmp_3, (Any) tmp_4, (bytes) b,
+            (Any) tmp_5, (Any) c, (Any) held7, (Any) held7_2, (list<Any>) comp, (Any) x,
+            (py::dyn::Loop) loop_1, (Any) held7_3);
 
     // L4: a = bytes((row[0], 66))
     Any tmp_1 = py::dyn::getitem(row, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    Any a = py::dyn::run(py::dyn::Op(49), "bytes",
-            {py::box(std::pair<Any, Any>{tmp_1, py::box(Int(66))})});  SNK_KEEP(a); SNK_CHECK_GC(4);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "bytes",
+            {py::box(std::pair<Any, Any>{tmp_1, py::box(Int(66))})});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
+    bytes a = py::unbox_bytes(tmp_2, nullptr);  SNK_KEEP(a); SNK_CHECK_GC(4);
     // L5: b = bytes([row[0], 1])
-    Any tmp_2 = py::dyn::getitem(row, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-    Any b = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(list<Any>{tmp_2, py::box(Int(1))})});
-            SNK_KEEP(b); SNK_CHECK_GC(5);
+    Any tmp_3 = py::dyn::getitem(row, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "bytes",
+            {py::box(list<Any>{tmp_3, py::box(Int(1))})});  SNK_KEEP(tmp_4); SNK_CHECK_GC(5);
+    bytes b = py::unbox_bytes(tmp_4, nullptr);  SNK_KEEP(b); SNK_CHECK_GC(5);
     // L6: c = bytearray((row[0], 67))
-    Any tmp_3 = py::dyn::getitem(row, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
+    Any tmp_5 = py::dyn::getitem(row, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(6);
     Any c = py::dyn::run(py::dyn::Op(49), "bytearray",
-            {py::box(std::pair<Any, Any>{tmp_3, py::box(Int(67))})});  SNK_KEEP(c); SNK_CHECK_GC(6);
+            {py::box(std::pair<Any, Any>{tmp_5, py::box(Int(67))})});  SNK_KEEP(c); SNK_CHECK_GC(6);
     // L7: print(a, b, c, bytes(row), bytes(x + 1 for x in row))
-    Any held7 = a;  SNK_KEEP(held7);
-    Any held7_2 = b;  SNK_KEEP(held7_2);
-    Any held7_3 = c;  SNK_KEEP(held7_3);
-    Any held7_4 = py::dyn::run(py::dyn::Op(49), "bytes", {row});
-            SNK_KEEP(held7_4); SNK_CHECK_GC(7);
+    Any held7 = c;  SNK_KEEP(held7);
+    Any held7_2 = py::dyn::run(py::dyn::Op(49), "bytes", {row});
+            SNK_KEEP(held7_2); SNK_CHECK_GC(7);
     list<Any> comp;  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
@@ -54,8 +55,8 @@ void f(Any row)
         py::dyn::Loop loop_1 = py::dyn::loop(row);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
         while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(7);
             part_running = true;
-            Any tmp_4 = py::dyn::add(x, py::box(Int(1)));  SNK_CHECK(7);
-            comp.append(tmp_4);  SNK_CHECK(7);
+            Any tmp_6 = py::dyn::add(x, py::box(Int(1)));  SNK_CHECK(7);
+            comp.append(tmp_6);  SNK_CHECK(7);
         }
                 SNK_DROP(loop_1, x); SNK_CHECK_GC(7);
     } SNK_EXCEPT(StopIteration, part_stop) {
@@ -66,10 +67,11 @@ void f(Any row)
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 7);
     } SNK_END_TRY
-    Any held7_5 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(comp)});
-            SNK_KEEP(held7_5); SNK_DROP(a, b, c, row, comp, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(7);
-    py::print_in_turn(held7, held7_2, held7_3, held7_4, held7_5);
-            SNK_DROP(held7, held7_2, held7_3, held7_4, held7_5); SNK_CHECK_GC(7);
+    Any held7_3 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(comp)});
+            SNK_KEEP(held7_3); SNK_DROP(c, row, comp, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_CHECK_GC(7);
+    py::print_in_turn(a, b, held7, held7_2, held7_3);
+            SNK_DROP(a, b, held7, held7_2, held7_3); SNK_CHECK_GC(7);
 }
 
 // dyn_bytes_of_items.py's top, which the initialisation runs.

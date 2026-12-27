@@ -20,7 +20,7 @@ import _dyn_collections;
 namespace snk::dynamic_deque_items {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::set, py::str;
 
 Q_bfs::Q_bfs(Q* self, Any g, Int s) : self(self), g(g), s(s) {}
 
@@ -35,7 +35,6 @@ bool Q_bfs::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        seen = py::dyn::unbound();
         n = py::dyn::unbound();
         m = py::dyn::unbound();
         // L24: q = deque([s]); seen = {s}
@@ -47,13 +46,7 @@ bool Q_bfs::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         q = deque_1;
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(s)});  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 24);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        seen = tmp_1;
+        seen = set<Int>{s};
         // L25: while q:
         //          n = q.popleft()
         //          yield n
@@ -73,16 +66,16 @@ bool Q_bfs::snk_h_step(Any& out)
         case 1:;  SNK_LEAVE_CHECK(27);
             // L28: for m in g.get(n, []):
             //          if m not in seen: seen.add(m); q.append(m)
-            tmp_2 = py::dyn::callmethod(site_get_1, g, {n, py::box(list<Any>())});
+            tmp_1 = py::dyn::callmethod(site_get_1, g, {n, py::box(list<Any>())});
                     SNK_LEAVE_CHECK(28);
-            loop_1 = py::dyn::loop(tmp_2);  SNK_LEAVE_CHECK(28);
+            loop_1 = py::dyn::loop(tmp_1);  SNK_LEAVE_CHECK(28);
             while (loop_1.next(_dyn_m_28_12)) {  SNK_GC(); SNK_LEAVE_POLL();
                 m = _dyn_m_28_12;
                 // L29: if m not in seen: seen.add(m); q.append(m)
-                tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {m, seen}));
-                        SNK_LEAVE_CHECK(29);
-                if (tmp_3) {
-                    py::dyn::callmethod(site_add_1, seen, {m});  SNK_LEAVE_CHECK(29);
+                tmp_2 = py::unbox_int(m, nullptr);  SNK_LEAVE_CHECK(29);
+                if (!seen.contains(tmp_2)) {
+                    tmp_3 = py::unbox_int(m, nullptr);  SNK_LEAVE_CHECK(29);
+                    seen.add(tmp_3);
                     q->append(m);  SNK_LEAVE_CHECK(29);
                 }
             }
@@ -379,17 +372,17 @@ void Q_bfs::trace_fields(py::Tracer& t) const
     py::trace(t, this->self);
     py::trace(t, this->g);
     py::trace(t, this->s);
-    py::trace(t, this->seen);
     py::trace(t, this->n);
     py::trace(t, this->m);
     py::trace(t, this->q);
+    py::trace(t, this->seen);
     py::trace(t, this->_dyn_m_28_12);
     py::trace(t, this->deque_1);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->_len_1);
     py::trace(t, this->popleft_1);
-    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->loop_1);
+    py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
 }
 

@@ -319,186 +319,179 @@ file dynamic_sort_calls.cppm dynamic_sort_calls.py
 84 60 class Job:
 102 82 class Grows:
 116 136 class C:
-154 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-161 159 ws.sort(key=lambda w: w.n % 10)
-g 205
-206 159 ws.sort(key=lambda w: w.n % 10)
-g 209
-210 159 ws.sort(key=lambda w: w.n % 10)
-g 213
-214 159 ws.sort(key=lambda w: w.n % 10)
-g 235
-236 159 ws.sort(key=lambda w: w.n % 10)
-g 239
-240 159 ws.sort(key=lambda w: w.n % 10)
-g 242
-243 159 ws.sort(key=lambda w: w.n % 10)
-g 261
-262 159 ws.sort(key=lambda w: w.n % 10)
-g 264
-265 159 ws.sort(key=lambda w: w.n % 10)
-g 287
-288 159 ws.sort(key=lambda w: w.n % 10)
-g 292
-293 159 ws.sort(key=lambda w: w.n % 10)
-g 314
-315 159 ws.sort(key=lambda w: w.n % 10)
-g 318
-319 159 ws.sort(key=lambda w: w.n % 10)
-g 339
-340 159 ws.sort(key=lambda w: w.n % 10)
-g 342
-343 159 ws.sort(key=lambda w: w.n % 10)
+153 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+161 157 ws.sort(reverse=True)
+168 159 ws.sort(key=lambda w: w.n % 10)
+g 214
+215 159 ws.sort(key=lambda w: w.n % 10)
+g 218
+219 159 ws.sort(key=lambda w: w.n % 10)
+g 222
+223 159 ws.sort(key=lambda w: w.n % 10)
+g 246
+247 159 ws.sort(key=lambda w: w.n % 10)
+g 250
+251 159 ws.sort(key=lambda w: w.n % 10)
+g 253
+254 159 ws.sort(key=lambda w: w.n % 10)
+g 272
+273 159 ws.sort(key=lambda w: w.n % 10)
+g 275
+276 159 ws.sort(key=lambda w: w.n % 10)
+g 298
+299 159 ws.sort(key=lambda w: w.n % 10)
+g 303
+304 159 ws.sort(key=lambda w: w.n % 10)
+g 327
+328 159 ws.sort(key=lambda w: w.n % 10)
+g 331
+332 159 ws.sort(key=lambda w: w.n % 10)
+g 354
+355 159 ws.sort(key=lambda w: w.n % 10)
+g 358
+359 159 ws.sort(key=lambda w: w.n % 10)
 file dynamic_sort_calls.impl.cpp dynamic_sort_calls.py
 35 11 def __init__(self, seed):
-39 12 self.n = seed
-f 36 40 11 __init__
-43 14 def randrange(self, k):
-49 15 self.n = (self.n * 1103515245 + 12345) % 2147483648
-56 16 return self.n // 65536 % k
-f 44 60 14 randrange
-63 18 def choice(self, xs):
-68 19 return xs[self.randrange(len(xs))]
-f 64 72 18 choice
-75 23 def __init__(self, n):
-79 24 self.n = n
-f 76 80 23 __init__
-83 26 def __lt__(self, other):
-92 27 print("lt", self.n, other.n)
-95 28 return self.n < other.n
-f 84 99 26 __lt__
-102 30 def __gt__(self, other):
-110 31 print("gt", self.n, other.n)
-113 32 return self.n > other.n
-f 103 117 30 __gt__
-120 36 def __lt__(self, other):
-127 37 return not isinstance(other, Dev) or self.n < other.n
-f 121 135 36 __lt__
-138 39 def __gt__(self, other):
-144 40 return isinstance(other, Dev) and self.n > other.n
-f 139 152 39 __gt__
-155 61 def __init__(self, name, pri):
-159 62 self.name = name
-160 63 self.pri = pri
-f 156 161 61 __init__
-164 65 def __lt__(self, other):
-174 66 if self.pri is None or other.pri is None:
-182 67 raise ValueError("no priority")
-185 68 return self.pri < other.pri
-f 165 190 65 __lt__
-193 85 def __init__(self, n):
-197 86 self.n = n
-f 194 198 85 __init__
-201 88 def __lt__(self, other):
-211 89 if len(held) < 8:
-213 90 held.append(self)
-217 91 return self.n < other.n
-f 202 221 88 __lt__
-224 137 def __init__(self, n):
-226 138 self.n = n
-230 140 def __lt__(self, other):
-238 141 count[0] += 1
-244 142 if self.n == 77 and other.n > 990:
-250 143 raise ValueError("stop")
-254 144 return self.n < other.n
-f 231 258 140 __lt__
-261 43 def shown(vs):
-267 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
-l 272 284
-l 285 291
-f 262 293 43 shown
-296 120 def key(x):
-301 121 return x[1]
-f 297 304 120 key
-306 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-f 307 313 113 <lambda>
-315 159 ws.sort(key=lambda w: w.n % 10)
-f 316 325 159 <lambda>
-328 4 import bisect
-375 5 import heapq
-376 0 
-387 47 vs = [Version(3), Dev(5), Version(1), Dev(2), Dev(4), Version(2)]
-401 48 print("sort", shown(sorted(vs)))
-406 49 print("rev", shown(sorted(vs, reverse=True)))
-411 50 print("min", min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-430 51 heap = []
-433 52 for x in vs:
-438 53 heapq.heappush(heap, x)
-442 52 for x in vs:
-444 54 print("heap", shown(heap))
-448 55 print("pop", shown([heapq.heappop(heap) for _ in vs]))
-460 56 vs.sort()
-462 57 print("bisect", bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
-472 71 jobs = [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
-491 72 try:
-493 73 heapq.heappush(jobs, Job("new", 1))
-l 492 497
-500 75 print(e, [j.name for j in jobs])
-l 498 513
-514 76 try:
-515 77 heapq.heappop(jobs)
-l 515 516
-519 79 print(e, [j.name for j in jobs])
-l 517 532
-534 94 held = [Grows(n) for n in (5, 6, 7, 8)]
-549 95 try:
-551 96 heapq.heappush(held, Grows(1))
-l 550 554
-557 98 print(e, [g.n for g in held])
-l 555 569
-572 100 rng = Rng(3)
-574 101 xs = [rng.randrange(100) for _ in range(200)]
-585 102 h = []
-588 103 for x in xs:
-593 104 heapq.heappush(h, x)
-597 103 for x in xs:
-598 105 print(h[:20])
-600 106 g = list(xs)
-604 107 heapq.heapify(g)
-606 108 print(g[:20], heapq.heappushpop(g, 5), heapq.heapreplace(g, 50), g[:9])
-616 109 m = list(xs)
-620 110 heapq.heapify_max(m)
-621 111 heapq.heappush_max(m, 1000)
-624 112 print(m[:9], heapq.heappop_max(m), heapq.heapreplace_max(m, 3), heapq.heappushpop_max(m, 2), m[:9])
-637 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-g 661
-662 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-666 114 try:
-667 115 heapq.heapify(["a", 1, "b"])
-l 667 670
-672 117 print(e)
-l 671 674
-677 124 nan = float("nan")
-680 125 rng = Rng(5)
-682 126 xs = [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
-697 127 print(sorted(xs))
-702 128 print(sorted(xs, reverse=True))
-706 129 ys = [(i, rng.randrange(9)) for i in range(150)]
-720 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
-g 726
-727 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
-g 738
-739 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
-745 131 zs = [rng.randrange(1000) for _ in range(500)]
-756 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-776 133 count = [0]
-779 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-811 148 try:
-812 149 sorted([C(77), C(995), C(3)])
-l 812 817
-819 151 print(e, count)
-l 818 821
-822 152 try:
-823 153 sorted([1, "a", 2])
-l 823 826
-828 155 print(e)
-l 827 830
-831 156 ws = [C(z) for z in zs[:80]]
-842 157 ws.sort(reverse=True)
-845 158 print([w.n for w in ws][:10], count)
-858 159 ws.sort(key=lambda w: w.n % 10)
-g 862
-863 159 ws.sort(key=lambda w: w.n % 10)
-882 160 print([w.n for w in ws][:10], count)
-f 329 894 1 <module>
-898 4 import bisect
+37 12 self.n = seed
+41 14 def randrange(self, k):
+45 15 self.n = (self.n * 1103515245 + 12345) % 2147483648
+49 16 return self.n // 65536 % k
+f 42 52 14 randrange
+55 18 def choice(self, xs):
+60 19 return xs[self.randrange(len(xs))]
+f 56 65 18 choice
+68 23 def __init__(self, n):
+70 24 self.n = n
+74 26 def __lt__(self, other):
+82 27 print("lt", self.n, other.n)
+86 28 return self.n < other.n
+f 75 89 26 __lt__
+92 30 def __gt__(self, other):
+99 31 print("gt", self.n, other.n)
+103 32 return self.n > other.n
+f 93 106 30 __gt__
+109 36 def __lt__(self, other):
+116 37 return not isinstance(other, Dev) or self.n < other.n
+f 110 123 36 __lt__
+126 39 def __gt__(self, other):
+132 40 return isinstance(other, Dev) and self.n > other.n
+f 127 139 39 __gt__
+142 61 def __init__(self, name, pri):
+146 62 self.name = name
+147 63 self.pri = pri
+f 143 148 61 __init__
+151 65 def __lt__(self, other):
+161 66 if self.pri is None or other.pri is None:
+169 67 raise ValueError("no priority")
+172 68 return self.pri < other.pri
+f 152 177 65 __lt__
+180 85 def __init__(self, n):
+182 86 self.n = n
+186 88 def __lt__(self, other):
+196 89 if len(held) < 8:
+198 90 held.append(self)
+202 91 return self.n < other.n
+f 187 205 88 __lt__
+208 137 def __init__(self, n):
+210 138 self.n = n
+214 140 def __lt__(self, other):
+222 141 count[0] += 1
+228 142 if self.n == 77 and other.n > 990:
+232 143 raise ValueError("stop")
+236 144 return self.n < other.n
+f 215 240 140 __lt__
+243 43 def shown(vs):
+249 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
+l 252 263
+l 264 270
+f 244 272 43 shown
+275 120 def key(x):
+279 121 return x[1]
+f 276 280 120 key
+282 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+f 283 289 113 <lambda>
+291 157 ws.sort(reverse=True)
+f 292 298 157 <lambda>
+300 159 ws.sort(key=lambda w: w.n % 10)
+306 4 import bisect
+346 5 import heapq
+347 0 
+355 47 vs = [Version(3), Dev(5), Version(1), Dev(2), Dev(4), Version(2)]
+361 48 print("sort", shown(sorted(vs)))
+366 49 print("rev", shown(sorted(vs, reverse=True)))
+371 50 print("min", min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+390 51 heap = []
+393 52 for x in vs:
+398 53 heapq.heappush(heap, x)
+402 52 for x in vs:
+404 54 print("heap", shown(heap))
+408 55 print("pop", shown([heapq.heappop(heap) for _ in vs]))
+420 56 vs.sort()
+422 57 print("bisect", bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+432 71 jobs = [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
+451 72 try:
+453 73 heapq.heappush(jobs, Job("new", 1))
+l 452 457
+460 75 print(e, [j.name for j in jobs])
+l 458 473
+474 76 try:
+475 77 heapq.heappop(jobs)
+l 475 476
+479 79 print(e, [j.name for j in jobs])
+l 477 492
+494 94 held = [Grows(n) for n in (5, 6, 7, 8)]
+507 95 try:
+508 96 heapq.heappush(held, Grows(1))
+l 508 510
+513 98 print(e, [g.n for g in held])
+l 511 525
+527 100 rng = Rng(3)
+528 101 xs = [rng.randrange(100) for _ in range(200)]
+539 102 h = []
+542 103 for x in xs:
+547 104 heapq.heappush(h, x)
+551 103 for x in xs:
+552 105 print(h[:20])
+554 106 g = list(xs)
+557 107 heapq.heapify(g)
+559 108 print(g[:20], heapq.heappushpop(g, 5), heapq.heapreplace(g, 50), g[:9])
+569 109 m = list(xs)
+572 110 heapq.heapify_max(m)
+573 111 heapq.heappush_max(m, 1000)
+576 112 print(m[:9], heapq.heappop_max(m), heapq.heapreplace_max(m, 3), heapq.heappushpop_max(m, 2), m[:9])
+589 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+g 608
+609 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+613 114 try:
+614 115 heapq.heapify(["a", 1, "b"])
+l 614 617
+619 117 print(e)
+l 618 621
+624 124 nan = float("nan")
+626 125 rng = Rng(5)
+627 126 xs = [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
+641 127 print(sorted(xs))
+645 128 print(sorted(xs, reverse=True))
+648 129 ys = [(i, rng.randrange(9)) for i in range(150)]
+659 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
+668 131 zs = [rng.randrange(1000) for _ in range(500)]
+680 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
+700 133 count = [0]
+703 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+732 148 try:
+733 149 sorted([C(77), C(995), C(3)])
+l 733 738
+740 151 print(e, count)
+l 739 742
+743 152 try:
+744 153 sorted([1, "a", 2])
+l 744 747
+749 155 print(e)
+l 748 751
+762 156 ws = [C(z) for z in zs[:80]]
+776 157 ws.sort(reverse=True)
+778 158 print([w.n for w in ws][:10], count)
+787 159 ws.sort(key=lambda w: w.n % 10)
+789 160 print([w.n for w in ws][:10], count)
+f 307 798 1 <module>
+802 4 import bisect

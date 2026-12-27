@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_none_updates {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_none_updates
 
@@ -54,7 +54,7 @@ struct B2 : Object {
     SNK_SMALL void fill();
 
     // L14: def swap(self):
-    SNK_SMALL Any swap();
+    SNK_SMALL Int swap();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -137,8 +137,8 @@ inline const py::dyn::Method snk_dyn_B2_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B2*>(o)->fill();
         return Any(); }},
     {"swap", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B2*>(o)->swap();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B2*>(o)->swap()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_B2_{&B2::descriptor, snk_dyn_B2_fields_, 1,
         snk_dyn_B2_methods_, 3, nullptr, 0,

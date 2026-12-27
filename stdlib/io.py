@@ -251,6 +251,9 @@ class _BinaryBase(IOBase):
         lines will be read if the total size (in bytes/characters) of all
         lines so far exceeds hint.
         """
+        return self._snk_readlines(hint)
+
+    def _snk_readlines(self, hint: int | None) -> list[bytes]:
         self._check_closed()
         most = -1 if hint is None else hint
         lines: list[bytes] = []
@@ -328,7 +331,7 @@ class _BinaryBase(IOBase):
 
     def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[bytes]:
         try:
-            return self.readlines(hint)
+            return self._snk_readlines(hint)  # (a computed setattr() may store another readlines)
         finally:
             self.close()
 
@@ -1691,6 +1694,9 @@ class TextIOBase(IOBase):
         lines will be read if the total size (in bytes/characters) of all
         lines so far exceeds hint.
         """
+        return self._snk_readlines(hint)
+
+    def _snk_readlines(self, hint: int | None) -> list[str]:
         self._check_closed()
         most = -1 if hint is None else hint
         lines: list[str] = []
@@ -1768,7 +1774,7 @@ class TextIOBase(IOBase):
 
     def _snk_then_close_readlines(self, hint: int | None = -1, /) -> list[str]:
         try:
-            return self.readlines(hint)
+            return self._snk_readlines(hint)  # (a computed setattr() may store another readlines)
         finally:
             self.close()
 

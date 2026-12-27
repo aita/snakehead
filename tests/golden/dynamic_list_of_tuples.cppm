@@ -58,10 +58,10 @@ Any pairs(str xs);
 Any lit(Int a);
 
 // L20: def nested(a):
-Any nested(Any a);
+Any nested(double a);
 
 // L24: def lists(a):
-Any lists(Any a);
+Any lists(Int a);
 
 // L28: def lol(a):
 Any lol(str a);
@@ -70,13 +70,13 @@ Any lol(str a);
 SNK_SMALL Any tup(Int a);
 
 // L36: def keyed(a):
-Any keyed(Any a);
+Any keyed(Int a);
 
 // L40: def dl(a):
-Any dl(Any a);
+Any dl(Int a);
 
 // L44: def sets(a):
-Any sets(Any a);
+Any sets(Int a);
 
 // L48: def default():
 Any default_();

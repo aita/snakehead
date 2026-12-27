@@ -418,6 +418,9 @@ std::string to_text(const frozenset<T>& s)
 {
     if (s.size() == 0)
         return "frozenset()";
+    const detail::text_guard<T> guard(s.object());
+    if (guard.running())
+        return "frozenset(...)";
     std::string text = "frozenset({";
     bool first = true, whole = true;
     s.each([&](const T& item) {

@@ -85,6 +85,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
     let member i t = if t = TNone then Some "snakehead::Any()" else box_text ~field t (Printf.sprintf "std::get<%d>(snk_u)" i) in
     let members = List.mapi member ts in
     if List.for_all Option.is_some members then
+      let () = need "variant" in   (* (the field of another module's class: no text of this module may name it) *)
       let cases = List.mapi (fun i b -> Printf.sprintf "snk_u.index() == %d ? %s : " i (Option.get b)) members in
       Some (Printf.sprintf "[](const auto& snk_u) -> snakehead::Any { return %ssnakehead::Any(); }(%s)" (String.concat "" cases) c)
     else None

@@ -1120,10 +1120,26 @@ std::string to_text(const std::tuple<Ts...>& t)
     return out;
 }
 
+namespace detail {
+// Whether the text of a container of such items may come to the container again: only through an object's __repr__ or a
+// container inside it. repr_guard then keeps it by its identity, and it is CPython's [...] there.
+template <class T>
+inline constexpr bool text_comes_back = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
+struct no_guard {
+    SNAKEHEAD_INLINE explicit no_guard(const void*) {}
+    SNAKEHEAD_INLINE static constexpr bool running() { return false; }
+};
+template <class... Ts>
+using text_guard = std::conditional_t<(text_comes_back<Ts> || ...), repr_guard, no_guard>;
+}  // namespace detail
+
 // print([1, 'a'])
 template <class T>
 std::string to_text(const list<T>& given)
 {
+    const detail::text_guard<T> guard(given.object());
+    if (guard.running())
+        return "[...]";
     // (an element's own __repr__ may change the list, as CPython's repr sees)
     constexpr bool runs = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
     const list<T> xs = given.template walked<runs>();
@@ -1146,6 +1162,9 @@ std::string to_text(const list<T>& given)
 template <class T>
 std::string to_text(const tuple_of<T>& xs)
 {
+    const detail::text_guard<T> guard(xs.object());
+    if (guard.running())
+        return "(...)";
     std::string out = "(";
     bool first = true;
     for (const T& x : xs) {

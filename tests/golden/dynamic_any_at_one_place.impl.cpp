@@ -276,21 +276,18 @@ SNK_SMALL Any Buf::add1(Any v)
 }
 
 // L68: def has(self, v):
-Any Buf::has(Any v)
+SNK_SMALL std::tuple<bool, bool, bool> Buf::has(Any v)
 {
-    SNK_DEF("has", 68, Any);
-    SNK_ROOTS(this, v, (Any) tmp_2, (str) tmp_3, (Any) tmp_4, (Any) tmp_6);
+    SNK_DEF("has", 68, std::tuple<bool, bool, bool>);  SNK_ROOTS(this, v, (str) tmp_2);
 
     // L69: return (v in self.xs, v in self.t, v in self.raw)
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, this->xs}));
             SNK_CHECK_GC(69);
-    Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-    str tmp_3 = py::dyn::str_to_find(v);  SNK_KEEP(tmp_3); SNK_CHECK(69);
-    Any tmp_4 = py::box(this->t.contains(tmp_3));  SNK_KEEP(tmp_4); SNK_GC();
-    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, py::box(this->raw)}));
-            SNK_DROP(tmp_3, v); SNK_CHECK_GC(69);
-    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-    return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_4, tmp_6});
+    str tmp_2 = py::dyn::str_to_find(v);  SNK_KEEP(tmp_2); SNK_CHECK(69);
+    bool tmp_3 = this->t.contains(tmp_2);  SNK_GC();
+    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, py::box(this->raw)}));
+            SNK_DROP(tmp_2, v); SNK_CHECK_GC(69);
+    return {tmp_1, tmp_3, tmp_4};
 }
 
 // L16: def show(f):
@@ -609,8 +606,9 @@ Any lambda_closure_21::operator()()
     // L100: c.has(d["i"])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("i")));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
-    Any has_1 = dynamic_any_at_one_place::c->has(tmp_1);  SNK_CHECK(100);
-    return has_1;
+    std::tuple<bool, bool, bool> has_1 = dynamic_any_at_one_place::c->has(tmp_1);
+            SNK_DROP(tmp_1); SNK_CHECK(100);
+    return py::box(has_1);
 }
 
 Any lambda_closure_22::operator()()
@@ -620,8 +618,9 @@ Any lambda_closure_22::operator()()
     // L101: c.has(d["s"])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("s")));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
-    Any has_1 = dynamic_any_at_one_place::c->has(tmp_1);  SNK_CHECK(101);
-    return has_1;
+    std::tuple<bool, bool, bool> has_1 = dynamic_any_at_one_place::c->has(tmp_1);
+            SNK_DROP(tmp_1); SNK_CHECK(101);
+    return py::box(has_1);
 }
 
 // dynamic_any_at_one_place.py's top, which the initialisation runs.

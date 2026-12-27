@@ -2494,7 +2494,7 @@ public:
         }
         return step(out);
     }
-    void trace_words(Tracer& t) const { trace(t, over_); }
+    SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
 
 private:
     enum class Of : std::uint8_t { nothing, sequence, set, range, iterator };

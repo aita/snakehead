@@ -32,7 +32,7 @@ struct State : Object {
     SNK_SMALL void init_();
 
     // L9: def is_pending(self):
-    SNK_SMALL Any is_pending();
+    SNK_SMALL bool is_pending();
 
     // L12: def with_pending(self):
     SNK_SMALL State* with_pending();
@@ -44,7 +44,7 @@ struct State : Object {
 struct Block : State {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any link{};
+    py::member<Block> link{};
 
     // L18: def __init__(self, link, initial, given):
     SNK_SMALL void init_(Block* link, State* initial, Any given);
@@ -89,7 +89,7 @@ inline const py::dyn::Method snk_dyn_State_methods_[] = {
         return Any(); }},
     {"is_pending", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<State*>(o)->is_pending(); }},
+         return py::box(static_cast<State*>(o)->is_pending()); }},
     {"with_pending", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<State*>(o)->with_pending()); }},
@@ -104,7 +104,10 @@ inline const bool snk_dyn_State_registered_ = py::dyn::register_class(&snk_dyn_S
 
 // the names of class Block for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Block_fields_[] = {
-    py::dyn::any_field("link", [](Object* o) -> Any* { return &static_cast<Block*>(o)->link; }),
+    {"link",
+        [](Object* o) -> Any { return py::box(static_cast<Block*>(static_cast<Block*>(o)->link)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Block>(v, true);
+        if (py::raised()) return; static_cast<Block*>(o)->link = x; }},
 };
 inline const py::dyn::Param snk_dyn_Block_params0_[] =
         {{"link", 0, false}, {"initial", 0, false}, {"given", 0, false}};

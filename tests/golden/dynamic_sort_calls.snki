@@ -2,15 +2,15 @@ snakehead-interface 1
 module dynamic_sort_calls (dynamic_sort_calls.py)
 imports bisect _dyn_bisect heapq _dyn_heapq
 class Rng: heap
-  field n: Any
-  def __init__(seed: int) -> None: may raise RecursionError; noalloc; escapes seed
-  def randrange(k: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k
+  field n: int
+  def __init__(seed: int) -> None: noalloc; escapes seed
+  def randrange(k: int) -> int: may raise ZeroDivisionError; may allocate
   def choice(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs
 class Version: heap
-  field n: Any
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __lt__(other: Any) -> bool: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
-  def __gt__(other: Any) -> bool: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __lt__(other: Any) -> bool: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
+  def __gt__(other: Any) -> bool: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
 class Dev(Version): heap
   def __lt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
   def __gt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
@@ -21,14 +21,14 @@ class Job: heap
   def __init__(name: str, pri: int | None) -> None: may raise RecursionError; noalloc; escapes name, pri
   def __lt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
 class Grows: heap
-  field n: Any
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
   def __lt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
-def key(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def key(x: tuple[int, int]) -> int: may raise RecursionError; noalloc
 class C: heap
-  field n: Any
-  def __init__(n: Any) -> None: noalloc; escapes n
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
   def __lt__(other: Any) -> bool: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 53f9a76e5cb9d94c10531d02391b075f
+cpp-interface b7ac2e95e53b48dd4149939b0c85869e
