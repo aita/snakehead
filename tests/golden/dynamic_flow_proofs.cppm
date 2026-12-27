@@ -12,6 +12,7 @@
 // type where that is proved (docs/design/flow-types.md, 10), and keeps its own type and value.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_flow_proofs;
@@ -22,7 +23,7 @@ import _enum;
 namespace snk::dynamic_flow_proofs {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::dynamic_flow_proofs
 
@@ -89,7 +90,7 @@ struct Sink : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any text{};
-    Any flushed{};
+    bool flushed{};
     Any dyn_attrs_{};
 
     // L34: def __init__(self):
@@ -108,7 +109,7 @@ struct Sink : Object {
 struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any times{};
+    Optional<Int> times{};
     Any dyn_attrs_{};
 
     // L46: def __init__(self):
@@ -129,6 +130,8 @@ inline bool snk_h_set_Zudyncls_IEZd_A{};
 inline bool snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SEZd_A{};
 inline list<Other*> others = list<Other*>::of_object(nullptr);
+inline Box* none{};
+inline bool snk_h_set_none{};
 
 // L55: def an_int(n):
 SNK_SMALL Any an_int(Any n);
@@ -169,6 +172,9 @@ void walrus();
 // L131: def calls_back():
 void calls_back();
 
+// L154: def through_an_else(k):
+Any through_an_else(Int k);
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
@@ -177,6 +183,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_SEZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_SEZd_A);
     py::trace(tracer, others);
+    py::trace(tracer, none);
 }
 
 // dynamic_flow_proofs.py's top, which the initialisation runs.
@@ -299,8 +306,9 @@ inline const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 // the names of class Sink for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Sink_fields_[] = {
     py::dyn::any_field("text", [](Object* o) -> Any* { return &static_cast<Sink*>(o)->text; }),
-    py::dyn::any_field("flushed", [](Object* o) -> Any* { return &static_cast<Sink*>(o)->flushed;
-        }),
+    {"flushed", [](Object* o) -> Any { return py::box(static_cast<Sink*>(o)->flushed); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Sink*>(o)->flushed = x; }, true},
 };
 inline const py::dyn::Param snk_dyn_Sink_params1_[] = {{"s", 0, false}};
 inline const py::dyn::Method snk_dyn_Sink_methods_[] = {
@@ -325,7 +333,10 @@ inline const bool snk_dyn_Sink_registered_ = py::dyn::register_class(&snk_dyn_Si
 
 // the names of class Asked for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Asked_fields_[] = {
-    py::dyn::any_field("times", [](Object* o) -> Any* { return &static_cast<Asked*>(o)->times; }),
+    {"times", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Asked*>(o)->times); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<Asked*>(o)->times = py::stored<Optional<Int>>(o, x); }, true},
 };
 inline const py::dyn::Method snk_dyn_Asked_methods_[] = {
     {"__init__", nullptr, 0,
