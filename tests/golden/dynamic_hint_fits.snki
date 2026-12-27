@@ -1,0 +1,14 @@
+snakehead-interface 1
+module dynamic_hint_fits (dynamic_hint_fits.py)
+imports json
+class P: heap
+  field x: int
+  def __init__(x: int) -> None: noalloc; escapes x
+  def add(n: int) -> int: may allocate
+class Near(P): heap
+def f(n: int) -> int: may allocate
+def of(p: P | None) -> int: noalloc
+def size(xs: list[int]) -> int: noalloc
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
+cpp-interface dfa1e2a3903240156dc3b2b9761b8eea

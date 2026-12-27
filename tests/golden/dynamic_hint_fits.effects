@@ -1,0 +1,12 @@
+P.__init__: noraise; noalloc
+P.add: noraise; may allocate: line 17 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+f: noraise; may allocate: line 26 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+of: noraise; noalloc
+size: noraise; noalloc
+S.send: noraise; noalloc
+Given.__init__: noraise; noalloc
+Own.send: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 82 runs a dynamic operation, which may do anything
+twice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 86 runs a dynamic operation, which may do anything
+go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 90 runs a dynamic operation, which may do anything
+$init: may raise TypeError, NameError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 40 calls f, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 26)
+$start: may raise TypeError, NameError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which calls f, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 26)

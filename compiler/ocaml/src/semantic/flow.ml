@@ -1786,6 +1786,56 @@ let rec std_top ctx (b : A.stmt list) =
 
 exception Too_much
 
+(* Solving for Hint_conflicts alone (doubted, below): a name that a test speaks of which the solver does not read may be
+   anything, wherever it goes. `if type(v) is int: h(v)` keeps the call from running for the values that do not fit; so do
+   the flag `ok = type(v) is int` and a try whose handler leaves the function or the round. *)
+let doubt = ref false
+
+(* The names of a body, those of the tests in it and those that are assigned together with one, that are not a class *)
+let doubt_names ctx (body : A.stmt list) =
+  let doubted : (string, unit) Hashtbl.t = Hashtbl.create 16 and together = ref [] in
+  let names ?(called = true) e =
+    let acc = Hashtbl.create 8 in
+    let rec go (e : A.expr) = match e.desc with
+      | A.Name n -> Hashtbl.replace acc n ()
+      | A.Call ({ desc = A.Name _; _ }, xs, kws) when not called -> List.iter go xs; List.iter (fun (k : A.keyword) -> go k.value) kws
+      | _ -> List.iter go (W.children e) in
+    go e;
+    Hashtbl.fold (fun n () l -> n :: l) acc [] in
+  let mark e = List.iter (fun n -> Hashtbl.replace doubted n ()) (names e) in
+  let rec test (c : A.expr) = match c.desc with
+    | A.UnaryOp (A.Not, x) -> test x
+    | A.BoolOp (_, xs) -> List.iter test xs
+    | (A.Compare (_, [ (A.Is | A.IsNot) ], [ { desc = A.Constant A.None_; _ } ]) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _)) when cond ctx c <> ([], []) -> ()
+    | _ -> mark c in
+  let rec expr (e : A.expr) =
+    (match e.desc with
+     | A.IfExp (c, _, _) -> test c
+     | A.BoolOp (_, xs) -> List.iter test (List.filteri (fun i _ -> i < List.length xs - 1) xs)
+     | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
+       List.iter (fun (c : A.comprehension) -> List.iter test c.ifs; together := (names ~called:false c.target @ names ~called:false c.iter) :: !together) cs
+     | A.NamedExpr (t, v) -> together := (names t @ names ~called:false v) :: !together
+     | _ -> ());
+    List.iter expr (W.children e) in
+  let rec stmt (st : A.stmt) =
+    List.iter expr (W.own_exprs st);
+    let joined es = together := List.concat_map (names ~called:false) es :: !together in
+    (match st.s with
+     | A.If (c, _, _) | A.While (c, _, _) | A.Assert (c, _) -> test c
+     | A.Match (x, cases) -> mark x; List.iter (fun (c : A.match_case) -> Option.iter mark c.guard; together := (names ~called:false x @ W.pattern_names c.pattern) :: !together) cases
+     | A.Try (b, hs, _, _) when List.exists (fun (h : A.handler) -> leaves h.hbody) hs -> List.iter (fun s -> List.iter mark (W.stmt_exprs s)) b
+     | A.Assign _ | A.AugAssign _ | A.AnnAssign _ | A.For _ | A.With _ -> joined (W.own_exprs st)
+     | _ -> ());
+    match st.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter stmt) (W.blocks st) in
+  List.iter stmt body;
+  let rec spread () =
+    let more = List.concat_map (fun ns -> if List.exists (Hashtbl.mem doubted) ns then List.filter (fun n -> not (Hashtbl.mem doubted n)) ns else []) !together in
+    if more <> [] then (List.iter (fun n -> Hashtbl.replace doubted n ()) more; spread ()) in
+  spread ();
+  Hashtbl.iter (fun n () -> match resolve ctx n with
+      | Place k -> (match get1 k with Of x when not (S.is_empty x) && S.for_all (function Cls _ -> true | _ -> false) x -> () | _ -> add k Top)
+      | Builtin _ -> ()) doubted
+
 let run_fn id =
   let s = s () in
   let f = s.fns.(id) in
@@ -1794,6 +1844,8 @@ let run_fn id =
   s.steps <- s.steps + 1;
   if s.steps > s.limit then raise Too_much;
   let ctx = { f = id; in_cls = None; comp = []; narrow = [] } in
+  if !doubt && not f.u.std then
+    (match f.body with Def { body = b; _ } | Module b -> doubt_names ctx b | Lam (_, e) -> doubt_names ctx [ { A.s = A.Expr e; sloc = e.loc } ]);
   (match f.body with
    | Module b when f.u.std -> std_top ctx b
    | Module b -> stmts ctx b
@@ -2352,9 +2404,11 @@ let field_sites (k : cls) : (string * A.stmt) list =
 let fn_at_place : (string * (int * int), int) Hashtbl.t = Hashtbl.create 64
 
 (* The sets of the program [units], for the loads that follow *)
+let solved_units : unit_in list ref = ref []
 let solve_once (units : unit_in list) =
   if not !solved && not (off ()) && units <> [] && not (names_computed units) then begin
     solve units;
+    solved_units := units;
     st := !plain_state;
     find_groups ();
     Hashtbl.reset fn_at_place;
@@ -2388,6 +2442,83 @@ let () = if convert then Types.proved_why := (fun cname loc -> match !full_state
     | Some s -> match Hashtbl.find_opt s.values (cname, loc) with
       | None -> "nothing at that place" | Some Top -> "anything"
       | Some (Of x) -> String.concat ", " (List.sort_uniq compare (List.map (function Obj (c, _) -> s.classes.(c).cdef.cname | a -> (match a with Int -> "int" | Float -> "float" | Str -> "str" | None_ -> "None" | Bool -> "bool" | _ -> "another")) (S.elements x))))
+
+(* What the expression at [loc] of the module [cname] gives, as the names of its types, where none of it can be a value
+   of the type [t]: such an expression raises where a [t] is needed, whenever it is evaluated (Hint_conflicts). None where
+   something of it may fit, or is not known to be no [t]: a class that is not followed, an Enum's member (of an int, a str),
+   a target that is not looked at here (a union by each member, a fixed width and a Protocol not at all). *)
+let misfits cname (loc : A.loc) (t : Hir.ty) : string list option =
+  match if !solved then !full_state else None with
+  | None -> None
+  | Some s ->
+    let plain = function Int | Float | Bool | Str | Bytes | None_ -> true | _ -> false in
+    let no_value k = let k = s.classes.(k) in List.for_all (fun b -> let b = s.classes.(b) in not (b.opaque || b.outside || b.enum)) (if k.mro = [] then [ k.cid ] else k.mro) in
+    (* whether an [a] is surely no [t] *)
+    let rec never (t : Hir.ty) a =
+      let but fits = not (fits a) && (match a with Obj (k, _) -> no_value k | _ -> true) in
+      match t with
+      | TInt -> but (fun a -> a = Int || a = Bool)
+      | TFloat -> but (fun a -> a = Int || a = Float || a = Bool)
+      | TStr -> but (fun a -> a = Str)
+      | TBool -> but (fun a -> a = Bool)
+      | TBytes -> but (fun a -> a = Bytes)
+      | TNone -> but (fun a -> a = None_)
+      | TOptional t -> a <> None_ && never t a
+      | TUnion ts -> List.for_all (fun t -> never t a) ts
+      | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ -> plain a
+      | TClass c when c.ckind = CKPlain && c.chost = None && c.tparams = [] && c.targs = [] && not c.cbuiltin ->
+        let is_c (k : cls) = k.top && k.cu.cname = c.cmod && k.cdef.cname = c.cname in
+        let known = ref false in
+        for i = 0 to s.ncls - 1 do if is_c s.classes.(i) then known := not s.classes.(i).enum done;
+        !known && (plain a || (match a with Obj (k, _) -> no_value k && not (List.exists (fun b -> is_c s.classes.(b)) s.classes.(k).mro) | _ -> false))
+      | _ -> false in
+    match Hashtbl.find_opt s.values (cname, loc) with
+    | Some (Of x) when not (S.is_empty x) && S.for_all (never t) x ->
+      let hints = !st in
+      st := !full_state;
+      let names = List.sort_uniq compare (List.map type_name (S.elements x)) in
+      st := hints;
+      Some names
+    | _ -> None
+
+(* The classes that the objects of the expression at [loc] of the module [cname] are of, each by its module and its name:
+   none where it may be anything else, or of a class that is not followed. *)
+let objects cname (loc : A.loc) : (string * string) list =
+  match if !solved then !full_state else None with
+  | None -> []
+  | Some s -> (match Hashtbl.find_opt s.values (cname, loc) with
+      | Some (Of x) when S.for_all (function Obj (c, _) -> let k = s.classes.(c) in k.top && not (k.opaque || k.enum) | _ -> false) x ->
+        List.sort_uniq compare (List.filter_map (function Obj (c, _) -> let k = s.classes.(c) in Some (k.cu.cname, k.cdef.cname) | _ -> None) (S.elements x))
+      | _ -> [])
+
+(* [f ()] with the sets that are found when each name in doubt (doubt_names) may be anything *)
+let doubted f =
+  let states = (!st, !plain_state, !full_state) and classes = Hashtbl.copy split_classes and fns = Hashtbl.copy split_fns in
+  let put t was = Hashtbl.reset t; Hashtbl.iter (Hashtbl.replace t) was in
+  Fun.protect ~finally:(fun () ->
+      doubt := false;
+      let a, b, c = states in
+      st := a; plain_state := b; full_state := c;
+      put split_classes classes; put split_fns fns) (fun () ->
+      Hashtbl.reset split_classes; Hashtbl.reset split_fns;
+      doubt := true;
+      solve1 !solved_units;
+      full_state := !st;
+      f ())
+
+(* Whether something may be stored under the name [n] over a method of the class at the top of the module [cname]: in an object of
+   it, of a class above or below it, in one of those classes, or in what may be any object (`o.m = f`, `m = str` in a class body) *)
+let stored_over (cname, name) n =
+  match if !solved then !full_state else None with
+  | None -> true
+  | Some s ->
+    let holds k = match Hashtbl.find_opt s.places k with Some p -> not (empty p.v) | None -> false in
+    let is_c c = let k = s.classes.(c) in k.top && k.cu.cname = cname && k.cdef.cname = name in
+    let related c = List.exists is_c (c :: s.classes.(c).mro)
+                    || (let found = ref false in
+                        for i = 0 to s.ncls - 1 do if is_c i && List.mem c s.classes.(i).mro then found := true done;
+                        !found) in
+    holds (Wild n) || List.exists (function (Field (c, _, _) | Cattr (c, _)) as k -> holds k && related c | _ -> false) (Hashtbl.find_all s.named n)
 
 (* The hint for a function's parameter, local or result, and for a module's variable; none where the sets do not
    give one type, or the function is one that the solver does not follow *)
