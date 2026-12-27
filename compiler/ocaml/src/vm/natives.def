@@ -390,6 +390,7 @@ re.has_at
 re.in_category
 re.index_of_offset
 re.iscased
+re.json_plain_end
 re.load
 re.lower
 re.lower_char

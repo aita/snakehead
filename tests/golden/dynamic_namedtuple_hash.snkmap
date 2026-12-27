@@ -1,0 +1,93 @@
+snakehead-sourcemap 1
+file collections.cppm ../../stdlib/collections.py
+file collections.impl.cpp ../../stdlib/collections.py
+file dynamic_namedtuple_hash.cppm dynamic_namedtuple_hash.py
+35 7 Point = collections.namedtuple("Point", ["x", "y"])
+55 8 Nothing = collections.namedtuple("Nothing", [])
+71 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
+93 12 class Typed(typing.NamedTuple):
+112 18 class Below(Point):
+121 23 class Renamed(Point):
+130 29 class Own(Point):
+144 34 class Key:
+171 47 def same(x):
+176 48 return hash(x) == hash(tuple(x))
+f 172 184 47 same
+186 47 def same(x):
+191 48 return hash(x) == hash(tuple(x))
+f 187 199 47 same
+201 47 def same(x):
+206 48 return hash(x) == hash(tuple(x))
+f 202 214 47 same
+216 47 def same(x):
+221 48 return hash(x) == hash(tuple(x))
+f 217 229 47 same
+231 47 def same(x):
+236 48 return hash(x) == hash(tuple(x))
+f 232 244 47 same
+246 47 def same(x):
+251 48 return hash(x) == hash(tuple(x))
+f 247 259 47 same
+file dynamic_namedtuple_hash.impl.cpp dynamic_namedtuple_hash.py
+37 7 Point = collections.namedtuple("Point", ["x", "y"])
+f 38 50 7 __repr__
+67 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
+f 68 88 9 __repr__
+99 12 class Typed(typing.NamedTuple):
+f 100 114 12 __repr__
+117 30 def __hash__(self):
+119 31 return 7
+123 35 def __init__(self, n):
+125 36 self.n = n
+129 38 def __hash__(self):
+134 39 if self.n < 0:
+136 40 raise ValueError("no hash of a negative key")
+139 41 return hash(("key", self.n))
+f 130 144 38 __hash__
+147 43 def __eq__(self, other):
+155 44 return isinstance(other, Key) and self.n == other.n
+f 148 164 43 __eq__
+167 51 def refused(x):
+173 52 try:
+174 53 hash(x)
+l 174 175
+177 55 return f"{type(e).__name__}: {e}"
+l 176 182
+183 52 try:
+185 56 return "hashed"
+f 168 186 51 refused
+189 59 def main():
+195 60 print(same(Point(1, 2)), same(Nothing()), same(Many(1, "b", None, 2.5, (3, 4))), same(Typed(1 << 70, "n", (1, "p"))))
+223 61 print(same(Below(1, 2)), same(Renamed(-1, 2)), hash(Own(1, 2)), hash(Point(1, 2)) == hash(Below(1, 2)))
+241 62 nested = Point(Point(1, Many(1, 2, 3, 4, 5)), Below("a", Key(3)))
+250 63 print(same(nested), hash(nested) == hash(((1, (1, 2, 3, 4, 5)), ("a", Key(3)))))
+266 64 print(refused(Point(1, [])), refused(Point({}, 1)), refused(Point(Point(1, set()), 1)), refused(Point(1, Key(-1))))
+285 65 counts = {}
+286 66 for i in range(3000):
+289 67 k = Point(Point(i % 7, "k"), Below(i % 3, None))
+295 68 counts[k] = counts.get(k, 0) + 1
+304 69 print(len(counts), counts[(0, "k"), (0, None)], sum(counts.values()), Point(1, 2) in {(1, 2)}, (1, 2) in {Below(1, 2)})
+f 190 332 59 main
+335 4 import collections
+339 0 
+348 7 Point = collections.namedtuple("Point", ["x", "y"])
+351 8 Nothing = collections.namedtuple("Nothing", [])
+353 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
+358 12 class Typed(typing.NamedTuple):
+363 72 main()
+f 336 364 1 <module>
+368 4 import collections
+g 499
+500 4 import collections
+g 544
+545 4 import collections
+g 587
+588 4 import collections
+g 638
+639 4 import collections
+g 659
+660 4 import collections
+g 663
+664 4 import collections
+g 666
+667 4 import collections

@@ -2904,6 +2904,7 @@ constexpr NativeEntry native_table[] = {
     {"re.poll", NV(x) snakehead::re::poll(); *r = wp(nullptr); NE},
     {"re.str_size", NV(x) *r = wi(snakehead::re::str_size(as_str(a[0]))); NE},
     {"re.part_of", NV(x) *r = of_str(snakehead::re::part_of(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value())); NE},
+    {"re.json_plain_end", NV(x) *r = wi(snakehead::re::json_plain_end(as_str(a[0]), iv(a[1]).value(), a[2].i != 0)); NE},
     {"re.iscased", NV(x) *r = wi(snakehead::re::iscased(iv(a[0])) ? 1 : 0); NE},
     {"time.perf_counter", NV(x) *r = wf(snakehead::time::perf_counter()); NE},
     {"time.perf_counter_ns", NV(x) *r = wI(snakehead::time::perf_counter_ns()); NE},
