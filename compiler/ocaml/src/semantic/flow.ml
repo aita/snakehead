@@ -247,8 +247,7 @@ let whole_site g = Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g
 (* Types.proved; SNAKEHEAD_FLOW_CONVERT=0: without it *)
 let convert = Sys.getenv_opt "SNAKEHEAD_FLOW_CONVERT" <> Some "0"
 
-(* ([quiet]: a container is opened, which puts no value of the program's into it) *)
-let rec add ?(def = false) ?(quiet = false) k v =
+let rec add ?(def = false) k v =
   let p = place k in
   if not def then List.iter (function Fn f | Bound (_, _, f) | Bound_cls (_, f) -> (fn_of f).as_value <- true | _ -> ()) (atoms v);
   let old = p.v in
@@ -257,7 +256,7 @@ let rec add ?(def = false) ?(quiet = false) k v =
     | Field (c, _, n) when Hashtbl.mem (s ()).lib_reads n && (Hashtbl.mem (s ()).left c || Hashtbl.mem (s ()).strange c) -> leave v; v
     | Cattr _ when Hashtbl.mem (s ()).leaky k -> leave v; v
     | Elem g when Hashtbl.mem (s ()).leaky (Elem (Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g)) -> leave v; v
-    | (Elem g | Dkey g | Item (g, _)) when Hashtbl.mem (s ()).leaky (Sites (whole_site g)) -> if v = Top && not quiet then given_any (); leave v; v
+    | (Elem g | Dkey g | Item (g, _)) when Hashtbl.mem (s ()).leaky (Sites (whole_site g)) -> leave v; v
     | _ -> v in
   (* (what whichever of them holds as anything, each holds as anything) *)
   let v = match whichever k with Some w when (place w).v = Top -> mix v; Top | _ -> v in
@@ -267,8 +266,8 @@ let rec add ?(def = false) ?(quiet = false) k v =
     if now = Top && !why then told k;
     if now = Top then begin
       mix old; mix v;
-      (match whichever k with Some w -> add ~quiet:true w Top | None -> ());
-      (match each_of k with Some (_, ks) -> List.iter (fun i -> add ~quiet:true i Top) ks | None -> ())
+      (match whichever k with Some w -> add w Top | None -> ());
+      (match each_of k with Some (_, ks) -> List.iter (fun i -> add i Top) ks | None -> ())
     end;
     Hashtbl.iter (fun id () -> enqueue id) p.readers
   end
@@ -329,13 +328,13 @@ and leave_atom = function
 
 (* What is done to a container may put anything into it *)
 and opened_items = function
-  | Lst g | St g -> add ~quiet:true (Elem g) Top
-  | Dct g -> add ~quiet:true (Dkey g) Top; add ~quiet:true (Elem g) Top
-  | Tup (g, n) -> for i = 0 to n - 1 do add ~quiet:true (Item (g, i)) Top done
+  | Lst g | St g -> add (Elem g) Top
+  | Dct g -> add (Dkey g) Top; add (Elem g) Top
+  | Tup (g, n) -> for i = 0 to n - 1 do add (Item (g, i)) Top done
   | _ -> ()
 
 (* The container goes to code that is not followed, and what it holds with it: what it holds now, in whichever copy, and what comes
-   into it later (add). An item that may be anything already is one more thing of the kind that goes there *)
+   into it later (add) *)
 and items_leave g =
   let s = s () in
   let o = whole_site g in
@@ -343,7 +342,7 @@ and items_leave g =
     Hashtbl.replace s.leaky (Sites o) ();
     let all = o :: Hashtbl.find_all s.site_insts o in
     let held k = match Hashtbl.find_opt s.places k with
-      | Some p -> if p.v = Top then given_any () else leave p.v
+      | Some p -> leave p.v
       | None -> () in
     List.iter (fun g ->
         held (Elem g); held (Dkey g);
@@ -389,7 +388,8 @@ and operated c =
         if (List.mem n (Lazy.force operator_methods) || n = "__iter__" || n = "__next__") && (fn_of m).kind = Plain then (give m (self_name (fn_of m)) (one (Obj (c, 0))); open_fn ~self:false m))
         (cls_of b).methods) k.mro
 
-(* What may be anything is given to code that is not followed. Where the program's own comparisons run, whose other operand is
+(* Something that may lead to anything is given to code that is not followed (goes): the objects that are in a place that holds
+   anything have left. Where the program's own comparisons run, whose other operand is
    anything, that may be an object that has not left: then every object counts as one that has *)
 and given_any () =
   let s = s () in
@@ -928,11 +928,11 @@ and store v n x =
   else List.iter (function
       | Obj (c, o) ->
         let k = cls_of c in
-        if k.opaque then (add (Wild n) x; leave x)
+        if k.opaque then (add (Wild n) x; goes ~star:false [ x ])
         else (match List.find_map (fun b -> match Hashtbl.find_all (cls_of b).setters n with [] -> None | ms -> Some ms) k.mro with
             | Some ms -> List.iter (fun m -> ignore (call_fn (inst m o) [ one (Obj (c, o)); x ] [] ~star:false)) ms
             | None -> add (Field (c, o, n)) x)
-      | Cls c -> if (cls_of c).opaque then (add (Wild n) x; leave x) else add (Cattr (c, n)) x
+      | Cls c -> if (cls_of c).opaque then (add (Wild n) x; goes ~star:false [ x ]) else add (Cattr (c, n)) x
       | _ -> leave x) (atoms v)
 
 (* A call of the function [id]: its parameters take the arguments, by place and by name; one that is not
@@ -966,9 +966,14 @@ and call_fn id (pos : v list) (kw : (string * v) list) ~star =
   reach id;
   ret id
 
-(* What is given to code that is not followed; of a spread argument it is not known what it is *)
+(* What is given to code that is not followed. What is no number, str and the like may lead there to more than its set tells: an
+   iterator, a container or an object to what may be anything, a function to what it gives. So one of those is enough for all
+   that is in a place that holds anything to count as given (given_any); of a spread argument it is not known what it is *)
 and goes ~star vs =
-  if star || List.mem Top vs then given_any ();
+  let plain = function
+    | Top -> false
+    | Of x -> S.for_all (function Int | Float | Bool | Str | Bytes | Barr | None_ | Range | Not_impl -> true | _ -> false) x in
+  if star || not (List.for_all plain vs) then given_any ();
   List.iter leave vs
 
 and call_value ?at v pos kw ~star =
@@ -1437,10 +1442,10 @@ and eval_ ctx (e : A.expr) : v =
   | A.Yield x ->
     let v = (match x with Some x -> ev x | None -> one None_) in
     let f = fn_of ctx.f in
-    if f.is_async then leave v else add (Elem (given_by f)) v;
+    if f.is_async then goes ~star:false [ v ] else add (Elem (given_by f)) v;
     Top
   | A.YieldFrom x -> let v = ev x in add (Elem (given_by (fn_of ctx.f))) (items v); Top
-  | A.Await x -> leave (ev x); Top
+  | A.Await x -> goes ~star:false [ ev x ]; Top
   | A.Slice (a, b, c) -> List.iter (fun x -> Option.iter (fun x -> ignore (ev x)) x) [ a; b; c ]; Top
 
 and type_of ctx (e : A.expr) = match e.desc with
@@ -1489,7 +1494,7 @@ and call ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keyword lis
            (match List.find_map (fun b -> match Hashtbl.find_all (cls_of b).methods n with [] -> None | ms -> Some ms) (after (cls_of c).mro) with
             | Some ms -> joins (List.map (fun m -> if (fn_of m).kind = Static then call_fn m pos kw ~star else call_fn (inst m x) (one a :: pos) kw ~star) ms)
             | None ->
-              List.iter leave pos; List.iter (fun (_, x) -> leave x) kw;
+              goes ~star (pos @ List.map snd kw);
               if n = "__init__" then one None_ else if (cls_of c).outside || special n then Top else none)) (S.elements s)))
   | A.Name n when (match resolve ctx n with Builtin _ -> true | _ -> false) ->
     (match n, args with
@@ -1519,7 +1524,7 @@ and call ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keyword lis
 
 and assign ctx (t : A.expr) v =
   match t.desc with
-  | A.Name n -> (match resolve ctx n with Place k -> add k v | Builtin _ -> leave v)
+  | A.Name n -> (match resolve ctx n with Place k -> add k v | Builtin _ -> goes ~star:false [ v ])
   | A.Attribute (o, n) -> store (eval ctx o) n v
   | A.Subscript (o, i) ->
     let iv = (match i.desc with A.Slice _ -> ignore (eval ctx i); none | _ -> eval ctx i) in
@@ -1544,7 +1549,7 @@ and assign ctx (t : A.expr) v =
         | A.Starred y -> leave part; assign ctx y Top
         | _ -> assign ctx x part) ts
   | A.Starred y -> leave v; assign ctx y Top
-  | _ -> leave v
+  | _ -> goes ~star:false [ v ]
 
 (* Whether a body may come to its end *)
 and falls (body : A.stmt list) =
@@ -1715,7 +1720,7 @@ and stmt ctx (st : A.stmt) =
            if k_.made then made ~again:true c;
            if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c)
          end
-       | _, None -> open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
+       | _, None -> given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
        | None, Some _ -> (match resolve ctx d.fname with Place k -> add ~def:true k (one (Fn id)) | Builtin _ -> ()))
     | A.ClassDef c -> class_def ctx st c
 
@@ -1784,6 +1789,7 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
       | _, v -> leave v; opaque := true; k.raised_ <- true) c.bases;
   (match linearise cid k.bases with Some m -> k.mro <- m | None -> opaque := true);
   if !opaque && not k.opaque then begin
+    given_any ();   (* (its base's or its decorator's code has its objects) *)
     if k.excs <> [] then k.raised_ <- true;
     k.opaque <- true;
     k.mro <- [ cid ];

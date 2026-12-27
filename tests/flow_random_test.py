@@ -14,6 +14,8 @@ The programs run on the VM; --cc builds them in C++. Both switches are on by def
 from __future__ import annotations
 
 import argparse
+import ast
+import json
 import os
 import random
 import subprocess
@@ -254,6 +256,85 @@ def show(x):
 '''
 
 
+SMALL = '''# snakehead: dynamic
+import functools
+import itertools
+import json
+import operator
+
+
+class Own:
+    def __init__(self, x):
+        self.x = x
+
+    def __repr__(self):
+        return "Own"
+
+    def NAME(self, o):
+        return Own(GIVES)
+
+
+class Called:
+    def __init__(self):
+        self.k = -1
+
+    def __call__(self):
+        self.k += 1
+        return xs[self.k]
+
+
+class Iterated:
+    def __iter__(self):
+        return iter(xs)
+
+
+class Indexed:
+    def __getitem__(self, i):
+        return xs[i]
+
+
+class Stepped:
+    def __init__(self):
+        self.k = -1
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        self.k += 1
+        if self.k > 1:
+            raise StopIteration
+        return xs[self.k]
+
+
+class Holder:
+    @property
+    def items(self):
+        return xs
+
+
+def pick(i):
+    return xs[i]
+
+
+def gen():
+    for q in xs:
+        yield q
+
+
+'''
+# what a library gets the two values of `xs` by
+WAYS = [
+    *(f"functools.reduce(OP, {given})" for given in (
+        "xs", "tuple(xs)", "iter(xs)", "(q for q in xs)", "map(pick, [0, 1])", "map(lambda i: xs[i], [0, 1])", "{0: xs[0], 1: xs[1]}.values()", "{'k': xs}['k']", "Iterated()",
+        "Indexed()", "Stepped()", "gen()", "Holder().items", "itertools.islice(iter(Called(), 0), 2)", "reversed([xs[1], xs[0]])", "filter(lambda q: True, xs)", "[q[1] for q in enumerate(xs)]",
+        "[q[0] for q in zip(xs, xs)]", "itertools.chain([xs[0]], [xs[1]])", "[*xs]", "xs[:]")),
+    "list(itertools.accumulate(xs, OP))[-1]", "list(itertools.starmap(OP, [(xs[0], xs[1])]))[0]", "list(itertools.starmap(lambda p, q: OP(pick(p), pick(q)), [(0, 1)]))[0]",
+    "OP(*xs)", "OP(xs[0], xs[1])", "[OP][0](xs[0], xs[1])", "functools.partial(OP, xs[0])(xs[1])", "list(map(OP, [xs[0]], [xs[1]]))[0]",
+    "functools.reduce(lambda p, q: OP(p, q), xs)",
+]
+
+
 class Maker:
     def __init__(self, r: random.Random) -> None:
         self.r = r
@@ -411,26 +492,21 @@ class Maker:
         return "\n".join(out)
 
     def small(self) -> str:
-        """A class, its operator in the program, and the same operator in a library: alone, as in a larger program anything that is
-        given away anywhere opens the class."""
+        """A class whose operator meets one kind of operand in the program and another in a library, which gets there in one of the
+        ways of WAYS: alone, as in a larger program anything that is given away anywhere opens the class."""
         r = self.r
         op, name = r.choice([("+", "add"), ("-", "sub"), ("*", "mul")])
         side = r.choice(["", "", "r"])
-        kinds = {"int": ["3", "0"], "float": ["2.5"], "str": ["'ab'"], "none": ["None"]}
+        kinds = {"int": ["3", "0"], "float": ["2.5"], "str": ["'ab'"], "none": ["None"], "list": ["[7]"]}
         seen, other = (r.choice(kinds[k]) for k in r.sample(list(kinds), 2))
         gives = r.choice(["o", "[self.x, o]", "(o,)", "o if self.x else self.x"])
-        out = ["# snakehead: dynamic", "import functools", "import itertools", "import operator", "", "", "class Own:", "    def __init__(self, x):", "        self.x = x", "",
-               "    def __repr__(self):", "        return 'Own'", "",
-               f"    def __{side}{name}__(self, o):", f"        return Own({gives})", "", "", "class Box:", "    def __init__(self, xs):", "        self.xs = xs", "", "",
-               "def gen(a, b):", "    yield a", "    yield b", "", ""]
-        xs = f"{other}, Own(1)" if side else f"Own(1), {other}"
-        held = r.choice([f"[{xs}]", f"({xs})", f"Box([{xs}]).xs", f"{{'k': [{xs}]}}['k']", f"[q for q in [{xs}]]", f"gen({xs})", f"iter([{xs}])", f"[[{xs}]][0]"])
-        call = r.choice([f"functools.reduce(operator.{name}, {held})", f"list(itertools.accumulate({held}, operator.{name}))[-1]",
-                         f"list(itertools.starmap(operator.{name}, [({xs})]))[0]", f"operator.{name}({xs})", f"[operator.{name}][0]({xs})"])
-        if ("reduce" in call or "accumulate" in call) and r.random() < 0.3:
-            out += [f"kept = {held}", *(["kept.append(4)"] if held.startswith("[Own") else [])]
-            call = call.replace(held, "kept", 1)
-        return "\n".join([*out, f"print(repr(({seen} {op} Own(1)).x))" if side else f"print(repr((Own(1) {op} {seen}).x))", "try:", f"    print(repr({call}.x))",
+        self.given = type(ast.literal_eval(other)).__name__
+        if r.random() < 0.5:   # (a value of which the solver knows nothing)
+            other = f"json.loads({json.dumps(json.dumps(ast.literal_eval(other)))})"
+        out = [SMALL.replace("NAME", f"__{side}{name}__").replace("GIVES", gives),
+               "xs = [Own(1)]", f"xs.{'insert(0, ' if side else 'append('}{other})", *(["a, b = xs"] if r.random() < 0.3 else [])]
+        way = r.choice(WAYS).replace("OP", f"operator.{name}")
+        return "\n".join([*out, f"print(repr(({seen} {op} Own(1)).x))" if side else f"print(repr((Own(1) {op} {seen}).x))", "try:", f"    print(repr({way}.x))",
                           "except TypeError as e:", "    print('TypeError')", ""])
 
     def program(self, cases: int) -> str:
@@ -446,13 +522,19 @@ def run(argv: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[
 
 def one(a: argparse.Namespace, seed: int, env: dict[str, str]) -> str:
     """What is wrong with the program of a seed: nothing, or its first line that differs."""
-    text = Maker(random.Random(seed)).program(a.cases)
+    maker = Maker(random.Random(seed))
+    text = maker.program(a.cases)
     with tempfile.TemporaryDirectory() as tmp:
         at = Path(tmp)
         (at / "p.py").write_text(text, encoding="utf-8")
         wanted = run([sys.executable, "p.py"], at)
         if wanted[0] != 0:
             return f"seed {seed}: CPython ends with {wanted[2].strip().splitlines()[-1]}"
+        if a.cases == 0 and not a.off:   # (the solver's set itself: a program this small may run right with one that is too narrow)
+            sets = run([str(a.snakehead), "check", "p.py"], at, {**env, "SNAKEHEAD_FLOW_SHOW": "1"})[1]
+            held = {x for line in sets.splitlines() if line.startswith("v p.py ") and "__ o\t" in line for x in line.split("\t")[1].split(",")}
+            if not held & {"*", maker.given}:
+                return f"seed {seed}: the operand may be {maker.given}, which is not in {sorted(held)}"
         if a.cc:
             got = run([str(a.snakehead), "run", "p.py"], at, env)
         else:
