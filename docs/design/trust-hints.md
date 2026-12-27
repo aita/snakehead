@@ -177,7 +177,7 @@ Not proposed:
 
 ## 7. Hints ignored: `--ignore-hints`
 
-**[Decided]** by the owner: an option that does not trust hints and infers everything. **[Proposed]**: its name, and that it is one of two questions that do not depend on each other:
+**[Decided]** by the owner: an option that does not trust hints and infers everything, and its name, `--ignore-hints`. **[Proposed]**: that it is one of two questions that do not depend on each other:
 
 | | no type is found: an error | no type is found: an `Any` |
 |---|---|---|
@@ -243,4 +243,4 @@ For a **written** `Any` a proof must leave what the program can see as it is: th
 
 1. When section 1's rule holds: always from 0.4, always from 0.5, or under `--trust-hints`. Always leaves the option without a use, and it is then dropped.
 2. The caps: four members for a variant, eight classes for a Protocol; guesses until step 3 has figures.
-3. The name `--ignore-hints`, and what it does with the types of dataclass fields and with fixed widths (section 7).
+3. What `--ignore-hints` does with the types of dataclass fields and with fixed widths (section 7).
