@@ -1107,15 +1107,33 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `SNAKEHEAD_INFER_RESTART=1` checks the whole program in every run (the mode before), and
   `tests/reuse_test.py` compares the two over `tests/infer` (with annotate and the record), the
   hint-stripped corpus and `tests/cases`, and generated programs.
-- **Cost** (`SNAKEHEAD_INFER_STATS=1` prints the runs and the instances reused). A
-  program with R records still takes about R runs; what a run no longer does is check the
-  instances before its divergence point again. Each run still declares the program again and
-  checks the path down to that point (`main`'s body, for one). On a generated program of 80
-  groups (3370 lines; 321 runs: a partial list field, a None field, a partial local and a
-  recursion per group) inference takes 0.74 s against 1.93 s with restarts and 0.08 s for the
-  annotated program checked with its hints fixed (40 groups: 0.17 s against 0.38 s; 20 groups:
-  0.06 s against 0.11 s). The hint-free versions of `tests/corpus/aobench.py` and
-  `tests/corpus/paths.py` take 1 or 2 runs, as long as their annotated originals.
+- **Records settled within a run**. A record that a run settles was read before, when it was not
+  known: by the function whose local it is, or by those that read the field. A run knows who read each
+  (`Implicit.readers`) and who called whom (`inst.callers`), so it does not start over: what read
+  it and is done, and what called that, is forgotten, and of the functions under way the outermost
+  that read it is checked again from its start (`Implicit.changed`, the exception `Again`); a field's
+  declared type is put right in place. What an abandoned check left behind stays in the checker's
+  state, so a run that settled anything so is followed by one that checks the whole program with the
+  records, and that run's instances are the result. The program is declared once a run, so its
+  declarations are done twice, not once a record. Still a run each: a field that gets the join of two types from two calls,
+  a record that a module's top reads, a guessed result that waits for another record, and one
+  settled after a statement elsewhere was left out for an error (starting over tells whether it is one). Modules whose names may be
+  `Any`s (`Anys`) go on past what they settle instead, as before.
+- **Cost** (`SNAKEHEAD_INFER_STATS=1` prints the runs, the instances reused and the records settled
+  within a run). `check` of the generated programs without hints of `bench/compile_time` (a Xeon at 2.1 GHz):
+
+  | lines | runs before | seconds before | runs | seconds |
+  |---:|---:|---:|---:|---:|
+  | 2,500 | 122 | 0.63 | 2 | 0.27 |
+  | 5,000 | 242 | 2.61 | 2 | 0.49 |
+  | 10,000 | 442 | 8.64 | 2 | 0.93 |
+  | 20,000 | given up at 500 | 26 | 2 | 2.1 |
+  | 50,000 | given up at 500 | 190 | 2 | 5.2 |
+
+  Where the time went before: at 10,000 lines four fifths of it in the runs, and of that two thirds
+  in declaring the program again (the classes' methods and their overrides) and one third in bodies. At
+  20,000 the runs came to their bound, and the program was loaded three times more as dynamic
+  code, with the solver's hints (`Flow.hints`, quadratic there).
 
 ## Structural types
 

@@ -11489,7 +11489,9 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
            | Some j when (match recorded with Some r -> not (equal_ty r j) | None -> true) ->
              Implicit.set_partial k (ty_name j);
              (* (with a dynamic module the run goes on, to settle others too) *)
-             if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled) else raise Implicit.Restart
+             if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled);
+             Implicit.settled_fields k j;
+             Implicit.changed k
            | Some _ -> ()
            | None -> error loc "cannot infer one type for parameter %s of %s: %s and %s; add a hint" p.pname name
                        (ty_name (Option.value recorded ~default:TNone)) (ty_name t))
@@ -11523,7 +11525,7 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
   Implicit.note_called fkey;
   if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
   match Hashtbl.find_opt Implicit.instances key with
-  | Some { done_ = true; ret = Some r; _ } -> r
+  | Some ({ done_ = true; ret = Some r; _ } as i) -> Implicit.note_caller i; r
   | Some _ -> (
     match Implicit.find_guess key with
     | Some text -> parse_ty ~at:loc menv text
@@ -11535,13 +11537,19 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
     | Some r -> r
     | None when not !Implicit.recording -> fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared ?no_vote tys
     | None ->
+      let rec attempt () =
       let fr = Implicit.push_frame () in
       let mark = reuse_mark () and order0 = !Implicit.order in
       let r = (try fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared ?no_vote tys
                with ex -> Implicit.pop_frame fr; raise ex) in
       Implicit.pop_frame fr;
       record_instance key fr ~mark ~order0 r;
-      r)
+      r in
+      (* (a record that its check read is settled: checked again with it) *)
+      let from = Implicit.start () in
+      let rec settled () = try attempt () with Implicit.Again i when i.key = key ->
+        Hashtbl.remove Implicit.instances key; Implicit.start_again from; settled () in
+      settled ())
 
 (* Whether a function's body has a `return x` or ends in a raise (what follows no path gives nothing) *)
 and calls_itself name (body : A.stmt list) =
@@ -11619,7 +11627,9 @@ and no_end : 'a. A.loc -> string -> 'a = fun loc name ->
 and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen ?declared ?(no_vote = fun () -> None) (tys : ty list) : ty =
     if endless fkey tys then no_end loc name;
     let i = { Implicit.key; fkey; args = List.map2 (fun p t -> (p.pname, t)) params tys; call_line = loc.A.line; binding = (if mixed_now () && declared = Some TAny then declared else None);
-              ret = None; done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2 } in
+              ret = None; done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2; before = !Implicit.left_out; callers = [] } in
+    Implicit.note_caller i;
+    if List.exists Implicit.mentions_placeholder tys then Implicit.passing := i :: !Implicit.passing;
     Hashtbl.replace Implicit.instances key i;
     Implicit.order := i :: !Implicit.order;
     let ps = List.map2 (fun p t -> { p with pty = t; pvar = new_var p.pname t; pdefault = None }) params tys in
@@ -11649,17 +11659,20 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     let result = match gen with
       | Some _ -> (match i.yields with Some y -> TIter y | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
       | None -> (match i.binding with Some t -> t | None -> TNone) in
+    (* (it is checked again with the guess, and so is what read it. One that names a type which waits for a record has that one's
+       number in this run, which only a run from the start gives again) *)
+    let guessed t =
+      Implicit.set_guess key (ty_name t);
+      if Implicit.mentions_placeholder t then raise Implicit.Restart else Implicit.changed ~stack:(i :: !Implicit.stack) key in
     if i.skipped then begin
       match i.binding with
-      | Some t when Implicit.find_guess key <> Some (ty_name t) ->
-        Implicit.set_guess key (ty_name t); raise Implicit.Restart
+      | Some t when Implicit.find_guess ~by:i key <> Some (ty_name t) -> guessed t
       | Some _ -> error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
-      | None when Implicit.find_guess key = None && Hashtbl.mem Implicit.parts key ->
-        Implicit.set_guess key (ty_name (Hashtbl.find Implicit.parts key)); raise Implicit.Restart
+      | None when Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key -> guessed (Hashtbl.find Implicit.parts key)
       | None -> error loc "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
     end;
-    (match Implicit.find_guess key with
-     | Some text when text <> ty_name result -> Implicit.set_guess key (ty_name result); raise Implicit.Restart
+    (match Implicit.find_guess ~by:i key with
+     | Some text when text <> ty_name result -> guessed result
      | _ -> ());
     i.ret <- Some result;
     i.done_ <- true;
@@ -11667,7 +11680,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     List.iteri (fun k t ->
         match (Hashtbl.find_opt Implicit.wanted (fkey, k), t) with
         | Some rk, (TList _ | TDict _ | TSet _) when not (Implicit.mem_partial rk) ->
-          Implicit.set_partial rk (ty_name t); raise Implicit.Restart
+          Implicit.set_partial rk (ty_name t); Implicit.changed ~use:false rk
         | _ -> ()) tys;
     result
 
@@ -11748,7 +11761,7 @@ and reuse_instance key : ty option =
       ( reuse_ty_exn e.e_ret,
         List.map (fun ((i : Implicit.inst), kept) ->
             ({ i with args = List.map (fun (n, t) -> (n, reuse_ty_exn t)) i.args; ret = Option.map reuse_ty_exn i.ret;
-                      binding = Option.map reuse_ty_exn i.ret; yields = None; partials = Hashtbl.create 1 }, kept)) e.e_insts,
+                      binding = Option.map reuse_ty_exn i.ret; yields = None; partials = Hashtbl.create 1; before = !Implicit.left_out; callers = [] }, kept)) e.e_insts,
         List.map (fun (c, (f : field)) -> (cls_now c, { f with fty = reuse_ty_exn f.fty; fopts = plain_fopts () })) e.e_fields,
         List.map cls_now e.e_done )
     with
@@ -11874,14 +11887,17 @@ and closure_instance ~home loc key (tys : ty list) (names : string list) (check 
   let ikey = key ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
   Implicit.note_called key;
   match Hashtbl.find_opt Implicit.instances ikey with
-  | Some { ret = Some r; _ } -> r
+  | Some ({ ret = Some r; _ } as i) -> Implicit.note_caller i; r
   | Some _ -> raise (Implicit.Pending ikey)
   | None ->
     if endless key tys then no_end loc (match Hashtbl.find_opt Implicit.fvalues key with Some v -> v.fv_name | None -> Implicit.short key);
     let names = List.filteri (fun k _ -> k < List.length tys) names in
+    let settled () =
     let i = { Implicit.key = ikey; fkey = key; args = List.combine names (List.filteri (fun k _ -> k < List.length names) tys);
               call_line = loc.A.line; binding = None; ret = None;
-              done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2 } in
+              done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2; before = !Implicit.left_out; callers = [] } in
+    Implicit.note_caller i;
+    Implicit.passing := i :: !Implicit.passing;
     Hashtbl.replace Implicit.instances ikey i;
     Implicit.order := i :: !Implicit.order;
     let saved = !Implicit.stack in
@@ -11896,7 +11912,10 @@ and closure_instance ~home loc key (tys : ty list) (names : string list) (check 
         raise ex) in
     restore ();
     i.ret <- Some r; i.done_ <- true;
-    r
+    r in
+    let from = Implicit.start () in
+    let rec attempt () = try settled () with Implicit.Again i when i.key = ikey -> Implicit.start_again from; attempt () in
+    attempt ()
 
 and place_key (loc : A.loc) = Printf.sprintf "%s:%d:%d" !cur_mod loc.line loc.col
 
@@ -12203,7 +12222,7 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
     | (Syntax.Diag.Error _ | Implicit.Unfilled _) as ex
       when !Implicit.unresolved > 0 && (match ex with Implicit.Unfilled _ -> not !Implicit.in_root | _ -> true) ->
       (* a partial type not settled yet may be why: left out until it is, and what it is in is checked again *)
-      Implicit.touch ();
+      Implicit.touch (); incr Implicit.left_out;
       if !Implicit.swallowed = None then
         Implicit.swallowed := (match ex with
             | Syntax.Diag.Error (l, msg) -> Some (l, msg, !Syntax.Diag.file)

@@ -1305,6 +1305,7 @@ let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
 (* ... the fields' of the whole program's loads, for an __init__ that a later one replays *)
 let hinted_sites : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
 let note_field md (f : field) = List.iter (fun t -> Hashtbl.replace t (md, f.floc, f.fname) ()) [ hinted_fields; hinted_sites ]
+let () = Implicit.map_ty := map_ty
 let note_replayed md (f : field) = if Hashtbl.mem hinted_sites (md, f.floc, f.fname) then note_field md f
 let hinted_var (v : var) = Hashtbl.mem hinted_vars v.vid
 let hinted_field (c : cls) (f : field) = match field_owner c f.fname with
@@ -1753,7 +1754,9 @@ and settle loc (target : ty) (t : ty) =
         let nested = match t with TList TAny | TDict (_, TAny) | TTupleOf TAny -> mixed_now () | _ -> false in
         let t = if kind = "none" then if nested then TAny else union_ty loc [ (loc, t); (loc, TNone) ] else t in
         Implicit.set_partial key (ty_name t);
-        if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled) else raise Implicit.Restart
+        if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled);
+        Implicit.settled_fields key t;
+        Implicit.changed key
       | _ -> ())
     | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b | TJob a, TJob b) -> go a b
     | TDict (a, b), TDict (c, d) -> go a c; go b d

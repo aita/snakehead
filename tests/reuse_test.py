@@ -4,7 +4,8 @@ decision 1).
 
 Each inference run normally reuses the instances of the run before that read no record it
 wrote (Implicit, "instances reused across runs"); SNAKEHEAD_INFER_RESTART=1 makes every run check
-the whole program again. Both modes run over:
+the whole program again. The normal mode also settles most records within a run, checking again only what
+read them (Implicit, "records settled within a run"), which the other does not. Both modes run over:
 
 - the programs of tests/infer: `snakehead check --show-inferred`, then `snakehead annotate` on a copy
   (the file it writes and the record, snakehead.hints), then `--show-inferred` again with that
@@ -36,26 +37,27 @@ from pathlib import Path
 sys.setrecursionlimit(20_000)  # ast.unparse and NodeTransformer recurse through long chains of operators
 
 ROOT = Path(__file__).resolve().parent.parent
-STATS = re.compile(r"^inference: \d+ runs, \d+ instances, (\d+) reused")
+STATS = re.compile(r"^inference: \d+ runs, \d+ instances, (\d+) reused(?:.*, (\d+) records settled within a run)?")
 
 
-def run(cmd: list[str], cwd: Path, restart: bool) -> tuple[str, int]:
-    """The command's output in one mode, without the statistics line; and the instances reused."""
+def run(cmd: list[str], cwd: Path, restart: bool) -> tuple[str, int, int]:
+    """The command's output in one mode, without the statistics line; the instances reused, and the records settled within a run."""
     env = dict(os.environ)
     env["SNAKEHEAD_INFER_STATS"] = "1"
     env.pop("SNAKEHEAD_INFER_RESTART", None)
     if restart:
         env["SNAKEHEAD_INFER_RESTART"] = "1"
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env)
-    reused = 0
+    reused = settled = 0
     err = []
     for ln in r.stderr.splitlines():
         m = STATS.match(ln)
         if m:
             reused += int(m.group(1))
+            settled += int(m.group(2) or 0)
         else:
             err.append(ln)
-    return f"exit {r.returncode}\n{r.stdout}" + "\n".join(err), reused
+    return f"exit {r.returncode}\n{r.stdout}" + "\n".join(err), reused, settled
 
 
 def strip_hints(src: str) -> str:
@@ -155,14 +157,16 @@ def main() -> int:
     total = 0
     inferred = 0
     reused = 0
+    settled = 0
 
     def same(what: str, cmd: list[str], cwd_a: Path, cwd_b: Path | None = None) -> bool:
-        nonlocal failed, total, inferred, reused
-        a, n = run(cmd, cwd_a, restart=False)
-        b, _ = run(cmd, cwd_b or cwd_a, restart=True)
+        nonlocal failed, total, inferred, reused, settled
+        a, n, k = run(cmd, cwd_a, restart=False)
+        b, _, _ = run(cmd, cwd_b or cwd_a, restart=True)
         with lock:
             total += 1
             reused += n
+            settled += k
             if a.startswith("exit 0"):
                 inferred += 1
             if a != b:
@@ -211,11 +215,11 @@ def main() -> int:
             q = t / f"generated{groups}.py"
             q.write_text(generated(groups), encoding="utf-8")
             same(f"generated, {groups} groups", [snakehead, "check", "--no-ast-compare", "--show-inferred", q.name], t)
-    if reused == 0:
-        print("FAIL no run reused an instance: the test compares nothing")
+    if reused == 0 or settled == 0:
+        print(f"FAIL {reused} instances reused, {settled} records settled within a run: one of the two is not compared")
         failed += 1
     print(f"{total - failed} of {total} programs infer the same with reuse and with restarts "
-          f"({inferred} inferred, the others stopped at the same error; {reused} instances reused)")
+          f"({inferred} inferred, the others stopped at the same error; {reused} instances reused, {settled} records settled within a run)")
     return 1 if failed else 0
 
 

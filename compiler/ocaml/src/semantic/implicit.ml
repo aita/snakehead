@@ -38,6 +38,41 @@ exception Unfilled of A.loc * string * string
 let postponed : (unit -> unit) list ref = ref []
 let in_root = ref false
 
+(* One instance of an implicit template: its function, its argument types (by parameter), its
+   result once checked. *)
+type inst = {
+  key : string;  (** function key | argument types *)
+  fkey : string;  (** the function: module.name, module.Class.name, or a nested one's place *)
+  args : (string * ty) list;
+  call_line : int;
+  mutable binding : ty option;  (** what its returns gave so far *)
+  mutable ret : ty option;  (** its result, once checked *)
+  mutable done_ : bool;
+  mutable skipped : bool;  (** a statement was left out (a pending call, an unresolved partial type) *)
+  mutable yields : ty option;  (** a generator's element type so far *)
+  partials : (string, ty) Hashtbl.t;  (** the hints its locals need: "line:col name" -> type *)
+  before : int;  (** [left_out] where its check started *)
+  mutable callers : inst list;  (** those whose check asked for it (below, "records settled within a run") *)
+}
+
+(* The statements left out so far in this run for an error that a record not known yet may be the cause of *)
+let left_out = ref 0
+
+(* A record changed that [target]'s check read, the outermost instance (or root) that did and is under way:
+   that one is checked again from its start, now, and the run goes on ("records settled within a run") *)
+exception Again of inst
+
+(* What a root's checks count as: an instance of no function *)
+let root_inst () = { key = ""; fkey = ""; args = []; call_line = 0; binding = None; ret = None; done_ = false; skipped = false; yields = None;
+                     partials = Hashtbl.create 1; before = !left_out; callers = [] }
+(* ... of the root checked now; and of what is no root (a module's top): it is never checked again within a run *)
+let no_root = root_inst ()
+let cur_root = ref no_root
+(* Whether records are settled within a run; how often that was done in this run, and in all *)
+let local = ref false
+let again = ref 0
+let again_total = ref 0
+
 (* With dynamic modules whose types are inferred, an error of one of them that no statement caught is noted
    (Anys), and the run goes on *)
 let noting f =
@@ -45,11 +80,17 @@ let noting f =
   | Syntax.Diag.Error (l, m) when Hashtbl.length Anys.trees > 0 && Anys.ours !Syntax.Diag.file -> Anys.fail !Syntax.Diag.file l m
   | Unfilled (l, m, file) when Hashtbl.length Anys.trees > 0 && Anys.ours file -> Anys.fail file l m
 
+let starting : (unit -> unit -> unit) ref = ref (fun () () -> ())   (* (start, and then start_again: below) *)
 (* A root checked, or put off. *)
 let root f =
   let was = !in_root in
   in_root := true;
-  Fun.protect ~finally:(fun () -> in_root := was) (fun () -> noting (fun () -> try f () with Unfilled _ -> postponed := f :: !postponed))
+  let root_was = !cur_root in
+  let mine = if !local then root_inst () else no_root in
+  cur_root := mine;
+  let from = !starting () in
+  let rec attempt () = try f () with Again t when t == mine -> from (); attempt () in
+  Fun.protect ~finally:(fun () -> in_root := was; cur_root := root_was) (fun () -> noting (fun () -> try attempt () with Unfilled _ -> postponed := f :: !postponed))
 
 (* How many classes of the program name a class of this name as a base, and whether each module's are declared:
    a method that says nothing of its result waits for those that do (Check.given_by_family) *)
@@ -82,21 +123,6 @@ let rec run_postponed ?(last = true) ~go_on () =
 (* In dynamic modules, the functions a call has to fill whose types: each by its key, with what makes its
    names Anys and checks it as one that anything calls (Check.check_bodies); in the modules' order *)
 let unseen : (string * (unit -> unit)) list ref = ref []
-
-(* One instance of an implicit template: its function, its argument types (by parameter), its
-   result once checked. *)
-type inst = {
-  key : string;  (** function key | argument types *)
-  fkey : string;  (** the function: module.name, module.Class.name, or a nested one's place *)
-  args : (string * ty) list;
-  call_line : int;
-  mutable binding : ty option;  (** what its returns gave so far *)
-  mutable ret : ty option;  (** its result, once checked *)
-  mutable done_ : bool;
-  mutable skipped : bool;  (** a statement was left out (a pending call, an unresolved partial type) *)
-  mutable yields : ty option;  (** a generator's element type so far *)
-  partials : (string, ty) Hashtbl.t;  (** the hints its locals need: "line:col name" -> type *)
-}
 
 (* -- records that live across runs ------------------------------------------------------- *)
 
@@ -223,12 +249,127 @@ let diverged = ref false
 let reused = ref 0
 let reused_total = ref 0
 
-let note_read k =
+(* -- records settled within a run ----------------------------------------------------------
+
+   A record that a run settles is one that something read before, when it was not known: the function whose
+   local it is, or those that read the field. Only they, and what called them and is done, may be other than they
+   would be with the record. So those that are done are forgotten (a call checks them again), and of those under way the
+   outermost is checked again from its start (Again; Check.template_instance): what comes before it
+   does not depend on the record. A program of N functions that settle a record each takes a few runs so, not N.
+   What cannot be placed so (a module's top read it, or a root that is done) starts the run over as before, and so does one
+   settled after a statement elsewhere was left out for an error (left_out): the next run stops at it if it is one.
+
+   What a check that was given up left behind (a class's flags, a field that it declared) stays, so such a run's
+   instances are not the result: a run that settled anything so is followed by one that checks the whole program with the
+   records, and settles what is left. The records are those that starting over at each gives, which
+   SNAKEHEAD_INFER_RESTART=1 still does (tests/reuse_test.py compares the two). *)
+
+(* Whose checks read a record: "p:" and "r:" as those of the runs, "u:" a field whose type waits for it *)
+let readers : (string, inst list) Hashtbl.t = Hashtbl.create 64
+
+(* How often each has changed in this run *)
+let changes : (string, int) Hashtbl.t = Hashtbl.create 64
+
+let here () = match !stack with i :: _ -> i | [] -> !cur_root
+
+let note_reader ?(by = here ()) k =
+  if !local then
+    match Hashtbl.find_opt readers k with
+    | Some (i :: _) when i == by -> ()
+    | found -> Hashtbl.replace readers k (by :: Option.value found ~default:[])
+
+let note_caller (i : inst) =
+  if !local then begin
+    let c = here () in
+    match i.callers with d :: _ when d == c -> () | l -> i.callers <- c :: l
+  end
+
+let note_read ?by k =
   if (not !diverged) && Hashtbl.mem prev_writes k then diverged := true;
+  note_reader ?by k;
   match !frames with f :: _ -> Hashtbl.replace f.reads k () | [] -> ()
 
+(* The record [key] ("local@...", without its kind of reading) has changed: raises Again, or Restart. [here]: the check that
+   goes on is concerned too (it uses what the record is of); [stack]: the instances under way *)
+let changed ?(use = true) ?stack:(under_way = !stack) key =
+  (* (one that changes on and on in a run: the bound is that of the runs) *)
+  let times = 1 + Option.value (Hashtbl.find_opt changes key) ~default:0 in
+  Hashtbl.replace changes key times;
+  if not !local || times > 8 then raise Restart;
+  let at = Hashtbl.create 8 in   (* (those found, by their keys) *)
+  let found i = List.memq i (Hashtbl.find_all at i.key) in
+  let under i = i == !cur_root && i != no_root || List.memq i under_way in
+  let rec reach i =
+    if not (found i) then begin
+      Hashtbl.add at i.key i;
+      if under i then ()
+      else if i.key = "" then raise Restart
+      else begin
+        (match Hashtbl.find_opt instances i.key with Some j when j == i -> Hashtbl.remove instances i.key | _ -> ());
+        i.done_ <- false;
+        List.iter reach i.callers
+      end
+    end in
+  let read p = List.iter reach (Option.value (Hashtbl.find_opt readers (p ^ key)) ~default:[]) in
+  (* (a field's record is read where the field is declared too, which its type is put right in: Check, settled_fields) *)
+  if not (String.starts_with ~prefix:"field@" key) then (read "p:"; read "r:");
+  read "u:";
+  if use then reach (match under_way with i :: _ -> i | [] -> !cur_root);
+  match (if found !cur_root then Some !cur_root else List.find_opt found (List.rev under_way)) with
+  | None -> raise Restart
+  (* (a statement left out before it: starting over tells whether that is an error with the record known, and stops there) *)
+  | Some i when i.before > 0 -> raise Restart
+  | Some i -> incr again; incr again_total; touch (); raise (Again i)
+
+(* The instances of function values, and those given one or a type that waits for a record (newest first) *)
+let passing : inst list ref = ref []
+
+(* An instance or root starts, and is checked again: the functions that it defines are others then, with the variables of
+   that check, so those of the check given up go, with what was checked with them. The function values are found by
+   their place, the first of a run (Check.function_value) *)
+let start () = (!functions, !passing, !left_out, !unresolved)
+let start_again (values, passed, left, waiting) =
+  left_out := left; unresolved := waiting;
+  let rec since old l = match l with x :: rest when l != old -> x :: since old rest | _ -> [] in
+  List.iter (fun (k, _) ->
+      let g = group k in
+      List.iter (fun k -> Hashtbl.remove fvalues k; while Hashtbl.mem group_calls k do Hashtbl.remove group_calls k done) [ k; g ]) (since values !functions);
+  functions := values;
+  List.iter (fun i -> match Hashtbl.find_opt instances i.key with
+      | Some j when j == i -> Hashtbl.remove instances i.key; i.done_ <- false
+      | _ -> ()) (since passed !passing);
+  passing := passed
+
+let () = starting := (fun () -> let from = start () in fun () -> start_again from)
+
+(* The fields declared with a type that waits for a record *)
+let waiting_fields : (cls * string) list ref = ref []
+let map_ty : ((ty -> ty) -> ty -> ty) ref = ref (fun _ t -> t)
+
+let waits_on (t : ty) =
+  let found = ref [] in
+  let rec go t = (match t with
+      | TVar n -> (match Hashtbl.find_opt placeholders n with Some (PPartial (k, _)) -> found := k :: !found | _ -> ())
+      | _ -> ()); ignore (!map_ty (fun u -> go u; u) t) in
+  go t; !found
+
+let field_read (f : field) = if !active && !waiting_fields <> [] then List.iter (fun k -> note_read ("u:" ^ k)) (waits_on f.fty)
+
+(* ... have it: [t] *)
+let settled_fields key (t : ty) =
+  let rec put u = match u with
+    | TVar n -> (match Hashtbl.find_opt placeholders n with Some (PPartial (k, _)) when k = key -> t | _ -> u)
+    | _ -> !map_ty put u in
+  waiting_fields := List.filter (fun ((c : cls), name) ->
+      match List.find_opt (fun f -> f.fname = name) c.fields with
+      | None -> false
+      | Some f ->
+        let now = put f.fty in
+        c.fields <- List.map (fun g -> if g == f then { f with fty = now } else g) c.fields;
+        waits_on now <> []) !waiting_fields
+
 (* The records, read and written through these so that the reads are tracked. *)
-let find_guess k = note_read ("r:" ^ k); Hashtbl.find_opt ret_guess k
+let find_guess ?by k = note_read ?by ("r:" ^ k); Hashtbl.find_opt ret_guess k
 let set_guess k v = Hashtbl.replace writes ("r:" ^ k) (); Hashtbl.replace ret_guess k v
 let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
 let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
@@ -261,7 +402,9 @@ let note_called k =
   Hashtbl.replace called k ();
   match !frames with f :: _ -> f.fcalled <- k :: f.fcalled | [] -> ()
 
-let note_field (c : cls) (f : field) = match !frames with fr :: _ -> fr.ffields <- (c, f) :: fr.ffields | [] -> ()
+let note_field (c : cls) (f : field) =
+  if !local && waits_on f.fty <> [] then waiting_fields := (generic_of c, f.fname) :: !waiting_fields;
+  match !frames with fr :: _ -> fr.ffields <- (c, f) :: fr.ffields | [] -> ()
 let note_done (c : cls) = match !frames with fr :: _ -> fr.fdone <- c :: fr.fdone | [] -> ()
 
 let push_frame () =
@@ -292,6 +435,9 @@ let reusable key =
 let replayed key (e : entry) ~(fields : (cls * field) list) ~(done_ : cls list) =
   incr reused; incr reused_total;
   Hashtbl.replace entries key e;
+  if !local then List.iter (fun ((i : inst), _) ->
+      Option.iter (fun j -> List.iter (fun k -> note_reader ~by:j k) e.e_reads) (Hashtbl.find_opt instances i.key)) e.e_insts;
+  Option.iter note_caller (Hashtbl.find_opt instances key);
   match !frames with
   | p :: _ ->
     List.iter (fun k -> Hashtbl.replace p.reads k ()) e.e_reads;
@@ -324,6 +470,7 @@ let reset_run () =
   unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
   Hashtbl.reset instances; Hashtbl.reset parts; Hashtbl.reset appended; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues; functions := []; Hashtbl.reset group_calls;
+  Hashtbl.reset readers; Hashtbl.reset changes; left_out := 0; passing := []; waiting_fields := []; again := 0; cur_root := no_root;
   Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
 
 (* A run starts: what the run before recorded is what this one may reuse. *)
@@ -334,14 +481,17 @@ let start_run ~reuse:r =
   Hashtbl.reset prev_writes; Hashtbl.iter (Hashtbl.replace prev_writes) writes; Hashtbl.reset writes;
   diverged := false; reused := 0; frames := [];
   reuse := r;
-  recording := reuse_enabled ()
+  recording := reuse_enabled ();
+  (* (in a dynamic module that has Anys a run goes on past what it settles: Settled) *)
+  local := reuse_enabled () && Hashtbl.length Anys.trees = 0;
+  Hir.field_read := if !local then Some field_read else None
 
 (* [keep]: but the records *)
 let reset_all ?(keep = false) () =
   reset_run ();
   if not keep then (Hashtbl.reset ret_guess; Hashtbl.reset partial_res; Hashtbl.reset grouped_with);
   Hashtbl.reset prev_entries; Hashtbl.reset entries; Hashtbl.reset prev_writes; Hashtbl.reset writes;
-  diverged := false; reused := 0; reused_total := 0; frames := []; reuse := false; recording := false
+  diverged := false; reused := 0; reused_total := 0; again_total := 0; frames := []; reuse := false; recording := false
 
 let fresh_var kind p =
   incr next;
