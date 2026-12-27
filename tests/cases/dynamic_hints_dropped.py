@@ -35,6 +35,17 @@ def gen(xs) -> Iterable[Optional[int]]:
         yield x or None
 
 
+def grouped(xs):
+    out: list[list[bytes]] = [[bytes([x])] for x in xs]
+    while len(out) > 2:
+        more = []
+        for ys in out[1:]:
+            more.append(ys + [xs[0]])
+        out = more
+    return out
+
+
+print(grouped([1, 2]), grouped([1, 2, 3, 4]))
 print(half(range(10)))
 r = Row("a", range(2), ["x", None])
 r.notes.append(1)

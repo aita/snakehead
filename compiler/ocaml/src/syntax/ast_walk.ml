@@ -200,8 +200,39 @@ let is_private n =
   k > 0 && n.[0] = '_' && not (k > 4 && String.sub n 0 2 = "__" && String.sub n (k - 2) 2 = "__")
 
 (* A string annotation ("Node"), parsed as the expression it holds. *)
+(* A type's text as an expression. The name of a class defined in a function, `f.<locals>.C` (Local_classes), is one name in it: read
+   under another that parses *)
+let expr_of_text s =
+  let kept = ref [] in
+  let local = "<locals>" in
+  let hidden s =
+    let n = String.length s in
+    let part c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '.' | '<' | '>' | '\x80' .. '\xff' -> true | _ -> false in
+    let out = Buffer.create n in
+    let rec go i =
+      if i < n then
+        if not (part s.[i]) then (Buffer.add_char out s.[i]; go (i + 1))
+        else begin
+          let j = ref i in
+          while !j < n && part s.[!j] do incr j done;
+          let word = String.sub s i (!j - i) in
+          if mentions_word "locals" word && String.contains word '<' then begin
+            let name = Printf.sprintf "_snk_local_%d" (List.length !kept) in
+            kept := (name, word) :: !kept;
+            Buffer.add_string out name
+          end else Buffer.add_string out word;
+          go !j
+        end in
+    go 0;
+    Buffer.contents out in
+  let rec find i = i + String.length local <= String.length s && (String.sub s i (String.length local) = local || find (i + 1)) in
+  let s' = if find 0 then hidden s else s in
+  let e = Parse.expr_of_string s' 0 (String.length s') 1 0 in
+  if !kept = [] then e
+  else replace_names (fun n l -> Option.map (fun w -> { A.desc = A.Name w; loc = l }) (List.assoc_opt n !kept)) e
+
 let parse_string_annotation (loc : A.loc) s =
-  try Parse.expr_of_string s 0 (String.length s) 1 0
+  try expr_of_text s
   with Diag.Error (_, msg) -> Diag.error loc "invalid annotation %S: %s" s msg
 
 (* -- definitions ------------------------------------------------------------------ *)

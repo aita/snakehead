@@ -3246,7 +3246,7 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
     if (v.p == nullptr)   // (before a bound is looked at)
         return throw_text<TypeError>("'NoneType' object is not subscriptable"), Word();
     // (what has no slices says so before its bounds are looked at)
-    if (any_kind(v) != A_OBJ || (v.p->type != &StrObject::gc_type && !is_bytes_w(v) && !is_list_object(v.p) && !is_tuple_w(v) && !is_namedtuple_w(v) && !is_range(v)))
+    if (any_kind(v) != A_OBJ || (v.p->type != &StrObject::gc_type && !is_bytes_w(v) && !is_array_w(v) && !is_list_object(v.p) && !is_tuple_w(v) && !is_namedtuple_w(v) && !is_range(v)))
         return snakehead::dyn::no_slice(to_any(v), snakehead::dyn::SliceUse::Get, takes_keys(v, "__getitem__")), Word();
     const Int step = slice_step(st);
     if (raised())

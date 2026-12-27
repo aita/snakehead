@@ -1,6 +1,7 @@
 """Classes defined in the functions of typed code."""
 
 from dataclasses import dataclass
+from functools import cache
 
 
 def total(xs: list[int]) -> int:
@@ -30,5 +31,16 @@ class Shelf:
         return [repr(b) for b in books] + [type(books[0]).__name__]
 
 
-print(total([1, 2, 3]))
+def squares(n: int) -> int:
+    class Square:
+        @cache
+        def of(self, x: int) -> int:
+            print("of", x)
+            return x * x
+
+    s = Square()
+    return s.of(n) + s.of(n)
+
+
+print(total([1, 2, 3]), squares(3))
 print(Shelf().sizes(["a", "bc"]))

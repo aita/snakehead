@@ -92,8 +92,8 @@ let module_ (m : A.module_) : A.module_ =
                               [ raise_ "TypeError" [ e (A.BinOp (e (A.BinOp (text "globals()['", A.Add, name "name")), A.Add, text "'] is not supported by Snakehead yet")) ] ], [])) in
       let missing = st (A.If (name "has_other", [ st (A.Return (Some (name "other"))) ], [])) in
       let guarded = st (A.Try (tests @ [ refused ], [ { A.htype = Some (name "NameError"); hname = None; hbody = [ st A.Pass ]; hloc = loc () } ], [], [])) in
-      let arg name = { A.name; annotation = None; aloc = loc () } in
-      let f = { A.fname = reader; type_params = []; decorators = []; returns = None; is_async = false;
+      let arg n = { A.name = n; annotation = Some (name "Any"); aloc = loc () } in
+      let f = { A.fname = reader; type_params = []; decorators = []; returns = Some (name "Any"); is_async = false;
                 fargs = { A.posonlyargs = []; args = List.map arg given; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None;
                           defaults = [ e (A.Constant A.None_); e (A.Constant (A.Bool false)); e (A.Constant (A.Bool false)) ] };
                 body = [ guarded; missing; raise_ "KeyError" [ name "name" ] ] } in

@@ -6,5 +6,5 @@ def width(xs: range) -> int:
     return len(xs)
 
 
-def label(n: int) -> int:
+def label(n: int):
     return f"<{n}>"

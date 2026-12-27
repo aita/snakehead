@@ -1651,6 +1651,9 @@ let rec deep_copied (t : ty) =
      | TUnion _ -> dyn_reads_as t
      | _ -> false
 
+(* how that error begins (Dropped_hints.unreadable) *)
+let any_unread = "an Any value of dynamic code"
+
 (* An Any where a type is expected, and the test that narrows it (Unchecked too) *)
 let any_place_text target = Printf.sprintf "an Any value where %s is expected" (ty_name target)
 let any_test target =
@@ -1666,7 +1669,7 @@ let dyn_to loc ~target (e : expr) =
   if dyn_reads_as target then Builtin_facts.call (DynTo (target, LKeep)) target loc [ e ]
   else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
     error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)
-  else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
+  else error loc "%s where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" any_unread (ty_name target)
 
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
    or a constant of one of them. *)

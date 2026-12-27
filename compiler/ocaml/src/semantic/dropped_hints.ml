@@ -2,7 +2,8 @@
 (* The hints of dynamic code that count as none (docs/no-hints.md, "Hints that say nothing").
 
    CPython reads no hint as a program runs. In a module that did not pass as an ordinary one, a hint whose type cannot be made
-   (`n: range`, an Iterable as a field) is dropped, the whole hint of that one name, which is as one without.
+   (`n: range`, an Iterable as a field) is dropped, the whole hint of that one name, which is as one without; and so is one of a type as which no
+   Any can be read, where an Any is given (`words: list[list[bytes]] = found`).
    A hint whose type can be made keeps its meaning, and one that the program contradicts is an error. In a class body the field stays, of any value, and so do ClassVar,
    InitVar and Final around the type. Each one dropped is told of by `--show-inferred` (Anys_report).
 
@@ -94,6 +95,30 @@ let unmade (file, (l : A.loc), msg, _) =
     (match List.find_opt (fun (h, _) -> holds l h) (hints m) with
      | Some (h, what) -> drop path h what msg
      | None -> false)
+
+(* An Any where a value of the hint's type is expected, of a type that no Any is read as (a list of lists: a copy of it would be another
+   list): the hint of the name it is assigned to, or of the function that returns it. *)
+let unreadable (file, (l : A.loc), msg, _) =
+  match tree file with
+  | Some (path, m) when String.starts_with ~prefix:Types.any_unread msg ->
+    let l = A.written_there l in
+    (* (at the value, or at the statement) *)
+    let there (s : A.loc) (v : A.expr) = Anys.at v.loc = Anys.at l || Anys.at s = Anys.at l in
+    (match Anys.find path None [] m.body l with
+     | Some ({ s = A.Return (Some v); sloc }, fn :: _) when there sloc v ->
+       (match fn.f.returns with Some h -> drop path h (Printf.sprintf "the result of %s()" fn.f.fname) msg | None -> false)
+     | Some ({ s = A.AnnAssign ({ desc = A.Name n; _ }, h, Some v, _); sloc }, _) when there sloc v -> drop path h n msg
+     | Some ({ s = A.Assign ([ { desc = A.Name n; _ } ], v); sloc }, fns) when there sloc v ->
+       let body, args = match fns with
+         | fn :: _ -> let a = fn.f.fargs in (fn.f.body, a.posonlyargs @ a.args @ a.kwonlyargs)
+         | [] -> (m.body, []) in
+       let rec declared (s : A.stmt) = match s.s with
+         | A.AnnAssign ({ desc = A.Name x; _ }, h, _, _) when x = n -> [ h ]
+         | _ -> List.concat_map (List.concat_map declared) (W.blocks s) in
+       List.exists (fun h -> drop path h n msg)
+         (List.filter_map (fun (x : A.arg) -> if x.name = n then x.annotation else None) args @ List.concat_map declared body)
+     | _ -> false)
+  | _ -> false
 
 (* The lines of `--show-inferred` *)
 let lines ~file path =

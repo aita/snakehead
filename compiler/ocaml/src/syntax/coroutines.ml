@@ -14,7 +14,7 @@
 module A = Ast
 module W = Ast_walk
 
-let made = "_dyn_coroutine" and awaited = "_dyn_awaited"
+let made = "_dyn_coroutine" and awaited = "_dyn_awaited" and generator = "Generator"
 
 let rec is_async (s : A.stmt) = match s.s with
   | A.FunctionDef f -> f.is_async || List.exists is_async f.body
@@ -62,8 +62,8 @@ and stmt ~path ~cls (s : A.stmt) : A.stmt list =
       (* (a generator, with an await or without one) *)
       let begin_ = { A.s = A.If (e (A.Constant (A.Bool false)), [ { A.s = A.Expr (e (A.Yield None)); sloc = s.sloc } ], []); sloc = s.sloc } in
       let plain = { A.posonlyargs = []; args = all; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
-      [ { s with s = A.FunctionDef { f with fname = hidden; fargs = plain; decorators = own; returns = None; is_async = false; body = begin_ :: rest } };
-        { s with s = A.FunctionDef { f with returns = None; is_async = false;
+      [ { s with s = A.FunctionDef { f with fname = hidden; fargs = plain; decorators = own; returns = Some (e (A.Subscript (name generator, e (A.Tuple [ name "Any"; name "Any"; name "Any" ])))); is_async = false; body = begin_ :: rest } };
+        { s with s = A.FunctionDef { f with returns = Some (name "Any"); is_async = false;
                                             body = doc @ [ { A.s = A.Return (Some (e (A.Call (name made, [ call; e (A.Constant (A.Str (path ^ f.fname))) ], [])))); sloc = s.sloc } ] } } ]
     end
   | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = block ~path:(path ^ c.cname ^ ".") ~cls:(Some c.cname) c.cbody } } ]
@@ -82,5 +82,9 @@ let module_ (m : A.module_) : A.module_ =
     let rec put = function
       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ } | A.ImportFrom (Some "__future__", _, _); _ } as s) :: rest -> s :: put rest
       | rest -> import :: rest in
-    { A.body = put body }
+    let imported = List.exists (fun (s : A.stmt) -> List.mem generator (W.import_names s)) m.body in
+    let abc = if imported then [] else [ { A.s = A.ImportFrom (Some "collections.abc", [ { (alias generator generator) with asname = None } ], 0); sloc = loc } ] in
+    { A.body = (match put body with
+          | b when abc = [] -> b
+          | b -> List.concat_map (fun s -> if s == import then abc @ [ s ] else [ s ]) b) }
   end

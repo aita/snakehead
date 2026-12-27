@@ -11395,7 +11395,7 @@ and module_menv fs m = match Hashtbl.find_opt pctx.module_globals m with Some g 
 (* A type of the inference's records read back; one that names a class [menv]'s module does not
    import is an error at [at], the place that needs the type *)
 and parse_ty ~at menv text =
-  let read menv = ann_ty menv (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0) in
+  let read menv = ann_ty menv (Syntax.Ast_walk.expr_of_text text) in
   try
     try read menv
     with Syntax.Diag.Error (l, _) when l.line = 1 && types_looked_for () ->
@@ -14867,7 +14867,7 @@ and nested_def fs loc (f : A.funcdef) =
               match (x.annotation, List.nth_opt tys k) with
               | None, Some t ->
                 let text = ty_name t in
-                { x with annotation = Some (try Syntax.Parse.expr_of_string text 0 (String.length text) 1 0 with _ -> A.mk (A.Name text) loc) }
+                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text text with _ -> A.mk (A.Name text) loc) }
               | _ -> x) f.fargs.args in
           let f' = { f with fname = f.fname ^ "'" ^ string_of_int !count; fargs = { f.fargs with args };
                             returns = (match f.returns with Some r -> Some r | None -> Some (A.mk (A.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in

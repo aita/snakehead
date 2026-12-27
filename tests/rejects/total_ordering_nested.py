@@ -1,4 +1,4 @@
-# error: 6:6: functools.total_ordering is supported only as a decorator of a class at the module's top
+# error: 6:6: functools.total_ordering of f.<locals>.A, which has no __eq__, is not supported yet
 import functools
 
 

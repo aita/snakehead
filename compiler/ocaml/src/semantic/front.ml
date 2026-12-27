@@ -3240,7 +3240,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   let drop_hint ((file, (l : A.loc), m, _) as f) =
-    let any = Dropped_hints.unmade f in
+    let any = Dropped_hints.unmade f || Dropped_hints.unreadable f in
     if any && !Dynamic.why then prerr_endline (Printf.sprintf "%d %s:%d:%d: a hint dropped, for: %s" !runs file l.line (l.col + 1) m);
     any in
   (* whether the statement of a failure, or its message, speaks of an attribute `.f` *)

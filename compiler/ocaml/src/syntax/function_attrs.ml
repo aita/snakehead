@@ -120,14 +120,14 @@ let module_ (m : A.module_) : A.module_ =
             let loc () = incr k; { at with A.line = 0; end_line = 0; col = !k } in
             let e desc = A.mk desc (loc ()) and st s = { A.s; sloc = loc () } in
             let name n = e (A.Name n) in
-            let arg name = { A.name; annotation = None; aloc = loc () } in
+            let arg n = { A.name = n; annotation = Some (name "Any"); aloc = loc () } in
             let no = e (A.Constant (A.Bool false)) and no' = e (A.Constant (A.Bool false)) in
             let message = Printf.sprintf "'function' object has no attribute '%s'" n in
             let there = [ st (A.Assign ([ name "found" ], name (variable f n))); st (A.If (name "there", [ st (A.Return (Some (e (A.Constant (A.Bool true))))) ], [])); st (A.Return (Some (name "found"))) ] in
             let absent = [ st (A.If (name "has_other", [ st (A.Return (Some (name "other"))) ], []));
                            st (A.Raise (Some (e (A.Call (name "AttributeError", [ e (A.Constant (A.Str message)) ], []))), Some (e (A.Constant A.None_)))) ] in
             Some { A.s = A.FunctionDef {
-                A.fname = reader f n; type_params = []; decorators = []; returns = None; is_async = false;
+                A.fname = reader f n; type_params = []; decorators = []; returns = Some (name "Any"); is_async = false;
                 fargs = { A.posonlyargs = []; args = List.map arg [ "other"; "has_other"; "there" ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None;
                           defaults = [ e (A.Constant A.None_); no; no' ] };
                 body = [ st (A.Try (there, [ { A.htype = Some (name "NameError"); hname = None; hbody = absent; hloc = loc () } ], [], [])) ] }; sloc = loc () })
