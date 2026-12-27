@@ -56,6 +56,9 @@ has the figures).
 `bench/awfy/`, `bench/pyperformance/` and `bench/duum/` measure whole programs without hints against PyPy: "Code without hints, against
 PyPy" below.
 
+`bench/compile_time/` times the compilers of Snakehead, Go and Rust on one program of a chosen size: "Compile time,
+against Go and Rust" below.
+
 `bench/shadow_stack/` measures something else: the cost of a shadow stack in generated code
 (docs/memory.md, "A shadow stack, measured"), each program built with and without frames
 (`measure.py`), and Snakehead 0.2 against 0.1 on the same programs (`versus.py`).
@@ -198,6 +201,40 @@ The most memory a process of five iterations holds, MB:
 | Towers | 4.5 | 5.2 | 4.6 | 11.0 | 189.9 | 12.1 | 44.2 | 3.8 |
 | Mandelbrot | 4.2 | 4.8 | 4.1 | 11.0 | 189.5 | 12.1 | 44.1 | 3.7 |
 | NBody | 4.4 | 6.0 | 4.1 | 11.1 | 190.0 | 12.5 | 44.7 | 3.7 |
+
+## Compile time, against Go and Rust
+
+```
+python bench/compile_time/measure.py    # --sizes, --only, --limit, --tree DIR, --json FILE
+```
+
+`generate.py` writes one program of a chosen size in Python with and without hints, in Go and in Rust: modules of 750 lines
+with classes, a method that is overridden, lists, dicts, and calls into earlier modules. Lines are those of the Python;
+Go's text has a third more, Rust's a half more. `edit` is the build again after one line has changed. Go's `check` is `go vet`,
+Rust's `cargo check`.
+
+0.4 at 81f040db1, 2026-12-27; a Xeon at 2.1 GHz with 4 CPUs, clang 18, Go 1.27.5, Rust 1.97.0. Seconds of the clock, one
+run each, so a tenth or two is noise; the memory is that of the largest process.
+
+| | lines | check | image for the VM | build | build, edit | release | release, edit | MB, build |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Snakehead, hints | 1,000 | 0.15 | 0.07 | 2.37 | 2.75 | 8.18 | 8.38 | 205 |
+| Snakehead, hints | 10,000 | 0.78 | 0.36 | 8.20 | 4.87 | 25.2 | 9.74 | 205 |
+| Snakehead, hints | 50,000 | 3.89 | 2.60 | 39.9 | 9.58 | 127.4 | 17.1 | 438 |
+| Snakehead, hints | 100,000 | 7.44 | 6.20 | 77.9 | 20.4 | 275.9 | 26.4 | 856 |
+| Snakehead, no hints | 1,000 | 0.18 | 0.11 | 2.43 | 2.58 | 8.28 | 8.58 | 205 |
+| Snakehead, no hints | 5,000 | 2.68 | 2.61 | 11.8 | 7.23 | 33.3 | 19.4 | 342 |
+| Snakehead, no hints | 10,000 | 8.86 | 7.86 | 29.7 | 15.3 | 86.3 | 47.0 | 456 |
+| Go | 1,000 | 0.16 |  | 0.29 | 0.29 |  |  | 63 |
+| Go | 10,000 | 0.82 |  | 0.99 | 0.45 |  |  | 69 |
+| Go | 50,000 | 3.99 |  | 4.05 | 0.76 |  |  | 109 |
+| Go | 100,000 | 8.15 |  | 8.83 | 1.00 |  |  | 156 |
+| Rust | 1,000 | 0.22 |  | 0.51 | 0.26 | 0.96 | 0.95 | 145 |
+| Rust | 10,000 | 1.08 |  | 1.98 | 0.43 | 3.42 | 3.24 | 249 |
+| Rust | 50,000 | 5.45 |  | 9.76 | 1.65 | 15.8 | 15.4 | 773 |
+| Rust | 100,000 | 10.8 |  | 24.4 | 3.75 | 41.5 | 39.2 | 1396 |
+
+Without hints `check` alone takes 45 s at 20,000 lines and 237 s at 50,000.
 
 ## Results (one run of the script)
 
