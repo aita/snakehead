@@ -1084,18 +1084,20 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
     (* Each run checks the program, reusing (when [reuse]) the instances of the run before that
        read no record it wrote (Implicit, "instances reused across runs"). A run that reused
        any and ends, or stops at an error, is run again reusing none: the result, and the
-       error, are those of a run that checked everything. *)
+       error, are those of a run that checked everything. So is one that settled records on its way
+       (Implicit, "records settled within a run"). *)
     let rec loop n reuse =
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
-      let again () = !Implicit.reused > 0 && not !Anys.trial in
+      let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
+      let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
       | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) reuse
       | () ->
         Implicit.active := false;
-        if again () then loop n false
+        if again () then (settled n; loop (n + 1) false)
         else (
           match !Implicit.swallowed with
           | Some _ when Implicit.assume_appended () -> loop (n + 1) reuse
@@ -1107,21 +1109,27 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
           | None -> ())
       | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
-        if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle");
-        loop (n + 1) reuse
+        settled n;
+        loop (n + 1) (if !Implicit.local then Implicit.reuse_enabled () else reuse)
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       (* (no function of that name was under way: what checked it stopped before its end) *)
       | exception Implicit.Pending k when not (again ()) ->
         Implicit.active := false;
         let name = match String.index_opt k '(' with Some i -> String.sub k 0 i | None -> k in
         raise (Syntax.Diag.Error (A.no_loc, "cannot infer the result of " ^ Implicit.short name ^ ": add a hint"))
-      | exception ((Class_consts.Load_again | Anys.Widened) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
-      | exception e -> Implicit.active := false; if again () then loop n false else raise e in
-    loop 0 (Implicit.reuse_enabled ());
+      | exception ((Class_consts.Load_again | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
+      | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
+    Implicit.starts_over := false;
+    (try loop 0 (Implicit.reuse_enabled ())
+     with Implicit.Endless ->
+       Implicit.active := false;
+       Implicit.starts_over := true;
+       Implicit.reset_all ~keep:!Anys.trial ();
+       loop 0 (Implicit.reuse_enabled ()));
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)
     if Sys.getenv_opt "SNAKEHEAD_INFER_STATS" <> None then
-      prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU" !runs (List.length !Implicit.order)
-                       !Implicit.reused_total (Sys.time () -. t0));
+      prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU, %d records settled within a run" !runs (List.length !Implicit.order)
+                       !Implicit.reused_total (Sys.time () -. t0) !Implicit.again_total);
     (* the functions of a group give the join of their results *)
     if Hashtbl.length Implicit.grouped_with > 0 then begin
       let of_group = List.filter (fun (i : Implicit.inst) -> i.done_ && (Hashtbl.mem Implicit.grouped_with i.fkey || Implicit.group i.fkey <> i.fkey

@@ -1202,7 +1202,12 @@ let rec field_and_owner c name =
   match List.find_opt (fun f -> f.fname = name) c.fields with
   | Some f -> Some (c, f)
   | None -> ( match c.base with Some b -> field_and_owner b name | None -> None)
-let find_field c name = Option.map snd (member_of fst field_and_owner c name)
+(* (what an inference run does with each field that is read: Implicit) *)
+let field_read : (field -> unit) option ref = ref None
+let find_field c name =
+  let f = Option.map snd (member_of fst field_and_owner c name) in
+  (match !field_read, f with Some note, Some f -> note f | _ -> ());
+  f
 
 (* Whether the member that [c] has by the name [n] is a standard module's own *)
 let has_ours c n =
