@@ -90,7 +90,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Separate compilation by package: what is kept, what later code can undo, dev and release | proposed, for 0.5 | [docs/design/separate-compilation.md](docs/design/separate-compilation.md) |
-| `--trust-hints`: written hints as declarations; and unhinted code compiled faster | proposed, for 0.5 | [docs/design/trust-hints.md](docs/design/trust-hints.md) |
+| Hints: what they bind, an option that ignores them, and unhinted code compiled faster | proposed, for 0.5 | [docs/design/trust-hints.md](docs/design/trust-hints.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | built | [docs/design/displays.md](docs/design/displays.md) |

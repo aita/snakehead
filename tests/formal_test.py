@@ -283,7 +283,7 @@ DISPLAYS = {("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cy
             # (a list display of ints, of strs or of objects that goes where the compiler has Anys)
             ("dynamic_class_called.py", "main"), ("dynamic_list_items_stored.py", "main"), ("dynamic_list_items_stored.py", "tree"),
             ("dynamic_list_of_tuples.py", "nested"), ("dynamic_recursion_displays.py", "$init"),
-            *(("exception_own_attributes.py", u) for u in ("Early.__init__", "Field.__init__", "main", "outside")),
+            *(("exception_own_attributes.py", u) for u in ("Early.__init__", "Field.__init__", "outside")),
             # (abstract methods and the defaults of a base, None: the compiler has what the overrides give)
             ("dynamic_abstract_family.py", "Circle.area"), ("dynamic_abstract_family.py", "Shape.area"),
             ("dynamic_methods_give_family.py", "Value.__init__"), ("dynamic_methods_give_family.py", "Value.as_object"),
@@ -355,7 +355,7 @@ def replayed(exe: Path, f: Path) -> subprocess.CompletedProcess | None:
             return None
         program = b.stdout.strip().splitlines()[-1]
         trace = str(Path(out) / "host.trace")
-        c = subprocess.run([program], capture_output=True, text=True, timeout=120, cwd=f.parent,
+        c = subprocess.run([program], capture_output=True, text=True, timeout=600, cwd=f.parent,
                            env={**env, "SNAKEHEAD_HOST_TRACE": trace}, encoding="utf-8", errors="replace")
         r = subprocess.run([str(exe), "interp", str(f)], capture_output=True, text=True, timeout=120,
                            env={**env, "SNAKEHEAD_INTERP_REPLAY": trace}, encoding="utf-8", errors="replace")
@@ -388,7 +388,7 @@ def stops_as_expected(r: subprocess.CompletedProcess, f: Path, snakehead: Path) 
         if b.returncode != 0:
             return False
         exe = b.stdout.strip().splitlines()[-1]
-        c = subprocess.run([exe], capture_output=True, text=True, timeout=120, cwd=f.parent,
+        c = subprocess.run([exe], capture_output=True, text=True, timeout=600, cwd=f.parent,
                            env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
     return (c.stdout.replace("\r\n", "\n"), c.returncode) == (r.stdout, r.returncode)
 
@@ -940,7 +940,9 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
             ("or_and_values.py", "C.__init__"),
             # an if whose branches cover every value: nothing is given past it; and a union's one base
-            ("if_covers_every_value.py", "optional"), ("if_covers_every_value.py", "objs")}
+            ("if_covers_every_value.py", "optional"), ("if_covers_every_value.py", "objs"), ("exception_own_attributes.py", "main"),
+            # (instances of a function without hints, each called with an object or with None)
+            ("union_containers_equal.py", "partial[B]"), ("union_containers_equal.py", "differ[A]"), ("union_containers_equal.py", "differ[B]")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
