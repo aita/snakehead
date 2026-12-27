@@ -74,21 +74,26 @@ Where the solver stops following, it must take everything as possible:
 | a class that has left, or an object of it and the program calls what may be anything | its `__init__` may be called with anything |
 | a container that has left | its items hold anything |
 | `x.name`, `x.name(...)`, `x.name = v` of an `x` that may be anything | every field and class attribute of that name leaves, every method of that name may be called with anything, `v` is in every field of the name |
-| the methods that the runtime calls of itself (`__eq__`, `__iter__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
+| the methods that the runtime calls of itself (`__eq__`, `__getitem__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
+| an operator's own method (`__add__`, `__radd__`, `__iadd__` ...) | it gets what the operand is, at each operator that meets an object of its class. Where an operand may be anything, every method of the operator's name may be called with anything; so may those of an object that has left |
+| `__iter__` and `__next__` | they run; what they give goes to what iterates the object, and leaves where the object has left or anything is iterated |
+| an object that is in a place that holds anything, and goes no further than the program's own code | what that code does by a name is done to it (the row on `x.name`). It has left once anything at all is given to code that is not followed |
+| an object that has left, in a program with standard modules | those modules may call the methods and read the attributes that their code names (not of `self`, of a module, or of a parameter whose hint is a built-in type or a class of theirs), and store what they store into such a parameter |
 | a special method given as a value in a class body (`__eq__ = same`) | the value leaves |
 | a class with a decorator (but `final`), a metaclass, a base that is no class of the program (but `object`, the built-in exceptions and `Enum`), `__new__`, `__getattr__`, `__slots__`, a descriptor's methods | **not followed**: making an object gives anything, every method of it and of the classes above it may be called with anything |
 | a standard module | not followed: its classes are such classes, its functions give what their hints say where that is a built-in type, else anything, and what they are given leaves |
-| a generator, a coroutine | its result is anything, what it yields and returns leaves |
+| a coroutine | its result is anything, what it returns leaves |
+| a generator | what `yield` gives inside it (what `send` was given) is anything, what it returns leaves. An iterator that has left gives its items away; nothing can be put into it |
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
-| a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). Any other: anything |
+| a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
 | the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
+| `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, or calls an action itself |
 
 An Enum's members are objects of its class; what `Enum` itself gives them (`name`, `value`) is anything. An
 operation on None that CPython refuses (`None.x`, `None[i]`, `None + 1`) gives nothing: the other members of the set
 decide.
 
-Not followed yet, so open by these rules: the arguments of an operator's special method (its result is followed),
-comparisons of objects, `with`, the object an `except` clause names, `match`, `*args` and `**kwargs`, a call with
+Not followed yet, so open by these rules: the arguments of a comparison's method (its result is followed), `with`, `match`, `*args` and `**kwargs`, a call with
 `*` or `**`, a method of a built-in type taken as a value. Section 8 has the order in which they get rules of
 their own.
 
@@ -192,7 +197,11 @@ static and class methods; class attributes read through objects and classes; clo
 conditional expressions, `and`/`or`; arithmetic of built-in types; list, set, dict and tuple displays;
 comprehensions; indexing and slicing; `for` over lists, sets, dicts, tuples, strs and ranges; the methods of lists,
 dicts, sets and strs; `len`, `min`, `max`, `sum`, `sorted`, `list`, `set`, `enumerate`, `zip`, `map`, `filter`,
-`iter`, `next`, `reversed`, `type`, `getattr` and `setattr` of a constant name, and those built-ins whose result is
+`iter`, `next`, `reversed`, `type`, generators with `yield` and `yield from`, iteration by `__iter__` and `__next__` or by `__getitem__`;
+operators and comparisons of objects by their methods, where `NotImplemented` hands on to the other operand's; the methods of
+`bytes` and `bytearray`; `copy.copy` and `copy.deepcopy`, which give what they are given where no class of the program says how it is copied;
+the object that an `except` clause names (one of the program's classes below the ones it lists, and `!E` for a built-in
+exception E, which stands for those below it); `getattr` and `setattr` of a constant name, and those built-ins whose result is
 one type; `del` of an attribute.
 
 **Tests** (`Flow.cond`). A read of a local under a test holds what the test lets through: `x is None` and
@@ -379,25 +388,18 @@ hinted one, "an Any value where only T was seen", and the hints go in waves, one
    could convert it there, with the test that such a conversion has, in place of refusing the hint. This is a rule of the
    checker and not of the solver; in both Richards nearly every wave is this error, the other programs were not counted. Its gain is not
    measured.
-2. Programs that the solver leaves alone: 31 of the 207 cases, and every program that imports `argparse` or `copy`, whose own
-   code names attributes by computed names. Such a module could be open by itself and the rest solved. Also those
-   whose first load ends in an error before the solver's turn (duum). Solving in a later load was tried: duum had 542
+2. Programs that the solver leaves alone: those that compute a name themselves, 23 of 245 cases. A program that imports
+   `argparse`, `copy`, `dataclasses`, `tempfile` or `configparser` was among them, as the module's own code computes names. That code
+   was read: `argparse` does it for the namespace, which is its own object unless the program gives it one, `copy` for
+   what it copies, `dataclasses` for objects of decorated classes, which are not followed anyway, and the last two only have parameters
+   called `dir` and `vars` (`Flow.own_names`). Also those whose first load ends in an error before the solver's turn (duum). Solving in a later load was tried: duum had 542
    names an `Any` in place of 478 with one round, and 22 names typed for half as much time again with eight.
 3. Two to four types in one set (112 names of are-we-fast-yet, 197 of the tests' shapes and pyperformance, 237 of the
    cases): section 8, item 3.
-4. What the solver does not follow. Open sets by where they begin, in the 207 cases (1,635 of 6,123 sets):
-
-   | begins at | names | programs | what it takes |
-   |---|---|---|---|
-   | a value given to code that is not followed, and what that code may then call | about 1,090 | 124 | the library's functions that call back, `with`, decorators; a rule each |
-   | more than 16 types | 167 | 7 | nothing: such a name is an `Any` |
-   | generators and `yield` | 131 | 25 | a place for what a generator gives, as a list's items |
-   | functions of standard modules without a hint that is followed | 83 | 16 | reading `list[T]`, `dict[K, V]` and the like in written hints |
-   | built-in exceptions and their names as values | about 100 | up to 50 | exceptions as classes of the solver's |
-   | `bytearray` | 35 | 11 | a kind of its own, as `bytes` |
-   | special methods of operators and comparisons | 17 | 9 | a call by the class of the left operand, then of the right |
-
-   In are-we-fast-yet nothing of this list has a name hanging on it but `sys.argv`.
+4. What the solver does not follow: a value given to code that is not followed, and what that code may then call (about 1,090 names
+   in 124 of 207 cases when it was counted): the library's functions that call back, `with`, decorators, a rule each. Generators and
+   `yield` (131 names in 25 programs), written hints of containers (83 in 16), built-in exceptions (about 100), `bytearray` (35 in 11)
+   and the methods of operators and comparisons (17 in 9) are followed since: section 11.
 
 **What could go, and when.** Nothing before item 1: `Anys` is what makes a program pass that the checker refuses, and
 the turned order used it on every program but the simplest. After items 1 and 2 the tries of section 4 (`typed_more`, the
@@ -459,3 +461,43 @@ whether the solver has proved that this expression gives a T and nothing else, a
 **What it costs**: nqueens and fannkuch lose a little (fannkuch has two names more as `Any`s), and a small program that is no ordinary one
 takes a load more; one that is given up (every name of a module an `Any` at the end) takes its loads twice.
 The programs that the solver leaves alone (section 9, item 2) are as before.
+
+## 11. What is followed since
+
+The rules of section 3 for generators, iteration, operators, comparisons, exceptions, `bytearray` and written hints of containers, and
+programs that import `argparse` and the like. A function that iterates its own objects or adds its own vectors keeps its types: in
+`tests/flow/shape_wider.py` every name has one, where 0.4 before had the generators' items, the operators'
+arguments and the fields they reach as `Any`s.
+
+- **A parameter of an operator's method** was an `Any` in every program that is no ordinary one, as a dynamic operator calls the method
+  with whatever it meets. It has the solver's type now (`Anys.flow_operand`): the solver saw every operand, and the dynamic call converts to it.
+  A loop that adds and scales vectors which a generator gives takes 261M instructions in place of 376M.
+- **A base class's method that nothing calls** made its overrides `Any`s in the turned order: with a hint of their own they no
+  longer took their types from its body, and an override agrees with what it overrides. It has the types of its
+  overrides now, where the program has any `Any` at all (`Flow.overrides`).
+- **`type(x).__name__` and `type(x) is C`** only name the class. Any other `type(x)` of what may be anything may be called to make an object.
+
+**Measured** (2026-12-27), 0.4 before and after, loads, user seconds of `check` and names left `Any`:
+
+| programs | loads | seconds | names left `Any` |
+|---|---|---|---|
+| are-we-fast-yet, 14 | 89, 90 | 3.1, 3.2 | 405, 395 of 1,926 |
+| pyperformance, 5 | 34, 34 | 1.5, 1.4 | 51, 51 of 395 |
+| `tests/flow`, the shapes without hints, 44 | 313, 321 | 3.0, 3.1 | 926, 928 of 1,467 |
+| `tests/cases/dyn*.py`, 244 | 1,763, 1,779 | 35, 37 | 10,566, 10,538 of 12,654 |
+| programs that import `argparse`; `json` and `re` and `argparse` | the same | the same | the same; solved now |
+
+| instructions | before | after | |
+|---|---|---|---|
+| CD | 83.4M | 81.5M | -2.3% |
+| Havlak | 5,048M | 4,997M | -1.0% |
+| DeltaBlue | 7.41M | 7.40M | -0.2% |
+| Json, Richards | | | the same |
+
+**When the turned order is not tried.** Where the solver has a hint for less than 30 of 100 names, or for less than half of them and for fewer
+than ten, the turned order ended as the present one in nearly every program, whose loads came on top. The present order is taken at once
+then (`Flow.worth`). It costs two names of 9,500 more as `Any`s. `dynamic_paths_files.py`, which is solved
+only now, takes 19 loads (29 without this rule, 14 while it was not solved).
+
+The measured suites use few of these constructs, so they gain little. The library's functions that call back and closed sets of two
+to four types stay the larger part (section 8).

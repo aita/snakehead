@@ -3273,6 +3273,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         hints_wait := false;
         if !Dynamic.why then
           List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%s:%d:%d: not an ordinary program: %s" f l.line (l.col + 1) m)) (List.rev !Anys.failures);
+        if not (Flow.worth ()) then raise Turned_gave_up;
         Flow.all_names := true; Anys.flow_first := true;
         once_more ();
         go false

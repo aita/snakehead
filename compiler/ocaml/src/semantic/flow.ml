@@ -1838,8 +1838,9 @@ let exprs_of (x : A.stmt) = match x.s with
 let exprs_in f (b : A.stmt list) = every_stmt (fun x -> List.iter (every_expr f) (exprs_of x)) b
 
 (* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
-   namespace, which is its own unless the program gives it one (below), copy for what it copies (call_fn) *)
-let own_names = [ "argparse"; "copy" ]
+   namespace, which is its own unless the program gives it one (below), copy for what it copies (call_fn), dataclasses' functions
+   for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
+let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
 
 (* Whether the program gives argparse an object to write the values to, or may: a second argument of parse_args, an action
    that it calls itself. What is not one of the plain uses counts as that *)
@@ -2570,6 +2571,35 @@ let hints (units : unit_in list) : fn_hint list * var_hint list =
     done;
     (!fns, !vars)
   end
+
+(* Whether the solver has hints enough for the turned order: with few of them it ends as the present one, whose loads come on top
+   (Front.load_program; docs/design/flow-types.md, 11) *)
+let worth () =
+  let s = s () in
+  let all = ref 0 and hinted = ref 0 in
+  let count k = incr all; if hint_of k <> None then incr hinted in
+  for id = 0 to s.nfns - 1 do
+    let f = s.fns.(id) in
+    match f.body with
+    | Def d when f.reached && not f.u.std && f.orig = id && Hashtbl.mem fn_at_place (f.u.path, Anys.at f.loc) ->
+      let at = Anys.at f.loc in
+      let own = own_params id in
+      let written n = List.exists (fun (x : A.arg) -> x.name = n && (x.annotation <> None || not (List.memq x own))) (all_params d.fargs) in
+      Hashtbl.iter (fun n () -> if not (written n) then count (Anys.Local (f.u.path, at, n))) f.locals;
+      if d.returns = None && f.name <> "__init__" then count (Anys.Result (f.u.path, at))
+    | _ -> ()
+  done;
+  Hashtbl.iter (fun k _ -> match k with
+      | Glob (m, n) -> (match Hashtbl.find_opt s.by_cname m with
+          | Some u when not u.std && (match (place k).v with Of x -> not (S.exists (function Fn _ | Cls _ -> true | _ -> false) x) | Top -> true) -> count (Anys.Global (u.path, n))
+          | _ -> ())
+      | _ -> ()) (Hashtbl.copy s.places);
+  let share = if !all = 0 then 100 else 100 * !hinted / !all in
+  share >= 30 && (share >= 50 || !hinted >= 10)
+
+let () = Anys.flow_operand := (fun k fname ->
+    !solved && List.mem fname (Lazy.force operator_methods)
+    && (if !all_names then not (Hashtbl.mem Anys.names k || Hashtbl.mem postponed k) && candidate k else Hashtbl.mem live k))
 
 (* The names among [tried] that the checked program [p] only ever makes Anys of: a parameter or a local, a field,
    the result of a function, each use of which is boxed. That costs more than the Any it was, so they are Anys

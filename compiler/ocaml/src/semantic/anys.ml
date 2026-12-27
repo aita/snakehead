@@ -289,6 +289,7 @@ let goes_to : (key -> key list) ref = ref (fun _ -> [])
 let flow_live : (key -> bool) ref = ref (fun _ -> false)
 let flow_blame : (key list list -> key list) ref = ref (fun _ -> [])
 (* (whether the type tried is one that a call from dynamic code converts to exactly: a built-in type, a class, None) *)
+let flow_operand : (key -> string -> bool) ref = ref (fun _ _ -> false)   (* (whether the solver gives the parameter of the operator's method a hint) *)
 let flow_plain : (key -> bool) ref = ref (fun _ -> false)
 let upgrading = ref false
 (* (the solver comes first: its hints are there from the first load, and names are added beside them) *)

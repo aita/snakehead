@@ -398,7 +398,9 @@ let note_module (m : A.module_) =
   speaks_of_bytes := !found
 
 let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
-  let any n = local at n || (is_method && is_dunder f.fname) in
+  (* (a special method is called with whatever a dynamic operation meets; an operator's own keeps the type that the solver has for
+     what it meets, which such a call converts to) *)
+  let any n = local at n || (is_method && is_dunder f.fname && not (!Anys.flow_operand (Anys.Local (!path, Anys.at at, n)) f.fname)) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
     | None when not (any x.name) && not (String.starts_with ~prefix:(packed_name "") x.name) -> x
