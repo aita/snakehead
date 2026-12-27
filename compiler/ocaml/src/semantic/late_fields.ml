@@ -11,7 +11,7 @@ open Hir
 (* A type that outlives a load: a class by its name *)
 type kept =
   | Nothing                                  (** None alone *)
-  | Plain of ty                              (** int, float, bool, str, bytes, bytearray *)
+  | Plain of ty                              (** int, float, bool, str, bytes, bytearray, an array *)
   | Many of [ `List | `Set | `Tuple ] * kept
   | Dict of kept * kept
   | Row of kept list
@@ -109,7 +109,7 @@ exception Not_kept
 let rec item (t : ty) = match keep t with Nothing -> Nothing | k -> k | exception Not_kept -> Unsaid
 and keep (t : ty) = match t with
   | TNone -> Nothing
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray -> Plain t
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ -> Plain t
   | TLiteral (t, _) -> keep t
   | TList t -> Many (`List, item t)
   | TSet t -> Many (`Set, item t)

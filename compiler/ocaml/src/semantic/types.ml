@@ -1968,6 +1968,7 @@ let read_as_proved ~target (e : expr) =
   let same_object = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false in
   let bk = match target with
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
+    | TArray _ -> Some (DynTo (target, LKeep))
     | (TClass _ as t) | TOptional (TClass _ as t) when same_object t -> Some (DynTo (target, LKeep))
     | _ -> None in
   (* (a parameter's default is no place for a read with a test: the variable of one that its def computes) *)
