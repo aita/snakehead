@@ -60,3 +60,39 @@ for o in [P(1), Near(2)]:
     print(o.add(3))
 
 print(size([]), size([1, 2]))
+
+
+# a method that something else hides: the object's own attribute, the class's below, another method
+class S:
+    def send(self, n: int) -> int:
+        return n
+
+
+class Given(S):
+    def __init__(self, send):
+        self.send = send
+
+
+class Text(S):
+    send = str
+
+
+class Own(S):
+    def send(self, n):
+        return n * 2
+
+
+def twice(w):
+    return w * 2
+
+
+def go(o, w):
+    return o.send(w)
+
+
+late = S()
+late.send = twice
+named = S()
+setattr(named, "send", twice)
+word = "a"
+print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))

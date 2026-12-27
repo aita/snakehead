@@ -2016,6 +2016,20 @@ let objects cname (loc : A.loc) : (string * string) list =
         List.sort_uniq compare (List.filter_map (function Obj (c, _) -> let k = s.classes.(c) in Some (k.cu.cname, k.cdef.cname) | _ -> None) (S.elements x))
       | _ -> [])
 
+(* Whether something may be stored under the name [n] over a method of the class at the top of the module [cname]: in an object of
+   it, of a class above or below it, in one of those classes, or in what may be any object (`o.m = f`, `m = str` in a class body) *)
+let stored_over (cname, name) n =
+  match if !solved then !full_state else None with
+  | None -> true
+  | Some s ->
+    let holds k = match Hashtbl.find_opt s.places k with Some p -> not (empty p.v) | None -> false in
+    let is_c c = let k = s.classes.(c) in k.top && k.cu.cname = cname && k.cdef.cname = name in
+    let related c = List.exists is_c (c :: s.classes.(c).mro)
+                    || (let found = ref false in
+                        for i = 0 to s.ncls - 1 do if is_c i && List.mem c s.classes.(i).mro then found := true done;
+                        !found) in
+    holds (Wild n) || List.exists (function (Field (c, _, _) | Cattr (c, _)) as k -> holds k && related c | _ -> false) (Hashtbl.find_all s.named n)
+
 (* The hint for a function's parameter, local or result, and for a module's variable; none where the sets do not
    give one type, or the function is one that the solver does not follow *)
 let fn_ok (f : fn) =

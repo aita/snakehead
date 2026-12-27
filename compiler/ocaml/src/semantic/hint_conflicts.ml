@@ -90,13 +90,17 @@ let by_name op (args : expr list) =
       | _ -> () in
     match String.sub op 0 i, xs with
     | "setattr", [ x ] ->
-      let field (c : cls) = Option.bind (find_field c name) (fun (f : field) -> if Types.hinted_field c f then Some f.fty else None) in
+      (* (a setter, or the class's __setattr__, takes the value itself) *)
+      let plain (c : cls) = find_method c name = None && find_method c "__setattr__" = None in
+      let field (c : cls) = Option.bind (if plain c then find_field c name else None) (fun (f : field) -> if Types.hinted_field c f then Some f.fty else None) in
       (match List.map field (receivers o) with
        | Some t :: _ as ts when List.for_all (function Some t -> Flow.misfits !cur_mod (bare x).loc t <> None | None -> false) ts -> refuse (bare x) t
        | _ -> ())
     | "callmethod", _ when not (String.contains name '/') ->
       each (fun c -> match find_method c name with
+          (* (an attribute of the object's or of a class below the method's may hide it: `o.send = f`, `send = str`) *)
           | Some m when own m.mcls.cmod && m.mhost = None && not (is_class_level m)
+                        && not (Types.own_value_over ~known:true c name || Flow.stored_over (c.cmod, c.cname) name || is_property m)
                         && List.for_all (fun (p : param) -> p.pkind = Positional || p.pkind = PosOnly) m.msig.params -> Some m.msig.params
           | _ -> None)
     | _ -> ())
