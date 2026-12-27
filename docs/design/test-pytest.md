@@ -50,5 +50,7 @@ judged wrongly.
 ## Order
 
 1. (Built.) Classes, the functions around tests, `parametrize`, marks, `raises`, `approx`, `-k`; static and class methods called on the class (`app.Shop.open()`), and an attribute of a class set by a test.
+(From here on in 0.5: decided, 2026-12-26.)
+
 2. Fixtures, `conftest.py`, `capsys`, `tmp_path`.
 3. The message of an assert.

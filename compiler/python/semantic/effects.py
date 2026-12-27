@@ -852,7 +852,7 @@ class Effects:
                 return self.err("ValueError", "KeyError")
             case "clear" | "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
                 return []
-            case "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect":
+            case "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect" | "snakehead::heap::freeze":
                 return self.err("KeyboardInterrupt")
             case "snakehead::threading::lock_release" | "snakehead::threading::thread_start":
                 return self.err("RuntimeError")
@@ -1852,8 +1852,8 @@ class Effects:
                     out.append(NMeth(made))
             case Call(CBuiltin(Builtin("generator_op")), _):
                 out.append(NSet(RESUMED_BY_CALL))
-            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect")), _):
-                # gc.collect(): the cleanups of the generators that it finds dropped
+            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect" | "snakehead::heap::freeze")), _):
+                # gc.collect() and gc.freeze(): the cleanups of the generators that it finds dropped
                 out.append(NSet(RESUMED_BY_CALL))
             case Call(CBuiltin(Builtin(cpp="snakehead::ffi::release")), _):
                 # ffi.release: a destructor, which may call the program as any C function
