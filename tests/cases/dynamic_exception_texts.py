@@ -46,7 +46,7 @@ class Ob:
 show(OSError(2, Ob()))
 show(OSError(2, [1], Ob()))
 show(OSError(Ob(), 2))
-show(OSError(2, "x", "a", None, "b"))
+show(OSError(2, "x", "a", 2, "b"))
 show(OSError((1, 2)))
 show(OSError(1, 2, 3))
 show(PermissionError(13, "p", b"q"))

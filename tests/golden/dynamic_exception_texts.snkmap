@@ -113,7 +113,7 @@ f 110 117 39 <lambda>
 162 46 show(OSError(2, Ob()))
 165 47 show(OSError(2, [1], Ob()))
 168 48 show(OSError(Ob(), 2))
-171 49 show(OSError(2, "x", "a", None, "b"))
+171 49 show(OSError(2, "x", "a", 2, "b"))
 174 50 show(OSError((1, 2)))
 177 51 show(OSError(1, 2, 3))
 180 52 show(PermissionError(13, "p", b"q"))
