@@ -247,7 +247,8 @@ let whole_site g = Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g
 (* Types.proved; SNAKEHEAD_FLOW_CONVERT=0: without it *)
 let convert = Sys.getenv_opt "SNAKEHEAD_FLOW_CONVERT" <> Some "0"
 
-let rec add ?(def = false) k v =
+(* ([quiet]: a container is opened, which puts no value of the program's into it) *)
+let rec add ?(def = false) ?(quiet = false) k v =
   let p = place k in
   if not def then List.iter (function Fn f | Bound (_, _, f) | Bound_cls (_, f) -> (fn_of f).as_value <- true | _ -> ()) (atoms v);
   let old = p.v in
@@ -256,7 +257,7 @@ let rec add ?(def = false) k v =
     | Field (c, _, n) when Hashtbl.mem (s ()).lib_reads n && (Hashtbl.mem (s ()).left c || Hashtbl.mem (s ()).strange c) -> leave v; v
     | Cattr _ when Hashtbl.mem (s ()).leaky k -> leave v; v
     | Elem g when Hashtbl.mem (s ()).leaky (Elem (Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g)) -> leave v; v
-    | (Elem g | Dkey g | Item (g, _)) when Hashtbl.mem (s ()).leaky (Sites (whole_site g)) -> leave v; v
+    | (Elem g | Dkey g | Item (g, _)) when Hashtbl.mem (s ()).leaky (Sites (whole_site g)) -> if not quiet then (if not (plain v) then given_any (); leave v); v
     | _ -> v in
   (* (what whichever of them holds as anything, each holds as anything) *)
   let v = match whichever k with Some w when (place w).v = Top -> mix v; Top | _ -> v in
@@ -266,8 +267,8 @@ let rec add ?(def = false) k v =
     if now = Top && !why then told k;
     if now = Top then begin
       mix old; mix v;
-      (match whichever k with Some w -> add w Top | None -> ());
-      (match each_of k with Some (_, ks) -> List.iter (fun i -> add i Top) ks | None -> ())
+      (match whichever k with Some w -> add ~quiet:true w Top | None -> ());
+      (match each_of k with Some (_, ks) -> List.iter (fun i -> add ~quiet:true i Top) ks | None -> ())
     end;
     Hashtbl.iter (fun id () -> enqueue id) p.readers
   end
@@ -328,10 +329,22 @@ and leave_atom = function
 
 (* What is done to a container may put anything into it *)
 and opened_items = function
-  | Lst g | St g -> add (Elem g) Top
-  | Dct g -> add (Dkey g) Top; add (Elem g) Top
-  | Tup (g, n) -> for i = 0 to n - 1 do add (Item (g, i)) Top done
+  | Lst g | St g -> add ~quiet:true (Elem g) Top
+  | Dct g -> add ~quiet:true (Dkey g) Top; add ~quiet:true (Elem g) Top
+  | Tup (g, n) -> for i = 0 to n - 1 do add ~quiet:true (Item (g, i)) Top done
   | _ -> ()
+
+(* A value that leads to nothing but itself: a number, a str and the like, a container of those. (One that has left was judged then, and
+   what comes into it is as it comes: add) *)
+and plain ?(depth = 0) = function
+  | Top -> false
+  | Of x -> S.for_all (function
+      | Int | Float | Bool | Str | Bytes | Barr | None_ | Range | Not_impl -> true
+      | Lst g | St g | Dct g | Tup (g, _) when Hashtbl.mem (s ()).leaky (Sites (whole_site g)) -> true
+      | Lst g | St g -> depth < 3 && plain ~depth:(depth + 1) (get (Elem g))
+      | Dct g -> depth < 3 && plain ~depth:(depth + 1) (get (Dkey g)) && plain ~depth:(depth + 1) (get (Elem g))
+      | Tup (g, n) -> depth < 3 && List.for_all (fun i -> plain ~depth:(depth + 1) (get (Item (g, i)))) (List.init n Fun.id)
+      | _ -> false) x
 
 (* The container goes to code that is not followed, and what it holds with it: what it holds now, in whichever copy, and what comes
    into it later (add) *)
@@ -342,7 +355,7 @@ and items_leave g =
     Hashtbl.replace s.leaky (Sites o) ();
     let all = o :: Hashtbl.find_all s.site_insts o in
     let held k = match Hashtbl.find_opt s.places k with
-      | Some p -> leave p.v
+      | Some p -> if not (plain p.v) then given_any (); leave p.v
       | None -> () in
     List.iter (fun g ->
         held (Elem g); held (Dkey g);
@@ -966,14 +979,11 @@ and call_fn id (pos : v list) (kw : (string * v) list) ~star =
   reach id;
   ret id
 
-(* What is given to code that is not followed. What is no number, str and the like may lead there to more than its set tells: an
+(* What is given to code that is not followed. What is no number, str and the like, nor a container of those (plain), may lead there to more than its set tells: an
    iterator, a container or an object to what may be anything, a function to what it gives. So one of those is enough for all
    that is in a place that holds anything to count as given (given_any); of a spread argument it is not known what it is *)
 and goes ~star vs =
-  let plain = function
-    | Top -> false
-    | Of x -> S.for_all (function Int | Float | Bool | Str | Bytes | Barr | None_ | Range | Not_impl -> true | _ -> false) x in
-  if star || not (List.for_all plain vs) then given_any ();
+  if star || not (List.for_all (fun v -> plain v) vs) then given_any ();
   List.iter leave vs
 
 and call_value ?at v pos kw ~star =

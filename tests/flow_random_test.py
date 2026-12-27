@@ -334,6 +334,9 @@ WAYS = [
     "functools.reduce(lambda p, q: OP(p, q), xs)",
 ]
 
+LATE = ["late = itertools.accumulate(xs, OP)", "late = itertools.accumulate(iter(xs), OP)", "box = {'k': [xs]}\nlate = itertools.accumulate(itertools.chain.from_iterable(box['k']), OP)",
+        "late = itertools.accumulate((q for q in xs), OP)", "late = itertools.accumulate(map(lambda q: q, xs), OP)"]
+
 
 class Maker:
     def __init__(self, r: random.Random) -> None:
@@ -503,9 +506,11 @@ class Maker:
         self.given = type(ast.literal_eval(other)).__name__
         if r.random() < 0.5:   # (a value of which the solver knows nothing)
             other = f"json.loads({json.dumps(json.dumps(ast.literal_eval(other)))})"
+        # (a library has the list before there is anything in it)
+        late = r.choice(LATE).replace("OP", f"operator.{name}") if r.random() < 0.25 else ""
         out = [SMALL.replace("NAME", f"__{side}{name}__").replace("GIVES", gives),
-               "xs = [Own(1)]", f"xs.{'insert(0, ' if side else 'append('}{other})", *(["a, b = xs"] if r.random() < 0.3 else [])]
-        way = r.choice(WAYS).replace("OP", f"operator.{name}")
+               *(["xs = []", late, "xs.append(Own(1))"] if late else ["xs = [Own(1)]"]), f"xs.{'insert(0, ' if side else 'append('}{other})", *(["a, b = xs"] if r.random() < 0.3 else [])]
+        way = "list(late)[-1]" if late else r.choice(WAYS).replace("OP", f"operator.{name}")
         return "\n".join([*out, f"print(repr(({seen} {op} Own(1)).x))" if side else f"print(repr((Own(1) {op} {seen}).x))", "try:", f"    print(repr({way}.x))",
                           "except TypeError as e:", "    print('TypeError')", ""])
 
