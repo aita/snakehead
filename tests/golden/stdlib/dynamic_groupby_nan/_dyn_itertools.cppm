@@ -6,12 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of
-//         any types,
-// and the iterators that read what they are given only as far as they are read themselves (islice,
-//         tee, takewhile,
-// ...): compiler/ocaml/src/syntax/twins.ml. The others are the typed module's, which is given the
-//         values of an
-// iterable as a list, read before the call.
+//         any
+// types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as
+//         they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
@@ -32,7 +29,7 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::Generator, py::Object;
 
-// L76: class _Groups:
+// L57: class _Groups:
 struct Groups_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -65,7 +62,7 @@ inline Any _missing{};
 
 namespace snk::_dyn_itertools {
 
-// L101: def _grouper(g, id):
+// L82: def _grouper(g, id):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _grouper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -104,7 +101,7 @@ struct _grouper final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_itertools {
 
-// L107: def groupby(iterable, key=None):
+// L88: def groupby(iterable, key=None):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct groupby final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -125,7 +122,7 @@ struct groupby final : Generator<Any, Any, Any> {
     Any iterable;
     Any key;
     Any g;
-    Any snk_h_aug_item120_8;
+    Any snk_h_aug_item101_8;
     Any tmp_1;
     Any tmp_2;
     bool tmp_3;

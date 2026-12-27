@@ -6,12 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of
-//         any types,
-// and the iterators that read what they are given only as far as they are read themselves (islice,
-//         tee, takewhile,
-// ...): compiler/ocaml/src/syntax/twins.ml. The others are the typed module's, which is given the
-//         values of an
-// iterable as a list, read before the call.
+//         any
+// types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as
+//         they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
@@ -30,14 +27,11 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::tuple_of;
 
-Any _index(Any x);
-Any _position(Any x, Any otherwise);
-
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-// L47: class chain:
+// L28: class chain:
 // Return a chain object whose .__next__() method returns elements from the
 // first iterable until it is exhausted, then elements from the next
 // iterable, until all of the iterables are exhausted.
@@ -58,44 +52,13 @@ struct chain : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L164: class islice:
-// islice(iterable, stop) --> islice object
-// islice(iterable, start, stop[, step]) --> islice object
-//
-// Return an iterator whose next() method returns selected values from an
-// iterable.  If start is specified, will skip all preceding elements;
-// otherwise, start defaults to zero.  Step defaults to one.  If
-// specified as another value, step determines how many values are
-// skipped between successive calls.  Works like a slice() on a list
-// but returns an iterator.
-struct islice : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any _snk_ends{};
-    Any _snk_it{};
-    Any _snk_next{};
-    Any _snk_stop{};
-    Any _snk_step{};
-    Any _snk_taken{};
-    Any _snk_done{};
-    Any dyn_attrs_{};
-
-    void init_(Any iterable, tuple_of<Any> _dyn_args);
-
-    SNK_SMALL Any snk_u_ZuZuiter_Zu();
-
-    Any snk_u_ZuZunext_Zu();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
 inline Any _missing{};
 
 }  // namespace snk::_dyn_itertools
 
 namespace snk::_dyn_itertools {
 
-// L70: def _chained(iterables):
+// L51: def _chained(iterables):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _chained final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -106,8 +69,8 @@ struct _chained final : Generator<Any, Any, Any> {
     Any iterables;
     Any it;
     Any element;
-    Any _dyn_it_71_4;
-    Any _dyn_element_72_8;
+    Any _dyn_it_52_4;
+    Any _dyn_element_53_8;
     Iterator<Any>* tmp_1 = nullptr;
     Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
@@ -119,10 +82,10 @@ struct _chained final : Generator<Any, Any, Any> {
 
     explicit _chained(Any iterables);
 
-    // L71: for: the body, to its next yield (false when it ends)
+    // L52: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L72: for: the body, to its next yield (false when it ends)
+    // L53: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -140,13 +103,6 @@ struct _chained final : Generator<Any, Any, Any> {
 
     void trace_fields(py::Tracer& t) const;
 };
-
-// L18: def _index(x):
-// operator.index(x), or None where x has none.
-SNK_SMALL Any _index(Any x);
-
-// L156: def _position(x, otherwise):
-Any _position(Any x, Any otherwise);
 
 }  // namespace snk::_dyn_itertools
 

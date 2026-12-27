@@ -8,6 +8,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_itertools_held;
@@ -129,21 +130,21 @@ void show(Any name, Any h, Any got);
 
 // L35: lambda x:
 struct lambda_closure_0 {
-    Any operator()(Any x);
+    bool operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L37: lambda x:
 struct lambda_closure_1 {
-    Any operator()(Any x);
+    bool operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L49: lambda x:
 struct lambda_closure_2 {
-    Any operator()(Any x);
+    bool operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -171,7 +172,7 @@ struct lambda_closure_5 {
 
 // L126: lambda x:
 struct lambda_closure_6 {
-    Any operator()(Any x);
+    bool operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };

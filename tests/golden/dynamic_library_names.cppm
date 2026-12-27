@@ -8,6 +8,7 @@
 // A library function under another name, given by an assignment at the module's top.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_library_names;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_library_names {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any, py::Int, py::list;
 
 }  // namespace snk::dynamic_library_names
 
@@ -26,7 +27,7 @@ export namespace snk::dynamic_library_names {
 inline Any root{};
 
 // L14: def first(n):
-SNK_SMALL Any first(Int n);
+list<Int> first(Int n);
 
 // L19: lambda a, b:
 struct lambda_closure_0 {
