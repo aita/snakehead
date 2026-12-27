@@ -21,7 +21,7 @@ import threading;
 namespace snk::threads_untyped {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_untyped.py";
 
@@ -545,5 +545,50 @@ const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Box::gc
 const py::Descriptor Named::descriptor{"Named", &Box::descriptor, &Named::gc_type, "__main__",
         py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Named>, 1, py::ancestors<Box>};
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Box*>(o)->v; }),
+    {"items", [](Object* o) -> Any { return py::box(py::load(static_cast<Box*>(o)->items)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        py::store(static_cast<Box*>(o)->items, py::stored<list<Any>>(o, x)); }},
+};
+static const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_Box_params1_[] = {{"k", 0, false}};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", snk_dyn_Box_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_(a[0]);
+        return Any(); }},
+    {"step", snk_dyn_Box_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Box*>(o)->step(a[0]); }},
+};
+static const py::dyn::Field snk_dyn_Box_attrs_[] = {
+    {"kind",
+        [](Object* ) -> Any { return py::load_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind); },
+        [](Object* , const Any& v) { py::store_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &threads_untyped::snk_u_Zudyncls_BoxZd_kind},
+};
+static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2,
+        snk_dyn_Box_methods_, 2, snk_dyn_Box_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
+// the names of class Named for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Named_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Named*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_Named_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, nullptr, 0,
+        snk_dyn_Named_methods_, 1, nullptr, 0, nullptr, snk_dyn_Named_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named>(), a[0]))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>};
+static const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
 
 }  // namespace snk::threads_untyped

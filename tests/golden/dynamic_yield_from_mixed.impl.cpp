@@ -18,7 +18,7 @@ import _dyn_builtins;
 namespace snk::dynamic_yield_from_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_yield_from_mixed.py";
 
@@ -469,5 +469,30 @@ const py::GcType W_run::gc_type{sizeof(W_run), &py::trace_object<W_run>, nullptr
         &W_run::descriptor, nullptr, false, nullptr, &py::keep_suspended<W_run>};
 const py::Descriptor W_run::descriptor{"W_run", nullptr, &W_run::gc_type, nullptr, 0,
         py::Kind::Class, 0, py::object_offset_of<W_run>};
+// the names of class W for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_W_fields_[] = {
+    py::dyn::any_field("g", [](Object* o) -> Any* { return &static_cast<W*>(o)->g; }),
+    py::dyn::any_field("mix", [](Object* o) -> Any* { return &static_cast<W*>(o)->mix; }),
+};
+static const py::dyn::Param snk_dyn_W_params0_[] = {{"g", 0, false}};
+static const py::dyn::Method snk_dyn_W_methods_[] = {
+    {"__init__", snk_dyn_W_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<W*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<W*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"run", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<W*>(o)->run()); }},
+};
+static const py::dyn::Param snk_dyn_W_init_[] = {{"g", 0, false}};
+static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 2,
+        snk_dyn_W_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a[0]))); },
+        "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<W>};
+static const bool snk_dyn_W_registered_ = py::dyn::register_class(&snk_dyn_W_);
 
 }  // namespace snk::dynamic_yield_from_mixed

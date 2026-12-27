@@ -2,64 +2,6 @@ snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 43 16 class DictBase:
 125 102 class defaultdict(DictBase):
-g 216
-217 102 class defaultdict(DictBase):
-g 219
-220 102 class defaultdict(DictBase):
-g 222
-223 102 class defaultdict(DictBase):
-g 225
-226 102 class defaultdict(DictBase):
-g 228
-229 102 class defaultdict(DictBase):
-g 231
-232 102 class defaultdict(DictBase):
-g 234
-235 102 class defaultdict(DictBase):
-g 237
-238 102 class defaultdict(DictBase):
-g 240
-241 102 class defaultdict(DictBase):
-g 243
-244 102 class defaultdict(DictBase):
-g 246
-247 102 class defaultdict(DictBase):
-g 249
-250 102 class defaultdict(DictBase):
-g 252
-253 102 class defaultdict(DictBase):
-g 255
-256 102 class defaultdict(DictBase):
-g 258
-259 102 class defaultdict(DictBase):
-g 262
-263 102 class defaultdict(DictBase):
-g 266
-267 102 class defaultdict(DictBase):
-g 270
-271 102 class defaultdict(DictBase):
-g 273
-274 102 class defaultdict(DictBase):
-g 276
-277 102 class defaultdict(DictBase):
-g 305
-306 102 class defaultdict(DictBase):
-g 311
-312 102 class defaultdict(DictBase):
-g 314
-315 102 class defaultdict(DictBase):
-g 317
-318 102 class defaultdict(DictBase):
-g 320
-321 102 class defaultdict(DictBase):
-g 323
-324 102 class defaultdict(DictBase):
-g 326
-327 102 class defaultdict(DictBase):
-g 329
-330 102 class defaultdict(DictBase):
-g 332
-333 102 class defaultdict(DictBase):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 35 19 def __init__(self):
 40 20 self._snk_d = {}
@@ -164,6 +106,35 @@ l 516 517
 669 0 
 674 791 def update(self, other=(), /, **kwds):
 680 0 
+g 751
+g 754
+g 757
+g 760
+g 763
+g 766
+g 769
+g 772
+g 775
+g 778
+g 781
+g 784
+g 787
+g 790
+g 793
+g 797
+g 801
+g 805
+g 808
+g 811
+g 839
+g 845
+g 848
+g 851
+g 854
+g 857
+g 860
+g 863
+g 866
 file dynamic_defaultdict_inside.cppm dynamic_defaultdict_inside.py
 file dynamic_defaultdict_inside.impl.cpp dynamic_defaultdict_inside.py
 29 8 def factory():

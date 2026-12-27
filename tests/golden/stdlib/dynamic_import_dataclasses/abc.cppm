@@ -31,7 +31,7 @@ import snakehead;
 namespace snk::abc {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Object;
 
 }  // namespace snk::abc
 
@@ -69,13 +69,5 @@ template <class F> SNK_SMALL F abstractmethod(F funcobj)
 {
     return funcobj;
 }
-
-// the names of class ABC for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_ABC_{&ABC::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<ABC>())); }, "ABC", 64, nullptr, 0,
-        &py::dyn::clone_object<ABC>};
-inline const bool snk_dyn_ABC_registered_ = py::dyn::register_class(&snk_dyn_ABC_);
 
 }  // namespace snk::abc

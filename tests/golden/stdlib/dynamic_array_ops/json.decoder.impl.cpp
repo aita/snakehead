@@ -31,8 +31,8 @@ import json._scan;
 namespace snk::json::decoder {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::OverflowError,
-        py::StopIteration, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::Object,
+        py::OverflowError, py::StopIteration, py::ValueError, py::fn, py::list, py::str;
 
 // L40: def __init__(self, msg: str, doc: str, pos: int) -> None:
 void JSONDecodeError::init_(str msg, str doc, Int pos)
@@ -1560,5 +1560,107 @@ const py::Descriptor JSONDecoder::descriptor{"json.decoder.JSONDecoder", nullptr
         py::Kind::Class,
         py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
         py::object_offset_of<JSONDecoder>, 0, nullptr, &JSONDecoder_table_};
+// the names of class JSONDecodeError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_JSONDecodeError_fields_[] = {
+    {"msg", [](Object* o) -> Any { return py::box(static_cast<JSONDecodeError*>(o)->msg); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<JSONDecodeError*>(o)->msg = py::stored<str>(o, x); }, true},
+    {"doc", [](Object* o) -> Any { return py::box(static_cast<JSONDecodeError*>(o)->doc); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<JSONDecodeError*>(o)->doc = py::stored<str>(o, x); }, true},
+    {"pos", [](Object* o) -> Any { return py::box(static_cast<JSONDecodeError*>(o)->pos); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<JSONDecodeError*>(o)->pos = py::stored<Int>(o, x); }, true},
+    {"lineno", [](Object* o) -> Any { return py::box(static_cast<JSONDecodeError*>(o)->lineno); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<JSONDecodeError*>(o)->lineno = py::stored<Int>(o, x); }, true},
+    {"colno", [](Object* o) -> Any { return py::box(static_cast<JSONDecodeError*>(o)->colno); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<JSONDecodeError*>(o)->colno = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_JSONDecodeError_init_[] =
+        {{"msg", 0, false}, {"doc", 0, false}, {"pos", 0, false}};
+static const py::dyn::ClassTable snk_dyn_JSONDecodeError_{&JSONDecodeError::descriptor,
+        snk_dyn_JSONDecodeError_fields_, 5, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<JSONDecodeError*>(o)->dyn_attrs_; },
+        snk_dyn_JSONDecodeError_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<JSONDecodeError>(), a0_, a1_, a2_))); },
+        "JSONDecodeError.__init__", 0, nullptr, 0, &py::dyn::clone_object<JSONDecodeError>};
+static const bool snk_dyn_JSONDecodeError_registered_ =
+        py::dyn::register_class(&snk_dyn_JSONDecodeError_);
+// the names of class JSONDecoder for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_JSONDecoder_fields_[] = {
+    py::dyn::any_field("object_hook",
+        [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->object_hook; }),
+    py::dyn::any_field("parse_float",
+        [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->parse_float; }),
+    py::dyn::any_field("parse_int",
+        [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->parse_int; }),
+    py::dyn::any_field("parse_constant",
+        [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->parse_constant; }),
+    py::dyn::any_field("strict",
+        [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->strict; }),
+    py::dyn::any_field("object_pairs_hook",
+        [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->object_pairs_hook; }),
+    py::dyn::any_field("memo", [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->memo;
+        }),
+    {"_snk_plain", [](Object* o) -> Any { return py::box(static_cast<JSONDecoder*>(o)->_snk_plain);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; static_cast<JSONDecoder*>(o)->_snk_plain = x; }, true},
+};
+static const py::dyn::Param snk_dyn_JSONDecoder_params0_[] =
+        {{"object_hook", 2, true}, {"parse_float", 2, true}, {"parse_int", 2, true},
+        {"parse_constant", 2, true}, {"strict", 2, true}, {"object_pairs_hook", 2, true}};
+static const py::dyn::Param snk_dyn_JSONDecoder_params1_[] = {{"s", 0, false}};
+static const py::dyn::Param snk_dyn_JSONDecoder_params2_[] = {{"s", 0, false}, {"idx", 0, false}};
+static const py::dyn::Param snk_dyn_JSONDecoder_params3_[] = {{"s", 0, false}, {"idx", 0, true}};
+static const py::dyn::Method snk_dyn_JSONDecoder_methods_[] = {
+    {"__init__", snk_dyn_JSONDecoder_params0_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]); if (py::raised()) return Any();
+        static_cast<JSONDecoder*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
+    {"decode", snk_dyn_JSONDecoder_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return static_cast<JSONDecoder*>(o)->decode(a0_); }},
+    {"scan_once", snk_dyn_JSONDecoder_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<JSONDecoder*>(o)->scan_once(a[0], a[1]); }},
+    {"raw_decode", snk_dyn_JSONDecoder_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<JSONDecoder*>(o)->raw_decode(a0_, a1_)); }},
+};
+static const py::dyn::Param snk_dyn_JSONDecoder_init_[] =
+        {{"object_hook", 2, true}, {"parse_float", 2, true}, {"parse_int", 2, true},
+        {"parse_constant", 2, true}, {"strict", 2, true}, {"object_pairs_hook", 2, true}};
+static const py::dyn::ClassTable snk_dyn_JSONDecoder_{&JSONDecoder::descriptor,
+        snk_dyn_JSONDecoder_fields_, 8, snk_dyn_JSONDecoder_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->dyn_attrs_; },
+        snk_dyn_JSONDecoder_init_, 6,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<JSONDecoder>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        "JSONDecoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<JSONDecoder>};
+static const bool snk_dyn_JSONDecoder_registered_ = py::dyn::register_class(&snk_dyn_JSONDecoder_);
 
 }  // namespace snk::json::decoder

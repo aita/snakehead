@@ -12,18 +12,6 @@ file dynamic_unhashable_below.cppm dynamic_unhashable_below.py
 151 26 class D6(D5): pass
 160 28 class D7(D5):
 173 31 class D8(H0):
-g 213
-214 31 class D8(H0):
-g 216
-217 31 class D8(H0):
-g 231
-232 31 class D8(H0):
-g 245
-246 31 class D8(H0):
-g 268
-269 31 class D8(H0):
-g 324
-325 31 class D8(H0):
 file dynamic_unhashable_below.impl.cpp dynamic_unhashable_below.py
 30 6 def __init__(self, a): self.a = a
 36 7 def __hash__(self): return 1
@@ -46,3 +34,15 @@ l 129 133
 f 98 137 33 f
 140 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
 f 141 173 1 <module>
+g 336
+337 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 339
+340 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 353
+354 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 366
+367 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 387
+388 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 439
+440 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))

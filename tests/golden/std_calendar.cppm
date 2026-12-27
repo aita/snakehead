@@ -20,7 +20,6 @@ import calendar;
 namespace snk::std_calendar {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
 
 }  // namespace snk::std_calendar
 
@@ -47,16 +46,5 @@ void snk_h_init();
 
 // L11: def main() -> None:
 void snk_h_start();
-
-// the names of class Marked for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Marked_init_[] = {{"firstweekday", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Marked_{&Marked::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Marked_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Marked>(), a0_))); },
-        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<Marked>};
-inline const bool snk_dyn_Marked_registered_ = py::dyn::register_class(&snk_dyn_Marked_);
 
 }  // namespace snk::std_calendar

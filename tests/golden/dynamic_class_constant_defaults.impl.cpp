@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_class_constant_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_constant_defaults.py";
 
@@ -169,5 +169,61 @@ void Search::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Search, "Search", "__main__");
+// the names of class Search for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Search_params0_[] =
+        {{"xs", 0, false}, {"how", 0, true}, {"n", 0, true}};
+static const py::dyn::Param snk_dyn_Search_params1_[] = {{"n", 0, true}, {"how", 0, true}};
+static const py::dyn::Param snk_dyn_Search_params2_[] = {{"n", 0, true}, {"how", 2, true}};
+static const py::dyn::Method snk_dyn_Search_methods_[] = {
+    {"go", snk_dyn_Search_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("first"))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(1))) : a[2]);
+        if (py::raised()) return Any(); return static_cast<Search*>(o)->go(a[0], a1_, a2_); }},
+    {"again", snk_dyn_Search_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(2))) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); return static_cast<Search*>(o)->again(a0_, a1_); }},
+    {"plain", snk_dyn_Search_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(2) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("last")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<Search*>(o)->plain(a0_, a1_)); }, true},
+};
+static const py::dyn::Field snk_dyn_Search_attrs_[] = {
+    {"FIRST",
+        [](Object* ) -> Any { return dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST;
+        },
+        [](Object* ,
+        const Any& v) { dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST},
+    {"LAST",
+        [](Object* ) -> Any { return dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_LAST;
+        },
+        [](Object* , const Any& v) { dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_LAST =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_LAST},
+    {"how",
+        [](Object* ) -> Any { return dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_how;
+        },
+        [](Object* , const Any& v) { dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_how =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_how},
+    {"n", [](Object* ) -> Any { return dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n;
+        },
+        [](Object* , const Any& v) { dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n},
+};
+static const py::dyn::ClassTable snk_dyn_Search_{&Search::descriptor, nullptr, 0,
+        snk_dyn_Search_methods_, 3, snk_dyn_Search_attrs_, 4,
+        [](Object* o) -> Any* { return &static_cast<Search*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Search>())); }, "Search", 0, nullptr, 0,
+        &py::dyn::clone_object<Search>};
+static const bool snk_dyn_Search_registered_ = py::dyn::register_class(&snk_dyn_Search_);
 
 }  // namespace snk::dynamic_class_constant_defaults

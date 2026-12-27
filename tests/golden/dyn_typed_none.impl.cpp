@@ -22,8 +22,8 @@ import snakehead;
 namespace snk::dyn_typed_none {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Exception, py::Int, py::Optional, py::TypeError, py::dict,
-        py::fn, py::list, py::none, py::str;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::Optional, py::TypeError,
+        py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dyn_typed_none.py";
@@ -4989,5 +4989,205 @@ void lambda_closure_167::trace_fields(py::Tracer&) const {}
 void lambda_closure_168::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_169::trace_fields(py::Tracer&) const {}
+
+// the names of class Animal for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Animal_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Animal*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Animal*>(o)->n = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Animal_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Animal_methods_[] = {
+    {"__init__", snk_dyn_Animal_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Animal*>(o)->init_(a0_); return Any(); }},
+    {"speak", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Animal*>(o)->speak()); }},
+};
+static const py::dyn::Param snk_dyn_Animal_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Animal_{&Animal::descriptor, snk_dyn_Animal_fields_, 1,
+        snk_dyn_Animal_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Animal*>(o)->dyn_attrs_; },
+        snk_dyn_Animal_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Animal>(), a0_))); },
+        "Animal.__init__", 0, nullptr, 0, &py::dyn::clone_object<Animal>};
+static const bool snk_dyn_Animal_registered_ = py::dyn::register_class(&snk_dyn_Animal_);
+// the names of class Zoo for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Zoo_fields_[] = {
+    {"o",
+        [](Object* o) -> Any { return py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(
+        static_cast<Zoo*>(o)->o); }, [](Object* o,
+        const Any& v) {
+         const auto x = py::dyn::to_dict_by<str, Animal*, dict<str, py::dyn::Maybe<Animal*>>>(v,
+        "dict[str, Animal | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, true); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->o = py::stored<dict<str, Animal*>>(o, x);
+        }},
+    {"d", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->d); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Animal*>(v, "dict[str, Animal]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, false); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->d = py::stored<dict<str, Animal*>>(o, x);
+        }},
+    {"ol",
+        [](Object* o) -> Any { return py::dyn::box_list<true>(static_cast<Zoo*>(o)->ol,
+        "list[Animal | None]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Animal*> {
+         return py::dyn::to_list_by<Animal*, true>(v, "list[Animal | None]",
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, true); }); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->ol = py::stored<list<Animal*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Zoo*>(o)->ol, set, fill); }},
+    {"l", [](Object* o) -> Any { return py::dyn::box_list(static_cast<Zoo*>(o)->l, "list[Animal]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Animal*> {
+         return py::dyn::to_list_by<Animal*>(v, "list[Animal]",
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, false); }); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->l = py::stored<list<Animal*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Zoo*>(o)->l, set, fill); }},
+    {"t",
+        [](Object* o) -> Any {
+         return py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
+        static_cast<Zoo*>(o)->t); }, [](Object* o,
+        const Any& v) {
+         const auto x =
+        py::dyn::to_dict_by<str, std::pair<Animal*, Int>,
+        dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(v,
+        "dict[str, tuple[Animal | None, int]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> std::pair<Animal*, Int> {
+         return [](const Any& t) { return std::pair<Animal*, Int>{
+        py::dyn::to_object<Animal>(py::dyn::item(t, 0), true),
+        py::dyn::to_int(py::dyn::item(t, 1))};
+        }(py::dyn::tuple_sized(x, 2, "tuple[Animal | None, int]")); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->t = py::stored<dict<str, std::pair<Animal*, Int>>>(o, x); }},
+    {"oo",
+        [](Object* o) -> Any {
+         return py::dyn::boxed_as<dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
+        static_cast<Zoo*>(o)->oo); }, [](Object* o,
+        const Any& v) {
+         const auto x =
+        py::dyn::to_dict_by<str, dict<str, Animal*>, dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
+        v, "dict[str, dict[str, Animal | None]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, Animal*> {
+         return py::dyn::to_dict_by<str, Animal*, dict<str, py::dyn::Maybe<Animal*>>>(x,
+        "dict[str, Animal | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, true); }); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->oo =
+        py::stored<dict<str, dict<str, Animal*>>>(o, x); }},
+    {"i", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->i); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Optional<Int>>(v, "dict[str, int | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<Int> {
+         return py::dyn::to_union<Optional<Int>>(x, "int | None"); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->i = py::stored<dict<str, Optional<Int>>>(o, x); }},
+    {"s", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->s); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Optional<str>>(v, "dict[str, str | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<str> {
+         return py::dyn::to_union<Optional<str>>(x, "str | None"); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->s = py::stored<dict<str, Optional<str>>>(o, x); }},
+    {"keys", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->keys); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<Animal*, Int>(v, "dict[Animal, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, false); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->keys = py::stored<dict<Animal*, Int>>(o, x); }},
+    {"dl", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->dl); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, list<Animal*>>(v, "dict[str, list[Animal]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> list<Animal*> {
+         return py::dyn::to_list_by<Animal*>(x, "list[Animal]",
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, false); }); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->dl =
+        py::stored<dict<str, list<Animal*>>>(o, x); }},
+    {"dt", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->dt); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, std::pair<Animal*, Int>>(v, "dict[str, tuple[Animal, int]]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> std::pair<Animal*, Int> {
+         return [](const Any& t) { return std::pair<Animal*, Int>{
+        py::dyn::to_object<Animal>(py::dyn::item(t, 0), false),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[Animal, int]"));
+        }); if (py::raised()) return; static_cast<Zoo*>(o)->dt =
+        py::stored<dict<str, std::pair<Animal*, Int>>>(o, x); }},
+    {"dd", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->dd); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, dict<str, Animal*>>(v, "dict[str, dict[str, Animal]]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, Animal*> {
+         return py::dyn::to_dict_by<str, Animal*>(x, "dict[str, Animal]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, false); }); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->dd =
+        py::stored<dict<str, dict<str, Animal*>>>(o, x); }},
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Animal*>(static_cast<Zoo*>(o)->a)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Animal>(v, false);
+        if (py::raised()) return; static_cast<Zoo*>(o)->a = x; }},
+    {"tu", [](Object* o) -> Any { return py::box(static_cast<Zoo*>(o)->tu); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& t) { return std::pair<Animal*, Int>{
+        py::dyn::to_object<Animal>(py::dyn::item(t, 0), false),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(v, 2, "tuple[Animal, int]"));
+        if (py::raised()) return; static_cast<Zoo*>(o)->tu =
+        py::stored<std::pair<Animal*, Int>>(o, x); }},
+    {"di", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->di); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, dict<str, Int>>(v, "dict[str, dict[str, int]]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, Int> {
+         return py::dyn::to_dict_by<str, Int>(x, "dict[str, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->di = py::stored<dict<str, dict<str, Int>>>(o, x); }},
+};
+static const py::dyn::Method snk_dyn_Zoo_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Zoo*>(o)->init_();
+        return Any(); }},
+    {"ro", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Zoo*>(o)->ro()); }},
+    {"rt", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Zoo*>(o)->rt()); }},
+    {"roo", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Zoo*>(o)->roo()); }},
+    {"ri", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Zoo*>(o)->ri()); }},
+    {"rs", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Zoo*>(o)->rs()); }},
+    {"read", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Zoo*>(o)->read()); }},
+    {"rdi", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Zoo*>(o)->rdi()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Zoo_{&Zoo::descriptor, snk_dyn_Zoo_fields_, 15,
+        snk_dyn_Zoo_methods_, 8, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Zoo*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Zoo>()))); },
+        "Zoo.__init__", 0, nullptr, 0, &py::dyn::clone_object<Zoo>};
+static const bool snk_dyn_Zoo_registered_ = py::dyn::register_class(&snk_dyn_Zoo_);
 
 }  // namespace snk::dyn_typed_none

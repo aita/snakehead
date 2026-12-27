@@ -20,8 +20,8 @@ import snakehead;
 namespace snk::dynamic_array {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::OverflowError, py::TypeError, py::dict, py::list,
-        py::none, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::OverflowError, py::TypeError, py::dict,
+        py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_array.py";
@@ -360,5 +360,76 @@ void Grid::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
+// the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Shape_fields_[] = {
+    py::dyn::any_field("sides", [](Object* o) -> Any* { return &static_cast<Shape*>(o)->sides; }),
+    {"lengths", [](Object* o) -> Any { return py::box(static_cast<Shape*>(o)->lengths); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_array<double>(v);
+        if (py::raised()) return; static_cast<Shape*>(o)->lengths =
+        py::stored<py::array<double>>(o, x); }},
+};
+static const py::dyn::Param snk_dyn_Shape_params0_[] = {{"sides", 0, false}};
+static const py::dyn::Param snk_dyn_Shape_params1_[] = {{"more", 0, false}};
+static const py::dyn::Method snk_dyn_Shape_methods_[] = {
+    {"__init__", snk_dyn_Shape_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Shape*>(o)->init_(a[0]);
+        return Any(); }},
+    {"grow", snk_dyn_Shape_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Shape*>(o)->grow(a[0]); }},
+};
+static const py::dyn::Param snk_dyn_Shape_init_[] = {{"sides", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 2,
+        snk_dyn_Shape_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a[0]))); },
+        "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};
+static const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_Shape_);
+// the names of class Grid for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Grid_fields_[] = {
+    {"w", [](Object* o) -> Any { return py::box(static_cast<Grid*>(o)->w); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Grid*>(o)->w = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Grid*>(o)->data; }),
+};
+static const py::dyn::Param snk_dyn_Grid_params0_[] =
+        {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
+static const py::dyn::Param snk_dyn_Grid_params1_[] = {{"data", 0, false}};
+static const py::dyn::Param snk_dyn_Grid_params2_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Grid_methods_[] = {
+    {"__init__", snk_dyn_Grid_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
+        if (py::raised()) return Any(); static_cast<Grid*>(o)->init_(a0_, a1_, a2_); return Any();
+        }},
+    {"fill", snk_dyn_Grid_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_list(a[0]); if (py::raised()) return Any();
+        static_cast<Grid*>(o)->fill(a0_); return Any(); }},
+    {"copy_from", snk_dyn_Grid_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Grid>(a[0], false); if (py::raised()) return Any();
+        static_cast<Grid*>(o)->copy_from(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Grid_init_[] =
+        {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 2,
+        snk_dyn_Grid_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Grid*>(o)->dyn_attrs_; }, snk_dyn_Grid_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Grid>(), a0_, a1_, a2_))); }, "Grid.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Grid>};
+static const bool snk_dyn_Grid_registered_ = py::dyn::register_class(&snk_dyn_Grid_);
 
 }  // namespace snk::dynamic_array

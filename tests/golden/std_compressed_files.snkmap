@@ -59,306 +59,6 @@ file io.cppm ../../stdlib/io.py
 1679 1731 def __next__(self) -> str:
 1705 2150 def __iter__(self) -> Iterator[str]:
 1733 2170 def __next__(self) -> str:
-g 1916
-1917 2170 def __next__(self) -> str:
-g 1919
-1920 2170 def __next__(self) -> str:
-g 1922
-1923 2170 def __next__(self) -> str:
-g 1925
-1926 2170 def __next__(self) -> str:
-g 1928
-1929 2170 def __next__(self) -> str:
-g 1931
-1932 2170 def __next__(self) -> str:
-g 1934
-1935 2170 def __next__(self) -> str:
-g 1937
-1938 2170 def __next__(self) -> str:
-g 1940
-1941 2170 def __next__(self) -> str:
-g 1946
-1947 2170 def __next__(self) -> str:
-g 1949
-1950 2170 def __next__(self) -> str:
-g 1955
-1956 2170 def __next__(self) -> str:
-g 1984
-1985 2170 def __next__(self) -> str:
-g 1990
-1991 2170 def __next__(self) -> str:
-g 1994
-1995 2170 def __next__(self) -> str:
-g 2000
-2001 2170 def __next__(self) -> str:
-g 2007
-2008 2170 def __next__(self) -> str:
-g 2014
-2015 2170 def __next__(self) -> str:
-g 2018
-2019 2170 def __next__(self) -> str:
-g 2021
-2022 2170 def __next__(self) -> str:
-g 2024
-2025 2170 def __next__(self) -> str:
-g 2027
-2028 2170 def __next__(self) -> str:
-g 2030
-2031 2170 def __next__(self) -> str:
-g 2036
-2037 2170 def __next__(self) -> str:
-g 2042
-2043 2170 def __next__(self) -> str:
-g 2049
-2050 2170 def __next__(self) -> str:
-g 2054
-2055 2170 def __next__(self) -> str:
-g 2068
-2069 2170 def __next__(self) -> str:
-g 2084
-2085 2170 def __next__(self) -> str:
-g 2090
-2091 2170 def __next__(self) -> str:
-g 2094
-2095 2170 def __next__(self) -> str:
-g 2122
-2123 2170 def __next__(self) -> str:
-g 2131
-2132 2170 def __next__(self) -> str:
-g 2134
-2135 2170 def __next__(self) -> str:
-g 2137
-2138 2170 def __next__(self) -> str:
-g 2140
-2141 2170 def __next__(self) -> str:
-g 2143
-2144 2170 def __next__(self) -> str:
-g 2146
-2147 2170 def __next__(self) -> str:
-g 2149
-2150 2170 def __next__(self) -> str:
-g 2152
-2153 2170 def __next__(self) -> str:
-g 2155
-2156 2170 def __next__(self) -> str:
-g 2158
-2159 2170 def __next__(self) -> str:
-g 2163
-2164 2170 def __next__(self) -> str:
-g 2166
-2167 2170 def __next__(self) -> str:
-g 2172
-2173 2170 def __next__(self) -> str:
-g 2178
-2179 2170 def __next__(self) -> str:
-g 2181
-2182 2170 def __next__(self) -> str:
-g 2185
-2186 2170 def __next__(self) -> str:
-g 2189
-2190 2170 def __next__(self) -> str:
-g 2227
-2228 2170 def __next__(self) -> str:
-g 2232
-2233 2170 def __next__(self) -> str:
-g 2235
-2236 2170 def __next__(self) -> str:
-g 2238
-2239 2170 def __next__(self) -> str:
-g 2241
-2242 2170 def __next__(self) -> str:
-g 2244
-2245 2170 def __next__(self) -> str:
-g 2247
-2248 2170 def __next__(self) -> str:
-g 2250
-2251 2170 def __next__(self) -> str:
-g 2253
-2254 2170 def __next__(self) -> str:
-g 2292
-2293 2170 def __next__(self) -> str:
-g 2298
-2299 2170 def __next__(self) -> str:
-g 2301
-2302 2170 def __next__(self) -> str:
-g 2304
-2305 2170 def __next__(self) -> str:
-g 2307
-2308 2170 def __next__(self) -> str:
-g 2310
-2311 2170 def __next__(self) -> str:
-g 2316
-2317 2170 def __next__(self) -> str:
-g 2320
-2321 2170 def __next__(self) -> str:
-g 2326
-2327 2170 def __next__(self) -> str:
-g 2331
-2332 2170 def __next__(self) -> str:
-g 2337
-2338 2170 def __next__(self) -> str:
-g 2343
-2344 2170 def __next__(self) -> str:
-g 2346
-2347 2170 def __next__(self) -> str:
-g 2375
-2376 2170 def __next__(self) -> str:
-g 2381
-2382 2170 def __next__(self) -> str:
-g 2384
-2385 2170 def __next__(self) -> str:
-g 2387
-2388 2170 def __next__(self) -> str:
-g 2390
-2391 2170 def __next__(self) -> str:
-g 2394
-2395 2170 def __next__(self) -> str:
-g 2400
-2401 2170 def __next__(self) -> str:
-g 2403
-2404 2170 def __next__(self) -> str:
-g 2437
-2438 2170 def __next__(self) -> str:
-g 2443
-2444 2170 def __next__(self) -> str:
-g 2446
-2447 2170 def __next__(self) -> str:
-g 2449
-2450 2170 def __next__(self) -> str:
-g 2452
-2453 2170 def __next__(self) -> str:
-g 2455
-2456 2170 def __next__(self) -> str:
-g 2461
-2462 2170 def __next__(self) -> str:
-g 2465
-2466 2170 def __next__(self) -> str:
-g 2471
-2472 2170 def __next__(self) -> str:
-g 2476
-2477 2170 def __next__(self) -> str:
-g 2482
-2483 2170 def __next__(self) -> str:
-g 2486
-2487 2170 def __next__(self) -> str:
-g 2492
-2493 2170 def __next__(self) -> str:
-g 2495
-2496 2170 def __next__(self) -> str:
-g 2527
-2528 2170 def __next__(self) -> str:
-g 2532
-2533 2170 def __next__(self) -> str:
-g 2535
-2536 2170 def __next__(self) -> str:
-g 2541
-2542 2170 def __next__(self) -> str:
-g 2544
-2545 2170 def __next__(self) -> str:
-g 2547
-2548 2170 def __next__(self) -> str:
-g 2550
-2551 2170 def __next__(self) -> str:
-g 2553
-2554 2170 def __next__(self) -> str:
-g 2556
-2557 2170 def __next__(self) -> str:
-g 2559
-2560 2170 def __next__(self) -> str:
-g 2565
-2566 2170 def __next__(self) -> str:
-g 2571
-2572 2170 def __next__(self) -> str:
-g 2577
-2578 2170 def __next__(self) -> str:
-g 2581
-2582 2170 def __next__(self) -> str:
-g 2587
-2588 2170 def __next__(self) -> str:
-g 2590
-2591 2170 def __next__(self) -> str:
-g 2620
-2621 2170 def __next__(self) -> str:
-g 2626
-2627 2170 def __next__(self) -> str:
-g 2630
-2631 2170 def __next__(self) -> str:
-g 2635
-2636 2170 def __next__(self) -> str:
-g 2641
-2642 2170 def __next__(self) -> str:
-g 2647
-2648 2170 def __next__(self) -> str:
-g 2651
-2652 2170 def __next__(self) -> str:
-g 2654
-2655 2170 def __next__(self) -> str:
-g 2657
-2658 2170 def __next__(self) -> str:
-g 2660
-2661 2170 def __next__(self) -> str:
-g 2663
-2664 2170 def __next__(self) -> str:
-g 2669
-2670 2170 def __next__(self) -> str:
-g 2674
-2675 2170 def __next__(self) -> str:
-g 2681
-2682 2170 def __next__(self) -> str:
-g 2686
-2687 2170 def __next__(self) -> str:
-g 2734
-2735 2170 def __next__(self) -> str:
-g 2751
-2752 2170 def __next__(self) -> str:
-g 2754
-2755 2170 def __next__(self) -> str:
-g 2757
-2758 2170 def __next__(self) -> str:
-g 2766
-2767 2170 def __next__(self) -> str:
-g 2769
-2770 2170 def __next__(self) -> str:
-g 2772
-2773 2170 def __next__(self) -> str:
-g 2775
-2776 2170 def __next__(self) -> str:
-g 2778
-2779 2170 def __next__(self) -> str:
-g 2781
-2782 2170 def __next__(self) -> str:
-g 2784
-2785 2170 def __next__(self) -> str:
-g 2787
-2788 2170 def __next__(self) -> str:
-g 2793
-2794 2170 def __next__(self) -> str:
-g 2798
-2799 2170 def __next__(self) -> str:
-g 2801
-2802 2170 def __next__(self) -> str:
-g 2804
-2805 2170 def __next__(self) -> str:
-g 2808
-2809 2170 def __next__(self) -> str:
-g 2811
-2812 2170 def __next__(self) -> str:
-g 2817
-2818 2170 def __next__(self) -> str:
-g 2823
-2824 2170 def __next__(self) -> str:
-g 2872
-2873 2170 def __next__(self) -> str:
-g 2876
-2877 2170 def __next__(self) -> str:
-g 2879
-2880 2170 def __next__(self) -> str:
-g 2882
-2883 2170 def __next__(self) -> str:
-g 2885
-2886 2170 def __next__(self) -> str:
-g 2889
-2890 2170 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -2071,19 +1771,309 @@ l 6930 6933
 7034 2547 _stdout: TextIOWrapper | None = None
 7035 2548 _stderr: TextIOWrapper | None = None
 7040 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7422
+7423 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7425
+7426 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7428
+7429 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7431
+7432 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7434
+7435 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7437
+7438 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7440
+7441 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7443
+7444 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7446
+7447 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7452
+7453 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7455
+7456 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7461
+7462 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7489
+7490 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7495
+7496 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7499
+7500 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7505
+7506 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7512
+7513 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7519
+7520 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7523
+7524 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7526
+7527 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7529
+7530 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7532
+7533 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7535
+7536 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7541
+7542 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7547
+7548 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7554
+7555 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7559
+7560 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7572
+7573 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7587
+7588 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7593
+7594 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7597
+7598 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7624
+7625 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7633
+7634 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7636
+7637 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7639
+7640 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7642
+7643 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7645
+7646 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7648
+7649 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7651
+7652 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7654
+7655 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7657
+7658 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7660
+7661 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7665
+7666 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7668
+7669 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7674
+7675 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7680
+7681 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7683
+7684 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7687
+7688 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7691
+7692 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7728
+7729 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7733
+7734 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7736
+7737 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7739
+7740 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7742
+7743 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7745
+7746 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7748
+7749 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7751
+7752 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7754
+7755 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7792
+7793 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7798
+7799 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7801
+7802 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7804
+7805 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7807
+7808 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7810
+7811 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7816
+7817 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7820
+7821 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7826
+7827 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7831
+7832 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7837
+7838 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7843
+7844 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7846
+7847 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7874
+7875 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7880
+7881 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7883
+7884 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7886
+7887 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7889
+7890 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7893
+7894 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7899
+7900 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7902
+7903 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7935
+7936 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7941
+7942 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7944
+7945 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7947
+7948 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7950
+7951 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7953
+7954 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7959
+7960 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7963
+7964 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7969
+7970 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7974
+7975 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7980
+7981 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7984
+7985 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7990
+7991 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7993
+7994 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8024
+8025 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8029
+8030 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8032
+8033 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8038
+8039 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8041
+8042 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8044
+8045 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8047
+8048 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8050
+8051 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8053
+8054 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8056
+8057 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8062
+8063 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8068
+8069 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8074
+8075 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8078
+8079 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8084
+8085 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8087
+8088 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8116
+8117 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8122
+8123 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8126
+8127 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8131
+8132 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8137
+8138 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8143
+8144 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8147
+8148 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8150
+8151 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8153
+8154 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8156
+8157 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8159
+8160 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8165
+8166 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8170
+8171 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8177
+8178 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8182
+8183 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8229
+8230 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8246
+8247 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8249
+8250 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8252
+8253 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8261
+8262 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8264
+8265 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8267
+8268 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8270
+8271 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8273
+8274 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8276
+8277 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8279
+8280 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8282
+8283 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8288
+8289 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8293
+8294 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8296
+8297 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8299
+8300 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8303
+8304 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8306
+8307 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8312
+8313 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8318
+8319 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8366
+8367 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8370
+8371 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8373
+8374 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8376
+8377 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8379
+8380 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8383
+8384 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _bz2.cppm ../../stdlib/_bz2.py
 49 77 class BZ2Compressor:
 81 117 class BZ2Decompressor:
-g 169
-170 117 class BZ2Decompressor:
-g 174
-175 117 class BZ2Decompressor:
-g 178
-179 117 class BZ2Decompressor:
-g 210
-211 117 class BZ2Decompressor:
-g 213
-214 117 class BZ2Decompressor:
 file _bz2.impl.cpp ../../stdlib/_bz2.py
 39 86 def __init__(self, compresslevel: int = 9, /) -> None:
 43 87 if not 1 <= compresslevel <= 9:
@@ -2152,6 +2142,16 @@ file _bz2.impl.cpp ../../stdlib/_bz2.py
 311 175 def compress(data: bytes, compresslevel: int = 9) -> bytes:
 318 182 comp = BZ2Compressor(compresslevel)
 321 183 return comp.compress(data) + comp.flush()
+g 358
+359 183 return comp.compress(data) + comp.flush()
+g 363
+364 183 return comp.compress(data) + comp.flush()
+g 367
+368 183 return comp.compress(data) + comp.flush()
+g 398
+399 183 return comp.compress(data) + comp.flush()
+g 401
+402 183 return comp.compress(data) + comp.flush()
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file compression._streams.cppm ../../stdlib/compression/_streams.py
@@ -2159,78 +2159,6 @@ file compression._streams.cppm ../../stdlib/compression/_streams.py
 76 80 class DecompressReader:
 130 235 class CompressedFile(io.BufferedIOBase):
 193 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 266
-267 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 271
-272 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 274
-275 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 277
-278 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 280
-281 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 283
-284 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 317
-318 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 322
-323 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 326
-327 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 329
-330 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 333
-334 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 337
-338 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 340
-341 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 344
-345 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 347
-348 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 350
-351 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 395
-396 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 400
-401 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 403
-404 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 406
-407 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 410
-411 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 413
-414 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 416
-417 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 419
-420 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 422
-423 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 425
-426 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 428
-429 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 431
-432 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 434
-435 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 439
-440 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 445
-446 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 451
-452 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 457
-458 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 461
-462 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 464
-465 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 470
-471 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 42 59 def decompress(self, data: bytes, max_length: int) -> bytes:
 47 60 raise NotImplementedError()
@@ -2495,35 +2423,81 @@ l 939 944
 l 945 948
 949 49 try:
 953 12 import io
+g 1041
+1042 12 import io
+g 1046
+1047 12 import io
+g 1049
+1050 12 import io
+g 1052
+1053 12 import io
+g 1055
+1056 12 import io
+g 1058
+1059 12 import io
+g 1091
+1092 12 import io
+g 1096
+1097 12 import io
+g 1100
+1101 12 import io
+g 1103
+1104 12 import io
+g 1107
+1108 12 import io
+g 1111
+1112 12 import io
+g 1114
+1115 12 import io
+g 1118
+1119 12 import io
+g 1121
+1122 12 import io
+g 1124
+1125 12 import io
+g 1168
+1169 12 import io
+g 1173
+1174 12 import io
+g 1176
+1177 12 import io
+g 1179
+1180 12 import io
+g 1183
+1184 12 import io
+g 1186
+1187 12 import io
+g 1189
+1190 12 import io
+g 1192
+1193 12 import io
+g 1195
+1196 12 import io
+g 1198
+1199 12 import io
+g 1201
+1202 12 import io
+g 1204
+1205 12 import io
+g 1207
+1208 12 import io
+g 1212
+1213 12 import io
+g 1218
+1219 12 import io
+g 1224
+1225 12 import io
+g 1230
+1231 12 import io
+g 1234
+1235 12 import io
+g 1237
+1238 12 import io
+g 1243
+1244 12 import io
 file bz2.cppm ../../stdlib/bz2.py
 42 29 class _Bz2Decoder(Decoder):
 83 55 class BZ2File(CompressedFile):
-g 178
-179 55 class BZ2File(CompressedFile):
-g 181
-182 55 class BZ2File(CompressedFile):
-g 186
-187 55 class BZ2File(CompressedFile):
-g 189
-190 55 class BZ2File(CompressedFile):
-g 192
-193 55 class BZ2File(CompressedFile):
-g 195
-196 55 class BZ2File(CompressedFile):
-g 198
-199 55 class BZ2File(CompressedFile):
-g 227
-228 55 class BZ2File(CompressedFile):
-g 236
-237 55 class BZ2File(CompressedFile):
-g 239
-240 55 class BZ2File(CompressedFile):
-g 243
-244 55 class BZ2File(CompressedFile):
-g 246
-247 55 class BZ2File(CompressedFile):
-g 252
-253 55 class BZ2File(CompressedFile):
 file bz2.impl.cpp ../../stdlib/bz2.py
 43 30 def __init__(self) -> None:
 48 31 self._stream = BZ2Decompressor()
@@ -2579,12 +2553,34 @@ l 102 103
 300 16 import io
 303 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 308 16 import io
+g 359
+360 16 import io
+g 362
+363 16 import io
+g 367
+368 16 import io
+g 370
+371 16 import io
+g 373
+374 16 import io
+g 376
+377 16 import io
+g 379
+380 16 import io
+g 407
+408 16 import io
+g 416
+417 16 import io
+g 419
+420 16 import io
+g 423
+424 16 import io
+g 426
+427 16 import io
+g 432
+433 16 import io
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
-g 136
-137 29 class float_info:
-g 139
-140 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 31 36 def __init__(self) -> None:
 33 37 self.max = 1.7976931348623157e308
@@ -2609,6 +2605,10 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 85 26 _sys_maxunicode: int = 0x10FFFF
 87 55 _sys_float_info = float_info()
 93 24 _sys_platform: str = _platform()
+g 173
+174 24 _sys_platform: str = _platform()
+g 176
+177 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1583 21 EPERM = lib.sys_errno(0)
@@ -2684,52 +2684,10 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1898 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-466 22 class AllowMissing:
-478 40 class stat_result:
-520 134 class Environ:
-568 178 def __iter__(self) -> Iterator[str]:
-g 662
-663 178 def __iter__(self) -> Iterator[str]:
-g 728
-729 178 def __iter__(self) -> Iterator[str]:
-g 731
-732 178 def __iter__(self) -> Iterator[str]:
-g 736
-737 178 def __iter__(self) -> Iterator[str]:
-g 739
-740 178 def __iter__(self) -> Iterator[str]:
-g 761
-762 178 def __iter__(self) -> Iterator[str]:
-g 764
-765 178 def __iter__(self) -> Iterator[str]:
-g 768
-769 178 def __iter__(self) -> Iterator[str]:
-g 773
-774 178 def __iter__(self) -> Iterator[str]:
-g 777
-778 178 def __iter__(self) -> Iterator[str]:
-g 781
-782 178 def __iter__(self) -> Iterator[str]:
-g 784
-785 178 def __iter__(self) -> Iterator[str]:
-g 787
-788 178 def __iter__(self) -> Iterator[str]:
-g 790
-791 178 def __iter__(self) -> Iterator[str]:
-g 797
-798 178 def __iter__(self) -> Iterator[str]:
-g 800
-801 178 def __iter__(self) -> Iterator[str]:
-g 803
-804 178 def __iter__(self) -> Iterator[str]:
-g 806
-807 178 def __iter__(self) -> Iterator[str]:
-g 809
-810 178 def __iter__(self) -> Iterator[str]:
-g 814
-815 178 def __iter__(self) -> Iterator[str]:
-g 821
-822 178 def __iter__(self) -> Iterator[str]:
+465 22 class AllowMissing:
+477 40 class stat_result:
+519 134 class Environ:
+567 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -2880,6 +2838,48 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2181 29 ALLOW_MISSING = AllowMissing()
 2184 237 environ = Environ()
 2190 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2267
+2268 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2332
+2333 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2335
+2336 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2340
+2341 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2343
+2344 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2364
+2365 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2367
+2368 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2371
+2372 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2376
+2377 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2380
+2381 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2384
+2385 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2387
+2388 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2390
+2391 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2393
+2394 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2400
+2401 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2403
+2404 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2406
+2407 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2409
+2410 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2412
+2413 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2417
+2418 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2424
+2425 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1589 37 def normcase(s: StrPath) -> str:
@@ -3346,219 +3346,219 @@ file os.cppm ../../stdlib/os/__init__.py
 470 181 class DirEntry:
 516 232 class ScandirIterator:
 556 242 def __next__(self) -> DirEntry:
-g 764
-765 242 def __next__(self) -> DirEntry:
-g 769
-770 242 def __next__(self) -> DirEntry:
-g 772
-773 242 def __next__(self) -> DirEntry:
-g 775
-776 242 def __next__(self) -> DirEntry:
-g 780
-781 242 def __next__(self) -> DirEntry:
-g 785
-786 242 def __next__(self) -> DirEntry:
-g 788
-789 242 def __next__(self) -> DirEntry:
-g 791
-792 242 def __next__(self) -> DirEntry:
-g 796
-797 242 def __next__(self) -> DirEntry:
-g 817
-818 242 def __next__(self) -> DirEntry:
-g 825
-826 242 def __next__(self) -> DirEntry:
-g 828
-829 242 def __next__(self) -> DirEntry:
-g 831
-832 242 def __next__(self) -> DirEntry:
-g 834
-835 242 def __next__(self) -> DirEntry:
-g 837
-838 242 def __next__(self) -> DirEntry:
-g 841
-842 242 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
-1593 184 def __init__(self, directory: str, name: str, kind: str) -> None:
-1595 185 self.name = name
-1597 186 self.path = path.join(directory, name)
-1603 187 self._kind = kind
-1607 189 def __repr__(self) -> str:
-1610 190 return f"<DirEntry {self.name!r}>"
-1615 192 def __fspath__(self) -> str:
-1617 194 return self.path
-1622 196 def is_dir(self, *, follow_symlinks: bool = True) -> bool:
-1626 198 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
-1629 199 return path.isdir(self.path) if follow_symlinks else _kind_of(self.path) == 0o040000
-1641 200 return self._kind == "d"
-1646 202 def is_file(self, *, follow_symlinks: bool = True) -> bool:
-1650 204 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
-1653 205 return path.isfile(self.path) if follow_symlinks else _kind_of(self.path) == 0o100000
-1665 206 return self._kind == "f"
-1670 208 def is_junction(self) -> bool:
-1675 210 return path.isjunction(self.path)
-1683 212 def is_symlink(self) -> bool:
-1688 214 return path.islink(self.path) if self._kind == "u" else self._kind == "l"
-1702 216 def stat(self, *, follow_symlinks: bool = True) -> stat_result:
-1707 218 return stat(self.path, follow_symlinks=follow_symlinks)
-1716 220 def inode(self) -> int:
-1721 222 return lstat(self.path).st_ino
-1740 242 def __next__(self) -> DirEntry:
-l 1742 1753
-l 1754 1755
-1795 235 def __init__(self, entries: list[DirEntry]) -> None:
-1797 236 self._entries = entries
-1798 237 self._next = 0
-1802 239 def __iter__(self) -> "ScandirIterator":
-1804 240 return self
-1808 242 def __next__(self) -> DirEntry:
-1812 243 if self._next >= len(self._entries):
-1814 244 raise StopIteration
-1816 245 self._next += 1
-1818 246 return self._entries[self._next - 1]
-1824 248 def close(self) -> None:
-1828 249 self._entries = []
-1832 251 def __enter__(self) -> "ScandirIterator":
-1834 252 return self
-1839 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-1842 255 self.close()
-1847 242 def __next__(self) -> DirEntry:
-1854 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
-1858 93 p = fspath(path)
-1861 94 r = lib.sys_mkdir(encode_path(p), mode)
-1867 95 if r < 0:
-1869 96 raise path_error(r, p)
-1876 129 def rmdir(path: StrPath) -> None:
-1880 131 p = fspath(path)
-1883 132 r = lib.sys_rmdir(encode_path(p))
-1889 133 if r < 0:
-1891 134 raise path_error(r, p)
-1902 159 def _entries(p: str) -> tuple[str, list[str]]:
-1907 161 encoded = encode_path(p)
-1908 162 n = lib.sys_listdir(encoded)
-1911 163 while n == EINTR:
-1912 164 check_signals()
-1913 165 n = lib.sys_listdir(encoded)
-1918 166 if n < 0:
-1920 167 raise path_error(n, p)
-1925 168 names = decode_name(taken(n)).split("\0")
-1931 169 return names.pop(0), names
-1944 172 def listdir(path: StrPath | None = None) -> list[str]:
-1950 178 return _entries("." if path is None else fspath(path))[1]
-1968 225 def _kind_of(p: str) -> int:
-1973 226 try:
-1975 227 return lstat(p).st_mode & 0o170000
-l 1974 1981
-1982 229 return 0
-l 1982 1983
-1984 226 try:
-1999 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
-2004 267 p = "." if path is None else fspath(path)
-2017 268 kinds, names = _entries(p)
-2020 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2053 369 def unlink(path: StrPath) -> None:
-2057 371 p = fspath(path)
-2060 372 r = lib.sys_unlink(encode_path(p))
-2066 373 if r < 0:
-2068 374 raise path_error(r, p)
-2075 382 def rename(src: StrPath, dst: StrPath) -> None:
-2080 384 a = fspath(src)
-2081 385 b = fspath(dst)
-2085 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-2091 387 if r < 0:
-2093 388 raise two_path_error(r, a, b)
-2101 391 def replace(src: StrPath, dst: StrPath) -> None:
-2106 393 a = fspath(src)
-2107 394 b = fspath(dst)
-2111 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
-2117 396 if r < 0:
-2119 397 raise two_path_error(r, a, b)
-2127 422 def link(src: StrPath, dst: StrPath) -> None:
-2132 424 a = fspath(src)
-2133 425 b = fspath(dst)
-2137 426 r = lib.sys_link(encode_path(a), encode_path(b))
-2143 427 if r < 0:
-2145 428 raise two_path_error(r, a, b)
-2158 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-2163 439 a = fspath(src)
-2164 440 b = fspath(dst)
-2167 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-2192 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-2199 443 if r < 0:
-2201 444 raise two_path_error(r, a, b)
-2209 447 def chmod(path: StrPath, mode: int) -> None:
-2213 449 p = fspath(path)
-2216 450 r = lib.sys_chmod(encode_path(p), mode)
-2222 451 if r < 0:
-2224 452 raise path_error(r, p)
-2240 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-2245 471 p = fspath(path)
-2249 472 if times is not None and ns is not None:
-2251 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-2255 474 if ns is not None:
-2257 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-2263 476 elif times is not None:
-2266 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-2278 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-2286 480 if r < 0:
-2288 481 raise path_error(r, p)
-2298 484 def _nanoseconds(seconds: float) -> int:
-2302 485 whole = int(seconds // 1.0)
-2304 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-2316 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
-2320 503 p = fspath(path)
-2322 504 encoded = encode_path(p)
-2323 505 r = lib.sys_open_as(encoded, flags, mode)
-2326 506 while r == EINTR:
-2327 507 check_signals()
-2328 508 r = lib.sys_open_as(encoded, flags, mode)
-2333 509 if r < 0:
-2335 510 raise path_error(r, p)
-2338 511 return r
-2343 514 def close(fd: int) -> None:
-2347 516 r = lib.sys_close(fd)
-2349 517 if r < 0:
-2351 518 raise os_error(r)
-2358 533 def write(fd: int, data: bytes, /) -> int:
-2364 535 n = lib.sys_write_fd(fd, data, len(data))
-2368 536 while n == EINTR:
-2369 537 check_signals()
-2371 538 n = lib.sys_write_fd(fd, data, len(data))
-2377 539 if n < 0:
-2379 540 raise os_error(n)
-2382 541 if n < len(data):
-2383 542 check_signals()   # (interrupted after some of them)
-2385 543 return n
-2392 632 def getenv(key: str, default: str | None = None) -> str | None:
-2394 636 return environ.get(key, default)
-2399 664 def urandom(size: int, /) -> bytes:
-2403 666 if size < 0:
-2405 667 raise ValueError("negative argument not allowed")
-2408 668 n = lib.sys_random(size)
-2410 669 if n < 0:
-2412 670 raise os_error(n)
-2416 671 return taken(n)
-2425 705 def fsencode(filename: StrPath) -> bytes:
-2429 711 p = fspath(filename)
-2432 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
-2444 19 from io import open as fdopen
-2449 20 from os import path as path
-2450 32 from snakehead_osbase import environ as environ
-2452 53 name = "nt" if on_windows else "posix"
-2454 54 linesep = "\r\n" if on_windows else "\n"
-2458 66 O_RDONLY = lib.sys_open_flag(0)
-2462 67 O_WRONLY = lib.sys_open_flag(1)
-2466 68 O_RDWR = lib.sys_open_flag(2)
-2470 69 O_APPEND = lib.sys_open_flag(3)
-2474 70 O_CREAT = lib.sys_open_flag(4)
-2478 71 O_EXCL = lib.sys_open_flag(5)
-2482 72 O_TRUNC = lib.sys_open_flag(6)
-2487 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2491 74 O_CLOEXEC = lib.sys_open_flag(8)
-2495 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2499 76 O_DIRECTORY = lib.sys_open_flag(10)
-2503 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2510 19 from io import open as fdopen
+1594 184 def __init__(self, directory: str, name: str, kind: str) -> None:
+1596 185 self.name = name
+1598 186 self.path = path.join(directory, name)
+1604 187 self._kind = kind
+1608 189 def __repr__(self) -> str:
+1611 190 return f"<DirEntry {self.name!r}>"
+1616 192 def __fspath__(self) -> str:
+1618 194 return self.path
+1623 196 def is_dir(self, *, follow_symlinks: bool = True) -> bool:
+1627 198 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
+1630 199 return path.isdir(self.path) if follow_symlinks else _kind_of(self.path) == 0o040000
+1642 200 return self._kind == "d"
+1647 202 def is_file(self, *, follow_symlinks: bool = True) -> bool:
+1651 204 if self._kind == "u" or (follow_symlinks and self._kind == "l"):
+1654 205 return path.isfile(self.path) if follow_symlinks else _kind_of(self.path) == 0o100000
+1666 206 return self._kind == "f"
+1671 208 def is_junction(self) -> bool:
+1676 210 return path.isjunction(self.path)
+1684 212 def is_symlink(self) -> bool:
+1689 214 return path.islink(self.path) if self._kind == "u" else self._kind == "l"
+1703 216 def stat(self, *, follow_symlinks: bool = True) -> stat_result:
+1708 218 return stat(self.path, follow_symlinks=follow_symlinks)
+1717 220 def inode(self) -> int:
+1722 222 return lstat(self.path).st_ino
+1741 242 def __next__(self) -> DirEntry:
+l 1743 1754
+l 1755 1756
+1796 235 def __init__(self, entries: list[DirEntry]) -> None:
+1798 236 self._entries = entries
+1799 237 self._next = 0
+1803 239 def __iter__(self) -> "ScandirIterator":
+1805 240 return self
+1809 242 def __next__(self) -> DirEntry:
+1813 243 if self._next >= len(self._entries):
+1815 244 raise StopIteration
+1817 245 self._next += 1
+1819 246 return self._entries[self._next - 1]
+1825 248 def close(self) -> None:
+1829 249 self._entries = []
+1833 251 def __enter__(self) -> "ScandirIterator":
+1835 252 return self
+1840 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+1843 255 self.close()
+1848 242 def __next__(self) -> DirEntry:
+1855 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
+1859 93 p = fspath(path)
+1862 94 r = lib.sys_mkdir(encode_path(p), mode)
+1868 95 if r < 0:
+1870 96 raise path_error(r, p)
+1877 129 def rmdir(path: StrPath) -> None:
+1881 131 p = fspath(path)
+1884 132 r = lib.sys_rmdir(encode_path(p))
+1890 133 if r < 0:
+1892 134 raise path_error(r, p)
+1903 159 def _entries(p: str) -> tuple[str, list[str]]:
+1908 161 encoded = encode_path(p)
+1909 162 n = lib.sys_listdir(encoded)
+1912 163 while n == EINTR:
+1913 164 check_signals()
+1914 165 n = lib.sys_listdir(encoded)
+1919 166 if n < 0:
+1921 167 raise path_error(n, p)
+1926 168 names = decode_name(taken(n)).split("\0")
+1932 169 return names.pop(0), names
+1945 172 def listdir(path: StrPath | None = None) -> list[str]:
+1951 178 return _entries("." if path is None else fspath(path))[1]
+1969 225 def _kind_of(p: str) -> int:
+1974 226 try:
+1976 227 return lstat(p).st_mode & 0o170000
+l 1975 1982
+1983 229 return 0
+l 1983 1984
+1985 226 try:
+2000 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
+2005 267 p = "." if path is None else fspath(path)
+2018 268 kinds, names = _entries(p)
+2021 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2054 369 def unlink(path: StrPath) -> None:
+2058 371 p = fspath(path)
+2061 372 r = lib.sys_unlink(encode_path(p))
+2067 373 if r < 0:
+2069 374 raise path_error(r, p)
+2076 382 def rename(src: StrPath, dst: StrPath) -> None:
+2081 384 a = fspath(src)
+2082 385 b = fspath(dst)
+2086 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+2092 387 if r < 0:
+2094 388 raise two_path_error(r, a, b)
+2102 391 def replace(src: StrPath, dst: StrPath) -> None:
+2107 393 a = fspath(src)
+2108 394 b = fspath(dst)
+2112 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
+2118 396 if r < 0:
+2120 397 raise two_path_error(r, a, b)
+2128 422 def link(src: StrPath, dst: StrPath) -> None:
+2133 424 a = fspath(src)
+2134 425 b = fspath(dst)
+2138 426 r = lib.sys_link(encode_path(a), encode_path(b))
+2144 427 if r < 0:
+2146 428 raise two_path_error(r, a, b)
+2159 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+2164 439 a = fspath(src)
+2165 440 b = fspath(dst)
+2168 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+2193 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+2200 443 if r < 0:
+2202 444 raise two_path_error(r, a, b)
+2210 447 def chmod(path: StrPath, mode: int) -> None:
+2214 449 p = fspath(path)
+2217 450 r = lib.sys_chmod(encode_path(p), mode)
+2223 451 if r < 0:
+2225 452 raise path_error(r, p)
+2241 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+2246 471 p = fspath(path)
+2250 472 if times is not None and ns is not None:
+2252 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+2256 474 if ns is not None:
+2258 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+2264 476 elif times is not None:
+2267 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+2279 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+2287 480 if r < 0:
+2289 481 raise path_error(r, p)
+2299 484 def _nanoseconds(seconds: float) -> int:
+2303 485 whole = int(seconds // 1.0)
+2305 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2317 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+2321 503 p = fspath(path)
+2323 504 encoded = encode_path(p)
+2324 505 r = lib.sys_open_as(encoded, flags, mode)
+2327 506 while r == EINTR:
+2328 507 check_signals()
+2329 508 r = lib.sys_open_as(encoded, flags, mode)
+2334 509 if r < 0:
+2336 510 raise path_error(r, p)
+2339 511 return r
+2344 514 def close(fd: int) -> None:
+2348 516 r = lib.sys_close(fd)
+2350 517 if r < 0:
+2352 518 raise os_error(r)
+2359 533 def write(fd: int, data: bytes, /) -> int:
+2365 535 n = lib.sys_write_fd(fd, data, len(data))
+2369 536 while n == EINTR:
+2370 537 check_signals()
+2372 538 n = lib.sys_write_fd(fd, data, len(data))
+2378 539 if n < 0:
+2380 540 raise os_error(n)
+2383 541 if n < len(data):
+2384 542 check_signals()   # (interrupted after some of them)
+2386 543 return n
+2393 632 def getenv(key: str, default: str | None = None) -> str | None:
+2395 636 return environ.get(key, default)
+2400 664 def urandom(size: int, /) -> bytes:
+2404 666 if size < 0:
+2406 667 raise ValueError("negative argument not allowed")
+2409 668 n = lib.sys_random(size)
+2411 669 if n < 0:
+2413 670 raise os_error(n)
+2417 671 return taken(n)
+2426 705 def fsencode(filename: StrPath) -> bytes:
+2430 711 p = fspath(filename)
+2433 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
+2445 19 from io import open as fdopen
+2450 20 from os import path as path
+2451 32 from snakehead_osbase import environ as environ
+2453 53 name = "nt" if on_windows else "posix"
+2455 54 linesep = "\r\n" if on_windows else "\n"
+2459 66 O_RDONLY = lib.sys_open_flag(0)
+2463 67 O_WRONLY = lib.sys_open_flag(1)
+2467 68 O_RDWR = lib.sys_open_flag(2)
+2471 69 O_APPEND = lib.sys_open_flag(3)
+2475 70 O_CREAT = lib.sys_open_flag(4)
+2479 71 O_EXCL = lib.sys_open_flag(5)
+2483 72 O_TRUNC = lib.sys_open_flag(6)
+2488 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2492 74 O_CLOEXEC = lib.sys_open_flag(8)
+2496 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2500 76 O_DIRECTORY = lib.sys_open_flag(10)
+2504 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2511 19 from io import open as fdopen
+g 2581
+2582 19 from io import open as fdopen
+g 2586
+2587 19 from io import open as fdopen
+g 2589
+2590 19 from io import open as fdopen
+g 2592
+2593 19 from io import open as fdopen
+g 2597
+2598 19 from io import open as fdopen
+g 2602
+2603 19 from io import open as fdopen
+g 2605
+2606 19 from io import open as fdopen
+g 2608
+2609 19 from io import open as fdopen
+g 2613
+2614 19 from io import open as fdopen
+g 2633
+2634 19 from io import open as fdopen
+g 2641
+2642 19 from io import open as fdopen
+g 2644
+2645 19 from io import open as fdopen
+g 2647
+2648 19 from io import open as fdopen
+g 2650
+2651 19 from io import open as fdopen
+g 2653
+2654 19 from io import open as fdopen
+g 2657
+2658 19 from io import open as fdopen
 file struct_.cppm ../../stdlib/struct.py
 59 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
@@ -3575,34 +3575,6 @@ file zlib.cppm ../../stdlib/zlib.py
 82 167 class _Compress:
 125 215 class _Decompress:
 187 297 class _ZlibDecompressor:
-g 376
-377 297 class _ZlibDecompressor:
-g 379
-380 297 class _ZlibDecompressor:
-g 383
-384 297 class _ZlibDecompressor:
-g 387
-388 297 class _ZlibDecompressor:
-g 390
-391 297 class _ZlibDecompressor:
-g 393
-394 297 class _ZlibDecompressor:
-g 426
-427 297 class _ZlibDecompressor:
-g 430
-431 297 class _ZlibDecompressor:
-g 436
-437 297 class _ZlibDecompressor:
-g 441
-442 297 class _ZlibDecompressor:
-g 444
-445 297 class _ZlibDecompressor:
-g 447
-448 297 class _ZlibDecompressor:
-g 479
-480 297 class _ZlibDecompressor:
-g 485
-486 297 class _ZlibDecompressor:
 file zlib.impl.cpp ../../stdlib/zlib.py
 50 168 def __init__(self, stream: Any) -> None:
 52 169 self._stream: Any = stream
@@ -3745,6 +3717,34 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 648 127 ZLIB_VERSION: str = _version(False)
 651 128 ZLIB_RUNTIME_VERSION: str = _version(True)
 656 127 ZLIB_VERSION: str = _version(False)
+g 737
+738 127 ZLIB_VERSION: str = _version(False)
+g 740
+741 127 ZLIB_VERSION: str = _version(False)
+g 744
+745 127 ZLIB_VERSION: str = _version(False)
+g 748
+749 127 ZLIB_VERSION: str = _version(False)
+g 751
+752 127 ZLIB_VERSION: str = _version(False)
+g 754
+755 127 ZLIB_VERSION: str = _version(False)
+g 786
+787 127 ZLIB_VERSION: str = _version(False)
+g 790
+791 127 ZLIB_VERSION: str = _version(False)
+g 796
+797 127 ZLIB_VERSION: str = _version(False)
+g 801
+802 127 ZLIB_VERSION: str = _version(False)
+g 804
+805 127 ZLIB_VERSION: str = _version(False)
+g 807
+808 127 ZLIB_VERSION: str = _version(False)
+g 838
+839 127 ZLIB_VERSION: str = _version(False)
+g 844
+845 127 ZLIB_VERSION: str = _version(False)
 file _gzip.cppm ../../stdlib/_gzip.py
 40 28 class BadGzipFile(OSError):
 file _gzip.impl.cpp ../../stdlib/_gzip.py
@@ -3761,60 +3761,6 @@ file gzip.cppm ../../stdlib/gzip.py
 48 38 class _DeflateDecoder(Decoder):
 76 58 class _GzipReader(DecompressReader):
 126 179 class GzipFile(CompressedFile):
-g 314
-315 179 class GzipFile(CompressedFile):
-g 317
-318 179 class GzipFile(CompressedFile):
-g 322
-323 179 class GzipFile(CompressedFile):
-g 325
-326 179 class GzipFile(CompressedFile):
-g 328
-329 179 class GzipFile(CompressedFile):
-g 331
-332 179 class GzipFile(CompressedFile):
-g 361
-362 179 class GzipFile(CompressedFile):
-g 365
-366 179 class GzipFile(CompressedFile):
-g 368
-369 179 class GzipFile(CompressedFile):
-g 372
-373 179 class GzipFile(CompressedFile):
-g 402
-403 179 class GzipFile(CompressedFile):
-g 421
-422 179 class GzipFile(CompressedFile):
-g 424
-425 179 class GzipFile(CompressedFile):
-g 427
-428 179 class GzipFile(CompressedFile):
-g 431
-432 179 class GzipFile(CompressedFile):
-g 434
-435 179 class GzipFile(CompressedFile):
-g 438
-439 179 class GzipFile(CompressedFile):
-g 442
-443 179 class GzipFile(CompressedFile):
-g 448
-449 179 class GzipFile(CompressedFile):
-g 454
-455 179 class GzipFile(CompressedFile):
-g 458
-459 179 class GzipFile(CompressedFile):
-g 463
-464 179 class GzipFile(CompressedFile):
-g 466
-467 179 class GzipFile(CompressedFile):
-g 469
-470 179 class GzipFile(CompressedFile):
-g 472
-473 179 class GzipFile(CompressedFile):
-g 475
-476 179 class GzipFile(CompressedFile):
-g 478
-479 179 class GzipFile(CompressedFile):
 file gzip.impl.cpp ../../stdlib/gzip.py
 55 39 def __init__(self) -> None:
 60 40 self._stream = zlib._ZlibDecompressor(wbits=-zlib.MAX_WBITS)
@@ -4067,20 +4013,64 @@ l 545 546
 920 26 from _gzip import BadGzipFile, compress, decompress
 921 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
 926 17 import io
+g 1002
+1003 17 import io
+g 1005
+1006 17 import io
+g 1010
+1011 17 import io
+g 1013
+1014 17 import io
+g 1016
+1017 17 import io
+g 1019
+1020 17 import io
+g 1048
+1049 17 import io
+g 1052
+1053 17 import io
+g 1055
+1056 17 import io
+g 1059
+1060 17 import io
+g 1088
+1089 17 import io
+g 1107
+1108 17 import io
+g 1110
+1111 17 import io
+g 1113
+1114 17 import io
+g 1117
+1118 17 import io
+g 1120
+1121 17 import io
+g 1124
+1125 17 import io
+g 1128
+1129 17 import io
+g 1134
+1135 17 import io
+g 1140
+1141 17 import io
+g 1144
+1145 17 import io
+g 1149
+1150 17 import io
+g 1152
+1153 17 import io
+g 1155
+1156 17 import io
+g 1158
+1159 17 import io
+g 1161
+1162 17 import io
+g 1164
+1165 17 import io
 file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
 123 213 class LZMACompressor:
 162 284 class LZMADecompressor:
-g 315
-316 284 class LZMADecompressor:
-g 329
-330 284 class LZMADecompressor:
-g 333
-334 284 class LZMADecompressor:
-g 389
-390 284 class LZMADecompressor:
-g 401
-402 284 class LZMADecompressor:
 file _lzma.impl.cpp ../../stdlib/_lzma.py
 53 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
 57 244 format = _c_int(format)
@@ -4259,31 +4249,14 @@ l 779 785
 850 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
 852 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
 857 0 
+g 935
+g 949
+g 953
+g 1008
+g 1020
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
-g 213
-214 73 class LZMAFile(CompressedFile):
-g 219
-220 73 class LZMAFile(CompressedFile):
-g 224
-225 73 class LZMAFile(CompressedFile):
-g 227
-228 73 class LZMAFile(CompressedFile):
-g 230
-231 73 class LZMAFile(CompressedFile):
-g 233
-234 73 class LZMAFile(CompressedFile):
-g 236
-237 73 class LZMAFile(CompressedFile):
-g 271
-272 73 class LZMAFile(CompressedFile):
-g 289
-290 73 class LZMAFile(CompressedFile):
-g 292
-293 73 class LZMAFile(CompressedFile):
-g 296
-297 73 class LZMAFile(CompressedFile):
 file lzma.impl.cpp ../../stdlib/lzma.py
 48 46 def __init__(self, format: int, filters: list[Any] | None) -> None:
 52 47 self._snk_format: int = format
@@ -4348,20 +4321,32 @@ l 220 223
 340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 341 0 
 346 21 import io
+g 427
+428 21 import io
+g 433
+434 21 import io
+g 438
+439 21 import io
+g 441
+442 21 import io
+g 444
+445 21 import io
+g 447
+448 21 import io
+g 450
+451 21 import io
+g 484
+485 21 import io
+g 502
+503 21 import io
+g 505
+506 21 import io
+g 509
+510 21 import io
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 37 22 class Piece:
 57 88 class Pattern:
 73 158 class Segment:
-g 162
-163 158 class Segment:
-g 173
-174 158 class Segment:
-g 201
-202 158 class Segment:
-g 207
-208 158 class Segment:
-g 242
-243 158 class Segment:
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 34 161 def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 38 162 self.many = recursive and part == "**"
@@ -4504,6 +4489,16 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 401 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
 403 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
 408 14 ANY = 0       # ?
+g 493
+494 14 ANY = 0       # ?
+g 504
+505 14 ANY = 0       # ?
+g 531
+532 14 ANY = 0       # ?
+g 537
+538 14 ANY = 0       # ?
+g 571
+572 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 35 2 """Filename matching with shell patterns.
@@ -4532,106 +4527,102 @@ file shutil.cppm ../../stdlib/shutil.py
 458 33 class SameFileError(Error):
 468 37 class SpecialFileError(OSError):
 file shutil.impl.cpp ../../stdlib/shutil.py
-1592 62 def _samefile(src: str, dst: str) -> bool:
-1597 63 try:
-1599 64 return os.path.samefile(src, dst)
-l 1598 1605
-1606 66 return False
-l 1606 1607
-1608 63 try:
-1620 69 def copyfile(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> str:
-1625 76 a = os.fspath(src)
-1626 77 b = os.fspath(dst)
-1633 78 if _samefile(a, b):
-1636 79 raise SameFileError(f"{a!r} and {b!r} are the same file")
-1639 80 for fn in (a, b):
-1644 81 try:
-1646 82 mode = os.stat(fn).st_mode
-l 1645 1651
-1652 85 continue
-l 1652 1653
-1654 81 try:
-1656 87 if stat.S_ISFIFO(mode):
-1658 88 raise SpecialFileError(f"`{fn}` is a named pipe")
-1666 89 if not follow_symlinks and os.path.islink(a):
-1672 90 os.symlink(os.readlink(a), b)
-1679 91 return b
-1697 92 with open(a, "rb", buffering=0) as fsrc:
-1707 93 try:
-1716 94 with open(b, "wb", buffering=0) as fdst:
-1727 95 n = 1
-1728 96 while n != 0:
-1730 97 n = lib.sys_copy(fsrc.fileno(), fdst.fileno())
-1736 98 if n == EINTR:
-1737 99 check_signals()
-1738 100 elif n < 0:
-1740 101 raise two_path_error(n, a, b)
-l 1725 1745
-l 1708 1746
-1749 104 if not os.path.exists(b):
-1754 105 raise FileNotFoundError(f"Directory does not exist: {b}") from e
-1759 106 raise
-l 1747 1760
-l 1705 1761
-1762 107 return b
-1775 123 def copystat(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> None:
-1783 134 if not follow_symlinks and os.path.islink(src) and os.path.islink(dst):
-1788 135 return
-1792 136 st = os.stat(src)
-1798 137 os.utime(dst, ns=(st.st_atime_ns, st.st_mtime_ns))
-1801 138 os.chmod(dst, stat.S_IMODE(st.st_mode))
-1809 291 def _unlink(path: str) -> None:
-1813 292 os.unlink(path)
-1818 295 def _rmdir(path: str) -> None:
-1822 296 os.rmdir(path)
-1827 299 def _list(path: str) -> None:
-1831 300 os.listdir(path)
-1849 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
-1856 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
-1866 315 if n < 0:
-1868 316 raise os_error(n)
-1871 317 if n == 0 or ignore_errors:
-1872 318 return
-1902 319 for note in taken(n).split(b"\0"):
-1907 320 if not note:
-1908 321 continue
-1910 322 what = chr(note[0])
-1911 323 space = note.find(b" ")
-1912 324 failed = decode_name(note[space + 1:])
-1917 325 e = path_error(int(note[1:space].decode("ascii")), failed)
-1921 326 if what == "i":
-1922 327 e = OSError("Cannot call rmtree on a symbolic link")
-1925 328 if onexc is None:
-1926 329 if what == "u" and sys.platform != "win32":
-1929 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
-1939 332 raise e
-1941 333 if what == "u" and sys.platform != "win32":
-1943 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
-1950 336 if what == "r":
-1951 338 try:
-1952 339 os.rmdir(failed)
-1954 340 continue
-l 1952 1955
-1957 342 continue
-l 1956 1958
-1960 344 e = again
-l 1959 1961
-1962 338 try:
-1965 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-1972 2 """Utility functions for copying and archiving files and directory trees.
-1979 12 import fnmatch
-1980 13 import os
-1982 23 _BUFSIZE = 256 * 1024
-1987 2 """Utility functions for copying and archiving files and directory trees.
+1593 62 def _samefile(src: str, dst: str) -> bool:
+1598 63 try:
+1600 64 return os.path.samefile(src, dst)
+l 1599 1606
+1607 66 return False
+l 1607 1608
+1609 63 try:
+1621 69 def copyfile(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> str:
+1626 76 a = os.fspath(src)
+1627 77 b = os.fspath(dst)
+1634 78 if _samefile(a, b):
+1637 79 raise SameFileError(f"{a!r} and {b!r} are the same file")
+1640 80 for fn in (a, b):
+1645 81 try:
+1647 82 mode = os.stat(fn).st_mode
+l 1646 1652
+1653 85 continue
+l 1653 1654
+1655 81 try:
+1657 87 if stat.S_ISFIFO(mode):
+1659 88 raise SpecialFileError(f"`{fn}` is a named pipe")
+1667 89 if not follow_symlinks and os.path.islink(a):
+1673 90 os.symlink(os.readlink(a), b)
+1680 91 return b
+1698 92 with open(a, "rb", buffering=0) as fsrc:
+1708 93 try:
+1717 94 with open(b, "wb", buffering=0) as fdst:
+1728 95 n = 1
+1729 96 while n != 0:
+1731 97 n = lib.sys_copy(fsrc.fileno(), fdst.fileno())
+1737 98 if n == EINTR:
+1738 99 check_signals()
+1739 100 elif n < 0:
+1741 101 raise two_path_error(n, a, b)
+l 1726 1746
+l 1709 1747
+1750 104 if not os.path.exists(b):
+1755 105 raise FileNotFoundError(f"Directory does not exist: {b}") from e
+1760 106 raise
+l 1748 1761
+l 1706 1762
+1763 107 return b
+1776 123 def copystat(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> None:
+1784 134 if not follow_symlinks and os.path.islink(src) and os.path.islink(dst):
+1789 135 return
+1793 136 st = os.stat(src)
+1799 137 os.utime(dst, ns=(st.st_atime_ns, st.st_mtime_ns))
+1802 138 os.chmod(dst, stat.S_IMODE(st.st_mode))
+1810 291 def _unlink(path: str) -> None:
+1814 292 os.unlink(path)
+1819 295 def _rmdir(path: str) -> None:
+1823 296 os.rmdir(path)
+1828 299 def _list(path: str) -> None:
+1832 300 os.listdir(path)
+1850 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
+1857 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
+1867 315 if n < 0:
+1869 316 raise os_error(n)
+1872 317 if n == 0 or ignore_errors:
+1873 318 return
+1903 319 for note in taken(n).split(b"\0"):
+1908 320 if not note:
+1909 321 continue
+1911 322 what = chr(note[0])
+1912 323 space = note.find(b" ")
+1913 324 failed = decode_name(note[space + 1:])
+1918 325 e = path_error(int(note[1:space].decode("ascii")), failed)
+1922 326 if what == "i":
+1923 327 e = OSError("Cannot call rmtree on a symbolic link")
+1926 328 if onexc is None:
+1927 329 if what == "u" and sys.platform != "win32":
+1930 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+1940 332 raise e
+1942 333 if what == "u" and sys.platform != "win32":
+1944 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+1951 336 if what == "r":
+1952 338 try:
+1953 339 os.rmdir(failed)
+1955 340 continue
+l 1953 1956
+1958 342 continue
+l 1957 1959
+1961 344 e = again
+l 1960 1962
+1963 338 try:
+1966 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
+1973 2 """Utility functions for copying and archiving files and directory trees.
+1980 12 import fnmatch
+1981 13 import os
+1983 23 _BUFSIZE = 256 * 1024
+1988 2 """Utility functions for copying and archiving files and directory trees.
 file snakehead_glob.cppm ../../stdlib/snakehead_glob.py
 53 20 class Globber:
 77 67 def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 125 57 def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
 158 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 238
-239 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 244
-245 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 75 31 n = len(parts)
 76 32 if at == n:
@@ -4705,6 +4696,10 @@ l 494 495
 504 12 import os
 510 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
 515 12 import os
+g 649
+650 12 import os
+g 655
+656 12 import os
 file pathlib.cppm ../../stdlib/pathlib.py
 77 67 class PurePath:
 295 416 class PurePosixPath(PurePath):
@@ -4714,136 +4709,6 @@ file pathlib.cppm ../../stdlib/pathlib.py
 498 858 class WindowsPath(Path):
 521 589 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
 557 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 682
-683 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 691
-692 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 700
-701 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 709
-710 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 715
-716 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 721
-722 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 724
-725 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 727
-728 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 730
-731 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 733
-734 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 738
-739 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 741
-742 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 745
-746 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 749
-750 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 753
-754 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 757
-758 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 760
-761 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 764
-765 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 768
-769 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 772
-773 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 780
-781 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 786
-787 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 789
-790 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 792
-793 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 801
-802 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 920
-921 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 923
-924 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 926
-927 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 931
-932 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 934
-935 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 939
-940 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 944
-945 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 949
-950 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 952
-953 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 955
-956 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 958
-959 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 961
-962 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 964
-965 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 967
-968 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 970
-971 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 975
-976 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 978
-979 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 992
-993 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1004
-1005 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1008
-1009 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1021
-1022 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1024
-1025 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1033
-1034 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1043
-1044 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1046
-1047 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1051
-1052 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1054
-1055 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1060
-1061 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1068
-1069 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1072
-1073 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1077
-1078 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1080
-1081 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1085
-1086 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1090
-1091 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1099
-1100 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1108
-1109 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1113
-1114 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1118
-1119 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1125
-1126 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1130
-1131 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 file pathlib.impl.cpp ../../stdlib/pathlib.py
 55 77 def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
 59 78 self._windows = False
@@ -5346,178 +5211,284 @@ l 2307 2316
 2956 27 from snakehead_glob import Globber
 2957 28 from snakehead_pattern import Pattern, match_parts
 2962 17 import ntpath
+g 3135
+3136 17 import ntpath
+g 3144
+3145 17 import ntpath
+g 3153
+3154 17 import ntpath
+g 3162
+3163 17 import ntpath
+g 3168
+3169 17 import ntpath
+g 3174
+3175 17 import ntpath
+g 3177
+3178 17 import ntpath
+g 3180
+3181 17 import ntpath
+g 3183
+3184 17 import ntpath
+g 3186
+3187 17 import ntpath
+g 3191
+3192 17 import ntpath
+g 3194
+3195 17 import ntpath
+g 3198
+3199 17 import ntpath
+g 3202
+3203 17 import ntpath
+g 3206
+3207 17 import ntpath
+g 3210
+3211 17 import ntpath
+g 3213
+3214 17 import ntpath
+g 3217
+3218 17 import ntpath
+g 3221
+3222 17 import ntpath
+g 3225
+3226 17 import ntpath
+g 3233
+3234 17 import ntpath
+g 3239
+3240 17 import ntpath
+g 3242
+3243 17 import ntpath
+g 3245
+3246 17 import ntpath
+g 3254
+3255 17 import ntpath
+g 3370
+3371 17 import ntpath
+g 3373
+3374 17 import ntpath
+g 3376
+3377 17 import ntpath
+g 3381
+3382 17 import ntpath
+g 3384
+3385 17 import ntpath
+g 3389
+3390 17 import ntpath
+g 3394
+3395 17 import ntpath
+g 3399
+3400 17 import ntpath
+g 3402
+3403 17 import ntpath
+g 3405
+3406 17 import ntpath
+g 3408
+3409 17 import ntpath
+g 3411
+3412 17 import ntpath
+g 3414
+3415 17 import ntpath
+g 3417
+3418 17 import ntpath
+g 3420
+3421 17 import ntpath
+g 3425
+3426 17 import ntpath
+g 3428
+3429 17 import ntpath
+g 3442
+3443 17 import ntpath
+g 3454
+3455 17 import ntpath
+g 3458
+3459 17 import ntpath
+g 3471
+3472 17 import ntpath
+g 3474
+3475 17 import ntpath
+g 3483
+3484 17 import ntpath
+g 3493
+3494 17 import ntpath
+g 3496
+3497 17 import ntpath
+g 3501
+3502 17 import ntpath
+g 3504
+3505 17 import ntpath
+g 3510
+3511 17 import ntpath
+g 3518
+3519 17 import ntpath
+g 3522
+3523 17 import ntpath
+g 3527
+3528 17 import ntpath
+g 3530
+3531 17 import ntpath
+g 3535
+3536 17 import ntpath
+g 3540
+3541 17 import ntpath
+g 3549
+3550 17 import ntpath
+g 3558
+3559 17 import ntpath
+g 3563
+3564 17 import ntpath
+g 3568
+3569 17 import ntpath
+g 3575
+3576 17 import ntpath
+g 3580
+3581 17 import ntpath
 file tempfile.cppm ../../stdlib/tempfile.py
 474 223 class _Doomed:
 510 434 class TemporaryDirectory:
 603 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-g 641
-642 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-g 645
-646 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-g 678
-679 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-g 697
-698 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-g 700
-701 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-g 703
-704 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-g 707
-708 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
 file tempfile.impl.cpp ../../stdlib/tempfile.py
-1595 226 def __init__(self, path: str, kind: int) -> None:
-1601 227 self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
-1605 228 lib.file_doom(self._record, encode_path(path), kind)
-1614 230 def spare(self) -> None:
-1618 231 none = b""
-1620 232 lib.file_doom(self._record, none, 0)
-1632 454 def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None,
-1639 456 self.name = mkdtemp(suffix, prefix, dir)
-1641 457 self._ignore_cleanup_errors = ignore_cleanup_errors
-1642 458 self._delete = delete
-1644 459 self._doomed = _Doomed(self.name, 2 if delete else 0)
-1650 461 def __repr__(self) -> str:
-1653 462 return f"<TemporaryDirectory {self.name!r}>"
-1657 464 def __enter__(self) -> str:
-1659 465 return self.name
-1664 467 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-1669 468 if self._delete:
-1670 469 self.cleanup()
-1676 471 def cleanup(self) -> None:
-1680 472 self._doomed.spare()
-1683 473 if os.path.lexists(self.name):
-1687 474 _clear(self.name, self._ignore_cleanup_errors, False)
-1696 47 def _random_name() -> str:
-1700 48 characters = "abcdefghijklmnopqrstuvwxyz0123456789_"
-1702 49 return "".join([characters[b % 37] for b in os.urandom(8)])
-1716 52 def _candidate_tempdir_list() -> list[str]:
-1720 55 dirlist: list[str] = []
-1723 57 for envname in ("TMPDIR", "TEMP", "TMP"):
-1726 58 dirname = os.getenv(envname)
-1728 59 if dirname is not None and dirname:
-1729 60 dirlist.append(dirname)
-1734 62 if os.name == "nt":
-1738 63 dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
-1747 66 dirlist.extend(["/tmp", "/var/tmp", "/usr/tmp"])
-1749 68 try:
-1751 69 dirlist.append(os.getcwd())
-l 1750 1753
-1754 71 dirlist.append(os.curdir)
-l 1754 1755
-1756 72 return dirlist
-1761 75 def _usable(directory: str) -> bool:
-1768 77 for _ in range(TMP_MAX):
-1771 78 filename = os.path.join(directory, _random_name())
-1779 79 try:
-1781 80 fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | _BINARY, 0o600)
-l 1780 1787
-1788 82 continue
-l 1788 1789
-1790 84 return False   # no point trying more names in this directory
-l 1790 1792
-1793 79 try:
-1797 85 written = True
-1798 86 try:
-1799 87 os.write(fd, b"blat")
-l 1799 1800
-1801 89 written = False
-l 1801 1802
-1803 90 os.close(fd)
-1804 91 os.unlink(filename)
-1806 92 return written
-1808 93 return False
-1817 96 def gettempdir() -> str:
-1821 99 known = tempdir
-1824 100 if known is not None:
-1825 101 return known
-1828 102 dirlist = _candidate_tempdir_list()
-1829 103 for name in dirlist:
-1831 104 directory = name if name == os.curdir else os.path.abspath(name)
-1844 105 if _usable(directory):
-1846 106 tempdir = directory
-1848 107 return directory
-1853 108 raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
-1862 116 def _place(dir: StrPath | None) -> str:
-1867 117 return gettempdir() if dir is None else os.fspath(dir)
-1895 166 def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
-1902 178 pre = "tmp" if prefix is None else prefix
-1903 179 suf = "" if suffix is None else suffix
-1904 180 directory = _place(dir)
-1905 181 for seq in range(TMP_MAX):
-1908 182 file = os.path.join(directory, pre + _random_name() + suf)
-1915 183 try:
-1916 184 os.mkdir(file, 0o700)
-l 1916 1918
-1919 186 continue    # try again
-l 1919 1920
-1923 195 if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
-1928 196 continue
-1933 197 raise
-l 1921 1934
-1935 183 try:
-1938 198 return os.path.abspath(file)
-1945 199 raise FileExistsError(17, "No usable temporary directory name found")
-1953 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-1957 480 if isinstance(exc, FileNotFoundError):
-1958 481 return
-1960 482 if not isinstance(exc, PermissionError) or repeated:
-1961 483 if ignore_errors:
-1962 484 return
-1965 485 raise exc
-1968 486 try:
-1969 487 if path != name:
-1971 488 _resetperms(os.path.dirname(path))
-1976 489 _resetperms(path)
-1981 490 if os.path.isdir(path) and not os.path.islink(path):
-1992 491 _clear(path, ignore_errors, True)
-1994 493 os.unlink(path)
-l 1969 1997
-l 1998 1998
-1999 497 if not ignore_errors:
-2001 498 raise
-l 1999 2003
-2008 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2012 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2014 499 _remove_tree(name, onexc=onexc)
-2019 502 def _resetperms(path: str) -> None:
-2025 503 if not os.path.islink(path):
-2029 504 os.chmod(path, 0o700)
-2039 19 import os
-2045 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2046 25 from shutil import rmtree as _remove_tree
-2049 39 _BINARY = lib.sys_open_flag(11)
-2053 44 tempdir: str | None = None
-2058 19 import os
+1596 226 def __init__(self, path: str, kind: int) -> None:
+1602 227 self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
+1606 228 lib.file_doom(self._record, encode_path(path), kind)
+1615 230 def spare(self) -> None:
+1619 231 none = b""
+1621 232 lib.file_doom(self._record, none, 0)
+1633 454 def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None,
+1640 456 self.name = mkdtemp(suffix, prefix, dir)
+1642 457 self._ignore_cleanup_errors = ignore_cleanup_errors
+1643 458 self._delete = delete
+1645 459 self._doomed = _Doomed(self.name, 2 if delete else 0)
+1651 461 def __repr__(self) -> str:
+1654 462 return f"<TemporaryDirectory {self.name!r}>"
+1658 464 def __enter__(self) -> str:
+1660 465 return self.name
+1665 467 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+1670 468 if self._delete:
+1671 469 self.cleanup()
+1677 471 def cleanup(self) -> None:
+1681 472 self._doomed.spare()
+1684 473 if os.path.lexists(self.name):
+1688 474 _clear(self.name, self._ignore_cleanup_errors, False)
+1697 47 def _random_name() -> str:
+1701 48 characters = "abcdefghijklmnopqrstuvwxyz0123456789_"
+1703 49 return "".join([characters[b % 37] for b in os.urandom(8)])
+1717 52 def _candidate_tempdir_list() -> list[str]:
+1721 55 dirlist: list[str] = []
+1724 57 for envname in ("TMPDIR", "TEMP", "TMP"):
+1727 58 dirname = os.getenv(envname)
+1729 59 if dirname is not None and dirname:
+1730 60 dirlist.append(dirname)
+1735 62 if os.name == "nt":
+1739 63 dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
+1748 66 dirlist.extend(["/tmp", "/var/tmp", "/usr/tmp"])
+1750 68 try:
+1752 69 dirlist.append(os.getcwd())
+l 1751 1754
+1755 71 dirlist.append(os.curdir)
+l 1755 1756
+1757 72 return dirlist
+1762 75 def _usable(directory: str) -> bool:
+1769 77 for _ in range(TMP_MAX):
+1772 78 filename = os.path.join(directory, _random_name())
+1780 79 try:
+1782 80 fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | _BINARY, 0o600)
+l 1781 1788
+1789 82 continue
+l 1789 1790
+1791 84 return False   # no point trying more names in this directory
+l 1791 1793
+1794 79 try:
+1798 85 written = True
+1799 86 try:
+1800 87 os.write(fd, b"blat")
+l 1800 1801
+1802 89 written = False
+l 1802 1803
+1804 90 os.close(fd)
+1805 91 os.unlink(filename)
+1807 92 return written
+1809 93 return False
+1818 96 def gettempdir() -> str:
+1822 99 known = tempdir
+1825 100 if known is not None:
+1826 101 return known
+1829 102 dirlist = _candidate_tempdir_list()
+1830 103 for name in dirlist:
+1832 104 directory = name if name == os.curdir else os.path.abspath(name)
+1845 105 if _usable(directory):
+1847 106 tempdir = directory
+1849 107 return directory
+1854 108 raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
+1863 116 def _place(dir: StrPath | None) -> str:
+1868 117 return gettempdir() if dir is None else os.fspath(dir)
+1896 166 def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
+1903 178 pre = "tmp" if prefix is None else prefix
+1904 179 suf = "" if suffix is None else suffix
+1905 180 directory = _place(dir)
+1906 181 for seq in range(TMP_MAX):
+1909 182 file = os.path.join(directory, pre + _random_name() + suf)
+1916 183 try:
+1917 184 os.mkdir(file, 0o700)
+l 1917 1919
+1920 186 continue    # try again
+l 1920 1921
+1924 195 if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
+1929 196 continue
+1934 197 raise
+l 1922 1935
+1936 183 try:
+1939 198 return os.path.abspath(file)
+1946 199 raise FileExistsError(17, "No usable temporary directory name found")
+1954 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+1958 480 if isinstance(exc, FileNotFoundError):
+1959 481 return
+1961 482 if not isinstance(exc, PermissionError) or repeated:
+1962 483 if ignore_errors:
+1963 484 return
+1966 485 raise exc
+1969 486 try:
+1970 487 if path != name:
+1972 488 _resetperms(os.path.dirname(path))
+1977 489 _resetperms(path)
+1982 490 if os.path.isdir(path) and not os.path.islink(path):
+1993 491 _clear(path, ignore_errors, True)
+1995 493 os.unlink(path)
+l 1970 1998
+l 1999 1999
+2000 497 if not ignore_errors:
+2002 498 raise
+l 2000 2004
+2009 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
+2013 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2015 499 _remove_tree(name, onexc=onexc)
+2020 502 def _resetperms(path: str) -> None:
+2026 503 if not os.path.islink(path):
+2030 504 os.chmod(path, 0o700)
+2040 19 import os
+2046 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2047 25 from shutil import rmtree as _remove_tree
+2050 39 _BINARY = lib.sys_open_flag(11)
+2054 44 tempdir: str | None = None
+2059 19 import os
+g 2115
+2116 19 import os
+g 2119
+2120 19 import os
+g 2151
+2152 19 import os
+g 2170
+2171 19 import os
+g 2173
+2174 19 import os
+g 2176
+2177 19 import os
+g 2180
+2181 19 import os
 file _zstd.cppm ../../stdlib/_zstd.py
 305 47 class ZstdError(Exception):
 315 160 class FrameInfo:
 349 212 class ZstdDict:
 421 440 class ZstdCompressor:
 502 535 class ZstdDecompressor:
-g 716
-717 535 class ZstdDecompressor:
-g 721
-722 535 class ZstdDecompressor:
-g 762
-763 535 class ZstdDecompressor:
-g 768
-769 535 class ZstdDecompressor:
-g 771
-772 535 class ZstdDecompressor:
-g 816
-817 535 class ZstdDecompressor:
-g 831
-832 535 class ZstdDecompressor:
-g 836
-837 535 class ZstdDecompressor:
-g 842
-843 535 class ZstdDecompressor:
-g 847
-848 535 class ZstdDecompressor:
-g 911
-912 535 class ZstdDecompressor:
-g 923
-924 535 class ZstdDecompressor:
 file _zstd.impl.cpp ../../stdlib/_zstd.py
 49 163 def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
 51 164 self._snk_decompressed_size: int | None = decompressed_size
@@ -5728,33 +5699,21 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1095 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
 1102 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
 1107 0 
+g 1220
+g 1225
+g 1265
+g 1271
+g 1274
+g 1318
+g 1333
+g 1338
+g 1344
+g 1349
+g 1412
+g 1424
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):
-g 182
-183 56 class ZstdFile(CompressedFile):
-g 191
-192 56 class ZstdFile(CompressedFile):
-g 196
-197 56 class ZstdFile(CompressedFile):
-g 199
-200 56 class ZstdFile(CompressedFile):
-g 202
-203 56 class ZstdFile(CompressedFile):
-g 205
-206 56 class ZstdFile(CompressedFile):
-g 245
-246 56 class ZstdFile(CompressedFile):
-g 264
-265 56 class ZstdFile(CompressedFile):
-g 267
-268 56 class ZstdFile(CompressedFile):
-g 271
-272 56 class ZstdFile(CompressedFile):
-g 274
-275 56 class ZstdFile(CompressedFile):
-g 280
-281 56 class ZstdFile(CompressedFile):
 file compression.zstd.impl.cpp ../../stdlib/compression/zstd.py
 41 35 def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
 45 36 self._snk_zstd_dict: Any = zstd_dict
@@ -5828,6 +5787,30 @@ l 175 178
 391 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 392 0 
 397 14 import io
+g 480
+481 14 import io
+g 489
+490 14 import io
+g 494
+495 14 import io
+g 497
+498 14 import io
+g 500
+501 14 import io
+g 503
+504 14 import io
+g 542
+543 14 import io
+g 561
+562 14 import io
+g 564
+565 14 import io
+g 568
+569 14 import io
+g 571
+572 14 import io
+g 577
+578 14 import io
 file std_compressed_files.cppm std_compressed_files.py
 61 43 print(shown(lambda: str(f.write(b"x"))) != "", shown(lambda: str(f.seek(0, 5))), shown(lambda: str(f.read(-2))))
 85 46 print(f.closed, shown(lambda: str(f.read(1))), shown(lambda: str(f.tell())))

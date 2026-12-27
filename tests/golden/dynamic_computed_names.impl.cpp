@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_computed_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_computed_names.py";
 
@@ -223,5 +223,53 @@ const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize
 const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
         py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Q>, 1, py::ancestors<P>};
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<P*>(o)->items; }),
+};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_P_params1_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_P_params2_[] = {{"a", 0, false}, {"b", 0, true}};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__init__", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P*>(o)->init_(a[0]);
+        return Any(); }},
+    {"twice", snk_dyn_P_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<P*>(o)->P::twice(a[0]); }},
+    {"wide", snk_dyn_P_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<P*>(o)->wide(a[0], a1_)); }},
+};
+static const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"kind", [](Object* ) -> Any { return dynamic_computed_names::snk_u_Zudyncls_PZd_kind; },
+        [](Object* , const Any& v) { dynamic_computed_names::snk_u_Zudyncls_PZd_kind =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_computed_names::snk_u_Zudyncls_PZd_kind},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
+        snk_dyn_P_methods_, 3, snk_dyn_P_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0]))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Q_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Q_methods_[] = {
+    {"twice", snk_dyn_Q_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Q*>(o)->twice(a[0]); }},
+};
+static const py::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, snk_dyn_Q_methods_, 1,
+        nullptr, 0, nullptr, snk_dyn_Q_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a[0]))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<Q>};
+static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_computed_names

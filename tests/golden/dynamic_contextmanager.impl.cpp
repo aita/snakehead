@@ -20,8 +20,8 @@ import time;
 namespace snk::dynamic_contextmanager {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::KeyError, py::ValueError, py::dict,
-        py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::KeyError, py::Object, py::ValueError,
+        py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_contextmanager.py";
 
@@ -666,5 +666,30 @@ void R_Zucontextmanager_hold::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(R_Zucontextmanager_hold, "R__contextmanager_hold");
+// the names of class R for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_R_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<R*>(o)->n; }),
+};
+static const py::dyn::Param snk_dyn_R_params2_[] =
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+static const py::dyn::Method snk_dyn_R_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<R*>(o)->init_();
+        return Any(); }},
+    {"_contextmanager_hold", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<R*>(o)->_contextmanager_hold()); }},
+    {"hold", snk_dyn_R_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+        if (py::raised()) return Any(); return static_cast<R*>(o)->hold(a0_, a1_); }},
+};
+static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 1,
+        snk_dyn_R_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>()))); },
+        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<R>};
+static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 
 }  // namespace snk::dynamic_contextmanager

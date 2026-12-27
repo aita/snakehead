@@ -3,20 +3,6 @@ file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
 145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 396
-397 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 400
-401 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 403
-404 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 408
-409 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 415
-416 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 420
-421 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 424
-425 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
 62 495 def __init__(self, format: str | bytes) -> None:
 66 497 text = _text(format)
@@ -355,31 +341,25 @@ l 878 879
 1325 117 _AS_BOOL = 2  # bool() of it, and of any value
 1326 118 _TYPE_NAME = 3  # the name of any value's type
 1331 115 _AS_INT = 0  # its __index__()
+g 1411
+1412 115 _AS_INT = 0  # its __index__()
+g 1415
+1416 115 _AS_INT = 0  # its __index__()
+g 1418
+1419 115 _AS_INT = 0  # its __index__()
+g 1423
+1424 115 _AS_INT = 0  # its __index__()
+g 1430
+1431 115 _AS_INT = 0  # its __index__()
+g 1435
+1436 115 _AS_INT = 0  # its __index__()
+g 1439
+1440 115 _AS_INT = 0  # its __index__()
 file dynamic_struct_known.cppm dynamic_struct_known.py
 33 46 class R:
 45 68 class Reader:
 69 100 class H:
 96 118 class K(H):
-g 170
-171 118 class K(H):
-g 211
-212 118 class K(H):
-g 214
-215 118 class K(H):
-g 217
-218 118 class K(H):
-g 220
-221 118 class K(H):
-g 246
-247 118 class K(H):
-g 249
-250 118 class K(H):
-g 252
-253 118 class K(H):
-g 256
-257 118 class K(H):
-g 277
-278 118 class K(H):
 file dynamic_struct_known.impl.cpp dynamic_struct_known.py
 31 49 def go(self, d):
 39 50 return struct.unpack(self.F, d)
@@ -496,3 +476,23 @@ l 772 775
 813 127 print(m("FMT"), n(d, "<bbhi"))
 f 628 820 1 <module>
 824 5 import struct
+g 890
+891 5 import struct
+g 930
+931 5 import struct
+g 933
+934 5 import struct
+g 936
+937 5 import struct
+g 939
+940 5 import struct
+g 964
+965 5 import struct
+g 967
+968 5 import struct
+g 970
+971 5 import struct
+g 974
+975 5 import struct
+g 994
+995 5 import struct

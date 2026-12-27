@@ -2,14 +2,6 @@ snakehead-sourcemap 1
 file dynamic_field_of_base_joined.cppm dynamic_field_of_base_joined.py
 25 5 class State:
 44 17 class Block(State):
-g 88
-89 17 class Block(State):
-g 91
-92 17 class Block(State):
-g 94
-95 17 class Block(State):
-g 116
-117 17 class Block(State):
 file dynamic_field_of_base_joined.impl.cpp dynamic_field_of_base_joined.py
 23 6 def __init__(self):
 27 7 self.pending = False
@@ -35,3 +27,11 @@ f 51 60 18 __init__
 91 32 print(b.pending, c.pending, c.link is b, check(3))
 f 70 97 1 <module>
 101 29 x = [1, "a", None]
+g 156
+157 29 x = [1, "a", None]
+g 159
+160 29 x = [1, "a", None]
+g 162
+163 29 x = [1, "a", None]
+g 183
+184 29 x = [1, "a", None]

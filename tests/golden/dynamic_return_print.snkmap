@@ -12,16 +12,6 @@ f 74 98 19 g
 115 21 if k: return print("g", k, T())
 124 22 return x, [print(k, k)], x is None
 f 101 128 19 g
-g 154
-155 22 return x, [print(k, k)], x is None
-g 157
-158 22 return x, [print(k, k)], x is None
-g 160
-161 22 return x, [print(k, k)], x is None
-g 173
-174 22 return x, [print(k, k)], x is None
-g 176
-177 22 return x, [print(k, k)], x is None
 file dynamic_return_print.impl.cpp dynamic_return_print.py
 24 6 def __setitem__(self, k, v): return print("s", k)
 f 25 30 6 __setitem__
@@ -42,3 +32,8 @@ f 66 76 16 f
 128 30 print(g(1), g(T()), g(0))
 f 80 133 1 <module>
 137 0 
+g 184
+g 187
+g 190
+g 202
+g 205

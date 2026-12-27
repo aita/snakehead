@@ -6,40 +6,6 @@ file bases.cppm bases.py
 107 60 class T:
 127 74 class U(T):
 172 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 198
-199 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 202
-203 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 222
-223 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 226
-227 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 232
-233 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 236
-237 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 240
-241 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 260
-261 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 263
-264 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 267
-268 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 271
-272 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 288
-289 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 293
-294 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 298
-299 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 301
-302 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 304
-305 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 308
-309 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 file bases.impl.cpp bases.py
 g 30
 36 10 def __init__(self, n: int) -> None:
@@ -118,50 +84,46 @@ l 268 286
 287 102 print("Bad", e)
 l 287 288
 f 262 289 98 same
+g 354
+355 102 print("Bad", e)
+g 358
+359 102 print("Bad", e)
+g 377
+378 102 print("Bad", e)
+g 381
+382 102 print("Bad", e)
+g 387
+388 102 print("Bad", e)
+g 391
+392 102 print("Bad", e)
+g 395
+396 102 print("Bad", e)
+g 414
+415 102 print("Bad", e)
+g 417
+418 102 print("Bad", e)
+g 421
+422 102 print("Bad", e)
+g 425
+426 102 print("Bad", e)
+g 441
+442 102 print("Bad", e)
+g 446
+447 102 print("Bad", e)
+g 451
+452 102 print("Bad", e)
+g 454
+455 102 print("Bad", e)
+g 457
+458 102 print("Bad", e)
+g 461
+462 102 print("Bad", e)
 file dynoverride.cppm dynoverride.py
 32 9 class A(bases.Base):
 77 31 class B(A):
 95 39 class C(bases.Base):
 116 70 class V(bases.U):
 161 95 class X(bases.T):
-g 229
-230 95 class X(bases.T):
-g 232
-233 95 class X(bases.T):
-g 238
-239 95 class X(bases.T):
-g 241
-242 95 class X(bases.T):
-g 244
-245 95 class X(bases.T):
-g 267
-268 95 class X(bases.T):
-g 273
-274 95 class X(bases.T):
-g 288
-289 95 class X(bases.T):
-g 291
-292 95 class X(bases.T):
-g 312
-313 95 class X(bases.T):
-g 315
-316 95 class X(bases.T):
-g 320
-321 95 class X(bases.T):
-g 323
-324 95 class X(bases.T):
-g 326
-327 95 class X(bases.T):
-g 329
-330 95 class X(bases.T):
-g 332
-333 95 class X(bases.T):
-g 348
-349 95 class X(bases.T):
-g 351
-352 95 class X(bases.T):
-g 354
-355 95 class X(bases.T):
 file dynoverride.impl.cpp dynoverride.py
 30 10 def ident(self, x):
 52 11 return bases.Item(x.n + 1)
@@ -268,3 +230,41 @@ l 693 696
 711 124 bases.show(x)
 f 481 715 1 <module>
 719 6 import bases
+g 815
+816 6 import bases
+g 818
+819 6 import bases
+g 824
+825 6 import bases
+g 827
+828 6 import bases
+g 830
+831 6 import bases
+g 852
+853 6 import bases
+g 858
+859 6 import bases
+g 872
+873 6 import bases
+g 875
+876 6 import bases
+g 895
+896 6 import bases
+g 898
+899 6 import bases
+g 903
+904 6 import bases
+g 906
+907 6 import bases
+g 909
+910 6 import bases
+g 912
+913 6 import bases
+g 915
+916 6 import bases
+g 930
+931 6 import bases
+g 933
+934 6 import bases
+g 936
+937 6 import bases

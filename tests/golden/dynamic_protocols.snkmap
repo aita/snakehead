@@ -7,22 +7,6 @@ file dynamic_protocols.cppm dynamic_protocols.py
 78 38 class Ex(Named):
 96 49 class Lazy(HasArea):
 104 53 class Bag(Sized):
-g 150
-151 53 class Bag(Sized):
-g 165
-166 53 class Bag(Sized):
-g 198
-199 53 class Bag(Sized):
-g 202
-203 53 class Bag(Sized):
-g 228
-229 53 class Bag(Sized):
-g 231
-232 53 class Bag(Sized):
-g 234
-235 53 class Bag(Sized):
-g 255
-256 53 class Bag(Sized):
 file dynamic_protocols.impl.cpp dynamic_protocols.py
 24 11 def area(self): ...
 f 25 29 11 area
@@ -61,3 +45,11 @@ f 108 120 64 g
 233 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
 f 124 242 1 <module>
 246 0 
+g 343
+g 357
+g 388
+g 392
+g 417
+g 420
+g 423
+g 442

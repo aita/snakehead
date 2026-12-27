@@ -27,7 +27,7 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int;
+using py::Any, py::Generator, py::Int, py::Object;
 
 // L58: def __init__(self, it, key):
 void Groups_::init_(Any it, Any key)
@@ -355,5 +355,39 @@ void groupby::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(groupby, "groupby");
+// the names of class _Groups for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Groups_p_fields_[] = {
+    py::dyn::any_field("it", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->it; }),
+    py::dyn::any_field("key", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->key; }),
+    py::dyn::any_field("value", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->value; }),
+    py::dyn::any_field("now", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->now; }),
+    py::dyn::any_field("target", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->target;
+        }),
+    py::dyn::any_field("same", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->same; }),
+    py::dyn::any_field("id", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->id; }),
+    py::dyn::any_field("more", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->more; }),
+};
+static const py::dyn::Param snk_dyn_Groups_p_params0_[] = {{"it", 0, false}, {"key", 0, false}};
+static const py::dyn::Method snk_dyn_Groups_p_methods_[] = {
+    {"__init__", snk_dyn_Groups_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Groups_*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"advance", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Groups_*>(o)->advance();
+        return Any(); }},
+    {"in_group", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Groups_*>(o)->in_group(); }},
+};
+static const py::dyn::Param snk_dyn_Groups_p_init_[] = {{"it", 0, false}, {"key", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Groups_p_{&Groups_::descriptor, snk_dyn_Groups_p_fields_,
+        8, snk_dyn_Groups_p_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->dyn_attrs_; },
+        snk_dyn_Groups_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Groups_>(), a[0], a[1]))); }, "_Groups.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Groups_>};
+static const bool snk_dyn_Groups_p_registered_ = py::dyn::register_class(&snk_dyn_Groups_p_);
 
 }  // namespace snk::_dyn_itertools

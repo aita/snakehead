@@ -45,24 +45,6 @@ f 103 108 52 imul
 350 101 t(lambda: b.hex(":", Sh(b, 2)))
 358 103 t(lambda: b[Sh(b, 0):])
 366 105 t(lambda: b[Sh(b, 0)])
-g 394
-395 105 t(lambda: b[Sh(b, 0)])
-g 397
-398 105 t(lambda: b[Sh(b, 0)])
-g 400
-401 105 t(lambda: b[Sh(b, 0)])
-g 403
-404 105 t(lambda: b[Sh(b, 0)])
-g 406
-407 105 t(lambda: b[Sh(b, 0)])
-g 425
-426 105 t(lambda: b[Sh(b, 0)])
-g 429
-430 105 t(lambda: b[Sh(b, 0)])
-g 452
-453 105 t(lambda: b[Sh(b, 0)])
-g 456
-457 105 t(lambda: b[Sh(b, 0)])
 file dynamic_bytes_objects.impl.cpp dynamic_bytes_objects.py
 24 6 def __radd__(self, o):
 26 7 return ("radd", o)
@@ -216,3 +198,21 @@ f 497 504 105 <lambda>
 f 508 610 57 main
 613 108 main()
 f 614 618 1 <module>
+g 820
+821 108 main()
+g 823
+824 108 main()
+g 826
+827 108 main()
+g 829
+830 108 main()
+g 832
+833 108 main()
+g 850
+851 108 main()
+g 854
+855 108 main()
+g 876
+877 108 main()
+g 880
+881 108 main()

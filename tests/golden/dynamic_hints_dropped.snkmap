@@ -3,10 +3,6 @@ file dynamic_hints_dropped.cppm dynamic_hints_dropped.py
 29 13 class Row:
 45 20 class Tray:
 66 33 def gen(xs) -> Iterable[Optional[int]]:
-g 162
-163 33 def gen(xs) -> Iterable[Optional[int]]:
-g 167
-168 33 def gen(xs) -> Iterable[Optional[int]]:
 file dynamic_hints_dropped.impl.cpp dynamic_hints_dropped.py
 36 21 def __init__(self, xs: list[int]) -> None:
 41 22 self.span: range = range(len(xs))
@@ -49,3 +45,5 @@ f 214 219 59 again
 320 66 print(again(5), again(6, 7, k=8))
 f 223 325 1 <module>
 329 0 
+g 431
+g 436

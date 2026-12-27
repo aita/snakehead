@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_in_tuple_of_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 // L7: def __eq__(self, o):
 SNK_SMALL bool Never::eq_(Any o)
@@ -150,5 +150,44 @@ void H::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");
+// the names of class Never for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Never_params0_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_Never_methods_[] = {
+    {"__eq__", snk_dyn_Never_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->hash_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Never_{&Never::descriptor, nullptr, 0,
+        snk_dyn_Never_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Never*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Never>())); }, "Never", 0, nullptr, 0,
+        &py::dyn::clone_object<Never>};
+static const bool snk_dyn_Never_registered_ = py::dyn::register_class(&snk_dyn_Never_);
+// the names of class H for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_H_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<H*>(o)->a; }),
+    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<H*>(o)->b; }),
+};
+static const py::dyn::Param snk_dyn_H_params0_[] = {{"a", 0, false}, {"b", 0, false}};
+static const py::dyn::Method snk_dyn_H_methods_[] = {
+    {"__init__", snk_dyn_H_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<H*>(o)->init_(a[0], a[1]);
+        return Any(); }},
+    {"one", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<H*>(o)->one()); }},
+};
+static const py::dyn::Param snk_dyn_H_init_[] = {{"a", 0, false}, {"b", 0, false}};
+static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 2,
+        snk_dyn_H_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; }, snk_dyn_H_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<H>(), a[0], a[1]))); },
+        "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<H>};
+static const bool snk_dyn_H_registered_ = py::dyn::register_class(&snk_dyn_H_);
 
 }  // namespace snk::dynamic_in_tuple_of_values

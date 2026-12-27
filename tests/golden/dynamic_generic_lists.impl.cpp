@@ -21,7 +21,7 @@ import random;
 namespace snk::dynamic_generic_lists {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_generic_lists.py";
 
@@ -156,5 +156,34 @@ void D::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D_fields_[] = {
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<D*>(o)->xs; }),
+    {"r",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::random::Random*>(static_cast<D*>(o)->r)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::random::Random>(v, false); if (py::raised()) return;
+        static_cast<D*>(o)->r = x; }},
+};
+static const py::dyn::Param snk_dyn_D_params0_[] = {{"xs", 0, false}};
+static const py::dyn::Method snk_dyn_D_methods_[] = {
+    {"__init__", snk_dyn_D_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<D*>(o)->init_(a[0]);
+        return Any(); }},
+    {"pick", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<D*>(o)->pick()); }},
+    {"mix", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<D*>(o)->mix(); }},
+};
+static const py::dyn::Param snk_dyn_D_init_[] = {{"xs", 0, false}};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2,
+        snk_dyn_D_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, snk_dyn_D_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a[0]))); },
+        "D.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_generic_lists

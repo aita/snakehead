@@ -33,8 +33,8 @@ import hashlib;
 namespace snk::hmac {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytes, py::list, py::none,
-        py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::ValueError, py::bytes,
+        py::list, py::none, py::str;
 using py::operator*;
 
 // L71: def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
@@ -392,5 +392,72 @@ const py::GcType HMAC::gc_type{sizeof(HMAC), &py::trace_object<HMAC>, nullptr, f
 const py::Descriptor HMAC::descriptor{"hmac.HMAC", nullptr, &HMAC::gc_type, "hmac",
         py::type_id("hmac", "HMAC"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<HMAC>};
+// the names of class HMAC for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_HMAC_fields_[] = {
+    {"_outer",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::hashlib::Hash_*>(static_cast<HMAC*>(o)->_outer)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::hashlib::Hash_>(v, false); if (py::raised()) return;
+        static_cast<HMAC*>(o)->_outer = x; }},
+    {"_inner",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::hashlib::Hash_*>(static_cast<HMAC*>(o)->_inner)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::hashlib::Hash_>(v, false); if (py::raised()) return;
+        static_cast<HMAC*>(o)->_inner = x; }},
+    {"digest_size", [](Object* o) -> Any { return py::box(static_cast<HMAC*>(o)->digest_size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<HMAC*>(o)->digest_size = py::stored<Int>(o, x); }, true},
+    {"block_size", [](Object* o) -> Any { return py::box(static_cast<HMAC*>(o)->block_size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<HMAC*>(o)->block_size = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_HMAC_params0_[] =
+        {{"key", 0, false}, {"msg", 0, true}, {"digestmod", 0, true}};
+static const py::dyn::Param snk_dyn_HMAC_params1_[] = {{"msg", 0, false}};
+static const py::dyn::Method snk_dyn_HMAC_methods_[] = {
+    {"__init__", snk_dyn_HMAC_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bytes>>(Optional<bytes>{py::nothing})
+        : py::dyn::to_union<Optional<bytes>>(a[1], "bytes | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        if (py::raised()) return Any(); static_cast<HMAC*>(o)->init_(a0_, a1_, a2_); return Any();
+        }},
+    {"update", snk_dyn_HMAC_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        static_cast<HMAC*>(o)->update(a0_); return Any(); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HMAC*>(o)->copy()); }},
+    {"digest", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HMAC*>(o)->digest()); }},
+    {"hexdigest", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HMAC*>(o)->hexdigest()); }},
+};
+static const py::dyn::Field snk_dyn_HMAC_attrs_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<HMAC*>(o)->name()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_HMAC_init_[] =
+        {{"key", 0, false}, {"msg", 0, true}, {"digestmod", 0, true}};
+static const py::dyn::ClassTable snk_dyn_HMAC_{&HMAC::descriptor, snk_dyn_HMAC_fields_, 4,
+        snk_dyn_HMAC_methods_, 5, snk_dyn_HMAC_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<HMAC*>(o)->dyn_attrs_; }, snk_dyn_HMAC_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bytes(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bytes>>(Optional<bytes>{py::nothing})
+        : py::dyn::to_union<Optional<bytes>>(a[1], "bytes | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<HMAC>(), a0_, a1_, a2_))); }, "HMAC.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<HMAC>};
+static const bool snk_dyn_HMAC_registered_ = py::dyn::register_class(&snk_dyn_HMAC_);
 
 }  // namespace snk::hmac

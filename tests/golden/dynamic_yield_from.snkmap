@@ -44,18 +44,6 @@ file dynamic_yield_from.cppm dynamic_yield_from.py
 259 101 def three(x):
 286 109 def catches(x):
 329 116 def bad():
-g 378
-379 116 def bad():
-g 381
-382 116 def bad():
-g 384
-385 116 def bad():
-g 400
-401 116 def bad():
-g 403
-404 116 def bad():
-g 406
-407 116 def bad():
 file dynamic_yield_from.impl.cpp dynamic_yield_from.py
 31 43 def __init__(self):
 33 44 self.n = 0
@@ -161,3 +149,9 @@ g 1057
 1260 124 print(list(catches(bad())))
 f 1005 1266 1 <module>
 1270 0 
+g 1459
+g 1462
+g 1465
+g 1480
+g 1483
+g 1486

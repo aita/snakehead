@@ -247,32 +247,4 @@ void snk_h_init();
 // L13: print(loop(3)) def callbacks(xs):
 void snk_h_start();
 
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_A_fields_[] = {
-    {"fs", [](Object* o) -> Any { return static_cast<A*>(o)->fs; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<A*>(o), &A::fs, &A::fields_set_,
-        0) = py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<A*>(o), &A::fields_set_, 0); }},
-    {"order", [](Object* o) -> Any { return static_cast<A*>(o)->order; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<A*>(o), &A::order, &A::fields_set_,
-        1) = py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<A*>(o), &A::fields_set_, 1); }},
-};
-inline const py::dyn::Param snk_dyn_A_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_A_methods_[] = {
-    {"__init__", snk_dyn_A_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<A*>(o)->init_(a0_); return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 2,
-        snk_dyn_A_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },
-        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
-inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
-
 }  // namespace snk::dynamic_lambda_defaults

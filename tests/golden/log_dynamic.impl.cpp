@@ -259,5 +259,44 @@ void Out::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Out, "Out", "__main__");
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__init__", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<P*>(o)->init_(a0_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
+        snk_dyn_P_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+// the names of class Out for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Out_params0_[] = {{"s", 1, false}};
+static const py::dyn::Method snk_dyn_Out_methods_[] = {
+    {"write", snk_dyn_Out_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Out*>(o)->write(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, nullptr, 0, snk_dyn_Out_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Out*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Out>())); }, "Out", 0, nullptr, 0,
+        &py::dyn::clone_object<Out>};
+static const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::log_dynamic

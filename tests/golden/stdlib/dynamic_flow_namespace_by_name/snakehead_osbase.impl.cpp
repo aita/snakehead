@@ -32,8 +32,8 @@ import snakehead_files;
 namespace snk::snakehead_osbase {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::KeyError, py::OSError, py::Object, py::Optional,
-        py::ValueError, py::bytes, py::dict, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::KeyError, py::OSError, py::Object,
+        py::Optional, py::ValueError, py::bytes, py::dict, py::list, py::str;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
@@ -1963,5 +1963,101 @@ void Environ_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(Environ_ZuZuiter_Zu, "Environ___iter__");
+// the names of class AllowMissing for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_AllowMissing_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<AllowMissing*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_AllowMissing_{&AllowMissing::descriptor, nullptr, 0,
+        snk_dyn_AllowMissing_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<AllowMissing>())); }, "AllowMissing", 0,
+        nullptr, 0, &py::dyn::clone_object<AllowMissing>};
+static const bool snk_dyn_AllowMissing_registered_ =
+        py::dyn::register_class(&snk_dyn_AllowMissing_);
+// the names of class Environ for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Environ_params1_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_Environ_params2_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Param snk_dyn_Environ_params3_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_Environ_params4_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_Environ_params8_[] = {{"key", 0, false}, {"default", 0, true}};
+static const py::dyn::Param snk_dyn_Environ_params13_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Param snk_dyn_Environ_params14_[] = {{"key", 0, false}, {"default", 0, true}};
+static const py::dyn::Param snk_dyn_Environ_params15_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Environ_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Environ*>(o)->init_();
+        return Any(); }},
+    {"__getitem__", snk_dyn_Environ_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Environ*>(o)->snk_u_ZuZugetitem_Zu(a0_)); }},
+    {"__setitem__", snk_dyn_Environ_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any(); static_cast<Environ*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_);
+        return Any(); }},
+    {"__delitem__", snk_dyn_Environ_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Environ*>(o)->snk_u_ZuZudelitem_Zu(a0_); return Any(); }},
+    {"__contains__", snk_dyn_Environ_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Environ*>(o)->snk_u_ZuZucontains_Zu(a0_)); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Environ*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Environ*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Environ*>(o)->repr_()); }},
+    {"get", snk_dyn_Environ_params8_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<Environ*>(o)->get(a0_, a1_)); }},
+    {"keys", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<Environ*>(o)->keys(), "list[str]"); }},
+    {"values", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<Environ*>(o)->values(), "list[str]"); }},
+    {"items", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<Environ*>(o)->items(), "list[tuple[str, str]]"); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Environ*>(o)->copy()); }},
+    {"setdefault", snk_dyn_Environ_params13_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Environ*>(o)->setdefault(a0_, a1_)); }},
+    {"pop", snk_dyn_Environ_params14_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<Environ*>(o)->pop(a0_, a1_)); }},
+    {"update", snk_dyn_Environ_params15_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, str>(a[0], "dict[str, str]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return Any();
+        static_cast<Environ*>(o)->update(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Environ_{&Environ::descriptor, nullptr, 0,
+        snk_dyn_Environ_methods_, 16, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Environ>()))); },
+        "Environ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Environ>};
+static const bool snk_dyn_Environ_registered_ = py::dyn::register_class(&snk_dyn_Environ_);
 
 }  // namespace snk::snakehead_osbase

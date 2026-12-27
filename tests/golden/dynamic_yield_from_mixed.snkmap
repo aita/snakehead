@@ -38,12 +38,6 @@ file dynamic_yield_from_mixed.cppm dynamic_yield_from_mixed.py
 52 6 def gen():
 88 20 def __iter__(self):
 117 23 def run(self):
-g 170
-171 23 def run(self):
-g 173
-174 23 def run(self):
-g 176
-177 23 def run(self):
 file dynamic_yield_from_mixed.impl.cpp dynamic_yield_from_mixed.py
 35 8 x = yield 1
 46 9 x = yield x + 1
@@ -79,3 +73,6 @@ l 374 381
 l 382 383
 f 325 384 1 <module>
 388 0 
+g 480
+g 483
+g 486

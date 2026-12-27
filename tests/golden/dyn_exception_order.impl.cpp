@@ -22,8 +22,8 @@ import _dyn_vars;
 namespace snk::dyn_exception_order {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::OSError, py::StopIteration, py::fn,
-        py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::OSError, py::Object,
+        py::StopIteration, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_exception_order.py";
 
@@ -198,5 +198,38 @@ const py::Descriptor End::descriptor{"End", &StopIteration::descriptor, &End::gc
         py::ancestors<BaseException, Exception, StopIteration>, &End_table_};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class Os for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Os_{&Os::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Os*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Os>())); }, "Os", 0, nullptr, 0,
+        &py::dyn::clone_object<Os>};
+static const bool snk_dyn_Os_registered_ = py::dyn::register_class(&snk_dyn_Os_);
+// the names of class Below for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Below_fields_[] = {
+    py::dyn::any_field("k", [](Object* o) -> Any* { return &static_cast<Below*>(o)->k; }),
+};
+static const py::dyn::Param snk_dyn_Below_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, snk_dyn_Below_fields_, 1,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Below_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a0_))); },
+        "Below.__init__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
+static const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
+// the names of class End for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_End_fields_[] = {
+    py::dyn::any_field("t", [](Object* o) -> Any* { return &static_cast<End*>(o)->t; }),
+};
+static const py::dyn::Param snk_dyn_End_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_End_{&End::descriptor, snk_dyn_End_fields_, 1, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<End*>(o)->dyn_attrs_; },
+        snk_dyn_End_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<End>(), a0_))); },
+        "End.__init__", 0, nullptr, 0, &py::dyn::clone_object<End>};
+static const bool snk_dyn_End_registered_ = py::dyn::register_class(&snk_dyn_End_);
 
 }  // namespace snk::dyn_exception_order

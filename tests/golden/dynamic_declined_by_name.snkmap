@@ -9,28 +9,6 @@ f 107 116 35 div
 118 35 def div(a, b):
 123 36 return a / b
 f 119 128 35 div
-g 179
-180 36 return a / b
-g 183
-184 36 return a / b
-g 186
-187 36 return a / b
-g 189
-190 36 return a / b
-g 208
-209 36 return a / b
-g 211
-212 36 return a / b
-g 234
-235 36 return a / b
-g 238
-239 36 return a / b
-g 241
-242 36 return a / b
-g 244
-245 36 return a / b
-g 247
-248 36 return a / b
 file dynamic_declined_by_name.impl.cpp dynamic_declined_by_name.py
 22 8 def __init__(self, n):
 24 9 self.n = n
@@ -115,3 +93,14 @@ f 270 277 104 taken
 376 110 print(f(3), f(M(1)))
 f 281 386 1 <module>
 390 0 
+g 458
+g 462
+g 465
+g 468
+g 486
+g 489
+g 511
+g 515
+g 518
+g 521
+g 524

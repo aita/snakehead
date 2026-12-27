@@ -177,12 +177,6 @@ file dynamic_bytes.cppm dynamic_bytes.py
 56 10 class Rec:
 79 17 class Free:
 93 23 class Ix:
-g 224
-225 23 class Ix:
-g 243
-244 23 class Ix:
-g 246
-247 23 class Ix:
 file dynamic_bytes.impl.cpp dynamic_bytes.py
 g 42
 g 51
@@ -366,3 +360,9 @@ l 829 830
 848 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
 f 796 853 1 <module>
 857 5 import copy
+g 968
+969 5 import copy
+g 986
+987 5 import copy
+g 989
+990 5 import copy

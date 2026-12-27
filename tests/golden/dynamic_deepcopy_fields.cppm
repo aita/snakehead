@@ -75,46 +75,4 @@ void snk_h_init();
 // L4: import copy class K:
 void snk_h_start();
 
-// the names of class K for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_K_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<K*>(o)->a; }),
-};
-inline const py::dyn::Param snk_dyn_K_params0_[] = {{"a", 0, false}};
-inline const py::dyn::Method snk_dyn_K_methods_[] = {
-    {"__init__", snk_dyn_K_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<K*>(o)->init_(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_K_init_[] = {{"a", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
-        snk_dyn_K_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a[0]))); },
-        "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
-inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
-
-// the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_T_fields_[] = {
-    py::dyn::any_field("ints", [](Object* o) -> Any* { return &static_cast<T*>(o)->ints; }),
-    py::dyn::any_field("lists", [](Object* o) -> Any* { return &static_cast<T*>(o)->lists; }),
-    py::dyn::any_field("objects", [](Object* o) -> Any* { return &static_cast<T*>(o)->objects; }),
-    py::dyn::any_field("inner", [](Object* o) -> Any* { return &static_cast<T*>(o)->inner; }),
-    py::dyn::any_field("pair", [](Object* o) -> Any* { return &static_cast<T*>(o)->pair; }),
-    py::dyn::any_field("some", [](Object* o) -> Any* { return &static_cast<T*>(o)->some; }),
-    py::dyn::any_field("plain", [](Object* o) -> Any* { return &static_cast<T*>(o)->plain; }),
-};
-inline const py::dyn::Method snk_dyn_T_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<T*>(o)->init_();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 7,
-        snk_dyn_T_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>()))); },
-        "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
-inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
-
 }  // namespace snk::dynamic_deepcopy_fields

@@ -4,24 +4,6 @@ file dynamic_none_lists.cppm dynamic_none_lists.py
 72 6 class Piles:
 95 25 class Late:
 111 32 class Cells:
-g 173
-174 32 class Cells:
-g 209
-210 32 class Cells:
-g 212
-213 32 class Cells:
-g 217
-218 32 class Cells:
-g 221
-222 32 class Cells:
-g 248
-249 32 class Cells:
-g 251
-252 32 class Cells:
-g 289
-290 32 class Cells:
-g 293
-294 32 class Cells:
 file dynamic_none_lists.impl.cpp dynamic_none_lists.py
 34 5 def __init__(self, n): self.n = n; self.next = None
 41 7 def __init__(self): self.piles = None; self.count = 0
@@ -99,3 +81,21 @@ l 420 423
 430 72 print(tree, len(tree[0]), tree[1][2] is None)
 f 381 440 1 <module>
 444 24 print(Piles().go())
+g 518
+519 24 print(Piles().go())
+g 553
+554 24 print(Piles().go())
+g 556
+557 24 print(Piles().go())
+g 561
+562 24 print(Piles().go())
+g 565
+566 24 print(Piles().go())
+g 591
+592 24 print(Piles().go())
+g 594
+595 24 print(Piles().go())
+g 631
+632 24 print(Piles().go())
+g 635
+636 24 print(Piles().go())

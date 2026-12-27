@@ -43,4 +43,4 @@ class Stored: heap
 def main() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
 def $init() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
 def $start() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
-cpp-interface 49443b4e77d0fd151796a46743f16113
+cpp-interface f060416473c0800058ecfee02f5fd9e6

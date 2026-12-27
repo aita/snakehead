@@ -10,4 +10,4 @@ def read(c: Any, names: Any, n: Any, out: Any) -> None: may raise TypeError, Att
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 26677c06e5b838b54b02120181e6751c
+cpp-interface 1fdf915a16329f6a940e50d43a5ac531

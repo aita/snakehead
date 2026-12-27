@@ -3,20 +3,6 @@ file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
 145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 408
-409 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 412
-413 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 415
-416 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 420
-421 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 427
-428 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 432
-433 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 436
-437 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
 62 495 def __init__(self, format: str | bytes) -> None:
 66 497 text = _text(format)
@@ -357,26 +343,26 @@ l 899 900
 1346 117 _AS_BOOL = 2  # bool() of it, and of any value
 1347 118 _TYPE_NAME = 3  # the name of any value's type
 1352 115 _AS_INT = 0  # its __index__()
+g 1432
+1433 115 _AS_INT = 0  # its __index__()
+g 1436
+1437 115 _AS_INT = 0  # its __index__()
+g 1439
+1440 115 _AS_INT = 0  # its __index__()
+g 1444
+1445 115 _AS_INT = 0  # its __index__()
+g 1451
+1452 115 _AS_INT = 0  # its __index__()
+g 1456
+1457 115 _AS_INT = 0  # its __index__()
+g 1460
+1461 115 _AS_INT = 0  # its __index__()
 file std_struct_objects.cppm std_struct_objects.py
 28 8 class I:
 44 16 class F:
 56 21 class B:
 68 26 class Raises:
 80 74 class Grow:
-g 129
-130 74 class Grow:
-g 132
-133 74 class Grow:
-g 147
-148 74 class Grow:
-g 160
-161 74 class Grow:
-g 173
-174 74 class Grow:
-g 192
-193 74 class Grow:
-g 195
-196 74 class Grow:
 file std_struct_objects.impl.cpp std_struct_objects.py
 29 9 def __init__(self, v):
 31 10 self.v = v
@@ -488,3 +474,17 @@ f 558 598 102 made_again
 611 113 made_again()
 f 602 612 1 <module>
 616 5 import struct
+g 683
+684 5 import struct
+g 686
+687 5 import struct
+g 700
+701 5 import struct
+g 712
+713 5 import struct
+g 724
+725 5 import struct
+g 742
+743 5 import struct
+g 745
+746 5 import struct

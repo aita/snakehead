@@ -24,7 +24,7 @@ import snakehead;
 namespace snk::_enum {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 // L13: def __init__(self, member_name_, member_value_):
 SNK_SMALL void Enum::init_(Any member_name_, Any member_value_)
@@ -242,5 +242,59 @@ const py::GcType Enum::gc_type{sizeof(Enum), &py::trace_object<Enum>, nullptr, f
 const py::Descriptor Enum::descriptor{"_enum.Enum", nullptr, &Enum::gc_type, "_enum",
         py::type_id("_enum", "Enum"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Enum>};
+// the names of class Enum for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Enum_fields_[] = {
+    py::dyn::any_field("_name_", [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_name_; }),
+    py::dyn::any_field("_value_", [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_value_;
+        }),
+    py::dyn::any_field("_sort_order_",
+        [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_sort_order_; }),
+};
+static const py::dyn::Param snk_dyn_Enum_params0_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+static const py::dyn::Param snk_dyn_Enum_params5_[] = {{"memo", 0, false}};
+static const py::dyn::Param snk_dyn_Enum_params6_[] = {{"members", 0, false}, {"member", 0, false}};
+static const py::dyn::Param snk_dyn_Enum_params7_[] = {{"members", 0, false}};
+static const py::dyn::Method snk_dyn_Enum_methods_[] = {
+    {"__init__", snk_dyn_Enum_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Enum*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Enum*>(o)->repr_()); }},
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Enum*>(o)->str_()); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Enum*>(o)->hash_()); }},
+    {"__copy__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Enum*>(o)->snk_u_ZuZucopy_Zu(); }},
+    {"__deepcopy__", snk_dyn_Enum_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Enum*>(o)->snk_u_ZuZudeepcopy_Zu(a[0]); }},
+    {"_add_", snk_dyn_Enum_params6_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Enum*>(o)->_add_(a[0], a[1]); }, true},
+    {"_auto_", snk_dyn_Enum_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Enum*>(o)->_auto_(a[0]); }, true},
+};
+static const py::dyn::Field snk_dyn_Enum_attrs_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Enum*>(o)->name()); },
+        &py::dyn::property_set},
+    {"value", [](Object* o) -> Any { return static_cast<Enum*>(o)->value(); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_Enum_init_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Enum_{&Enum::descriptor, snk_dyn_Enum_fields_, 3,
+        snk_dyn_Enum_methods_, 8, snk_dyn_Enum_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<Enum*>(o)->dyn_attrs_; }, snk_dyn_Enum_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Enum>(), a[0], a[1])));
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>};
+static const bool snk_dyn_Enum_registered_ = py::dyn::register_class(&snk_dyn_Enum_);
 
 }  // namespace snk::_enum

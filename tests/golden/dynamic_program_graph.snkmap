@@ -24,266 +24,6 @@ file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 554 623 def _items_of(mapping):
 592 628 def _values_of(mapping):
 634 424 def elements(self):
-g 740
-741 424 def elements(self):
-g 743
-744 424 def elements(self):
-g 746
-747 424 def elements(self):
-g 749
-750 424 def elements(self):
-g 752
-753 424 def elements(self):
-g 755
-756 424 def elements(self):
-g 758
-759 424 def elements(self):
-g 761
-762 424 def elements(self):
-g 764
-765 424 def elements(self):
-g 767
-768 424 def elements(self):
-g 770
-771 424 def elements(self):
-g 773
-774 424 def elements(self):
-g 776
-777 424 def elements(self):
-g 779
-780 424 def elements(self):
-g 782
-783 424 def elements(self):
-g 786
-787 424 def elements(self):
-g 791
-792 424 def elements(self):
-g 795
-796 424 def elements(self):
-g 798
-799 424 def elements(self):
-g 801
-802 424 def elements(self):
-g 830
-831 424 def elements(self):
-g 836
-837 424 def elements(self):
-g 839
-840 424 def elements(self):
-g 842
-843 424 def elements(self):
-g 845
-846 424 def elements(self):
-g 848
-849 424 def elements(self):
-g 851
-852 424 def elements(self):
-g 854
-855 424 def elements(self):
-g 857
-858 424 def elements(self):
-g 883
-884 424 def elements(self):
-g 886
-887 424 def elements(self):
-g 889
-890 424 def elements(self):
-g 892
-893 424 def elements(self):
-g 895
-896 424 def elements(self):
-g 925
-926 424 def elements(self):
-g 928
-929 424 def elements(self):
-g 931
-932 424 def elements(self):
-g 934
-935 424 def elements(self):
-g 937
-938 424 def elements(self):
-g 940
-941 424 def elements(self):
-g 943
-944 424 def elements(self):
-g 946
-947 424 def elements(self):
-g 949
-950 424 def elements(self):
-g 952
-953 424 def elements(self):
-g 955
-956 424 def elements(self):
-g 958
-959 424 def elements(self):
-g 961
-962 424 def elements(self):
-g 964
-965 424 def elements(self):
-g 979
-980 424 def elements(self):
-g 982
-983 424 def elements(self):
-g 985
-986 424 def elements(self):
-g 1009
-1010 424 def elements(self):
-g 1012
-1013 424 def elements(self):
-g 1015
-1016 424 def elements(self):
-g 1047
-1048 424 def elements(self):
-g 1052
-1053 424 def elements(self):
-g 1057
-1058 424 def elements(self):
-g 1060
-1061 424 def elements(self):
-g 1063
-1064 424 def elements(self):
-g 1066
-1067 424 def elements(self):
-g 1069
-1070 424 def elements(self):
-g 1072
-1073 424 def elements(self):
-g 1076
-1077 424 def elements(self):
-g 1081
-1082 424 def elements(self):
-g 1086
-1087 424 def elements(self):
-g 1089
-1090 424 def elements(self):
-g 1092
-1093 424 def elements(self):
-g 1095
-1096 424 def elements(self):
-g 1098
-1099 424 def elements(self):
-g 1140
-1141 424 def elements(self):
-g 1145
-1146 424 def elements(self):
-g 1148
-1149 424 def elements(self):
-g 1151
-1152 424 def elements(self):
-g 1154
-1155 424 def elements(self):
-g 1157
-1158 424 def elements(self):
-g 1161
-1162 424 def elements(self):
-g 1164
-1165 424 def elements(self):
-g 1169
-1170 424 def elements(self):
-g 1174
-1175 424 def elements(self):
-g 1177
-1178 424 def elements(self):
-g 1180
-1181 424 def elements(self):
-g 1183
-1184 424 def elements(self):
-g 1186
-1187 424 def elements(self):
-g 1189
-1190 424 def elements(self):
-g 1192
-1193 424 def elements(self):
-g 1195
-1196 424 def elements(self):
-g 1198
-1199 424 def elements(self):
-g 1201
-1202 424 def elements(self):
-g 1204
-1205 424 def elements(self):
-g 1207
-1208 424 def elements(self):
-g 1210
-1211 424 def elements(self):
-g 1213
-1214 424 def elements(self):
-g 1216
-1217 424 def elements(self):
-g 1219
-1220 424 def elements(self):
-g 1222
-1223 424 def elements(self):
-g 1225
-1226 424 def elements(self):
-g 1228
-1229 424 def elements(self):
-g 1246
-1247 424 def elements(self):
-g 1261
-1262 424 def elements(self):
-g 1264
-1265 424 def elements(self):
-g 1279
-1280 424 def elements(self):
-g 1282
-1283 424 def elements(self):
-g 1320
-1321 424 def elements(self):
-g 1324
-1325 424 def elements(self):
-g 1327
-1328 424 def elements(self):
-g 1330
-1331 424 def elements(self):
-g 1334
-1335 424 def elements(self):
-g 1337
-1338 424 def elements(self):
-g 1340
-1341 424 def elements(self):
-g 1343
-1344 424 def elements(self):
-g 1346
-1347 424 def elements(self):
-g 1349
-1350 424 def elements(self):
-g 1352
-1353 424 def elements(self):
-g 1355
-1356 424 def elements(self):
-g 1358
-1359 424 def elements(self):
-g 1361
-1362 424 def elements(self):
-g 1364
-1365 424 def elements(self):
-g 1369
-1370 424 def elements(self):
-g 1374
-1375 424 def elements(self):
-g 1377
-1378 424 def elements(self):
-g 1380
-1381 424 def elements(self):
-g 1383
-1384 424 def elements(self):
-g 1386
-1387 424 def elements(self):
-g 1389
-1390 424 def elements(self):
-g 1393
-1394 424 def elements(self):
-g 1396
-1397 424 def elements(self):
-g 1400
-1401 424 def elements(self):
-g 1406
-1407 424 def elements(self):
-g 1409
-1410 424 def elements(self):
-g 1412
-1413 424 def elements(self):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 37 19 def __init__(self):
 42 20 self._snk_d = {}
@@ -865,6 +605,136 @@ l 3673 3675
 3968 0 
 3973 791 def update(self, other=(), /, **kwds):
 3979 0 
+g 4262
+g 4265
+g 4268
+g 4271
+g 4274
+g 4277
+g 4280
+g 4283
+g 4286
+g 4289
+g 4292
+g 4295
+g 4298
+g 4301
+g 4304
+g 4308
+g 4313
+g 4317
+g 4320
+g 4323
+g 4351
+g 4357
+g 4360
+g 4363
+g 4366
+g 4369
+g 4372
+g 4375
+g 4378
+g 4403
+g 4406
+g 4409
+g 4412
+g 4415
+g 4444
+g 4447
+g 4450
+g 4453
+g 4456
+g 4459
+g 4462
+g 4465
+g 4468
+g 4471
+g 4474
+g 4477
+g 4480
+g 4483
+g 4497
+g 4500
+g 4503
+g 4525
+g 4528
+g 4531
+g 4562
+g 4567
+g 4572
+g 4575
+g 4578
+g 4581
+g 4584
+g 4587
+g 4591
+g 4596
+g 4601
+g 4604
+g 4607
+g 4610
+g 4613
+g 4654
+g 4659
+g 4662
+g 4665
+g 4668
+g 4671
+g 4675
+g 4678
+g 4683
+g 4688
+g 4691
+g 4694
+g 4697
+g 4700
+g 4703
+g 4706
+g 4709
+g 4712
+g 4715
+g 4718
+g 4721
+g 4724
+g 4727
+g 4730
+g 4733
+g 4736
+g 4739
+g 4742
+g 4759
+g 4773
+g 4776
+g 4790
+g 4793
+g 4830
+g 4834
+g 4837
+g 4840
+g 4844
+g 4847
+g 4850
+g 4853
+g 4856
+g 4859
+g 4862
+g 4865
+g 4868
+g 4871
+g 4874
+g 4879
+g 4884
+g 4887
+g 4890
+g 4893
+g 4896
+g 4899
+g 4903
+g 4906
+g 4910
+g 4916
+g 4919
+g 4922
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 35 12 def _no_list(what, x):
@@ -929,12 +799,6 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 359 0 
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 41 126 class partial:
-g 96
-97 126 class partial:
-g 101
-102 126 class partial:
-g 106
-107 126 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 35 131 def __init__(self, func, /, *args, **keywords):
 49 132 if not callable(func):
@@ -978,6 +842,9 @@ l 185 189
 238 16 def reduce(function, iterable, initial=_missing, /):
 242 33 _kwd_mark = (object(),)
 249 0 
+g 298
+g 303
+g 308
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
@@ -987,16 +854,6 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 file dynamic_program_graph.cppm dynamic_program_graph.py
 29 4 class Graph:
 49 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-g 105
-106 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-g 108
-109 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-g 111
-112 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-g 132
-133 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-g 135
-136 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
 file dynamic_program_graph.impl.cpp dynamic_program_graph.py
 35 5 def __init__(self, edges):
 39 6 self.adj = collections.defaultdict(dict)
@@ -1032,3 +889,13 @@ g 360
 404 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
 f 259 429 1 <module>
 433 3 import collections, heapq, functools, operator
+g 491
+492 3 import collections, heapq, functools, operator
+g 494
+495 3 import collections, heapq, functools, operator
+g 497
+498 3 import collections, heapq, functools, operator
+g 517
+518 3 import collections, heapq, functools, operator
+g 520
+521 3 import collections, heapq, functools, operator

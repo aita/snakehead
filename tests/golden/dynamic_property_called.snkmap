@@ -3,8 +3,6 @@ file dynamic_property_called.cppm dynamic_property_called.py
 29 18 return lambda x: x * self.n
 36 8 class C:
 55 21 class D(C):
-g 87
-88 21 class D(C):
 file dynamic_property_called.impl.cpp dynamic_property_called.py
 23 9 def __init__(self, n):
 25 10 self.n = n
@@ -33,3 +31,5 @@ l 130 133
 f 84 134 25 main
 137 34 main()
 f 138 142 1 <module>
+g 201
+202 34 main()

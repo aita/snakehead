@@ -55,8 +55,8 @@ namespace snk::struct_ {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::BufferError, py::Exception, py::Generator, py::IndexError,
-        py::Int, py::Iterator, py::OverflowError, py::TypeError, py::bytearray, py::bytes, py::dict,
-        py::list, py::str, py::tuple_of;
+        py::Int, py::Iterator, py::Object, py::OverflowError, py::TypeError, py::bytearray,
+        py::bytes, py::dict, py::list, py::str, py::tuple_of;
 
 // L495: def __init__(self, format: str | bytes) -> None:
 SNK_SMALL void Struct::init_(std::variant<bytes, str> format)
@@ -1404,5 +1404,72 @@ void _records::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(_records, "_records");
+// the names of class error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<error>())); }, "error", 0, nullptr, 0,
+        &py::dyn::clone_object<error>};
+static const bool snk_dyn_error_registered_ = py::dyn::register_class(&snk_dyn_error_);
+// the names of class Struct for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Struct_fields_[] = {
+    {"format", [](Object* o) -> Any { return py::box(static_cast<Struct*>(o)->format); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Struct*>(o)->format = py::stored<str>(o, x); }, true},
+    {"size", [](Object* o) -> Any { return py::box(static_cast<Struct*>(o)->size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Struct*>(o)->size = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Struct_params0_[] = {{"format", 0, false}};
+static const py::dyn::Param snk_dyn_Struct_params2_[] = {{"buffer", 1, false}};
+static const py::dyn::Param snk_dyn_Struct_params3_[] = {{"buffer", 0, false}, {"offset", 0, true}};
+static const py::dyn::Param snk_dyn_Struct_params4_[] = {{"buffer", 1, false}};
+static const py::dyn::Param snk_dyn_Struct_params5_[] = {{"values", 3, false}};
+static const py::dyn::Param snk_dyn_Struct_params6_[] =
+        {{"buffer", 1, false}, {"offset", 1, false}, {"values", 3, false}};
+static const py::dyn::Method snk_dyn_Struct_methods_[] = {
+    {"__init__", snk_dyn_Struct_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0], "bytes | str");
+        if (py::raised()) return Any(); static_cast<Struct*>(o)->init_(a0_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Struct*>(o)->repr_()); }},
+    {"unpack", snk_dyn_Struct_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<bytearray, bytes>>(a[0],
+        "bytearray | bytes"); if (py::raised()) return Any();
+        return py::box(static_cast<Struct*>(o)->unpack(a0_)); }},
+    {"unpack_from", snk_dyn_Struct_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<bytearray, bytes>>(a[0],
+        "bytearray | bytes"); const auto a1_ =
+        (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Struct*>(o)->unpack_from(a0_, a1_)); }},
+    {"iter_unpack", snk_dyn_Struct_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<bytearray, bytes>>(a[0],
+        "bytearray | bytes"); if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Struct*>(o)->iter_unpack(a0_)); }},
+    {"pack", snk_dyn_Struct_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Struct*>(o)->pack(a0_)); }},
+    {"pack_into", snk_dyn_Struct_params6_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytearray(a[0]); const auto a2_ = py::dyn::to_tuple(a[2]);
+        if (py::raised()) return Any(); static_cast<Struct*>(o)->pack_into(a0_, a[1], a2_);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Struct_init_[] = {{"format", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Struct_{&Struct::descriptor, snk_dyn_Struct_fields_, 2,
+        snk_dyn_Struct_methods_, 7, nullptr, 0, nullptr, snk_dyn_Struct_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0], "bytes | str");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Struct>(), a0_))); },
+        "Struct.__init__", 0, nullptr, 0, &py::dyn::clone_object<Struct>};
+static const bool snk_dyn_Struct_registered_ = py::dyn::register_class(&snk_dyn_Struct_);
 
 }  // namespace snk::struct_

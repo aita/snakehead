@@ -58,12 +58,4 @@ void snk_h_init();
 // L44: print(read(3)) try:
 void snk_h_start();
 
-// the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
-        &py::dyn::clone_object<Plain>};
-inline const bool snk_dyn_Plain_registered_ = py::dyn::register_class(&snk_dyn_Plain_);
-
 }  // namespace snk::dynamic_raise_values

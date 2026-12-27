@@ -74,34 +74,4 @@ void snk_h_init();
 // L58: main()
 void snk_h_start();
 
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Box*>(o)->v = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
-inline const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", snk_dyn_Box_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
-        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
-
-// the names of class Lid for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Lid_init_[] = {{"v", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Lid_{&Lid::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, snk_dyn_Lid_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lid>(), a[0]))); },
-        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lid>};
-inline const bool snk_dyn_Lid_registered_ = py::dyn::register_class(&snk_dyn_Lid_);
-
 }  // namespace snk::dynamic_is_objects

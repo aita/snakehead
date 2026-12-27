@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_override_defaults {
 
 namespace py = snakehead;
-using py::Any, py::list, py::str, py::tuple_of;
+using py::Any, py::Object, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_override_defaults.py";
 
@@ -202,5 +202,60 @@ const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize
 const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
         py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<D>, 3, py::ancestors<A, B, C>};
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"label", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->label()); }},
+};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class B for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_B_params0_[] = {{"end", 0, true}};
+static const py::dyn::Method snk_dyn_B_methods_[] = {
+    {"label", snk_dyn_B_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>(".") : py::dyn::to_str(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<B*>(o)->label(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
+        &py::dyn::clone_object<B>};
+static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_C_params0_[] = {{"end", 0, true}};
+static const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"label", snk_dyn_C_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("!") : py::dyn::to_str(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<C*>(o)->label(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_D_params0_[] = {{"end", 0, true}, {"_dyn_more", 3, false}};
+static const py::dyn::Method snk_dyn_D_methods_[] = {
+    {"label", snk_dyn_D_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("?") : py::dyn::to_str(a[0]));
+        const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<D*>(o)->label(a0_, a1_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 0, nullptr, 0,
+        &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_override_defaults

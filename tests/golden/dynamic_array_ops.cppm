@@ -757,47 +757,4 @@ void snk_h_init();
 // L5: import copy import json def A(c, *r):
 void snk_h_start();
 
-// the names of class I for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_I_methods_[] = {
-    {"__index__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<I>())); }, "I", 0, nullptr, 0,
-        &py::dyn::clone_object<I>};
-inline const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
-
-// the names of class F for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_F_methods_[] = {
-    {"__float__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<F*>(o)->snk_u_ZuZufloat_Zu()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, nullptr, 0, snk_dyn_F_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<F*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<F>())); }, "F", 0, nullptr, 0,
-        &py::dyn::clone_object<F>};
-inline const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
-
-// the names of class E for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_E_params0_[] = {{"o", 0, false}};
-inline const py::dyn::Method snk_dyn_E_methods_[] = {
-    {"__eq__", snk_dyn_E_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<E*>(o)->eq_(a[0])); }},
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<E*>(o)->hash_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, snk_dyn_E_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<E>())); }, "E", 0, nullptr, 0,
-        &py::dyn::clone_object<E>};
-inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
-
 }  // namespace snk::dynamic_array_ops

@@ -93,43 +93,4 @@ Any failed(Any f, tuple_of<Any> _dyn_args);
 // L85: def main():
 void main();
 
-// the names of class Names for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Names_fields_[] = {
-    py::dyn::any_field("names", [](Object* o) -> Any* { return &static_cast<Names*>(o)->names; }),
-    py::dyn::any_field("tags", [](Object* o) -> Any* { return &static_cast<Names*>(o)->tags; }),
-};
-inline const py::dyn::Param snk_dyn_Names_params0_[] = {{"names", 0, false}, {"tags", 0, false}};
-inline const py::dyn::Param snk_dyn_Names_params1_[] = {{"name", 0, false}, {"n", 0, false}};
-inline const py::dyn::Method snk_dyn_Names_methods_[] = {
-    {"__init__", snk_dyn_Names_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_dict_by<str, Int>(a[0], "dict[str, int]",
-        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
-        [](const Any& x) -> Int { return py::dyn::to_int(x); });
-        const auto a1_ = py::dyn::to_set_by<set<Int>, Int>(a[1], "set[int]", py::dyn::Given::Keep,
-        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return Any();
-        static_cast<Names*>(o)->init_(a0_, a1_); return Any(); }},
-    {"add", snk_dyn_Names_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any(); static_cast<Names*>(o)->add(a0_, a1_); return Any(); }},
-    {"total", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Names*>(o)->total()); }},
-};
-inline const py::dyn::Param snk_dyn_Names_init_[] = {{"names", 0, false}, {"tags", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Names_{&Names::descriptor, snk_dyn_Names_fields_, 2,
-        snk_dyn_Names_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Names*>(o)->dyn_attrs_; }, snk_dyn_Names_init_,
-        2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_dict_by<str, Int>(a[0], "dict[str, int]",
-        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
-        [](const Any& x) -> Int { return py::dyn::to_int(x); });
-        const auto a1_ = py::dyn::to_set_by<set<Int>, Int>(a[1], "set[int]", py::dyn::Given::Keep,
-        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Names>(), a0_, a1_))); },
-        "Names.__init__", 0, nullptr, 0, &py::dyn::clone_object<Names>};
-inline const bool snk_dyn_Names_registered_ = py::dyn::register_class(&snk_dyn_Names_);
-
 }  // namespace snk::dyn_typed_dict_taken

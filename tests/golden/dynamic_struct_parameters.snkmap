@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file struct_.cppm ../../stdlib/struct.py
-67 52 class error(Exception):
+66 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
 61 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
 67 63 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
@@ -154,8 +154,6 @@ file dynamic_struct_parameters.cppm dynamic_struct_parameters.py
 96 32 def dd():
 103 35 def ii():
 110 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
-g 152
-153 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
 file dynamic_struct_parameters.impl.cpp dynamic_struct_parameters.py
 32 54 def acc2(self, d, fmt, *, got={}):
 48 55 got[fmt] = struct.unpack_from(fmt, d)[0]
@@ -236,3 +234,5 @@ f 327 344 51 kk
 415 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
 f 348 420 1 <module>
 424 4 import struct
+g 485
+486 4 import struct

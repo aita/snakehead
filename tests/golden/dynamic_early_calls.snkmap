@@ -21,18 +21,6 @@ file dynamic_early_calls.cppm dynamic_early_calls.py
 216 75 table = [lambda: V9]
 230 89 tried(lambda o: o.zz(), q)
 237 90 tried(lambda o: o == 1, q)
-g 274
-275 90 tried(lambda o: o == 1, q)
-g 288
-289 90 tried(lambda o: o == 1, q)
-g 303
-304 90 tried(lambda o: o == 1, q)
-g 306
-307 90 tried(lambda o: o == 1, q)
-g 309
-310 90 tried(lambda o: o == 1, q)
-g 312
-313 90 tried(lambda o: o == 1, q)
 file dynamic_early_calls.impl.cpp dynamic_early_calls.py
 25 12 def go(self):
 31 13 return self.step() + 1
@@ -152,3 +140,9 @@ g 592
 610 93 tried(table[0])
 f 431 613 1 <module>
 617 0 
+g 716
+g 729
+g 743
+g 746
+g 749
+g 752

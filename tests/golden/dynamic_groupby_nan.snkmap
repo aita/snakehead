@@ -5,12 +5,6 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 33 57 class _Groups:
 67 82 def _grouper(g, id):
 106 88 def groupby(iterable, key=None):
-g 180
-181 88 def groupby(iterable, key=None):
-g 183
-184 88 def groupby(iterable, key=None):
-g 186
-187 88 def groupby(iterable, key=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 33 58 def __init__(self, it, key):
 35 59 self.it = it
@@ -46,15 +40,12 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 271 0 
 278 11 _missing = object()
 284 0 
+g 373
+g 376
+g 379
 file dynamic_groupby_nan.cppm dynamic_groupby_nan.py
 27 7 class Never:
 59 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 89
-90 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 92
-93 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 95
-96 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 file dynamic_groupby_nan.impl.cpp dynamic_groupby_nan.py
 27 8 def __eq__(self, other):
 29 9 return False
@@ -83,3 +74,9 @@ g 121
 192 32 print(k, next(g), next(both)[0], list(g))
 f 83 206 1 <module>
 210 4 import itertools
+g 254
+255 4 import itertools
+g 257
+258 4 import itertools
+g 260
+261 4 import itertools

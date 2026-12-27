@@ -24,8 +24,8 @@ import json;
 namespace snk::dynamic_any_at_one_place {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::bytearray, py::bytes, py::dict, py::fn, py::list,
-        py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::bytearray, py::bytes, py::dict, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_any_at_one_place.py";
 
@@ -895,5 +895,112 @@ void lambda_closure_20::trace_fields(py::Tracer&) const {}
 void lambda_closure_21::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_22::trace_fields(py::Tracer&) const {}
+
+// the names of class Ix for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Ix_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(static_cast<Ix*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Ix*>(o)->v = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Ix_params0_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Ix_methods_[] = {
+    {"__init__", snk_dyn_Ix_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Ix*>(o)->init_(a0_); return Any(); }},
+    {"__index__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Ix*>(o)->snk_u_ZuZuindex_Zu()); }},
+};
+static const py::dyn::Param snk_dyn_Ix_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_, 1,
+        snk_dyn_Ix_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ix>(), a0_))); },
+        "Ix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ix>};
+static const bool snk_dyn_Ix_registered_ = py::dyn::register_class(&snk_dyn_Ix_);
+// the names of class Buf for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Buf_fields_[] = {
+    {"b", [](Object* o) -> Any { return py::box(static_cast<Buf*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
+        if (py::raised()) return; static_cast<Buf*>(o)->b = py::stored<bytearray>(o, x); }},
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<Buf*>(o)->xs; }),
+    {"t", [](Object* o) -> Any { return py::box(static_cast<Buf*>(o)->t); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Buf*>(o)->t = py::stored<str>(o, x); }, true},
+    {"raw", [](Object* o) -> Any { return py::box(static_cast<Buf*>(o)->raw); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Buf*>(o)->raw = py::stored<bytes>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Buf_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params1_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params2_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params3_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params4_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params5_[] = {{"i", 0, false}, {"v", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params6_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params7_[] = {{"lo", 0, false}, {"hi", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params8_[] =
+        {{"lo", 0, false}, {"hi", 0, false}, {"st", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params9_[] =
+        {{"lo", 0, false}, {"hi", 0, false}, {"v", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params10_[] = {{"i", 0, false}, {"v", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params11_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_Buf_params12_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Buf_methods_[] = {
+    {"__init__", snk_dyn_Buf_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Buf*>(o)->init_(a0_); return Any(); }},
+    {"at", snk_dyn_Buf_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->at(a[0])); }},
+    {"item", snk_dyn_Buf_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Buf*>(o)->item(a[0]); }},
+    {"ch", snk_dyn_Buf_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->ch(a[0])); }},
+    {"by", snk_dyn_Buf_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->by(a[0])); }},
+    {"put", snk_dyn_Buf_params5_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->put(a[0], a[1])); }},
+    {"put1", snk_dyn_Buf_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->put1(a[0])); }},
+    {"cut", snk_dyn_Buf_params7_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Buf*>(o)->cut(a[0], a[1]); }},
+    {"cut3", snk_dyn_Buf_params8_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Buf*>(o)->cut3(a[0], a[1], a[2]); }},
+    {"fill", snk_dyn_Buf_params9_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Buf*>(o)->fill(a0_, a1_, a[2]));
+        }},
+    {"add", snk_dyn_Buf_params10_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->add(a[0], a[1])); }},
+    {"add1", snk_dyn_Buf_params11_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->add1(a[0])); }},
+    {"has", snk_dyn_Buf_params12_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->has(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Buf_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Buf_{&Buf::descriptor, snk_dyn_Buf_fields_, 4,
+        snk_dyn_Buf_methods_, 13, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Buf*>(o)->dyn_attrs_; }, snk_dyn_Buf_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Buf>(), a0_))); },
+        "Buf.__init__", 0, nullptr, 0, &py::dyn::clone_object<Buf>};
+static const bool snk_dyn_Buf_registered_ = py::dyn::register_class(&snk_dyn_Buf_);
 
 }  // namespace snk::dynamic_any_at_one_place

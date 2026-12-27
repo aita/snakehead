@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_hint_guarded {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_hint_guarded.py";
 
@@ -568,5 +568,38 @@ void Holder::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+// the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Holder_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Holder*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Holder*>(o)->x = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Holder*>(o)->v; }),
+    {"ok", [](Object* o) -> Any { return py::box(static_cast<Holder*>(o)->ok); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Holder*>(o)->ok = x; }, true},
+};
+static const py::dyn::Param snk_dyn_Holder_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_Holder_params2_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Holder_methods_[] = {
+    {"__init__", snk_dyn_Holder_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Holder*>(o)->init_(a[0]);
+        return Any(); }},
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Holder*>(o)->go();
+        }},
+    {"take", snk_dyn_Holder_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Holder*>(o)->take(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Holder_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 3,
+        snk_dyn_Holder_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; },
+        snk_dyn_Holder_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>(), a[0]))); },
+        "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};
+static const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 
 }  // namespace snk::dynamic_hint_guarded

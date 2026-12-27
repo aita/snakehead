@@ -3,20 +3,6 @@ file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
 145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 408
-409 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 412
-413 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 415
-416 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 420
-421 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 427
-428 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 432
-433 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 436
-437 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
 62 495 def __init__(self, format: str | bytes) -> None:
 66 497 text = _text(format)
@@ -357,6 +343,20 @@ l 899 900
 1346 117 _AS_BOOL = 2  # bool() of it, and of any value
 1347 118 _TYPE_NAME = 3  # the name of any value's type
 1352 115 _AS_INT = 0  # its __index__()
+g 1432
+1433 115 _AS_INT = 0  # its __index__()
+g 1436
+1437 115 _AS_INT = 0  # its __index__()
+g 1439
+1440 115 _AS_INT = 0  # its __index__()
+g 1444
+1445 115 _AS_INT = 0  # its __index__()
+g 1451
+1452 115 _AS_INT = 0  # its __index__()
+g 1456
+1457 115 _AS_INT = 0  # its __index__()
+g 1460
+1461 115 _AS_INT = 0  # its __index__()
 file std_struct_dynamic.cppm std_struct_dynamic.py
 file std_struct_dynamic.impl.cpp std_struct_dynamic.py
 30 9 def t0() -> None:

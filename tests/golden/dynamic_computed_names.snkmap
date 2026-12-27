@@ -2,14 +2,6 @@ snakehead-sourcemap 1
 file dynamic_computed_names.cppm dynamic_computed_names.py
 25 4 class P:
 45 13 class Q(P):
-g 100
-101 13 class Q(P):
-g 103
-104 13 class Q(P):
-g 106
-107 13 class Q(P):
-g 129
-130 13 class Q(P):
 file dynamic_computed_names.impl.cpp dynamic_computed_names.py
 23 6 def __init__(self, x):
 27 7 self.x = x
@@ -48,3 +40,7 @@ f 121 134 21 fib
 172 27 print(p.items, fib(10))
 f 138 175 1 <module>
 179 0 
+g 236
+g 239
+g 242
+g 264

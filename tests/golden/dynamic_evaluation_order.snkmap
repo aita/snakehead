@@ -50,18 +50,6 @@ file dynamic_evaluation_order.cppm dynamic_evaluation_order.py
 106 65 def gen(n):
 134 72 def __iter__(self):
 172 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 215
-216 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 219
-220 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 240
-241 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 261
-262 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 281
-282 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 295
-296 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
 file dynamic_evaluation_order.impl.cpp dynamic_evaluation_order.py
 30 6 def __init__(self, n):
 32 7 self.n = n
@@ -140,3 +128,9 @@ g 610
 618 84 print(list(enumerate(b, tr(9, 1))))
 f 353 633 1 <module>
 637 0 
+g 746
+g 750
+g 770
+g 790
+g 809
+g 822

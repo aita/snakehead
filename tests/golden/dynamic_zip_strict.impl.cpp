@@ -21,8 +21,8 @@ import snakehead;
 namespace snk::dynamic_zip_strict {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::TypeError, py::ValueError, py::fn,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::TypeError, py::ValueError,
+        py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_zip_strict.py";
 
@@ -551,5 +551,18 @@ void lambda_closure_0::trace_fields(py::Tracer&) const {}
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
+// the names of class Yes for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Yes_methods_[] = {
+    {"__bool__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Yes*>(o)->snk_u_ZuZubool_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Yes_{&Yes::descriptor, nullptr, 0, snk_dyn_Yes_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Yes*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Yes>())); }, "Yes", 0, nullptr, 0,
+        &py::dyn::clone_object<Yes>};
+static const bool snk_dyn_Yes_registered_ = py::dyn::register_class(&snk_dyn_Yes_);
 
 }  // namespace snk::dynamic_zip_strict

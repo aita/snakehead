@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_flow_converted {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 // L8: def __init__(self, key, value):
 SNK_SMALL void Node::init_(Any key, Any value)
@@ -473,5 +473,89 @@ const py::GcType Even::gc_type{sizeof(Even), &py::trace_object<Even>, nullptr, f
         &Even::descriptor};
 const py::Descriptor Even::descriptor{"Even", nullptr, &Even::gc_type, "__main__",
         py::type_id("__main__", "Even"), py::Kind::Class, 0, py::object_offset_of<Even>};
+// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_fields_[] = {
+    py::dyn::any_field("key", [](Object* o) -> Any* { return &static_cast<Node*>(o)->key; }),
+    py::dyn::any_field("value", [](Object* o) -> Any* { return &static_cast<Node*>(o)->value; }),
+    py::dyn::any_field("next", [](Object* o) -> Any* { return &static_cast<Node*>(o)->next; }),
+};
+static const py::dyn::Param snk_dyn_Node_params0_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Method snk_dyn_Node_methods_[] = {
+    {"__init__", snk_dyn_Node_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Node*>(o)->init_(a[0], a[1]); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Node_init_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 3,
+        snk_dyn_Node_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0], a[1])));
+        }, "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
+static const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
+// the names of class Leaf for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Leaf_methods_[] = {
+    {"weight", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Leaf*>(o)->weight(); }},
+};
+static const py::dyn::Param snk_dyn_Leaf_init_[] = {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Leaf_{&Leaf::descriptor, nullptr, 0, snk_dyn_Leaf_methods_,
+        1, nullptr, 0, nullptr, snk_dyn_Leaf_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Leaf>(), a[0], a[1])));
+        }, "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Leaf>};
+static const bool snk_dyn_Leaf_registered_ = py::dyn::register_class(&snk_dyn_Leaf_);
+// the names of class Queue for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Queue_fields_[] = {
+    py::dyn::any_field("first", [](Object* o) -> Any* { return &static_cast<Queue*>(o)->first; }),
+    py::dyn::any_field("state", [](Object* o) -> Any* { return &static_cast<Queue*>(o)->state_; }),
+};
+static const py::dyn::Param snk_dyn_Queue_params0_[] = {{"first", 0, false}, {"state", 0, false}};
+static const py::dyn::Param snk_dyn_Queue_params1_[] = {{"node", 0, false}};
+static const py::dyn::Method snk_dyn_Queue_methods_[] = {
+    {"__init__", snk_dyn_Queue_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Queue*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"add", snk_dyn_Queue_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node>(a[0], false); if (py::raised()) return Any();
+        return static_cast<Queue*>(o)->add(a0_); }},
+};
+static const py::dyn::Param snk_dyn_Queue_init_[] = {{"first", 0, false}, {"state", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Queue_{&Queue::descriptor, snk_dyn_Queue_fields_, 2,
+        snk_dyn_Queue_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Queue*>(o)->dyn_attrs_; }, snk_dyn_Queue_init_,
+        2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Queue>(), a[0], a[1])));
+        }, "Queue.__init__", 0, nullptr, 0, &py::dyn::clone_object<Queue>};
+static const bool snk_dyn_Queue_registered_ = py::dyn::register_class(&snk_dyn_Queue_);
+// the names of class Even for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Even_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Even*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Even*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Even_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_Even_params1_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Even_methods_[] = {
+    {"__init__", snk_dyn_Even_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Even*>(o)->init_(a0_); return Any(); }},
+    {"__eq__", snk_dyn_Even_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Even*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Even_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Even_{&Even::descriptor, snk_dyn_Even_fields_, 1,
+        snk_dyn_Even_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Even*>(o)->dyn_attrs_; }, snk_dyn_Even_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Even>(), a0_))); },
+        "Even.__init__", 0, nullptr, 0, &py::dyn::clone_object<Even>};
+static const bool snk_dyn_Even_registered_ = py::dyn::register_class(&snk_dyn_Even_);
 
 }  // namespace snk::dynamic_flow_converted

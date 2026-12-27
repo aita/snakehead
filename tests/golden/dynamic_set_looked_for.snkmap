@@ -2,10 +2,6 @@ snakehead-sourcemap 1
 file dynamic_set_looked_for.cppm dynamic_set_looked_for.py
 31 20 class Same:
 54 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 103
-104 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 106
-107 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
 file dynamic_set_looked_for.impl.cpp dynamic_set_looked_for.py
 30 21 def __hash__(self):
 36 22 return hash(frozenset([5]))
@@ -46,3 +42,5 @@ g 302
 344 30 print(s)
 f 145 345 1 <module>
 349 0 
+g 400
+g 403

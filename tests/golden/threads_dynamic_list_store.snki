@@ -9,4 +9,4 @@ def work(xs: Any, k: Any, rounds: Any) -> None: may raise TypeError, AttributeEr
 def main() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
 def $init() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
 def $start() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
-cpp-interface b42a358cf07a546f52c0489cfd2f7f90
+cpp-interface 6414cc85f2fd05eecbe79f64177ade90

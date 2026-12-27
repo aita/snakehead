@@ -22,8 +22,8 @@ import snakehead;
 namespace snk::dynamic_equal_raises {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::KeyError, py::RecursionError, py::ValueError, py::dict,
-        py::fn, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::KeyError, py::Object, py::RecursionError, py::ValueError,
+        py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_equal_raises.py";
 
@@ -522,5 +522,35 @@ void lambda_closure_14::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->deep);
 }
+
+// the names of class E for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_E_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<E*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<E*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_E_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_E_params1_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_E_methods_[] = {
+    {"__init__", snk_dyn_E_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<E*>(o)->init_(a0_); return Any(); }},
+    {"__eq__", snk_dyn_E_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<E*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<E*>(o)->hash_()); }},
+};
+static const py::dyn::Param snk_dyn_E_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1,
+        snk_dyn_E_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
+        "E.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
+static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_equal_raises

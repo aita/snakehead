@@ -5,10 +5,6 @@ file dynamic_protocol_none_member.cppm dynamic_protocol_none_member.py
 49 17 class No:
 58 21 class Yes:
 70 28 class Below(Yes):
-g 112
-113 28 class Below(Yes):
-g 149
-150 28 class Below(Yes):
 file dynamic_protocol_none_member.impl.cpp dynamic_protocol_none_member.py
 27 9 def go(self): ...
 30 24 def go(self):
@@ -25,3 +21,5 @@ file dynamic_protocol_none_member.impl.cpp dynamic_protocol_none_member.py
 173 35 print([isinstance(x, p) for x in (n, y, b) for p in (Goes, Sized)])
 f 37 193 1 <module>
 197 0 
+g 271
+g 305

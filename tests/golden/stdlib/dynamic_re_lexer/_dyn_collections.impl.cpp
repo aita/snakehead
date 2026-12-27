@@ -30,8 +30,9 @@ import snakehead;
 namespace snk::_dyn_collections {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::OverflowError,
-        py::RuntimeError, py::TypeError, py::ValueError, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::Object,
+        py::OverflowError, py::RuntimeError, py::TypeError, py::ValueError, py::list, py::str,
+        py::tuple_of;
 
 _deque_items::_deque_items(Any d, Any state_) : d(d), state_(state_) {}
 
@@ -1789,5 +1790,179 @@ void _deque_items_reversed::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(_deque_items_reversed, "_deque_items_reversed");
+// the names of class deque for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_deque_fields_[] = {
+    py::dyn::any_field("_snk_left",
+        [](Object* o) -> Any* { return &static_cast<deque*>(o)->_snk_left; }),
+    py::dyn::any_field("_snk_right",
+        [](Object* o) -> Any* { return &static_cast<deque*>(o)->_snk_right; }),
+    {"_snk_limit", [](Object* o) -> Any { return py::box(static_cast<deque*>(o)->_snk_limit); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<deque*>(o)->_snk_limit = py::stored<Int>(o, x); }, true},
+    {"_snk_state", [](Object* o) -> Any { return py::box(static_cast<deque*>(o)->_snk_state); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<deque*>(o)->_snk_state = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("_snk_in_repr",
+        [](Object* o) -> Any* { return &static_cast<deque*>(o)->_snk_in_repr; }),
+};
+static const py::dyn::Param snk_dyn_deque_params0_[] = {{"iterable", 0, true}, {"maxlen", 0, true}};
+static const py::dyn::Param snk_dyn_deque_params3_[] = {{"x", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params4_[] = {{"x", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params7_[] = {{"iterable", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params8_[] = {{"iterable", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params13_[] = {{"i", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params14_[] = {{"i", 1, false}, {"x", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params15_[] = {{"i", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params16_[] = {{"x", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params22_[] = {{"n", 1, true}};
+static const py::dyn::Param snk_dyn_deque_params23_[] = {{"i", 1, false}, {"x", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params24_[] = {{"x", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params25_[] =
+        {{"x", 1, false}, {"start", 1, true}, {"stop", 1, true}};
+static const py::dyn::Param snk_dyn_deque_params26_[] = {{"value", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params27_[] = {{"value", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params28_[] = {{"value", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params29_[] = {{"value", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params30_[] = {{"value", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params31_[] = {{"value", 1, false}};
+static const py::dyn::Param snk_dyn_deque_params32_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_deque_params33_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_deque_params34_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_deque_params35_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_deque_params36_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_deque_methods_[] = {
+    {"__init__", snk_dyn_deque_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); static_cast<deque*>(o)->init_(a0_, a1_); return Any(); }},
+    {"_snk_fill_left", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->_snk_fill_left(); return Any(); }},
+    {"_snk_fill_right", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->_snk_fill_right(); return Any(); }},
+    {"append", snk_dyn_deque_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<deque*>(o)->append(a[0]);
+        return Any(); }},
+    {"appendleft", snk_dyn_deque_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->appendleft(a[0]); return Any(); }},
+    {"pop", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<deque*>(o)->pop();
+        }},
+    {"popleft", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->popleft(); }},
+    {"extend", snk_dyn_deque_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<deque*>(o)->extend(a[0]);
+        return Any(); }},
+    {"extendleft", snk_dyn_deque_params8_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->extendleft(a[0]); return Any(); }},
+    {"_snk_items", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->_snk_items(); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__reversed__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->snk_u_ZuZureversed_Zu(); }},
+    {"__getitem__", snk_dyn_deque_params13_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+    {"__setitem__", snk_dyn_deque_params14_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
+    {"__delitem__", snk_dyn_deque_params15_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->snk_u_ZuZudelitem_Zu(a[0]); return Any(); }},
+    {"__contains__", snk_dyn_deque_params16_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->repr_()); }},
+    {"clear", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<deque*>(o)->clear();
+        return Any(); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<deque*>(o)->copy();
+        }},
+    {"__copy__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->snk_u_ZuZucopy_Zu(); }},
+    {"reverse", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<deque*>(o)->reverse();
+        return Any(); }},
+    {"rotate", snk_dyn_deque_params22_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
+        if (py::raised()) return Any(); static_cast<deque*>(o)->rotate(a0_); return Any(); }},
+    {"insert", snk_dyn_deque_params23_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->insert(a[0], a[1]); return Any(); }},
+    {"count", snk_dyn_deque_params24_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->count(a[0]); }},
+    {"index", snk_dyn_deque_params25_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any(); return static_cast<deque*>(o)->index(a[0], a1_, a2_); }},
+    {"remove", snk_dyn_deque_params26_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<deque*>(o)->remove(a[0]);
+        return Any(); }},
+    {"__iadd__", snk_dyn_deque_params27_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->snk_u_ZuZuiadd_Zu(a[0]); }},
+    {"__add__", snk_dyn_deque_params28_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->operator+(a[0]); }},
+    {"__mul__", snk_dyn_deque_params29_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->operator*(a[0]); }},
+    {"__rmul__", snk_dyn_deque_params30_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->snk_u_ZuZurmul_Zu(a[0]); }},
+    {"__imul__", snk_dyn_deque_params31_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<deque*>(o)->snk_u_ZuZuimul_Zu(a[0]); }},
+    {"__eq__", snk_dyn_deque_params32_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->eq_(a[0])); }},
+    {"__lt__", snk_dyn_deque_params33_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+    {"__le__", snk_dyn_deque_params34_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->snk_u_ZuZule_Zu(a[0])); }},
+    {"__gt__", snk_dyn_deque_params35_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
+    {"__ge__", snk_dyn_deque_params36_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<deque*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
+};
+static const py::dyn::Field snk_dyn_deque_attrs_[] = {
+    {"maxlen", [](Object* o) -> Any { return static_cast<deque*>(o)->maxlen(); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_deque_init_[] = {{"iterable", 0, true}, {"maxlen", 0, true}};
+static const py::dyn::ClassTable snk_dyn_deque_{&deque::descriptor, snk_dyn_deque_fields_, 5,
+        snk_dyn_deque_methods_, 37, snk_dyn_deque_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<deque*>(o)->dyn_attrs_; }, snk_dyn_deque_init_,
+        2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<deque>(), a0_, a1_))); },
+        "deque.__init__", 0, nullptr, 0, &py::dyn::clone_object<deque>};
+static const bool snk_dyn_deque_registered_ = py::dyn::register_class(&snk_dyn_deque_);
 
 }  // namespace snk::_dyn_collections

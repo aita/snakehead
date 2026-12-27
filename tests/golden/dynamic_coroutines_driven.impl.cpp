@@ -23,8 +23,9 @@ import _dyn_coroutines;
 namespace snk::dynamic_coroutines_driven {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::RuntimeError, py::StopIteration,
-        py::TypeError, py::ValueError, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::RuntimeError,
+        py::StopIteration, py::TypeError, py::ValueError, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_coroutines_driven.py";
 
@@ -2217,5 +2218,94 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
+
+// the names of class Wait for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Wait_fields_[] = {
+    py::dyn::any_field("what", [](Object* o) -> Any* { return &static_cast<Wait*>(o)->what; }),
+};
+static const py::dyn::Param snk_dyn_Wait_params0_[] = {{"what", 0, false}};
+static const py::dyn::Method snk_dyn_Wait_methods_[] = {
+    {"__init__", snk_dyn_Wait_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Wait*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__await__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<Wait*>(o)->snk_u_ZuZuawait_Zu()); }},
+};
+static const py::dyn::Param snk_dyn_Wait_init_[] = {{"what", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Wait_{&Wait::descriptor, snk_dyn_Wait_fields_, 1,
+        snk_dyn_Wait_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Wait*>(o)->dyn_attrs_; }, snk_dyn_Wait_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Wait>(), a[0]))); },
+        "Wait.__init__", 0, nullptr, 0, &py::dyn::clone_object<Wait>};
+static const bool snk_dyn_Wait_registered_ = py::dyn::register_class(&snk_dyn_Wait_);
+// the names of class Service for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Service_fields_[] = {
+    {"base", [](Object* o) -> Any { return py::box(static_cast<Service*>(o)->base); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Service*>(o)->base = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Service_params0_[] = {{"base", 0, false}};
+static const py::dyn::Param snk_dyn_Service_params1_[] = {{"item", 0, false}};
+static const py::dyn::Param snk_dyn_Service_params2_[] = {{"item", 0, false}};
+static const py::dyn::Method snk_dyn_Service_methods_[] = {
+    {"__init__", snk_dyn_Service_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Service*>(o)->init_(a0_); return Any(); }},
+    {"_dyn_co_Service_price", snk_dyn_Service_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<Service*>(o)->_dyn_co_Service_price(a0_)); }},
+    {"price", snk_dyn_Service_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return static_cast<Service*>(o)->Service::price(a0_); }},
+    {"_dyn_co_Service_none", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<Service*>(o)->_dyn_co_Service_none()); }, true},
+    {"none", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Service*>(o)->none(); }, true},
+    {"_dyn_co_Service_named", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<Service*>(o)->_dyn_co_Service_named()); },
+        true},
+    {"named", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Service*>(o)->named(); }, true},
+};
+static const py::dyn::Param snk_dyn_Service_init_[] = {{"base", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Service_{&Service::descriptor, snk_dyn_Service_fields_, 1,
+        snk_dyn_Service_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Service*>(o)->dyn_attrs_; },
+        snk_dyn_Service_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Service>(), a0_))); },
+        "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Service>};
+static const bool snk_dyn_Service_registered_ = py::dyn::register_class(&snk_dyn_Service_);
+// the names of class Dearer for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Dearer_params0_[] = {{"item", 0, false}};
+static const py::dyn::Param snk_dyn_Dearer_params1_[] = {{"item", 0, false}};
+static const py::dyn::Method snk_dyn_Dearer_methods_[] = {
+    {"_dyn_co_Dearer_price", snk_dyn_Dearer_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<Dearer*>(o)->_dyn_co_Dearer_price(a0_)); }},
+    {"price", snk_dyn_Dearer_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return static_cast<Dearer*>(o)->price(a0_); }},
+};
+static const py::dyn::Param snk_dyn_Dearer_init_[] = {{"base", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Dearer_{&Dearer::descriptor, nullptr, 0,
+        snk_dyn_Dearer_methods_, 2, nullptr, 0, nullptr, snk_dyn_Dearer_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dearer>(), a0_))); },
+        "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dearer>};
+static const bool snk_dyn_Dearer_registered_ = py::dyn::register_class(&snk_dyn_Dearer_);
 
 }  // namespace snk::dynamic_coroutines_driven

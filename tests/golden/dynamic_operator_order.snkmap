@@ -7,22 +7,6 @@ file dynamic_operator_order.cppm dynamic_operator_order.py
 79 40 class Other:
 94 57 tried(names + " +", lambda: a + b)
 103 58 tried(names + " -", lambda: a - b)
-g 130
-131 58 tried(names + " -", lambda: a - b)
-g 133
-134 58 tried(names + " -", lambda: a - b)
-g 136
-137 58 tried(names + " -", lambda: a - b)
-g 159
-160 58 tried(names + " -", lambda: a - b)
-g 162
-163 58 tried(names + " -", lambda: a - b)
-g 177
-178 58 tried(names + " -", lambda: a - b)
-g 180
-181 58 tried(names + " -", lambda: a - b)
-g 194
-195 58 tried(names + " -", lambda: a - b)
 file dynamic_operator_order.impl.cpp dynamic_operator_order.py
 23 6 def __add__(self, other):
 28 7 print("A.add", end=" ")
@@ -77,3 +61,19 @@ g 188
 f 134 195 52 main
 198 61 main()
 f 199 203 1 <module>
+g 295
+296 61 main()
+g 298
+299 61 main()
+g 301
+302 61 main()
+g 322
+323 61 main()
+g 325
+326 61 main()
+g 339
+340 61 main()
+g 342
+343 61 main()
+g 355
+356 61 main()

@@ -79,48 +79,4 @@ void snk_h_init();
 // L3: import copy class Box:
 void snk_h_start();
 
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"plain", [](Object* o) -> Any { return py::box(Int(static_cast<Box*>(o)->plain)); }, nullptr,
-        true},
-    {"named", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->named); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Box*>(o)->named = py::stored<Int>(o, x); }, true},
-    {"given", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->given); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Box*>(o)->given = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_();
-        return Any(); }},
-    {"turn", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Box*>(o)->turn()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
-        snk_dyn_Box_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
-        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
-
-// the names of class Other for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Other_fields_[] = {
-    py::dyn::any_field("given", [](Object* o) -> Any* { return &static_cast<Other*>(o)->given; }),
-};
-inline const py::dyn::Method snk_dyn_Other_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Other*>(o)->init_();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Other_fields_, 1,
-        snk_dyn_Other_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Other*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Other>()))); },
-        "Other.__init__", 0, nullptr, 0, &py::dyn::clone_object<Other>};
-inline const bool snk_dyn_Other_registered_ = py::dyn::register_class(&snk_dyn_Other_);
-
 }  // namespace snk::field_ranges_by_name

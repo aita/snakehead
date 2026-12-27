@@ -444,34 +444,4 @@ void snk_h_init();
 //         show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
 void snk_h_start();
 
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
-        static_cast<Box*>(o)->v = py::stored<std::variant<double, Int>>(o, x); }, true},
-    {"w", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->w); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
-        static_cast<Box*>(o)->w = py::stored<std::variant<double, Int>>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
-inline const py::dyn::DataField snk_dyn_Box_data_[] = {
-    {"v", 15},
-    {"w", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
-        snk_dyn_Box_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<std::variant<double, Int>>(
-        std::variant<double, Int>{std::in_place_index<1>, 7})
-        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_, a1_))); },
-        "Box.__init__", 131, snk_dyn_Box_data_, 2, &py::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
-
 }  // namespace snk::dynamic_int_or_float

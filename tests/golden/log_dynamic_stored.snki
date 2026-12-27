@@ -10,4 +10,4 @@ def keep(r: Record) -> None: may raise ValueError, RecursionError; may allocate
 def main() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface e3745bccfd25ec2a945ee9e9fe9ffae4
+cpp-interface 845d3bf91c2ba094d45b1aa7b53b789a

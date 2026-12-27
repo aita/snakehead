@@ -144,21 +144,4 @@ void snk_h_init();
 // L4: import struct D = b"\x01\x00\xfe\xff" def rd(d, fmt):
 void snk_h_start();
 
-// the names of class M for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_M_params0_[] =
-        {{"d", 0, false}, {"fmt", 0, false}, {"got", 2, true}};
-inline const py::dyn::Method snk_dyn_M_methods_[] = {
-    {"acc2", snk_dyn_M_params0_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any::of_type(&py::dyn::omitted))
-        : a[2]); if (py::raised()) return Any(); return static_cast<M*>(o)->acc2(a0_, a1_, a2_); }},
-};
-inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
-        &py::dyn::clone_object<M>};
-inline const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
-
 }  // namespace snk::dynamic_struct_parameters

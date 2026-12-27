@@ -21,7 +21,7 @@ import operator_;
 namespace snk::dynamic_enum_reflected {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_enum_reflected.py";
 
@@ -386,5 +386,72 @@ void lambda_closure_1::trace_fields(py::Tracer&) const {}
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+// the names of class SE for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_SE_attrs_[] = {
+    {"__members__",
+        [](Object* ) -> Any { return dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu; },
+        [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu},
+    {"A", [](Object* ) -> Any { return dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A; },
+        [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A},
+};
+static const py::dyn::Param snk_dyn_SE_init_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+static const py::dyn::ClassTable snk_dyn_SE_{&SE::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_SE_attrs_, 2, nullptr, snk_dyn_SE_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<SE>(), a[0], a[1]))); },
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<SE>};
+static const bool snk_dyn_SE_registered_ = py::dyn::register_class(&snk_dyn_SE_);
+// the names of class IE for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_IE_attrs_[] = {
+    {"__members__",
+        [](Object* ) -> Any { return dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu; },
+        [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_reflected::snk_u_Zudyncls_IEZd_ZuZumembers_Zu},
+    {"A", [](Object* ) -> Any { return dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A; },
+        [](Object* , const Any& v) { dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A},
+};
+static const py::dyn::Param snk_dyn_IE_init_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+static const py::dyn::ClassTable snk_dyn_IE_{&IE::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_IE_attrs_, 2, nullptr, snk_dyn_IE_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<IE>(), a[0], a[1]))); },
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<IE>};
+static const bool snk_dyn_IE_registered_ = py::dyn::register_class(&snk_dyn_IE_);
+// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Own_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Own*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_Own_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Own_params1_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_Own_params2_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_Own_methods_[] = {
+    {"__init__", snk_dyn_Own_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Own*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__radd__", snk_dyn_Own_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Own*>(o)->snk_u_ZuZuradd_Zu(a[0])); }},
+    {"__rmul__", snk_dyn_Own_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Own*>(o)->snk_u_ZuZurmul_Zu(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Own_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, snk_dyn_Own_fields_, 1,
+        snk_dyn_Own_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, snk_dyn_Own_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Own>(), a[0]))); },
+        "Own.__init__", 0, nullptr, 0, &py::dyn::clone_object<Own>};
+static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::dynamic_enum_reflected

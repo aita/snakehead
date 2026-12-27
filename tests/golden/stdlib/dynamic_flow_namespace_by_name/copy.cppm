@@ -76,7 +76,7 @@ import snakehead;
 namespace snk::copy {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Object, py::dict, py::str;
+using py::Any, py::Exception, py::dict, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "";
@@ -189,13 +189,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/copy.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init();
-
-// the names of class Error for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Error*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Error>())); }, "Error", 0, nullptr, 0,
-        &py::dyn::clone_object<Error>};
-inline const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
 
 }  // namespace snk::copy

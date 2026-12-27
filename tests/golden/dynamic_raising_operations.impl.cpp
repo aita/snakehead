@@ -19,8 +19,8 @@ import snakehead;
 namespace snk::dynamic_raising_operations {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::KeyError, py::ValueError, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Exception, py::Int, py::KeyError, py::Object, py::ValueError, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_raising_operations.py";
 
@@ -1143,5 +1143,60 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, nullptr, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>};
+// the names of class B for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_B_params2_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_B_params5_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_B_params9_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_B_params11_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_B_methods_[] = {
+    {"__bool__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->snk_u_ZuZubool_Zu()); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__eq__", snk_dyn_B_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->hash_()); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<B*>(o)->snk_u_ZuZuiter_Zu(); return Any(); }},
+    {"__contains__", snk_dyn_B_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->str_()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->repr_()); }},
+    {"__index__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->snk_u_ZuZuindex_Zu()); }},
+    {"__getitem__", snk_dyn_B_params9_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<B*>(o)->snk_u_ZuZugetitem_Zu(a[0]); return Any(); }},
+    {"__neg__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<B*>(o)->snk_u_ZuZuneg_Zu(); return Any(); }},
+    {"__lt__", snk_dyn_B_params11_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+    {"__call__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<B*>(o)->snk_u_ZuZucall_Zu(); return Any(); }},
+    {"__float__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->snk_u_ZuZufloat_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 14,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
+        &py::dyn::clone_object<B>};
+static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
 
 }  // namespace snk::dynamic_raising_operations

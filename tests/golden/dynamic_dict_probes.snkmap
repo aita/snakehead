@@ -1,12 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_dict_probes.cppm dynamic_dict_probes.py
 27 3 class K:
-g 79
-80 3 class K:
-g 83
-84 3 class K:
-g 86
-87 3 class K:
 file dynamic_dict_probes.impl.cpp dynamic_dict_probes.py
 25 4 def __init__(self, x, h):
 27 5 self.x = x
@@ -36,3 +30,9 @@ f 61 148 21 main
 157 35 main()
 f 152 158 1 <module>
 162 18 LOG = []
+g 213
+214 18 LOG = []
+g 217
+218 18 LOG = []
+g 220
+221 18 LOG = []

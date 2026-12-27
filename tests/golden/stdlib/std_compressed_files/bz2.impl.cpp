@@ -36,8 +36,8 @@ import snakehead_files;
 namespace snk::bz2 {
 
 namespace py = snakehead;
-using py::Int, py::OSError, py::Optional, py::TypeError, py::ValueError, py::bytes, py::list,
-        py::none, py::str;
+using py::Any, py::Int, py::OSError, py::Object, py::Optional, py::TypeError, py::ValueError,
+        py::bytes, py::list, py::none, py::str;
 
 // L30: def __init__(self) -> None:
 SNK_SMALL void Bz2Decoder_::init_()
@@ -349,5 +349,106 @@ const py::Descriptor BZ2File::descriptor{"bz2.BZ2File",
         py::object_offset_of<BZ2File>, 4,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
+// the names of class _Bz2Decoder for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Bz2Decoder_p_params1_[] =
+        {{"data", 0, false}, {"max_length", 0, false}};
+static const py::dyn::Param snk_dyn_Bz2Decoder_p_params6_[] =
+        {{"data", 0, false}, {"max_length", 0, false}};
+static const py::dyn::Method snk_dyn_Bz2Decoder_p_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Bz2Decoder_*>(o)->init_();
+        return Any(); }},
+    {"decompress", snk_dyn_Bz2Decoder_p_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Bz2Decoder_*>(o)->decompress(a0_, a1_)); }},
+    {"ended", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bz2Decoder_*>(o)->ended()); }},
+    {"needs_input", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bz2Decoder_*>(o)->needs_input()); }},
+    {"unused_data", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bz2Decoder_*>(o)->unused_data()); }},
+    {"another", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bz2Decoder_*>(o)->another()); }},
+    {"follows", snk_dyn_Bz2Decoder_p_params6_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<Bz2Decoder_*>(o)->follows(a0_, a1_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor, nullptr, 0,
+        snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bz2Decoder_>()))); },
+        "_Bz2Decoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bz2Decoder_>};
+static const bool snk_dyn_Bz2Decoder_p_registered_ =
+        py::dyn::register_class(&snk_dyn_Bz2Decoder_p_);
+// the names of class BZ2File for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_BZ2File_fields_[] = {
+    {"_compressor",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::_bz2::BZ2Compressor*>(static_cast<BZ2File*>(o)->_compressor)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::_bz2::BZ2Compressor>(v, true); if (py::raised()) return;
+        static_cast<BZ2File*>(o)->_compressor = x; }},
+};
+static const py::dyn::Param snk_dyn_BZ2File_params0_[] =
+        {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 2, true}};
+static const py::dyn::Param snk_dyn_BZ2File_params2_[] = {{"data", 0, false}};
+static const py::dyn::Param snk_dyn_BZ2File_params4_[] = {{"size", 0, true}};
+static const py::dyn::Param snk_dyn_BZ2File_params5_[] = {{"size", 0, true}};
+static const py::dyn::Method snk_dyn_BZ2File_methods_[] = {
+    {"__init__", snk_dyn_BZ2File_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        if (py::raised()) return Any(); static_cast<BZ2File*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BZ2File*>(o)->enter_()); }},
+    {"_snk_packed", snk_dyn_BZ2File_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BZ2File*>(o)->_snk_packed(a0_)); }},
+    {"_snk_rest", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BZ2File*>(o)->_snk_rest()); }},
+    {"readline", snk_dyn_BZ2File_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<BZ2File*>(o)->readline(a0_)); }},
+    {"readlines", snk_dyn_BZ2File_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<BZ2File*>(o)->readlines(a0_), "list[bytes]"); }},
+};
+static const py::dyn::Param snk_dyn_BZ2File_init_[] =
+        {{"filename", 0, false}, {"mode", 0, true}, {"compresslevel", 2, true}};
+static const py::dyn::ClassTable snk_dyn_BZ2File_{&BZ2File::descriptor, snk_dyn_BZ2File_fields_, 1,
+        snk_dyn_BZ2File_methods_, 6, nullptr, 0, nullptr, snk_dyn_BZ2File_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<BZ2File>(), a0_, a1_, a2_))); }, "BZ2File.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<BZ2File>};
+static const bool snk_dyn_BZ2File_registered_ = py::dyn::register_class(&snk_dyn_BZ2File_);
 
 }  // namespace snk::bz2

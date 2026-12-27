@@ -20,7 +20,7 @@ import threading;
 namespace snk::threads_dynamic_fields {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_fields.py";
 
@@ -339,5 +339,52 @@ void Node::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
+// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_fields_[] = {
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Node*>(o)->v; }),
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Node*>(o)->name; }),
+    py::dyn::any_field("next", [](Object* o) -> Any* { return &static_cast<Node*>(o)->next; }),
+    {"n", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->n)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::store(static_cast<Node*>(o)->n, py::stored<Int>(o, x)); }, true},
+    {"f", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->f)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        py::store(static_cast<Node*>(o)->f, x); }, true},
+    {"s", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->s)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::store(static_cast<Node*>(o)->s, py::stored<str>(o, x)); }, true},
+    {"xs",
+        [](Object* o) -> Any { return py::dyn::box_list(py::load(static_cast<Node*>(o)->xs),
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; py::store(static_cast<Node*>(o)->xs, py::stored<list<Int>>(o, x));
+        }, false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Node*>(o)->xs, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Node_params0_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Node_methods_[] = {
+    {"__init__", snk_dyn_Node_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Node*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_Node_attrs_[] = {
+    {"count",
+        [](Object* ) -> Any { return py::load_global(
+        threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count); },
+        [](Object* ,
+        const Any& v) { py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count},
+};
+static const py::dyn::Param snk_dyn_Node_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 7,
+        snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0]))); },
+        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
+static const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 
 }  // namespace snk::threads_dynamic_fields

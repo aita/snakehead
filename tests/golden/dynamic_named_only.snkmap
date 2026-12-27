@@ -5,12 +5,6 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 37 341 class methodcaller:
-g 71
-72 341 class methodcaller:
-g 76
-77 341 class methodcaller:
-g 79
-80 341 class methodcaller:
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 30 349 def __init__(self, name, /, *args, **kwargs):
 37 350 self._snk_name = name
@@ -25,33 +19,15 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 83 361 args.extend([repr(a) for a in self._snk_args])
 95 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
 114 363 return f"operator.methodcaller({', '.join(args)})"
+g 148
+149 363 return f"operator.methodcaller({', '.join(args)})"
+g 153
+154 363 return f"operator.methodcaller({', '.join(args)})"
+g 156
+157 363 return f"operator.methodcaller({', '.join(args)})"
 file dynamic_named_only.cppm dynamic_named_only.py
 29 7 class Tool:
 79 58 class Sub(Tool):
-g 140
-141 58 class Sub(Tool):
-g 143
-144 58 class Sub(Tool):
-g 146
-147 58 class Sub(Tool):
-g 149
-150 58 class Sub(Tool):
-g 152
-153 58 class Sub(Tool):
-g 155
-156 58 class Sub(Tool):
-g 158
-159 58 class Sub(Tool):
-g 161
-162 58 class Sub(Tool):
-g 164
-165 58 class Sub(Tool):
-g 167
-168 58 class Sub(Tool):
-g 170
-171 58 class Sub(Tool):
-g 190
-191 58 class Sub(Tool):
 file dynamic_named_only.impl.cpp dynamic_named_only.py
 29 8 def __init__(self, n):
 33 9 self.n = n
@@ -129,3 +105,27 @@ g 261
 292 95 print(h())
 f 181 296 1 <module>
 300 4 import operator
+g 362
+363 4 import operator
+g 365
+366 4 import operator
+g 368
+369 4 import operator
+g 371
+372 4 import operator
+g 374
+375 4 import operator
+g 377
+378 4 import operator
+g 380
+381 4 import operator
+g 383
+384 4 import operator
+g 386
+387 4 import operator
+g 389
+390 4 import operator
+g 392
+393 4 import operator
+g 411
+412 4 import operator

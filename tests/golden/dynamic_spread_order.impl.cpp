@@ -20,8 +20,8 @@ import _dyn_builtins;
 namespace snk::dynamic_spread_order {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::TypeError, py::dict, py::fn, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::TypeError, py::dict, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_spread_order.py";
 
@@ -851,5 +851,34 @@ void _genexpr_65_62_closure_0::trace_fields(py::Tracer&) const {}
 void _genexpr_65_62_closure_1::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
+// the names of class M for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_M_params0_[] = {{"_dyn_a", 3, false}, {"end", 2, true}};
+static const py::dyn::Method snk_dyn_M_methods_[] = {
+    {"only", snk_dyn_M_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
+        if (py::raised()) return Any(); return static_cast<M*>(o)->only(a0_, a1_); }},
+};
+static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
+        &py::dyn::clone_object<M>};
+static const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
+// the names of class Items for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Items_methods_[] = {
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Items*>(o)->snk_u_ZuZuiter_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Items_{&Items::descriptor, nullptr, 0,
+        snk_dyn_Items_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Items*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Items>())); }, "Items", 0, nullptr, 0,
+        &py::dyn::clone_object<Items>};
+static const bool snk_dyn_Items_registered_ = py::dyn::register_class(&snk_dyn_Items_);
 
 }  // namespace snk::dynamic_spread_order

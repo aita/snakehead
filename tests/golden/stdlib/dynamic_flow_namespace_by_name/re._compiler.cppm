@@ -34,7 +34,7 @@ import re._parser;
 namespace snk::re::_compiler {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::bytearray, py::list, py::str;
+using py::Int, py::Object, py::Optional, py::bytearray, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
@@ -274,95 +274,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/re/_compiler.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class _Prefix for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Prefix_p_fields_[] = {
-    {"prefix",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Prefix_*>(o)->prefix,
-        "list[int]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<Prefix_*>(o)->prefix = py::stored<list<Int>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Prefix_*>(o)->prefix, set, fill); }},
-    {"skip", [](Object* o) -> Any { return py::box(static_cast<Prefix_*>(o)->skip); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Prefix_*>(o)->skip = py::stored<Int>(o, x); }, true},
-    {"got_all", [](Object* o) -> Any { return py::box(static_cast<Prefix_*>(o)->got_all); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<Prefix_*>(o)->got_all = x; }, true},
-};
-inline const py::dyn::Method snk_dyn_Prefix_p_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Prefix_*>(o)->init_();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor, snk_dyn_Prefix_p_fields_,
-        3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Prefix_>()))); },
-        "_Prefix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Prefix_>};
-inline const bool snk_dyn_Prefix_p_registered_ = py::dyn::register_class(&snk_dyn_Prefix_p_);
-
-// the names of class _Dis for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Dis_p_fields_[] = {
-    {"code",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Dis_*>(o)->code, "list[int]");
-        },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<Dis_*>(o)->code = py::stored<list<Int>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Dis_*>(o)->code, set, fill); }},
-    {"labels", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Dis_*>(o)->labels); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_set_by<py::set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
-        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
-        static_cast<Dis_*>(o)->labels = py::stored<py::set<Int>>(o, x); }},
-    {"level", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->level); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Dis_*>(o)->level = py::stored<Int>(o, x); }, true},
-    {"offset_width", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->offset_width); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Dis_*>(o)->offset_width = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Dis_p_params0_[] = {{"code", 0, false}};
-inline const py::dyn::Param snk_dyn_Dis_p_params1_[] =
-        {{"start", 0, false}, {"text", 0, false}, {"to", 0, true}};
-inline const py::dyn::Param snk_dyn_Dis_p_params2_[] = {{"text", 0, false}};
-inline const py::dyn::Param snk_dyn_Dis_p_params3_[] = {{"start", 0, false}, {"end", 0, false}};
-inline const py::dyn::Method snk_dyn_Dis_p_methods_[] = {
-    {"__init__", snk_dyn_Dis_p_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return Any(); static_cast<Dis_*>(o)->init_(a0_); return Any(); }},
-    {"line", snk_dyn_Dis_p_params1_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(-1) : py::dyn::to_int(a[2]));
-        if (py::raised()) return Any(); static_cast<Dis_*>(o)->line(a0_, a1_, a2_); return Any();
-        }},
-    {"more", snk_dyn_Dis_p_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Dis_*>(o)->more(a0_); return Any(); }},
-    {"dis", snk_dyn_Dis_p_params3_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any(); static_cast<Dis_*>(o)->dis(a0_, a1_); return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Dis_p_init_[] = {{"code", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p_fields_, 4,
-        snk_dyn_Dis_p_methods_, 4, nullptr, 0, nullptr, snk_dyn_Dis_p_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dis_>(), a0_))); },
-        "_Dis.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dis_>};
-inline const bool snk_dyn_Dis_p_registered_ = py::dyn::register_class(&snk_dyn_Dis_p_);
 
 }  // namespace snk::re::_compiler

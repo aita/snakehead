@@ -56,82 +56,6 @@ file difflib.cppm ../../stdlib/difflib.py
 1511 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
 1589 2080 def restore(delta: Any, which: int) -> Iterator[str]:
 1633 1872 def _line_wrapper(self,diffs):
-g 1824
-1825 1872 def _line_wrapper(self,diffs):
-g 1829
-1830 1872 def _line_wrapper(self,diffs):
-g 1832
-1833 1872 def _line_wrapper(self,diffs):
-g 1835
-1836 1872 def _line_wrapper(self,diffs):
-g 1838
-1839 1872 def _line_wrapper(self,diffs):
-g 1841
-1842 1872 def _line_wrapper(self,diffs):
-g 1844
-1845 1872 def _line_wrapper(self,diffs):
-g 1881
-1882 1872 def _line_wrapper(self,diffs):
-g 1889
-1890 1872 def _line_wrapper(self,diffs):
-g 1892
-1893 1872 def _line_wrapper(self,diffs):
-g 1895
-1896 1872 def _line_wrapper(self,diffs):
-g 1898
-1899 1872 def _line_wrapper(self,diffs):
-g 1901
-1902 1872 def _line_wrapper(self,diffs):
-g 1913
-1914 1872 def _line_wrapper(self,diffs):
-g 1916
-1917 1872 def _line_wrapper(self,diffs):
-g 1920
-1921 1872 def _line_wrapper(self,diffs):
-g 1924
-1925 1872 def _line_wrapper(self,diffs):
-g 1927
-1928 1872 def _line_wrapper(self,diffs):
-g 1933
-1934 1872 def _line_wrapper(self,diffs):
-g 1936
-1937 1872 def _line_wrapper(self,diffs):
-g 1939
-1940 1872 def _line_wrapper(self,diffs):
-g 1985
-1986 1872 def _line_wrapper(self,diffs):
-g 1990
-1991 1872 def _line_wrapper(self,diffs):
-g 1993
-1994 1872 def _line_wrapper(self,diffs):
-g 1996
-1997 1872 def _line_wrapper(self,diffs):
-g 2000
-2001 1872 def _line_wrapper(self,diffs):
-g 2004
-2005 1872 def _line_wrapper(self,diffs):
-g 2008
-2009 1872 def _line_wrapper(self,diffs):
-g 2058
-2059 1872 def _line_wrapper(self,diffs):
-g 2069
-2070 1872 def _line_wrapper(self,diffs):
-g 2080
-2081 1872 def _line_wrapper(self,diffs):
-g 2083
-2084 1872 def _line_wrapper(self,diffs):
-g 2086
-2087 1872 def _line_wrapper(self,diffs):
-g 2089
-2090 1872 def _line_wrapper(self,diffs):
-g 2092
-2093 1872 def _line_wrapper(self,diffs):
-g 2095
-2096 1872 def _line_wrapper(self,diffs):
-g 2098
-2099 1872 def _line_wrapper(self,diffs):
-g 2101
-2102 1872 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 69
 75 54 def __init__(self, a: int, b: int, size: int) -> None:
@@ -981,6 +905,44 @@ g 7495
 7526 1746 _legend = _legend
 7527 1747 _default_prefix = 0
 7532 0 
+g 8500
+g 8505
+g 8508
+g 8511
+g 8514
+g 8517
+g 8520
+g 8556
+g 8564
+g 8567
+g 8570
+g 8573
+g 8576
+g 8588
+g 8591
+g 8595
+g 8599
+g 8602
+g 8608
+g 8611
+g 8614
+g 8659
+g 8664
+g 8667
+g 8670
+g 8674
+g 8678
+g 8682
+g 8731
+g 8742
+g 8753
+g 8756
+g 8759
+g 8762
+g 8765
+g 8768
+g 8771
+g 8774
 file std_difflib.cppm std_difflib.py
 0 30 main()
 file std_difflib.impl.cpp std_difflib.py

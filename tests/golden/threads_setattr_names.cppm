@@ -58,22 +58,4 @@ void snk_h_init();
 //         from threading import Thread class Cell:
 void snk_h_start();
 
-// the names of class Cell for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Cell_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->a; }),
-    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->b; }),
-};
-inline const py::dyn::Method snk_dyn_Cell_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cell*>(o)->init_();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2,
-        snk_dyn_Cell_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cell>()))); },
-        "Cell.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cell>};
-inline const bool snk_dyn_Cell_registered_ = py::dyn::register_class(&snk_dyn_Cell_);
-
 }  // namespace snk::threads_setattr_names

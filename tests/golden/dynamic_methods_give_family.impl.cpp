@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_methods_give_family {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_methods_give_family.py";
 
@@ -228,5 +228,74 @@ const py::GcType Record::gc_type{sizeof(Record), &py::trace_object<Record>, Valu
 const py::Descriptor Record::descriptor{"Record", &Value::descriptor, &Record::gc_type, "__main__",
         py::type_id("__main__", "Record"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Record>, 1, py::ancestors<Value>};
+// the names of class Value for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Value_fields_[] = {
+    py::dyn::any_field("up", [](Object* o) -> Any* { return &static_cast<Value*>(o)->up; }),
+};
+static const py::dyn::Method snk_dyn_Value_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Value*>(o)->init_();
+        return Any(); }},
+    {"as_object", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Value*>(o)->Value::as_object()); }},
+    {"other", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Value*>(o)->Value::other()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Value_{&Value::descriptor, snk_dyn_Value_fields_, 1,
+        snk_dyn_Value_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Value*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Value>()))); },
+        "Value.__init__", 0, nullptr, 0, &py::dyn::clone_object<Value>};
+static const bool snk_dyn_Value_registered_ = py::dyn::register_class(&snk_dyn_Value_);
+// the names of class Text for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Text_fields_[] = {
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Text*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Text*>(o)->text = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Text_params0_[] = {{"text", 0, false}};
+static const py::dyn::Method snk_dyn_Text_methods_[] = {
+    {"__init__", snk_dyn_Text_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Text*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Text_init_[] = {{"text", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Text_{&Text::descriptor, snk_dyn_Text_fields_, 1,
+        snk_dyn_Text_methods_, 1, nullptr, 0, nullptr, snk_dyn_Text_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Text>(), a0_))); },
+        "Text.__init__", 0, nullptr, 0, &py::dyn::clone_object<Text>};
+static const bool snk_dyn_Text_registered_ = py::dyn::register_class(&snk_dyn_Text_);
+// the names of class Record for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Record_fields_[] = {
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Record*>(o)->items; }),
+};
+static const py::dyn::Param snk_dyn_Record_params0_[] = {{"items", 0, false}};
+static const py::dyn::Method snk_dyn_Record_methods_[] = {
+    {"__init__", snk_dyn_Record_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Record*>(o)->init_(a[0]);
+        return Any(); }},
+    {"as_object", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Record*>(o)->as_object()); }},
+    {"other", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Record*>(o)->other()); }},
+    {"names", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Record*>(o)->names(); }},
+};
+static const py::dyn::Param snk_dyn_Record_init_[] = {{"items", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Record_fields_, 1,
+        snk_dyn_Record_methods_, 4, nullptr, 0, nullptr, snk_dyn_Record_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Record>(), a[0]))); },
+        "Record.__init__", 0, nullptr, 0, &py::dyn::clone_object<Record>};
+static const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_Record_);
 
 }  // namespace snk::dynamic_methods_give_family

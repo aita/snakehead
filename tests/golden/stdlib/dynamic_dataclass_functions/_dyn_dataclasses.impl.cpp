@@ -939,5 +939,33 @@ const py::Descriptor Field::descriptor{"dataclasses.Field", nullptr, &Field::gc_
 static const bool Field_repr_registered_ =
         py::register_object_repr(&Field::descriptor,
         [](Object* o) -> str { return static_cast<Field*>(o)->repr_(); });
+// the names of class Field for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Field_fields_[] = {
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Field*>(o)->name; }),
+    py::dyn::any_field("init", [](Object* o) -> Any* { return &static_cast<Field*>(o)->init; }),
+    py::dyn::any_field("repr", [](Object* o) -> Any* { return &static_cast<Field*>(o)->repr; }),
+    py::dyn::any_field("compare", [](Object* o) -> Any* { return &static_cast<Field*>(o)->compare;
+        }),
+    py::dyn::any_field("kw_only", [](Object* o) -> Any* { return &static_cast<Field*>(o)->kw_only;
+        }),
+};
+static const py::dyn::Param snk_dyn_Field_params0_[] = {{"name", 0, false}, {"options", 0, false}};
+static const py::dyn::Method snk_dyn_Field_methods_[] = {
+    {"__init__", snk_dyn_Field_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Field*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Field*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_Field_init_[] = {{"name", 0, false}, {"options", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Field_{&Field::descriptor, snk_dyn_Field_fields_, 5,
+        snk_dyn_Field_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Field*>(o)->dyn_attrs_; }, snk_dyn_Field_init_,
+        2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Field>(), a[0], a[1])));
+        }, "Field.__init__", 0, nullptr, 0, &py::dyn::clone_object<Field>};
+static const bool snk_dyn_Field_registered_ = py::dyn::register_class(&snk_dyn_Field_);
 
 }  // namespace snk::_dyn_dataclasses

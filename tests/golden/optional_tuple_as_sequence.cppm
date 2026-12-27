@@ -91,30 +91,4 @@ void snk_h_init();
 //         for i
 void snk_h_start();
 
-// the names of class Row for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Row_fields_[] = {
-    {"names", [](Object* o) -> Any { return py::box(static_cast<Row*>(o)->names); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<tuple_of<Any>>>(v, "tuple[Any, ...] | None");
-        if (py::raised()) return; static_cast<Row*>(o)->names =
-        py::stored<Optional<tuple_of<Any>>>(o, x); }},
-};
-inline const py::dyn::Param snk_dyn_Row_params1_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_Row_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Row*>(o)->init_();
-        return Any(); }},
-    {"fill", snk_dyn_Row_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Row*>(o)->fill(a0_)); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 1,
-        snk_dyn_Row_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Row>()))); },
-        "Row.__init__", 0, nullptr, 0, &py::dyn::clone_object<Row>};
-inline const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
-
 }  // namespace snk::optional_tuple_as_sequence

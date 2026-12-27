@@ -20,7 +20,7 @@ import threading;
 namespace snk::threads_setattr_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_setattr_names.py";
 
@@ -294,5 +294,22 @@ void Cell::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+// the names of class Cell for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Cell_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->a; }),
+    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->b; }),
+};
+static const py::dyn::Method snk_dyn_Cell_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cell*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2,
+        snk_dyn_Cell_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cell>()))); },
+        "Cell.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cell>};
+static const bool snk_dyn_Cell_registered_ = py::dyn::register_class(&snk_dyn_Cell_);
 
 }  // namespace snk::threads_setattr_names

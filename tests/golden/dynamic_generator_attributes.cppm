@@ -202,20 +202,4 @@ void snk_h_init();
 // L31: print(sends(plain()), sends(x for x in [4, 5, 6])) class It:
 void snk_h_start();
 
-// the names of class It for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_It_methods_[] = {
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<It*>(o)->snk_u_ZuZuiter_Zu()); }},
-    {"__next__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<It*>(o)->snk_u_ZuZunext_Zu()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, nullptr, 0, snk_dyn_It_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<It>())); }, "It", 0, nullptr, 0,
-        &py::dyn::clone_object<It>};
-inline const bool snk_dyn_It_registered_ = py::dyn::register_class(&snk_dyn_It_);
-
 }  // namespace snk::dynamic_generator_attributes

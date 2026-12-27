@@ -7,36 +7,6 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 230 238 class _Std:
 249 342 class _State:
 268 469 class Logger:
-g 509
-510 469 class Logger:
-g 580
-581 469 class Logger:
-g 584
-585 469 class Logger:
-g 619
-620 469 class Logger:
-g 641
-642 469 class Logger:
-g 645
-646 469 class Logger:
-g 669
-670 469 class Logger:
-g 689
-690 469 class Logger:
-g 693
-694 469 class Logger:
-g 697
-698 469 class Logger:
-g 701
-702 469 class Logger:
-g 705
-706 469 class Logger:
-g 709
-710 469 class Logger:
-g 713
-714 469 class Logger:
-g 717
-718 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})
@@ -199,14 +169,40 @@ l 648 649
 712 348 _state: Final = _State()
 714 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 723 185 _made: Final[list[_BuiltIn]] = []
+g 878
+879 185 _made: Final[list[_BuiltIn]] = []
+g 947
+948 185 _made: Final[list[_BuiltIn]] = []
+g 951
+952 185 _made: Final[list[_BuiltIn]] = []
+g 985
+986 185 _made: Final[list[_BuiltIn]] = []
+g 1006
+1007 185 _made: Final[list[_BuiltIn]] = []
+g 1010
+1011 185 _made: Final[list[_BuiltIn]] = []
+g 1033
+1034 185 _made: Final[list[_BuiltIn]] = []
+g 1052
+1053 185 _made: Final[list[_BuiltIn]] = []
+g 1056
+1057 185 _made: Final[list[_BuiltIn]] = []
+g 1060
+1061 185 _made: Final[list[_BuiltIn]] = []
+g 1064
+1065 185 _made: Final[list[_BuiltIn]] = []
+g 1068
+1069 185 _made: Final[list[_BuiltIn]] = []
+g 1072
+1073 185 _made: Final[list[_BuiltIn]] = []
+g 1076
+1077 185 _made: Final[list[_BuiltIn]] = []
+g 1080
+1081 185 _made: Final[list[_BuiltIn]] = []
 file log_values_raise.cppm log_values_raise.py
 0 55 main()
 30 11 class Leaves:
 42 16 class Fails:
-g 78
-79 16 class Fails:
-g 92
-93 16 class Fails:
 file log_values_raise.impl.cpp log_values_raise.py
 0 55 main()
 32 12 def __repr__(self) -> str:
@@ -248,3 +244,7 @@ f 178 205 47 main
 f 209 213 1 <module>
 231 47 def main() -> None:
 236 55 main()
+g 263
+264 55 main()
+g 276
+277 55 main()

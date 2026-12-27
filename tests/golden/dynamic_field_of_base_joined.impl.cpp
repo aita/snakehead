@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_field_of_base_joined {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_field_of_base_joined.py";
 
@@ -146,5 +146,55 @@ const py::GcType Block::gc_type{sizeof(Block), &py::trace_object<Block>, State::
 const py::Descriptor Block::descriptor{"Block", &State::descriptor, &Block::gc_type, "__main__",
         py::type_id("__main__", "Block"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Block>, 1, py::ancestors<State>};
+// the names of class State for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_State_fields_[] = {
+    py::dyn::any_field("pending", [](Object* o) -> Any* { return &static_cast<State*>(o)->pending;
+        }),
+};
+static const py::dyn::Method snk_dyn_State_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<State*>(o)->init_();
+        return Any(); }},
+    {"is_pending", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<State*>(o)->is_pending()); }},
+    {"with_pending", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<State*>(o)->with_pending()); }},
+};
+static const py::dyn::ClassTable snk_dyn_State_{&State::descriptor, snk_dyn_State_fields_, 1,
+        snk_dyn_State_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<State*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<State>()))); },
+        "State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State>};
+static const bool snk_dyn_State_registered_ = py::dyn::register_class(&snk_dyn_State_);
+// the names of class Block for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Block_fields_[] = {
+    {"link",
+        [](Object* o) -> Any { return py::box(static_cast<Block*>(static_cast<Block*>(o)->link)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Block>(v, true);
+        if (py::raised()) return; static_cast<Block*>(o)->link = x; }},
+};
+static const py::dyn::Param snk_dyn_Block_params0_[] =
+        {{"link", 0, false}, {"initial", 0, false}, {"given", 0, false}};
+static const py::dyn::Method snk_dyn_Block_methods_[] = {
+    {"__init__", snk_dyn_Block_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Block>(a[0], true);
+        const auto a1_ = py::dyn::to_object<State>(a[1], false); if (py::raised()) return Any();
+        static_cast<Block*>(o)->init_(a0_, a1_, a[2]); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Block_init_[] =
+        {{"link", 0, false}, {"initial", 0, false}, {"given", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Block_{&Block::descriptor, snk_dyn_Block_fields_, 1,
+        snk_dyn_Block_methods_, 1, nullptr, 0, nullptr, snk_dyn_Block_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Block>(a[0], true);
+        const auto a1_ = py::dyn::to_object<State>(a[1], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Block>(), a0_, a1_, a[2]))); }, "Block.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Block>};
+static const bool snk_dyn_Block_registered_ = py::dyn::register_class(&snk_dyn_Block_);
 
 }  // namespace snk::dynamic_field_of_base_joined

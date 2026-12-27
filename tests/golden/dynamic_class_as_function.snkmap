@@ -3,12 +3,6 @@ file dynamic_class_as_function.cppm dynamic_class_as_function.py
 25 5 class V:
 46 18 def gen(n):
 74 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
-g 109
-110 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
-g 112
-113 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
-g 115
-116 24 print(sum([V(1), V(2)], V(0)).x, max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y)
 file dynamic_class_as_function.impl.cpp dynamic_class_as_function.py
 24 6 def __init__(self, x):
 28 7 self.y = [str(i) for i in range(3)]
@@ -34,3 +28,9 @@ g 243
 251 25 print(sorted([3, 1, 2], key=V), max([3, 1, 2], key=V), [v.y for v in map(V, "ab")])
 f 180 277 1 <module>
 281 23 print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
+g 342
+343 23 print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
+g 345
+346 23 print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
+g 348
+349 23 print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)

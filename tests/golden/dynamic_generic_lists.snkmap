@@ -67,58 +67,6 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 303 383 c = None if cum_weights is None else list(cum_weights)
 318 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 415
-416 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 421
-422 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 427
-428 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 430
-431 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 434
-435 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 438
-439 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 442
-443 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 451
-452 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 456
-457 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 459
-460 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 463
-464 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 467
-468 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 475
-476 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 480
-481 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 490
-491 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 497
-498 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 504
-505 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 509
-510 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 514
-515 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 519
-520 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 524
-525 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 529
-530 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 533
-534 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 538
-539 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 559
-560 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 565
-566 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -565,6 +513,58 @@ file random.impl.cpp ../../stdlib/random.py
 1725 72 _INT_BITS: Final = _sys.maxsize.bit_length()
 1729 623 _inst: _Shared = _Shared()
 1736 57 import math as _math
+g 1813
+1814 57 import math as _math
+g 1819
+1820 57 import math as _math
+g 1825
+1826 57 import math as _math
+g 1828
+1829 57 import math as _math
+g 1832
+1833 57 import math as _math
+g 1836
+1837 57 import math as _math
+g 1840
+1841 57 import math as _math
+g 1849
+1850 57 import math as _math
+g 1854
+1855 57 import math as _math
+g 1857
+1858 57 import math as _math
+g 1861
+1862 57 import math as _math
+g 1865
+1866 57 import math as _math
+g 1873
+1874 57 import math as _math
+g 1878
+1879 57 import math as _math
+g 1888
+1889 57 import math as _math
+g 1895
+1896 57 import math as _math
+g 1902
+1903 57 import math as _math
+g 1907
+1908 57 import math as _math
+g 1912
+1913 57 import math as _math
+g 1917
+1918 57 import math as _math
+g 1922
+1923 57 import math as _math
+g 1927
+1928 57 import math as _math
+g 1931
+1932 57 import math as _math
+g 1936
+1937 57 import math as _math
+g 1956
+1957 57 import math as _math
+g 1962
+1963 57 import math as _math
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
 file _dyn_random.cppm ../../stdlib/_dyn_random.py
@@ -580,12 +580,6 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 70 11 import math
 file dynamic_generic_lists.cppm dynamic_generic_lists.py
 30 4 class D:
-g 82
-83 4 class D:
-g 85
-86 4 class D:
-g 88
-89 4 class D:
 file dynamic_generic_lists.impl.cpp dynamic_generic_lists.py
 29 5 def __init__(self, xs): self.xs = xs; self.r = random.Random(3)
 f 30 39 5 __init__
@@ -598,3 +592,9 @@ f 73 87 7 mix
 113 9 k = D(["x"]); print(k.r.choice(k.xs))
 f 91 119 1 <module>
 123 3 import random
+g 172
+173 3 import random
+g 175
+176 3 import random
+g 178
+179 3 import random

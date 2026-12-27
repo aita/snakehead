@@ -1,10 +1,6 @@
 snakehead-sourcemap 1
 file dyn_any_text_order.cppm dyn_any_text_order.py
 26 8 class A:
-g 77
-78 8 class A:
-g 81
-82 8 class A:
 file dyn_any_text_order.impl.cpp dyn_any_text_order.py
 g 24
 30 9 def __init__(self, n):
@@ -29,3 +25,5 @@ f 50 82 18 show
 122 29 print(seen[0], g, seen[1])
 f 86 129 1 <module>
 133 0 
+g 177
+g 181

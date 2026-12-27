@@ -1,34 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_raising_operations.cppm dynamic_raising_operations.py
 29 3 class B:
-g 214
-215 3 class B:
-g 217
-218 3 class B:
-g 220
-221 3 class B:
-g 223
-224 3 class B:
-g 226
-227 3 class B:
-g 229
-230 3 class B:
-g 232
-233 3 class B:
-g 235
-236 3 class B:
-g 238
-239 3 class B:
-g 241
-242 3 class B:
-g 244
-245 3 class B:
-g 247
-248 3 class B:
-g 250
-251 3 class B:
-g 253
-254 3 class B:
 file dynamic_raising_operations.impl.cpp dynamic_raising_operations.py
 28 4 def __bool__(self): print("b"); raise ValueError("bool")
 f 29 35 4 __bool__
@@ -225,3 +197,31 @@ g 1074
 1075 81 for n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
 f 679 1106 1 <module>
 1110 22 b = B()
+g 1153
+1154 22 b = B()
+g 1156
+1157 22 b = B()
+g 1159
+1160 22 b = B()
+g 1162
+1163 22 b = B()
+g 1165
+1166 22 b = B()
+g 1168
+1169 22 b = B()
+g 1171
+1172 22 b = B()
+g 1174
+1175 22 b = B()
+g 1177
+1178 22 b = B()
+g 1180
+1181 22 b = B()
+g 1183
+1184 22 b = B()
+g 1186
+1187 22 b = B()
+g 1189
+1190 22 b = B()
+g 1192
+1193 22 b = B()
