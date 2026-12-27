@@ -2222,6 +2222,9 @@ Int len(const dict<K, V>& d)
 template <class K, class V>
 std::string to_text(const dict<K, V>& given)
 {
+    const detail::text_guard<K, V> guard(given.object());
+    if (guard.running())
+        return "{...}";
     const dict<K, V> d = given.stable();
     const shadow::Kept<dict<K, V>> kept(d);
     std::string out = "{";
@@ -2776,6 +2779,9 @@ std::string to_text(const set<T>& s)
 {
     if (s.size() == 0)
         return "set()";
+    const detail::text_guard<T> guard(s.object());
+    if (guard.running())
+        return "set(...)";
     std::string out = "{";
     bool first = true, whole = true;
     s.each_([&](const T& item) {

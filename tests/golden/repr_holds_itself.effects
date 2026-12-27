@@ -1,0 +1,11 @@
+InList.__init__: noraise; may allocate: line 8 allocates a list
+InList.__repr__: noraise; may allocate: line 11 allocates a str
+InDict.__init__: noraise; may allocate: line 16 allocates a dict
+InDict.__repr__: noraise; may allocate: line 19 allocates a str
+Nested.__init__: noraise; may allocate: line 24 allocates a list
+Nested.__repr__: noraise; may allocate: line 27 allocates a str
+InTuple.__init__: noraise; may allocate: line 32 allocates the tuple of *args
+InTuple.__repr__: noraise; may allocate: line 35 allocates a str
+main: may raise IndexError; may allocate: line 39 allocates a InList object (it escapes: stored in a literal at line 39)
+$init: may raise IndexError; may allocate: line 59 calls main, which allocates a InList object (it escapes: stored in a literal at line 39) (line 39)
+$start: may raise IndexError; may allocate: line 59 calls $init, which calls main, which allocates a InList object (it escapes: stored in a literal at line 39) (line 39)

@@ -1446,6 +1446,9 @@ std::string set_text(Object* s)
     const bool frozen = is_frozenset_object(s);
     if (set_used(s) == 0)
         return frozen ? "frozenset()" : "set()";
+    snakehead::repr_guard guard(s);   // (one that holds itself)
+    if (guard.running())
+        return frozen ? "frozenset(...)" : "set(...)";
     std::string out = frozen ? "frozenset({" : "{";
     bool first = true;
     set_each(s, [&](Word k, std::int64_t) {

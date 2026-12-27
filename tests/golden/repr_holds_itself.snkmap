@@ -1,0 +1,58 @@
+snakehead-sourcemap 1
+file repr_holds_itself.cppm repr_holds_itself.py
+29 5 class InList:
+48 14 class InDict:
+66 22 class Nested:
+84 30 class InTuple:
+file repr_holds_itself.impl.cpp repr_holds_itself.py
+g 27
+33 6 def __init__(self, n: int) -> None:
+37 7 self.n = n
+38 8 self.items: list[InList] = []
+f 34 39 6 __init__
+42 10 def __repr__(self) -> str:
+48 11 return f"L{self.n}({self.items!r})"
+f 43 51 10 __repr__
+g 54
+60 15 def __init__(self) -> None:
+64 16 self.by_name: dict[str, InDict] = {}
+f 61 65 15 __init__
+68 18 def __repr__(self) -> str:
+74 19 return "D(" + repr(self.by_name) + ")"
+f 69 76 18 __repr__
+g 79
+85 23 def __init__(self) -> None:
+89 24 self.rows: list[list[Nested]] = [[]]
+f 86 91 23 __init__
+94 26 def __repr__(self) -> str:
+100 27 return f"N({self.rows})"
+f 95 102 26 __repr__
+g 105
+111 31 def __init__(self) -> None:
+115 32 self.args: tuple[InTuple, ...] = ()
+f 112 116 31 __init__
+119 34 def __repr__(self) -> str:
+125 35 return f"T({self.args})"
+f 120 127 34 __repr__
+130 38 def main() -> None:
+142 39 a, b = InList(1), InList(2)
+149 40 a.items.append(a)
+150 41 a.items.append(b)
+151 42 b.items.append(a)
+153 43 print(a, a.items)
+156 44 print(b)
+159 45 print([a.items, a.items], InList(3))
+168 46 d = InDict()
+169 47 d.by_name["self"] = d
+171 48 d.by_name["other"] = InDict()
+174 49 print(d, d.by_name)
+176 50 n = Nested()
+178 51 n.rows[0].append(n)
+181 52 n.rows.append(n.rows[0])
+183 53 print(n, n.rows)
+185 54 t = InTuple()
+187 55 t.args = (t, InTuple())
+192 56 print(t, t.args)
+f 131 194 38 main
+197 59 main()
+f 198 202 1 <module>

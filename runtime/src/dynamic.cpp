@@ -4708,6 +4708,13 @@ void repr_into(std::string& out, const Any& a)
             out += is_frozenset(a) ? "frozenset()" : "set()";
             return;
         }
+        const repr_guard guard(identity(a));
+        if (raised())
+            return;
+        if (guard.running()) {
+            out += is_frozenset(a) ? "frozenset(...)" : "set(...)";
+            return;
+        }
         out += is_frozenset(a) ? "frozenset({" : "{";
         items_into(out, set_list(set_read(a)));
         if (raised())
