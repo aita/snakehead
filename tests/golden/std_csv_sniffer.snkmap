@@ -5022,39 +5022,39 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 32 22 self._snk_dialect = dialect
 36 24 def writerow(self, row: Any) -> Any:
 45 25 """Construct and write a CSV record from an iterable of fields."""
-56 26 how = self._snk_dialect.quoting
-57 27 fields: list[str] = []
-64 28 if how == 0 or how == 1 or how == 3:
-79 30 for value in row:
-86 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-105 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
-116 33 quoted: list[bool] = []
-117 34 nulls: list[bool] = []
-133 35 for value in row:
-138 36 null = value is None
-140 37 text = "" if null else str(value)
-158 38 if how == 2:
-160 39 wrap = not isinstance(value, (int, float))
-168 40 elif how == 4:
-170 41 wrap = isinstance(value, str)
-176 42 elif how == 5:
-179 43 wrap = not null
-182 45 wrap = False
-187 46 fields.append(text)
-190 47 quoted.append(wrap)
-193 48 nulls.append(null)
-198 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
-210 51 def writerows(self, rows: list[list[str]]) -> None:
-215 52 """Write a list of rows of strs (a row of other values: writerow())."""
-220 53 write = self._snk_file.write
-221 54 dialect = self._snk_dialect
-222 55 for row in rows:
-225 56 write(join_strs(row, dialect))
-241 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-251 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-258 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-261 0 
-266 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+55 26 how = self._snk_dialect.quoting
+56 27 fields: list[str] = []
+63 28 if how == 0 or how == 1 or how == 3:
+78 30 for value in row:
+83 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+102 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
+113 33 quoted: list[bool] = []
+114 34 nulls: list[bool] = []
+130 35 for value in row:
+133 36 null = value is None
+135 37 text = "" if null else str(value)
+153 38 if how == 2:
+155 39 wrap = not isinstance(value, (int, float))
+163 40 elif how == 4:
+165 41 wrap = isinstance(value, str)
+171 42 elif how == 5:
+174 43 wrap = not null
+177 45 wrap = False
+182 46 fields.append(text)
+185 47 quoted.append(wrap)
+188 48 nulls.append(null)
+193 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
+205 51 def writerows(self, rows: list[list[str]]) -> None:
+210 52 """Write a list of rows of strs (a row of other values: writerow())."""
+215 53 write = self._snk_file.write
+216 54 dialect = self._snk_dialect
+217 55 for row in rows:
+220 56 write(join_strs(row, dialect))
+236 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+246 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+253 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+256 0 
+261 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 160 45 class _Parser:
 188 210 class Reader:
@@ -5505,109 +5505,109 @@ l 263 264
 1417 563 most = v
 1424 565 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
 1430 567 def has_header(self, sample: str) -> bool:
-1443 577 rdr = reader(StringIO(sample), self.sniff(sample))
-1457 579 header = next(rdr)  # assume first row is header
-1459 581 columns = len(header)
-1460 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
-1461 583 for i in range(columns):
-1462 584 kinds[i] = None
-1465 586 checked = 0
-1468 587 for row in rdr:
-1472 589 if checked > 20:
-1473 590 break
-1475 591 checked += 1
-1477 593 if len(row) != columns:
-1478 594 continue  # skip rows that have irregular number of columns
-1481 596 for col in list(kinds.keys()):
-1487 597 kind = -1 if _is_number(row[col]) else len(row[col])
-1492 598 before = kinds[col]
-1495 599 if before is None:  # add new column type
-1496 600 kinds[col] = kind
-1497 601 elif before != kind:
-1498 604 del kinds[col]
-1506 608 votes = 0
-1507 609 for col, column in kinds.items():
-1514 610 if column is None:
-1515 611 votes += 1
-1516 612 elif column >= 0:  # it's a length
-1518 613 votes += 1 if len(header[col]) != column else -1
-1523 615 votes += -1 if _is_number(header[col]) else 1
-1531 609 for col, column in kinds.items():
-1533 617 return votes > 0
-1543 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
-1547 164 n = len(line)
-1548 165 if n > 0 and line[n - 1] == "\n":
-1549 166 n -= 1
-1550 167 if n > 0 and line[n - 1] == "\r":
-1551 168 n -= 1
-1553 169 elif n > 0 and line[n - 1] == "\r":
-1554 170 n -= 1
-1560 171 body = line[:n]
-1564 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
-1589 173 return None
-1592 174 escape = d.escapechar
-1602 175 if escape is not None and escape in body:
-1603 176 return None
-1607 177 quote = d.quotechar
-1617 178 delimiter = d.delimiter
-1628 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
-1645 180 return body.split(delimiter)
-1648 181 fields: list[str] = []
-1649 182 at = 0
-1650 183 pair = quote + quote
-1652 184 double = d.doublequote
-1662 185 while True:
-1664 186 if at < n and body[at] == quote:
-1665 188 start = at + 1
-1666 189 end = body.find(quote, start)
-1667 190 doubled = False
-1668 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
-1670 192 doubled = True
-1671 193 end = body.find(quote, end + 2)
-1673 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
-1674 195 return None
-1676 196 text = body[start:end]
-1677 197 fields.append(text.replace(pair, quote) if doubled else text)
-1678 198 at = end + 1
-1680 200 end = body.find(delimiter, at)
-1681 201 if end < 0:
-1682 202 end = n
-1684 203 fields.append(body[at:end])
-1685 204 at = end
-1687 205 if at >= n:
-1688 206 return fields
-1690 207 at += 1  # the delimiter
-1705 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
-1714 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
-1718 256 how = made.quoting
-1728 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
-1732 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
-1738 260 return Reader(csvfile, made)
-1746 315 def _is_str(value: object) -> bool:
-1748 316 return isinstance(value, str)
-1752 620 def _is_number(text: str) -> bool:
-1756 622 try:
-1758 623 float(text)
-l 1757 1759
-1760 625 return False
-l 1760 1762
-1763 622 try:
-1765 626 return True
-1770 629 def _most(counts: dict[str, int]) -> str:
-1772 631 found = ""
-1773 632 largest = 0
-1775 633 for key, n in counts.items():
-1776 634 if n > largest:
-1778 635 found, largest = key, n
-1783 636 return found
-1791 20 import re
-1797 22 from io import StringIO
-1799 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
-1800 28 from ._writer import Writer, writer
-1803 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
-1811 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
-1817 42 _AFTER_ESCAPED_CRNL = 8
-1822 20 import re
+1442 577 rdr = reader(StringIO(sample), self.sniff(sample))
+1456 579 header = next(rdr)  # assume first row is header
+1458 581 columns = len(header)
+1459 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
+1460 583 for i in range(columns):
+1461 584 kinds[i] = None
+1464 586 checked = 0
+1467 587 for row in rdr:
+1471 589 if checked > 20:
+1472 590 break
+1474 591 checked += 1
+1476 593 if len(row) != columns:
+1477 594 continue  # skip rows that have irregular number of columns
+1480 596 for col in list(kinds.keys()):
+1486 597 kind = -1 if _is_number(row[col]) else len(row[col])
+1491 598 before = kinds[col]
+1494 599 if before is None:  # add new column type
+1495 600 kinds[col] = kind
+1496 601 elif before != kind:
+1497 604 del kinds[col]
+1505 608 votes = 0
+1506 609 for col, column in kinds.items():
+1513 610 if column is None:
+1514 611 votes += 1
+1515 612 elif column >= 0:  # it's a length
+1517 613 votes += 1 if len(header[col]) != column else -1
+1522 615 votes += -1 if _is_number(header[col]) else 1
+1530 609 for col, column in kinds.items():
+1532 617 return votes > 0
+1542 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
+1546 164 n = len(line)
+1547 165 if n > 0 and line[n - 1] == "\n":
+1548 166 n -= 1
+1549 167 if n > 0 and line[n - 1] == "\r":
+1550 168 n -= 1
+1552 169 elif n > 0 and line[n - 1] == "\r":
+1553 170 n -= 1
+1559 171 body = line[:n]
+1563 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
+1588 173 return None
+1591 174 escape = d.escapechar
+1601 175 if escape is not None and escape in body:
+1602 176 return None
+1606 177 quote = d.quotechar
+1616 178 delimiter = d.delimiter
+1627 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
+1644 180 return body.split(delimiter)
+1647 181 fields: list[str] = []
+1648 182 at = 0
+1649 183 pair = quote + quote
+1651 184 double = d.doublequote
+1661 185 while True:
+1663 186 if at < n and body[at] == quote:
+1664 188 start = at + 1
+1665 189 end = body.find(quote, start)
+1666 190 doubled = False
+1667 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
+1669 192 doubled = True
+1670 193 end = body.find(quote, end + 2)
+1672 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
+1673 195 return None
+1675 196 text = body[start:end]
+1676 197 fields.append(text.replace(pair, quote) if doubled else text)
+1677 198 at = end + 1
+1679 200 end = body.find(delimiter, at)
+1680 201 if end < 0:
+1681 202 end = n
+1683 203 fields.append(body[at:end])
+1684 204 at = end
+1686 205 if at >= n:
+1687 206 return fields
+1689 207 at += 1  # the delimiter
+1704 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
+1713 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+1717 256 how = made.quoting
+1727 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+1731 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+1737 260 return Reader(csvfile, made)
+1745 315 def _is_str(value: object) -> bool:
+1747 316 return isinstance(value, str)
+1751 620 def _is_number(text: str) -> bool:
+1755 622 try:
+1757 623 float(text)
+l 1756 1758
+1759 625 return False
+l 1759 1761
+1762 622 try:
+1764 626 return True
+1769 629 def _most(counts: dict[str, int]) -> str:
+1771 631 found = ""
+1772 632 largest = 0
+1774 633 for key, n in counts.items():
+1775 634 if n > largest:
+1777 635 found, largest = key, n
+1782 636 return found
+1790 20 import re
+1796 22 from io import StringIO
+1798 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+1799 28 from ._writer import Writer, writer
+1802 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
+1810 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
+1816 42 _AFTER_ESCAPED_CRNL = 8
+1821 20 import re
 file std_csv_sniffer.cppm std_csv_sniffer.py
 55 6 class Pipes(csv.Dialect):
 76 14 class Semi(csv.excel):

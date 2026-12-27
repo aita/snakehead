@@ -216,7 +216,7 @@ void main()
             }
             py::print(py::repr(py::own::share(doc, doc_room)));  SNK_CHECK(70);
             std_htmlparser::run(py::own::share(doc, doc_room), py::mod64(n, 2) == 0,
-                    py::mod64(n, 3) != 0 ? Int(py::mod64(n, 5) + 1) : Int(1000));
+                    py::mod64(n, 3) != 0 ? py::small(py::mod64(n, 5) + 1) : Int(1000));
                     SNK_DROP(doc); SNK_CHECK(71);
         }
     }

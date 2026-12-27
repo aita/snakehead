@@ -22,8 +22,8 @@ import copy;
 namespace snk::dyn_typed_sets {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::dict, py::fn, py::frozenset, py::list,
-        py::set, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::dict, py::fn, py::frozenset, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_typed_sets.py";
 
@@ -114,17 +114,14 @@ void both(str name, Any typed, Any plain, Any ops)
     SNK_DEF("both", 35, void);
 
     Any item36_8;
-            SNK_ROOTS(name, typed, plain, ops, item36_8, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (str) one,
-                    (str) two);
+            SNK_ROOTS(name, typed, plain, item36_8, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (str) one, (str) two);
     // L36: for op, f in ops:
     //          one = result(f, typed)
     //          two = result(f, plain)
     //          print(name, op, one if one == two else "differs: " + one + " and " + two)
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {ops}));
-            SNK_KEEP(tmp_1); SNK_DROP(ops); SNK_CHECK_GC(36);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(item36_8)) {  SNK_KEEP(item36_8); SNK_GC_POLL(36);
+    py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(36);
+    while (loop_1.next(item36_8)) {  SNK_KEEP(item36_8); SNK_GC_POLL(36);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item36_8, 2));  SNK_KEEP(held);
         auto& [op, f] = held;  SNK_CHECK(36);
         str one = dyn_typed_sets::result(f, tuple_of<Any>{typed});  SNK_KEEP(one); SNK_CHECK(37);
@@ -132,7 +129,7 @@ void both(str name, Any typed, Any plain, Any ops)
         py::print(name, op, one == two ? one : py::format("differs: ", one, " and ", two));
                 SNK_DROP(one, two); SNK_CHECK(39);
     }
-            SNK_KEEP(item36_8); SNK_CHECK(36);
+            SNK_DROP(loop_1, name, plain, item36_8, typed); SNK_CHECK_GC(36);
 }
 
 // L42: def loop(d):
@@ -141,16 +138,14 @@ Any loop(Any d)
     SNK_DEF("loop", 42, Any);
 
     list<Any> out_;
-    Any k;  SNK_ROOTS(d, out_, k, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
+    Any k;  SNK_ROOTS(out_, k, (py::dyn::Loop) loop_1);
     // L44: for k in d:
     //          out.append(k)
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {d}));
-            SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(44);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(44);
+    py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(44);
+    while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(44);
         out_.append(k);  SNK_CHECK(45);
     }
-            SNK_DROP(generator_1, k); SNK_CHECK(44);
+            SNK_DROP(k, loop_1); SNK_CHECK_GC(44);
     return py::box(out_);
 }
 
@@ -368,7 +363,7 @@ void main()
     // L99: both("none", shop.none, set(), SET)
     Any tmp_7 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->none)
             : py::dyn::getattr(site_none_1, shop);  SNK_KEEP(tmp_7); SNK_CHECK_GC(99);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_8); SNK_CHECK_GC(99);
+    Any tmp_8 = py::dyn::empty_set();  SNK_KEEP(tmp_8); SNK_CHECK_GC(99);
     dyn_typed_sets::both("none", tmp_7, tmp_8, dyn_typed_sets::SET);  SNK_CHECK(99);
     // L100: both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) ==
     //         hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
@@ -948,7 +943,7 @@ Any lambda_closure_36::operator()(Any s)
     SNK_DEF("<lambda>", 79, Any);  SNK_ROOTS(s, (Any) tmp_1);
 
     // L79: s > set()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
+    Any tmp_1 = py::dyn::empty_set();  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
     bool tmp_2 = py::dyn::gt(s, tmp_1);  SNK_DROP(s, tmp_1); SNK_CHECK(79);
     return py::box(tmp_2);
 }
@@ -1087,28 +1082,24 @@ Any lambda_closure_49::operator()(Any s)
 
     static constinit const py::dyn::Site site_union_1{"union"};  SNK_ROOTS(s, (Any) tmp_1);
     // L82: set().union(s)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+    Any tmp_1 = py::dyn::empty_set();  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
     Any tmp_2 = py::dyn::callmethod(site_union_1, tmp_1, {s});  SNK_CHECK(82);
     return tmp_2;
 }
 
 Any lambda_closure_50::operator()(Any s)
 {
-    SNK_DEF("<lambda>", 82, Any);
+    SNK_DEF("<lambda>", 82, Any);  SNK_ROOTS(s, (Any) comp, (Any) x, (py::dyn::Loop) loop_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS(s, (Any) comp, (Any) x, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
     // L82: {x for x in s}
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(82);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(82);
     Any x;  SNK_KEEP(x);
     // L82: {x for x in s}
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {s}));
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(82);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(82);
-        py::dyn::callmethod(site_add_1, comp, {x});  SNK_CHECK(82);
+    py::dyn::Loop loop_1 = py::dyn::loop(s);  SNK_KEEP(loop_1); SNK_DROP(s); SNK_CHECK_GC(82);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(82);
+        py::dyn::include(comp, x);  SNK_CHECK(82);
     }
-            SNK_KEEP(x); SNK_CHECK(82);
+            SNK_DROP(loop_1, x); SNK_CHECK_GC(82);
     return comp;
 }
 

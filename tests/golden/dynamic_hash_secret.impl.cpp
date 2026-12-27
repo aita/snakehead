@@ -29,20 +29,18 @@ constexpr const char* snk_file_ = "dynamic_hash_secret.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (str) text_item_1, (str) text_1,
+            (str) text_2, (bytes) tmp_2, (str) cut_1, (Any) tmp_3, (str) text_3, (Any) tmp_4,
+            (str) text_4, (dict<str, Int>) tmp_5, (str) cut_2, (Int) item_1, (Int) held8_2,
+            (str) cut_3, (Any) snk_u, (str) text_5, (Any) tmp_6, (bytes) b_1, (Any) tmp_7,
+            (bytes) b_2, (Any) tmp_8, (bytes) b_3, (Any) snk_u_1, (Any) snk_u_2, (str) text_6,
+            (Any) tmp_9, (bytes) tmp_10, (bytes) b_4, (Any) held8_5, (Any) held9, (Any) held9_2,
+            (Any) held9_3, (Any) held9_4, (Any) held9_5, (Any) held10, (Any) held10_2,
+            (Any) held10_3, (Any) held10_4, (Any) held10_5, (Any) held10_6, (Any) held10_7,
+            (Int) i_1, (Int) tmp_11, (Int) i_2, (Int) i_3, (dict<str, Int>) held14, (Any) comp,
+            (py::shadow::ErasedWide) held_2, (str) k, (Any) held14_2, (Any) tmp_12, (Any) tmp_13,
+            (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-            SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (str) text_item_1, (str) text_1,
-                    (str) text_2, (bytes) tmp_2, (str) cut_1, (Any) tmp_3, (str) text_3,
-                    (Any) tmp_4, (str) text_4, (dict<str, Int>) tmp_5, (str) cut_2, (Int) item_1,
-                    (Int) held8_2, (str) cut_3, (Any) snk_u, (str) text_5, (Any) tmp_6, (bytes) b_1,
-                    (Any) tmp_7, (bytes) b_2, (Any) tmp_8, (bytes) b_3, (Any) snk_u_1,
-                    (Any) snk_u_2, (str) text_6, (Any) tmp_9, (bytes) tmp_10, (bytes) b_4,
-                    (Any) held8_5, (Any) held9, (Any) held9_2, (Any) held9_3, (Any) held9_4,
-                    (Any) held9_5, (Any) held10, (Any) held10_2, (Any) held10_3, (Any) held10_4,
-                    (Any) held10_5, (Any) held10_6, (Any) held10_7, (Int) i_1, (Int) tmp_11,
-                    (Int) i_2, (Int) i_3, (dict<str, Int>) held14, (Any) comp,
-                    (py::shadow::ErasedWide) held_2, (str) k, (Any) held14_2, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
     // L4: table = {"one": 1, b"two": 2, 3: "three", None: 4}
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -160,12 +158,11 @@ void snk_h_top()
     }
     // L14: print(d, sorted({k[1:] for k in d}))
     dict<str, Int> held14 = dynamic_hash_secret::d;  SNK_KEEP(held14);
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(14);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(14);
     {
         auto&& held_2 = dynamic_hash_secret::d;  SNK_KEEP(held_2);
         for (str k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(14);
-            py::dyn::callmethod(site_add_1, comp, {py::box(k.slice(1, py::len(k)))});
-                    SNK_CHECK(14);
+            py::dyn::include(comp, py::box(k.slice(1, py::len(k))));  SNK_CHECK(14);
         }
     }
             SNK_CHECK(14);

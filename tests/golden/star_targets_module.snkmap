@@ -14,45 +14,45 @@ file star_targets_module.impl.cpp star_targets_module.py
 67 21 c, *d = xs
 81 22 yield len(d)
 92 23 for x in list(range(2)):
-102 24 yield x
-c 29 111 17 g
-137 30 def inner() -> int:
-139 31 return n + len(more)
-143 27 def outer(xs: list[int]) -> int:
-147 28 n, *more = xs
-160 30 def inner() -> int:
-162 33 return inner()
-f 144 163 27 outer
-166 36 def summed(*args: int) -> int:
-170 37 if not args:
-171 38 return 0
-173 39 x, *others = args
-188 40 return x + summed(*others)
-f 167 191 36 summed
-194 54 def rebound() -> int:
-198 56 n = len(rest)
-199 57 first, *rest = [n, 7, 8, 9]
-210 58 return n
-f 195 211 54 rebound
-213 64 def read() -> list[int]:
-215 65 return rest
-219 61 def shared() -> list[int]:
-224 62 a, *rest = [5, 6]
-238 64 def read() -> list[int]:
-240 67 a, *rest = [6, 7]
-255 68 return read()
-f 220 256 61 shared
-259 6 first, *rest = [1, 2, 3]
-282 7 print(first, rest)
-283 8 *lead, tail = "a", "b", "c"
-288 9 print(lead, tail)
-289 10 for a, *b in [[1, 2], [3]]:
-306 11 print(a, b)
-312 12 xs, i = [0, 1, 2], 0
-316 13 i, *xs[1:] = [7, 8, 9]
-331 14 print(xs, i)
-334 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
-352 51 print(same([1, 2]), same(["a", "b"]))
-358 71 print(rebound(), first, rest, shared(), rest)
-f 260 364 1 <module>
-368 6 first, *rest = [1, 2, 3]
+99 24 yield x
+c 29 108 17 g
+134 30 def inner() -> int:
+136 31 return n + len(more)
+140 27 def outer(xs: list[int]) -> int:
+144 28 n, *more = xs
+157 30 def inner() -> int:
+159 33 return inner()
+f 141 160 27 outer
+163 36 def summed(*args: int) -> int:
+167 37 if not args:
+168 38 return 0
+170 39 x, *others = args
+185 40 return x + summed(*others)
+f 164 188 36 summed
+191 54 def rebound() -> int:
+195 56 n = len(rest)
+196 57 first, *rest = [n, 7, 8, 9]
+207 58 return n
+f 192 208 54 rebound
+210 64 def read() -> list[int]:
+212 65 return rest
+216 61 def shared() -> list[int]:
+221 62 a, *rest = [5, 6]
+235 64 def read() -> list[int]:
+237 67 a, *rest = [6, 7]
+252 68 return read()
+f 217 253 61 shared
+256 6 first, *rest = [1, 2, 3]
+279 7 print(first, rest)
+280 8 *lead, tail = "a", "b", "c"
+285 9 print(lead, tail)
+286 10 for a, *b in [[1, 2], [3]]:
+303 11 print(a, b)
+309 12 xs, i = [0, 1, 2], 0
+313 13 i, *xs[1:] = [7, 8, 9]
+328 14 print(xs, i)
+331 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
+349 51 print(same([1, 2]), same(["a", "b"]))
+355 71 print(rebound(), first, rest, shared(), rest)
+f 257 361 1 <module>
+365 6 first, *rest = [1, 2, 3]

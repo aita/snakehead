@@ -12,6 +12,7 @@
 // What a yield gives when next() resumed it: generator_send_type.py.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>

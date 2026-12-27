@@ -362,7 +362,7 @@ Int Constant::run(Int up)
     this->v *= std::int64_t{1099511627776};
     this->v = py::floordiv64(this->v, std::int64_t{274877906944});
     this->v += (up % 7).value();
-    this->v = (this->v < 0 ? Int(-this->v) : py::min_of<Int>(this->v, 1000000)).value();
+    this->v = this->v < 0 ? -this->v : py::min_of<Int>(this->v, 1000000).value();
     // L215: self.v += self.half() & 7
     std::int64_t old_1 = this->v;
     Int half_1 = half();

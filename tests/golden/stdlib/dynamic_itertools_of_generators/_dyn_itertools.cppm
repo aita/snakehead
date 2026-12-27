@@ -333,24 +333,23 @@ struct zip_longest final : Generator<Any, Any, Any> {
     Any snk_h_v_it_119_10;
     list<Any> snk_h_comp_119_10;
     Int _dyn_i_124_8;
-    Iterator<Any>* tmp_1 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    Any tmp_2;
-    Int tmp_3;
-    Any tmp_4;
-    bool tmp_5;
+    py::dyn::Loop loop_1;
+    Any tmp_1;
+    Int tmp_2;
+    Any tmp_3;
+    bool tmp_4;
     Int _dyn_i_124_8_from_1;
-    Int tmp_6;
+    Int tmp_5;
     Int _dyn_i_124_8_to_1;
     py::RangeLoop<true> _dyn_i_124_8_range_1;
-    Any tmp_7;
-    bool tmp_8;
+    Any tmp_6;
+    bool tmp_7;
+    Any tmp_8;
     Any tmp_9;
-    Any tmp_10;
-    bool tmp_11;
-    Any tmp_12;
-    bool tmp_13;
-    Any tmp_14;
+    bool tmp_10;
+    Any tmp_11;
+    bool tmp_12;
+    Any tmp_13;
 
     zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
 

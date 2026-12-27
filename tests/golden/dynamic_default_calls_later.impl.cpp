@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_default_calls_later {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 // L10: def helper(s):
 SNK_SMALL Int helper(Any s)
@@ -60,8 +60,8 @@ Any deep(Any o, Any f)
 
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(o, f, (list<Any>) comp, (list<Any>) tmp_1, (Any) v, (Any) comp_2,
-                    (Any) item17_63, (Any) tmp_3, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) deep_2);
+                    (Any) item17_63, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
+                    (Any) deep_2);
     if (py::any_is_list(o)) {
         list<Any> comp;  SNK_KEEP(comp);
         // L16: [deep(v, f) for v in o]
@@ -86,18 +86,16 @@ Any deep(Any o, Any f)
     if (or_1) {
         Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(17);
         Any item17_63;  SNK_KEEP(item17_63);
-        Any tmp_3 = py::dyn::callmethod(site_items_1, o, {});  SNK_KEEP(tmp_3); SNK_CHECK(17);
-        Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_3}));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(17);
-        Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
-        while (generator_1->next(item17_63)) {  SNK_KEEP(item17_63); SNK_GC_POLL(17);
+        Any tmp_3 = py::dyn::callmethod(site_items_1, o, {});  SNK_CHECK(17);
+        py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(17);
+        while (loop_1.next(item17_63)) {  SNK_KEEP(item17_63); SNK_GC_POLL(17);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item17_63, 2));  SNK_KEEP(held);
             auto& [k, v_2] = held;  SNK_CHECK(17);
             Any deep_2 = dynamic_default_calls_later::deep(k, f);  SNK_KEEP(deep_2); SNK_CHECK(17);
             Any deep_3 = dynamic_default_calls_later::deep(v_2, f);  SNK_CHECK(17);
             py::dyn::setitem(comp_2, deep_2, deep_3);  SNK_DROP(deep_2); SNK_CHECK(17);
         }
-                SNK_KEEP(item17_63); SNK_CHECK(17);
+                SNK_DROP(loop_1, item17_63); SNK_CHECK_GC(17);
         return comp_2;
     }
     return o;

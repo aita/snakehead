@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_protocols {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_protocols.py";
 
@@ -86,23 +86,20 @@ list<Any> f(Any x, list<Any> ys)
 
     static constinit const py::dyn::Site site_area_1{"area"};
     list<Any> comp;
-    Any y;
-            SNK_ROOTS(x, ys, comp, y, (Any) tmp_1, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1);
+    Any y;  SNK_ROOTS(x, ys, comp, y, (Any) tmp_1, (py::dyn::Loop) loop_1);
     // L61: [y.area() for y in [x, *ys]]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {x, py::box(ys)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x, ys); SNK_CHECK_GC(61);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(61);
+            SNK_KEEP(tmp_1); SNK_DROP(x, ys); SNK_CHECK_GC(61);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+            SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+    while (loop_1.next(y)) {  SNK_KEEP(y); SNK_GC_POLL(61);
         // L61: [y.area() for y in [x, *ys]]
-        Any tmp_3 = py::dyn::is_exactly_plainly<Sq>(y) ? py::box(py::dyn::as_a<Sq>(y)->area())
+        Any tmp_2 = py::dyn::is_exactly_plainly<Sq>(y) ? py::box(py::dyn::as_a<Sq>(y)->area())
                 : py::dyn::is_a_plainly<HasArea>(y) ? py::dyn::as_a<HasArea>(y)->area()
                 : py::dyn::callmethod(site_area_1, y, {});  SNK_CHECK(61);
-        comp.append(tmp_3);  SNK_CHECK(61);
+        comp.append(tmp_2);  SNK_CHECK(61);
     }
-            SNK_KEEP(y); SNK_CHECK(61);
+            SNK_DROP(loop_1, y); SNK_CHECK_GC(61);
     return comp;
 }
 

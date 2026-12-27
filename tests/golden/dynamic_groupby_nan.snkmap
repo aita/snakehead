@@ -64,22 +64,22 @@ file dynamic_groupby_nan.impl.cpp dynamic_groupby_nan.py
 41 15 return "Never"
 45 18 def groups(xs, key=None):
 49 19 return [(k, [x for x in g]) for k, g in itertools.groupby(xs, key)]
-f 46 72 18 groups
-74 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-f 75 81 24 <lambda>
-84 4 import itertools
-99 22 nan = float("nan")
-102 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
-113 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 123
-124 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-128 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
-141 26 one = Never()
-144 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
-162 28 old = list(itertools.groupby([1, 1, 2]))
-169 29 print([(k, list(g)) for k, g in old])
-183 30 both = itertools.groupby([1, 1, 2, 2])
-188 31 k, g = next(both)
-196 32 print(k, next(g), next(both)[0], list(g))
-f 85 211 1 <module>
-215 4 import itertools
+f 46 70 18 groups
+72 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+f 73 79 24 <lambda>
+82 4 import itertools
+97 22 nan = float("nan")
+100 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
+111 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 121
+122 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+126 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
+139 26 one = Never()
+142 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
+160 28 old = list(itertools.groupby([1, 1, 2]))
+167 29 print([(k, list(g)) for k, g in old])
+179 30 both = itertools.groupby([1, 1, 2, 2])
+184 31 k, g = next(both)
+192 32 print(k, next(g), next(both)[0], list(g))
+f 83 206 1 <module>
+210 4 import itertools

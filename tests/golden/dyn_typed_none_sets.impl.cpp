@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dyn_typed_none_sets {
 
 namespace py = snakehead;
-using py::Any, py::Iterator, py::TypeError, py::fn, py::list, py::set, py::str;
+using py::Any, py::TypeError, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dyn_typed_none_sets.py";
 
@@ -53,8 +53,8 @@ void main()
 
     static constinit const py::dyn::Site site_items_1{"items"};
     Any item30_8;
-            SNK_ROOTS(item30_8, (Any) tmp_1, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Zoo*) z);
+            SNK_ROOTS(item30_8, (Any) tmp_1, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
+                    (Zoo*) z);
     // L30: for name, f in CASES.items():
     //          z = Zoo()
     //          try:
@@ -64,10 +64,9 @@ void main()
     //              print(name, "refused")
     Any tmp_1 = py::dyn::callmethod(site_items_1, dyn_typed_none_sets::CASES, {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(item30_8)) {  SNK_KEEP(item30_8); SNK_GC_POLL(30);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+            SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
+    while (loop_1.next(item30_8)) {  SNK_KEEP(item30_8); SNK_GC_POLL(30);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item30_8, 2));  SNK_KEEP(held);
         auto& [name, f] = held;  SNK_CHECK(30);
         Zoo* z = py::init_rooted(py::make<Zoo>());  SNK_KEEP(z); SNK_CHECK(31);
@@ -78,7 +77,7 @@ void main()
             py::print(name, "refused");  SNK_CHECK(36);
         } SNK_END_GUARD  SNK_DROP(z); SNK_PASS();
     }
-            SNK_KEEP(item30_8); SNK_CHECK(30);
+            SNK_DROP(loop_1, item30_8); SNK_CHECK_GC(30);
 }
 
 Any lambda_closure_0::operator()(Any z)
