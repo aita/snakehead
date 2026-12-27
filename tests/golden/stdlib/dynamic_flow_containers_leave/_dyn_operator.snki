@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_operator (../../stdlib/_dyn_operator.py)
+imports _dyn_builtins
+def add(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes a, b
+def sub(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes a, b
+cpp-interface 4ecb6c4f3cc71d923bba3c925abb5b8b

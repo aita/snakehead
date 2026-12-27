@@ -32,7 +32,7 @@ struct Sheets : Object {
     static const py::Descriptor descriptor;
     dict<str, str> parts{};
     list<Any> names{};
-    Any cache{};
+    dict<str, str> cache{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
@@ -40,7 +40,7 @@ struct Sheets : Object {
     void init_(dict<str, str> parts, bool early = false);
 
     // L16: def get(self, k):
-    SNK_SMALL Any get(Any k);
+    SNK_SMALL str get(str k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -96,9 +96,13 @@ inline const py::dyn::Field snk_dyn_Sheets_fields_[] = {
         py::stored<list<Any>>(o, x); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 1); }},
-    {"cache", [](Object* o) -> Any { return static_cast<Sheets*>(o)->cache; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Sheets*>(o), &Sheets::cache,
-        &Sheets::fields_set_, 2) = py::stored<Any>(o, v); }, false, nullptr,
+    {"cache", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Sheets*>(o)->cache); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, str>(v, "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        py::set_field(static_cast<Sheets*>(o), &Sheets::cache, &Sheets::fields_set_, 2) =
+        py::stored<dict<str, str>>(o, x); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 2); }},
 };
@@ -115,7 +119,8 @@ inline const py::dyn::Method snk_dyn_Sheets_methods_[] = {
         static_cast<Sheets*>(o)->init_(a0_, a1_); return Any(); }},
     {"get", snk_dyn_Sheets_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Sheets*>(o)->get(a[0]); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Sheets*>(o)->get(a0_)); }},
 };
 inline const py::dyn::Param snk_dyn_Sheets_init_[] = {{"parts", 0, false}, {"early", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_Sheets_{&Sheets::descriptor, snk_dyn_Sheets_fields_, 3,

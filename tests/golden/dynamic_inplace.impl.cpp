@@ -30,49 +30,41 @@ SNK_SMALL void Holder::init_()
 }
 
 // L63: def __init__(self, x):
-SNK_SMALL void V::init_(Any x)
+SNK_SMALL void V::init_(Int x)
 {
-    this->x = py::stored<Any>(this, x);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L66: def __isub__(self, n):
-SNK_SMALL V* V::snk_u_ZuZuisub_Zu(Any n)
+SNK_SMALL V* V::snk_u_ZuZuisub_Zu(Int n)
 {
-    SNK_DEF("__isub__", 66, V*);
-
-    Any aug_item67_8 = this->x;  SNK_ROOTS(this, aug_item67_8);
-    aug_item67_8 = py::dyn::isub(aug_item67_8, n);  SNK_KEEP(aug_item67_8); SNK_CHECK_GC(67);
-    this->x = py::stored<Any>(this, aug_item67_8);
+    this->x -= n;
     return this;
 }
 
 // L70: def __or__(self, n):
-SNK_SMALL V* V::snk_u_ZuZuor_Zu(Any n)
+SNK_SMALL V* V::snk_u_ZuZuor_Zu(Int n)
 {
-    SNK_DEF("__or__", 70, V*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__or__", 70, V*);
 
-    // L71: return V(self.x | n)
-    Any tmp_1 = py::dyn::bit_or(this->x, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-    return py::init(py::make<V>(), tmp_1);
+    return py::init(py::make<V>(), this->x | n);
 }
 
 // L3: def main():
 void main()
 {
     SNK_DEF("main", 3, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Any) d, (Any) e, (Any) v, (Any) w, (Any) t,
-            (py::set<Int>) s, (py::set<Int>) a, (Any) tmp_1, (list<Int>) xs, (list<Int>) ys,
-            (list<py::set<Int>>) q, (py::set<Int>) r, (py::set<Int>) old_1, (Holder*) h,
-            (Int) pick_1, (Int) target_1, (py::set<Int>) item_1, (py::set<Int>) old_2, (Any) held40,
-            (Any) held40_2, (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_2);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (Any) d, (Any) e, (Any) v, (Any) t, (py::set<Int>) s,
+            (py::set<Int>) a, (Any) tmp_1, (list<Int>) xs, (list<Int>) ys, (list<py::set<Int>>) q,
+            (py::set<Int>) r, (py::set<Int>) old_1, (Holder*) h, (Int) pick_1, (Int) target_1,
+            (py::set<Int>) item_1, (py::set<Int>) old_2, (V*) w, (Int) tmp_2,
+            (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_3);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     static constinit const py::dyn::Site site_x_1{"x"};
-    static constinit const py::dyn::Site site_x_2{"x"};
     Any d = py::dyn::unbound();  SNK_KEEP(d);
     Any e = py::dyn::unbound();  SNK_KEEP(e);
     Any v = py::dyn::unbound();  SNK_KEEP(v);
-    Any w = py::dyn::unbound();  SNK_KEEP(w);
     Any t = py::dyn::unbound();  SNK_KEEP(t);
     py::set<Int> s = py::set<Int>{1, 2};  SNK_KEEP(s);
     py::set<Int> a = s;  SNK_KEEP(a);
@@ -121,29 +113,27 @@ void main()
     n ^= 1;
     n &= 13;
     py::print(q, n);  SNK_CHECK_GC(35);
-    v = py::box(py::init(py::make<V>(), py::box(Int(1))));  SNK_KEEP(v); SNK_GC();
-    w = v;  SNK_KEEP(w);
+    v = py::box(py::init(py::make<V>(), 1));  SNK_KEEP(v); SNK_GC();
+    V* w = py::dyn::to_object<V>(v, false);  SNK_KEEP(w); SNK_CHECK_GC(37);
     v = py::dyn::isub(v, py::box(Int(2)));  SNK_KEEP(v); SNK_CHECK_GC(38);
     v = py::dyn::arith(py::dyn::Op(61), v, py::box(Int(7)));  SNK_KEEP(v); SNK_CHECK_GC(39);
     // L40: print(v.x, w.x)
-    Any held40 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->x : py::dyn::getattr(site_x_1, v);
-            SNK_KEEP(held40); SNK_CHECK(40);
-    Any held40_2 = py::dyn::is_exactly<V>(w) ? py::dyn::as_a<V>(w)->x
-            : py::dyn::getattr(site_x_2, w);  SNK_KEEP(held40_2); SNK_CHECK(40);
-    py::print_in_turn(held40, held40_2);  SNK_CHECK_GC(40);
+    Int tmp_2 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->x
+            : py::dyn::attr_as<Int>(site_x_1, v);  SNK_KEEP(tmp_2); SNK_CHECK(40);
+    py::print(tmp_2, w->x);  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), Any()};
                 SNK_KEEP(held); SNK_GC();
         for (Any bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(41);
             SNK_TRY {
                 // L43: t = {1}
-                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-                        SNK_KEEP(tmp_2); SNK_CHECK(43);
-                t = tmp_2;  SNK_KEEP(t);
-                // L44: t |= bad
-                Any tmp_3 = py::dyn::arith(py::dyn::Op(61), t, bad);
-                        SNK_DROP(tmp_2); SNK_CHECK(44);
+                Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
+                        SNK_KEEP(tmp_3); SNK_CHECK(43);
                 t = tmp_3;  SNK_KEEP(t);
+                // L44: t |= bad
+                Any tmp_4 = py::dyn::arith(py::dyn::Op(61), t, bad);
+                        SNK_DROP(tmp_3); SNK_CHECK(44);
+                t = tmp_4;  SNK_KEEP(t);
                 py::print(t);  SNK_CHECK(45);
             } SNK_EXCEPT(TypeError, e_2) {
                 SNK_TRY {

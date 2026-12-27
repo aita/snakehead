@@ -22,7 +22,11 @@ constexpr const char* snk_file_ = "dynamic_type_values.py";
 // L3: def __init__(self, x):
 SNK_SMALL void P::init_(Any x)
 {
-    this->x = py::stored<Any>(this, x);
+    SNK_DEF("__init__", 3, void);
+
+    // L4: self.x = x
+    Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(4);
+    this->x = py::stored<Int>(this, tmp_1);
 }
 
 // L11: def make(t, v):
@@ -37,10 +41,10 @@ P* make(const py::Descriptor* t, Int v)
     Int tcall_arg0 = v;  SNK_KEEP(tcall_arg0);
     if (tcall_type == &Q::descriptor) {
         tcall_value = py::init(py::make<Q>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
+                SNK_KEEP(tcall_value); SNK_CHECK_GC(12);
     } else if (tcall_type == &P::descriptor) {
         tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
+                SNK_KEEP(tcall_value); SNK_CHECK_GC(12);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -57,8 +61,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (P*) make_1, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (Q*) q_1, (P*) make_1,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
     dynamic_type_values::t = py::stored_global<Any>(py::dyn::unbound());
 
@@ -69,8 +73,9 @@ void snk_h_top()
     Any held16_2 = dynamic_type_values::t;  SNK_KEEP(held16_2);
     py::print(held16, held16_2);  SNK_CHECK_GC(16);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
-    bool tmp_1 = py::dyn::is_same(py::box(py::type_of(py::init(q_obj.make(), py::box(Int(1))))),
-            dynamic_type_values::t);  SNK_CHECK_GC(17);
+    Q* q_1 = py::init(q_obj.make(), py::box(Int(1)));  SNK_KEEP(q_1); SNK_CHECK_GC(17);
+    bool tmp_1 = py::dyn::is_same(py::box(py::type_of(q_1)), dynamic_type_values::t);
+            SNK_CHECK_GC(17);
     bool tmp_2 = py::dyn::eq(dynamic_type_values::t, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
     py::print(tmp_1, tmp_2, py::any_is(dynamic_type_values::t, py::box(&P::descriptor)));  SNK_GC();
     // L18: print(make(P, 3).x)
@@ -90,7 +95,8 @@ void snk_h_top()
     // L22: print(hasattr(t, "nothing"))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {dynamic_type_values::t, py::box(str("nothing"))});
-            SNK_KEEP(tmp_5); SNK_DROP(make_1, held16_2, held16, tmp_3, tmp_4); SNK_CHECK_GC(22);
+            SNK_KEEP(tmp_5); SNK_DROP(make_1, q_1, held16_2, held16, tmp_3, tmp_4);
+            SNK_CHECK_GC(22);
     py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(22);
 }
 

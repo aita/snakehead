@@ -195,19 +195,21 @@ Any U::many(Int k)
 {
     SNK_DEF("many", 42, Any);
 
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
     // L43: a = super().bench()
     S::bench();  SNK_CHECK(43);
-            SNK_ROOTS(this, k, (Any) part_none, (Any) a, (Any) part_none_2, (Any) b,
-                    (Any) part_none_3, (Any) part_none_4, (list<Any>) comp, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) part_none_6,
+            SNK_ROOTS(this, k, a, b, (Any) part_none, (Any) part_none_2, (Any) part_none_3,
+                    (Any) part_none_4, (list<Any>) comp, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) part_none_6,
                     (Any) part_none_7, (Any) boolop, (Any) shorter_value_3, (Any) shorter_value_4,
                     (Any) part_none_8, (Any) shorter_value_5);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    Any a = part_none;  SNK_KEEP(a); SNK_DROP(part_none);
+    a = part_none;  SNK_KEEP(a); SNK_DROP(part_none);
     // L44: b = super().bench()
     S::bench();  SNK_CHECK(44);
     Any part_none_2 = Any();  SNK_KEEP(part_none_2); SNK_GC();
-    Any b = part_none_2;  SNK_KEEP(b); SNK_DROP(part_none_2);
+    b = part_none_2;  SNK_KEEP(b); SNK_DROP(part_none_2);
     // L45: if k and not super().verify(super().bench()):
     //          a = [super().verify(i) for i in range(k)]
     if (k != 0) {

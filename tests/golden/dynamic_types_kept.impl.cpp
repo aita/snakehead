@@ -159,6 +159,7 @@ bool in_turn::snk_h_step(Any& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(111);
+            sent = py::none_value<decltype(sent)>();
         }
     }
     state = -1;
@@ -277,9 +278,10 @@ void snk_h_top()
                     (list<Int>) grown_3, (list<Int>) grown_4, (Box*) box_1, (Box*) b_1,
                     (Any) held101, (Box*) b_2, (Any) held101_2, (Box*) b_3, (Any) held101_3,
                     (Box*) box_2, (Any) held101_4, (Box*) box_3, (Any) held101_5, (Box*) box_4,
-                    (Any) held101_6, (dynamic_types_kept::in_turn*) in_turn_1, (Any) one_1,
-                    (Any) comp_14, (Any) one_2, (Int) tmp_19, (Any) comp_15, (Any) one_3,
-                    (Any) part_element_2, (Int) tmp_20, (Any) comp_16, (Any) one_4));
+                    (Any) held101_6, (dynamic_types_kept::in_turn*) in_turn_1,
+                    (Any) _dyn_one_114_0_1, (Any) one_1, (Any) comp_14, (Any) one_2, (Int) tmp_19,
+                    (Any) comp_15, (Any) one_3, (Any) part_element_2, (Int) tmp_20, (Any) comp_16,
+                    (Any) one_4));
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
     py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
@@ -291,6 +293,7 @@ void snk_h_top()
     dynamic_types_kept::names = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::also = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::v = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_types_kept::one = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_types_kept::COUNT = 3;
     dynamic_types_kept::RATE = 1.5;
@@ -750,8 +753,14 @@ void snk_h_top()
             py::make<dynamic_types_kept::in_turn>(
             py::box(std::tuple<Any, Any, Any>{py::box(Int(3)), py::box(str("b")), py::box(2.5)}));
             SNK_KEEP(in_turn_1); SNK_GC();
-    while (in_turn_1->snk_h_next(dynamic_types_kept::one)) {  SNK_GC_POLL(114);
+    while (in_turn_1->snk_h_next(dynamic_types_kept::_dyn_one_114_0)) {  SNK_GC_POLL(114);
 
+
+        dynamic_types_kept::snk_h_set_Zudyn_one_114_0 = true;
+
+        // L114: one
+        Any _dyn_one_114_0_1 = dynamic_types_kept::_dyn_one_114_0;  SNK_KEEP(_dyn_one_114_0_1);
+        dynamic_types_kept::one = py::stored_global<Any>(_dyn_one_114_0_1);
 
         dynamic_types_kept::snk_h_set_one = true;
         // L115: print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in
@@ -779,7 +788,7 @@ void snk_h_top()
         } SNK_END_TRY
         Int tmp_19 = py::dyn::len(comp_14);  SNK_KEEP(tmp_19); SNK_CHECK(115);
         Any comp_15 = py::dyn::run(py::dyn::Op(49), "dict", {});
-                SNK_KEEP(comp_15); SNK_DROP(comp_14); SNK_CHECK(115);
+                SNK_KEEP(comp_15); SNK_DROP(_dyn_one_114_0_1, comp_14); SNK_CHECK(115);
         bool part_running_4 = false;
         SNK_TRY {
             for (std::int64_t i_7 = 0; i_7 < 3; i_7++) {  SNK_GC();
@@ -860,7 +869,7 @@ SNK_CLASS_TABLES(Box, "Box", "__main__");
 
 void in_turn::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->items);
     py::trace(t, this->order);
     py::trace(t, this->snk_h_part_range_start_106_17_106_17);

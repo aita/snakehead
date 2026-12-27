@@ -96,7 +96,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
     return tmp_2;
 }
 
-gen::gen(Any n) : n(n) {}
+gen::gen(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::snk_h_step(Any& out)
@@ -110,19 +110,7 @@ bool gen::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         i_from_1 = Int(0);
-        tmp_1 = py::box(py::dyn::index_value(n));  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 19);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        tmp_2 = py::dyn::to_int(tmp_1);
-        if (py::raised()) {
-            py::tb_here(&fn_, 19);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        i_to_1 = tmp_2;
+        i_to_1 = n;
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L20: yield V(i)
@@ -206,7 +194,7 @@ void snk_h_top()
                     (Any) v, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) held25_3);
     // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
 
-    Any snk_u = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(py::box(Int(5))));
+    Any snk_u = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(5));
             SNK_KEEP(snk_u); SNK_GC();
     V* v_1 = py::init_rooted(py::make<V>(), py::box(Int(1)));  SNK_KEEP(v_1); SNK_CHECK_GC(23);
     Any snk_u_1 = py::box(v_1);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -246,8 +234,7 @@ void snk_h_top()
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "max", {tmp_7});  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     Any held24_2 = py::dyn::is_exactly<V>(tmp_8) ? py::dyn::as_a<V>(tmp_8)->x
             : py::dyn::getattr(site_x_3, tmp_8);  SNK_KEEP(held24_2); SNK_CHECK(24);
-    Any snk_u_4 = py::dyn::from_generator(
-            py::make<dynamic_class_as_function::gen>(py::box(Int(3))));
+    Any snk_u_4 = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(3));
             SNK_KEEP(snk_u_4); SNK_GC();
     Any tmp_9 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
@@ -331,8 +318,6 @@ void gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->i);
     py::trace(t, this->i_from_1);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
     py::trace(t, this->i_to_1);
     py::trace(t, this->i_range_1);
     py::trace(t, this->v_1);

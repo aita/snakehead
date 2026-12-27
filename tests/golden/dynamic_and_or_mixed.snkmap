@@ -25,8 +25,8 @@ f 166 184 26 kind
 214 31 for b in [None, 2.5]:
 220 32 for c in ["", [1]]:
 233 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
-267 34 print(kind("a"), kind(1), kind(kind))
-g 275
-276 34 print(kind("a"), kind(1), kind(kind))
-f 188 279 1 <module>
-283 0 
+265 34 print(kind("a"), kind(1), kind(kind))
+g 273
+274 34 print(kind("a"), kind(1), kind(kind))
+f 188 277 1 <module>
+281 0 

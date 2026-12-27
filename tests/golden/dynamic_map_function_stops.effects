@@ -1,5 +1,5 @@
-f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything
-keep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 calls f, which runs a dynamic operation, which may do anything (line 4)
+f: may raise StopIteration; may allocate: line 8 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+keep: may raise StopIteration; may allocate: line 12 calls f, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 8)
 gen: noraise; may allocate: line 15 is a generator, whose call allocates its frame
 drain: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 33 makes a function value, which allocates

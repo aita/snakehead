@@ -106,3 +106,31 @@ show((A(1) + 2.5).x)
 mixed = [A(1), 2]
 mixed = mixed if len(mixed) > 1 else 3
 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+
+
+# An object that a del's key or an exception's args give on
+class Kept:
+    def __init__(self, x):
+        self.x = x
+
+    def __add__(self, o):
+        return Kept(self.x + o)
+
+
+class Dropper:
+    def __delitem__(self, k):
+        print(operator.add(k, 2).x)
+
+
+class Own(Exception):
+    def __init__(self, v):
+        self.n = 1
+
+
+print((Kept(1) + 2.5).x)
+d = Dropper()
+del d[Kept(4)]
+try:
+    raise Own(Kept(5))
+except Own as e:
+    print(e.n, operator.add(e.args[0], 2).x)

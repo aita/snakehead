@@ -1007,6 +1007,8 @@ and call_value ?at v pos kw ~star =
           let st = s () in
           if st.cur >= 0 && at <> None then Hashtbl.replace st.makes ((fn_of st.cur).orig, c) ();
           let x = if k.split then made_at c else 0 in
+          (* (an exception's args keep them all, whatever its __init__ does) *)
+          if k.excs <> [] then goes ~star (pos @ List.map snd kw);
           (match static_binding c "__init__" with
            | Some ms -> List.iter (fun m -> ignore (call_fn (inst m x) (one (Obj (c, x)) :: pos) kw ~star)) ms
            | None ->
@@ -1687,6 +1689,7 @@ and stmt ctx (st : A.stmt) =
       List.iter (fun (t : A.expr) ->
           List.iter (fun x -> ignore (ev x)) (W.children t);
           match t.desc with
+          | A.Subscript (_, i) -> goes ~star:false [ ev i ]   (* (a __delitem__'s parameter) *)
           | A.Attribute (_, n) when not (Hashtbl.mem (s ()).deleted n) ->
             (* (what a class above has under the name may show again) *)
             Hashtbl.replace (s ()).deleted n ();

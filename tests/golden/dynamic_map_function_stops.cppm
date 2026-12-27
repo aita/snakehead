@@ -58,10 +58,10 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L3: def f(x):
-Any f(Any x);
+Int f(Int x);
 
 // L11: def keep(x):
-SNK_SMALL bool keep(Any x);
+SNK_SMALL bool keep(Int x);
 
 // L23: def drain(it):
 void drain(Any it);
