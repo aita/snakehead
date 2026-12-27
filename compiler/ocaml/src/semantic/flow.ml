@@ -240,10 +240,14 @@ let union a b = match a, b with
     else let s = S.union x y in
       if S.cardinal s <= cap then Of s else let s = squeeze s in if S.cardinal s > cap then Top else Of s
 
+(* The place of a container itself, of a copy's *)
+let whole_site g = Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g
+
 (* Types.proved; SNAKEHEAD_FLOW_CONVERT=0: without it *)
 let convert = Sys.getenv_opt "SNAKEHEAD_FLOW_CONVERT" <> Some "0"
 
-let rec add ?(def = false) k v =
+(* ([quiet]: a container is opened, which puts no value of the program's into it) *)
+let rec add ?(def = false) ?(quiet = false) k v =
   let p = place k in
   if not def then List.iter (function Fn f | Bound (_, _, f) | Bound_cls (_, f) -> (fn_of f).as_value <- true | _ -> ()) (atoms v);
   let old = p.v in
@@ -252,6 +256,7 @@ let rec add ?(def = false) k v =
     | Field (c, _, n) when Hashtbl.mem (s ()).lib_reads n && (Hashtbl.mem (s ()).left c || Hashtbl.mem (s ()).strange c) -> leave v; v
     | Cattr _ when Hashtbl.mem (s ()).leaky k -> leave v; v
     | Elem g when Hashtbl.mem (s ()).leaky (Elem (Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g)) -> leave v; v
+    | (Elem g | Dkey g | Item (g, _)) when Hashtbl.mem (s ()).leaky (Sites (whole_site g)) -> if v = Top && not quiet then given_any (); leave v; v
     | _ -> v in
   (* (what whichever of them holds as anything, each holds as anything) *)
   let v = match whichever k with Some w when (place w).v = Top -> mix v; Top | _ -> v in
@@ -261,8 +266,8 @@ let rec add ?(def = false) k v =
     if now = Top && !why then told k;
     if now = Top then begin
       mix old; mix v;
-      (match whichever k with Some w -> add w Top | None -> ());
-      (match each_of k with Some (_, ks) -> List.iter (fun i -> add i Top) ks | None -> ())
+      (match whichever k with Some w -> add ~quiet:true w Top | None -> ());
+      (match each_of k with Some (_, ks) -> List.iter (fun i -> add ~quiet:true i Top) ks | None -> ())
     end;
     Hashtbl.iter (fun id () -> enqueue id) p.readers
   end
@@ -296,6 +301,7 @@ and leave v = List.iter leave_atom (atoms v)
    there is taken as done by the names it uses (wild_read and the like); it is as one that has left only where what may be
    anything goes on to code that is not followed *)
 and mix v = List.iter (function
+    | (Lst _ | St _ | Dct _ | Tup _) as a -> if (s ()).any_given then leave_atom a else opened_items a
     | Obj (c, _) as a ->
       let s = s () in
       if s.any_given then leave_atom a
@@ -306,7 +312,7 @@ and leave_atom = function
   | Bound (c, x, f) -> let f = inst f x in give f (self_name (fn_of f)) (one (Obj (c, x))); open_fn ~self:false f
   | Bound_cls (c, f) -> give f (self_name (fn_of f)) (one (Cls c)); open_fn ~self:false f
   | Cls c -> open_cls c
-  | Lst g | St g -> add (Elem g) Top
+  | (Lst g | St g | Dct g | Tup (g, _)) as a -> items_leave g; opened_items a
   (* (it can only be asked for the next: what it gives leaves, nothing is put in) *)
   | Iter g ->
     let s = s () in
@@ -315,12 +321,34 @@ and leave_atom = function
       Hashtbl.replace s.leaky (Elem g) ();
       List.iter (fun g -> leave (place (Elem g)).v) (g :: Hashtbl.find_all s.site_insts g)
     end
-  | Dct g -> add (Dkey g) Top; add (Elem g) Top
-  | Tup (g, n) -> for i = 0 to n - 1 do add (Item (g, i)) Top done
   | Obj (c, _) ->
     let s = s () in
     if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); lib_uses c; operated c; if s.any_called then made_by_any c)
   | Int | Float | Bool | Str | Bytes | Barr | None_ | Range | Exc _ | Not_impl -> ()
+
+(* What is done to a container may put anything into it *)
+and opened_items = function
+  | Lst g | St g -> add ~quiet:true (Elem g) Top
+  | Dct g -> add ~quiet:true (Dkey g) Top; add ~quiet:true (Elem g) Top
+  | Tup (g, n) -> for i = 0 to n - 1 do add ~quiet:true (Item (g, i)) Top done
+  | _ -> ()
+
+(* The container goes to code that is not followed, and what it holds with it: what it holds now, in whichever copy, and what comes
+   into it later (add). An item that may be anything already is one more thing of the kind that goes there *)
+and items_leave g =
+  let s = s () in
+  let o = whole_site g in
+  if not (Hashtbl.mem s.leaky (Sites o)) then begin
+    Hashtbl.replace s.leaky (Sites o) ();
+    let all = o :: Hashtbl.find_all s.site_insts o in
+    let held k = match Hashtbl.find_opt s.places k with
+      | Some p -> if p.v = Top then given_any () else leave p.v
+      | None -> () in
+    List.iter (fun g ->
+        held (Elem g); held (Dkey g);
+        let rec from i = if Hashtbl.mem s.places (Item (g, i)) then (held (Item (g, i)); from (i + 1)) in
+        from 0) all
+  end
 
 (* A function that anything may call: its parameters hold anything ([self]: the first too) *)
 and open_fn ~self id =
@@ -891,7 +919,7 @@ and store v n x =
       List.iter (fun m -> if (fn_of m).kind = Setter then open_fn ~self:true m) (Hashtbl.find_all s.methods_named n)
     end;
     (* (the object may be a library's, whose own code reads it: a defaultdict calls its default_factory) *)
-    add (Wild n) x; leave x
+    add (Wild n) x; goes ~star:false [ x ]
   end
   else List.iter (function
       | Obj (c, o) ->
@@ -915,7 +943,7 @@ and call_fn id (pos : v list) (kw : (string * v) list) ~star =
   | _ ->
   let a = args_of f in
   let ps = params a in
-  if f.ext then (if List.mem Top pos || List.exists (fun (_, x) -> x = Top) kw then given_any (); List.iter leave pos; List.iter (fun (_, x) -> leave x) kw);
+  if f.ext then goes ~star (pos @ List.map snd kw);
   let default (p : A.arg) = match List.assoc_opt p.name kw with
     | Some x -> give id p.name x
     | None -> give id p.name (get (Default (f.orig, p.name))) in
@@ -933,14 +961,19 @@ and call_fn id (pos : v list) (kw : (string * v) list) ~star =
   reach id;
   ret id
 
+(* What is given to code that is not followed; of a spread argument it is not known what it is *)
+and goes ~star vs =
+  if star || List.mem Top vs then given_any ();
+  List.iter leave vs
+
 and call_value ?at v pos kw ~star =
   (* (the context of what the call makes, for the class [c], or for a function: -1) *)
   let made_at c = match at with Some g -> context c g | None -> 0 in
   if v = Top then begin
     let s = s () in
-    if List.mem Top pos || List.exists (fun (_, x) -> x = Top) kw then given_any ();
+    goes ~star (pos @ List.map snd kw);
     if not s.any_called then (s.any_called <- true; Hashtbl.iter (fun c () -> made_by_any c) (Hashtbl.copy s.left); Hashtbl.iter (fun c () -> made_by_any c) (Hashtbl.copy s.mixed));
-    List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top
+    Top
   end
   else joins (List.map (function
       | Fn f -> call_fn (if (fn_of f).fsplit then inst_at f (made_at (-1)) else f) pos kw ~star
@@ -948,7 +981,7 @@ and call_value ?at v pos kw ~star =
       | Bound_cls (c, f) -> call_fn (if (fn_of f).fsplit then inst_at f (made_at (-1)) else f) (one (Cls c) :: pos) kw ~star
       | Cls c ->
         let k = cls_of c in
-        if k.opaque then (List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top)
+        if k.opaque then (goes ~star (pos @ List.map snd kw); Top)
         else begin
           made c;
           let st = s () in
@@ -1003,7 +1036,6 @@ and method_call ctx (e : A.expr) a n (pos : v list) kw =
   | Str, _ -> (match Hashtbl.find_opt str_methods n with Some r -> r | None -> List.iter leave pos; Top)
   | Iter g, "__next__" -> get (Elem g)
   | Iter g, "send" -> List.iter leave pos; get (Elem g)
-  | Iter _, "close" -> one None_
   | Barr, ("append" | "extend" | "insert" | "clear" | "reverse" | "remove") -> one None_
   | Barr, "pop" -> one Int
   | Barr, "copy" -> one Barr
@@ -1442,7 +1474,7 @@ and call ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keyword lis
     let own = Option.get cur.cls in
     let pos = pos () and kw = kw () in
     (match get (Var (ctx.f, self_name cur)) with
-     | Top -> List.iter leave pos; Top
+     | Top -> goes ~star (pos @ List.map snd kw); Top
      | Of s -> joins (List.map (fun a ->
          let c = match a with Obj (c, x) -> Some (c, x) | Cls c -> Some (c, 0) | _ -> None in
          match c with
@@ -1470,7 +1502,7 @@ and call ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keyword lis
     receives u o.loc ov;
     let pos = pos () and kw = kw () in
     (match ov with
-     | Top -> wild_read n; List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top
+     | Top -> goes ~star (pos @ List.map snd kw); wild_read n; Top
      | Of s -> joins (List.map (fun a -> match a with
          | Obj _ | Cls _ -> call_value ~at:(site ~here:false u e.loc 7) (attribute (one a) n) pos kw ~star
          | Lst _ | Dct _ | St _ | Tup _ | Str | Iter _ | Bytes | Barr | Int | Float -> method_call ctx e a (if star then "" else n) pos kw
@@ -1488,7 +1520,7 @@ and assign ctx (t : A.expr) v =
     let iv = (match i.desc with A.Slice _ -> ignore (eval ctx i); none | _ -> eval ctx i) in
     let sliced = (match i.desc with A.Slice _ -> true | _ -> false) in
     (match eval ctx o with
-     | Top -> leave v; leave iv
+     | Top -> goes ~star:false [ v; iv ]
      | Of s -> S.iter (function
          | Lst g -> add (Elem g) (if sliced then items v else v); if iv = Top && get slices = Top then add (Elem g) (items v)
          | Dct g -> add (Dkey g) iv; add (Elem g) v
@@ -1902,6 +1934,8 @@ let gives_namespace (u : unit_in) =
         if List.length args < 2 && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args)
            && List.for_all (fun (k : A.keyword) -> k.arg = Some "args") kws then Hashtbl.replace calls loc ()
       | A.Attribute (_, "__call__") -> found := true
+      (* (by its name as a str: getattr(p, "parse_args")) *)
+      | A.Constant (A.Str n) when parses n || n = "add_argument" || n = "__call__" -> found := true
       | _ -> ()) u.ast.body;
   exprs_in (fun e -> match e.desc with
       | A.Attribute (_, n) when (parses n || n = "add_argument") && not (Hashtbl.mem calls e.loc) -> found := true

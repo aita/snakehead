@@ -72,7 +72,7 @@ Where the solver stops following, it must take everything as possible:
 | a value that goes into a place that holds anything, into a call that is not followed, or out of a function that is called so | it has **left** |
 | a function that has left | any call may reach it: its parameters hold anything, its result leaves |
 | a class that has left, or an object of it and the program calls what may be anything | its `__init__` may be called with anything |
-| a container that has left | its items hold anything |
+| a container that has left | its items hold anything, and what it holds, now or later, has left with it. One that is only in a place that holds anything, among the program's own code: its items hold anything |
 | `x.name`, `x.name(...)`, `x.name = v` of an `x` that may be anything | every field and class attribute of that name leaves, every method of that name may be called with anything, `v` is in every field of the name |
 | the methods that the runtime calls of itself (`__eq__`, `__getitem__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
 | an operator's own method (`__add__`, `__radd__`, `__iadd__` ...) | it gets what the operand is, at each operator that meets an object of its class. Where an operand may be anything, every method of the operator's name may be called with anything; so may those of an object that has left |
@@ -87,7 +87,7 @@ Where the solver stops following, it must take everything as possible:
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
 | the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
-| `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, or calls an action itself |
+| `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
 
 An Enum's members are objects of its class; what `Enum` itself gives them (`name`, `value`) is anything. An
 operation on None that CPython refuses (`None.x`, `None[i]`, `None + 1`) gives nothing: the other members of the set

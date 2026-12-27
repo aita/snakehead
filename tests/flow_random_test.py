@@ -26,6 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 HEAD = '''# snakehead: dynamic
 import copy
+import functools
+import itertools
+import operator
 from enum import Enum, IntEnum, StrEnum
 
 
@@ -290,7 +293,7 @@ class Maker:
         r = self.r
         n, k = self.number, self.kinds()
         start = lambda a: r.choice([f", {a}", f", start={a}"])
-        match r.randrange(42):
+        match r.randrange(46):
             case 0: return f"sum({self.seq([r.choice(['int', 'bool', 'float', 'ie'])])}{r.choice(['', start(n())])})"
             case 1: return f"next(iter({self.seq(k)}), {self.any()})"
             case 2: return f"next(iter(lambda: {self.any()}, {self.any()}), {self.any()})"
@@ -331,10 +334,19 @@ class Maker:
             case 38: return r.choice(["bytearray(b'ab')[1]", "bytearray(b'ab').decode()", "(bytearray(b'a') + b'b').hex()", "b'a b'.split()[0].decode()", "b'ab'.find(b'b')", "len(bytearray(b'a') * 2)",
                                       "next(iter(bytearray(b'q')))", "bytearray(b'ab').pop()", "(b'a' + bytearray(b'b')).startswith(b'a')", "(5).bit_length()", "(2.0).is_integer()"])
             case 39: return f"{r.choice(['Seq', 'Old'])}({self.seq(k, 1)})[{r.choice(['0', '-1'])}]"
-            case _: return f"type({self.any()}).__name__"
+            case 40: return f"type({self.any()}).__name__"
+            case 41 | 42: return f"functools.reduce(operator.{r.choice(['add', 'add', 'mul'])}, {self.held()})"
+            case 43: return f"list(itertools.accumulate({self.held()}, operator.{r.choice(['add', 'mul'])}))[-1]"
+            case _: return f"list(itertools.starmap(operator.{r.choice(['add', 'mul'])}, [({self.vec()}, {self.any()})]))[0]"
 
     def vec(self) -> str:
         return f"{self.r.choice(['Vec', 'Vec', 'Acc'])}({self.of(self.r.choice(['int', 'bool']))})"
+
+    def held(self) -> str:
+        """Objects with operators beside other values, in a container on its way to a library."""
+        r = self.r
+        xs = ", ".join([self.vec(), *[r.choice([self.any(), self.vec()]) for _ in range(r.randint(1, 2))]])
+        return r.choice([f"[{xs}]", f"({xs},)", f"Box([{xs}]).v", f"{{'k': [{xs}]}}['k']", f"gen({xs})", f"[q for q in [{xs}]]"])
 
     def many(self, k: list[str]) -> str:
         """An item of what a generator or an object of the program's gives."""
@@ -353,7 +365,7 @@ class Maker:
         def shows(x: str, pad: str = "    ") -> list[str]:
             return [f"{pad}show(take{i}_{k}({x}))" for k in takes]
         out += [f"def case{i}():"]
-        kind = r.randrange(13)
+        kind = r.randrange(15)
         if kind == 0:   # a := in the test that narrows
             a, b, c = self.of("n"), self.of("n"), r.choice(["is None", "is not None"])
             out += [f"    x = {r.choice([a, b, 'None'])}",
@@ -378,6 +390,17 @@ class Maker:
         elif kind == 11:   # an operator's own method with =
             out += [f"    x = {self.vec()}", f"    b = Box({r.choice([self.vec(), '[1]', self.of('int')])})", f"    x += {self.any()}", f"    b.v += {self.vec()}" if r.random() < 0.7 else "    pass",
                     "    show(x)", "    show(b.v)", *shows("Box(x).v")]
+        elif kind >= 13:   # a class of its own, whose operator meets one kind of operand here and others in a library
+            op, name = r.choice([("+", "add"), ("-", "sub"), ("*", "mul")])
+            side, seen = r.choice(["", "", "r"]), r.choice(["int", "float", "str"])
+            out[-1:-1] = [f"class Own{i}:", "    def __init__(self, x):", "        self.x = x", "", f"    def __{side}{name}__(self, o):",
+                          f"        return Own{i}({r.choice(['o', '[self.x, o]', '(o,)', 'o if self.x else self.x'])})", "", ""]
+            mine, other = f"Own{i}(1)", self.any()
+            xs = f"{other}, {mine}" if side else f"{mine}, {other}"
+            held = r.choice([f"[{xs}]", f"({xs})", f"Box([{xs}]).v", f"{{'k': [{xs}]}}['k']", f"[q for q in [{xs}]]", f"gen({xs})", f"Items([{xs}])"])
+            call = r.choice([f"functools.reduce(operator.{name}, {held})", f"list(itertools.accumulate({held}, operator.{name}))[-1]",
+                             f"list(itertools.starmap(operator.{name}, [({xs})]))[0]", f"operator.{name}({xs})"])
+            out += [f"    show(({self.of(seen)} {op} {mine}).x)" if side else f"    show(({mine} {op} {self.of(seen)}).x)", f"    x = {call}", "    show(x.x)"]
         elif kind == 12:   # a loop over what gives items, and a generator that is sent a value
             out += [f"    for q in {r.choice(['Items', 'Walk', 'Old', 'gen'])}({self.seq(self.kinds(), 1)}):", *shows("Box(q).v", "        "),
                     f"    g = both({self.seq(self.kinds())}, {self.any()})", "    for q in g:", *shows("Box(q).v", "        "),
@@ -387,7 +410,32 @@ class Maker:
         out += [f"    show(take{i}_{k}({v}))" for k, v in takes.items()] + ["", "", f"print('case {i}')", "try:", f"    case{i}()", "except Exception as e:", "    print('raised', type(e).__name__)", ""]
         return "\n".join(out)
 
+    def small(self) -> str:
+        """A class, its operator in the program, and the same operator in a library: alone, as in a larger program anything that is
+        given away anywhere opens the class."""
+        r = self.r
+        op, name = r.choice([("+", "add"), ("-", "sub"), ("*", "mul")])
+        side = r.choice(["", "", "r"])
+        kinds = {"int": ["3", "0"], "float": ["2.5"], "str": ["'ab'"], "none": ["None"]}
+        seen, other = (r.choice(kinds[k]) for k in r.sample(list(kinds), 2))
+        gives = r.choice(["o", "[self.x, o]", "(o,)", "o if self.x else self.x"])
+        out = ["# snakehead: dynamic", "import functools", "import itertools", "import operator", "", "", "class Own:", "    def __init__(self, x):", "        self.x = x", "",
+               "    def __repr__(self):", "        return 'Own'", "",
+               f"    def __{side}{name}__(self, o):", f"        return Own({gives})", "", "", "class Box:", "    def __init__(self, xs):", "        self.xs = xs", "", "",
+               "def gen(a, b):", "    yield a", "    yield b", "", ""]
+        xs = f"{other}, Own(1)" if side else f"Own(1), {other}"
+        held = r.choice([f"[{xs}]", f"({xs})", f"Box([{xs}]).xs", f"{{'k': [{xs}]}}['k']", f"[q for q in [{xs}]]", f"gen({xs})", f"iter([{xs}])", f"[[{xs}]][0]"])
+        call = r.choice([f"functools.reduce(operator.{name}, {held})", f"list(itertools.accumulate({held}, operator.{name}))[-1]",
+                         f"list(itertools.starmap(operator.{name}, [({xs})]))[0]", f"operator.{name}({xs})", f"[operator.{name}][0]({xs})"])
+        if ("reduce" in call or "accumulate" in call) and r.random() < 0.3:
+            out += [f"kept = {held}", *(["kept.append(4)"] if held.startswith("[Own") else [])]
+            call = call.replace(held, "kept", 1)
+        return "\n".join([*out, f"print(repr(({seen} {op} Own(1)).x))" if side else f"print(repr((Own(1) {op} {seen}).x))", "try:", f"    print(repr({call}.x))",
+                          "except TypeError as e:", "    print('TypeError')", ""])
+
     def program(self, cases: int) -> str:
+        if cases == 0:
+            return self.small()
         return HEAD + "\n\n" + "\n\n".join(self.case(i) for i in range(cases))
 
 
@@ -444,6 +492,9 @@ def main() -> int:
     env = {**os.environ, **({"SNAKEHEAD_FLOW_FIRST": "0", "SNAKEHEAD_FLOW_CONVERT": "0"} if a.off else {})}
     with ThreadPoolExecutor(a.j) as pool:
         wrong = [w for w in pool.map(lambda s: one(a, s, env), range(a.seed, a.seed + a.count)) if w]
+        if a.cases:   # (and as many small ones, --cases 0)
+            alone = argparse.Namespace(**{**vars(a), "cases": 0})
+            wrong += ["small " + w for w in pool.map(lambda s: one(alone, s, env), range(a.seed, a.seed + 4 * a.count)) if w]
     for w in wrong:
         print("FAIL", w)
     print(f"{a.count} programs of {a.cases} cases from seed {a.seed}: {len(wrong)} fail")
