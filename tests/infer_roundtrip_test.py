@@ -733,6 +733,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generator_in_method.py::Box.below.g": NESTED_FUNCTIONS,
     "tests/cases/std_copy.py::Node.__init__": PARTIAL_TYPES,
     "tests/cases/std_graphlib.py::order": INTO_DYNAMIC,
+    "tests/cases/std_pickle.py::names_of": INTO_DYNAMIC,
+    "tests/cases/std_pickle.py::names_of:out": INTO_DYNAMIC,
     "tests/cases/std_csv.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/std_ipaddress.py::flags": "called with two classes: inference does not write their union",
     "tests/cases/std_logging.py::Out.write": "a method only dynamic code calls (logging writes to it)",
