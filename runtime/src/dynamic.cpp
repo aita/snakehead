@@ -1998,7 +1998,11 @@ struct ClassMember {
     const Method* method = nullptr;
     const Field* attr = nullptr;
 };
-ClassMember find_member(const Descriptor* type, std::string_view name)
+// Whether a class attribute has not been given its value yet (Dynamic.class_attrs): the class above is asked
+bool not_given(const Field& attr) { return attr.global != nullptr && snakehead::load_global(*attr.global).type() == &unbound_desc; }
+
+// (passed: whether one was passed over, so that the answer may be another later)
+ClassMember find_member(const Descriptor* type, std::string_view name, bool* passed = nullptr)
 {
     for (const Descriptor* d = type; d != nullptr; d = d->base) {
         const ClassTable* t = table_of(d);
@@ -2008,8 +2012,12 @@ ClassMember find_member(const Descriptor* type, std::string_view name)
             if (name == t->methods[i].name)
                 return {t, &t->methods[i], nullptr};
         for (std::uint16_t i = 0; i < t->nattrs; i++)
-            if (name == t->attrs[i].name)
-                return {t, nullptr, &t->attrs[i]};
+            if (name == t->attrs[i].name) {
+                if (!not_given(t->attrs[i]))
+                    return {t, nullptr, &t->attrs[i]};
+                if (passed != nullptr)
+                    *passed = true;
+            }
     }
     return {};
 }
@@ -2406,7 +2414,13 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
             a->writes = type;
         return a;
     }
-    const ClassMember m = find_member(type, name);
+    bool passed = false;
+    const ClassMember m = find_member(type, name, &passed);
+    if (passed) {
+        a->extras = -1;
+        a->what = Answer::Asked;
+        return a;
+    }
     if (m.method != nullptr) {
         a->what = Answer::IsMethod;
         a->method = m.method;
@@ -2693,7 +2707,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         for (; d != nullptr; d = d->base)
             if (const ClassTable* t = table_of(d))
                 for (std::uint16_t i = 0; i < t->nattrs; i++)
-                    if (name == t->attrs[i].name && t->attrs[i].set != &property_set) {
+                    if (name == t->attrs[i].name && t->attrs[i].set != &property_set && !not_given(t->attrs[i])) {
                         out = t->attrs[i].get(nullptr);
                         return true;
                     }
@@ -2826,6 +2840,15 @@ list<Any> values_of(const Any& v, const char* no_items = nullptr);
 // put: of an object being made, as object.__setattr__ (a frozen one's too); true too where it raised
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
 {
+    if (v.kind() == Kind::Type) {   // C.n = x: C's own variable
+        if (const ClassTable* t = table_of(v.type_value()))
+            for (std::uint16_t i = 0; i < t->nattrs; i++)
+                if (name == t->attrs[i].name && t->attrs[i].global != nullptr) {
+                    snakehead::store_global(const_cast<Any&>(*t->attrs[i].global), snakehead::stored_global(x));
+                    return true;
+                }
+        return type_error("setting '" + std::string(name) + "' of the class '" + type_attr_qualname(v.type_value()).text() + "' this way is not supported in dynamic code yet"), true;
+    }
     if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr
         && find_member(v, name).table == nullptr) {
         const Any items = name == "args" ? list_any(values_of(x)) : Any();
