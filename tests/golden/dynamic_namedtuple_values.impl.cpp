@@ -205,9 +205,7 @@ Any lambda_closure_7::operator()()
 
     // L71: isinstance(mk(1), tuple)
     Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {tmp_1, py::box(str("tuple"))}));  SNK_DROP(tmp_1); SNK_CHECK_GC(71);
+    bool tmp_2 = py::dyn::is_tuple_value(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(71);
     return py::box(tmp_2);
 }
 

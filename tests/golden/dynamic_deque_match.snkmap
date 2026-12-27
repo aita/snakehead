@@ -352,14 +352,14 @@ file dynamic_deque_match.cppm dynamic_deque_match.py
 file dynamic_deque_match.impl.cpp dynamic_deque_match.py
 29 4 def m(x):
 36 6 case []: return "empty"
-59 7 case [a, b]: return a, b
-83 8 case [1, *r, 9]: return "r", r
-125 9 case {"k": v}: return v
-144 10 case [a, *_]: return "a", a
-166 11 case _: return "no"
-172 5 match x:
-f 30 173 4 m
-176 3 from collections import deque
-189 12 for x in [deque(), deque([1, 2]), deque([1, 5, 6, 9]), range(4), range(2), (1, 2, 9), [3, 4, 5], "ab", b"ab", {1, 2}, {"k": 3}, deque("xyz"), None, 5]: print(m(x))
-f 177 233 1 <module>
-237 3 from collections import deque
+57 7 case [a, b]: return a, b
+79 8 case [1, *r, 9]: return "r", r
+119 9 case {"k": v}: return v
+138 10 case [a, *_]: return "a", a
+158 11 case _: return "no"
+164 5 match x:
+f 30 165 4 m
+168 3 from collections import deque
+181 12 for x in [deque(), deque([1, 2]), deque([1, 5, 6, 9]), range(4), range(2), (1, 2, 9), [3, 4, 5], "ab", b"ab", {1, 2}, {"k": 3}, deque("xyz"), None, 5]: print(m(x))
+f 169 225 1 <module>
+229 3 from collections import deque

@@ -66,9 +66,7 @@ Any g_closure_0::operator()(Any x)
     // L11: [fmt, _]
     bool or_1 = py::any_is_list(x);  SNK_GC();
     if (!or_1) {
-        bool tmp_1 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {x, py::box(str("tuple"))}));  SNK_CHECK_GC(11);
+        bool tmp_1 = py::dyn::is_tuple_value(x);  SNK_CHECK(11);
         or_1 = tmp_1;
     }
     if (!or_1) {

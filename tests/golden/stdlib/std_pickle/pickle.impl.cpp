@@ -10582,9 +10582,7 @@ Any _held(Any x)
     // L1787: return isinstance(x, (list, tuple, dict, set, frozenset, str, bytes, bytearray))
     bool or_1 = py::any_is_list(x);
     if (!or_1) {
-        bool tmp_1 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {x, py::box(str("tuple"))}));  SNK_CHECK(1787);
+        bool tmp_1 = py::dyn::is_tuple_value(x);  SNK_CHECK(1787);
         or_1 = tmp_1;
     }
     if (!or_1) {

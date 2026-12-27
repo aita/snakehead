@@ -479,9 +479,8 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
     Any made = py::dyn::unbound();
     Any finalize = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, what, number, aggregate, failed, func, step, made,
-                    finalize, (Any) item_1, (Any) values, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) item_2, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_11);
+                    finalize, (Any) item_1, (Any) values, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) item_2, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     failed = py::box(str("user-defined function raised exception"));  SNK_KEEP(failed);
     SNK_TRY {
         // L950: func = self._snk_functions[number]
@@ -491,14 +490,11 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
         Any values;  SNK_KEEP(values);
         if (what < 2) {
             // L952: values: Any = _call_values(self._snk_handle)
-            Any tmp_1 = py::sqlite3::call_values(py::load(this->_snk_handle));
-                    SNK_KEEP(tmp_1); SNK_CHECK(952);
+            Any tmp_1 = py::sqlite3::call_values(py::load(this->_snk_handle));  SNK_CHECK(952);
             values = tmp_1;  SNK_KEEP(values);
             // L953: if not isinstance(values, tuple):
             //           raise ValueError("a text that is no UTF-8")
-            bool tmp_2 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {values, py::box(str("tuple"))}));  SNK_DROP(tmp_1); SNK_CHECK(953);
+            bool tmp_2 = py::dyn::is_tuple_value(values);  SNK_CHECK(953);
             if (!tmp_2) {
                 // L954: raise ValueError("a text that is no UTF-8")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("a text that is no UTF-8"))),
@@ -1338,9 +1334,7 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
     }
     // L611: if not isinstance(parameters, (tuple, list)):
     //           raise ProgrammingError("parameters are of unsupported type")
-    bool tmp_11 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {parameters, py::box(str("tuple"))}));  SNK_CHECK(611);
+    bool tmp_11 = py::dyn::is_tuple_value(parameters);  SNK_CHECK(611);
     if (!(tmp_11 || py::any_is_list(parameters))) {
         // L612: raise ProgrammingError("parameters are of unsupported type")
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(),

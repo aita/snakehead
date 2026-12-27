@@ -104,9 +104,7 @@ void DictReader::init_(Any f, Any fieldnames, Any restkey, Any restval,
     if (!fieldnames.is_none()) {
         bool or_1 = py::any_is_list(fieldnames);
         if (!or_1) {
-            bool tmp_1 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {fieldnames, py::box(str("tuple"))}));  SNK_CHECK(42);
+            bool tmp_1 = py::dyn::is_tuple_value(fieldnames);  SNK_CHECK(42);
             or_1 = tmp_1;
         }
         if (!or_1) {
@@ -270,9 +268,7 @@ void DictWriter::init_(Any f, Any fieldnames, Any restval, Any extrasaction,
     if (!fieldnames.is_none()) {
         bool or_1 = py::any_is_list(fieldnames);
         if (!or_1) {
-            bool tmp_1 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {fieldnames, py::box(str("tuple"))}));  SNK_CHECK(97);
+            bool tmp_1 = py::dyn::is_tuple_value(fieldnames);  SNK_CHECK(97);
             or_1 = tmp_1;
         }
         if (!or_1) {

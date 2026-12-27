@@ -26,10 +26,10 @@ using py::Any, py::Int;
 // L9: def abs_(x, /):
 SNK_SMALL Any abs_(Any x)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
+    SNK_LIB_FRAME(Any);
 
     // L10: return abs(x)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {x});  SNK_CHECK(10);
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(10);
     return tmp_1;
 }
 

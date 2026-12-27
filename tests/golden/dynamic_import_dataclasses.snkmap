@@ -296,260 +296,260 @@ g 30
 2265 462 return self._value_.zfill(*args, **kwds)
 2275 65 def own(x):
 2281 67 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
-2332 70 def plain(v):
-2338 72 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-2350 75 def number(v) -> bool:
-2352 76 return isinstance(v, (int, float))
-g 2407
-2408 76 return isinstance(v, (int, float))
-g 2410
-2411 76 return isinstance(v, (int, float))
-g 2413
-2414 76 return isinstance(v, (int, float))
-g 2416
-2417 76 return isinstance(v, (int, float))
-g 2419
-2420 76 return isinstance(v, (int, float))
-g 2422
-2423 76 return isinstance(v, (int, float))
-g 2425
-2426 76 return isinstance(v, (int, float))
-g 2428
-2429 76 return isinstance(v, (int, float))
-g 2485
-2486 76 return isinstance(v, (int, float))
-g 2488
-2489 76 return isinstance(v, (int, float))
-g 2492
-2493 76 return isinstance(v, (int, float))
-g 2495
-2496 76 return isinstance(v, (int, float))
-g 2498
-2499 76 return isinstance(v, (int, float))
-g 2501
-2502 76 return isinstance(v, (int, float))
-g 2504
-2505 76 return isinstance(v, (int, float))
-g 2507
-2508 76 return isinstance(v, (int, float))
-g 2510
-2511 76 return isinstance(v, (int, float))
-g 2513
-2514 76 return isinstance(v, (int, float))
-g 2516
-2517 76 return isinstance(v, (int, float))
-g 2519
-2520 76 return isinstance(v, (int, float))
-g 2522
-2523 76 return isinstance(v, (int, float))
-g 2525
-2526 76 return isinstance(v, (int, float))
-g 2528
-2529 76 return isinstance(v, (int, float))
-g 2533
-2534 76 return isinstance(v, (int, float))
-g 2536
-2537 76 return isinstance(v, (int, float))
-g 2539
-2540 76 return isinstance(v, (int, float))
-g 2542
-2543 76 return isinstance(v, (int, float))
-g 2545
-2546 76 return isinstance(v, (int, float))
-g 2548
-2549 76 return isinstance(v, (int, float))
-g 2551
-2552 76 return isinstance(v, (int, float))
-g 2554
-2555 76 return isinstance(v, (int, float))
-g 2557
-2558 76 return isinstance(v, (int, float))
-g 2560
-2561 76 return isinstance(v, (int, float))
-g 2563
-2564 76 return isinstance(v, (int, float))
-g 2566
-2567 76 return isinstance(v, (int, float))
-g 2569
-2570 76 return isinstance(v, (int, float))
-g 2572
-2573 76 return isinstance(v, (int, float))
-g 2575
-2576 76 return isinstance(v, (int, float))
-g 2578
-2579 76 return isinstance(v, (int, float))
-g 2581
-2582 76 return isinstance(v, (int, float))
-g 2584
-2585 76 return isinstance(v, (int, float))
-g 2587
-2588 76 return isinstance(v, (int, float))
-g 2590
-2591 76 return isinstance(v, (int, float))
-g 2593
-2594 76 return isinstance(v, (int, float))
-g 2596
-2597 76 return isinstance(v, (int, float))
-g 2599
-2600 76 return isinstance(v, (int, float))
-g 2602
-2603 76 return isinstance(v, (int, float))
-g 2605
-2606 76 return isinstance(v, (int, float))
-g 2608
-2609 76 return isinstance(v, (int, float))
-g 2611
-2612 76 return isinstance(v, (int, float))
-g 2614
-2615 76 return isinstance(v, (int, float))
-g 2617
-2618 76 return isinstance(v, (int, float))
-g 2620
-2621 76 return isinstance(v, (int, float))
-g 2623
-2624 76 return isinstance(v, (int, float))
-g 2626
-2627 76 return isinstance(v, (int, float))
-g 2629
-2630 76 return isinstance(v, (int, float))
-g 2632
-2633 76 return isinstance(v, (int, float))
-g 2635
-2636 76 return isinstance(v, (int, float))
-g 2638
-2639 76 return isinstance(v, (int, float))
-g 2641
-2642 76 return isinstance(v, (int, float))
-g 2644
-2645 76 return isinstance(v, (int, float))
-g 2776
-2777 76 return isinstance(v, (int, float))
-g 2779
-2780 76 return isinstance(v, (int, float))
-g 2783
-2784 76 return isinstance(v, (int, float))
-g 2786
-2787 76 return isinstance(v, (int, float))
-g 2789
-2790 76 return isinstance(v, (int, float))
-g 2792
-2793 76 return isinstance(v, (int, float))
-g 2795
-2796 76 return isinstance(v, (int, float))
-g 2798
-2799 76 return isinstance(v, (int, float))
-g 2801
-2802 76 return isinstance(v, (int, float))
-g 2804
-2805 76 return isinstance(v, (int, float))
-g 2807
-2808 76 return isinstance(v, (int, float))
-g 2810
-2811 76 return isinstance(v, (int, float))
-g 2813
-2814 76 return isinstance(v, (int, float))
-g 2816
-2817 76 return isinstance(v, (int, float))
-g 2819
-2820 76 return isinstance(v, (int, float))
-g 2822
-2823 76 return isinstance(v, (int, float))
-g 2825
-2826 76 return isinstance(v, (int, float))
-g 2828
-2829 76 return isinstance(v, (int, float))
-g 2831
-2832 76 return isinstance(v, (int, float))
-g 2835
-2836 76 return isinstance(v, (int, float))
-g 2839
-2840 76 return isinstance(v, (int, float))
-g 2843
-2844 76 return isinstance(v, (int, float))
-g 2847
-2848 76 return isinstance(v, (int, float))
-g 2851
-2852 76 return isinstance(v, (int, float))
-g 2855
-2856 76 return isinstance(v, (int, float))
-g 2859
-2860 76 return isinstance(v, (int, float))
-g 2863
-2864 76 return isinstance(v, (int, float))
-g 2867
-2868 76 return isinstance(v, (int, float))
-g 2871
-2872 76 return isinstance(v, (int, float))
-g 2875
-2876 76 return isinstance(v, (int, float))
-g 2879
-2880 76 return isinstance(v, (int, float))
-g 2883
-2884 76 return isinstance(v, (int, float))
-g 2887
-2888 76 return isinstance(v, (int, float))
-g 2891
-2892 76 return isinstance(v, (int, float))
-g 2895
-2896 76 return isinstance(v, (int, float))
-g 2899
-2900 76 return isinstance(v, (int, float))
-g 2903
-2904 76 return isinstance(v, (int, float))
-g 2907
-2908 76 return isinstance(v, (int, float))
-g 2911
-2912 76 return isinstance(v, (int, float))
-g 2915
-2916 76 return isinstance(v, (int, float))
-g 2919
-2920 76 return isinstance(v, (int, float))
-g 2923
-2924 76 return isinstance(v, (int, float))
-g 2927
-2928 76 return isinstance(v, (int, float))
-g 2931
-2932 76 return isinstance(v, (int, float))
-g 2935
-2936 76 return isinstance(v, (int, float))
-g 2939
-2940 76 return isinstance(v, (int, float))
-g 2943
-2944 76 return isinstance(v, (int, float))
-g 2947
-2948 76 return isinstance(v, (int, float))
-g 2951
-2952 76 return isinstance(v, (int, float))
-g 2955
-2956 76 return isinstance(v, (int, float))
-g 2959
-2960 76 return isinstance(v, (int, float))
-g 2963
-2964 76 return isinstance(v, (int, float))
-g 2967
-2968 76 return isinstance(v, (int, float))
-g 2971
-2972 76 return isinstance(v, (int, float))
-g 2975
-2976 76 return isinstance(v, (int, float))
-g 2979
-2980 76 return isinstance(v, (int, float))
-g 2983
-2984 76 return isinstance(v, (int, float))
-g 2987
-2988 76 return isinstance(v, (int, float))
-g 2991
-2992 76 return isinstance(v, (int, float))
-g 2995
-2996 76 return isinstance(v, (int, float))
-g 2999
-3000 76 return isinstance(v, (int, float))
-g 3003
-3004 76 return isinstance(v, (int, float))
-g 3007
-3008 76 return isinstance(v, (int, float))
-g 3011
-3012 76 return isinstance(v, (int, float))
+2330 70 def plain(v):
+2336 72 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+2348 75 def number(v) -> bool:
+2350 76 return isinstance(v, (int, float))
+g 2405
+2406 76 return isinstance(v, (int, float))
+g 2408
+2409 76 return isinstance(v, (int, float))
+g 2411
+2412 76 return isinstance(v, (int, float))
+g 2414
+2415 76 return isinstance(v, (int, float))
+g 2417
+2418 76 return isinstance(v, (int, float))
+g 2420
+2421 76 return isinstance(v, (int, float))
+g 2423
+2424 76 return isinstance(v, (int, float))
+g 2426
+2427 76 return isinstance(v, (int, float))
+g 2483
+2484 76 return isinstance(v, (int, float))
+g 2486
+2487 76 return isinstance(v, (int, float))
+g 2490
+2491 76 return isinstance(v, (int, float))
+g 2493
+2494 76 return isinstance(v, (int, float))
+g 2496
+2497 76 return isinstance(v, (int, float))
+g 2499
+2500 76 return isinstance(v, (int, float))
+g 2502
+2503 76 return isinstance(v, (int, float))
+g 2505
+2506 76 return isinstance(v, (int, float))
+g 2508
+2509 76 return isinstance(v, (int, float))
+g 2511
+2512 76 return isinstance(v, (int, float))
+g 2514
+2515 76 return isinstance(v, (int, float))
+g 2517
+2518 76 return isinstance(v, (int, float))
+g 2520
+2521 76 return isinstance(v, (int, float))
+g 2523
+2524 76 return isinstance(v, (int, float))
+g 2526
+2527 76 return isinstance(v, (int, float))
+g 2531
+2532 76 return isinstance(v, (int, float))
+g 2534
+2535 76 return isinstance(v, (int, float))
+g 2537
+2538 76 return isinstance(v, (int, float))
+g 2540
+2541 76 return isinstance(v, (int, float))
+g 2543
+2544 76 return isinstance(v, (int, float))
+g 2546
+2547 76 return isinstance(v, (int, float))
+g 2549
+2550 76 return isinstance(v, (int, float))
+g 2552
+2553 76 return isinstance(v, (int, float))
+g 2555
+2556 76 return isinstance(v, (int, float))
+g 2558
+2559 76 return isinstance(v, (int, float))
+g 2561
+2562 76 return isinstance(v, (int, float))
+g 2564
+2565 76 return isinstance(v, (int, float))
+g 2567
+2568 76 return isinstance(v, (int, float))
+g 2570
+2571 76 return isinstance(v, (int, float))
+g 2573
+2574 76 return isinstance(v, (int, float))
+g 2576
+2577 76 return isinstance(v, (int, float))
+g 2579
+2580 76 return isinstance(v, (int, float))
+g 2582
+2583 76 return isinstance(v, (int, float))
+g 2585
+2586 76 return isinstance(v, (int, float))
+g 2588
+2589 76 return isinstance(v, (int, float))
+g 2591
+2592 76 return isinstance(v, (int, float))
+g 2594
+2595 76 return isinstance(v, (int, float))
+g 2597
+2598 76 return isinstance(v, (int, float))
+g 2600
+2601 76 return isinstance(v, (int, float))
+g 2603
+2604 76 return isinstance(v, (int, float))
+g 2606
+2607 76 return isinstance(v, (int, float))
+g 2609
+2610 76 return isinstance(v, (int, float))
+g 2612
+2613 76 return isinstance(v, (int, float))
+g 2615
+2616 76 return isinstance(v, (int, float))
+g 2618
+2619 76 return isinstance(v, (int, float))
+g 2621
+2622 76 return isinstance(v, (int, float))
+g 2624
+2625 76 return isinstance(v, (int, float))
+g 2627
+2628 76 return isinstance(v, (int, float))
+g 2630
+2631 76 return isinstance(v, (int, float))
+g 2633
+2634 76 return isinstance(v, (int, float))
+g 2636
+2637 76 return isinstance(v, (int, float))
+g 2639
+2640 76 return isinstance(v, (int, float))
+g 2642
+2643 76 return isinstance(v, (int, float))
+g 2774
+2775 76 return isinstance(v, (int, float))
+g 2777
+2778 76 return isinstance(v, (int, float))
+g 2781
+2782 76 return isinstance(v, (int, float))
+g 2784
+2785 76 return isinstance(v, (int, float))
+g 2787
+2788 76 return isinstance(v, (int, float))
+g 2790
+2791 76 return isinstance(v, (int, float))
+g 2793
+2794 76 return isinstance(v, (int, float))
+g 2796
+2797 76 return isinstance(v, (int, float))
+g 2799
+2800 76 return isinstance(v, (int, float))
+g 2802
+2803 76 return isinstance(v, (int, float))
+g 2805
+2806 76 return isinstance(v, (int, float))
+g 2808
+2809 76 return isinstance(v, (int, float))
+g 2811
+2812 76 return isinstance(v, (int, float))
+g 2814
+2815 76 return isinstance(v, (int, float))
+g 2817
+2818 76 return isinstance(v, (int, float))
+g 2820
+2821 76 return isinstance(v, (int, float))
+g 2823
+2824 76 return isinstance(v, (int, float))
+g 2826
+2827 76 return isinstance(v, (int, float))
+g 2829
+2830 76 return isinstance(v, (int, float))
+g 2833
+2834 76 return isinstance(v, (int, float))
+g 2837
+2838 76 return isinstance(v, (int, float))
+g 2841
+2842 76 return isinstance(v, (int, float))
+g 2845
+2846 76 return isinstance(v, (int, float))
+g 2849
+2850 76 return isinstance(v, (int, float))
+g 2853
+2854 76 return isinstance(v, (int, float))
+g 2857
+2858 76 return isinstance(v, (int, float))
+g 2861
+2862 76 return isinstance(v, (int, float))
+g 2865
+2866 76 return isinstance(v, (int, float))
+g 2869
+2870 76 return isinstance(v, (int, float))
+g 2873
+2874 76 return isinstance(v, (int, float))
+g 2877
+2878 76 return isinstance(v, (int, float))
+g 2881
+2882 76 return isinstance(v, (int, float))
+g 2885
+2886 76 return isinstance(v, (int, float))
+g 2889
+2890 76 return isinstance(v, (int, float))
+g 2893
+2894 76 return isinstance(v, (int, float))
+g 2897
+2898 76 return isinstance(v, (int, float))
+g 2901
+2902 76 return isinstance(v, (int, float))
+g 2905
+2906 76 return isinstance(v, (int, float))
+g 2909
+2910 76 return isinstance(v, (int, float))
+g 2913
+2914 76 return isinstance(v, (int, float))
+g 2917
+2918 76 return isinstance(v, (int, float))
+g 2921
+2922 76 return isinstance(v, (int, float))
+g 2925
+2926 76 return isinstance(v, (int, float))
+g 2929
+2930 76 return isinstance(v, (int, float))
+g 2933
+2934 76 return isinstance(v, (int, float))
+g 2937
+2938 76 return isinstance(v, (int, float))
+g 2941
+2942 76 return isinstance(v, (int, float))
+g 2945
+2946 76 return isinstance(v, (int, float))
+g 2949
+2950 76 return isinstance(v, (int, float))
+g 2953
+2954 76 return isinstance(v, (int, float))
+g 2957
+2958 76 return isinstance(v, (int, float))
+g 2961
+2962 76 return isinstance(v, (int, float))
+g 2965
+2966 76 return isinstance(v, (int, float))
+g 2969
+2970 76 return isinstance(v, (int, float))
+g 2973
+2974 76 return isinstance(v, (int, float))
+g 2977
+2978 76 return isinstance(v, (int, float))
+g 2981
+2982 76 return isinstance(v, (int, float))
+g 2985
+2986 76 return isinstance(v, (int, float))
+g 2989
+2990 76 return isinstance(v, (int, float))
+g 2993
+2994 76 return isinstance(v, (int, float))
+g 2997
+2998 76 return isinstance(v, (int, float))
+g 3001
+3002 76 return isinstance(v, (int, float))
+g 3005
+3006 76 return isinstance(v, (int, float))
+g 3009
+3010 76 return isinstance(v, (int, float))
 file abc.cppm ../../stdlib/abc.py
 43 22 class ABC:
 68 30 def abstractmethod[F](funcobj: F, /) -> F:

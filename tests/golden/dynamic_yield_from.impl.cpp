@@ -493,9 +493,7 @@ bool flat::snk_h_step(Any& out)
         //          yield x
         or_1 = py::any_is_list(x);  SNK_GC();
         if (!or_1) {
-            tmp_1 =
-                    py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {x, py::box(str("tuple"))}));  SNK_GC();
+            tmp_1 = py::dyn::is_tuple_value(x);
             if (py::raised()) {
                 py::tb_here(&fn_, 88);  SNK_GC();
                 state = -1;

@@ -269,9 +269,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
             SNK_GC();
     // L61: if isinstance(obj, tuple) and hasattr(obj, "_fields"):
     //          return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
-    bool tmp_8 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {obj, py::box(str("tuple"))}));  SNK_CHECK_GC(61);
+    bool tmp_8 = py::dyn::is_tuple_value(obj);  SNK_CHECK(61);
     if (tmp_8) {
         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hasattr", {obj, py::box(str("_fields"))});
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(61);
@@ -316,9 +314,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
             SNK_GC();
     // L65: if isinstance(obj, tuple):
     //          return tuple([_asdict_inner(v, dict_factory) for v in obj])
-    bool tmp_16 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {obj, py::box(str("tuple"))}));  SNK_CHECK_GC(65);
+    bool tmp_16 = py::dyn::is_tuple_value(obj);  SNK_CHECK(65);
     if (tmp_16) {
         // L66: return tuple([_asdict_inner(v, dict_factory) for v in obj])
         list<Any> comp_5;  SNK_KEEP(comp_5);
@@ -558,9 +554,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
             SNK_GC();
     // L100: if isinstance(obj, tuple) and hasattr(obj, "_fields"):
     //           return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
-    bool tmp_4 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {obj, py::box(str("tuple"))}));  SNK_CHECK_GC(100);
+    bool tmp_4 = py::dyn::is_tuple_value(obj);  SNK_CHECK(100);
     if (tmp_4) {
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr", {obj, py::box(str("_fields"))});
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(100);
@@ -605,9 +599,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
             SNK_GC();
     // L104: if isinstance(obj, tuple):
     //           return tuple([_astuple_inner(v, tuple_factory) for v in obj])
-    bool tmp_12 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {obj, py::box(str("tuple"))}));  SNK_CHECK_GC(104);
+    bool tmp_12 = py::dyn::is_tuple_value(obj);  SNK_CHECK(104);
     if (tmp_12) {
         // L105: return tuple([_astuple_inner(v, tuple_factory) for v in obj])
         list<Any> comp_4;  SNK_KEEP(comp_4);

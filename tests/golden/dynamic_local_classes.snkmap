@@ -134,39 +134,39 @@ l 922 926
 1006 251 if hasattr(y, '__setstate__'):
 1010 252 y.__setstate__(state)
 1016 254 if isinstance(state, tuple) and len(state) == 2:
-1026 255 state, slotstate = state
-1031 257 slotstate = None
-1033 258 if state is not None:
-1037 259 for key, value in state.items():
-1045 260 __put__(y, key, value)
-1050 261 if slotstate is not None:
-1054 262 for key, value in slotstate.items():
-1063 263 __put__(y, key, value)
-1073 265 if listiter is not None:
-1081 266 if deep:
-1087 267 for item in listiter:
-1090 268 item = _deepcopy(item, memo)
-1091 269 y.append(item)
-1098 271 for item in listiter:
-1101 272 y.append(item)
-1107 273 if dictiter is not None:
-1116 274 if deep:
-1123 275 for key, value in dictiter:
-1129 276 key = _deepcopy(key, memo)
-1130 277 value = _deepcopy(value, memo)
-1131 278 y[key] = value
-1138 280 for key, value in dictiter:
-1144 281 y[key] = value
-1150 282 return y
-1158 285 def replace(obj: Any, /, **changes: Any) -> Any:
-1162 286 """Return a new object replacing specified fields with new values.
-1164 291 func = getattr(obj, '__replace__', None)
-1166 292 if func is None:
-1168 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1174 294 return func(**changes)
-1182 0 
-1186 68 error = Error   # backward compatibility
-1191 0 
+1024 255 state, slotstate = state
+1029 257 slotstate = None
+1031 258 if state is not None:
+1035 259 for key, value in state.items():
+1043 260 __put__(y, key, value)
+1048 261 if slotstate is not None:
+1052 262 for key, value in slotstate.items():
+1061 263 __put__(y, key, value)
+1071 265 if listiter is not None:
+1079 266 if deep:
+1085 267 for item in listiter:
+1088 268 item = _deepcopy(item, memo)
+1089 269 y.append(item)
+1096 271 for item in listiter:
+1099 272 y.append(item)
+1105 273 if dictiter is not None:
+1114 274 if deep:
+1121 275 for key, value in dictiter:
+1127 276 key = _deepcopy(key, memo)
+1128 277 value = _deepcopy(value, memo)
+1129 278 y[key] = value
+1136 280 for key, value in dictiter:
+1142 281 y[key] = value
+1148 282 return y
+1156 285 def replace(obj: Any, /, **changes: Any) -> Any:
+1160 286 """Return a new object replacing specified fields with new values.
+1162 291 func = getattr(obj, '__replace__', None)
+1164 292 if func is None:
+1166 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1172 294 return func(**changes)
+1180 0 
+1184 68 error = Error   # backward compatibility
+1189 0 
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 46 16 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py

@@ -341,7 +341,7 @@ SNK_SMALL Any IntEnum::snk_u_ZuZuabs_Zu()
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L114: return abs(self._value_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {this->_value_});  SNK_CHECK(114);
+    Any tmp_1 = py::dyn::absolute(this->_value_);  SNK_CHECK(114);
     return tmp_1;
 }
 
@@ -2297,9 +2297,7 @@ Any own(Any x)
             or_1 = py::any_is_list(x);
         }
         if (!or_1) {
-            bool tmp_2 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {x, py::box(str("tuple"))}));  SNK_CHECK(67);
+            bool tmp_2 = py::dyn::is_tuple_value(x);  SNK_CHECK(67);
             or_1 = tmp_2;
         }
         if (!or_1) {

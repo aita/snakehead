@@ -421,50 +421,50 @@ l 304 309
 f 296 311 25 m
 314 28 def n(x):
 320 30 case [F, _]: return rd(D, F)
-344 31 case F: return rd(D, F)
-349 29 match x:
-f 315 350 28 n
-353 32 def o():
-365 33 with C() as F: return rd(D, F)
-l 371 376
-l 377 390
-l 370 393
-l 394 398
-f 354 402 32 o
-405 34 def p():
-411 35 if (F := "<b"): return rd(D, F)
-f 406 419 34 p
-422 4 import struct
-438 0 
-440 5 D = b"\x01\x00\xfe\xff"
-443 8 F = "<h"
-445 10 print(g("<i"), g(F))
-449 37 F = "<i"
-453 41 x = rd(D, F)
-458 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
-478 43 for F2 in ("<b", "<i"): print(rd(D, F2))
-491 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
-505 46 F = "<h"
-507 50 print(R("<i").go(), R("<b").go())
-513 54 print(Q().go())
-517 59 print(W(["<b", "<i"]).go())
-f 423 521 1 <module>
-525 4 import struct
-g 597
-598 4 import struct
-g 600
-601 4 import struct
-g 604
-605 4 import struct
-g 637
-638 4 import struct
-g 641
-642 4 import struct
-g 663
-664 4 import struct
-g 666
-667 4 import struct
-g 679
-680 4 import struct
-g 684
-685 4 import struct
+342 31 case F: return rd(D, F)
+347 29 match x:
+f 315 348 28 n
+351 32 def o():
+363 33 with C() as F: return rd(D, F)
+l 369 374
+l 375 388
+l 368 391
+l 392 396
+f 352 400 32 o
+403 34 def p():
+409 35 if (F := "<b"): return rd(D, F)
+f 404 417 34 p
+420 4 import struct
+436 0 
+438 5 D = b"\x01\x00\xfe\xff"
+441 8 F = "<h"
+443 10 print(g("<i"), g(F))
+447 37 F = "<i"
+451 41 x = rd(D, F)
+456 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
+476 43 for F2 in ("<b", "<i"): print(rd(D, F2))
+489 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
+503 46 F = "<h"
+505 50 print(R("<i").go(), R("<b").go())
+511 54 print(Q().go())
+515 59 print(W(["<b", "<i"]).go())
+f 421 519 1 <module>
+523 4 import struct
+g 595
+596 4 import struct
+g 598
+599 4 import struct
+g 602
+603 4 import struct
+g 635
+636 4 import struct
+g 639
+640 4 import struct
+g 661
+662 4 import struct
+g 664
+665 4 import struct
+g 677
+678 4 import struct
+g 682
+683 4 import struct
