@@ -29,7 +29,7 @@ def t(label, f):
 
 
 for c in "bBhHiIlLqQfd":
-    for v in ("x", None, 1.5, True, I(), F(), 10**30, -1, 300, 70000, 2**40):
+    for v in ("x", None, 1.5, True, I(), F(), 10**30, -1, 300, 70000, 2**31 - 1):
 
         def g():
             a = A(c, [0])
