@@ -136,6 +136,7 @@ type state = {
   mutable any_types : bool;   (** the class of what may be anything is asked for *)
   mutable any_given : bool;   (** what may be anything goes to code that is not followed *)
   gone_through : (int, unit) Hashtbl.t;   (** the classes whose objects something goes through by __getitem__, with ints *)
+  mutable all_index : bool;   (** a text that is not known names what to index (`"{0.x[a]}".format(o)`): it may be any object *)
   mutable any_index : bool;   (** what may be anything is indexed, or gone through: it may be an object of a class among [mixed] *)
   mutable any_called : bool;   (** a value that may be anything was called: it may be such a class *)
   deleted : (string, unit) Hashtbl.t;   (** the attributes that a del may take from a class *)
@@ -412,6 +413,19 @@ and any_indexed () =
     Hashtbl.iter (fun c () -> operated ~items_alone:true c) (Hashtbl.copy s.mixed)
   end
 
+(* What [v] may be is indexed by code that is not followed, with anything (`"%(key)s" % v`) *)
+and indexed_by_any v = match v with
+  | Top -> any_indexed ()
+  | Of s -> S.iter (function Obj (c, _) -> operated ~items_alone:true c | _ -> ()) s
+
+(* Any object of the program's may be indexed so, whatever leads to it *)
+and all_indexed () =
+  let s = s () in
+  if not s.all_index then begin
+    s.all_index <- true;
+    for c = 0 to s.ncls - 1 do if s.classes.(c).made then operated ~items_alone:true c done
+  end
+
 (* Something that may lead to anything is given to code that is not followed (goes): the objects that are in a place that holds
    anything have left. Where the program's own comparisons run, whose other operand is
    anything, that may be an object that has not left: then every object counts as one that has *)
@@ -498,7 +512,7 @@ and made ?(again = false) c =
             (* (an operator's own is called where an operator is, with what is there: binop) *)
             if List.mem n (Lazy.force operator_methods) then ()
             (* (an index's is called where an index is: eval, assign; and with ints by what goes through the object: items, walked) *)
-            else if List.mem n item_methods && (fn_of m).kind = Plain && not k.outside then ()
+            else if List.mem n item_methods && (fn_of m).kind = Plain && not k.outside && not (s ()).all_index then ()
             (* (what they give goes to what iterates: items) *)
             else if (n = "__iter__" || n = "__next__") && (fn_of m).kind = Plain && List.length (params (args_of (fn_of m))) = 1 then (give m (self_name (fn_of m)) (one (Obj (c, 0))); reach m)
             else if (special n && n <> "__init__") || List.mem n Unreached.called_by_runtime then begin
@@ -1227,6 +1241,8 @@ and binop (op : A.binop) l r =
       | Some r -> r
       | None -> if (cls_of c).outside then (leave other; Top) else none in
     match r with Top -> leave other; Top | Of s -> Of (S.remove Not_impl s) in
+  (* (a text with `%(key)s` asks the other operand for the key) *)
+  if op = A.Mod && (match l with Top -> true | Of s -> S.exists (function Str | Bytes | Barr -> true | _ -> false) s) then indexed_by_any r;
   match l, r with
   (* (the other may be an object of any class, whose method runs) *)
   | Top, x | x, Top -> asked_by_name name; leave x; Top
@@ -1587,6 +1603,10 @@ and call ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keyword lis
     let ov = ev o in
     receives u o.loc ov;
     let pos = pos () and kw = kw () in
+    (* (what a format's text says is indexed is not known but of a text that is written there and says nothing of it) *)
+    if List.mem n [ "format"; "vformat"; "format_map" ]
+       && (match ov with Top -> true | Of s -> S.mem Str s)
+       && (match o.desc with A.Constant (A.Str t) -> String.contains t '[' | _ -> true) then all_indexed ();
     (match ov with
      | Top -> goes ~star (pos @ List.map snd kw); wild_read n; Top
      | Of s -> joins (List.map (fun a -> match a with
@@ -2129,7 +2149,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
             cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; receivers = Hashtbl.create 256;
-            leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
+            leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; all_index = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
             named = Hashtbl.create 64; methods_named = Hashtbl.create 64; cur = -1; steps = 0 } in
   st := Some s;
   List.iter (fun (u : unit_in) ->

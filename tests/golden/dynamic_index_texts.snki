@@ -1,0 +1,20 @@
+snakehead-interface 1
+module dynamic_index_texts (dynamic_index_texts.py)
+imports string _dyn_string
+class Key: heap
+  def __getitem__(i: Any) -> Any: noalloc; escapes i
+class Counted: heap
+  field asked: int
+  def __init__() -> None: noalloc
+  def __getitem__(i: Any) -> Any: may raise RecursionError; may allocate; escapes i
+class Named(Key): heap
+  def keys() -> list[str]: may raise RecursionError; may allocate
+class Later: heap
+  def __getitem__(i: Any) -> Any: noalloc; escapes i
+class Shown: heap
+  def __getitem__(i: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
+  def __repr__() -> str: noalloc
+def put(text: str, o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes text, o
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 3c6734a6761b0527461e065cde0ec37a
