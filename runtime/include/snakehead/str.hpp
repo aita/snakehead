@@ -1126,8 +1126,8 @@ namespace detail {
 template <class T>
 inline constexpr bool text_comes_back = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
 struct no_guard {
-    explicit no_guard(const void*) {}
-    static constexpr bool running() { return false; }
+    SNAKEHEAD_INLINE explicit no_guard(const void*) {}
+    SNAKEHEAD_INLINE static constexpr bool running() { return false; }
 };
 template <class... Ts>
 using text_guard = std::conditional_t<(text_comes_back<Ts> || ...), repr_guard, no_guard>;
