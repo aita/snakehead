@@ -96,7 +96,7 @@ inline bool snk_h_set_F2{};
 SNK_SMALL Any rd(bytes d, Any fmt);
 
 // L9: def g(F):
-Any g(Any F);
+Any g(str F);
 
 // L11: def h():
 Any h();
@@ -127,7 +127,7 @@ Any k(str F);
 
 // L23: def inner(F="<b"):
 struct inner_closure_2 {
-    Any operator()(Any F = py::box(str("<b")));
+    Any operator()(str F = "<b");
 
     void trace_fields(py::Tracer&) const;
 };

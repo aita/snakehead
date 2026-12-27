@@ -95,15 +95,16 @@ Record* Value::other()
 }
 
 // L35: def show(kept, k):
-void show(Any kept, Any k)
+void show(Any kept, str k)
 {
     SNK_DEF("show", 35, void);
 
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_as_object_1{"as_object"};
     static constinit const py::dyn::Site site_other_1{"other"};
-            SNK_ROOTS((Any) o, (Any) tmp_1, (Record*) tmp_2, (Any) tmp_3, (Record*) tmp_4);
-    Any o = py::dyn::callmethod(site_get_1, kept, {k});  SNK_KEEP(o); SNK_CHECK_GC(36);
+            SNK_ROOTS(kept, k, (Any) o, (Any) tmp_1, (Record*) tmp_2, (Any) tmp_3, (Record*) tmp_4);
+    Any o = py::dyn::callmethod(site_get_1, kept, {py::box(k)});
+            SNK_KEEP(o); SNK_DROP(k, kept); SNK_CHECK_GC(36);
     SNK_TRY {
         // L38: print(o.as_object().names())
         Any tmp_1 = py::dyn::is_a_plainly<Value>(o) ? py::box(py::dyn::as_a<Value>(o)->as_object())
@@ -131,7 +132,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) snk_u_1, (Text*) text_1, (Any) snk_u_2, (Any) snk_u_3, (Any) snk_u,
             (Text*) text_2, (Any) tmp_1, (Record*) record_1, (Any) snk_u_4, (Any) tmp_2,
-            (py::shadow::ErasedWide) held, (str) k_item_1, (str) k_1);
+            (py::shadow::ErasedWide) held, (str) k_item_1);
 
     // L44: found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
 
@@ -159,9 +160,9 @@ void snk_h_top()
             dynamic_methods_give_family::k = k_item_1;  SNK_POLL(45);
             dynamic_methods_give_family::snk_h_set_k = true;
             // L46: show(found, k)
-            str k_1 = dynamic_methods_give_family::k;  SNK_KEEP(k_1);
-            dynamic_methods_give_family::show(dynamic_methods_give_family::found, py::box(k_1));
-                    SNK_DROP(k_1); SNK_CHECK(46);
+            str k_1 = dynamic_methods_give_family::k;
+            dynamic_methods_give_family::show(dynamic_methods_give_family::found, k_1);
+                    SNK_CHECK(46);
         }
     }
 }

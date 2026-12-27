@@ -1485,6 +1485,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | Bytes s -> ([], bytes_literal s, KNone)
   (* (none for an object's pointer; the runtime's own parameters take nullptr) *)
+  (* (a variable that is None and nothing else reads as None itself, which every operation of the runtime takes) *)
+  | Local _ when e.ty = TNone && not (Semantic.Effects.has_checked_read e) -> lexpr_k fx sx { e with e = None_ }
   | None_ -> ([], (match e.ty with TOptional _ when String.ends_with ~suffix:"*" (cty e.ty) -> none_pointer | _ -> C.Id "nullptr"), KNone)
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
@@ -1642,6 +1644,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
   | Widen ({ ty = TLiteral _; _ } as x) -> lexpr_k fx sx x   (* a Literal is held as its type *)
   | Widen x when (match (x.ty, e.ty) with TMaybe _, _ | _, TMaybe _ -> true | _ -> false) -> lexpr_k fx sx x   (* held alike *)
+  (* a variable that is None alone, as an object or None *)
+  | Widen { ty = TNone; e = Local _; _ } -> ([], C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ C.Id "nullptr" ]), KNone)
   | Widen ({ ty = TInt; e = Widen _; _ } as x) -> lexpr_k fx sx x   (* int(x) of an i32: read once *)
   | Widen x -> (
     let pre, c = lexpr fx sx x in

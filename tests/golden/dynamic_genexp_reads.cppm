@@ -29,13 +29,13 @@ export namespace snk::dynamic_genexp_reads {
 struct C;
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-struct _genexpr_112_12_closure_45 {
+struct _genexpr_112_12_closure_44 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_k, Any _gen_self);
     void trace_fields(py::Tracer&) const;
 };
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-struct lambda_closure_46 {
+struct lambda_closure_45 {
     py::Cell<Int>* k;
     Any operator()();
     void trace_fields(py::Tracer& t) const;
@@ -62,7 +62,7 @@ inline Any top{};
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield
 //         list(h) def handler():
-struct _genexpr_148_8_closure_38 {
+struct _genexpr_148_8_closure_37 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -70,7 +70,7 @@ struct _genexpr_148_8_closure_38 {
 
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield
 //         list(h) def handler():
-struct lambda_closure_39 {
+struct lambda_closure_38 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -78,14 +78,14 @@ struct lambda_closure_39 {
 };
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
-struct _genexpr_151_8_closure_40 {
+struct _genexpr_151_8_closure_39 {
     Iterator<Any>* operator()(Any _gen_iter, Any k, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
-struct lambda_closure_41 {
+struct lambda_closure_40 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -144,16 +144,14 @@ struct _genexpr_6_6_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
     Any _gen_iter;
-    fn<Any()> _gen_read_n;
     Any x;
     Iterator<Any>* tmp_1 = nullptr;
-    Any result_1;
     Any tmp_2;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
-    _genexpr_6_6_gen(Any _gen_iter, fn<Any()> _gen_read_n);
+    explicit _genexpr_6_6_gen(Any _gen_iter);
 
     // L6: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
@@ -1051,14 +1049,14 @@ struct _genexpr_163_13_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_genexp_reads {
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
-struct _genexpr_14_8_closure_2 {
+struct _genexpr_14_8_closure_1 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
-struct lambda_closure_3 {
+struct lambda_closure_2 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1069,14 +1067,14 @@ struct lambda_closure_3 {
 void after();
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
-struct _genexpr_22_8_closure_4 {
+struct _genexpr_22_8_closure_3 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
-struct lambda_closure_5 {
+struct lambda_closure_4 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1087,14 +1085,14 @@ struct lambda_closure_5 {
 void step();
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
-struct _genexpr_31_8_closure_6 {
+struct _genexpr_31_8_closure_5 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_a, Any b);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
-struct lambda_closure_7 {
+struct lambda_closure_6 {
     py::Cell<Int>* a;
     Any operator()();
 
@@ -1105,7 +1103,7 @@ struct lambda_closure_7 {
 void parameter(Int a_arg, Int b);
 
 // L39: def bump():
-struct bump_closure_8 {
+struct bump_closure_7 {
     py::Cell<Int>* n;
     Int operator()();
 
@@ -1114,7 +1112,7 @@ struct bump_closure_8 {
 
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100
 //         + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct _genexpr_44_8_closure_9 {
+struct _genexpr_44_8_closure_8 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1122,7 +1120,7 @@ struct _genexpr_44_8_closure_9 {
 
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100
 //         + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct lambda_closure_10 {
+struct lambda_closure_9 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1130,14 +1128,14 @@ struct lambda_closure_10 {
 };
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct _genexpr_46_8_closure_11 {
+struct _genexpr_46_8_closure_10 {
     Iterator<Any>* operator()(Any _gen_iter, Any bump, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
-struct lambda_closure_12 {
+struct lambda_closure_11 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1148,14 +1146,14 @@ struct lambda_closure_12 {
 void by_nonlocal();
 
 // L54: (x + i + k for x in [1, 2])
-struct _genexpr_54_18_closure_13 {
+struct _genexpr_54_18_closure_12 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_i, fn<Any()> _gen_read_k);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L54: (x + i + k for x in [1, 2])
-struct lambda_closure_14 {
+struct lambda_closure_13 {
     py::Cell<Int>* i;
     Any operator()();
 
@@ -1163,7 +1161,7 @@ struct lambda_closure_14 {
 };
 
 // L54: (x + i + k for x in [1, 2])
-struct lambda_closure_15 {
+struct lambda_closure_14 {
     py::Cell<Int>* k;
     Any operator()();
 
@@ -1175,7 +1173,7 @@ void loop();
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
-struct _genexpr_61_8_closure_16 {
+struct _genexpr_61_8_closure_15 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_lo, fn<Any()> _gen_read_m);
 
     void trace_fields(py::Tracer&) const;
@@ -1183,7 +1181,7 @@ struct _genexpr_61_8_closure_16 {
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
-struct lambda_closure_17 {
+struct lambda_closure_16 {
     py::Cell<Int>* lo;
     Any operator()();
 
@@ -1192,7 +1190,7 @@ struct lambda_closure_17 {
 
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
-struct lambda_closure_18 {
+struct lambda_closure_17 {
     py::Cell<Int>* m;
     Any operator()();
 
@@ -1203,14 +1201,14 @@ struct lambda_closure_18 {
 void clauses();
 
 // L70: lambda n:
-struct lambda_closure_19 {
+struct lambda_closure_18 {
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L70: lambda y:
-struct lambda_closure_20 {
+struct lambda_closure_19 {
     fn<Any()> _gen_read_n;
     Any operator()(Any y);
 
@@ -1220,7 +1218,7 @@ struct lambda_closure_20 {
 // L69: ([x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)] for k in [1, 2]) h =
 //         (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
-struct _genexpr_69_8_closure_21 {
+struct _genexpr_69_8_closure_20 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1229,7 +1227,7 @@ struct _genexpr_69_8_closure_21 {
 // L69: ([x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)] for k in [1, 2]) h =
 //         (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
-struct lambda_closure_22 {
+struct lambda_closure_21 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1238,7 +1236,7 @@ struct lambda_closure_22 {
 
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
-struct _genexpr_73_8_closure_23 {
+struct _genexpr_73_8_closure_22 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1246,7 +1244,7 @@ struct _genexpr_73_8_closure_23 {
 
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
-struct lambda_closure_24 {
+struct lambda_closure_23 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1254,14 +1252,14 @@ struct lambda_closure_24 {
 };
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct _genexpr_74_8_closure_25 {
+struct _genexpr_74_8_closure_24 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
-struct lambda_closure_26 {
+struct lambda_closure_25 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1272,14 +1270,14 @@ struct lambda_closure_26 {
 void inside();
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
-struct _genexpr_81_8_closure_27 {
+struct _genexpr_81_8_closure_26 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
-struct lambda_closure_28 {
+struct lambda_closure_27 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1290,14 +1288,14 @@ struct lambda_closure_28 {
 void nested();
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
-struct _genexpr_87_8_closure_29 {
+struct _genexpr_87_8_closure_28 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_late);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
-struct lambda_closure_30 {
+struct lambda_closure_29 {
     py::Cell<Any>* late;
     Any operator()();
 
@@ -1308,14 +1306,14 @@ struct lambda_closure_30 {
 void later();
 
 // L94: (x + a * b for x in [0]) a
-struct _genexpr_94_8_closure_31 {
+struct _genexpr_94_8_closure_30 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_a, fn<Any()> _gen_read_b);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L94: (x + a * b for x in [0]) a
-struct lambda_closure_32 {
+struct lambda_closure_31 {
     py::Cell<Int>* a;
     Any operator()();
 
@@ -1323,7 +1321,7 @@ struct lambda_closure_32 {
 };
 
 // L94: (x + a * b for x in [0]) a
-struct lambda_closure_33 {
+struct lambda_closure_32 {
     py::Cell<Int>* b;
     Any operator()();
 
@@ -1334,7 +1332,7 @@ struct lambda_closure_33 {
 void unpacked();
 
 // L104: (x + i for x in [1, 2])
-struct _genexpr_104_40_closure_34 {
+struct _genexpr_104_40_closure_33 {
     Iterator<Any>* operator()(Any _gen_iter, Any i);
 
     void trace_fields(py::Tracer&) const;
@@ -1345,7 +1343,7 @@ void used_at_once();
 
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def
 //         made(n):
-struct _genexpr_120_8_closure_35 {
+struct _genexpr_120_8_closure_34 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1353,7 +1351,7 @@ struct _genexpr_120_8_closure_35 {
 
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def
 //         made(n):
-struct lambda_closure_36 {
+struct lambda_closure_35 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1366,7 +1364,7 @@ void exhausted();
 // L127: (x + n for x in [1, 2]) after() step() parameter(1, 2) by_nonlocal() loop() clauses()
 //         inside() nested() later() unpacked() used_at_once() print(C(1).go(2)) exhausted()
 //         print(list(made(1)), list(made(2))) def generator(k):
-struct _genexpr_127_11_closure_37 {
+struct _genexpr_127_11_closure_36 {
     Iterator<Any>* operator()(Any _gen_iter, Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -1376,21 +1374,21 @@ struct _genexpr_127_11_closure_37 {
 Any made(Int n);
 
 // L160: (str(e) + x for x in "bc") print(list(g)) n = 3 for q in (n + x for x in [1, 2]):
-struct _genexpr_160_12_closure_42 {
+struct _genexpr_160_12_closure_41 {
     Iterator<Any>* operator()(Any _gen_iter, Any e);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L163: (n + x for x in [1, 2]):
-struct _genexpr_163_13_closure_43 {
+struct _genexpr_163_13_closure_42 {
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L163: (n + x for x in [1, 2]):
-struct lambda_closure_44 {
+struct lambda_closure_43 {
     py::Cell<Int>* n;
     Any operator()();
 
@@ -1402,14 +1400,7 @@ void handler();
 
 // L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
 struct _genexpr_6_6_closure_0 {
-    Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
-struct lambda_closure_1 {
-    Any operator()();
+    Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };

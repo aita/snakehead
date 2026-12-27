@@ -15,40 +15,40 @@ g 249
 250 144 class B:
 g 253
 254 144 class B:
-g 295
-296 144 class B:
-g 301
-302 144 class B:
+g 298
+299 144 class B:
 g 304
 305 144 class B:
-g 344
-345 144 class B:
+g 307
+308 144 class B:
 g 347
 348 144 class B:
-g 351
-352 144 class B:
-g 387
-388 144 class B:
-g 391
-392 144 class B:
+g 350
+351 144 class B:
+g 354
+355 144 class B:
+g 390
+391 144 class B:
 g 394
 395 144 class B:
-g 423
-424 144 class B:
+g 397
+398 144 class B:
 g 426
 427 144 class B:
-g 454
-455 144 class B:
-g 458
-459 144 class B:
-g 492
-493 144 class B:
-g 496
-497 144 class B:
-g 519
-520 144 class B:
+g 429
+430 144 class B:
+g 457
+458 144 class B:
+g 461
+462 144 class B:
+g 495
+496 144 class B:
+g 499
+500 144 class B:
 g 522
 523 144 class B:
+g 525
+526 144 class B:
 file dyn_init_calls_method.impl.cpp dyn_init_calls_method.py
 25 7 def __init__(self, name):
 29 8 self.root = self._place(name)
@@ -72,14 +72,14 @@ f 52 68 16 _scan
 93 29 self.get("B")
 f 72 94 22 __init__
 97 31 def _read(self, data):
-103 32 self.names.append(data)
-109 33 self.width = len(data)
-f 98 111 31 _read
-114 35 def get(self, k):
-121 36 if k not in self.cache:
-129 37 self.cache[k] = self.store.parts[k]
+102 32 self.names.append(data)
+106 33 self.width = len(data)
+f 98 108 31 _read
+111 35 def get(self, k):
+117 36 if k not in self.cache:
+125 37 self.cache[k] = self.store.parts[k]
 139 38 return self.cache[k]
-f 115 144 35 get
+f 112 144 35 get
 147 78 def __init__(self, n):
 151 79 super().__init__(n)
 153 80 self.extra = self.total()
@@ -161,29 +161,29 @@ f 345 360 51 peek
 384 41 w = Store("main")
 388 42 t = Sheets(w)
 392 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-410 44 try:
-411 45 Sheets(w, True)
-l 411 412
-414 47 print(e)
-l 413 416
-418 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-426 59 all = []
-430 94 s = Sub(3)
-433 95 print(s.extra, s.count, s.items)
-442 96 Reg(1)
-444 97 print(len(Reg.all), Reg.all[0] is s)
-452 113 print(Num(4).cb())
-460 127 print(C(True).late, C(False).end)
-469 128 try:
-471 129 print(C(False).late)
-l 470 475
-477 131 print(e)
-l 476 479
-482 153 print(A(1).x, A(2).done)
-489 154 try:
-490 155 B()
-l 490 491
-493 157 print(e)
-l 492 495
-f 364 496 1 <module>
-500 0 
+411 44 try:
+412 45 Sheets(w, True)
+l 412 413
+415 47 print(e)
+l 414 417
+419 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+427 59 all = []
+431 94 s = Sub(3)
+434 95 print(s.extra, s.count, s.items)
+443 96 Reg(1)
+445 97 print(len(Reg.all), Reg.all[0] is s)
+453 113 print(Num(4).cb())
+461 127 print(C(True).late, C(False).end)
+470 128 try:
+472 129 print(C(False).late)
+l 471 476
+478 131 print(e)
+l 477 480
+483 153 print(A(1).x, A(2).done)
+490 154 try:
+491 155 B()
+l 491 492
+494 157 print(e)
+l 493 496
+f 364 497 1 <module>
+501 0 

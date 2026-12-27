@@ -25,7 +25,7 @@ SNK_SMALL void A::init_(Any n)
     SNK_DEF("__init__", 13, void);
 
     this->n = py::stored<Any>(this, n);
-    this->i = py::stored<Int>(this, dynamic_special_results::pick(1));
+    this->i = py::stored<Any>(this, py::box(dynamic_special_results::pick(1)));
 }
 
 // L17: def __len__(self):
@@ -44,7 +44,7 @@ SNK_SMALL double A::snk_u_ZuZufloat_Zu()
     SNK_DEF("__float__", 20, double);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L21: return self.i
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result", {py::box(this), py::box(this->i)});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result", {py::box(this), this->i});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(21);
     return tmp_2;

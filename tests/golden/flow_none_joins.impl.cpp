@@ -36,10 +36,17 @@ Node* Node::last()
     SNK_DEF("last", 13, Node*);
 
     Node* node = this;
-    while (node->next != none) {  SNK_POLL(15);
+    // L15: while node.next is not None:
+    //          node = node.next
+    while (true) {
+        SNK_REQUIRE(py::not_none_attr_ok(node, "next"), 15);
+        if (!(py::not_none(node)->next != none))
+            break;  SNK_POLL(15);
         // L16: node = node.next
-        SNK_REQUIRE(py::not_none_ok(node->next, "field 'next' of 'Node'", "Node"), 16);
-        node = py::not_none(node->next);
+        SNK_REQUIRE(py::not_none_attr_ok(node, "next"), 16);
+        Node* value_1 = py::not_none(node)->next;
+        SNK_REQUIRE(py::not_none_ok(value_1, "field 'next' of 'Node'", "Node"), 16);
+        node = py::not_none(value_1);
     }
     return node;
 }
@@ -57,14 +64,15 @@ SNK_SMALL Node* Owner::add(Int value)
     SNK_DEF("add", 25, Node*);
 
     Node* node = py::init(py::make<Node>(), value);
-    node->owner = this;
+    node->owner = this;  SNK_ROOTS(this, node, (Node*) last_1);
     if (this->first == none) {
         this->first = node;
     } else {
         // L31: self.first.last().next = node
         SNK_REQUIRE(py::not_none_attr_ok(this->first, "last"), 31);
-        Node* last_1 = py::not_none(this->first)->last();  SNK_CHECK(31);
-        last_1->next = node;
+        Node* last_1 = py::not_none(this->first)->last();  SNK_KEEP(last_1); SNK_CHECK(31);
+        SNK_REQUIRE(py::not_none_store_ok(last_1, "next"), 31);  SNK_GC();
+        py::not_none(last_1)->next = node;
     }
     return node;
 }
@@ -99,7 +107,7 @@ void main()
     // L53: print(o.find(1) is None)
     Node* find_1 = o->find(1);  SNK_CHECK(53);
             SNK_ROOTS(o, find_1, (py::shadow::ErasedWide) held, (Int) v, (Node*) found, (Int) snk_u,
-                    (Node*) find_2, (Node*) last_1);
+                    (Node*) find_2, (Int) snk_u_1, (Node*) last_1);
     py::print(find_1 == none);  SNK_DROP(find_1); SNK_GC();
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
@@ -123,11 +131,12 @@ void main()
     if (flow_none_joins::latest != none) {
         // L61: print(latest.value, latest.last().value)
         SNK_REQUIRE(py::not_none_attr_ok(flow_none_joins::latest, "value"), 61);
-        Int snk_u_1 = py::not_none(flow_none_joins::latest)->value;
+        Int snk_u_1 = py::not_none(flow_none_joins::latest)->value;  SNK_KEEP(snk_u_1);
         SNK_REQUIRE(py::not_none_attr_ok(flow_none_joins::latest, "last"), 61);
         Node* last_1 = py::not_none(flow_none_joins::latest)->last();
                 SNK_KEEP(last_1); SNK_CHECK(61);
-        py::print(snk_u_1, last_1->value);  SNK_DROP(last_1); SNK_CHECK_GC(61);
+        SNK_REQUIRE(py::not_none_attr_ok(last_1, "value"), 61);
+        py::print(snk_u_1, py::not_none(last_1)->value);  SNK_DROP(last_1); SNK_CHECK_GC(61);
     }
 }
 
@@ -176,7 +185,6 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->value);
     py::trace(t, this->next);
     py::trace(t, this->owner);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -185,7 +193,6 @@ void Owner::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
     py::trace(t, this->first);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Owner, "Owner", "__main__");

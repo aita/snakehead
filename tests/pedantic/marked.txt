@@ -232,7 +232,7 @@ def g(n: int) -> int:
 g(1)
 === zip
 def f() -> None:
-    d = {k: v for k, v in zip("abc", range(3))}  #! untyped
+    d = {k: v for k, v in zip("abc", [1, "b", None])}  #! untyped
     print(d["a"] + 1)
 f()
 === match
@@ -407,7 +407,7 @@ def f(ws):  #! untyped
 print(f(["b"]), f([(1, 2)]), f({"k": 1}))
 === a_dict_of_anys
 def f() -> None:
-    d = {k: v for k, v in zip("abc", range(3))}  #! untyped what the dict is given as its keys has no one type
+    d = {k: v for k, v in zip("abc", [1, "b", None])}  #! untyped what the dict is given as its keys has no one type
     print(d["a"] + 1)
 f()
 === known_results

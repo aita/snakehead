@@ -77,7 +77,7 @@ inline str k{};
 inline bool snk_h_set_k{};
 
 // L35: def show(kept, k):
-void show(Any kept, Any k);
+void show(Any kept, str k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -78,13 +78,13 @@ SNK_SMALL void put(Any d, Any k, Any v);
 SNK_SMALL void take(Any d, Any k);
 
 // L45: def add(d, k, v):
-SNK_SMALL void add(Any d, Any k, Any v);
+SNK_SMALL void add(Any d, str k, Int v);
 
 // L49: def merge(d, other):
 SNK_SMALL Any merge(Any d, Any other);
 
 // L54: def while_walked(d, k, v):
-void while_walked(Any d, Any k, Any v);
+void while_walked(Any d, str k, Int v);
 
 // L59: def twice(d):
 SNK_SMALL Any twice(Any d);

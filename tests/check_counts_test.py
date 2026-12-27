@@ -26,18 +26,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 # (loads, the program's statements checked, the standard library's)
+# (The first load of a program with dynamic code is that of an ordinary one, and what it finds is kept only where the program
+# passes it: docs/design/flow-types.md, 9. That is a load more for each of these, and the names that an Any reached are tried once
+# more at the end.)
 BOUNDS = {
-    "tests/cases/dynamic_field_of_base_joined.py": (6, 166, 0),
+    "tests/cases/dynamic_field_of_base_joined.py": (4, 68, 0),
     "tests/cases/dynamic_paths_files.py": (14, 840, 172017),
-    "tests/cases/dynamic_csv_writer.py": (6, 271, 28835),
-    "tests/cases/dynamic_program_parser.py": (4, 903, 67801),
-    "tests/cases/dynamic_re_lexer.py": (8, 372, 68136),
-    "tests/cases/dynamic_sort_calls.py": (13, 5829, 14676),
-    "tests/cases/dynamic_list_of_tuples.py": (36, 3143, 0),
-    "tests/vm/cases/dynamic_range_past_memory.py": (12, 2079, 0),
-    "tests/vm/cases/dynamic_cycles.py": (10, 1529, 0),
-    "tests/vm/cases/dynamic_library.py": (11, 3817, 5101),
-    "compiler/python/print_checker_parts.py": (1, 10746, 2824),
+    "tests/cases/dynamic_csv_writer.py": (6, 188, 25697),
+    "tests/cases/dynamic_program_parser.py": (5, 1033, 81017),
+    "tests/cases/dynamic_re_lexer.py": (10, 495, 92604),
+    "tests/cases/dynamic_sort_calls.py": (10, 4078, 10325),
+    "tests/cases/dynamic_list_of_tuples.py": (35, 3654, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (13, 1795, 0),
+    "tests/vm/cases/dynamic_cycles.py": (11, 1730, 0),
+    "tests/vm/cases/dynamic_library.py": (15, 5057, 6470),
+    "compiler/python/print_checker_parts.py": (1, 10914, 2824),
 }
 
 GROWN = '''

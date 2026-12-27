@@ -33,10 +33,8 @@ ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
-NARROWED = "a None where the class that inference found is expected is a TypeError at once, another than the later AttributeError"
 # (in both back ends)
 GAPS = {
-    **dict.fromkeys(("cases/narrowed_none_attribute", "cases/nonlocal_narrowed"), NARROWED),
     "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
     "cases/functools_cache": "cache_info()[0] is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
@@ -81,7 +79,6 @@ INIT_VAR = "a dataclass's InitVar, whose type __post_init__ must repeat"
 TYPING_VALUE = "a type written as a value: typing's names, a class in a class"
 CLASS_ATTRIBUTE = "a class attribute whose use needs its declaration"
 REFUSED: dict[str, str] = {
-    **dict.fromkeys(("cases/protocol_bases", "cases/protocol_property"), "a class with two bases, which without hints are no Protocols"),
     **dict.fromkeys((
         "cases/memoryview_bytes", "cases/memoryview_cast", "cases/mmap_unix", "cases/std_mmap",
         "cases/threads_memoryview", "cases/threads_mmap", "cases/threads_views_released"), MEMORYVIEW),
@@ -111,10 +108,10 @@ REFUSED: dict[str, str] = {
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
-        "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads", "cases/protocol_two_ways",
+        "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
         "cases/std_array", "cases/std_csv_sniffer", "cases/std_itertools",
         "cases/std_shutil", "cases/std_traceback_generators", "cases/std_zstd", "cases/threads_array",
-        "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array", "cases/traceback_field",
+        "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
     **dict.fromkeys((
         "cases/attr_narrowing", "cases/exhausted_bools", "cases/exhausted_cases", "cases/if_covers_every_value",
@@ -136,7 +133,6 @@ REFUSED: dict[str, str] = {
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
-    "cases/nan_containers": "`in` of a deque of Anys: its body compares them (Any_args)",
     "cases/empty_constructors": "`...` as a value",
     "cases/generator_kept_elsewhere": "next() of a generator expression",
     **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/generic_optional_generators", "cases/generic_optional_none",

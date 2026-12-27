@@ -22,56 +22,63 @@ import snakehead;
 namespace snk::dynamic_error_texts {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::IndexError, py::Int, py::OverflowError, py::list, py::str;
+using py::Any, py::Exception, py::IndexError, py::Int, py::OverflowError, py::bytes, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_error_texts.py";
 
 // L6: def g(o, n):
-Any snk_h_ov200_g(Any o, str n)
+Any snk_h_ov200_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o, (Any) tmp_1);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_x_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
 // L6: def g(o, n):
-Any snk_h_ov250_g(Any o, str n)
+Any snk_h_ov250_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
-    static constinit const py::dyn::Site site_y_1{"y"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_y_1{"y"};  SNK_ROOTS(o, (Any) tmp_1);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_y_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_y_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
 // L6: def g(o, n):
-Any snk_h_ov300_g(Any o, str n)
+Any snk_h_ov300_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
-    static constinit const py::dyn::Site site_z_1{"z"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_z_1{"z"};  SNK_ROOTS(o, (Any) tmp_1);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_z_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_z_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
     return tmp_1;
 }
 
 // L6: def g(o, n):
-Any snk_h_ov350_g(Any o, str n)
+bytes snk_h_ov350_g(A* o, str n)
 {
-    SNK_DEF("g", 6, Any);
+    SNK_DEF("g", 6, bytes);
 
-    static constinit const py::dyn::Site site_q_1{"q"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_q_1{"q"};  SNK_ROOTS(o, (Any) tmp_1, (bytes) tmp_2);
     // L6: return getattr(o, n)
 
-    Any tmp_1 = py::dyn::getattr(site_q_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    return tmp_1;
+    Any tmp_1 = py::dyn::getattr(site_q_1, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(6);
+    bytes tmp_2 = py::unbox_bytes(tmp_1, nullptr);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(6);
+    return tmp_2;
 }
 
 // L9: def tried(k):
@@ -89,134 +96,155 @@ void tried(Int k)
     static constinit const py::dyn::Site site_y_1{"y"};
     static constinit const py::dyn::Site site_w_1{"w"};
     static constinit const py::dyn::Site site_w_2{"w"};
-            SNK_ROOTS(k, (Any) ov200_g_1, (str) tmp_1, (Any) ov250_g_1, (str) tmp_2,
-                    (Any) ov300_g_1, (str) tmp_3, (Any) ov200_g_2, (str) tmp_4, (Any) ov200_g_3,
-                    (Any) ov250_g_2, (Any) ov300_g_2, (Any) ov350_g_1, (Any) ov200_g_4, (str) tmp_9,
-                    (str) tmp_10, (Any) snk_u, (Any) ov200_g_5, (Any) tmp_12, (Any) tmp_14,
-                    (Any) snk_u_1, (Any) part_index, (Int) value_1, (Any) tmp_18,
-                    (Int) part_index_result, (str) item_1, (Any) snk_u_2, (Any) tmp_21,
-                    (Any) tmp_23, (str) print_arg1);
+            SNK_ROOTS(k, (A*) tmp_1, (str) tmp_2, (A*) tmp_3, (str) tmp_4, (A*) tmp_5, (str) tmp_6,
+                    (A*) tmp_7, (str) tmp_8, (A*) tmp_9, (Any) ov200_g_3, (A*) tmp_11,
+                    (Any) ov250_g_2, (A*) tmp_13, (Any) ov300_g_2, (A*) tmp_15, (bytes) ov350_g_1,
+                    (A*) tmp_16, (str) tmp_17, (str) tmp_18, (Any) snk_u, (A*) tmp_19,
+                    (Any) ov200_g_5, (Any) tmp_21, (A*) tmp_22, (Any) tmp_24, (A*) tmp_25,
+                    (Any) snk_u_1, (A*) tmp_27, (A*) tmp_29, (Any) part_index, (Int) value_1,
+                    (Any) tmp_31, (Int) part_index_result, (str) item_1, (Any) snk_u_2, (A*) tmp_33,
+                    (Any) tmp_35, (A*) tmp_36, (Any) tmp_38, (str) print_arg1);
     SNK_TRY {
         if (k == 0) {
             // L11: print(g(a, "x") in "abc")
-            Any ov200_g_1 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_KEEP(ov200_g_1); SNK_CHECK_GC(11);
-            str tmp_1 = py::dyn::str_to_find(ov200_g_1);
-                    SNK_KEEP(tmp_1); SNK_DROP(ov200_g_1); SNK_CHECK(11);
-            py::print(py::text_has("abc", tmp_1));  SNK_DROP(tmp_1); SNK_GC();
+            A* tmp_1 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+            Any ov200_g_1 = dynamic_error_texts::snk_h_ov200_g(tmp_1, "x");
+                    SNK_DROP(tmp_1); SNK_CHECK(11);
+            str tmp_2 = py::dyn::str_to_find(ov200_g_1);  SNK_KEEP(tmp_2); SNK_CHECK(11);
+            py::print(py::text_has("abc", tmp_2));  SNK_DROP(tmp_2); SNK_GC();
         } else if (k == 1) {
             // L12: print(g(a, "y") in "abc")
-            Any ov250_g_1 = dynamic_error_texts::snk_h_ov250_g(dynamic_error_texts::a, "y");
-                    SNK_KEEP(ov250_g_1); SNK_CHECK_GC(12);
-            str tmp_2 = py::dyn::str_to_find(ov250_g_1);
-                    SNK_KEEP(tmp_2); SNK_DROP(ov250_g_1); SNK_CHECK(12);
-            py::print(py::text_has("abc", tmp_2));  SNK_DROP(tmp_2); SNK_GC();
+            A* tmp_3 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+            Any ov250_g_1 = dynamic_error_texts::snk_h_ov250_g(tmp_3, "y");
+                    SNK_DROP(tmp_3); SNK_CHECK(12);
+            str tmp_4 = py::dyn::str_to_find(ov250_g_1);  SNK_KEEP(tmp_4); SNK_CHECK(12);
+            py::print(py::text_has("abc", tmp_4));  SNK_DROP(tmp_4); SNK_GC();
         } else if (k == 2) {
             // L13: print(g(a, "z") in "abc")
-            Any ov300_g_1 = dynamic_error_texts::snk_h_ov300_g(dynamic_error_texts::a, "z");
-                    SNK_KEEP(ov300_g_1); SNK_CHECK_GC(13);
-            str tmp_3 = py::dyn::str_to_find(ov300_g_1);
-                    SNK_KEEP(tmp_3); SNK_DROP(ov300_g_1); SNK_CHECK(13);
-            py::print(py::text_has("abc", tmp_3));  SNK_DROP(tmp_3); SNK_GC();
+            A* tmp_5 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
+            Any ov300_g_1 = dynamic_error_texts::snk_h_ov300_g(tmp_5, "z");
+                    SNK_DROP(tmp_5); SNK_CHECK(13);
+            str tmp_6 = py::dyn::str_to_find(ov300_g_1);  SNK_KEEP(tmp_6); SNK_CHECK(13);
+            py::print(py::text_has("abc", tmp_6));  SNK_DROP(tmp_6); SNK_GC();
         } else if (k == 3) {
             // L14: print(g(a, "x") not in "abc")
-            Any ov200_g_2 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_KEEP(ov200_g_2); SNK_CHECK_GC(14);
-            str tmp_4 = py::dyn::str_to_find(ov200_g_2);
-                    SNK_KEEP(tmp_4); SNK_DROP(ov200_g_2); SNK_CHECK(14);
-            py::print(!py::text_has("abc", tmp_4));  SNK_DROP(tmp_4); SNK_GC();
+            A* tmp_7 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
+            Any ov200_g_2 = dynamic_error_texts::snk_h_ov200_g(tmp_7, "x");
+                    SNK_DROP(tmp_7); SNK_CHECK(14);
+            str tmp_8 = py::dyn::str_to_find(ov200_g_2);  SNK_KEEP(tmp_8); SNK_CHECK(14);
+            py::print(!py::text_has("abc", tmp_8));  SNK_DROP(tmp_8); SNK_GC();
         } else if (k == 4) {
             // L15: print(g(a, "x") in b"abc")
-            Any ov200_g_3 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_KEEP(ov200_g_3); SNK_CHECK_GC(15);
-            bool tmp_5 = py::dyn::as_bool(
+            A* tmp_9 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_9); SNK_CHECK_GC(15);
+            Any ov200_g_3 = dynamic_error_texts::snk_h_ov200_g(tmp_9, "x");
+                    SNK_KEEP(ov200_g_3); SNK_CHECK(15);
+            bool tmp_10 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "",
                     {ov200_g_3, py::box(py::bytes_literal<"abc">())}));
-                    SNK_DROP(ov200_g_3); SNK_CHECK_GC(15);
-            py::print(tmp_5);  SNK_GC();
+                    SNK_DROP(ov200_g_3, tmp_9); SNK_CHECK_GC(15);
+            py::print(tmp_10);  SNK_GC();
         } else if (k == 5) {
             // L16: print(g(a, "y") in b"abc")
-            Any ov250_g_2 = dynamic_error_texts::snk_h_ov250_g(dynamic_error_texts::a, "y");
-                    SNK_KEEP(ov250_g_2); SNK_CHECK_GC(16);
-            bool tmp_6 = py::dyn::as_bool(
+            A* tmp_11 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_11); SNK_CHECK_GC(16);
+            Any ov250_g_2 = dynamic_error_texts::snk_h_ov250_g(tmp_11, "y");
+                    SNK_KEEP(ov250_g_2); SNK_CHECK(16);
+            bool tmp_12 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "",
                     {ov250_g_2, py::box(py::bytes_literal<"abc">())}));
-                    SNK_DROP(ov250_g_2); SNK_CHECK_GC(16);
-            py::print(tmp_6);  SNK_GC();
+                    SNK_DROP(ov250_g_2, tmp_11); SNK_CHECK_GC(16);
+            py::print(tmp_12);  SNK_GC();
         } else if (k == 6) {
             // L17: print(g(a, "z") in b"abc")
-            Any ov300_g_2 = dynamic_error_texts::snk_h_ov300_g(dynamic_error_texts::a, "z");
-                    SNK_KEEP(ov300_g_2); SNK_CHECK_GC(17);
-            bool tmp_7 = py::dyn::as_bool(
+            A* tmp_13 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_13); SNK_CHECK_GC(17);
+            Any ov300_g_2 = dynamic_error_texts::snk_h_ov300_g(tmp_13, "z");
+                    SNK_KEEP(ov300_g_2); SNK_CHECK(17);
+            bool tmp_14 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "",
                     {ov300_g_2, py::box(py::bytes_literal<"abc">())}));
-                    SNK_DROP(ov300_g_2); SNK_CHECK_GC(17);
-            py::print(tmp_7);  SNK_GC();
+                    SNK_DROP(ov300_g_2, tmp_13); SNK_CHECK_GC(17);
+            py::print(tmp_14);  SNK_GC();
         } else if (k == 7) {
             // L18: print(g(a, "q") in b"abc")
-            Any ov350_g_1 = dynamic_error_texts::snk_h_ov350_g(dynamic_error_texts::a, "q");
-                    SNK_KEEP(ov350_g_1); SNK_CHECK_GC(18);
-            bool tmp_8 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "",
-                    {ov350_g_1, py::box(py::bytes_literal<"abc">())}));
-                    SNK_DROP(ov350_g_1); SNK_CHECK_GC(18);
-            py::print(tmp_8);  SNK_GC();
+            A* tmp_15 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_15); SNK_CHECK_GC(18);
+            bytes ov350_g_1 = dynamic_error_texts::snk_h_ov350_g(tmp_15, "q");
+                    SNK_KEEP(ov350_g_1); SNK_DROP(tmp_15); SNK_CHECK(18);
+            py::print(py::bytes_literal<"abc">().contains(ov350_g_1));
+                    SNK_DROP(ov350_g_1); SNK_GC();
         } else if (k == 8) {
             // L19: print(g(a, "x") in str(k))
-            Any ov200_g_4 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_KEEP(ov200_g_4); SNK_CHECK_GC(19);
-            str tmp_9 = py::dyn::str_to_find(ov200_g_4);
-                    SNK_KEEP(tmp_9); SNK_DROP(ov200_g_4); SNK_CHECK(19);
-            str tmp_10 = py::to_str(k);  SNK_KEEP(tmp_10); SNK_CHECK_GC(19);
-            py::print(tmp_10.contains(tmp_9));  SNK_DROP(tmp_10, tmp_9); SNK_GC();
+            A* tmp_16 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_16); SNK_CHECK_GC(19);
+            Any ov200_g_4 = dynamic_error_texts::snk_h_ov200_g(tmp_16, "x");
+                    SNK_DROP(tmp_16); SNK_CHECK(19);
+            str tmp_17 = py::dyn::str_to_find(ov200_g_4);  SNK_KEEP(tmp_17); SNK_CHECK(19);
+            str tmp_18 = py::to_str(k);  SNK_KEEP(tmp_18); SNK_CHECK_GC(19);
+            py::print(tmp_18.contains(tmp_17));  SNK_DROP(tmp_17, tmp_18); SNK_GC();
         } else if (k == 10) {
             // L20: print("x".join(g(a, "x")))
             Any snk_u = py::box(str("x"));  SNK_KEEP(snk_u); SNK_GC();
-            Any ov200_g_5 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_KEEP(ov200_g_5); SNK_CHECK(20);
-            str tmp_11 = py::dyn::as_str(py::dyn::callmethod(site_join_1, snk_u, {ov200_g_5}));
+            A* tmp_19 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_19); SNK_CHECK_GC(20);
+            Any ov200_g_5 = dynamic_error_texts::snk_h_ov200_g(tmp_19, "x");
+                    SNK_KEEP(ov200_g_5); SNK_DROP(tmp_19); SNK_CHECK(20);
+            str tmp_20 = py::dyn::as_str(py::dyn::callmethod(site_join_1, snk_u, {ov200_g_5}));
                     SNK_DROP(ov200_g_5, snk_u); SNK_CHECK(20);
-            py::print(tmp_11);  SNK_CHECK_GC(20);
+            py::print(tmp_20);  SNK_CHECK_GC(20);
         } else if (k == 11) {
             // L21: print("xyz".find(g(a, "x")))
-            Any tmp_12 = py::dyn::method_there(site_find_1, py::box(str("xyz")));
-                    SNK_KEEP(tmp_12); SNK_CHECK_GC(21);
-            Any ov200_g_6 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_CHECK(21);
-            Any tmp_13 = py::dyn::callmethod(site_find_2, tmp_12, {ov200_g_6});
-                    SNK_DROP(tmp_12); SNK_CHECK(21);
-            py::print(tmp_13);  SNK_CHECK_GC(21);
+            Any tmp_21 = py::dyn::method_there(site_find_1, py::box(str("xyz")));
+                    SNK_KEEP(tmp_21); SNK_CHECK_GC(21);
+            A* tmp_22 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_22); SNK_CHECK_GC(21);
+            Any ov200_g_6 = dynamic_error_texts::snk_h_ov200_g(tmp_22, "x");
+                    SNK_DROP(tmp_22); SNK_CHECK(21);
+            Any tmp_23 = py::dyn::callmethod(site_find_2, tmp_21, {ov200_g_6});
+                    SNK_DROP(tmp_21); SNK_CHECK(21);
+            py::print(tmp_23);  SNK_CHECK_GC(21);
         } else if (k == 12) {
             // L22: print("xyz".startswith(g(a, "x")))
-            Any tmp_14 = py::dyn::method_there(site_startswith_1, py::box(str("xyz")));
-                    SNK_KEEP(tmp_14); SNK_CHECK_GC(22);
-            Any ov200_g_7 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_CHECK(22);
-            Any tmp_15 = py::dyn::callmethod(site_startswith_2, tmp_14, {ov200_g_7});
-                    SNK_DROP(tmp_14); SNK_CHECK(22);
-            py::print(tmp_15);  SNK_CHECK_GC(22);
+            Any tmp_24 = py::dyn::method_there(site_startswith_1, py::box(str("xyz")));
+                    SNK_KEEP(tmp_24); SNK_CHECK_GC(22);
+            A* tmp_25 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_25); SNK_CHECK_GC(22);
+            Any ov200_g_7 = dynamic_error_texts::snk_h_ov200_g(tmp_25, "x");
+                    SNK_DROP(tmp_25); SNK_CHECK(22);
+            Any tmp_26 = py::dyn::callmethod(site_startswith_2, tmp_24, {ov200_g_7});
+                    SNK_DROP(tmp_24); SNK_CHECK(22);
+            py::print(tmp_26);  SNK_CHECK_GC(22);
         } else if (k == 13) {
             // L23: print("xyz" < g(a, "x"))
             Any snk_u_1 = py::box(str("xyz"));  SNK_KEEP(snk_u_1); SNK_GC();
-            Any ov200_g_8 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_CHECK(23);
-            bool tmp_16 = py::dyn::lt(snk_u_1, ov200_g_8);  SNK_DROP(snk_u_1); SNK_CHECK(23);
-            py::print(tmp_16);  SNK_GC();
+            A* tmp_27 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_27); SNK_CHECK_GC(23);
+            Any ov200_g_8 = dynamic_error_texts::snk_h_ov200_g(tmp_27, "x");
+                    SNK_DROP(tmp_27); SNK_CHECK(23);
+            bool tmp_28 = py::dyn::lt(snk_u_1, ov200_g_8);  SNK_DROP(snk_u_1); SNK_CHECK(23);
+            py::print(tmp_28);  SNK_GC();
         } else if (k == 15) {
             // L24: print("xyz"[g(a, "x")])
-            Any part_index = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_KEEP(part_index); SNK_CHECK_GC(24);
+            A* tmp_29 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_29); SNK_CHECK_GC(24);
+            Any part_index = dynamic_error_texts::snk_h_ov200_g(tmp_29, "x");
+                    SNK_KEEP(part_index); SNK_CHECK(24);
             Int value_1;  SNK_KEEP(value_1);
             if (py::any_is_int(part_index)) {
-                Int tmp_17 = py::dyn::to_int(part_index);  SNK_CHECK(24);
-                value_1 = tmp_17;  SNK_KEEP(value_1);
+                Int tmp_30 = py::dyn::to_int(part_index);  SNK_CHECK(24);
+                value_1 = tmp_30;  SNK_KEEP(value_1);
             } else {
-                Any tmp_18 = py::dyn::run(py::dyn::Op(49), "seq_index",
-                        {part_index, py::box(str("string"))});  SNK_KEEP(tmp_18); SNK_CHECK_GC(24);
-                Int tmp_19 = py::dyn::to_int(tmp_18);  SNK_DROP(tmp_18); SNK_CHECK(24);
-                value_1 = tmp_19;  SNK_KEEP(value_1);
+                Any tmp_31 = py::dyn::run(py::dyn::Op(49), "seq_index",
+                        {part_index, py::box(str("string"))});  SNK_KEEP(tmp_31); SNK_CHECK_GC(24);
+                Int tmp_32 = py::dyn::to_int(tmp_31);  SNK_DROP(tmp_31); SNK_CHECK(24);
+                value_1 = tmp_32;  SNK_KEEP(value_1);
             }
-                    SNK_DROP(part_index); SNK_GC();
+                    SNK_DROP(part_index, tmp_29); SNK_GC();
             Int part_index_result = value_1;  SNK_KEEP(part_index_result);
             str item_1{};
             SNK_REQUIRE(str("xyz").item(part_index_result, item_1), 24);
@@ -225,25 +253,29 @@ void tried(Int k)
         } else if (k == 16) {
             // L25: print("x" * g(a, "x"))
             Any snk_u_2 = py::box(str("x"));  SNK_KEEP(snk_u_2); SNK_GC();
-            Any ov200_g_9 = dynamic_error_texts::snk_h_ov200_g(dynamic_error_texts::a, "x");
-                    SNK_CHECK(25);
-            Any tmp_20 = py::dyn::mul(snk_u_2, ov200_g_9);  SNK_DROP(snk_u_2); SNK_CHECK(25);
-            py::print(tmp_20);  SNK_CHECK_GC(25);
+            A* tmp_33 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_33); SNK_CHECK_GC(25);
+            Any ov200_g_9 = dynamic_error_texts::snk_h_ov200_g(tmp_33, "x");
+                    SNK_DROP(tmp_33); SNK_CHECK(25);
+            Any tmp_34 = py::dyn::mul(snk_u_2, ov200_g_9);  SNK_DROP(snk_u_2); SNK_CHECK(25);
+            py::print(tmp_34);  SNK_CHECK_GC(25);
         } else if (k == 17) {
             // L26: print("x,y".split(g(a, "y")))
-            Any tmp_21 = py::dyn::method_there(site_split_1, py::box(str("x,y")));
-                    SNK_KEEP(tmp_21); SNK_CHECK_GC(26);
-            Any ov250_g_3 = dynamic_error_texts::snk_h_ov250_g(dynamic_error_texts::a, "y");
-                    SNK_CHECK(26);
-            Any tmp_22 = py::dyn::callmethod(site_split_2, tmp_21, {ov250_g_3});
-                    SNK_DROP(tmp_21); SNK_CHECK(26);
-            py::print(tmp_22);  SNK_CHECK_GC(26);
+            Any tmp_35 = py::dyn::method_there(site_split_1, py::box(str("x,y")));
+                    SNK_KEEP(tmp_35); SNK_CHECK_GC(26);
+            A* tmp_36 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
+                    SNK_KEEP(tmp_36); SNK_CHECK_GC(26);
+            Any ov250_g_3 = dynamic_error_texts::snk_h_ov250_g(tmp_36, "y");
+                    SNK_DROP(tmp_36); SNK_CHECK(26);
+            Any tmp_37 = py::dyn::callmethod(site_split_2, tmp_35, {ov250_g_3});
+                    SNK_DROP(tmp_35); SNK_CHECK(26);
+            py::print(tmp_37);  SNK_CHECK_GC(26);
         } else if (k == 18) {
             // L27: a.y.w = 1
-            Any tmp_23 = py::dyn::getattr(site_y_1, dynamic_error_texts::a);
-                    SNK_KEEP(tmp_23); SNK_CHECK_GC(27);
-            py::dyn::setattr(site_w_1, tmp_23, py::box(Int(1)));
-                    SNK_DROP(tmp_23); SNK_CHECK_GC(27);
+            Any tmp_38 = py::dyn::getattr(site_y_1, dynamic_error_texts::a);
+                    SNK_KEEP(tmp_38); SNK_CHECK_GC(27);
+            py::dyn::setattr(site_w_1, tmp_38, py::box(Int(1)));
+                    SNK_DROP(tmp_38); SNK_CHECK_GC(27);
         } else if (k == 19) {
             py::dyn::setattr(site_w_2, py::box(str("s")), py::box(Int(2)));  SNK_CHECK_GC(28);
         }

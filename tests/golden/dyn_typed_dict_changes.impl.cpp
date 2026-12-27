@@ -130,14 +130,14 @@ SNK_SMALL void take(Any d, Any k)
 }
 
 // L45: def add(d, k, v):
-SNK_SMALL void add(Any d, Any k, Any v)
+SNK_SMALL void add(Any d, str k, Int v)
 {
     SNK_DEF("add", 45, void);  SNK_ROOTS(d, k, v, (Any) aug_item46_4);
 
-    Any aug_item46_4 = py::dyn::getitem(d, k);  SNK_KEEP(aug_item46_4); SNK_CHECK_GC(46);
-    aug_item46_4 = py::dyn::iadd(aug_item46_4, v);
-            SNK_KEEP(aug_item46_4); SNK_DROP(v); SNK_CHECK(46);
-    py::dyn::setitem(d, k, aug_item46_4);  SNK_CHECK(46);
+    Any aug_item46_4 = py::dyn::getitem(d, py::box(k));  SNK_KEEP(aug_item46_4); SNK_CHECK_GC(46);
+    aug_item46_4 = py::dyn::iadd(aug_item46_4, py::box(v));
+            SNK_KEEP(aug_item46_4); SNK_DROP(v); SNK_CHECK_GC(46);
+    py::dyn::setitem(d, py::box(k), aug_item46_4);  SNK_DROP(d, k, aug_item46_4); SNK_CHECK_GC(46);
 }
 
 // L49: def merge(d, other):
@@ -150,7 +150,7 @@ SNK_SMALL Any merge(Any d, Any other)
 }
 
 // L54: def while_walked(d, k, v):
-void while_walked(Any d, Any k, Any v)
+void while_walked(Any d, str k, Int v)
 {
     SNK_DEF("while_walked", 54, void);
 
@@ -159,7 +159,7 @@ void while_walked(Any d, Any k, Any v)
     //          d[k] = v
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(55);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(55);
-        py::dyn::setitem(d, k, v);  SNK_CHECK(56);
+        py::dyn::setitem(d, py::box(k), py::box(v));  SNK_CHECK(56);
     }
             SNK_DROP(d, k, loop_1, v, x); SNK_CHECK_GC(55);
 }
@@ -420,22 +420,20 @@ Any lambda_closure_1::operator()(Any d)
 
 Any lambda_closure_2::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(d, (Any) shorter_value);
+    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L64: add(d, "a", 4)
-    dyn_typed_dict_changes::add(d, py::box(str("a")), py::box(Int(4)));
-            SNK_DROP(d); SNK_CHECK_GC(64);
+    dyn_typed_dict_changes::add(d, "a", 4);  SNK_CHECK_GC(64);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
 
 Any lambda_closure_3::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(d, (Any) shorter_value);
+    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L64: add(d, "q", 4)
-    dyn_typed_dict_changes::add(d, py::box(str("q")), py::box(Int(4)));
-            SNK_DROP(d); SNK_CHECK_GC(64);
+    dyn_typed_dict_changes::add(d, "q", 4);  SNK_CHECK_GC(64);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
@@ -633,22 +631,20 @@ Any lambda_closure_20::operator()(Any d)
 
 Any lambda_closure_21::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS(d, (Any) shorter_value);
+    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L69: while_walked(d, "w", 1)
-    dyn_typed_dict_changes::while_walked(d, py::box(str("w")), py::box(Int(1)));
-            SNK_DROP(d); SNK_CHECK_GC(69);
+    dyn_typed_dict_changes::while_walked(d, "w", 1);  SNK_CHECK_GC(69);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
 
 Any lambda_closure_22::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS(d, (Any) shorter_value);
+    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L69: while_walked(d, "a", 1)
-    dyn_typed_dict_changes::while_walked(d, py::box(str("a")), py::box(Int(1)));
-            SNK_DROP(d); SNK_CHECK_GC(69);
+    dyn_typed_dict_changes::while_walked(d, "a", 1);  SNK_CHECK_GC(69);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }

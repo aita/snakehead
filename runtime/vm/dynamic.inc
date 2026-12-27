@@ -1446,6 +1446,9 @@ std::string set_text(Object* s)
     const bool frozen = is_frozenset_object(s);
     if (set_used(s) == 0)
         return frozen ? "frozenset()" : "set()";
+    snakehead::repr_guard guard(s);   // (one that holds itself)
+    if (guard.running())
+        return frozen ? "frozenset(...)" : "set(...)";
     std::string out = frozen ? "frozenset({" : "{";
     bool first = true;
     set_each(s, [&](Word k, std::int64_t) {
@@ -6963,6 +6966,12 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             out.append(box_int((f.opts & 2) / 2 | (f.opts & 4) / 2 | (f.opts & 1) * 8 | (f.opts & 32) / 2));
         }
         return wp(out.object());
+    }
+    if (name == "exact") {   // x, whose type is the int or the str that the second names, and no Enum's member
+        const AnyKind k = any_kind(x[0]);
+        if (as_str(x[1]).view() == "int" ? k == A_INT : k == A_OBJ && x[0].p->type == &StrObject::gc_type)
+            return x[0];
+        return throw_text<TypeError>("expected " + std::string(as_str(x[1]).view()) + ", got " + std::string(any_tp_name(x[0]))), Word();
     }
     if (name == "fspath")   // an object's __fspath__(), where a function takes a str or an os.PathLike[str]
         return has_method(x[0], "__fspath__") ? dyn_callmethod(x, 1, "__fspath__") : x[0];

@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_error_texts {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::str;
 
 }  // namespace snk::dynamic_error_texts
 
@@ -43,16 +43,16 @@ inline Int k{};
 inline bool snk_h_set_k{};
 
 // L6: def g(o, n):
-Any snk_h_ov200_g(Any o, str n);
+Any snk_h_ov200_g(A* o, str n);
 
 // L6: def g(o, n):
-Any snk_h_ov250_g(Any o, str n);
+Any snk_h_ov250_g(A* o, str n);
 
 // L6: def g(o, n):
-Any snk_h_ov300_g(Any o, str n);
+Any snk_h_ov300_g(A* o, str n);
 
 // L6: def g(o, n):
-Any snk_h_ov350_g(Any o, str n);
+bytes snk_h_ov350_g(A* o, str n);
 
 // L9: def tried(k):
 void tried(Int k);

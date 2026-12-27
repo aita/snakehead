@@ -39,12 +39,12 @@ Any C::go(Int k_arg)
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     k->value = py::shaded(k_arg);
     // L112: g = (x + self.n + k for x in [1, 2])
-    fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_112_12 = _genexpr_112_12_closure_45{};
+    fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_112_12 = _genexpr_112_12_closure_44{};
             SNK_ROOTS(this, k, _genexpr_112_12, (Any) tmp_1, (fn<Any()>) tmp_2,
                     (Iterator<Any>*) result_1, (Any) genexpr_112_12, (Any) g, (Any) tmp_3);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    fn<Any()> tmp_2 = lambda_closure_46{k};  SNK_KEEP(tmp_2);
+    fn<Any()> tmp_2 = lambda_closure_45{k};  SNK_KEEP(tmp_2);
     Iterator<Any>* result_1 = _genexpr_112_12(tmp_1, tmp_2, py::box(this));
             SNK_KEEP(result_1); SNK_CHECK_GC(112);
     Any genexpr_112_12 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_112_12); SNK_GC();
@@ -60,7 +60,7 @@ Any C::go(Int k_arg)
 }
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-Iterator<Any>* _genexpr_112_12_closure_45::operator()(Any _gen_iter, fn<Any()> _gen_read_k,
+Iterator<Any>* _genexpr_112_12_closure_44::operator()(Any _gen_iter, fn<Any()> _gen_read_k,
         Any _gen_self)
 {
     SNK_DEF("_genexpr_112_12", 112, Iterator<Any>*);
@@ -69,35 +69,35 @@ Iterator<Any>* _genexpr_112_12_closure_45::operator()(Any _gen_iter, fn<Any()> _
 }
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
-Any lambda_closure_46::operator()()
+Any lambda_closure_45::operator()()
 {
     SNK_DEF("<lambda>", 112, Any);
 
     return py::box(k->value);
 }
 
-Iterator<Any>* _genexpr_148_8_closure_38::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_148_8_closure_37::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_148_8", 148, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_148_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_39::operator()()
+Any lambda_closure_38::operator()()
 {
     SNK_DEF("<lambda>", 148, Any);
 
     return py::box(n->value);
 }
 
-Iterator<Any>* _genexpr_151_8_closure_40::operator()(Any _gen_iter, Any k, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_151_8_closure_39::operator()(Any _gen_iter, Any k, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_151_8", 151, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_151_8_gen>(_gen_iter, k, _gen_read_n);
 }
 
-Any lambda_closure_41::operator()()
+Any lambda_closure_40::operator()()
 {
     SNK_DEF("<lambda>", 151, Any);
 
@@ -120,7 +120,7 @@ bool generator::snk_h_step(Any& out)
         n = py::make<py::Cell<Int>>();
         n->value = 1;
         // L148: g = (x + n for x in [1, 2])
-        _genexpr_148_8 = _genexpr_148_8_closure_38{};
+        _genexpr_148_8 = _genexpr_148_8_closure_37{};
         tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
                 SNK_GC();
         if (py::raised()) {
@@ -128,7 +128,7 @@ bool generator::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        result_1 = _genexpr_148_8(tmp_1, lambda_closure_39{n});  SNK_GC();
+        result_1 = _genexpr_148_8(tmp_1, lambda_closure_38{n});  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 148);  SNK_GC();
             state = -1;
@@ -154,7 +154,7 @@ bool generator::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         // L151: h = (x + n + k for x in [1, 2])
-        _genexpr_151_8 = _genexpr_151_8_closure_40{};
+        _genexpr_151_8 = _genexpr_151_8_closure_39{};
         tmp_3 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
                 SNK_GC();
         if (py::raised()) {
@@ -163,7 +163,7 @@ bool generator::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         tmp_4 = py::box(k);  SNK_GC();
-        tmp_5 = lambda_closure_41{n};
+        tmp_5 = lambda_closure_40{n};
         result_2 = _genexpr_151_8(tmp_3, tmp_4, tmp_5);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 151);  SNK_GC();
@@ -222,11 +222,7 @@ bool generator::next(Any& out)
 
 namespace snk::dynamic_genexp_reads {
 
-_genexpr_6_6_gen::_genexpr_6_6_gen(Any _gen_iter, fn<Any()> _gen_read_n)
-    : _gen_iter(_gen_iter),
-      _gen_read_n(_gen_read_n)
-{
-}
+_genexpr_6_6_gen::_genexpr_6_6_gen(Any _gen_iter) : _gen_iter(_gen_iter) {}
 
 // L6: for: the body, to its next yield (false when it ends)
 bool _genexpr_6_6_gen::body_1(Any& out)
@@ -241,13 +237,7 @@ bool _genexpr_6_6_gen::body_1(Any& out)
                 return false;
             }
             // L6: (x + n for x in [1, 2])
-            result_1 = _gen_read_n();
-            if (py::raised()) {
-                py::tb_here(&fn_, 6);
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_2 = py::dyn::add(x, result_1);
+            tmp_2 = py::dyn::add(x, py::box(dynamic_genexp_reads::n));
             if (py::raised()) {
                 py::tb_here(&fn_, 6);
                 tstate_1 = 0;
@@ -1447,14 +1437,14 @@ bool _genexpr_69_8_gen::body_1(Any& out)
                     return false;
                 }
             }
-            tmp_5 = lambda_closure_19{};
+            tmp_5 = lambda_closure_18{};
             result_2 = tmp_5(py::box(Int(5)));
             if (py::raised()) {
                 py::tb_here(&fn_, 69);
                 tstate_1 = 0;
                 return false;
             }
-            result_3 = lambda_closure_20{_gen_read_n}(k);
+            result_3 = lambda_closure_19{_gen_read_n}(k);
             if (py::raised()) {
                 py::tb_here(&fn_, 69);
                 tstate_1 = 0;
@@ -3034,14 +3024,14 @@ void _genexpr_163_13_gen::snk_h_release()
 
 namespace snk::dynamic_genexp_reads {
 
-Iterator<Any>* _genexpr_14_8_closure_2::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_14_8_closure_1::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_14_8", 14, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_14_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_3::operator()()
+Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
@@ -3060,10 +3050,10 @@ void after()
                     (Iterator<Any>*) result_1, (Any) genexpr_14_8, (Any) g, (Any) tmp_2);
     xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(xs); SNK_GC();
     // L14: g = (x + n for x in xs)
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_14_8 = _genexpr_14_8_closure_2{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_14_8 = _genexpr_14_8_closure_1{};
             SNK_KEEP(_genexpr_14_8);
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    Iterator<Any>* result_1 = _genexpr_14_8(tmp_1, lambda_closure_3{n});
+    Iterator<Any>* result_1 = _genexpr_14_8(tmp_1, lambda_closure_2{n});
             SNK_KEEP(result_1); SNK_CHECK_GC(14);
     Any genexpr_14_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_14_8); SNK_GC();
     Any g = genexpr_14_8;  SNK_KEEP(g);
@@ -3077,14 +3067,14 @@ void after()
     py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(17);
 }
 
-Iterator<Any>* _genexpr_22_8_closure_4::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_22_8_closure_3::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_22_8", 22, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_22_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_5::operator()()
+Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
 
@@ -3099,39 +3089,41 @@ void step()
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L22: g = (x * n for x in range(5))
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_22_8 = _genexpr_22_8_closure_4{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_22_8 = _genexpr_22_8_closure_3{};
             SNK_ROOTS(n, _genexpr_22_8, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) result_1,
-                    (Any) genexpr_22_8, (list<Any>) out_, (Any) v, (py::dyn::Loop) loop_1);
+                    (Any) genexpr_22_8, (list<Int>) out_, (Any) v, (py::dyn::Loop) loop_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
-    Iterator<Any>* result_1 = _genexpr_22_8(tmp_2, lambda_closure_5{n});
+    Iterator<Any>* result_1 = _genexpr_22_8(tmp_2, lambda_closure_4{n});
             SNK_KEEP(result_1); SNK_DROP(_genexpr_22_8, tmp_2); SNK_CHECK_GC(22);
     Any genexpr_22_8 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_22_8); SNK_DROP(result_1); SNK_GC();
     Any g = genexpr_22_8;  SNK_DROP(genexpr_22_8);
-    list<Any> out_;  SNK_KEEP(out_);
+    list<Int> out_;  SNK_KEEP(out_);
     Any v;  SNK_KEEP(v);
     // L24: for v in g:
     //          out.append(v)
     //          n += 1
     py::dyn::Loop loop_1 = py::dyn::loop(g);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
     while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(24);
-        out_.append(v);  SNK_CHECK(25);
+        // L25: out.append(v)
+        Int tmp_3 = py::unbox_int(v, nullptr);  SNK_CHECK(25);
+        out_.append(tmp_3);
         n->value += 1;
     }
             SNK_DROP(loop_1, v); SNK_CHECK_GC(24);
-    py::print(py::box(out_), n->value);  SNK_DROP(n, out_); SNK_CHECK_GC(27);
+    py::print(out_, n->value);  SNK_DROP(n, out_); SNK_CHECK_GC(27);
 }
 
-Iterator<Any>* _genexpr_31_8_closure_6::operator()(Any _gen_iter, fn<Any()> _gen_read_a, Any b)
+Iterator<Any>* _genexpr_31_8_closure_5::operator()(Any _gen_iter, fn<Any()> _gen_read_a, Any b)
 {
     SNK_DEF("_genexpr_31_8", 31, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_31_8_gen>(_gen_iter, _gen_read_a, b);
 }
 
-Any lambda_closure_7::operator()()
+Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
@@ -3146,12 +3138,12 @@ void parameter(Int a_arg, Int b)
     py::Cell<Int>* a = py::make<py::Cell<Int>>();
     a->value = py::shaded(a_arg);
     // L31: g = (x + a + b for x in [1, 2])
-    fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_31_8 = _genexpr_31_8_closure_6{};
+    fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_31_8 = _genexpr_31_8_closure_5{};
             SNK_ROOTS(b, a, _genexpr_31_8, (Any) tmp_1, (fn<Any()>) tmp_2,
                     (Iterator<Any>*) result_1, (Any) genexpr_31_8, (Any) g, (Any) tmp_3);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    fn<Any()> tmp_2 = lambda_closure_7{a};  SNK_KEEP(tmp_2);
+    fn<Any()> tmp_2 = lambda_closure_6{a};  SNK_KEEP(tmp_2);
     Iterator<Any>* result_1 = _genexpr_31_8(tmp_1, tmp_2, py::box(b));
             SNK_KEEP(result_1); SNK_CHECK_GC(31);
     Any genexpr_31_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_31_8); SNK_GC();
@@ -3164,34 +3156,34 @@ void parameter(Int a_arg, Int b)
     py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(33);
 }
 
-Int bump_closure_8::operator()()
+Int bump_closure_7::operator()()
 {
     n->value += 1;
     return n->value;
 }
 
-Iterator<Any>* _genexpr_44_8_closure_9::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_44_8_closure_8::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_44_8", 44, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_44_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_10::operator()()
+Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);
 
     return py::box(n->value);
 }
 
-Iterator<Any>* _genexpr_46_8_closure_11::operator()(Any _gen_iter, Any bump, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_46_8_closure_10::operator()(Any _gen_iter, Any bump, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_46_8", 46, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_46_8_gen>(_gen_iter, bump, _gen_read_n);
 }
 
-Any lambda_closure_12::operator()()
+Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);
 
@@ -3206,10 +3198,10 @@ void by_nonlocal()
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
 
-    fn<Int()> bump = bump_closure_8{n};
+    fn<Int()> bump = bump_closure_7{n};
 
     // L44: g = (x + n for x in [10, 20, 30])
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_44_8 = _genexpr_44_8_closure_9{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_44_8 = _genexpr_44_8_closure_8{};
             SNK_ROOTS(n, bump, _genexpr_44_8, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_44_8, (Any) g, (Any) held45, (Int) held45_2, (Any) held45_3,
                     (Int) held45_4, (Any) held45_5,
@@ -3220,7 +3212,7 @@ void by_nonlocal()
     Any tmp_1 = py::dyn::iterator_of(
             py::box(list<Any>{py::box(Int(10)), py::box(Int(20)), py::box(Int(30))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-    Iterator<Any>* result_1 = _genexpr_44_8(tmp_1, lambda_closure_10{n});
+    Iterator<Any>* result_1 = _genexpr_44_8(tmp_1, lambda_closure_9{n});
             SNK_KEEP(result_1); SNK_CHECK_GC(44);
     Any genexpr_44_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_44_8); SNK_GC();
 
@@ -3233,7 +3225,7 @@ void by_nonlocal()
     Any held45_5 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(held45_5); SNK_CHECK_GC(45);
     py::print_in_turn(held45, held45_2, held45_3, held45_4, held45_5);  SNK_CHECK_GC(45);
     // L46: h = (n * 100 + bump() + n for _ in range(3))
-    fn<Iterator<Any>*(Any, Any, fn<Any()>)> _genexpr_46_8 = _genexpr_46_8_closure_11{};
+    fn<Iterator<Any>*(Any, Any, fn<Any()>)> _genexpr_46_8 = _genexpr_46_8_closure_10{};
             SNK_KEEP(_genexpr_46_8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
@@ -3244,7 +3236,7 @@ void by_nonlocal()
             return &info; }(),
             [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
             SNK_KEEP(tmp_4); SNK_GC();
-    fn<Any()> tmp_5 = lambda_closure_12{n};  SNK_KEEP(tmp_5);
+    fn<Any()> tmp_5 = lambda_closure_11{n};  SNK_KEEP(tmp_5);
     Iterator<Any>* result_2 = _genexpr_46_8(tmp_3, tmp_4, tmp_5);
             SNK_KEEP(result_2); SNK_CHECK_GC(46);
     Any genexpr_46_8 = py::dyn::from_iterator(result_2);  SNK_KEEP(genexpr_46_8); SNK_GC();
@@ -3259,7 +3251,7 @@ void by_nonlocal()
     py::print(held47, held47_2);  SNK_DROP(held47); SNK_CHECK_GC(47);
 }
 
-Iterator<Any>* _genexpr_54_18_closure_13::operator()(Any _gen_iter, fn<Any()> _gen_read_i,
+Iterator<Any>* _genexpr_54_18_closure_12::operator()(Any _gen_iter, fn<Any()> _gen_read_i,
         fn<Any()> _gen_read_k)
 {
     SNK_DEF("_genexpr_54_18", 54, Iterator<Any>*);
@@ -3267,14 +3259,14 @@ Iterator<Any>* _genexpr_54_18_closure_13::operator()(Any _gen_iter, fn<Any()> _g
     return py::make<dynamic_genexp_reads::_genexpr_54_18_gen>(_gen_iter, _gen_read_i, _gen_read_k);
 }
 
-Any lambda_closure_14::operator()()
+Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
 
     return py::box(i->value);
 }
 
-Any lambda_closure_15::operator()()
+Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
 
@@ -3298,11 +3290,11 @@ void loop()
             k->value = py::stored<Int>(k, i->value * 10);
             // L54: gs.append((x + i + k for x in [1, 2]))
             fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_54_18 =
-                    _genexpr_54_18_closure_13{};  SNK_KEEP(_genexpr_54_18);
+                    _genexpr_54_18_closure_12{};  SNK_KEEP(_genexpr_54_18);
             Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
                     SNK_CHECK(54);
-            fn<Any()> tmp_2 = lambda_closure_14{i};
-            fn<Any()> tmp_3 = lambda_closure_15{k};
+            fn<Any()> tmp_2 = lambda_closure_13{i};
+            fn<Any()> tmp_3 = lambda_closure_14{k};
             Iterator<Any>* result_1 = _genexpr_54_18(tmp_1, tmp_2, tmp_3);
                     SNK_DROP(_genexpr_54_18); SNK_CHECK(54);
             Any genexpr_54_18 = py::dyn::from_iterator(result_1);
@@ -3319,7 +3311,7 @@ void loop()
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(55);
 }
 
-Iterator<Any>* _genexpr_61_8_closure_16::operator()(Any _gen_iter, fn<Any()> _gen_read_lo,
+Iterator<Any>* _genexpr_61_8_closure_15::operator()(Any _gen_iter, fn<Any()> _gen_read_lo,
         fn<Any()> _gen_read_m)
 {
     SNK_DEF("_genexpr_61_8", 61, Iterator<Any>*);
@@ -3327,14 +3319,14 @@ Iterator<Any>* _genexpr_61_8_closure_16::operator()(Any _gen_iter, fn<Any()> _ge
     return py::make<dynamic_genexp_reads::_genexpr_61_8_gen>(_gen_iter, _gen_read_lo, _gen_read_m);
 }
 
-Any lambda_closure_17::operator()()
+Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 61, Any);
 
     return py::box(lo->value);
 }
 
-Any lambda_closure_18::operator()()
+Any lambda_closure_17::operator()()
 {
     SNK_DEF("<lambda>", 61, Any);
 
@@ -3351,15 +3343,15 @@ void clauses()
     lo->value = 0;
     m->value = 2;
     // L61: g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-    fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_61_8 = _genexpr_61_8_closure_16{};
+    fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_61_8 = _genexpr_61_8_closure_15{};
             SNK_ROOTS(lo, m, _genexpr_61_8, (Any) tmp_1, (Any) tmp_2, (fn<Any()>) tmp_3,
                     (fn<Any()>) tmp_4, (Iterator<Any>*) result_1, (Any) genexpr_61_8, (Any) g,
                     (Any) tmp_5);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(6))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
-    fn<Any()> tmp_3 = lambda_closure_17{lo};  SNK_KEEP(tmp_3);
-    fn<Any()> tmp_4 = lambda_closure_18{m};  SNK_KEEP(tmp_4);
+    fn<Any()> tmp_3 = lambda_closure_16{lo};  SNK_KEEP(tmp_3);
+    fn<Any()> tmp_4 = lambda_closure_17{m};  SNK_KEEP(tmp_4);
     Iterator<Any>* result_1 = _genexpr_61_8(tmp_2, tmp_3, tmp_4);
             SNK_KEEP(result_1); SNK_CHECK_GC(61);
     Any genexpr_61_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_61_8); SNK_GC();
@@ -3374,12 +3366,12 @@ void clauses()
     py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(64);
 }
 
-Any lambda_closure_19::operator()(Any n)
+Any lambda_closure_18::operator()(Any n)
 {
     return n;
 }
 
-Any lambda_closure_20::operator()(Any y)
+Any lambda_closure_19::operator()(Any y)
 {
     SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(y, (Any) result_1);
 
@@ -3389,42 +3381,42 @@ Any lambda_closure_20::operator()(Any y)
     return tmp_1;
 }
 
-Iterator<Any>* _genexpr_69_8_closure_21::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_69_8_closure_20::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_69_8", 69, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_69_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_22::operator()()
+Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 69, Any);
 
     return py::box(n->value);
 }
 
-Iterator<Any>* _genexpr_73_8_closure_23::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_73_8_closure_22::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_73_8", 73, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_73_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_24::operator()()
+Any lambda_closure_23::operator()()
 {
     SNK_DEF("<lambda>", 73, Any);
 
     return py::box(n->value);
 }
 
-Iterator<Any>* _genexpr_74_8_closure_25::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_74_8_closure_24::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_74_8", 74, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_74_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_26::operator()()
+Any lambda_closure_25::operator()()
 {
     SNK_DEF("<lambda>", 74, Any);
 
@@ -3442,7 +3434,7 @@ void inside()
     //          [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
     //          for k in [1, 2]
     //      )
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_69_8 = _genexpr_69_8_closure_21{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_69_8 = _genexpr_69_8_closure_20{};
             SNK_ROOTS(n, _genexpr_69_8, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_69_8,
                     (Any) g, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_73_8, (Any) tmp_2,
                     (Iterator<Any>*) result_2, (Any) genexpr_73_8, (Any) h,
@@ -3451,25 +3443,25 @@ void inside()
                     (Any) held76_2, (Any) held76_3);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    Iterator<Any>* result_1 = _genexpr_69_8(tmp_1, lambda_closure_22{n});
+    Iterator<Any>* result_1 = _genexpr_69_8(tmp_1, lambda_closure_21{n});
             SNK_KEEP(result_1); SNK_CHECK_GC(69);
     Any genexpr_69_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_69_8); SNK_GC();
     Any g = genexpr_69_8;  SNK_KEEP(g);
     // L73: h = (sum(x * n for x in range(k)) for k in [3, 4])
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_73_8 = _genexpr_73_8_closure_23{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_73_8 = _genexpr_73_8_closure_22{};
             SNK_KEEP(_genexpr_73_8);
     Any tmp_2 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(73);
-    Iterator<Any>* result_2 = _genexpr_73_8(tmp_2, lambda_closure_24{n});
+    Iterator<Any>* result_2 = _genexpr_73_8(tmp_2, lambda_closure_23{n});
             SNK_KEEP(result_2); SNK_CHECK_GC(73);
     Any genexpr_73_8 = py::dyn::from_iterator(result_2);  SNK_KEEP(genexpr_73_8); SNK_GC();
     Any h = genexpr_73_8;  SNK_KEEP(h);
     // L74: p = (dict(n=n, m=k) for k in [1])
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_74_8 = _genexpr_74_8_closure_25{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_74_8 = _genexpr_74_8_closure_24{};
             SNK_KEEP(_genexpr_74_8);
     Any tmp_3 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(74);
-    Iterator<Any>* result_3 = _genexpr_74_8(tmp_3, lambda_closure_26{n});
+    Iterator<Any>* result_3 = _genexpr_74_8(tmp_3, lambda_closure_25{n});
             SNK_KEEP(result_3); SNK_CHECK_GC(74);
     Any genexpr_74_8 = py::dyn::from_iterator(result_3);  SNK_KEEP(genexpr_74_8); SNK_GC();
     Any p = genexpr_74_8;  SNK_KEEP(p);
@@ -3487,14 +3479,14 @@ void inside()
             SNK_DROP(held76, held76_2, held76_3); SNK_CHECK_GC(76);
 }
 
-Iterator<Any>* _genexpr_81_8_closure_27::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_81_8_closure_26::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_81_8", 81, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_81_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_28::operator()()
+Any lambda_closure_27::operator()()
 {
     SNK_DEF("<lambda>", 81, Any);
 
@@ -3509,12 +3501,12 @@ void nested()
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L81: g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_81_8 = _genexpr_81_8_closure_27{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_81_8 = _genexpr_81_8_closure_26{};
             SNK_ROOTS(n, _genexpr_81_8, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_81_8,
                     (Any) g, (Any) tmp_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(10)), py::box(Int(20))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-    Iterator<Any>* result_1 = _genexpr_81_8(tmp_1, lambda_closure_28{n});
+    Iterator<Any>* result_1 = _genexpr_81_8(tmp_1, lambda_closure_27{n});
             SNK_KEEP(result_1); SNK_CHECK_GC(81);
     Any genexpr_81_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_81_8); SNK_GC();
     Any g = genexpr_81_8;  SNK_KEEP(g);
@@ -3526,14 +3518,14 @@ void nested()
     py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(83);
 }
 
-Iterator<Any>* _genexpr_87_8_closure_29::operator()(Any _gen_iter, fn<Any()> _gen_read_late)
+Iterator<Any>* _genexpr_87_8_closure_28::operator()(Any _gen_iter, fn<Any()> _gen_read_late)
 {
     SNK_DEF("_genexpr_87_8", 87, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_87_8_gen>(_gen_iter, _gen_read_late);
 }
 
-Any lambda_closure_30::operator()()
+Any lambda_closure_29::operator()()
 {
     SNK_DEF_LEAF("<lambda>", 87, Any);
 
@@ -3551,12 +3543,12 @@ void later()
     Any g = py::dyn::unbound();
     late->value = py::stored<Any>(late, py::dyn::unbound());
     // L87: g = (x + late for x in [1])
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_87_8 = _genexpr_87_8_closure_29{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_87_8 = _genexpr_87_8_closure_28{};
             SNK_ROOTS(late, g, _genexpr_87_8, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_87_8, (Any) tmp_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
-    Iterator<Any>* result_1 = _genexpr_87_8(tmp_1, lambda_closure_30{late});
+    Iterator<Any>* result_1 = _genexpr_87_8(tmp_1, lambda_closure_29{late});
             SNK_KEEP(result_1); SNK_CHECK_GC(87);
     Any genexpr_87_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_87_8); SNK_GC();
     g = genexpr_87_8;  SNK_KEEP(g);
@@ -3568,7 +3560,7 @@ void later()
     py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(89);
 }
 
-Iterator<Any>* _genexpr_94_8_closure_31::operator()(Any _gen_iter, fn<Any()> _gen_read_a,
+Iterator<Any>* _genexpr_94_8_closure_30::operator()(Any _gen_iter, fn<Any()> _gen_read_a,
         fn<Any()> _gen_read_b)
 {
     SNK_DEF("_genexpr_94_8", 94, Iterator<Any>*);
@@ -3576,14 +3568,14 @@ Iterator<Any>* _genexpr_94_8_closure_31::operator()(Any _gen_iter, fn<Any()> _ge
     return py::make<dynamic_genexp_reads::_genexpr_94_8_gen>(_gen_iter, _gen_read_a, _gen_read_b);
 }
 
-Any lambda_closure_32::operator()()
+Any lambda_closure_31::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);
 
     return py::box(a->value);
 }
 
-Any lambda_closure_33::operator()()
+Any lambda_closure_32::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);
 
@@ -3602,7 +3594,7 @@ void unpacked()
     a->value = py::stored<Int>(a, a_value);
     b->value = py::stored<Int>(b, b_value);
     // L94: g = (x + a * b for x in [0])
-    fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_94_8 = _genexpr_94_8_closure_31{};
+    fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_94_8 = _genexpr_94_8_closure_30{};
             SNK_ROOTS(a, b, (py::shadow::ErasedWide) held,
                     (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_94_8, (Any) tmp_1,
                     (fn<Any()>) tmp_2, (fn<Any()>) tmp_3, (Iterator<Any>*) result_1,
@@ -3610,8 +3602,8 @@ void unpacked()
             SNK_KEEP(held, _genexpr_94_8);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(0))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-    fn<Any()> tmp_2 = lambda_closure_32{a};  SNK_KEEP(tmp_2);
-    fn<Any()> tmp_3 = lambda_closure_33{b};  SNK_KEEP(tmp_3);
+    fn<Any()> tmp_2 = lambda_closure_31{a};  SNK_KEEP(tmp_2);
+    fn<Any()> tmp_3 = lambda_closure_32{b};  SNK_KEEP(tmp_3);
     Iterator<Any>* result_1 = _genexpr_94_8(tmp_1, tmp_2, tmp_3);
             SNK_KEEP(result_1); SNK_CHECK_GC(94);
     Any genexpr_94_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_94_8); SNK_GC();
@@ -3629,7 +3621,7 @@ void unpacked()
     py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(96);
 }
 
-Iterator<Any>* _genexpr_104_40_closure_34::operator()(Any _gen_iter, Any i)
+Iterator<Any>* _genexpr_104_40_closure_33::operator()(Any _gen_iter, Any i)
 {
     SNK_DEF("_genexpr_104_40", 104, Iterator<Any>*);
 
@@ -3691,7 +3683,7 @@ void used_at_once()
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 2, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
             Any y;  SNK_KEEP(y);
-            fn<Iterator<Any>*(Any, Any)> Zugenexpr_104_40 = _genexpr_104_40_closure_34{};
+            fn<Iterator<Any>*(Any, Any)> Zugenexpr_104_40 = _genexpr_104_40_closure_33{};
                     SNK_KEEP(Zugenexpr_104_40);
             Any tmp_2 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
                     SNK_KEEP(tmp_2); SNK_CHECK(104);
@@ -3708,14 +3700,14 @@ void used_at_once()
     py::print(py::box(comp_4));  SNK_DROP(comp_4); SNK_CHECK_GC(104);
 }
 
-Iterator<Any>* _genexpr_120_8_closure_35::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_120_8_closure_34::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_120_8", 120, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_120_8_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_36::operator()()
+Any lambda_closure_35::operator()()
 {
     SNK_DEF("<lambda>", 120, Any);
 
@@ -3730,12 +3722,12 @@ void exhausted()
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L120: g = (x + n for x in [1])
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_120_8 = _genexpr_120_8_closure_35{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_120_8 = _genexpr_120_8_closure_34{};
             SNK_ROOTS(n, _genexpr_120_8, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_120_8, (Any) g, (Any) held121, (Any) held121_2, (Any) tmp_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
-    Iterator<Any>* result_1 = _genexpr_120_8(tmp_1, lambda_closure_36{n});
+    Iterator<Any>* result_1 = _genexpr_120_8(tmp_1, lambda_closure_35{n});
             SNK_KEEP(result_1); SNK_CHECK_GC(120);
     Any genexpr_120_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_120_8); SNK_GC();
     Any g = genexpr_120_8;  SNK_KEEP(g);
@@ -3753,7 +3745,7 @@ void exhausted()
     py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(123);
 }
 
-Iterator<Any>* _genexpr_127_11_closure_37::operator()(Any _gen_iter, Any n)
+Iterator<Any>* _genexpr_127_11_closure_36::operator()(Any _gen_iter, Any n)
 {
     SNK_DEF("_genexpr_127_11", 127, Iterator<Any>*);
 
@@ -3766,7 +3758,7 @@ Any made(Int n)
     SNK_DEF("made", 126, Any);
 
     // L127: return (x + n for x in [1, 2])
-    fn<Iterator<Any>*(Any, Any)> _genexpr_127_11 = _genexpr_127_11_closure_37{};
+    fn<Iterator<Any>*(Any, Any)> _genexpr_127_11 = _genexpr_127_11_closure_36{};
             SNK_ROOTS(n, _genexpr_127_11, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_127_11);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
@@ -3778,21 +3770,21 @@ Any made(Int n)
     return genexpr_127_11;
 }
 
-Iterator<Any>* _genexpr_160_12_closure_42::operator()(Any _gen_iter, Any e)
+Iterator<Any>* _genexpr_160_12_closure_41::operator()(Any _gen_iter, Any e)
 {
     SNK_DEF("_genexpr_160_12", 160, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_160_12_gen>(_gen_iter, e);
 }
 
-Iterator<Any>* _genexpr_163_13_closure_43::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_163_13_closure_42::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
 {
     SNK_DEF("_genexpr_163_13", 163, Iterator<Any>*);
 
     return py::make<dynamic_genexp_reads::_genexpr_163_13_gen>(_gen_iter, _gen_read_n);
 }
 
-Any lambda_closure_44::operator()()
+Any lambda_closure_43::operator()()
 {
     SNK_DEF("<lambda>", 163, Any);
 
@@ -3814,7 +3806,7 @@ void handler()
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 158);
     } SNK_EXCEPT(ValueError, e) {
         // L160: g = (str(e) + x for x in "bc")
-        fn<Iterator<Any>*(Any, Any)> _genexpr_160_12 = _genexpr_160_12_closure_42{};
+        fn<Iterator<Any>*(Any, Any)> _genexpr_160_12 = _genexpr_160_12_closure_41{};
                 SNK_KEEP(_genexpr_160_12);
         Any tmp_1 = py::dyn::iterator_of(py::box(str("bc")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
         Iterator<Any>* result_1 = _genexpr_160_12(tmp_1, py::box(e));
@@ -3832,11 +3824,11 @@ void handler()
     // L163: for q in (n + x for x in [1, 2]):
     //           n = 9
     //           print(q)
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_163_13 = _genexpr_163_13_closure_43{};
+    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_163_13 = _genexpr_163_13_closure_42{};
             SNK_KEEP(_genexpr_163_13);
     Any tmp_3 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(163);
-    Iterator<Any>* result_2 = _genexpr_163_13(tmp_3, lambda_closure_44{n});
+    Iterator<Any>* result_2 = _genexpr_163_13(tmp_3, lambda_closure_43{n});
             SNK_KEEP(result_2); SNK_DROP(_genexpr_163_13, tmp_3); SNK_CHECK_GC(163);
     Any genexpr_163_13 = py::dyn::from_iterator(result_2);
             SNK_KEEP(genexpr_163_13); SNK_DROP(result_2); SNK_GC();
@@ -3849,18 +3841,11 @@ void handler()
             SNK_DROP(loop_1, n, q); SNK_CHECK_GC(163);
 }
 
-Iterator<Any>* _genexpr_6_6_closure_0::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
+Iterator<Any>* _genexpr_6_6_closure_0::operator()(Any _gen_iter)
 {
     SNK_DEF("_genexpr_6_6", 6, Iterator<Any>*);
 
-    return py::make<dynamic_genexp_reads::_genexpr_6_6_gen>(_gen_iter, _gen_read_n);
-}
-
-Any lambda_closure_1::operator()()
-{
-    SNK_DEF("<lambda>", 6, Any);
-
-    return py::box(dynamic_genexp_reads::n);
+    return py::make<dynamic_genexp_reads::_genexpr_6_6_gen>(_gen_iter);
 }
 
 // dynamic_genexp_reads.py's top, which the initialisation runs.
@@ -3870,14 +3855,13 @@ void snk_h_top()
 
     dynamic_genexp_reads::n = 1;
     // L6: top = (x + n for x in [1, 2])
-    fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_6_6 = _genexpr_6_6_closure_0{};
+    fn<Iterator<Any>*(Any)> _genexpr_6_6 = _genexpr_6_6_closure_0{};
             SNK_ROOTS(_genexpr_6_6, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_6_6,
                     (Any) tmp_2, (Any) go_1, (Any) made_1, (Any) held143, (Any) made_2,
                     (Any) held143_2, (Any) tmp_3);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    Iterator<Any>* result_1 = _genexpr_6_6(tmp_1, lambda_closure_1{});
-            SNK_KEEP(result_1); SNK_CHECK_GC(6);
+    Iterator<Any>* result_1 = _genexpr_6_6(tmp_1);  SNK_KEEP(result_1); SNK_CHECK_GC(6);
     Any genexpr_6_6 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_6_6); SNK_GC();
     dynamic_genexp_reads::top = py::stored_global<Any>(genexpr_6_6);
     dynamic_genexp_reads::n = 100;
@@ -3950,9 +3934,9 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void _genexpr_112_12_closure_45::trace_fields(py::Tracer&) const {}
+void _genexpr_112_12_closure_44::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_46::trace_fields(py::Tracer& t) const
+void lambda_closure_45::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
 }
@@ -3965,16 +3949,16 @@ void C::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void _genexpr_148_8_closure_38::trace_fields(py::Tracer&) const {}
+void _genexpr_148_8_closure_37::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_39::trace_fields(py::Tracer& t) const
+void lambda_closure_38::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_151_8_closure_40::trace_fields(py::Tracer&) const {}
+void _genexpr_151_8_closure_39::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_41::trace_fields(py::Tracer& t) const
+void lambda_closure_40::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
@@ -4006,10 +3990,8 @@ void _genexpr_6_6_gen::trace_fields(py::Tracer& t) const
 {
     Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->_gen_iter);
-    py::trace(t, this->_gen_read_n);
     py::trace(t, this->x);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->result_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
@@ -4507,146 +4489,144 @@ const py::Descriptor _genexpr_163_13_gen::descriptor{"_genexpr_163_13_gen", null
         &_genexpr_163_13_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<_genexpr_163_13_gen>};
 
-void _genexpr_14_8_closure_2::trace_fields(py::Tracer&) const {}
+void _genexpr_14_8_closure_1::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_3::trace_fields(py::Tracer& t) const
+void lambda_closure_2::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_22_8_closure_4::trace_fields(py::Tracer&) const {}
+void _genexpr_22_8_closure_3::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_5::trace_fields(py::Tracer& t) const
+void lambda_closure_4::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_31_8_closure_6::trace_fields(py::Tracer&) const {}
+void _genexpr_31_8_closure_5::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(py::Tracer& t) const
+void lambda_closure_6::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-void bump_closure_8::trace_fields(py::Tracer& t) const
+void bump_closure_7::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_44_8_closure_9::trace_fields(py::Tracer&) const {}
+void _genexpr_44_8_closure_8::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_10::trace_fields(py::Tracer& t) const
+void lambda_closure_9::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_46_8_closure_11::trace_fields(py::Tracer&) const {}
+void _genexpr_46_8_closure_10::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_12::trace_fields(py::Tracer& t) const
+void lambda_closure_11::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_54_18_closure_13::trace_fields(py::Tracer&) const {}
+void _genexpr_54_18_closure_12::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_14::trace_fields(py::Tracer& t) const
+void lambda_closure_13::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->i);
 }
 
-void lambda_closure_15::trace_fields(py::Tracer& t) const
+void lambda_closure_14::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
 }
 
-void _genexpr_61_8_closure_16::trace_fields(py::Tracer&) const {}
+void _genexpr_61_8_closure_15::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_17::trace_fields(py::Tracer& t) const
+void lambda_closure_16::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->lo);
 }
 
-void lambda_closure_18::trace_fields(py::Tracer& t) const
+void lambda_closure_17::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->m);
 }
 
-void lambda_closure_19::trace_fields(py::Tracer&) const {}
+void lambda_closure_18::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_20::trace_fields(py::Tracer& t) const
+void lambda_closure_19::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->_gen_read_n);
 }
 
-void _genexpr_69_8_closure_21::trace_fields(py::Tracer&) const {}
+void _genexpr_69_8_closure_20::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_22::trace_fields(py::Tracer& t) const
+void lambda_closure_21::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_73_8_closure_23::trace_fields(py::Tracer&) const {}
+void _genexpr_73_8_closure_22::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_24::trace_fields(py::Tracer& t) const
+void lambda_closure_23::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_74_8_closure_25::trace_fields(py::Tracer&) const {}
+void _genexpr_74_8_closure_24::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_26::trace_fields(py::Tracer& t) const
+void lambda_closure_25::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_81_8_closure_27::trace_fields(py::Tracer&) const {}
+void _genexpr_81_8_closure_26::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_28::trace_fields(py::Tracer& t) const
+void lambda_closure_27::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_87_8_closure_29::trace_fields(py::Tracer&) const {}
+void _genexpr_87_8_closure_28::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_30::trace_fields(py::Tracer& t) const
+void lambda_closure_29::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->late);
 }
 
-void _genexpr_94_8_closure_31::trace_fields(py::Tracer&) const {}
+void _genexpr_94_8_closure_30::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_32::trace_fields(py::Tracer& t) const
+void lambda_closure_31::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-void lambda_closure_33::trace_fields(py::Tracer& t) const
+void lambda_closure_32::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->b);
 }
 
-void _genexpr_104_40_closure_34::trace_fields(py::Tracer&) const {}
+void _genexpr_104_40_closure_33::trace_fields(py::Tracer&) const {}
 
-void _genexpr_120_8_closure_35::trace_fields(py::Tracer&) const {}
+void _genexpr_120_8_closure_34::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_36::trace_fields(py::Tracer& t) const
+void lambda_closure_35::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-void _genexpr_127_11_closure_37::trace_fields(py::Tracer&) const {}
+void _genexpr_127_11_closure_36::trace_fields(py::Tracer&) const {}
 
-void _genexpr_160_12_closure_42::trace_fields(py::Tracer&) const {}
+void _genexpr_160_12_closure_41::trace_fields(py::Tracer&) const {}
 
-void _genexpr_163_13_closure_43::trace_fields(py::Tracer&) const {}
+void _genexpr_163_13_closure_42::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_44::trace_fields(py::Tracer& t) const
+void lambda_closure_43::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
 void _genexpr_6_6_closure_0::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_genexp_reads

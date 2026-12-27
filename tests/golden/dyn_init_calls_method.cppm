@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dyn_init_calls_method {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 }  // namespace snk::dyn_init_calls_method
 
@@ -52,8 +52,8 @@ struct Sheets : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int width{};
-    Any store{};
-    Any names{};
+    py::member<Store> store{};
+    list<Any> names{};
     Any cache{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
@@ -271,14 +271,17 @@ inline const py::dyn::Field snk_dyn_Sheets_fields_[] = {
         py::stored<Int>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 0); }},
-    {"store", [](Object* o) -> Any { return static_cast<Sheets*>(o)->store; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Sheets*>(o), &Sheets::store,
-        &Sheets::fields_set_, 1) = py::stored<Any>(o, v); }, false, nullptr,
+    {"store",
+        [](Object* o) -> Any { return py::box(static_cast<Store*>(static_cast<Sheets*>(o)->store));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Store>(v, false);
+        if (py::raised()) return; py::set_field(static_cast<Sheets*>(o), &Sheets::store,
+        &Sheets::fields_set_, 1) = x; }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 1); }},
-    {"names", [](Object* o) -> Any { return static_cast<Sheets*>(o)->names; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Sheets*>(o), &Sheets::names,
-        &Sheets::fields_set_, 2) = py::stored<Any>(o, v); }, false, nullptr,
+    {"names", [](Object* o) -> Any { return py::box(static_cast<Sheets*>(o)->names); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        py::set_field(static_cast<Sheets*>(o), &Sheets::names, &Sheets::fields_set_, 2) =
+        py::stored<list<Any>>(o, x); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 2); }},
     {"cache", [](Object* o) -> Any { return static_cast<Sheets*>(o)->cache; },

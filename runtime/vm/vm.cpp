@@ -3905,6 +3905,9 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
     }
     case T_LIST:
     case T_TUPOF: {
+        snakehead::repr_guard guard(w.p);   // (one that holds itself)
+        if (guard.running())
+            return d.tag == T_LIST ? "[...]" : "(...)";
         std::string s = d.tag == T_LIST ? "[" : "(";
         std::int64_t n = 0;
         list_each(w.p, [&](Word x) {
@@ -3917,6 +3920,9 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         return s + "]";
     }
     case T_DICT: {
+        snakehead::repr_guard guard(w.p);
+        if (guard.running())
+            return "{...}";
         std::string s = "{";
         bool first = true;
         auto item = [&](const std::string& k, const Word& v) {
@@ -3947,6 +3953,9 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
         return s + "}";
     }
     case T_TUPLE: {
+        snakehead::repr_guard guard(w.p);
+        if (guard.running())
+            return "(...)";
         std::string s = "(";
         Word* f = fields_of(w.p);
         for (std::size_t i = 0; i < d.items.size(); i++) {

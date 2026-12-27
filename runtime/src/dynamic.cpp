@@ -4708,6 +4708,13 @@ void repr_into(std::string& out, const Any& a)
             out += is_frozenset(a) ? "frozenset()" : "set()";
             return;
         }
+        const repr_guard guard(identity(a));
+        if (raised())
+            return;
+        if (guard.running()) {
+            out += is_frozenset(a) ? "frozenset(...)" : "set(...)";
+            return;
+        }
         out += is_frozenset(a) ? "frozenset({" : "{";
         items_into(out, set_list(set_read(a)));
         if (raised())
@@ -6565,6 +6572,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     }
     if (is("fspath"))
         return fspath(x[0]);
+    if (is("exact")) {   // x, whose type is the int or the str that the second names, and no Enum's member
+        if (x[0].type() == (str_of(x[1]).view() == "int" ? &int_type : &StrObject::descriptor))
+            return x[0];
+        return type_error("expected " + std::string(str_of(x[1]).view()) + ", got " + type_name(x[0])), Any();
+    }
     if (is("typeis"))   // type(x) is T: by the type's name
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
     if (is("isinstance_builtin")) {   // isinstance(x, tuple / object / range / set)

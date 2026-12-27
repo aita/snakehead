@@ -3951,6 +3951,20 @@ and compare_checked fs loc ops xs =
      | t -> error loc "`is` between an Any and %s is not supported (an Any is compared with `is` to None or to an object)" (ty_name t));
     let same = call_rt (runtime ~allocates:nothing (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same end
+  (* `x == NOTHING` of an object or None and a variable that is None and nothing else, where no __eq__ is asked: whether x
+     is None, as with None itself *)
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ]
+    when (match (x, y) with
+        | { ty = TNone; e = Local _; _ }, { ty = (TClass c | TOptional (TClass c)); _ } | { ty = (TClass c | TOptional (TClass c)); _ }, { ty = TNone; e = Local _; _ } ->
+          let rec above (k : cls) = k :: (match k.base with Some b -> above b | None -> []) and below (k : cls) = List.concat_map (fun d -> d :: below d) k.subclasses in
+          c.ckind = CKPlain && not c.value && c.chost = None && c.targs = [] && c.tparams = []
+          && not (List.exists (fun (k : cls) -> k.chost <> None || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__ne__") k.methods) (above c @ below c))
+          && not (dynamic_now () && (Dynamic.is_stored "__eq__" || Dynamic.is_stored "__ne__"))
+        | _ -> false) ->
+    let target = match (x.ty, y.ty) with (TClass _ as t), _ | _, (TClass _ as t) -> TOptional t | TNone, t | t, _ -> t in
+    let same = call_rt (runtime ~allocates:nothing ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc
+        (List.map (fun (e : expr) -> if e.ty = TNone then expect_ty loc ~target e else e) [ x; y ]) in
+    if op = A.NotEq then mk (Not same) TBool loc else same
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
   (* objects of a dataclass with a field that is an Any, and lists of them: as the runtime compares two Anys *)
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when dynamic_now () && dyn_boxable xs && not (eq_comparable x.ty && eq_comparable y.ty) -> dyn (dyn_cmpop op) TBool loc [ x; y ]
