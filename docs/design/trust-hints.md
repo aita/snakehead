@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed for 0.5, nothing built** (2026-12-27). **[Decided]** by the owner: no `Any` is forbidden, inference is not cut off, and where no one type fits a variant or a Protocol is inferred before anything is asked; and the name of an option that trusts hints, `--trust-hints`, should there be one.
+**Status: proposed for 0.5; built is section 1's rule on conflicts, for 0.4** (2026-12-27). **[Decided]** by the owner: no `Any` is forbidden, inference is not cut off, and where no one type fits a variant or a Protocol is inferred before anything is asked; and the name of an option that trusts hints, `--trust-hints`, should there be one.
 Section 2 finds that **speed does not need it**; section 1's rule on conflicts could. The rest is **[Proposed]**.
 Marks as in [separate-compilation.md](separate-compilation.md), which this goes with: **measured**, **read** (in the code at `81f040db`), **run** (a small program through `snakehead check` of that commit), *est.*
 
@@ -39,14 +39,19 @@ No conflict was found that passes without a test: 1 to 4 all end in `expected in
 
 ### A conflict that the compiler can see is an error
 
-**[Decided]** by the owner: what conflicts with a hint is an error. **[Proposed]** as a rule for dynamic code:
+**[Decided]** by the owner: what conflicts with a hint is an error, always and in 0.4 if the work is small. It was: **built for 0.4** (2026-12-27, `semantic/hint_conflicts.ml`, branch `claude/04-hint-conflicts`), about 200 lines, with the solver's sets as they are. The rule for dynamic code:
 
 - **A compile error where no type that the value can have fits the hint.** What it can have is what the checker knows, or the solver's set for that expression when it is closed (flow-types.md, 10, has it by place). That takes in 1 to 4, and 5 where the name holds only bools. The error names the hint and where the value comes from.
 - **A test when it runs where some type fits and some does not**, or the set is open (`v = 1`, later `v = "a"`; `json.loads()`): a `TypeError`, as now.
 - 6 stays a conversion, with the warning where all types are ints. 7 becomes an error, as mypy has it. 8: an unedited hint is the compiler's own guess; if it is to bind too, `annotate` writes no record.
 - The error must not come from a name having been *made* an `Any`: the set decides, not the order of loads.
 
-**When it applies is the owner's to say.** What each choice breaks:
+**What is built**: an argument to a function, a method or a class's `__init__`, a result, an assignment to a hinted variable or field, and `p.x = v`, `p.m(v)` of an object without a hint. Also inside `try: ... except TypeError`, and where the line is never reached: a literal is refused there too. A name that the program hinted `Any` is the way out; it is
+always tested when it runs. **Still found only when it runs**: `g = f; g("a")`; `setattr()`; `x, y = "a", 2`; a dataclass's field through an object without a hint; the items of a list, dict or set; the bool for an int, the override (7), and all of a program that the solver leaves alone.
+
+**Measured**: none of the 2,813 programs under `tests`, `docs/examples`, `bench`, `demos`, `stdlib` and `compiler/python` is refused for it, as written or with `--dynamic`; nor is any of 3,198 variants of the tests' programs from which half of the hints were taken out at random. So the sets were too narrow in none of them.
+
+What was weighed before it was decided:
 
 | | breaks |
 |---|---|
@@ -231,7 +236,7 @@ For a **written** `Any` a proof must leave what the program can see as it is: th
 ## 9. Steps
 
 1. **Hinted functions out of the inference, and gaps settled in their function** (section 2, 1 and 2). For every program, no option. Measured on the table above and on the measuring session's programs.
-2. **Conflicts that the compiler can see are errors** (section 1's rule), in the scope the owner chooses; where the value's type rests on nothing inferred, at once and without the loads in vain. First a count, over the tests' programs, of those it would refuse.
+2. **Conflicts that the compiler can see are errors**: built (section 1). Left: the places listed there, and an error at once, without the loads in vain, where the value's type rests on nothing inferred.
 3. **Variants inferred** for locals, parameters and results of dynamic code; the missing operations on unions. Measured: `Any`s left, loads, compile time with clang's, instructions. Then items and fields, if it pays.
 4. **Protocols inferred** for parameters.
 5. **Proved operands** of an `Any` as their types (section 8), and unboxed names; then the solver for typed programs with written `Any`s.
@@ -241,6 +246,6 @@ For a **written** `Any` a proof must leave what the program can see as it is: th
 
 ## 10. To decide
 
-1. When section 1's rule holds: always from 0.4, always from 0.5, or under `--trust-hints`. Always leaves the option without a use, and it is then dropped.
+1. Whether `--trust-hints` is dropped: section 1's rule holds always, which leaves the option without a use.
 2. The caps: four members for a variant, eight classes for a Protocol; guesses until step 3 has figures.
 3. What `--ignore-hints` does with the types of dataclass fields and with fixed widths (section 7).
