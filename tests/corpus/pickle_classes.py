@@ -73,6 +73,24 @@ class Outer:
             self.v = b"raw"
 
 
+class Late:
+    """One of its attributes comes after __init__"""
+
+    late: int
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def set_late(self) -> None:
+        self.late = 4
+
+    def __repr__(self) -> str:
+        try:
+            return f"Late({self.name}, {self.late})"
+        except AttributeError as e:
+            return f"Late({self.name}): {e}"
+
+
 def show(data: bytes) -> None:
     print(len(data), data)
 
@@ -102,6 +120,15 @@ def main() -> None:
         d.sizes.append(9)
         d.grid[0].append(7)
         print(d.sizes, d.grid, c.sizes)
+        some = [Late("a"), Late("b")]
+        some[1].set_late()
+        for one in some:
+            data = pickle.dumps(one, p)
+            show(data)
+            again = narrow(Late, pickle.loads(data))
+            print(again, pickle.dumps(again, p) == data)
+            for name, value in vars(again).items():
+                print(name, value is not None)
         show(pickle.dumps(Empty(), p))
         print(isinstance(pickle.loads(pickle.dumps(Empty(), p)), Empty))
         show(pickle.dumps(Outer.Inner(), p))

@@ -3615,19 +3615,28 @@ Word field_names(const VClass* c)
         shade_word(fields_of(t)[i] = of_str(str(c->fields[c->eq_fields[i]])));
     return wp(t);
 }
-// What the class of a dataclass itself has of a field: its default, which its __init__ gives by
+// What the class of a dataclass itself has of a field or an InitVar: its default, which the image gives as a constant, or
+// as the __init__ whose parameter has it
 bool class_default(const VClass* c, std::string_view name, Word* out)
 {
-    if (field_of(c, name) < 0 || c->slots)   // (with __slots__ a class has a descriptor there)
-        return false;
-    const Func* const init = find_named(linker.funcs, c->link + ".__init__");
-    if (init == nullptr)
-        return false;
-    for (const Func::Param& p : init->params)
-        if (p.name == name && p.dflt != 0 && p.dflt != 7) {
-            *out = default_word(p, init->image);
-            return true;
-        }
+    if (!c->slots)   // (with __slots__ a class has a descriptor there)
+        for (const auto& [m, kind] : c->members)
+            if (kind == 3 && m == name) {
+                for (const auto& [n, value] : c->member_values)
+                    if (n == name && value.second != 0xffffffff) {
+                        *out = box_dynamic(value.first, c->image, value.second);
+                        return true;
+                    }
+                    else if (n == name && value.first.p != nullptr)
+                        if (const Func* const init = find_named(linker.funcs, as_str_text(value.first)); init != nullptr)
+                            for (const Func::Param& p : init->params)
+                                if (p.name == name && p.dflt != 0 && p.dflt != 7 && p.dflt != 8) {
+                                    *out = default_word(p, init->image);
+                                    return true;
+                                }
+                *out = wp(nullptr);
+                return throw_refused<snakehead::NotImplementedError>("reading '" + std::string(name) + "' of the class '" + short_name(c) + "' is not supported by Snakehead yet"), true;
+            }
     return false;
 }
 // Of a typed class with __slots__: that name, and on the class the descriptor of each slot, which CPython has there
@@ -3675,6 +3684,10 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             if (c->namedtuple && (name == "_fields" || name == "_make")) {
                 *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
                 return true;
+            }
+            if (c->namedtuple && field_of(c, name) >= 0) {
+                *out = wp(nullptr);
+                return throw_refused<snakehead::NotImplementedError>("reading '" + std::string(name) + "' of the class '" + short_name(c) + "' is not supported by Snakehead yet"), true;
             }
             if (find_method(c, name) != nullptr && !is_property(c, name) && !name.starts_with("$")) {   // C.m: a function of an object of C
                 *out = new_native_bound(v, name);
@@ -3859,7 +3872,7 @@ std::vector<std::string> attribute_names(Word v, bool methods)
                 if (!name.empty() && name[0] != '$' && name.find('@') == std::string_view::npos)
                     add(name, !is_property(c, name));
             for (const auto& [name, kind] : c->members)
-                if (!name.empty() && name[0] != '$')
+                if (!name.empty() && name[0] != '$' && kind != 9)
                     add(name, kind == 1);
             const std::size_t dot = module_end(c);
             const std::string prefix = c->link.substr(0, dot + 1) + "_dyncls_" + c->link.substr(dot + 1) + "$_";
@@ -7471,7 +7484,7 @@ Word pickle_facts(Word type)
     for (const std::string_view f : c->fields)
         if (!f.starts_with("<")) {
             out.append(of_str(str(f)));
-            out.append(box_bool(true));   // (the image does not say which of them an object may lack)
+            out.append(box_bool(std::none_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 9 && m.first == f; })));
         }
     return wp(out.object());
 }

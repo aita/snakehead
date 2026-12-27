@@ -38,9 +38,10 @@ let not_yet what =
 
 let immutable = Semantic.Types.immutable
 
-(* [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges) *)
-let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) (name : string) (t : ty) (read : string) =
-  if t = TAny && self_of <> "" && has = None && written = None && not boxed then
+(* [marked]: what records the write in the object's order (vars()), of a field that every __init__ sets;
+   [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges) *)
+let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) (name : string) (t : ty) (read : string) =
+  if t = TAny && self_of <> "" && has = None && written = None && marked = "" && not boxed then
     Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
   else
   (* with threads, one atomic read and store, as the program's own (Lexpr.loaded); not of a value in
@@ -61,7 +62,7 @@ let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) ?(machine
       let x = if is_member_field t || not (holds_references t) then x
         else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
         else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
-      let set fmt = Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s%s; }" self_of held fmt in
+      let set fmt = Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s%s%s; }" self_of held marked fmt in
       (match written with
        | Some at when atomic -> set (Printf.sprintf "snakehead::store_set_field(%s, %s)" x at)
        | Some at -> set (Printf.sprintf "snakehead::set_field(%s) = %s" at x)
@@ -147,7 +148,11 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             ((if is_defaultable g f.fname then None else Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit)),
              Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
           | _ -> (None, None) in
-        field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) f.fname f.fty (cast ^ "->" ^ n)) c.fields in
+        (* (an object that pickle makes has run no __init__, which gives the field its place otherwise) *)
+        let marked = match Semantic.Unset.order_index c f.fname with
+          | Some i when written = None && pickled c && not c.value -> Printf.sprintf "%s->fields_order_.mark(%d); " cast i
+          | _ -> "" in
+        field_entry ?has ?written ~marked ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) f.fname f.fty (cast ^ "->" ^ n)) c.fields in
     let attrs = List.filter_map (fun (v : var) ->
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
@@ -200,8 +205,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" n v.vty (Lexpr.var_id v)
             | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
             | _ -> entry n TNone None) c.moved
-        @ List.filter_map (fun (f : field) -> match f.fdefault with
-            | Some v when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
+        @ List.filter_map (fun (f : field) -> match (f.fdefault, Hir.computed_default f) with
+            | Some v, _ when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
+            | None, Some v when not c.dslots -> Some (entry f.fname f.fty (Some (Lexpr.var_id v)))
             | _ -> None) c.dfields
         (* (a class with __slots__ has that name, and a descriptor for each: refused) *)
         @ List.map (fun n -> entry n TNone None) (Semantic.Decl.slot_names c) in

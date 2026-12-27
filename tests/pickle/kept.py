@@ -25,6 +25,9 @@ class K:
             for x in items:
                 if isinstance(x, R):
                     n += len(x.name.s)
+        elif isinstance(items, Team):
+            for r in items.members:
+                n += len(r.name.s)
         return n
 
     def __eq__(self, other: object) -> bool:
@@ -36,6 +39,50 @@ class R:
         self.a: Any = None
         self.b: Any = None
         self.name = Name("root")
+
+
+class Team:
+    def __init__(self) -> None:
+        self.members: list[R] = []
+
+
+class Node:
+    def __init__(self, n: int) -> None:
+        self.n = n
+        self.table: dict[str, list[Node]] = {}
+
+
+class Table:
+    """The dict of a table is its nodes' too, and one of the lists in it is `first`"""
+
+    def __init__(self) -> None:
+        self.table: dict[str, list[Node]] = {}
+        self.first: list[Node] = []
+
+    def fill(self) -> None:
+        node = Node(1)
+        node.table = self.table
+        self.first = [node]
+        self.table["a"] = self.first
+
+    def tell(self) -> str:
+        self.first.append(Node(2))
+        return f"{len(self.first)} {len(self.table['a'])}"
+
+
+class Late:
+    """`name` is always there, `late` after set_late()"""
+
+    late: int
+
+    def __init__(self, name: str) -> None:
+        self.name = Name(name)
+
+    def set_late(self) -> None:
+        self.late = 4
+
+    def tell(self) -> str:
+        return self.name.s
 
 
 class Row(NamedTuple):

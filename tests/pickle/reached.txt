@@ -1,5 +1,12 @@
 the same key again raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
 another key raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+two keys at once raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+a list that a field has a copy of raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+a table that its nodes have gives True
+a parameter's default gives False
+a state without it raises UnpicklingError the state of a 'Given' object lacks its attribute 'b'
+without the one that may lack gives dict_keys(['name'])
+with that one alone raises UnpicklingError the state of a 'Late' object lacks its attribute 'name'
 a second state raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
 a list in a field and a named tuple raises UnpicklingError a list that is also elsewhere in the stream is in the attribute 'xs' of a 'Hold' object, whose hint makes it a list of its own: pickle of Snakehead does not load that yet
 two lists gives [1, 2] [1]

@@ -1016,8 +1016,9 @@ struct VClass {
     bool is_dataclass = false;
     std::vector<Listed> listed;
     std::vector<std::pair<std::string, std::uint8_t>> members;
-    // a ClassVar's or an InitVar's class default by name (getattr reads it): the constant
-    // (None: 0) and its type; type 0xffffffff where it is no constant
+    // a ClassVar's, an InitVar's or, in a program with dynamic code, a field's class default by name (getattr reads it):
+    // the constant (None: 0) and its type; type 0xffffffff where it is no constant (of a field the name, then, of the
+    // __init__ that has it as its parameter's default; or 0)
     std::vector<std::pair<std::string, std::pair<Word, std::uint32_t>>> member_values;
     // an object that records its fields' writes (item 6): its "<set>" bits (60 to a word, the
     // first word's field here, the others after it) and its "<order>" list
@@ -6974,7 +6975,7 @@ bool is_dunder_name(std::string_view n)
 std::uint8_t member_kind(const VClass* c, std::string_view n)
 {
     for (const auto& [m, k] : c->members)
-        if (m == n)
+        if (m == n && k != 9)   // (9: a field that an object may lack, for pickle)
             return k;
     return 0;
 }

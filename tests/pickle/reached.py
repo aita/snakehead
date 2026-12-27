@@ -42,6 +42,26 @@ class Index:
         return iter([self.n])
 
 
+class J:
+    """Its hash reads the objects in its dict"""
+
+    def __init__(self, n):
+        self.n = n
+        self.d = {}
+
+    def __hash__(self):
+        return 7 + sum([len(x.name.s) for x in self.d.values() if isinstance(x, kept.R)])
+
+    def __eq__(self, other):
+        return isinstance(other, J) and self.n == other.n
+
+
+class Given:
+    def __init__(self, a, b=3):
+        self.a = a
+        self.b = b
+
+
 def attempt(what, f):
     try:
         print(what, "gives", f())
@@ -69,6 +89,28 @@ def growing(second):
     return pickle.dumps(r)
 
 
+def together():
+    """Two keys and their values in one SETITEMS: the first key reaches the dict they go into, where the first value is not finished"""
+    r = kept.R()
+    k = J(1)
+    other = J(2)
+    d = {k: r, other: 1}
+    k.d = other.d = d
+    r.a = d
+    return pickle.dumps(r)
+
+
+def table():
+    """What the engines cannot share they refuse, each in its words"""
+    t = kept.Table()
+    t.fill()
+    data = pickle.dumps(t)
+    try:
+        return pickle.loads(data).tell() == "2 2"
+    except (pickle.UnpicklingError, TypeError):
+        return True
+
+
 def over(value):
     d = D()
     d.kind = value
@@ -84,6 +126,15 @@ def hidden():
 def main():
     attempt("the same key again", lambda: type(pickle.loads(growing(False))).__name__)
     attempt("another key", lambda: type(pickle.loads(growing(True))).__name__)
+    attempt("two keys at once", lambda: type(pickle.loads(together())).__name__)
+    team = obj(b"kept", b"Team") + b"q\x00}" + word(b"members") + b"]q\x01sb"
+    member = obj(b"kept", b"K") + b"q\x02}" + word(b"items") + b"h\x00sb"
+    attempt("a list that a field has a copy of", lambda: pickle.loads(b"]" + team + b"a" + b"}" + member + b"K\x01sa" + b"h\x01" + obj(b"kept", b"R") + b"a0" + b"}h\x02K\x01sa."))
+    attempt("a table that its nodes have", table)
+    attempt("a parameter's default", lambda: hasattr(Given, "b"))
+    attempt("a state without it", lambda: vars(undo(obj(b"__main__", b"Given") + b"}" + word(b"a") + b"K\x01sb.")))
+    attempt("without the one that may lack", lambda: vars(undo(pickle.dumps(kept.Late("n")))).keys())
+    attempt("with that one alone", lambda: undo(obj(b"kept", b"Late") + b"}" + word(b"late") + b"K\x01sb.").tell())
     k = obj(b"kept", b"K") + b"q\x00}" + word(b"items") + b"Nsb"
     attempt("a second state", lambda: pickle.loads(b"]" + b"}" + k + b"K\x01sa" + b"h\x00}" + word(b"items") + b"]" + obj(b"kept", b"R") + b"asb0."))
     xs = [1]

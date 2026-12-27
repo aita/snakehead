@@ -735,6 +735,10 @@ def _not_decoded(line, start, end, why):
     return UnicodeDecodeError("'rawunicodeescape' codec can't decode bytes in position %d-%d: %s" % (start, end - 1, why))
 
 
+def _place(name):
+    return "a dict or a list" if name is None else "the attribute '%s' of an object" % name
+
+
 def _truncated():
     return UnpicklingError("pickle data was truncated")
 
@@ -760,6 +764,7 @@ class _Reader:
         # the lists that a field took a copy of, by id(): each with itself, the object and the field's name, or None
         # where the copy is inside of what the field holds
         self.copied = {}
+        self.given = False    # whether an attribute was given a list, a dict or a tuple: typed code may hold it from then on
 
     def load(self):
         data = self.data
@@ -868,6 +873,7 @@ class _Reader:
 
     def held_by_tuple(self, x, name, value, held):
         """Notes the lists that a named tuple has copies of: no other place can have the same one"""
+        self.given = True
         if type(value) is not list:
             self.copies(x, name, value, held)
         elif id(held) != id(value):
@@ -900,6 +906,7 @@ class _Reader:
         is an error here, where CPython has the AttributeError when it is read"""
         cls = type(x)
         c = _class_of(cls)
+        self.check_added(x, list(state.values()))
         for name in state:
             if type(name) is not str:
                 raise UnpicklingError("the state of a '%s' object has a key that is no name, of type %s" % (cls.__name__, type(name).__name__))
@@ -909,7 +916,9 @@ class _Reader:
             if name not in c.fields and (name in c.properties or _method_of(cls, name)):
                 raise UnpicklingError("the state of a '%s' object has '%s', which its class defines and no object has by itself" % (cls.__name__, name))
             self.put(x, name, state[name])
-        self.check_added(x, list(state.values()))
+        if id(x) in self.clean:   # (what x has now: of a list perhaps a copy)
+            del self.clean[id(x)]
+            self.check_key(x)
         if id(x) in self.open:
             for name in c.needed:
                 if name not in state:
@@ -935,6 +944,8 @@ class _Reader:
                 why = why.partition(": ")[2]
             raise TypeError("the attribute '%s' of a '%s' object: %s" % (name, type(x).__name__, why)) from None
         kind = type(value)
+        if kind in _holders:
+            self.given = True
         if kind is list:
             if id(getattr(x, name)) != id(value):   # (`is` of the two is refused: they may be one in CPython)
                 first = self.copied.get(id(value))
@@ -961,7 +972,21 @@ class _Reader:
                 self.copied[id(v)] = (v, None, name)
             self.copies(x, name, v, h)
 
+    def stored(self, x, key, value):
+        """Notes the lists in value, just stored as x[key], that x has copies of: a dict or a list that typed code holds"""
+        held = x[key]
+        if type(value) is list:
+            if id(held) == id(value):
+                return
+            if id(value) in self.copied:
+                raise self.shared_list(x, None)
+            self.copied[id(value)] = (value, None, None)
+        self.copies(x, None, value, held)
+
     def shared_list(self, x, name):
+        if name is None:
+            return UnpicklingError("a list that is also elsewhere in the stream is in a %s whose hint makes it a list of its own: "
+                                   "pickle of Snakehead does not load that yet" % type(x).__name__)
         return UnpicklingError("a list that is also elsewhere in the stream is in the attribute '%s' of a '%s' object, whose hint makes it a list of its own: "
                                "pickle of Snakehead does not load that yet" % (name, type(x).__name__))
 
@@ -971,8 +996,8 @@ class _Reader:
         if held is None:
             return value
         if held[1] is None:
-            raise UnpicklingError("a list in the attribute '%s' of an object, whose hint makes it a list of its own, is also elsewhere in the stream: "
-                                  "pickle of Snakehead does not load that yet" % held[2])
+            raise UnpicklingError("a list in %s, whose hint makes it a list of its own, is also elsewhere in the stream: "
+                                  "pickle of Snakehead does not load that yet" % _place(held[2]))
         return getattr(held[1], held[2])
 
     def check_key(self, key):
@@ -1234,11 +1259,20 @@ class _Reader:
 
     def add_items(self, x, items):
         if id(x) in self.copied and self.copied[id(x)][0] is x:
-            raise UnpicklingError("a list refers to itself through the attribute '%s' of an object, whose hint makes it a list of its own: "
-                                  "pickle of Snakehead does not load that yet" % self.copied[id(x)][2])
+            raise UnpicklingError("a list refers to itself through %s, whose hint makes it a list of its own: "
+                                  "pickle of Snakehead does not load that yet" % _place(self.copied[id(x)][2]))
         if type(x) is list:
             self.check_added(x, items)
-            x.extend(items)
+            if self.given:
+                if self.loose:
+                    self.check_values(items)
+                first = len(x)
+                x.extend(items)
+                for i, value in enumerate(items, first):
+                    if type(value) in _holders:
+                        self.stored(x, i, value)
+            else:
+                x.extend(items)
         elif isinstance(x, bytearray):
             _only_ints(items)
             x.extend(items)
@@ -1278,17 +1312,23 @@ class _Reader:
             raise UnpicklingError("odd number of items for SETITEMS")
         if type(x) is not dict and type(x) is not list and not isinstance(x, bytearray):
             raise TypeError("'%s' object does not support item assignment" % _type_name(x))
-        self.check_added(x, items)
-        if type(x) is not dict:
+        if type(x) is dict:   # (all keys before a value is stored: x may be what a key refers to)
+            for i in range(0, len(items), 2):
+                if type(items[i]) not in _plain:
+                    self.check_key(items[i])
+        else:
             for key in items[::2]:
                 if not isinstance(key, int):
                     raise TypeError("%s indices must be integers or slices, not %s" % (type(x).__name__, _type_name(key)))
             if isinstance(x, bytearray):
                 _only_ints(items[1::2])
+        self.check_added(x, items)
+        if self.given and self.loose:
+            self.check_values(items)
         for i in range(0, len(items), 2):
-            if type(items[i]) not in _plain:
-                self.check_key(items[i])
             x[items[i]] = items[i + 1]
+            if self.given and type(items[i + 1]) in _holders:
+                self.stored(x, items[i], items[i + 1])
 
     def load_empty_set(self):
         self.stack.append(set())
@@ -1299,8 +1339,9 @@ class _Reader:
         if items:
             if type(x) is not set:
                 raise _no_attribute(x, "add")
-            self.check_added(x, items)
-            self.check_key(items)
+            self.check_key(items)   # (which is check_added's too)
+            if self.given and self.loose:
+                self.check_values(items)
             x.update(items)
 
     def load_frozenset(self):

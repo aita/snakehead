@@ -4620,6 +4620,17 @@ let class_fields (c : cls) =
   (* (its "<set>" bits: 60 to an int word, as many words as it has fields) *)
   if tracked c then fields @ List.init ((List.length fields + 59) / 60) (fun _ -> ("<set>", type_index c.cloc TInt)) else fields
 
+(* What the class [c] has of the field [f], its default: as member_const has it. One that is no constant: the name of the
+   __init__ that has it as its parameter's, with no type; None: there is none *)
+let class_value_of (c : cls) (f : field) =
+  match Option.bind f.fdefault member_const with
+  | Some (k, t) -> Some (k, Some t)
+  | None ->
+    Option.map (fun (k : cls) -> (1 + const_index (KStr (!private_link (dc_link c k))), None))
+      (List.find_opt (fun (k : cls) ->
+           let g = generic_of k in
+           g.dataclass && g.dinit <> None && List.memq f (Semantic.Decl.dc_init_fields g)) (Semantic.Unset.chain c))
+
 let emit_class (c : cls) =
   let g = generic_of c in
   if tracked c && List.exists (fun (k : cls) -> (not k.dataclass) && List.exists (fun (f : field) -> f.fdefault <> None) k.fields) (Semantic.Unset.chain c) then
@@ -4743,7 +4754,7 @@ let emit_class (c : cls) =
   (* the names of its other members (methods, class variables, InitVars), each with its kind:
      1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method,
      7 a class's variable that the program sets, in a build for tests (dynamic.inc, dyn_setattr), 8 there too `__slots__` and the
-     names in it (refused_slot) *)
+     names in it (refused_slot), 9 a field that an object may lack, in a program that imports pickle *)
   let members =
     let rec up (k : cls) acc =
       let g = generic_of k in
@@ -4758,17 +4769,26 @@ let emit_class (c : cls) =
             | 2 -> Option.map (fun (x : Hir.const) -> x.kvalue) (List.find_opt (fun (x : Hir.const) -> x.Hir.kname = n) g.classvars)
             | 3 -> Option.join (Option.map (fun (f : field) -> f.fdefault) (List.find_opt (fun (f : field) -> f.fname = n) g.dfields))
             | _ -> None in
-          (n, k, Option.bind value member_const)) own in
+          (n, k, Option.map (fun (k, t) -> (k, Some t)) (Option.bind value member_const))) own in
       let acc = List.fold_left (fun a ((n, _, _) as m) -> if List.exists (fun (x, _, _) -> x = n) a then a else a @ [ m ]) acc own in
       match g.base with Some b when not b.cbuiltin && b.chost = None -> up b acc | _ -> acc in
     up c [] in
   let members = List.filter (fun (n, _, _) -> not (beside n)) members in
+  (* ... and in a program with dynamic code each field that the class itself has a default of (Hir.class_field_of): 3 too *)
+  let members = if Hashtbl.length Semantic.Types.dynamic_mods = 0 then members else
+      members @ List.filter_map (fun (n, _) ->
+          if n.[0] = '<' || beside n || List.exists (fun (x, _, _) -> x = n) members then None
+          else Option.map (fun (f : field) -> (n, 3, class_value_of c f)) (Hir.class_field_of c n)) fields in
+  (* ... and for pickle each that an object may lack (Hir.cls.maybe_unset): 9 *)
+  let members = if not (Hashtbl.mem Semantic.Types.dynamic_mods "pickle") then members else
+      let lacking = List.concat_map (fun (k : cls) -> k.maybe_unset) (Semantic.Unset.chain c) in
+      members @ List.filter_map (fun (n, _) -> if List.mem n lacking then Some (n, 9, None) else None) fields in
   u32 b (List.length members);
   List.iter (fun (n, k, v) ->
       str b n; Buffer.add_uint8 b k;
       if k = 2 || k = 3 then
         match v with
-        | Some (ki, t) -> u32 b ki; u32 b (type_index c.cloc t)
+        | Some (ki, t) -> u32 b ki; u32 b (match t with Some t -> type_index c.cloc t | None -> 0xffffffff)
         | None -> u32 b 0; u32 b 0xffffffff) members;
   (* the class defaults a read of a field not set finds (Hir.class_default_of): the field's
      index and its constant (1 + its index; 0 for None) *)

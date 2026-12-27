@@ -431,7 +431,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   does not take are an `UnpicklingError` or a `TypeError` at once, which names the class and the attribute; CPython loads the object, and may fail when it is used. An object used as a key,
   or reached by one, before its attributes have come is an `UnpicklingError` too, and so is a list that the stream has in two places, one of them typed (`list[int]`) and one not
   a field of that type (a named tuple's `list[int]` among them): CPython has one list in both. Also refused: an object whose own attribute hides a method, a property or a class of its class,
-  by `dumps()` too; on the VM, an object with a `dict[str, int]`, and in `loads()` one of a class whose objects may lack an attribute, where this one does.
+  by `dumps()` too; on the VM, an object with a `dict[str, int]`.
 - `pickle.loads()` imports no module: a stream that names one that the program does not hold is a `ModuleNotFoundError`, and one that names a
   function of `builtins` (`eval`, `getattr`) an `UnpicklingError`. A stream calls the types with what a pickle gives them alone: `bytes` of a number or `list` of a
   `range` is a `TypeError`, as a few bytes could ask for all memory so.

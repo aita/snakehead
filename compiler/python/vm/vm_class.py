@@ -52,6 +52,7 @@ from vm.vm_layout import (
     closed,
     dc_fields,
     dc_init_fields,
+    dc_link,
     family_tracked,
     field_index,
     mlink,
@@ -360,8 +361,8 @@ def nearest_named_tuple(c: Cls) -> Cls | None:
 @dataclass
 class Member:
     name: str
-    kind: int  # 1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method
-    value: tuple[int, Ty] | None
+    kind: int  # 1 a method, 2 a ClassVar, 3 an InitVar or a field with a class default, 4 one without, 5 a property, 6 a static or class method, 9 a field that an object may lack
+    value: tuple[int, Ty | None] | None  # (no type: the name of the __init__ that has it as its parameter's default)
 
 
 def members_of(g: Gen, c: Cls) -> list[Member]:
@@ -387,6 +388,18 @@ def members_of(g: Gen, c: Cls) -> list[Member]:
                 seen[name] = True
                 out.append(Member(name, kind, value))
     return out
+
+
+def class_value_of(g: Gen, c: Cls, f: FieldRec) -> tuple[int, Ty | None] | None:
+    """What the class has of a field, its default: a constant, or the name of the __init__ that has it as its parameter's."""
+    k = None if f.default is None else constant(g, f.default)
+    if k is not None:
+        return k
+    for base in chain(c):
+        d = generic_of(base)
+        if d.dataclass and d.dinit is not None and any(x is f for x in dc_init_fields(d)):
+            return (1 + g.image.str_const(dc_link(g, c, base).encode("utf-8")), None)
+    return None
 
 
 def default_constant(g: Gen, c: Cls, f: FieldRec) -> int:
@@ -482,6 +495,19 @@ def emit_class(g: Gen, c: Cls) -> None:
     if facts_needed:
         put_facts(g, b, c, listing, facts, len(fields), index)
     members = [m for m in members_of(g, c) if not beside(c, m.name)]
+    if any(m.dynamic for m in g.program.modules):
+        # each field that the class itself has a default of
+        named = {m.name for m in members}
+        for name, _ in fields:
+            f = None if name.startswith("<") or name in named or beside(c, name) else class_default_of(c, name, True)
+            if f is not None:
+                members.append(Member(name, 3, class_value_of(g, c, f)))
+    if g.dynamic_modules.get("pickle", False):
+        # ... and each that an object may lack
+        lacking = {name for k in chain(c) for name in k.maybe_unset}
+        for name, _ in fields:
+            if name in lacking:
+                members.append(Member(name, 9, None))
     u32(b, len(members))
     for m in members:
         text(b, m.name.encode("utf-8"))
@@ -493,7 +519,7 @@ def emit_class(g: Gen, c: Cls) -> None:
                 u32(b, NO_TYPE)
             else:
                 u32(b, value[0])
-                u32(b, type_index(g, value[1], line))
+                u32(b, NO_TYPE if value[1] is None else type_index(g, value[1], line))
     # the class defaults a read of a field not set finds
     defaults: list[tuple[int, int]] = []
     if tracked(c):
