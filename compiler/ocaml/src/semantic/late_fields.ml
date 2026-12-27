@@ -142,7 +142,9 @@ let rec said = function
   | Row ts -> List.for_all said ts
 
 (* What the run saw, added to what is known: whether an attribute has a declaration that it had not, or another *)
+let found_now : string list ref = ref []   (* (the attributes of the last call of [more] that changed) *)
 let more trees =
+  found_now := [];
   if Hashtbl.length stored > 0 && Hashtbl.fold (fun _ (_, m) any -> any || asked_whole m) trees false then shown := true;
   let found = ref false in
   let in_family = lazy (set_by_family trees) in
@@ -155,9 +157,9 @@ let more trees =
         let ts = List.sort_uniq compare (ts @ Option.value (Hashtbl.find_opt seen k) ~default:[]) in
         Hashtbl.replace seen k ts;
         (match List.fold_left join (List.hd ts) (List.tl ts) with
-         | exception Not_kept -> Hashtbl.replace rejected f (); if Hashtbl.mem given k then (Hashtbl.remove given k; found := true)
+         | exception Not_kept -> Hashtbl.replace rejected f (); if Hashtbl.mem given k then (Hashtbl.remove given k; found_now := f :: !found_now; found := true)
          | t when not (said t) -> ()
-         | t -> if Hashtbl.find_opt given k <> Some t then (say "a field" k; Hashtbl.replace given k t; found := true))
+         | t -> if Hashtbl.find_opt given k <> Some t then (say "a field" k; Hashtbl.replace given k t; found_now := f :: !found_now; found := true))
       | _ -> ()) (Hashtbl.copy stored);
   !found
 
