@@ -5544,17 +5544,9 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         const std::int64_t i = n == 0 ? -1 : need_int(args[0]);   // (what is no int before the empty list)
         if (raised())
             return Any();
-        const std::int64_t size = l.size().value();
-        if (size == 0)
-            return raise_kind(FaultKind::IndexError, "pop from empty list"), Any();
-        if (n == 0)
+        if (n == 0 || l.size() == 0)
             return l.pop();
-        const std::int64_t at = i < 0 ? i + size : i;
-        if (at < 0 || at >= size)
-            return raise_kind(FaultKind::IndexError, "pop index out of range"), Any();
-        const Any v = l[Int(at)];
-        l.erase(Int(at));
-        return v;
+        return l.pop(Int(i));   // (found and taken out at one moment: other threads may change it)
     }
     if (name == "insert" && n == 2) {
         const std::int64_t at = need_int(args[0]);
@@ -9590,7 +9582,7 @@ bool quick_call(const NativeBound* b, const Any* args, std::size_t n, Any& out)
         const std::int64_t size = l.size().value(), i = n == 0 ? size - 1 : args[0].int_value().value();
         if (i < 0 || i >= size)
             return false;
-        out = l.pop(Int(i));
+        out = n == 0 ? l.pop() : l.pop(Int(i));
         return true;
     }
     case NativeBound::Insert:
