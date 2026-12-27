@@ -608,7 +608,7 @@ Each is measured before the next begins.
 | 1 | **The record**, and the second count; `stats` prints both | none alone; the recorded build needs it too | low; must cost the baseline nothing that can be measured |
 | 2 | **Loops and functions in two versions, made at run time**: behind a test of what the record says, typed instructions with today's stencils; the general code beside them. An exit writes a few registers back as `Any`s, the smallest recipe | the static form of it, with stencils for its instructions, took duum from 60 to 155 frames a second (**measured**, section 3); this one also reaches items, attributes and results. Not estimated | middle |
 | 3 | **Small functions inlined** in these versions, with frames in the recipe. `semantic/small.ml` picks them already | not estimated; methods of a few instructions | middle to high: tracebacks, depth |
-| 4 | **The optimiser on MIR**: values in machine registers through a loop, tests moved to its head | float code and tight loops, at 4 to 6 times C++'s time today; nothing where the time is the runtime's (section 3's third group) | high; waits for MIR's native back end |
+| 4 | **The optimiser on MIR**: values in machine registers through a loop, tests moved to its head | float code and tight loops, at 4 to 6 times C++'s time today; nothing where the time is the runtime's (section 3's third group) | high; waits for MIR's native back end and for threads in the VM (9.10) |
 | 5 | **The border**: cells for calls that cross, lists in C++'s form, fields by offset | the 38 to 83 ns of a crossing | middle. Independent of 1 to 4 |
 | 6 | **Hints in the image**; the run from source without inference | a start without warming up; the inference's part of the front end's time | low. After 2 |
 | 7 | **Compiling on another thread** | no pause for a long compile; needed by 4 alone | middle: the record is read while it is written |
@@ -625,14 +625,14 @@ By the owner, 2026-12-27:
 2. **The optimiser waits for MIR's native back end.** The VM gets no emitter of its own before that.
 3. **A run from source without inference over the program** is an option, for dynamic modules. The default stays as it is until the gain is measured.
 4. **The program's own dynamic modules on the VM**: named one by one in the project file, and only after step 2.
-5. **Threads** are not part of this work, and it must not stand in their way (9.11). Threads in the VM are an item of their own, for 0.5 or later (SPEC.md 10), so that a program with `threading` does not stay without the VM and its JIT.
+5. **Threads** are not part of this work, and it must not stand in their way (9.11). Threads in the VM are an item of their own (SPEC.md 10), so that a program with `threading` does not stay without the VM and its JIT. **It comes after 0.4 and before the optimising JIT** (step 4 of 9.9), which is then designed with threads from the start. Until then the VM gets no new state that is one for the whole process.
 
 ### 9.11 Threads: what this work keeps open
 
 Today the VM runs one thread. The frames, the registers and their counts (`nframes`, `regs_used`, `return_count`) are one for the whole VM, and their addresses are in the stencils (section 2, "Threads"). The item
-of its own makes them one record a thread, reached from the frame or the context. Until then, for what is built here (**[Proposed]**):
+of its own makes them one record a thread, reached from the frame or the context. It comes before step 4. Until then, for what is built here (the first rule is decided, the others **[Proposed]**):
 
-- **New code adds no such address.** What a thread has of its own (the second count's step, an exit's scratch room, the exception pending) is reached from the frame.
+- **No new state for the whole process, and no address of it in new code.** What a thread has of its own (the second count's step, an exit's scratch room, the exception pending) is reached from the frame.
 - **The record and the counts may be written by two threads at once**: each entry is one word, a class and what belongs to it together, as a cell is now. A lost count or bit costs time alone, since the record is never a proof.
 - **Code is made known when it is whole**, under the lock that whoever compiles holds, as now.
 - **A thread can be stopped at every safe point of optimised code**, with its references in VM registers (9.6). So a collection on another thread needs no more than one on its own.
