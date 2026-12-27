@@ -665,6 +665,46 @@ let wraps_misused loc = error loc "functools.wraps is supported only as @wraps(f
 
 let cache_misused loc n = error loc "functools.%s is supported only as a decorator of a function at the module's top" n
 
+(* functools.wraps(f) is dropped (above), so a wrapper of dynamic code has its own __name__, where CPython's has f's: an error where
+   the module reads it, its __qualname__ or its __wrapped__ of what a decorator of the module with @wraps gave: a def under it, a
+   variable set to a call of it, that call; or of the function given to one, where a def has two of them. *)
+let refuse_wrapped_names wraps (body : A.stmt list) =
+  let rec inside (s : A.stmt) = match s.s with
+    | A.FunctionDef f -> List.exists (is_wraps wraps) f.decorators || List.exists inside f.body
+    | _ -> List.exists (List.exists inside) (W.blocks s) in
+  let wrapping = List.filter_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when List.exists inside f.body -> Some f.fname | _ -> None) body in
+  let from_wrapping e = match root e with Some n -> List.mem n wrapping | None -> false in
+  let names = Hashtbl.create 8 and given = Hashtbl.create 4 and stacked = ref false in
+  let is_call (e : A.expr) = match e.desc with A.Call _ -> from_wrapping e | _ -> false in
+  let rec note (s : A.stmt) =
+    (match s.s with
+     | A.FunctionDef f ->
+       let own = List.filter from_wrapping f.decorators in
+       if own <> [] then Hashtbl.replace names f.fname ();
+       if List.length own > 1 then stacked := true;
+       List.iter (fun (d : A.expr) -> match d.desc with
+           | A.Call (_, [ { desc = A.Name n; _ } ], []) when is_wraps wraps d -> Hashtbl.replace given n ()
+           | _ -> ()) f.decorators;
+       List.iter note f.body
+     | A.ClassDef c -> List.iter note c.cbody
+     | A.Assign (ts, v) when is_call v -> List.iter (fun t -> List.iter (fun n -> Hashtbl.replace names n ()) (W.target_names t)) ts
+     | _ -> ());
+    List.iter (List.iter note) (W.blocks s) in
+  List.iter note body;
+  let read (x : A.expr) n loc =
+    let wrong = match x.desc with
+      | A.Name v -> Hashtbl.mem names v || (!stacked && Hashtbl.mem given v)
+      | _ -> is_call x in
+    if wrong && List.mem n [ "__name__"; "__qualname__"; "__wrapped__" ] then
+      error loc "%s of a function under functools.wraps() is not supported in dynamic code: wraps() does nothing here, so it would be the wrapper's own, not that of the function it wraps (Snakehead 0.4 has it)" n in
+  let expr (e : A.expr) =
+    (match e.desc with
+     | A.Attribute (x, n) -> read x n e.loc
+     | A.Call ({ desc = A.Name "getattr"; _ }, x :: { desc = A.Constant (A.Str n); _ } :: _, []) -> read x n e.loc
+     | _ -> ());
+    e in
+  List.iter (fun s -> ignore (Ctxmgr.map_stmt expr s)) body
+
 let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
   copies := 0;
   let any = ref false in
@@ -687,6 +727,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
     List.iter (List.iter imports) (W.blocks s);
     match s.s with A.FunctionDef f -> List.iter imports f.body | A.ClassDef c -> List.iter imports c.cbody | _ -> () in
   List.iter imports m.body;
+  if dynamic && Hashtbl.length wraps > 0 then refuse_wrapped_names wraps m.body;
   (* functools.cache and lru_cache, the same *)
   let caches = Hashtbl.create 4 in
   let known = [ "cache"; "lru_cache" ] in

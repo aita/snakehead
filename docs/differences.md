@@ -652,7 +652,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
 - `functools.wraps(f)` changes nothing of a wrapper that dynamic code makes at the top of a module or at the
-  prompt: its `__name__` is the wrapper's own. No error says so (types.md, "Decorators").
+  prompt: its `__name__` is the wrapper's own. Reading `__name__`, `__qualname__` or `__wrapped__` of what a
+  decorator of the same module gave is an error (`tests/rejects/dynamic_wraps_*.py`); no error says so where another
+  module, or a function given the wrapper, reads them, nor in its `repr` (types.md, "Decorators").
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
