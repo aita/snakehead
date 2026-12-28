@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -1713,7 +1714,30 @@ str part_of(const str& s, std::int64_t a, std::int64_t b)
     const std::string_view t = s.view();
     if (a == 0 && b == static_cast<std::int64_t>(t.size()))
         return s;
-    return str(t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
+    return snakehead::part_of(s, t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
+}
+
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names)
+{
+    const std::string_view text = s.view().substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a));
+    std::uint64_t mix = text.size();
+    if (text.size() >= 8) {   // (its first and last eight bytes, which tell the names of a document apart mostly)
+        std::uint64_t x, y;
+        std::memcpy(&x, text.data(), 8);
+        std::memcpy(&y, text.data() + text.size() - 8, 8);
+        mix += x ^ (y << 7 | y >> 57);
+    } else {
+        for (const char c : text)
+            mix = mix << 8 | static_cast<unsigned char>(c);
+    }
+    mix *= 0x9E3779B97F4A7C15u;
+    const Int at(static_cast<std::int64_t>((mix >> 32) & (static_cast<std::uint64_t>(names.size().value()) - 1)));
+    const str before = names[at];
+    if (before.view() == text)
+        return before;
+    const str made = snakehead::part_of(s, text);
+    names.set(at, made);
+    return made;
 }
 
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
@@ -1724,7 +1748,7 @@ std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
     std::size_t i = static_cast<std::size_t>(at);
     const auto ends = [&](unsigned char c) { return c == '"' || c == '\\' || (controls && c < 0x20); };
     // eight bytes at a time: the high bit of a byte of `found` is set where it may be one that ends the run (a byte
-    // above the first that does may be marked wrongly, by the borrow; the bytes are then asked one by one)
+    // above the first that does may be marked wrongly, by the borrow)
     constexpr std::uint64_t ones = 0x0101010101010101, highs = 0x8080808080808080;
     const std::uint64_t below = controls ? ones * 0x20 : 0;
     for (; i + 8 <= n; i += 8) {
@@ -1732,8 +1756,11 @@ std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
         std::memcpy(&w, p + i, 8);
         const std::uint64_t quote = w ^ (ones * '"'), slash = w ^ (ones * '\\');
         const std::uint64_t found = ((quote - ones) & ~quote) | ((slash - ones) & ~slash) | ((w - below) & ~w);
-        if ((found & highs) != 0)
+        if ((found & highs) != 0) {
+            if constexpr (std::endian::native == std::endian::little)   // (the first marked is one that ends it)
+                return static_cast<std::int64_t>(i + static_cast<std::size_t>(std::countr_zero(found & highs)) / 8);
             break;
+        }
     }
     for (; i < n; i++)
         if (ends(static_cast<unsigned char>(p[i])))
