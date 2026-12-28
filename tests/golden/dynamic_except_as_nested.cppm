@@ -15,14 +15,14 @@ import snakehead;
 namespace snk::dynamic_except_as_nested {
 
 namespace py = snakehead;
-using py::Any;
+using py::Int;
 
 }  // namespace snk::dynamic_except_as_nested
 
 export namespace snk::dynamic_except_as_nested {
 
 // L2: def f(n):
-void f(Any n);
+void f(Int n);
 
 // L22: def g():
 void g();
@@ -31,7 +31,7 @@ void g();
 void h();
 
 // L54: def k(n):
-void k(Any n);
+void k(Int n);
 
 // L77: def m():
 void m();

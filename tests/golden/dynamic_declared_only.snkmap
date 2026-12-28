@@ -1,39 +1,37 @@
 snakehead-sourcemap 1
 file dynamic_declared_only.cppm dynamic_declared_only.py
-43 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+41 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
 file dynamic_declared_only.impl.cpp dynamic_declared_only.py
 26 7 def declared():
 30 8 y: range
-35 9 return y
-f 27 37 7 declared
-40 12 def on_one_path(n):
-44 13 y: range
-45 14 if n:
-46 15 y = range(n)
-49 16 return list(y)
-f 41 53 12 on_one_path
-56 19 def in_a_block(n):
-60 20 if n:
-62 21 y: range
-67 22 return y
-f 57 69 19 in_a_block
-71 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-f 72 80 25 <lambda>
-f 83 91 25 <lambda>
-94 0 
-102 4 y: range = range(2)
-111 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 116
-117 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 121
-122 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 126
-127 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-141 26 try:
-143 27 print("no error", f())
-l 142 146
-148 29 print(e)
-l 147 150
-154 30 print(on_one_path(3), y)
-f 95 157 1 <module>
-161 0 
+32 9 return y
+f 27 34 7 declared
+37 12 def on_one_path(n):
+41 13 y: range
+42 14 if n:
+43 15 y = range(n)
+46 16 return list(y)
+f 38 50 12 on_one_path
+53 19 def in_a_block(n):
+57 20 if n:
+61 22 return y
+f 54 63 19 in_a_block
+65 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+f 66 74 25 <lambda>
+f 77 85 25 <lambda>
+88 4 y: range = range(2)
+104 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 109
+110 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 114
+115 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 119
+120 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+129 26 try:
+131 27 print("no error", f())
+l 130 134
+136 29 print(e)
+l 135 138
+142 30 print(on_one_path(3), y)
+f 89 145 1 <module>
+149 4 y: range = range(2)

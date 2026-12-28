@@ -1,0 +1,186 @@
+snakehead-sourcemap 1
+file dynamic_except_as_unbound.cppm dynamic_except_as_unbound.py
+26 95 class C:
+54 87 def gen(i):
+108 76 return (lambda: str(e))()
+file dynamic_except_as_unbound.impl.cpp dynamic_except_as_unbound.py
+25 98 def m(self, i):
+31 99 try:
+35 100 int(i)
+l 35 36
+37 101 except ValueError as n:
+40 102 return [n for n in (1, 2)], str(n)
+l 38 52
+53 101 except ValueError as n:
+l 53 54
+l 37 57
+58 99 try:
+61 103 return n
+f 26 63 98 m
+75 89 yield int(i)
+c 69 94 87 gen
+103 90 except ValueError as n:
+105 91 yield str(n)
+c 98 124 87 gen
+137 88 try:
+151 90 except ValueError as n:
+170 92 yield n
+c 128 189 87 gen
+227 7 def show():
+233 8 try:
+235 9 return err
+l 234 239
+242 11 return str(x)
+l 240 245
+246 8 try:
+f 228 249 7 show
+252 41 def f(i):
+258 42 try:
+262 43 try:
+263 44 int(i)
+l 263 264
+265 45 except ValueError as e:
+268 46 raise TypeError("again") from e
+l 266 270
+271 45 except ValueError as e:
+l 271 272
+l 265 273
+l 262 274
+275 47 except TypeError as e:
+278 48 m = str(e)
+l 276 280
+281 47 except TypeError as e:
+l 281 282
+l 275 283
+284 49 try:
+286 50 return m, e
+l 285 291
+293 51 except UnboundLocalError as e:
+296 52 return str(e), type(e).__name__
+l 294 302
+303 51 except UnboundLocalError as e:
+l 303 304
+l 292 307
+308 49 try:
+f 253 311 41 f
+314 55 def g(xs):
+326 56 out = []
+345 57 for x in xs:
+349 58 try:
+351 59 out.append(int(x))
+l 350 355
+356 60 except ValueError as e:
+359 61 out.append(len(str(e)))
+364 62 continue
+l 357 365
+366 60 except ValueError as e:
+l 366 367
+l 356 370
+371 64 out.append("f")
+l 371 372
+373 58 try:
+375 65 try:
+377 66 out.append(e)
+l 376 379
+381 68 out.append(type(e2).__name__)
+l 380 385
+388 69 return out
+f 315 389 55 g
+391 76 return (lambda: str(e))()
+f 392 400 76 <lambda>
+403 72 def h(i):
+411 73 try:
+412 74 int(i)
+l 412 413
+414 75 except ValueError as e:
+418 76 return (lambda: str(e))()
+l 417 421
+422 75 except ValueError as e:
+l 422 423
+l 414 426
+427 73 try:
+429 77 return None
+f 404 430 72 h
+433 0 
+448 4 err = "module"
+451 14 for i in ("1", "x", "2"):
+459 15 try:
+461 16 int(i)
+l 460 463
+464 17 except ValueError as err:
+469 18 print("in", err, show())
+l 466 473
+474 17 except ValueError as err:
+l 474 475
+l 465 476
+l 477 478
+l 464 479
+481 19 print(show())
+483 20 try:
+485 21 print(err)
+l 484 489
+491 23 print(x)
+l 490 493
+496 24 try:
+498 25 raise KeyError("k")
+l 497 499
+500 26 except KeyError as err:
+504 27 try:
+506 28 raise ValueError("v")
+l 505 507
+508 29 except ValueError as err:
+514 30 print(repr(err))
+l 510 517
+518 29 except ValueError as err:
+l 518 520
+l 509 521
+l 522 523
+l 508 524
+525 31 try:
+527 32 print(err)
+l 526 531
+532 34 print(type(x).__name__)
+l 532 533
+l 502 534
+535 26 except KeyError as err:
+l 535 536
+l 501 537
+l 538 539
+l 500 540
+541 35 try:
+543 36 print(err)
+l 542 547
+549 38 print(x)
+l 548 551
+553 80 e = "module"
+557 81 print(f("x"), f("1"), g(["1", "x", "2"]), h("x"), h("2"), e)
+571 84 n = 7
+574 96 n = 3
+578 106 for k in ("1", "x"):
+587 107 it = gen(k)
+593 108 print(next(it))
+596 109 try:
+598 110 print(next(it))
+l 597 602
+603 111 except NameError as e:
+608 112 print(type(e).__name__, e)
+l 605 611
+612 111 except NameError as e:
+l 612 613
+l 604 614
+l 615 616
+l 603 617
+618 113 try:
+620 114 print(C().m(k))
+l 619 624
+625 115 except NameError as e:
+630 116 print(type(e).__name__, e)
+l 627 634
+635 115 except NameError as e:
+l 635 636
+l 626 637
+l 638 639
+l 625 640
+f 434 643 1 <module>
+647 0 
+g 715

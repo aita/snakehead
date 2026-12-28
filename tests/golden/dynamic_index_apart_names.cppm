@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -61,6 +62,7 @@ struct B : A {
 };
 
 inline Any tuple{};
+inline bool snk_h_set_tuple{};
 inline Own* own{};
 
 // L35: def which(o):

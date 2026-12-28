@@ -107,21 +107,15 @@ b, c = tee(a)
 print(next(a), next(b), next(c))  # CPython: x x x; Snakehead: x y y
 ```
 
-**A local declared without a value** is 0, and `(a): int`, which in CPython declares nothing, makes
-the name a local:
+**`(a): int`**, which in CPython declares nothing, makes the name a local:
 
 ```python
-def f():
-    a: int
-    print(a)  # CPython: UnboundLocalError; Snakehead: 0
-
-
 a = 5
 
 
 def g():
     (a): int
-    return a  # CPython: 5; Snakehead: 0
+    return a  # CPython: 5; Snakehead: UnboundLocalError
 ```
 
 **`hasattr` of a function's attributes**:

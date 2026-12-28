@@ -629,16 +629,18 @@ g 288
 304 34 print(f())
 l 303 307
 308 35 except TypeError as e:
-312 36 print(e)
-l 309 314
-315 35 except TypeError as e:
-l 315 316
-l 308 317
-f 100 320 1 <module>
-324 4 import functools
-g 439
-440 4 import functools
-g 442
-443 4 import functools
-g 445
-446 4 import functools
+313 36 print(e)
+l 310 315
+316 35 except TypeError as e:
+l 316 317
+l 309 318
+l 319 320
+l 308 321
+f 100 324 1 <module>
+328 4 import functools
+g 443
+444 4 import functools
+g 446
+447 4 import functools
+g 449
+450 4 import functools
