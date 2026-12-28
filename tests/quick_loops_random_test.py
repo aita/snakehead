@@ -5,7 +5,8 @@
 
 Each program has a class with an index of its own over an array("d"), its checks written in one of several ways, now and then a class
 below that overrides a method or leaves a field out, and loops that store what they compute of items near the one stored: of
-the same array, of another, of one that may be the same. They are called with ranges inside, over either end, empty and past 64 bits, and
+the same array, of another, of one that may be the same, of a row of a list of arrays, at an index that an array of ints gives; or that add
+them up in a local. They are called with ranges inside, over either end, empty and past 64 bits, and
 with sizes that are not the array's. What is printed is each array, and of an exception its class, its text and the functions and lines it
 passed. At least three of four loops must have a quick copy, or the test says little.
 """
@@ -14,6 +15,7 @@ from __future__ import annotations
 import argparse
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -93,12 +95,26 @@ def value(r: random.Random, items: list[str], depth: int = 0) -> str:
     return r.choice([f"({a} + {b})", f"({a} - {b})", f"{a} * {b}", f"-{a}" if not a.startswith("-") else a])
 
 
+PARAMS = "g: Grid, o: Grid, xs: array[float], ys: array[float], ns: array[int], rows: list[array[float]], k: float, a: int, b: int, y: int"
+ARGS = "g, o, xs, ys, ns, rows, k, a, b, y"
+
+
 def loop(r: random.Random, n: int) -> list[str]:
-    """def loopN(g, o, xs, ys, k, a, b, y): one loop over x."""
-    items = [r.choice([f"g[{near(r, 'x')}, {near(r, 'y')}]", f"o[{near(r, 'x')}, {near(r, 'y')}]", f"xs[{near(r, 'x')}]", f"ys[{near(r, 'x')}]", "g[x - 1, y]", "xs[x - 1]"]) for _ in range(r.randrange(1, 5))]
-    target = r.choice(["g[x, y]", "g[x, y]", "g[x + 1, y]", "g[y, x]", "xs[x]", "xs[x]", "xs[x + y]", "xs[y]"])
-    return [f"def loop{n}(g: Grid, o: Grid, xs: array[float], ys: array[float], k: float, a: int, b: int, y: int) -> None:",
-            "    for x in range(a, b):", f"        {target} = {items[0]} * k + {value(r, items)}", "", ""]
+    """def loopN(g, o, xs, ys, ns, rows, k, a, b, y): one loop over x."""
+    items = [r.choice([f"g[{near(r, 'x')}, {near(r, 'y')}]", f"o[{near(r, 'x')}, {near(r, 'y')}]", f"xs[{near(r, 'x')}]", f"ys[{near(r, 'x')}]", "g[x - 1, y]", "xs[x - 1]",
+                       "xs[ns[x]]", f"ys[ns[{near(r, 'x')}] + y]", f"rows[y][{near(r, 'x')}]", "rows[1][x]", "rows[ns[0]][x]", "rows[y][1]"]) for _ in range(r.randrange(1, 5))]
+    if not re.search(r"\bx\b", items[0].split("[", 1)[1]):   # (a loop past 64 bits ends at the first index that is not there)
+        items[0] = "xs[x]"
+    summed = f"{items[0]} * k + {value(r, items)}"
+    op = r.choice(["+=", "-=", "*="])
+    head = f"def loop{n}({PARAMS}) -> None:"
+    kind = r.randrange(5)
+    if kind == 0:
+        return [head, *indent(["total = k", "try:", "    for x in range(a, b):", f"        total {op} {summed}", "finally:", "    print(total)"]), "", ""]
+    target = r.choice(["g[x, y]", "g[x, y]", "g[x + 1, y]", "g[y, x]", "xs[x]", "xs[x]", "xs[x + y]", "xs[y]", "rows[y][x]", "rows[1][x - 1]"])
+    if kind == 1:
+        target = r.choice(["xs[x]", "xs[x - 1]", "xs[y]", "rows[y][x]", "rows[0][x + 1]", "xs[ns[x]]", "rows[y][1]"])
+    return [head, "    for x in range(a, b):", f"        {target} {op if kind == 1 else '='} {summed}", "", ""]
 
 
 def program(seed: int) -> str:
@@ -117,20 +133,23 @@ def program(seed: int) -> str:
             y = r.choice([0, 1, 1, 1, 1, 2, h - 1, h, -1, 2 ** 62, 2 ** 70])
             kind = r.choice(["Grid", "Grid", "Grid", "Below"])
             out += ["", *indent([f"g = {kind}({w}, {h}, {r.choice([0, 0, 0, 1, -1])})", f"o = {r.choice(['g', 'Grid(5, 5, 0)'])}", f'xs = {r.choice(["g.data", "o.data", ONE])}',
-                    f'ys = {r.choice(["xs", "g.data", ONE, FLOATS])}'])]
+                    f'ys = {r.choice(["xs", "g.data", ONE, FLOATS])}',
+                    f'ns = {r.choice(INTS)}', f'rows = {r.choice(["[xs, ys, g.data]", "[xs, xs]", "[ys, xs, xs, ys]", "[xs]", "[g.data, o.data, ys]"])}'])]
             change = r.randrange(9)
             if change < 4:
                 out += indent([["g.w = 2 ** 40", "g.w = 2 ** 70", "g.h = 2 ** 70", "g.data = o.data"][change]])
-            out += indent([f"call{n}(g, o, xs, ys, {r.choice(['0.5', '1.0', '-2.0', '1e300'])}, {a}, {b}, {y})"])
+            out += indent([f"call{n}(g, o, xs, ys, ns, rows, {r.choice(['0.5', '1.0', '-2.0', '1e300'])}, {a}, {b}, {y})"])
     calls = []
     for n in range(LOOPS):
-        calls += [f"def call{n}(g: Grid, o: Grid, xs: array[float], ys: array[float], k: float, a: int, b: int, y: int) -> None:",
-                  *indent([f"raised(lambda: loop{n}(g, o, xs, ys, k, a, b, y))", "for shared in (g.data, o.data, xs, ys):", "    shown(shared)"]), "", ""]
+        calls += [f"def call{n}({PARAMS}) -> None:",
+                  *indent([f"raised(lambda: loop{n}({ARGS}))", "for shared in [g.data, o.data, xs, ys] + rows:", "    shown(shared)"]), "", ""]
     at = out.index("def main() -> None:")
     return HEAD + "\n".join([*out[:at], *calls, *out[at:], "", "", "main()", ""])
 
 
 ONE = 'array("d", [0.5, 1.5, -2.0, 4.0, 0.0, 3.0, 7.5])'
+INTS = ['array("i", [0, 2, 1, 1, 3, 0, 4, 2])', 'array("i", [1, 0, 2, 9, 1])', 'array("q", [0, 1, 2, 3, 2 ** 63 - 1, 1])', 'array("b", [2, 1, 0, -1, 3, 1])',
+        'array("Q", [1, 2, 0, 2 ** 64 - 1, 1])', 'array("H", [1, 0, 3, 2, 1, 5])', 'array("i", [1, 2])']
 FLOATS = 'array("f", [0.1, 0.2, 0.3, 0.4, 0.5, 0.6])'
 
 
