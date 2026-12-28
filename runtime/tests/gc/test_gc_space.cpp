@@ -92,7 +92,7 @@ TEST(gc_side_table_names_the_heap_of_every_page)
         {
             Heap::Scope scope(a);
             Object *small = make(&Plain::info, sizeof(Plain));
-            Object *medium = make(&blob, 1000);        /* a cell of a medium class */
+            Object *medium = make(&blob, 2000);        /* a cell of a medium class */
             Object *big = make(&blob, 300 * 1024);     /* a run of five pages */
             CHECK(small != nullptr && medium != nullptr && big != nullptr);
             id_a = a.state.id;
@@ -226,7 +226,7 @@ TEST(gc_medium_classes_leave_no_large_tail)
     Heap::Scope scope(heap);
     Roots roots;
     CHECK(snakehead::gc::add_root_tracer(&trace_roots, &roots) == Status::ok);
-    for (std::size_t n = 257; n <= snakehead::gc::medium_max; n += n < 4096 ? 61 : 331) {
+    for (std::size_t n = snakehead::gc::small_max + 1; n <= snakehead::gc::medium_max; n += n < 4096 ? 61 : 331) {
         Object *o = make(&blob, n);
         CHECK(o != nullptr);
         if (o == nullptr)
@@ -256,7 +256,7 @@ TEST(gc_empty_pages_of_medium_cells_are_released)
     CHECK(snakehead::gc::add_root_tracer(&trace_roots, &roots) == Status::ok);
     std::vector<Object *> made;
     for (int i = 0; i < 6000; ++i) {
-        Object *o = make(&blob, i % 2 ? 1000 : 3000);  /* 12 MB in pages of two classes */
+        Object *o = make(&blob, i % 2 ? 2000 : 3000);  /* 15 MB in pages of two classes */
         CHECK(o != nullptr);
         if (o == nullptr)
             return;
@@ -268,8 +268,8 @@ TEST(gc_empty_pages_of_medium_cells_are_released)
     std::size_t still = 0;
     for (Object *o : made)
         still += id_of(o) != 0 ? 1 : 0;
-    /* what is left is the survivors' pages: at most 10 pages of at most 62 cells */
-    CHECK(still >= 10 && still <= 10 * 62);
+    /* what is left is the survivors' pages: at most 10 pages of at most 31 cells */
+    CHECK(still >= 10 && still <= 10 * 31);
     for (std::size_t i = 0; i < 10; ++i)
         CHECK_EQ(id_of(made[i]), heap.state.id);
     /* and the classes still work: new objects are zero, in new or kept pages */

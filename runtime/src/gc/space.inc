@@ -538,13 +538,13 @@ void release_id(std::uint16_t id) noexcept
 }
 
 /* The size class of a large object up to medium_max bytes, and the class's cell
- * size. Eight classes per doubling from small_max to 4 KiB (288, 320, ...,
- * 512, 576, ...): a cell wastes at most an eighth, and a page's tail at most a
- * cell under 4 KiB. Above that a page holds few cells and the tail of a
+ * size. Eight classes per doubling to 4 KiB (..., 1024, 1152, ...): a cell
+ * wastes at most an eighth, and a page's tail at most a cell under 4 KiB. Above that a page holds few cells and the tail of a
  * geometric class would be a large part of it (a fifth of the page at 16 KiB
  * cells), so the classes are the sizes that split the page's cells into 15,
  * 14, ... 4 equal cells with at most 15 bytes of each left over. */
 constexpr std::size_t block_payload = page_size - detail::page_header;
+constexpr std::size_t geometric_min = 256;   /* (the classes under small_max are never asked for) */
 constexpr std::size_t geometric_max = 4096;
 constexpr std::size_t geometric_classes = 32;
 constexpr std::size_t most_split = 15;
@@ -567,7 +567,7 @@ std::size_t medium_class(std::size_t bytes) noexcept
         return geometric_classes + (most_split - cells);
     }
     const auto d = static_cast<std::size_t>(std::bit_width((bytes - 1) >> 8)) - 1;
-    const std::size_t low = small_max << d;
+    const std::size_t low = geometric_min << d;
     return d * 8 + (bytes - low - 1) / (low / 8);
 }
 
@@ -575,7 +575,7 @@ std::size_t medium_cell(std::size_t k) noexcept
 {
     if (k >= geometric_classes)
         return split_cell(most_split - (k - geometric_classes));
-    const std::size_t low = small_max << (k / 8);
+    const std::size_t low = geometric_min << (k / 8);
     return low + (k % 8 + 1) * (low / 8);
 }
 

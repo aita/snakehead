@@ -300,7 +300,7 @@ struct Type {
 
 /* The heap's layout. */
 inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
-inline constexpr std::size_t small_max = 256;  /* larger objects are recorded apart (large objects) */
+inline constexpr std::size_t small_max = 1024;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
  * into 15 down to 4 with nothing left over. A larger one has a run of pages of
