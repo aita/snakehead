@@ -131,7 +131,7 @@ and the tests hold the others to it.
 ### In a JIT
 
 The compiler inside the VM is compiled code and loads no Python. The macros that a JIT expands while the program runs (`choose`, `cached`, a
-language's own) are **built into it**. All others have run before: the general form a program carries has none of them left. A
+language's own) are **built into it**; none is loaded into a running JIT (decided). All others have run before: the general form a program carries has none of them left. A
 language's author who writes a macro of the first kind builds a JIT with it in; ops written as text are data and need no build.
 
 ## 5. What is built in
@@ -184,4 +184,3 @@ never (the interpreter runs the body) must give the same output.
 - **P1. The code's size.** An op used often is copied often. Whether a body may be made a function by a mark, or by a pass that finds it large.
 - **P2. Where ops live.** A file of ops that a module uses; its version, and what happens when two modules use two of them.
 - **P3. The types of classes with many members** (any pointer, any vector): checking a body with each is not possible, so it has to be checked for the class.
-- **P4. Macros loaded into a running JIT.** SPEC.md's loading of bytecode while a program runs might allow it. Not planned.
