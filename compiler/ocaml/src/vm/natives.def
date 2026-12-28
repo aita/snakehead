@@ -385,6 +385,7 @@ range_count
 range_last
 re.after
 re.before
+re.byte_or_none
 re.bytes_start
 re.code_at
 re.find_byte
@@ -394,6 +395,7 @@ re.has_at
 re.in_category
 re.index_of_offset
 re.iscased
+re.json_name
 re.json_plain_end
 re.load
 re.lower
