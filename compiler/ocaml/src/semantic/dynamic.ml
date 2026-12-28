@@ -1079,6 +1079,51 @@ let note_given (body : A.stmt list) =
     | _ -> stmt None None None s in
   List.iter (stmt None None None) body
 
+(* A class below dict or list derives from a class of stdlib/_dyn_bases.py that holds one:
+
+       class D(dict):                                class D(_snk_dict_base):
+           def __init__(self, n):          -->           def __init__(self, n):
+               dict.__init__(self)                           self._snk_start()
+                                                             _snk_dict_base.__init__(self)
+
+   (_snk_start: the empty dict that dict.__new__ makes, for an __init__ that does not call the base's) *)
+let builtin_bases (body : A.stmt list) =
+  let kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base")) ] in
+  let kinds = List.filter (fun (n, _) -> not (Syntax.Implicit_import.binds n body)) kinds in
+  let used = ref [] in
+  let rec base (b : A.expr) = match b.desc with
+    | A.Name n when List.mem_assoc n kinds ->
+      if not (List.mem n !used) then used := n :: !used;
+      { b with desc = A.Name (snd (List.assoc n kinds)) }
+    | A.Subscript ({ desc = A.Name n; _ } as b, _) when List.mem_assoc n kinds -> base b
+    | _ -> b in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let own = Syntax.Nested.own_name c.cname in
+      let mine = List.filter (fun (n, _) -> below own n) kinds in
+      if mine = [] then { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+      else
+        let held (e : A.expr) = match e.desc with
+          | A.Call ({ desc = A.Attribute (({ desc = A.Name n; _ } as b), m); _ } as f, (_ :: _ as args), kws) when List.mem_assoc n mine ->
+            { e with desc = A.Call ({ f with desc = A.Attribute (base b, m) }, args, kws) }
+          | _ -> e in
+        let started (b : A.stmt) = match b.s with
+          | A.FunctionDef ({ fname = "__init__"; fargs; body; _ } as f) ->
+            (match fargs.posonlyargs @ fargs.args with
+             | self :: _ ->
+               let e desc = A.mk desc b.sloc in
+               let start = { b with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name self.name), "_snk_start")), [], []))) } in
+               { b with s = A.FunctionDef { f with body = start :: body } }
+             | [] -> b)
+          | _ -> b in
+        (* (CPython's own C code reads past an __iter__ in some places and asks it in others) *)
+        List.iter (fun (b : A.stmt) -> if Ast_walk.def_name b = Some "__iter__" then
+                      Syntax.Diag.error b.sloc "a class below %s with an __iter__ of its own is not supported yet" (fst (List.hd mine))) c.cbody;
+        { s with s = A.ClassDef { c with bases = List.map base c.bases; cbody = List.map (fun b -> stmt (Ctxmgr.map_stmt held (started b))) c.cbody } }
+    | _ -> Ast_walk.map_blocks (List.map stmt) s in
+  let body = List.map stmt body in
+  List.fold_left (fun body n -> let cls, as_ = List.assoc n kinds in Syntax.Implicit_import.add ~m:"_dyn_bases" ~as_ cls body) body !used
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -1728,7 +1773,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then note_given m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties body))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (if Stdmods.in_dir p then body else builtin_bases body)))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
