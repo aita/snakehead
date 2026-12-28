@@ -1161,8 +1161,9 @@ a typed module instead). Other modules keep today's checks.
   raises `UnboundLocalError` as in CPython: it starts as a word no `Any` is, and the reads that
   Defassign finds may come before an assignment are checked (the others cost nothing). So for every
   form that binds a name: one that an except clause's `as` binds and something outside the clause
-  reads, and one with a hint or of a def that a read may come before, is held as such an `Any` too
-  (`Syntax.Early_names`; the hint then says nothing). A built-in's name that the module's top gives
+  reads is held as such an `Any` too (`Syntax.Early_names`). A local with a hint, and one of a def,
+  keeps its type: a read that Defassign finds may come first tests a flag beside it (`Semantic.Unset_locals`).
+  A built-in's name that the module's top gives
   another value (`tuple = int`) after a function that reads it may have run begins as the built-in.
 
 Since the first version, these behave as CPython: chained comparisons of `Any`s; slicing, slice

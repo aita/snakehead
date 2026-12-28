@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file r4.hpp r4.py
+24 4 def n(k):
+34 11 def n(k: int) -> int:
+file r4.cpp r4.py
+14 4 def n(k):
+16 5 return k + 1
+20 2 def f(i):
+24 3 if i > 1:
+28 4 def n(k):
+33 6 return n(2)
+f 21 42 2 f
+44 11 def n(k: int) -> int:
+46 12 return k + 1
+50 9 def g(i):
+54 10 if i > 1:
+58 11 def n(k: int) -> int:
+63 13 return n(2)
+f 51 72 9 g
+75 16 for i in (2, 0):
+94 17 for k in (f, g):
+g 98
+99 17 for k in (f, g):
+g 105
+106 17 for k in (f, g):
+113 18 try:
+115 19 print(k(i))
+l 114 120
+122 21 print(e)
+l 121 124
+f 76 129 1 <module>
+133 16 for i in (2, 0):

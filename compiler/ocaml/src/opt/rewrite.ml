@@ -82,16 +82,7 @@ let hidden role ~(of_ : var) ty =
   let base = if Semantic.Names.is_hidden of_.vname then String.sub of_.vname 1 (String.length of_.vname - 1) else of_.vname in
   Semantic.Context.new_var (Semantic.Names.hidden (role ^ "_" ^ base)) ty
 
-(* The body with fresh ids, in the order of the source: the placement of the declarations takes the
-   smallest id of a block's statements as the first. [places]: the module's table of them. *)
-let renumber (places : (int, loc) Hashtbl.t) (body : stmt list) =
-  let rec stmt (s : stmt) =
-    let id = fresh_id () in
-    Hashtbl.replace places id s.sloc;
-    { (map_stmt expr block s) with id }
-  and block b = List.map stmt b
-  and expr x = map_children expr block x in
-  block body
+let renumber = Semantic.Guards.renumber
 
 (* Whether the text of an int that an expression makes may be CPython's ValueError past 4300 digits,
    which is in no raise set (Effects.int_text_site). *)

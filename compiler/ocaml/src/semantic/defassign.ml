@@ -91,6 +91,9 @@ let dynamic_fn = ref false
 let captured_here = ref S.empty
 let maybe_unbound : (int * Syntax.Ast.loc, bool) Hashtbl.t = Hashtbl.create 8
 
+(* ... and those of a local with a hint, or a def's, which has no such value: a flag says whether it is set (Unset_locals) *)
+let unset_reads : (int * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 (* Dynamic code's locals that a closure may read while they are "unbound": not assigned on every
    path to where the closure is made, or unbound by an except clause. Filled as the functions
    making the closures are checked (Passes.definite_assignment checks them until it stands);
@@ -188,7 +191,8 @@ let rec read (set : S.t) (e : expr) =
     (* (only a local declared as an Any starts unbound: Anys declares it) *)
     if Types.mixed_now () && not (Types.hinted_var v) then
       Anys.fail !Syntax.Diag.file e.loc (v.vname ^ " may be unbound here");
-    Hashtbl.replace maybe_unbound (v.vid, e.loc) (S.mem v.vid !captured_here)
+    if v.vty = TAny then Hashtbl.replace maybe_unbound (v.vid, e.loc) (S.mem v.vid !captured_here)
+    else Hashtbl.replace unset_reads (v.vid, e.loc) ()
   (* (one of the module's, read in its top: declared "unbound" too, Dynamic.module_) *)
   | Local v when !dynamic_fn && v.vglobal <> None && v.vglobal = !init_of && v.vty = TAny && Hashtbl.mem unbound_first v.vid && not (S.mem v.vid set) ->
     Hashtbl.replace maybe_unbound (v.vid, e.loc) true

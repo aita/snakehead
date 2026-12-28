@@ -142,6 +142,17 @@ let map_stmt (f : expr -> expr) (b : stmt list -> stmt list) (s : stmt) : stmt =
   in
   { s with s = sdesc }
 
+(* The body with fresh ids, in the order of the source: the placement of the declarations takes the
+   smallest id of a block's statements as the first. [places]: the module's table of them. *)
+let renumber (places : (int, loc) Hashtbl.t) (body : stmt list) =
+  let rec stmt (s : stmt) =
+    let id = fresh_id () in
+    Hashtbl.replace places id s.sloc;
+    { (map_stmt expr block s) with id }
+  and block b = List.map stmt b
+  and expr x = map_children expr block x in
+  block body
+
 (* Whether a read of this type can be taken into a temporary where it is (its guard then runs
    where CPython evaluates it): not a value struct, whose copy a field store or a method would
    change instead of it, nor None, nor a generator, a coroutine or a type. *)

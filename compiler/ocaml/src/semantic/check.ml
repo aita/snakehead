@@ -2380,7 +2380,8 @@ and check_name fs loc n =
       | None -> (
         match n with
         | _ when hidden_global fs n && not (Hashtbl.mem fs.local_names n) ->
-          if forward_ref fs loc n then check_name fs loc n else error loc "local variable %s is used before it is assigned" n
+          if forward_ref fs loc n then check_name fs loc n
+          else error loc "%s is read here by a closure before the enclosing function assigns it, as CPython allows (it reads %s when the closure runs); in a comprehension: not supported (assign %s before the closure is made)" n n n
         | n when n = Dynamic.omitted -> dyn "builtin:omitted" TAny loc []
         | "NotImplemented" when dynamic_now () ->
           (* the operators' dispatch goes on to the other operand's method *)

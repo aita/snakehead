@@ -88,10 +88,11 @@ def loop(xs):
 
 
 def cl(i):
-    def show():
-        return t
     if i:
         t: int = 4
+
+    def show():
+        return t
     return show()
 
 
