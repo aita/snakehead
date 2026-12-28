@@ -192,6 +192,86 @@ def with_any(n):
     return out
 
 
+def twice(f):
+    def g(x):
+        return f(x) * 2
+    return g
+
+
+def defaults(n):
+    out = []
+    for i in range(n):
+        if i == 0:
+            def one(x, b=n):
+                return x + b
+        out.append(one(1))
+        if i == 1:
+            def last(a=i, *, c=[i], d=str(n)):
+                c.append(a)
+                return c, d
+        if i >= 1:
+            out.append(list(last()[0]))
+            out.append(last(a=7)[1])
+    return out
+
+
+def given(n):
+    out = []
+    for i in range(n):
+        if i == 0:
+            def pair(a=i, b="b", /, *rest, c=n * 2, **more):
+                return a, b, rest, c, sorted(more)
+        out.append((pair(), pair(1), pair(1, 2, 3, c=4, z=5)))
+    return out
+
+
+def lambdas(n):
+    out = []
+    i = 0
+    while i < n:
+        if i == 0:
+            h: Callable[[int], int] = lambda x: x + n
+            q = lambda x, y=i + 5, z=n: (x, y, z)
+        out.append((h(i), q(i), q(i, 1)))
+        i += 1
+    return out
+
+
+def decorated(n):
+    out = []
+    for i in range(n):
+        for j in range(2):
+            if i == 0 and j == 0:
+                @twice
+                def d(x):
+                    return x + n
+
+                def many(m):
+                    for r in range(m):
+                        yield r + n
+            if i + j > 0:
+                out.append(d(j))
+                out.append(sum(many(n)))
+                out.append(sum(many(2)))
+    return out
+
+
+def branches(n):
+    out = []
+    fs = []
+    for i in range(n):
+        if i % 2 == 0:
+            kind = "even"
+        else:
+            kind = "odd"
+        if i == 0:
+            def f(b=kind):
+                return b
+        fs.append(lambda: kind)
+        out.append(f() + kind)
+    return out, [g() for g in fs]
+
+
 def shown(f, *args):
     try:
         print(f.__name__, f(*args))
@@ -203,7 +283,7 @@ shown(lists, ["a", "b", "c"])
 shown(objects, ["a", "bb", "ccc", "d"])
 shown(ints, ["1", "x", "3", "y"])
 shown(ints, ["x", "1"])
-for f in (all_types, defs, whiles, nested, comps, closures, within, aug, caught, with_any):
+for f in (all_types, defs, whiles, nested, comps, closures, within, aug, caught, with_any, defaults, given, lambdas, decorated, branches):
     shown(f, 3)
     shown(f, 0)
 print(list(gen(3)), list(gen(0)))
