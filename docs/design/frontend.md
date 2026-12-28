@@ -84,9 +84,12 @@ the running program becomes code that writes MIR for it.
 | `match`, `if` | decided by the generator | both sides are written, and joined |
 | a loop | runs in the generator: once for each statement of a block, say | a loop in MIR |
 | a call of the interpreter's own function | a call of its generator | the same, if a parameter is `Static`; else a call in MIR |
-| a call of the language's runtime | not allowed, but for functions marked as pure | a call in MIR |
+| a call of the language's runtime | not allowed, but for functions claimed `pure` | a call in MIR; one in the `system` profile is expanded |
 
 ### What the author keeps to
+
+The subset is a profile of the language, `staged`, checked by the compiler as `system` is to be: [profiles.md](profiles.md) has its rules, and the hints and
+claims an author can add. In short:
 
 | | the rule | why |
 |---|---|---|

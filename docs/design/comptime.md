@@ -32,7 +32,7 @@ and a program can write its own. Beside it, hints that combine under one name.
 - **C5. Names mean what they mean where the decorator is written.** A generated method is a
   function of the decorator's module, compiled once for each class.
 - **C6. Errors are the decorator's own**, reported at the class or the field of the program.
-- **C7. A hint never changes a result; a claim is checked.**
+- **C7. A hint never changes a result; a claim is checked.** ([profiles.md](profiles.md), section 4, proposes that a library can add both.)
 
 ## 2. What a program writes
 
@@ -120,12 +120,12 @@ the keywords, with an empty body; it is not an entry.
   replaces its constructor and misses the defaults (tried: a broken object): both refused.
 
 **Hints** (`snakehead.pragma`): parts joined with `&` under a name the program chooses, as in
-`kernel: Final = pragma.inline & pragma.noalloc & pragma.noraise`, then `@kernel` on a `def`.
+`fast: Final = pragma.inline & pragma.noalloc & pragma.noraise`, then `@fast` on a `def`.
 The parts: `inline`, `noinline`, `cold` (hints); `noalloc`, `noraise` (the claims of SPEC.md 4.5,
 whose present names stay); proposed, `section("name")` for small machines. A joined name is a
 constant of its module, importable, a decorator of a function, a method or a class and an argument
 of `method` and `apply`; `inline & noinline` is a compile error. Each part returns what it
-decorates (tried: mypy keeps the type through `@kernel`), so a hint changes no result. What
+decorates (tried: mypy keeps the type through `@fast`), so a hint changes no result. What
 changes a result is not a hint: a record's `pack=` is a class keyword.
 
 ## 3. Expand what is written, or have an explicit API?
