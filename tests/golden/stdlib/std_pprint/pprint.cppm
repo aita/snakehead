@@ -38,9 +38,11 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: dynamic code with typeshed's types on the public signatures; what is
-// laid out told by the type and not by its __repr__; no regular expressions.
+// laid out told by the type and not by its __repr__; no regular expressions; the format() of an
+// item called directly where no class overrides it.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -56,23 +58,23 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 Any _words(Any line);
-Any _safe_tuple(Any t);
+Any _snk_sorted_items(Any object);
 Any _recursion(Any object);
 
-// L45: class _Output:
+// L46: class _Output:
 // The standard output, as a stream
 struct Output_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L48: def write(self, text):
+    // L49: def write(self, text):
     SNK_SMALL void write(Any text);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L52: class _Text:
+// L53: class _Text:
 // io.StringIO, as far as pformat() writes into one
 struct Text_ : Object {
     static const py::GcType gc_type;
@@ -80,19 +82,19 @@ struct Text_ : Object {
     Any _snk_parts{};
     Any dyn_attrs_{};
 
-    // L55: def __init__(self):
+    // L56: def __init__(self):
     SNK_SMALL void init_();
 
-    // L58: def write(self, text):
+    // L59: def write(self, text):
     SNK_SMALL void write(Any text);
 
-    // L61: def getvalue(self):
+    // L62: def getvalue(self):
     SNK_SMALL Any getvalue();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L105: class _safe_key:
+// L106: class _safe_key:
 // Helper function for key functions when sorting unorderable objects.
 //
 // The wrapped-object will fallback to a Py2.x style comparison for
@@ -105,10 +107,10 @@ struct _safe_key : Object {
     Any obj{};
     Any dyn_attrs_{};
 
-    // L115: def __init__(self, obj):
+    // L116: def __init__(self, obj):
     SNK_SMALL void init_(Any obj);
 
-    // L118: def __lt__(self, other):
+    // L119: def __lt__(self, other):
     bool snk_u_ZuZult_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
@@ -118,7 +120,7 @@ struct _safe_key : Object {
 
 export namespace snk::pprint {
 
-// L145: class PrettyPrinter:
+// L162: class PrettyPrinter:
 struct PrettyPrinter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -131,9 +133,11 @@ struct PrettyPrinter : Object {
     Any _compact{};
     Any _sort_dicts{};
     Any _underscore_numbers{};
+    bool _snk_plain{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L146: def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream:
+    // L163: def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream:
     //         Any = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers:
     //         bool = False) -> None:
     // Handle pretty printing operations onto a stream using a set of
@@ -164,54 +168,62 @@ struct PrettyPrinter : Object {
             Optional<Int> depth = Optional<Int>{py::nothing}, Any stream = Any(),
             bool compact = false, bool sort_dicts = true, bool underscore_numbers = false);
 
-    // L192: def pprint(self, object: Any) -> None:
+    // L210: def pprint(self, object: Any) -> None:
     SNK_SMALL void pprint(Any object);
 
-    // L196: def pformat(self, object: Any) -> str:
+    // L214: def pformat(self, object: Any) -> str:
     str pformat(Any object);
 
-    // L201: def isrecursive(self, object: Any) -> bool:
+    // L219: def isrecursive(self, object: Any) -> bool:
     SNK_SMALL bool isrecursive(Any object);
 
-    // L204: def isreadable(self, object: Any) -> bool:
+    // L222: def isreadable(self, object: Any) -> bool:
     bool isreadable(Any object);
 
-    // L208: def _format(self, object, stream, indent, allowance, context, level):
+    // L226: def _format(self, object, stream, indent, allowance, context, level):
     void _format(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L229: def _pprint_dict(self, object, stream, indent, allowance, context, level):
+    // L247: def _pprint_dict(self, object, stream, indent, allowance, context, level):
     void _pprint_dict(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L244: def _pprint_list(self, object, stream, indent, allowance, context, level):
+    // L262: def _pprint_list(self, object, stream, indent, allowance, context, level):
     void _pprint_list(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L250: def _pprint_tuple(self, object, stream, indent, allowance, context, level):
+    // L268: def _pprint_tuple(self, object, stream, indent, allowance, context, level):
     void _pprint_tuple(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L257: def _pprint_set(self, object, stream, indent, allowance, context, level):
+    // L275: def _pprint_set(self, object, stream, indent, allowance, context, level):
     void _pprint_set(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L274: def _pprint_str(self, object, stream, indent, allowance, context, level):
+    // L292: def _pprint_str(self, object, stream, indent, allowance, context, level):
     void _pprint_str(Any object, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L319: def _format_dict_items(self, items, stream, indent, allowance, context, level):
+    // L337: def _format_dict_items(self, items, stream, indent, allowance, context, level):
     void _format_dict_items(Any items, Any stream, Any indent, Any allowance, Any context,
             Any level);
 
-    // L336: def _format_items(self, items, stream, indent, allowance, context, level):
+    // L354: def _format_items(self, items, stream, indent, allowance, context, level):
     void _format_items(Any items, Any stream, Any indent, Any allowance, Any context, Any level);
 
-    // L377: def _repr(self, object, context, level):
+    // L395: def _repr(self, object, context, level):
     Any _repr(Any object, Any context, Any level);
 
-    // L386: def format(self, object: Any, context: Any, maxlevels: Any, level: Any) -> Any:
+    // L404: def format(self, object: Any, context: Any, maxlevels: Any, level: Any) -> Any:
     // Format object for a specific context, returning a string
     // and flags indicating whether the representation is 'readable'
     // and whether the object represents a recursive construct.
     Any format(Any object, Any context, Any maxlevels, Any level);
 
-    // L393: def _safe_repr(self, object, context, maxlevels, level):
+    // L411: def _snk_item(self, object: Any, context: Any, maxlevels: Any, level: Any) ->
+    //         tuple[Any, Any, Any]:
+    std::tuple<Any, Any, Any> _snk_item(Any object, Any context, Any maxlevels, Any level);
+
+    // L421: def _safe_repr(self, object, context, maxlevels, level):
     Any _safe_repr(Any object, Any context, Any maxlevels, Any level);
+
+    // L424: def _snk_safe_repr(self, object: Any, context: Any, maxlevels: Any, level: Any) ->
+    //         tuple[Any, Any, Any]:
+    std::tuple<Any, Any, Any> _snk_safe_repr(Any object, Any context, Any maxlevels, Any level);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -219,21 +231,21 @@ struct PrettyPrinter : Object {
 inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
 
-// L65: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int |
+// L66: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int |
 //         None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool
 //         = False) -> None:
 SNK_SMALL void pprint(Any object, Any stream = Any(), Int indent = 1, Int width = 80,
         Optional<Int> depth = Optional<Int>{py::nothing}, bool compact = false,
         bool sort_dicts = true, bool underscore_numbers = false);
 
-// L75: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
+// L76: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
 //         compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> str:
 // Format a Python object into a pretty-printed representation.
 SNK_SMALL str pformat(Any object, Int indent = 1, Int width = 80,
         Optional<Int> depth = Optional<Int>{py::nothing}, bool compact = false,
         bool sort_dicts = true, bool underscore_numbers = false);
 
-// L83: def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None
+// L84: def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None
 //         = None, *, compact: bool = False, sort_dicts: bool = False, underscore_numbers: bool =
 //         False) -> None:
 // Pretty-print a Python object
@@ -241,15 +253,15 @@ void pp(Any object, Any stream = Any(), Int indent = 1, Int width = 80,
         Optional<Int> depth = Optional<Int>{py::nothing}, bool compact = false,
         bool sort_dicts = false, bool underscore_numbers = false);
 
-// L90: def saferepr(object: Any) -> str:
+// L91: def saferepr(object: Any) -> str:
 // Version of repr() which can handle recursive data structures.
 str saferepr(Any object);
 
-// L95: def isreadable(object: Any) -> bool:
+// L96: def isreadable(object: Any) -> bool:
 // Determine if saferepr(object) is readable by eval().
 bool isreadable(Any object);
 
-// L100: def isrecursive(object: Any) -> bool:
+// L101: def isrecursive(object: Any) -> bool:
 // Determine if object requires a recursive representation.
 bool isrecursive(Any object);
 
@@ -257,14 +269,17 @@ bool isrecursive(Any object);
 
 namespace snk::pprint {
 
-// L126: def _words(line):
+// L127: def _words(line):
 Any _words(Any line);
 
-// L140: def _safe_tuple(t):
+// L141: def _safe_tuple(t):
 // Helper function for comparing 2-tuples
 Any _safe_tuple(Any t);
 
-// L469: def _recursion(object):
+// L146: def _snk_sorted_items(object: Any) -> Any:
+Any _snk_sorted_items(Any object);
+
+// L498: def _recursion(object):
 SNK_SMALL Any _recursion(Any object);
 
 }  // namespace snk::pprint

@@ -63,13 +63,12 @@ SNK_SMALL Any It2::send(Any v)
 // L60: def throw(self, e):
 SNK_SMALL Any It2::throw_(Any e)
 {
-    SNK_DEF("throw", 60, Any);  SNK_ROOTS(this, e, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_DEF("throw", 60, Any);  SNK_ROOTS(e, (Any) tmp_1, (Any) tmp_3);
 
     // L61: return ["thrown", repr(e)]
     Any tmp_1 = py::box(str("thrown"));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
-            SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK_GC(61);
-    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(e));  SNK_DROP(e); SNK_CHECK(61);
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
     return py::box(list<Any>{tmp_1, tmp_3});
 }
 

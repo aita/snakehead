@@ -105,9 +105,7 @@ void snk_h_top()
                 SNK_KEEP(loop_1); SNK_CHECK_GC(20);
         while (loop_1.next(x_3)) {  SNK_KEEP(x_3); SNK_GC_POLL(20);
             part_running = true;
-            bool tmp_4 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {x_3, dyn_identity_meets_ints::d}));
-                    SNK_CHECK(20);
+            bool tmp_4 = py::dyn::is_in(x_3, dyn_identity_meets_ints::d);  SNK_CHECK(20);
             if (tmp_4) {
                 sum_of_comp += 1;  SNK_KEEP(sum_of_comp);
             }
@@ -129,9 +127,7 @@ void snk_h_top()
                 SNK_KEEP(loop_2); SNK_CHECK_GC(20);
         while (loop_2.next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(20);
             part_running_2 = true;
-            bool tmp_5 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {x_4, dyn_identity_meets_ints::s}));
-                    SNK_CHECK(20);
+            bool tmp_5 = py::dyn::is_in(x_4, dyn_identity_meets_ints::s);  SNK_CHECK(20);
             if (tmp_5) {
                 sum_of_comp_2 += 1;  SNK_KEEP(sum_of_comp_2);
             }

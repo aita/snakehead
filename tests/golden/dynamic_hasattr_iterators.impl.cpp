@@ -259,9 +259,8 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     dynamic_hasattr_iterators::f("map", tmp_3);  SNK_CHECK(19);
     // L20: f("zip", zip([1], [2]))
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "zip",
-            {py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))})});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::zip_of(py::box(list<Any>{py::box(Int(1))}),
+            py::box(list<Any>{py::box(Int(2))}));  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
     dynamic_hasattr_iterators::f("zip", tmp_4);  SNK_CHECK(20);
     // L21: f("enumerate", enumerate([1]))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "enumerate", {py::box(list<Any>{py::box(Int(1))})});

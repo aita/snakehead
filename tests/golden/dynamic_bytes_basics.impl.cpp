@@ -84,9 +84,8 @@ void snk_h_top()
             {py::box(py::bytes_literal<"x">())});  SNK_KEEP(held8_2); SNK_CHECK_GC(8);
     Any held8_3 = py::dyn::callmethod(site_get_2, dynamic_bytes_basics::d,
             {py::box(py::bytes_literal<"q">())});  SNK_KEEP(held8_3); SNK_CHECK_GC(8);
-    bool held8_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "",
-            {py::box(py::bytes_literal<"x">()), dynamic_bytes_basics::d}));  SNK_CHECK_GC(8);
+    bool held8_4 = py::dyn::is_in(py::box(py::bytes_literal<"x">()), dynamic_bytes_basics::d);
+            SNK_CHECK_GC(8);
     Any held8_5 = dynamic_bytes_basics::d;  SNK_KEEP(held8_5);
     py::print_in_turn(held8, held8_2, held8_3, held8_4, held8_5);  SNK_CHECK_GC(8);
     dynamic_bytes_basics::ba = py::stored_global<Any>(

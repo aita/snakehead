@@ -397,14 +397,13 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
             //          out.append(str(kws[name]))
             //      else:
             //          out.append(str(mapping[name]))
-            bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, kws}));
-                    SNK_CHECK(82);
+            bool tmp_3 = py::dyn::is_in(name, kws);  SNK_CHECK(82);
             if (tmp_3) {
                 // L83: out.append(str(kws[name]))
                 Any tmp_4 = py::dyn::method_there(site_append_2, out_);
                         SNK_KEEP(tmp_4); SNK_CHECK(83);
                 Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(83);
-                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
+                str tmp_6 = py::dyn::as_str(py::dyn::str_text(tmp_5));
                         SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(83);
                 py::dyn::callmethod(site_append_3, tmp_4, {py::box(tmp_6)});
                         SNK_DROP(tmp_4, tmp_6); SNK_CHECK(83);
@@ -413,7 +412,7 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
                 Any tmp_7 = py::dyn::method_there(site_append_4, out_);
                         SNK_KEEP(tmp_7); SNK_CHECK(85);
                 Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(85);
-                str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
+                str tmp_9 = py::dyn::as_str(py::dyn::str_text(tmp_8));
                         SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(85);
                 py::dyn::callmethod(site_append_5, tmp_7, {py::box(tmp_9)});
                         SNK_DROP(tmp_7, tmp_9); SNK_CHECK(85);
@@ -500,14 +499,13 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
             //              out.append(str(mapping[name]))
             //          except KeyError:
             //              out.append(text)
-            bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, kws}));
-                    SNK_CHECK(95);
+            bool tmp_3 = py::dyn::is_in(name, kws);  SNK_CHECK(95);
             if (tmp_3) {
                 // L96: out.append(str(kws[name]))
                 Any tmp_4 = py::dyn::method_there(site_append_3, out_);
                         SNK_KEEP(tmp_4); SNK_CHECK(96);
                 Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(96);
-                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
+                str tmp_6 = py::dyn::as_str(py::dyn::str_text(tmp_5));
                         SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(96);
                 py::dyn::callmethod(site_append_4, tmp_4, {py::box(tmp_6)});
                         SNK_DROP(tmp_4, tmp_6); SNK_CHECK(96);
@@ -517,7 +515,7 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
                     Any tmp_7 = py::dyn::method_there(site_append_5, out_);
                             SNK_KEEP(tmp_7); SNK_CHECK(99);
                     Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(99);
-                    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
+                    str tmp_9 = py::dyn::as_str(py::dyn::str_text(tmp_8));
                             SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(99);
                     py::dyn::callmethod(site_append_6, tmp_7, {py::box(tmp_9)});
                             SNK_DROP(tmp_7, tmp_9); SNK_CHECK(99);
@@ -597,8 +595,7 @@ Any Template::get_identifiers()
         // L113: if name is not None and name not in ids:
         //           ids.append(name)
         if (!name.is_none()) {
-            bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {name, ids}));
-                    SNK_CHECK(113);
+            bool tmp_1 = py::dyn::is_not_in(name, ids);  SNK_CHECK(113);
             if (tmp_1) {
                 py::dyn::callmethod(site_append_1, ids, {name});  SNK_CHECK(114);
             }

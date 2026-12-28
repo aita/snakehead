@@ -48,13 +48,13 @@ SNK_SMALL Any K::first()
 // L10: def __getitem__(self, k):
 SNK_SMALL Any D::snk_u_ZuZugetitem_Zu(Any k)
 {
-    SNK_DEF("__getitem__", 10, Any);  SNK_ROOTS(this, k, (Any) _getitem_1, (str) tmp_1);
+    SNK_DEF("__getitem__", 10, Any);  SNK_ROOTS(this, (Any) _getitem_1, (str) tmp_1);
 
     // L10: return "own " + str(super().__getitem__(k))
     Any _getitem_1 = ::snk::_dyn_collections::DictBase::snk_u_ZuZugetitem_Zu(k);
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(10);
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_getitem_1}));
-            SNK_KEEP(tmp_1); SNK_DROP(_getitem_1, k); SNK_CHECK_GC(10);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(_getitem_1));
+            SNK_KEEP(tmp_1); SNK_DROP(_getitem_1); SNK_CHECK(10);
     return py::box("own " + tmp_1);
 }
 
@@ -286,8 +286,7 @@ Any match(Any v)
             and_2 = tmp_6 >= 1;
         }
         if (and_2) {
-            bool tmp_7 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), v}));  SNK_CHECK_GC(48);
+            bool tmp_7 = py::dyn::is_in(py::box(str("a")), v);  SNK_CHECK_GC(48);
             and_2 = tmp_7;
         }
         if (and_2) {

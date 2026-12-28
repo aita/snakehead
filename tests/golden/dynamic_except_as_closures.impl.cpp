@@ -113,7 +113,7 @@ str rd_closure_2::operator()()
 
     // L44: return repr(s)
     Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(44);  SNK_ROOTS(tmp_1, (str) tmp_2);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(44);
     return tmp_2;
 }

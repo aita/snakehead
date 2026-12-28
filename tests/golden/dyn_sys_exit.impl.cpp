@@ -32,8 +32,8 @@ void leave(Any x)
     } SNK_EXCEPT(SystemExit, e) {
         // L10: print(repr(e.code), e.args)
         Any tmp_1 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-        str held10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
-                SNK_KEEP(held10); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+        str held10 = py::dyn::as_str(py::dyn::repr_text(tmp_1));
+                SNK_KEEP(held10); SNK_DROP(tmp_1); SNK_CHECK(10);
         Any held10_2 = py::dyn::getattr(site_args_1, py::box(e));
                 SNK_KEEP(held10_2); SNK_CHECK_GC(10);
         py::print_in_turn(held10, held10_2);  SNK_DROP(held10, held10_2); SNK_CHECK_GC(10);

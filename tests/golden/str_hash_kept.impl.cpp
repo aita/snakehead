@@ -226,11 +226,8 @@ void main()
     Any held43_2 = py::dyn::getitem(d, tmp_23);  SNK_KEEP(held43_2); SNK_CHECK(43);
     Int held43_3 = py::dyn::len(d);  SNK_KEEP(held43_3); SNK_CHECK(43);
     Any tmp_24 = py::box(py::init(py::make<Same>(), "naïve"));  SNK_KEEP(tmp_24); SNK_CHECK_GC(43);
-    bool held43_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_24, d}));
-            SNK_CHECK_GC(43);
-    bool held43_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(str("tw") + str("o")), d}));
-            SNK_CHECK_GC(43);
+    bool held43_4 = py::dyn::is_in(tmp_24, d);  SNK_CHECK(43);
+    bool held43_5 = py::dyn::is_in(py::box(str("tw") + str("o")), d);  SNK_CHECK_GC(43);
     py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5);  SNK_CHECK_GC(43);
     // L44: print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" +
     //         "b"]))

@@ -61,14 +61,13 @@ void Late::init_(Any x, tuple_of<Any> _dyn_more, Any key)
 // L46: def __init__(self, x):
 SNK_SMALL void Below::init_(Any x)
 {
-    SNK_DEF("__init__", 46, void);  SNK_ROOTS(this, x, (str) tmp_1);
+    SNK_DEF("__init__", 46, void);  SNK_ROOTS(this, x);
 
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(47);
     Late::init_(x, tuple_of<Any>{py::box(Int(1)), py::box(Int(2))}, py::box(str("k")));
             SNK_CHECK_GC(48);
     // L49: self.y = str(x)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(49);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_CHECK(49);
     this->y = py::stored<str>(this, tmp_1);
 }
 
@@ -119,10 +118,8 @@ SNK_SMALL str Pair::repr_()
     // L60: Pair
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->a}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->b}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(60);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->a));  SNK_KEEP(tmp_2); SNK_CHECK(60);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->b));  SNK_KEEP(tmp_3); SNK_CHECK(60);
     return py::format(tmp_1, "(a=", tmp_2, ", b=", tmp_3, ")");
 }
 

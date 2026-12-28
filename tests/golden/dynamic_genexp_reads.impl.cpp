@@ -2805,7 +2805,7 @@ bool _genexpr_160_12_gen::body_1(Any& out)
                 return false;
             }
             // L160: (str(e) + x for x in "bc")
-            tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
+            tmp_2 = py::dyn::as_str(py::dyn::str_text(e));
             if (py::raised()) {
                 py::tb_here(&fn_, 160);
                 tstate_1 = 0;

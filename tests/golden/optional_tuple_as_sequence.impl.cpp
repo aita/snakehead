@@ -159,17 +159,13 @@ void snk_h_top()
     Any snk_u = py::box(std::pair<Any, Any>{py::box(Int(0)), Any()});  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
             "argument of type 'NoneType' is not a container or iterable"), 19);  SNK_GC(); SNK_GC();
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {snk_u, py::box(py::not_none(optional_tuple_as_sequence::r->names))}));
+    bool tmp_1 = py::dyn::is_in(snk_u, py::box(py::not_none(optional_tuple_as_sequence::r->names)));
             SNK_CHECK_GC(19);
     Any snk_u_1 = py::box(std::pair<Any, Any>{py::box(Int(5)), Any()});  SNK_KEEP(snk_u_1);
     SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
             "argument of type 'NoneType' is not a container or iterable"), 19);  SNK_GC(); SNK_GC();
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {snk_u_1, py::box(py::not_none(optional_tuple_as_sequence::r->names))}));
-            SNK_CHECK_GC(19);
+    bool tmp_2 = py::dyn::is_in(snk_u_1,
+            py::box(py::not_none(optional_tuple_as_sequence::r->names)));  SNK_CHECK_GC(19);
     py::print(tmp_1, tmp_2);  SNK_GC();
     std::int64_t count20_12 = 0;
     // L20: for i, b in enumerate(r.names):
@@ -214,9 +210,8 @@ void snk_h_top()
             SNK_KEEP(held22_3); SNK_GC();
     SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
             "'NoneType' object is not iterable"), 22);  SNK_GC();
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "zip",
-            {py::box(py::not_none(optional_tuple_as_sequence::r->names)), py::box(str("abc"))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
+    Any tmp_3 = py::dyn::zip_of(py::box(py::not_none(optional_tuple_as_sequence::r->names)),
+            py::box(str("abc")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
     Any held22_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});
             SNK_KEEP(held22_4); SNK_CHECK_GC(22);
     SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,

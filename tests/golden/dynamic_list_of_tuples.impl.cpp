@@ -417,11 +417,9 @@ void snk_h_top()
     Any tmp_1 = py::dyn::getslice(dynamic_list_of_tuples::q->items, Any(), py::box(Int(2)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
     Any held71_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
-            SNK_KEEP(held71_2); SNK_CHECK_GC(71);
-    bool held71_3 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "",
-            {py::box(std::pair<Int, Int>{3, 1}), dynamic_list_of_tuples::q->items}));
-            SNK_DROP(q_1, tmp_1); SNK_CHECK_GC(71);
+            SNK_KEEP(held71_2); SNK_DROP(q_1, tmp_1); SNK_CHECK_GC(71);
+    bool held71_3 = py::dyn::is_in(py::box(std::pair<Int, Int>{3, 1}),
+            dynamic_list_of_tuples::q->items);  SNK_CHECK_GC(71);
     py::print_in_turn(held71, held71_2, held71_3);  SNK_DROP(held71_2, held71); SNK_CHECK_GC(71);
     // L72: s = f(1, 2)
     Any f_2 = dynamic_list_of_tuples::f(1, 2);  SNK_CHECK(72);

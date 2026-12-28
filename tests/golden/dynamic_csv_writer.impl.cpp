@@ -44,7 +44,7 @@ bool _genexpr_9_69_gen::body_1(Any& out)
                 return false;
             }
             // L9: writerow(str(i) for i in [1, 2]); print(repr(b.getvalue()))
-            tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
+            tmp_2 = py::dyn::as_str(py::dyn::str_text(i));
             if (py::raised()) {
                 py::tb_here(&fn_, 9);
                 tstate_1 = 0;

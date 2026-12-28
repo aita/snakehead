@@ -68,18 +68,16 @@ void f(Any x, Any y)
     // L48: print("%a %s" % (x, y), "%r %5s" % (y, x), "%s %s" % (x, [x, y]), "%.1s%s" % (x, None))
     Any tmp_1 = py::dyn::mod(py::box(str("%a %s")), py::box(std::pair<Any, Any>{x, y}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {y}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
-    str snk_u = py::format(tmp_2, " ", py::format_str(tmp_3, ">5"));  SNK_KEEP(snk_u); SNK_GC();
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(list<Any>{x, y})}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(48);
-    str snk_u_1 = py::format(tmp_4, " ", tmp_5);  SNK_KEEP(snk_u_1); SNK_GC();
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, x, y); SNK_CHECK_GC(48);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(y));  SNK_KEEP(tmp_2); SNK_CHECK(48);
+    str tmp_3 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_3); SNK_CHECK(48);
+    str snk_u = py::format(tmp_2, " ", py::format_str(tmp_3, ">5"));
+            SNK_KEEP(snk_u); SNK_DROP(tmp_2, tmp_3); SNK_GC();
+    str tmp_4 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_4); SNK_CHECK(48);
+    str tmp_5 = py::dyn::as_str(py::dyn::str_text(py::box(list<Any>{x, y})));
+            SNK_KEEP(tmp_5); SNK_DROP(y); SNK_CHECK_GC(48);
+    str snk_u_1 = py::format(tmp_4, " ", tmp_5);
+            SNK_KEEP(snk_u_1); SNK_DROP(tmp_4, tmp_5); SNK_GC();
+    str tmp_6 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_6); SNK_DROP(x); SNK_CHECK(48);
     str snk_u_2 = py::format(py::format_str(tmp_6, ".1"), nullptr);
             SNK_KEEP(snk_u_2); SNK_DROP(tmp_6); SNK_GC();
     py::print(tmp_1, snk_u, snk_u_1, snk_u_2);
@@ -109,8 +107,7 @@ void snk_h_top()
     str _str_1 = dyn_percent_order::a->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(28);
     Int tmp_1 = py::int_text(dyn_percent_order::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     str tmp_2 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::box(list<Any>{py::box(dyn_percent_order::b)})}));
+            py::dyn::as_str(py::dyn::str_text(py::box(list<Any>{py::box(dyn_percent_order::b)})));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
     str value_1 = py::format(_str_1, " ", tmp_1, " ", tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
     py::print(value_1);  SNK_CHECK_GC(28);
@@ -194,8 +191,8 @@ void snk_h_top()
     py::print_in_turn(held43, held43_2, held43_3);  SNK_CHECK_GC(43);
     // L44: print("%s: %s" % ([a, b], g), shown)
     str tmp_14 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::box(list<Any>{py::box(dyn_percent_order::a), py::box(dyn_percent_order::b)})}));
+            py::dyn::as_str(py::dyn::str_text(
+            py::box(list<Any>{py::box(dyn_percent_order::a), py::box(dyn_percent_order::b)})));
             SNK_KEEP(tmp_14); SNK_CHECK_GC(44);
     str value_7 = py::format(tmp_14, ": ", dyn_percent_order::g);
             SNK_KEEP(value_7); SNK_CHECK_GC(44);

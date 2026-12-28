@@ -35,7 +35,7 @@ void run(str doc)
         dict<str, Any> loads_1 = ::snk::tomllib::_parser::loads(doc,
                 ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
                 SNK_KEEP(loads_1); SNK_CHECK_GC(24);
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(loads_1)}));
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(py::box(loads_1)));
                 SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(24);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     } SNK_EXCEPT(::snk::tomllib::_parser::TOMLDecodeError, e) {

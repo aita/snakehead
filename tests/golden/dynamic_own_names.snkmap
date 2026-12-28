@@ -7,24 +7,24 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
 57 105 return " " if sep is None else sep, "\n" if end is None else end
 66 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-81 110 between, last = _print_texts(sep, end)
-92 111 first = True
-104 112 for a in args:
-107 113 if file is None:
-110 114 if not first:
-112 115 print(between, end="")
-115 116 print(str(a), end="")
-120 118 if not first:
-122 119 file.write(between)
-125 120 file.write(str(a))
-131 121 first = False
-135 122 if file is not None:
-136 123 file.write(last)
-139 124 if flush:
-141 125 file.flush()
-148 126 elif flush:
-151 127 print(last, end="", flush=True)
-155 129 print(last, end="")
+80 110 between, last = _print_texts(sep, end)
+91 111 first = True
+103 112 for a in args:
+106 113 if file is None:
+109 114 if not first:
+111 115 print(between, end="")
+114 116 print(str(a), end="")
+119 118 if not first:
+121 119 file.write(between)
+124 120 file.write(str(a))
+129 121 first = False
+132 122 if file is not None:
+133 123 file.write(last)
+136 124 if flush:
+138 125 file.flush()
+145 126 elif flush:
+148 127 print(last, end="", flush=True)
+152 129 print(last, end="")
 file dynamic_own_names.cppm dynamic_own_names.py
 27 5 class BaseException: pass
 36 16 class Bad:

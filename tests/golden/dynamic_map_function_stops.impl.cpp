@@ -293,8 +293,7 @@ void main()
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_12, py::box(list<Any>{py::box(Int(3)), py::box(Int(2))})});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(42);
-    bool tmp_14 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_13}));
-            SNK_CHECK_GC(42);
+    bool tmp_14 = py::dyn::is_in(snk_u, tmp_13);  SNK_CHECK(42);
     py::print(tmp_11, tmp_14);  SNK_CHECK_GC(42);
     // L43: k = filter(keep, [1, 2, 3, 4, 6, 7])
     Any tmp_15 =

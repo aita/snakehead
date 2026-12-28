@@ -99,16 +99,10 @@ void ordered()
     Any held45_3 = i;  SNK_KEEP(held45_3);
     Int held45_4 = py::dyn::len(k);  SNK_KEEP(held45_4); SNK_CHECK(45);
     Int held45_5 = py::dyn::len(v);  SNK_KEEP(held45_5); SNK_CHECK(45);
-    bool held45_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), k}));
-            SNK_CHECK_GC(45);
-    bool held45_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(2)), v}));
-            SNK_CHECK_GC(45);
-    bool held45_8 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(std::pair<str, Int>{"a", 1}), i}));
-            SNK_CHECK_GC(45);
-    bool held45_9 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(std::pair<str, Int>{"a", 2}), i}));
-            SNK_CHECK_GC(45);
+    bool held45_6 = py::dyn::is_in(py::box(str("a")), k);  SNK_CHECK_GC(45);
+    bool held45_7 = py::dyn::is_in(py::box(Int(2)), v);  SNK_CHECK_GC(45);
+    bool held45_8 = py::dyn::is_in(py::box(std::pair<str, Int>{"a", 1}), i);  SNK_CHECK_GC(45);
+    bool held45_9 = py::dyn::is_in(py::box(std::pair<str, Int>{"a", 2}), i);  SNK_CHECK_GC(45);
     py::print_in_turn(held45, held45_2, held45_3, held45_4, held45_5, held45_6, held45_7, held45_8,
             held45_9);  SNK_CHECK_GC(45);
     od->snk_u_ZuZusetitem_Zu(py::box(str("c")), py::box(Int(3)));  SNK_CHECK_GC(46);
@@ -232,8 +226,7 @@ void ordered()
             SNK_KEEP(held52_2); SNK_CHECK_GC(52);
     Any keys_2 = od->keys();  SNK_KEEP(keys_2); SNK_CHECK(52);
     Any values_7 = od->values();  SNK_KEEP(values_7); SNK_CHECK(52);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "zip", {keys_2, values_7});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(52);
+    Any tmp_15 = py::dyn::zip_of(keys_2, values_7);  SNK_KEEP(tmp_15); SNK_CHECK(52);
     Any held52_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_15});
             SNK_KEEP(held52_3); SNK_CHECK_GC(52);
     Any tmp_16 = py::box(od);  SNK_KEEP(tmp_16); SNK_CHECK_GC(52);
@@ -419,12 +412,9 @@ void snk_h_top()
             SNK_KEEP(held9_2); SNK_CHECK_GC(9);
     Any held9_3 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_mapping_views::i});
             SNK_KEEP(held9_3); SNK_CHECK_GC(9);
-    bool held9_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "",
-            {py::box(std::pair<str, Int>{"q", 1}), dynamic_mapping_views::i}));  SNK_CHECK_GC(9);
-    bool held9_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(Int(5)), dynamic_mapping_views::v}));
+    bool held9_4 = py::dyn::is_in(py::box(std::pair<str, Int>{"q", 1}), dynamic_mapping_views::i);
             SNK_CHECK_GC(9);
+    bool held9_5 = py::dyn::is_in(py::box(Int(5)), dynamic_mapping_views::v);  SNK_CHECK_GC(9);
     Any held9_6 = dynamic_mapping_views::i;  SNK_KEEP(held9_6);
     py::print_in_turn(held9, held9_2, held9_3, held9_4, held9_5, held9_6);  SNK_CHECK_GC(9);
     // L10: print(isinstance(c, dict), type(c).__name__, c == {'a': 1, 'b': 2, 'q': 1}, c != {},

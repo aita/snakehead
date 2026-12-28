@@ -42,7 +42,7 @@ void says(tuple_of<Any> _dyn_args)
 
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
             SNK_ROOTS(_dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (str) tmp_6, (str) print_arg0);
+                    (Any) tmp_5, (str) print_arg0);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
@@ -56,10 +56,9 @@ void says(tuple_of<Any> _dyn_args)
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
         Any tmp_5 = py::dyn::run(py::dyn::Op(36), "from_number/*", {tmp_2, tmp_3, tmp_4});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(17);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_5}));
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(17);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(17);
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(17);
+        str tmp_6 = py::dyn::as_str(py::dyn::repr_text(tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(17);
+        py::print(tmp_6);  SNK_CHECK_GC(17);
     } SNK_EXCEPT(Exception, e) {
         // L19: print(type(e).__name__ + ":", e)
         str print_arg0 = py::type_attr_name(py::type_of(e)) + ":";  SNK_KEEP(print_arg0); SNK_GC();

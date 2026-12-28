@@ -95,7 +95,7 @@ SNK_SMALL str LogRecord::getMessage()
 
     Any msg = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, msg);
     // L91: msg = str(self.msg)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->msg}));  SNK_CHECK(91);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->msg));  SNK_CHECK(91);
     msg = py::box(tmp_1);  SNK_KEEP(msg);
     // L92: if self.args:
     //          msg = msg % self.args
@@ -158,8 +158,7 @@ void Formatter::init_(Optional<str> fmt, Optional<str> datefmt, str style)
         field = py::dyn::getitem(tmp_2, py::box(Int(0)));  SNK_KEEP(field); SNK_CHECK(112);
         // L113: if field not in _fields:
         //           raise ValueError("logging: %(" + field + ") is not supported")
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {field, logging::_fields}));
-                SNK_CHECK(113);
+        bool tmp_3 = py::dyn::is_not_in(field, logging::_fields);  SNK_CHECK(113);
         if (tmp_3) {
             // L114: raise ValueError("logging: %(" + field + ") is not supported")
             Any tmp_4 = py::dyn::add(py::box(str("logging: %(")), field);
@@ -231,9 +230,7 @@ bool Formatter::usesTime()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L122: return "%(asctime)" in self._fmt
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(str("%(asctime)")), this->_fmt}));  SNK_CHECK(122);
+    bool tmp_1 = py::dyn::is_in(py::box(str("%(asctime)")), this->_fmt);  SNK_CHECK(122);
     return tmp_1;
 }
 
@@ -403,17 +400,18 @@ void Handler::handleError(Any record, Exception* error)
     py::print_stderr("--- Logging error ---");
     // L168: print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
     str tmp_1 = py::type_attr_name(py::type_of(error));  SNK_KEEP(tmp_1);
-    str tmp_2 = py::exception_own_str(error);  SNK_KEEP(tmp_2); SNK_CHECK(168);
-    py::print_stderr(py::format(tmp_1, ": ", tmp_2));
+    str tmp_2 = py::exception_own_str(error);  SNK_KEEP(tmp_2); SNK_DROP(error); SNK_CHECK(168);
+    py::print_stderr(py::format(tmp_1, ": ", tmp_2));  SNK_DROP(tmp_1, tmp_2);
     // L169: print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
     Any tmp_3 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->msg
             : py::dyn::getattr(site_msg_1, record);  SNK_KEEP(tmp_3); SNK_CHECK(169);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_3}));
-            SNK_KEEP(tmp_4); SNK_CHECK(169);
+    str tmp_4 = py::dyn::as_str(py::dyn::repr_text(tmp_3));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(169);
     Any tmp_5 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->args
-            : py::dyn::getattr(site_args_1, record);  SNK_KEEP(tmp_5); SNK_CHECK(169);
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
-            SNK_KEEP(tmp_6); SNK_DROP(error, record, tmp_1, tmp_2, tmp_3, tmp_5); SNK_CHECK(169);
+            : py::dyn::getattr(site_args_1, record);
+            SNK_KEEP(tmp_5); SNK_DROP(record); SNK_CHECK(169);
+    str tmp_6 = py::dyn::as_str(py::dyn::str_text(tmp_5));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(169);
     py::print_stderr(py::format("Message: ", tmp_4, "\nArguments: ", tmp_6));
 }
 
@@ -536,9 +534,7 @@ void Logger::addHandler(Any hdlr)
 
     // L231: if hdlr not in self.handlers:
     //           self.handlers.append(hdlr)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {hdlr, py::box(this->handlers)}));
-            SNK_CHECK(231);
+    bool tmp_1 = py::dyn::is_not_in(hdlr, py::box(this->handlers));  SNK_CHECK(231);
     if (tmp_1) {
         this->handlers.append(hdlr);  SNK_CHECK(232);
     }
@@ -553,9 +549,7 @@ void Logger::removeHandler(Any hdlr)
             SNK_ROOTS_IN(py::ctx(), this, hdlr);
     // L235: if hdlr in self.handlers:
     //           self.handlers.remove(hdlr)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {hdlr, py::box(this->handlers)}));
-            SNK_CHECK(235);
+    bool tmp_1 = py::dyn::is_in(hdlr, py::box(this->handlers));  SNK_CHECK(235);
     if (tmp_1) {
         py::dyn::callmethod(site_remove_1, py::box(this->handlers), {hdlr});  SNK_CHECK(236);
     }
@@ -983,8 +977,7 @@ SNK_SMALL Any getLevelName(Any level)
 
     // L48: if level in _names:
     //          return _names[level]
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {level, logging::_names}));
-            SNK_CHECK(48);
+    bool tmp_1 = py::dyn::is_in(level, logging::_names);  SNK_CHECK(48);
     if (tmp_1) {
         // L49: return _names[level]
         Any tmp_2 = py::dyn::getitem(logging::_names, level);  SNK_CHECK(49);
@@ -992,8 +985,7 @@ SNK_SMALL Any getLevelName(Any level)
     }
     // L50: if level in _levels:
     //          return _levels[level]
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {level, logging::_levels}));
-            SNK_CHECK(50);
+    bool tmp_3 = py::dyn::is_in(level, logging::_levels);  SNK_CHECK(50);
     if (tmp_3) {
         // L51: return _levels[level]
         Any tmp_4 = py::dyn::getitem(logging::_levels, level);  SNK_CHECK(51);
@@ -1031,8 +1023,7 @@ Int _checkLevel(Any level)
     if (py::any_is_str(level)) {
         // L65: if level not in _levels:
         //          raise ValueError("Unknown level: %r" % level)
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {level, logging::_levels}));
-                SNK_CHECK(65);
+        bool tmp_2 = py::dyn::is_not_in(level, logging::_levels);  SNK_CHECK(65);
         if (tmp_2) {
             // L66: raise ValueError("Unknown level: %r" % level)
             Any tmp_3 = py::dyn::mod(py::box(str("Unknown level: %r")), level);  SNK_CHECK(66);
@@ -1044,7 +1035,7 @@ Int _checkLevel(Any level)
         return tmp_5;
     }
     // L68: raise TypeError("Level not an integer or a valid string: %r" % (level,))
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {level}));
+    str tmp_6 = py::dyn::as_str(py::dyn::repr_text(level));
             SNK_KEEP(tmp_6); SNK_DROP(level); SNK_CHECK(68);
     SNK_RAISE(py::exception_with<TypeError>(
             py::box(py::format("Level not an integer or a valid string: ", tmp_6))), 68);

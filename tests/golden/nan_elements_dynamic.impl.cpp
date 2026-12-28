@@ -112,8 +112,7 @@ void snk_h_top()
             // L8: print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
             Any x_1 = nan_elements_dynamic::x;  SNK_KEEP(x_1);
             Any d_1 = nan_elements_dynamic::d;  SNK_KEEP(d_1);
-            bool held8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x_1, d_1}));
-                    SNK_CHECK(8);
+            bool held8 = py::dyn::is_in(x_1, d_1);  SNK_CHECK(8);
             Any d_2 = nan_elements_dynamic::d;  SNK_KEEP(d_2);
             Any x_2 = nan_elements_dynamic::x;  SNK_KEEP(x_2);
             Any held8_2 = py::dyn::callmethod(site_get_1, d_2, {x_2, py::box(str("none"))});
@@ -124,13 +123,11 @@ void snk_h_top()
                     SNK_KEEP(held8_3); SNK_CHECK(8);
             Any x_4 = nan_elements_dynamic::x;  SNK_KEEP(x_4);
             Any s_1 = nan_elements_dynamic::s;  SNK_KEEP(s_1);
-            bool held8_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x_4, s_1}));
-                    SNK_CHECK(8);
+            bool held8_4 = py::dyn::is_in(x_4, s_1);  SNK_CHECK(8);
             Any x_5 = nan_elements_dynamic::x;  SNK_KEEP(x_5);
             Any d_4 = nan_elements_dynamic::d;  SNK_KEEP(d_4);
             Any tmp_4 = py::dyn::callmethod(site_keys_1, d_4, {});  SNK_KEEP(tmp_4); SNK_CHECK(8);
-            bool held8_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x_5, tmp_4}));
-                    SNK_CHECK(8);
+            bool held8_5 = py::dyn::is_in(x_5, tmp_4);  SNK_CHECK(8);
             py::print_in_turn(held8, held8_2, held8_3, held8_4, held8_5);  SNK_CHECK(8);
             // L9: s.discard(x)
             Any s_2 = nan_elements_dynamic::s;  SNK_KEEP(s_2);

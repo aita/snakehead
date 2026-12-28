@@ -159,8 +159,7 @@ void main()
     Any r = py::dyn::unbound();
             SNK_ROOTS(big, s, t, acts, r, (Any) comp, (Any) tmp_1, (Any) tmp_2, (Any) snk_u,
                     (Int) tmp_3, (list<str>) ops, (str) op, (Any) comp_2, (Any) comp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u_1, (K*) x,
-                    (Any) tmp_9);
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u_1, (K*) x);
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(24);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
@@ -270,10 +269,8 @@ void main()
                         py::dyn::callmethod(site_discard_1, s->value, {py::box(x)});  SNK_CHECK(41);
                     } else if (op == "in") {
                         // L43: r = x in s
-                        Any tmp_9 = py::box(x);  SNK_KEEP(tmp_9); SNK_CHECK(43);
-                        bool tmp_10 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(19), "", {tmp_9, s->value}));
-                                SNK_DROP(tmp_9); SNK_CHECK(43);
+                        Any tmp_9 = py::box(x);  SNK_CHECK(43);
+                        bool tmp_10 = py::dyn::is_in(tmp_9, s->value);  SNK_CHECK(43);
                         r = py::box(tmp_10);  SNK_KEEP(r);
                     } else if (op == "|=") {
                         // L45: s |= t

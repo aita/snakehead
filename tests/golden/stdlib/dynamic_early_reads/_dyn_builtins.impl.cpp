@@ -29,8 +29,7 @@ SNK_SMALL Any snk_u_repr_(Any obj)
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
 
     // L145: return repr(obj)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {obj}));
-            SNK_DROP(obj); SNK_CHECK(145);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(obj));  SNK_DROP(obj); SNK_CHECK(145);
     return py::box(tmp_1);
 }
 

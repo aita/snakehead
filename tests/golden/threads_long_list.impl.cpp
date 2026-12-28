@@ -171,7 +171,7 @@ void slices(Int k)
             Node* item_5 = nullptr;
             SNK_REQUIRE(mine.item(580, item_5), 75);
             Node* gone = item_5;  SNK_KEEP(gone);
-            mine.set_slice(570, 590, mine.slice(570, 580) + mine.slice(581, 589));  SNK_CHECK(76);
+            mine.set_parts(570, 590, mine, 570, 580, mine, 581, 589);  SNK_CHECK(76);
             threads_long_list::churn(py::small(i));  SNK_CHECK(77);
             // L78: total += whole(gone)
             Int whole_2 = threads_long_list::whole(gone);  SNK_DROP(gone); SNK_CHECK(78);

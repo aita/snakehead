@@ -276,8 +276,8 @@ Any fib(Any n)
     //          return fib.cache[n]
     Any _dyn_attr_fibcacheof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
             py::box(false), py::box(false));  SNK_KEEP(_dyn_attr_fibcacheof_1); SNK_CHECK_GC(19);
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {n, _dyn_attr_fibcacheof_1}));
-            SNK_DROP(_dyn_attr_fibcacheof_1); SNK_CHECK_GC(19);
+    bool tmp_1 = py::dyn::is_in(n, _dyn_attr_fibcacheof_1);
+            SNK_DROP(_dyn_attr_fibcacheof_1); SNK_CHECK(19);
     if (tmp_1) {
         // L20: return fib.cache[n]
         Any _dyn_attr_fibcacheof_2 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(

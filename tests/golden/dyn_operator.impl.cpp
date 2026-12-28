@@ -85,8 +85,7 @@ SNK_SMALL str V::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L25: return f"V({self.x})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     return py::format("V(", tmp_1, ")");
 }
 

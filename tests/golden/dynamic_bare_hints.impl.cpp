@@ -84,9 +84,9 @@ SNK_SMALL str Point::repr_()
     // L29: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(this->at)}));
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(py::box(this->at)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(this->tags)}));
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(py::box(this->tags)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
     return py::format(tmp_1, "(at=", tmp_2, ", tags=", tmp_3, ")");
 }
@@ -215,20 +215,18 @@ str shown(Any x, std::variant<list<Any>, str> y)
         // L100: return "dict " + str(sorted(x)) + str(y)
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {x});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_2}));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(100);
+        str tmp_3 = py::dyn::as_str(py::dyn::str_text(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(100);
         str tmp_4 =
-                py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-                {std::visit([](const auto& v) { return py::box(v); }, y)}));
+                py::dyn::as_str(py::dyn::str_text(
+                std::visit([](const auto& v) { return py::box(v); }, y)));
                 SNK_KEEP(tmp_4); SNK_DROP(tmp_2); SNK_CHECK_GC(100);
         return py::format("dict ", tmp_3, tmp_4);
     }
     // L101: return repr(x) + repr(y)
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(101);
+    str tmp_5 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_5); SNK_CHECK(101);
     str tmp_6 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-            {std::visit([](const auto& v) { return py::box(v); }, y)}));
+            py::dyn::as_str(py::dyn::repr_text(
+            std::visit([](const auto& v) { return py::box(v); }, y)));
             SNK_KEEP(tmp_6); SNK_DROP(x, y); SNK_CHECK_GC(101);
     return tmp_5 + tmp_6;
 }
@@ -511,22 +509,22 @@ void snk_h_top()
             py::box(py::init_rooted(py::make<Row>(), cells_2, tmp_24,
             dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)));  SNK_CHECK_GC(108);
     list<Any> cells_3 = list<Any>();  SNK_KEEP(cells_3); SNK_GC();
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_26); SNK_CHECK_GC(108);
-    bool tmp_27 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {dynamic_bare_hints::r,
+    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+            SNK_KEEP(tmp_26);
+            SNK_DROP(bag_1, cells, cells_1, cells_2, collect_1, deque_1, deque_2, either_1);
+            SNK_DROP(either_2, pairs_1, pick_1, pick_2, shown_1, shown_2, shown_3, shown_4);
+            SNK_DROP(held107_2, held107_3, held107_4, held107, held82_2, held82_3, held82_4);
+            SNK_DROP(held82, held91_3, held91_4, held91, held94, held94_2, held95_2, held95);
+            SNK_DROP(snk_u, snk_u_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
+            SNK_DROP(tmp_22, tmp_24, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
+            SNK_DROP(tmp_9, xs_1, xs_2, xs_3, xs_4); SNK_CHECK_GC(108);
+    bool tmp_27 = py::dyn::is_in(dynamic_bare_hints::r,
             py::box(
             list<Any>{
             py::box(py::init_rooted(py::make<Row>(), cells_3, tmp_26,
-            dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)), dynamic_bare_hints::r})}));
-            SNK_DROP(bag_1, cells, cells_1, cells_2, cells_3, collect_1, deque_1, deque_2);
-            SNK_DROP(either_1, either_2, pairs_1, pick_1, pick_2, shown_1, shown_2, shown_3);
-            SNK_DROP(shown_4, held107_2, held107_3, held107_4, held107, held82_2, held82_3);
-            SNK_DROP(held82_4, held82, held91_3, held91_4, held91, held94, held94_2, held95_2);
-            SNK_DROP(held95, snk_u, snk_u_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20);
-            SNK_DROP(tmp_21, tmp_22, tmp_24, tmp_26, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9, xs_1, xs_2, xs_3, xs_4); SNK_CHECK_GC(108);
+            dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)), dynamic_bare_hints::r}));
+            SNK_DROP(cells_3, tmp_26); SNK_CHECK_GC(108);
     py::print(tmp_23, tmp_25, tmp_27);  SNK_GC();
 }
 

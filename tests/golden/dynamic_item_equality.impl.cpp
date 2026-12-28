@@ -35,8 +35,7 @@ SNK_SMALL str K::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L11: return f"K{self.x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     return py::format("K", tmp_1);
 }
 
@@ -122,11 +121,11 @@ void main()
                     (Any) tmp_2, (Int) held48_3, (Any) tmp_3, (Int) held48_4, (Any) tmp_4,
                     (Any) held48_5, (Any) tmp_5, (Any) held48_6, (Any) held51, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) held51_4, (Any) held51_5,
-                    (Any) tmp_10, (Any) tmp_11, (Never*) n, (Any) tmp_12, (Any) tmp_13,
-                    (Any) tmp_17, (Any) tmp_18, (Int) tmp_23, (Any) snk_u_2, (Any) snk_u_3,
-                    (Any) snk_u_4, (Any) snk_u_5, (Any) snk_u_6, (Any) snk_u_7, (Any) snk_u_8,
-                    (Any) snk_u_9, (Any) snk_u_10, (Any) snk_u_11, (Any) tmp_29, (Any) tmp_30,
-                    (Any) snk_u_12, (Any) snk_u_13, (Any) tmp_32, (dict<Int, Int>) x);
+                    (Never*) n, (Any) tmp_12, (Any) tmp_13, (Any) tmp_17, (Any) tmp_18,
+                    (Int) tmp_23, (Any) snk_u_2, (Any) snk_u_3, (Any) snk_u_4, (Any) snk_u_5,
+                    (Any) snk_u_6, (Any) snk_u_7, (Any) snk_u_8, (Any) snk_u_9, (Any) snk_u_10,
+                    (Any) snk_u_11, (Any) tmp_29, (Any) tmp_30, (Any) snk_u_12, (Any) snk_u_13,
+                    (Any) tmp_32, (dict<Int, Int>) x);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(2.5), py::box(true), Any(),
                 py::box(str("a")), py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})};
@@ -137,12 +136,10 @@ void main()
             s = py::dyn::run(py::dyn::Op(49), "set_of", {v});  SNK_KEEP(s); SNK_CHECK(47);
             // L48: print(k in s, v in {k}, len({v, k}), len({k, v}), {v: 1}.get(k), {k: 1}.get(v),
             //         [v] == [k], [k] == [v], v == k, k == v, k != v, (v,) == (k,))
-            bool held48 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {k, s}));
-                    SNK_CHECK(48);
+            bool held48 = py::dyn::is_in(k, s);  SNK_CHECK(48);
             Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {k});
                     SNK_KEEP(tmp_1); SNK_CHECK(48);
-            bool held48_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, tmp_1}));
-                    SNK_CHECK(48);
+            bool held48_2 = py::dyn::is_in(v, tmp_1);  SNK_CHECK(48);
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {v, k});
                     SNK_KEEP(tmp_2); SNK_CHECK(48);
             Int held48_3 = py::dyn::len(tmp_2);  SNK_KEEP(held48_3); SNK_CHECK(48);
@@ -187,17 +184,13 @@ void main()
                     {k});  SNK_KEEP(held51_4); SNK_CHECK(51);
             Any held51_5 = py::dyn::callmethod(site_count_1, py::box(list<Any>{v, v}), {k});
                     SNK_KEEP(held51_5); SNK_CHECK(51);
-            bool held51_6 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {k, py::box(list<Any>{v})}));  SNK_CHECK(51);
-            bool held51_7 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {v, py::box(list<Any>{k})}));  SNK_CHECK(51);
+            bool held51_6 = py::dyn::is_in(k, py::box(list<Any>{v}));  SNK_CHECK(51);
+            bool held51_7 = py::dyn::is_in(v, py::box(list<Any>{k}));  SNK_CHECK(51);
             Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), v});
-                    SNK_KEEP(tmp_10); SNK_CHECK(51);
-            Any tmp_11 = py::dyn::callmethod(site_values_1, tmp_10, {});
-                    SNK_KEEP(tmp_11); SNK_CHECK(51);
-            bool held51_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {k, tmp_11}));
-                    SNK_DROP(held48_5, held48_6, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4);
-                    SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(51);
+                    SNK_DROP(held48_5, held48_6, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+                    SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK(51);
+            Any tmp_11 = py::dyn::callmethod(site_values_1, tmp_10, {});  SNK_CHECK(51);
+            bool held51_8 = py::dyn::is_in(k, tmp_11);  SNK_CHECK(51);
             py::print_in_turn(held51, held51_2, held51_3, held51_4, held51_5, held51_6, held51_7,
                     held51_8);  SNK_DROP(held51, held51_4, held51_5); SNK_CHECK(51);
         }
@@ -212,7 +205,7 @@ void main()
     bool tmp_14 = py::dyn::eq(tmp_12, tmp_13);  SNK_CHECK(53);
     bool tmp_15 = py::dyn::eq(py::box(list<Any>{py::box(n)}), py::box(list<Any>{py::box(n)}));
             SNK_CHECK_GC(53);
-    bool tmp_16 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))}),
+    bool tmp_16 = py::dyn::eq_pair(py::box(n), py::box(Int(1)),
             py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))}));  SNK_CHECK_GC(53);
     bool snk_u = py::py_contains(list<Never*>{n}, n);  SNK_GC();
     bool snk_u_1 = py::py_contains(dict<Int, Never*>{{1, n}}.values_view().list(), n);  SNK_GC();
@@ -315,8 +308,7 @@ void main()
              static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); })});
             SNK_KEEP(snk_u_11); SNK_GC();
-    bool tmp_28 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_10, snk_u_11}));
-            SNK_CHECK_GC(55);
+    bool tmp_28 = py::dyn::is_in(snk_u_10, snk_u_11);  SNK_CHECK(55);
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::dyn::module_function<py::dyn::FunctionTag<&dynamic_item_equality::f>, fn<void()>>(
             dynamic_item_equality::f,

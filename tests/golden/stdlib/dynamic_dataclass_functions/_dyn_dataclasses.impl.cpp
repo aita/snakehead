@@ -260,9 +260,9 @@ Any _asdict_inner(Any obj, Any dict_factory)
                     SNK_DROP(_asdict_inner_2); SNK_CHECK(60);
         }
                 SNK_DROP(loop_2, name_2, tmp_2); SNK_CHECK_GC(60);
-        Any tmp_7 = py::dyn::call(dict_factory, {py::box(comp_2)});
+        Any tmp_7 = py::dyn::call(dict_factory, {py::dyn::hand(py::box(comp_2), 1)});
                 SNK_KEEP(tmp_7); SNK_DROP(comp_2); SNK_CHECK_GC(60);
-        return tmp_7;
+        return py::dyn::handed_over(tmp_7);
     }
             SNK_GC();
     // L61: if isinstance(obj, tuple) and hasattr(obj, "_fields"):
@@ -428,9 +428,9 @@ Any _asdict_inner(Any obj, Any dict_factory)
                     SNK_DROP(_asdict_inner_10, _asdict_inner_11); SNK_CHECK(76);
         }
                 SNK_DROP(loop_7, item76_95); SNK_CHECK_GC(76);
-        Any tmp_28 = py::dyn::call(tmp_26, {py::box(comp_7)});
+        Any tmp_28 = py::dyn::call(tmp_26, {py::dyn::hand(py::box(comp_7), 1)});
                 SNK_KEEP(tmp_28); SNK_DROP(comp_7, tmp_26); SNK_CHECK_GC(76);
-        return tmp_28;
+        return py::dyn::handed_over(tmp_28);
     }
             SNK_DROP(dict_factory, k, names, result, v);
     // L77: return copy.deepcopy(obj)
@@ -543,9 +543,9 @@ Any _astuple_inner(Any obj, Any tuple_factory)
             comp.append(_astuple_inner_1);  SNK_CHECK(99);
         }
                 SNK_DROP(loop_1, name); SNK_CHECK_GC(99);
-        Any tmp_3 = py::dyn::call(tuple_factory, {py::box(comp)});
+        Any tmp_3 = py::dyn::call(tuple_factory, {py::dyn::hand(py::box(comp), 1)});
                 SNK_KEEP(tmp_3); SNK_DROP(comp); SNK_CHECK_GC(99);
-        return tmp_3;
+        return py::dyn::handed_over(tmp_3);
     }
             SNK_GC();
     // L100: if isinstance(obj, tuple) and hasattr(obj, "_fields"):
@@ -711,9 +711,9 @@ Any _astuple_inner(Any obj, Any tuple_factory)
                     SNK_DROP(_astuple_inner_10, _astuple_inner_9); SNK_CHECK(115);
         }
                 SNK_DROP(loop_6, item115_99); SNK_CHECK_GC(115);
-        Any tmp_24 = py::dyn::call(tmp_22, {py::box(comp_6)});
+        Any tmp_24 = py::dyn::call(tmp_22, {py::dyn::hand(py::box(comp_6), 1)});
                 SNK_KEEP(tmp_24); SNK_DROP(comp_6, tmp_22); SNK_CHECK_GC(115);
-        return tmp_24;
+        return py::dyn::handed_over(tmp_24);
     }
             SNK_DROP(k, names, result, tuple_factory, v);
     // L116: return copy.deepcopy(obj)
@@ -816,15 +816,14 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
             //                           f"replace()")
             Any tmp_3 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
                     : py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_3); SNK_CHECK(142);
-            bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_3, changes}));
-                    SNK_CHECK(142);
+            bool tmp_4 = py::dyn::is_in(tmp_3, changes);  SNK_CHECK(142);
             if (tmp_4) {
                 // L143: raise TypeError(f"field {f.name} is declared with "
                 //                       f"init=False, it cannot be specified with "
                 //                       f"replace()")
                 Any tmp_5 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
                         : py::dyn::getattr(site_name_2, f);  SNK_KEEP(tmp_5); SNK_CHECK(143);
-                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_5}));
+                str tmp_6 = py::dyn::as_str(py::dyn::plain_text(tmp_5));
                         SNK_KEEP(tmp_6); SNK_CHECK(143);
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(py::format("field ", tmp_6,
@@ -838,8 +837,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
         //           changes[f.name] = getattr(obj, f.name)
         Any tmp_7 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
                 : py::dyn::getattr(site_name_3, f);  SNK_KEEP(tmp_7); SNK_CHECK(147);
-        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_7, changes}));
-                SNK_CHECK(147);
+        bool tmp_8 = py::dyn::is_not_in(tmp_7, changes);  SNK_CHECK(147);
         if (tmp_8) {
             // L148: changes[f.name] = getattr(obj, f.name)
             Any tmp_9 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name

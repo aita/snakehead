@@ -89,8 +89,7 @@ Any Writer::writerow(Any row)
                 if (value.is_none()) {
                     value_2 = "";  SNK_KEEP(value_2);
                 } else {
-                    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {value}));
-                            SNK_CHECK(31);
+                    str tmp_5 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(31);
                     value_2 = tmp_5;  SNK_KEEP(value_2);
                 }
                 value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
@@ -137,8 +136,7 @@ Any Writer::writerow(Any row)
         if (tmp_9) {
             value_3 = "";  SNK_KEEP(value_3);
         } else {
-            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {value}));
-                    SNK_CHECK(37);
+            str tmp_10 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(37);
             value_3 = tmp_10;  SNK_KEEP(value_3);
         }
         text = py::box(value_3);  SNK_KEEP(text); SNK_DROP(value_3);

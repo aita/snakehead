@@ -26,47 +26,47 @@ f 129 136 60 read
 147 69 return self.limit, self.half
 f 140 150 68 read
 153 0 
-223 7 bits = 32
-225 8 one = 1
-228 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
-242 10 scale = 1.0 / float(top)
-249 11 third = one / 3
-253 12 down = -7 // 2
-255 13 rest = -7 % 5
-257 14 halves = -7.5 // 2
-259 15 left = -7.5 % 2
-261 16 zero = -0.0
-264 17 minus = -bits
-269 18 huge = one << 80
-273 19 lowest = -(1 << 63)
-276 20 power = 2 ** 10
-279 21 root = 2 ** 0.5
-283 22 tiny = 5e-324
-285 23 big = 1e308 * 10
-287 24 exact = 0.1 + 0.2
-289 25 whole = float(3)
-292 26 long = float((1 << 53) + 1)
-295 27 mixed = 3 + 0.5
-297 28 flag = True
-300 29 flagged = flag + 1
-305 41 n = Numbers()
-307 42 print([repr(v) for v in n.all()])
-323 43 print(n.used(-5), n.used(5), n.used(0.25))
-337 47 count = 0
-339 48 count2 = len("abc")
-341 49 names = [1, 2]
-344 50 first = names[0]
-348 57 rate = 2
-351 58 rate = rate + 1
-355 65 limit = 10
-358 66 half = limit / 2
-364 72 print(Made().read(), Twice().read(), Stored().read())
-372 73 Stored.limit = 20
-375 74 print(Stored().read())
-f 154 377 1 <module>
-381 0 
-g 441
-g 444
-g 554
-g 585
-g 604
+222 7 bits = 32
+224 8 one = 1
+227 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
+241 10 scale = 1.0 / float(top)
+248 11 third = one / 3
+252 12 down = -7 // 2
+254 13 rest = -7 % 5
+256 14 halves = -7.5 // 2
+258 15 left = -7.5 % 2
+260 16 zero = -0.0
+263 17 minus = -bits
+267 18 huge = one << 80
+271 19 lowest = -(1 << 63)
+274 20 power = 2 ** 10
+277 21 root = 2 ** 0.5
+281 22 tiny = 5e-324
+283 23 big = 1e308 * 10
+285 24 exact = 0.1 + 0.2
+287 25 whole = float(3)
+290 26 long = float((1 << 53) + 1)
+293 27 mixed = 3 + 0.5
+295 28 flag = True
+298 29 flagged = flag + 1
+303 41 n = Numbers()
+305 42 print([repr(v) for v in n.all()])
+318 43 print(n.used(-5), n.used(5), n.used(0.25))
+332 47 count = 0
+334 48 count2 = len("abc")
+336 49 names = [1, 2]
+339 50 first = names[0]
+343 57 rate = 2
+346 58 rate = rate + 1
+350 65 limit = 10
+353 66 half = limit / 2
+359 72 print(Made().read(), Twice().read(), Stored().read())
+367 73 Stored.limit = 20
+370 74 print(Stored().read())
+f 154 372 1 <module>
+376 0 
+g 436
+g 439
+g 549
+g 580
+g 599

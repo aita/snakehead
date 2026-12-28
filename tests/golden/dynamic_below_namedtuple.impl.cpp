@@ -55,10 +55,8 @@ SNK_SMALL str Base_0::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L5: Base_0
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(5);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(5);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 
@@ -118,12 +116,11 @@ SNK_SMALL str Token_2::str_()
 {
     SNK_DEF("__str__", 22, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L22: return f"{self.kind}:{self.value}"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->kind}));
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->kind));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->value}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
+    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(this->value));  SNK_CHECK(22);
     return py::format(tmp_1, ":", tmp_2);
 }
 
@@ -152,10 +149,8 @@ SNK_SMALL str Token_2::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L20: namedtuple("Token_2", ["kind", "value"], defaults=[None])
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->kind}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->value}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->kind));  SNK_KEEP(tmp_2); SNK_CHECK(20);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->value));  SNK_KEEP(tmp_3); SNK_CHECK(20);
     return py::format(tmp_1, "(kind=", tmp_2, ", value=", tmp_3, ")");
 }
 
@@ -248,10 +243,8 @@ str Point_3::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L28: namedtuple("PointBase", "x y")
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(28);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(28);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 
@@ -286,8 +279,7 @@ SNK_SMALL str Named_3::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L38: collections.namedtuple("Named_3", "name")
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->name}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->name));  SNK_KEEP(tmp_2); SNK_CHECK(38);
     return py::format(tmp_1, "(name=", tmp_2, ")");
 }
 
@@ -392,9 +384,8 @@ void snk_h_top()
             py::box(py::init_rooted(py::make<Token_2>(), py::box(str("a")), Any())));  SNK_GC();
     // L23: print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
     Any print_arg0 = dynamic_below_namedtuple::t;  SNK_KEEP(print_arg0);
-    str print_arg1 = py::dyn::as_str(
-            py::dyn::run(py::dyn::Op(30), "", {dynamic_below_namedtuple::t}));
-            SNK_KEEP(print_arg1); SNK_CHECK_GC(23);
+    str print_arg1 = py::dyn::as_str(py::dyn::repr_text(dynamic_below_namedtuple::t));
+            SNK_KEEP(print_arg1); SNK_CHECK(23);
     Any print_arg2 = py::dyn::getattr(site_value_1, dynamic_below_namedtuple::t);
             SNK_KEEP(print_arg2); SNK_CHECK(23);
     Token_2* print_arg3 = py::init_rooted(token_2_obj.make(), py::box(str("b")), py::box(Int(2)));

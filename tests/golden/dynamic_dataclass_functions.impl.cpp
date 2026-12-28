@@ -92,10 +92,8 @@ SNK_SMALL str P::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L24: P
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->u}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->v}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(24);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->u));  SNK_KEEP(tmp_2); SNK_CHECK(24);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->v));  SNK_KEEP(tmp_3); SNK_CHECK(24);
     return py::format(tmp_1, "(u=", tmp_2, ", v=", tmp_3, ")");
 }
 

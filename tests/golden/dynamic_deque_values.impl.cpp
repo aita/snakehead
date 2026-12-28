@@ -404,12 +404,11 @@ Any lambda_closure_19::operator()()
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1, (str) tmp_2);
+    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L16: repr(type(d))
     Any tmp_1 = py::dyn::type_of(dynamic_deque_values::d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(16);
     return py::box(tmp_2);
 }
 
@@ -420,13 +419,9 @@ Any lambda_closure_21::operator()()
             (Any) tmp_7, (Any) tmp_9);
 
     // L16: (3 in d, "q" in d, len(d), bool(deque()))
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(Int(3)), dynamic_deque_values::d}));  SNK_CHECK_GC(16);
+    bool tmp_1 = py::dyn::is_in(py::box(Int(3)), dynamic_deque_values::d);  SNK_CHECK_GC(16);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-    bool tmp_3 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(str("q")), dynamic_deque_values::d}));  SNK_CHECK_GC(16);
+    bool tmp_3 = py::dyn::is_in(py::box(str("q")), dynamic_deque_values::d);  SNK_CHECK_GC(16);
     Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     Int tmp_5 = py::dyn::len(dynamic_deque_values::d);  SNK_CHECK(16);
     Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
@@ -774,9 +769,8 @@ void snk_h_top()
             SNK_KEEP(tmp_42); SNK_CHECK_GC(33);
     Any held33_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_42});
             SNK_KEEP(held33_4); SNK_CHECK_GC(33);
-    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "zip",
-            {dynamic_deque_values::d, dynamic_deque_values::d});
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(33);
+    Any tmp_43 = py::dyn::zip_of(dynamic_deque_values::d, dynamic_deque_values::d);
+            SNK_KEEP(tmp_43); SNK_CHECK(33);
     Any tmp_44 = py::dyn::run(py::dyn::Op(49), "list", {tmp_43});
             SNK_KEEP(tmp_44); SNK_CHECK_GC(33);
     Any held33_5 = py::dyn::getitem(tmp_44, py::box(Int(0)));  SNK_KEEP(held33_5); SNK_CHECK_GC(33);

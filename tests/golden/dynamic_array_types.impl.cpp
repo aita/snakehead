@@ -187,7 +187,7 @@ Any through(Any xs)
     }
             SNK_KEEP(x_2); SNK_CHECK_GC(46);
     Any tmp_5 = py::box(comp);  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "zip", {xs, xs});  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
+    Any tmp_6 = py::dyn::zip_of(xs, xs);  SNK_KEEP(tmp_6); SNK_CHECK(46);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_6});
             SNK_KEEP(tmp_7); SNK_DROP(loop_1, loop_2, comp, items45_4, unpacked45_4, x_2, tmp_6, x);
             SNK_CHECK_GC(46);

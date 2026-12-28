@@ -144,28 +144,28 @@ g 459
 460 53 H.__add__ = lambda self, x: 1
 468 54 a, b = E(1), E(1)
 478 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
-508 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 511
-512 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 516
-517 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 521
-522 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 526
-527 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-533 57 try: print(f())
-l 534 537
-538 58 except TypeError as e: print("TypeError")
-l 538 539
-542 62 __slots__ = ("a",)
-544 63 s = S(); s.a = 2; print(s.a)
-553 64 if sys.platform == "aix": S.a = 4
-557 65 print(hasattr(S(), "a"))
-f 222 565 1 <module>
-569 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 730
-731 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 829
-830 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 851
-852 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+506 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 509
+510 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 514
+515 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 519
+520 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 524
+525 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+531 57 try: print(f())
+l 532 535
+536 58 except TypeError as e: print("TypeError")
+l 536 537
+540 62 __slots__ = ("a",)
+542 63 s = S(); s.a = 2; print(s.a)
+551 64 if sys.platform == "aix": S.a = 4
+555 65 print(hasattr(S(), "a"))
+f 222 563 1 <module>
+567 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 728
+729 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 827
+828 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 849
+850 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""

@@ -1010,8 +1010,7 @@ void snk_h_top()
             SNK_KEEP(held75_2); SNK_CHECK_GC(75);
     Any held75_3 = py::dyn::run(py::dyn::Op(49), "sum", {dynamic_below_list_field::again});
             SNK_KEEP(held75_3); SNK_CHECK_GC(75);
-    bool held75_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(Int(2)), dynamic_below_list_field::again}));
+    bool held75_4 = py::dyn::is_in(py::box(Int(2)), dynamic_below_list_field::again);
             SNK_CHECK_GC(75);
     py::print_in_turn(held75, held75_2, held75_3, held75_4);  SNK_CHECK_GC(75);
 

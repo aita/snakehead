@@ -2126,28 +2126,28 @@ l 408 415
 l 416 418
 l 404 419
 421 97 print(repr(msg))
-428 98 try:
-430 99 err
-l 429 433
-435 101 print(z)
-l 434 437
-438 102 for i in range(3):
-446 103 try:
-449 104 if i == 1:
-453 105 raise KeyError(i)
-457 106 val = i
-l 447 460
-461 108 print("k", val)
-468 109 if i > 5: break
-l 464 474
-475 108 print("k", val)
-l 475 477
-l 461 480
-481 103 try:
-483 110 try:
-485 111 print("val", val)
-l 484 489
-491 113 print(z)
-l 490 493
-f 308 495 1 <module>
-499 3 def f(xs):
+426 98 try:
+428 99 err
+l 427 431
+433 101 print(z)
+l 432 435
+436 102 for i in range(3):
+444 103 try:
+447 104 if i == 1:
+451 105 raise KeyError(i)
+455 106 val = i
+l 445 458
+459 108 print("k", val)
+466 109 if i > 5: break
+l 462 472
+473 108 print("k", val)
+l 473 475
+l 459 478
+479 103 try:
+481 110 try:
+483 111 print("val", val)
+l 482 487
+489 113 print(z)
+l 488 491
+f 308 493 1 <module>
+497 3 def f(xs):

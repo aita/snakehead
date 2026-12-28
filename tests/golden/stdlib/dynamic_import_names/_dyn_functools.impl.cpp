@@ -69,8 +69,7 @@ Any singledispatch::dispatch(Any cls)
                     (Any) tmp_3, (str) tmp_8, (str) tmp_9);
     // L170: if cls in self._snk_found:
     //           return self._snk_found[cls]
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {cls, this->_snk_found}));
-            SNK_CHECK(170);
+    bool tmp_1 = py::dyn::is_in(cls, this->_snk_found);  SNK_CHECK(170);
     if (tmp_1) {
         // L171: return self._snk_found[cls]
         Any tmp_2 = py::dyn::getitem(this->_snk_found, cls);  SNK_CHECK(171);
@@ -116,9 +115,9 @@ Any singledispatch::dispatch(Any cls)
                             SNK_CHECK(177);
                     if (!tmp_7) {
                         // L178: raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
-                        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {best}));
+                        str tmp_8 = py::dyn::as_str(py::dyn::plain_text(best));
                                 SNK_KEEP(tmp_8); SNK_CHECK(178);
-                        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {t}));
+                        str tmp_9 = py::dyn::as_str(py::dyn::plain_text(t));
                                 SNK_KEEP(tmp_9); SNK_CHECK(178);
                         SNK_RAISE(py::exception_with<RuntimeError>(
                                 py::box(py::format("Ambiguous dispatch: ", tmp_8, " or ", tmp_9))),
@@ -159,8 +158,7 @@ Any singledispatch::register_(Any cls, Any func)
         if (func.is_none()) {
             // L186: raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either
             //         `@register(some_class)` or plain `@register` on an annotated function.")
-            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {cls}));
-                    SNK_KEEP(tmp_2); SNK_CHECK_GC(186);
+            str tmp_2 = py::dyn::as_str(py::dyn::repr_text(cls));  SNK_KEEP(tmp_2); SNK_CHECK(186);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("Invalid first argument to `register()`: ", tmp_2,
                     ". Use either `@register(some_class)` or plain `@register` on an annotated function."))),
@@ -169,8 +167,7 @@ Any singledispatch::register_(Any cls, Any func)
                 SNK_GC();
         // L187: raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or
         //         union type.")
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {cls}));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(187);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(cls));  SNK_KEEP(tmp_3); SNK_CHECK(187);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("Invalid first argument to `register()`. ", tmp_3,
                 " is not a class or union type."))), 187);
@@ -207,7 +204,7 @@ Any singledispatch::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _d
     bool tmp_1 = py::dyn::truth(args);  SNK_CHECK(195);
     if (!tmp_1) {
         // L196: raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->snk_u_ZuZuname_Zu}));
+        str tmp_2 = py::dyn::as_str(py::dyn::plain_text(this->snk_u_ZuZuname_Zu));
                 SNK_KEEP(tmp_2); SNK_CHECK(196);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format(tmp_2, " requires at least 1 positional argument"))), 196);
@@ -228,8 +225,7 @@ SNK_SMALL str singledispatch::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     // L200: return repr(self.__wrapped__)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->snk_u_ZuZuwrapped_Zu}));
-            SNK_CHECK(200);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->snk_u_ZuZuwrapped_Zu));  SNK_CHECK(200);
     return tmp_1;
 }
 

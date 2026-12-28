@@ -26,7 +26,7 @@ SNK_SMALL str cut(Any x)
 {
     SNK_DEF("cut", 5, str);  SNK_ROOTS(x, (str) text, (Int) at);
 
-    str text = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
+    str text = py::dyn::as_str(py::dyn::repr_text(x));
             SNK_KEEP(text); SNK_DROP(x); SNK_CHECK_GC(6);
     Int at = text.find(" at 0x");  SNK_KEEP(at); SNK_GC();
     return at < 0 ? text : text.slice(0, at) + " at 0x";

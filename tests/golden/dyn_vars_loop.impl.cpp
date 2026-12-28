@@ -73,26 +73,23 @@ Any K::shown()
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> comp;
     Any item26_33;
-            SNK_ROOTS(this, comp, item26_33, (Any) object_dict_1, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (str) tmp_2,
-                    (str) tmp_3);
+            SNK_ROOTS(this, comp, item26_33, (Any) object_dict_1, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (str) tmp_2, (str) tmp_3);
     // L26: [f"{k}={v!r}" for k, v in vars(self).items()]
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
             SNK_KEEP(object_dict_1); SNK_CHECK_GC(26);
     Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});
-            SNK_KEEP(tmp_1); SNK_CHECK(26);
+            SNK_DROP(object_dict_1); SNK_CHECK(26);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(26);
     while (loop_1.next(item26_33)) {  SNK_KEEP(item26_33); SNK_GC_POLL(26);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item26_33, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(26);
         // L26: [f"{k}={v!r}" for k, v in vars(self).items()]
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                SNK_KEEP(tmp_2); SNK_CHECK(26);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                SNK_KEEP(tmp_3); SNK_CHECK(26);
+        str tmp_2 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_2); SNK_CHECK(26);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_3); SNK_CHECK(26);
         comp.append(py::box(py::format(tmp_2, "=", tmp_3)));  SNK_DROP(tmp_2, tmp_3); SNK_CHECK(26);
     }
-            SNK_DROP(loop_1, object_dict_1, item26_33, tmp_1); SNK_CHECK_GC(26);
+            SNK_DROP(loop_1, item26_33); SNK_CHECK_GC(26);
     return py::box(comp);
 }
 

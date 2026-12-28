@@ -109,9 +109,8 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 15, Any);
 
     // L15: [1] in s
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(list<Any>{py::box(Int(1))}), dynamic_set_looked_for::s}));  SNK_CHECK_GC(15);
+    bool tmp_1 = py::dyn::is_in(py::box(list<Any>{py::box(Int(1))}), dynamic_set_looked_for::s);
+            SNK_CHECK_GC(15);
     return py::box(tmp_1);
 }
 
@@ -121,9 +120,7 @@ Any lambda_closure_2::operator()()
 
     // L15: {} in s
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_1, dynamic_set_looked_for::s}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+    bool tmp_2 = py::dyn::is_in(tmp_1, dynamic_set_looked_for::s);  SNK_DROP(tmp_1); SNK_CHECK(15);
     return py::box(tmp_2);
 }
 
@@ -183,48 +180,33 @@ void snk_h_top()
     //         frozenset(s), {1} in [{1}], {1} in ({1},))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
-    bool tmp_6 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, dynamic_set_looked_for::s}));
-            SNK_CHECK_GC(13);
+    bool tmp_6 = py::dyn::is_in(tmp_5, dynamic_set_looked_for::s);  SNK_CHECK(13);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(str("a")), py::box(Int(2))});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(13);
-    bool tmp_8 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_7, dynamic_set_looked_for::s}));
-            SNK_CHECK_GC(13);
+    bool tmp_8 = py::dyn::is_in(tmp_7, dynamic_set_looked_for::s);  SNK_CHECK(13);
     Any tmp_9 = py::dyn::empty_set();  SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
-    bool tmp_10 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_9, dynamic_set_looked_for::s}));
-            SNK_CHECK_GC(13);
+    bool tmp_10 = py::dyn::is_in(tmp_9, dynamic_set_looked_for::s);  SNK_CHECK(13);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(3))});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(13);
-    bool tmp_12 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {tmp_11, dynamic_set_looked_for::s}));  SNK_CHECK_GC(13);
+    bool tmp_12 = py::dyn::is_in(tmp_11, dynamic_set_looked_for::s);  SNK_CHECK(13);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(13);
-    bool tmp_14 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-            {tmp_13, dynamic_set_looked_for::s}));  SNK_CHECK_GC(13);
+    bool tmp_14 = py::dyn::is_not_in(tmp_13, dynamic_set_looked_for::s);  SNK_CHECK(13);
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(13);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "frozenset", {dynamic_set_looked_for::s});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(13);
-    bool tmp_17 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_15, tmp_16}));
-            SNK_CHECK_GC(13);
+    bool tmp_17 = py::dyn::is_in(tmp_15, tmp_16);  SNK_CHECK(13);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(13);
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(13);
-    bool tmp_20 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {tmp_18, py::box(list<Any>{tmp_19})}));  SNK_CHECK_GC(13);
+    bool tmp_20 = py::dyn::is_in(tmp_18, py::box(list<Any>{tmp_19}));  SNK_CHECK_GC(13);
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_21); SNK_CHECK_GC(13);
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_22); SNK_CHECK_GC(13);
-    bool tmp_23 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {tmp_21, py::box(std::tuple<Any>{tmp_22})}));  SNK_CHECK_GC(13);
+    bool tmp_23 = py::dyn::is_in(tmp_21, py::box(std::tuple<Any>{tmp_22}));  SNK_CHECK_GC(13);
     py::print(tmp_6, tmp_8, tmp_10, tmp_12, tmp_14, tmp_17, tmp_20, tmp_23);  SNK_GC();
     // L14: print(s.discard({9}), len(s), s.discard({1}), len(s), s.remove(set()), len(s),
     //         attempt(s.remove, {1}), attempt(frozenset(s).__contains__, {2, "a"}))
@@ -314,15 +296,11 @@ void snk_h_top()
             SNK_KEEP(tmp_44); SNK_CHECK_GC(17);
     Any tmp_45 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_43, tmp_44});
             SNK_KEEP(tmp_45); SNK_CHECK_GC(17);
-    bool tmp_46 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {dynamic_set_looked_for::t, tmp_45}));  SNK_CHECK_GC(17);
+    bool tmp_46 = py::dyn::is_in(dynamic_set_looked_for::t, tmp_45);  SNK_CHECK(17);
     Any tmp_47 = py::dyn::run(py::dyn::Op(49), "frozenset",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_47); SNK_CHECK_GC(17);
-    bool tmp_48 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {tmp_47, dynamic_set_looked_for::s}));  SNK_CHECK_GC(17);
+    bool tmp_48 = py::dyn::is_in(tmp_47, dynamic_set_looked_for::s);  SNK_CHECK(17);
     py::print(tmp_46, dynamic_set_looked_for::t, tmp_48);  SNK_CHECK_GC(17);
 
     // L29: print({5} in {Same()})
@@ -330,15 +308,15 @@ void snk_h_top()
             SNK_KEEP(tmp_49); SNK_CHECK_GC(29);
     Any tmp_50 = py::box(py::make<Same>());  SNK_KEEP(tmp_50); SNK_CHECK_GC(29);
     Any tmp_51 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_50});
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(29);
-    bool tmp_52 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_49, tmp_51}));
+            SNK_KEEP(tmp_51);
             SNK_DROP(held14_8, held14_3, held14_5, held14, held14_7, held15_5, held15_6, held15_2);
             SNK_DROP(held15_3, held15, held15_4, tmp_1, tmp_11, tmp_13, tmp_15, tmp_16);
             SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_21, tmp_22, tmp_24, tmp_25, tmp_26);
             SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33);
             SNK_DROP(tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40);
-            SNK_DROP(tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_47, tmp_49, tmp_5);
-            SNK_DROP(tmp_50, tmp_51, tmp_7, tmp_9); SNK_CHECK_GC(29);
+            SNK_DROP(tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_47, tmp_5, tmp_50);
+            SNK_DROP(tmp_7, tmp_9); SNK_CHECK_GC(29);
+    bool tmp_52 = py::dyn::is_in(tmp_49, tmp_51);  SNK_DROP(tmp_49, tmp_51); SNK_CHECK(29);
     py::print(tmp_52);  SNK_GC();
     py::print(dynamic_set_looked_for::s);  SNK_CHECK_GC(30);
 }

@@ -142,33 +142,27 @@ void tried(Int k)
             A* tmp_9 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
                     SNK_KEEP(tmp_9); SNK_CHECK_GC(15);
             Any ov200_g_3 = dynamic_error_texts::snk_h_ov200_g(tmp_9, "x");
-                    SNK_KEEP(ov200_g_3); SNK_CHECK(15);
-            bool tmp_10 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "",
-                    {ov200_g_3, py::box(py::bytes_literal<"abc">())}));
-                    SNK_DROP(ov200_g_3, tmp_9); SNK_CHECK_GC(15);
+                    SNK_KEEP(ov200_g_3); SNK_DROP(tmp_9); SNK_CHECK(15);
+            bool tmp_10 = py::dyn::is_in(ov200_g_3, py::box(py::bytes_literal<"abc">()));
+                    SNK_DROP(ov200_g_3); SNK_CHECK_GC(15);
             py::print(tmp_10);  SNK_GC();
         } else if (k == 5) {
             // L16: print(g(a, "y") in b"abc")
             A* tmp_11 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
                     SNK_KEEP(tmp_11); SNK_CHECK_GC(16);
             Any ov250_g_2 = dynamic_error_texts::snk_h_ov250_g(tmp_11, "y");
-                    SNK_KEEP(ov250_g_2); SNK_CHECK(16);
-            bool tmp_12 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "",
-                    {ov250_g_2, py::box(py::bytes_literal<"abc">())}));
-                    SNK_DROP(ov250_g_2, tmp_11); SNK_CHECK_GC(16);
+                    SNK_KEEP(ov250_g_2); SNK_DROP(tmp_11); SNK_CHECK(16);
+            bool tmp_12 = py::dyn::is_in(ov250_g_2, py::box(py::bytes_literal<"abc">()));
+                    SNK_DROP(ov250_g_2); SNK_CHECK_GC(16);
             py::print(tmp_12);  SNK_GC();
         } else if (k == 6) {
             // L17: print(g(a, "z") in b"abc")
             A* tmp_13 = py::dyn::to_object<A>(dynamic_error_texts::a, false);
                     SNK_KEEP(tmp_13); SNK_CHECK_GC(17);
             Any ov300_g_2 = dynamic_error_texts::snk_h_ov300_g(tmp_13, "z");
-                    SNK_KEEP(ov300_g_2); SNK_CHECK(17);
-            bool tmp_14 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "",
-                    {ov300_g_2, py::box(py::bytes_literal<"abc">())}));
-                    SNK_DROP(ov300_g_2, tmp_13); SNK_CHECK_GC(17);
+                    SNK_KEEP(ov300_g_2); SNK_DROP(tmp_13); SNK_CHECK(17);
+            bool tmp_14 = py::dyn::is_in(ov300_g_2, py::box(py::bytes_literal<"abc">()));
+                    SNK_DROP(ov300_g_2); SNK_CHECK_GC(17);
             py::print(tmp_14);  SNK_GC();
         } else if (k == 7) {
             // L18: print(g(a, "q") in b"abc")

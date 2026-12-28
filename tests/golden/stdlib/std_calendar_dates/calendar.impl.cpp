@@ -1276,17 +1276,18 @@ str TextCalendar::formatmonthname(Int theyear, Int themonth, Int width, bool wit
     SNK_LIB_FRAME(str);
 
     static constinit const py::dyn::Site site_center_1{"center"};
-    Any s = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, width, s);
+    Any s = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), theyear, themonth, width, s);
     calendar::_validate_month(py::box(themonth));  SNK_CHECK(389);
 
-    s = py::dyn::getitem(calendar::month_name, py::box(themonth));  SNK_KEEP(s); SNK_CHECK(391);
+    s = py::dyn::getitem(calendar::month_name, py::box(themonth));
+            SNK_KEEP(s); SNK_DROP(themonth); SNK_CHECK(391);
     if (withyear) {
         // L393: s = "%s %r" % (s, theyear)
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {s}));  SNK_CHECK(393);
+        str tmp_1 = py::dyn::as_str(py::dyn::str_text(s));  SNK_CHECK(393);
         str value_1 = py::format(tmp_1, " ", theyear);  SNK_CHECK(393);
         s = py::box(value_1);  SNK_KEEP(s);
     }
-            SNK_DROP(themonth, theyear);
+            SNK_DROP(theyear);
     // L394: return s.center(width)
     Any tmp_2 = py::dyn::callmethod(site_center_1, s, {py::box(width)});  SNK_CHECK(394);
     str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(394);
@@ -1739,13 +1740,13 @@ str HTMLCalendar::formatweekday(Int day)
     //           self.cssclasses_weekday_head[day], day_abbr[day])
     Any tmp_1 = py::dyn::getattr(site_cssclasses_weekday_head_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK(509);
-    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(day));  SNK_KEEP(tmp_2); SNK_CHECK(509);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK(509);
+    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(day));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(509);
+    str tmp_3 = py::dyn::as_str(py::dyn::str_text(tmp_2));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(509);
     Any tmp_4 = py::dyn::getitem(calendar::day_abbr, py::box(day));
-            SNK_KEEP(tmp_4); SNK_CHECK(509);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_4}));
-            SNK_DROP(day, tmp_1, tmp_2, tmp_4); SNK_CHECK(509);
+            SNK_KEEP(tmp_4); SNK_DROP(day); SNK_CHECK(509);
+    str tmp_5 = py::dyn::as_str(py::dyn::str_text(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(509);
     return py::format("<th class=\"",
             py::line_arg(tmp_3), "\">", tmp_5, "</th>");
 }
@@ -1795,8 +1796,7 @@ str HTMLCalendar::formatmonthname(Int theyear, Int themonth, bool withyear)
         // L524: s = '%s %s' % (month_name[themonth], theyear)
         Any tmp_1 = py::dyn::getitem(calendar::month_name, py::box(themonth));
                 SNK_KEEP(tmp_1); SNK_CHECK(524);
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
-                SNK_DROP(tmp_1); SNK_CHECK(524);
+        str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(524);
         str value_1 = py::format(tmp_2, " ", theyear);  SNK_CHECK(524);
         s = py::box(value_1);  SNK_KEEP(s);
     } else {
@@ -1805,14 +1805,14 @@ str HTMLCalendar::formatmonthname(Int theyear, Int themonth, bool withyear)
         Any tmp_3 = py::dyn::getitem(calendar::month_name, py::box(themonth));  SNK_CHECK(526);
         s = py::dyn::mod(snk_u, tmp_3);  SNK_KEEP(s); SNK_DROP(snk_u); SNK_CHECK(526);
     }
+            SNK_DROP(themonth, theyear);
     // L527: return '<tr><th colspan="7" class="%s">%s</th></tr>' % (
     //           self.cssclass_month_head, s)
     Any tmp_4 = py::dyn::getattr(site_cssclass_month_head_1, py::box(this));
             SNK_KEEP(tmp_4); SNK_CHECK(528);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_CHECK(528);
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {s}));
-            SNK_DROP(s, themonth, theyear, tmp_4); SNK_CHECK(528);
+    str tmp_5 = py::dyn::as_str(py::dyn::str_text(tmp_4));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(528);
+    str tmp_6 = py::dyn::as_str(py::dyn::str_text(s));  SNK_DROP(s); SNK_CHECK(528);
     return py::format("<tr><th colspan=\"7\" class=\"",
             py::line_arg(tmp_5), "\">", tmp_6, "</th></tr>");
 }
@@ -2098,14 +2098,14 @@ Any _ordinal(Any year, Any month, Any day)
     Any y = py::dyn::unbound();
     Any days = py::dyn::unbound();
     Any m = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), year, month, day, y, days, m, (Any) part_chained_0, (str) tmp_3,
-                    (Any) _monthlen_2, (str) tmp_4, (str) tmp_5, (str) tmp_6, (Any) tmp_7,
-                    (Any) tmp_9, (Any) tmp_11, (Int) _dyn_m_156_4_from_1, (Int) _dyn_m_156_4_to_1,
+            SNK_ROOTS_IN(py::ctx(), year, month, day, y, days, m, (str) tmp_3, (Any) _monthlen_2,
+                    (str) tmp_4, (str) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_11,
+                    (Int) _dyn_m_156_4_from_1, (Int) _dyn_m_156_4_to_1,
                     (py::RangeLoop<true>) _dyn_m_156_4_range_1, (Int) _dyn_m_156_4_big_1);
     // L152: if not 1 <= day <= _monthlen(year, month):
     //           raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month
     //         {month} in year {year}")
-    Any part_chained_0 = py::box(Int(1));  SNK_KEEP(part_chained_0);
+    Any part_chained_0 = py::box(Int(1));
     bool tmp_1 = py::dyn::le(part_chained_0, day);  SNK_CHECK(152);
     bool and_1 = tmp_1;
     if (and_1) {
@@ -2117,20 +2117,16 @@ Any _ordinal(Any year, Any month, Any day)
     if (!part_chained_0_result) {
         // L153: raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month
         //         {month} in year {year}")
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {day}));
-                SNK_KEEP(tmp_3); SNK_CHECK(153);
+        str tmp_3 = py::dyn::as_str(py::dyn::plain_text(day));  SNK_KEEP(tmp_3); SNK_CHECK(153);
         Any _monthlen_2 = calendar::_monthlen(year, month);  SNK_KEEP(_monthlen_2); SNK_CHECK(153);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {_monthlen_2}));
-                SNK_KEEP(tmp_4); SNK_CHECK(153);
-        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {month}));
-                SNK_KEEP(tmp_5); SNK_CHECK(153);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {year}));
-                SNK_KEEP(tmp_6); SNK_DROP(_monthlen_2); SNK_CHECK(153);
+        str tmp_4 = py::dyn::as_str(py::dyn::plain_text(_monthlen_2));
+                SNK_KEEP(tmp_4); SNK_DROP(_monthlen_2); SNK_CHECK(153);
+        str tmp_5 = py::dyn::as_str(py::dyn::plain_text(month));  SNK_KEEP(tmp_5); SNK_CHECK(153);
+        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(year));  SNK_KEEP(tmp_6); SNK_CHECK(153);
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("day ", tmp_3, " must be in range 1..", tmp_4, " for month ",
                 tmp_5, " in year ", tmp_6))), 153);
     }
-            SNK_DROP(part_chained_0);
     y = py::dyn::sub(year, py::box(Int(1)));  SNK_KEEP(y); SNK_CHECK(154);
     // L155: days = y*365 + y//4 - y//100 + y//400 + day
     Any tmp_7 = py::dyn::mul(y, py::box(Int(365)));  SNK_KEEP(tmp_7); SNK_CHECK(155);

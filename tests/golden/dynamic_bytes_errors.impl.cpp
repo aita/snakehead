@@ -30,14 +30,14 @@ SNK_SMALL Any v(Any x)
 // L13: def show(what, f):
 void show(Int what, fn<Any()> f)
 {
-    SNK_DEF("show", 13, void);  SNK_ROOTS(what, f, (Any) result_1, (str) tmp_1, (str) print_arg1);
+    SNK_DEF("show", 13, void);  SNK_ROOTS(what, f, (Any) result_1, (str) print_arg1);
 
     SNK_TRY {
         // L15: print(what, repr(f()))
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(15);
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {result_1}));
-                SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(15);
-        py::print(what, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(result_1));
+                SNK_DROP(result_1); SNK_CHECK(15);
+        py::print(what, tmp_1);  SNK_CHECK_GC(15);
     } SNK_EXCEPT(Exception, e) {
         // L17: print(what, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
@@ -246,10 +246,8 @@ Any lambda_closure_17::operator()()
     SNK_DEF("<lambda>", 37, Any);
 
     // L37: v(("s")) in A
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {dynamic_bytes_errors::v(py::box(str("s"))), dynamic_bytes_errors::A}));
-            SNK_CHECK_GC(37);
+    bool tmp_1 = py::dyn::is_in(dynamic_bytes_errors::v(py::box(str("s"))),
+            dynamic_bytes_errors::A);  SNK_CHECK_GC(37);
     return py::box(tmp_1);
 }
 
@@ -258,9 +256,7 @@ Any lambda_closure_18::operator()()
     SNK_DEF("<lambda>", 38, Any);
 
     // L38: 300 in A
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(Int(300)), dynamic_bytes_errors::A}));  SNK_CHECK_GC(38);
+    bool tmp_1 = py::dyn::is_in(py::box(Int(300)), dynamic_bytes_errors::A);  SNK_CHECK_GC(38);
     return py::box(tmp_1);
 }
 
@@ -269,9 +265,7 @@ Any lambda_closure_19::operator()()
     SNK_DEF("<lambda>", 39, Any);
 
     // L39: 98 in A
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(Int(98)), dynamic_bytes_errors::A}));  SNK_CHECK_GC(39);
+    bool tmp_1 = py::dyn::is_in(py::box(Int(98)), dynamic_bytes_errors::A);  SNK_CHECK_GC(39);
     return py::box(tmp_1);
 }
 
@@ -280,9 +274,7 @@ Any lambda_closure_20::operator()()
     SNK_DEF("<lambda>", 40, Any);
 
     // L40: 1.5 in A
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(1.5), dynamic_bytes_errors::A}));  SNK_CHECK_GC(40);
+    bool tmp_1 = py::dyn::is_in(py::box(1.5), dynamic_bytes_errors::A);  SNK_CHECK_GC(40);
     return py::box(tmp_1);
 }
 
@@ -291,9 +283,7 @@ Any lambda_closure_21::operator()()
     SNK_DEF("<lambda>", 41, Any);
 
     // L41: None in A
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {Any(), dynamic_bytes_errors::A}));
-            SNK_CHECK_GC(41);
+    bool tmp_1 = py::dyn::is_in(Any(), dynamic_bytes_errors::A);  SNK_CHECK_GC(41);
     return py::box(tmp_1);
 }
 
@@ -1923,7 +1913,7 @@ Any lambda_closure_146::operator()()
     SNK_DEF("<lambda>", 166, Any);  SNK_ROOTS((str) tmp_1);
 
     // L166: str(A)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {dynamic_bytes_errors::A}));
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(dynamic_bytes_errors::A));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(166);
     return py::box(tmp_1);
 }

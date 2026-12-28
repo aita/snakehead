@@ -336,8 +336,7 @@ void mixed(Int n)
             std::int64_t kind = py::own::mod<1>(py::floordiv(r, Int(97)), Int(7)).value();
             if (kind < 3) {
                 // L79: k = "k" + str(k)
-                str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {k}));
-                        SNK_KEEP(tmp_5); SNK_CHECK(79);
+                str tmp_5 = py::dyn::as_str(py::dyn::str_text(k));  SNK_KEEP(tmp_5); SNK_CHECK(79);
                 k = py::box("k" + tmp_5);  SNK_KEEP(k); SNK_DROP(tmp_5);
             } else if (kind == 3) {
                 k = py::dyn::add(k, py::box(0.0));  SNK_KEEP(k); SNK_CHECK(81);
@@ -349,15 +348,13 @@ void mixed(Int n)
                 py::dyn::setitem(d, k, py::box(i_big_1));  SNK_CHECK(86);
             } else if (what == 3) {
                 // L88: seen += k in d
-                bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {k, d}));
-                        SNK_CHECK(88);
+                bool tmp_6 = py::dyn::is_in(k, d);  SNK_CHECK(88);
                 seen = py::dyn::iadd(seen, py::box(tmp_6));  SNK_KEEP(seen); SNK_CHECK(88);
             } else {
                 // L89: elif k in d:
                 //          seen += d[k]
                 //          del d[k]
-                bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {k, d}));
-                        SNK_CHECK(89);
+                bool tmp_7 = py::dyn::is_in(k, d);  SNK_CHECK(89);
                 if (tmp_7) {
                     // L90: seen += d[k]
                     Any tmp_8 = py::dyn::getitem(d, k);  SNK_KEEP(tmp_8); SNK_CHECK(90);

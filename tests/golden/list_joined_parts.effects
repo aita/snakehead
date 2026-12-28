@@ -1,0 +1,10 @@
+Node.__init__: noraise; noalloc
+to_front: may raise ValueError; may allocate: line 13 makes an int that has no range (`c` is a parameter of plain int), which may be a big int, which allocates
+objects_to_front: may raise ValueError; may allocate: line 17 makes an int that has no range (`c` is a parameter of plain int), which may be a big int, which allocates
+joined: noraise; may allocate: line 21 allocates a list
+grouped: noraise; may allocate: line 25 allocates a list
+part: may raise ValueError; may allocate: line 29 allocates a list
+shared: may raise IndexError, ValueError; may allocate: line 35 allocates a list
+main: may raise ValueError, IndexError; may allocate: line 42 allocates a list
+$init: may raise ValueError, IndexError; may allocate: line 65 calls main, which allocates a list (line 42)
+$start: may raise ValueError, IndexError; may allocate: line 65 calls $init, which calls main, which allocates a list (line 42)

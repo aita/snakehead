@@ -270,7 +270,11 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(31);
+            SNK_KEEP(tmp_18);
+            SNK_DROP(f_1, mk_1, outer_1, held28_2, held28_3, held28_4, held28, held28_5);
+            SNK_DROP(held29_2, held29_3, held29_4, held29, held30_2, held30_3, held30, held30_4);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);
     {
         auto&& held = list<Any>{tmp_14, tmp_15, tmp_16, tmp_17, tmp_18};  SNK_KEEP(held);
         for (Any _dyn_bad_31_0_item_1 : held) {  SNK_KEEP(_dyn_bad_31_0_item_1); SNK_GC();
@@ -291,23 +295,18 @@ void snk_h_top()
     // L34: print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
     Any tmp_20 = py::dyn::getattr(site_g_5, dynamic_method_qualnames::B);
             SNK_KEEP(tmp_20); SNK_CHECK(34);
-    str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_20}));
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(34);
-    str snk_u = tmp_21.slice(0, 26);  SNK_KEEP(snk_u); SNK_GC();
+    str tmp_21 = py::dyn::as_str(py::dyn::repr_text(tmp_20));
+            SNK_KEEP(tmp_21); SNK_DROP(tmp_20); SNK_CHECK(34);
+    str snk_u = tmp_21.slice(0, 26);  SNK_KEEP(snk_u); SNK_DROP(tmp_21); SNK_GC();
     Any tmp_22 = py::dyn::getattr(site_g_6, dynamic_method_qualnames::b);
             SNK_KEEP(tmp_22); SNK_CHECK(34);
-    str tmp_23 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_22}));
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(34);
-    str snk_u_1 = tmp_23.slice(0, 36);  SNK_KEEP(snk_u_1); SNK_GC();
+    str tmp_23 = py::dyn::as_str(py::dyn::repr_text(tmp_22));
+            SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(34);
+    str snk_u_1 = tmp_23.slice(0, 36);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_23); SNK_GC();
     Any tmp_24 = py::dyn::getattr(site_k_3, py::box(&snk_u_AZpIn::descriptor));
             SNK_KEEP(tmp_24); SNK_CHECK_GC(34);
-    str tmp_25 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_24}));
-            SNK_KEEP(tmp_25);
-            SNK_DROP(f_1, mk_1, outer_1, held28_2, held28_3, held28_4, held28, held28_5);
-            SNK_DROP(held29_2, held29_3, held29_4, held29, held30_2, held30_3, held30, held30_4);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2, tmp_20, tmp_21);
-            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(34);
+    str tmp_25 = py::dyn::as_str(py::dyn::repr_text(tmp_24));
+            SNK_KEEP(tmp_25); SNK_DROP(tmp_24); SNK_CHECK(34);
     str snk_u_2 = tmp_25.slice(0, 20);  SNK_KEEP(snk_u_2); SNK_DROP(tmp_25); SNK_GC();
     py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(34);
 }

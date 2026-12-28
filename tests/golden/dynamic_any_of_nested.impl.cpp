@@ -32,7 +32,7 @@ void show()
     bool part_running = false;
             SNK_ROOTS((Any) g, (py::dyn::Loop) loop_1, (Any) x, (py::dyn::Loop) loop_2, (Any) g_2,
                     (py::dyn::Loop) loop_3, (Any) x_2, (py::dyn::Loop) loop_4, (Any) g_3,
-                    (py::dyn::Loop) loop_5, (Any) item11_43, (Any) tmp_3, (py::dyn::Loop) loop_6,
+                    (py::dyn::Loop) loop_5, (Any) item11_43, (py::dyn::Loop) loop_6,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Any) g_4,
                     (Any) x_4, (py::dyn::Loop) loop_7, (py::shadow::ErasedWide) held_3, (Any) g_5,
                     (Any) x_5, (py::dyn::Loop) loop_8);
@@ -108,9 +108,8 @@ void show()
             part_running_3 = true;
             Any item11_43;  SNK_KEEP(item11_43);
             Any tmp_3 = py::dyn::getitem(dynamic_any_of_nested::ROWS, py::box(Int(0)));
-                    SNK_KEEP(tmp_3); SNK_CHECK(11);
-            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "zip", {g_3, tmp_3});
-                    SNK_DROP(tmp_3); SNK_CHECK(11);
+                    SNK_CHECK(11);
+            Any tmp_4 = py::dyn::zip_of(g_3, tmp_3);  SNK_CHECK(11);
             py::dyn::Loop loop_6 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_6); SNK_CHECK(11);
             while (loop_6.next(item11_43)) {  SNK_KEEP(item11_43); SNK_GC_POLL(11);
                 auto held = py::dyn::as_pair(py::dyn::unpacked(item11_43, 2));  SNK_KEEP(held);

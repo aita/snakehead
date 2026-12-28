@@ -267,7 +267,7 @@ void main()
             Any pick_1 = dynamic_flow_converted::pick(py::small(i));
                     SNK_KEEP(pick_1); SNK_CHECK(100);
             Any scale_1 = dynamic_flow_converted::scale(pick_1);  SNK_KEEP(scale_1); SNK_CHECK(100);
-            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {scale_1}));
+            str tmp_1 = py::dyn::as_str(py::dyn::repr_text(scale_1));
                     SNK_KEEP(tmp_1); SNK_CHECK(100);
             Any pick_2 = dynamic_flow_converted::pick(py::small(i));
                     SNK_KEEP(pick_2); SNK_CHECK(100);
@@ -312,23 +312,18 @@ void main()
     py::print_in_turn(held107, held107_2);  SNK_CHECK_GC(107);
     // L108: print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
     Any tmp_8 = py::dyn::add(count, py::box(Int(1)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(108);
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_8}));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(108);
-    str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {flag}));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(108);
-    str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {rate}));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(108);
+    str tmp_9 = py::dyn::as_str(py::dyn::repr_text(tmp_8));  SNK_KEEP(tmp_9); SNK_CHECK(108);
+    str tmp_10 = py::dyn::as_str(py::dyn::repr_text(flag));  SNK_KEEP(tmp_10); SNK_CHECK(108);
+    str tmp_11 = py::dyn::as_str(py::dyn::repr_text(rate));  SNK_KEEP(tmp_11); SNK_CHECK(108);
     Any tmp_12 = py::dyn::mul(count, rate);  SNK_KEEP(tmp_12); SNK_CHECK(108);
-    str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_12}));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(108);
+    str tmp_13 = py::dyn::as_str(py::dyn::repr_text(tmp_12));  SNK_KEEP(tmp_13); SNK_CHECK(108);
     py::print(tmp_9, tmp_10, tmp_11, tmp_13);  SNK_CHECK_GC(108);
     py::dyn::setitem(held, py::box(str("count")), py::box(2.0));  SNK_CHECK_GC(109);
     // L110: print(repr(held["count"] + 1), head.next.weight(), total(None))
     Any tmp_14 = py::dyn::getitem(held, py::box(str("count")));
             SNK_KEEP(tmp_14); SNK_CHECK_GC(110);
     Any tmp_15 = py::dyn::add(tmp_14, py::box(Int(1)));  SNK_KEEP(tmp_15); SNK_CHECK_GC(110);
-    str held110 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_15}));
-            SNK_KEEP(held110); SNK_CHECK_GC(110);
+    str held110 = py::dyn::as_str(py::dyn::repr_text(tmp_15));  SNK_KEEP(held110); SNK_CHECK(110);
     Any tmp_16 = py::dyn::is_a<Node>(head) ? py::dyn::as_a<Node>(head)->next
             : py::dyn::getattr(site_next_2, head);  SNK_KEEP(tmp_16); SNK_CHECK(110);
     Any held110_2 = py::dyn::is_exactly_plainly<Leaf>(tmp_16)

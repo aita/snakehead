@@ -144,8 +144,7 @@ void ZstdFile::init_(
                     zstd_dict);  SNK_KEEP(compressor); SNK_CHECK(95);
         } else {
             // L97: raise ValueError(f"Invalid mode: {kind!r}")
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {kind}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(97);
+            str tmp_5 = py::dyn::as_str(py::dyn::repr_text(kind));  SNK_KEEP(tmp_5); SNK_CHECK(97);
             SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("Invalid mode: ", tmp_5))),
                     97);
         }

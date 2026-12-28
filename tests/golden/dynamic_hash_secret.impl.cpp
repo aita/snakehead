@@ -84,8 +84,7 @@ void snk_h_top()
             str text_5 = dynamic_hash_secret::text;  SNK_KEEP(text_5);
             Any tmp_6 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(text_5), py::box(Int(1))});
                     SNK_KEEP(tmp_6); SNK_CHECK(8);
-            bool held8_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_6}));
-                    SNK_CHECK(8);
+            bool held8_3 = py::dyn::is_in(snk_u, tmp_6);  SNK_CHECK(8);
             bytes b_1 = dynamic_hash_secret::b;  SNK_KEEP(b_1);
             Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hash",
                     {py::box(b_1.slice(0, py::int_constant<std::int64_t{9223372036854775807}>()))});

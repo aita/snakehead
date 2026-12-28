@@ -277,13 +277,10 @@ Any _reduced(Any x, Any how)
     if (!name.is_none()) {
         // L117: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x),
         //         name))
-        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {how}));
-                SNK_KEEP(tmp_8); SNK_CHECK(117);
+        str tmp_8 = py::dyn::as_str(py::dyn::str_text(how));  SNK_KEEP(tmp_8); SNK_CHECK(117);
         Any tmp_9 = py::dyn::type_of(x);  SNK_KEEP(tmp_9); SNK_CHECK(117);
-        str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
-                SNK_KEEP(tmp_10); SNK_CHECK(117);
-        str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                SNK_KEEP(tmp_11); SNK_CHECK(117);
+        str tmp_10 = py::dyn::as_str(py::dyn::str_text(tmp_9));  SNK_KEEP(tmp_10); SNK_CHECK(117);
+        str tmp_11 = py::dyn::as_str(py::dyn::str_text(name));  SNK_KEEP(tmp_11); SNK_CHECK(117);
         SNK_RAISE(py::exception_with<Error>(
                 py::box(py::format("un(", tmp_8, ")copyable object of type ", tmp_10,
                 ": it defines ", tmp_11, "()"))), 117);
@@ -692,8 +689,7 @@ Any _deepcopy_tuple(Any x, Any memo)
     // L206: if id(x) in memo:
     //           return memo[id(x)]
     Any tmp_5 = py::dyn::id_of(x);  SNK_KEEP(tmp_5); SNK_CHECK(206);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, memo}));
-            SNK_CHECK_GC(206);
+    bool tmp_6 = py::dyn::is_in(tmp_5, memo);  SNK_CHECK(206);
     if (tmp_6) {
         // L207: return memo[id(x)]
         Any tmp_7 = py::dyn::id_of(x);  SNK_CHECK(207);
@@ -704,7 +700,7 @@ Any _deepcopy_tuple(Any x, Any memo)
     // L208: for k, j in zip(x, y):
     //           if k is not j:
     //               return tuple(y)
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "zip", {x, y});  SNK_KEEP(tmp_9); SNK_CHECK_GC(208);
+    Any tmp_9 = py::dyn::zip_of(x, y);  SNK_KEEP(tmp_9); SNK_CHECK(208);
     py::dyn::Loop loop_3 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_3); SNK_CHECK_GC(208);
     while (loop_3.next(item208_8)) {  SNK_KEEP(item208_8); SNK_GC_POLL(208);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item208_8, 2));  SNK_KEEP(held);

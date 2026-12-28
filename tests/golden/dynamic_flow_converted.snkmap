@@ -82,29 +82,29 @@ f 222 239 90 total
 301 106 count, flag, rate = held["count"], held["flag"], held["rate"]
 308 107 print(with_default(held), with_default(held, 4))
 314 108 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
-325 109 held["count"] = 2.0
-327 110 print(repr(held["count"] + 1), head.next.weight(), total(None))
-341 111 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
-353 112 a = idle(1, NO_NODE)
-356 113 b = start(True, Leaf(7, 8))
-360 114 first = Node(1, 2)
-363 115 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
-374 116 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
-f 243 391 98 main
-394 19 NO_NODE = None
-400 82 def with_default(d, k=three()):
-403 119 main()
-f 395 404 1 <module>
-408 19 NO_NODE = None
-g 485
-486 19 NO_NODE = None
-g 499
-500 19 NO_NODE = None
-g 518
-519 19 NO_NODE = None
-g 521
-522 19 NO_NODE = None
-g 544
-545 19 NO_NODE = None
-g 548
-549 19 NO_NODE = None
+321 109 held["count"] = 2.0
+323 110 print(repr(held["count"] + 1), head.next.weight(), total(None))
+336 111 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
+348 112 a = idle(1, NO_NODE)
+351 113 b = start(True, Leaf(7, 8))
+355 114 first = Node(1, 2)
+358 115 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
+369 116 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
+f 243 386 98 main
+389 19 NO_NODE = None
+395 82 def with_default(d, k=three()):
+398 119 main()
+f 390 399 1 <module>
+403 19 NO_NODE = None
+g 480
+481 19 NO_NODE = None
+g 494
+495 19 NO_NODE = None
+g 513
+514 19 NO_NODE = None
+g 516
+517 19 NO_NODE = None
+g 539
+540 19 NO_NODE = None
+g 543
+544 19 NO_NODE = None

@@ -43,9 +43,8 @@ str IntEnum::str_()
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 88);
             SNK_ROOTS_IN(py::ctx(), this);
     str tmp_1 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_")}));
-            SNK_CHECK(88);
+            py::dyn::as_str(py::dyn::str_text(
+            py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_")));  SNK_CHECK(88);
     return tmp_1;
 }
 
@@ -1099,10 +1098,8 @@ SNK_SMALL bool StrEnum::snk_u_ZuZucontains_Zu(Any part)
     // L289: return plain(part) in self._value_
     Any plain_1 = _enum::plain(part);  SNK_KEEP(plain_1); SNK_CHECK(289);
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 289);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {plain_1, py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_")}));
-            SNK_CHECK(289);
+    bool tmp_1 = py::dyn::is_in(plain_1,
+            py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));  SNK_CHECK(289);
     return tmp_1;
 }
 
@@ -2384,11 +2381,9 @@ void Enum::init_(Any member_name_, Any member_value_)
     //              "an Enum made by a call is supported as NAME = Enum('NAME', names) at a module's
     //         top"
     //          )
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(py::type_of(this)),
+    bool tmp_1 = py::dyn::is_in(py::box(py::type_of(this)),
             py::box(std::tuple<Any, Any, Any>{py::box(&Enum::descriptor),
-            py::box(&IntEnum::descriptor), py::box(&StrEnum::descriptor)})}));  SNK_CHECK(14);
+            py::box(&IntEnum::descriptor), py::box(&StrEnum::descriptor)}));  SNK_CHECK(14);
     if (tmp_1) {
         // L15: raise TypeError(
         //          "an Enum made by a call is supported as NAME = Enum('NAME', names) at a module's
@@ -2440,14 +2435,13 @@ str Enum::repr_()
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1);
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 0, "_name_"), 31);
     str tmp_2 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "",
-            {py::get_field(this, &Enum::_name_, &Enum::fields_set_, 0, "_name_")}));
+            py::dyn::as_str(py::dyn::plain_text(
+            py::get_field(this, &Enum::_name_, &Enum::fields_set_, 0, "_name_")));
             SNK_KEEP(tmp_2); SNK_CHECK(31);
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 31);
     str tmp_3 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-            {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_")}));
-            SNK_CHECK(31);
+            py::dyn::as_str(py::dyn::repr_text(
+            py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_")));  SNK_CHECK(31);
     return py::format("<", tmp_1, ".", tmp_2, ": ", tmp_3, ">");
 }
 
@@ -2461,8 +2455,8 @@ str Enum::str_()
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1);
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 0, "_name_"), 34);
     str tmp_2 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "",
-            {py::get_field(this, &Enum::_name_, &Enum::fields_set_, 0, "_name_")}));  SNK_CHECK(34);
+            py::dyn::as_str(py::dyn::plain_text(
+            py::get_field(this, &Enum::_name_, &Enum::fields_set_, 0, "_name_")));  SNK_CHECK(34);
     return py::format(tmp_1, ".", tmp_2);
 }
 

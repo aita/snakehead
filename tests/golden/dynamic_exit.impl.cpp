@@ -55,7 +55,7 @@ Any W::exit_(Any t, Any v, Any tb)
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, t, v, tb, (str) tmp_1);
     // L18: print("exit", t, repr(v), tb is None)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(18);
     py::print("exit", t, tmp_1, tb.is_none());  SNK_DROP(t, tb, tmp_1); SNK_CHECK_GC(18);
     return this->r;

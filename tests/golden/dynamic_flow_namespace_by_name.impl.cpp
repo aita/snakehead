@@ -37,8 +37,7 @@ SNK_SMALL void show(Any x)
     SNK_DEF("show", 7, void);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2);
 
     // L8: print(repr(x), type(x).__name__)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(8);

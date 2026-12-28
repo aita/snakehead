@@ -554,8 +554,7 @@ Any ev(Any n, Any env)
         // L31: str()
         bool and_1 = py::any_is_str(n);  SNK_GC();
         if (and_1) {
-            bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {n, env}));
-                    SNK_CHECK_GC(31);
+            bool tmp_2 = py::dyn::is_in(n, env);  SNK_CHECK(31);
             and_1 = tmp_2;
         }
         if (and_1) {
@@ -850,8 +849,7 @@ Any ev(Any n, Any env)
                             }
                             bool and_2 = or_5;
                             if (and_2) {
-                                bool tmp_39 = py::dyn::as_bool(
-                                        py::dyn::run(py::dyn::Op(19), "", {py::box(str("op")), n}));
+                                bool tmp_39 = py::dyn::is_in(py::box(str("op")), n);
                                         SNK_CHECK_GC(36);
                                 and_2 = tmp_39;
                             }
@@ -915,9 +913,8 @@ Any ev(Any n, Any env)
                                     return py::box(str("none"));
                                 } else {
                                     // L39: return f"? {n!r:.10}"
-                                    str tmp_45 = py::dyn::as_str(
-                                            py::dyn::run(py::dyn::Op(30), "", {n}));
-                                            SNK_KEEP(tmp_45); SNK_CHECK_GC(39);
+                                    str tmp_45 = py::dyn::as_str(py::dyn::repr_text(n));
+                                            SNK_KEEP(tmp_45); SNK_CHECK(39);
                                     return py::box(py::format("? ", py::format_str(tmp_45, ".10")));
                                 }
                             }

@@ -7,28 +7,28 @@ file dynamic_namedtuple_asdict.cppm dynamic_namedtuple_asdict.py
 file dynamic_namedtuple_asdict.impl.cpp dynamic_namedtuple_asdict.py
 35 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
 f 36 55 5 _make
-f 60 71 5 __repr__
-g 81
-87 16 def both(self): return (self.a, self.b)
-93 13 class Q(NamedTuple):
-f 94 116 13 _make
-119 9 def f(p): return p._asdict(), p._fields, p.count(1), p.index(1), type(p)._make((3, 4)), [p._replace(x=9)]
-f 120 141 9 f
-144 3 import collections
-157 0 
-162 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
-166 6 print(P(1)._asdict(), P(1, "a")._asdict()["y"])
-175 10 print(f(P(1, 1)))
-180 13 class Q(NamedTuple):
-185 17 q = Q(1)
-189 18 print(q._asdict(), Q._fields, q.both(), Q._make((2, "k")), dict(zip(q._fields, q)), q._replace(b="y"), Q.__name__)
-f 145 209 1 <module>
-213 3 import collections
-g 271
-272 3 import collections
-g 277
-278 3 import collections
-g 313
-314 3 import collections
-g 316
-317 3 import collections
+f 60 69 5 __repr__
+g 79
+85 16 def both(self): return (self.a, self.b)
+91 13 class Q(NamedTuple):
+f 92 114 13 _make
+117 9 def f(p): return p._asdict(), p._fields, p.count(1), p.index(1), type(p)._make((3, 4)), [p._replace(x=9)]
+f 118 139 9 f
+142 3 import collections
+155 0 
+160 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
+164 6 print(P(1)._asdict(), P(1, "a")._asdict()["y"])
+173 10 print(f(P(1, 1)))
+178 13 class Q(NamedTuple):
+183 17 q = Q(1)
+187 18 print(q._asdict(), Q._fields, q.both(), Q._make((2, "k")), dict(zip(q._fields, q)), q._replace(b="y"), Q.__name__)
+f 143 207 1 <module>
+211 3 import collections
+g 269
+270 3 import collections
+g 275
+276 3 import collections
+g 311
+312 3 import collections
+g 314
+315 3 import collections

@@ -63,10 +63,8 @@ SNK_SMALL str Point::repr_()
     // L7: Point
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(7);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(7);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 
@@ -102,10 +100,8 @@ SNK_SMALL str Other::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L8: Other
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(8);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(8);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(8);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 
@@ -259,14 +255,12 @@ void main()
             SNK_KEEP(counts); SNK_CHECK_GC(56);
     // L57: print(counts[p], p in counts, Point(Counted(4), 2) in counts, Counted.asked > 0)
     Any tmp_7 = py::dyn::getitem(counts, py::box(p));  SNK_KEEP(tmp_7); SNK_CHECK_GC(57);
-    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(p), counts}));
-            SNK_CHECK_GC(57);
+    bool tmp_8 = py::dyn::is_in(py::box(p), counts);  SNK_CHECK_GC(57);
     Any tmp_9 = py::box(py::init(py::make<Counted>(), py::box(Int(4))));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(57);
     bool tmp_10 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(py::init_rooted(py::make<Point>(), tmp_9, py::box(Int(2)))), counts}));
-            SNK_CHECK_GC(57);
+            py::dyn::is_in(py::box(py::init_rooted(py::make<Point>(), tmp_9, py::box(Int(2)))),
+            counts);  SNK_CHECK_GC(57);
     bool tmp_11 = py::dyn::gt(dynamic_namedtuple_hash_kept::snk_u_Zudyncls_CountedZd_asked,
             py::box(Int(0)));  SNK_CHECK_GC(57);
     py::print(tmp_7, tmp_8, tmp_10, tmp_11);  SNK_CHECK_GC(57);

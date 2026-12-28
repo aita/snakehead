@@ -78,8 +78,7 @@ Any in_loop()
                 return;
             }
             // L28: raise ValueError(str(i))
-            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                    SNK_KEEP(tmp_3); SNK_CHECK(28);
+            str tmp_3 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_3); SNK_CHECK(28);
             SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_3)), 28);
         } SNK_EXCEPT(ValueError, e_2) {
             continuing = false;

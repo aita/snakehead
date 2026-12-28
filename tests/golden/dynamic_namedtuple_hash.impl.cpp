@@ -42,10 +42,8 @@ SNK_SMALL str Point::repr_()
     // L7: Point
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(7);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(7);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 
@@ -73,16 +71,11 @@ SNK_SMALL str Many::repr_()
                     (str) tmp_6);
     // L9: Many
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->a}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->b}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->c}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(9);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->d}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(9);
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->e}));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(9);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->a));  SNK_KEEP(tmp_2); SNK_CHECK(9);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->b));  SNK_KEEP(tmp_3); SNK_CHECK(9);
+    str tmp_4 = py::dyn::as_str(py::dyn::repr_text(this->c));  SNK_KEEP(tmp_4); SNK_CHECK(9);
+    str tmp_5 = py::dyn::as_str(py::dyn::repr_text(this->d));  SNK_KEEP(tmp_5); SNK_CHECK(9);
+    str tmp_6 = py::dyn::as_str(py::dyn::repr_text(this->e));  SNK_KEEP(tmp_6); SNK_CHECK(9);
     return py::format(tmp_1, "(a=", tmp_2, ", b=", tmp_3, ", c=", tmp_4, ", d=", tmp_5, ", e=",
             tmp_6, ")");
 }
@@ -315,18 +308,17 @@ void main()
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(69);
-    bool held69_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_17}));
-            SNK_CHECK_GC(69);
+    bool held69_4 = py::dyn::is_in(snk_u, tmp_17);  SNK_CHECK(69);
     Any snk_u_1 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(py::init_rooted(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(69);
-    bool held69_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_1, tmp_18}));
+            SNK_KEEP(tmp_18);
             SNK_DROP(counts, nested, refused_1, refused_2, refused_3, refused_4, held61_3, snk_u);
-            SNK_DROP(snk_u_1, tmp_1, tmp_11, tmp_12, tmp_13, tmp_16, tmp_17, tmp_18);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
-            SNK_DROP(x, x_1, x_2, x_3, x_4, y); SNK_CHECK_GC(69);
+            SNK_DROP(tmp_1, tmp_11, tmp_12, tmp_13, tmp_16, tmp_17, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, x, x_1); SNK_DROP(x_2, x_3, x_4, y);
+            SNK_CHECK_GC(69);
+    bool held69_5 = py::dyn::is_in(snk_u_1, tmp_18);  SNK_DROP(snk_u_1, tmp_18); SNK_CHECK(69);
     py::print_in_turn(held69, held69_2, held69_3, held69_4, held69_5);
             SNK_DROP(held69_2, held69_3); SNK_CHECK_GC(69);
 }

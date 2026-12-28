@@ -58,51 +58,51 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 393 80 if name is None:
 394 81 out.append(text)
 400 82 elif name in kws:
-404 83 out.append(str(kws[name]))
-413 85 out.append(str(mapping[name]))
-426 86 return "".join(out)
-432 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-466 89 out = []
-468 90 for text, name, valid in self._snk_pieces():
-490 91 if not valid:
-492 92 out.append("$")
-493 93 elif name is None:
-494 94 out.append(text)
-503 95 elif name in kws:
-507 96 out.append(str(kws[name]))
-515 98 try:
-517 99 out.append(str(mapping[name]))
-l 516 524
-525 101 out.append(text)
-l 525 526
-533 102 return "".join(out)
-539 104 def is_valid(self):
-543 105 for _, _, valid in self._snk_pieces():
-562 106 if not valid:
-564 107 return False
-568 108 return True
-572 110 def get_identifiers(self):
-577 111 ids = []
-586 112 for _, name, _ in self._snk_pieces():
-599 113 if name is not None and name not in ids:
-603 114 ids.append(name)
-608 115 return ids
-616 12 def _is_start(c):
-624 13 return c == "_" or c.isascii() and c.isalpha()
-641 16 def _is_id(c):
-649 17 return c == "_" or c.isascii() and c.isalnum()
-670 0 
-681 20 _nothing = {}
-684 75 def substitute(self, mapping=_nothing, /, **kws):
-687 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-693 0 
+403 83 out.append(str(kws[name]))
+412 85 out.append(str(mapping[name]))
+425 86 return "".join(out)
+431 88 def safe_substitute(self, mapping=_nothing, /, **kws):
+465 89 out = []
+467 90 for text, name, valid in self._snk_pieces():
+489 91 if not valid:
+491 92 out.append("$")
+492 93 elif name is None:
+493 94 out.append(text)
+502 95 elif name in kws:
+505 96 out.append(str(kws[name]))
+513 98 try:
+515 99 out.append(str(mapping[name]))
+l 514 522
+523 101 out.append(text)
+l 523 524
+531 102 return "".join(out)
+537 104 def is_valid(self):
+541 105 for _, _, valid in self._snk_pieces():
+560 106 if not valid:
+562 107 return False
+566 108 return True
+570 110 def get_identifiers(self):
+575 111 ids = []
+584 112 for _, name, _ in self._snk_pieces():
+597 113 if name is not None and name not in ids:
+600 114 ids.append(name)
+605 115 return ids
+613 12 def _is_start(c):
+621 13 return c == "_" or c.isascii() and c.isalpha()
+638 16 def _is_id(c):
+646 17 return c == "_" or c.isascii() and c.isalnum()
+667 0 
+678 20 _nothing = {}
+681 75 def substitute(self, mapping=_nothing, /, **kws):
+684 88 def safe_substitute(self, mapping=_nothing, /, **kws):
+690 0 
+g 794
 g 797
 g 800
 g 803
-g 806
-g 812
+g 809
+g 815
 g 818
-g 821
 file dynamic_index_texts.cppm dynamic_index_texts.py
 26 8 class Key:
 38 13 class Counted:

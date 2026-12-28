@@ -49,9 +49,7 @@ std::tuple<bool, bool, Int> D::pick()
     //         [], len(self.r.choices(self.xs, k=4))
     Any own_6_choice_Random_1 = this->r->snk_h_own_6_choice_Random(this->xs);
             SNK_KEEP(own_6_choice_Random_1); SNK_CHECK_GC(6);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {own_6_choice_Random_1, this->xs}));
-            SNK_CHECK_GC(6);
+    bool tmp_1 = py::dyn::is_in(own_6_choice_Random_1, this->xs);  SNK_CHECK(6);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
     list<Any> own_6_sample_Random_1 = this->r->snk_h_own_6_sample_Random(this->xs, 2);
@@ -90,8 +88,7 @@ SNK_SMALL Any D::mix()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((D*) d_1, (std::tuple<bool, bool, Int>) held8, (Any) held8_2, (Any) choice_1,
-            (D*) d_2);
+    SNK_ROOTS((D*) d_1, (std::tuple<bool, bool, Int>) held8, (Any) held8_2, (D*) d_2);
 
     ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
@@ -99,15 +96,12 @@ void snk_h_top()
     D* d_1 = py::init_rooted(py::make<D>(),
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), Any()}));
             SNK_KEEP(d_1); SNK_CHECK_GC(8);
-    dynamic_generic_lists::d = py::stored_global<D*>(d_1);  SNK_CHECK(8);
+    dynamic_generic_lists::d = py::stored_global<D*>(d_1);  SNK_DROP(d_1); SNK_CHECK(8);
     std::tuple<bool, bool, Int> held8 = dynamic_generic_lists::d->pick();
             SNK_KEEP(held8); SNK_CHECK(8);
     Any held8_2 = dynamic_generic_lists::d->mix();  SNK_KEEP(held8_2); SNK_CHECK(8);
-    Any choice_1 = ::snk::_dyn_random::choice(dynamic_generic_lists::d->xs);
-            SNK_KEEP(choice_1); SNK_CHECK(8);
-    bool held8_3 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {choice_1, dynamic_generic_lists::d->xs}));
-            SNK_DROP(choice_1, d_1); SNK_CHECK_GC(8);
+    Any choice_1 = ::snk::_dyn_random::choice(dynamic_generic_lists::d->xs);  SNK_CHECK(8);
+    bool held8_3 = py::dyn::is_in(choice_1, dynamic_generic_lists::d->xs);  SNK_CHECK(8);
     py::print_in_turn(held8, held8_2, held8_3);  SNK_DROP(held8, held8_2); SNK_CHECK_GC(8);
     // L9: k = D(["x"]); print(k.r.choice(k.xs))
     D* d_2 = py::init_rooted(py::make<D>(), py::box(list<Any>{py::box(str("x"))}));

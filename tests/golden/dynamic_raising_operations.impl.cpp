@@ -332,11 +332,10 @@ void b2(Any x, Any y)
 // L44: def b3(x, y):
 void b3(Any x, Any y)
 {
-    SNK_DEF("b3", 44, void);  SNK_ROOTS(x, y);
+    SNK_DEF("b3", 44, void);
 
     // L45: if y in x: raise KeyError("wrong")
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {y, x}));
-            SNK_DROP(x, y); SNK_CHECK_GC(45);
+    bool tmp_1 = py::dyn::is_in(y, x);  SNK_CHECK_GC(45);
     if (tmp_1) {
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 45);
     }
@@ -366,7 +365,7 @@ SNK_SMALL Any b5(Any x)
     SNK_DEF("b5", 50, Any);  SNK_ROOTS(x, (str) tmp_1);
 
     // L50: return f"{x}" + "a"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {x}));
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(50);
     return py::box(py::format(tmp_1, "a"));
 }
@@ -535,8 +534,7 @@ SNK_SMALL Any c9(Any x)
 
     // L65: return x in [B()]
     Any tmp_1 = py::box(py::make<B>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, py::box(list<Any>{tmp_1})}));
+    bool tmp_2 = py::dyn::is_in(x, py::box(list<Any>{tmp_1}));
             SNK_DROP(tmp_1, x); SNK_CHECK_GC(65);
     return py::box(tmp_2);
 }

@@ -49,7 +49,7 @@ template <> inline void g<Int>(Int m)
                     Int tmp_1 = py::int_text(m);  SNK_KEEP(tmp_1); SNK_CHECK(10);
                     dynamic_text_in_order::boom();  SNK_CHECK(10);
                     Any shorter_value = Any();  SNK_KEEP(shorter_value);
-                    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {shorter_value}));
+                    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(shorter_value));
                             SNK_DROP(shorter_value); SNK_CHECK(10);
                     str value_1 = py::format(tmp_1, " ", tmp_2);  SNK_CHECK(10);
                     py::print(value_1);  SNK_CHECK(10);
@@ -59,20 +59,18 @@ template <> inline void g<Int>(Int m)
                     Int tmp_4 = py::int_text(m);  SNK_KEEP(tmp_4); SNK_CHECK(11);
                     dynamic_text_in_order::boom();  SNK_CHECK(11);
                     Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2);
-                    str tmp_5 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(33), "", {shorter_value_2}));
+                    str tmp_5 = py::dyn::as_str(py::dyn::plain_text(shorter_value_2));
                             SNK_DROP(shorter_value_2); SNK_CHECK(11);
                     str value_2 = py::format(tmp_3, tmp_4, tmp_5);  SNK_CHECK(11);
                     py::print(value_2);  SNK_CHECK(11);
                 } else if (k == 2) {
                     // L12: print(f'{[m]} {boom()}')
                     str tmp_6 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(33), "", {py::box(list<Any>{py::box(m)})}));
+                            py::dyn::plain_text(py::box(list<Any>{py::box(m)})));
                             SNK_KEEP(tmp_6); SNK_CHECK(12);
                     dynamic_text_in_order::boom();  SNK_CHECK(12);
                     Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3);
-                    str tmp_7 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(33), "", {shorter_value_3}));
+                    str tmp_7 = py::dyn::as_str(py::dyn::plain_text(shorter_value_3));
                             SNK_KEEP(tmp_7); SNK_DROP(shorter_value_3); SNK_CHECK(12);
                     py::print(py::format(tmp_6, " ", tmp_7));
                             SNK_DROP(tmp_6, tmp_7); SNK_CHECK(12);
@@ -81,8 +79,7 @@ template <> inline void g<Int>(Int m)
                     Int tmp_8 = py::int_text(m);  SNK_KEEP(tmp_8); SNK_CHECK(13);
                     dynamic_text_in_order::boom();  SNK_CHECK(13);
                     Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4);
-                    str tmp_9 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(29), "", {shorter_value_4}));
+                    str tmp_9 = py::dyn::as_str(py::dyn::str_text(shorter_value_4));
                             SNK_DROP(shorter_value_4); SNK_CHECK(13);
                     str value_3 = py::format(tmp_8, tmp_9);  SNK_CHECK(13);
                     py::print(value_3);  SNK_CHECK(13);
@@ -108,26 +105,24 @@ template <> inline void g<double>(double m)
                     // L10: print(f'{m} {boom()}')
                     dynamic_text_in_order::boom();  SNK_CHECK(10);
                     Any shorter_value = Any();  SNK_KEEP(shorter_value);
-                    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {shorter_value}));
+                    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(shorter_value));
                             SNK_KEEP(tmp_1); SNK_DROP(shorter_value); SNK_CHECK(10);
                     py::print(py::format(m, " ", tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(10);
                 } else if (k == 1) {
                     // L11: print(f'{m!r}{m!s}{boom()}')
                     dynamic_text_in_order::boom();  SNK_CHECK(11);
                     Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2);
-                    str tmp_2 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(33), "", {shorter_value_2}));
+                    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(shorter_value_2));
                             SNK_KEEP(tmp_2); SNK_DROP(shorter_value_2); SNK_CHECK(11);
                     py::print(py::format(m, m, tmp_2));  SNK_DROP(tmp_2); SNK_CHECK(11);
                 } else if (k == 2) {
                     // L12: print(f'{[m]} {boom()}')
                     str tmp_3 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(33), "", {py::box(list<Any>{py::box(m)})}));
+                            py::dyn::plain_text(py::box(list<Any>{py::box(m)})));
                             SNK_KEEP(tmp_3); SNK_CHECK(12);
                     dynamic_text_in_order::boom();  SNK_CHECK(12);
                     Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3);
-                    str tmp_4 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(33), "", {shorter_value_3}));
+                    str tmp_4 = py::dyn::as_str(py::dyn::plain_text(shorter_value_3));
                             SNK_KEEP(tmp_4); SNK_DROP(shorter_value_3); SNK_CHECK(12);
                     py::print(py::format(tmp_3, " ", tmp_4));
                             SNK_DROP(tmp_3, tmp_4); SNK_CHECK(12);
@@ -135,8 +130,7 @@ template <> inline void g<double>(double m)
                     // L13: print(str(m) + str(boom()))
                     dynamic_text_in_order::boom();  SNK_CHECK(13);
                     Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4);
-                    str tmp_5 = py::dyn::as_str(
-                            py::dyn::run(py::dyn::Op(29), "", {shorter_value_4}));
+                    str tmp_5 = py::dyn::as_str(py::dyn::str_text(shorter_value_4));
                             SNK_KEEP(tmp_5); SNK_DROP(shorter_value_4); SNK_CHECK(13);
                     py::print(py::format(m, tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(13);
                 }

@@ -74,9 +74,8 @@ template <> inline bool g<double, double>(double x, double y)
     SNK_DEF("g", 23, bool);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));  SNK_CHECK_GC(24);
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
+            SNK_CHECK_GC(24);
     return tmp_1;
 }
 
@@ -85,9 +84,7 @@ template <> inline bool g<double, Never*>(double x, Never* y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(y);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(y); SNK_CHECK_GC(24);
     return tmp_1;
 }
@@ -97,9 +94,7 @@ template <> inline bool g<double, Int>(double x, Int y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(y);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(y); SNK_CHECK_GC(24);
     return tmp_1;
 }
@@ -109,9 +104,7 @@ template <> inline bool g<Never*, double>(Never* x, double y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(x);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x); SNK_CHECK_GC(24);
     return tmp_1;
 }
@@ -121,9 +114,7 @@ template <> inline bool g<Never*, Never*>(Never* x, Never* y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x, y); SNK_CHECK_GC(24);
     return tmp_1;
 }
@@ -133,9 +124,7 @@ template <> inline bool g<Never*, Int>(Never* x, Int y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x, y); SNK_CHECK_GC(24);
     return tmp_1;
 }
@@ -145,9 +134,7 @@ template <> inline bool g<str, double>(str x, double y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(x);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x); SNK_CHECK_GC(24);
     return tmp_1;
 }
@@ -157,9 +144,7 @@ template <> inline bool g<str, Never*>(str x, Never* y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x, y); SNK_CHECK_GC(24);
     return tmp_1;
 }
@@ -169,9 +154,7 @@ template <> inline bool g<str, Int>(str x, Int y)
     SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
 
     // L24: return x in (y, None)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()})}));
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x, y); SNK_CHECK_GC(24);
     return tmp_1;
 }

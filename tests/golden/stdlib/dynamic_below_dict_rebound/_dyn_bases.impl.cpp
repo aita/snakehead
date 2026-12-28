@@ -106,9 +106,9 @@ SNK_SMALL str DictObject::repr_()
     SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
             "_snk_d"), 31);  SNK_ROOTS_IN(py::ctx(), this);
     str tmp_1 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-            {py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
-            &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d")}));  SNK_CHECK(31);
+            py::dyn::as_str(py::dyn::repr_text(
+            py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
+            &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d")));  SNK_CHECK(31);
     return tmp_1;
 }
 

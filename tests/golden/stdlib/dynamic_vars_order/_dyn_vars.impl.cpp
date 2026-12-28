@@ -123,12 +123,11 @@ SNK_SMALL Any ObjectDict::snk_u_ZuZureversed_Zu()
 // L34: def __contains__(self, key):
 SNK_SMALL bool ObjectDict::snk_u_ZuZucontains_Zu(Any key)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, key, (Any) _snk_named_1);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, key);
 
     // L35: return key in self._snk_named()
-    Any _snk_named_1 = _snk_named();  SNK_KEEP(_snk_named_1); SNK_CHECK(35);
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, _snk_named_1}));
-            SNK_CHECK(35);
+    Any _snk_named_1 = _snk_named();  SNK_CHECK(35);
+    bool tmp_1 = py::dyn::is_in(key, _snk_named_1);  SNK_CHECK(35);
     return tmp_1;
 }
 
@@ -251,13 +250,12 @@ SNK_SMALL void ObjectDict::snk_u_ZuZusetitem_Zu(Any key, Any value)
 // L59: def __delitem__(self, key):
 void ObjectDict::snk_u_ZuZudelitem_Zu(Any key)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key, (Any) _snk_named_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key);
 
     // L60: if key not in self._snk_named():
     //          raise KeyError(key)
-    Any _snk_named_1 = _snk_named();  SNK_KEEP(_snk_named_1); SNK_CHECK(60);
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, _snk_named_1}));
-            SNK_DROP(_snk_named_1); SNK_CHECK(60);
+    Any _snk_named_1 = _snk_named();  SNK_CHECK(60);
+    bool tmp_1 = py::dyn::is_not_in(key, _snk_named_1);  SNK_CHECK(60);
     if (tmp_1) {
         // L61: raise KeyError(key)
         SNK_RAISE(py::exception_with<KeyError>(key), 61);
@@ -291,7 +289,7 @@ SNK_SMALL str ObjectDict::repr_()
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (Any) _snk_held_1);
     // L68: return repr(self._snk_held())
     Any _snk_held_1 = _snk_held();  SNK_KEEP(_snk_held_1); SNK_CHECK(68);
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {_snk_held_1}));  SNK_CHECK(68);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(_snk_held_1));  SNK_CHECK(68);
     return tmp_1;
 }
 
@@ -361,7 +359,7 @@ Any ObjectDict::setdefault(Any key, Any default_)
     // L85: if key not in d:
     //          self[key] = default
     //          return default
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, d}));  SNK_CHECK(85);
+    bool tmp_1 = py::dyn::is_not_in(key, d);  SNK_CHECK(85);
     if (tmp_1) {
         snk_u_ZuZusetitem_Zu(key, default_);  SNK_CHECK(86);
         return default_;
@@ -375,7 +373,7 @@ Any ObjectDict::setdefault(Any key, Any default_)
 // L90: def pop(self, key, *default):
 Any ObjectDict::pop(Any key, tuple_of<Any> _dyn_default)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, key, _dyn_default, (Any) default_, (Any) d);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, key, (Any) default_, (Any) d);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
     Any d = py::dyn::unbound();  SNK_KEEP(d);
@@ -384,8 +382,7 @@ Any ObjectDict::pop(Any key, tuple_of<Any> _dyn_default)
     //          if default:
     //              return default[0]
     //          raise KeyError(key)
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, d}));
-            SNK_DROP(_dyn_default); SNK_CHECK(92);
+    bool tmp_1 = py::dyn::is_not_in(key, d);  SNK_CHECK(92);
     if (tmp_1) {
         // L93: if default:
         //          return default[0]

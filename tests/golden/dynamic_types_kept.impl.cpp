@@ -605,8 +605,8 @@ void snk_h_top()
     }
             SNK_KEEP(v); SNK_CHECK_GC(93);
     Any held93 = py::box(comp_11);  SNK_KEEP(held93); SNK_GC();
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "zip",
-            {dynamic_types_kept::PAIR, py::box(str("ab"))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(93);
+    Any tmp_9 = py::dyn::zip_of(dynamic_types_kept::PAIR, py::box(str("ab")));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(93);
     Any held93_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_9});
             SNK_KEEP(held93_2); SNK_CHECK_GC(93);
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
@@ -656,7 +656,7 @@ void snk_h_top()
                 SNK_KEEP(loop_4); SNK_CHECK_GC(94);
         while (loop_4.next(v_5)) {  SNK_KEEP(v_5); SNK_GC_POLL(94);
             part_running_2 = true;
-            str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {v_5}));  SNK_CHECK(94);
+            str tmp_15 = py::dyn::as_str(py::dyn::str_text(v_5));  SNK_CHECK(94);
             comp_13.append(tmp_15);
         }
                 SNK_DROP(loop_4, v_5); SNK_CHECK_GC(94);
