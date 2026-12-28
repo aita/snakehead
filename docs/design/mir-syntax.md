@@ -18,20 +18,20 @@ pub fn sum_to(n: i64) -> i64 {
         goto 'head(0, 0)
     }
     'head(i: i64, acc: i64): {
-        let done = icmp::sge(i, n);
+        done = icmp::sge(i, n);
         if done { goto 'exit(acc) } else { goto 'body }
     }
     'body: {
-        let (acc2, over) = add_ovf(acc, i);
+        acc2, over = add_ovf(acc, i);
         if over { goto 'overflow } else { goto 'next }
     }
     'next: {
-        let i2 = add(i, 1);
+        i2 = add(i, 1);
         goto 'head(i2, acc2)
     }
     'overflow: {
-        let r = snk_int_add_big(acc, i);    // the runtime's slow path
-        return r
+        big = call snk_int_add_big(acc, i);    // the runtime's slow path
+        return big
     }
     'exit(r: i64): {
         return r
@@ -41,31 +41,51 @@ pub fn sum_to(n: i64) -> i64 {
 
 | | |
 |---|---|
-| values | `let x = ...;`, `let (r, over) = ...;`. Written once: no `mut`, and no name given twice in a function |
+| values | `x = ...;`, `r, over = ...;`. No `let`: a value is written once, so every `=` makes a new one, and there is no assignment to tell it from |
 | blocks | a label as Rust's loops have, with parameters. No falling from one into the next |
 | the end of a block | `goto`, `if c { goto .. } else { goto .. }`, `match n { 0 => goto 'a, _ => goto 'b }`, `return`, `unreachable`, a tail call `become f(x)` |
-| instructions, ops and functions | all are called alike, `add(a, b)`; which it is, its definition says |
+| instructions and ops | alike, `add(a, b)`; which it is, its definition says |
+| calls of functions | `call f(a, b)`, `call_ptr::<fn(i64) -> i64>(p, a)`: a call costs and does more than an instruction, and has to be seen |
 | names of modules | `sat::add`, `x64::mov_rm`, brought in by `use sat;` |
 | types | `i64`, `f32x4`, `ptr`, `ptr<flash>`, `[i16; 3]`; what a language adds: `py::any`, `ref` |
 | a type that nothing gives | on the constant, `0i32`; else on the instruction, `load::<i16>(p)` |
 | memory | `static`, `const` with an address space, `struct`; an address `addr(t[i].x)` |
 | properties | `#[pure]`, `#[align(1)]`, `#[layout(unit = 16, endian = "big")]` |
-| the source's line | `let r = add(a, b) @41;` |
+| the source's line | `r = add(a, b) @41;` |
+| the end of a line | means nothing; `;` ends an instruction, so a long one may go over several lines, and after an error the parser goes on at the next `;` |
 
 **What it is not.** There is no owning and borrowing, no inference beyond constants, and **no `a + b`**: an integer has no sign here, so an operator would have
 to hide which comparison or division is meant. The words are Rust's; the meaning is the table's.
 
-**Calls inside calls** may be written, `add(mul(a, b), c)`, and are worked out from the left. In memory each is an instruction, and the printer
+**An instruction inside another** may be written, `add(mul(a, b), c)`, and are worked out from the left. In memory each is an instruction, and the printer
 writes one on a line, so a printed module reads back as the same module.
+
+**Why not as an assembler writes,** `r = add.i64 a, b`? A list of such lines is easier on the eye. But an op somebody adds has to look like the ones that are there,
+without a format of its own; rules need one instruction in another; and blocks and arms have to be handed over. For LIR there is a second view, to be read only:
+`--asm` prints `x64::mov_rm(p, 8)` as `mov rax, [rcx + 8]`, by a line in the target's table, to be compared with what other tools print.
+
+### What reading it costs
+
+A JIT reads no text: it has MIR in memory or in its binary form, and so has a compiler whose front end builds it. Text is for people, tests and files of ops,
+which may be shipped in the binary form. It is to stay cheap all the same, and what makes Rust dear to parse is not taken over: there are no operators, so no
+precedence; type arguments are `::<T>`, so `<` is never in doubt.
+
+- **One token of looking ahead, no going back.** What needs more is not added.
+- **Lexer and parser stay near the 690 lines** they have in `backend/`.
+- **No slower than half of today's reading** (34,000 instructions a second under CPython). Step 1 of [mir.md](mir.md) measures it, and what is too dear is
+  cut from the syntax.
+
+**LIR after allocation** is written the same way, `rax = x64::add_rr(rax, rcx);`. There a register is written many times, which the verifier knows from the
+stage.
 
 ## 2. Ops and macros
 
 ```rust
 #[pure]
 op sat::add<T: Int>(a: T, b: T) -> T {
-    let (r, over) = add_ovf(a, b);
-    let down = icmp::slt(a, 0);
-    let limit = select(down, T::MIN, T::MAX);
+    r, over = add_ovf(a, b);
+    down = icmp::slt(a, 0);
+    limit = select(down, T::MIN, T::MAX);
     select(over, limit, r)
 }
 
@@ -82,7 +102,7 @@ derive is.
 An op with a list of cases is written as a `match`:
 
 ```rust
-let r = spec::choose(site(12), st) match (a, b) {
+r = spec::choose(site(12), st) match (a, b) {
     (int, int)     => int_add,
     (float, float) => float_add,
     _              => dyn_add,
@@ -135,5 +155,4 @@ A JIT uses few rules, sorted beforehand by the instruction they begin with.
 
 ## Open
 
-- **S1. Where LIR after allocation departs from this:** a register is written many times, so not by `let`. Proposed: `rax = x64::add_rr(rax, rcx);`.
-- **S2. How large the formatter's part is.** One way to print, from the start, as `rustfmt` has.
+- **S1. How large the formatter's part is.** One way to print, from the start, as `rustfmt` has.

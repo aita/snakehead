@@ -21,9 +21,9 @@ can be used anywhere without a thought for what is inside it.
 ```rust
 #[pure]
 op sat::add<T: Int>(a: T, b: T) -> T {
-    let (r, over) = add_ovf(a, b);
-    let down = icmp::slt(a, 0);
-    let limit = select(down, T::MIN, T::MAX);
+    r, over = add_ovf(a, b);
+    down = icmp::slt(a, 0);
+    limit = select(down, T::MIN, T::MAX);
     select(over, limit, r)
 }
 ```
@@ -59,7 +59,7 @@ be a capture. So they are parameters, and the use shows them:
 ```rust
 op any::to_int(v: any, st: state) -> int { .. spec::guard(is, st); .. }
 
-let i = any::to_int(v, st);
+i = any::to_int(v, st);
 ```
 
 There is no way out of hygiene, as `datum->syntax` is Scheme's. Whoever wants to share a value passes it.
@@ -152,8 +152,8 @@ Only what an op cannot be made of:
 the library, which know no language:
 
 ```rust
-let r = spec::choose(site(12), st) match (a, b) { (int, int) => int_add, _ => dyn_add };
-let off = spec::cached(site(13), st, find_field(cls));
+r = spec::choose(site(12), st) match (a, b) { (int, int) => int_add, _ => dyn_add };
+off = spec::cached(site(13), st, find_field, cls);
 ```
 
 | | `spec::choose` | `spec::cached` |

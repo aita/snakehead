@@ -87,7 +87,7 @@ size and its ops for testing, boxing and unboxing ([mir-ops.md](mir-ops.md), sec
 
 - a fact is an index into the module's table of language types, whose entries are those of the VM's image (`TypeDesc`);
 - it is true wherever the value is. What a test proves holds only after it, so the test gives a **new value** with the
-  fact: `let o2 = guard::class(o, Ship, st);`;
+  fact: `o2 = guard::class(o, Ship, st);`;
 - dropping every fact leaves a correct program, only a slower one. The tests can do just that;
 - facts are for passes. An instruction whose *meaning* depends on a type names the type in an immediate.
 
@@ -109,7 +109,7 @@ The rows are handled in two places only.
 **A place whose types vary** is one instruction, for the VM's `DYN` and for any language's ([frontend.md](frontend.md)):
 
 ```rust
-let r = spec::choose(site(12), st) match (a, b) {
+r = spec::choose(site(12), st) match (a, b) {
     (int, int)     => int_add,
     (float, float) => float_add,
     _              => dyn_add,
@@ -144,21 +144,21 @@ objects, so a constant is read from a table.
 
 ```rust
 // ahead of time
-    let small = int::both_small(a, b);
+    small = int::both_small(a, b);
     if small { goto 'fast } else { goto 'slow }
 'fast: {
-    let (r, over) = add_ovf(a, b);
+    r, over = add_ovf(a, b);
     if over { goto 'slow } else { goto 'next(r) }
 }
 'slow: {
-    let q = snk_int_add_big(a, b);
+    q = call snk_int_add_big(a, b);
     goto 'next(q)
 }
 
 // JIT
-    let small = int::both_small(a, b);
+    small = int::both_small(a, b);
     spec::guard(small, st);
-    let (r, over) = add_ovf(a, b);
+    r, over = add_ovf(a, b);
     spec::guard(icmp::eq(over, 0), st);
 ```
 
@@ -234,7 +234,7 @@ A `spec::state` says where the VM goes on, and with what. The baseline uses the 
 instructions it has code for, so one form serves both:
 
 ```rust
-let st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
+st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
 ```
 
 - **It means "go on at this pc with these registers"**, never "in the middle of an instruction". Today's stencils do the same:
@@ -293,7 +293,7 @@ The baseline does so and takes 1.2 times C++'s time on `fib` ([jit.md](jit.md), 
 they must exist. A state may therefore say how to make one:
 
 ```rust
-let st = spec::state(step @ pc(14) { r2: new Vec { x: a, y: b } });
+st = spec::state(step @ pc(14) { r2: new Vec { x: a, y: b } });
 ```
 
 An object named twice is made once, and one may hold another. The form is there from the start, since the verifier, the interpreter and
@@ -429,17 +429,17 @@ The method's loop in the middle level (a sketch; nothing parses it yet):
 ```rust
 'head(s: int, i: int): {
     rt::poll();
-    let n = py::list::len(xs);                      // xs: ref, known to be a list[int]
-    let more = py::int::lt(i, n);
+    n = py::list::len(xs);                      // xs: ref, known to be a list[int]
+    more = py::int::lt(i, n);
     if more { goto 'body } else { goto 'done }
 }
 'body: {
-    let (x, raised) = py::list::get_int(xs, i);
+    x, raised = py::list::get_int(xs, i);
     if raised { goto 'out } else { goto 'go }
 }
 'go: {
-    let s2 = py::int::add(s, x);
-    let i2 = py::int::add(i, 1);
+    s2 = py::int::add(s, x);
+    i2 = py::int::add(i, 1);
     goto 'head(s2, i2)
 }
 ```
@@ -448,14 +448,14 @@ A trace of it has a guard on `more` in place of the `if`, and is otherwise the s
 `Any`s, only the translation of `DYN2` differs. It is a `spec::choose`, and with T4 a guard and the same `py::int::add`:
 
 ```rust
-let st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
-let si = any::to_int(s, st);                        // any -> int, or leave
-let xi = any::to_int(x, st);
-let t = py::int::add(si, xi);
-let s2 = any::of_int(t);                            // gone where the next turn unboxes it
+st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
+si = any::to_int(s, st);                        // any -> int, or leave
+xi = any::to_int(x, st);
+t = py::int::add(si, xi);
+s2 = any::of_int(t);                            // gone where the next turn unboxes it
 ```
 
-With nothing seen at the place the last arm is left: `dyn_add(s, x)`, of the runtime.
+With nothing seen at the place the last arm is left: `call dyn_add(s, x)`, of the runtime.
 
 ## 7. From the HIR
 

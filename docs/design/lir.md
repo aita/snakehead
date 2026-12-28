@@ -72,6 +72,7 @@ A Python file that makes a table, and beside it the `select` rules in MIR's text
 | instructions | operands with their class, use or definition, fixed register, "the same as the first operand"; what else is overwritten; effects |
 | meaning | what it does, as MIR's table says it, so that LIR runs on the interpreter with no machine |
 | encoding | fields to bits, and the relocations |
+| assembly | how `--asm` prints it ([mir-syntax.md](mir-syntax.md), section 1). Never read back |
 | patterns | the MIR an instruction stands for: `select` rules ([mir-syntax.md](mir-syntax.md), section 3) |
 | moves | a copy, a spill, a reload, a constant into a register |
 | conventions | where arguments and results are, and which registers a call keeps |
