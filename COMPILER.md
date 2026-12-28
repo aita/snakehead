@@ -113,7 +113,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The text of MIR and LIR, as Rust's; rules for optimisation and for selection | proposed | [docs/design/mir-syntax.md](docs/design/mir-syntax.md) |
 | MIR's binary form | proposed | [docs/design/mir-binary.md](docs/design/mir-binary.md) |
 | LIR: back ends that are easy to experiment with, by CPU and by method | proposed | [docs/design/lir.md](docs/design/lir.md) |
-| From any AST to MIR: a framework for front ends, ahead of time and with a JIT | proposed | [docs/design/frontend.md](docs/design/frontend.md) |
+| From any AST to MIR: the generator of MIR, made from an interpreter; ahead of time and with a JIT | proposed | [docs/design/frontend.md](docs/design/frontend.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
