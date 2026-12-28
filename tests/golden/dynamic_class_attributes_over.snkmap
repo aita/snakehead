@@ -62,112 +62,110 @@ f 49 53 24 a
 56 26 def a(self, v): print("set", v)
 f 57 61 26 a
 64 38 def __init__(self, x): self.x = x
-f 65 71 38 __init__
-74 40 def __init__(self, x): self.x = x
-f 75 81 40 __init__
-84 16 def of(o): return o.a, o.b
-f 85 98 16 of
-101 34 def store(o): o.a = 7; return o.a
-f 102 112 34 store
-114 43 Shown.__repr__ = lambda self: "x"
-f 115 119 43 <lambda>
-121 44 Shown.__str__ = lambda self: "s"
-f 122 126 44 <lambda>
-128 45 E.__eq__ = lambda self, o: True
-f 129 133 45 <lambda>
-135 46 E.__hash__ = lambda self: 1
-f 136 140 46 <lambda>
-142 47 H.__len__ = lambda self: 0
-f 143 147 47 <lambda>
-149 48 H.__bool__ = lambda self: False
-f 150 154 48 <lambda>
-156 49 H.__getitem__ = lambda self, i: 0
-f 157 161 49 <lambda>
-163 50 H.__call__ = lambda self: 0
-f 164 168 50 <lambda>
-170 51 H.__iter__ = lambda self: iter([])
-f 171 177 51 <lambda>
-179 52 H.__contains__ = lambda self, x: True
-f 180 184 52 <lambda>
-186 53 H.__add__ = lambda self, x: 1
-f 187 191 53 <lambda>
-193 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-f 194 200 56 <lambda>
-f 203 210 56 <lambda>
-f 213 220 56 <lambda>
-f 223 230 56 <lambda>
-233 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-289 0 
-292 12 class Q(P): pass
-298 14 Q.a = 5; Q.b = 6; Q.m = 7
-302 15 print(Q().a, Q().b, Q().m, P().a, P().b, P().m(), R().a, R().b, R().m(), Q.a)
-325 17 print([of(o) for o in (P(), Q(), R())])
-336 19 print(T().a, T().b)
-341 27 class Plain(Set): pass
-343 29 a = 5
-346 30 q = Plain(); print(q.a); q.a = 9
-353 31 Plain.a = 5
-354 32 q.a = 3; print(q.a, Plain().a, Set().a)
-364 33 b = Body(); b.a = 4; print(b.a, Body.a)
-375 35 print(store(Plain()), store(Body()), store(Set()))
-382 42 if sys.platform == "win32":
-384 43 Shown.__repr__ = lambda self: "x"
-g 388
-389 43 Shown.__repr__ = lambda self: "x"
-392 44 Shown.__str__ = lambda self: "s"
-g 396
-397 44 Shown.__str__ = lambda self: "s"
-400 45 E.__eq__ = lambda self, o: True
-g 404
-405 45 E.__eq__ = lambda self, o: True
-408 46 E.__hash__ = lambda self: 1
-g 412
-413 46 E.__hash__ = lambda self: 1
-416 47 H.__len__ = lambda self: 0
-g 420
-421 47 H.__len__ = lambda self: 0
-424 48 H.__bool__ = lambda self: False
-g 428
-429 48 H.__bool__ = lambda self: False
-432 49 H.__getitem__ = lambda self, i: 0
-g 436
-437 49 H.__getitem__ = lambda self, i: 0
-440 50 H.__call__ = lambda self: 0
-g 444
-445 50 H.__call__ = lambda self: 0
-448 51 H.__iter__ = lambda self: iter([])
-g 452
-453 51 H.__iter__ = lambda self: iter([])
-456 52 H.__contains__ = lambda self, x: True
-g 460
-461 52 H.__contains__ = lambda self, x: True
-464 53 H.__add__ = lambda self, x: 1
-g 468
-469 53 H.__add__ = lambda self, x: 1
-477 54 a, b = E(1), E(1)
-488 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
-520 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 523
-524 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 528
-529 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 533
-534 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 538
-539 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-545 57 try: print(f())
-l 546 549
-550 58 except TypeError as e: print("TypeError")
-l 550 551
-554 62 __slots__ = ("a",)
-556 63 s = S(); s.a = 2; print(s.a)
-565 64 if sys.platform == "win32": S.a = 4
-569 65 print(hasattr(S(), "a"))
-f 234 578 1 <module>
-582 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 743
-744 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 842
-843 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 863
-864 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+70 40 def __init__(self, x): self.x = x
+76 16 def of(o): return o.a, o.b
+f 77 86 16 of
+89 34 def store(o): o.a = 7; return o.a
+f 90 100 34 store
+102 43 Shown.__repr__ = lambda self: "x"
+f 103 107 43 <lambda>
+109 44 Shown.__str__ = lambda self: "s"
+f 110 114 44 <lambda>
+116 45 E.__eq__ = lambda self, o: True
+f 117 121 45 <lambda>
+123 46 E.__hash__ = lambda self: 1
+f 124 128 46 <lambda>
+130 47 H.__len__ = lambda self: 0
+f 131 135 47 <lambda>
+137 48 H.__bool__ = lambda self: False
+f 138 142 48 <lambda>
+144 49 H.__getitem__ = lambda self, i: 0
+f 145 149 49 <lambda>
+151 50 H.__call__ = lambda self: 0
+f 152 156 50 <lambda>
+158 51 H.__iter__ = lambda self: iter([])
+f 159 165 51 <lambda>
+167 52 H.__contains__ = lambda self, x: True
+f 168 172 52 <lambda>
+174 53 H.__add__ = lambda self, x: 1
+f 175 179 53 <lambda>
+181 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+f 182 188 56 <lambda>
+f 191 198 56 <lambda>
+f 201 208 56 <lambda>
+f 211 218 56 <lambda>
+221 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+276 0 
+279 12 class Q(P): pass
+285 14 Q.a = 5; Q.b = 6; Q.m = 7
+289 15 print(Q().a, Q().b, Q().m, P().a, P().b, P().m(), R().a, R().b, R().m(), Q.a)
+312 17 print([of(o) for o in (P(), Q(), R())])
+322 19 print(T().a, T().b)
+327 27 class Plain(Set): pass
+329 29 a = 5
+332 30 q = Plain(); print(q.a); q.a = 9
+339 31 Plain.a = 5
+340 32 q.a = 3; print(q.a, Plain().a, Set().a)
+350 33 b = Body(); b.a = 4; print(b.a, Body.a)
+361 35 print(store(Plain()), store(Body()), store(Set()))
+368 42 if sys.platform == "win32":
+370 43 Shown.__repr__ = lambda self: "x"
+g 374
+375 43 Shown.__repr__ = lambda self: "x"
+378 44 Shown.__str__ = lambda self: "s"
+g 382
+383 44 Shown.__str__ = lambda self: "s"
+386 45 E.__eq__ = lambda self, o: True
+g 390
+391 45 E.__eq__ = lambda self, o: True
+394 46 E.__hash__ = lambda self: 1
+g 398
+399 46 E.__hash__ = lambda self: 1
+402 47 H.__len__ = lambda self: 0
+g 406
+407 47 H.__len__ = lambda self: 0
+410 48 H.__bool__ = lambda self: False
+g 414
+415 48 H.__bool__ = lambda self: False
+418 49 H.__getitem__ = lambda self, i: 0
+g 422
+423 49 H.__getitem__ = lambda self, i: 0
+426 50 H.__call__ = lambda self: 0
+g 430
+431 50 H.__call__ = lambda self: 0
+434 51 H.__iter__ = lambda self: iter([])
+g 438
+439 51 H.__iter__ = lambda self: iter([])
+442 52 H.__contains__ = lambda self, x: True
+g 446
+447 52 H.__contains__ = lambda self, x: True
+450 53 H.__add__ = lambda self, x: 1
+g 454
+455 53 H.__add__ = lambda self, x: 1
+463 54 a, b = E(1), E(1)
+473 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
+503 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 506
+507 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 511
+512 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 516
+517 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 521
+522 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+528 57 try: print(f())
+l 529 532
+533 58 except TypeError as e: print("TypeError")
+l 533 534
+537 62 __slots__ = ("a",)
+539 63 s = S(); s.a = 2; print(s.a)
+548 64 if sys.platform == "win32": S.a = 4
+552 65 print(hasattr(S(), "a"))
+f 222 560 1 <module>
+564 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 725
+726 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 824
+825 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 846
+847 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""

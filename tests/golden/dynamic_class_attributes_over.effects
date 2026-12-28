@@ -11,8 +11,8 @@ of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroD
 Set.a: noraise; noalloc
 Set.$set_a: noraise; may allocate: line 26 makes the text it prints, which allocates
 store: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
-Shown.__init__: may raise TypeError, AttributeError; noalloc
-E.__init__: may raise TypeError, AttributeError; noalloc
+Shown.__init__: noraise; noalloc
+E.__init__: noraise; noalloc
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which allocates a str (line 24)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which allocates a str (line 24)
 lambda (line 43): noraise; noalloc
