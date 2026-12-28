@@ -180,3 +180,6 @@ its barriers and its safe points as instructions of its own MIR dialect.
 - **F4. Exceptions:** a flag and a branch, as MIR has it, is one way; whether a language may choose another.
 - **F5. The VM's instructions: on hold** (decided, 2026-12-28). Written once as such an interpreter, with the bytecode static, they could give both the VM's loop and the way from bytecode to
   MIR. The VM's loop is C++ and is tuned by hand; nothing in section 6 waits for this.
+- **F6. `goto`,** and a `switch` that jumps into the middle of a block, for C. A tree walked by parts of itself (section 2, "an end") cannot say them. Proposed: an operation of the library that makes the code
+  at a label once, however many ways lead there. Labels are finite in number, so the generator still ends.
+- **F7. A HIR that several languages share** is a note of its own, [semantic-hir.md](semantic-hir.md). Nothing here needs it.
