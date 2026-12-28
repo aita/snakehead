@@ -1553,6 +1553,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
       | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
   | TClass c, _ when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "indexing a FrameSummary"
   | _, A.Constant (A.Int "0") when match_group v "group" [ i ] [] <> None -> method_call fs loc i v "_whole" [] []   (* m[0] *)
+  | TClass _, _ when (check_expr fs i).ty = TInt && held_list fs loc v "__getitem__" <> None ->
+    check_subscript_ fs loc (Option.get (held_list fs loc v "__getitem__")) i
   | TClass c, _ when Dunders.find v.ty "__getitem__" <> None -> dunder fs loc v c "__getitem__" [ i ] ~order:[ 0; 1 ]
   | TClass _, _ when dynamic_now () && dyn_boxable [ v ] -> dyn "getitem" TAny loc [ to_any loc v; as_bound (check_any fs i) ]
   | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
@@ -5590,6 +5592,7 @@ and builtin_fn fs loc ~typed n args kws =
       Some (for_dynamic (fun () -> dyn n (match n with "int" -> TInt | "float" -> TFloat | _ -> TAny) loc [ check_expr fs a ]))
     | ("len" | "int" | "float" | "str" | "repr" | "abs" | "bool"), [ a ], [] when dynamic_now () && (match a.desc with A.Starred _ -> false | _ -> true) ->
       let x = as_bound (enum_class_value fs (check_any fs a)) in
+      let x = match if n = "len" then held_list fs loc x "__len__" else None with Some l -> l | None -> x in
       let x = if n = "str" || n = "repr" then boxed_anys x
         else match x.ty with TClass c when find_method c ("__" ^ n ^ "__") <> None && dyn_boxable [ x ] -> to_any loc x | _ -> x in
       (* of a typed value that ordinary code refuses: CPython's answer, or its TypeError, when it runs *)
@@ -8637,6 +8640,13 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
   | TClass _ when Cdata_check.is_cdata b.ty -> cdata_call fs loc (Cdata_check.attribute loc b attr) args kws
   | _ ->
   let attr, args = Option.value (match_group b attr args kws) ~default:(attr, args) in
+  (* (append and pop as they are mostly written, of a class below list) *)
+  let b = match b.ty, attr, args with
+    | TClass _, "append", [ { desc = A.Starred _; _ } ] -> b
+    | TClass _, "append", [ _ ] | TClass _, "pop", [] when kws = [] -> Option.value (held_list fs loc b attr) ~default:b
+    | TClass _, "pop", [ i ] when kws = [] && (match i.desc with A.Starred _ -> false | _ -> true) && (check_expr fs i).ty = TInt ->
+      Option.value (held_list fs loc b attr) ~default:b
+    | _ -> b in
   match ordered_pop b attr args kws with
   | Some k ->
     let zero = A.mk (A.Constant (A.Int "0")) loc in
@@ -13823,9 +13833,14 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
   loop_over := None;
   (* the loop variable, of the element type [ty]; then the loop ([make]) of it and the body *)
   let loop ty make =
+    (match target.desc with
+     | A.Name n when ty = TAny && fs.comp_state = None && lookup_local fs n = None ->
+       Option.iter (fun t -> ignore (declare_var fs target.loc n t)) (loop_class target)
+     | _ -> ());
     match target.desc, (if fs.comp_state = None then lookup_local fs name else None) with
     | A.Name _, Some v when fs.comp_state = None && not (equal_ty v.vty ty)
-                              && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty || (v.vty = TAny && dynamic_now ())) ->
+                              && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty || (v.vty = TAny && dynamic_now ())
+                                  || ty = TAny && mixed_now () && !Types.proved !cur_mod target.loc v.vty) ->
       (* a variable of a wider type (`for v in ["b"]` of a `v: str | None`, or an Any of dynamic code): assigned from
          a hidden one *)
       let item = Hidden.item target.loc in
@@ -14069,6 +14084,34 @@ and range_args fs loc (args : A.expr list) =
     | None -> error step.loc "range() step must be a constant yet")
   | _ -> error loc "range() takes 1 to 3 arguments"
 
+(* The list that an object of dynamic code's class below list holds (stdlib/_dyn_bases.py), where [name], what is done with it,
+   is list's own for every object that it can be: it is done with the list then, with no call between *)
+and held_list fs loc (x : expr) name =
+  match x.ty with
+  | TClass c when dynamic_now () && not (may_be_none x)
+                  && List.exists (fun (k : cls) -> k.cname = "ListObject" && k.cmod = "_dyn_bases") (strict_ancestors c)
+                  && find_field c name = None && !Types.lists_own c.cmod c.cname name
+                  && (match find_method c name with Some m -> m.mcls.cmod = "_dyn_bases" | None -> false) ->
+    let l = field_access fs loc x "_snk_l" in
+    if l.ty = TList TAny then Some l else None
+  | _ -> None
+
+(* The type of a for's variable whose values are Anys: the class that the solver has for all it ever holds *)
+and loop_class (target : A.expr) =
+  if not (mixed_now ()) then None
+  else match !Types.loop_objects !cur_mod target.loc with
+    | None -> None
+    | Some (names, none) ->
+      let cls (m, n) = match Option.bind (Hashtbl.find_opt pctx.module_globals m) (fun g -> Hashtbl.find_opt g n) with
+        | Some (GClass c) when c.tparams = [] -> Some (generic_of c) | _ -> None in
+      match List.map cls names with
+      | Some c :: rest when List.for_all (( <> ) None) rest ->
+        let line (c : cls) = c :: List.map generic_of (strict_ancestors c) in
+        let rest = List.filter_map Fun.id rest in
+        Option.map (fun k -> if none then TOptional (TClass k) else TClass k)
+          (List.find_opt (fun k -> List.for_all (fun d -> List.memq k (line d)) rest) (line c))
+      | _ -> None
+
 (* A loop over a value [it] of another type: a list, a dict's keys, a str's code points, a
    generator ([loop]: check_for's). *)
 and for_iterate fs (iter : A.expr) loop (it : expr) =
@@ -14090,6 +14133,7 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
     (* a Flag value: its members of one bit, in definition order, as CPython iterates it *)
     let ms = call_rt (runtime ~allocates:(Some "allocates a list") ~escape:ArgsPrinted (CFunc "enum_value_members_")) (TList it.ty) iter.loc [ it ] in
     loop it.ty (fun var b -> ForList (var, ms, b))
+  | TClass _ when held_list fs iter.loc it "__iter__" <> None -> for_iterate fs iter loop (Option.get (held_list fs iter.loc it "__iter__"))
   | TAny | TClass _ when it.ty = TAny && dynamic_now () || dyn_boxable [ it ] ->
     (* walked one value at a time (a generator resumed for each), not closed when the loop is
        left: what holds it lets go of it *)

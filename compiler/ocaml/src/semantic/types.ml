@@ -2011,6 +2011,11 @@ let spreads_as t u =
    where only the type was seen, in place of making an Any of the name it goes to. *)
 let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 let converted = ref 0
+(* What the solver says of a class below list: whether no class of its line, nor one below it, has another method of the name *)
+let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false)
+(* The classes, each by its module and its name, that a for's variable is ever an object of, and whether it is None too: by
+   the place of its name in the statement. None: another value, or not known *)
+let loop_objects : (string -> A.loc -> ((string * string) list * bool) option) ref = ref (fun _ _ -> None)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
