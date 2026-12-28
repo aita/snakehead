@@ -8,7 +8,6 @@ module;
 
 #include <cstdint>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_hash_of_large;
@@ -70,20 +69,15 @@ SNK_SMALL bool U::eq_(Any o)
 }
 
 // L16: def __init__(self, h):
-SNK_SMALL void W::init_(std::variant<double, Int> h)
+SNK_SMALL void W::init_(Int h)
 {
-    this->h = py::stored<std::variant<double, Int>>(this, h);
+    this->h = py::stored<Int>(this, h);
 }
 
 // L19: def __hash__(self):
 SNK_SMALL Int W::hash_()
 {
-    SNK_DEF("__hash__", 19, Int);
-
-    // L20: return self.h
-    Int tmp_1 = py::dyn::to_int(std::visit([](const auto& v) { return py::box(v); }, this->h));
-            SNK_CHECK(20);
-    return tmp_1;
+    return this->h;
 }
 
 // L23: def main():
@@ -91,7 +85,7 @@ void main()
 {
     SNK_DEF("main", 23, void);
     SNK_ROOTS((Any) tmp_1, (Any) held24, (Any) tmp_2, (Any) held24_2, (py::shadow::ErasedWide) held,
-            (Int) h, (Any) tmp_3, (Any) held26, (Any) tmp_4, (Any) held26_2);
+            (Int) h, (Any) held26, (Any) held26_2);
 
     // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
     Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
@@ -121,19 +115,12 @@ void main()
                 return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
         for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25);
             // L26: print(hash(W(h)), hash((W(h), 1)))
-            Any tmp_3 =
-                    py::box(py::init(py::make<W>(),
-                    std::variant<double, Int>{std::in_place_index<1>, h}));
-                    SNK_KEEP(tmp_3); SNK_CHECK(26);
-            Any held26 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_3});
-                    SNK_KEEP(held26); SNK_CHECK(26);
-            Any tmp_4 =
-                    py::box(py::init(py::make<W>(),
-                    std::variant<double, Int>{std::in_place_index<1>, h}));
-                    SNK_KEEP(tmp_4); SNK_CHECK(26);
+            Any held26 = py::dyn::run(py::dyn::Op(49), "hash",
+                    {py::box(py::init(py::make<W>(), h))});  SNK_KEEP(held26); SNK_CHECK(26);
             Any held26_2 = py::dyn::run(py::dyn::Op(49), "hash",
-                    {py::box(std::pair<Any, Any>{tmp_4, py::box(Int(1))})});
-                    SNK_KEEP(held26_2); SNK_DROP(tmp_3, tmp_4); SNK_CHECK(26);
+                    {
+                    py::box(std::pair<Any, Any>{py::box(py::init(py::make<W>(), h)),
+                    py::box(Int(1))})});  SNK_KEEP(held26_2); SNK_CHECK(26);
             py::print_in_turn(held26, held26_2);  SNK_DROP(held26, held26_2); SNK_CHECK(26);
         }
     }
@@ -224,17 +211,16 @@ static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 2
 static const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
 // the names of class W for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_W_fields_[] = {
-    {"h", [](Object* o) -> Any { return py::dyn::boxed(static_cast<W*>(o)->h); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
-        static_cast<W*>(o)->h = py::stored<std::variant<double, Int>>(o, x); }, true},
+    {"h", [](Object* o) -> Any { return py::box(static_cast<W*>(o)->h); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<W*>(o)->h = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_W_params0_[] = {{"h", 0, false}};
 static const py::dyn::Method snk_dyn_W_methods_[] = {
     {"__init__", snk_dyn_W_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-        if (py::raised()) return Any(); static_cast<W*>(o)->init_(a0_); return Any(); }},
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<W*>(o)->init_(a0_); return Any(); }},
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<W*>(o)->hash_()); }},
@@ -243,8 +229,7 @@ static const py::dyn::Param snk_dyn_W_init_[] = {{"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,
         snk_dyn_W_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a0_))); },
         "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<W>};

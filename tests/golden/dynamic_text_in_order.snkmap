@@ -18,7 +18,7 @@ f 41 105 7 g
 113 20 print(x in "a red ball", x not in s, x in str(s))
 f 109 120 19 f
 123 5 n = 10 ** 5000
-195 16 g(n); g(1.5)
+194 16 g(n); g(1.5)
 198 21 f("red")
 199 22 f("")
 200 23 try: f(3)

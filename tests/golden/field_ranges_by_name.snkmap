@@ -183,41 +183,41 @@ g 554
 1197 129 _nil = []
 1202 0 
 file field_ranges_by_name.cppm field_ranges_by_name.py
-53 6 class Box:
-71 19 class Other:
+27 6 class Box:
+45 19 class Other:
 file field_ranges_by_name.impl.cpp field_ranges_by_name.py
-28 7 def __init__(self):
-30 8 self.plain: int = 1
-31 9 self.named: int = 1
-32 10 self.given: int = 1
-36 12 def turn(self):
-38 13 self.plain = (self.plain * 31 + 7) & 65535
-39 14 self.named = (self.named * 31 + 7) & 65535
-41 15 self.given = (self.given * 31 + 7) & 65535
-43 16 return self.plain + self.named + self.given
-48 20 def __init__(self):
-52 21 self.given = "text"
-f 49 53 20 __init__
-56 24 def give(o, v):
-60 25 o.given = v
-f 57 74 24 give
-77 3 import copy
-95 28 boxes = [Box(), Other(), Box()]
-99 29 for o in boxes:
-105 30 give(o, 2**70)
-118 31 boxes[0].named = 2**80
-131 32 for o in boxes:
-140 33 if isinstance(o, Box):
-143 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
-169 36 print(o.given)
-180 37 c: Box = copy.copy(boxes[0])
-185 38 c.plain = 12
-187 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
-f 78 203 1 <module>
-207 3 import copy
-g 265
-266 3 import copy
-g 268
-269 3 import copy
-g 284
-285 3 import copy
+26 7 def __init__(self):
+28 8 self.plain: int = 1
+29 9 self.named: int = 1
+30 10 self.given: int = 1
+34 12 def turn(self):
+36 13 self.plain = (self.plain * 31 + 7) & 65535
+37 14 self.named = (self.named * 31 + 7) & 65535
+39 15 self.given = (self.given * 31 + 7) & 65535
+41 16 return self.plain + self.named + self.given
+45 20 def __init__(self):
+49 21 self.given = "text"
+f 46 50 20 __init__
+53 24 def give(o, v):
+57 25 o.given = v
+f 54 66 24 give
+69 3 import copy
+86 28 boxes = [Box(), Other(), Box()]
+90 29 for o in boxes:
+96 30 give(o, 2**70)
+108 31 boxes[0].named = 2**80
+121 32 for o in boxes:
+130 33 if isinstance(o, Box):
+133 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
+157 36 print(o.given)
+168 37 c: Box = copy.copy(boxes[0])
+173 38 c.plain = 12
+175 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
+f 70 189 1 <module>
+193 3 import copy
+g 251
+252 3 import copy
+g 254
+255 3 import copy
+g 270
+271 3 import copy

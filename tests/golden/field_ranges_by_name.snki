@@ -6,11 +6,11 @@ class Box: heap
   field named: int
   field given: int
   def __init__() -> None: noalloc
-  def turn() -> float | int: may allocate
+  def turn() -> int: may allocate
 class Other: heap
   field given: Any
   def __init__() -> None: may raise RecursionError; noalloc
-def give(o: Box | Other, v: float | int) -> None: may raise TypeError, RecursionError; noalloc; escapes v
+def give(o: Box | Other, v: int) -> None: may raise RecursionError; noalloc; escapes v
 def $init() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface a8070810ee330b9683ba0b25a1fe9515
+cpp-interface 2494b01eb48d8420f7488d2997bdadb5

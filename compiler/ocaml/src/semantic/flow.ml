@@ -1508,6 +1508,8 @@ and eval_ ctx (e : A.expr) : v =
   | A.UnaryOp (_, x) -> (match ev x with
       | Of s when S.for_all (fun a -> number a || a = None_) s -> Of (S.map (function Bool -> Int | a -> a) (S.remove None_ s))
       | v -> leave v; Top)
+  (* (an int to the power of a constant that is not negative is an int) *)
+  | A.BinOp (a, A.Pow, { desc = A.Constant (A.Int _); _ }) when (match ev a with Of s -> not (S.is_empty s) && S.for_all (fun a -> a = Int || a = Bool) s | Top -> false) -> one Int
   | A.BinOp (a, op, b) -> let l = ev a in let r = ev b in binop op l r
   (* (the class of a value, compared or named: no object of it is made) *)
   | A.Compare (a, ops, bs) -> compare_ ops (List.map (fun x -> match type_of ctx x with Some y -> ignore (ev y); one Range | None -> ev x) (a :: bs))

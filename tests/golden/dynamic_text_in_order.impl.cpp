@@ -124,8 +124,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_text_in_order::n = py::stored_global<std::variant<double, Int>>(
-            std::variant<double, Int>{std::in_place_index<1>,
+    dynamic_text_in_order::n = py::stored_global<Int>(
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -191,8 +190,9 @@ void snk_h_top()
             181248917u, 457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u,
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
-            817282u}}; return py::bigint::constant_int(k); }())});  SNK_ROOTS((str) tmp_1);
-    dynamic_text_in_order::g(dynamic_text_in_order::n);  SNK_CHECK_GC(16);
+            817282u}}; return py::bigint::constant_int(k); }()));  SNK_ROOTS((str) tmp_1);
+    dynamic_text_in_order::g(std::variant<double, Int>{std::in_place_index<1>,
+            dynamic_text_in_order::n});  SNK_CHECK_GC(16);
     dynamic_text_in_order::g(std::variant<double, Int>{std::in_place_index<0>, 1.5});
             SNK_CHECK(16);
     dynamic_text_in_order::f(py::box(str("red")), "a red ball");  SNK_CHECK_GC(21);

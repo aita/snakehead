@@ -2526,7 +2526,7 @@ inline Any absolute(Any a)
 }
 }  // namespace snakehead::dyn
 
-namespace snakehead {
+SNAKEHEAD_EXPORT namespace snakehead {
 // -- an int or a float ------------------------------------------------------------------------
 //
 // The value of a name that dynamic code gives ints and floats and nothing else: the union int | float
@@ -2707,7 +2707,7 @@ SNK_NUM_COMPARE(ge, Ge, >=)
 }  // namespace num
 }  // namespace snakehead
 
-namespace snakehead::dyn {
+SNAKEHEAD_EXPORT namespace snakehead::dyn {
 // isinstance(a, tuple): a tuple, or an object of a class that is one (a NamedTuple)
 bool is_tuple_other(const Any& a);
 inline bool is_tuple_value(Any a)

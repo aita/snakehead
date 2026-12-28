@@ -1,36 +1,35 @@
 snakehead-sourcemap 1
 file dynamic_hash_of_large.cppm dynamic_hash_of_large.py
-28 3 class U:
-50 15 class W:
+27 3 class U:
+49 15 class W:
 file dynamic_hash_of_large.impl.cpp dynamic_hash_of_large.py
-26 4 def __init__(self, a, b):
-28 5 self.a = a
-29 6 self.b = b
-33 8 def __hash__(self):
-39 9 return hash((self.a, self.b))
-f 34 44 8 __hash__
-47 11 def __eq__(self, o):
-56 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
-f 48 70 11 __eq__
-73 16 def __init__(self, h):
-75 17 self.h = h
-79 19 def __hash__(self):
-84 20 return self.h
-f 80 87 19 __hash__
-90 23 def main():
-97 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
-105 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
-124 26 print(hash(W(h)), hash((W(h), 1)))
-f 91 140 23 main
-143 29 main()
-f 144 148 1 <module>
-g 206
-207 29 main()
-g 210
-211 29 main()
-g 213
-214 29 main()
-g 235
-236 29 main()
-g 239
-240 29 main()
+25 4 def __init__(self, a, b):
+27 5 self.a = a
+28 6 self.b = b
+32 8 def __hash__(self):
+38 9 return hash((self.a, self.b))
+f 33 43 8 __hash__
+46 11 def __eq__(self, o):
+55 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
+f 47 69 11 __eq__
+72 16 def __init__(self, h):
+74 17 self.h = h
+78 19 def __hash__(self):
+80 20 return self.h
+84 23 def main():
+91 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
+99 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
+118 26 print(hash(W(h)), hash((W(h), 1)))
+f 85 127 23 main
+130 29 main()
+f 131 135 1 <module>
+g 193
+194 29 main()
+g 197
+198 29 main()
+g 200
+201 29 main()
+g 221
+222 29 main()
+g 225
+226 29 main()

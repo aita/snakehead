@@ -51,7 +51,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dynamic_text_in_order {
 
-inline std::variant<double, Int> n{};
+inline Int n{};
 
 // L6: def boom():
 void boom();

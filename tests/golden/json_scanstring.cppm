@@ -7,10 +7,7 @@
 // json.decoder.scanstring and raw_decode from every place, those past the text's ends too.
 module;
 
-#include <string>
-#include <type_traits>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module json_scanstring;
@@ -22,36 +19,12 @@ namespace snk::json_scanstring {
 namespace py = snakehead;
 using py::Int, py::str;
 
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
-
 }  // namespace snk::json_scanstring
 
 export namespace snk::json_scanstring {
 
 // L8: def at(s, n):
-void at(str s, std::variant<double, Int> n);
+void at(str s, Int n);
 
 // L16: def main():
 void main();
