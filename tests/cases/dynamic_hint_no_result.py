@@ -1,12 +1,18 @@
 # snakehead: dynamic
 """`-> T` of a function that never gives a value: CPython reads no hint, and the call gives None."""
-import argparse
 
 
-def parsed(args) -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="p")
-    parser.add_argument("--n", type=int, default=1)
-    print(parser.parse_args(args).n)
+class Parser:
+    def __init__(self, prefix):
+        self.prefix = prefix
+
+    def parse(self, args):
+        return [a for a in args if a.startswith(self.prefix)]
+
+
+def parsed(args) -> Parser:
+    parser = Parser("--")
+    print(parser.parse(args))
 
 
 class Counter:

@@ -8,8 +8,6 @@
 // `-> T` of a function that never gives a value: CPython reads no hint, and the call gives None.
 module;
 
-#include <cstddef>
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_hint_no_result;
@@ -19,52 +17,51 @@ import snakehead;
 namespace snk::dynamic_hint_no_result {
 
 namespace py = snakehead;
-using py::Any, py::Object;
-
-// reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "count\000bump\000";
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_hint_no_result
 
 export namespace snk::dynamic_hint_no_result {
 
-// L12: class Counter:
-struct Counter : Object {
+// L5: class Parser:
+struct Parser : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any count{};
+    str prefix{};
     Any dyn_attrs_{};
 
-    // L13: def __init__(self):
-    SNK_SMALL void init_();
+    // L6: def __init__(self, prefix):
+    SNK_SMALL void init_(str prefix);
 
-    // L16: def bump(self, by) -> int:
-    SNK_SMALL void bump(Any by);
+    // L9: def parse(self, args):
+    list<str> parse(list<str> args);
+
+    // L5: class Parser:
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
-// Counter's member table (step 1)
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof"
-#endif
-inline constexpr py::FieldType Counter_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
-inline constexpr py::Member Counter_members_[] =
-        {{0, py::MemberKind::Field, 1038, &Counter_types_[0],
-        static_cast<std::uint32_t>(offsetof(Counter, count) - py::object_offset_of<Counter>), 0, 0,
-        0, 0, nullptr}, {6, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t Counter_by_name_[] = {1, 0};
-inline constexpr py::MemberRef Counter_vars_[] = {{0, 0}};
-inline constexpr py::TypeTable Counter_table_{reflect_pool_, Counter_members_, Counter_by_name_, 2,
-        nullptr, nullptr, nullptr, 0, Counter_vars_, 1, 1};
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
+
+// L18: class Counter:
+struct Counter : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int count{};
+    Any dyn_attrs_{};
+
+    // L19: def __init__(self):
+    SNK_SMALL void init_();
+
+    // L22: def bump(self, by) -> int:
+    SNK_SMALL void bump(Int by);
+
+    void trace_fields(py::Tracer& t) const;
+};
 
 inline Counter* c{};
 
-// L6: def parsed(args) -> argparse.ArgumentParser:
-void parsed(Any args);
+// L13: def parsed(args) -> Parser:
+SNK_SMALL void parsed(list<str> args);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -79,7 +76,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import argparse def parsed(args) -> argparse.ArgumentParser:
+// L27: print(parsed(["--n", "3"]), parsed([])) c = Counter() print(c.bump(2), c.bump(0), c.count)
 void snk_h_start();
 
 }  // namespace snk::dynamic_hint_no_result

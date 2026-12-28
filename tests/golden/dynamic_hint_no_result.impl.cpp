@@ -8,69 +8,90 @@
 // `-> T` of a function that never gives a value: CPython reads no hint, and the call gives None.
 module;
 
-#include <cstddef>
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_hint_no_result;
 
 import snakehead;
-import argparse;
 
 namespace snk::dynamic_hint_no_result {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_hint_no_result.py";
 
-// L13: def __init__(self):
-SNK_SMALL void Counter::init_()
+// L6: def __init__(self, prefix):
+SNK_SMALL void Parser::init_(str prefix)
 {
-    SNK_DEF("__init__", 13, void);
-
-    this->count = py::stored<Any>(this, py::box(Int(0)));
+    this->prefix = py::stored<str>(this, prefix);
 }
 
-// L16: def bump(self, by) -> int:
-SNK_SMALL void Counter::bump(Any by)
+// L9: def parse(self, args):
+list<str> Parser::parse(list<str> args)
 {
-    SNK_DEF("bump", 16, void);  SNK_ROOTS(this, by, (Any) aug_item18_12);
+    SNK_DEF("parse", 9, list<str>);
 
-    // L17: if by:
-    //          self.count += by
-    bool tmp_1 = py::dyn::truth(by);  SNK_CHECK_GC(17);
-    if (tmp_1) {
-        Any aug_item18_12 = this->count;  SNK_KEEP(aug_item18_12);
-        aug_item18_12 = py::dyn::iadd(aug_item18_12, by);  SNK_KEEP(aug_item18_12); SNK_CHECK(18);
-        this->count = py::stored<Any>(this, aug_item18_12);
+    list<str> comp;  SNK_ROOTS(this, args, comp, (str) a);
+    for (str a : args) {  SNK_KEEP(a); SNK_GC_POLL(10);
+        if (a.startswith(this->prefix)) {
+            comp.append(a);
+        }
+    }
+    return comp;
+}
+
+// L5: class Parser:
+str Parser::repr_()
+{
+    SNK_DEF("__repr__", 5, str);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    // L5: class Parser:
+    //         def __init__(self, prefix):
+    //             self.prefix = prefix
+    //
+    //         def parse(self, args):
+    //             return [a for a in args if a.startswith(self.prefix)]
+
+    Any snk_u =
+            py::box(py::format("<", py::type_attr_module(py::type_of(this)), ".",
+            py::type_attr_name(py::type_of(this)), " object at "));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_1 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hex", {tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(5);
+    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(5);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(">")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(5);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(5);
+    return tmp_5;
+}
+
+// L19: def __init__(self):
+SNK_SMALL void Counter::init_()
+{
+    this->count = 0;
+}
+
+// L22: def bump(self, by) -> int:
+SNK_SMALL void Counter::bump(Int by)
+{
+    if (by != 0) {
+        this->count += by;
     }
 }
 
-// L6: def parsed(args) -> argparse.ArgumentParser:
-void parsed(Any args)
+// L13: def parsed(args) -> Parser:
+SNK_SMALL void parsed(list<str> args)
 {
-    SNK_DEF("parsed", 6, void);
+    SNK_DEF("parsed", 13, void);  SNK_ROOTS(args, (py::stack<Parser>) parser_obj, (Parser*) parser);
 
-    static constinit const py::dyn::Site site_n_1{"n"};
-            SNK_ROOTS(args, (::snk::argparse::ArgumentParser*) parser, (tuple_of<Any>) _dyn_args,
-                    (Any) tmp_1, (dict<str, Any>) _dyn_kwargs, (Any) parse_args_1);
-    ::snk::argparse::ArgumentParser* parser =
-            py::init_rooted(py::make<::snk::argparse::ArgumentParser>(), py::box(str("p")), Any(),
-            Any(), Any(), py::dyn::omitted_value(), py::dyn::omitted_value(), py::box(str("-")),
-            Any(), Any(), py::box(str("error")), py::box(true), py::box(true), py::box(true),
-            py::box(false), py::box(true));  SNK_KEEP(parser); SNK_CHECK_GC(7);
-    // L8: parser.add_argument("--n", type=int, default=1)
-    tuple_of<Any> _dyn_args = tuple_of<Any>{py::box(str("--n"))};  SNK_KEEP(_dyn_args); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    dict<str, Any> _dyn_kwargs = dict<str, Any>{{"type", tmp_1}, {"default", py::box(Int(1))}};
-            SNK_KEEP(_dyn_kwargs); SNK_DROP(tmp_1); SNK_GC();
-    parser->add_argument(_dyn_args, _dyn_kwargs);  SNK_DROP(_dyn_args, _dyn_kwargs); SNK_CHECK(8);
-    // L9: print(parser.parse_args(args).n)
-    Any parse_args_1 = parser->parse_args(args, Any());  SNK_KEEP(parse_args_1); SNK_CHECK_GC(9);
-    Any tmp_2 = py::dyn::getattr(site_n_1, parse_args_1);  SNK_DROP(parse_args_1); SNK_CHECK(9);
-    py::print(tmp_2);  SNK_CHECK_GC(9);
+    py::stack<Parser> parser_obj;  SNK_KEEP(parser_obj);
+    Parser* parser = py::init(parser_obj.make(), "--");  SNK_KEEP(parser); SNK_GC();
+    // L15: print(parser.parse(args))
+    list<str> parse_1 = parser->parse(args);  SNK_DROP(args, parser); SNK_CHECK(15);
+    py::print(parse_1);  SNK_CHECK_GC(15);
 }
 
 // dynamic_hint_no_result.py's top, which the initialisation runs.
@@ -78,33 +99,29 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) shorter_value, (Any) shorter_value_2, (Any) shorter_value_3,
-            (Any) shorter_value_4, (Any) held23);
+            (Any) shorter_value_4, (Int) held29);
 
-    ::snk::argparse::snk_h_init();  SNK_CHECK_GC(3);
+    // L27: print(parsed(["--n", "3"]), parsed([]))
 
-    // L21: print(parsed(["--n", "3"]), parsed([]))
-    dynamic_hint_no_result::parsed(py::box(list<Any>{py::box(str("--n")), py::box(str("3"))}));
-            SNK_CHECK_GC(21);
+    dynamic_hint_no_result::parsed(list<str>{"--n", "3"});  SNK_CHECK_GC(27);
 
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
 
-    dynamic_hint_no_result::parsed(py::box(list<Any>()));  SNK_CHECK_GC(21);
+    dynamic_hint_no_result::parsed(list<str>());  SNK_CHECK_GC(27);
 
     Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2); SNK_GC();
 
     py::print_in_turn(shorter_value, shorter_value_2);
-            SNK_DROP(shorter_value_2, shorter_value); SNK_CHECK_GC(21);
-    // L22: c = Counter()
-    Counter* counter_1 = py::init(py::make<Counter>());  SNK_CHECK(22);
-    dynamic_hint_no_result::c = py::stored_global<Counter*>(counter_1);  SNK_CHECK(22);
-    // L23: print(c.bump(2), c.bump(0), c.count)
-    dynamic_hint_no_result::c->bump(py::box(Int(2)));  SNK_CHECK_GC(23);
+            SNK_DROP(shorter_value_2, shorter_value); SNK_CHECK_GC(27);
+    dynamic_hint_no_result::c = py::stored_global<Counter*>(py::init(py::make<Counter>()));
+    // L29: print(c.bump(2), c.bump(0), c.count)
+    dynamic_hint_no_result::c->bump(2);
     Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3); SNK_GC();
-    dynamic_hint_no_result::c->bump(py::box(Int(0)));  SNK_CHECK_GC(23);
+    dynamic_hint_no_result::c->bump(0);
     Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4); SNK_GC();
-    Any held23 = dynamic_hint_no_result::c->count;  SNK_KEEP(held23);
-    py::print_in_turn(shorter_value_3, shorter_value_4, held23);
-            SNK_DROP(held23, shorter_value_4, shorter_value_3); SNK_CHECK_GC(23);
+    Int held29 = dynamic_hint_no_result::c->count;  SNK_KEEP(held29);
+    py::print_in_turn(shorter_value_3, shorter_value_4, held29);
+            SNK_DROP(shorter_value_4, shorter_value_3); SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (dynamic_hint_no_result.py's top): it runs once, at the first import
@@ -127,15 +144,23 @@ void snk_h_init()
     }
 }
 
-// L3: import argparse def parsed(args) -> argparse.ArgumentParser:
+// L27: print(parsed(["--n", "3"]), parsed([])) c = Counter() print(c.bump(2), c.bump(0), c.count)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_hint_no_result::snk_h_init();  SNK_CHECK(3);
+    dynamic_hint_no_result::snk_h_init();  SNK_CHECK(27);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
+
+void Parser::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->prefix);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(Parser, "Parser", "__main__");
 
 void Counter::trace_fields(py::Tracer& t) const
 {
@@ -143,15 +168,43 @@ void Counter::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Counter::gc_type{sizeof(Counter), &py::trace_object<Counter>, nullptr, false, 0,
-        &Counter::descriptor};
-const py::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-        py::type_id("__main__", "Counter"), py::Kind::Class,
-        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
-        py::object_offset_of<Counter>, 0, nullptr, &Counter_table_};
+SNK_CLASS_TABLES(Counter, "Counter", "__main__");
+// the names of class Parser for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Parser_fields_[] = {
+    {"prefix", [](Object* o) -> Any { return py::box(static_cast<Parser*>(o)->prefix); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Parser*>(o)->prefix = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Parser_params0_[] = {{"prefix", 0, false}};
+static const py::dyn::Param snk_dyn_Parser_params1_[] = {{"args", 0, false}};
+static const py::dyn::Method snk_dyn_Parser_methods_[] = {
+    {"__init__", snk_dyn_Parser_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Parser*>(o)->init_(a0_); return Any(); }},
+    {"parse", snk_dyn_Parser_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_list_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<Parser*>(o)->parse(a0_), "list[str]"); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Parser*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_Parser_init_[] = {{"prefix", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Parser_{&Parser::descriptor, snk_dyn_Parser_fields_, 1,
+        snk_dyn_Parser_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Parser*>(o)->dyn_attrs_; },
+        snk_dyn_Parser_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Parser>(), a0_))); },
+        "Parser.__init__", 0, nullptr, 0, &py::dyn::clone_object<Parser>};
+static const bool snk_dyn_Parser_registered_ = py::dyn::register_class(&snk_dyn_Parser_);
 // the names of class Counter for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Counter_fields_[] = {
-    py::dyn::any_field("count", [](Object* o) -> Any* { return &static_cast<Counter*>(o)->count; }),
+    {"count", [](Object* o) -> Any { return py::box(static_cast<Counter*>(o)->count); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Counter*>(o)->count = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Counter_params1_[] = {{"by", 0, false}};
 static const py::dyn::Method snk_dyn_Counter_methods_[] = {
@@ -159,8 +212,9 @@ static const py::dyn::Method snk_dyn_Counter_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Counter*>(o)->init_();
         return Any(); }},
     {"bump", snk_dyn_Counter_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Counter*>(o)->bump(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Counter*>(o)->bump(a0_); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, snk_dyn_Counter_fields_, 1,
         snk_dyn_Counter_methods_, 2, nullptr, 0,

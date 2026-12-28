@@ -1,4 +1,0 @@
-snakehead-interface 1
-module xml.etree (../../stdlib/xml/etree/__init__.py)
-imports 
-cpp-interface fc3fc09b9eca61ba1d7e5bfa1c1f207a
