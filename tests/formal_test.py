@@ -139,6 +139,8 @@ def compared(was: str, now: str) -> tuple[str, str]:
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
 INTERP_GAPS = {
+    "tests/cases/module_var_never_assigned.py": "the NameError of a module variable that the top left unassigned has no text",
+    "tests/cases/walrus_global_read.py": "the NameError of a module variable that the top left unassigned has no text",
     "tests/cases/codec_name_surrogate.py": "a codec's name that holds a surrogate is a LookupError",
     "tests/cases/keyerror_enum_key.py": "a frozenset's repr inside a KeyError is a set's",
     "tests/cases/module_var_augmented_unassigned.py": "the NameError of `s += x` with s unassigned has no text",
@@ -253,6 +255,9 @@ UNTYPED = {
     ("tests/cases/tuple_wider_items.py", "$init"): "tuples of narrower items than the type they go to",
     **{("tests/expect/dynamic/vars_set_later.py", f"put[{t}]"): "xs, a list of objects of several classes" for t in ("int", "str")},
     ("tests/corpus/std_names_by_text.py", "store"): "o, a parameter given objects of several classes",
+    **{("tests/cases/dynamic_index_methods.py", n): "an index's parameters, which what is indexed gives" for n in ('Asked.__getitem__', 'Hidden.__setitem__', 'Seen.__getitem__', 'Seen.__setitem__', 'Unpacked.__getitem__', 'anything[int]', 'anything[str]')},
+    ("tests/cases/dynamic_override_stars.py", "A.label"): "end, which no call of A's own gives",
+    ("tests/cases/generic_none_is_none.py", "in_closure[C | None]"): "a parameter given None or an object",
 }
 
 
@@ -265,7 +270,7 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
+DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
@@ -954,6 +959,8 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("if_covers_every_value.py", "optional"), ("if_covers_every_value.py", "objs"), ("exception_own_attributes.py", "main"),
             # (instances of a function without hints, each called with an object or with None)
             ("union_containers_equal.py", "partial[B]"), ("union_containers_equal.py", "differ[A]"), ("union_containers_equal.py", "differ[B]"),
+            # a list of an object, of a str and of others; a method that gives None on a path that only the split of an index takes
+            ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"),
             # an empty list whose elements only the flow of types finds
             ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
 

@@ -1,9 +1,9 @@
-# indexes: 4042 of 4764; 3640 of 4376; 1750 of 1918
-# divisors: 242 of 243; 172 of 173; 108 of 108
-# shift counts: 591 of 593; 384 of 384; 124 of 138
+# indexes: 4067 of 4781; 3665 of 4393; 1773 of 1942
+# divisors: 249 of 250; 173 of 174; 109 of 109
+# shift counts: 592 of 594; 385 of 385; 124 of 138
 # pop()s: 152 of 185; 150 of 182; 83 of 88
-# bounds: 34965 of 36760; none claimed; none claimed
-# programs with threads, not checked: 109 of 1694; 109 of 1681; 95 of 1534
+# bounds: 35085 of 36880; none claimed; none claimed
+# programs with threads, not checked: 110 of 1741; 110 of 1728; 96 of 1579
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -38,10 +38,12 @@ tests/cases/aug_narrowed_container.py:
 tests/cases/aug_reflected.py:
 tests/cases/aug_stores_back.py:
 tests/cases/aug_target_first.py:
+tests/cases/bare_local_outside.py:
 tests/cases/big_displays.py:
 tests/cases/big_int_owners.py:
 tests/cases/bigint_exception_args.py:
 tests/cases/bigint_ranges_of_values.py:
+tests/cases/binascii_groups.py:
 tests/cases/bool_arithmetic.py:
   main: bound 4 to 4 (x3)
 tests/cases/bool_values.py:
@@ -106,6 +108,7 @@ tests/cases/closure_shared_targets.py:
 tests/cases/closure_varargs.py:
 tests/cases/closures.py:
 tests/cases/closures_assign_set_fields.py:
+tests/cases/codec_name_surrogate.py:
 tests/cases/comp_nested.py:
   main: bound 0 to 0 (x18)
   main: bound 1 to 1
@@ -218,6 +221,7 @@ tests/cases/dict_key_hashes.py:
 tests/cases/dict_key_own_hash.py:
 tests/cases/dict_keys_taken.py:
 tests/cases/dict_methods.py:
+tests/cases/dict_of_none.py:
 tests/cases/dict_pop_none.py:
 tests/cases/dict_pop_none_calls.py:
 tests/cases/dict_popitem_in_eq.py:
@@ -286,15 +290,21 @@ tests/cases/dyn_zlib_bytearray.py:
 tests/cases/dynamic_abstract_family.py:
 tests/cases/dynamic_and_or_mixed.py:
 tests/cases/dynamic_any_at_one_place.py:
+tests/cases/dynamic_any_of_nested.py:
 tests/cases/dynamic_array.py:
 tests/cases/dynamic_array_ops.py:
+tests/cases/dynamic_array_types.py:
 tests/cases/dynamic_assert_message.py:
 tests/cases/dynamic_bare_hints.py:
 tests/cases/dynamic_bare_hints_inferred.py:
+tests/cases/dynamic_bare_local.py:
 tests/cases/dynamic_bool_in_union.py:
 tests/cases/dynamic_bytes.py:
 tests/cases/dynamic_bytes_basics.py:
 tests/cases/dynamic_bytes_errors.py:
+tests/cases/dynamic_bytes_like.py:
+  _blake2: bound 0 to
+  _blake2: bound 0 to 4294967295
 tests/cases/dynamic_bytes_objects.py:
 tests/cases/dynamic_cached_property.py:
 tests/cases/dynamic_call_errors.py:
@@ -327,6 +337,7 @@ tests/cases/dynamic_class_named_as_std.py:
   _match: bound -281474976710655 to 281474976710656
   _match: bound -281474976710656 to 281474976710655
 tests/cases/dynamic_class_scope.py:
+tests/cases/dynamic_codec_name_surrogate.py:
 tests/cases/dynamic_compare_types.py:
 tests/cases/dynamic_computed_names.py:
 tests/cases/dynamic_constant_branches.py:
@@ -379,6 +390,7 @@ tests/cases/dynamic_dict_probes.py:
 tests/cases/dynamic_early_calls.py:
 tests/cases/dynamic_early_reads.py:
 tests/cases/dynamic_ellipsis_body.py:
+tests/cases/dynamic_enum_call.py:
 tests/cases/dynamic_enum_reflected.py:
 tests/cases/dynamic_eq_declined.py:
 tests/cases/dynamic_eq_no_method.py:
@@ -440,6 +452,7 @@ tests/cases/dynamic_flow_proofs.py:
 tests/cases/dynamic_flow_wider.py:
   buffers: pop()
 tests/cases/dynamic_free_unbound.py:
+tests/cases/dynamic_from_number.py:
 tests/cases/dynamic_function_attributes.py:
 tests/cases/dynamic_generator_as_iterator.py:
 tests/cases/dynamic_generator_attributes.py:
@@ -482,6 +495,8 @@ tests/cases/dynamic_groupindex.py:
   _parse_repeat: index (x2)
   _parse_sub: index
   _simple: index
+tests/cases/dynamic_growing_result.py:
+tests/cases/dynamic_hasattr_every.py:
 tests/cases/dynamic_hasattr_iterators.py:
 tests/cases/dynamic_hash_of_large.py:
 tests/cases/dynamic_hash_secret.py:
@@ -489,8 +504,17 @@ tests/cases/dynamic_heapq_no_list.py:
 tests/cases/dynamic_hint_fits.py:
 tests/cases/dynamic_hint_guarded.py:
 tests/cases/dynamic_hints_dropped.py:
+tests/cases/dynamic_ids.py:
 tests/cases/dynamic_import_dataclasses.py:
 tests/cases/dynamic_in_tuple_of_values.py:
+tests/cases/dynamic_index_apart.py:
+tests/cases/dynamic_index_apart_names.py:
+tests/cases/dynamic_index_apart_places.py:
+tests/cases/dynamic_index_apart_scopes.py:
+tests/cases/dynamic_index_apart_typed.py:
+tests/cases/dynamic_index_fast_paths.py:
+tests/cases/dynamic_index_methods.py:
+tests/cases/dynamic_index_texts.py:
 tests/cases/dynamic_init_again.py:
 tests/cases/dynamic_inplace.py:
 tests/cases/dynamic_int_base.py:
@@ -511,6 +535,7 @@ tests/cases/dynamic_list_from_itself.py:
 tests/cases/dynamic_list_items_stored.py:
 tests/cases/dynamic_list_of_tuples.py:
 tests/cases/dynamic_lists_by_reference.py:
+tests/cases/dynamic_lists_common_base.py:
 tests/cases/dynamic_local_classes.py:
 tests/cases/dynamic_log_enums.py:
 tests/cases/dynamic_loops_within_bounds.py:
@@ -523,6 +548,7 @@ tests/cases/dynamic_math_prod.py:
   perm: bound 0 to
   perm: bound 1 to (x2)
 tests/cases/dynamic_method_keys.py:
+tests/cases/dynamic_method_names.py:
 tests/cases/dynamic_methods_give_family.py:
 tests/cases/dynamic_mul_errors.py:
 tests/cases/dynamic_named_arguments.py:
@@ -530,6 +556,7 @@ tests/cases/dynamic_named_only.py:
 tests/cases/dynamic_namedtuple.py:
 tests/cases/dynamic_namedtuple_class.py:
 tests/cases/dynamic_namedtuple_eq.py:
+tests/cases/dynamic_namedtuple_hash.py:
 tests/cases/dynamic_namedtuple_values.py:
 tests/cases/dynamic_names_computed.py:
 tests/cases/dynamic_nested_class_names.py:
@@ -547,6 +574,7 @@ tests/cases/dynamic_object_text.py:
 tests/cases/dynamic_operator_defaults.py:
 tests/cases/dynamic_operator_order.py:
 tests/cases/dynamic_override_defaults.py:
+tests/cases/dynamic_override_stars.py:
 tests/cases/dynamic_own_built_ins.py:
 tests/cases/dynamic_packed_arguments.py:
 tests/cases/dynamic_path_open.py:
@@ -663,6 +691,7 @@ tests/cases/dynamic_random_sample_given.py:
   Random._init_by_array: bound 624 to 281474976710656
   Random._sample_indices: index
 tests/cases/dynamic_range_index.py:
+tests/cases/dynamic_range_steps.py:
 tests/cases/dynamic_re_any_patterns.py:
   Match._expand: index
   Pattern._state: pop()
@@ -764,6 +793,7 @@ tests/cases/dynamic_repr_cycles.py:
 tests/cases/dynamic_repr_holds_itself.py:
 tests/cases/dynamic_return_print.py:
 tests/cases/dynamic_same_tuple.py:
+tests/cases/dynamic_self_by_name.py:
 tests/cases/dynamic_set_changed_by_eq.py:
 tests/cases/dynamic_set_looked_for.py:
 tests/cases/dynamic_set_small_table.py:
@@ -786,10 +816,13 @@ tests/cases/dynamic_struct_scopes.py:
 tests/cases/dynamic_struct_unset.py:
 tests/cases/dynamic_tee_again.py:
 tests/cases/dynamic_text_in_order.py:
+tests/cases/dynamic_throw_value.py:
 tests/cases/dynamic_top_lambdas.py:
 tests/cases/dynamic_tuple_boxes.py:
 tests/cases/dynamic_tuple_identity.py:
 tests/cases/dynamic_type_parameter_names.py:
+tests/cases/dynamic_type_questions.py:
+tests/cases/dynamic_type_union.py:
 tests/cases/dynamic_type_values.py:
 tests/cases/dynamic_typed_list_changes.py:
 tests/cases/dynamic_typed_list_places.py:
@@ -797,14 +830,17 @@ tests/cases/dynamic_typed_list_places.py:
 tests/cases/dynamic_typed_list_raises.py:
 tests/cases/dynamic_typed_list_reads.py:
 tests/cases/dynamic_typed_place_keeps.py:
+tests/cases/dynamic_typed_values.py:
 tests/cases/dynamic_types_kept.py:
 tests/cases/dynamic_unassigned_globals.py:
 tests/cases/dynamic_unbound_instances.py:
 tests/cases/dynamic_unhashable_below.py:
 tests/cases/dynamic_union_alias.py:
+tests/cases/dynamic_unpack_texts.py:
 tests/cases/dynamic_vars_order.py:
 tests/cases/dynamic_when_run.py:
 tests/cases/dynamic_when_run_mixed.py:
+tests/cases/dynamic_wraps_names_read.py:
 tests/cases/dynamic_yield_from.py:
 tests/cases/dynamic_yield_from_mixed.py:
 tests/cases/dynamic_zip_strict.py:
@@ -980,6 +1016,7 @@ tests/cases/generator_generic.py:
 tests/cases/generator_generic_close_raises.py:
 tests/cases/generator_handling.py:
 tests/cases/generator_in_method.py:
+tests/cases/generator_iterable.py:
 tests/cases/generator_kept_by.py:
 tests/cases/generator_kept_elsewhere.py:
 tests/cases/generator_kinds.py:
@@ -1024,6 +1061,8 @@ tests/cases/generic_generator_methods.py:
   Box.swap: index (x2)
 tests/cases/generic_hashed.py:
 tests/cases/generic_key_raises.py:
+tests/cases/generic_none_is_none.py:
+  main: index
 tests/cases/generic_none_union_nested.py:
 tests/cases/generic_optional.py:
   Map.put: index
@@ -1332,6 +1371,7 @@ tests/cases/jobs_many.py:
 tests/cases/jobs_ordered.py:
 tests/cases/jobs_result_kept.py:
 tests/cases/jobs_snakehead_futures.py:
+tests/cases/json_plain_runs.py:
 tests/cases/json_scanstring.py:
 tests/cases/jump_cancelled.py:
 tests/cases/key_collects.py:
@@ -1507,6 +1547,10 @@ tests/cases/module_forms.py:
   deque._fill_left: index
   deque._fill_right: index
 tests/cases/module_var_augmented_unassigned.py:
+tests/cases/module_var_declared.py:
+tests/cases/module_var_narrowed.py:
+tests/cases/module_var_narrowed_steps.py:
+tests/cases/module_var_never_assigned.py:
 tests/cases/module_var_paths.py:
 tests/cases/module_var_t.py:
 tests/cases/name_spellings.py:
@@ -1548,6 +1592,7 @@ tests/cases/none_again_attribute.py:
 tests/cases/none_in_displays.py:
 tests/cases/none_lists_hinted.py:
 tests/cases/none_only_variable.py:
+tests/cases/none_values.py:
 tests/cases/none_values_in_line.py:
 tests/cases/none_yielded.py:
 tests/cases/nonlocal_narrowed.py:
@@ -1651,6 +1696,7 @@ tests/cases/overload_shadowed.py:
 tests/cases/overloads.py:
 tests/cases/override_default_dropped.py:
 tests/cases/override_defaults.py:
+tests/cases/override_more_forms.py:
 tests/cases/override_wider.py:
 tests/cases/parsing.py:
 tests/cases/percent_order.py:
@@ -1856,9 +1902,6 @@ tests/cases/std_base64.py:
   _85decode: bound 5 to 562949953421315
   _b32decode: index
   _b32encode: bound 0 to (x7)
-  b2a_base64: bound 0 to 281474976710654
-  b2a_base64: bound 1 to 281474976710655
-  b2a_base64: index (x3)
 tests/cases/std_base64_ascii85.py:
   --int 64 Random._init_by_array: index
   Random._init_by_array: bound 624 to 281474976710656
@@ -1871,13 +1914,7 @@ tests/cases/std_base64_ascii85.py:
   a85encode: bound 0 to (x3)
   a85encode: bound 0 to 562949953421312 (x2)
   a85encode: bound 1 to
-  b2a_base64: bound 0 to 281474976710654
-  b2a_base64: bound 1 to 281474976710655
-  b2a_base64: index (x3)
 tests/cases/std_binascii.py:
-  b2a_base64: bound 0 to 281474976710654
-  b2a_base64: bound 1 to 281474976710655
-  b2a_base64: index (x3)
   crc32: bound 0 to 4294967295 (x2)
 tests/cases/std_bisect.py:
 tests/cases/std_bz2.py:
@@ -2428,13 +2465,13 @@ tests/cases/std_struct_dynamic.py:
   t11: bound 0 to 281474976710655
   t12: bound 0 to 281474976710655
   t13: bound 0 to 281474976710655
-  t14: bound 0 to 281474976710655 (x5)
+  t14: bound 0 to 281474976710655 (x6)
   t14: bound 1 to 281474976710656
   t14: bound 3 to 281474976710658
   t14: bound 5 to 281474976710660
   t14: bound 7 to 281474976710662
   t15: bound 0 to 281474976710655
-  t16: bound 0 to 281474976710655 (x7)
+  t16: bound 0 to 281474976710655 (x8)
   t16: bound 12 to 281474976710667
   t16: bound 20 to 281474976710675
   t16: bound 28 to 281474976710683
@@ -2444,7 +2481,7 @@ tests/cases/std_struct_dynamic.py:
   t17: bound 0 to 281474976710655
   t18: bound 0 to 281474976710655
   t19: bound 0 to 281474976710655
-  t1: bound 0 to 281474976710655 (x4)
+  t1: bound 0 to 281474976710655 (x5)
   t1: bound 4 to 281474976710659
   t1: bound 7 to 281474976710662
   t1: bound 8 to 281474976710663
@@ -2452,7 +2489,7 @@ tests/cases/std_struct_dynamic.py:
   t21: bound 0 to 281474976710655
   t22: bound 0 to 281474976710655
   t23: bound 0 to 281474976710655
-  t2: bound 0 to 281474976710655 (x3)
+  t2: bound 0 to 281474976710655 (x4)
   t2: bound 12 to 281474976710667
   t2: bound 4 to 281474976710659
   t3: bound 0 to 281474976710655
@@ -2734,6 +2771,7 @@ tests/cases/struct_memoryview.py:
 tests/cases/struct_pack_into_mmap.py:
   memoryview.index: bound  to -1
   memoryview.index: bound  to 281474976710655
+tests/cases/struct_size_unset.py:
 tests/cases/sum_objects.py:
 tests/cases/super_calls.py:
 tests/cases/super_init_branches.py:
@@ -2795,6 +2833,8 @@ tests/cases/threads_dynamic_fields.py:
 tests/cases/threads_dynamic_list_store.py:
   a program with threads, not checked
 tests/cases/threads_dynamic_places.py:
+  a program with threads, not checked
+tests/cases/threads_dynamic_pop.py:
   a program with threads, not checked
 tests/cases/threads_dynamic_shared.py:
   a program with threads, not checked
@@ -2998,6 +3038,7 @@ tests/cases/types_closable_files.py:
   TextIOWrapper.read: bound 0 to
 tests/cases/typevar_generics.py:
 tests/cases/typing_cast.py:
+tests/cases/typing_checker_rules.py:
 tests/cases/typing_forms.py:
 tests/cases/typing_names.py:
 tests/cases/typing_self.py:
@@ -3066,6 +3107,7 @@ tests/cases/varargs_builtins.py:
 tests/cases/vars_assignment_order.py:
 tests/cases/vars_assignment_order_mixed.py:
 tests/cases/visibility.py:
+tests/cases/walrus_global_read.py:
 tests/cases/while_true_assigns.py:
 tests/cases/with_field.py:
 tests/cases/with_narrowing_kept.py:
