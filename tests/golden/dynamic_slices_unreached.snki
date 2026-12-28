@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dynamic_slices_unreached (dynamic_slices_unreached.py)
+imports _dyn_slice re _dyn_re
+class H: heap
+  field h: list[Any]
+  def __init__(items: Any) -> None: may raise RecursionError; may allocate
+  def __setitem__(name: Any, val: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes self, name
+  def clear(name: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt; may allocate; escapes name
+  def add(_name: str, _dyn__params: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes _name, _dyn__params
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate
+cpp-interface d801446e58a779d86ac91c2fcfb5b34a
