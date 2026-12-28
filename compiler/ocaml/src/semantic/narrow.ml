@@ -679,6 +679,11 @@ let rec local_expr fs (v : var) loc = held_read v (local_read fs v loc)
 and local_read fs (v : var) loc =
   let shared = shares v in
   if shared then Hashtbl.replace shared_vars v.vid ();
+  (* (the module's top may assign it while a generator or a coroutine waits between two steps: a call of its next
+     step changes it for the code after the yield, as a function that rebinds it does: Hir.may_change) *)
+  (match v.vglobal with
+   | Some md when fs.gen_elt <> None && not !in_top && List.mem_assoc v.vid fs.narrowed -> Hashtbl.replace rebound_vars (md, v.vname) ()
+   | _ -> ());
   (* (another thread may write a module variable at any moment; one that this function writes itself was always read so) *)
   let sure = shared && (v.vglobal = None || not !Syntax.Threads.on || Hashtbl.mem fs.vars v.vname) && List.exists (fun (n, _) ->
       match Hashtbl.find_opt unchecked n with Some (k, n) -> k = v.vid && n = !loud | None -> false) fs.narrowed

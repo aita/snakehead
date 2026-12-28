@@ -61,6 +61,11 @@ bool steps::snk_h_step(str& out)
             return false;
         }
         // L59: yield f"limit {limit}"
+        if (!py::holds_member<0>(module_var_narrowed::limit, nullptr, "int", "int|NoneType")) {
+            py::tb_here(&fn_, 59);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
         value_1 = py::format("limit ", *module_var_narrowed::limit);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 59);  SNK_GC();
@@ -80,6 +85,11 @@ bool steps::snk_h_step(str& out)
         if (module_var_narrowed::limit == none) {
             value_3 = "changed";
         } else {
+            if (!py::holds_member<0>(module_var_narrowed::limit, nullptr, "int", "int|NoneType")) {
+                py::tb_here(&fn_, 60);  SNK_GC();
+                state = -1;
+                return py::raised_out(this);
+            }
             value_2 = py::format("still ", *module_var_narrowed::limit + 1);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 60);  SNK_GC();
@@ -144,8 +154,19 @@ SNK_SMALL str short_()
 // L27: def size(n: int) -> int:
 SNK_SMALL Int size(Int n)
 {
-    if (module_var_narrowed::limit != none && n > *module_var_narrowed::limit) {
-        return *module_var_narrowed::limit;
+    SNK_DEF_LEAF("size", 27, Int);
+
+    // L28: if limit is not None and n > limit:
+    //          return limit
+    if (module_var_narrowed::limit != none) {
+        SNK_REQUIRE(py::holds_member<0>(module_var_narrowed::limit, nullptr, "int", "int|NoneType"),
+                28);
+        if (n > *module_var_narrowed::limit) {
+            // L29: return limit
+            SNK_REQUIRE(py::holds_member<0>(module_var_narrowed::limit, nullptr, "int",
+                    "int|NoneType"), 29);
+            return *module_var_narrowed::limit;
+        }
     }
     return n;
 }
@@ -207,10 +228,10 @@ void snk_h_top()
     // L63: print(label(), short(), size(9), kind(), list(steps()))
     str snk_u = module_var_narrowed::label();
     str snk_u_1 = module_var_narrowed::short_();
-    Int snk_u_2 = module_var_narrowed::size(9);
-            SNK_ROOTS(snk_u, snk_u_1, snk_u_2, (str) kind_1, (list<str>) comp, (str) elt,
-                    (module_var_narrowed::steps*) steps_1, (str) snk_u_3, (str) snk_u_4,
-                    (Int) snk_u_5, (Int) snk_u_6, (str) tmp_1, (str) tmp_2, (str) after_call_1);
+    Int size_1 = module_var_narrowed::size(9);  SNK_CHECK(63);
+            SNK_ROOTS(snk_u, snk_u_1, size_1, (str) kind_1, (list<str>) comp, (str) elt,
+                    (module_var_narrowed::steps*) steps_1, (str) snk_u_2, (str) snk_u_3,
+                    (Int) size_2, (Int) size_3, (str) tmp_1, (str) tmp_2, (str) after_call_1);
     str kind_1 = module_var_narrowed::kind();  SNK_KEEP(kind_1); SNK_CHECK_GC(63);
 
     list<str> comp;  SNK_KEEP(comp);
@@ -224,20 +245,20 @@ void snk_h_top()
         comp.append(elt);
     }
             SNK_DROP(elt, steps_1); SNK_CHECK(63);
-    py::print(snk_u, snk_u_1, snk_u_2, kind_1, comp);
+    py::print(snk_u, snk_u_1, size_1, kind_1, comp);
             SNK_DROP(kind_1, comp, snk_u, snk_u_1); SNK_CHECK_GC(63);
     module_var_narrowed::current = py::stored_global<Node*>(py::init(py::make<Node>(), "kim"));
     module_var_narrowed::limit = py::stored_global<Optional<Int>>(Optional<Int>{py::some, 5});
     module_var_narrowed::value = py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<1>, "v"});
     // L67: print(label(), short(), size(9), size(2), kind())
-    str snk_u_3 = module_var_narrowed::label();  SNK_KEEP(snk_u_3);
-    str snk_u_4 = module_var_narrowed::short_();  SNK_KEEP(snk_u_4);
-    Int snk_u_5 = module_var_narrowed::size(9);  SNK_KEEP(snk_u_5);
-    Int snk_u_6 = module_var_narrowed::size(2);  SNK_KEEP(snk_u_6);
+    str snk_u_2 = module_var_narrowed::label();  SNK_KEEP(snk_u_2);
+    str snk_u_3 = module_var_narrowed::short_();  SNK_KEEP(snk_u_3);
+    Int size_2 = module_var_narrowed::size(9);  SNK_KEEP(size_2); SNK_CHECK(67);
+    Int size_3 = module_var_narrowed::size(2);  SNK_KEEP(size_3); SNK_CHECK(67);
     str kind_2 = module_var_narrowed::kind();  SNK_CHECK(67);
-    py::print(snk_u_3, snk_u_4, snk_u_5, snk_u_6, kind_2);
-            SNK_DROP(snk_u_3, snk_u_4); SNK_CHECK_GC(67);
+    py::print(snk_u_2, snk_u_3, size_2, size_3, kind_2);
+            SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(67);
     module_var_narrowed::walk = py::stored_global<Iterator<str>*>(
             py::make<module_var_narrowed::steps>());
     // L69: print(next(walk))
