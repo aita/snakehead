@@ -397,6 +397,9 @@ re.index_of_offset
 re.iscased
 re.json_name
 re.json_plain_end
+re.json_put
+re.json_quote
+re.json_text
 re.load
 re.lower
 re.lower_char

@@ -171,4 +171,10 @@ str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& nam
 // `controls`, a control character; the size of s where there is none
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls);
 
+// What a JSON document's text is written into: a str at its end; a str in quotes with its escapes (with `ascii`, of
+// each character that is not ASCII too); and the text as a str
+void json_put(const bytearray& out, const str& s);
+void json_quote(const bytearray& out, const str& s, bool ascii);
+str json_text(const bytearray& out);
+
 }  // namespace snakehead::re

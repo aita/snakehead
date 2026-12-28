@@ -1768,6 +1768,64 @@ std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
     return static_cast<std::int64_t>(i);
 }
 
+static ByteView bytes_of(std::string_view t) { return {reinterpret_cast<const unsigned char*>(t.data()), t.size()}; }
+void json_put(const bytearray& out, const str& s) { out.extend(bytes_of(s.view())); }
+void json_quote(const bytearray& out, const str& s, bool ascii)
+{
+    const std::string_view t = s.view();
+    const bool narrow = s.size().value() == static_cast<std::int64_t>(t.size());
+    if (static_cast<std::size_t>(json_plain_end(s, 0, true)) == t.size() && (!ascii || (narrow && t.find('\x7f') == std::string_view::npos))) {
+        char room[128];
+        if (t.size() + 2 <= sizeof room) {
+            room[0] = '"';
+            std::memcpy(room + 1, t.data(), t.size());
+            room[t.size() + 1] = '"';
+            return out.extend(bytes_of(std::string_view(room, t.size() + 2)));
+        }
+        out.extend(bytes_of("\""));
+        out.extend(bytes_of(t));
+        return out.extend(bytes_of("\""));
+    }
+    constexpr const char* hex = "0123456789abcdef";
+    std::string text = "\"";
+    const auto escape = [&](std::uint32_t c) {
+        text += "\\u";
+        for (int k = 12; k >= 0; k -= 4)
+            text += hex[c >> k & 15];
+    };
+    for (std::size_t i = 0; i < t.size();) {
+        const auto b = static_cast<unsigned char>(t[i]);
+        if (b < 0x80) {
+            i++;
+            const char* const at = std::strchr("\"\"\\\\\nn\rr\tt\ff\bb", b);   // (each before the letter of its escape)
+            if (b == '"' || b == '\\' || (b < 0x20 && b != 0 && at != nullptr))
+                (text += '\\') += at[1];
+            else if (b < 0x20 || (ascii && b == 0x7f))
+                escape(b);
+            else
+                text += static_cast<char>(b);
+            continue;
+        }
+        const std::size_t n = b < 0xE0 ? 2 : b < 0xF0 ? 3 : 4;
+        if (!ascii) {
+            text.append(t, i, n);
+        } else {
+            std::uint32_t c = b & (0xFFu >> (n + 1));
+            for (std::size_t k = 1; k < n; k++)
+                c = c << 6 | (static_cast<unsigned char>(t[i + k]) & 0x3F);
+            if (c >= 0x10000) {
+                escape(0xD800 | (c - 0x10000) >> 10);
+                c = 0xDC00 | ((c - 0x10000) & 0x3FF);
+            }
+            escape(c);
+        }
+        i += n;
+    }
+    text += '"';
+    out.extend(bytes_of(text));
+}
+str json_text(const bytearray& out) { return str(out.view()); }
+
 }  // namespace re
 
 }  // namespace snakehead
