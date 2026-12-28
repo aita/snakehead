@@ -139,6 +139,7 @@ def compared(was: str, now: str) -> tuple[str, str]:
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
 INTERP_GAPS = {
+    "tests/cases/codec_name_surrogate.py": "a codec's name that holds a surrogate is a LookupError",
     "tests/cases/keyerror_enum_key.py": "a frozenset's repr inside a KeyError is a set's",
     "tests/cases/module_var_augmented_unassigned.py": "the NameError of `s += x` with s unassigned has no text",
     # a set iterates in insertion order in the interpreter; the runtime keeps CPython's table order
@@ -264,7 +265,7 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
+DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_bare_local.py", "lambda (value)"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
