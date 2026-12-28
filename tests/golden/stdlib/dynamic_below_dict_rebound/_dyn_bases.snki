@@ -2,7 +2,8 @@ snakehead-interface 1
 module _dyn_bases (../../stdlib/_dyn_bases.py)
 imports _dyn_collections
 class DictObject(_dyn_collections.DictBase): heap
-  def __init__(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, _dyn_args, _dyn_kwds
+  def __init__(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_args, _dyn_kwds
+  def _snk_own() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def _snk_start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def _snk_raw() -> Any: may raise AttributeError; noalloc
   def __repr__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
@@ -15,4 +16,4 @@ class DictObject(_dyn_collections.DictBase): heap
   def __ne__(other: Any) -> bool: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
   def $new_1_DictObject_0() -> DictObject: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in dynamic_below_dict_rebound.D, dynamic_below_dict_rebound.Zero, dynamic_below_dict_rebound.One
 def $init() -> None: may allocate
-cpp-interface 2afd44b8efaca1e6feccec43b23e248f
+cpp-interface 47d7abd8c81ec13b84913dd387255ca0

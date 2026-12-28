@@ -94,76 +94,76 @@ f 263 268 145 __init__
 f 272 278 149 look
 281 61 def show(self):
 286 62 return hasattr(self, "last"), getattr(self, "last", "none")
-f 282 292 61 show
-295 64 def __init__(self, n):
-300 65 self.n = n
-302 66 Reg.all.append(self)
-305 67 print(peek(self), self.show())
-308 68 self.reset()
-309 69 self.last = n * 2
-312 70 print(peek(self), self.show())
-f 296 315 64 __init__
-318 72 def reset(self):
-324 73 self.items = [self.n]
-328 74 self.count = 0
-f 319 329 72 reset
-332 102 self.cb = lambda: self.v + k
-f 333 341 102 <lambda>
-344 51 def peek(o):
-350 52 try:
-352 53 return o.last
-l 351 354
-356 55 return str(e)
-l 355 358
-359 52 try:
-f 345 360 51 peek
-363 0 
-384 41 w = Store("main")
-388 42 t = Sheets(w)
-392 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-411 44 try:
-412 45 Sheets(w, True)
-l 412 413
-415 47 print(e)
-l 414 417
-419 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-427 59 all = []
-431 94 s = Sub(3)
-434 95 print(s.extra, s.count, s.items)
-443 96 Reg(1)
-445 97 print(len(Reg.all), Reg.all[0] is s)
-453 113 print(Num(4).cb())
-461 127 print(C(True).late, C(False).end)
-470 128 try:
-472 129 print(C(False).late)
-l 471 476
-478 131 print(e)
-l 477 480
-483 153 print(A(1).x, A(2).done)
-490 154 try:
-491 155 B()
-l 491 492
-494 157 print(e)
-l 493 496
-f 364 497 1 <module>
-501 0 
-g 638
-g 642
-g 646
-g 690
-g 696
-g 699
-g 738
-g 741
-g 745
-g 780
-g 784
-g 787
-g 815
-g 818
-g 845
-g 849
-g 882
-g 886
-g 908
-g 911
+f 282 291 61 show
+294 64 def __init__(self, n):
+299 65 self.n = n
+301 66 Reg.all.append(self)
+304 67 print(peek(self), self.show())
+307 68 self.reset()
+308 69 self.last = n * 2
+311 70 print(peek(self), self.show())
+f 295 314 64 __init__
+317 72 def reset(self):
+323 73 self.items = [self.n]
+327 74 self.count = 0
+f 318 328 72 reset
+331 102 self.cb = lambda: self.v + k
+f 332 340 102 <lambda>
+343 51 def peek(o):
+349 52 try:
+351 53 return o.last
+l 350 353
+355 55 return str(e)
+l 354 357
+358 52 try:
+f 344 359 51 peek
+362 0 
+383 41 w = Store("main")
+387 42 t = Sheets(w)
+391 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
+410 44 try:
+411 45 Sheets(w, True)
+l 411 412
+414 47 print(e)
+l 413 416
+418 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+426 59 all = []
+430 94 s = Sub(3)
+433 95 print(s.extra, s.count, s.items)
+442 96 Reg(1)
+444 97 print(len(Reg.all), Reg.all[0] is s)
+452 113 print(Num(4).cb())
+460 127 print(C(True).late, C(False).end)
+469 128 try:
+471 129 print(C(False).late)
+l 470 475
+477 131 print(e)
+l 476 479
+482 153 print(A(1).x, A(2).done)
+489 154 try:
+490 155 B()
+l 490 491
+493 157 print(e)
+l 492 495
+f 363 496 1 <module>
+500 0 
+g 637
+g 641
+g 645
+g 689
+g 695
+g 698
+g 737
+g 740
+g 744
+g 779
+g 783
+g 786
+g 814
+g 817
+g 844
+g 848
+g 881
+g 885
+g 907
+g 910

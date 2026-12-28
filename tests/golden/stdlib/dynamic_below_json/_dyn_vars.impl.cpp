@@ -49,8 +49,7 @@ Any ObjectDict::_snk_held()
     Any held = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, d, held, (str) value_1, (Any) comp, (Any) name,
                     (py::dyn::Loop) loop_1, (Any) tmp_4);
-    d = py::dyn::run(py::dyn::Op(49), "vars",
-            {this->_snk_of, py::box(str("+DictObject +ListObject "))});  SNK_KEEP(d); SNK_CHECK(16);
+    d = py::dyn::run(py::dyn::Op(49), "vars", {this->_snk_of});  SNK_KEEP(d); SNK_CHECK(16);
     // L18: held = "_snk_d" if isinstance(self._snk_of, dict) else "_snk_l" if
     //         isinstance(self._snk_of, list) else ""
     bool or_1 = py::any_is_dict(this->_snk_of);

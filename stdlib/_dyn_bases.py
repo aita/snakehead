@@ -5,14 +5,20 @@ DictObject, which holds a dict, and `class L(list)` from ListObject. isinstance(
 of one, which the runtime knows by the two bases. A class below that has an __init__ of its own calls _snk_start() first, as
 dict.__new__ makes an empty one.
 """
+from typing import Any
+
 from _dyn_collections import DictBase
 
 
 class DictObject(DictBase):
     def __init__(self, /, *args, **kwds):
-        if not hasattr(self, "_snk_d"):
-            self._snk_d = {}
+        # (assigned on every path: a field of the object, not one that is looked for by its name)
+        self._snk_d: dict = self._snk_own()
         self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+
+    def _snk_own(self) -> dict:
+        """The dict of an object that has one already, whose __init__ is called again, or a new one"""
+        return self._snk_d if hasattr(self, "_snk_d") else {}
 
     def _snk_start(self):
         self._snk_d = {}
@@ -72,6 +78,13 @@ def _items(x):
     return x if type(x) is list else None
 
 
+_EMPTY = ()   # (what list() is given where nothing is)
+
+
+def _extend(items: Any, iterable):
+    items.extend(_given(iterable))
+
+
 def _given(x):
     """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
     items = _items(x)
@@ -79,12 +92,15 @@ def _given(x):
 
 
 class ListObject:
-    def __init__(self, iterable=(), /):
-        if hasattr(self, "_snk_l"):
+    def __init__(self, iterable=_EMPTY, /):
+        self._snk_l: list = self._snk_own()   # (as DictObject's)
+        if self._snk_l:
             self._snk_l.clear()
-        else:
-            self._snk_l = []
-        self._snk_l.extend(_given(iterable))
+        if iterable is not _EMPTY:
+            _extend(self._snk_l, iterable)
+
+    def _snk_own(self) -> list:
+        return self._snk_l if hasattr(self, "_snk_l") else []
 
     def _snk_start(self):
         self._snk_l = []
@@ -151,7 +167,7 @@ class ListObject:
         return NotImplemented if items is None else items + self._snk_l
 
     def __iadd__(self, other):
-        self._snk_l.extend(_given(other))
+        _extend(self._snk_l, other)
         return self
 
     def __mul__(self, n):
@@ -161,7 +177,7 @@ class ListObject:
         return self._snk_l * n
 
     def __imul__(self, n):
-        self._snk_l *= n
+        self._snk_l[:] = self._snk_l * n
         return self
 
     def append(self, value, /):
@@ -170,18 +186,20 @@ class ListObject:
 
     def extend(self, iterable, /):
         """Extend list by appending elements from the iterable."""
-        self._snk_l.extend(_given(iterable))
+        _extend(self._snk_l, iterable)
 
     def insert(self, index, value, /):
         """Insert object before index."""
-        self._snk_l.insert(index, value)
+        items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+        items.insert(index, value)
 
     def pop(self, index=-1, /):
         """Remove and return item at index (default last).
 
         Raises IndexError if list is empty or index is out of range.
         """
-        return self._snk_l.pop(index)
+        items: Any = self._snk_l
+        return items.pop(index)
 
     def remove(self, value, /):
         """Remove first occurrence of value.
@@ -199,7 +217,8 @@ class ListObject:
 
         Raises ValueError if the value is not present.
         """
-        return self._snk_l.index(value, *where)
+        items: Any = self._snk_l
+        return items.index(value, *where)
 
     def count(self, value, /):
         """Return number of occurrences of value."""
@@ -207,7 +226,8 @@ class ListObject:
 
     def sort(self, *, key=None, reverse=False):
         """Sort the list in ascending order and return None."""
-        self._snk_l.sort(key=key, reverse=reverse)
+        items: Any = self._snk_l
+        items.sort(key=key, reverse=reverse)
 
     def reverse(self):
         """Reverse *IN PLACE*."""

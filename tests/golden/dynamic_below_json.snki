@@ -22,4 +22,4 @@ class A: heap
   def __init__() -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate
-cpp-interface 63073746882f0bf87462459de60fa2ca
+cpp-interface c7d14c93ad4e905c35fad463b5e62af6

@@ -44,7 +44,7 @@ SNK_SMALL void M::init_(Int n)
 {
     SNK_DEF("__init__", 7, void);  SNK_ROOTS(this, n, (Any) tmp_1);
 
-    _snk_start();  SNK_CHECK_GC(7);
+    _snk_start();  SNK_GC();
     // L8: list.__init__(self, range(n)); self.n = n
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
@@ -159,7 +159,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS_GROUPS(((L*) l_1, (Any) tmp_1, (Any) held12, (Int) held12_2, (Any) held12_3,
+            SNK_ROOTS_GROUPS(((py::stack<L>) l_obj, (py::stack<L>) l_obj_1, (py::stack<L>) l_obj_2,
+                    (L*) l_1, (Any) tmp_1, (Any) held12, (Int) held12_2, (Any) held12_3,
                     (Any) held12_4, (Any) held12_6, (list<Any>) comp, (Any) x,
                     (py::dyn::Loop) loop_1, (Any) held12_7, (str) held12_10, (Any) held13,
                     (Any) held13_2, (Any) held13_3, (Any) held13_4, (Any) held13_5, (Any) held13_6,
@@ -171,21 +172,24 @@ void snk_h_top()
                     (std::pair<Any, Any>) values_1, (Any) x_1, (Any) held16, (Any) held16_2,
                     (Any) snk_u_2, (L*) l_4, (Any) tmp_11, (Any) held16_3, (Int) count17_12,
                     (Any) counted17_12, (L*) l_5, (Any) tmp_12, (py::dyn::Loop) loop_2,
-                    (Int) held17, (Any) v_1, (Any) tmp_13, (str) tmp_14, (D*) d_1, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17),
-                    ((Any) held20, (Int) held20_2, (Any) held20_3, (Any) held20_4, (Any) held20_6,
-                    (Any) held20_7, (Any) tmp_18, (Any) held20_9, (Any) tmp_19, (Any) held20_10,
-                    (L*) l_6, (Any) tmp_21, (Any) held21, (L*) l_7, (Any) tmp_22, (Any) held21_2,
-                    (L*) part_ordered, (L*) part_ordered_with, (Any) tmp_23, (L*) l_8, (Any) tmp_24,
-                    (L*) l_9, (Any) tmp_25, (Any) held21_5, (Any) snk_u_3, (D*) d_2, (Any) tmp_26,
+                    (Int) held17, (Any) v_1, (Any) tmp_13, (str) tmp_14, (D*) d_1),
+                    ((Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) held20, (Int) held20_2,
+                    (Any) held20_3, (Any) held20_4, (Any) held20_6, (Any) held20_7, (Any) tmp_18,
+                    (Any) held20_9, (Any) tmp_19, (Any) held20_10, (L*) l_6, (Any) tmp_21,
+                    (Any) held21, (L*) l_7, (Any) tmp_22, (Any) held21_2, (L*) part_ordered,
+                    (L*) part_ordered_with, (Any) tmp_23, (L*) l_8, (Any) tmp_24, (L*) l_9,
+                    (Any) tmp_25, (Any) held21_5, (Any) snk_u_3, (D*) d_2, (Any) tmp_26,
                     (Any) held21_6, (Any) elt, (L*) l_10, (Any) tmp_27, (py::dyn::Loop) loop_3,
                     (L*) l_11, (Any) tmp_29, (Any) tmp_30, (Any) held21_8, (L*) l_12, (Any) tmp_31,
                     (L*) l_13, (Any) tmp_32, (Any) tmp_33, (Any) held21_9, (Any) tmp_34, (L*) l_14,
                     (Any) tmp_35, (Any) tmp_36, (D*) d_3, (Any) tmp_37, (Any) tmp_38, (Any) tmp_39,
                     (L*) l_15, (Any) tmp_40, (str) tmp_41, (L*) l_16, (str) tmp_42, (L*) l_17,
-                    (str) tmp_43, (L*) l_18, (str) print_arg0, (str) print_text1, (L*) l_19,
-                    (Any) tmp_44, (str) dumps_1, (D*) d_4),
-                    ((Any) tmp_45, (str) dumps_2, (L*) l_20, (Any) tmp_46));
+                    (str) tmp_43, (L*) l_18, (str) print_arg0, (str) print_text1, (L*) l_19),
+                    ((Any) tmp_44, (str) dumps_1, (D*) d_4, (Any) tmp_45, (str) dumps_2, (L*) l_20,
+                    (Any) tmp_46));
+    py::stack<L> l_obj;  SNK_KEEP(l_obj);
+    py::stack<L> l_obj_1;  SNK_KEEP(l_obj_1);
+    py::stack<L> l_obj_2;  SNK_KEEP(l_obj_2);
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
     dynamic_below_list::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list::m = py::stored_global<Any>(py::dyn::unbound());
@@ -430,7 +434,7 @@ void snk_h_top()
     Any tmp_22 = py::box(l_7);  SNK_KEEP(tmp_22); SNK_CHECK_GC(21);
     Any held21_2 = py::dyn::run(py::dyn::Op(49), "set", {tmp_22});
             SNK_KEEP(held21_2); SNK_CHECK_GC(21);
-    L* part_ordered = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1))}));
+    L* part_ordered = py::init_rooted(l_obj.make(), py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(part_ordered); SNK_CHECK_GC(21);
     L* part_ordered_with = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(2))}));
             SNK_KEEP(part_ordered_with); SNK_CHECK_GC(21);
@@ -525,7 +529,7 @@ void snk_h_top()
     } SNK_END_TRY
     SNK_TRY {
         // L26: L([1])[4]
-        L* l_16 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1))}));
+        L* l_16 = py::init_rooted(l_obj_1.make(), py::box(list<Any>{py::box(Int(1))}));
                 SNK_KEEP(l_16); SNK_CHECK_GC(26);
         l_16->snk_u_ZuZugetitem_Zu(py::box(Int(4)));  SNK_DROP(l_16); SNK_CHECK_GC(26);
     } SNK_EXCEPT(IndexError, e) {
@@ -535,7 +539,7 @@ void snk_h_top()
     } SNK_END_TRY
     SNK_TRY {
         // L28: L([1]).remove(4)
-        L* l_17 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1))}));
+        L* l_17 = py::init_rooted(l_obj_2.make(), py::box(list<Any>{py::box(Int(1))}));
                 SNK_KEEP(l_17); SNK_CHECK_GC(28);
         l_17->remove(py::box(Int(4)));  SNK_DROP(l_17); SNK_CHECK_GC(28);
     } SNK_EXCEPT(ValueError, e) {
