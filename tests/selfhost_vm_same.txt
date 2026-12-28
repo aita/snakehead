@@ -277,6 +277,7 @@ dynamic_below_dict_rebound
 dynamic_below_json
 dynamic_below_list
 dynamic_below_list_dict
+dynamic_below_list_field
 dynamic_below_namedtuple
 dynamic_bool_in_union
 dynamic_built_ins_rebound
@@ -407,6 +408,7 @@ dynamic_groupindex
 dynamic_growing_result
 dynamic_hasattr_every
 dynamic_hasattr_iterators
+dynamic_hasattr_self
 dynamic_hash_of_large
 dynamic_hash_secret
 dynamic_heapq_no_list
