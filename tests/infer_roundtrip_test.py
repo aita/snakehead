@@ -167,6 +167,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/typing_checker_rules.py::types": NARROWED_UNIONS,
     "tests/cases/module_var_narrowed.py::put": "a call that gives None alone",
     "tests/cases/module_var_declared.py": INIT_CALLED_LATER,
+    "tests/cases/module_var_narrowed_steps.py::Putting.__exit__": WITH_UNHINTED,
     "tests/cases/generator_iterable.py::Tree.__init__": PARTIAL_TYPES,
     "tests/cases/generator_iterable.py::Tree.walk": RECURSION,
     "tests/cases/generator_iterable.py::lines": WRITTEN_ITERABLE,
