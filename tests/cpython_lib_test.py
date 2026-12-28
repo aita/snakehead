@@ -1098,13 +1098,9 @@ class Pieces:
         "TestDialectRegistry.test_copy": "the file's import of copy",
         "TestDialectRegistry.test_pickle": "the file's import of pickle",
         **dict.fromkeys([
-            "TestDictFields.test_write_multiple_dict_rows",
-            "TestDictFields.test_typo_in_extrasaction_raises_error",
             "TestDictFields.test_write_field_not_in_field_names_raise",
             "TestDictFields.test_write_field_not_in_field_names_ignore",
-            "TestDictFields.test_dict_writer_fieldnames_rejects_iter",
-            "TestDictFields.test_dict_writer_fieldnames_accepts_list",
-        ], "dynamic code cannot pass a writer's file to DictWriter"),
+        ], "a method read from its class (csv.DictWriter.writerow)"),
         **dict.fromkeys([
             "TestDictFields.test_dict_reader_fieldnames_accepts_iter",
             "TestDictFields.test_dict_reader_fieldnames_accepts_list",

@@ -122,6 +122,7 @@ R"notice(- snakehead/stdlib/contextlib.py: Lib/contextlib.py (_GeneratorContextM
 - snakehead/stdlib/_dyn_collections.py: Lib/collections/__init__.py (Counter, OrderedDict and ChainMap: methods and docstrings). Changes: dynamic code; each class holds a dict.
 - snakehead/stdlib/_dyn_heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger). Changes: merge() rewritten on a list of entries.
 - snakehead/stdlib/_dyn_bisect.py: Lib/bisect.py. Changes: bisect and insort are functions of their own.
+- snakehead/stdlib/_dyn_csv.py: Lib/csv.py (DictWriter). Changes: dynamic code; the writer's settings are named one by one.
 - snakehead/stdlib/_dyn_functools.py: Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Changes: lru_cache is a class; partial has no Placeholder.
 - snakehead/stdlib/_dyn_operator.py: Lib/operator.py (itemgetter, attrgetter, methodcaller and docstrings). Changes: dynamic code.
 - snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
@@ -138,9 +139,9 @@ R"notice(- snakehead/stdlib/contextlib.py: Lib/contextlib.py (_GeneratorContextM
 - snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
 - snakehead/runtime/include/snakehead/int.hpp: Objects/floatobject.c (float_rem, _float_div_mod). Changes: two C++ functions; a zero divisor a fault.
 - snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
-- snakehead/runtime/include/snakehead/core/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: declarations of plain functions over the tagged word.
 )notice",
-R"notice(- snakehead/runtime/src/core_bigint.cpp: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: free functions over spans of 30-bit digits, scratch digits on the stack or in one block, the result a tagged word or a cell of the collector's heap; the recursive division over whole digits, in place; errors returned as a status; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
+R"notice(- snakehead/runtime/include/snakehead/core/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: declarations of plain functions over the tagged word.
+- snakehead/runtime/src/core_bigint.cpp: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: free functions over spans of 30-bit digits, scratch digits on the stack or in one block, the result a tagged word or a cell of the collector's heap; the recursive division over whole digits, in place; errors returned as a status; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
 - snakehead/runtime/src/core_number.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: one group size and separator; our own digits.
 - snakehead/runtime/include/snakehead/core/text.hpp: Objects/unicodeobject.c (ADJUST_INDICES); Copyright (c) Corporation for National Research Initiatives. Changes: a function over 64-bit positions, each given or not.
@@ -313,11 +314,11 @@ DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
 5. This License Agreement will automatically terminate upon a material
 breach of its terms and conditions.
 
-6. This License Agreement shall be governed by and interpreted in all
+)notice",
+R"notice(6. This License Agreement shall be governed by and interpreted in all
 respects by the law of the State of California, excluding conflict of
 law provisions.  Nothing in this License Agreement shall be deemed to
-)notice",
-R"notice(create any relationship of agency, partnership, or joint venture
+create any relationship of agency, partnership, or joint venture
 between BeOpen and Licensee.  This License Agreement does not grant
 permission to use BeOpen trademarks or trade names in a trademark
 sense to endorse or promote products or services of Licensee, or any
@@ -549,12 +550,12 @@ copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
+)notice",
+R"notice(all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-)notice",
-R"notice(FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
