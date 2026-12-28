@@ -137,7 +137,7 @@ inline Any show2{};
 namespace snk::dynamic_import_names {
 
 // L9: ass In:
-SNK_SMALL Any snk_u_Zusnk_factory_OutZpIn_xs();
+SNK_SMALL Any _snk_factory_Out_In_xs();
 
 // L13: ass In:
 SNK_SMALL Any _snk_factory_In_xs();

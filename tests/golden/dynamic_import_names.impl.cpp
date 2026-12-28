@@ -301,7 +301,7 @@ SNK_SMALL str N::format_(str spec)
 namespace snk::dynamic_import_names {
 
 // L9: ass In:
-SNK_SMALL Any snk_u_Zusnk_factory_OutZpIn_xs()
+SNK_SMALL Any _snk_factory_Out_In_xs()
 {
     SNK_DEF("<lambda>", 9, Any);
 
@@ -389,7 +389,7 @@ void snk_h_top()
     dynamic_import_names::snk_u_Zudyncls_OutZd_In =
             py::stored_global<Any>(py::box(&snk_u_OutZpIn::descriptor));  SNK_GC();
     // L15: print(Out.In(), In(), Out.In(n=3))
-    Any _snk_factory_Out_In_xs_1 = dynamic_import_names::snk_u_Zusnk_factory_OutZpIn_xs();
+    Any _snk_factory_Out_In_xs_1 = dynamic_import_names::_snk_factory_Out_In_xs();
             SNK_KEEP(_snk_factory_Out_In_xs_1); SNK_CHECK(15);
     list<Any> tmp_1 = py::dyn::to_list(_snk_factory_Out_In_xs_1);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
@@ -399,7 +399,7 @@ void snk_h_top()
             SNK_KEEP(_snk_factory_In_xs_1); SNK_CHECK(15);
     list<Any> tmp_2 = py::dyn::to_list(_snk_factory_In_xs_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     Any held15_2 = py::box(py::init_rooted(py::make<In>(), tmp_2));  SNK_KEEP(held15_2); SNK_GC();
-    Any _snk_factory_Out_In_xs_2 = dynamic_import_names::snk_u_Zusnk_factory_OutZpIn_xs();
+    Any _snk_factory_Out_In_xs_2 = dynamic_import_names::_snk_factory_Out_In_xs();
             SNK_KEEP(_snk_factory_Out_In_xs_2); SNK_CHECK(15);
     list<Any> tmp_3 = py::dyn::to_list(_snk_factory_Out_In_xs_2);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(15);

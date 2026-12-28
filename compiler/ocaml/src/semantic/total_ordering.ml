@@ -67,10 +67,28 @@ let written_out (m : A.module_) : A.module_ =
     | "__le__" -> [ ("__ge__", "not r or self == other"); ("__lt__", "r and self != other"); ("__gt__", "not r") ]
     | "__gt__" -> [ ("__lt__", "not (r or self == other)"); ("__ge__", "r or self == other"); ("__le__", "not r") ]
     | _ -> [ ("__le__", "not r or self == other"); ("__gt__", "r and self != other"); ("__lt__", "not r") ] in
+  let classes = Hashtbl.create 8 in
+  let rec note (s : A.stmt) = match s.s with
+    | A.ClassDef c -> Hashtbl.replace classes c.cname c; List.iter note c.cbody
+    | _ -> List.iter (List.iter note) (W.blocks s) in
+  List.iter note body;
+  let ordered (d : A.expr) = match d.desc with
+    | A.Call (_, _, kws) -> List.exists (fun (k : A.keyword) -> k.arg = Some "order" && k.value.desc <> A.Constant (A.Bool false)) kws
+    | _ -> false in
   let class_ (c : A.classdef) at =
-    let has n = List.exists (fun (s : A.stmt) -> W.def_name s = Some n) c.cbody in
+    (* (those of the classes above it too, as CPython: a class of another module has what this one cannot see) *)
+    let rec has ?(seen = []) (c : A.classdef) n =
+      List.exists (fun (s : A.stmt) -> W.def_name s = Some n) c.cbody
+      || List.exists ordered c.cdecorators
+      || (seen <> [] && List.exists ours c.cdecorators)
+      || List.exists (fun (b : A.expr) -> match b.desc with
+          | A.Name ("object" | "ABC" | "Protocol") | A.Attribute (_, ("ABC" | "Protocol")) -> false
+          | A.Subscript ({ desc = A.Name ("Generic" | "Protocol") | A.Attribute (_, ("Generic" | "Protocol")); _ }, _) -> false
+          | A.Name k when Hashtbl.mem classes k && not (List.mem k (c.cname :: seen)) -> has ~seen:(c.cname :: seen) (Hashtbl.find classes k) n
+          | _ -> error at "functools.total_ordering of a class below one that is not of this module is not supported yet: the orders it has are not known here") c.bases in
+    let has n = has c n in
     match List.find_opt has [ "__lt__"; "__le__"; "__gt__"; "__ge__" ] with
-    | None -> error at "total_ordering: the class has none of __lt__, __le__, __gt__ and __ge__ in its own body (CPython raises ValueError where no class above has one)"
+    | None -> error at "total_ordering: the class has none of __lt__, __le__, __gt__ and __ge__ (CPython raises ValueError)"
     | Some root ->
       let expr text = Syntax.Parse.expr_of_string text 0 (String.length text) at.A.line (- at.A.col) in
       let st s = { A.s; sloc = at } in

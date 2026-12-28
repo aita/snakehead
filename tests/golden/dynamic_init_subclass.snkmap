@@ -66,47 +66,47 @@ f 55 62 23 area
 f 72 78 27 area
 81 46 def __init_subclass__(cls, /, **kw):
 93 47 super().__init_subclass__(**kw)
-113 48 print("below T2", cls.__name__, sorted(kw))
-f 82 120 46 __init_subclass__
-123 5 def __init_subclass__(cls, **kwargs):
-133 6 super().__init_subclass__(**kwargs)
-147 7 registry[cls.__name__] = cls
-f 124 151 5 __init_subclass__
-154 8 def run(self): return type(self).__name__
-f 155 159 8 run
-162 36 def __init_subclass__(cls, tag=None, **kw):
-175 37 super().__init_subclass__(**kw)
-188 38 Tagged.tags.append((cls.__name__, tag))
-f 163 194 36 __init_subclass__
-197 28 def make(k, *a): return Shape.kinds[k](*a)
-f 198 211 28 make
-214 0 
-234 3 registry = {}
-236 9 class RA(Runner): pass
-237 10 class RB(Runner):
-238 12 class RC(RB): pass
-240 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
-259 17 kinds = {}
-262 21 kind = "sq"
-264 20 class Sq(Shape):
-265 25 kind = "ci"
-268 24 class Ci(Shape):
-270 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
-286 34 tags = []
-288 42 x = 1
-291 41 class T1(Tagged, tag="one"):
-294 45 class T2(Tagged):
-296 51 class T3(T2, tag="three"):
-299 55 print(Tagged.tags)
-f 215 300 1 <module>
-304 0 
-g 446
-g 450
-g 470
-g 489
-g 512
-g 515
-g 539
-g 542
-g 563
-g 598
+114 48 print("below T2", cls.__name__, sorted(kw))
+f 82 121 46 __init_subclass__
+124 5 def __init_subclass__(cls, **kwargs):
+134 6 super().__init_subclass__(**kwargs)
+148 7 registry[cls.__name__] = cls
+f 125 152 5 __init_subclass__
+155 8 def run(self): return type(self).__name__
+f 156 160 8 run
+163 36 def __init_subclass__(cls, tag=None, **kw):
+176 37 super().__init_subclass__(**kw)
+189 38 Tagged.tags.append((cls.__name__, tag))
+f 164 195 36 __init_subclass__
+198 28 def make(k, *a): return Shape.kinds[k](*a)
+f 199 212 28 make
+215 0 
+235 3 registry = {}
+237 9 class RA(Runner): pass
+239 10 class RB(Runner):
+241 12 class RC(RB): pass
+244 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
+263 17 kinds = {}
+266 21 kind = "sq"
+268 20 class Sq(Shape):
+269 25 kind = "ci"
+272 24 class Ci(Shape):
+274 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
+290 34 tags = []
+292 42 x = 1
+295 41 class T1(Tagged, tag="one"):
+298 45 class T2(Tagged):
+301 51 class T3(T2, tag="three"):
+304 55 print(Tagged.tags)
+f 216 305 1 <module>
+309 0 
+g 451
+g 456
+g 476
+g 495
+g 519
+g 522
+g 546
+g 549
+g 570
+g 606

@@ -1,11 +1,11 @@
 snakehead-interface 1
 module dynamic_import_names (dynamic_import_names.py)
 imports _enum _dyn_functools functools
-def _snk_factory_Out.In_xs() -> Any: may raise RecursionError; may allocate
+def _snk_factory_Out_In_xs() -> Any: may raise RecursionError; may allocate
 class Out.In: heap dataclass
   field xs: list[Any]
   field n: int
-  dataclass eq repr; init(xs: list[Any] = factory Call(func=Name(id="_snk_factory_Out.In_xs"), args=[], keywords=[]), n: int = 0)
+  dataclass eq repr; init(xs: list[Any] = factory Call(func=Name(id="_snk_factory_Out_In_xs"), args=[], keywords=[]), n: int = 0)
 class Out: heap
 def _snk_factory_In_xs() -> Any: may raise RecursionError; may allocate
 class In: heap dataclass
@@ -32,4 +32,4 @@ class N(_enum.IntEnum): heap
   def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, spec
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 17479b9f740436d0ecde58dd532f055e
+cpp-interface 793885be3d83ec69a27a111dfebb2701

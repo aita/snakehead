@@ -28,7 +28,7 @@ struct Runner : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    void _snk_init_subclass_Runner(dict<str, Any> _dyn_kwargs);
+    void _snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> _dyn_kwargs);
 
     virtual str run();
 
@@ -69,7 +69,7 @@ struct Shape : Object {
     Any dyn_attrs_{};
 
     // L18: def __init_subclass__(cls):
-    SNK_SMALL void _snk_init_subclass_Shape();
+    SNK_SMALL void _snk_init_subclass_dynamic_init_subclass_of_Shape();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -110,7 +110,7 @@ struct Tagged : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    void _snk_init_subclass_Tagged(Any tag, dict<str, Any> _dyn_kw);
+    void _snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<str, Any> _dyn_kw);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -129,7 +129,7 @@ struct T2 : Tagged {
     static const py::Descriptor descriptor;
 
     // L46: def __init_subclass__(cls, /, **kw):
-    void _snk_init_subclass_T2(dict<str, Any> _dyn_kw);
+    void _snk_init_subclass_dynamic_init_subclass_of_T2(dict<str, Any> _dyn_kw);
 
     void trace_fields(py::Tracer& t) const;
 };
