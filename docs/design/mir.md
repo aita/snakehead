@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: proposed** (2026-12-28). Nothing here is built. The order of SPEC.md section 10 stands: MIR comes after 0.4,
 with the JIT and the compiler ahead of time that need it.
 
-[backend-experiment.md](backend-experiment.md) tested MIR's language-neutral core. This note plans the level above it, where
+[backend-experiment.md](backend-experiment.md) tested MIR's language-neutral core; [lir.md](lir.md) plans what is below it. This note plans the level above it, where
 an operation is still Python's. Four things are asked of it:
 
 1. it can be extended without a change to the core;
@@ -25,7 +25,7 @@ an operation is still Python's. Four things are asked of it:
 - **A value's type says how its bits are read** (`int`, `any`, `ref`, `f64`, ...) and is checked. What else is known of the
   value (a `list[int]`, a class) is a *fact* beside it, which may be missing.
 - **The bytecode already gives most types.** Of the instructions that write a register, 84% have an exact type
-  today; 94% if the natives had signatures (section 5). A run's profile is needed for `Any`, not for typed code.
+  today; 94% if the natives had signatures (section 6). A run's profile is needed for `Any`, not for typed code.
 
 ## 1. The dialects
 
@@ -218,7 +218,58 @@ also be compared with the baseline function by function, and it needs no recorde
 The recorder is a second jump table of the interpreter's, so that a VM that records nothing pays nothing. 0.4 plans one for the JIT's flag
 ([jit.md](jit.md), section 7).
 
-## 5. Bytecode to MIR: the types
+## 5. The VM's frames, and what code assumes
+
+### Calls
+
+**A unit runs in the VM's frame**, as the interpreter and the baseline do. A call pushes the callee's VM frame, and
+its result goes to a VM register.
+
+| | the VM's frames (proposed) | frames on the C stack |
+|---|---|---|
+| a call from one tier to another | one form for all | a conversion at each border |
+| leaving | write the live values back | build the frames |
+| the collector, exceptions, the recursion limit | as they are | need stack maps and tables, from every back end |
+| cost | a call writes to memory | much more to build |
+
+The baseline does so and takes 1.2 times C++'s time on `fib` ([jit.md](jit.md), section 3), so calls are not where the time is.
+
+- **An inlined call has no frame** until its code leaves; the state has what is needed to make it.
+- **Values that do not fit in machine registers are kept in the VM's frame too**, above its own registers, and a callee's window begins above
+  them. The collector reads them conservatively, as it does temporaries.
+- To a back end all of this is loads and stores.
+
+### Objects that were never made
+
+`objects` and `bintrees` spend what time is left in allocation, so an optimising JIT has to do without some objects. When it leaves,
+they must exist. A state may therefore say how to make one:
+
+```
+%st = spec.state [ step pc 14 { r2 = new Vec { x = %a: f64, y = %b: f64 } } ]
+```
+
+An object named twice is made once, and one may hold another. The form is there from the start, since the verifier, the interpreter and
+the exits all read it; the pass that uses it comes later.
+
+### When an assumption ends
+
+A function defined anew in the REPL, or an attribute that hides a method, ends what code was compiled under.
+
+- Each unit has a **list of what it assumes**. What changes such a thing finds the units by it and marks them.
+- A marked unit's entry goes to the baseline.
+- It **looks at its mark after each call and at a loop's head** (the same test as `rt.poll`'s), and leaves. So there is a state
+  after every call.
+- Its memory is freed when no frame returns into it.
+
+### What a write spoils
+
+A read can leave a loop if no write in the loop changes it. The effects of E3 name the memory: each class's field, a list's items by their kind, a
+list's length, each global, the frame. An operation that may run the program's code spoils all of it. A list's items and
+its length are apart, so storing an item does not bring back the test of the next index.
+
+**With threads this is not settled:** another thread may write between any two reads (O5).
+
+## 6. Bytecode to MIR: the types
 
 ### What the bytecode knows
 
@@ -352,26 +403,26 @@ A trace of it has a guard on `%more` in place of the `brif`, and is otherwise th
 
 With nothing seen at the place it is `py.any.add %s, %x`: a call of the runtime, always right.
 
-## 6. From the HIR
+## 7. From the HIR
 
-The compiler ahead of time writes `py` from the HIR, which has every type, the ranges and the effects. It needs none of section 5.
+The compiler ahead of time writes `py` from the HIR, which has every type, the ranges and the effects. It needs none of section 6.
 Both ways meet in `py`, so what follows is shared, and one checks the other: **the same function by both ways must
 give the same results** on MIR's interpreter.
 
 C++ stays the path that ships (SPEC.md 10); this replaces nothing.
 
-## 7. Order of work
+## 8. Order of work
 
 First the trial of O1. Then each step is useful if the next is never taken; 1 to 4 make no machine code.
 
 | | step | done when |
 |---|---|---|
 | 1 | Extensions E1 to E5 in `backend/` | `sat.add` and `gc.shade` are written with them, and a type and an expansion are added with no edit to the core or a pass |
-| 2 | Signatures and effects in `natives.def`; the constants' tag | the count of section 5 is run again, by a script in the tree |
+| 2 | Signatures and effects in `natives.def`; the constants' tag | the count of section 6 is run again, by a script in the tree |
 | 3 | `py` for ints, floats, lists and calls; the translator and the method driver | `bench/vm_jit/typed.py`'s functions run on MIR's interpreter and give shvm's results |
 | 4 | `spec`: states, guards, exits | **every guard made to fail in turn**, the VM going on from its state, gives the same output |
 | 5 | The baseline records the types seen at a place | its speed is the same within the noise, or the loss is known |
-| 6 | A back end that makes code in the process, with a register allocator for any flow graph: the method JIT | typed and dynamic code against the baseline: speed, and time to compile |
+| 6 | A back end that makes code in the process ([lir.md](lir.md)), with a register allocator for any flow graph: the method JIT | typed and dynamic code against the baseline: speed, and time to compile |
 | 7 | The recorder and the trace driver: the tracing JIT | measured against 6 on dynamic code |
 
 Step 4's test is the reason for having states in the IR before there is a JIT: it finds errors that otherwise show up only when a rare type arrives.
@@ -380,10 +431,12 @@ Step 4's test is the reason for having states in the IR before there is a JIT: i
 
 - **O1. What runs the compiler inside the VM?** The library is typed Python. Compiled by Snakehead to C++ it could be linked into shvm:
   one compiler for everything, but its objects must be kept off the heap of the program being run. The other way is C++ by hand,
-  with its table of instructions generated from this one, which changes how step 1 writes the table. **Proposed: a small trial before step 1**,
+  with its table of instructions generated from this one, which changes how step 1 writes the table and keeps experiments ([lir.md](lir.md)) out of the JIT. **Proposed: a small trial before step 1**,
   linking `backend/` into shvm, that measures the time to compile a short trace, the size it adds, and whether the heaps can be kept apart.
 - **O2. Is it fast enough to compile?** The experiment names values and blocks by strings, which suits text and not a JIT. Proposed in
   step 1: numbers in memory, names in a side table for printing.
 - **O3. A check of facts.** The verifier cannot see a wrong fact (section 2), and code built on one is wrong. Proposed: a debug mode that turns
   each fact into a test when the program runs.
 - **O4. More than one thread**, and freeing code: 0.4 settles them for the stencils, and this takes what it settles.
+- **O5. Threads and reads.** Which reads may be moved or joined when the program has threads, by SPEC.md 5.3's guarantee. Until it is settled:
+  none across a safe point, in a program that imports `threading`.

@@ -109,6 +109,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
 | MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | MIR's middle level: extensible, for a JIT (methods and traces) and ahead of time; types from bytecode | proposed | [docs/design/mir.md](docs/design/mir.md) |
+| LIR: back ends that are easy to experiment with, by CPU and by method | proposed | [docs/design/lir.md](docs/design/lir.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
