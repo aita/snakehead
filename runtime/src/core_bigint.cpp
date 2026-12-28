@@ -310,12 +310,28 @@ static int64_t bit_length_mag(span a)
     return static_cast<int64_t>(a.n - 1) * shift + bit_length_digit(get(a.d, a.n - 1));
 }
 
+// Two digits as one of 60 bits, and back
+constexpr uint64_t pair_mask = (static_cast<uint64_t>(1) << 2 * shift) - 1;
+SNK_FORCE_INLINE uint64_t get_pair(const digit* d, size_t i) { return get(d, i) | static_cast<uint64_t>(get(d, i + 1)) << shift; }
+SNK_FORCE_INLINE void put_pair(digit* d, size_t i, uint64_t v)
+{
+    put(d, i, static_cast<digit>(v & digit_mask));
+    put(d, i + 1, static_cast<digit>(v >> shift));
+}
+
 // x_add: |a| + |b|, a the longer, into z (a digit more than a; it may be a's own or b's): the
 // digits' count, no zero on top
 static size_t x_add_long(digit* z, span a, span b)
 {
     digit carry = 0;
     size_t i = 0;
+    uint64_t two = 0;
+    for (; i + 1 < b.n; i += 2) {
+        two += get_pair(a.d, i) + get_pair(b.d, i);
+        put_pair(z, i, two & pair_mask);
+        two >>= 2 * shift;
+    }
+    carry = static_cast<digit>(two);
     for (; i < b.n; ++i) {
         carry += get(a.d, i) + get(b.d, i);
         put(z, i, carry & digit_mask);
@@ -336,6 +352,13 @@ static size_t x_sub(digit* z, span a, span b)
 {
     digit borrow = 0;
     size_t i = 0;
+    uint64_t two = 0;
+    for (; i + 1 < b.n; i += 2) {
+        two = get_pair(a.d, i) - get_pair(b.d, i) - two;
+        put_pair(z, i, two & pair_mask);
+        two >>= 63;
+    }
+    borrow = static_cast<digit>(two);
     for (; i < b.n; ++i) {
         borrow = get(a.d, i) - get(b.d, i) - borrow;
         put(z, i, borrow & digit_mask);
@@ -480,6 +503,31 @@ static void x_square(digit* z, span a)
     }
 }
 
+// b * f into z's b.n digits, onto what they hold where `adds`: the carry out of them. f and the carry: 60 bits.
+SNK_FORCE_INLINE uint64_t mul_row(digit* z, span b, uint64_t f, bool adds)
+{
+    // a product's low 60 bits meet the upper ones of the product before: at most two bits go on from one sum to the
+    // next, so the products do not wait for each other
+    uint64_t carry = 0, upper = 0;
+    size_t j = 0;
+    for (; j + 1 < b.n; j += 2) {
+        const low::Wide w = low::mul_wide(f, get_pair(b.d, j));
+        const uint64_t v = ((w.lo & pair_mask) + upper + (adds ? get_pair(z, j) : 0)) + carry;
+        upper = w.hi << (64 - 2 * shift) | w.lo >> 2 * shift;
+        carry = v >> 2 * shift;
+        put_pair(z, j, v & pair_mask);
+    }
+    carry += upper;
+    if (j < b.n) {   // (at most 2**90 - 1 in all)
+        const low::Wide w = low::mul_wide(f, get(b.d, j));
+        const uint64_t more = carry + (adds ? get(z, j) : 0);
+        const uint64_t lo = w.lo + more;
+        carry = (w.hi + (lo < more ? 1 : 0)) << (64 - shift) | lo >> shift;
+        put(z, j, static_cast<digit>(lo & digit_mask));
+    }
+    return carry;
+}
+
 // x_mul: grade-school multiplication, squaring when a and b are the same digits, into z (a.n + b.n
 // digits, whatever they hold, every one written)
 static void x_mul(digit* z, span a, span b)
@@ -492,26 +540,14 @@ static void x_mul(digit* z, span a, span b)
         zero_digits(z, b.n);
         return;
     }
-    // the first row is written, each later one added to it, its last carry a digit no earlier
+    // the first row is written, each later one added to it, its last carry digits that no earlier
     // row reached: nothing to zero first
-    const twodigits first = get(a.d, 0);
-    twodigits carry = 0;
-    for (size_t j = 0; j < b.n; ++j) {
-        carry += get(b.d, j) * first;
-        put(z, j, static_cast<digit>(carry & digit_mask));
-        carry >>= shift;
-    }
-    put(z, b.n, static_cast<digit>(carry));
-    for (size_t i = 1; i < a.n; ++i) {
-        const twodigits f = get(a.d, i);
+    const size_t odd = a.n & 1;
+    if (odd != 0)
+        put(z, b.n, static_cast<digit>(mul_row(z, b, get(a.d, 0), false)));
+    for (size_t i = odd; i < a.n; i += 2) {
         digit* row = onto(z, i);
-        carry = 0;
-        for (size_t j = 0; j < b.n; ++j) {
-            carry += get(row, j) + get(b.d, j) * f;
-            put(row, j, static_cast<digit>(carry & digit_mask));
-            carry >>= shift;
-        }
-        put(row, b.n, static_cast<digit>(carry));
+        put_pair(row, b.n, mul_row(row, b, get_pair(a.d, i), i != 0));
     }
 }
 
@@ -1225,10 +1261,43 @@ static snk_int_division divided_words(word quo, word rem, snk_status status)
 }
 
 // a division past the stack: the quotient written in its cell, the remainder in scratch
+// a // b by their top 60 bits, where these tell it (a quotient of few bits): a is n digits, three or more, b no longer
+struct top_quotient {
+    int64_t value;
+    bool known;
+};
+static top_quotient quotient_of_tops(bool negative, span a, span b)
+{
+    top_quotient c;
+    c.value = 0;
+    c.known = false;
+    const size_t n = a.n;
+    if (n < 3 || b.n > n || b.n + 1 < n)
+        return c;
+    // the same bits of both: a is in [x, x + 1) and b in [y, y + 1), of one scale
+    const int s = bit_length_digit(get(a.d, n - 1));
+    const uint64_t bt = b.n == n ? get(b.d, n - 1) : 0;
+    const uint64_t x = get_pair(a.d, n - 2) << (shift - s) | get(a.d, n - 3) >> s;
+    const uint64_t y = (bt << shift | get(b.d, n - 2)) << (shift - s) | get(b.d, n - 3) >> s;
+    if (y == 0 || bt >> s != 0)
+        return c;
+    const uint64_t q = x / (y + 1);   // (a / b is above x / (y + 1), so never q itself)
+    if (q != (x + 1) / y)
+        return c;
+    c.value = negative ? -static_cast<int64_t>(q) - 1 : static_cast<int64_t>(q);
+    c.known = true;
+    return c;
+}
+
 static snk_int_division divide_large(int sa, span a, int sb, span b, bool want_quo, bool want_rem)
 {
     if (sa * sb >= 0 && cmp_mag(a, b) < 0)   // 0 and a itself
         return divided_words(0, want_rem ? make_span(sa, a) : 0, SNK_OK);
+    if (want_quo && !want_rem) {
+        const top_quotient t = quotient_of_tops(sa != sb, a, b);
+        if (t.known)
+            return divided_words(from_i64(t.value), 0, SNK_OK);
+    }
     snk_big* cell = want_quo ? new_cell((a.n < b.n ? 0 : a.n - b.n + 1) + 1) : nullptr;
     digit* q = cell != nullptr ? digits_of(cell) : nullptr;
     digit* r = scratch(b.n + divide_scratch(a.n, b.n));
