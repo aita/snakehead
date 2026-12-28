@@ -6950,10 +6950,11 @@ and builtin_isinstance fs loc args kws =
     (* the types known when it runs *)
     dyn "builtin:isinstance" TBool loc [ as_bound (check_any fs a); as_bound (check_any fs t) ]
   (* (a defaultdict is a dict too, by its class, and a NamedTuple a tuple: the runtime's question) *)
-  | [ a; ({ desc = A.Name ("dict" | "tuple" as n); _ } as t) ], [] when dynamic_now () && builtin_name fs n && dyn_any [ check_expr fs a ] ->
+  | [ a; ({ desc = A.Name ("dict" | "tuple" | "list" as n); _ } as t) ], []
+    when dynamic_now () && builtin_name fs n && (n <> "list" || Hashtbl.mem pctx.module_globals "_dyn_bases") && dyn_any [ check_expr fs a ] ->
     let x = as_bound (check_expr fs a) in
     let asked = dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr t.loc ] in
-    if n = "dict" && plain_read x then mk (Or [ isinstance_one fs loc a t; asked ]) TBool loc else asked
+    if n <> "tuple" && plain_read x then mk (Or [ isinstance_one fs loc a t; asked ]) TBool loc else asked
   | [ a; t ], [] -> isinstance_one fs loc a t
   | _ -> error loc "isinstance() takes a value and a type"
 
@@ -14713,6 +14714,9 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
       | TAny when dynamic_now () ->
         (* a list, a tuple, a range, a deque (and a NamedTuple): collections.abc.Sequence's here *)
         ([ MTest (a_or (List.map (fun n -> isinstance path n l) [ a_name "list" l; a_name "tuple" l; A.mk (A.Constant (A.Str "<sequence>")) l ]) l) ], TAny)
+      (* (a class below list: stdlib/_dyn_bases.py) *)
+      | TClass c when dynamic_now () && List.exists (fun (k : cls) -> k.cname = "ListObject" && k.cmod = "_dyn_bases") (strict_ancestors c) ->
+        ([ MLet (a_assign (Hidden.part "sequence" l) (a_call "list" [ path ] l) l, false) ], TList TAny)
       | TStr -> error l "a sequence pattern never matches a str (CPython does not match a str as a sequence)"
       | t -> error l "a sequence pattern matches a list or a tuple, never a %s" (ty_name t) in
     let index i = A.mk (A.Subscript (path, if i >= 0 then a_int i l else A.mk (A.UnaryOp (A.USub, a_int (-i) l)) l)) l in
@@ -14802,7 +14806,11 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
     dup ks;
     tests
     @ List.map (fun k -> MTest (a_cmp k A.In path l)) ks
-    @ List.concat (List.map2 (fun (k : A.expr) (q : A.pattern) -> sub (A.mk (A.Subscript (path, k)) q.ploc) vt q "value") ks ps)
+    @ List.concat (List.map2 (fun (k : A.expr) (q : A.pattern) ->
+        (* (CPython asks get(), which a class below dict may have beside a __getitem__ of its own) *)
+        let value = if ty' = TAny && Hashtbl.mem pctx.module_globals "_dyn_bases" then A.mk (A.Call (A.mk (A.Attribute (path, "get")) q.ploc, [ k ], [])) q.ploc
+          else A.mk (A.Subscript (path, k)) q.ploc in
+        sub value vt q "value") ks ps)
     @ (match rest with
        | None -> []
        | Some r ->

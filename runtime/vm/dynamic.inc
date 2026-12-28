@@ -2229,6 +2229,15 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
            && !(n == 1 && raised() && snakehead::dyn::operand_declined(c->descp, name));
 }
 
+// The dict that an object of a class below dict holds (stdlib/_dyn_bases.py), where CPython copies it without asking the
+// object: w itself of every other value.
+Word plain_dict(Word w)
+{
+    if (Word raw; dunder(w, "_snk_raw", nullptr, 0, &raw) && !raised())
+        return raw;
+    return w;
+}
+
 Word indexed(Word x);
 // snakehead::structs::number: what pack() takes an object of the program as
 Word struct_number(Word x, std::int64_t kind)
@@ -4558,7 +4567,9 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                 at += 2;
                 continue;
             }
-            Word m = x[at++];
+            Word m = plain_dict(x[at++]);
+            if (raised())
+                return Word();
             SNAKEHEAD_VM_OWN(own_mapping, m);
             if (raised())
                 return Word();
@@ -4803,6 +4814,9 @@ Word index_of_value(const Word* args, std::uint32_t n)
 // d.update(other): another dict, or (key, value) pairs
 void dict_update(Word d, Word other)
 {
+    other = plain_dict(other);
+    if (raised())
+        return;
     SNAKEHEAD_VM_OWN(own_mapping, other);
     if (raised())
         return;
@@ -7227,6 +7241,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool
         const std::string_view t = as_str(x[1]).view();
         return wi(t == "object" || (t == "tuple" && (is_tuple_w(x[0]) || is_namedtuple_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
+                          || (t == "list" && ((any_kind(x[0]) == A_OBJ && is_list_object(x[0].p)) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
                           || (t == "dict" && (is_dict_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && (is_range(x[0]) || snakehead::dyn::is_sequence(to_any(x[0]))))
                           || (t == "set" && is_set(x[0]) && !is_frozenset_object(x[0].p))
                           || (t == "frozenset" && is_set(x[0]) && is_frozenset_object(x[0].p))

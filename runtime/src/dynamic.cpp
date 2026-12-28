@@ -2606,6 +2606,17 @@ bool dunder(const Any& v, const Site& s, const Any* rest, std::size_t n, Any& ou
     return !said_no(asking, out) && !(n == 1 && raised() && operand_declined(v.type(), std::string_view(s.name, s.size)));
 }
 
+// The dict that an object of a class below dict holds (stdlib/_dyn_bases.py), where CPython copies it without asking the
+// object: v itself of every other value.
+Any plain_dict(const Any& v)
+{
+    if (v.object() == nullptr || known(v))
+        return v;
+    if (Any raw; dunder(v, "_snk_raw"_site, nullptr, 0, raw) && !raised())
+        return raw;
+    return v;
+}
+
 // whether v is an object of a class of dynamic code with the method of that name
 bool has_method(const Any& v, const Site& s) { return method_at(v, s) != nullptr; }
 
@@ -5321,7 +5332,9 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                 at += 2;
                 continue;
             }
-            const Any& m = x[at++];
+            const Any m = plain_dict(x[at++]);
+            if (raised())
+                return Any();
             if (Any ks; !is_dict(m) && dunder(m, "keys"_site, nullptr, 0, ks)) {   // an object with keys(), a mapping
                 if (raised())
                     return Any();
@@ -5772,6 +5785,8 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "copy" && n == 0)
         return strs ? box(strs->copy()) : box_adict(own_dict(self).value().copy());
     if (name == "update" && n == 1) {   // another dict, or (key, value) pairs
+        if (const Any raw = plain_dict(args[0]); raised() || raw.object() != args[0].object())
+            return raised() ? Any() : dict_method(self, name, &raw, 1);
         if (Any ks; dunder(args[0], "keys"_site, nullptr, 0, ks)) {   // an object with keys(): its other[k] of each
             if (raised())
                 return Any();
@@ -6560,6 +6575,8 @@ bool is_builtin_instance(const Any& x, std::string_view t)
         return is_tuple(x) || instance_of(x, &tuple_type);
     if (t == "dict")
         return is_dict(x) || instance_of(x, &dict_type);
+    if (t == "list")
+        return is_list(x) || instance_of(x, builtin_type(t));
     return t == "object" || (t == "range" && is_range(x)) || (t == "<sequence>" && is_sequence(x)) || (t == "set" && is_set(x) && !is_frozenset(x))
            || (t == "frozenset" && is_frozenset(x)) || (t == "bytes" && is_bytes(x)) || (t == "bytearray" && is_bytearray(x))
            || (t == "type" && x.kind() == Kind::Type);
@@ -7951,6 +7968,15 @@ bool collections_class(const Any& v, std::string_view base)
     return false;
 }
 
+// ... from ListObject of stdlib/_dyn_bases.py, as a class below list does
+bool below_list(const Descriptor* d)
+{
+    for (; d != nullptr; d = d->base)
+        if (d->module != nullptr && std::strcmp(d->module, "_dyn_bases") == 0 && type_short_name(d) == std::string_view("ListObject"))
+            return true;
+    return false;
+}
+
 bool own_member_value(const Any& a, Any& out)
 {
     const Field* f = find_field(a, "_value_");
@@ -8050,6 +8076,8 @@ bool instance_of(const Any& a, const Descriptor* t)
     // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
     if (a.object() != nullptr && !known(a) && t == &dict_type && collections_class(a, "DictBase"))
         return true;
+    if (a.object() != nullptr && !known(a) && t == builtin_type("list") && below_list(a.type()))
+        return true;
     if (a.object() != nullptr && !known(a) && is_subtype(a.type(), t))
         return true;
     if (noted_protocols.load(std::memory_order_relaxed) != nullptr) [[unlikely]]
@@ -8103,6 +8131,8 @@ bool subclass_of(const Descriptor* d, const Descriptor* t)
     if (t == &PlainObject::descriptor || d == t || (d == &bool_type && t == &int_type))
         return true;
     // the classes that CPython derives from a built-in type (instance_of)
+    if (t == builtin_type("list") && below_list(d))
+        return true;
     for (const Descriptor* b = d; b != nullptr; b = b->base) {
         if (b->module == nullptr)
             continue;
