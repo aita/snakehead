@@ -58,38 +58,44 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 67 73 n += step
 98 46 def _fits(n: int) -> bool:
 100 48 return -sys.maxsize - 1 <= n <= sys.maxsize
+file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
+39 29 class chain:
+64 52 def _chained(iterables):
+114 58 def count(start=0, step=1):
+file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
+39 53 for it in iterables:
+41 54 for element in it:
+74 55 yield element
+102 53 for it in iterables:
+159 59 """Return a count object whose .__next__() method returns consecutive values."""
+160 60 n = start
+161 61 while True:
+163 62 yield n
+169 63 n += step
+196 35 def __init__(self, *iterables):
+201 36 self._snk_items = _chained(iterables)
+206 39 def from_iterable(iterable):
+211 40 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+212 41 c = chain()
+213 42 c._snk_items = _chained(iterable)
+219 43 return c
+223 45 def __iter__(self):
+225 46 return self
+229 48 def __next__(self):
+234 49 return next(self._snk_items)
+239 0 
+246 12 _missing = object()
+252 0 
+g 326
+g 330
+g 333
+g 336
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 48 54 def sqrt(x: float, /) -> float:
 60 46 inf: Final = float("inf")
 68 47 nan: Final = float("nan")
 74 46 inf: Final = float("inf")
-file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-38 28 class chain:
-63 51 def _chained(iterables):
-file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-38 52 for it in iterables:
-40 53 for element in it:
-73 54 yield element
-101 52 for it in iterables:
-148 34 def __init__(self, *iterables):
-153 35 self._snk_items = _chained(iterables)
-158 38 def from_iterable(iterable):
-163 39 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-164 40 c = chain()
-165 41 c._snk_items = _chained(iterable)
-171 42 return c
-175 44 def __iter__(self):
-177 45 return self
-181 47 def __next__(self):
-186 48 return next(self._snk_items)
-191 0 
-198 11 _missing = object()
-204 0 
-g 267
-g 271
-g 274
-g 277
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 34 16 def reduce(function, iterable, initial=_missing, /):
@@ -116,31 +122,27 @@ l 54 58
 file dynamic_library_names.cppm dynamic_library_names.py
 33 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 file dynamic_library_names.impl.cpp dynamic_library_names.py
-31 14 def first(n):
-36 15 return list(islice(icount(3), n))
-l 45 49
-l 50 51
-f 32 53 14 first
-55 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-f 56 62 19 <lambda>
-65 3 import functools
+32 14 def first(n):
+38 15 return list(islice(icount(3), n))
+f 33 47 14 first
+49 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+f 50 56 19 <lambda>
+59 3 import functools
+68 4 import itertools
 69 5 import math
-75 9 joined = itertools.chain
-76 10 fold = functools.reduce
-77 0 
-79 11 root = math.sqrt
-g 85
-86 11 root = math.sqrt
-91 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-l 101 107
-l 108 109
-l 119 125
-l 126 127
-130 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-g 141
-142 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-152 20 print(list(itertools.islice(itertools.count(1), 2)))
-l 159 163
-l 164 165
-f 66 167 1 <module>
-171 3 import functools
+70 10 fold = functools.reduce
+71 0 
+73 11 root = math.sqrt
+g 79
+80 11 root = math.sqrt
+85 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+l 95 101
+l 102 103
+l 113 119
+l 120 121
+124 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+g 135
+136 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+142 20 print(list(itertools.islice(itertools.count(1), 2)))
+f 60 154 1 <module>
+158 3 import functools

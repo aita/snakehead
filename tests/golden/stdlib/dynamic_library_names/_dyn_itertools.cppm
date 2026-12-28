@@ -5,10 +5,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of
-//         any
-// types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as
-//         they are.
+// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
+//         starmap,
+// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
+//         others are
+// the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
@@ -25,13 +26,13 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::tuple_of;
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-// L28: class chain:
+// L29: class chain:
 // Return a chain object whose .__next__() method returns elements from the
 // first iterable until it is exhausted, then elements from the next
 // iterable, until all of the iterables are exhausted.
@@ -58,7 +59,7 @@ inline Any _missing{};
 
 namespace snk::_dyn_itertools {
 
-// L51: def _chained(iterables):
+// L52: def _chained(iterables):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _chained final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -69,8 +70,8 @@ struct _chained final : Generator<Any, Any, Any> {
     Any iterables;
     Any it;
     Any element;
-    Any _dyn_it_52_4;
-    Any _dyn_element_53_8;
+    Any _dyn_it_53_4;
+    Any _dyn_element_54_8;
     Iterator<Any>* tmp_1 = nullptr;
     Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
@@ -82,10 +83,10 @@ struct _chained final : Generator<Any, Any, Any> {
 
     explicit _chained(Any iterables);
 
-    // L52: for: the body, to its next yield (false when it ends)
+    // L53: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L53: for: the body, to its next yield (false when it ends)
+    // L54: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -107,6 +108,33 @@ struct _chained final : Generator<Any, Any, Any> {
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
+
+// L58: def count(start=0, step=1):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct count final : Generator<Any, Any, Any> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Any start;
+    Any step;
+    Any n;
+    Any tmp_1;
+
+    count(Any start = py::box(Int(0)), Any step = py::box(Int(1)));
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

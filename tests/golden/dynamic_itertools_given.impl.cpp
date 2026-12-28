@@ -13,6 +13,7 @@ module;
 module dynamic_itertools_given;
 
 import snakehead;
+import _dyn_itertools;
 import itertools;
 
 namespace snk::dynamic_itertools_given {
@@ -186,28 +187,33 @@ void changed()
     py::print(py::box(out_));  SNK_DROP(out_); SNK_CHECK_GC(39);
 }
 
-bool lambda_closure_0::operator()(Any x)
+Any lambda_closure_0::operator()(Any x)
 {
-    return true;
+    SNK_DEF("<lambda>", 52, Any);
+
+    return py::box(true);
 }
 
 // L50: def raising(g):
 void raising(Any g)
 {
     SNK_DEF("raising", 50, void);
-    SNK_ROOTS(g, (Any) x, (fn<bool(Any)>) predicate, (Iterator<Any>*) tmp_1,
-            (::snk::itertools::takewhile<Any>*) takewhile_1);
+    SNK_ROOTS(g, (Any) x, (Any) tmp_1, (::snk::_dyn_itertools::takewhile*) takewhile_1);
 
     SNK_TRY {
         Any x;  SNK_KEEP(x);
         // L52: for x in itertools.takewhile(lambda x: True, g):
         //          print(x)
-        fn<bool(Any)> predicate = lambda_closure_0{};  SNK_KEEP(predicate);
-        Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {g}));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-        ::snk::itertools::takewhile<Any>* takewhile_1 =
-                py::make<::snk::itertools::takewhile<Any>>(predicate, tmp_1);
-                SNK_KEEP(takewhile_1); SNK_DROP(predicate, tmp_1);
+        Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"raising.<locals>.<lambda>", ps, 1};
+                return &info; }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+        ::snk::_dyn_itertools::takewhile* takewhile_1 =
+                py::make<::snk::_dyn_itertools::takewhile>(tmp_1, g);
+                SNK_KEEP(takewhile_1); SNK_DROP(tmp_1);
         SNK_TRY {
             while (takewhile_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
                 py::print(x);  SNK_CHECK(53);
@@ -228,10 +234,11 @@ void snk_h_top()
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
             (py::shadow::ErasedWide) held, (Any) v_item_1);
 
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(2);
+
     // L27: for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5,
     //         None, 1.5]:
     //          take(v, 2)
-
     Any tmp_1 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))});
