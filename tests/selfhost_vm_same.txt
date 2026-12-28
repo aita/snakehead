@@ -469,6 +469,7 @@ dynamic_method_owner_names
 dynamic_method_qualnames
 dynamic_methods_give_family
 dynamic_module_stores
+dynamic_module_value
 dynamic_mul_errors
 dynamic_named_arguments
 dynamic_named_only
@@ -505,6 +506,7 @@ dynamic_path_open
 dynamic_paths
 dynamic_paths_files
 dynamic_percent_huge_width
+dynamic_pickle_pickler
 dynamic_print_keywords
 dynamic_print_starred
 dynamic_print_stderr
@@ -602,6 +604,9 @@ dynamic_vars_order
 dynamic_when_run
 dynamic_when_run_mixed
 dynamic_wraps_names_read
+dynamic_xml_etree
+dynamic_xml_etree_module
+dynamic_xml_etree_parse
 dynamic_yield_from
 dynamic_yield_from_mixed
 dynamic_zip_strict
@@ -1448,6 +1453,7 @@ std_names_by_text
 std_ordered_dict
 std_pathlib
 std_pickle
+std_pickle_dump
 std_posixpath
 std_pprint
 std_quopri
@@ -1490,6 +1496,7 @@ std_traceback_frames
 std_traceback_generators
 std_traceback_text
 std_urllib_parse
+std_xml_etree
 std_zlib
 std_zstd
 stdliblists
