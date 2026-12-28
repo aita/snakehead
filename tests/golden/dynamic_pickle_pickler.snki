@@ -1,0 +1,6 @@
+snakehead-interface 1
+module dynamic_pickle_pickler (dynamic_pickle_pickler.py)
+imports io pickle
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, KeyboardInterrupt, EOFError, BaseException, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, KeyboardInterrupt, EOFError, BaseException, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
+cpp-interface 88ae9fa94f7b2717f679d550bdfa633d

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+def next_(iterator: Any, _dyn_default: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError; may allocate; escapes iterator, _dyn_default
+def delegate_(it: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, SyntaxError; may allocate; escapes it
+cpp-interface d95919ca75c14ff80fa34309135eba03

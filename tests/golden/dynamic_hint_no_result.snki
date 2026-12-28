@@ -1,0 +1,11 @@
+snakehead-interface 1
+module dynamic_hint_no_result (dynamic_hint_no_result.py)
+imports argparse
+def parsed(args: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, UnicodeEncodeError, MemoryError, BaseException, UnboundLocalError, Exception, UnicodeDecodeError, LookupError, OSError, SystemExit; may allocate; escapes args
+class Counter: heap
+  field count: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+  def bump(by: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError; may allocate; escapes by
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, BaseException, UnboundLocalError, OSError, SystemExit; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, BaseException, UnboundLocalError, OSError, SystemExit; may allocate
+cpp-interface a56d23d4e6550e4d45fcc625cd2bc5c7

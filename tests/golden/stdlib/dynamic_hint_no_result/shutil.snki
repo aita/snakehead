@@ -1,0 +1,7 @@
+snakehead-interface 1
+module shutil (../../stdlib/shutil.py)
+imports snakehead_sys io fnmatch os stat snakehead_files os.path
+def _size_of(name: str) -> int: may allocate; escapes name
+def get_terminal_size(fallback: tuple[int, int]) -> terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
+cpp-interface f159786b567efc9c05847293133ba4da
