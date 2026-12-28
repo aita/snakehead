@@ -1287,7 +1287,9 @@ let result_tested (e : expr) =
   | _ -> false
 
 (* A change of a list of Anys: a TypeError where typed code holds a copy of it (Hir.lent) *)
-let change_raises (t : ty) = if t = TList TAny && Hashtbl.length Types.dynamic_mods > 0 then [ Exceptions.type_error ] else []
+let change_raises (t : ty) = match t with
+  | TList (TAny | TVar _) when Hashtbl.length Types.dynamic_mods > 0 -> [ Exceptions.type_error ]   (* (a generic function's T may be Any) *)
+  | _ -> []
 
 (* What a call leaves pending: what its callee raises, what its arguments' values do (argument_raises), and what
    the runtime runs of the program's code in it. Tested after it. *)

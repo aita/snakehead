@@ -45,9 +45,9 @@ Random._sample_indices: may raise ValueError, ZeroDivisionError, OverflowError, 
 Random._weighted: may raise OverflowError, IndexError, ValueError, TypeError; may allocate: line 331 allocates a list
 Random.choice: may raise IndexError, OverflowError, ValueError, MemoryError; may allocate: line 365 calls Random._index_below, which calls Random._randbelow, which calls Random.getrandbits, which may allocate a big int (line 189)
 Random.$own_6_choice_Random: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 363 runs a dynamic operation, which may do anything
-Random.shuffle: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 371 calls Random._randbelow, which calls Random.getrandbits, which may allocate a big int (line 189)
-Random.$own_7_shuffle_Random: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 367 calls Random.shuffle, which calls Random._randbelow, which calls Random.getrandbits, which may allocate a big int (line 189)
-Random.sample: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, MemoryError; may allocate: line 376 allocates a list
+Random.shuffle: may raise OverflowError, ValueError, IndexError, MemoryError, TypeError; may allocate: line 371 calls Random._randbelow, which calls Random.getrandbits, which may allocate a big int (line 189)
+Random.$own_7_shuffle_Random: may raise OverflowError, ValueError, IndexError, MemoryError, TypeError; may allocate: line 367 calls Random.shuffle, which calls Random._randbelow, which calls Random.getrandbits, which may allocate a big int (line 189)
+Random.sample: may raise ValueError, TypeError, ZeroDivisionError, OverflowError, IndexError, MemoryError; may allocate: line 376 allocates a list
 Random.$own_6_sample_Random: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 374 allocates a list
 Random.choices: may raise ValueError, OverflowError, IndexError, TypeError; may allocate: line 382 allocates a list
 Random.$own_7_choices_Random: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 379 allocates a list

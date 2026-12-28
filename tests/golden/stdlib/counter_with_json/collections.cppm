@@ -840,7 +840,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [elem_2, count] = held_2;
             if (!(count > 0)) {
-                comp.append(elem_2);
+                comp.append(elem_2);  SNK_CHECK(975);
             }
         }
     }

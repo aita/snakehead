@@ -188,6 +188,10 @@ template <class T> bool cycle<T>::body_1(T& out)
                 return false;
             }
             saved.append(element);
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
         }
         if (py::raised()) {
             tstate_1 = 0;
@@ -338,6 +342,10 @@ template <class T> bool _batched<T>::body_1(tuple_of<T>& out)
     case 0:
         while (generator_1->next(element)) {
             batch.append(element);
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
             if (py::len(batch) == n) {
                 // L148: yield _as_tuple(*batch)
                 out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(batch)));
@@ -866,7 +874,7 @@ template <class T> bool TeeData_<T>::fill(Int i)
         if (py::len(got) == 0) {
             this->done = true;
         } else {
-            this->values.append(got.unchecked(0));
+            this->values.append(got.unchecked(0));  SNK_CHECK(452);
         }
                 SNK_DROP(got);
     }

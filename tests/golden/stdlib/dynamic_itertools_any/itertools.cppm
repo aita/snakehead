@@ -189,6 +189,10 @@ template <class T> bool cycle<T>::body_1(T& out)
                 return false;
             }
             saved.append(element);
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
         }
         if (py::raised()) {
             tstate_1 = 0;
@@ -450,6 +454,10 @@ template <class T> bool _batched<T>::body_1(tuple_of<T>& out)
     case 0:
         while (generator_1->next(element)) {
             batch.append(element);
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
             if (py::len(batch) == n) {
                 // L148: yield _as_tuple(*batch)
                 out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(batch)));
@@ -1146,7 +1154,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                 state = -1;
                 return py::raised_out(this);
             }
-            snk_h_comp_526_21.append(item_1);
+            snk_h_comp_526_21.append(item_1);  SNK_LEAVE_PASS();
         }
                 SNK_LEAVE_PASS();
         out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(snk_h_comp_526_21)));
@@ -1241,7 +1249,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                             state = -1;
                             return py::raised_out(this);
                         }
-                        snk_h_comp_542_33.append(item_8);
+                        snk_h_comp_542_33.append(item_8);  SNK_LEAVE_PASS();
                     }
                             SNK_LEAVE_PASS();
                     out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(snk_h_comp_542_33)));
@@ -1482,7 +1490,7 @@ template <class T> bool TeeData_<T>::fill(Int i)
         if (py::len(got) == 0) {
             this->done = true;
         } else {
-            this->values.append(got.unchecked(0));
+            this->values.append(got.unchecked(0));  SNK_CHECK(452);
         }
                 SNK_DROP(got);
     }
@@ -1762,7 +1770,7 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
         T x = py::unset<T>();  SNK_KEEP(x);
         Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1);
         while (generator_1->next(x)) {  SNK_KEEP(x);
-            comp.append(x);
+            comp.append(x);  SNK_CHECK(484);
         }
                 SNK_DROP(generator_1, x); SNK_CHECK(484);
         pools.append(comp);  SNK_DROP(comp);
@@ -1790,7 +1798,7 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
     // L511: [x for x in iterable]
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
     while (generator_1->next(x)) {  SNK_KEEP(x);
-        comp.append(x);
+        comp.append(x);  SNK_CHECK(511);
     }
             SNK_DROP(generator_1, x); SNK_CHECK(511);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);

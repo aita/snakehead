@@ -922,23 +922,23 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
         for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
             Optional<AnyStr> part = _part(t->groups.unchecked(k_big_1.value()));  SNK_CHECK(338);
             if (part != none) {
-                out_.append(py::value_of<AnyStr>(part));
+                out_.append(py::value_of<AnyStr>(part));  SNK_CHECK(340);
             }
             // L341: out.append(t.literals[k + 1])
             AnyStr item_2 = py::unfilled<AnyStr>();
             SNK_REQUIRE(t->literals.item(k_big_1.value() + 1, item_2), 341);
-            out_.append(item_2);
+            out_.append(item_2);  SNK_CHECK(341);
         }
     } else {
         for (std::int64_t k = k_a_1; k < k_b_1; k++) {
             Optional<AnyStr> part = _part(t->groups.unchecked(k));  SNK_CHECK(338);
             if (part != none) {
-                out_.append(py::value_of<AnyStr>(part));
+                out_.append(py::value_of<AnyStr>(part));  SNK_CHECK(340);
             }
             // L341: out.append(t.literals[k + 1])
             AnyStr item_3 = py::unfilled<AnyStr>();
             SNK_REQUIRE(t->literals.item(k + 1, item_3), 341);
-            out_.append(item_3);
+            out_.append(item_3);  SNK_CHECK(341);
         }
     }
             SNK_DROP(t);
@@ -1246,11 +1246,11 @@ template <class AnyStr> list<AnyStr> Pattern<AnyStr>::_findall_texts(AnyStr stri
             break;
         if (this->groups == 0) {
             out_.append(re::_cut<AnyStr>(string, py::fixed_sub<std::int64_t>(st->start, st->begin),
-                    py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
+                    py::fixed_sub<std::int64_t>(st->ptr, st->begin)));  SNK_CHECK(465);
         } else {
             // L467: out.append(_marked(string, st, 0))
             AnyStr _marked_1 = re::_marked<AnyStr>(string, st, 0);  SNK_CHECK(467);
-            out_.append(_marked_1);
+            out_.append(_marked_1);  SNK_CHECK(467);
         }
         st->advance();
     }
@@ -1299,13 +1299,13 @@ template <class AnyStr> list<tuple_of<AnyStr>> Pattern<AnyStr>::_findall_groups(
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 // L480: parts.append(_marked(string, st, i))
                 AnyStr _marked_1 = re::_marked<AnyStr>(string, st, i_big_1);  SNK_CHECK(480);
-                parts.append(_marked_1);
+                parts.append(_marked_1);  SNK_CHECK(480);
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
                 // L480: parts.append(_marked(string, st, i))
                 AnyStr _marked_2 = re::_marked<AnyStr>(string, st, i);  SNK_CHECK(480);
-                parts.append(_marked_2);
+                parts.append(_marked_2);  SNK_CHECK(480);
             }
         }
         out_.append(py::to_tuple(parts));  SNK_DROP(parts);
@@ -1457,14 +1457,14 @@ template <class AnyStr> list<AnyStr> Pattern<AnyStr>::_split_texts(AnyStr string
         if (!and_1)
             break;
         out_.append(re::_cut<AnyStr>(string, py::fixed_sub<std::int64_t>(last, st->begin),
-                py::fixed_sub<std::int64_t>(st->start, st->begin)));
+                py::fixed_sub<std::int64_t>(st->start, st->begin)));  SNK_CHECK(515);
         n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
         last = st->ptr;
         st->advance();
     }
             SNK_DROP(maxsplit);
     out_.append(re::_cut<AnyStr>(string, py::fixed_sub<std::int64_t>(last, st->begin),
-            py::fixed_sub<std::int64_t>(st->end, st->begin)));  SNK_DROP(string);
+            py::fixed_sub<std::int64_t>(st->end, st->begin)));  SNK_DROP(string); SNK_CHECK(519);
     _left(st);
     return out_;
 }
@@ -1513,7 +1513,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     list<AnyStr> comp;  SNK_KEEP(comp);
     for (str x : literals) {  SNK_KEEP(x);
         AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(567);
-        comp.append(_encoded_1);
+        comp.append(_encoded_1);  SNK_CHECK(567);
     }
     Template_<AnyStr>* t = py::init(py::make<Template_<AnyStr>>(), comp, groups);
             SNK_KEEP(t); SNK_DROP(comp);
