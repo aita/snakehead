@@ -11202,6 +11202,13 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
 
 and construct fs loc (c : cls) args kws =
   if is_protocol c then error loc "%s is a Protocol: it cannot be made" c.cname;
+  match if dynamic_now () then Stdmods.missing_abstract c else None with
+  | Some text ->   (* (CPython's TypeError as it runs) *)
+    let e desc = A.mk desc loc in
+    let raised = check_block fs [ { A.s = A.Raise (Some (a_call (Hidden.builtin "TypeError") [ e (A.Constant (A.Str text)) ] loc), None); sloc = loc } ] in
+    let v, last = hold_hidden fs loc "abstract" loc (to_any loc (mk None_ TNone loc)) in
+    mk (Comp (raised @ [ last ], v)) TAny loc
+  | None ->
   Stdmods.check_instantiable loc c;
   note_made loc c;
   match find_method c "__init__" with
