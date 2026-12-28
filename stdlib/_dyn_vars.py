@@ -106,11 +106,9 @@ class ObjectDict(DictBase):
         for key in self._snk_named():
             del self[key]
 
-    def update(self, other=None, /, **kwds):
+    def update(self, /, *args, **kwds):
         d = {}
-        if other is not None:
-            d.update(other._snk_held() if isinstance(other, DictBase) else other)
-        d.update(kwds)
+        self._snk_merge(d, "update", args, kwds)
         for key in d:
             self[key] = d[key]
 

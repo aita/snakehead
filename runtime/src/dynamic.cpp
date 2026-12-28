@@ -2855,6 +2855,8 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
         if (const ClassTable* t = table_of(v.type_value()))
             for (std::uint16_t i = 0; i < t->nattrs; i++)
                 if (name == t->attrs[i].name && t->attrs[i].global != nullptr) {
+                    if (find_member(v.type_value(), "_snk_compute_" + std::string(name)).method != nullptr)
+                        return over_cached(v.type_value(), name), true;
                     snakehead::store_global(const_cast<Any&>(*t->attrs[i].global), snakehead::stored_global(x));
                     return true;
                 }
@@ -6128,6 +6130,9 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
                 return type_error("unbound method " + std::string(t->name) + "." + std::string(m.name) + "() needs an argument"), Any();
             if (!instance_of(args[0], t))
                 return type_error("descriptor '" + std::string(m.name) + "' for '" + t->name + "' objects doesn't apply to a '" + type_name(args[0]) + "' object"), Any();
+            if (const Descriptor* const base = held_base(args[0], t); base != nullptr)   // dict.get(d, k), d of a class below dict: not d.get()
+                if (const Method* const own = find_member(base, m.name).method; own != nullptr && !own->class_level)
+                    return call_bound(args[0], own, args + 1, s.npos - 1, s.kw.data(), s.nkw, held);
             m.npos--;
             return call_method(args[0], m, args + 1, m.npos + m.nkw, held);
         }
@@ -7975,6 +7980,30 @@ bool below_list(const Descriptor* d)
         if (d->module != nullptr && std::strcmp(d->module, "_dyn_bases") == 0 && type_short_name(d) == std::string_view("ListObject"))
             return true;
     return false;
+}
+
+// C.n = x where a cached_property n is above C (or of C): an object may hold the value of its own already, which CPython reads first
+void over_cached(const Descriptor* c, std::string_view name)
+{
+    type_error("setting '" + std::string(name) + "' of the class '" + type_attr_qualname(c).text() + "' over a cached_property is not supported in dynamic code yet");
+}
+
+const Descriptor* held_base(const Any& v, const Descriptor* t)
+{
+    if (v.object() == nullptr || known(v))
+        return nullptr;
+    const bool dict = t == &dict_type;
+    if (!dict && t != builtin_type("list"))
+        return nullptr;
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base) {
+        const std::string_view module = d->module != nullptr ? d->module : "", name = type_short_name(d);
+        if (dict && module == "_dyn_vars")   // (vars(x), whose methods read x)
+            return nullptr;
+        if (dict ? (module == "_dyn_bases" && name == "DictObject") || (module == "collections" && name == "DictBase")
+                 : module == "_dyn_bases" && name == "ListObject")
+            return d;
+    }
+    return nullptr;
 }
 
 bool own_member_value(const Any& a, Any& out)

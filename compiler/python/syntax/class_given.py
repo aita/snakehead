@@ -15,6 +15,7 @@ from syntax.pyast import (
     Call,
     ClassDef,
     Constant,
+    Dict,
     Expr,
     ExprStmt,
     For,
@@ -23,6 +24,7 @@ from syntax.pyast import (
     ImportFrom,
     List,
     Name,
+    Set,
     SourceError,
     Starred,
     Stmt,
@@ -34,6 +36,25 @@ from syntax.pyast import (
 
 CLASS_METHODS = ["__init_subclass__", "__new__", "__class_getitem__"]
 KINDS = {"dict": ("DictObject", "_snk_dict_base"), "list": ("ListObject", "_snk_list_base")}
+
+
+def slot_names(v: Expr) -> list[str]:
+    """The names that a class's __slots__ = v gives."""
+    match v.e:
+        case Tuple(xs) | List(xs) | Set(xs):
+            names = xs
+        case Dict(ks, _):
+            names = [k for k in ks if k is not None]
+        case _:
+            names = [v]
+    out: list[str] = []
+    for x in names:
+        match x.e:
+            case Constant("str", text):
+                out.append(text.decode("utf-8", "replace"))
+            case _:
+                pass
+    return out
 
 
 def last_name(n: str) -> str:
@@ -51,13 +72,15 @@ def defined(s: Stmt) -> str:
 
 class Given:
     """The attributes that the module's classes are given: cls.n = v and type(self).n = v in a method of C, which are of C or of any
-    class below it (`below_it`), and C.n = v of a name that C's body does not bind (`own`)."""
+    class below it (`below_it`), and C.n = v of a name that C's body does not bind (`own`). Not of a special name, nor of one of the
+    class's __slots__."""
 
     def __init__(self, ss: list[Stmt]) -> None:
         self.below_it: dict[str, list[str]] = {}
         self.own: dict[str, list[str]] = {}
         self.parents: dict[str, list[str]] = {}
         self.bound: dict[str, list[str]] = {}
+        self.slots: dict[str, list[str]] = {}
         self.classes(ss)
         for s in ss:
             self.stmt(None, None, None, s)
@@ -96,19 +119,28 @@ class Given:
         if defined(s) != "":
             self.add(self.bound, own, defined(s))
         names: list[str] = []
+        slots: Expr | None = None
         match s.s:
-            case Assign(ts, _):
+            case Assign(ts, v):
                 for t in ts:
                     names.extend(target_names(t))
-            case AnnAssign(t, _, _, _):
+                if len(ts) == 1:
+                    slots = v
+            case AnnAssign(t, _, given, _):
                 names = target_names(t)
+                slots = given
             case _:
                 pass
+        if names == ["__slots__"] and slots is not None:
+            for n in slot_names(slots):
+                self.add(self.slots, own, n)
         for n in names:
             self.add(self.bound, own, n)
 
     # own: the class whose method is read; cls, me: its first parameter's name, a class method's or another's
     def give(self, own: str | None, cls: str | None, me: str | None, o: Expr, n: str) -> None:
+        if n.startswith("__") and n.endswith("__"):
+            return
         match o.e:
             case Name(k):
                 if own is not None and cls == k:
@@ -152,8 +184,8 @@ class Given:
             case Assign(ts, _):
                 for x in ts:
                     self.target(own, cls, me, x)
-            case AugAssign(t, _, _):
-                self.target(own, cls, me, t)
+            case AugAssign(changed, _, _):
+                self.target(own, cls, me, changed)
             case _:
                 for block in blocks(s):
                     for u in block:
@@ -193,18 +225,21 @@ class Given:
     def binds(self, c: str, n: str) -> bool:
         return n in self.bound.get(c, [])
 
+    def has_slot(self, c: str, n: str) -> bool:
+        return any(n in ns and (d == c or self.below(c, d)) for d, ns in self.slots.items())
+
     def as_it_runs(self, c: str, n: str) -> bool:
         """Whether C's attribute n is one of those: with no class below C, a name its body binds is C's variable."""
-        return not self.binds(c, n) or any(self.below(d, c) for d in self.parents)
+        return not self.has_slot(c, n) and (not self.binds(c, n) or any(self.below(d, c) for d in self.parents))
 
     def is_given(self, n: str) -> bool:
         return any(n in ns and self.as_it_runs(c, n) for c, ns in self.below_it.items()) or any(
-            n in ns and not self.binds(c, n) for c, ns in self.own.items()
+            n in ns and not self.binds(c, n) and not self.has_slot(c, n) for c, ns in self.own.items()
         )
 
     def names(self, name: str) -> list[str]:
         c = last_name(name)
-        out = [n for n in self.own.get(c, []) if not self.binds(c, n)]
+        out = [n for n in self.own.get(c, []) if not self.binds(c, n) and not self.has_slot(c, n)]
         for k, ns in self.below_it.items():
             if k == c or self.below(c, k):
                 out.extend([n for n in ns if n not in out and self.as_it_runs(k, n) and not self.binds(c, n)])
@@ -219,12 +254,112 @@ def named(x: Expr) -> str:
             return ""
 
 
+def dotted(x: Expr) -> str:
+    """a.b.c as it is written, or ""."""
+    match x.e:
+        case Name(n):
+            return n
+        case Attribute(o, n):
+            above = dotted(o)
+            return "" if above == "" else f"{above}.{n}"
+        case _:
+            return ""
+
+
+class Meanings:
+    """What the names of the module are, as far as it says so: a class's bases, what `from m import n as k` brings and what k = n
+    gives, by which a class is known to be below dict or list. The compiler has all the program's modules in one table; here the
+    module itself is "", and what is another's is not known."""
+
+    def __init__(self, kinds: list[str], ss: list[Stmt]) -> None:
+        self.kinds = kinds
+        self.kind_of: dict[str, list[str]] = {}
+        self.members: dict[str, list[tuple[str, str]]] = {}   # a name, each (module, name in it) that it is
+        self.modules: dict[str, list[str]] = {}   # import m as k
+        self.stars: list[str] = []
+        self.block(ss)
+
+    def mean(self, n: str, x: Expr) -> None:
+        match x.e:
+            case Subscript(inner, _):
+                self.mean(n, inner)
+            case Name(k) if k in self.kinds:
+                self.kind_of.setdefault(n, []).append(k)
+            case _:
+                path = dotted(x)
+                if path != "":
+                    self.members.setdefault(n, []).append(("", path))
+
+    def block(self, ss: list[Stmt]) -> None:
+        for s in ss:
+            self.stmt(s)
+
+    def stmt(self, s: Stmt) -> None:
+        match s.s:
+            case ClassDef() as c:
+                for b in c.bases:
+                    self.mean(c.name, b)
+                self.block(c.body)
+            case Assign([Expr(e=Name(n))], v):
+                if dotted(v) != "":
+                    self.mean(n, v)
+            case Import(names):
+                for a in names:
+                    if a.asname is not None:
+                        self.modules.setdefault(a.asname, []).append(a.name)
+                    else:
+                        parts = a.name.split(".")
+                        for i in range(len(parts)):
+                            m = ".".join(parts[: i + 1])
+                            self.modules.setdefault(m, []).append(m)
+            case ImportFrom(package, brought, level):
+                module = package if package is not None else ""
+                if level == 1 and package is not None:   # (the module is no package's here)
+                    module = "." + module
+                for a in brought:
+                    if a.name == "*":
+                        self.stars.append(module)
+                    else:
+                        self.members.setdefault(a.name if a.asname is None else a.asname, []).append((module, a.name))
+            case _:
+                for block in blocks(s):
+                    self.block(block)
+
+    def above(self, n: str) -> list[str]:
+        """Which of "dict" and "list" the class n of the module is below."""
+        found: list[str] = []
+        self.up("", n, [], found)
+        return sorted(found)
+
+    def up(self, m: str, n: str, seen: list[tuple[str, str]], found: list[str]) -> None:
+        if m != "" or (m, n) in seen:
+            return
+        seen.append((m, n))
+        if n in self.kind_of or n in self.members:
+            for k in self.kind_of.get(n, []):
+                if k not in found:
+                    found.append(k)
+            for of, x in self.members.get(n, []):
+                self.up(of, x, seen, found)
+            return
+        o, _, x = n.rpartition(".")
+        if o != "":
+            for module in self.modules.get(o, []):
+                self.up(module, x, seen, found)
+            for of, k in self.members.get(o, []):
+                self.up(k if of == "" else f"{of}.{k}", x, seen, found)
+                self.up(of, f"{k}.{x}", seen, found)
+        for module in self.stars:
+            self.up(module, n, seen, found)
+
+
 class BuiltinBases:
     """class D(dict) as class D(_snk_dict_base), which holds a dict; D's __init__ makes it first, as dict.__new__ does."""
 
-    def __init__(self, given: Given, ss: list[Stmt]) -> None:
-        self.given = given
+    def __init__(self, noted: list[Stmt], ss: list[Stmt]) -> None:
+        """noted: the module as it is before the passes, whose names Meanings reads"""
         self.kinds = [n for n in ["dict", "list"] if not any(binds(n, s) for s in ss)]
+        self.meanings = Meanings([n for n in ["dict", "list"] if not any(binds(n, s) for s in noted)], noted)
         self.used: list[str] = []
 
     def base(self, b: Expr) -> Expr:
@@ -238,12 +373,26 @@ class BuiltinBases:
             case _:
                 return b
 
-    def held(self, mine: list[str], x: Expr) -> Expr:
+    def held(self, mine: list[str], me: str, x: Expr) -> Expr:
         match x.e:
-            case Call(Expr(e=Attribute(Expr(e=Name(n)) as b, m), loc=loc), args, kws) if n in mine and len(args) > 0:
+            case Call(Expr(e=Attribute(Expr(e=Name(n)) as b, m), loc=loc), args, kws) if n in mine and n in self.kinds:
+                if m == "fromkeys" or len(args) == 0 or named(args[0]) != me:
+                    return x
                 return Expr(Call(Expr(Attribute(self.base(b), m), loc), args, kws), x.loc)
             case _:
                 return x
+
+    def method(self, mine: list[str], s: Stmt) -> Stmt:
+        """A method of a class below `mine`: dict.m(self, ...) is the base class's, and __init__ begins with _snk_start()."""
+        match s.s:
+            case FunctionDef() as f:
+                args = f.args.posonlyargs + f.args.args
+                if len(args) == 0 or any(named(d) in ["staticmethod", "classmethod"] for d in f.decorators):
+                    return s
+                me = args[0].name
+                return map_block(lambda x: self.held(mine, me, x), [started(s)])[0]
+            case _:
+                return s
 
     def block(self, ss: list[Stmt]) -> list[Stmt]:
         return [self.stmt(s) for s in ss]
@@ -251,15 +400,14 @@ class BuiltinBases:
     def stmt(self, s: Stmt) -> Stmt:
         match s.s:
             case ClassDef() as c:
-                own = last_name(c.name)
-                mine = [n for n in self.kinds if self.given.below(own, n)]
+                mine = self.meanings.above(c.name)
                 if len(mine) == 0:
                     return Stmt(ClassDef(c.name, c.bases, c.keywords, self.block(c.body), c.decorators, c.type_params), s.loc)
                 for t in c.body:
                     if defined(t) == "__iter__":
                         what = "with an __iter__ of its own is not supported yet"
                         raise SourceError(t.loc, f"a class below {mine[0]} {what}")
-                body = self.block(map_block(lambda x: self.held(mine, x), [started(t) for t in c.body]))
+                body = self.block([self.method(mine, t) for t in c.body])
                 bases = [self.base(b) for b in c.bases]
                 return Stmt(ClassDef(c.name, bases, c.keywords, body, c.decorators, c.type_params), s.loc)
             case _:

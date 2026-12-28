@@ -9,10 +9,10 @@ from _dyn_collections import DictBase
 
 
 class DictObject(DictBase):
-    def __init__(self, other=None, /, **kwds):
+    def __init__(self, /, *args, **kwds):
         if not hasattr(self, "_snk_d"):
             self._snk_d = {}
-        self.update(other, **kwds)
+        self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
 
     def _snk_start(self):
         self._snk_d = {}
@@ -54,8 +54,15 @@ class DictObject(DictBase):
         return made
 
     def __ior__(self, other):
-        self.update(other)
+        self._snk_merge(self._snk_d, "update", (other,), {})
         return self
+
+    def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+        if isinstance(other, DictBase):
+            return self._snk_d != other._snk_held()
+        if isinstance(other, dict):
+            return self._snk_d != other
+        return NotImplemented
 
 
 def _items(x):
@@ -65,13 +72,19 @@ def _items(x):
     return x if type(x) is list else None
 
 
+def _given(x):
+    """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+    items = _items(x)
+    return x if items is None else items
+
+
 class ListObject:
     def __init__(self, iterable=(), /):
         if hasattr(self, "_snk_l"):
             self._snk_l.clear()
         else:
             self._snk_l = []
-        self._snk_l.extend(iterable)
+        self._snk_l.extend(_given(iterable))
 
     def _snk_start(self):
         self._snk_l = []
@@ -107,6 +120,10 @@ class ListObject:
         items = _items(other)
         return NotImplemented if items is None else self._snk_l == items
 
+    def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+        items = _items(other)
+        return NotImplemented if items is None else self._snk_l != items
+
     def __lt__(self, other):
         items = _items(other)
         return NotImplemented if items is None else self._snk_l < items
@@ -134,7 +151,7 @@ class ListObject:
         return NotImplemented if items is None else items + self._snk_l
 
     def __iadd__(self, other):
-        self._snk_l.extend(other)
+        self._snk_l.extend(_given(other))
         return self
 
     def __mul__(self, n):
@@ -153,7 +170,7 @@ class ListObject:
 
     def extend(self, iterable, /):
         """Extend list by appending elements from the iterable."""
-        self._snk_l.extend(iterable)
+        self._snk_l.extend(_given(iterable))
 
     def insert(self, index, value, /):
         """Insert object before index."""

@@ -1020,30 +1020,36 @@ let slots_of (c : A.classdef) =
    method of C, which are of C or of any class below it ([given_below]), and C.n = v of a name that C's body does not bind
    ([given_own]). Each such class has a variable for the name, <unbound> until it is given a value, which the look-up passes over
    (class_attr_place in runtime/vm/dynamic.inc, find_member in runtime/src/dynamic.cpp): so that A.n = v leaves the n of A's base
-   and of its other classes. The classes go by their names, in every module (the load after the one that finds them).
-   Lifetime: one program. *)
+   and of its other classes. The classes go by their names, in every module (the load after the one that finds them). Not of a
+   special name (C.__eq__ = f), which the operators do not look for there, nor of one of the class's __slots__, whose place in the
+   class is the slot's: such a statement is an error where it runs. Lifetime: one program. *)
 let given_below : (string, string) Hashtbl.t = Hashtbl.create 8   (* a class, the attribute *)
 let given_own : (string, string) Hashtbl.t = Hashtbl.create 8
 let parents : (string, string) Hashtbl.t = Hashtbl.create 16
 let bound_in : (string, string) Hashtbl.t = Hashtbl.create 64     (* a class, each name its body binds *)
-let forget_given () = List.iter Hashtbl.reset [ given_below; given_own; parents; bound_in ]
+let slots : (string, string) Hashtbl.t = Hashtbl.create 16        (* a class, each name of its __slots__ *)
 let below d c =
   let seen = Hashtbl.create 8 in
   let rec up d = List.exists (fun b -> b = c || (not (Hashtbl.mem seen b) && (Hashtbl.replace seen b (); up b))) (Hashtbl.find_all parents d) in
   up d
 let binds_name c n = List.mem n (Hashtbl.find_all bound_in c)
+let has_slot c n = Hashtbl.fold (fun d m any -> any || (m = n && (d = c || below c d))) slots false
 (* Whether C's attribute n is one of those: with no class below C, a name its body binds is C's variable *)
-let given_as_it_runs c n = not (binds_name c n) || Hashtbl.fold (fun d _ any -> any || below d c) parents false
+let given_as_it_runs c n = not (has_slot c n) && (not (binds_name c n) || Hashtbl.fold (fun d _ any -> any || below d c) parents false)
 let is_given n =
   Hashtbl.fold (fun c m any -> any || (m = n && given_as_it_runs c n)) given_below false
-  || Hashtbl.fold (fun c m any -> any || (m = n && not (binds_name c n))) given_own false
+  || Hashtbl.fold (fun c m any -> any || (m = n && not (binds_name c n || has_slot c n))) given_own false
 let given_names c =
   let c = Syntax.Nested.own_name c in
   List.sort_uniq compare
     (Hashtbl.fold (fun k n l -> if (k = c || below c k) && given_as_it_runs k n && not (binds_name c n) then n :: l else l) given_below
-       (List.filter (fun n -> not (binds_name c n)) (Hashtbl.find_all given_own c)))
+       (List.filter (fun n -> not (binds_name c n || has_slot c n)) (Hashtbl.find_all given_own c)))
 let note_given (body : A.stmt list) =
-  let add t k v = if not (List.mem v (Hashtbl.find_all t k)) then (Hashtbl.add t k v; found_more := true) in
+  let add t k v =
+    if not (List.mem v (Hashtbl.find_all t k)) then begin
+      Hashtbl.add t k v;
+      if Hashtbl.length given_below + Hashtbl.length given_own > 0 then found_more := true
+    end in
   let rec classes (s : A.stmt) = match s.s with
     | A.ClassDef c ->
       let own = Syntax.Nested.own_name c.cname in
@@ -1054,6 +1060,11 @@ let note_given (body : A.stmt list) =
       List.iter base c.bases;
       List.iter (fun (b : A.stmt) ->
           Option.iter (add bound_in own) (Ast_walk.def_name b);
+          (match b.s with
+           | A.Assign ([ { desc = A.Name "__slots__"; _ } ], v) | A.AnnAssign ({ desc = A.Name "__slots__"; _ }, _, Some v, _) ->
+             let names = match v.desc with A.Tuple xs | A.List xs | A.Set xs -> xs | A.Dict (ks, _) -> List.filter_map Fun.id ks | _ -> [ v ] in
+             List.iter (fun (x : A.expr) -> match x.desc with A.Constant (A.Str n) -> add slots own n | _ -> ()) names
+           | _ -> ());
           match b.s with
           | A.Assign (ts, _) -> List.iter (fun t -> List.iter (add bound_in own) (Ast_walk.target_names t)) ts
           | A.AnnAssign (t, _, _, _) -> List.iter (add bound_in own) (Ast_walk.target_names t)
@@ -1066,6 +1077,7 @@ let note_given (body : A.stmt list) =
   let rec stmt own cls self (s : A.stmt) =
     let is x (e : A.expr) = match e.desc with A.Name n -> x = Some n | _ -> false in
     let give (o : A.expr) n = match own, o.desc with
+      | _ when String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n -> ()
       | Some c, _ when is cls o -> add given_below c n
       | Some c, (A.Call ({ desc = A.Name "type"; _ }, [ x ], []) | A.Attribute (x, "__class__")) when is self x -> add given_below c n
       | _, A.Name k when Hashtbl.mem bound_in k -> add given_own k n
@@ -1096,6 +1108,76 @@ let note_given (body : A.stmt list) =
     | _ -> stmt None None None s in
   List.iter (stmt None None None) body
 
+(* What a module's name is, over all the program's modules, by which a class is known to be below dict or list: a class's bases,
+   what `from m import n as k` brings, and what k = n gives. A member: a module's Python name, the name in it. Lifetime: one
+   program. *)
+type meant = Kind of string | Member of string * string
+let meanings : (string * string, meant) Hashtbl.t = Hashtbl.create 64
+let stars : (string, string) Hashtbl.t = Hashtbl.create 8                    (* from m import * *)
+let modules : (string * string, string) Hashtbl.t = Hashtbl.create 64        (* import m as k *)
+let some_kind = ref false
+let forget_given () =
+  List.iter Hashtbl.reset [ given_below; given_own; parents; bound_in; slots; stars ];
+  Hashtbl.reset meanings; Hashtbl.reset modules; some_kind := false
+
+let builtin_kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base")) ]
+
+let note_meanings ~md ~package (body : A.stmt list) =
+  let kinds = List.filter (fun n -> not (Syntax.Implicit_import.binds n body)) (List.map fst builtin_kinds) in
+  let add t k v = if not (List.mem v (Hashtbl.find_all t k)) then (Hashtbl.add t k v; if !some_kind then found_more := true) in
+  let rec path (e : A.expr) = match e.desc with
+    | A.Name n -> Some [ n ]
+    | A.Attribute (o, n) -> Option.map (fun p -> p @ [ n ]) (path o)
+    | _ -> None in
+  let rec mean n (e : A.expr) = match e.desc with
+    | A.Subscript (e, _) -> mean n e
+    | A.Name k when List.mem k kinds -> some_kind := true; add meanings (md, n) (Kind k)
+    | _ -> Option.iter (fun p -> add meanings (md, n) (Member (md, String.concat "." p))) (path e) in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c -> List.iter (mean c.cname) c.bases; List.iter stmt c.cbody
+    | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.Name _ | A.Attribute _; _ } as v)) -> mean n v
+    | A.Import names ->
+      List.iter (fun (a : A.alias) -> match a.asname with
+          | Some k -> add modules (md, k) a.aname
+          | None ->
+            (* (import a.b: both a and a.b are names there) *)
+            ignore (List.fold_left (fun above part -> let m = if above = "" then part else above ^ "." ^ part in add modules (md, m) m; m)
+                      "" (String.split_on_char '.' a.aname))) names
+    | A.ImportFrom (m, names, level) ->
+      let from =
+        if level = 0 then m
+        else
+          let parts = String.split_on_char '.' (Option.value package ~default:"") in
+          let above = List.filteri (fun i _ -> i < List.length parts - level + 1) parts in
+          Some (String.concat "." (above @ Option.to_list m)) in
+      Option.iter (fun from ->
+          List.iter (fun (a : A.alias) ->
+              if a.aname = "*" then add stars md from
+              else add meanings (md, Option.value a.asname ~default:a.aname) (Member (from, a.aname))) names) from
+    | _ -> List.iter (List.iter stmt) (Ast_walk.blocks s) in
+  List.iter stmt body
+
+(* "dict" and "list", whichever the class [n] of the module [md] is below *)
+let kinds_above ~md n =
+  let seen = Hashtbl.create 8 in
+  let cut n = Option.map (fun i -> (String.sub n 0 i, String.sub n (i + 1) (String.length n - i - 1))) (String.rindex_opt n '.') in
+  let rec up (m, n) =
+    if Hashtbl.mem seen (m, n) then []
+    else begin
+      Hashtbl.replace seen (m, n) ();
+      match Hashtbl.find_all meanings (m, n) with
+      | _ :: _ as found -> List.concat_map (function Kind k -> [ k ] | Member (m, n) -> up (m, n)) found
+      | [] ->
+        let of_module = match cut n with
+          | Some (o, x) ->
+            (* o.x, o a module of that name there, or what another module calls so: a module or a class *)
+            List.concat_map (fun m -> up (m, x)) (Hashtbl.find_all modules (m, o))
+            @ List.concat_map (function Member (m, k) -> up ((if m = "" then k else m ^ "." ^ k), x) @ up (m, k ^ "." ^ x) | Kind _ -> []) (Hashtbl.find_all meanings (m, o))
+          | None -> [] in
+        of_module @ List.concat_map (fun from -> up (from, n)) (Hashtbl.find_all stars m)
+    end in
+  List.sort_uniq compare (up (md, n))
+
 (* A class below dict or list derives from a class of stdlib/_dyn_bases.py that holds one:
 
        class D(dict):                                class D(_snk_dict_base):
@@ -1103,10 +1185,10 @@ let note_given (body : A.stmt list) =
                dict.__init__(self)                           self._snk_start()
                                                              _snk_dict_base.__init__(self)
 
-   (_snk_start: the empty dict that dict.__new__ makes, for an __init__ that does not call the base's) *)
-let builtin_bases (body : A.stmt list) =
-  let kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base")) ] in
-  let kinds = List.filter (fun (n, _) -> not (Syntax.Implicit_import.binds n body)) kinds in
+   (_snk_start: the empty dict that dict.__new__ makes, for an __init__ that does not call the base's. dict.m(x) of another x
+   finds the base's own method as it runs) *)
+let builtin_bases ~md (body : A.stmt list) =
+  let kinds = List.filter (fun (n, _) -> not (Syntax.Implicit_import.binds n body)) builtin_kinds in
   let used = ref [] in
   let rec base (b : A.expr) = match b.desc with
     | A.Name n when List.mem_assoc n kinds ->
@@ -1116,27 +1198,29 @@ let builtin_bases (body : A.stmt list) =
     | _ -> b in
   let rec stmt (s : A.stmt) = match s.s with
     | A.ClassDef c ->
-      let own = Syntax.Nested.own_name c.cname in
-      let mine = List.filter (fun (n, _) -> below own n) kinds in
+      let mine = kinds_above ~md c.cname in
       if mine = [] then { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
       else
-        let held (e : A.expr) = match e.desc with
-          | A.Call ({ desc = A.Attribute (({ desc = A.Name n; _ } as b), m); _ } as f, (_ :: _ as args), kws) when List.mem_assoc n mine ->
+        let held self (e : A.expr) = match e.desc with
+          | A.Call ({ desc = A.Attribute (({ desc = A.Name n; _ } as b), m); _ } as f, ({ desc = A.Name x; _ } :: _ as args), kws)
+            when x = self && m <> "fromkeys" && List.mem n mine && List.mem_assoc n kinds ->
             { e with desc = A.Call ({ f with desc = A.Attribute (base b, m) }, args, kws) }
           | _ -> e in
-        let started (b : A.stmt) = match b.s with
-          | A.FunctionDef ({ fname = "__init__"; fargs; body; _ } as f) ->
-            (match fargs.posonlyargs @ fargs.args with
+        let plain (d : A.expr) = match d.desc with A.Name ("staticmethod" | "classmethod") -> false | _ -> true in
+        let method_ (b : A.stmt) = match b.s with
+          | A.FunctionDef f when List.for_all plain f.decorators ->
+            (match f.fargs.posonlyargs @ f.fargs.args with
              | self :: _ ->
                let e desc = A.mk desc b.sloc in
                let start = { b with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name self.name), "_snk_start")), [], []))) } in
-               { b with s = A.FunctionDef { f with body = start :: body } }
+               let b = if f.fname = "__init__" then { b with s = A.FunctionDef { f with body = start :: f.body } } else b in
+               Ctxmgr.map_stmt (held self.name) b
              | [] -> b)
           | _ -> b in
         (* (CPython's own C code reads past an __iter__ in some places and asks it in others) *)
         List.iter (fun (b : A.stmt) -> if Ast_walk.def_name b = Some "__iter__" then
-                      Syntax.Diag.error b.sloc "a class below %s with an __iter__ of its own is not supported yet" (fst (List.hd mine))) c.cbody;
-        { s with s = A.ClassDef { c with bases = List.map base c.bases; cbody = List.map (fun b -> stmt (Ctxmgr.map_stmt held (started b))) c.cbody } }
+                      Syntax.Diag.error b.sloc "a class below %s with an __iter__ of its own is not supported yet" (List.hd mine)) c.cbody;
+        { s with s = A.ClassDef { c with bases = List.map base c.bases; cbody = List.map (fun b -> stmt (method_ b)) c.cbody } }
     | _ -> Ast_walk.map_blocks (List.map stmt) s in
   let body = List.map stmt body in
   List.fold_left (fun body n -> let cls, as_ = List.assoc n kinds in Syntax.Implicit_import.add ~m:"_dyn_bases" ~as_ cls body) body !used
@@ -1223,7 +1307,7 @@ let any_own_stored = ref false
 let is_stored n = !any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
-let is_class_stored n = !late_names || Hashtbl.mem class_stored n
+let is_class_stored n = !late_names || Hashtbl.mem class_stored n || is_given n
 
 (* Which objects a stored name is of. [own_values]: a class of dynamic code gives its objects the name, in its body or as a field
    (self.m = v); [any_own]: so, by a name made as the program runs (setattr(self, n, v)). [loose]: any object is given it (o.m = v).
@@ -1796,12 +1880,12 @@ let built_in_values ~std ~known (body : A.stmt list) =
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
-let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
+let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
-  if not (Stdmods.in_dir p) then note_given m.body;
+  if not (Stdmods.in_dir p) then (note_given m.body; note_meanings ~md ~package m.body);
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (if Stdmods.in_dir p then body else builtin_bases body)))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (if Stdmods.in_dir p then body else builtin_bases ~md body)))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
