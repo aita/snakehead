@@ -16,6 +16,7 @@ from __future__ import annotations
 from syntax.ast_map import Mapper, map_blocks
 from syntax.ast_names import Names, add_all, handler_names, pattern_names
 from syntax.ast_walk import blocks, children, own_exprs, target_names
+from syntax.class_given import BuiltinBases, Given
 from syntax.ctxmgr import is_doc
 from syntax.dynamic_classes import (
     BuiltIns,
@@ -914,7 +915,7 @@ def text_is(x: Expr, name: str) -> bool:
             return False
 
 
-def class_attrs(ss: list[Stmt]) -> list[Stmt]:
+def class_attrs(ss: list[Stmt], given: Given) -> list[Stmt]:
     out: list[Stmt] = []
     for i, s in enumerate(ss):
         match s.s:
@@ -934,6 +935,8 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                         case _:
                             rest.append(t)
                 rest = slots_of(c) + rest
+                end = Loc(s.loc.end_line, s.loc.end_col, s.loc.end_line, s.loc.end_col)
+                attrs.extend([(n, name_expr(UNBOUND, s.loc), end) for n in given.names(c.name)])
                 for n, _, loc in attrs:
                     for t in rest:
                         if defines_before(t, n, loc):
@@ -950,10 +953,9 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                     if values.own(v) and not any(binds(c.name, t) for t in ss[:i]):
                         when = "is bound only when its class statement ends: CPython raises NameError here"
                         raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
-                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], values.value(v)), loc))
+                    after.append(set_attr(given, c.name, n, values.value(v), loc))
                     if n in special:
-                        held = name_expr(class_attr(c.name, special_attr(n)), loc)
-                        after.append(Stmt(Assign([held], name_expr(class_attr(c.name, n), loc)), loc))
+                        after.append(set_attr(given, c.name, special_attr(n), name_expr(class_attr(c.name, n), loc), loc))
                     values.seen[n] = True
                 inner = inner_classes(ss, c, s.loc)
                 if len(after) == 0:
@@ -968,6 +970,13 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
             case _:
                 out.append(s)
     return out
+
+
+def set_attr(given: Given, cls: str, n: str, value: Expr, loc: Loc) -> Stmt:
+    var = name_expr(class_attr(cls, n), loc)
+    if given.is_given(n):
+        return Stmt(AnnAssign(var, any_type(loc), value, True), loc)
+    return Stmt(Assign([var], value), loc)
 
 
 # -- the module -----------------------------------------------------------------------------------------------------------
@@ -1028,13 +1037,14 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
 
 def module(ss: list[Stmt], known: list[str], std: bool = False) -> list[Stmt]:
     """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns."""
-    given, tuples = named_tuples(ss)
+    given = Given([] if std else ss)
+    first, tuples = named_tuples(ss)
     built_ins = BuiltIns(known, std)
-    plain = CachedProperties().module(given)
+    plain = CachedProperties().module(first if std else BuiltinBases(given, first).module(first))
     plain = UnionAliases(plain).module(plain)
     body = built_ins.module(base_inits(Enums().module(own_built_ins(plain))))
     defaults = Defaults()
-    whole = class_attrs(defaults.block([], body, False))
+    whole = class_attrs(defaults.block([], body, False), given)
     declared = known + [n for n in to_declare([], whole) if n not in known]
     body = Loops(declared).block(nested(whole))
     # the declarations after the docstring and the imports at the top
