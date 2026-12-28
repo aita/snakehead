@@ -7,8 +7,11 @@
 (* -Wno-reserved-module-identifier: a module named std and digits (std2.py) keeps its name, which
    clang reserves for the standard library's modules; the escaped module names (Front.escaped:
    main.py is snk_u_main) are not reserved *)
+(* _CRT_SECURE_NO_WARNINGS: the C library's headers on Windows call getenv and strerror deprecated
+   (runtime/vm/build.py gives it too) *)
 let clang_flags =
   [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
+  @ (if Sys.win32 then [ "-D_CRT_SECURE_NO_WARNINGS" ] else [])
 
 let msvc_flags =
   [ "/nologo"; "/std:c++20"; "/fp:precise"; "/EHs-c-"; "/GR-"; "/D_HAS_EXCEPTIONS=0"; "/utf-8"; "/W3";
