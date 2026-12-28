@@ -114,7 +114,7 @@ experiment (made to measure, not a part of a release); dropped.
 | MIR's binary form | proposed | [docs/design/mir-binary.md](docs/design/mir-binary.md) |
 | LIR: back ends that are easy to experiment with, by CPU and by method | proposed | [docs/design/lir.md](docs/design/lir.md) |
 | From any AST to MIR: the generator of MIR, made from an interpreter; ahead of time and with a JIT | proposed | [docs/design/frontend.md](docs/design/frontend.md) |
-| Language profiles: program, system, kernel, staged; hints and claims a library can add | proposed | [docs/design/profiles.md](docs/design/profiles.md) |
+| Dialects of the language: program, system, kernel, staged; hints and claims a library can add | proposed | [docs/design/dialects.md](docs/design/dialects.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |

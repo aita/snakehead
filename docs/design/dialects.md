@@ -1,22 +1,22 @@
-# Language profiles: program, system, kernel, staged
+# Dialects of the language: program, system, kernel, staged
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-28). Built is only the system profile for mini-C++ ([mini-cpp.md](mini-cpp.md)), which is held by a
+**Status: proposed** (2026-12-28). Built is only mini-C++'s system profile ([mini-cpp.md](mini-cpp.md)), which is held by a
 test and not by the compiler.
 
-A **profile** says which part of the language a piece of code may use, and what the compiler can do with it for that. All of them are Python: CPython
-runs each, and gives the same result.
+A **dialect** says which part of the language a piece of code may use, and what the compiler can do with it for that. All of them are Python: CPython
+runs each, and gives the same result. (MIR has dialects too, its sets of instructions, [mir.md](mir.md): these notes call them *MIR's dialects*.)
 
 ## In short
 
-- **Four profiles, one mechanism:** a line at the top of a module, or a mark on one function.
+- **Four dialects, one mechanism:** a line at the top of a module, or a mark on one function.
 - **`staged` is the subset for partial evaluation:** an interpreter written in it becomes a generator of MIR ([frontend.md](frontend.md)).
 - **`system` is the subset with a direct form in MIR.** What staged code is to have *expanded* in the program's MIR is written in it.
 - **`kernel` is the subset that runs for many elements at once**, on a CPU's vectors or threads or on a GPU.
 - **The rules are part of the language**, as those of `@noalloc` are (SPEC.md 4.5): they accept neither more nor less in a cleverer compiler, and a rejection
   names the line and the reason.
-- **A profile is not the typing mode.** `# snakehead: dynamic` (SPEC.md 3.2) says what a missing hint means; a profile says what may be written.
+- **A dialect is not the typing mode.** `# snakehead: dynamic` (SPEC.md 3.2) says what a missing hint means; a dialect says what may be written.
 
 ## 1. The four
 
@@ -34,8 +34,8 @@ in MIR. Without the mark both are errors.
 **`kernel` is `system` without raw memory and with rules on what elements share**, so the two have one checker and one way to MIR. What a kernel does with an array is
 seen from its parameters: it is read, or written at the element's own index, or gathered into by a reduction. That is what lets the elements run in any order, and
 what a GPU needs. Its operations are those *every* target has; `f64` and wide integers, which some GPUs lack, are asked for by name. **It may raise:** [exceptions.md](exceptions.md) has the rule
-(the first block with a violation is run again element by element, so the exception is the same for any number of threads); how a GPU keeps it is open (P5). How a kernel is started, how arrays reach a
-device and which targets come first belong to a design of kernels, which is not written (P5).
+(the first block with a violation is run again element by element, so the exception is the same for any number of threads); how a GPU keeps it is open (D5). How a kernel is started, how arrays reach a
+device and which targets come first belong to a design of kernels, which is not written (D5).
 
 ## 2. How it is asked for
 
@@ -44,13 +44,13 @@ Two questions, each with its own line at the top of a module:
 | | the line | values |
 |---|---|---|
 | **typing mode**: what a missing hint means | `# snakehead: dynamic`, as today | typed (the default), dynamic |
-| **profile**: what may be written | `# snakehead: profile=staged` | program (the default), system, kernel, staged |
+| **dialect**: what may be written | `# snakehead: dialect=staged` | program (the default), system, kernel, staged |
 
 **Dynamic goes with `program` only.** The others need every type: `system` and `kernel` to have a form in MIR, `staged` to know what is static. Both lines in one
-module are an error, and `--dynamic` leaves modules with another profile as they are. An interpreter *of* a dynamic language is typed code: its program's
+module are an error, and `--dynamic` leaves modules in another dialect as they are. An interpreter *of* a dynamic language is typed code: its program's
 values are a union or `Any`, written out.
 
-A profile can also be given to one function of a program's module. In a dynamic module such a function has all its hints, and is typed code:
+A dialect can also be given to one function of a program's module. In a dynamic module such a function has all its hints, and is typed code:
 
 ```python
 from snakehead import pragma
@@ -60,9 +60,9 @@ def int_add(a: int64, b: int64) -> tuple[int64, bool]: ...
 ```
 
 - The line sets what the module's functions are; a mark on a function goes before it.
-- **A profile combines with the claims** and hints of `snakehead.pragma` ([comptime.md](comptime.md), section 2):
-  `op: Final = pragma.system & pragma.inline & pragma.noraise`. Two profiles at once are an error.
-- `snakehead check` holds each module to its profile; there is no build option that turns one off. What is made *from* a staged module, its generator, is a
+- **A dialect combines with the claims** and hints of `snakehead.pragma` ([comptime.md](comptime.md), section 2):
+  `op: Final = pragma.system & pragma.inline & pragma.noraise`. Two dialects at once are an error.
+- `snakehead check` holds each module to its dialect; there is no build option that turns one off. What is made *from* a staged module, its generator, is a
   command of its own.
 
 ### Who may call whom
@@ -88,13 +88,13 @@ A value is either **static**, known when the program is compiled, or **the progr
 6. Nothing outside is read or written: no module's variable that changes, no file, no clock.
 7. Static values are worked on by staged functions and by those claimed `pure`.
 
-**The same split is in [comptime.md](comptime.md)** (C2): a decorator's plan is static, its templates are the program's. One checker of rules 1 to 3 may serve both (P2).
+**The same split is in [comptime.md](comptime.md)** (C2): a decorator's plan is static, its templates are the program's. One checker of rules 1 to 3 may serve both (D2).
 
 ## 4. Marks, hints, claims
 
 | | such as | if it is wrong | held by |
 |---|---|---|---|
-| **a mark** | `Static[T]`, a profile | a compile error | the checker |
+| **a mark** | `Static[T]`, a dialect | a compile error | the checker |
 | **a hint** | `inline`, `cold`, `promote`, `likely`, `unroll`, `loop_head` | slower; **the result is the same** | a test that runs with all hints taken out |
 | **a claim** | `noalloc`, `noraise`, `pure`, `immutable`, `rarely_changes` | a compile error, where it can be proved; else wrong code | the checker, and for what it cannot prove a debug build that tests it each time |
 
@@ -137,8 +137,8 @@ it is done once, while compiling.
 
 ## Open
 
-- **P1. The names** `staged`, `Static`, `promote`; and `profile`, which the VM's build has too (`vm_profile="mcu"`: defaults for a board, another thing).
-- **P2. One checker** for staged code and for comptime's plan and templates.
-- **P3. Exceptions of the interpreted language** in staged code (F4 of [frontend.md](frontend.md)).
-- **P4. How large** a system function may be and still be expanded without `inline`.
-- **P5. The design of kernels:** starting one, devices and their memory, groups and barriers, exceptions on a GPU, the first target.
+- **D1. The names** `staged`, `Static`, `promote`. (`dialect` is decided: a *profile* is also what a run records, and the VM's defaults for a board.)
+- **D2. One checker** for staged code and for comptime's plan and templates.
+- **D3. Exceptions of the interpreted language** in staged code (F4 of [frontend.md](frontend.md)).
+- **D4. How large** a system function may be and still be expanded without `inline`.
+- **D5. The design of kernels:** starting one, devices and their memory, groups and barriers, exceptions on a GPU, the first target.

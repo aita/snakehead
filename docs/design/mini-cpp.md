@@ -25,7 +25,7 @@ built is proposed.
 | Where | any module | a fixed list of the runtime's and `stdlib/`'s files |
 
 One core of types, expressions and statements serves both, so one reader, one interpreter and one
-translation to C do. The system profile adds operations, not syntax. How Python asks for it is proposed in [profiles.md](profiles.md).
+translation to C do. The system profile adds operations, not syntax. How Python asks for it is proposed in [dialects.md](dialects.md).
 
 Outside both, and so never read, checked or translated:
 

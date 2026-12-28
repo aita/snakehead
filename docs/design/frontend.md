@@ -84,11 +84,11 @@ the running program becomes code that writes MIR for it.
 | `match`, `if` | decided by the generator | both sides are written, and joined |
 | a loop | runs in the generator: once for each statement of a block, say | a loop in MIR |
 | a call of the interpreter's own function | a call of its generator | the same, if a parameter is `Static`; else a call in MIR |
-| a call of the language's runtime | not allowed, but for functions claimed `pure` | a call in MIR; one in the `system` profile is expanded |
+| a call of the language's runtime | not allowed, but for functions claimed `pure` | a call in MIR; one in the `system` dialect is expanded |
 
 ### What the author keeps to
 
-The subset is a profile of the language, `staged`, checked by the compiler as `system` is to be: [profiles.md](profiles.md) has its rules, and the hints and
+The subset is a dialect of the language, `staged`, checked by the compiler as `system` is to be: [dialects.md](dialects.md) has its rules, and the hints and
 claims an author can add. In short:
 
 | | the rule | why |
@@ -155,7 +155,7 @@ Counting, the record of types, the code cache, the list of what code assumes and
 sections 3 to 5 say what they do; **they are to be a part of their own, with the VM as one user**, not written twice.
 
 The framework brings **no collector**. A language without one uses plain memory; one that wants Snakehead's uses `rt`; one with its own states
-its barriers and its safe points as instructions of its dialect.
+its barriers and its safe points as instructions of its own MIR dialect.
 
 ## 6. Order of work
 

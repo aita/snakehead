@@ -32,7 +32,7 @@ and a program can write its own. Beside it, hints that combine under one name.
 - **C5. Names mean what they mean where the decorator is written.** A generated method is a
   function of the decorator's module, compiled once for each class.
 - **C6. Errors are the decorator's own**, reported at the class or the field of the program.
-- **C7. A hint never changes a result; a claim is checked.** ([profiles.md](profiles.md), section 4, proposes that a library can add both.)
+- **C7. A hint never changes a result; a claim is checked.** ([dialects.md](dialects.md), section 4, proposes that a library can add both.)
 
 ## 2. What a program writes
 
