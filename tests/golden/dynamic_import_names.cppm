@@ -64,11 +64,11 @@ struct In : Object {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    Int v{};
     Any dyn_attrs_{};
 
     // L27: def __init__(self, v):
-    SNK_SMALL void init_(Any v);
+    SNK_SMALL void init_(Int v);
 
     // L28: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
@@ -137,10 +137,10 @@ inline Any show2{};
 namespace snk::dynamic_import_names {
 
 // L9: ass In:
-SNK_SMALL Any _snk_factory_Out_In_xs();
+SNK_SMALL list<Any> _snk_factory_Out_In_xs();
 
 // L13: ass In:
-SNK_SMALL Any _snk_factory_In_xs();
+SNK_SMALL list<Any> _snk_factory_In_xs();
 
 // L16: @sd def show(x):
 SNK_SMALL Any _decorated_show(Any x);

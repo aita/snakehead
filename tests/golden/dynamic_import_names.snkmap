@@ -619,69 +619,67 @@ file dynamic_import_names.cppm dynamic_import_names.py
 file dynamic_import_names.impl.cpp dynamic_import_names.py
 39 27 def __init__(self, v): self.v = v
 45 28 def __eq__(self, o): return self.v == o.v
-f 46 57 28 __eq__
-60 29 def __lt__(self, o): return self.v < o.v
-f 61 72 29 __lt__
-75 26 class V:
-f 76 118 26 __gt__
-f 122 168 26 __le__
-f 172 207 26 __ge__
-210 33 def up(self): return self.value.upper()
-f 211 221 33 up
-224 31 class S(str, enum.Enum):
-f 225 240 31 __str__
-f 244 260 31 __format__
-263 34 class N(int, enum.Enum):
-f 264 278 34 __str__
-f 282 297 34 __format__
-304 9 class In:
-308 10 xs: list = field(default_factory=lambda: [1])
-f 305 309 9 <lambda>
-312 13 class In:
-316 14 xs: list = field(default_factory=lambda: [2])
-f 313 317 13 <lambda>
-320 16 @sd
-324 17 def show(x): return "any"
-f 321 325 16 show
-328 18 @show.register
-332 19 def _(x: int): return "int"
-f 329 333 18 _
-336 20 @ft.singledispatch
-340 21 def show2(x): return "any"
-f 337 341 20 show2
-344 22 @show2.register
-348 23 def _(x: str): return "str"
-f 345 349 22 _
-356 3 import enum
-363 0 
-388 5 from functools import singledispatch as sd, total_ordering as to
-389 11 n: int = 0
-392 15 print(Out.In(), In(), Out.In(n=3))
-410 16 @sd
-g 416
-417 16 @sd
-423 18 @show.register
-g 433
-434 18 @show.register
-439 20 @ft.singledispatch
-g 445
-446 20 @ft.singledispatch
-452 22 @show2.register
-g 462
-463 22 @show2.register
-468 24 print(show(1), show("a"), show2("a"), show2(1))
-478 30 print(V(1) >= V(1), V(2) > V(1))
-492 31 class S(str, enum.Enum):
-497 32 A = "a"
-508 34 class N(int, enum.Enum):
-513 35 ONE = 1
-523 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 357 549 1 <module>
-553 3 import enum
-g 707
-708 3 import enum
-g 710
-711 3 import enum
+f 46 56 28 __eq__
+59 29 def __lt__(self, o): return self.v < o.v
+f 60 70 29 __lt__
+73 26 class V:
+f 74 115 26 __gt__
+f 119 164 26 __le__
+f 168 203 26 __ge__
+206 33 def up(self): return self.value.upper()
+f 207 217 33 up
+220 31 class S(str, enum.Enum):
+f 221 236 31 __str__
+f 240 256 31 __format__
+259 34 class N(int, enum.Enum):
+f 260 274 34 __str__
+f 278 293 34 __format__
+300 9 class In:
+304 10 xs: list = field(default_factory=lambda: [1])
+f 301 305 9 <lambda>
+308 13 class In:
+312 14 xs: list = field(default_factory=lambda: [2])
+f 309 313 13 <lambda>
+316 16 @sd
+320 17 def show(x): return "any"
+f 317 321 16 show
+324 18 @show.register
+328 19 def _(x: int): return "int"
+f 325 329 18 _
+332 20 @ft.singledispatch
+336 21 def show2(x): return "any"
+f 333 337 20 show2
+340 22 @show2.register
+344 23 def _(x: str): return "str"
+f 341 345 22 _
+352 3 import enum
+359 0 
+384 5 from functools import singledispatch as sd, total_ordering as to
+385 11 n: int = 0
+388 15 print(Out.In(), In(), Out.In(n=3))
+402 16 @sd
+g 408
+409 16 @sd
+415 18 @show.register
+g 425
+426 18 @show.register
+431 20 @ft.singledispatch
+g 437
+438 20 @ft.singledispatch
+444 22 @show2.register
+g 454
+455 22 @show2.register
+460 24 print(show(1), show("a"), show2("a"), show2(1))
+470 30 print(V(1) >= V(1), V(2) > V(1))
+480 31 class S(str, enum.Enum):
+485 32 A = "a"
+496 34 class N(int, enum.Enum):
+501 35 ONE = 1
+511 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 353 536 1 <module>
+540 3 import enum
+g 709
+710 3 import enum
 g 713
 714 3 import enum
 g 716
@@ -690,13 +688,15 @@ g 719
 720 3 import enum
 g 722
 723 3 import enum
-g 737
-738 3 import enum
-g 739
-740 3 import enum
-g 742
-743 3 import enum
-g 770
-771 3 import enum
-g 773
-774 3 import enum
+g 725
+726 3 import enum
+g 741
+742 3 import enum
+g 743
+744 3 import enum
+g 746
+747 3 import enum
+g 774
+775 3 import enum
+g 777
+778 3 import enum
