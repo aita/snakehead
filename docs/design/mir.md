@@ -10,7 +10,7 @@ an operation is still Python's. Four things are asked of it:
 
 1. it can be extended without a change to the core;
 2. a JIT and a compiler ahead of time both use it;
-3. it suits a method JIT and a tracing JIT;
+3. it suits a method JIT and a tracing JIT, both of them optimising and both to be built;
 4. the register VM's bytecode can be translated to it, with types.
 
 ## In short
@@ -21,6 +21,7 @@ an operation is still Python's. Four things are asked of it:
   is in the operations.
 - **A method and a trace are the same thing to every pass:** a function whose parameters are the VM's registers at its
   entry. One translator, instruction by instruction, serves two drivers.
+- **The copy-and-patch JIT is the baseline below both.** It gathers the types they need, and is where their code leaves to (section 4).
 - **A value's type says how its bits are read** (`int`, `any`, `ref`, `f64`, ...) and is checked. What else is known of the
   value (a `list[int]`, a class) is a *fact* beside it, which may be missing.
 - **The bytecode already gives most types.** Of the instructions that write a register, 84% have an exact type
@@ -97,7 +98,7 @@ This keeps "how do I read it", which must be right, apart from "what do I know",
 | unit | the program's modules | one function or trace, its callees as symbols |
 | `$name` | a relocation | an address in the running process |
 | what the VM may change (a method given anew, a class that hides one) | not assumed, or tested | assumed, listed with the code, which is dropped when it changes |
-| a failed test | goes to the general path, in the same function | leaves for the interpreter |
+| a failed test | goes to the general path, in the same function | leaves for the baseline's code, or the interpreter |
 | types seen in a run | read from a file, of the last run | read from the caches, now |
 | time to compile | seconds | about a microsecond an instruction in today's JIT; see "Open" |
 
@@ -111,7 +112,8 @@ objects, so a constant is read from a table.
 
 - `brif %fits, @fast, @general`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
   at a place with several types.
-- `spec.guard %fits, %state`: no general path; leave. Only where an interpreter can go on. AOT may use it only in a program
+- `spec.guard %fits, %state`: no general path; leave. Only where the VM can go on. It is an instruction and not a branch, so
+  that a trace stays one line, whose guards a pass can move and join. AOT may use it only in a program
   that carries the VM; the property "no `spec`" holds for the others.
 
 `py.int.add` therefore has two expansions, chosen by the pipeline:
@@ -133,6 +135,26 @@ goes to the handler or out. A JIT whose handler is not compiled leaves with the 
 
 ## 4. Method and trace
 
+### The tiers
+
+| tier | what it is for |
+|---|---|
+| the interpreter | the first runs; recording a trace |
+| copy-and-patch ([jit.md](jit.md)) | speed at once; **gathering types**; going on where optimised code leaves |
+| the method JIT, on MIR | typed code, functions with many branches, loops over numbers |
+| the tracing JIT, on MIR | hot loops through several calls, with many `Any`s |
+
+The baseline cannot stand in for an optimising method JIT: it writes each result to its VM register and sees one instruction at a time.
+`nbody` and `aobench` take 3 and 6 times C++'s time with it. The last two tiers share the translator, the passes, the
+register allocator and the exits, and differ in what they take as a unit.
+
+**The baseline has to record more than it does.** An attribute's or a method call's cache keeps the last class alone, and
+arithmetic on `Any`s keeps nothing. The method JIT needs, for each such place, the *set* of the types seen, small and with an
+"anything" at its end. A tracing JIT sees the values as it records, and needs none of it.
+
+**Which of the two takes a loop** (proposed): the method JIT first; a loop whose code keeps many guards on `Any`s or many calls
+is then traced. The rule is to be tuned by measuring, and the IR does not depend on it.
+
 ### One unit
 
 A compiled unit is a MIR function whose parameters are the VM registers live at its entry, each with its type:
@@ -145,8 +167,9 @@ A compiled unit is a MIR function whose parameters are the VM registers live at 
 | a side trace | a guard's exit | as a trace |
 
 A trace is one loop, or a line that ends in another unit, and passes need no case for it. It needs one instruction the
-experiment left out: **a tail call**, by which a unit goes on in another one. A guard that fails often becomes a tail call to a
-side trace, so an exit is `patchable`.
+experiment left out: **a tail call**, by which a unit goes on in another one. Exits are counted, so an exit is
+`patchable`. One taken often becomes a tail call to a side trace; in a method, the function is compiled again with the general path there.
+Both have a limit, after which the code is left to the baseline.
 
 ### One translator, two drivers
 
@@ -161,7 +184,8 @@ Inlining in a method is the trace driver's way with a call, used by the method d
 
 ### Leaving
 
-A `spec.state` says where the interpreter goes on, and with what:
+A `spec.state` says where the VM goes on, and with what. The baseline uses the interpreter's frames and can be entered at the
+instructions it has code for, so one form serves both:
 
 ```
 %st = spec.state [ total pc 8 { r1 = %s: int, r2 = %x: int, r4 = %i: int } ]
@@ -169,7 +193,7 @@ A `spec.state` says where the interpreter goes on, and with what:
 
 - **It means "go on at this pc with these registers"**, never "in the middle of an instruction". Today's stencils do the same:
   they leave before changing anything. After an operation that had an effect, the state is that of the next pc.
-- A list of frames, the outermost first: an inlined call has more than one. Each has its function, pc and registers, and the
+- A list of frames from the start, the outermost first: an inlined call has more than one, in a trace nearly always. Each has its function, pc and registers, and the
   register its result goes to.
 - Each value keeps its type, so the exit knows how to make the VM's word of it: an unboxed `f64` in an `any` register is
   boxed there, on the way out, not in the loop.
@@ -180,15 +204,19 @@ A `spec.state` says where the interpreter goes on, and with what:
 
 **The first version can be simple:** write every result to its VM register, as the JIT does now. The states are then
 nearly empty, and the collector needs nothing new. Keeping values in machine registers across a loop is a pass that comes later,
-"frame stores to states", and only it needs the full form. While the collector scans the C stack conservatively and pins what
+"frame stores to states", and only it needs the full form. It is not optional in the end: much of what a trace gains is the
+boxes and stores it removes. While the collector scans the C stack conservatively and pins what
 it finds, no stack maps are needed. One rule makes them possible later: no address *inside* an object lives across
 an instruction that may collect.
 
 ### Which first
 
-**The method driver.** It is what today's JIT compiles, it can be compared with it function by function, and it needs no
-recorder. A trace is of most use for dynamic code through several calls. SPEC.md already asks to measure what a JIT gains over caches
-and a recorded build before one is begun; the same holds for traces over methods.
+**The method JIT, then the tracing JIT.** A method has joins, loops within loops and values live across both; a trace is the
+special case without them. Passes and a register allocator written for lines alone would have to be written again. The method JIT can
+also be compared with the baseline function by function, and it needs no recorder.
+
+The recorder is a second jump table of the interpreter's, so that a VM that records nothing pays nothing. 0.4 plans one for the JIT's flag
+([jit.md](jit.md), section 7).
 
 ## 5. Bytecode to MIR: the types
 
@@ -209,7 +237,7 @@ Two questions, with different answers:
 | **T1** | the instruction: `ADDI`, `LGETF`, `CONCAT`, `LLEN` | the result's type | no |
 | **T2** | the image's tables: `CALL`'s result, `GETF`'s field, `GETG`, `UNBOX`, a variable's register | the declared type | no |
 | **T3** | the flow: `MOV`, an item of a list whose type is known, `R is None` and the jump after it | a fact | no |
-| **T4** | a run: the caches of `DYN` (the class seen last), a recording | what was seen | **yes** |
+| **T4** | a run: the types the baseline recorded at the place (section 4), a trace's recording | what was seen | **yes** |
 
 T1 to T3 are one forward pass to a fixed point, before any MIR is written. T4 is asked only where the value is an `any`, or
 a `ref` whose class matters.
@@ -334,7 +362,7 @@ C++ stays the path that ships (SPEC.md 10); this replaces nothing.
 
 ## 7. Order of work
 
-Each step is useful if the next is never taken. 1 to 4 make no machine code.
+First the trial of O1. Then each step is useful if the next is never taken; 1 to 4 make no machine code.
 
 | | step | done when |
 |---|---|---|
@@ -342,18 +370,20 @@ Each step is useful if the next is never taken. 1 to 4 make no machine code.
 | 2 | Signatures and effects in `natives.def`; the constants' tag | the count of section 5 is run again, by a script in the tree |
 | 3 | `py` for ints, floats, lists and calls; the translator and the method driver | `bench/vm_jit/typed.py`'s functions run on MIR's interpreter and give shvm's results |
 | 4 | `spec`: states, guards, exits | **every guard made to fail in turn**, the VM going on from its state, gives the same output |
-| 5 | A back end that makes code in the process | typed and dynamic code against the stencils: speed, and time to compile |
-| 6 | The recorder and the trace driver | measured against 5 on dynamic code |
+| 5 | The baseline records the types seen at a place | its speed is the same within the noise, or the loss is known |
+| 6 | A back end that makes code in the process, with a register allocator for any flow graph: the method JIT | typed and dynamic code against the baseline: speed, and time to compile |
+| 7 | The recorder and the trace driver: the tracing JIT | measured against 6 on dynamic code |
 
 Step 4's test is the reason for having states in the IR before there is a JIT: it finds errors that otherwise show up only when a rare type arrives.
 
 ## Open
 
-- **O1. What runs the compiler inside the VM?** The library is typed Python. Compiled by Snakehead to C++ it could be linked into shvm, but
-  its objects would be on the collector's heap of the program being run. The other ways are C++ by hand, and a process or thread
-  beside the VM. To be decided before step 5, not before.
+- **O1. What runs the compiler inside the VM?** The library is typed Python. Compiled by Snakehead to C++ it could be linked into shvm:
+  one compiler for everything, but its objects must be kept off the heap of the program being run. The other way is C++ by hand,
+  with its table of instructions generated from this one, which changes how step 1 writes the table. **Proposed: a small trial before step 1**,
+  linking `backend/` into shvm, that measures the time to compile a short trace, the size it adds, and whether the heaps can be kept apart.
 - **O2. Is it fast enough to compile?** The experiment names values and blocks by strings, which suits text and not a JIT. Proposed in
   step 1: numbers in memory, names in a side table for printing.
-- **O3. Do the stencils stay as the first tier?** They compile in a microsecond an instruction and MIR will not. Proposed: they
-  stay, and MIR is for what is still hot. SPEC.md has the question open.
+- **O3. A check of facts.** The verifier cannot see a wrong fact (section 2), and code built on one is wrong. Proposed: a debug mode that turns
+  each fact into a test when the program runs.
 - **O4. More than one thread**, and freeing code: 0.4 settles them for the stencils, and this takes what it settles.
