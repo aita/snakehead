@@ -91,6 +91,24 @@ let plain_texts ~md (m : A.module_) : A.module_ =
         { s with s = A.ClassDef { c with cbody = c.cbody @ [ def ] } }
       | _ -> s) m.body }
 
+(* Whether o[a:b] of dynamic code may give a class of the program a slice object: each such module that writes a slice
+   imports the class (stdlib/_dyn_slice.py) when the program is loaded again. Lifetime: one program. *)
+let slices = ref false
+let slices_at_load = ref false   (* its value as this load began *)
+let slice_name = "_snk_slice"
+let need_slices () = slices := true; if not !slices_at_load then raise Load_again
+let slice_objects (m : A.module_) : A.module_ =
+  let module I = Syntax.Implicit_import in
+  let named = I.(reads "slice" m.body || annotates "slice" m.body) && not (I.binds "slice" m.body) in
+  let written = !slices_at_load && (let found = ref false in
+                            List.iter (fun s -> ignore (Syntax.Ctxmgr.map_stmt (fun (e : A.expr) -> (match e.desc with A.Slice _ -> found := true | _ -> ()); e) s)) m.body;
+                            !found) in
+  let import n body = I.add ~m:"_dyn_slice" ~as_:n "slice" body in
+  (* (a module whose names nothing reads is not loaded) *)
+  let read (body : A.stmt list) = match body with s :: _ -> body @ [ { s with s = A.Expr (A.mk (A.Name slice_name) s.sloc) } ] | [] -> body in
+  let body = if written then import slice_name (read m.body) else m.body in
+  { A.body = if named then import "slice" body else body }
+
 (* the same of the standard library's own text, and what that makes so: classes are told by their bare names here, and a class
    of the program may have the name of one of its *)
 let own_targets : (string * string, unit) Hashtbl.t = Hashtbl.create 8
@@ -101,6 +119,8 @@ let own : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 (* [first]: not where the program is taken again with more Anys: what the standard library's own text makes so stays then, or
    each such round would load the program as often again to find it *)
 let reset ~again ~first =
+  if not again && first then slices := false;
+  slices_at_load := !slices;
   declared := [];
   if not again then begin
     if first then (Hashtbl.reset own; Hashtbl.reset printed_plain);

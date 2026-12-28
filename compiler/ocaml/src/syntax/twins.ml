@@ -41,6 +41,7 @@ let names = [
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let n = String.length prefix in
+  if m = "_dyn_slice" then "builtins" else   (* (the built-in slice) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)
