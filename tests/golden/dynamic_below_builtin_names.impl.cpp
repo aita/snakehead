@@ -771,12 +771,14 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 89, Any);  SNK_ROOTS((P*) p_1, (Any) shorter_value);
+    SNK_DEF("<lambda>", 89, Any);  SNK_ROOTS((py::stack<P>) p_obj, (P*) p_1, (Any) shorter_value);
+
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+
 
     // L89: P().extend(None)
     // L89: P().extend(None)
-
-    P* p_1 = py::init_rooted(py::make<P>(), py::dyn::omitted_value());
+    P* p_1 = py::init_rooted(p_obj.make(), py::dyn::omitted_value());
             SNK_KEEP(p_1); SNK_CHECK_GC(89);
     p_1->extend(Any());  SNK_DROP(p_1); SNK_CHECK_GC(89);
 
@@ -815,9 +817,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_extend_7{"extend"};
     static constinit const py::dyn::Site site_update_3{"update"};
     static constinit const py::dyn::Site site_setdefault_2{"setdefault"};
-            SNK_ROOTS_GROUPS(((Any) tmp_1, (M*) m_1, (Any) tmp_2, (str) _str_1,
-                    (::snk::_dyn_collections::Counter*) counter_1, (Any) tmp_3, (Any) tmp_4,
-                    (::snk::_dyn_collections::Counter*) c_1, (Any) tmp_5,
+            SNK_ROOTS_GROUPS(((py::stack<U>) u_obj, (py::stack<K>) k_obj, (Any) tmp_1, (M*) m_1,
+                    (Any) tmp_2, (str) _str_1, (::snk::_dyn_collections::Counter*) counter_1,
+                    (Any) tmp_3, (Any) tmp_4, (::snk::_dyn_collections::Counter*) c_1, (Any) tmp_5,
                     (::snk::_dyn_collections::Counter*) c_2,
                     (::snk::_dyn_collections::Counter*) print_arg0, (Any) tmp_6,
                     (::snk::_dyn_collections::Counter*) c_3, (Any) print_arg1, (Any) tmp_7,
@@ -832,28 +834,31 @@ void snk_h_top()
                     (Any) tmp_20, (str) tmp_21, (E*) e_1, (Any) snk_u, (E*) e_2, (Any) snk_u_1,
                     (E*) e_3, (Any) snk_u_2, (E*) e_4, (E*) e_5, (E2*) e2_1, (Any) snk_u_3,
                     (F*) f_1, (Any) snk_u_4, (Any) tmp_26, (F*) f_2, (Any) snk_u_5, (Any) tmp_28,
-                    (F*) f_3, (Any) snk_u_6, (Any) tmp_30, (E*) e_6, (Any) snk_u_7, (Any) snk_u_8),
-                    ((E*) e_7, (Any) snk_u_9, (Any) tmp_34, (F*) f_4, (P*) p_1, (Any) tmp_36,
-                    (Any) a_1, (Any) a_2, (Any) tmp_37, (Any) a_3, (Any) a_4, (Any) a_5, (Any) a_6,
-                    (Int) tmp_38, (P*) p_2, (Any) tmp_39, (Any) b_1, (Any) tmp_40, (P*) p_3,
-                    (Any) b_2, (Any) tmp_41, (Any) b_3, (Any) tmp_42, (Any) tmp_43, (Any) b_4,
-                    (Any) tmp_44, (Any) b_5, (Any) b_6, (Any) b_7, (Any) b_8, (Int) tmp_45,
-                    (Any) b_9, (Any) tmp_46, (Any) b_10, (Any) b_11, (Any) b_12, (Any) b_13,
-                    (Int) tmp_48, (Any) b_14, (P*) p_4, (Any) tmp_49, (Any) b_15, (Int) tmp_50,
-                    (P*) p_5, (Any) tmp_51, (Any) a_7, (Any) tmp_52, (Any) a_8, (Any) a_9,
-                    (Any) a_10, (Any) held70, (Any) snk_u_10, (Any) a_11, (Any) held70_2,
-                    (Any) a_12, (Any) held70_3, (Any) x_1, (P*) p_6, (Any) tmp_53, (Any) tmp_54,
-                    (Any) x_2, (Any) tmp_55, (P*) p_7, (Any) x_3),
-                    ((Q*) q_1, (Any) tmp_56, (Any) d_1, (Any) d_2, (Any) d_3, (Any) d_4,
-                    (Any) tmp_57, (Any) d_5, (Any) d_6, (Any) tmp_58, (Any) d_7, (Q*) q_2,
-                    (Any) tmp_59, (Any) tmp_60, (Any) d_8, (U*) u_1, (Any) tmp_61, (Any) tmp_62,
-                    (Any) tmp_63, (Any) held78, (Any) tmp_64, (Any) held78_2, (Any) print_arg0_3,
-                    (U*) print_arg1_3, (Any) plain_1, (str) held87, (Any) held87_2, (Any) plain_2,
-                    (K*) k_1, (Any) held87_4, (Any) of_1, (str) held87_5, (Any) fromkeys_1,
-                    (str) held87_6, (Any) held87_7, (Any) tmp_65, (Any) tmp_66, (Any) tmp_67,
-                    (Any) tmp_68, (Any) tmp_69, (Any) tmp_70, (Any) tmp_71, (Any) tmp_72,
-                    (Any) tmp_73, (Any) tmp_74, (py::shadow::ErasedWide) held, (Any) f_item_1,
-                    (Any) held90, (str) print_arg0_4, (Any) d_9, (Any) tmp_75, (str) tmp_76));
+                    (F*) f_3, (Any) snk_u_6, (Any) tmp_30, (E*) e_6),
+                    ((Any) snk_u_7, (Any) snk_u_8, (E*) e_7, (Any) snk_u_9, (Any) tmp_34, (F*) f_4,
+                    (P*) p_1, (Any) tmp_36, (Any) a_1, (Any) a_2, (Any) tmp_37, (Any) a_3,
+                    (Any) a_4, (Any) a_5, (Any) a_6, (Int) tmp_38, (P*) p_2, (Any) tmp_39,
+                    (Any) b_1, (Any) tmp_40, (P*) p_3, (Any) b_2, (Any) tmp_41, (Any) b_3,
+                    (Any) tmp_42, (Any) tmp_43, (Any) b_4, (Any) tmp_44, (Any) b_5, (Any) b_6,
+                    (Any) b_7, (Any) b_8, (Int) tmp_45, (Any) b_9, (Any) tmp_46, (Any) b_10,
+                    (Any) b_11, (Any) b_12, (Any) b_13, (Int) tmp_48, (Any) b_14, (P*) p_4,
+                    (Any) tmp_49, (Any) b_15, (Int) tmp_50, (P*) p_5, (Any) tmp_51, (Any) a_7,
+                    (Any) tmp_52, (Any) a_8, (Any) a_9, (Any) a_10, (Any) held70, (Any) snk_u_10,
+                    (Any) a_11, (Any) held70_2, (Any) a_12, (Any) held70_3, (Any) x_1, (P*) p_6,
+                    (Any) tmp_53, (Any) tmp_54, (Any) x_2, (Any) tmp_55),
+                    ((P*) p_7, (Any) x_3, (Q*) q_1, (Any) tmp_56, (Any) d_1, (Any) d_2, (Any) d_3,
+                    (Any) d_4, (Any) tmp_57, (Any) d_5, (Any) d_6, (Any) tmp_58, (Any) d_7,
+                    (Q*) q_2, (Any) tmp_59, (Any) tmp_60, (Any) d_8, (U*) u_1, (Any) tmp_61,
+                    (Any) tmp_62, (Any) tmp_63, (Any) held78, (Any) tmp_64, (Any) held78_2,
+                    (Any) print_arg0_3, (U*) print_arg1_3, (Any) plain_1, (str) held87,
+                    (Any) held87_2, (Any) plain_2, (K*) k_1, (Any) held87_4, (Any) of_1,
+                    (str) held87_5, (Any) fromkeys_1, (str) held87_6, (Any) held87_7, (Any) tmp_65,
+                    (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70,
+                    (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
+                    (py::shadow::ErasedWide) held, (Any) f_item_1, (Any) held90, (str) print_arg0_4,
+                    (Any) d_9, (Any) tmp_75, (str) tmp_76));
+    py::stack<U> u_obj;  SNK_KEEP(u_obj);
+    py::stack<K> k_obj;  SNK_KEEP(k_obj);
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
     ::snk::_dyn_collections::snk_h_init();
     dynamic_below_builtin_names::a = py::stored_global<Any>(py::dyn::unbound());
@@ -1237,7 +1242,7 @@ void snk_h_top()
             : py::dyn::callmethod(site_setdefault_2, dynamic_below_builtin_names::u,
             {py::box(str("e")), py::box(Int(5))}));  SNK_CHECK_GC(78);
     Any print_arg0_3 = dynamic_below_builtin_names::u;  SNK_KEEP(print_arg0_3);
-    U* print_arg1_3 = py::init_rooted(py::make<U>(), tuple_of<Any>(),
+    U* print_arg1_3 = py::init_rooted(u_obj.make(), tuple_of<Any>(),
             dict<str, Any>{{"self", py::box(Int(1))}});  SNK_KEEP(print_arg1_3); SNK_CHECK_GC(78);
     py::print(print_arg0_3, py::text_of(print_arg1_3));  SNK_CHECK_GC(78);
     // L87: print(type(K.plain("ab")).__name__, K.plain("ab"), type(K.plain("ab")) is dict,
@@ -1250,7 +1255,7 @@ void snk_h_top()
     bool held87_3 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(49), "typeis", {plain_2, py::box(str("dict"))}));
             SNK_CHECK_GC(87);
-    K* k_1 = py::init_rooted(py::make<K>(), tuple_of<Any>(), dict<str, Any>());
+    K* k_1 = py::init_rooted(k_obj.make(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(k_1); SNK_CHECK_GC(87);
     Any held87_4 = k_1->make();  SNK_KEEP(held87_4); SNK_CHECK(87);
     Any of_1 = py::class_object<K>()->of();  SNK_KEEP(of_1); SNK_CHECK_GC(87);

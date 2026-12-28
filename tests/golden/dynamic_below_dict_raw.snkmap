@@ -86,76 +86,80 @@ g 572
 g 575
 g 580
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-35 11 class DictObject(DictBase):
+35 13 class DictObject(DictBase):
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
-31 12 def __init__(self, /, *args, **kwds):
-41 13 if not hasattr(self, "_snk_d"):
-47 14 self._snk_d = {}
-55 15 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
-63 17 def _snk_start(self):
-68 18 self._snk_d = {}
-75 20 def _snk_raw(self):
-80 22 return self._snk_d
-87 24 def __repr__(self):
-93 25 return repr(self._snk_d)
-103 27 def __copy__(self):
-109 28 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-116 30 def copy(self):
-121 32 return dict(self._snk_d)
-130 35 def fromkeys(cls, iterable, value=None, /):
-134 36 """Create a new dictionary with keys from iterable and values set to value."""
-139 37 made = cls()
-144 38 for key in iterable:
-148 39 made[key] = value
-151 40 return made
-155 42 def __or__(self, other):
-160 43 if not isinstance(other, dict):
-172 44 return NotImplemented
-176 45 made = dict(self._snk_d)
-182 46 made.update(other)
-183 47 return made
-187 49 def __ror__(self, other):
-193 50 if not isinstance(other, dict):
-205 51 return NotImplemented
-208 52 made = dict(other)
-211 53 made.update(self._snk_d)
-217 54 return made
-221 56 def __ior__(self, other):
-226 57 self._snk_merge(self._snk_d, "update", (other,), {})
-236 58 return self
-241 60 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-245 61 if isinstance(other, DictBase):
-247 62 return self._snk_d != other._snk_held()
-259 63 if isinstance(other, dict):
-268 64 return self._snk_d != other
-277 65 return NotImplemented
-282 35 def fromkeys(cls, iterable, value=None, /):
-298 8 from _dyn_collections import DictBase
-301 0 
-303 82 def __init__(self, iterable=(), /):
-309 8 from _dyn_collections import DictBase
-g 354
-355 8 from _dyn_collections import DictBase
-g 359
-360 8 from _dyn_collections import DictBase
-g 362
-363 8 from _dyn_collections import DictBase
-g 365
-366 8 from _dyn_collections import DictBase
-g 368
-369 8 from _dyn_collections import DictBase
-g 371
-372 8 from _dyn_collections import DictBase
-g 374
-375 8 from _dyn_collections import DictBase
-g 379
-380 8 from _dyn_collections import DictBase
-g 382
-383 8 from _dyn_collections import DictBase
-g 385
-386 8 from _dyn_collections import DictBase
-g 388
-389 8 from _dyn_collections import DictBase
+31 14 def __init__(self, /, *args, **kwds):
+38 16 self._snk_d: dict = self._snk_own()
+42 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+51 19 def _snk_own(self) -> dict:
+56 21 return self._snk_d if hasattr(self, "_snk_d") else {}
+70 23 def _snk_start(self):
+75 24 self._snk_d = {}
+82 26 def _snk_raw(self):
+87 28 return self._snk_d
+94 30 def __repr__(self):
+100 31 return repr(self._snk_d)
+110 33 def __copy__(self):
+116 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+123 36 def copy(self):
+128 38 return dict(self._snk_d)
+137 41 def fromkeys(cls, iterable, value=None, /):
+141 42 """Create a new dictionary with keys from iterable and values set to value."""
+146 43 made = cls()
+151 44 for key in iterable:
+155 45 made[key] = value
+158 46 return made
+162 48 def __or__(self, other):
+167 49 if not isinstance(other, dict):
+179 50 return NotImplemented
+183 51 made = dict(self._snk_d)
+189 52 made.update(other)
+190 53 return made
+194 55 def __ror__(self, other):
+200 56 if not isinstance(other, dict):
+212 57 return NotImplemented
+215 58 made = dict(other)
+218 59 made.update(self._snk_d)
+224 60 return made
+228 62 def __ior__(self, other):
+233 63 self._snk_merge(self._snk_d, "update", (other,), {})
+243 64 return self
+248 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+252 67 if isinstance(other, DictBase):
+254 68 return self._snk_d != other._snk_held()
+266 69 if isinstance(other, dict):
+275 70 return self._snk_d != other
+284 71 return NotImplemented
+289 41 def fromkeys(cls, iterable, value=None, /):
+305 10 from _dyn_collections import DictBase
+308 0 
+312 81 _EMPTY = ()   # (what list() is given where nothing is)
+313 95 def __init__(self, iterable=_EMPTY, /):
+319 10 from _dyn_collections import DictBase
+g 364
+365 10 from _dyn_collections import DictBase
+g 369
+370 10 from _dyn_collections import DictBase
+g 372
+373 10 from _dyn_collections import DictBase
+g 375
+376 10 from _dyn_collections import DictBase
+g 378
+379 10 from _dyn_collections import DictBase
+g 381
+382 10 from _dyn_collections import DictBase
+g 384
+385 10 from _dyn_collections import DictBase
+g 387
+388 10 from _dyn_collections import DictBase
+g 392
+393 10 from _dyn_collections import DictBase
+g 395
+396 10 from _dyn_collections import DictBase
+g 398
+399 10 from _dyn_collections import DictBase
+g 401
+402 10 from _dyn_collections import DictBase
 file dynamic_below_dict_raw.cppm dynamic_below_dict_raw.py
 30 4 class D(dict):
 44 6 class Ks(dict):
@@ -182,23 +186,23 @@ f 111 116 11 f
 167 15 return None
 f 120 168 12 m
 171 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-189 0 
-193 16 for c in (D, Ks, G):
-200 17 d = c(a=1, b=2)
-206 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
-g 218
-219 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
-237 19 e = {}; e.update(d); out.append(e)
-248 20 n = c(); n.update(d); out.append(sorted(n.items()))
-266 21 print(c.__name__, out)
-274 24 print(dict(Low(k=3)), dict(D(D(a=1))), D({"a": 1}).copy())
-f 172 297 1 <module>
-301 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 377
-378 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 393
-394 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 396
-397 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 412
-413 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+190 0 
+194 16 for c in (D, Ks, G):
+201 17 d = c(a=1, b=2)
+207 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
+g 219
+220 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
+238 19 e = {}; e.update(d); out.append(e)
+249 20 n = c(); n.update(d); out.append(sorted(n.items()))
+267 21 print(c.__name__, out)
+275 24 print(dict(Low(k=3)), dict(D(D(a=1))), D({"a": 1}).copy())
+f 172 298 1 <module>
+302 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 378
+379 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 394
+395 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 397
+398 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 413
+414 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
