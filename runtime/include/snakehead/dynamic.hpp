@@ -215,6 +215,16 @@ void note_absent(const Any& v, std::string_view name);
 // and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
 // every object has; what every object has alone for a type that is none of those
 std::string builtin_names(std::string_view type);
+// whether CPython has the attribute __name__ of what no list above tells: an object of a class of the program (has_dict: one
+// without __slots__), an exception, or, by its type's name, a function, a method, a generator, an iterator or a class
+// (class_name: which)
+struct Whose {
+    std::string_view type, class_name;
+    bool of_program = false, has_dict = false, exception = false;
+    // whether what it has not is known too
+    bool known() const { return of_program || exception || type == "type" || type == "function" || type == "method" || type == "generator"; }
+};
+bool special_attribute(const Whose& a, std::string_view name);
 
 // a slice's (or find()'s) start or stop: None, or an int, one of any size at the end it is past
 Bound bound_of(const Any& a);

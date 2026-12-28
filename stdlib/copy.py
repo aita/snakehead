@@ -108,7 +108,7 @@ def _reduced(x, how):
     if reductor is not None:
         return reductor()
     for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-        if hasattr(x, name):
+        if getattr(x, name, None) is not None:   # (hasattr() knows the one that every object has)
             raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
     return None
 

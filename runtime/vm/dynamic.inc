@@ -6721,6 +6721,14 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                 return box_bool(true);
             return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
         }
+        if (name == "hasattr") {
+            const VClass* const of = is_typebox(x[0]) ? nullptr : script_class(x[0]);
+            const std::string type(any_type_name(x[0]));
+            const std::string class_name(is_typebox(x[0]) ? snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p)).view() : "");
+            const bool exception = any_kind(x[0]) == A_OBJ && is_instance(x[0].p, &BaseException::descriptor);
+            if (snakehead::dyn::special_attribute({type, class_name, of != nullptr, of != nullptr && !of->slots, exception}, attr))
+                return box_bool(true);
+        }
         if (const VClass* const c = script_class(x[0]); c != nullptr && refused_slot(c, attr, false))
             return Word();
         snakehead::dyn::note_absent(to_any(x[0]), attr);
