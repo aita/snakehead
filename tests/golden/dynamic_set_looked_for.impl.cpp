@@ -309,8 +309,7 @@ void snk_h_top()
             SNK_KEEP(tmp_42); SNK_CHECK_GC(16);
     dynamic_set_looked_for::t = py::stored_global<Any>(tmp_42);  SNK_CHECK(16);
     // L17: print(t in {t.__class__, frozenset(t)}, t, frozenset([1, 2]) in s)
-    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_set_looked_for::t});
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(17);
+    Any tmp_43 = py::dyn::type_of(dynamic_set_looked_for::t);  SNK_KEEP(tmp_43); SNK_CHECK(17);
     Any tmp_44 = py::dyn::run(py::dyn::Op(49), "frozenset", {dynamic_set_looked_for::t});
             SNK_KEEP(tmp_44); SNK_CHECK_GC(17);
     Any tmp_45 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_43, tmp_44});

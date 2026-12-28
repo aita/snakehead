@@ -588,7 +588,7 @@ bool other_way(Any a, Num* b)
             SNK_CHECK_GC(38);
     // L39: made = type(a)(str(b.n))   # (an object of a class that is known here only by its
     //         object)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    Any tmp_1 = py::dyn::type_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(39);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {b->n}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
     Any made = py::dyn::call(tmp_1, {py::box(tmp_2)});  SNK_KEEP(made); SNK_CHECK_GC(39);

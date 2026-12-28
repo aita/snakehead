@@ -277,10 +277,8 @@ void look(Any done, Any torn)
         // L54: for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {},
         //         lambda d: list(d.items())]:
         //          read(TABLE)
-        Any tmp_25 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-                SNK_KEEP(tmp_25); SNK_CHECK(54);
-        Any tmp_26 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_KEEP(tmp_26); SNK_CHECK(54);
+        Any tmp_25 = py::box(&py::list_type);  SNK_KEEP(tmp_25); SNK_CHECK(54);
+        Any tmp_26 = py::box(&py::dict_type);  SNK_KEEP(tmp_26); SNK_CHECK(54);
         Any tmp_27 =
                 py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::sorted_>,
                 fn<Any(Any, Any, Any)>>(::snk::_dyn_builtins::sorted_,
@@ -302,8 +300,7 @@ void look(Any done, Any torn)
                 static constexpr py::dyn::FuncInfo info{"<built-in>repr", ps, 1}; return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
                 });  SNK_KEEP(tmp_28); SNK_CHECK(54);
-        Any tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-                SNK_KEEP(tmp_29); SNK_CHECK(54);
+        Any tmp_29 = py::box(&py::set_type);  SNK_KEEP(tmp_29); SNK_CHECK(54);
         Any tmp_30 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"d", 0, false}};

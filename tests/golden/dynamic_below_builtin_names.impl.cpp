@@ -298,8 +298,7 @@ SNK_SMALL Any K::plain(str xs)
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
             SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2);
     // L83: return dict.fromkeys(xs)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
     Any tmp_2 = py::dyn::callmethod(site_fromkeys_1, tmp_1, {py::box(xs)});
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1, xs); SNK_CHECK_GC(83);
     return tmp_2;
@@ -314,13 +313,11 @@ Any K::make()
     static constinit const py::dyn::Site site_fromkeys_2{"fromkeys"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L84: return dict.fromkeys(["a"], 1), type(dict.fromkeys(["a"])) is dict
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
     Any tmp_2 = py::dyn::callmethod(site_fromkeys_1, tmp_1,
             {py::box(list<Any>{py::box(str("a"))}), py::box(Int(1))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(84);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
+    Any tmp_3 = py::box(&py::dict_type);  SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
     Any tmp_4 = py::dyn::callmethod(site_fromkeys_2, tmp_3,
             {py::box(list<Any>{py::box(str("a"))})});  SNK_KEEP(tmp_4); SNK_CHECK_GC(84);
     bool tmp_5 =
@@ -436,37 +433,30 @@ void by_name()
             py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(l); SNK_CHECK_GC(29);
     // L30: dict.__setitem__(d, "b", 2)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     py::dyn::callmethod(site_setitem_1, tmp_1, {py::box(d), py::box(str("b")), py::box(Int(2))});
             SNK_CHECK_GC(30);
     // L31: print(dict.get(d, "b"), dict.__repr__(d), dict.__contains__(d, "z"), dict.setdefault(d,
     //         "c", 3), dict.items(d), dict.__eq__(d, {"a": 1, "b": 2, "c": 3}))
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
+    Any tmp_2 = py::box(&py::dict_type);  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
     Any held31 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_2)
             ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_2)->get(py::box(d),
             py::box(str("b"))) : py::dyn::callmethod(site_get_1, tmp_2,
             {py::box(d), py::box(str("b"))});  SNK_KEEP(held31); SNK_CHECK_GC(31);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+    Any tmp_3 = py::box(&py::dict_type);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
     Any held31_2 = py::dyn::callmethod(site_repr_1, tmp_3, {py::box(d)});
             SNK_KEEP(held31_2); SNK_CHECK_GC(31);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
+    Any tmp_4 = py::box(&py::dict_type);  SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
     Any held31_3 = py::dyn::callmethod(site_contains_1, tmp_4, {py::box(d), py::box(str("z"))});
             SNK_KEEP(held31_3); SNK_CHECK_GC(31);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
+    Any tmp_5 = py::box(&py::dict_type);  SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
     Any held31_4 = py::dyn::callmethod(site_setdefault_1, tmp_5,
             {py::box(d), py::box(str("c")), py::box(Int(3))});
             SNK_KEEP(held31_4); SNK_CHECK_GC(31);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
+    Any tmp_6 = py::box(&py::dict_type);  SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
     Any held31_5 = py::dyn::callmethod(site_items_1, tmp_6, {py::box(d)});
             SNK_KEEP(held31_5); SNK_CHECK_GC(31);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(31);
+    Any tmp_7 = py::box(&py::dict_type);  SNK_KEEP(tmp_7); SNK_CHECK_GC(31);
     Any tmp_8 = py::dyn::method_there(site_eq_1, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(31);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2)),
@@ -476,107 +466,86 @@ void by_name()
     py::print_in_turn(held31, held31_2, held31_3, held31_4, held31_5, held31_6);  SNK_CHECK_GC(31);
     // L32: print(dict.pop(d, "c"), dict.pop(d, "c", 9), dict.__getitem__(d, "a"),
     //         dict.__getitem__(d, "zz"), list(dict.__iter__(d)), dict.copy(d), dict.values(d))
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(32);
+    Any tmp_10 = py::box(&py::dict_type);  SNK_KEEP(tmp_10); SNK_CHECK_GC(32);
     Any held32 = py::dyn::callmethod(site_pop_1, tmp_10, {py::box(d), py::box(str("c"))});
             SNK_KEEP(held32); SNK_CHECK_GC(32);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(32);
+    Any tmp_11 = py::box(&py::dict_type);  SNK_KEEP(tmp_11); SNK_CHECK_GC(32);
     Any held32_2 = py::dyn::callmethod(site_pop_2, tmp_11,
             {py::box(d), py::box(str("c")), py::box(Int(9))});
             SNK_KEEP(held32_2); SNK_CHECK_GC(32);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(32);
+    Any tmp_12 = py::box(&py::dict_type);  SNK_KEEP(tmp_12); SNK_CHECK_GC(32);
     Any held32_3 = py::dyn::callmethod(site_getitem_1, tmp_12, {py::box(d), py::box(str("a"))});
             SNK_KEEP(held32_3); SNK_CHECK_GC(32);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(32);
+    Any tmp_13 = py::box(&py::dict_type);  SNK_KEEP(tmp_13); SNK_CHECK_GC(32);
     Any held32_4 = py::dyn::callmethod(site_getitem_2, tmp_13, {py::box(d), py::box(str("zz"))});
             SNK_KEEP(held32_4); SNK_CHECK_GC(32);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(32);
+    Any tmp_14 = py::box(&py::dict_type);  SNK_KEEP(tmp_14); SNK_CHECK_GC(32);
     Any tmp_15 = py::dyn::callmethod(site_iter_1, tmp_14, {py::box(d)});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(32);
     Any held32_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_15});
             SNK_KEEP(held32_5); SNK_CHECK_GC(32);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(32);
+    Any tmp_16 = py::box(&py::dict_type);  SNK_KEEP(tmp_16); SNK_CHECK_GC(32);
     Any held32_6 = py::dyn::callmethod(site_copy_1, tmp_16, {py::box(d)});
             SNK_KEEP(held32_6); SNK_CHECK_GC(32);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(32);
+    Any tmp_17 = py::box(&py::dict_type);  SNK_KEEP(tmp_17); SNK_CHECK_GC(32);
     Any held32_7 = py::dyn::callmethod(site_values_1, tmp_17, {py::box(d)});
             SNK_KEEP(held32_7); SNK_CHECK_GC(32);
     py::print_in_turn(held32, held32_2, held32_3, held32_4, held32_5, held32_6, held32_7);
             SNK_CHECK_GC(32);
     // L33: dict.update(d, {"q": 1}, r=2); print(dict.keys(d), dict.__len__(d), len(d), d.get("a"))
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(33);
+    Any tmp_18 = py::box(&py::dict_type);  SNK_KEEP(tmp_18); SNK_CHECK_GC(33);
     Any tmp_19 = py::dyn::method_there(site_update_1, tmp_18);  SNK_KEEP(tmp_19); SNK_CHECK(33);
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(1))});
             SNK_KEEP(tmp_20); SNK_CHECK_GC(33);
     py::dyn::run(py::dyn::Op(36), "update/r", {tmp_19, py::box(d), tmp_20, py::box(Int(2))});
             SNK_CHECK_GC(33);
-    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(33);
+    Any tmp_21 = py::box(&py::dict_type);  SNK_KEEP(tmp_21); SNK_CHECK_GC(33);
     Any held33 = py::dyn::callmethod(site_keys_1, tmp_21, {py::box(d)});
             SNK_KEEP(held33); SNK_CHECK_GC(33);
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(33);
+    Any tmp_22 = py::box(&py::dict_type);  SNK_KEEP(tmp_22); SNK_CHECK_GC(33);
     Any held33_2 = py::dyn::callmethod(site_len_1, tmp_22, {py::box(d)});
             SNK_KEEP(held33_2); SNK_CHECK_GC(33);
     Int held33_3 = py::dyn::len(py::box(d));  SNK_KEEP(held33_3); SNK_CHECK_GC(33);
     Any held33_4 = d->get(py::box(str("a")), Any());  SNK_KEEP(held33_4); SNK_CHECK_GC(33);
     py::print_in_turn(held33, held33_2, held33_3, held33_4);  SNK_CHECK_GC(33);
     // L34: dict.__delitem__(d, "q"); dict.clear(d); print(dict.__len__(d))
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(34);
+    Any tmp_23 = py::box(&py::dict_type);  SNK_KEEP(tmp_23); SNK_CHECK_GC(34);
     py::dyn::callmethod(site_delitem_1, tmp_23, {py::box(d), py::box(str("q"))});  SNK_CHECK_GC(34);
-    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(34);
+    Any tmp_24 = py::box(&py::dict_type);  SNK_KEEP(tmp_24); SNK_CHECK_GC(34);
     py::dyn::callmethod(site_clear_1, tmp_24, {py::box(d)});  SNK_CHECK_GC(34);
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(34);
+    Any tmp_25 = py::box(&py::dict_type);  SNK_KEEP(tmp_25); SNK_CHECK_GC(34);
     Any tmp_26 = py::dyn::callmethod(site_len_2, tmp_25, {py::box(d)});
             SNK_KEEP(tmp_26); SNK_CHECK_GC(34);
     py::print(tmp_26);  SNK_CHECK_GC(34);
     // L35: list.sort(l, reverse=True)
-    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_27); SNK_CHECK_GC(35);
+    Any tmp_27 = py::box(&py::list_type);  SNK_KEEP(tmp_27); SNK_CHECK_GC(35);
     py::dyn::run(py::dyn::Op(36), "sort/reverse", {tmp_27, py::box(l), py::box(true)});
             SNK_CHECK_GC(35);
     // L36: print(l, list.__getitem__(l, 0), list.index(l, 1), list.__eq__(l, [3, 2, 1]),
     //         list.__contains__(l, 2), list.copy(l), list.pop(l), l.pop(), list.__len__(l), len(l))
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_28); SNK_CHECK_GC(36);
+    Any tmp_28 = py::box(&py::list_type);  SNK_KEEP(tmp_28); SNK_CHECK_GC(36);
     Any print_arg1 = py::dyn::callmethod(site_getitem_3, tmp_28, {py::box(l), py::box(Int(0))});
             SNK_KEEP(print_arg1); SNK_CHECK_GC(36);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(36);
+    Any tmp_29 = py::box(&py::list_type);  SNK_KEEP(tmp_29); SNK_CHECK_GC(36);
     Any print_arg2 = py::dyn::callmethod(site_index_1, tmp_29, {py::box(l), py::box(Int(1))});
             SNK_KEEP(print_arg2); SNK_CHECK_GC(36);
-    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_30); SNK_CHECK_GC(36);
+    Any tmp_30 = py::box(&py::list_type);  SNK_KEEP(tmp_30); SNK_CHECK_GC(36);
     Any print_arg3 = py::dyn::callmethod(site_eq_3, tmp_30,
             {py::box(l), py::box(list<Any>{py::box(Int(3)), py::box(Int(2)), py::box(Int(1))})});
             SNK_KEEP(print_arg3); SNK_CHECK_GC(36);
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(36);
+    Any tmp_31 = py::box(&py::list_type);  SNK_KEEP(tmp_31); SNK_CHECK_GC(36);
     Any print_arg4 = py::dyn::callmethod(site_contains_2, tmp_31, {py::box(l), py::box(Int(2))});
             SNK_KEEP(print_arg4); SNK_CHECK_GC(36);
-    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_32); SNK_CHECK_GC(36);
+    Any tmp_32 = py::box(&py::list_type);  SNK_KEEP(tmp_32); SNK_CHECK_GC(36);
     Any print_arg5 = py::dyn::callmethod(site_copy_2, tmp_32, {py::box(l)});
             SNK_KEEP(print_arg5); SNK_CHECK_GC(36);
-    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(36);
+    Any tmp_33 = py::box(&py::list_type);  SNK_KEEP(tmp_33); SNK_CHECK_GC(36);
     Any print_arg6 = py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(tmp_33)
             ? py::dyn::as_a<::snk::_dyn_bases::ListObject>(tmp_33)->pop(py::box(l))
             : py::dyn::callmethod(site_pop_3, tmp_33, {py::box(l)});
             SNK_KEEP(print_arg6); SNK_CHECK_GC(36);
     Any print_arg7 = l->pop(py::box(Int(-1)));  SNK_KEEP(print_arg7); SNK_CHECK_GC(36);
-    Any tmp_34 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_34); SNK_CHECK_GC(36);
+    Any tmp_34 = py::box(&py::list_type);  SNK_KEEP(tmp_34); SNK_CHECK_GC(36);
     Any print_arg8 = py::dyn::callmethod(site_len_3, tmp_34, {py::box(l)});
             SNK_KEEP(print_arg8); SNK_CHECK_GC(36);
     Int print_arg9 = py::dyn::len(py::box(l));  SNK_KEEP(print_arg9); SNK_CHECK_GC(36);
@@ -584,8 +553,7 @@ void by_name()
             print_arg6, print_arg7, print_arg8, print_arg9);  SNK_CHECK_GC(36);
     // L37: list.sort(l, key=lambda x: -x); list.insert(l, 0, 9); list.extend(l, [7]);
     //         list.remove(l, 3); list.reverse(l); list.append(l, 5); l.append(6)
-    Any tmp_35 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_35); SNK_CHECK_GC(37);
+    Any tmp_35 = py::box(&py::list_type);  SNK_KEEP(tmp_35); SNK_CHECK_GC(37);
     Any tmp_36 = py::dyn::function(fn<Any(Any)>(lambda_closure_10{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
@@ -594,47 +562,37 @@ void by_name()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_36); SNK_CHECK_GC(37);
     py::dyn::run(py::dyn::Op(36), "sort/key", {tmp_35, py::box(l), tmp_36});  SNK_CHECK_GC(37);
-    Any tmp_37 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_37); SNK_CHECK_GC(37);
+    Any tmp_37 = py::box(&py::list_type);  SNK_KEEP(tmp_37); SNK_CHECK_GC(37);
     py::dyn::callmethod(site_insert_1, tmp_37, {py::box(l), py::box(Int(0)), py::box(Int(9))});
             SNK_CHECK_GC(37);
-    Any tmp_38 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_38); SNK_CHECK_GC(37);
+    Any tmp_38 = py::box(&py::list_type);  SNK_KEEP(tmp_38); SNK_CHECK_GC(37);
     py::dyn::callmethod(site_extend_1, tmp_38, {py::box(l), py::box(list<Any>{py::box(Int(7))})});
             SNK_CHECK_GC(37);
-    Any tmp_39 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_39); SNK_CHECK_GC(37);
+    Any tmp_39 = py::box(&py::list_type);  SNK_KEEP(tmp_39); SNK_CHECK_GC(37);
     py::dyn::callmethod(site_remove_1, tmp_39, {py::box(l), py::box(Int(3))});  SNK_CHECK_GC(37);
-    Any tmp_40 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_40); SNK_CHECK_GC(37);
+    Any tmp_40 = py::box(&py::list_type);  SNK_KEEP(tmp_40); SNK_CHECK_GC(37);
     py::dyn::callmethod(site_reverse_1, tmp_40, {py::box(l)});  SNK_CHECK_GC(37);
-    Any tmp_41 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_41); SNK_CHECK_GC(37);
+    Any tmp_41 = py::box(&py::list_type);  SNK_KEEP(tmp_41); SNK_CHECK_GC(37);
     py::dyn::callmethod(site_append_1, tmp_41, {py::box(l), py::box(Int(5))});  SNK_CHECK_GC(37);
     py::dyn::callmethod(site_append_2, py::box(l), {py::box(Int(6))});  SNK_CHECK_GC(37);
     // L38: print(l, list.count(l, 7), list.__repr__(l))
-    Any tmp_42 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_42); SNK_CHECK_GC(38);
+    Any tmp_42 = py::box(&py::list_type);  SNK_KEEP(tmp_42); SNK_CHECK_GC(38);
     Any print_arg1_2 = py::dyn::callmethod(site_count_1, tmp_42, {py::box(l), py::box(Int(7))});
             SNK_KEEP(print_arg1_2); SNK_CHECK_GC(38);
-    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(38);
+    Any tmp_43 = py::box(&py::list_type);  SNK_KEEP(tmp_43); SNK_CHECK_GC(38);
     Any print_arg2_2 = py::dyn::callmethod(site_repr_2, tmp_43, {py::box(l)});
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(38);
     py::print_in_turn(py::text_of(l), print_arg1_2, print_arg2_2);  SNK_CHECK_GC(38);
     // L39: g = dict.get; print(g(d, "x", 5), [h(l) for h in (list.__len__, list.pop)],
     //         list(map(dict.__len__, [d, {1: 2}])))
-    Any tmp_44 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_44); SNK_CHECK_GC(39);
+    Any tmp_44 = py::box(&py::dict_type);  SNK_KEEP(tmp_44); SNK_CHECK_GC(39);
     Any g = py::dyn::getattr(site_get_2, tmp_44);  SNK_KEEP(g); SNK_CHECK(39);
     Any held39 = py::dyn::call(g, {py::box(d), py::box(str("x")), py::box(Int(5))});
             SNK_KEEP(held39); SNK_CHECK_GC(39);
     list<Any> comp;  SNK_KEEP(comp);
-    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(39);
+    Any tmp_45 = py::box(&py::list_type);  SNK_KEEP(tmp_45); SNK_CHECK_GC(39);
     Any tmp_46 = py::dyn::getattr(site_len_4, tmp_45);  SNK_KEEP(tmp_46); SNK_CHECK(39);
-    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_47); SNK_CHECK_GC(39);
+    Any tmp_47 = py::box(&py::list_type);  SNK_KEEP(tmp_47); SNK_CHECK_GC(39);
     Any tmp_48 = py::dyn::getattr(site_pop_4, tmp_47);  SNK_KEEP(tmp_48); SNK_CHECK(39);
     {
         auto&& held = list<Any>{tmp_46, tmp_48};  SNK_KEEP(held);
@@ -644,8 +602,7 @@ void by_name()
         }
     }
     Any held39_2 = py::box(comp);  SNK_KEEP(held39_2); SNK_GC();
-    Any tmp_50 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_50); SNK_CHECK_GC(39);
+    Any tmp_50 = py::box(&py::dict_type);  SNK_KEEP(tmp_50); SNK_CHECK_GC(39);
     Any tmp_51 = py::dyn::getattr(site_len_5, tmp_50);  SNK_KEEP(tmp_51); SNK_CHECK(39);
     Any tmp_52 = py::box(d);  SNK_KEEP(tmp_52); SNK_GC();
     Any tmp_53 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
@@ -677,8 +634,7 @@ void doubled(Any self, Any x)
             SNK_ROOTS(self, x, (Any) tmp_1, (Any) attribute_of_2, (Any) tmp_2);
     // L44: list.append(self, x * 2)
     // L44: list.append(self, x * 2)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    Any tmp_1 = py::box(&py::list_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     Any attribute_of_2 = py::dyn::method_held(site_append_1, tmp_1);
             SNK_KEEP(attribute_of_2); SNK_DROP(tmp_1); SNK_CHECK(44);
     // L44: list.append(self, x * 2)
@@ -944,8 +900,7 @@ void snk_h_top()
 
     dynamic_below_builtin_names::snk_h_set_c = true;
 
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
+    Any tmp_3 = py::box(&py::dict_type);  SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
     Any tmp_4 = py::dyn::method_there(site_update_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(48);
     ::snk::_dyn_collections::Counter* c_1 = dynamic_below_builtin_names::c;  SNK_KEEP(c_1);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(10))});
@@ -955,16 +910,14 @@ void snk_h_top()
     ::snk::_dyn_collections::Counter* c_2 = dynamic_below_builtin_names::c;  SNK_KEEP(c_2);
     ::snk::_dyn_collections::Counter* print_arg0 = c_2;  SNK_KEEP(print_arg0);
 
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(48);
+    Any tmp_6 = py::box(&py::dict_type);  SNK_KEEP(tmp_6); SNK_CHECK_GC(48);
     ::snk::_dyn_collections::Counter* c_3 = dynamic_below_builtin_names::c;  SNK_KEEP(c_3);
     Any print_arg1 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_6)
             ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_6)->get(py::box(c_3),
             py::box(str("a"))) : py::dyn::callmethod(site_get_1, tmp_6,
             {py::box(c_3), py::box(str("a"))});  SNK_KEEP(print_arg1); SNK_CHECK_GC(48);
 
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(48);
+    Any tmp_7 = py::box(&py::dict_type);  SNK_KEEP(tmp_7); SNK_CHECK_GC(48);
     ::snk::_dyn_collections::Counter* c_4 = dynamic_below_builtin_names::c;  SNK_KEEP(c_4);
     Any print_arg2 = py::dyn::callmethod(site_len_1, tmp_7, {py::box(c_4)});
             SNK_KEEP(print_arg2); SNK_CHECK_GC(48);
@@ -977,58 +930,50 @@ void snk_h_top()
             dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(ordereddict_1); SNK_CHECK_GC(49);
     dynamic_below_builtin_names::o =
             py::stored_global<::snk::_dyn_collections::OrderedDict*>(ordereddict_1);  SNK_CHECK(49);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(49);
+    Any tmp_8 = py::box(&py::dict_type);  SNK_KEEP(tmp_8); SNK_CHECK_GC(49);
     Any held49 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_8)
             ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_8)->get(
             py::box(dynamic_below_builtin_names::o), py::box(str("a")))
             : py::dyn::callmethod(site_get_2, tmp_8,
             {py::box(dynamic_below_builtin_names::o), py::box(str("a"))});
             SNK_KEEP(held49); SNK_CHECK_GC(49);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(49);
+    Any tmp_9 = py::box(&py::dict_type);  SNK_KEEP(tmp_9); SNK_CHECK_GC(49);
     Any held49_2 = py::dyn::callmethod(site_len_2, tmp_9,
             {py::box(dynamic_below_builtin_names::o)});  SNK_KEEP(held49_2); SNK_CHECK_GC(49);
     py::print_in_turn(held49, held49_2);  SNK_CHECK_GC(49);
     // L50: dd = defaultdict(list); print(dict.get(dd, "a"), dict.__getitem__(dd, "a"), dd,
     //         dict.setdefault(dd, "b", 1))
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(50);
+    Any tmp_10 = py::box(&py::list_type);  SNK_KEEP(tmp_10); SNK_CHECK_GC(50);
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_10, Any(),
             dict<str, Any>());  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(50);
     dynamic_below_builtin_names::dd =
             py::stored_global<::snk::_dyn_collections::defaultdict*>(defaultdict_1);  SNK_CHECK(50);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(50);
+    Any tmp_11 = py::box(&py::dict_type);  SNK_KEEP(tmp_11); SNK_CHECK_GC(50);
     Any print_arg0_2 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_11)
             ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_11)->get(
             py::box(dynamic_below_builtin_names::dd), py::box(str("a")))
             : py::dyn::callmethod(site_get_3, tmp_11,
             {py::box(dynamic_below_builtin_names::dd), py::box(str("a"))});
             SNK_KEEP(print_arg0_2); SNK_CHECK_GC(50);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(50);
+    Any tmp_12 = py::box(&py::dict_type);  SNK_KEEP(tmp_12); SNK_CHECK_GC(50);
     Any print_arg1_2 = py::dyn::callmethod(site_getitem_1, tmp_12,
             {py::box(dynamic_below_builtin_names::dd), py::box(str("a"))});
             SNK_KEEP(print_arg1_2); SNK_CHECK_GC(50);
     ::snk::_dyn_collections::defaultdict* print_arg2_2 = dynamic_below_builtin_names::dd;
             SNK_KEEP(print_arg2_2);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(50);
+    Any tmp_13 = py::box(&py::dict_type);  SNK_KEEP(tmp_13); SNK_CHECK_GC(50);
     Any print_arg3 = py::dyn::callmethod(site_setdefault_1, tmp_13,
             {py::box(dynamic_below_builtin_names::dd), py::box(str("b")), py::box(Int(1))});
             SNK_KEEP(print_arg3); SNK_CHECK_GC(50);
     py::print_in_turn(print_arg0_2, print_arg1_2, py::text_of(print_arg2_2), print_arg3);
             SNK_CHECK_GC(50);
     // L51: print(list.append([1], 2), dict.get({"a": 1}, "a"), list.__len__([1, 2]))
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(51);
+    Any tmp_14 = py::box(&py::list_type);  SNK_KEEP(tmp_14); SNK_CHECK_GC(51);
     Any held51 = py::dyn::callmethod(site_append_3, tmp_14,
             {py::box(list<Any>{py::box(Int(1))}), py::box(Int(2))});
             SNK_KEEP(held51); SNK_CHECK_GC(51);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(51);
+    Any tmp_15 = py::box(&py::dict_type);  SNK_KEEP(tmp_15); SNK_CHECK_GC(51);
     Any tmp_16 = py::dyn::method_there(site_get_4, tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(51);
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(51);
@@ -1036,16 +981,14 @@ void snk_h_top()
             ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_16)->get(tmp_17,
             py::box(str("a"))) : py::dyn::callmethod(site_get_5, tmp_16,
             {tmp_17, py::box(str("a"))});  SNK_KEEP(held51_2, tmp_17); SNK_CHECK_GC(51);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(51);
+    Any tmp_18 = py::box(&py::list_type);  SNK_KEEP(tmp_18); SNK_CHECK_GC(51);
     Any held51_3 = py::dyn::callmethod(site_len_3, tmp_18,
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(held51_3); SNK_CHECK_GC(51);
     py::print_in_turn(held51, held51_2, held51_3);  SNK_CHECK_GC(51);
     SNK_TRY {
         // L52: print(dict.get([1], 1))
-        Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_KEEP(tmp_19); SNK_CHECK_GC(52);
+        Any tmp_19 = py::box(&py::dict_type);  SNK_KEEP(tmp_19); SNK_CHECK_GC(52);
         Any tmp_20 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_19)
                 ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_19)->get(
                 py::box(list<Any>{py::box(Int(1))}), py::box(Int(1)))

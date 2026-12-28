@@ -30,6 +30,7 @@ struct Base_0 : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any y{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
@@ -62,6 +63,7 @@ struct B_1 : Object {
     static const py::Descriptor descriptor;
     Int x{};
     Int y{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y = 2);
@@ -94,6 +96,7 @@ struct Token_2 : Object {
     static const py::Descriptor descriptor;
     Any kind{};
     Any value{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any kind, Any value = Any());
@@ -118,6 +121,7 @@ struct Point_3 : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any y{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
@@ -146,6 +150,7 @@ struct Named_3 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any name{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any name);

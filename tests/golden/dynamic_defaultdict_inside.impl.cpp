@@ -83,8 +83,7 @@ void snk_h_top()
             SNK_KEEP(held14_5); SNK_CHECK_GC(14);
     py::print_in_turn(held14, held14_2, held14_3, held14_4, held14_5);  SNK_CHECK_GC(14);
     // L15: e = defaultdict(list)
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
+    Any tmp_4 = py::box(&py::list_type);  SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
     ::snk::_dyn_collections::defaultdict* defaultdict_2 =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_4, Any(),
             dict<str, Any>());  SNK_KEEP(defaultdict_2); SNK_CHECK_GC(15);
@@ -111,8 +110,7 @@ void snk_h_top()
     //                  print(err)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("frozenset"))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(18);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(18);
+    Any tmp_7 = py::box(&py::set_type);  SNK_KEEP(tmp_7); SNK_CHECK_GC(18);
     {
         auto&& held = list<Any>{tmp_6, tmp_7};  SNK_KEEP(held);
         for (Any make_item_1 : held) {  SNK_KEEP(make_item_1); SNK_GC();

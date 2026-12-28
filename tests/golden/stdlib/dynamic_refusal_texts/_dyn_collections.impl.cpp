@@ -1984,7 +1984,7 @@ Any ChainMap::fromkeys(Any iterable, Any value)
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
             SNK_ROOTS_IN(py::ctx(), this, iterable, value);
     // L752: return cls(dict.fromkeys(iterable, value))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});  SNK_CHECK(752);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_CHECK(752);
     Any tmp_2 = py::dyn::callmethod(site_fromkeys_1, tmp_1, {iterable, value});
             SNK_DROP(iterable, value); SNK_CHECK(752);
     ChainMap* new_0_ChainMap = snk_h_new_0_ChainMap_1(tmp_2);  SNK_CHECK(752);
@@ -4752,8 +4752,7 @@ static const py::dyn::ClassTable snk_dyn_ChainMap_{&ChainMap::descriptor, snk_dy
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<ChainMap>(), a0_))); },
-        "ChainMap.__init__", 0, nullptr, 0, &py::dyn::clone_object<ChainMap>, false,
-        &py::dyn::class_itself<ChainMap>};
+        "ChainMap.__init__", 0, nullptr, 0, &py::dyn::clone_object<ChainMap>};
 static const bool snk_dyn_ChainMap_registered_ = py::dyn::register_class(&snk_dyn_ChainMap_);
 // the names of class deque for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_deque_fields_[] = {

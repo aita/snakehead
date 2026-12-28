@@ -43,6 +43,7 @@ struct Two : Object {
     static const py::Descriptor descriptor;
     Any a{};
     Any b{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b);
@@ -96,6 +97,7 @@ struct Point : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any y{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);

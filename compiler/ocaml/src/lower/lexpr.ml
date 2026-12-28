@@ -429,6 +429,14 @@ let made_here = Semantic.Names.cpp (Semantic.Names.hidden "comp_")
    with the keywords of a call) on operands boxed already: the runtime's function for it
    (snakehead/dynamic.hpp, "the operations as compiled code calls them"), and the type of what it
    gives. [site]: the place of a name, a constant of the function's (none in a constant expression). *)
+(* The built-in types' descriptors, by the literals of their names *)
+let known_types = List.map (fun (n, d) -> ("\"" ^ n ^ "\"", "snakehead::" ^ d))
+    [ ("list", "list_type"); ("dict", "dict_type"); ("set", "set_type"); ("tuple", "tuple_type"); ("type", "type_type") ]
+
+(* The names that copy asks each object for, by their literals: a class mostly has none, which the place remembers *)
+let copying = List.map (fun n -> ("\"" ^ n ^ "\"", n))
+    [ "__copy__"; "__deepcopy__"; "__reduce_ex__"; "__reduce__"; "__getstate__"; "__setstate__"; "__getnewargs__"; "__getnewargs_ex__"; "__getinitargs__" ]
+
 let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = []) ~line (spec : string) (xs : C.expr list) : C.expr * ty =
   let typed = if typed = [] then List.map (fun _ -> None) xs else typed in
   let of_ = match typed with Some (t, _) :: _ -> t | _ -> TAny in
@@ -480,6 +488,15 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
   | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
+  | "builtin", "type", [ _ ] -> (f "type_of" xs, TAny)
+  | "builtin", "getattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]); d ] when List.mem_assoc lit copying && site (List.assoc lit copying) <> None ->
+    (f "getattr_or" [ C.Id (Option.get (site (List.assoc lit copying))); o; d ], TAny)
+  (* (of a name that every object has, the answer is not that of its class's table) *)
+  | "builtin", "hasattr", [ o; C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit copying && not (List.mem (List.assoc lit copying) [ "__getstate__"; "__reduce__"; "__reduce_ex__" ]) && site (List.assoc lit copying) <> None ->
+    (C.Call (C.Id "snakehead::box", [ f "hasattr_of" [ C.Id (Option.get (site (List.assoc lit copying))); o ] ]), TAny)
+  | "builtin", "id", [ _ ] -> (f "id_of" xs, TAny)
+  | "builtin", "typeobj", [ C.Call (_, [ C.Call (_, [ C.Id lit ]) ]) ] when List.mem_assoc lit known_types ->
+    (C.Call (C.Id "snakehead::box", [ C.Id ("&" ^ List.assoc lit known_types) ]), TAny)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
   | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
   | _ -> by_eval ()

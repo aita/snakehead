@@ -1,0 +1,289 @@
+snakehead-sourcemap 1
+file collections.cppm ../../stdlib/collections.py
+file collections.impl.cpp ../../stdlib/collections.py
+file copy.cppm ../../stdlib/copy.py
+95 66 class Error(Exception):
+file copy.impl.cpp ../../stdlib/copy.py
+82 73 def copy(x: Any) -> Any:
+92 74 """Shallow copy operation on arbitrary Python objects.
+98 78 cls = type(x)
+102 80 if cls is list or cls is dict or cls is set:
+117 81 return x.copy()
+120 82 if isinstance(x, BaseException):
+123 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+129 84 module = cls.__module__
+132 85 if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+135 86 return __clone__(x)
+140 87 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+143 88 return x.copy()
+147 90 copier = getattr(x, "__copy__", None)
+148 91 if copier is not None:
+150 92 return copier()
+154 94 rv = _reduced(x, "shallow")
+155 95 if rv is None:
+157 96 return __clone__(x)
+160 97 if isinstance(rv, str):
+161 98 return x
+164 99 return _reconstruct(x, None, *rv)
+g 174
+175 99 return _reconstruct(x, None, *rv)
+192 102 def _reduced(x, how):
+210 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+215 104 reductor = getattr(x, "__reduce_ex__", None)
+216 105 if reductor is not None:
+218 106 return reductor(4)
+221 107 reductor = getattr(x, "__reduce__", None)
+222 108 if reductor is not None:
+224 109 return reductor()
+233 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+238 112 else "__setstate__" if getattr(x, "__setstate__", None) is not None
+245 113 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
+252 114 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
+259 115 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else None)
+274 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+275 116 if name is not None:
+278 117 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+290 118 return None
+301 121 def deepcopy(x: Any, memo: Any = None) -> Any:
+306 126 return _deepcopy(x, {} if memo is None else memo)
+323 132 def _deepcopy(x, memo):
+328 133 cls = type(x)
+338 135 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+361 136 return x
+364 138 d = id(x)
+365 139 y = memo.get(d, _nil)
+368 140 if y is not _nil:
+370 141 return y
+385 143 if cls is list:
+388 144 y = _deepcopy_list(x, memo)
+400 145 elif cls is dict:
+403 146 y = _deepcopy_dict(x, memo)
+413 147 elif cls is tuple:
+416 148 y = _deepcopy_tuple(x, memo)
+424 149 elif cls is set:
+428 150 y = set([_deepcopy(a, memo) for a in x])
+443 151 elif cls is frozenset:
+448 152 y = frozenset([_deepcopy(a, memo) for a in x])
+460 154 y = _deepcopy_other(x, cls, memo)
+475 157 if y is not x:
+477 158 memo[d] = y
+478 159 _keep_alive(x, memo) # Make sure x lives at least as long as d
+480 160 return y
+484 163 def _deepcopy_other(x, cls, memo):
+492 164 if isinstance(x, BaseException):
+500 165 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+507 166 module = cls.__module__
+510 167 if module == "builtins":   # a range, a function ...: itself
+513 168 return __clone__(x)
+519 169 if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+522 170 return _deepcopy_dict(x, memo)
+525 171 copier = getattr(x, "__deepcopy__", None)
+526 172 if copier is not None:
+528 173 return copier(memo)
+532 174 rv = _reduced(x, "deep")
+533 175 if rv is None:
+535 176 return _deepcopy_object(x, memo)
+539 177 if isinstance(rv, str):
+540 178 return x
+544 179 return _reconstruct(x, memo, *rv)
+g 554
+555 179 return _reconstruct(x, memo, *rv)
+570 182 def _deepcopy_list(x, memo):
+576 183 y = []
+583 184 memo[id(x)] = y
+591 185 for a in x:
+594 186 cls = type(a)
+597 188 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+627 189 return y
+631 192 def _deepcopy_tuple(x, memo):
+635 193 for a in x:
+655 194 cls = type(a)
+658 195 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+677 196 break
+682 193 for a in x:
+683 198 return x
+685 199 y = [_deepcopy(a, memo) for a in x]
+698 202 if id(x) in memo:
+703 203 return memo[id(x)]
+711 204 for k, j in zip(x, y):
+720 205 if k is not j:
+723 206 return tuple(y)
+729 207 return x
+733 210 def _deepcopy_dict(x, memo):
+738 211 y = {}
+745 212 memo[id(x)] = y
+750 213 for key, value in x.items():
+758 214 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+763 215 return y
+767 218 def _deepcopy_object(x, memo):
+772 219 y = __clone__(x)
+783 220 memo[id(x)] = y
+804 221 for name in __fields__(y):
+826 222 if hasattr(y, name):
+830 223 held = getattr(y, name)
+847 224 if type(held) is list and __alias__(y, name, y, name):
+859 227 key = ("field", id(held))
+862 228 first = memo.get(key)
+864 229 if first is None:
+865 230 __put__(y, name, [])
+867 231 memo[key] = (y, name)
+870 232 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+882 234 __alias__(y, name, first[0], first[1])
+892 236 __put__(y, name, _deepcopy(held, memo))
+902 237 return y
+906 240 def _keep_alive(x, memo):
+913 241 """Keeps a reference to the object x in the memo.
+916 250 kept = memo.get(id(memo), _nil)
+925 251 if kept is not _nil:
+927 252 kept.append(x)
+930 255 memo[id(memo)]=[x]
+937 258 def _reconstruct(x, memo, func, args,
+948 260 deep = memo is not None
+966 261 if deep and args:
+970 262 args = [_deepcopy(arg, memo) for arg in args]
+982 263 y = func(*args)
+988 264 if deep:
+991 265 memo[id(x)] = y
+995 267 if state is not None:
+998 268 if deep:
+1000 269 state = _deepcopy(state, memo)
+1015 270 if hasattr(y, '__setstate__'):
+1019 271 y.__setstate__(state)
+1025 273 if isinstance(state, tuple) and len(state) == 2:
+1033 274 state, slotstate = state
+1038 276 slotstate = None
+1040 277 if state is not None:
+1044 278 for key, value in state.items():
+1052 279 __put__(y, key, value)
+1057 280 if slotstate is not None:
+1061 281 for key, value in slotstate.items():
+1070 282 __put__(y, key, value)
+1080 284 if listiter is not None:
+1088 285 if deep:
+1094 286 for item in listiter:
+1097 287 item = _deepcopy(item, memo)
+1098 288 y.append(item)
+1105 290 for item in listiter:
+1108 291 y.append(item)
+1114 292 if dictiter is not None:
+1123 293 if deep:
+1130 294 for key, value in dictiter:
+1136 295 key = _deepcopy(key, memo)
+1137 296 value = _deepcopy(value, memo)
+1138 297 y[key] = value
+1145 299 for key, value in dictiter:
+1151 300 y[key] = value
+1157 301 return y
+1165 304 def replace(obj: Any, /, **changes: Any) -> Any:
+1169 305 """Return a new object replacing specified fields with new values.
+1171 310 func = getattr(obj, '__replace__', None)
+1173 311 if func is None:
+1175 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1181 313 return func(**changes)
+1189 0 
+1194 68 error = Error   # backward compatibility
+1196 129 _nil = []
+1201 0 
+file dynamic_namedtuple_hash_kept.cppm dynamic_namedtuple_hash_kept.py
+32 7 Point = collections.namedtuple("Point", "x y")
+55 8 Other = collections.namedtuple("Other", "x y")
+76 11 class Below(Point):
+85 15 class Counted:
+103 29 class Key:
+127 43 class Late:
+file dynamic_namedtuple_hash_kept.impl.cpp dynamic_namedtuple_hash_kept.py
+39 7 Point = collections.namedtuple("Point", "x y")
+f 40 54 7 _make
+f 59 71 7 __repr__
+81 8 Other = collections.namedtuple("Other", "x y")
+f 82 95 8 _make
+f 99 110 8 __repr__
+113 30 def __init__(self, n):
+115 31 self.n = n
+119 33 def __hash__(self):
+124 34 return self.n
+f 120 126 33 __hash__
+129 36 def __eq__(self, other):
+136 37 return isinstance(other, Key) and self.n == other.n
+f 130 146 36 __eq__
+149 39 def __deepcopy__(self, memo):
+154 40 return Key(self.n + 1)
+f 150 156 39 __deepcopy__
+159 18 def __init__(self, n):
+161 19 self.n = n
+165 21 def __hash__(self):
+171 22 Counted.asked += 1
+176 23 return self.n
+f 166 178 21 __hash__
+181 25 def __eq__(self, other):
+188 26 return self.n == other.n
+f 182 195 25 __eq__
+198 46 def __hash__(self):
+205 47 if not Late.ready:
+209 48 raise ValueError("not yet")
+211 49 return 5
+f 199 212 46 __hash__
+215 52 def main():
+227 53 p = Point(Counted(4), 2)
+245 54 first = hash(p)
+248 55 print(first == hash(p), first == hash((Counted(4), 2)))
+258 56 counts = {p: 1}
+261 57 print(counts[p], p in counts, Point(Counted(4), 2) in counts, Counted.asked > 0)
+273 58 q = Point(1, Point(2, 3))
+278 59 print(hash(q) == hash((1, (2, 3))), hash(q) == hash(Other(1, Other(2, 3))), hash(Below(1, 2)) == hash((1, 2)))
+302 60 r = q._replace(x=9)
+305 61 print(hash(r) == hash((9, (2, 3))), hash(q) == hash((1, (2, 3))), hash(copy.copy(q)) == hash(q))
+329 62 k = Point(Key(1), "k")
+334 63 print(hash(k) == hash((Key(1), "k")))
+343 64 c = copy.deepcopy(k)
+345 65 print(c.x.n, hash(c) == hash((Key(2), "k")), hash(k) == hash((Key(1), "k")), c == k)
+367 66 late = Point(Late(), 0)
+371 67 for i in range(2):
+372 68 try:
+374 69 print(hash(late) == hash((late.x, 0)))
+l 373 380
+382 71 print(e)
+l 381 384
+385 72 Late.ready = True
+388 73 zero = Point(None, None)
+391 74 print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None): 2}[zero])
+405 75 seen = {}
+406 76 for i in range(500):
+409 77 s = Point(Below(i % 7, "a"), Point(i % 3, None))
+415 78 seen[s] = seen.get(s, 0) + 1
+423 79 print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
+f 216 450 52 main
+453 4 import collections
+457 5 import copy
+458 0 
+467 7 Point = collections.namedtuple("Point", "x y")
+470 8 Other = collections.namedtuple("Other", "x y")
+473 16 asked = 0
+475 44 ready = False
+478 82 main()
+f 454 479 1 <module>
+483 4 import collections
+g 590
+591 4 import collections
+g 593
+594 4 import collections
+g 624
+625 4 import collections
+g 627
+628 4 import collections
+g 667
+668 4 import collections
+g 670
+671 4 import collections
+g 673
+674 4 import collections
+g 702
+703 4 import collections
+g 705
+706 4 import collections
+g 708
+709 4 import collections
+g 711
+712 4 import collections
+g 725
+726 4 import collections

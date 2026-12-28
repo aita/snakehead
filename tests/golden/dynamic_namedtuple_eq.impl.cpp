@@ -349,7 +349,8 @@ static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 2
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a0_, a1_))); },
-        "R.__new__", 51, snk_dyn_R_data_, 2, &py::dyn::clone_object<R>};
+        "R.__new__", 51, snk_dyn_R_data_, 2, &py::dyn::clone_object<R>, false, nullptr,
+        &py::dyn::hash_kept<R>};
 static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 // the names of class U for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_U_fields_[] = {
@@ -378,7 +379,8 @@ static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<U>(), a0_))); },
-        "U.__new__", 51, snk_dyn_U_data_, 1, &py::dyn::clone_object<U>};
+        "U.__new__", 51, snk_dyn_U_data_, 1, &py::dyn::clone_object<U>, false, nullptr,
+        &py::dyn::hash_kept<U>};
 static const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
 
 }  // namespace snk::dynamic_namedtuple_eq

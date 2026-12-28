@@ -238,7 +238,6 @@ void snk_h_top()
     dynamic_dataclass_functions::b = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_functions::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_functions::o = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_dataclass_functions::snk_h_set_o = false;
     dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("u")), py::box(str("v"))}));  SNK_GC();
@@ -294,8 +293,7 @@ void snk_h_top()
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(34);
     Any tmp_15 = py::box(py::init_rooted(py::make<A>(), 1, y_5, tmp_14));
             SNK_KEEP(tmp_15); SNK_GC();
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(34);
+    Any tmp_16 = py::box(&py::list_type);  SNK_KEEP(tmp_16); SNK_CHECK_GC(34);
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_16, Any(),
             dict<str, Any>{
@@ -517,8 +515,7 @@ void snk_h_top()
             SNK_KEEP(held39); SNK_CHECK_GC(39);
     Any obj = py::box(py::init_rooted(py::make<F>(), py::box(Int(1)), 1.5));
             SNK_KEEP(obj); SNK_GC();
-    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(39);
+    Any tmp_45 = py::box(&py::list_type);  SNK_KEEP(tmp_45); SNK_CHECK_GC(39);
     Any held39_2 = ::snk::_dyn_dataclasses::astuple(obj, tmp_45);
             SNK_KEEP(held39_2); SNK_CHECK(39);
     Any asdict_1 = ::snk::_dyn_dataclasses::asdict(
@@ -818,8 +815,8 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2
         snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
-        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false,
-        &py::dyn::class_itself<P>};
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false, nullptr,
+        &py::dyn::hash_kept<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Plain_fields_[] = {

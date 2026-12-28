@@ -774,12 +774,9 @@ Any lambda_closure_23::operator()()
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3};  SNK_KEEP(held);
         for (Any v : held) {  SNK_KEEP(v); SNK_GC_POLL(43);
             // L43: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)]
-            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-                    SNK_KEEP(tmp_4); SNK_CHECK(43);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                    SNK_KEEP(tmp_5); SNK_CHECK(43);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-                    SNK_KEEP(tmp_6); SNK_CHECK(43);
+            Any tmp_4 = py::box(&py::list_type);  SNK_KEEP(tmp_4); SNK_CHECK(43);
+            Any tmp_5 = py::box(&py::dict_type);  SNK_KEEP(tmp_5); SNK_CHECK(43);
+            Any tmp_6 = py::box(&py::tuple_type);  SNK_KEEP(tmp_6); SNK_CHECK(43);
             {
                 auto&& held_2 = list<Any>{tmp_4, tmp_5, tmp_6, py::box(&L::descriptor)};
                         SNK_KEEP(held_2);

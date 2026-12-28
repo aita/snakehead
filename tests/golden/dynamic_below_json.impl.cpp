@@ -346,22 +346,19 @@ void snk_h_top()
             SNK_KEEP(object_dict_2); SNK_CHECK_GC(29);
     str held29_2 = ::snk::json::dumps(object_dict_2, false, true, true, true, Any(), Any(), Any(),
             Any(), false, dict<str, Any>());  SNK_KEEP(held29_2); SNK_CHECK_GC(29);
-    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(29);
+    Any tmp_21 = py::box(&py::dict_type);  SNK_KEEP(tmp_21); SNK_CHECK_GC(29);
     Any tmp_22 = py::dyn::method_there(site_len_1, tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(29);
     Any object_dict_3 = ::snk::_dyn_vars::object_dict(py::box(dynamic_below_json::a));
             SNK_KEEP(object_dict_3); SNK_CHECK_GC(29);
     Any held29_3 = py::dyn::callmethod(site_len_2, tmp_22, {object_dict_3});
             SNK_KEEP(held29_3); SNK_CHECK(29);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(29);
+    Any tmp_23 = py::box(&py::dict_type);  SNK_KEEP(tmp_23); SNK_CHECK_GC(29);
     Any tmp_24 = py::dyn::method_there(site_get_1, tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(29);
     Any object_dict_4 = ::snk::_dyn_vars::object_dict(py::box(dynamic_below_json::a));
             SNK_KEEP(object_dict_4); SNK_CHECK_GC(29);
     Any held29_4 = py::dyn::callmethod(site_get_2, tmp_24, {object_dict_4, py::box(str("x"))});
             SNK_KEEP(held29_4); SNK_CHECK_GC(29);
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(29);
+    Any tmp_25 = py::box(&py::dict_type);  SNK_KEEP(tmp_25); SNK_CHECK_GC(29);
     Any tmp_26 = py::dyn::method_there(site_keys_1, tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(29);
     Any object_dict_5 = ::snk::_dyn_vars::object_dict(py::box(dynamic_below_json::a));
             SNK_KEEP(object_dict_5); SNK_CHECK_GC(29);

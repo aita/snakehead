@@ -32,77 +32,75 @@ f 57 66 25 go
 69 34 def add(cls, k): cls.items[k] = cls.__name__; cls.total += 1; return cls
 f 70 93 34 add
 96 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
-f 97 113 35 bump
-116 51 def build(cls):
-122 52 cls.fields = [k for k in ("a", "b") if hasattr(cls, k)]
-137 53 cls.make = lambda self, x: (type(self).__name__, x)
-g 142
-143 53 cls.make = lambda self, x: (type(self).__name__, x)
-146 54 return cls
-f 117 147 51 build
-150 63 def inc(cls): cls.n += 1; return cls.n
-f 151 169 63 inc
-172 83 def __init__(self): P_8.n += 1; type(self).n += 1; self.__class__.n += 1
-f 173 204 83 __init__
-207 53 cls.make = lambda self, x: (type(self).__name__, x)
-f 208 215 53 <lambda>
-218 44 def each(cs): return [c.total for c in cs]
-f 219 230 44 each
-233 77 def f(c): c.n = 9
-f 234 239 77 f
-242 0 
-328 4 count = 0
-330 7 class A_0(P_0): pass
-333 8 class B_0(P_0): pass
-337 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
-349 14 def setup(cls, v): cls.value = v
-352 15 class A_1(P_1): pass
-355 16 class B_1(P_1): pass
-358 17 A_1.setup(1); B_1.setup(2)
-361 18 print(A_1.value, B_1.value, hasattr(P_1, "value"))
-369 19 P_1.setup(3)
-370 20 class C_1(P_1): pass
-374 21 print(C_1.value, C_1().value, A_1().value)
-381 25 def go(self): type(self).seen = 1; return self.seen
-384 26 class N_2(M_2): pass
-388 27 print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
-396 31 items = {}
-399 32 total = 0
-401 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
-404 36 class R1_3(Reg_3): pass
-413 37 class R2_3(Reg_3): total = 100
-418 38 R1_3.add("a"); R1_3.add("b"); R2_3.add("c")
-422 39 print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
-432 40 R1_3().bump(); R2_3().bump(); print(Reg_3.total, R1_3.total, R2_3.total, R1_3.last, hasattr(Reg_3, "last"), hasattr(Reg_3(), "last"), R1_3().last)
-454 41 R1_3.total = 7; R1_3.fresh = [1]; print(R1_3.total, R1_3().fresh, hasattr(Reg_3, "fresh"))
-466 42 o = R1_3(); o.total = "own"; print(o.total, R1_3.total); R1_3.total += 1; print(o.total, R1_3().total)
-486 43 setattr(R2_3, "last", 5); print(R2_3.last, getattr(R2_3, "nope", None))
-496 45 print(each([Reg_3, R1_3, R2_3]))
-500 49 fields = None
-502 54 return cls
-505 55 class U_4(Model_4): a = 1
-514 56 class V_4(Model_4): a = 1; b = 2
-527 57 print(U_4.build().fields, V_4.build().fields, Model_4.fields, U_4().make(3))
-540 61 n = 0
-544 64 print(P_5.inc(), P_5.inc(), P_5.n, P_5().n, P_5().inc())
-552 68 n = 0
-555 69 class A_6(P_6): pass
-558 70 A_6.n = 5
-560 71 print(P_6.n, A_6.n, A_6().n, P_6().n); P_6.n = 7; print(A_6.n, P_6.n)
-575 75 n = 0
-581 76 P_7.n += 1; P_7.m = 3; print(P_7.n, P_7.m, P_7().m)
-596 78 f(P_7); print(P_7.n)
-601 82 n = 0
-604 84 P_8(); print(P_8.n)
-609 88 pass
-612 89 setattr(P_9, "z", 4); print(P_9.z, P_9().z, getattr(P_9, "z"))
-f 243 633 1 <module>
-637 0 
-g 860
-g 909
-g 972
-g 1006
-g 1010
-g 1085
-g 1163
-g 1227
+f 97 112 35 bump
+115 51 def build(cls):
+121 52 cls.fields = [k for k in ("a", "b") if hasattr(cls, k)]
+136 53 cls.make = lambda self, x: (type(self).__name__, x)
+g 141
+142 53 cls.make = lambda self, x: (type(self).__name__, x)
+145 54 return cls
+f 116 146 51 build
+149 63 def inc(cls): cls.n += 1; return cls.n
+f 150 168 63 inc
+171 83 def __init__(self): P_8.n += 1; type(self).n += 1; self.__class__.n += 1
+f 172 203 83 __init__
+206 53 cls.make = lambda self, x: (type(self).__name__, x)
+f 207 214 53 <lambda>
+217 44 def each(cs): return [c.total for c in cs]
+f 218 229 44 each
+232 77 def f(c): c.n = 9
+f 233 238 77 f
+241 0 
+324 4 count = 0
+326 7 class A_0(P_0): pass
+328 8 class B_0(P_0): pass
+331 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
+343 14 def setup(cls, v): cls.value = v
+345 15 class A_1(P_1): pass
+347 16 class B_1(P_1): pass
+349 17 A_1.setup(1); B_1.setup(2)
+352 18 print(A_1.value, B_1.value, hasattr(P_1, "value"))
+360 19 P_1.setup(3)
+361 20 class C_1(P_1): pass
+364 21 print(C_1.value, C_1().value, A_1().value)
+371 25 def go(self): type(self).seen = 1; return self.seen
+373 26 class N_2(M_2): pass
+376 27 print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
+384 31 items = {}
+387 32 total = 0
+389 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
+391 36 class R1_3(Reg_3): pass
+397 37 class R2_3(Reg_3): total = 100
+401 38 R1_3.add("a"); R1_3.add("b"); R2_3.add("c")
+405 39 print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
+415 40 R1_3().bump(); R2_3().bump(); print(Reg_3.total, R1_3.total, R2_3.total, R1_3.last, hasattr(Reg_3, "last"), hasattr(Reg_3(), "last"), R1_3().last)
+437 41 R1_3.total = 7; R1_3.fresh = [1]; print(R1_3.total, R1_3().fresh, hasattr(Reg_3, "fresh"))
+449 42 o = R1_3(); o.total = "own"; print(o.total, R1_3.total); R1_3.total += 1; print(o.total, R1_3().total)
+469 43 setattr(R2_3, "last", 5); print(R2_3.last, getattr(R2_3, "nope", None))
+479 45 print(each([Reg_3, R1_3, R2_3]))
+483 49 fields = None
+485 54 return cls
+487 55 class U_4(Model_4): a = 1
+494 56 class V_4(Model_4): a = 1; b = 2
+505 57 print(U_4.build().fields, V_4.build().fields, Model_4.fields, U_4().make(3))
+518 61 n = 0
+522 64 print(P_5.inc(), P_5.inc(), P_5.n, P_5().n, P_5().inc())
+530 68 n = 0
+533 69 class A_6(P_6): pass
+535 70 A_6.n = 5
+537 71 print(P_6.n, A_6.n, A_6().n, P_6().n); P_6.n = 7; print(A_6.n, P_6.n)
+552 75 n = 0
+557 76 P_7.n += 1; P_7.m = 3; print(P_7.n, P_7.m, P_7().m)
+572 78 f(P_7); print(P_7.n)
+577 82 n = 0
+580 84 P_8(); print(P_8.n)
+585 88 pass
+587 89 setattr(P_9, "z", 4); print(P_9.z, P_9().z, getattr(P_9, "z"))
+f 242 608 1 <module>
+612 0 
+g 835
+g 884
+g 947
+g 982
+g 1133
+g 1197

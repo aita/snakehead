@@ -79,6 +79,7 @@ using py::Any, py::Exception, py::dict, py::str;
 
 Any _reduced(Any x, Any how);
 Any _deepcopy(Any x, Any memo);
+Any _deepcopy_other(Any x, Any cls, Any memo);
 Any _deepcopy_list(Any x, Any memo);
 Any _deepcopy_tuple(Any x, Any memo);
 Any _deepcopy_dict(Any x, Any memo);
@@ -101,7 +102,7 @@ struct Error : Exception {
 
 inline Any error{};
 inline Any snk_u_ZuZuall_Zu{};
-inline bool snk_h_set_ZuZuall_Zu{};
+inline Any _nil{};
 
 // L73: def copy(x: Any) -> Any:
 Any copy(Any x);
@@ -117,7 +118,7 @@ Any _reduced(Any x, Any how);
 
 export namespace snk::copy {
 
-// L116: def deepcopy(x: Any, memo: Any = None) -> Any:
+// L121: def deepcopy(x: Any, memo: Any = None) -> Any:
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
@@ -127,33 +128,28 @@ SNK_SMALL Any deepcopy(Any x, Any memo = Any());
 
 namespace snk::copy {
 
-// L124: def _deepcopy(x, memo):
+// L132: def _deepcopy(x, memo):
 Any _deepcopy(Any x, Any memo);
 
-// L171: def _deepcopy_list(x, memo):
+// L163: def _deepcopy_other(x, cls, memo):
+Any _deepcopy_other(Any x, Any cls, Any memo);
+
+// L182: def _deepcopy_list(x, memo):
 Any _deepcopy_list(Any x, Any memo);
 
-// L180: def _deepcopy_tuple(x, memo):
+// L192: def _deepcopy_tuple(x, memo):
 Any _deepcopy_tuple(Any x, Any memo);
 
-// L192: def _deepcopy_dict(x, memo):
+// L210: def _deepcopy_dict(x, memo):
 Any _deepcopy_dict(Any x, Any memo);
 
-// L200: def _deepcopy_object(x, memo):
+// L218: def _deepcopy_object(x, memo):
 Any _deepcopy_object(Any x, Any memo);
 
-// L222: def _keep_alive(x, memo):
-// Keeps a reference to the object x in the memo.
-//
-// Because we remember objects by their id, we have
-// to assure that possibly temporary objects are kept
-// alive by referencing them.
-// We store a reference at the id of the memo, which should
-// normally not be used unless someone tries to deepcopy
-// the memo itself...
+// L240: def _keep_alive(x, memo):
 void _keep_alive(Any x, Any memo);
 
-// L239: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
+// L258: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
 Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any listiter = Any(),
         Any dictiter = Any());
 
@@ -161,7 +157,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any li
 
 export namespace snk::copy {
 
-// L285: def replace(obj: Any, /, **changes: Any) -> Any:
+// L304: def replace(obj: Any, /, **changes: Any) -> Any:
 Any replace(Any obj, dict<str, Any> changes);
 
 // The module variables that hold references: roots of the collector.
@@ -169,6 +165,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, error);
     py::trace(tracer, snk_u_ZuZuall_Zu);
+    py::trace(tracer, _nil);
 }
 
 // ../../../stdlib/copy.py's top, which the initialisation runs.
