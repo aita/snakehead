@@ -69,19 +69,19 @@ f 160 169 73 count
 300 83 turns = 5
 303 90 t = Itself()
 305 91 print(t.spend(), t.spend(), Itself.turns, Itself().spend())
-310 95 mark = 7
-313 101 g = Given()
-314 102 setattr(g, "mark", "seven")
-320 103 print(g.show(), Given().show())
-f 173 323 1 <module>
-327 0 
-g 431
-g 435
-g 439
-g 442
-g 479
-g 518
-g 537
-g 540
-g 559
-g 579
+311 95 mark = 7
+314 101 g = Given()
+315 102 setattr(g, "mark", "seven")
+321 103 print(g.show(), Given().show())
+f 173 324 1 <module>
+328 0 
+g 432
+g 436
+g 440
+g 443
+g 480
+g 519
+g 538
+g 541
+g 560
+g 580

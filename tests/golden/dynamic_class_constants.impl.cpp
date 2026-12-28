@@ -181,8 +181,8 @@ void snk_h_top()
                     (std::variant<double, Int>) twice_1, (std::variant<double, Int>) twice_2,
                     (std::variant<double, Int>) twice_3, (Int) get_1, (Int) get_2, (Int) get_3,
                     (Counted*) counted_1, (Int) count_1, (Counted*) counted_2, (Int) count_2,
-                    (Int) count_3, (Int) spend_1, (Int) spend_2, (Int) spend_3, (Any) held103,
-                    (Any) held103_2);
+                    (Int) count_3, (Int) spend_1, (Int) spend_2, (Int) tmp_9, (Int) spend_3,
+                    (Any) held103, (Any) held103_2);
     py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS =
             py::stored_global<Any>(py::dyn::unbound());
@@ -304,9 +304,10 @@ void snk_h_top()
     // L91: print(t.spend(), t.spend(), Itself.turns, Itself().spend())
     Int spend_1 = dynamic_class_constants::t->spend();  SNK_KEEP(spend_1); SNK_CHECK(91);
     Int spend_2 = dynamic_class_constants::t->spend();  SNK_KEEP(spend_2); SNK_CHECK(91);
+    Int tmp_9 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_ItselfZd_turns, nullptr);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(91);
     Int spend_3 = py::make<Itself>()->spend();  SNK_KEEP(spend_3); SNK_CHECK(91);
-    py::print(spend_1, spend_2, dynamic_class_constants::snk_u_Zudyncls_ItselfZd_turns, spend_3);
-            SNK_CHECK_GC(91);
+    py::print(spend_1, spend_2, tmp_9, spend_3);  SNK_CHECK_GC(91);
     dynamic_class_constants::snk_u_Zudyncls_GivenZd_mark = py::stored_global<Any>(py::box(Int(7)));
             SNK_GC();
 

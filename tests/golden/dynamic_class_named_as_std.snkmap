@@ -3539,5 +3539,5 @@ file dynamic_class_named_as_std.impl.cpp dynamic_class_named_as_std.py
 49 18 Dialect.strict = True
 52 19 print(excel.delimiter, csv.excel.delimiter, csv.excel().delimiter)
 66 20 print(Dialect.quoting, Dialect.strict, csv.excel.quoting, csv.excel().quoting)
-f 26 82 1 <module>
-86 4 import csv
+f 26 83 1 <module>
+87 4 import csv
