@@ -90,7 +90,7 @@ other forms are tested against it, with each guard made to fail in turn.
 ([lir.md](lir.md)), then the method JIT and the tracing JIT of [mir.md](mir.md), which are the VM's too. A language's author does nothing for them but say
 which calls are of the program's functions and which of the runtime's.
 
-**What this costs:** a program with a JIT carries its general form, so MIR needs the binary form the experiment left out; and a rule cannot
+**What this costs:** a program with a JIT carries its general form, so MIR needs the [binary form](mir-binary.md) the experiment left out; and a rule cannot
 write something else for the optimised code than for the general one, but as a case.
 
 **Leaving.** With the plain allocation each value of the general form has a slot, so leaving is filling the slots and going on at the

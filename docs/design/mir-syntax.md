@@ -73,7 +73,7 @@ without a format of its own; rules need one instruction in another; and blocks a
 
 ### What reading it costs
 
-A JIT reads no text: it has MIR in memory or in its binary form, and so has a compiler whose front end builds it. Text is for people, tests and files of ops,
+A JIT reads no text: it has MIR in memory or in its [binary form](mir-binary.md), and so has a compiler whose front end builds it. Text is for people, tests and files of ops,
 which may be shipped in the binary form. It is to stay cheap all the same, and what makes Rust dear to parse is not taken over: there are no operators, so no
 precedence; type arguments are `::<T>`, so `<` is never in doubt.
 
