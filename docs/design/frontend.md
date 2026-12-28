@@ -141,7 +141,7 @@ place. For this a state's place is not always a VM's pc ([mir.md](mir.md), "Leav
 | a small language for the documentation | dynamic types, functions, a loop: it shows every part |
 | the C compiler SPEC.md 10 speaks of | static types; places, `goto`, `switch`; never `choose` |
 | Snakehead's HIR to MIR | the compiler ahead of time; its types are settled, so it is as C here |
-| the register VM's bytecode to MIR | at first only the part that makes variables SSA: a register is a variable. Whether the VM's instructions could be written once in this way, for its interpreter and for MIR, is open (F5) |
+| the register VM's bytecode to MIR | at first only the part that makes variables SSA: a register is a variable. Whether the VM's instructions could be written once in this way, for its interpreter and for MIR, is on hold (F5) |
 
 Four users of different kinds keep it from taking one language's shape. Python's AST does not go to MIR past the HIR: without the HIR's types
 nearly everything would be an `Any`.
@@ -175,5 +175,5 @@ its barriers and its safe points as instructions of its dialect.
 - **F2. Closures, and functions that `yield`.** Whether the framework offers them or each language makes its own.
 - **F3. How an interpreter says its cases:** a list as above, or functions with marks. To be settled with the small language.
 - **F4. Exceptions:** a flag and a branch, as MIR has it, is one way; whether a language may choose another.
-- **F5. The VM's instructions.** Written once as such an interpreter, with the bytecode static, they could give both the VM's loop and the way from bytecode to
-  MIR. The VM's loop is C++ and is tuned by hand, so this waits until the small language has shown what the tool gives.
+- **F5. The VM's instructions: on hold** (decided, 2026-12-28). Written once as such an interpreter, with the bytecode static, they could give both the VM's loop and the way from bytecode to
+  MIR. The VM's loop is C++ and is tuned by hand; nothing in section 6 waits for this.
