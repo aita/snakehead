@@ -36,9 +36,9 @@ struct M : Object {
 
 inline Any g{};
 inline Any snk_u_Zudyncls_MZd_go{};
+inline bool snk_h_set_Zudyncls_MZd_go{};
 inline Any t{};
 inline Any area{};
-inline bool snk_h_set_Zudyncls_MZd_go{};
 inline M* m{};
 inline Any fact{};
 inline bool snk_h_set_fact{};

@@ -47,36 +47,36 @@ f 160 169 57 <lambda>
 f 172 179 57 <lambda>
 f 182 189 57 <lambda>
 192 0 
-213 48 says(B, self=1)
-215 49 a = A()
-217 50 f = a.func
-226 51 for g in [f, a.two, a.made, A.made, a.free, a.only, a, plain]:
-g 243
-244 51 for g in [f, a.two, a.made, A.made, a.free, a.only, a, plain]:
-253 52 says(g, self=23)
-257 53 says(g, cls=1)
-261 54 says(g, a=1, self=2)
-266 55 says(g, a=1, kw=3)
-273 56 print(C(self=1, cls=2).kw, B(kw=1).kw, a.func(kw=2))
-288 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-g 291
-292 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-g 296
-297 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-g 301
-302 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-309 58 try:
-311 59 print(call())
-l 310 314
-316 61 print(e)
-l 315 318
-f 193 321 1 <module>
-325 0 
-g 398
-g 402
-g 406
-g 410
-g 414
-g 418
-g 435
-g 455
+214 48 says(B, self=1)
+216 49 a = A()
+218 50 f = a.func
+227 51 for g in [f, a.two, a.made, A.made, a.free, a.only, a, plain]:
+g 244
+245 51 for g in [f, a.two, a.made, A.made, a.free, a.only, a, plain]:
+254 52 says(g, self=23)
+258 53 says(g, cls=1)
+262 54 says(g, a=1, self=2)
+267 55 says(g, a=1, kw=3)
+274 56 print(C(self=1, cls=2).kw, B(kw=1).kw, a.func(kw=2))
+289 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 292
+293 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 297
+298 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 302
+303 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+310 58 try:
+312 59 print(call())
+l 311 315
+317 61 print(e)
+l 316 319
+f 193 322 1 <module>
+326 0 
+g 399
+g 403
+g 407
+g 411
+g 415
+g 419
+g 436
+g 456

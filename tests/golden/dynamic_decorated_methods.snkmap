@@ -128,46 +128,46 @@ f 581 602 67 f
 f 606 612 83 swap
 615 3 import functools
 639 0 
-651 30 @log
-661 35 @times(2)
-674 40 @log
-684 45 @log
-701 59 @log
-710 71 m = M(10)
-714 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
-729 73 print(f(m))
-733 74 print(f(N(1)))
-738 75 g = m.go
-743 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
-769 77 a, *b = "abc"
-784 78 print(a, b)
-786 79 for i, j in ["ab", "cd"]:
-797 80 print(j, i)
-804 88 print(swap("pq"), swap([1, 2]))
-812 89 try:
-814 90 a, b = "abc"
-l 813 819
-821 92 print(e)
-l 820 823
-f 616 824 1 <module>
-828 3 import functools
-g 934
-935 3 import functools
-g 939
-940 3 import functools
-g 943
-944 3 import functools
-g 946
-947 3 import functools
+657 30 @log
+667 35 @times(2)
+680 40 @log
+690 45 @log
+707 59 @log
+716 71 m = M(10)
+720 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
+735 73 print(f(m))
+739 74 print(f(N(1)))
+744 75 g = m.go
+749 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
+775 77 a, *b = "abc"
+790 78 print(a, b)
+792 79 for i, j in ["ab", "cd"]:
+803 80 print(j, i)
+810 88 print(swap("pq"), swap([1, 2]))
+818 89 try:
+820 90 a, b = "abc"
+l 819 825
+827 92 print(e)
+l 826 829
+f 616 830 1 <module>
+834 3 import functools
+g 940
+941 3 import functools
+g 945
+946 3 import functools
 g 949
 950 3 import functools
 g 952
 953 3 import functools
 g 955
 956 3 import functools
-g 959
-960 3 import functools
-g 1003
-1004 3 import functools
-g 1007
-1008 3 import functools
+g 958
+959 3 import functools
+g 961
+962 3 import functools
+g 965
+966 3 import functools
+g 1009
+1010 3 import functools
+g 1013
+1014 3 import functools

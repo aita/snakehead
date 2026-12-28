@@ -1553,20 +1553,20 @@ l 852 853
 f 819 919 56 main
 922 4 import collections
 930 0 
-942 12 Two = collections.namedtuple("Two", ["a", "b"])
-948 23 class Colour(enum.IntEnum):
-954 24 RED = 1
-967 27 class Word(enum.StrEnum):
-976 28 YES = "yes"
-988 31 Point = collections.namedtuple("Point", "x y")
-992 67 main()
-f 923 993 1 <module>
-997 4 import collections
-g 1205
-1206 4 import collections
-g 1208
-1209 4 import collections
-g 1302
-1303 4 import collections
-g 1305
-1306 4 import collections
+946 12 Two = collections.namedtuple("Two", ["a", "b"])
+952 23 class Colour(enum.IntEnum):
+958 24 RED = 1
+971 27 class Word(enum.StrEnum):
+980 28 YES = "yes"
+992 31 Point = collections.namedtuple("Point", "x y")
+996 67 main()
+f 923 997 1 <module>
+1001 4 import collections
+g 1209
+1210 4 import collections
+g 1212
+1213 4 import collections
+g 1306
+1307 4 import collections
+g 1309
+1310 4 import collections

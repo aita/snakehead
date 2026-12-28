@@ -328,6 +328,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_close_1{"close"};
     dynamic_yield_from_mixed::g = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_yield_from_mixed::snk_h_set_g = false;
             SNK_ROOTS((W*) w_1, (Generator<Any, Any, Any>*) run_1, (Any) g_1, (Any) held29,
                     (Any) g_2, (Any) held29_2, (W*) w_2, (py::dyn::Loop) loop_1, (W*) w_3,
                     (dynamic_yield_from_mixed::W_run*) W_run_1);

@@ -61,13 +61,13 @@ struct Sq : Object {
 };
 
 inline Any snk_u_Zudecorated_show_seqZd_2{};
+inline bool snk_h_set_Zudecorated_show_seqZd_2{};
 inline Any snk_u_Zudecorated_show_seqZd_3{};
+inline bool snk_h_set_Zudecorated_show_seqZd_3{};
 inline Any snk_u_Zudecorated_show_seqZd_4{};
+inline bool snk_h_set_Zudecorated_show_seqZd_4{};
 inline Any show{};
 inline Any _{};
-inline bool snk_h_set_Zudecorated_show_seqZd_2{};
-inline bool snk_h_set_Zudecorated_show_seqZd_3{};
-inline bool snk_h_set_Zudecorated_show_seqZd_4{};
 inline Any show_seq{};
 inline Any area{};
 

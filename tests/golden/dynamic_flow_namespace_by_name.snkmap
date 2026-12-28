@@ -2247,31 +2247,31 @@ l 918 923
 1163 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1169 294 return func(**changes)
 1177 0 
-1181 68 error = Error   # backward compatibility
-1186 0 
+1182 68 error = Error   # backward compatibility
+1187 0 
 file difflib.cppm ../../stdlib/difflib.py
 107 51 class Match:
 237 83 class SequenceMatcher:
 406 765 class Differ:
 462 1804 def expand_tabs(line):
 482 1727 class HtmlDiff:
-573 590 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
-671 1137 def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
-796 1222 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
-942 1333 def decode(s):
-952 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-1018 915 def _dump(self, tag, x, lo, hi):
-1058 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-1109 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
-1164 1038 def _qformat(self, aline, bline, atags, btags):
-1204 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
-1347 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
-1452 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-1485 1445 def _line_iterator(diff_lines_iterator):
-1597 1531 def _line_pair_iterator(line_iterator):
-1643 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
-1721 2080 def restore(delta: Any, which: int) -> Iterator[str]:
-1765 1872 def _line_wrapper(self,diffs):
+574 590 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
+672 1137 def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
+797 1222 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
+943 1333 def decode(s):
+953 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+1019 915 def _dump(self, tag, x, lo, hi):
+1059 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+1110 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+1165 1038 def _qformat(self, aline, bline, atags, btags):
+1205 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+1348 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
+1453 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+1486 1445 def _line_iterator(diff_lines_iterator):
+1598 1531 def _line_pair_iterator(line_iterator):
+1644 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
+1722 2080 def restore(delta: Any, which: int) -> Iterator[str]:
+1766 1872 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 70 54 def __init__(self, a: int, b: int, size: int) -> None:
 72 55 self.a: int = a
@@ -3101,63 +3101,63 @@ l 6916 6922
 7390 1723 raise LookupError(f"unknown encoding: {charset}")
 7397 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
 7426 0 
-7442 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-7446 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
-7450 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
-7453 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-g 7460
-7461 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-7465 1559 charjunk=IS_CHARACTER_JUNK):
-g 7472
-7473 1559 charjunk=IS_CHARACTER_JUNK):
-7478 1648 _file_template = """
-7483 1668 _styles = """
-7488 1686 _table_template = """
-7493 1696 _legend = """
-7498 1743 _file_template = _file_template
-7500 1744 _styles = _styles
-7501 1745 _table_template = _table_template
-7503 1746 _legend = _legend
-7504 1747 _default_prefix = 0
-7509 0 
-g 8483
-g 8488
-g 8491
-g 8494
-g 8497
-g 8500
-g 8503
-g 8539
-g 8547
-g 8550
-g 8553
-g 8556
-g 8559
-g 8571
-g 8574
-g 8578
-g 8582
-g 8585
-g 8591
-g 8594
-g 8597
-g 8642
-g 8647
-g 8650
-g 8653
-g 8657
-g 8661
-g 8665
-g 8714
-g 8725
-g 8736
-g 8739
-g 8742
-g 8745
-g 8748
-g 8751
-g 8754
-g 8757
+7443 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+7447 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+7451 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
+7454 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 7461
+7462 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+7466 1559 charjunk=IS_CHARACTER_JUNK):
+g 7473
+7474 1559 charjunk=IS_CHARACTER_JUNK):
+7479 1648 _file_template = """
+7484 1668 _styles = """
+7489 1686 _table_template = """
+7494 1696 _legend = """
+7499 1743 _file_template = _file_template
+7501 1744 _styles = _styles
+7502 1745 _table_template = _table_template
+7504 1746 _legend = _legend
+7505 1747 _default_prefix = 0
+7510 0 
+g 8484
+g 8489
+g 8492
+g 8495
+g 8498
+g 8501
+g 8504
+g 8540
+g 8548
+g 8551
+g 8554
+g 8557
+g 8560
+g 8572
+g 8575
+g 8579
+g 8583
+g 8586
+g 8592
+g 8595
+g 8598
+g 8643
+g 8648
+g 8651
+g 8654
+g 8658
+g 8662
+g 8666
+g 8715
+g 8726
+g 8737
+g 8740
+g 8743
+g 8746
+g 8749
+g 8752
+g 8755
+g 8758
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 46 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -7122,7 +7122,7 @@ file argparse.cppm ../../stdlib/argparse.py
 1590 2084 def consume_optional(start_index):
 1604 2188 def consume_positionals(start_index):
 1638 1800 class ArgumentParser(_ActionsContainer):
-1895 673 def _iter_indented_subactions(self, action):
+1896 673 def _iter_indented_subactions(self, action):
 file argparse.impl.cpp ../../stdlib/argparse.py
 53 67 def __init__(self):
 55 68 self.action = ""
@@ -8705,296 +8705,296 @@ l 9257 9257
 10317 1797 return _os.path.basename(_sys.argv[0])
 10328 5 """Command-line parsing library.
 10333 0 
-10358 20 __version__ = '1.1'
-10360 46 import copy as _copy
-10361 47 import difflib as _difflib
-10362 48 import os as _os
-10363 49 import re as _re
-10364 50 import shutil as _shutil
-10366 83 _THEME = _Theme()
-10368 85 SUPPRESS = '==SUPPRESS=='
-10370 87 OPTIONAL = '?'
-10371 88 ZERO_OR_MORE = '*'
-10372 89 ONE_OR_MORE = '+'
-10373 90 PARSER = 'A...'
-10374 91 REMAINDER = '...'
-10375 92 _UNRECOGNIZED_ARGS_ATTR = '_unrecognized_args'
-10376 1156 dest=SUPPRESS,
-10378 1157 default=SUPPRESS,
-10380 1178 dest=SUPPRESS,
-10382 1179 default=SUPPRESS,
-10384 1217 dest=SUPPRESS,
-10386 1830 parents=[],
-10388 1831 formatter_class=HelpFormatter,
-10394 5 """Command-line parsing library.
-g 11033
-11034 5 """Command-line parsing library.
-g 11046
-11047 5 """Command-line parsing library.
-g 11049
-11050 5 """Command-line parsing library.
-g 11052
-11053 5 """Command-line parsing library.
-g 11079
-11080 5 """Command-line parsing library.
-g 11084
-11085 5 """Command-line parsing library.
-g 11175
-11176 5 """Command-line parsing library.
-g 11183
-11184 5 """Command-line parsing library.
-g 11186
-11187 5 """Command-line parsing library.
-g 11189
-11190 5 """Command-line parsing library.
-g 11192
-11193 5 """Command-line parsing library.
-g 11195
-11196 5 """Command-line parsing library.
-g 11198
-11199 5 """Command-line parsing library.
-g 11201
-11202 5 """Command-line parsing library.
-g 11204
-11205 5 """Command-line parsing library.
-g 11209
-11210 5 """Command-line parsing library.
-g 11212
-11213 5 """Command-line parsing library.
-g 11215
-11216 5 """Command-line parsing library.
-g 11218
-11219 5 """Command-line parsing library.
-g 11221
-11222 5 """Command-line parsing library.
-g 11224
-11225 5 """Command-line parsing library.
-g 11227
-11228 5 """Command-line parsing library.
-g 11230
-11231 5 """Command-line parsing library.
-g 11233
-11234 5 """Command-line parsing library.
-g 11236
-11237 5 """Command-line parsing library.
-g 11239
-11240 5 """Command-line parsing library.
-g 11242
-11243 5 """Command-line parsing library.
-g 11245
-11246 5 """Command-line parsing library.
-g 11248
-11249 5 """Command-line parsing library.
-g 11252
-11253 5 """Command-line parsing library.
-g 11255
-11256 5 """Command-line parsing library.
-g 11258
-11259 5 """Command-line parsing library.
-g 11261
-11262 5 """Command-line parsing library.
-g 11265
-11266 5 """Command-line parsing library.
-g 11292
-11293 5 """Command-line parsing library.
-g 11319
-11320 5 """Command-line parsing library.
-g 11344
-11345 5 """Command-line parsing library.
-g 11371
-11372 5 """Command-line parsing library.
-g 11375
-11376 5 """Command-line parsing library.
-g 11406
-11407 5 """Command-line parsing library.
-g 11460
-11461 5 """Command-line parsing library.
-g 11474
-11475 5 """Command-line parsing library.
-g 11477
-11478 5 """Command-line parsing library.
-g 11480
-11481 5 """Command-line parsing library.
-g 11515
-11516 5 """Command-line parsing library.
-g 11524
-11525 5 """Command-line parsing library.
-g 11530
-11531 5 """Command-line parsing library.
-g 11561
-11562 5 """Command-line parsing library.
-g 11575
-11576 5 """Command-line parsing library.
-g 11612
-11613 5 """Command-line parsing library.
-g 11623
-11624 5 """Command-line parsing library.
-g 11654
-11655 5 """Command-line parsing library.
-g 11685
-11686 5 """Command-line parsing library.
-g 11720
-11721 5 """Command-line parsing library.
-g 11734
-11735 5 """Command-line parsing library.
-g 11772
-11773 5 """Command-line parsing library.
-g 11783
-11784 5 """Command-line parsing library.
-g 11818
-11819 5 """Command-line parsing library.
-g 11826
-11827 5 """Command-line parsing library.
-g 11856
-11857 5 """Command-line parsing library.
-g 11865
-11866 5 """Command-line parsing library.
-g 11900
-11901 5 """Command-line parsing library.
-g 11910
-11911 5 """Command-line parsing library.
-g 11939
-11940 5 """Command-line parsing library.
-g 11979
-11980 5 """Command-line parsing library.
-g 11989
-11990 5 """Command-line parsing library.
-g 11994
-11995 5 """Command-line parsing library.
-g 11997
-11998 5 """Command-line parsing library.
-g 12027
-12028 5 """Command-line parsing library.
-g 12071
-12072 5 """Command-line parsing library.
-g 12079
-12080 5 """Command-line parsing library.
-g 12082
-12083 5 """Command-line parsing library.
-g 12107
-12108 5 """Command-line parsing library.
-g 12111
-12112 5 """Command-line parsing library.
-g 12114
-12115 5 """Command-line parsing library.
-g 12191
-12192 5 """Command-line parsing library.
-g 12194
-12195 5 """Command-line parsing library.
-g 12197
-12198 5 """Command-line parsing library.
-g 12202
-12203 5 """Command-line parsing library.
-g 12206
-12207 5 """Command-line parsing library.
-g 12209
-12210 5 """Command-line parsing library.
-g 12214
-12215 5 """Command-line parsing library.
-g 12220
-12221 5 """Command-line parsing library.
-g 12225
-12226 5 """Command-line parsing library.
-g 12228
-12229 5 """Command-line parsing library.
-g 12232
-12233 5 """Command-line parsing library.
-g 12235
-12236 5 """Command-line parsing library.
-g 12239
-12240 5 """Command-line parsing library.
-g 12244
-12245 5 """Command-line parsing library.
-g 12249
-12250 5 """Command-line parsing library.
-g 12252
-12253 5 """Command-line parsing library.
-g 12255
-12256 5 """Command-line parsing library.
-g 12258
-12259 5 """Command-line parsing library.
-g 12261
-12262 5 """Command-line parsing library.
-g 12301
-12302 5 """Command-line parsing library.
-g 12307
-12308 5 """Command-line parsing library.
-g 12310
-12311 5 """Command-line parsing library.
-g 12313
-12314 5 """Command-line parsing library.
-g 12358
-12359 5 """Command-line parsing library.
-g 12363
-12364 5 """Command-line parsing library.
-g 12366
-12367 5 """Command-line parsing library.
-g 12369
-12370 5 """Command-line parsing library.
-g 12533
-12534 5 """Command-line parsing library.
-g 12555
-12556 5 """Command-line parsing library.
-g 12558
-12559 5 """Command-line parsing library.
-g 12562
-12563 5 """Command-line parsing library.
-g 12565
-12566 5 """Command-line parsing library.
-g 12568
-12569 5 """Command-line parsing library.
-g 12571
-12572 5 """Command-line parsing library.
-g 12577
-12578 5 """Command-line parsing library.
-g 12583
-12584 5 """Command-line parsing library.
-g 12586
-12587 5 """Command-line parsing library.
-g 12589
-12590 5 """Command-line parsing library.
-g 12592
-12593 5 """Command-line parsing library.
-g 12595
-12596 5 """Command-line parsing library.
-g 12598
-12599 5 """Command-line parsing library.
-g 12601
-12602 5 """Command-line parsing library.
-g 12604
-12605 5 """Command-line parsing library.
-g 12607
-12608 5 """Command-line parsing library.
-g 12610
-12611 5 """Command-line parsing library.
-g 12616
-12617 5 """Command-line parsing library.
-g 12622
-12623 5 """Command-line parsing library.
-g 12625
-12626 5 """Command-line parsing library.
-g 12628
-12629 5 """Command-line parsing library.
-g 12631
-12632 5 """Command-line parsing library.
-g 12634
-12635 5 """Command-line parsing library.
-g 12637
-12638 5 """Command-line parsing library.
-g 12640
-12641 5 """Command-line parsing library.
-g 12643
-12644 5 """Command-line parsing library.
-g 12648
-12649 5 """Command-line parsing library.
-g 12653
-12654 5 """Command-line parsing library.
-g 12658
-12659 5 """Command-line parsing library.
-g 12664
-12665 5 """Command-line parsing library.
-g 12667
-12668 5 """Command-line parsing library.
+10359 20 __version__ = '1.1'
+10361 46 import copy as _copy
+10362 47 import difflib as _difflib
+10363 48 import os as _os
+10364 49 import re as _re
+10365 50 import shutil as _shutil
+10367 83 _THEME = _Theme()
+10369 85 SUPPRESS = '==SUPPRESS=='
+10371 87 OPTIONAL = '?'
+10372 88 ZERO_OR_MORE = '*'
+10373 89 ONE_OR_MORE = '+'
+10374 90 PARSER = 'A...'
+10375 91 REMAINDER = '...'
+10376 92 _UNRECOGNIZED_ARGS_ATTR = '_unrecognized_args'
+10377 1156 dest=SUPPRESS,
+10379 1157 default=SUPPRESS,
+10381 1178 dest=SUPPRESS,
+10383 1179 default=SUPPRESS,
+10385 1217 dest=SUPPRESS,
+10387 1830 parents=[],
+10389 1831 formatter_class=HelpFormatter,
+10395 5 """Command-line parsing library.
+g 11034
+11035 5 """Command-line parsing library.
+g 11047
+11048 5 """Command-line parsing library.
+g 11050
+11051 5 """Command-line parsing library.
+g 11053
+11054 5 """Command-line parsing library.
+g 11080
+11081 5 """Command-line parsing library.
+g 11085
+11086 5 """Command-line parsing library.
+g 11176
+11177 5 """Command-line parsing library.
+g 11184
+11185 5 """Command-line parsing library.
+g 11187
+11188 5 """Command-line parsing library.
+g 11190
+11191 5 """Command-line parsing library.
+g 11193
+11194 5 """Command-line parsing library.
+g 11196
+11197 5 """Command-line parsing library.
+g 11199
+11200 5 """Command-line parsing library.
+g 11202
+11203 5 """Command-line parsing library.
+g 11205
+11206 5 """Command-line parsing library.
+g 11210
+11211 5 """Command-line parsing library.
+g 11213
+11214 5 """Command-line parsing library.
+g 11216
+11217 5 """Command-line parsing library.
+g 11219
+11220 5 """Command-line parsing library.
+g 11222
+11223 5 """Command-line parsing library.
+g 11225
+11226 5 """Command-line parsing library.
+g 11228
+11229 5 """Command-line parsing library.
+g 11231
+11232 5 """Command-line parsing library.
+g 11234
+11235 5 """Command-line parsing library.
+g 11237
+11238 5 """Command-line parsing library.
+g 11240
+11241 5 """Command-line parsing library.
+g 11243
+11244 5 """Command-line parsing library.
+g 11246
+11247 5 """Command-line parsing library.
+g 11249
+11250 5 """Command-line parsing library.
+g 11253
+11254 5 """Command-line parsing library.
+g 11256
+11257 5 """Command-line parsing library.
+g 11259
+11260 5 """Command-line parsing library.
+g 11262
+11263 5 """Command-line parsing library.
+g 11266
+11267 5 """Command-line parsing library.
+g 11293
+11294 5 """Command-line parsing library.
+g 11320
+11321 5 """Command-line parsing library.
+g 11345
+11346 5 """Command-line parsing library.
+g 11372
+11373 5 """Command-line parsing library.
+g 11376
+11377 5 """Command-line parsing library.
+g 11407
+11408 5 """Command-line parsing library.
+g 11461
+11462 5 """Command-line parsing library.
+g 11475
+11476 5 """Command-line parsing library.
+g 11478
+11479 5 """Command-line parsing library.
+g 11481
+11482 5 """Command-line parsing library.
+g 11516
+11517 5 """Command-line parsing library.
+g 11525
+11526 5 """Command-line parsing library.
+g 11531
+11532 5 """Command-line parsing library.
+g 11562
+11563 5 """Command-line parsing library.
+g 11576
+11577 5 """Command-line parsing library.
+g 11613
+11614 5 """Command-line parsing library.
+g 11624
+11625 5 """Command-line parsing library.
+g 11655
+11656 5 """Command-line parsing library.
+g 11686
+11687 5 """Command-line parsing library.
+g 11721
+11722 5 """Command-line parsing library.
+g 11735
+11736 5 """Command-line parsing library.
+g 11773
+11774 5 """Command-line parsing library.
+g 11784
+11785 5 """Command-line parsing library.
+g 11819
+11820 5 """Command-line parsing library.
+g 11827
+11828 5 """Command-line parsing library.
+g 11857
+11858 5 """Command-line parsing library.
+g 11866
+11867 5 """Command-line parsing library.
+g 11901
+11902 5 """Command-line parsing library.
+g 11911
+11912 5 """Command-line parsing library.
+g 11940
+11941 5 """Command-line parsing library.
+g 11980
+11981 5 """Command-line parsing library.
+g 11990
+11991 5 """Command-line parsing library.
+g 11995
+11996 5 """Command-line parsing library.
+g 11998
+11999 5 """Command-line parsing library.
+g 12028
+12029 5 """Command-line parsing library.
+g 12072
+12073 5 """Command-line parsing library.
+g 12080
+12081 5 """Command-line parsing library.
+g 12083
+12084 5 """Command-line parsing library.
+g 12108
+12109 5 """Command-line parsing library.
+g 12112
+12113 5 """Command-line parsing library.
+g 12115
+12116 5 """Command-line parsing library.
+g 12192
+12193 5 """Command-line parsing library.
+g 12195
+12196 5 """Command-line parsing library.
+g 12198
+12199 5 """Command-line parsing library.
+g 12203
+12204 5 """Command-line parsing library.
+g 12207
+12208 5 """Command-line parsing library.
+g 12210
+12211 5 """Command-line parsing library.
+g 12215
+12216 5 """Command-line parsing library.
+g 12221
+12222 5 """Command-line parsing library.
+g 12226
+12227 5 """Command-line parsing library.
+g 12229
+12230 5 """Command-line parsing library.
+g 12233
+12234 5 """Command-line parsing library.
+g 12236
+12237 5 """Command-line parsing library.
+g 12240
+12241 5 """Command-line parsing library.
+g 12245
+12246 5 """Command-line parsing library.
+g 12250
+12251 5 """Command-line parsing library.
+g 12253
+12254 5 """Command-line parsing library.
+g 12256
+12257 5 """Command-line parsing library.
+g 12259
+12260 5 """Command-line parsing library.
+g 12262
+12263 5 """Command-line parsing library.
+g 12302
+12303 5 """Command-line parsing library.
+g 12308
+12309 5 """Command-line parsing library.
+g 12311
+12312 5 """Command-line parsing library.
+g 12314
+12315 5 """Command-line parsing library.
+g 12359
+12360 5 """Command-line parsing library.
+g 12364
+12365 5 """Command-line parsing library.
+g 12367
+12368 5 """Command-line parsing library.
+g 12370
+12371 5 """Command-line parsing library.
+g 12534
+12535 5 """Command-line parsing library.
+g 12556
+12557 5 """Command-line parsing library.
+g 12559
+12560 5 """Command-line parsing library.
+g 12563
+12564 5 """Command-line parsing library.
+g 12566
+12567 5 """Command-line parsing library.
+g 12569
+12570 5 """Command-line parsing library.
+g 12572
+12573 5 """Command-line parsing library.
+g 12578
+12579 5 """Command-line parsing library.
+g 12584
+12585 5 """Command-line parsing library.
+g 12587
+12588 5 """Command-line parsing library.
+g 12590
+12591 5 """Command-line parsing library.
+g 12593
+12594 5 """Command-line parsing library.
+g 12596
+12597 5 """Command-line parsing library.
+g 12599
+12600 5 """Command-line parsing library.
+g 12602
+12603 5 """Command-line parsing library.
+g 12605
+12606 5 """Command-line parsing library.
+g 12608
+12609 5 """Command-line parsing library.
+g 12611
+12612 5 """Command-line parsing library.
+g 12617
+12618 5 """Command-line parsing library.
+g 12623
+12624 5 """Command-line parsing library.
+g 12626
+12627 5 """Command-line parsing library.
+g 12629
+12630 5 """Command-line parsing library.
+g 12632
+12633 5 """Command-line parsing library.
+g 12635
+12636 5 """Command-line parsing library.
+g 12638
+12639 5 """Command-line parsing library.
+g 12641
+12642 5 """Command-line parsing library.
+g 12644
+12645 5 """Command-line parsing library.
+g 12649
+12650 5 """Command-line parsing library.
+g 12654
+12655 5 """Command-line parsing library.
+g 12659
+12660 5 """Command-line parsing library.
+g 12665
+12666 5 """Command-line parsing library.
+g 12668
+12669 5 """Command-line parsing library.
 file dynamic_flow_namespace_by_name.cppm dynamic_flow_namespace_by_name.py
 31 11 class NS:
 file dynamic_flow_namespace_by_name.impl.cpp dynamic_flow_namespace_by_name.py

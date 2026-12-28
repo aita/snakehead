@@ -257,6 +257,7 @@ inline constexpr py::TypeTable Writer_Zutable_{reflect_pool_, Writer_Zumembers_,
 export namespace snk::json::encoder {
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 
 // L167: def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

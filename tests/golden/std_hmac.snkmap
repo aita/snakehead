@@ -179,18 +179,18 @@ file hmac.impl.cpp ../../stdlib/hmac.py
 342 160 return HMAC(key, msg, digest).digest()
 349 18 import hashlib
 354 0 
-356 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-361 18 import hashlib
-g 421
-422 18 import hashlib
-g 430
-431 18 import hashlib
-g 434
-435 18 import hashlib
-g 437
-438 18 import hashlib
-g 440
-441 18 import hashlib
+357 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
+362 18 import hashlib
+g 422
+423 18 import hashlib
+g 431
+432 18 import hashlib
+g 435
+436 18 import hashlib
+g 438
+439 18 import hashlib
+g 441
+442 18 import hashlib
 file std_hmac.cppm std_hmac.py
 file std_hmac.impl.cpp std_hmac.py
 28 7 def main() -> None:

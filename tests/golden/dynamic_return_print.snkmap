@@ -24,16 +24,16 @@ f 43 50 8 say
 65 16 def f(k): return print("f", k)
 f 66 76 16 f
 79 0 
-91 25 s = S()
-92 26 for k in [1, "a", T(), [T(), 2]]:
-104 27 s[k] = k
-108 28 del s[k]
-112 29 print(s.say(k), f(k), s.__setitem__(k, k))
-128 30 print(g(1), g(T()), g(0))
-f 80 133 1 <module>
-137 0 
-g 184
-g 187
-g 190
-g 202
-g 205
+92 25 s = S()
+93 26 for k in [1, "a", T(), [T(), 2]]:
+105 27 s[k] = k
+109 28 del s[k]
+113 29 print(s.say(k), f(k), s.__setitem__(k, k))
+129 30 print(g(1), g(T()), g(0))
+f 80 134 1 <module>
+138 0 
+g 185
+g 188
+g 191
+g 203
+g 206

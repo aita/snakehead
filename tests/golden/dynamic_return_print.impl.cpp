@@ -84,6 +84,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     dynamic_return_print::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_return_print::k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_return_print::snk_h_set_k = false;
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_k_26_0_item_1, (Any) _dyn_k_26_0_1,
                     (Any) k_1, (Any) k_2, (Any) k_3, (Any) k_4, (Any) held29, (Any) held29_2,
                     (Any) held29_3, (Any) held30, (Any) held30_2, (Any) held30_3);

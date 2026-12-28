@@ -238,6 +238,7 @@ void snk_h_top()
     dynamic_dataclass_functions::b = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_functions::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_functions::o = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_functions::snk_h_set_o = false;
     dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("u")), py::box(str("v"))}));  SNK_GC();

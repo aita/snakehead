@@ -41,6 +41,7 @@ inline Any SEEN{};
 inline Any TABLE{};
 inline Any KEYED{};
 inline Any t{};
+inline bool snk_h_set_t{};
 inline Thing* OBJ{};
 inline Any NUMBERS{};
 inline Any COUNTED{};
@@ -50,7 +51,6 @@ inline list<Any> out_ = list<Any>::of_object(nullptr);
 inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* _dyn_t_87_0{};
 inline bool snk_h_set_Zudyn_t_87_0{};
-inline bool snk_h_set_t{};
 inline ::snk::threading::Thread* _dyn_t_89_0{};
 inline bool snk_h_set_Zudyn_t_89_0{};
 

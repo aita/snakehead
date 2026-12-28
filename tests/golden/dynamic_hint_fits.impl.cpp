@@ -107,6 +107,7 @@ void snk_h_top()
     dynamic_hint_fits::v = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hint_fits::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hint_fits::snk_u_Zudyncls_TextZd_send = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_hint_fits::snk_h_set_Zudyncls_TextZd_send = false;
             SNK_ROOTS((Int) tmp_1, (py::shadow::ErasedWide) held, (Any) w_item_1, (Any) w_1,
                     (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) add_1,
                     (py::shadow::ErasedWide) held_2, (P*) o_item_1, (Any) tmp_7, (Any) tmp_8,

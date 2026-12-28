@@ -415,6 +415,7 @@ struct HTMLCalendar : Calendar {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any error{};
 inline Any mdays{};
 inline Any day_name{};

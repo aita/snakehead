@@ -147,9 +147,9 @@ inline Any registry{};
 inline Any snk_u_Zudyncls_ShapeZd_kinds{};
 inline Any snk_u_Zudyncls_SqZd_kind{};
 inline Any snk_u_Zudyncls_CiZd_kind{};
+inline bool snk_h_set_Zudyncls_CiZd_kind{};
 inline Any snk_u_Zudyncls_TaggedZd_tags{};
 inline Any snk_u_Zudyncls_T1Zd_x{};
-inline bool snk_h_set_Zudyncls_CiZd_kind{};
 
 // L28: def make(k, *a):
 SNK_SMALL Any make(str k, tuple_of<Any> _dyn_a);

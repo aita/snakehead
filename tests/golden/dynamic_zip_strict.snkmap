@@ -44,24 +44,24 @@ f 185 192 50 <lambda>
 194 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
 f 195 217 56 <lambda>
 220 0 
-243 43 for sizes in [(), (2,), (2, 2), (2, 1), (1, 2), (2, 2, 1), (2, 2, 3), (1, 2, 2), (1, 1, 2), (0, 0, 0), (0, 0, 1), (3, 4, 4, 2)]:
-277 44 print(sizes, walk(zip(*[range(n) for n in sizes], strict=True)), walk(zip(*[[7] * n for n in sizes])))
-315 45 if sizes:
-320 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
-g 326
-327 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
-g 351
-352 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
-382 47 print(walk(zip(numbers(3), [1, 2, 3], strict=True)), walk(zip([1, 2, 3], numbers(3), strict=True)), walk(zip([], numbers(3), strict=True)))
-404 48 print(walk(zip([1], [2], strict=Yes())), walk(zip([1], [2, 3], strict=0)), dict(zip("ab", (1, 2), strict=True)))
-420 49 z = zip([1, 2], [3], strict=True)
-426 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
-434 51 first = iter([1, 2, 3, 4])
-439 52 z = zip(first, [10])
-444 53 print(list(z), list(z), list(first))
-454 54 for a, b in zip([1, 2], "xy", strict=True):
-467 55 print(a, b)
-474 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
-f 221 497 1 <module>
-501 0 
-g 558
+244 43 for sizes in [(), (2,), (2, 2), (2, 1), (1, 2), (2, 2, 1), (2, 2, 3), (1, 2, 2), (1, 1, 2), (0, 0, 0), (0, 0, 1), (3, 4, 4, 2)]:
+278 44 print(sizes, walk(zip(*[range(n) for n in sizes], strict=True)), walk(zip(*[[7] * n for n in sizes])))
+316 45 if sizes:
+321 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
+g 327
+328 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
+g 352
+353 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
+383 47 print(walk(zip(numbers(3), [1, 2, 3], strict=True)), walk(zip([1, 2, 3], numbers(3), strict=True)), walk(zip([], numbers(3), strict=True)))
+405 48 print(walk(zip([1], [2], strict=Yes())), walk(zip([1], [2, 3], strict=0)), dict(zip("ab", (1, 2), strict=True)))
+421 49 z = zip([1, 2], [3], strict=True)
+427 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
+435 51 first = iter([1, 2, 3, 4])
+440 52 z = zip(first, [10])
+445 53 print(list(z), list(z), list(first))
+455 54 for a, b in zip([1, 2], "xy", strict=True):
+468 55 print(a, b)
+475 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
+f 221 498 1 <module>
+502 0 
+g 559

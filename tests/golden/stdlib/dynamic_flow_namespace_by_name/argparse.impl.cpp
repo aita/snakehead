@@ -10332,6 +10332,7 @@ void snk_h_top()
     ::snk::io::snk_h_init();
     argparse::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::dyn::unbound());
     argparse::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    argparse::snk_h_set_ZuZuall_Zu = false;
     argparse::THEME_ = py::stored_global<Any>(py::dyn::unbound());
     argparse::SUPPRESS = py::stored_global<Any>(py::dyn::unbound());
     argparse::OPTIONAL_ = py::stored_global<Any>(py::dyn::unbound());

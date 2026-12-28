@@ -106,19 +106,19 @@ struct K : H {
 inline Any snk_u_Zudyncls_RZd_F{};
 inline Any d{};
 inline Any snk_u_Zudyncls_ReaderZd_HEAD{};
+inline bool snk_h_set_Zudyncls_ReaderZd_HEAD{};
 inline Any long_{};
+inline bool snk_h_set_long{};
 inline Any r{};
+inline bool snk_h_set_r{};
 inline Any snk_u_Zudyncls_HZd_FMT{};
+inline bool snk_h_set_Zudyncls_HZd_FMT{};
 inline Any m{};
+inline bool snk_h_set_m{};
 inline Any n{};
+inline bool snk_h_set_n{};
 inline str E1{};
 inline Int SIZE{};
-inline bool snk_h_set_Zudyncls_ReaderZd_HEAD{};
-inline bool snk_h_set_long{};
-inline bool snk_h_set_r{};
-inline bool snk_h_set_Zudyncls_HZd_FMT{};
-inline bool snk_h_set_m{};
-inline bool snk_h_set_n{};
 
 // L11: def local(d):
 Int local(Any d);

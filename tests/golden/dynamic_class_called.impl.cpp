@@ -536,6 +536,7 @@ void snk_h_top()
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_called::K0 = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_called::snk_h_set_K0 = false;
 
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::box(

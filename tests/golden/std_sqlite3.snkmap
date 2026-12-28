@@ -14,8 +14,8 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 314 491 class Row:
 344 531 class Cursor:
 405 813 class Connection:
-547 504 def __iter__(self) -> Iterator[Any]:
-584 775 def __iter__(self) -> Iterator[Any]:
+548 504 def __iter__(self) -> Iterator[Any]:
+585 775 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 390 def __init__(self, message: str = "") -> None:
 62 391 super().__init__(message)
@@ -563,63 +563,63 @@ l 1720 1724
 2581 1090 def complete_statement(statement: str) -> bool:
 2583 1092 return _complete(statement)
 2587 0 
-2593 346 sqlite_version: str = _version()
-2596 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2607 349 _ERROR_NAMES: dict[int, str] = {
-2718 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2721 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2727 0 
-g 3122
-g 3158
-g 3163
-g 3166
-g 3169
-g 3172
-g 3175
-g 3178
-g 3248
-g 3252
-g 3255
-g 3258
-g 3261
-g 3266
-g 3271
-g 3276
-g 3281
-g 3288
-g 3292
-g 3296
-g 3299
-g 3303
-g 3306
-g 3312
-g 3315
-g 3318
-g 3321
-g 3324
-g 3327
-g 3417
-g 3430
-g 3433
-g 3436
-g 3440
-g 3445
-g 3448
-g 3455
-g 3459
-g 3463
-g 3469
-g 3474
-g 3480
-g 3485
-g 3488
-g 3491
-g 3494
-g 3497
-g 3500
-g 3504
-g 3509
-g 3512
+2594 346 sqlite_version: str = _version()
+2597 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2608 349 _ERROR_NAMES: dict[int, str] = {
+2719 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2722 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2728 0 
+g 3123
+g 3159
+g 3164
+g 3167
+g 3170
+g 3173
+g 3176
+g 3179
+g 3249
+g 3253
+g 3256
+g 3259
+g 3262
+g 3267
+g 3272
+g 3277
+g 3282
+g 3289
+g 3293
+g 3297
+g 3300
+g 3304
+g 3307
+g 3313
+g 3316
+g 3319
+g 3322
+g 3325
+g 3328
+g 3418
+g 3431
+g 3434
+g 3437
+g 3441
+g 3446
+g 3449
+g 3456
+g 3460
+g 3464
+g 3470
+g 3475
+g 3481
+g 3486
+g 3489
+g 3492
+g 3495
+g 3498
+g 3501
+g 3505
+g 3510
+g 3513
 file std_sqlite3.cppm std_sqlite3.py
 56 185 def parameters_that_use(cur: sqlite3.Cursor, how: int) -> Iterator[list[Any]]:
 134 361 con.row_factory = lambda cursor, row: [row, "made"]

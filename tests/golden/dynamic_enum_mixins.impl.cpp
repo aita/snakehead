@@ -168,17 +168,27 @@ void snk_h_top()
     ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_enum_mixins::snk_u_Zudyncls_SZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = false;
     dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_SZd_OK = false;
     dynamic_enum_mixins::snk_u_Zudyncls_SZd_BAD = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_SZd_BAD = false;
     dynamic_enum_mixins::snk_u_Zudyncls_NZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_NZd_ZuZumembers_Zu = false;
     dynamic_enum_mixins::snk_u_Zudyncls_NZd_ONE = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_NZd_ONE = false;
     dynamic_enum_mixins::snk_u_Zudyncls_NZd_TWO = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_NZd_TWO = false;
     dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
     dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_ColorZd_RED = false;
     dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_GREEN = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_ColorZd_GREEN = false;
     dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_BLUE = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_mixins::snk_h_set_Zudyncls_ColorZd_BLUE = false;
     // L5: class S(str, Enum):
     //         OK = "ok"; BAD = "bad"
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);

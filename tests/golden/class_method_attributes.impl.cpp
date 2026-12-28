@@ -209,7 +209,9 @@ void snk_h_top()
     class_method_attributes::snk_u_Zudyncls_SharesZd_tag =
             py::stored_global<Any>(py::dyn::unbound());
     class_method_attributes::snk_u_Zudyncls_OwnZd_entries =
-            py::stored_global<Any>(py::dyn::unbound());  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+            py::stored_global<Any>(py::dyn::unbound());
+    class_method_attributes::snk_h_set_Zudyncls_OwnZd_entries = false;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     class_method_attributes::snk_u_Zudyncls_CounterZd_total =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
     class_method_attributes::snk_u_Zudyncls_CounterZd_label =

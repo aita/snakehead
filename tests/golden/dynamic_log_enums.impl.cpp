@@ -147,17 +147,26 @@ void snk_h_top()
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(7);
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_RED = false;
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_BLUE = false;
     dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu = false;
     dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_LOW = false;
     dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu = false;
     dynamic_log_enums::snk_u_Zudyncls_KindZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_KindZd_A = false;
     dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_ZuZumembers_Zu = false;
     dynamic_log_enums::snk_u_Zudyncls_OwnZd_X = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_X = false;
 
     // L10: class Color(Enum):
     //          RED = 1

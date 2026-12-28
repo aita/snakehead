@@ -1090,6 +1090,7 @@ std::pair<Int, Int> DecompressionParameter_bounds(DecompressionParameter self)
 void snk_h_top()
 {
     py::store_global(_zstd::snk_u_ZuZuall_Zu, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_zstd::snk_h_set_ZuZuall_Zu, false);
             SNK_ROOTS_IN(py::ctx(), (Int) tmp_1, (Int) tmp_2);
 
     py::store_global(_zstd::zstd_version, py::stored_global<str>(py::zstd::version()));

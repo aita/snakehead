@@ -254,31 +254,31 @@ f 70 97 25 shown
 130 39 return out
 f 108 131 35 pairs
 134 0 
-154 13 z = 1
-157 42 n = N(a=1, b="x")
-164 43 n.c = 3
-167 44 print(pairs(n), pairs(N()))
-173 45 m = M()
-177 46 m.q = 2
-180 47 setattr(m, "r", [3])
-186 48 m.a = "changed"
-193 49 print(pairs(m), pairs(M()))
-200 50 k = K()
-204 51 k.extra = (1, 2)
-209 52 print(k.shown(), pairs(P(1)))
-218 53 for name in vars(n):
-224 54 print(name)
-230 55 for v in vars(k).values():
-237 56 print(v)
-246 57 for bad in (3, "s", [1], None):
-254 58 try:
-256 59 pairs(bad)
-l 255 258
-260 61 print(e)
-l 259 262
-f 135 265 1 <module>
-269 0 
-g 350
-g 370
-g 392
+157 13 z = 1
+160 42 n = N(a=1, b="x")
+167 43 n.c = 3
+170 44 print(pairs(n), pairs(N()))
+176 45 m = M()
+180 46 m.q = 2
+183 47 setattr(m, "r", [3])
+189 48 m.a = "changed"
+196 49 print(pairs(m), pairs(M()))
+203 50 k = K()
+207 51 k.extra = (1, 2)
+212 52 print(k.shown(), pairs(P(1)))
+221 53 for name in vars(n):
+227 54 print(name)
+233 55 for v in vars(k).values():
+240 56 print(v)
+249 57 for bad in (3, "s", [1], None):
+257 58 try:
+259 59 pairs(bad)
+l 258 261
+263 61 print(e)
+l 262 265
+f 135 268 1 <module>
+272 0 
+g 353
+g 373
 g 395
+g 398

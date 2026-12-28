@@ -180,6 +180,7 @@ void snk_h_top()
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_object_dict::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict::b = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_object_dict::snk_h_set_b = false;
     // L6: c = C(1)
     C* c_1 = py::init(py::make<C>(), py::box(Int(1)));  SNK_KEEP(c_1); SNK_CHECK_GC(6);
     dynamic_object_dict::c = py::stored_global<Any>(py::box(c_1));  SNK_GC();

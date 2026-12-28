@@ -670,37 +670,37 @@ f 404 430 131 calls_back
 f 434 473 154 through_an_else
 476 6 from enum import IntEnum, StrEnum
 485 0 
-494 9 class IE(IntEnum):
-500 10 A = 1
-512 13 class SE(StrEnum):
-520 14 A = "x"
-531 141 others = [Other(1), Other("s"), Other(None)]
-536 142 print([o.v for o in others])
-544 143 show(an_int(1))
-545 144 show(a_float(1.5))
-546 145 show(a_str("s"))
-548 146 show(a_node(N(3, None)).v)
-553 147 numbers()
-554 148 iterators()
-555 149 walrus()
-556 150 calls_back()
-559 164 show(a_str(Box(through_an_else(2)).v))
-565 165 none = Box(through_an_else(1))
-570 166 show(none.v is None)
-573 167 show(none.v)
-f 477 575 1 <module>
-579 6 from enum import IntEnum, StrEnum
-g 719
-720 6 from enum import IntEnum, StrEnum
-g 737
-738 6 from enum import IntEnum, StrEnum
-g 761
-762 6 from enum import IntEnum, StrEnum
-g 784
-785 6 from enum import IntEnum, StrEnum
-g 787
-788 6 from enum import IntEnum, StrEnum
+498 9 class IE(IntEnum):
+504 10 A = 1
+516 13 class SE(StrEnum):
+524 14 A = "x"
+535 141 others = [Other(1), Other("s"), Other(None)]
+540 142 print([o.v for o in others])
+548 143 show(an_int(1))
+549 144 show(a_float(1.5))
+550 145 show(a_str("s"))
+552 146 show(a_node(N(3, None)).v)
+557 147 numbers()
+558 148 iterators()
+559 149 walrus()
+560 150 calls_back()
+563 164 show(a_str(Box(through_an_else(2)).v))
+569 165 none = Box(through_an_else(1))
+574 166 show(none.v is None)
+577 167 show(none.v)
+f 477 579 1 <module>
+583 6 from enum import IntEnum, StrEnum
+g 723
+724 6 from enum import IntEnum, StrEnum
+g 741
+742 6 from enum import IntEnum, StrEnum
+g 765
+766 6 from enum import IntEnum, StrEnum
+g 788
+789 6 from enum import IntEnum, StrEnum
 g 791
 792 6 from enum import IntEnum, StrEnum
-g 810
-811 6 from enum import IntEnum, StrEnum
+g 795
+796 6 from enum import IntEnum, StrEnum
+g 814
+815 6 from enum import IntEnum, StrEnum

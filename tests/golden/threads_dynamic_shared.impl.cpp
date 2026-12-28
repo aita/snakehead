@@ -450,6 +450,7 @@ void snk_h_top()
     py::store_global(threads_dynamic_shared::TABLE, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_shared::KEYED, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_shared::t, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(threads_dynamic_shared::snk_h_set_t, false);
 
     // L11: SEEN = set()
     Any tmp_1 = py::dyn::empty_set();  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);

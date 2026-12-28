@@ -595,7 +595,7 @@ file dynamic_enum_reflected.cppm dynamic_enum_reflected.py
 27 9 class SE(StrEnum):
 35 13 class IE(IntEnum):
 43 17 class Own:
-77 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+75 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
 file dynamic_enum_reflected.impl.cpp dynamic_enum_reflected.py
 29 18 def __init__(self, x):
 31 19 self.x = x
@@ -611,40 +611,38 @@ f 63 72 32 <lambda>
 f 75 84 32 <lambda>
 f 87 96 32 <lambda>
 99 4 import functools
-124 0 
-134 9 class SE(StrEnum):
-140 10 A = "x"
-152 13 class IE(IntEnum):
-158 14 A = 2
-171 28 for e in (SE.A, IE.A):
-188 29 print(repr((e + Own(1)).x), repr((e * Own(1)).x), repr(operator.add(e, Own(1)).x))
-212 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
-g 218
-219 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
-235 31 print(SE.A + "y", SE.A * 2, 2 * SE.A, SE.A + SE.A, IE.A * 3, IE.A * IE.A, IE.A * "ab", IE.A * [1], SE.A * IE.A, IE.A * 1.5)
-273 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 276
-277 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 281
-282 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 286
-287 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 291
-292 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-305 33 try:
-307 34 print(f())
-l 306 310
-311 35 except TypeError as e:
-315 36 print(e)
-l 312 317
-318 35 except TypeError as e:
-l 318 319
-l 311 320
-f 100 323 1 <module>
-327 4 import functools
-g 444
-445 4 import functools
-g 447
-448 4 import functools
-g 450
-451 4 import functools
+123 0 
+136 9 class SE(StrEnum):
+142 10 A = "x"
+154 13 class IE(IntEnum):
+160 14 A = 2
+173 28 for e in (SE.A, IE.A):
+185 29 print(repr((e + Own(1)).x), repr((e * Own(1)).x), repr(operator.add(e, Own(1)).x))
+209 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
+g 215
+216 30 print(repr(functools.reduce(operator.mul, [e, Own(1)]).x))
+232 31 print(SE.A + "y", SE.A * 2, 2 * SE.A, SE.A + SE.A, IE.A * 3, IE.A * IE.A, IE.A * "ab", IE.A * [1], SE.A * IE.A, IE.A * 1.5)
+270 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+g 273
+274 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+g 278
+279 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+g 283
+284 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+g 288
+289 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+302 33 try:
+304 34 print(f())
+l 303 307
+308 36 print(e)
+l 311 314
+l 315 317
+l 308 318
+f 100 321 1 <module>
+325 4 import functools
+g 442
+443 4 import functools
+g 445
+446 4 import functools
+g 448
+449 4 import functools

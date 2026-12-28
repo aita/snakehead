@@ -69,10 +69,14 @@ void snk_h_top()
     py::stack<J> j_obj_2;  SNK_KEEP(j_obj_2);
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_EZd_ZuZumembers_Zu = false;
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_EZd_A = false;
     dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_ZuZumembers_Zu = false;
     dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_B = false;
     dynamic_import_dataclasses::x = py::stored_global<Any>(py::dyn::unbound());
     // L9: class E(enum.Enum): A = 1
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);

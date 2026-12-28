@@ -10,22 +10,22 @@ f 35 39 15 drop
 47 28 o.zz = v
 f 43 48 27 store
 51 0 
-68 7 class P(NamedTuple):
-77 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
-g 91
-92 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
-111 20 for k in (0, "k", True):
-117 21 try:
-119 22 drop(v, k)
-l 118 122
-124 24 print(e)
-l 123 126
-138 31 for v in (None, 5, "a", (1,), C(), 2.5, True, {1}, [1], {"a": 1}, b"x"):
-164 32 try:
-166 33 store(v, 1)
-169 34 print(type(v).__name__, v.zz)
-l 165 175
-177 36 print(e)
-l 176 179
-f 52 182 1 <module>
-186 0 
+69 7 class P(NamedTuple):
+78 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
+g 92
+93 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
+112 20 for k in (0, "k", True):
+118 21 try:
+120 22 drop(v, k)
+l 119 123
+125 24 print(e)
+l 124 127
+139 31 for v in (None, 5, "a", (1,), C(), 2.5, True, {1}, [1], {"a": 1}, b"x"):
+165 32 try:
+167 33 store(v, 1)
+170 34 print(type(v).__name__, v.zz)
+l 166 176
+178 36 print(e)
+l 177 180
+f 52 183 1 <module>
+187 0 

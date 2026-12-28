@@ -573,33 +573,33 @@ file dynamic_enum_call.impl.cpp dynamic_enum_call.py
 f 28 34 17 shout
 37 4 import enum
 44 0 
-136 7 Thing = Enum("Thing", [])
-142 8 Colour = Enum("Colour", "RED, GREEN BLUE")
-193 9 Size = IntEnum("Size", ("small", "large"), start=0)
-228 10 Word = StrEnum("Word", ["Yes", "No"])
-263 11 Pair = enum.Enum("Pair", [("a", 1), ("b", "two"), ("c", 1)])
-295 12 Mapped = Enum("Mapped", {"x": (1, 2), "y": None})
-321 13 Named = Enum("Named", names=["one"], start=7)
-344 16 class Loud(Enum):
-351 21 Animal = Loud("Animal", "ant bee")
-399 24 class Tag(StrEnum):
-405 25 First = auto()
-421 26 second = "2"
-432 27 THIRD = auto()
-449 30 print(list(Thing), len(Thing))
-455 31 print(list(Colour), len(Colour), Colour.GREEN, Colour(3), Colour["RED"].value, Colour.RED is Colour(1))
-474 32 print(list(Size), Size.large + 1, sorted([Size.large, Size.small]))
-489 33 print(list(Word), Word.Yes == "yes", Word("no"))
-498 34 print(list(Pair), Pair.c, Pair("two"), Pair.c is Pair.a)
-508 35 print(list(Mapped), Mapped((1, 2)), list(Named), Colour.__name__)
-517 36 print(Animal.bee.shout(), list(Animal), isinstance(Animal.ant, Loud), {Colour.RED: 1}[Colour.RED])
-539 37 print(list(Tag), Tag.First, Tag.THIRD.value)
-581 38 try:
-582 39 Colour(9)
-l 582 583
-585 41 print(e)
-l 584 587
-f 38 588 1 <module>
-592 4 import enum
-g 903
-904 4 import enum
+164 7 Thing = Enum("Thing", [])
+170 8 Colour = Enum("Colour", "RED, GREEN BLUE")
+221 9 Size = IntEnum("Size", ("small", "large"), start=0)
+256 10 Word = StrEnum("Word", ["Yes", "No"])
+291 11 Pair = enum.Enum("Pair", [("a", 1), ("b", "two"), ("c", 1)])
+323 12 Mapped = Enum("Mapped", {"x": (1, 2), "y": None})
+349 13 Named = Enum("Named", names=["one"], start=7)
+372 16 class Loud(Enum):
+379 21 Animal = Loud("Animal", "ant bee")
+427 24 class Tag(StrEnum):
+433 25 First = auto()
+449 26 second = "2"
+460 27 THIRD = auto()
+477 30 print(list(Thing), len(Thing))
+483 31 print(list(Colour), len(Colour), Colour.GREEN, Colour(3), Colour["RED"].value, Colour.RED is Colour(1))
+502 32 print(list(Size), Size.large + 1, sorted([Size.large, Size.small]))
+517 33 print(list(Word), Word.Yes == "yes", Word("no"))
+526 34 print(list(Pair), Pair.c, Pair("two"), Pair.c is Pair.a)
+536 35 print(list(Mapped), Mapped((1, 2)), list(Named), Colour.__name__)
+545 36 print(Animal.bee.shout(), list(Animal), isinstance(Animal.ant, Loud), {Colour.RED: 1}[Colour.RED])
+567 37 print(list(Tag), Tag.First, Tag.THIRD.value)
+609 38 try:
+610 39 Colour(9)
+l 610 611
+613 41 print(e)
+l 612 615
+f 38 616 1 <module>
+620 4 import enum
+g 931
+932 4 import enum

@@ -438,6 +438,7 @@ void snk_h_top()
     json::encoder::snk_h_init();
     json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::dyn::unbound());
     json::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    json::snk_h_set_ZuZuall_Zu = false;
     json::snk_u_ZuZuauthor_Zu = py::stored_global<Any>(py::dyn::unbound());
     json::_default_encoder = py::stored_global<Any>(py::dyn::unbound());
     json::_default_decoder = py::stored_global<Any>(py::dyn::unbound());

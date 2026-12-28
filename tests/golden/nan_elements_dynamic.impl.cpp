@@ -74,8 +74,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_remove_1{"remove"};
     nan_elements_dynamic::x = py::stored_global<Any>(py::dyn::unbound());
+    nan_elements_dynamic::snk_h_set_x = false;
     nan_elements_dynamic::d = py::stored_global<Any>(py::dyn::unbound());
+    nan_elements_dynamic::snk_h_set_d = false;
     nan_elements_dynamic::s = py::stored_global<Any>(py::dyn::unbound());
+    nan_elements_dynamic::snk_h_set_s = false;
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_x_5_0_item_1, (Any) _dyn_x_5_0_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) x_1, (Any) d_1, (Any) d_2, (Any) x_2,
                     (Any) held8_2, (Any) d_3, (Any) x_3, (Any) held8_3, (Any) x_4, (Any) s_1,

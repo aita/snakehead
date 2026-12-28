@@ -132,28 +132,28 @@ struct W : Object {
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_SZd_k{};
 inline Any snk_u_Zudyncls_UZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_UZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_EZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_EZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_OZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_OZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_DZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_DZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_WZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_WZd_ZuZuslots_Zu{};
 inline S* s{};
 inline T* t{};
 inline bool snk_h_set_t{};
-inline bool snk_h_set_Zudyncls_UZd_ZuZuslots_Zu{};
 inline U* u{};
 inline bool snk_h_set_u{};
-inline bool snk_h_set_Zudyncls_EZd_ZuZuslots_Zu{};
 inline M* m{};
 inline bool snk_h_set_m{};
-inline bool snk_h_set_Zudyncls_OZd_ZuZuslots_Zu{};
 inline O* o{};
 inline bool snk_h_set_o{};
-inline bool snk_h_set_Zudyncls_DZd_ZuZuslots_Zu{};
 inline D* d{};
 inline bool snk_h_set_d{};
 inline Any q{};
 inline bool snk_h_set_q{};
-inline bool snk_h_set_Zudyncls_WZd_ZuZuslots_Zu{};
 
 template <class V, class X> SNK_SMALL Any f(V o, str n, X x);
 

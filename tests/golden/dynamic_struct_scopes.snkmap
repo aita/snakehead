@@ -438,35 +438,35 @@ f 352 400 32 o
 f 404 417 34 p
 420 4 import struct
 436 0 
-438 5 D = b"\x01\x00\xfe\xff"
-441 8 F = "<h"
-443 10 print(g("<i"), g(F))
-447 37 F = "<i"
-451 41 x = rd(D, F)
-456 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
-476 43 for F2 in ("<b", "<i"): print(rd(D, F2))
-489 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
-503 46 F = "<h"
-505 50 print(R("<i").go(), R("<b").go())
-511 54 print(Q().go())
-515 59 print(W(["<b", "<i"]).go())
-f 421 519 1 <module>
-523 4 import struct
-g 595
-596 4 import struct
-g 598
-599 4 import struct
-g 602
-603 4 import struct
-g 635
-636 4 import struct
-g 639
-640 4 import struct
-g 661
-662 4 import struct
-g 664
-665 4 import struct
-g 677
-678 4 import struct
-g 682
-683 4 import struct
+439 5 D = b"\x01\x00\xfe\xff"
+442 8 F = "<h"
+444 10 print(g("<i"), g(F))
+448 37 F = "<i"
+452 41 x = rd(D, F)
+457 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
+477 43 for F2 in ("<b", "<i"): print(rd(D, F2))
+490 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
+504 46 F = "<h"
+506 50 print(R("<i").go(), R("<b").go())
+512 54 print(Q().go())
+516 59 print(W(["<b", "<i"]).go())
+f 421 520 1 <module>
+524 4 import struct
+g 596
+597 4 import struct
+g 599
+600 4 import struct
+g 603
+604 4 import struct
+g 636
+637 4 import struct
+g 640
+641 4 import struct
+g 662
+663 4 import struct
+g 665
+666 4 import struct
+g 678
+679 4 import struct
+g 683
+684 4 import struct

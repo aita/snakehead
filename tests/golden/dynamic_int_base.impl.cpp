@@ -50,6 +50,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_int_base::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_int_base::snk_h_set_a = false;
             SNK_ROOTS((Int) number_1, (Int) number_2, (Int) number_3, (Int) number_4,
                     (Int) number_5, (Int) number_6, (py::shadow::ErasedWide) held,
                     (Any) _dyn_a_9_0_item_1, (Any) _dyn_a_9_0_1, (Any) tmp_1, (Any) a_1,

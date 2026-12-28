@@ -366,6 +366,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     dynamic_list_of_tuples::r = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_list_of_tuples::snk_h_set_r = false;
     dynamic_list_of_tuples::s = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) f_1, (Any) pairs_1, (Any) lit_1, (Any) nested_1, (Any) lists_1,
                     (Any) lol_1, (Any) tup_1, (Any) keyed_1, (Any) dl_1, (Any) sets_1,

@@ -48,16 +48,16 @@ struct snk_u_by_classZpZflocalsZgZpcounted : Object {
 inline Any snk_u_Zudyn_attr_benchZddata{};
 inline Any snk_u_Zudyn_attr_benchZdruns{};
 inline Any snk_u_Zudyn_attr_fibZdcache{};
+inline bool snk_h_set_Zudyn_attr_fibZdcache{};
 inline Any snk_u_Zudyn_attr_countZdof{};
 inline Any snk_u_Zudyncls_HasZd_n{};
+inline bool snk_h_set_Zudyncls_HasZd_n{};
 inline Any snk_u_Zudyn_attr_countZdn{};
+inline bool snk_h_set_Zudyn_attr_countZdn{};
 inline Any snk_u_Zudyn_attr_countedZddata{};
 inline Any snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data{};
-inline bool snk_h_set_Zudyn_attr_fibZdcache{};
-inline bool snk_h_set_Zudyncls_HasZd_n{};
 inline Int snk_u_Zudyn_Zudyn_attr_countZdn_66_0{};
 inline bool snk_h_set_Zudyn_Zudyn_attr_countZdn_66_0{};
-inline bool snk_h_set_Zudyn_attr_countZdn{};
 
 }  // namespace snk::dynamic_function_attributes
 

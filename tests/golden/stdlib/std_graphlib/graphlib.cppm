@@ -113,6 +113,7 @@ struct TopologicalSorter : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any NODE_OUT_{};
 inline Any NODE_DONE_{};
 

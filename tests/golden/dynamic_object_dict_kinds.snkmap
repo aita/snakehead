@@ -288,20 +288,20 @@ f 73 77 26 __init__
 80 28 def __init__(self): super().__init__(); self.c = 2
 f 81 86 28 __init__
 89 0 
-101 7 p = P(); p.b = 1; p.a = 2
-107 8 print(f(p), f(3), f("a"), f(P()))
-115 14 print(f(D([1])), D(1).__dict__)
-122 16 k = 1
-126 23 print(f(A()), f(B()))
-133 25 __slots__ = ("a",)
-137 30 try: SL().__dict__
-l 138 141
-142 31 except (AttributeError, TypeError): print("AE")
-l 142 143
-f 90 144 1 <module>
-148 0 
-g 287
-g 290
-g 309
-g 328
-g 351
+103 7 p = P(); p.b = 1; p.a = 2
+109 8 print(f(p), f(3), f("a"), f(P()))
+117 14 print(f(D([1])), D(1).__dict__)
+124 16 k = 1
+128 23 print(f(A()), f(B()))
+135 25 __slots__ = ("a",)
+139 30 try: SL().__dict__
+l 140 143
+144 31 except (AttributeError, TypeError): print("AE")
+l 144 145
+f 90 146 1 <module>
+150 0 
+g 289
+g 292
+g 311
+g 330
+g 353

@@ -165,6 +165,7 @@ struct shlex : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 
 // L344: def split(s: str, comments: bool = False, posix: bool = True) -> list[str]:
 list<str> split(str s, bool comments = false, bool posix = true);

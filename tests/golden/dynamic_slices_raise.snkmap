@@ -40,22 +40,22 @@ f 152 157 45 s3
 164 50 a += v
 f 161 165 49 s4
 168 0 
-182 53 for f in (s1, s2, s3, s4):
-g 188
-189 53 for f in (s1, s2, s3, s4):
-g 196
-197 53 for f in (s1, s2, s3, s4):
-g 204
-205 53 for f in (s1, s2, s3, s4):
-g 212
-213 53 for f in (s1, s2, s3, s4):
-229 54 for v in (g, Bad, Bad2):
-g 238
-239 54 for v in (g, Bad, Bad2):
-251 55 tries(f, [1, 2, 3, 4], v())
-f 169 262 1 <module>
-266 0 
-g 319
-g 334
-g 337
-g 340
+184 53 for f in (s1, s2, s3, s4):
+g 190
+191 53 for f in (s1, s2, s3, s4):
+g 198
+199 53 for f in (s1, s2, s3, s4):
+g 206
+207 53 for f in (s1, s2, s3, s4):
+g 214
+215 53 for f in (s1, s2, s3, s4):
+231 54 for v in (g, Bad, Bad2):
+g 240
+241 54 for v in (g, Bad, Bad2):
+253 55 tries(f, [1, 2, 3, 4], v())
+f 169 264 1 <module>
+268 0 
+g 321
+g 336
+g 339
+g 342

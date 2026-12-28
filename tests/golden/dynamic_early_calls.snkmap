@@ -85,64 +85,64 @@ f 409 418 89 <lambda>
 420 90 tried(lambda o: o == 1, q)
 f 421 427 90 <lambda>
 430 0 
-444 29 registry = []
-447 37 @register
-g 452
-453 37 @register
-458 65 tried(through, Deep())
-g 464
-465 65 tried(through, Deep())
-467 66 runs()
-468 67 q = Prop()
-470 68 tried(getattr, q, "p")
-g 477
-478 68 tried(getattr, q, "p")
-483 69 tried(lambda o: o.zz(), q)
-g 487
-488 69 tried(lambda o: o.zz(), q)
-492 70 tried(lambda o: o == 1, q)
-g 496
-497 70 tried(lambda o: o == 1, q)
-501 71 tried(list, q)
-506 72 tried(q)
-509 73 gen = (V8 for i in [1])
-516 74 tried(next, gen)
-g 523
-524 74 tried(next, gen)
-528 75 table = [lambda: V9]
-g 531
-532 75 table = [lambda: V9]
-534 76 tried(table[0])
-536 77 V1 = 1
-538 78 V2 = 2
-540 79 V3 = 3
-542 80 V4 = 4
-544 81 V5 = False
-546 82 V6 = 6
-548 83 V7 = 7
-550 84 V8 = 8
-552 85 V9 = 9
-555 86 tried(through, Deep())
-g 561
-562 86 tried(through, Deep())
-564 87 runs()
-566 88 tried(getattr, q, "p")
-g 573
-574 88 tried(getattr, q, "p")
-579 89 tried(lambda o: o.zz(), q)
-g 583
-584 89 tried(lambda o: o.zz(), q)
-588 90 tried(lambda o: o == 1, q)
-g 592
-593 90 tried(lambda o: o == 1, q)
-597 91 tried(list, q)
-607 92 tried(q)
-610 93 tried(table[0])
-f 431 613 1 <module>
-617 0 
-g 716
-g 729
-g 743
-g 746
-g 749
-g 752
+446 29 registry = []
+449 37 @register
+g 454
+455 37 @register
+460 65 tried(through, Deep())
+g 466
+467 65 tried(through, Deep())
+469 66 runs()
+470 67 q = Prop()
+472 68 tried(getattr, q, "p")
+g 479
+480 68 tried(getattr, q, "p")
+485 69 tried(lambda o: o.zz(), q)
+g 489
+490 69 tried(lambda o: o.zz(), q)
+494 70 tried(lambda o: o == 1, q)
+g 498
+499 70 tried(lambda o: o == 1, q)
+503 71 tried(list, q)
+508 72 tried(q)
+511 73 gen = (V8 for i in [1])
+518 74 tried(next, gen)
+g 525
+526 74 tried(next, gen)
+530 75 table = [lambda: V9]
+g 533
+534 75 table = [lambda: V9]
+536 76 tried(table[0])
+538 77 V1 = 1
+540 78 V2 = 2
+542 79 V3 = 3
+544 80 V4 = 4
+546 81 V5 = False
+548 82 V6 = 6
+550 83 V7 = 7
+552 84 V8 = 8
+554 85 V9 = 9
+557 86 tried(through, Deep())
+g 563
+564 86 tried(through, Deep())
+566 87 runs()
+568 88 tried(getattr, q, "p")
+g 575
+576 88 tried(getattr, q, "p")
+581 89 tried(lambda o: o.zz(), q)
+g 585
+586 89 tried(lambda o: o.zz(), q)
+590 90 tried(lambda o: o == 1, q)
+g 594
+595 90 tried(lambda o: o == 1, q)
+599 91 tried(list, q)
+609 92 tried(q)
+612 93 tried(table[0])
+f 431 615 1 <module>
+619 0 
+g 718
+g 731
+g 745
+g 748
+g 751
+g 754

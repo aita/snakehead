@@ -138,6 +138,7 @@ struct Echo : Object {
 
 inline Any s{};
 inline Any xs{};
+inline bool snk_h_set_xs{};
 inline Any sl{};
 inline Any t{};
 inline Any b{};
@@ -145,7 +146,6 @@ inline Vec* v{};
 inline bool snk_h_set_v{};
 inline Any k{};
 inline bool snk_h_set_k{};
-inline bool snk_h_set_xs{};
 inline Grid* g{};
 inline Any bad{};
 inline bool snk_h_set_bad{};

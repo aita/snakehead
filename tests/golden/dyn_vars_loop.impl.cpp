@@ -149,8 +149,11 @@ void snk_h_top()
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dyn_vars_loop::snk_u_Zudyncls_MZd_z = py::stored_global<Any>(py::dyn::unbound());
     dyn_vars_loop::n = py::stored_global<Any>(py::dyn::unbound());
+    dyn_vars_loop::snk_h_set_n = false;
     dyn_vars_loop::m = py::stored_global<Any>(py::dyn::unbound());
+    dyn_vars_loop::snk_h_set_m = false;
     dyn_vars_loop::k = py::stored_global<Any>(py::dyn::unbound());
+    dyn_vars_loop::snk_h_set_k = false;
     dyn_vars_loop::snk_u_Zudyncls_MZd_z = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
 
     // L42: n = N(a=1, b="x")
