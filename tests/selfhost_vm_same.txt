@@ -265,7 +265,9 @@ dynamic_assert_message
 dynamic_bare_hints
 dynamic_bare_hints_inferred
 dynamic_bare_local
+dynamic_below_builtin_names
 dynamic_below_dict_raw
+dynamic_below_json
 dynamic_below_list
 dynamic_below_list_dict
 dynamic_bool_in_union
@@ -282,6 +284,7 @@ dynamic_chain_raises
 dynamic_chained_assignment
 dynamic_class_as_function
 dynamic_class_attributes_given
+dynamic_class_attributes_over
 dynamic_class_call_errors
 dynamic_class_called
 dynamic_class_constant_defaults
@@ -528,6 +531,7 @@ dynamic_yield_from
 dynamic_yield_from_mixed
 dynamic_zip_strict
 dynbaseinit
+dynbelownames
 dyncomputed
 dynconst
 dynconstargs
