@@ -2363,12 +2363,9 @@ void on_buffer(Word w, F f)
 }
 inline Word wbytes(const bytes& b)
 {
-    BytesObject* o = b.object();
-    if (o == nullptr) {   // (the C++ value's empty bytes: an object of no bytes)
-        o = bytes(std::string_view("\0", 1)).object();
-        o->size = 0;
-    }
-    return wp(o);
+    BytesObject* const o = b.object();
+    // (the C++ value's empty bytes: an object of no bytes)
+    return wp(o != nullptr ? o : const_cast<BytesObject*>(&snakehead::detail::bytes_constant<"">.o));
 }
 inline Word wbytes(const bytearray& b) { return wp(b.object()); }
 inline bytes as_bytes(Word w) { return bytes::of_object(static_cast<BytesObject*>(w.p)); }
