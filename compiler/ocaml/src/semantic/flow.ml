@@ -2820,18 +2820,7 @@ let () = if convert then begin
                 | Obj (c, _) -> let k = s.classes.(c) in if k.top && not (k.opaque || k.enum || k.outside) then Some (k.cu.cname, k.cdef.cname) else None
                 | _ -> None) (S.elements (S.remove None_ x)) in
             if named = [] || List.length named < S.cardinal (S.remove None_ x) then None else Some (List.sort_uniq compare named, S.mem None_ x)
-          | _ -> None));
-    Types.lists_own := (fun cname c n -> !solved && (match !full_state with
-        | None -> false
-        | Some s ->
-          let is_it (k : cls) = k.top && k.cu.cname = cname && k.cdef.cname = c in
-          let ks = List.init s.ncls (fun i -> s.classes.(i)) in
-          (* (one that is not followed has none above it in its mro) *)
-          let rec line (k : cls) = k :: List.concat_map (fun b -> line s.classes.(b)) k.bases in
-          List.exists (fun k -> is_it k && k.below_list) ks
-          && not (Hashtbl.mem s.by_name n)
-          && List.for_all (fun (k : cls) -> let ks = line k in
-                            not (List.exists is_it ks) || k.below_list && not k.opaque && not (List.exists (fun (b : cls) -> Hashtbl.mem b.binds n) ks)) ks))
+          | _ -> None))
   end
 
 let () = if convert then Types.proved_why := (fun cname loc -> match !full_state with
@@ -2916,6 +2905,19 @@ let stored_over (cname, name) n =
                         for i = 0 to s.ncls - 1 do if is_c i && List.mem c s.classes.(i).mro then found := true done;
                         !found) in
     holds (Wild n) || List.exists (function (Field (c, _, _) | Cattr (c, _)) as k -> holds k && related c | _ -> false) (Hashtbl.find_all s.named n)
+
+let () = if convert then
+    Types.lists_own := (fun cname c n -> !solved && (match !full_state with
+        | None -> false
+        | Some s ->
+          let is_it (k : cls) = k.top && k.cu.cname = cname && k.cdef.cname = c in
+          let ks = List.init s.ncls (fun i -> s.classes.(i)) in
+          (* (one that is not followed has none above it in its mro) *)
+          let rec line (k : cls) = k :: List.concat_map (fun b -> line s.classes.(b)) k.bases in
+          List.exists (fun k -> is_it k && k.below_list) ks
+          && not (Hashtbl.mem s.by_name n) && not (stored_over (cname, c) n)
+          && List.for_all (fun (k : cls) -> let ks = line k in
+                            not (List.exists is_it ks) || k.below_list && not k.opaque && not (List.exists (fun (b : cls) -> Hashtbl.mem b.binds n) ks)) ks))
 
 (* The hint for a function's parameter, local or result, and for a module's variable; none where the sets do not
    give one type, or the function is one that the solver does not follow *)
