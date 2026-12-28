@@ -1500,6 +1500,9 @@ struct SetObj : Object {
     std::uint64_t mask = 0, finger = 0;
     std::uint32_t tables = 0;   // counts the tables made, for a search that an __eq__ interrupts
     Object* now = nullptr;      // the TypedTable that it became when typed code took it (become): on_set asks
+    // of a frozenset: whether its elements are ints of 0 to 63 alone (1; -1: not; 0: not looked at yet), and which (few_ints)
+    std::int8_t few = 0;
+    std::uint64_t which = 0;
     void trace_fields(Tracer& t) const
     {
         t.edge(now);
@@ -4765,9 +4768,115 @@ bool equal(const Any& a, const Any& b)
 
 bool seq_compare(Op op, const Any& a, const Any& b);
 
+// Two frozensets of ints of 0 to 63 alone, each as the bits of its elements; false for others. (Looked at once for each
+// set, which nothing changes later. Not in a program with threads, two of which would look at once)
+bool few_ints(SetObj* s)
+{
+    if (s->few == 0) {
+        std::uint64_t which = 0;
+        s->few = 1;
+        for (const SetSlot& e : s->table)
+            if (e.live()) {
+                const std::int64_t k = e.key.type() == &int_type && is_index(e.key) ? e.key.int_value().value() : -1;
+                if (k < 0 || k > 63) {
+                    s->few = -1;
+                    break;
+                }
+                which |= std::uint64_t{1} << k;
+            }
+        s->which = which;
+    }
+    return s->few == 1;
+}
+inline bool few_ints(const Any& a, const Any& b, std::uint64_t& x, std::uint64_t& y)
+{
+#if defined(SNAKEHEAD_THREADS)
+    (void)a, (void)b, (void)x, (void)y;
+    return false;
+#else
+    if (a.type() != &frozenset_desc || b.type() != &frozenset_desc)
+        return false;
+    SetObj *const p = static_cast<SetObj*>(a.object_unchecked()), *const q = static_cast<SetObj*>(b.object_unchecked());
+    if (p->now != nullptr || q->now != nullptr || !few_ints(p) || !few_ints(q))
+        return false;
+    x = p->which;
+    y = q->which;
+    return true;
+#endif
+}
+bool order_few(Op op, std::uint64_t x, std::uint64_t y)
+{
+    switch (op) {
+    case Op::Le: return (x & ~y) == 0;
+    case Op::Ge: return (y & ~x) == 0;
+    case Op::Lt: return x != y && (x & ~y) == 0;
+    default: return x != y && (y & ~x) == 0;
+    }
+}
+
+// The mask of the table that a set of n elements has, added one by one to a new set; and that of a copy of a set of n
+std::uint64_t grown_mask(std::int64_t n)
+{
+    std::uint64_t mask = 7;
+    for (std::int64_t k = 1; k <= n; k++)
+        if (static_cast<std::uint64_t>(k) * 5 >= mask * 3)
+            mask = std::bit_ceil(static_cast<std::uint64_t>(k * 4 + 1)) - 1;
+    return mask;
+}
+std::uint64_t copied_mask(std::int64_t n) { return n * 5 >= 21 ? std::bit_ceil(static_cast<std::uint64_t>(n * 2 + 1)) - 1 : 7; }
+
+// a & b and a - b of two such; false for others. An element's place is the int's by the table's mask, where no other element has
+// that place: so a table in which they have places of their own is filled at once, whatever was added first. One of 64 places or
+// more is such a table, and may be of any such size (its elements come in the same order, and a copy's size goes by how many they
+// are). Another is made as set_intersection and set_difference make it, element after element, so that their order is theirs
+bool few_result(Op op, const Any& a, const Any& b, Any& out)
+{
+    std::uint64_t x, y;
+    if ((op != Op::And && op != Op::Sub) || a.object_unchecked() == b.object_unchecked() || !few_ints(a, b, x, y))
+        return false;
+    SetObj *so = static_cast<SetObj*>(a.object_unchecked()), *o = static_cast<SetObj*>(b.object_unchecked());
+    const std::uint64_t which = op == Op::And ? x & y : x & ~y;
+    const std::int64_t n = std::popcount(which);
+    const bool copied = op == Op::Sub && (so->used >> 2) > o->used;
+    SetObj* r;
+    std::uint64_t mask = copied ? copied_mask(so->used) : grown_mask(n);
+    if (mask >= 63)
+        mask = n * 5 < 63 * 3 ? 63 : 127;
+    std::uint64_t places = 0;
+    bool own = true;
+    for (std::uint64_t left = which, size = mask + 1; own && left != 0; left = size < 64 ? left >> size : 0) {
+        const std::uint64_t some = size < 64 ? left & ((std::uint64_t{1} << size) - 1) : left;
+        own = (places & some) == 0;
+        places |= some;
+    }
+    if (own) {
+        r = make<SetObj>();
+        table_reset(r, mask + 1);
+        for (std::uint64_t left = which; left != 0; left &= left - 1) {
+            const std::int64_t k = std::countr_zero(left);
+            r->table.in_place(static_cast<std::size_t>(static_cast<std::uint64_t>(k) & mask)) = SetSlot{Any::of_int(k), k};
+        }
+        r->used = r->fill = n;
+    } else if (copied) {
+        r = set_difference(so, b);
+    } else {
+        r = new_set();
+        const bool other = op == Op::And && o->used <= so->used;
+        for (const SetSlot& e : (other ? o : so)->table)
+            if (e.live() && (which >> e.hash & 1) != 0)
+                set_add_new(r, e.key, e.hash);
+    }
+    r->few = 1;
+    r->which = which;
+    out = Any::of_object(&frozenset_desc, r);
+    return true;
+}
+
 // subset and superset (CPython's set_richcompare)
 bool order_sets(Op op, const Any& a, const Any& b)
 {
+    if (std::uint64_t p, q; few_ints(a, b, p, q))
+        return order_few(op, p, q);
     SetObj *x = set_read(a), *y = set_read(b);
     switch (op) {
     case Op::Le: return set_issubset(x, b);
@@ -6627,6 +6736,15 @@ bool least_int(const Any& of, bool least, Any& out)
 {
     bool any = false, ints = true;
     std::int64_t best = 0;
+#if !defined(SNAKEHEAD_THREADS)
+    if (of.type() == &frozenset_desc && static_cast<SetObj*>(of.object_unchecked())->now == nullptr && few_ints(static_cast<SetObj*>(of.object_unchecked()))) {
+        const std::uint64_t which = static_cast<SetObj*>(of.object_unchecked())->which;
+        if (which == 0)
+            return false;
+        out = Any::of_int(Int(static_cast<std::int64_t>(least ? std::countr_zero(which) : 63 - std::countl_zero(which))));
+        return true;
+    }
+#endif
     const auto take = [&](const Any& v) {
         if (!is_index(v))
             return ints = false;
@@ -9508,6 +9626,8 @@ Any arith(Op op, Any a, Any b)
 }
 Any arith_rest(Op op, Any a, Any b)
 {
+    if (Any r; few_result(op, a, b, r))
+        return settled(r);
     if ((op == Op::Add || op == Op::IAdd) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return settled(of_str(str_of(a) + str_of(b)));
     if (op == Op::Add && a.type() == b.type() && (a.type() == list_desc() || a.type() == &tuple_type)) {
@@ -9591,6 +9711,8 @@ bool compares(Op op, Any a, Any b)
     if ((op == Op::Eq || op == Op::Ne) && a.kind() == Kind::Class && b.kind() == Kind::Class
         && (a.type()->flags & b.type()->flags & DescFlags::identity_eq) != 0)
         return (a.object_unchecked() == b.object_unchecked()) == (op == Op::Eq);
+    if (std::uint64_t x, y; op >= Op::Lt && op <= Op::Ge && few_ints(a, b, x, y))
+        return order_few(op, x, y);
     // an int that a double holds exactly, and a float: the comparison of the two doubles
     if (double x, y; (a.type() == &float_type || b.type() == &float_type) && exact_double(a, x) && exact_double(b, y)) {
         switch (op) {
