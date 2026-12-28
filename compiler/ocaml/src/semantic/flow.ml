@@ -2300,9 +2300,12 @@ let show () =
   let lines = ref [] in
   let out fmt = Printf.ksprintf (fun l -> lines := l :: !lines) fmt in
   let file (u : unit_in) = Filename.basename u.path in
-  (* (a copy of a function for a constant that a call gives it, Const_params, by the function's own name) *)
+  (* (a copy of a function for a constant that a call gives it, Const_params, by the function's own name; the generator that has
+     the body of an `async def` of a module, Coroutines, by the def's: an await may enter it with nothing calling the def) *)
   let own (f : fn) =
-    let n = f.name in
+    let hidden = Syntax.Coroutines.hidden None "" in
+    let n = if f.cls = None && String.starts_with ~prefix:hidden f.name
+      then String.sub f.name (String.length hidden) (String.length f.name - String.length hidden) else f.name in
     if String.length n > 3 && String.sub n 0 3 = "$ov" then (match String.index_opt n '_' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n) else n in
   (* (the line CPython has for a function: its first decorator's) *)
   let line (f : fn) = match f.body with
