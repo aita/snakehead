@@ -29,7 +29,7 @@ HIR of today general.** A small core is made beside it, and Python may come to i
 | statements | 25 | little: `if`, `while`, `return`; but also `with` and `yield from` |
 | built-in operations | 53 | nearly all |
 
-The checker that makes it is 74,000 lines, the lowering to C++ 12,000 and the VM's back end 5,500. **They rely on its being closed:** when a kind is added,
+The checker and the analyses that make it are 51,000 lines (without a table of C macros), the lowering to C++ 12,000 and the VM's back end 5,500. **They rely on its being closed:** when a kind is added,
 OCaml names each `match` that lacks it. An open HIR gives that up, everywhere at once, for a second language that is not there yet.
 
 ## 2. When it is worth having
@@ -99,6 +99,8 @@ above and C++ is not.
 | 4 | one pass of section 2 on the core | it gains on both languages, and it knows no operation of either |
 | 5 | `py` from the JSON, for a part of the HIR | the pass of 4 gives what the compiler's own does, on the test programs |
 | 6 | whether Snakehead's HIR moves | decided on what 5 showed |
+
+**The checker is another matter.** How a language could use Snakehead's type checker, and what can be had today without any of this, is in [untyped-hir.md](untyped-hir.md), section 6.
 
 ## Open
 

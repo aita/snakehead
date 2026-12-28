@@ -116,6 +116,7 @@ experiment (made to measure, not a part of a release); dropped.
 | From any AST to MIR: the generator of MIR, made from an interpreter; ahead of time and with a JIT | proposed | [docs/design/frontend.md](docs/design/frontend.md) |
 | Dialects of the language: program, system, kernel, staged; hints and claims a library can add | proposed | [docs/design/dialects.md](docs/design/dialects.md) |
 | A semantic HIR for several languages: a common core, and each language a dialect | proposed | [docs/design/semantic-hir.md](docs/design/semantic-hir.md) |
+| From the syntax tree to the typed HIR in two steps: a HIR without types before the checker | proposed | [docs/design/untyped-hir.md](docs/design/untyped-hir.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
