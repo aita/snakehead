@@ -14,27 +14,23 @@ who has never seen it.
 extern "C" { fn snk_int_add_big(a: i64, b: i64) -> i64; }
 
 pub fn sum_to(n: i64) -> i64 {
-    'entry: {
-        goto 'head(0, 0)
+    goto head(0, 0);
+
+    block head(i: i64, acc: i64) {
+        done = ge_s(i, n);
+        goto if done { exit(acc) } else { body };
     }
-    'head(i: i64, acc: i64): {
-        done = icmp::sge(i, n);
-        if done { goto 'exit(acc) } else { goto 'body }
-    }
-    'body: {
+    block body {
         acc2, over = add_ovf(acc, i);
-        if over { goto 'overflow } else { goto 'next }
-    }
-    'next: {
         i2 = add(i, 1);
-        goto 'head(i2, acc2)
+        goto if over { slow } else { head(i2, acc2) };
     }
-    'overflow: {
+    block slow {
         big = call snk_int_add_big(acc, i);    // the runtime's slow path
-        return big
+        return big;
     }
-    'exit(r: i64): {
-        return r
+    block exit(sum: i64) {
+        return sum;
     }
 }
 ```
@@ -42,22 +38,28 @@ pub fn sum_to(n: i64) -> i64 {
 | | |
 |---|---|
 | values | `x = ...;`, `r, over = ...;`. No `let`: a value is written once, so every `=` makes a new one, and there is no assignment to tell it from |
-| blocks | a label as Rust's loops have, with parameters. No falling from one into the next |
-| the end of a block | `goto`, `if c { goto .. } else { goto .. }`, `match n { 0 => goto 'a, _ => goto 'b }`, `return`, `unreachable`, a tail call `become f(x)` |
+| blocks | `block name(x: i64) { .. }`. No falling from one into the next, and none inside another. A value and a block of one function never share a name |
+| the entry | what is written before the first `block`. Nothing goes to it, so it has no name |
+| the end of a block | `goto a(x);`, `goto if c { a(x) } else { b };`, `goto match n { 0 => a, _ => b };`, `return x;`, `unreachable;`, a tail call `become f(x);` |
 | instructions and ops | alike, `add(a, b)`; which it is, its definition says |
 | calls of functions | `call f(a, b)`, `call_ptr::<fn(i64) -> i64>(p, a)`: a call costs and does more than an instruction, and has to be seen |
 | names of modules | `sat::add`, `x64::mov_rm`, brought in by `use sat;` |
 | types | `i64`, `f32x4`, `ptr`, `ptr<flash>`, `[i16; 3]`; what a language adds: `py::any`, `ref` |
-| a type that nothing gives | on the constant, `0i32`; else on the instruction, `load::<i16>(p)` |
-| memory | `static`, `const` with an address space, `struct`; an address `addr(t[i].x)` |
+| a type that nothing gives | on the result, `x: i16 = load(p);`; on a constant, `0i32`; inside another instruction, where there is no result to write it on, `load::<i16>(p)` |
+| what is not a value | by its name, after the values: `load(p, align: 1)`, `any::to_int(v, state: st)`. So one sees which arguments are worked out when the program runs |
+| comparisons | `lt_s`, `lt_u`, `lt_f`: signed, unsigned, floats; `eq`, `ne` |
+| memory | `static`, `const` with an address space, `struct`; an address `addr::<Node>(p.next)`, `addr::<[i16; 3]>(t[i])` |
 | properties | `#[pure]`, `#[align(1)]`, `#[layout(unit = 16, endian = "big")]` |
 | the source's line | `r = add(a, b) @41;` |
 | the end of a line | means nothing; `;` ends an instruction, so a long one may go over several lines, and after an error the parser goes on at the next `;` |
 
+**Blocks are not nested**, as `loop` and `if` are in Rust: after optimising, a flow of control may have a shape that nesting cannot say. Structured writing is
+[frontend.md](frontend.md)'s part. `goto if` is not Rust's either; it is here so that a block's last line always begins with the word that leaves it.
+
 **What it is not.** There is no owning and borrowing, no inference beyond constants, and **no `a + b`**: an integer has no sign here, so an operator would have
 to hide which comparison or division is meant. The words are Rust's; the meaning is the table's.
 
-**An instruction inside another** may be written, `add(mul(a, b), c)`, and are worked out from the left. In memory each is an instruction, and the printer
+**An instruction inside another** may be written, `add(mul(a, b), c)`; the inner ones are worked out first, from the left. In memory each is an instruction, and the printer
 writes one on a line, so a printed module reads back as the same module.
 
 **Why not as an assembler writes,** `r = add.i64 a, b`? A list of such lines is easier on the eye. But an op somebody adds has to look like the ones that are there,
@@ -84,7 +86,7 @@ stage.
 #[pure]
 op sat::add<T: Int>(a: T, b: T) -> T {
     r, over = add_ovf(a, b);
-    down = icmp::slt(a, 0);
+    down = lt_s(a, 0);
     limit = select(down, T::MIN, T::MAX);
     select(over, limit, r)
 }
@@ -93,16 +95,16 @@ op sat::add<T: Int>(a: T, b: T) -> T {
 struct Node { next: ref, item: ref, key: i64 }
 ```
 
-The value of an op is its last expression, as in Rust; the `yield` that [mir-ops.md](mir-ops.md) speaks of is this. A use has no `!`: whether an op
+The value of an op is its last expression, the one with no `;`, as in Rust. A use has no `!`: whether an op
 is a macro is not its user's business.
 
 **Only the text looks like Rust. A procedural macro is written in Python** ([mir-ops.md](mir-ops.md), section 4), and is used as any op, attribute or
 derive is.
 
-An op with a list of cases is written as a `match`:
+An op with a list of cases has arms, as a `match` has:
 
 ```rust
-r = spec::choose(site(12), st) match (a, b) {
+r = spec::choose(a, b, site: 12, state: st) {
     (int, int)     => int_add,
     (float, float) => float_add,
     _              => dyn_add,
@@ -125,12 +127,15 @@ things**:
 | applied | until nothing changes | each instruction covered once |
 
 ```rust
-rule add_zero<T: Int>(x: T)             { add(x, 0) => x }
-rule unbox_box(x: int, st: state)       { any::to_int(any::of_int(x), st) => x }
-rule mul_pow2<T: Int>(x: T, c: const T) { mul(x, c) => shl(x, log2(c)) } where is_pow2(c)
+rule add_zero:  add(x, 0) => x;
+rule unbox_box: any::to_int(any::of_int(x), state: _) => x;
+rule mul_pow2:  mul(x, const c) if is_pow2(c) => shl(x, log2(c));
 
-select load_off(p: ptr, c: const i64)   { load::<i64>(ptradd(p, c)) => x64::mov_rm(p, c) } where fits_i32(c)
+select load_off: load::<i64>(ptradd(p, const c)) if fits_i32(c) => x64::mov_rm(p, c);
 ```
+
+It reads as an arm of a `match`: a form, a condition, what it becomes. A name on the left stands for any operand, `const c` for any constant, and the
+same name twice for the same value. It holds for every type the instructions allow, unless one is written, `add(x: i8, 0)`.
 
 - **Selection stays a stage of its own** ([lir.md](lir.md)): MIR goes in and LIR comes out. A function that is half of each exists only inside a `select`
   method, and the verifier refuses it outside.
@@ -139,11 +144,11 @@ select load_off(p: ptr, c: const i64)   { load::<i64>(ptradd(p, c)) => x64::mov_
 
 | the danger | the rule |
 |---|---|
-| it never ends | a `rule` makes the code cheaper by the table's costs. An equation without a direction is `rule .. { a <=> b }`, and only a method that keeps all forms uses it |
+| it never ends | a `rule` makes the code cheaper by the table's costs. An equation without a direction is `rule name: a <=> b;`, and only a method that keeps all forms uses it |
 | effects change their order | an instruction with an effect is neither dropped nor passed by |
-| a value in the middle is used elsewhere too | it is kept. A `select` may ask `where once(x)` |
+| a value in the middle is used elsewhere too | it is kept. A `select` may ask `if once(x)` |
 | the result hangs on the order of the rules | the order is fixed: the most specific first, then as written |
-| `where` becomes a language | it names registered functions and nothing else |
+| `if` becomes a language | it names registered functions and nothing else |
 
 **A rule is tested by the interpreter:** both sides on the same input. For `i8`, two operands are 65,536 cases, and all are run; wider types get edge values
 and random ones. That finds slips; it proves nothing. Where the left side is undefined the right may do anything.

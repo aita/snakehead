@@ -22,7 +22,7 @@ can be used anywhere without a thought for what is inside it.
 #[pure]
 op sat::add<T: Int>(a: T, b: T) -> T {
     r, over = add_ovf(a, b);
-    down = icmp::slt(a, 0);
+    down = lt_s(a, 0);
     limit = select(down, T::MIN, T::MAX);
     select(over, limit, r)
 }
@@ -33,7 +33,7 @@ op sat::add<T: Int>(a: T, b: T) -> T {
 | `<T: Int>` | types it is given, each of a class; immediates too (`<const N: i64>`) |
 | `#[pure]` | its effects (E3 of [mir.md](mir.md)) and laws (`commutes`). Passes read these and never the body |
 | the last expression | the results |
-| `out: block(T)` as a parameter | a place to go that the user gives |
+| `out: Block(T)` as a parameter | a place to go that the user gives |
 
 **When it is expanded** is said by the pipeline, not by the op: "expand `py`" is a pass, and "no `py`" what it provides. An op the target
 knows is not expanded at all, as `sat::add` on a DSP.
@@ -51,15 +51,15 @@ edge values.
 | the body jumps into the user's code | it ends with its value, or goes to a block **it was given**. It cannot return from the user's function |
 | the body quietly uses what is around it | it sees its parameters only. **What it needs it asks for** (below) |
 | a `slot` in a body used in a loop | the slot moves to the function's entry (the experiment's M9), and its content is unwritten at the start of each use |
-| two uses share a place in the record of types | each use has a number of its own; an op within an op has its user's and its own (`site(12.1)`) |
+| two uses share a place in the record of types | each use has a number of its own; an op within an op has its user's and its own (`site: 12.1`) |
 
 **What it needs, it asks for.** An op with a guard needs a state to leave with; one that may raise needs somewhere to go. Taking the nearest one would
 be a capture. So they are parameters, and the use shows them:
 
 ```rust
-op any::to_int(v: any, st: state) -> int { .. spec::guard(is, st); .. }
+op any::to_int(v: any, state: State) -> int { .. spec::guard(is, state: state); .. }
 
-i = any::to_int(v, st);
+i = any::to_int(v, state: st);
 ```
 
 There is no way out of hygiene, as `datum->syntax` is Scheme's. Whoever wants to share a value passes it.
@@ -144,7 +144,7 @@ Only what an op cannot be made of:
 |---|---|
 | the core | [backend-experiment.md](backend-experiment.md)'s instructions |
 | `spec::state`, `spec::guard`, `spec::exit` | leaving |
-| `spec::record(site(n), v)` | writes down what came to a place; lowered to nothing ahead of time |
+| `spec::record(v, site: 12)` | writes down what came to a place; lowered to nothing ahead of time |
 
 ## 6. Dynamic code
 
@@ -152,8 +152,8 @@ Only what an op cannot be made of:
 the library, which know no language:
 
 ```rust
-r = spec::choose(site(12), st) match (a, b) { (int, int) => int_add, _ => dyn_add };
-off = spec::cached(site(13), st, find_field, cls);
+r = spec::choose(a, b, site: 12, state: st) { (int, int) => int_add, _ => dyn_add };
+off = spec::cached(cls, by: find_field, site: 13, state: st);
 ```
 
 | | `spec::choose` | `spec::cached` |

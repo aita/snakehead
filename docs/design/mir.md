@@ -87,7 +87,7 @@ size and its ops for testing, boxing and unboxing ([mir-ops.md](mir-ops.md), sec
 
 - a fact is an index into the module's table of language types, whose entries are those of the VM's image (`TypeDesc`);
 - it is true wherever the value is. What a test proves holds only after it, so the test gives a **new value** with the
-  fact: `o2 = guard::class(o, Ship, st);`;
+  fact: `o2 = guard::class(o, class: Ship, state: st);`;
 - dropping every fact leaves a correct program, only a slower one. The tests can do just that;
 - facts are for passes. An instruction whose *meaning* depends on a type names the type in an immediate.
 
@@ -109,14 +109,14 @@ The rows are handled in two places only.
 **A place whose types vary** is one instruction, for the VM's `DYN` and for any language's ([frontend.md](frontend.md)):
 
 ```rust
-r = spec::choose(site(12), st) match (a, b) {
+r = spec::choose(a, b, site: 12, state: st) {
     (int, int)     => int_add,
     (float, float) => float_add,
     _              => dyn_add,
 };
 ```
 
-`site(12)` names the place in the record of types. A case is an ordinary MIR function, whose operands have the types its tests proved. The
+`site: 12` names the place in the record of types. A case is an ordinary MIR function, whose operands have the types its tests proved. The
 last arm is always right, whatever comes. Passes lower it:
 
 | for | to |
@@ -134,9 +134,9 @@ objects, so a constant is read from a table.
 
 **A test that may fail is written in one of two ways:**
 
-- `if fits { goto 'fast } else { goto 'general }`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
+- `goto if fits { fast } else { general };`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
   at a place with several types.
-- `spec::guard(fits, st)`: no general path; leave. Only where the VM can go on. It is an instruction and not a branch, so
+- `spec::guard(fits, state: st)`: no general path; leave. Only where the VM can go on. It is an instruction and not a branch, so
   that a trace stays one line, whose guards a pass can move and join. AOT may use it only in a program
   that carries the VM; the property "no `spec`" holds for the others.
 
@@ -145,24 +145,25 @@ objects, so a constant is read from a table.
 ```rust
 // ahead of time
     small = int::both_small(a, b);
-    if small { goto 'fast } else { goto 'slow }
-'fast: {
+    goto if small { fast } else { slow };
+block fast {
     r, over = add_ovf(a, b);
-    if over { goto 'slow } else { goto 'next(r) }
+    goto if over { slow } else { next(r) };
 }
-'slow: {
-    q = call snk_int_add_big(a, b);
-    goto 'next(q)
+block slow {
+    big = call snk_int_add_big(a, b);
+    goto next(big);
 }
 
 // JIT
     small = int::both_small(a, b);
-    spec::guard(small, st);
+    spec::guard(small, state: st);
     r, over = add_ovf(a, b);
-    spec::guard(icmp::eq(over, 0), st);
+    fits = eq(over, 0);
+    spec::guard(fits, state: st);
 ```
 
-**Exceptions** are as in the experiment: tested. An operation that may raise gives a flag as its last result, and an `if`
+**Exceptions** are as in the experiment: tested. An operation that may raise gives a flag as its last result, and a `goto if`
 goes to the handler or out. A JIT whose handler is not compiled leaves with the exception pending, as today's does.
 
 ## 4. Method and trace
@@ -212,7 +213,7 @@ input, with `spec::choose` where types vary. A front end for another language gi
 Both drivers go from there, MIR to MIR, and know no bytecode:
 
 - The **method driver** takes the whole function, or a loop of it. A call it inlines is the callee's general form, copied in.
-- The **trace driver** takes a recording: which way each `if` and `match` went, which case each `spec::choose` took, which function each
+- The **trace driver** takes a recording: which way each `goto if` and `goto match` went, which case each `spec::choose` took, which function each
   call reached. It copies the instructions on that way, puts a guard where another was possible, and goes into the calls.
 
 | who records | how |
@@ -234,7 +235,7 @@ A `spec::state` says where the VM goes on, and with what. The baseline uses the 
 instructions it has code for, so one form serves both:
 
 ```rust
-st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
+st = spec::state { total(pc: 8) { r1: s, r2: x, r4: i } };
 ```
 
 - **It means "go on at this pc with these registers"**, never "in the middle of an instruction". Today's stencils do the same:
@@ -293,7 +294,7 @@ The baseline does so and takes 1.2 times C++'s time on `fib` ([jit.md](jit.md), 
 they must exist. A state may therefore say how to make one:
 
 ```rust
-st = spec::state(step @ pc(14) { r2: new Vec { x: a, y: b } });
+st = spec::state { step(pc: 14) { r2: new Vec { x: a, y: b } } };
 ```
 
 An object named twice is made once, and one may hold another. The form is there from the start, since the verifier, the interpreter and
@@ -427,32 +428,32 @@ The loop's bytecode today, and each result's source:
 The method's loop in the middle level (a sketch; nothing parses it yet):
 
 ```rust
-'head(s: int, i: int): {
+block head(s: int, i: int) {
     rt::poll();
-    n = py::list::len(xs);                      // xs: ref, known to be a list[int]
+    n = py::list::len(xs);                  // xs: ref, known to be a list[int]
     more = py::int::lt(i, n);
-    if more { goto 'body } else { goto 'done }
+    goto if more { body } else { done };
 }
-'body: {
+block body {
     x, raised = py::list::get_int(xs, i);
-    if raised { goto 'out } else { goto 'go }
+    goto if raised { out } else { next };
 }
-'go: {
+block next {
     s2 = py::int::add(s, x);
     i2 = py::int::add(i, 1);
-    goto 'head(s2, i2)
+    goto head(s2, i2);
 }
 ```
 
-A trace of it has a guard on `more` in place of the `if`, and is otherwise the same. In dynamic code whose `xs` and `s` are
+A trace of it has a guard on `more` in place of the `goto if`, and is otherwise the same. In dynamic code whose `xs` and `s` are
 `Any`s, only the translation of `DYN2` differs. It is a `spec::choose`, and with T4 a guard and the same `py::int::add`:
 
 ```rust
-st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
-si = any::to_int(s, st);                        // any -> int, or leave
-xi = any::to_int(x, st);
+st = spec::state { total(pc: 8) { r1: s, r2: x, r4: i } };
+si = any::to_int(s, state: st);             // any -> int, or leave
+xi = any::to_int(x, state: st);
 t = py::int::add(si, xi);
-s2 = any::of_int(t);                            // gone where the next turn unboxes it
+s2 = any::of_int(t);                        // gone where the next turn unboxes it
 ```
 
 With nothing seen at the place the last arm is left: `call dyn_add(s, x)`, of the runtime.
