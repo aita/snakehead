@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_declared_only.cppm dynamic_declared_only.py
-43 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+41 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
 file dynamic_declared_only.impl.cpp dynamic_declared_only.py
 26 7 def declared():
 30 8 y: range
@@ -19,20 +19,19 @@ f 54 63 19 in_a_block
 65 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
 f 66 74 25 <lambda>
 f 77 85 25 <lambda>
-88 0 
-96 4 y: range = range(2)
-105 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 110
-111 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 115
-116 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 120
-121 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-135 26 try:
-137 27 print("no error", f())
-l 136 140
-142 29 print(e)
-l 141 144
-148 30 print(on_one_path(3), y)
-f 89 151 1 <module>
-155 0 
+88 4 y: range = range(2)
+104 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 109
+110 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 114
+115 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 119
+120 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+129 26 try:
+131 27 print("no error", f())
+l 130 134
+136 29 print(e)
+l 135 138
+142 30 print(on_one_path(3), y)
+f 89 145 1 <module>
+149 4 y: range = range(2)

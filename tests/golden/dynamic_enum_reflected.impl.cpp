@@ -309,11 +309,15 @@ void snk_h_top()
                 py::print(tmp_20);  SNK_CHECK(34);
             } SNK_EXCEPT(TypeError, e) {
                 SNK_TRY {
-                    dynamic_enum_reflected::e = py::stored_global<Any>(py::box(e));
-                    dynamic_enum_reflected::snk_h_set_e = true;
-                    // L36: print(e)
-                    str tmp_21 = py::exception_str(e);  SNK_CHECK(36);
-                    py::print(tmp_21);  SNK_CHECK(36);
+                    SNK_TRY {
+                        dynamic_enum_reflected::e = py::stored_global<Any>(py::box(e));
+                        dynamic_enum_reflected::snk_h_set_e = true;
+                        // L36: print(e)
+                        str tmp_21 = py::exception_str(e);  SNK_CHECK(36);
+                        py::print(tmp_21);  SNK_CHECK(36);
+                    } SNK_FINALLY {
+                        dynamic_enum_reflected::e = py::stored_global<Any>(py::dyn::unbound());
+                    } SNK_END_TRY
                 } SNK_FINALLY {
                     dynamic_enum_reflected::snk_h_set_e = false;
                 } SNK_END_TRY

@@ -88,10 +88,9 @@ Any lambda_closure_1::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
+            (Any) f_item_1, (Any) held27);
 
-    dynamic_declared_only::f = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_f_25_0_item_1, (Any) held27);
     // L4: y: range = range(2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
@@ -122,14 +121,9 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
-        for (Any _dyn_f_25_0_item_1 : held) {  SNK_KEEP(_dyn_f_25_0_item_1); SNK_GC();
-            dynamic_declared_only::_dyn_f_25_0 = _dyn_f_25_0_item_1;  SNK_POLL(25);
+        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+            dynamic_declared_only::f = f_item_1;  SNK_POLL(25);
 
-
-            dynamic_declared_only::snk_h_set_Zudyn_f_25_0 = true;
-
-            Any _dyn_f_25_0_1 = dynamic_declared_only::_dyn_f_25_0;
-            dynamic_declared_only::f = py::stored_global<Any>(_dyn_f_25_0_1);
 
             dynamic_declared_only::snk_h_set_f = true;
             SNK_TRY {
@@ -170,13 +164,12 @@ void snk_h_init()
     }
 }
 
-// L0: """A hint without a value makes the name the function's own, also where the hint counts as
-//         none (range is no type here).""" y:
+// L4: y:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_declared_only::snk_h_init();  SNK_CHECK(0);
+    dynamic_declared_only::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

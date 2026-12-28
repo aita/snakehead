@@ -757,6 +757,7 @@ let unseen file (l : A.loc) =
 (* The names a scope may leave unbound where its functions read them, or an except clause unbinds although
    they are assigned elsewhere too: only an Any is held unbound, and the checker takes the clause's name
    for a variable of its own. In the set from the start. *)
+let first_values : (string -> bool) ref = ref (fun _ -> false)   (* (Dynamic.has_first_value) *)
 let start path =
   let rec nested (s : A.stmt) = match s.s with
     | A.FunctionDef f -> free f
@@ -805,7 +806,9 @@ let start path =
     let fns = List.filter (fun fn -> fn.path = path) (functions ()) in
     cause := Unbound;
     add (scope (fun n -> Global (path, n)) ~captured_too:false m.body
-         @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body) fns)
+         @ List.map (fun n -> Global (path, n)) (Syntax.Early_names.built_ins_first ~known:!first_values m.body)
+         @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body
+                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (fst (Syntax.Early_names.of_function fn.f)))) fns)
 
 (* An error that others may be the cause of: no call was seen, since the statement with it failed *)
 let caused m = List.exists (fun p -> String.starts_with ~prefix:p m) [ "the type of "; "is never called"; "local variable "; cascade ]

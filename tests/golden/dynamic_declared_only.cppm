@@ -24,10 +24,8 @@ using py::Any, py::Int;
 
 export namespace snk::dynamic_declared_only {
 
-inline Any f{};
 inline Any y{};
-inline Any _dyn_f_25_0{};
-inline bool snk_h_set_Zudyn_f_25_0{};
+inline Any f{};
 inline bool snk_h_set_f{};
 
 // L7: def declared():
@@ -56,9 +54,8 @@ struct lambda_closure_1 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, f);
     py::trace(tracer, y);
-    py::trace(tracer, _dyn_f_25_0);
+    py::trace(tracer, f);
 }
 
 // dynamic_declared_only.py's top, which the initialisation runs.
@@ -68,8 +65,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """A hint without a value makes the name the function's own, also where the hint counts as
-//         none (range is no type here).""" y:
+// L4: y:
 void snk_h_start();
 
 }  // namespace snk::dynamic_declared_only

@@ -2275,6 +2275,9 @@ and undefined_name loc n =
   if not (List.mem n !Dynamic.late) then Dynamic.late := n :: !Dynamic.late;
   dyn "builtin:defined" TAny loc [ dyn "builtin:unbound" TAny loc []; mk (Str n) TStr loc ]
 
+and clause_ended : 'a. A.loc -> string -> 'a = fun loc n ->
+  error loc "%s is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause" n
+
 and check_name fs loc n =
   match lookup_local fs n with
   | Some v when Hashtbl.length Anys.lost_vars > 0 && Hashtbl.mem Anys.lost_vars v.vid -> error loc "%s" Anys.cascade
@@ -2304,7 +2307,8 @@ and check_name fs loc n =
       error loc "module variable %s is read here before the top's own assignment of it; a function that assigns it through `global` may have run first, which this check does not follow: not supported (a compile-time difference; assign %s at the top before this line)" n n
     else if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n then
       error loc "module variable %s is used before it is assigned: CPython raises NameError here" n
-    else if Hashtbl.mem fs.local_names n then error loc "local variable %s is used before it is assigned" n
+    else if Hashtbl.mem fs.local_names n && not (List.mem n fs.unbound) then error loc "local variable %s is used before it is assigned" n
+    else if Hashtbl.mem fs.local_names n && fs.function_scope then clause_ended loc n
     else if class_name fs n then type_of_object loc (class_receiver fs loc)
     else if n = Hidden.class_object && fctx.binding = Class None then class_receiver fs loc
     else if n = "self" && fs.self_cls <> None && fctx.binding = Instance then begin
@@ -2319,7 +2323,7 @@ and check_name fs loc n =
       mk Self (TClass (self_type_of (Option.get fs.self_cls))) loc
     end
     else begin
-      match Hashtbl.find_opt fs.menv.globals n with
+      match if hidden_global fs n then None else Hashtbl.find_opt fs.menv.globals n with
       | Some (GConst { kty = TStr; kvalue = { e = Str _; _ } as v; _ }) -> { v with loc }   (* a str constant: its literal *)
       | Some (GConst k) -> mk (Const k) k.kty loc
       | Some (GVar v) when !Decl.in_def_time && v.vglobal = Some !cur_mod && Hashtbl.mem (W.module_var_names ()) n ->
@@ -2375,6 +2379,8 @@ and check_name fs loc n =
       | Some (GEnum en) -> mk (TypeRef (TEnum en)) (TType (TEnum en)) loc   (* its type object (step 2) *)
       | None -> (
         match n with
+        | _ when hidden_global fs n && not (Hashtbl.mem fs.local_names n) ->
+          if forward_ref fs loc n then check_name fs loc n else error loc "local variable %s is used before it is assigned" n
         | n when n = Dynamic.omitted -> dyn "builtin:omitted" TAny loc []
         | "NotImplemented" when dynamic_now () ->
           (* the operators' dispatch goes on to the other operand's method *)
@@ -2414,7 +2420,7 @@ and check_name fs loc n =
         | _ when List.mem n fs.unbound ->
           (* SPEC.md 4.2: the `as` name is unbound at the end of its clause, as in CPython, where a
              use after it is a NameError (UnboundLocalError in a function) when it runs *)
-          error loc "%s is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause" n
+          clause_ended loc n
         | _ when forward_ref fs loc n -> check_name fs loc n
         | _ when late_name () -> undefined_name loc n
         | _ -> cycle_not_ready loc n; error loc "unknown name %s" n)
@@ -14092,7 +14098,7 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
            its first assignment (Dynamic.local_declaration): a later read raises UnboundLocalError
            (typed code's is an error when compiling, Defassign's) *)
         let body = match unbind with
-          | Some v when dynamic_now () && v.vty = TAny && not at_top ->
+          | Some v when dynamic_now () && v.vty = TAny ->
             let unbound = check_expr fs ~expected:TAny (a_name Dynamic.unbound_name h.hloc) in
             [ mk_stmt (Try (body, [], [], [ mk_stmt (Assign (v, unbound)) h.hloc ])) h.hloc ]
           | _ -> body in
@@ -16376,6 +16382,8 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
 
 and make_scope ?(function_scope = false) menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body : A.stmt list) =
   let local_names = W.assigned_names body in
+  (* (an except clause's `as` name is the whole function's too, unbound outside the clause) *)
+  if function_scope then Hashtbl.iter (fun n () -> Hashtbl.replace local_names n ()) (W.handler_names body);
   let vars = Hashtbl.create 16 in
   List.iter (fun p -> Hashtbl.replace local_names p.pname (); Hashtbl.replace vars p.pname p.pvar) params;
   (* `global x`: x is the module's variable, read and assigned where it is *)
@@ -16400,7 +16408,7 @@ and make_scope ?(function_scope = false) menv ~self_cls ~ret ~in_init ~gen_elt (
   let cells = Hashtbl.create 4 in
   if function_scope then
     List.iter (fun n -> if Hashtbl.mem local_names n then Hashtbl.replace cells n ()) (W.nested_nonlocals body);
-  let fs = { menv; self_cls; ret; in_init; gen_elt; local_names; cells; vars; scoped = []; unbound = []; narrowed = []; seen = None; loops = 0;
+  let fs = { menv; self_cls; ret; in_init; gen_elt; local_names; function_scope; cells; vars; scoped = []; unbound = []; narrowed = []; seen = None; loops = 0;
     in_finally = None; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
     comp_state = None; uses_self = false; nonlocals = []; bound_methods = []; local_funcs = [] } in
