@@ -529,14 +529,16 @@ void Reader::trace_fields(py::Tracer&) const {}
 
 const py::GcType Reader::gc_type{sizeof(Reader), nullptr, nullptr, false, 0, &Reader::descriptor};
 const py::Descriptor Reader::descriptor{"Reader", nullptr, &Reader::gc_type, "__main__",
-        py::type_id("__main__", "Reader"), py::Kind::Class, 0, py::object_offset_of<Reader>};
+        py::type_id("__main__", "Reader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Reader>};
 
 void Putting::trace_fields(py::Tracer&) const {}
 
 const py::GcType Putting::gc_type{sizeof(Putting), nullptr, nullptr, false, 0,
         &Putting::descriptor};
 const py::Descriptor Putting::descriptor{"Putting", nullptr, &Putting::gc_type, "__main__",
-        py::type_id("__main__", "Putting"), py::Kind::Class, 0, py::object_offset_of<Putting>};
+        py::type_id("__main__", "Putting"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Putting>};
 
 void steps::trace_fields(py::Tracer& t) const
 {

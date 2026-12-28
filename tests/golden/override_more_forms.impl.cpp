@@ -304,7 +304,8 @@ void Node::trace_fields(py::Tracer&) const {}
 
 const py::GcType Node::gc_type{sizeof(Node), nullptr, nullptr, false, 0, &Node::descriptor};
 const py::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-        py::type_id("__main__", "Node"), py::Kind::Class, 0, py::object_offset_of<Node>};
+        py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Node>};
 
 void Total::trace_fields(py::Tracer& t) const
 {
@@ -314,8 +315,8 @@ void Total::trace_fields(py::Tracer& t) const
 const py::GcType Total::gc_type{sizeof(Total), nullptr, Node::gc_type.finalize, false, 0,
         &Total::descriptor};
 const py::Descriptor Total::descriptor{"Total", &Node::descriptor, &Total::gc_type, "__main__",
-        py::type_id("__main__", "Total"), py::Kind::Class, 0, py::object_offset_of<Total>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Total"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Total>, 1, py::ancestors<Node>};
 
 void Twice::trace_fields(py::Tracer& t) const
 {
@@ -325,8 +326,8 @@ void Twice::trace_fields(py::Tracer& t) const
 const py::GcType Twice::gc_type{sizeof(Twice), nullptr, Total::gc_type.finalize, false, 0,
         &Twice::descriptor};
 const py::Descriptor Twice::descriptor{"Twice", &Total::descriptor, &Twice::gc_type, "__main__",
-        py::type_id("__main__", "Twice"), py::Kind::Class, 0, py::object_offset_of<Twice>, 2,
-        py::ancestors<Node, Total>};
+        py::type_id("__main__", "Twice"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Twice>, 2, py::ancestors<Node, Total>};
 
 void Loud::trace_fields(py::Tracer& t) const
 {
@@ -336,7 +337,7 @@ void Loud::trace_fields(py::Tracer& t) const
 const py::GcType Loud::gc_type{sizeof(Loud), nullptr, Node::gc_type.finalize, false, 0,
         &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &Node::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 1, py::ancestors<Node>};
 
 }  // namespace snk::override_more_forms

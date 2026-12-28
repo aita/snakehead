@@ -65,33 +65,33 @@ struct nullcontext : Object {
     T enter_result{};
 
     // L254: def __init__(self, enter_result: T) -> None:
-    void init_(T enter_result);
+    SNK_SMALL void init_(T enter_result);
 
     // L257: def __enter__(self) -> T:
-    T enter_();
+    SNK_SMALL T enter_();
 
     // L260: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
     //         traceback: TracebackType | None) -> None:
-    bool exit_(BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L254: def __init__(self, enter_result: T) -> None:
-template <class T> void nullcontext<T>::init_(T enter_result)
+template <class T> SNK_SMALL void nullcontext<T>::init_(T enter_result)
 {
     this->enter_result = py::stored<T>(this, enter_result);
 }
 
 // L257: def __enter__(self) -> T:
-template <class T> T nullcontext<T>::enter_()
+template <class T> SNK_SMALL T nullcontext<T>::enter_()
 {
     return this->enter_result;
 }
 
 // L260: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
 //         TracebackType | None) -> None:
-template <class T> bool nullcontext<T>::exit_(BaseException*)
+template <class T> SNK_SMALL bool nullcontext<T>::exit_(BaseException*)
 {
     return false;
 }
@@ -105,6 +105,6 @@ template <class T> const py::GcType nullcontext<T>::gc_type{sizeof(nullcontext<T
         &py::trace_object<nullcontext<T>>, nullptr, false, 0, &nullcontext<T>::descriptor};
 template <class T> const py::Descriptor nullcontext<T>::descriptor{"contextlib.nullcontext",
         nullptr, &nullcontext<T>::gc_type, "contextlib", py::type_id("contextlib", "nullcontext"),
-        py::Kind::Class, 0, py::object_offset_of<nullcontext<T>>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<nullcontext<T>>};
 
 }  // namespace snk::contextlib

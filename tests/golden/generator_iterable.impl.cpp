@@ -584,8 +584,8 @@ void Odd::trace_fields(py::Tracer& t) const
 const py::GcType Odd::gc_type{sizeof(Odd), &py::trace_object<Odd>, Tree::gc_type.finalize, false, 0,
         &Odd::descriptor};
 const py::Descriptor Odd::descriptor{"Odd", &Tree::descriptor, &Odd::gc_type, "__main__",
-        py::type_id("__main__", "Odd"), py::Kind::Class, 0, py::object_offset_of<Odd>, 1,
-        py::ancestors<Tree>};
+        py::type_id("__main__", "Odd"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Odd>, 1, py::ancestors<Tree>};
 
 void lines::trace_fields(py::Tracer& t) const
 {

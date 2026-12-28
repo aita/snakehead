@@ -74,13 +74,13 @@ struct Box : Object {
     T item{};
 
     // L26: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     this->item = py::stored<T>(this, item);
 }
@@ -93,7 +93,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L30: class Holder(Generic[K_co]):
@@ -110,8 +110,8 @@ template <class K_co> void Holder<K_co>::trace_fields(py::Tracer&) const {}
 template <class K_co> const py::GcType Holder<K_co>::gc_type{sizeof(Holder<K_co>),
         &py::trace_object<Holder<K_co>>, nullptr, false, 0, &Holder<K_co>::descriptor};
 template <class K_co> const py::Descriptor Holder<K_co>::descriptor{"Holder", nullptr,
-        &Holder<K_co>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
-        py::object_offset_of<Holder<K_co>>};
+        &Holder<K_co>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Holder<K_co>>};
 
 inline list<str> NAMES = list<str>::of_object(nullptr);
 inline Tour* tour{};
@@ -120,7 +120,7 @@ inline Tour* tour{};
 void stop(Int code);
 
 // L41: def twice(x: Text) -> Text:
-template <class Text> Text twice(Text x)
+template <class Text> SNK_SMALL Text twice(Text x)
 {
     SNK_DEF("twice", 41, Text);  SNK_ROOTS(x);
 

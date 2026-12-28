@@ -213,7 +213,10 @@ void Band::trace_fields(py::Tracer& t) const
     py::trace(t, this->members);
 }
 
-SNK_CLASS_TABLES(Band, "Band", "__main__");
+const py::GcType Band::gc_type{sizeof(Band), &py::trace_object<Band>, nullptr, false, 0,
+        &Band::descriptor};
+const py::Descriptor Band::descriptor{"Band", nullptr, &Band::gc_type, "__main__",
+        py::type_id("__main__", "Band"), py::Kind::Class, 0, py::object_offset_of<Band>};
 
 void Tour::trace_fields(py::Tracer& t) const
 {
@@ -222,6 +225,9 @@ void Tour::trace_fields(py::Tracer& t) const
     py::trace(t, this->shows);
 }
 
-SNK_CLASS_TABLES(Tour, "Tour", "__main__");
+const py::GcType Tour::gc_type{sizeof(Tour), &py::trace_object<Tour>, nullptr, false, 0,
+        &Tour::descriptor};
+const py::Descriptor Tour::descriptor{"Tour", nullptr, &Tour::gc_type, "__main__",
+        py::type_id("__main__", "Tour"), py::Kind::Class, 0, py::object_offset_of<Tour>};
 
 }  // namespace snk::typing_checker_rules

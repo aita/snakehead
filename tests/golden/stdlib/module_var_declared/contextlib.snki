@@ -6,4 +6,4 @@ class nullcontext: heap
   def __init__(enter_result: T) -> None: noalloc; escapes enter_result
   def __enter__() -> T: noalloc
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: noalloc
-cpp-interface 0d7414535acdfc0c83ec8be54df5e9ba
+cpp-interface 393eaef4b4f31e098168062e12ffdc95

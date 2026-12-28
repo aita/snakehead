@@ -1,9 +1,11 @@
 A.label: noraise; noalloc
-B.label: noraise; may allocate: line 13 allocates a str
-C.label: noraise; may allocate: line 18 allocates a str
-D.label: noraise; may allocate: line 23 allocates a str
-show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
-of_a: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
-of_b: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
-$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 38 allocates a B object (it escapes: stored in a literal at line 38)
-$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 38 calls $init, which allocates a B object (it escapes: stored in a literal at line 38) (line 38)
+B.label: noraise; may allocate: line 12 calls B.$dflt_own_5_label_B, which calls B.$own_5_label_B, which allocates a str (line 13)
+B.$own_5_label_B: noraise; may allocate: line 13 allocates a str
+B.$dflt_own_5_label_B: noraise; may allocate: line 12 calls B.$own_5_label_B, which allocates a str (line 13)
+C.$own_5_label_B: noraise; may allocate: line 18 allocates a str
+C.$dflt_own_5_label_B: noraise; may allocate: line 17 calls C.$own_5_label_B, which allocates a str (line 18)
+show: noraise; may allocate: line 27 calls B.$dflt_own_5_label_B, which calls B.$own_5_label_B, which allocates a str (line 13)
+of_a: noraise; may allocate: line 31 calls B.label, which calls B.$dflt_own_5_label_B, which calls B.$own_5_label_B, which allocates a str (line 13)
+of_b: noraise; may allocate: line 35 calls B.$dflt_own_5_label_B, which calls B.$own_5_label_B, which allocates a str (line 13)
+$init: may raise NameError; may allocate: line 38 allocates a B object (it escapes: stored in a literal at line 38)
+$start: may raise NameError; may allocate: line 38 calls $init, which allocates a B object (it escapes: stored in a literal at line 38) (line 38)

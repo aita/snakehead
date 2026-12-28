@@ -1,40 +1,31 @@
 snakehead-sourcemap 1
 file dynamic_override_defaults.cppm dynamic_override_defaults.py
 28 6 class A:
-40 11 class B(A):
-51 16 class C(B):
-62 21 class D(C):
+39 11 class B(A):
+56 16 class C(B):
+70 21 class D(C):
 file dynamic_override_defaults.impl.cpp dynamic_override_defaults.py
-26 7 def label(self):
-28 8 return "A"
-32 12 def label(self, end="."):
-34 13 return "B" + end
-38 17 def label(self, end="!"):
-40 18 return "C" + end
-44 22 def label(self, end="?", *more):
-49 23 return "D" + end
-f 45 50 22 label
-53 26 def show(s):
-59 27 print(s.label())
-f 54 62 26 show
-65 30 def of_a(s: A):
-71 31 print(s.label())
-f 66 74 30 of_a
-77 34 def of_b(s: B):
-85 35 print(s.label(), s.label("-"), s.label(end="+"))
-f 78 93 34 of_b
-96 38 for o in (B(), C(), D()):
-113 39 show(o)
-116 40 of_a(o)
-119 41 of_b(o)
-124 42 print([x.label() for x in [A(), B(), C(), D()]])
-f 97 134 1 <module>
-138 38 for o in (B(), C(), D()):
-g 208
-209 38 for o in (B(), C(), D()):
-g 221
-222 38 for o in (B(), C(), D()):
-g 235
-236 38 for o in (B(), C(), D()):
-g 249
-250 38 for o in (B(), C(), D()):
+27 7 def label(self):
+29 8 return "A"
+33 12 def label(self, end="."):
+47 13 return "B" + end
+51 12 def label(self, end="."):
+63 17 def label(self, end="!"):
+65 18 return "C" + end
+69 17 def label(self, end="!"):
+81 26 def show(s):
+86 27 print(s.label())
+f 82 89 26 show
+92 30 def of_a(s: A):
+97 31 print(s.label())
+f 93 99 30 of_a
+102 34 def of_b(s: B):
+107 35 print(s.label(), s.label("-"), s.label(end="+"))
+f 103 113 34 of_b
+116 38 for o in (B(), C(), D()):
+131 39 show(o)
+134 40 of_a(o)
+137 41 of_b(o)
+142 42 print([x.label() for x in [A(), B(), C(), D()]])
+f 117 152 1 <module>
+156 38 for o in (B(), C(), D()):
