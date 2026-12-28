@@ -6894,7 +6894,7 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
      from; nothing says which, so it narrows nothing (mypy: Box[Any]) *)
   let subclass c d = if d.tparams = [] then subclass c d else List.exists (fun a -> generic_of a == d) (c :: strict_ancestors c) in
   if d.value then error t.A.loc "isinstance() with the value dataclass %s: an object of %s is never one" d.cname c.cname;
-  if (not (Hir.subclass c d || Hir.subclass d c)) && derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) then
+  if (not (Hir.subclass c d || Hir.subclass d c || subclass c d)) && derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) then
     error t.A.loc "isinstance() of a %s with %s, a class deriving from an instance of %s, is not supported yet where its type arguments are type parameters"
       (ty_name x.ty) d.cname (generic_of c).cname;
   if is_protocol c then mk (InstanceOf (x, d)) TBool loc   (* the object it was made from (Cnames.object_of) *)
@@ -12771,14 +12771,17 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
     | Some (GClass d) ->
       let tests, c =
         match ty with
-        | TClass c when derives c d -> ([], c)
-        | TOptional (TClass c) when derives c d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
+        | TClass c when (derives c d || generic_of c == d) -> ([], c)
+        | TOptional (TClass c) when (derives c d || generic_of c == d) -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
         (* (a Protocol's value: the object's class asked) *)
         | (TClass c | TOptional (TClass c)) when subclass d c || subclass d (generic_of c) || (is_protocol c && not d.value) -> ([ MTest (isinstance path ce l) ], d)
         | (TClass c | TOptional (TClass c)) when d.tparams <> [] && derives d c && ps = [] && kws = [] -> ([ MTest (isinstance path ce l) ], d)
         | (TClass c | TOptional (TClass c)) when derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) ->
           error l "%s() on a %s, whose type arguments are type parameters, is not supported yet" n (ty_name ty)
         | TUnion ts when List.exists (function TClass m -> m == d | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
+        (* a generic member class: the member, with what its parameters are *)
+        | TUnion ts when (match List.filter (function TClass m -> generic_of m == d | _ -> false) ts with [ _ ] -> true | _ -> false) ->
+          ([ MTest (isinstance path ce l) ], List.find_map (function TClass m when generic_of m == d -> Some m | _ -> None) ts |> Option.get)
         (* a subclass of a member class: isinstance narrows the subject to it *)
         | TUnion ts when List.exists (function TClass m -> not m.value && subclass d (generic_of m) | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
         | TAny -> ([ MTest (isinstance path ce l) ], d)   (* the box's descriptor, by the subtype test *)
