@@ -150,7 +150,7 @@ void KeptDict::init_(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             SNK_KEEP(held107_2); SNK_DROP(tmp_5); SNK_CHECK_GC(107);
     ::snk::_dyn_bases::DictObject::init_(tuple_of<Any>::of(py::spread(held107)), held107_2);
             SNK_DROP(held107, held107_2); SNK_CHECK_GC(107);
-    py::set_field(this, &KeptDict::z, &KeptDict::fields_set_, 0) = 1;
+    py::set_field(this, &KeptDict::z, &KeptDict::fields_set_, 0) = py::stored<str>(this, "z");
 }
 
 // L105: class KeptDict(dict):
@@ -161,7 +161,7 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* KeptDict::snk_h_new_1_DictObject_0()
     // L105: class KeptDict(dict):
     //           def __init__(self, *a, **k):
     //               super().__init__(*a, **k)
-    //               self.z = 1
+    //               self.z = "z"
 
     KeptDict* keptdict_1 = py::init_rooted(py::make<KeptDict>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(keptdict_1); SNK_CHECK_GC(105);
@@ -1392,8 +1392,10 @@ static const py::dyn::ClassTable snk_dyn_Kept_{&Kept::descriptor, snk_dyn_Kept_f
 static const bool snk_dyn_Kept_registered_ = py::dyn::register_class(&snk_dyn_Kept_);
 // the names of class KeptDict for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_KeptDict_fields_[] = {
-    {"z", [](Object* o) -> Any { return py::box(Int(static_cast<KeptDict*>(o)->z)); }, nullptr,
-        true, nullptr,
+    {"z", [](Object* o) -> Any { return py::box(static_cast<KeptDict*>(o)->z); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<KeptDict*>(o), &KeptDict::z, &KeptDict::fields_set_, 0) =
+        py::stored<str>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<KeptDict*>(o),
         &KeptDict::fields_set_, 0); }},
 };

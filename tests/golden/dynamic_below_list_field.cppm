@@ -112,7 +112,7 @@ struct Kept : ::snk::_dyn_bases::ListObject {
 struct KeptDict : ::snk::_dyn_bases::DictObject {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::int64_t z{};
+    str z{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L106: def __init__(self, *a, **k):

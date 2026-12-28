@@ -412,7 +412,7 @@ f 72 78 86 __missing__
 f 97 111 99 __init__
 114 106 def __init__(self, *a, **k):
 126 107 super().__init__(*a, **k)
-153 108 self.z = 1
+153 108 self.z = "z"
 f 115 154 106 __init__
 157 105 class KeptDict(dict):
 172 11 def __init__(self, name, items=()):
@@ -549,5 +549,5 @@ g 1358
 1359 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
 g 1381
 1382 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1404
-1405 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1406
+1407 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""

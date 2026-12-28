@@ -105,7 +105,7 @@ class Kept(list):
 class KeptDict(dict):
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
-        self.z = 1
+        self.z = "z"
 
 
 # __init__ called again keeps what the object holds, but where it calls the base's
