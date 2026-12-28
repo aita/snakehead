@@ -8,7 +8,7 @@ def shown(s: str) -> None:
     for ascii in (True, False):
         text = json.dumps(s, ensure_ascii=ascii)
         whole = json.dumps({s: [s, 1, -2.5, None, True, s]}, ensure_ascii=ascii, indent=1 if ascii else None)
-        assert json.loads(whole) == {s: [s, 1, -2.5, None, True, s]}
+        assert json.dumps(json.loads(whole), ensure_ascii=ascii, indent=1 if ascii else None) == whole
         print(ascii, text.encode("utf-8", "surrogatepass"), len(whole))
 
 

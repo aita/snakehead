@@ -3018,7 +3018,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         return true;
     }
     if (is_bytes(a)) {
-        *out = hash_bytes(bytes::of_object(static_cast<BytesObject*>(a.object()))).value();
+        *out = detail::hash_seen_word(detail::hash_binary(bytes::of_object(static_cast<BytesObject*>(a.object()))));
         return true;
     }
     if (is_bytearray(a)) {
@@ -3387,6 +3387,72 @@ SNK_AT_ONCE AnyTable* own_table(const Any& a)
 struct Place {
     std::int64_t at, hash;
 };
+// Keys whose hash and == run no code of the program's and that are neither a str nor a small int: bytes, and a tuple of strs,
+// small ints, bytes and such tuples (`deep` levels). false: another key.
+bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
+{
+    if (a.type() == &StrObject::descriptor) {
+        h = detail::hash_seen_word(detail::hash_text(str_of(a)));
+        return true;
+    }
+    if (a.type() == &BytesObject::descriptor) {
+        h = detail::hash_seen_word(detail::hash_binary(bytes::of_object(static_cast<BytesObject*>(a.object()))));
+        return true;
+    }
+    if (is_index(a)) {
+        h = hash_int(a.int_value()).value();
+        return true;
+    }
+    if (a.type() != &tuple_type || deep == 0)
+        return false;
+    const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+    std::uint64_t acc = snk_hash_tuple_start;
+    for (std::size_t i = 0; i < items.size(); i++) {
+        std::int64_t lane;
+        if (!plain_hash(items[i], lane, deep - 1))
+            return false;
+        acc = snk_hash_tuple_add(acc, lane);
+    }
+    h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
+    return true;
+}
+// a == b of such values: 1, 0, or -1 where one of them is another value
+int plain_same(const Any& a, const Any& b, int deep = 3)
+{
+    const auto of = [](const Any& x) {
+        return x.type() == &StrObject::descriptor ? 1 : x.type() == &BytesObject::descriptor ? 2 : is_index(x) ? 3 : x.type() == &tuple_type ? 4 : 0;
+    };
+    const int kind = of(a), other = of(b);
+    if (kind == 0 || other == 0)
+        return -1;
+    if (kind != other)
+        return 0;
+    if (a.same_bits(b) && kind != 4)
+        return 1;
+    if (kind == 1)
+        return str_of(a).view() == str_of(b).view() ? 1 : 0;
+    if (kind == 2)
+        return byte_view(a) == byte_view(b) ? 1 : 0;
+    if (kind == 3)
+        return 0;
+    const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+    const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
+    if (x.size() != y.size())
+        return 0;
+    if (deep == 0)
+        return -1;
+    for (std::size_t i = 0; i < x.size(); i++)
+        if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
+            return same;
+    return 1;
+}
+[[gnu::noinline]] Place place_of_plain(const AnyTable& t, const Any& key)
+{
+    std::int64_t h;
+    if ((key.type() != &BytesObject::descriptor && key.type() != &tuple_type) || !plain_hash(key, h))
+        return {AnyTable::ask, 0};
+    return {t.find_at_once(h, [&](const AnyKey& held) { return plain_same(held.a, key); }), h};
+}
 SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
 {
     if (key.type() == &StrObject::descriptor) {
@@ -3428,7 +3494,7 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
             return held.a.type() == &StrObject::descriptor || held.a.type() == &int_type ? 0 : -1;
         }), h};
     }
-    return {AnyTable::ask, 0};
+    return place_of_plain(t, key);
 }
 // d[key] = v at its place there; v may be an object made since the dict was
 void put_at(AnyTable& t, const Place& p, const Any& key, const Any& v)
@@ -9772,6 +9838,9 @@ bool compares(Op op, Any a, Any b)
 }
 bool compares_rest(Op op, Any a, Any b)
 {
+    if ((op == Op::Eq || op == Op::Ne) && a.type() == &tuple_type && b.type() == &tuple_type)
+        if (const int same = plain_same(a, b); same >= 0)
+            return (same != 0) == (op == Op::Eq);
     if ((op == Op::Eq || op == Op::Ne) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return (a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view()) == (op == Op::Eq);
     if ((op == Op::Lt || op == Op::Le || op == Op::Gt || op == Op::Ge) && a.object() != nullptr && b.object() != nullptr && is_set(a) && is_set(b)) {
