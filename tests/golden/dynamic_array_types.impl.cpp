@@ -45,19 +45,21 @@ void Row::fill(Int n)
 {
     SNK_DEF("fill", 19, void);
 
+    static constinit const py::dyn::Site site_KIND_1{"KIND"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
-            SNK_ROOTS(this, n, (list<Int>) comp, (py::array<Int>) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(this, n, (list<Int>) comp, (py::array<Int>) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4);
     // L20: self.marks = array("i", range(n))
     list<Int> comp = py::dyn::range_list(0, n, 1);  SNK_KEEP(comp); SNK_CHECK_GC(20);
     py::array<Int> tmp_1 = py::array_of_list<Int, 'i'>(comp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     py::set_field(this, &Row::marks, &Row::fields_set_, 0) =
             py::stored<py::array<Int>>(this, tmp_1);
     // L21: self.kind = array(self.KIND, [1])
-    Any tmp_2 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "array",
-            {dynamic_array_types::snk_u_Zudyncls_RowZd_KIND, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(n, comp, tmp_1, tmp_2); SNK_CHECK_GC(21);
-    py::dyn::setattr(site_kind_1, py::box(this), tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(21);
+    Any tmp_2 = py::dyn::getattr(site_KIND_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+    Any tmp_3 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "array", {tmp_2, tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(n, comp, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(21);
+    py::dyn::setattr(site_kind_1, py::box(this), tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(21);
 }
 
 // L23: def total(self):

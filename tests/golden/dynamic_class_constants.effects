@@ -1,7 +1,7 @@
 Draw.__init__: may raise OverflowError; noalloc
 Draw.start: may raise OverflowError; noalloc
 Draw.step: may raise AttributeError, OverflowError, TypeError; noalloc
-Draw.text: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 makes an int that has no range (`self.big` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Draw.text: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
 Below.twice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 runs a dynamic operation, which may do anything
 Own.get: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 runs a dynamic operation, which may do anything
 Counted.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 runs a dynamic operation, which may do anything

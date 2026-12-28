@@ -1,0 +1,43 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 69 def len_(obj, /):
+32 70 return len(obj)
+file dynamic_class_functions_read.cppm dynamic_class_functions_read.py
+27 5 class Desc:
+36 7 class Plain:
+49 9 class A:
+60 22 class B(A): pass
+81 11 n = lambda self: "lam"
+file dynamic_class_functions_read.impl.cpp dynamic_class_functions_read.py
+26 8 def __init__(self): self.v = 3
+32 19 def go(self):
+48 20 v = self.p; w = self.n
+52 21 return v(), w(), self.k + 1, self.f * 2, self.s + "!", self.xs, self.c().v, self.o.v, self.b([1])
+f 33 77 19 go
+80 4 def function(self, x=1): return "function", type(self).__name__, x
+f 81 90 4 function
+92 11 n = lambda self: "lam"
+f 93 97 11 <lambda>
+100 0 
+119 10 p = function
+g 125
+126 10 p = function
+132 11 n = lambda self: "lam"
+g 136
+137 11 n = lambda self: "lam"
+140 12 k = 5
+142 13 f = 2.5
+144 14 s = "text"
+146 15 xs = [1, 2]
+148 16 c = Plain
+150 17 o = Plain()
+153 18 b = len
+g 159
+160 18 b = len
+164 23 print(A().go(), B().go())
+168 24 print(A().p(4), callable(A().p))
+f 101 176 1 <module>
+180 0 
+g 256
+g 269
