@@ -149,7 +149,7 @@ struct Context {
     // at each host entry (detail::enter_stack()); 0: not known, only the depth is tested.
     // The thread's own, but that sys.setrecursionlimit() on another thread writes the highest
     // address here: every count then looks at the limit (detail::count_slow()).
-    std::atomic<std::uintptr_t> stack_low;
+    snakehead::gc::detail::ThreadAtomic<std::uintptr_t> stack_low;
     Fatal stopped;         // a fatal error stopped script code (until restart())
     std::uint64_t allocations;   // objects allocated so far (host_call compares it)
     // Host functions under way, called from script code (host_call): a raise inside one, with no host
@@ -244,7 +244,7 @@ inline constinit thread_local Context context = {
     .fault_object = nullptr,
     .depth_left = static_cast<std::int32_t>(default_depth_limit),
     .limit = default_depth_limit,
-    .stack_low = 0,
+    .stack_low = {0},
     .stopped = Fatal::none,
     .allocations = 0,
     .host_calls = 0,
