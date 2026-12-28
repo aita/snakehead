@@ -108,13 +108,16 @@ struct DictBase : Object {
     // L79: def clear(self):
     SNK_SMALL void clear();
 
-    // L82: def update(self, other=None, /, **kwds):
-    void update(Any other, dict<str, Any> _dyn_kwds);
+    // L82: def update(self, /, *args, **kwds):
+    SNK_SMALL void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L85: def _snk_merge(self, d, what, args, kwds):
+    void _snk_merge(Any d, Any what, Any args, Any kwds);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L102: class defaultdict(DictBase):
+// L108: class defaultdict(DictBase):
 // defaultdict(default_factory=None, /, [...]) --> dict with default factory
 //
 // The default factory is called without arguments to produce
@@ -128,32 +131,32 @@ struct defaultdict : DictBase {
     Any default_factory{};
     Any _snk_in_repr{};
 
-    // L112: def __init__(self, default_factory=None, iterable=None, /, **kwds):
+    // L118: def __init__(self, default_factory=None, iterable=None, /, **kwds):
     void init_(Any default_factory, Any iterable, dict<str, Any> _dyn_kwds);
 
-    // L123: def __getitem__(self, key):
+    // L129: def __getitem__(self, key):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key) override;
 
-    // L126: def __missing__(self, key):
+    // L132: def __missing__(self, key):
     Any snk_u_ZuZumissing_Zu(Any key) override;
 
-    // L132: def __repr__(self):
+    // L138: def __repr__(self):
     str repr_();
 
-    // L141: def copy(self):
+    // L147: def copy(self):
     // D.copy() -> a shallow copy of D.
     SNK_SMALL Any copy();
 
-    // L145: def __copy__(self):
+    // L151: def __copy__(self):
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
-    // L148: def __or__(self, other):
+    // L154: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L155: def __ror__(self, other):
+    // L161: def __ror__(self, other):
     Any snk_u_ZuZuror_Zu(Any other);
 
-    // L162: def __ior__(self, other):
+    // L168: def __ior__(self, other):
     Any snk_u_ZuZuior_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
@@ -165,11 +168,11 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L89: def _fill(d, other):
+// L95: def _fill(d, other):
 // dict.update()'s part for its positional argument: a mapping, or (key, value) pairs
 SNK_SMALL void _fill(Any d, Any other);
 
-// L97: def _new(cls, *args):
+// L103: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 
 }  // namespace snk::_dyn_collections

@@ -46,38 +46,44 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 331 77 return self._snk_d.popitem()
 340 79 def clear(self):
 346 80 self._snk_d.clear()
-354 82 def update(self, other=None, /, **kwds):
-361 83 if other is not None:
-364 84 _fill(self._snk_d, other)
-372 85 for key in kwds:
-376 86 self._snk_d[key] = kwds[key]
-390 89 def _fill(d, other):
-398 91 if isinstance(other, DictBase):
-400 92 d.update(other._snk_held())
-406 94 d.update(other)
-415 0 
-420 791 def update(self, other=(), /, **kwds):
-426 0 
-g 483
-g 486
-g 489
-g 492
-g 495
-g 498
-g 501
-g 504
-g 507
-g 510
+354 82 def update(self, /, *args, **kwds):
+362 83 self._snk_merge(self._snk_d, "update", args, kwds)
+368 85 def _snk_merge(self, d, what, args, kwds):
+372 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+379 87 if len(args) > 1:
+382 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+393 89 for other in args:
+396 90 _fill(d, other)
+402 91 for key in kwds:
+406 92 d[key] = kwds[key]
+418 95 def _fill(d, other):
+426 97 if isinstance(other, DictBase):
+428 98 d.update(other._snk_held())
+434 100 d.update(other)
+443 0 
+448 797 def update(self, other=(), /, **kwds):
+454 0 
 g 513
 g 516
 g 519
 g 522
 g 525
-g 530
-g 535
-g 539
-g 542
-g 545
+g 528
+g 531
+g 534
+g 537
+g 540
+g 543
+g 546
+g 549
+g 552
+g 555
+g 560
+g 565
+g 569
+g 572
+g 575
+g 580
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 10 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -153,75 +159,73 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 434 105 def clear(self):
 438 106 for key in self._snk_named():
 446 107 del self[key]
-452 109 def update(self, other=None, /, **kwds):
-464 110 d = {}
-468 111 if other is not None:
-470 112 d.update(other._snk_held() if isinstance(other, DictBase) else other)
-485 113 d.update(kwds)
-489 114 for key in d:
-493 115 self[key] = d[key]
-500 118 def attributes_to_sort(of):
-505 119 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
-508 120 d = _vars_in_any_order(of)
-511 121 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-526 124 def object_dict(of):
-532 125 if isinstance(of, type):
-537 126 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-540 127 _vars_in_any_order(of)   # (or its TypeError)
-544 128 if hasattr(type(of), "__slots__"):
-551 129 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-560 130 return ObjectDict(of)
-567 7 from _dyn_collections import DictBase
-g 630
-631 7 from _dyn_collections import DictBase
-g 633
-634 7 from _dyn_collections import DictBase
-g 636
-637 7 from _dyn_collections import DictBase
-g 639
-640 7 from _dyn_collections import DictBase
-g 642
-643 7 from _dyn_collections import DictBase
-g 645
-646 7 from _dyn_collections import DictBase
-g 648
-649 7 from _dyn_collections import DictBase
-g 651
-652 7 from _dyn_collections import DictBase
-g 654
-655 7 from _dyn_collections import DictBase
-g 657
-658 7 from _dyn_collections import DictBase
-g 660
-661 7 from _dyn_collections import DictBase
-g 663
-664 7 from _dyn_collections import DictBase
-g 667
-668 7 from _dyn_collections import DictBase
-g 670
-671 7 from _dyn_collections import DictBase
-g 673
-674 7 from _dyn_collections import DictBase
+452 109 def update(self, /, *args, **kwds):
+461 110 d = {}
+465 111 self._snk_merge(d, "update", args, kwds)
+469 112 for key in d:
+473 113 self[key] = d[key]
+480 116 def attributes_to_sort(of):
+485 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
+488 118 d = _vars_in_any_order(of)
+491 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
+506 122 def object_dict(of):
+512 123 if isinstance(of, type):
+517 124 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+520 125 _vars_in_any_order(of)   # (or its TypeError)
+524 126 if hasattr(type(of), "__slots__"):
+531 127 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+540 128 return ObjectDict(of)
+547 7 from _dyn_collections import DictBase
+g 610
+611 7 from _dyn_collections import DictBase
+g 613
+614 7 from _dyn_collections import DictBase
+g 616
+617 7 from _dyn_collections import DictBase
+g 619
+620 7 from _dyn_collections import DictBase
+g 622
+623 7 from _dyn_collections import DictBase
+g 625
+626 7 from _dyn_collections import DictBase
+g 628
+629 7 from _dyn_collections import DictBase
+g 631
+632 7 from _dyn_collections import DictBase
+g 634
+635 7 from _dyn_collections import DictBase
+g 637
+638 7 from _dyn_collections import DictBase
+g 640
+641 7 from _dyn_collections import DictBase
+g 643
+644 7 from _dyn_collections import DictBase
+g 647
+648 7 from _dyn_collections import DictBase
+g 650
+651 7 from _dyn_collections import DictBase
+g 653
+654 7 from _dyn_collections import DictBase
+g 656
+657 7 from _dyn_collections import DictBase
+g 659
+660 7 from _dyn_collections import DictBase
+g 662
+663 7 from _dyn_collections import DictBase
+g 665
+666 7 from _dyn_collections import DictBase
+g 668
+669 7 from _dyn_collections import DictBase
+g 671
+672 7 from _dyn_collections import DictBase
 g 676
 677 7 from _dyn_collections import DictBase
-g 679
-680 7 from _dyn_collections import DictBase
-g 682
-683 7 from _dyn_collections import DictBase
-g 685
-686 7 from _dyn_collections import DictBase
-g 688
-689 7 from _dyn_collections import DictBase
-g 691
-692 7 from _dyn_collections import DictBase
-g 696
-697 7 from _dyn_collections import DictBase
-g 700
-701 7 from _dyn_collections import DictBase
-g 703
-704 7 from _dyn_collections import DictBase
-g 706
-707 7 from _dyn_collections import DictBase
+g 680
+681 7 from _dyn_collections import DictBase
+g 683
+684 7 from _dyn_collections import DictBase
+g 686
+687 7 from _dyn_collections import DictBase
 file dynamic_object_dict.cppm dynamic_object_dict.py
 33 3 class C:
 67 16 class Bag:

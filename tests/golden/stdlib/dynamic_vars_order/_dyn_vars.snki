@@ -27,8 +27,8 @@ class ObjectDict(_dyn_collections.DictBase): heap
   def pop(key: Any, _dyn_default: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes key, _dyn_default
   def popitem() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate
   def clear() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate
-  def update(other: Any, _dyn_kwds: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes other, _dyn_kwds
+  def update(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes _dyn_args, _dyn_kwds
 def attributes_to_sort(of: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes of
 def object_dict(of: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes of
 def $init() -> None: may allocate
-cpp-interface 699b718729b7236df1967166d1ce1afe
+cpp-interface aced183fb8514856257aa7cd9dfe551d

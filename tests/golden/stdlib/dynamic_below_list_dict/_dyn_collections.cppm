@@ -50,6 +50,9 @@ struct DictBase : Object {
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
+    // (object.__ne__: not __eq__, which a __ne__ below overrides)
+    virtual bool ne_(Any other);
+
     // L19: def __init__(self):
     SNK_SMALL void init_();
 
@@ -107,8 +110,11 @@ struct DictBase : Object {
     // L79: def clear(self):
     SNK_SMALL void clear();
 
-    // L82: def update(self, other=None, /, **kwds):
-    void update(Any other, dict<str, Any> _dyn_kwds);
+    // L82: def update(self, /, *args, **kwds):
+    SNK_SMALL void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L85: def _snk_merge(self, d, what, args, kwds):
+    void _snk_merge(Any d, Any what, Any args, Any kwds);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -119,7 +125,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L89: def _fill(d, other):
+// L95: def _fill(d, other):
 // dict.update()'s part for its positional argument: a mapping, or (key, value) pairs
 SNK_SMALL void _fill(Any d, Any other);
 

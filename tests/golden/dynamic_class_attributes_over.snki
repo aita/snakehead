@@ -1,0 +1,29 @@
+snakehead-interface 1
+module dynamic_class_attributes_over (dynamic_class_attributes_over.py)
+imports snakehead_sys
+class P: heap
+  def a() -> int: noalloc
+  def b() -> int: noalloc
+  def m() -> str: noalloc
+class Q(P): heap
+class R(P): heap
+def of(o: P) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+class T(Q): heap
+class Set: heap
+  def a() -> Any: may raise RecursionError; noalloc
+  def $set_a(v: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+class Plain(Set): heap
+class Body(Set): heap
+def store(o: Set) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+class Shown: heap
+  field x: int
+  def __init__(x: Any) -> None: may raise TypeError, AttributeError, RecursionError; noalloc; escapes x
+class E: heap
+  field x: int
+  def __init__(x: Any) -> None: may raise TypeError, AttributeError, RecursionError; noalloc; escapes x
+class H: heap
+class S: heap
+  field a: Any
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 22b4b2d5b32ade8a190f818036f8595e
