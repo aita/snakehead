@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file abc.cppm ../../stdlib/abc.py
+39 22 class ABC:
+file abc.impl.cpp ../../stdlib/abc.py
+file dynamic_orders_above.cppm dynamic_orders_above.py
+27 5 class Base(ABC):
+45 8 class M(Base):
+56 11 class A(M):
+73 13 class B(A):
+85 18 class P:
+file dynamic_orders_above.impl.cpp dynamic_orders_above.py
+26 6 def __init__(self, v): self.v = v
+32 7 def __eq__(self, o): return self.v == o.v
+f 33 43 7 __eq__
+46 9 def __le__(self, o): return self.v <= o.v
+f 47 56 9 __le__
+59 11 class A(M):
+f 60 93 11 __ge__
+f 97 134 11 __lt__
+f 138 165 11 __gt__
+168 14 def __lt__(self, o): print("B.lt"); return self.v < o.v
+f 169 180 14 __lt__
+189 20 def __ge__(self, o): return self.x >= o.x
+f 190 201 20 __ge__
+204 18 class P:
+f 205 239 18 __le__
+f 243 280 18 __gt__
+f 284 314 18 __lt__
+317 3 import functools, dataclasses
+325 0 
+327 12 __slots__ = ()
+330 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
+352 21 print(P(1) < P(2), P(2) <= P(2))
+f 318 357 1 <module>
+361 3 import functools, dataclasses
+g 454
+455 3 import functools, dataclasses
+g 458
+459 3 import functools, dataclasses
+g 474
+475 3 import functools, dataclasses
+g 491
+492 3 import functools, dataclasses
+g 494
+495 3 import functools, dataclasses
+g 497
+498 3 import functools, dataclasses
+g 519
+520 3 import functools, dataclasses
+g 542
+543 3 import functools, dataclasses
+g 545
+546 3 import functools, dataclasses
+g 548
+549 3 import functools, dataclasses
+g 551
+552 3 import functools, dataclasses

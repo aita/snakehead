@@ -4,13 +4,8 @@
 //         their Python
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
-//
-// A lambda's default that is no constant: read when the lambda is made, one value for all its
-//         calls.
 module;
 
-#include <cstdint>
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -21,220 +16,72 @@ import snakehead;
 namespace snk::dynamic_lambda_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_lambda_defaults
 
 export namespace snk::dynamic_lambda_defaults {
 
-struct A;
+inline Any log{};
+inline Any snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k{};
+inline bool snk_h_set_Zudyndef_Zusnk_lambda_6_11Zd_k{};
+inline Any snk_u_Zudyndef_Zusnk_lambda_8_14Zd_n{};
+inline bool snk_h_set_Zudyndef_Zusnk_lambda_8_14Zd_n{};
+inline Any v{};
+inline bool snk_h_set_v{};
+inline Any snk_u_Zudyndef_Zusnk_lambda_9_19Zd_z{};
+inline bool snk_h_set_Zudyndef_Zusnk_lambda_9_19Zd_z{};
+inline Any x{};
+inline bool snk_h_set_x{};
+inline Any i{};
+inline Any _dyn_v_8_0{};
+inline bool snk_h_set_Zudyn_v_8_0{};
 
-// L45: elf=self
-struct lambda_closure_15 {
-    Any operator()(Any self, Any k);
-    void trace_fields(py::Tracer&) const;
-};
+// L4: def t(x):
+SNK_SMALL Any t(Any x);
 
-// L45: lambda self=self, k=k:
-struct lambda_closure_16 {
-    Any _dyn_default_45_25_0;
-    Any _dyn_default_45_25_1;
-    Any operator()(Any self = Any::of_type(&py::dyn::omitted),
-            Any k = Any::of_type(&py::dyn::omitted));
-    void trace_fields(py::Tracer& t) const;
-};
+// L5: def call(f, *a, **k):
+SNK_SMALL Any call(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
-// L45: self=self
-struct lambda_closure_17 {
-    Any operator()(Any _dyn_default_45_25_0, Any _dyn_default_45_25_1);
-    void trace_fields(py::Tracer&) const;
-};
+}  // namespace snk::dynamic_lambda_defaults
 
-// L46: =n:
-struct lambda_closure_18 {
-    Any v;
-    Any operator()(Any n);
-    void trace_fields(py::Tracer& t) const;
-};
+namespace snk::dynamic_lambda_defaults {
 
-// L46: lambda v, n=n:
-struct lambda_closure_19 {
-    Any _dyn_default_46_42_0;
-    Any operator()(Any v, Any n = Any::of_type(&py::dyn::omitted));
-    void trace_fields(py::Tracer& t) const;
-};
+// L6: nt(call(lambda *a, k=t(1): (a, k), 5), t(2), log) if call(lambda **k: k, a=1):
+SNK_SMALL Any _snk_lambda_6_11(tuple_of<Any> _dyn_a, Any k = Any::of_type(&py::dyn::omitted));
 
-// L46: n=n:
-struct lambda_closure_20 {
-    Any operator()(Any _dyn_default_46_42_0);
-    void trace_fields(py::Tracer&) const;
-};
+// L7: call(lambda **k: k, a=1):
+SNK_SMALL Any _snk_lambda_7_8(dict<str, Any> _dyn_k);
 
-// L41: class A:
-struct A : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any fs{};
-    Any order{};
-    Any dyn_attrs_{};
-    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+// L8: v in call(lambda *a, n=t(3): [a, n], 1, 2):
+SNK_SMALL Any _snk_lambda_8_14(tuple_of<Any> _dyn_a, Any n = Any::of_type(&py::dyn::omitted));
 
-    // L42: def __init__(self, n):
-    void init_(Int n);
+// L9: [lambda *a: a, lambda *a, z=t(4): z] print(x[1](), x[0](1)) i = 0 while (lambda *a, top=3: i
+//         < top)():
+SNK_SMALL Any _snk_lambda_9_5(tuple_of<Any> _dyn_a);
 
-    void trace_fields(py::Tracer& t) const;
-};
+// L9: [lambda *a: a, lambda *a, z=t(4): z] print(x[1](), x[0](1)) i = 0 while (lambda *a, top=3: i
+//         < top)():
+SNK_SMALL Any _snk_lambda_9_19(tuple_of<Any> _dyn_a, Any z = Any::of_type(&py::dyn::omitted));
 
-inline Any k{};
-inline Any c{};
-inline bool snk_h_set_k{};
-inline bool snk_h_set_c{};
-inline Any g{};
-inline Any h{};
-inline A* a{};
-inline Int n{};
-inline bool snk_h_set_n{};
-inline Any add{};
+// L12: le (lambda *a, top=3: i < top)():
+SNK_SMALL Any _snk_lambda_12_7(tuple_of<Any> _dyn_a, Any top = py::box(Int(3)));
 
-// L9: =i:
-struct lambda_closure_3 {
-    Any operator()(Any j);
+}  // namespace snk::dynamic_lambda_defaults
 
-    void trace_fields(py::Tracer&) const;
-};
-
-// L9: lambda j=i:
-struct lambda_closure_4 {
-    Any _dyn_default_9_18_0;
-    Any operator()(Any j = Any::of_type(&py::dyn::omitted));
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L9: j=i:
-struct lambda_closure_5 {
-    Any operator()(Any _dyn_default_9_18_0);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L6: def loop(n):
-std::tuple<list<Int>, list<Int>, list<Int>> loop(Int n);
-
-// L19: =v
-struct lambda_closure_6 {
-    Any x;
-    Any operator()(Any v, Any name);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L19: lambda x, v=v, name=name:
-struct lambda_closure_7 {
-    Any _dyn_default_19_20_0;
-    Any _dyn_default_19_20_1;
-    Any operator()(Any x, Any v = Any::of_type(&py::dyn::omitted),
-            Any name = Any::of_type(&py::dyn::omitted));
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L19: v=v
-struct lambda_closure_8 {
-    Any operator()(Any _dyn_default_19_20_0, Any _dyn_default_19_20_1);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L16: def callbacks(xs):
-Any callbacks(Any xs);
-
-// L28: cc=[]
-struct lambda_closure_9 {
-    Any x;
-    Any operator()(Any acc, Any k);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L28: lambda x, acc=[], k=n + 1:
-struct lambda_closure_10 {
-    Any _dyn_default_28_8_0;
-    Any _dyn_default_28_8_1;
-    Any operator()(Any x, Any acc = Any::of_type(&py::dyn::omitted),
-            Any k = Any::of_type(&py::dyn::omitted));
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L28: acc=[]
-struct lambda_closure_11 {
-    Any operator()(Any _dyn_default_28_8_0, Any _dyn_default_28_8_1);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L29: cc=[]
-struct lambda_closure_12 {
-    Any x;
-    Any operator()(Any acc, Any k);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L29: lambda x, acc=[], k=n + 1:
-struct lambda_closure_13 {
-    Any _dyn_default_29_8_0;
-    Any _dyn_default_29_8_1;
-    Any operator()(Any x, Any acc = Any::of_type(&py::dyn::omitted),
-            Any k = Any::of_type(&py::dyn::omitted));
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L29: acc=[]
-struct lambda_closure_14 {
-    Any operator()(Any _dyn_default_29_8_0, Any _dyn_default_29_8_1);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L27: def shared(n):
-std::pair<Any, Any> shared(Int n);
-
-// L52: =n:
-struct lambda_closure_0 {
-    Any x;
-    Any operator()(Any y);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L52: lambda x, y=n:
-struct lambda_closure_1 {
-    Any _dyn_default_52_6_0;
-    Any operator()(Any x, Any y = Any::of_type(&py::dyn::omitted));
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L52: y=n:
-struct lambda_closure_2 {
-    Any operator()(Any _dyn_default_52_6_0);
-
-    void trace_fields(py::Tracer&) const;
-};
+export namespace snk::dynamic_lambda_defaults {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, k);
-    py::trace(tracer, c);
-    py::trace(tracer, g);
-    py::trace(tracer, h);
-    py::trace(tracer, a);
-    py::trace(tracer, n);
-    py::trace(tracer, add);
+    py::trace(tracer, log);
+    py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k);
+    py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_8_14Zd_n);
+    py::trace(tracer, v);
+    py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_9_19Zd_z);
+    py::trace(tracer, x);
+    py::trace(tracer, i);
+    py::trace(tracer, _dyn_v_8_0);
 }
 
 // dynamic_lambda_defaults.py's top, which the initialisation runs.
@@ -244,7 +91,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L13: print(loop(3)) def callbacks(xs):
+// L0: log = [] def t(x):
 void snk_h_start();
 
 }  // namespace snk::dynamic_lambda_defaults

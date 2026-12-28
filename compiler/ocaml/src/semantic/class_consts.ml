@@ -82,6 +82,10 @@ let plain_texts ~md (m : A.module_) : A.module_ =
       | A.ClassDef c when plain c ->
         let text = "\"<\" + type(self).__module__ + \".\" + type(self).__qualname__ + \" object at \" + hex(id(self)) + \">\"" in
         let value = Syntax.Parse.expr_of_string text 0 (String.length text) s.sloc.line (- s.sloc.col) in
+        (* (the built-in ones, whatever the module defines by those names) *)
+        let value = Syntax.Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
+            | A.Name ("type" | "hex" | "id" as n) when Syntax.Ast_walk.binding_sites m.body n > 0 -> { e with desc = A.Name (Context.Hidden.builtin n) }
+            | _ -> e) value in
         let arg = { A.name = "self"; annotation = None; aloc = s.sloc } in
         let fargs = { A.posonlyargs = []; args = [ arg ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
         let def = { A.sloc = s.sloc; s = A.FunctionDef { A.fname = "__repr__"; fargs; body = [ { A.sloc = s.sloc; s = A.Return (Some value) } ]; decorators = [];

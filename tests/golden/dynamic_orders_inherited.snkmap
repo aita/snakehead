@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file dynamic_orders_inherited.cppm dynamic_orders_inherited.py
+25 4 class B:
+45 9 class A(B):
+62 13 class Z(B): pass
+file dynamic_orders_inherited.impl.cpp dynamic_orders_inherited.py
+23 5 def __init__(self, v): self.v = v
+29 6 def __eq__(self, o): return self.v == o.v
+35 7 def __gt__(self, o): print("B.gt"); return self.v > o.v
+f 36 41 7 __gt__
+44 10 def __lt__(self, o): print("A.lt"); return self.v < o.v
+f 45 50 10 __lt__
+53 8 @total_ordering
+f 54 60 8 __le__
+f 64 70 8 __ge__
+73 12 @total_ordering
+f 74 81 12 __lt__
+f 85 91 12 __le__
+f 95 102 12 __ge__
+105 3 from functools import total_ordering
+134 11 print(A(12) > A(5), A(1) < A(2), A(1) <= A(1), A(1) >= A(2))
+152 14 print(Z(1) < Z(2), Z(1) <= Z(1), Z(3) >= Z(3))
+f 106 165 1 <module>
+169 3 from functools import total_ordering

@@ -1018,7 +1018,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
    | [ { desc = A.Name b; loc } ] when (match Hashtbl.find_opt menv.globals b with Some (GClass bc) -> bc != cls && is_typeddict bc | _ -> false) ->
      error loc "a TypedDict below %s, one of another module or one defined after it, is not supported yet: write its keys here too" b
    | _ -> ());
-  if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
+  if c.keywords <> [] && structural <> Some "TypedDict" then if !Dynamic.hooks_found then raise Class_consts.Load_again else error s.sloc "class keywords (metaclasses) are not supported";
   (match structural with
    | Some k ->
      if c.ctype_params <> [] && k <> "Protocol" then error s.sloc "a generic %s is not supported yet" k;
@@ -2397,13 +2397,14 @@ let overrides classes =
 let hooks_called classes =
   if Hashtbl.length Dynamic.hooked > 0 then
     List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
-        let hooked (k : cls) = Hashtbl.mem Types.dynamic_mods k.cmod && Hashtbl.find_opt Dynamic.hooked k.cname = Some None in
+        let hooked (k : cls) = Hashtbl.mem Types.dynamic_mods k.cmod && List.exists (fun (m : meth) -> String.starts_with ~prefix:Dynamic.hook_prefix m.mname) k.methods in
         let rec above (k : cls) = match k.base with Some b -> hooked (generic_of b) || above (generic_of b) | None -> false in
-        if above cls && not (Hashtbl.mem Types.dynamic_mods cls.cmod && Hashtbl.mem Dynamic.hooked cls.cname) then
+        if above cls && not (Hashtbl.mem Types.dynamic_mods cls.cmod && Dynamic.is_hooked cls.cname) then
           error s.sloc "class %s: the __init_subclass__ of a class above it is called only where its base is written by the name of its class statement, in dynamic code" cls.cname)
       classes
 
 let overrides classes =
+  if !Dynamic.hooks_found then raise Class_consts.Load_again;
   if not !Dynamic.found_more then hooks_called classes;
   Dynamic.found_more := false;
   (* (another method's error may be one the next load has not) *)

@@ -28,7 +28,7 @@ SNK_SMALL str RB::run()
 }
 
 // L18: def __init_subclass__(cls):
-SNK_SMALL void Shape::_snk_init_subclass_Shape()
+SNK_SMALL void Shape::_snk_init_subclass_dynamic_init_subclass_of_Shape()
 {
     SNK_DEF("__init_subclass__", 18, void);
 
@@ -78,7 +78,7 @@ SNK_SMALL Any Ci::area()
 }
 
 // L46: def __init_subclass__(cls, /, **kw):
-void T2::_snk_init_subclass_T2(dict<str, Any> _dyn_kw)
+void T2::_snk_init_subclass_dynamic_init_subclass_of_T2(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init_subclass__", 46, void);
 
@@ -90,7 +90,8 @@ void T2::_snk_init_subclass_T2(dict<str, Any> _dyn_kw)
     Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
     // L47: super().__init_subclass__(**kw)
     // L47: super().__init_subclass__(**kw)
-    Any name = py::box(str("Tagged._snk_init_subclass_Tagged"));  SNK_KEEP(name); SNK_GC();
+    Any name = py::box(str("Tagged._snk_init_subclass_dynamic_init_subclass_of_Tagged"));
+            SNK_KEEP(name); SNK_GC();
     Any names = py::box(list<Any>{py::box(str("tag")), py::box(str("_dyn_kw"))});
             SNK_KEEP(names); SNK_GC();
     Any kinds = py::box(str("nK"));  SNK_KEEP(kinds); SNK_GC();
@@ -107,7 +108,7 @@ void T2::_snk_init_subclass_T2(dict<str, Any> _dyn_kw)
     Any tmp_3 = py::dyn::getitem(_super_args_47_8, py::box(Int(1)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
     dict<str, Any> tmp_4 = py::dyn::to_dict(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(47);
-    Tagged::_snk_init_subclass_Tagged(tmp_2, tmp_4);  SNK_CHECK(47);
+    Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(tmp_2, tmp_4);  SNK_CHECK(47);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
     // L48: print("below T2", cls.__name__, sorted(kw))
     Any held48 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
@@ -120,7 +121,7 @@ void T2::_snk_init_subclass_T2(dict<str, Any> _dyn_kw)
 }
 
 // L5: def __init_subclass__(cls, **kwargs):
-void Runner::_snk_init_subclass_Runner(dict<str, Any> _dyn_kwargs)
+void Runner::_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> _dyn_kwargs)
 {
     SNK_DEF("__init_subclass__", 5, void);
 
@@ -159,7 +160,7 @@ str Runner::run()
 }
 
 // L36: def __init_subclass__(cls, tag=None, **kw):
-void Tagged::_snk_init_subclass_Tagged(Any tag, dict<str, Any> _dyn_kw)
+void Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init_subclass__", 36, void);
 
@@ -233,9 +234,12 @@ void snk_h_top()
     // L3: registry = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
     dynamic_init_subclass::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(3);
-    py::class_object<RA>()->_snk_init_subclass_Runner(dict<str, Any>());  SNK_CHECK_GC(9);
-    py::class_object<RB>()->_snk_init_subclass_Runner(dict<str, Any>());  SNK_CHECK_GC(10);
-    py::class_object<RC>()->_snk_init_subclass_Runner(dict<str, Any>());  SNK_CHECK_GC(12);
+    py::class_object<RA>()->_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any>());
+            SNK_CHECK_GC(9);
+    py::class_object<RB>()->_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any>());
+            SNK_CHECK_GC(10);
+    py::class_object<RC>()->_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any>());
+            SNK_CHECK_GC(12);
     // L13: print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_init_subclass::registry});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
@@ -261,11 +265,11 @@ void snk_h_top()
             SNK_CHECK(17);
     dynamic_init_subclass::snk_u_Zudyncls_SqZd_kind = py::stored_global<Any>(py::box(str("sq")));
             SNK_GC();
-    py::class_object<Sq>()->_snk_init_subclass_Shape();  SNK_CHECK_GC(20);
+    py::class_object<Sq>()->_snk_init_subclass_dynamic_init_subclass_of_Shape();  SNK_CHECK_GC(20);
     dynamic_init_subclass::snk_u_Zudyncls_CiZd_kind = py::stored_global<Any>(py::box(str("ci")));
             SNK_GC();
     dynamic_init_subclass::snk_h_set_Zudyncls_CiZd_kind = true;
-    py::class_object<Ci>()->_snk_init_subclass_Shape();  SNK_CHECK_GC(24);
+    py::class_object<Ci>()->_snk_init_subclass_dynamic_init_subclass_of_Shape();  SNK_CHECK_GC(24);
     // L29: print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
     Any make_1 = dynamic_init_subclass::make("sq", tuple_of<Any>{py::box(Int(3))});
             SNK_KEEP(make_1); SNK_CHECK_GC(29);
@@ -288,13 +292,14 @@ void snk_h_top()
     dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
 
-    py::class_object<T1>()->_snk_init_subclass_Tagged(py::box(str("one")), dict<str, Any>());
-            SNK_CHECK_GC(41);
+    py::class_object<T1>()->_snk_init_subclass_dynamic_init_subclass_of_Tagged(py::box(str("one")),
+            dict<str, Any>());  SNK_CHECK_GC(41);
 
-    py::class_object<T2>()->_snk_init_subclass_Tagged(Any(), dict<str, Any>());  SNK_CHECK_GC(45);
+    py::class_object<T2>()->_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any(),
+            dict<str, Any>());  SNK_CHECK_GC(45);
 
-    py::class_object<T3>()->_snk_init_subclass_T2(dict<str, Any>{{"tag", py::box(str("three"))}});
-            SNK_CHECK_GC(51);
+    py::class_object<T3>()->_snk_init_subclass_dynamic_init_subclass_of_T2(
+            dict<str, Any>{{"tag", py::box(str("three"))}});  SNK_CHECK_GC(51);
 
     py::print(dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags);  SNK_CHECK_GC(55);
 }
@@ -442,10 +447,11 @@ const py::Descriptor T3::descriptor{"T3", &T2::descriptor, &T3::gc_type, "__main
 // the names of class Runner for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Runner_params0_[] = {{"_dyn_kwargs", 4, true}};
 static const py::dyn::Method snk_dyn_Runner_methods_[] = {
-    {"_snk_init_subclass_Runner", snk_dyn_Runner_params0_, 1,
+    {"_snk_init_subclass_dynamic_init_subclass_of_Runner", snk_dyn_Runner_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
-        static_cast<Runner*>(o)->_snk_init_subclass_Runner(a0_); return Any(); }, true},
+        static_cast<Runner*>(o)->_snk_init_subclass_dynamic_init_subclass_of_Runner(a0_);
+        return Any(); }, true},
     {"run", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Runner*>(o)->Runner::run()); }},
@@ -485,9 +491,10 @@ static const py::dyn::ClassTable snk_dyn_RC_{&RC::descriptor, nullptr, 0, nullpt
 static const bool snk_dyn_RC_registered_ = py::dyn::register_class(&snk_dyn_RC_);
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Shape_methods_[] = {
-    {"_snk_init_subclass_Shape", nullptr, 0,
+    {"_snk_init_subclass_dynamic_init_subclass_of_Shape", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Shape*>(o)->_snk_init_subclass_Shape(); return Any(); }, true},
+         static_cast<Shape*>(o)->_snk_init_subclass_dynamic_init_subclass_of_Shape(); return Any();
+        }, true},
 };
 static const py::dyn::Field snk_dyn_Shape_attrs_[] = {
     {"kinds", [](Object* ) -> Any { return dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds; },
@@ -559,11 +566,12 @@ static const bool snk_dyn_Ci_registered_ = py::dyn::register_class(&snk_dyn_Ci_)
 // the names of class Tagged for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Tagged_params0_[] = {{"tag", 0, true}, {"_dyn_kw", 4, true}};
 static const py::dyn::Method snk_dyn_Tagged_methods_[] = {
-    {"_snk_init_subclass_Tagged", snk_dyn_Tagged_params0_, 2,
+    {"_snk_init_subclass_dynamic_init_subclass_of_Tagged", snk_dyn_Tagged_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        static_cast<Tagged*>(o)->_snk_init_subclass_Tagged(a0_, a1_); return Any(); }, true},
+        static_cast<Tagged*>(o)->_snk_init_subclass_dynamic_init_subclass_of_Tagged(a0_, a1_);
+        return Any(); }, true},
 };
 static const py::dyn::Field snk_dyn_Tagged_attrs_[] = {
     {"tags", [](Object* ) -> Any { return dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags; },
@@ -594,10 +602,11 @@ static const bool snk_dyn_T1_registered_ = py::dyn::register_class(&snk_dyn_T1_)
 // the names of class T2 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_T2_params0_[] = {{"_dyn_kw", 4, false}};
 static const py::dyn::Method snk_dyn_T2_methods_[] = {
-    {"_snk_init_subclass_T2", snk_dyn_T2_params0_, 1,
+    {"_snk_init_subclass_dynamic_init_subclass_of_T2", snk_dyn_T2_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
-        static_cast<T2*>(o)->_snk_init_subclass_T2(a0_); return Any(); }, true},
+        static_cast<T2*>(o)->_snk_init_subclass_dynamic_init_subclass_of_T2(a0_); return Any(); },
+        true},
 };
 static const py::dyn::ClassTable snk_dyn_T2_{&T2::descriptor, nullptr, 0, snk_dyn_T2_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,

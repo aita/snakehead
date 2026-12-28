@@ -1,0 +1,34 @@
+snakehead-sourcemap 1
+file dynamic_match_args_dataclass.cppm dynamic_match_args_dataclass.py
+27 4 class Base:
+37 9 class D(Base): c: int = 5
+50 11 class E(Base): c: int = 5
+62 13 class G(D): __match_args__ = ("b",)
+file dynamic_match_args_dataclass.impl.cpp dynamic_match_args_dataclass.py
+37 14 def f(x):
+42 15 match x:
+43 16 case D(q): return q
+60 17 case _: return None
+62 15 match x:
+f 38 63 14 f
+66 18 def g(x):
+71 19 match x:
+72 20 case E(q): return q
+84 21 case _: return None
+86 19 match x:
+f 67 87 18 g
+90 22 def h(x):
+95 23 match x:
+96 24 case G(q): return q
+108 25 case _: return None
+110 23 match x:
+f 91 111 22 h
+114 0 
+129 5 __match_args__ = ("a", "b")
+132 6 a = 1
+134 7 b = 2
+136 12 F = D
+137 13 class G(D): __match_args__ = ("b",)
+140 26 print(f(D(6)), g(E(7)), f(F(8)), h(G(9)), G.__match_args__)
+f 115 154 1 <module>
+158 0 
