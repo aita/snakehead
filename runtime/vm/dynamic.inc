@@ -2042,6 +2042,7 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
     // (CPython names the missing positional ones first; the keyword-only ones only when none is)
     Names missing;
     bool kwonly_missing = true;
+    list<Word> kept;   // (what a default_factory made, while the next one runs)
     for (std::uint32_t i = 0; i < np; i++) {
         if (set[i])
             continue;
@@ -2068,7 +2069,7 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
                 const Word made = call_function(make, nullptr, 0);
                 if (raised())
                     return out;
-                out[i] = box_dynamic(made, make->image, make->rtype - 1);
+                kept.append(out[i] = box_dynamic(made, make->image, make->rtype - 1));
                 break;
             }
             return throw_refused<TypeError>(std::string(shown) + "(): the default of '" + std::string(p->name)

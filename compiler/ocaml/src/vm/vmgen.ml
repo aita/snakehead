@@ -4556,7 +4556,7 @@ let compile_dc_init file (c : cls) =
           else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
         (Semantic.Decl.dc_init_params c) in
   (* (... which this function of the image makes, a new one each call) *)
-  if params <> [] && !Semantic.Front.loads then
+  if params <> [] then
     List.iter (fun (f : field) -> match f.fopts.ffactory_x with
         | Some e ->
           let mk = new_fc ~echo:false in
