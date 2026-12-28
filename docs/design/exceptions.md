@@ -1427,7 +1427,7 @@ test stays a load of a thread-local.
   `await`s; its heap moving with it is the job runtime's matter, not this note's.
 - Worker tasks are not built. Jobs are (`tests/runtime/jobs_exceptions.cpp`).
 
-**asyncio.** SPEC.md plans it for after 0.4, on an I/O runtime of its own (section 10); nothing of it is
+**asyncio.** SPEC.md plans it for 0.6, on an I/O runtime of its own (section 10); nothing of it is
 built, and nothing here plans it. What
 follows is what an asyncio written in Snakehead, or a host's task system taking its shape,
 needs of exceptions, and where each stands:

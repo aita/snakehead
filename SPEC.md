@@ -1078,7 +1078,18 @@ Each is tested against a mock host first (`tests/hosts`).
   2. A build from a recorded run: a run tells which types came to each place, and the next build writes a test and the fast code for them, with today's path for any other. It needs no code made while the program runs, so it serves where a JIT is not allowed or not there (iOS, consoles, WebAssembly, boards).
   3. A JIT for what 1 and 2 leave, an option of the build: modules loaded while the program runs, and places whose types change with the input. It comes with MIR, and uses the tests of 2. Its code must keep the compiled code's rules for the collector's roots, exceptions and stopping threads.
   - **[Open]** How much 3 gains over 1 and 2: to be measured before it is begun.
-- **After 0.4: an I/O runtime, and `asyncio` on it** (the direction decided, 2026-12-24; the design is open). Not a port of CPython's event loop: first a runtime for tasks and waits as Go's and tokio's are (a few worker threads that run many tasks; one waiter over epoll, kqueue or IOCP; timers; blocking calls on threads of their own), then `asyncio`'s API over it.
+- **0.5: ordinary code runs as it is** (decided, 2026-12-28). 0.5 and 0.6 are for practical use. In 0.5:
+  - 20 to 30 real packages and command-line programs in pure Python are tried, and what stops them is mended, the most frequent reasons first. The documentation lists which of them run.
+  - Where code without hints is refused and `--dynamic` would take it, the error says so.
+  - Binaries of the compiler for Linux and Windows with each release, so that a user needs no OCaml.
+  - `unittest`, and small standard modules: `uuid`, `secrets`, `zipfile`, the file handlers of `logging`.
+  - A build of a program that has not changed, or by one line, is faster.
+  - The design note of 0.6's I/O runtime.
+- **0.6: the network** (decided, 2026-12-28).
+  - `socket` with calls that block, `ssl`, and an HTTP client.
+  - The I/O runtime and `asyncio` on it (the next point).
+  - A language server for editors, if there is time for it.
+- **0.6: an I/O runtime, and `asyncio` on it** (the direction decided, 2026-12-24, and the release, 2026-12-28; the design is open). Not a port of CPython's event loop: first a runtime for tasks and waits as Go's and tokio's are (a few worker threads that run many tasks; one waiter over epoll, kqueue or IOCP; timers; blocking calls on threads of their own), then `asyncio`'s API over it.
   - Files and other calls that block (decided, 2026-12-24) are part of it, as in Go: a task that waits in one holds up no other task.
   - **[Proposed]** How. Awaited files (`await f.read()`), on io_uring or IOCP where that gains and on a blocking thread elsewhere. And an ordinary `f.read()`, a library's or an ffi call in a task of the runtime's own API: its worker is counted as blocked, as a thread that waits is today, and when that lasts another worker takes over the tasks left. In an `asyncio` loop an ordinary `f.read()` still holds up its loop, as in CPython: no other task may run between two `await`s.
   - **[Open]** Whether a wait on a socket can be written without `await` too, as in Go. With stackless coroutines each such wait keeps a thread; tasks with a stack of their own would not, but the collector's shadow stack and the C++ stack would have to change with the task.
