@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-28). Nothing here is built. Steps 2 to 4 wait until `check` is ported to Python (section 5).
+**Status: proposed** (2026-12-28). Nothing here is built. It waits until the translated checker runs (section 5).
 
 Today the checker reads the syntax tree and writes the typed HIR: names, the unfolding of Python's forms and types are found in one walk. This note puts a form between them:
 
@@ -15,7 +15,7 @@ proposed:  syntax tree ── passes, names ──> HIR without types ── che
 
 - **The typed HIR stays as it is.** Nothing after the checker changes, and every step is held to it: the same HIR for every program.
 - **Half of it is there.** Some fifteen passes already rewrite the tree before the checker; what they leave has only no type of its own.
-- **The checker keeps what needs a type.** A `for` is one thing in the untyped HIR, and becomes one of three when the type of what it walks is known.
+- **What names alone decide is said there:** a loop over `range`, a function that is a generator. **The checker keeps what needs a type:** a `for` over any other value is one *iteration*, which it makes a loop over a list or an iterator.
 - **Another language can come in before the checker**, not only after it. It needs rules of its own there; what it shares is the machinery.
 
 ## 1. What is wrong today
@@ -44,11 +44,13 @@ loops. Part of that needs the types, part does not, and the code does not say wh
 |---|---|
 | **gone** | everything the passes of section 1 remove; imports, for a name says what it is; the names in `del`, `global` and `nonlocal`; the forms of `typing` that others stand for |
 | **resolved** | each name is a local, a captured variable, a name of a module, or a built-in; each variable has an identity and the function it belongs to |
-| **kept, for the checker** | hints as written; operators, calls, attributes and subscripts, whose meaning needs a type; `for`, `match`, `with`, comprehensions; `isinstance` and the other tests that narrow |
+| **kept, for the checker** | hints as written; operators, calls, attributes and subscripts, whose meaning needs a type; an iteration over a value, `match`, `with`, comprehensions; `isinstance` and the other tests that narrow |
+| **said by a form of its own** | a loop over `range(..)`, once `range` is found to be the built-in; a function with a `yield` in it, as a generator, and an `async def`; a generator expression |
 | **always** | the place in the source, and what it was before it was rewritten, for the messages |
 
-**The rule for what is unfolded early: when it is the same for every type.** A decorator is, or an `await` inside a larger expression; a `for` is not (a list, a range and an iterator are three statements of the typed HIR), nor a
-`match` (what a pattern tests depends on whether the subject is a union). These stay whole and the checker unfolds them.
+**The rule for what is decided early: what is the same for every type, or follows from the names.** So are a decorator, an `await` inside a larger expression, a loop over `range`
+(whether its arguments are ints is asked later), and which functions are generators. An iteration over a value `xs` is not: over a list and over an iterator it is two statements of the typed HIR. Nor
+is a `match`, as what a pattern tests depends on whether the subject is a union. These have one form each here, and the checker makes the typed ones of them.
 
 It is a type of its own, closed like the typed one: a missing case is still the compiler's to find.
 
@@ -58,7 +60,7 @@ It is a type of its own, closed like the typed one: a missing case is still the 
 
 | | step | size | needs |
 |---|---|---|---|
-| 1 | **the type:** what the last pass leaves becomes the untyped HIR, by one conversion at the end; the checker reads that. No pass moves | most of the checker's `match`es change their constructors, not what they do | a decision on section 5 |
+| 1 | **the type:** what the last pass leaves becomes the untyped HIR, by one conversion at the end; the checker reads that. No pass moves | most of the checker's `match`es change their constructors, not what they do | section 5 |
 | 2 | **names:** resolved in the conversion; the checker's own scopes read the answer | middle | 1 |
 | 3 | **unfolding:** what `check.ml` rewrites without asking a type moves before it, one form at a time | small each | 1; 2 where names are made |
 | 4 | **rules of the language** gathered behind one interface: what an operator gives, what may be assigned to what, how an attribute is found, which test narrows | large | a second language that wants it |
@@ -73,10 +75,8 @@ Each can be the last one. After 1 the cases that cannot come are gone from the c
 
 ## 5. When
 
-**After the port of `check`** for steps 2 to 4. The port is right when it gives what the OCaml gives ([self-hosting.md](self-hosting.md)); a checker rebuilt meanwhile is a reference that moves. Once the compiler in Python is the
-one that is worked on, the steps are done there, once.
-
-**Step 1 may come before**, as it changes no behaviour, and the port would then have the better type to begin with. Against it: it touches much of `check.ml` just before that is translated (U1).
+The port of `check` is made by a translator ([self-hosting.md](self-hosting.md)), so the steps need not wait for it: whatever `check.ml` is, it is translated again. **They wait for one thing: that the translated
+checker runs.** Until then a difference between the two could come from either side. After that a step is taken in the OCaml, held as section 4 says, and translated; once the Python is the source, in the Python.
 
 ## 6. What another language gets
 
@@ -95,7 +95,6 @@ This is another question than that note's. There the typed HIR opens to several 
 
 ## Open
 
-- **U1. Step 1 before the port of `check`, or with the rest.**
-- **U2. The name.** "Untyped HIR" beside "typed HIR", or a name of its own.
-- **U3. Hints:** resolved to types with the names (step 2), or kept as expressions until the checker, as today.
-- **U4. The REPL and `Syntax.Made`:** both read from a name what the compiler made it of. With identities (step 2) that could be a field.
+- **U1. The name.** "Untyped HIR" beside "typed HIR", or a name of its own.
+- **U2. Hints:** resolved to types with the names (step 2), or kept as expressions until the checker, as today.
+- **U3. The REPL and `Syntax.Made`:** both read from a name what the compiler made it of. With identities (step 2) that could be a field.

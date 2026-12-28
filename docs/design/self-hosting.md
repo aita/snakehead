@@ -24,6 +24,9 @@ than CPython. For the rest of the compiler the costly gaps were `==` on unions o
 patterns with nested parts, both closed since, as is the recursion limit of 1000; the parser generator
 is left.
 
+**How the checker is ported** (decided, 2026-12-28): `check.ml`, and what it uses that has no port yet, is translated by `python_of_ocaml` (`compiler/ocaml/tools/python_of_ocaml/README.md`) and not written again by hand. While
+the OCaml is the reference the Python is made anew from it, so a change of `check.ml` costs the port nothing. It becomes the source once it gives the same typed HIR for every program.
+
 ## What was built
 
 | Piece | What |
