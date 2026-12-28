@@ -1583,6 +1583,8 @@ let numbers_kept = Sys.getenv_opt "SNAKEHEAD_NUMBERS" <> Some "0"
 let num_union = function TUnion [ TFloat; TInt ] | TUnion [ TInt; TFloat ] -> true | _ -> false
 let number t = t = TInt || t = TFloat || num_union t
 let known_as ty (e : expr) = Builtin_facts.call (DynTo (ty, LKeep)) ty e.loc [ e ]
+(* an operation of dynamic code on numbers, wherever it is written *)
+let dyn_number op ty loc (args : expr list) = for_dynamic (fun () -> dyn op ty loc args)
 
 (* An object of a plain class in dynamic code: an operator on it is its dunder method's *)
 let dyn_object (x : expr) = dynamic_now () && (match x.ty with TClass _ -> unboxable x.ty = None | _ -> false)

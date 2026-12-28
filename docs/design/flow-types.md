@@ -565,8 +565,7 @@ what was put apart. A traceback, an error and `--show-inferred` have the names a
 ## 13. A name that holds an int or a float
 
 Where the solver's set is an int and a float and nothing else, the hint is `int | float`, the union of SPEC.md 3.2, in place of
-none. This is inside code without hints alone: arithmetic on a union that a hint writes in typed code is an error as before (SPEC.md 8.1, item 23).
-`SNAKEHEAD_NUMBERS=0` is without it.
+none. Typed code has the same arithmetic on the union that a hint writes (SPEC.md 8.1, item 23). `SNAKEHEAD_NUMBERS=0` is without the hints of the solver.
 
 - **An int stays an int.** With a float beside it the result of `+ - * // %` is a float; of two that may be ints it is an
   `int | float`; `/` gives a float; `**` an `int | float` where the exponent is a constant that is not negative, and is dynamic
