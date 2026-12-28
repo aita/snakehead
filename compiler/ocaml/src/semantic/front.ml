@@ -1567,7 +1567,9 @@ and inner_of st ((v : unit_), x) b : (unit_ * string) option =
     if Hashtbl.mem v.defs full then Some (v, full)
     else if List.exists (fun (s : A.stmt) -> W.def_name s = Some b) c.cbody then None
     else List.find_map (fun (e : A.expr) ->
-        match base_class st v (match e.desc with A.Subscript (e, _) -> e | _ -> e) with Some k -> inner_of st k b | None -> None) c.bases
+        match base_class st v (match e.desc with A.Subscript (e, _) -> e | _ -> e) with
+        | Some (w, y) when not (w == v && y = x) -> inner_of st (w, y) b
+        | _ -> None) c.bases   (* (class C(C): the name is the class itself here) *)
   | _ -> None
 
 (* The class of the program that a class statement of [v] names as a base *)
@@ -3578,7 +3580,7 @@ and load_program_once ~first ~again ~project source : program =
   Passes.given := None;   (* (an earlier load's program is not the one that an error of this is about) *)
   Dynamic.forget_stored (); Whose.reset ();
   Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
-  Class_consts.reset ~again ~first;
+  Class_consts.reset ~again ~first; Dynamic.hooks_found := false;
   Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
   Hashtbl.reset mod_files;
   Log_calls.reset ();

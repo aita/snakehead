@@ -1,0 +1,5 @@
+snakehead-interface 1
+module abc (../../stdlib/abc.py)
+imports 
+class ABC: heap
+cpp-interface 8015155ac465f6f316bd41327364cb37

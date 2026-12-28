@@ -144,7 +144,7 @@ $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 lambda (line 189): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 189 calls singledispatch.register, which runs a dynamic operation, which may do anything (line 184)
 [../../stdlib/functools.py]
 [dynamic_import_names.py]
-_snk_factory_Out.In_xs: noraise; may allocate: line 10 allocates a list
+_snk_factory_Out_In_xs: noraise; may allocate: line 10 allocates a list
 _snk_factory_In_xs: noraise; may allocate: line 14 allocates a list
 _decorated_show: noraise; noalloc
 _decorated__: noraise; noalloc

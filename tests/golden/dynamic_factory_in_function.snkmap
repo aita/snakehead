@@ -1,0 +1,13 @@
+snakehead-sourcemap 1
+file dynamic_factory_in_function.cppm dynamic_factory_in_function.py
+27 6 class T:
+file dynamic_factory_in_function.impl.cpp dynamic_factory_in_function.py
+34 6 class T:
+38 7 z: list = field(default_factory=lambda: [1, 2])
+f 35 39 6 <lambda>
+46 4 def nested():
+54 8 a = T(); b = T(); a.z.append(3)
+77 9 return a.z, b.z
+f 47 84 4 nested
+87 10 print(nested())
+f 88 94 1 <module>
