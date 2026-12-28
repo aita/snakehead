@@ -539,13 +539,14 @@ bool detail::collecting() noexcept
 
 // -- the work finalizers leave (Cleanup) -----------------------------------------------------
 namespace {
+// (no default member initializers: with them MSVC does not constant-initialize the thread_local, C2127)
 struct Cleanups {
-    Cleanup* plain = nullptr;
-    Cleanup* script = nullptr;
-    bool running = false;   // one is under way: what it leads to waits for its end
-    bool made = false;      // the thread made an object that leaves one (since finish_cleanups)
+    Cleanup* plain;
+    Cleanup* script;
+    bool running;   // one is under way: what it leads to waits for its end
+    bool made;      // the thread made an object that leaves one (since finish_cleanups)
 };
-thread_local constinit Cleanups cleanups;
+thread_local constinit Cleanups cleanups{};
 // what threads left that have ended
 constinit std::atomic<Cleanup*> left_cleanups{nullptr};
 

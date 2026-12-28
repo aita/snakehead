@@ -107,7 +107,7 @@ struct Record {
     snakehead::gc::Heap own;                    // its region, but the main thread's
     snakehead::gc::Heap* heap = &own;
     Context* context = nullptr;                 // its thread's, once it runs
-    std::atomic<bool>* due = nullptr;           // and what its safe points test (snakehead::gc::ask_to_stop)
+    snakehead::gc::detail::ThreadAtomic<bool>* due = nullptr;         // and what its safe points test (snakehead::gc::ask_to_stop)
     std::int64_t ident = 0;
     // what it runs, and the Thread object with the word its end sets: roots of its heap
     fn<void()> run;
