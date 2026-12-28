@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-28). Nothing here is built. It waits until the translated checker runs (section 5).
+**Status: decided for 0.5** (2026-12-28; SPEC.md, section 10); how is proposed. Nothing here is built.
 
 Today the checker reads the syntax tree and writes the typed HIR: names, the unfolding of Python's forms and types are found in one walk. This note puts a form between them:
 
@@ -75,8 +75,10 @@ Each can be the last one. After 1 the cases that cannot come are gone from the c
 
 ## 5. When
 
-The port of `check` is made by a translator ([self-hosting.md](self-hosting.md)), so the steps need not wait for it: whatever `check.ml` is, it is translated again. **They wait for one thing: that the translated
-checker runs.** Until then a difference between the two could come from either side. After that a step is taken in the OCaml, held as section 4 says, and translated; once the Python is the source, in the Python.
+**In 0.5: steps 1 to 3** (decided, 2026-12-28). Step 4 waits for a second language and has no version.
+
+The port of `check` is made by a translator ([self-hosting.md](self-hosting.md)), so neither has to wait for the other: whatever `check.ml` is, it is translated again. Better is the translated checker first, for then a step is held
+by two programs. If it does not run yet when 0.5 begins, the steps are taken in the OCaml all the same.
 
 ## 6. What another language gets
 

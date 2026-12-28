@@ -27,6 +27,23 @@ is left.
 **How the checker is ported** (decided, 2026-12-28): `check.ml`, and what it uses that has no port yet, is translated by `python_of_ocaml` (`compiler/ocaml/tools/python_of_ocaml/README.md`) and not written again by hand. While
 the OCaml is the reference the Python is made anew from it, so a change of `check.ml` costs the port nothing. It becomes the source once it gives the same typed HIR for every program.
 
+Of `syntax`, `hir` and `semantic` 361 places are not translated yet (2026-12-28). They are few in kind, most of them one missing thing and the names that hang on it. How each is to be done (proposed; not built):
+
+| in the OCaml | in the Python |
+|---|---|
+| `Set.Make`, `Map.Make` | one balanced tree in the runtime, `Node[K, V] \| None`; a function that needs the order takes it as its last argument, made from the functor's |
+| `Hashtbl.Make` with `==` (`Phys`, `Bodies`) | a dict by `id()`, which keeps the key too, so that the object lives |
+| a `Hashtbl` whose key no dict takes | a dict by the key's bytes, as now, that keeps the key beside, so that it can be walked. A tuple of plain keys is a plain key |
+| `include M` | no copy: the names, types and exceptions are M's |
+| `let exception`, `let module B = M` in a function | a class of the module; another name for M |
+| `C of { .. }` bound whole (`FTry t`) | the constructor's object |
+| `try .. with (A _ \| B) as e when ..`; a value and an exception in one case | an `except` with the classes and `if .. raise`; refused where a later case takes the same class. The case is written twice |
+| `error l (if c then "..." else "...")` | an `if` with a call in each branch |
+| `Ok`, `Error`, `Queue`, `Stack`, files, `Digest`, `Filename` | in the runtime, on `os` and `hashlib`, which Snakehead has |
+| Menhir's parser | open: its tables and actions written as Python by a tool, or a parser by hand. Until then the trees come from the OCaml, as for the ports of the passes |
+
+**In what order:** nothing left untranslated; `mypy --strict` and `snakehead check` accept it; the typed HIR of the test programs is the OCaml's, one module of the checker after another; compiled, and measured.
+
 ## What was built
 
 | Piece | What |
