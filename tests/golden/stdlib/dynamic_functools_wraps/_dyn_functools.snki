@@ -1,0 +1,7 @@
+snakehead-interface 1
+module _dyn_functools (../../stdlib/_dyn_functools.py)
+imports 
+def update_wrapper(wrapper: Any, wrapped: Any, assigned: Any, updated: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes wrapper, wrapped
+def wraps(wrapped: Any, assigned: Any, updated: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes wrapped
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 6a6393da4faca98c2980b2dffcd3f0f3

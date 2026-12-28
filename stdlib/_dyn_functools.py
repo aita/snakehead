@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
+"""functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
+update_wrapper and wraps
 (compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz
 Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has no
-Placeholder.
+Placeholder; update_wrapper keeps the wrapped function, and the names are read from it.
 """
 
 _missing = object()
@@ -177,3 +178,22 @@ class _Key:
 def cmp_to_key(mycmp):
     """Convert a cmp= function into a key= function"""
     return lambda obj: _Key(mycmp, obj)
+
+
+def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+    """Update a wrapper function to look like the wrapped function
+
+    wrapper is the function to be updated
+    wrapped is the original function"""
+    if type(wrapper).__name__ == "function":
+        return _function_wraps(wrapper, wrapped)
+    for attr in ("__name__", "__qualname__"):
+        if hasattr(wrapped, attr):
+            setattr(wrapper, attr, getattr(wrapped, attr))
+    wrapper.__wrapped__ = wrapped
+    return wrapper
+
+
+def wraps(wrapped, assigned=None, updated=None):
+    """Decorator factory to apply update_wrapper() to a wrapper function"""
+    return lambda wrapper: update_wrapper(wrapper, wrapped)

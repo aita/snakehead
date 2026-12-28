@@ -71,19 +71,18 @@ inline Any snk_u_Zudyncls_MZd_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_NZd_go{};
 inline Any m{};
+inline bool snk_h_set_Zudyncls_MZd_go{};
+inline bool snk_h_set_Zudyncls_MZd_twice{};
+inline bool snk_h_set_Zudyncls_MZd_gen{};
+inline bool snk_h_set_Zudyncls_MZd_ZuZuadd_Zu{};
+inline bool snk_h_set_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
+inline bool snk_h_set_Zudyncls_NZd_go{};
 inline Any g{};
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
 inline Any i{};
 inline Any j{};
-inline bool snk_h_set_Zudyncls_MZd_twice{};
-inline bool snk_h_set_Zudyncls_MZd_gen{};
-inline bool snk_h_set_Zudyncls_NZd_go{};
-inline bool snk_h_set_a{};
-inline Any _dyn_i_79_0{};
-inline Any _dyn_j_79_0{};
-inline bool snk_h_set_Zudyn_i_79_0{};
-inline bool snk_h_set_Zudyn_j_79_0{};
 inline bool snk_h_set_i{};
 inline bool snk_h_set_j{};
 
@@ -120,8 +119,8 @@ struct M_Zusnk_plain_M_gen final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L8: def w(self, *a, **k):
-struct w_closure_0 {
+// L7: @functools.wraps(f) def w(self, *a, **k):
+struct _decorated_w_closure_0 {
     Any f;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -230,8 +229,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, b);
     py::trace(tracer, i);
     py::trace(tracer, j);
-    py::trace(tracer, _dyn_i_79_0);
-    py::trace(tracer, _dyn_j_79_0);
 }
 
 // dynamic_decorated_methods.py's top, which the initialisation runs.
