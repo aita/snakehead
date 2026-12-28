@@ -41,7 +41,7 @@ void _move(Any a, Any b, Any n);
 
 export namespace snk::_dyn_collections {
 
-// L869: class deque:
+// L875: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
@@ -145,7 +145,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L841: def _deque_items(d, state):
+// L847: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -178,7 +178,7 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L852: def _deque_items_reversed(d, state):
+// L858: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -211,21 +211,21 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L97: def _new(cls, *args):
+// L103: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L822: def _size(n):
+// L828: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L829: def _place(i):
+// L835: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L836: def _bad_index(i):
+// L842: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L863: def _move(a, b, n):
+// L869: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections

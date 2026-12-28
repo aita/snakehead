@@ -65,7 +65,7 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 
     // L9: class D(dict):
     //         def __getitem__(self, k): return "own " + str(super().__getitem__(k))
-    D* d_1 = py::init_rooted(py::make<D>(), Any(), dict<str, Any>());
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d_1); SNK_CHECK_GC(9);
     return d_1;
 }
@@ -88,7 +88,7 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* E::snk_h_new_1_DictObject_0()
 
     // L11: class E(dict):
     //          def __missing__(self, k): self[k] = v = [k]; return v
-    E* e_1 = py::init_rooted(py::make<E>(), Any(), dict<str, Any>());
+    E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(e_1); SNK_CHECK_GC(11);
     return e_1;
 }
@@ -679,7 +679,7 @@ Any lambda_closure_21::operator()()
     // L41: [isinstance(v, (list, dict)) for v in (D(), 1)]
     list<Any> comp;  SNK_ROOTS(comp, (D*) d_1, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) v);
     // L41: [isinstance(v, (list, dict)) for v in (D(), 1)]
-    D* d_1 = py::init_rooted(py::make<D>(), Any(), dict<str, Any>());
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d_1); SNK_CHECK_GC(41);
     Any tmp_1 = py::box(d_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     {
@@ -728,7 +728,7 @@ Any lambda_closure_22::operator()()
             SNK_KEEP(k_1); SNK_CHECK_GC(42);
     Any tmp_3 = py::box(k_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
     Any tmp_4 = py::box(std::tuple<>{});  SNK_KEEP(tmp_4); SNK_GC();
-    D* d_1 = py::init_rooted(py::make<D>(), Any(), dict<str, Any>());
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d_1); SNK_CHECK_GC(42);
     Any tmp_5 = py::box(d_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
     {
@@ -763,7 +763,7 @@ Any lambda_closure_23::operator()()
     L* l_1 = py::init_rooted(py::make<L>(), py::dyn::omitted_value());
             SNK_KEEP(l_1); SNK_CHECK_GC(43);
     Any tmp_2 = py::box(l_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-    D* d_1 = py::init_rooted(py::make<D>(), Any(), dict<str, Any>());
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d_1); SNK_CHECK_GC(43);
     Any tmp_3 = py::box(d_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
     {
@@ -835,11 +835,11 @@ Any lambda_closure_25::operator()()
     L* l_2 = py::init_rooted(py::make<L>(), py::dyn::omitted_value());
             SNK_KEEP(l_2); SNK_CHECK_GC(52);
     Any tmp_2 = py::box(l_2);  SNK_KEEP(tmp_2); SNK_DROP(l_2); SNK_CHECK_GC(52);
-    E* e_1 = py::init_rooted(py::make<E>(), Any(), dict<str, Any>());
+    E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(e_1); SNK_CHECK_GC(52);
     Any tmp_3 = py::box(e_1);  SNK_KEEP(tmp_3); SNK_DROP(e_1); SNK_CHECK_GC(52);
-    D* d_1 = py::init_rooted(py::make<D>(), Any(), dict<str, Any>{{"a", py::box(Int(1))}});
-            SNK_KEEP(d_1); SNK_CHECK_GC(52);
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(),
+            dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(d_1); SNK_CHECK_GC(52);
     Any tmp_4 = py::box(d_1);  SNK_KEEP(tmp_4); SNK_DROP(d_1); SNK_CHECK_GC(52);
     Any tmp_5 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_5); SNK_CHECK_GC(52);
     {
@@ -1014,13 +1014,13 @@ Any lambda_closure_37::operator()()
     SNK_ROOTS((E*) e_1, (Any) tmp_1, (Any) tmp_2, (D*) d_1, (Any) tmp_3, (Any) tmp_4);
 
     // L64: {**E(a=1), **D(b=2)}
-    E* e_1 = py::init_rooted(py::make<E>(), Any(), dict<str, Any>{{"a", py::box(Int(1))}});
-            SNK_KEEP(e_1); SNK_CHECK_GC(64);
+    E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(),
+            dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(e_1); SNK_CHECK_GC(64);
     Any tmp_1 = py::box(e_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict*1", {tmp_1});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
-    D* d_1 = py::init_rooted(py::make<D>(), Any(), dict<str, Any>{{"b", py::box(Int(2))}});
-            SNK_KEEP(d_1); SNK_CHECK_GC(64);
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(),
+            dict<str, Any>{{"b", py::box(Int(2))}});  SNK_KEEP(d_1); SNK_CHECK_GC(64);
     Any tmp_3 = py::box(d_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(64);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict*11", {tmp_2, tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(d_1, e_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(64);
@@ -1033,7 +1033,8 @@ Any lambda_closure_38::operator()()
 
     // L65: D([("p", 1)]) | {"q": 2}
     D* d_1 = py::init_rooted(py::make<D>(),
-            py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("p")), py::box(Int(1))})}),
+            tuple_of<Any>{
+            py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("p")), py::box(Int(1))})})},
             dict<str, Any>());  SNK_KEEP(d_1); SNK_CHECK_GC(65);
     Any tmp_1 = py::box(d_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(2))});
@@ -1104,7 +1105,7 @@ Any lambda_closure_41::operator()()
     L* l_1 = py::init_rooted(py::make<L>(), py::dyn::omitted_value());
             SNK_KEEP(l_1); SNK_CHECK_GC(68);
     str _str_1 = l_1->str_();  SNK_KEEP(_str_1); SNK_DROP(l_1); SNK_CHECK(68);
-    E* e_1 = py::init_rooted(py::make<E>(), Any(), dict<str, Any>());
+    E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(e_1); SNK_CHECK_GC(68);
     str tmp_1 = str(repr_text(e_1));  SNK_KEEP(tmp_1); SNK_DROP(e_1); SNK_CHECK_GC(68);
     return py::box(_str_1 + tmp_1);
@@ -1130,12 +1131,12 @@ void snk_h_top()
     dynamic_below_list_dict::show(lambda_closure_0{});  SNK_CHECK(19);
     dynamic_below_list_dict::show(lambda_closure_3{});  SNK_CHECK(20);
     // L21: d = D(a=1)
-    D* d_1 = py::init_rooted(py::make<D>(), Any(), dict<str, Any>{{"a", py::box(Int(1))}});
-            SNK_KEEP(d_1); SNK_CHECK_GC(21);
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(),
+            dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(d_1); SNK_CHECK_GC(21);
     dynamic_below_list_dict::d = py::stored_global<D*>(d_1);  SNK_CHECK(21);
     dynamic_below_list_dict::show(lambda_closure_4{});  SNK_CHECK(22);
     // L23: e = E(); e["x"].append(1)
-    E* e_1 = py::init_rooted(py::make<E>(), Any(), dict<str, Any>());
+    E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(e_1); SNK_CHECK_GC(23);
     dynamic_below_list_dict::e = py::stored_global<E*>(e_1);  SNK_CHECK(23);
     dynamic_below_list_dict::snk_h_set_e = true;
@@ -1447,11 +1448,10 @@ static const py::dyn::Method snk_dyn_D_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<D*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
-static const py::dyn::Param snk_dyn_D_init_[] = {{"other", 1, true}, {"_dyn_kwds", 4, false}};
+static const py::dyn::Param snk_dyn_D_init_[] = {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
 static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 1,
         nullptr, 0, nullptr, snk_dyn_D_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_, a1_))); },
         "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
@@ -1463,11 +1463,10 @@ static const py::dyn::Method snk_dyn_E_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<E*>(o)->snk_u_ZuZumissing_Zu(a[0]); }},
 };
-static const py::dyn::Param snk_dyn_E_init_[] = {{"other", 1, true}, {"_dyn_kwds", 4, false}};
+static const py::dyn::Param snk_dyn_E_init_[] = {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
 static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, snk_dyn_E_methods_, 1,
         nullptr, 0, nullptr, snk_dyn_E_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_, a1_))); },
         "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};

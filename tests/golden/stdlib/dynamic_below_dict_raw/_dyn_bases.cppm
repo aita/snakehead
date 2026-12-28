@@ -25,7 +25,7 @@ import _dyn_collections;
 namespace snk::_dyn_bases {
 
 namespace py = snakehead;
-using py::Any, py::dict, py::str;
+using py::Any, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::_dyn_bases
 
@@ -36,8 +36,8 @@ struct DictObject : ::snk::_dyn_collections::DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L12: def __init__(self, other=None, /, **kwds):
-    void init_(Any other, dict<str, Any> _dyn_kwds);
+    // L12: def __init__(self, /, *args, **kwds):
+    void init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
     // L17: def _snk_start(self):
     SNK_SMALL void _snk_start();
@@ -67,6 +67,9 @@ struct DictObject : ::snk::_dyn_collections::DictBase {
 
     // L56: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
+
+    // L60: def __ne__(self, other):
+    bool ne_(Any other) override;
 
     // L35: def fromkeys(cls, iterable, value=None, /):
     virtual DictObject* snk_h_new_1_DictObject_0();

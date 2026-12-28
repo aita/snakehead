@@ -1,0 +1,32 @@
+[../../stdlib/snakehead_sys.py]
+_platform: noraise; may allocate: line 21 allocates a str
+float_info.__init__: noraise; noalloc
+float_info.__repr__: noraise; may allocate: line 50 allocates a str
+$init: noraise; may allocate: line 24 allocates a str
+[dynamic_class_attributes_over.py]
+P.a: noraise; noalloc
+P.b: noraise; noalloc
+P.m: noraise; noalloc
+of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
+Set.a: noraise; noalloc
+Set.$set_a: noraise; may allocate: line 26 makes the text it prints, which allocates
+store: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
+Shown.__init__: may raise TypeError, AttributeError; noalloc
+E.__init__: may raise TypeError, AttributeError; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which allocates a str (line 24)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which allocates a str (line 24)
+lambda (line 43): noraise; noalloc
+lambda (line 44): noraise; noalloc
+lambda (line 45): noraise; noalloc
+lambda (line 46): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 48): noraise; noalloc
+lambda (line 49): noraise; noalloc
+lambda (line 50): noraise; noalloc
+lambda (line 51): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 51 allocates a list
+lambda (line 52): noraise; noalloc
+lambda (line 53): noraise; noalloc
+lambda (line 56): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 allocates a H object (it escapes: passed to a built-in at line 56)
+lambda (line 56): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 allocates a H object (it escapes: passed to a built-in at line 56)
+lambda (line 56): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 allocates a H object (it escapes: passed to a built-in at line 56)
+lambda (line 56): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 allocates a H object (it escapes: passed to a built-in at line 56)

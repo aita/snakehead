@@ -114,8 +114,8 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
     // L105: def clear(self):
     void clear() override;
 
-    // L109: def update(self, other=None, /, **kwds):
-    void update(Any other, dict<str, Any> _dyn_kwds) override;
+    // L109: def update(self, /, *args, **kwds):
+    void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -151,10 +151,10 @@ inline constexpr py::TypeTable ObjectDict_table_{reflect_pool_, ObjectDict_membe
 #pragma GCC diagnostic pop
 #endif
 
-// L118: def attributes_to_sort(of):
+// L116: def attributes_to_sort(of):
 Any attributes_to_sort(Any of);
 
-// L124: def object_dict(of):
+// L122: def object_dict(of):
 Any object_dict(Any of);
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.

@@ -1,0 +1,173 @@
+snakehead-sourcemap 1
+file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
+40 29 class float_info:
+file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
+31 36 def __init__(self) -> None:
+33 37 self.max = 1.7976931348623157e308
+34 38 self.max_exp = 1024
+35 39 self.max_10_exp = 308
+36 40 self.min = 2.2250738585072014e-308
+37 41 self.min_exp = -1021
+38 42 self.min_10_exp = -307
+39 43 self.dig = 15
+40 44 self.mant_dig = 53
+41 45 self.epsilon = 2.220446049250313e-16
+42 46 self.radix = 2
+43 47 self.rounds = 1
+47 49 def __repr__(self) -> str:
+57 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+59 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
+61 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+62 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+71 21 def _platform() -> str: ...
+81 24 _sys_platform: str = _platform()
+84 25 _sys_byteorder: str = "little"
+85 26 _sys_maxunicode: int = 0x10FFFF
+87 55 _sys_float_info = float_info()
+93 24 _sys_platform: str = _platform()
+g 173
+174 24 _sys_platform: str = _platform()
+g 176
+177 24 _sys_platform: str = _platform()
+file dynamic_class_attributes_over.cppm dynamic_class_attributes_over.py
+31 6 class P:
+49 12 class Q(P): pass
+57 13 class R(P): pass
+65 18 class T(Q): pass
+73 22 class Set:
+88 27 class Plain(Set): pass
+96 28 class Body(Set):
+104 37 class Shown:
+117 39 class E:
+130 41 class H: pass
+139 61 class S:
+172 43 Shown.__repr__ = lambda self: "x"
+179 44 Shown.__str__ = lambda self: "s"
+186 45 E.__eq__ = lambda self, o: True
+193 46 E.__hash__ = lambda self: 1
+200 47 H.__len__ = lambda self: 0
+207 48 H.__bool__ = lambda self: False
+214 49 H.__getitem__ = lambda self, i: 0
+221 50 H.__call__ = lambda self: 0
+228 51 H.__iter__ = lambda self: iter([])
+235 52 H.__contains__ = lambda self, x: True
+242 53 H.__add__ = lambda self, x: 1
+249 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+file dynamic_class_attributes_over.impl.cpp dynamic_class_attributes_over.py
+30 8 def a(self): return 1
+36 10 def b(self): return 2
+42 11 def m(self): return "m"
+48 24 def a(self): return 1
+f 49 53 24 a
+56 26 def a(self, v): print("set", v)
+f 57 61 26 a
+64 38 def __init__(self, x): self.x = x
+f 65 71 38 __init__
+74 40 def __init__(self, x): self.x = x
+f 75 81 40 __init__
+84 16 def of(o): return o.a, o.b
+f 85 98 16 of
+101 34 def store(o): o.a = 7; return o.a
+f 102 112 34 store
+114 43 Shown.__repr__ = lambda self: "x"
+f 115 119 43 <lambda>
+121 44 Shown.__str__ = lambda self: "s"
+f 122 126 44 <lambda>
+128 45 E.__eq__ = lambda self, o: True
+f 129 133 45 <lambda>
+135 46 E.__hash__ = lambda self: 1
+f 136 140 46 <lambda>
+142 47 H.__len__ = lambda self: 0
+f 143 147 47 <lambda>
+149 48 H.__bool__ = lambda self: False
+f 150 154 48 <lambda>
+156 49 H.__getitem__ = lambda self, i: 0
+f 157 161 49 <lambda>
+163 50 H.__call__ = lambda self: 0
+f 164 168 50 <lambda>
+170 51 H.__iter__ = lambda self: iter([])
+f 171 177 51 <lambda>
+179 52 H.__contains__ = lambda self, x: True
+f 180 184 52 <lambda>
+186 53 H.__add__ = lambda self, x: 1
+f 187 191 53 <lambda>
+193 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+f 194 200 56 <lambda>
+f 203 210 56 <lambda>
+f 213 220 56 <lambda>
+f 223 230 56 <lambda>
+233 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+289 0 
+292 12 class Q(P): pass
+298 14 Q.a = 5; Q.b = 6; Q.m = 7
+302 15 print(Q().a, Q().b, Q().m, P().a, P().b, P().m(), R().a, R().b, R().m(), Q.a)
+325 17 print([of(o) for o in (P(), Q(), R())])
+336 19 print(T().a, T().b)
+341 27 class Plain(Set): pass
+343 29 a = 5
+346 30 q = Plain(); print(q.a); q.a = 9
+353 31 Plain.a = 5
+354 32 q.a = 3; print(q.a, Plain().a, Set().a)
+364 33 b = Body(); b.a = 4; print(b.a, Body.a)
+375 35 print(store(Plain()), store(Body()), store(Set()))
+382 42 if sys.platform == "win32":
+384 43 Shown.__repr__ = lambda self: "x"
+g 388
+389 43 Shown.__repr__ = lambda self: "x"
+392 44 Shown.__str__ = lambda self: "s"
+g 396
+397 44 Shown.__str__ = lambda self: "s"
+400 45 E.__eq__ = lambda self, o: True
+g 404
+405 45 E.__eq__ = lambda self, o: True
+408 46 E.__hash__ = lambda self: 1
+g 412
+413 46 E.__hash__ = lambda self: 1
+416 47 H.__len__ = lambda self: 0
+g 420
+421 47 H.__len__ = lambda self: 0
+424 48 H.__bool__ = lambda self: False
+g 428
+429 48 H.__bool__ = lambda self: False
+432 49 H.__getitem__ = lambda self, i: 0
+g 436
+437 49 H.__getitem__ = lambda self, i: 0
+440 50 H.__call__ = lambda self: 0
+g 444
+445 50 H.__call__ = lambda self: 0
+448 51 H.__iter__ = lambda self: iter([])
+g 452
+453 51 H.__iter__ = lambda self: iter([])
+456 52 H.__contains__ = lambda self, x: True
+g 460
+461 52 H.__contains__ = lambda self, x: True
+464 53 H.__add__ = lambda self, x: 1
+g 468
+469 53 H.__add__ = lambda self, x: 1
+477 54 a, b = E(1), E(1)
+488 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
+520 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 523
+524 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 528
+529 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 533
+534 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 538
+539 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+545 57 try: print(f())
+l 546 549
+550 58 except TypeError as e: print("TypeError")
+l 550 551
+554 62 __slots__ = ("a",)
+556 63 s = S(); s.a = 2; print(s.a)
+565 64 if sys.platform == "win32": S.a = 4
+569 65 print(hasattr(S(), "a"))
+f 234 578 1 <module>
+582 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 743
+744 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 842
+843 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 863
+864 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""

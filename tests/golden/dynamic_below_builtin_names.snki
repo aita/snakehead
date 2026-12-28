@@ -1,0 +1,48 @@
+snakehead-interface 1
+module dynamic_below_builtin_names (dynamic_below_builtin_names.py)
+imports _dyn_bases _dyn_collections _dyn_builtins
+class D(_dyn_bases.DictObject): heap
+  def get(k: Any, d: Any) -> Any: may raise RecursionError; noalloc
+  def __repr__() -> str: noalloc
+  def __eq__(o: Any) -> bool: noalloc
+  def __contains__(k: Any) -> bool: noalloc
+  def setdefault(k: Any, d: Any) -> Any: may raise RecursionError; noalloc
+  def pop(k: Any, _dyn_d: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
+  def items() -> Any: may raise RecursionError; noalloc
+  def __setitem__(k: Any, v: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate; escapes k
+  def __missing__(k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k
+  def __len__() -> int: noalloc
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+class L(_dyn_bases.ListObject): heap
+  def append(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, x
+  def pop(i: Any) -> Any: may raise RecursionError; noalloc
+  def sort(key: Any, reverse: Any) -> None: may raise RecursionError; noalloc
+  def __getitem__(i: Any) -> Any: may raise RecursionError; noalloc
+  def __eq__(o: Any) -> bool: noalloc
+  def index(v: Any, _dyn_w: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
+  def __len__() -> int: noalloc
+def by_name() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+class M(_dyn_bases.ListObject): heap
+def doubled(self: Any, x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
+class E(_dyn_bases.ListObject): heap
+  def __eq__(o: Any) -> bool: noalloc
+class E2(E): heap
+  def __ne__(o: Any) -> bool: may raise RecursionError; noalloc
+class F(_dyn_bases.DictObject): heap
+  def __eq__(o: Any) -> bool: noalloc
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+class P(_dyn_bases.ListObject): heap
+class Q(_dyn_bases.DictObject): heap
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+class U(_dyn_bases.DictObject): heap
+  def update(_dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_a, _dyn_k
+  def __setitem__(k: Any, v: Any) -> None: may raise UnicodeEncodeError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k, v
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+class K(_dyn_bases.DictObject): heap
+  def plain(xs: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs
+  def make() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def of() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface ea609497796dac121a71e2b4ad5deac9

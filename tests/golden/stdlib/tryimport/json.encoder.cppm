@@ -37,6 +37,16 @@ export namespace snk::json::encoder {
 
 struct JSONEncoder;
 
+}  // namespace snk::json::encoder
+
+namespace snk::json::encoder {
+
+Any _size(Any x);
+
+}  // namespace snk::json::encoder
+
+export namespace snk::json::encoder {
+
 // L25: class JSONEncoder:
 // Extensible JSON <https://json.org> encoder for Python data structures.
 //
@@ -92,7 +102,7 @@ struct JSONEncoder : Object {
 
     SNK_SMALL Iterator<str>* iterencode(Any o, bool _one_shot = false);
 
-    SNK_SMALL Any _snk_chunks(Any o);
+    SNK_SMALL Any _snk_chunks(Any o, Any whole);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -101,39 +111,42 @@ struct JSONEncoder : Object {
 
 namespace snk::json::encoder {
 
-// L187: class _Writer:
-// _make_iterencode of CPython's: each method writes its chunks into out.
+// L194: class _Writer:
+// _make_iterencode of CPython's: each method writes its chunks into out. whole: for encode(), whose
+//         C
+// code asks no __len__ or __bool__ of a class below list or dict.
 struct Writer_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any whole{};
     Any encoder{};
     Any markers{};
     Any indent{};
     Any out_{};
     Any dyn_attrs_{};
 
-    // L190: def __init__(self, encoder):
-    SNK_SMALL void init_(Any encoder);
+    // L198: def __init__(self, encoder, whole):
+    SNK_SMALL void init_(Any encoder, Any whole);
 
-    // L196: def string(self, s):
+    // L205: def string(self, s):
     SNK_SMALL Any string(Any s);
 
-    // L199: def floatstr(self, o):
+    // L208: def floatstr(self, o):
     SNK_SMALL Any floatstr(Any o);
 
-    // L202: def mark(self, o):
+    // L211: def mark(self, o):
     Any mark(Any o);
 
-    // L211: def unmark(self, markerid):
+    // L220: def unmark(self, markerid):
     SNK_SMALL void unmark(Any markerid);
 
-    // L215: def array(self, lst, level):
+    // L224: def array(self, lst, level):
     void array(Any lst, Any level);
 
-    // L240: def object(self, dct, level):
+    // L249: def object(self, dct, level):
     void object(Any dct, Any level);
 
-    // L295: def value(self, o, level):
+    // L304: def value(self, o, level):
     void value(Any o, Any level);
 
     void trace_fields(py::Tracer& t) const;
@@ -185,6 +198,18 @@ struct JSONEncoder_iterencode final : Generator<str, py::NoneType, py::NoneType>
 
     void trace_fields(py::Tracer& t) const;
 };
+
+}  // namespace snk::json::encoder
+
+namespace snk::json::encoder {
+
+// L187: def _size(x):
+// How many items the list, tuple or dict x holds, whatever its class says
+Any _size(Any x);
+
+}  // namespace snk::json::encoder
+
+export namespace snk::json::encoder {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

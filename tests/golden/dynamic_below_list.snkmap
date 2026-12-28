@@ -2,249 +2,233 @@ snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 42 16 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-35 19 def __init__(self):
-40 20 self._snk_d = {}
-46 22 def _snk_held(self):
-51 23 return self._snk_d
-56 25 def __len__(self):
-61 26 return len(self._snk_d)
-70 28 def __iter__(self):
-75 29 return iter(self._snk_d)
-84 31 def __reversed__(self):
-89 32 return reversed(self._snk_d)
-98 34 def __contains__(self, key):
-103 35 return key in self._snk_d
-113 37 def __getitem__(self, key):
-118 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-142 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-147 41 raise KeyError(key)
-151 43 def __setitem__(self, key, value):
-156 44 self._snk_d[key] = value
-163 46 def __delitem__(self, key):
-168 47 del self._snk_d[key]
-176 49 def __eq__(self, other):
-181 50 if isinstance(other, DictBase):
-183 51 return self._snk_d == other._snk_held()
-193 52 if isinstance(other, dict):
-202 53 return self._snk_d == other
-209 54 return NotImplemented
-214 56 def keys(self):
-220 57 return self._snk_d.keys()
-229 59 def values(self):
-235 60 return self._snk_d.values()
-244 62 def items(self):
-250 63 return self._snk_d.items()
-259 65 def get(self, key, default=None):
-265 66 return self._snk_d.get(key, default)
-274 68 def setdefault(self, key, default=None):
-280 69 return self._snk_d.setdefault(key, default)
-289 71 def pop(self, key, *default):
-301 72 if default:
-304 73 return self._snk_d.pop(key, default[0])
-315 74 return self._snk_d.pop(key)
-323 76 def popitem(self):
-329 77 return self._snk_d.popitem()
-338 79 def clear(self):
-344 80 self._snk_d.clear()
-352 82 def update(self, other=None, /, **kwds):
-359 83 if other is not None:
-362 84 _fill(self._snk_d, other)
-370 85 for key in kwds:
-374 86 self._snk_d[key] = kwds[key]
-388 89 def _fill(d, other):
-396 91 if isinstance(other, DictBase):
-398 92 d.update(other._snk_held())
-403 94 d.update(other)
-412 0 
-417 791 def update(self, other=(), /, **kwds):
-423 0 
-g 478
-g 481
-g 484
-g 487
-g 490
-g 493
-g 496
-g 499
-g 502
-g 505
-g 508
-g 511
+g 35
+41 19 def __init__(self):
+46 20 self._snk_d = {}
+52 22 def _snk_held(self):
+57 23 return self._snk_d
+62 25 def __len__(self):
+67 26 return len(self._snk_d)
+76 28 def __iter__(self):
+81 29 return iter(self._snk_d)
+90 31 def __reversed__(self):
+95 32 return reversed(self._snk_d)
+104 34 def __contains__(self, key):
+109 35 return key in self._snk_d
+119 37 def __getitem__(self, key):
+124 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+148 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+153 41 raise KeyError(key)
+157 43 def __setitem__(self, key, value):
+162 44 self._snk_d[key] = value
+169 46 def __delitem__(self, key):
+174 47 del self._snk_d[key]
+182 49 def __eq__(self, other):
+187 50 if isinstance(other, DictBase):
+189 51 return self._snk_d == other._snk_held()
+199 52 if isinstance(other, dict):
+208 53 return self._snk_d == other
+215 54 return NotImplemented
+220 56 def keys(self):
+226 57 return self._snk_d.keys()
+235 59 def values(self):
+241 60 return self._snk_d.values()
+250 62 def items(self):
+256 63 return self._snk_d.items()
+265 65 def get(self, key, default=None):
+271 66 return self._snk_d.get(key, default)
+280 68 def setdefault(self, key, default=None):
+286 69 return self._snk_d.setdefault(key, default)
+295 71 def pop(self, key, *default):
+307 72 if default:
+310 73 return self._snk_d.pop(key, default[0])
+321 74 return self._snk_d.pop(key)
+329 76 def popitem(self):
+335 77 return self._snk_d.popitem()
+344 79 def clear(self):
+350 80 self._snk_d.clear()
+358 82 def update(self, /, *args, **kwds):
+366 83 self._snk_merge(self._snk_d, "update", args, kwds)
+372 85 def _snk_merge(self, d, what, args, kwds):
+376 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+383 87 if len(args) > 1:
+386 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+397 89 for other in args:
+400 90 _fill(d, other)
+406 91 for key in kwds:
+410 92 d[key] = kwds[key]
+422 95 def _fill(d, other):
+430 97 if isinstance(other, DictBase):
+432 98 d.update(other._snk_held())
+437 100 d.update(other)
+446 0 
+451 797 def update(self, other=(), /, **kwds):
+457 0 
 g 514
 g 517
 g 520
-g 524
-g 528
+g 523
+g 526
+g 529
 g 532
 g 535
 g 538
+g 541
+g 544
+g 547
+g 550
+g 553
+g 556
+g 560
+g 564
+g 568
+g 571
+g 574
+g 579
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-37 11 class DictObject(DictBase):
-80 68 class ListObject:
+38 11 class DictObject(DictBase):
+84 81 class ListObject:
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
-31 12 def __init__(self, other=None, /, **kwds):
-40 13 if not hasattr(self, "_snk_d"):
-46 14 self._snk_d = {}
-53 15 self.update(other, **kwds)
-60 17 def _snk_start(self):
-65 18 self._snk_d = {}
-72 20 def _snk_raw(self):
-77 22 return self._snk_d
-84 24 def __repr__(self):
-90 25 return repr(self._snk_d)
-100 27 def __copy__(self):
-106 28 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-113 30 def copy(self):
-118 32 return dict(self._snk_d)
-127 35 def fromkeys(cls, iterable, value=None, /):
-131 36 """Create a new dictionary with keys from iterable and values set to value."""
-136 37 made = cls()
-141 38 for key in iterable:
-145 39 made[key] = value
-148 40 return made
-152 42 def __or__(self, other):
-157 43 if not isinstance(other, dict):
-169 44 return NotImplemented
-173 45 made = dict(self._snk_d)
-179 46 made.update(other)
-180 47 return made
-184 49 def __ror__(self, other):
-190 50 if not isinstance(other, dict):
-202 51 return NotImplemented
-205 52 made = dict(other)
-208 53 made.update(self._snk_d)
-214 54 return made
-218 56 def __ior__(self, other):
-222 57 self.update(other)
-224 58 return self
-229 35 def fromkeys(cls, iterable, value=None, /):
-g 245
-251 69 def __init__(self, iterable=(), /):
-271 70 if hasattr(self, "_snk_l"):
-277 71 self._snk_l.clear()
-287 73 self._snk_l = []
-294 74 self._snk_l.extend(iterable)
-303 76 def _snk_start(self):
-310 77 self._snk_l = []
-316 79 def __repr__(self):
-324 80 return repr(self._snk_l)
-331 82 def __copy__(self):
-337 83 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
-343 85 def __len__(self):
-349 86 return len(self._snk_l)
-356 88 def __iter__(self):
-362 89 return iter(self._snk_l)
-369 91 def __reversed__(self):
-376 92 return reversed(self._snk_l)
-383 94 def __contains__(self, value):
-390 95 return value in self._snk_l
-398 97 def __getitem__(self, i):
-404 98 return self._snk_l[i]
-411 100 def __setitem__(self, i, value):
-417 101 self._snk_l[i] = value
-423 103 def __delitem__(self, i):
-430 104 del self._snk_l[i]
-436 106 def __eq__(self, other):
-442 107 items = _items(other)
-445 108 return NotImplemented if items is None else self._snk_l == items
-461 110 def __lt__(self, other):
-467 111 items = _items(other)
-470 112 return NotImplemented if items is None else self._snk_l < items
-485 114 def __le__(self, other):
-490 115 items = _items(other)
-493 116 return NotImplemented if items is None else self._snk_l <= items
-508 118 def __gt__(self, other):
-513 119 items = _items(other)
-516 120 return NotImplemented if items is None else self._snk_l > items
-531 122 def __ge__(self, other):
-536 123 items = _items(other)
-539 124 return NotImplemented if items is None else self._snk_l >= items
-554 126 def __add__(self, other):
-560 127 items = _items(other)
-562 128 if items is None:
-565 129 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
-573 130 return self._snk_l + items
-580 132 def __radd__(self, other):
-585 133 items = _items(other)
-588 134 return NotImplemented if items is None else items + self._snk_l
-602 136 def __iadd__(self, other):
-610 137 self._snk_l.extend(other)
-617 138 return self
-622 140 def __mul__(self, n):
-629 141 return self._snk_l * n
-636 143 def __rmul__(self, n):
-642 144 return self._snk_l * n
-649 146 def __imul__(self, n):
-657 147 self._snk_l *= n
-666 148 return self
-672 150 def append(self, value, /):
-680 152 self._snk_l.append(value)
-689 154 def extend(self, iterable, /):
-697 156 self._snk_l.extend(iterable)
-707 158 def insert(self, index, value, /):
-715 160 self._snk_l.insert(index, value)
-727 162 def pop(self, index=-1, /):
-735 167 return self._snk_l.pop(index)
-747 169 def remove(self, value, /):
-755 174 self._snk_l.remove(value)
-764 176 def clear(self):
-772 178 self._snk_l.clear()
-782 180 def index(self, value, /, *where):
-793 185 return self._snk_l.index(value, *where)
-805 187 def count(self, value, /):
-813 189 return self._snk_l.count(value)
-823 191 def sort(self, *, key=None, reverse=False):
-830 193 self._snk_l.sort(key=key, reverse=reverse)
-837 195 def reverse(self):
-845 197 self._snk_l.reverse()
-854 199 def copy(self):
-861 201 return self._snk_l[:]
-873 61 def _items(x):
-878 63 if isinstance(x, ListObject):
-880 64 return x._snk_l
-884 65 return x if type(x) is list else None
-895 8 from _dyn_collections import DictBase
-898 0 
-900 69 def __init__(self, iterable=(), /):
-906 8 from _dyn_collections import DictBase
-g 964
-965 8 from _dyn_collections import DictBase
-g 969
-970 8 from _dyn_collections import DictBase
-g 972
-973 8 from _dyn_collections import DictBase
-g 975
-976 8 from _dyn_collections import DictBase
-g 978
-979 8 from _dyn_collections import DictBase
-g 981
-982 8 from _dyn_collections import DictBase
-g 984
-985 8 from _dyn_collections import DictBase
-g 989
-990 8 from _dyn_collections import DictBase
-g 992
+31 12 def __init__(self, /, *args, **kwds):
+41 13 if not hasattr(self, "_snk_d"):
+47 14 self._snk_d = {}
+55 15 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+63 17 def _snk_start(self):
+68 18 self._snk_d = {}
+75 20 def _snk_raw(self):
+80 22 return self._snk_d
+87 24 def __repr__(self):
+93 25 return repr(self._snk_d)
+103 27 def __copy__(self):
+109 28 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+116 30 def copy(self):
+121 32 return dict(self._snk_d)
+130 35 def fromkeys(cls, iterable, value=None, /):
+134 36 """Create a new dictionary with keys from iterable and values set to value."""
+139 37 made = cls()
+144 38 for key in iterable:
+148 39 made[key] = value
+151 40 return made
+155 42 def __or__(self, other):
+160 43 if not isinstance(other, dict):
+172 44 return NotImplemented
+176 45 made = dict(self._snk_d)
+182 46 made.update(other)
+183 47 return made
+187 49 def __ror__(self, other):
+193 50 if not isinstance(other, dict):
+205 51 return NotImplemented
+208 52 made = dict(other)
+211 53 made.update(self._snk_d)
+217 54 return made
+221 56 def __ior__(self, other):
+226 57 self._snk_merge(self._snk_d, "update", (other,), {})
+236 58 return self
+241 60 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+245 61 if isinstance(other, DictBase):
+247 62 return self._snk_d != other._snk_held()
+259 63 if isinstance(other, dict):
+268 64 return self._snk_d != other
+277 65 return NotImplemented
+282 35 def fromkeys(cls, iterable, value=None, /):
+g 298
+304 82 def __init__(self, iterable=(), /):
+326 83 if hasattr(self, "_snk_l"):
+332 84 self._snk_l.clear()
+342 86 self._snk_l = []
+349 87 self._snk_l.extend(_given(iterable))
+360 89 def _snk_start(self):
+367 90 self._snk_l = []
+373 92 def __repr__(self):
+381 93 return repr(self._snk_l)
+388 95 def __copy__(self):
+394 96 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
+400 98 def __len__(self):
+406 99 return len(self._snk_l)
+413 101 def __iter__(self):
+419 102 return iter(self._snk_l)
+426 104 def __reversed__(self):
+433 105 return reversed(self._snk_l)
+440 107 def __contains__(self, value):
+447 108 return value in self._snk_l
+455 110 def __getitem__(self, i):
+461 111 return self._snk_l[i]
+468 113 def __setitem__(self, i, value):
+474 114 self._snk_l[i] = value
+480 116 def __delitem__(self, i):
+487 117 del self._snk_l[i]
+493 119 def __eq__(self, other):
+499 120 items = _items(other)
+502 121 return NotImplemented if items is None else self._snk_l == items
+518 123 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+523 124 items = _items(other)
+526 125 return NotImplemented if items is None else self._snk_l != items
+541 127 def __lt__(self, other):
+547 128 items = _items(other)
+550 129 return NotImplemented if items is None else self._snk_l < items
+565 131 def __le__(self, other):
+570 132 items = _items(other)
+573 133 return NotImplemented if items is None else self._snk_l <= items
+588 135 def __gt__(self, other):
+593 136 items = _items(other)
+596 137 return NotImplemented if items is None else self._snk_l > items
+611 139 def __ge__(self, other):
+616 140 items = _items(other)
+619 141 return NotImplemented if items is None else self._snk_l >= items
+634 143 def __add__(self, other):
+640 144 items = _items(other)
+642 145 if items is None:
+645 146 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+653 147 return self._snk_l + items
+660 149 def __radd__(self, other):
+665 150 items = _items(other)
+668 151 return NotImplemented if items is None else items + self._snk_l
+682 153 def __iadd__(self, other):
+692 154 self._snk_l.extend(_given(other))
+701 155 return self
+706 157 def __mul__(self, n):
+713 158 return self._snk_l * n
+720 160 def __rmul__(self, n):
+726 161 return self._snk_l * n
+733 163 def __imul__(self, n):
+741 164 self._snk_l *= n
+750 165 return self
+756 167 def append(self, value, /):
+764 169 self._snk_l.append(value)
+773 171 def extend(self, iterable, /):
+783 173 self._snk_l.extend(_given(iterable))
+795 175 def insert(self, index, value, /):
+803 177 self._snk_l.insert(index, value)
+815 179 def pop(self, index=-1, /):
+823 184 return self._snk_l.pop(index)
+835 186 def remove(self, value, /):
+843 191 self._snk_l.remove(value)
+852 193 def clear(self):
+860 195 self._snk_l.clear()
+870 197 def index(self, value, /, *where):
+881 202 return self._snk_l.index(value, *where)
+893 204 def count(self, value, /):
+901 206 return self._snk_l.count(value)
+911 208 def sort(self, *, key=None, reverse=False):
+918 210 self._snk_l.sort(key=key, reverse=reverse)
+925 212 def reverse(self):
+933 214 self._snk_l.reverse()
+942 216 def copy(self):
+949 218 return self._snk_l[:]
+961 68 def _items(x):
+966 70 if isinstance(x, ListObject):
+968 71 return x._snk_l
+972 72 return x if type(x) is list else None
+979 75 def _given(x):
+983 76 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+984 77 items = _items(x)
+985 78 return x if items is None else items
 993 8 from _dyn_collections import DictBase
-g 995
-996 8 from _dyn_collections import DictBase
-g 1039
-1040 8 from _dyn_collections import DictBase
-g 1044
-1045 8 from _dyn_collections import DictBase
-g 1047
-1048 8 from _dyn_collections import DictBase
-g 1050
-1051 8 from _dyn_collections import DictBase
-g 1053
-1054 8 from _dyn_collections import DictBase
-g 1056
-1057 8 from _dyn_collections import DictBase
-g 1059
-1060 8 from _dyn_collections import DictBase
-g 1062
-1063 8 from _dyn_collections import DictBase
-g 1065
-1066 8 from _dyn_collections import DictBase
+996 0 
+998 82 def __init__(self, iterable=(), /):
+1004 8 from _dyn_collections import DictBase
+g 1063
+1064 8 from _dyn_collections import DictBase
 g 1068
 1069 8 from _dyn_collections import DictBase
 g 1071
@@ -257,42 +241,82 @@ g 1080
 1081 8 from _dyn_collections import DictBase
 g 1083
 1084 8 from _dyn_collections import DictBase
-g 1086
-1087 8 from _dyn_collections import DictBase
-g 1089
-1090 8 from _dyn_collections import DictBase
-g 1092
-1093 8 from _dyn_collections import DictBase
-g 1095
-1096 8 from _dyn_collections import DictBase
-g 1098
-1099 8 from _dyn_collections import DictBase
-g 1101
-1102 8 from _dyn_collections import DictBase
-g 1104
-1105 8 from _dyn_collections import DictBase
-g 1107
-1108 8 from _dyn_collections import DictBase
-g 1110
-1111 8 from _dyn_collections import DictBase
-g 1113
-1114 8 from _dyn_collections import DictBase
-g 1116
-1117 8 from _dyn_collections import DictBase
-g 1120
-1121 8 from _dyn_collections import DictBase
-g 1123
-1124 8 from _dyn_collections import DictBase
-g 1126
-1127 8 from _dyn_collections import DictBase
-g 1130
-1131 8 from _dyn_collections import DictBase
-g 1133
-1134 8 from _dyn_collections import DictBase
-g 1139
-1140 8 from _dyn_collections import DictBase
-g 1142
-1143 8 from _dyn_collections import DictBase
+g 1088
+1089 8 from _dyn_collections import DictBase
+g 1091
+1092 8 from _dyn_collections import DictBase
+g 1094
+1095 8 from _dyn_collections import DictBase
+g 1097
+1098 8 from _dyn_collections import DictBase
+g 1141
+1142 8 from _dyn_collections import DictBase
+g 1146
+1147 8 from _dyn_collections import DictBase
+g 1149
+1150 8 from _dyn_collections import DictBase
+g 1152
+1153 8 from _dyn_collections import DictBase
+g 1155
+1156 8 from _dyn_collections import DictBase
+g 1158
+1159 8 from _dyn_collections import DictBase
+g 1161
+1162 8 from _dyn_collections import DictBase
+g 1164
+1165 8 from _dyn_collections import DictBase
+g 1167
+1168 8 from _dyn_collections import DictBase
+g 1170
+1171 8 from _dyn_collections import DictBase
+g 1173
+1174 8 from _dyn_collections import DictBase
+g 1176
+1177 8 from _dyn_collections import DictBase
+g 1179
+1180 8 from _dyn_collections import DictBase
+g 1182
+1183 8 from _dyn_collections import DictBase
+g 1185
+1186 8 from _dyn_collections import DictBase
+g 1188
+1189 8 from _dyn_collections import DictBase
+g 1191
+1192 8 from _dyn_collections import DictBase
+g 1194
+1195 8 from _dyn_collections import DictBase
+g 1197
+1198 8 from _dyn_collections import DictBase
+g 1200
+1201 8 from _dyn_collections import DictBase
+g 1203
+1204 8 from _dyn_collections import DictBase
+g 1206
+1207 8 from _dyn_collections import DictBase
+g 1209
+1210 8 from _dyn_collections import DictBase
+g 1212
+1213 8 from _dyn_collections import DictBase
+g 1215
+1216 8 from _dyn_collections import DictBase
+g 1218
+1219 8 from _dyn_collections import DictBase
+g 1221
+1222 8 from _dyn_collections import DictBase
+g 1225
+1226 8 from _dyn_collections import DictBase
+g 1228
+1229 8 from _dyn_collections import DictBase
+g 1231
+1232 8 from _dyn_collections import DictBase
+g 1235
+1236 8 from _dyn_collections import DictBase
+g 1238
+1239 8 from _dyn_collections import DictBase
+g 1244
+1245 8 from _dyn_collections import DictBase
+g 1247
+1248 8 from _dyn_collections import DictBase
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 42 class ScanError(Exception):
 60 62 class Scanner:
@@ -1027,217 +1051,222 @@ g 606
 g 611
 612 17 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
-67 25 class JSONEncoder:
-106 187 class _Writer:
-150 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+77 25 class JSONEncoder:
+118 194 class _Writer:
+163 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
 file json.encoder.impl.cpp ../../stdlib/json/encoder.py
-37 190 def __init__(self, encoder):
-43 191 self.encoder = encoder
-46 192 self.markers = {} if encoder.check_circular else None
-60 193 self.indent = encoder._snk_indent_text()
-65 194 self.out = []
-69 196 def string(self, s):
-77 197 return encode_basestring_ascii(s) if self.encoder.ensure_ascii else encode_basestring(s)
-99 199 def floatstr(self, o):
-106 200 return float_text(float(o), bool(self.encoder.allow_nan))
-118 202 def mark(self, o):
-122 203 if self.markers is None:
-124 204 return None
-126 205 markerid = id(o)
-129 206 if markerid in self.markers:
-133 207 raise ValueError("Circular reference detected")
-135 208 self.markers[markerid] = o
-136 209 return markerid
-140 211 def unmark(self, markerid):
-144 212 if self.markers is not None:
-145 213 del self.markers[markerid]
-150 215 def array(self, lst, level):
-162 216 out = self.out
-176 217 if not lst:
-178 218 out.append('[]')
-179 219 return
-181 220 markerid = self.mark(lst)
-182 221 out.append('[')
-183 222 separator = self.encoder.item_separator
-189 223 if self.indent is not None:
-191 224 newline_indent = '\n' + self.indent * (level + 1)
-197 225 separator = separator + newline_indent
-198 226 out.append(newline_indent)
-201 227 for i, value in enumerate(lst):
-220 228 if i:
-222 229 out.append(separator)
-224 230 try:
-226 231 self.value(value, level + 1)
-l 225 228
-230 233 exc.add_note(f'when serializing {type(lst).__name__} item {i}')
-237 234 raise
-l 229 238
-242 235 if self.indent is not None:
-244 236 out.append('\n' + self.indent * level)
-251 237 out.append(']')
-253 238 self.unmark(markerid)
-257 240 def object(self, dct, level):
-278 241 out = self.out
-296 242 if not dct:
-298 243 out.append('{}')
-299 244 return
-301 245 markerid = self.mark(dct)
-302 246 out.append('{')
-303 247 item_separator = self.encoder.item_separator
-309 248 newline_indent = None
-310 249 if self.indent is not None:
-312 250 newline_indent = '\n' + self.indent * (level + 1)
-318 251 item_separator = item_separator + newline_indent
-322 252 first = True
-327 253 if self.encoder.sort_keys:
-336 254 items = sorted(dct.items())
-340 256 items = dct.items()
-376 257 for key, value in items:
-382 258 if isinstance(key, str):
-383 262 elif isinstance(key, float):
-384 263 key = self.floatstr(key)
-399 264 elif key is True:
-401 265 key = 'true'
-414 266 elif key is False:
-416 267 key = 'false'
-417 268 elif key is None:
-418 269 key = 'null'
-419 270 elif isinstance(key, int):
-421 271 key = str(int(key))
-430 272 elif self.encoder.skipkeys:
-436 273 continue
-440 276 f'not {type(key).__name__}')
-443 275 raise TypeError(f'keys must be str, int, float, bool or None, '
-446 276 f'not {type(key).__name__}')
-458 277 if first:
-460 278 first = False
-461 279 if newline_indent is not None:
-462 280 out.append(newline_indent)
-465 282 out.append(item_separator)
-468 283 out.append(self.string(key))
-472 284 out.append(self.encoder.key_separator)
-480 285 try:
-482 286 self.value(value, level + 1)
-l 481 484
-486 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-493 289 raise
-l 485 494
-500 290 if not first and newline_indent is not None:
-503 291 out.append('\n' + self.indent * level)
-510 292 out.append('}')
-512 293 self.unmark(markerid)
-516 295 def value(self, o, level):
-532 296 if isinstance(o, str):
-538 297 self.out.append(self.string(o))
-543 298 elif o is None:
-544 299 self.out.append('null')
-575 300 elif o is True:
-577 301 self.out.append('true')
-606 302 elif o is False:
-608 303 self.out.append('false')
-611 304 elif isinstance(o, int):
-613 308 self.out.append(str(int(o)))
-620 309 elif isinstance(o, float):
-622 311 self.out.append(self.floatstr(o))
-645 312 elif isinstance(o, (list, tuple)):
-658 313 self.array(o, level)
-675 314 elif isinstance(o, dict):
-683 315 self.object(o, level)
-685 317 markerid = self.mark(o)
-690 318 if self.encoder._snk_default is not None:
-696 319 newobj = self.encoder._snk_default(o)
-700 321 newobj = self.encoder.default(o)
-708 322 try:
-709 323 self.value(newobj, level)
-l 709 710
-713 325 exc.add_note(f'when serializing {type(o).__name__} object')
-720 326 raise
-l 711 721
-722 327 self.unmark(markerid)
-754 178 for chunk in self._snk_chunks(o):
-756 179 yield chunk
-788 168 """Encode the given object and yield each string
-790 178 for chunk in self._snk_chunks(o):
-833 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-838 57 """Constructor for JSONEncoder, with sensible defaults.
-843 99 self.skipkeys = skipkeys
-844 100 self.ensure_ascii = ensure_ascii
-845 101 self.check_circular = check_circular
-846 102 self.allow_nan = allow_nan
-847 103 self.sort_keys = sort_keys
-848 104 self.indent = indent
-849 105 self.item_separator = ', '
-850 106 self.key_separator = ': '
-851 107 if separators is not None:
-853 108 item_separator, key_separator = separators
-857 109 self.item_separator = item_separator
-858 110 self.key_separator = key_separator
-859 111 elif indent is not None:
-860 112 self.item_separator = ','
-862 114 self._snk_default = default
-882 116 def default(self, o: Any) -> Any:
-888 135 raise TypeError(f'Object of type {type(o).__name__} '
-895 138 def _snk_indent_text(self):
-899 139 if self.indent is None or isinstance(self.indent, str):
-900 140 return self.indent
-903 141 return ' ' * self.indent
-908 143 def _snk_plain(self, o):
-912 144 """o's text where json._encode can make it, else None."""
-917 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-924 146 if option is not True and option is not False:
-928 147 return None
-933 148 for option in (self.item_separator, self.key_separator):
-937 149 if not isinstance(option, str):
-938 150 return None
-945 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-954 152 self.item_separator, self.key_separator).encode(o)
-955 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-958 152 self.item_separator, self.key_separator).encode(o)
-959 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-963 154 def encode(self, o: Any) -> str:
-968 155 """Return a JSON string representation of a Python data structure.
-970 162 text = self._snk_plain(o)
-971 163 if text is None:
-973 164 text = ''.join(self._snk_chunks(o))
-980 165 return text
-985 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-991 181 def _snk_chunks(self, o):
-997 182 writer = _Writer(self)
-1003 183 writer.value(o, 0)
-1010 184 return writer.out
-1016 19 from json._encode import PlainEncoder, float_text
-1019 0 
-1024 19 from json._encode import PlainEncoder, float_text
-g 1135
-1136 19 from json._encode import PlainEncoder, float_text
-g 1151
-1152 19 from json._encode import PlainEncoder, float_text
-g 1154
-1155 19 from json._encode import PlainEncoder, float_text
-g 1157
-1158 19 from json._encode import PlainEncoder, float_text
-g 1160
-1161 19 from json._encode import PlainEncoder, float_text
-g 1163
-1164 19 from json._encode import PlainEncoder, float_text
-g 1168
-1169 19 from json._encode import PlainEncoder, float_text
-g 1216
-1217 19 from json._encode import PlainEncoder, float_text
-g 1219
-1220 19 from json._encode import PlainEncoder, float_text
-g 1222
-1223 19 from json._encode import PlainEncoder, float_text
-g 1225
-1226 19 from json._encode import PlainEncoder, float_text
-g 1228
-1229 19 from json._encode import PlainEncoder, float_text
-g 1231
-1232 19 from json._encode import PlainEncoder, float_text
-g 1234
-1235 19 from json._encode import PlainEncoder, float_text
-g 1237
-1238 19 from json._encode import PlainEncoder, float_text
+37 198 def __init__(self, encoder, whole):
+43 199 self.whole = whole
+44 200 self.encoder = encoder
+47 201 self.markers = {} if encoder.check_circular else None
+61 202 self.indent = encoder._snk_indent_text()
+66 203 self.out = []
+70 205 def string(self, s):
+78 206 return encode_basestring_ascii(s) if self.encoder.ensure_ascii else encode_basestring(s)
+100 208 def floatstr(self, o):
+107 209 return float_text(float(o), bool(self.encoder.allow_nan))
+119 211 def mark(self, o):
+123 212 if self.markers is None:
+125 213 return None
+127 214 markerid = id(o)
+130 215 if markerid in self.markers:
+134 216 raise ValueError("Circular reference detected")
+136 217 self.markers[markerid] = o
+137 218 return markerid
+141 220 def unmark(self, markerid):
+145 221 if self.markers is not None:
+146 222 del self.markers[markerid]
+151 224 def array(self, lst, level):
+163 225 out = self.out
+177 226 if not (_size(lst) if self.whole else lst):
+187 227 out.append('[]')
+188 228 return
+190 229 markerid = self.mark(lst)
+191 230 out.append('[')
+192 231 separator = self.encoder.item_separator
+198 232 if self.indent is not None:
+200 233 newline_indent = '\n' + self.indent * (level + 1)
+206 234 separator = separator + newline_indent
+207 235 out.append(newline_indent)
+210 236 for i, value in enumerate(lst):
+229 237 if i:
+231 238 out.append(separator)
+233 239 try:
+235 240 self.value(value, level + 1)
+l 234 237
+239 242 exc.add_note(f'when serializing {type(lst).__name__} item {i}')
+246 243 raise
+l 238 247
+251 244 if self.indent is not None:
+253 245 out.append('\n' + self.indent * level)
+260 246 out.append(']')
+262 247 self.unmark(markerid)
+266 249 def object(self, dct, level):
+287 250 out = self.out
+305 251 if not (_size(dct) if self.whole else dct):
+315 252 out.append('{}')
+316 253 return
+318 254 markerid = self.mark(dct)
+319 255 out.append('{')
+320 256 item_separator = self.encoder.item_separator
+326 257 newline_indent = None
+327 258 if self.indent is not None:
+329 259 newline_indent = '\n' + self.indent * (level + 1)
+335 260 item_separator = item_separator + newline_indent
+339 261 first = True
+344 262 if self.encoder.sort_keys:
+353 263 items = sorted(dct.items())
+357 265 items = dct.items()
+393 266 for key, value in items:
+399 267 if isinstance(key, str):
+400 271 elif isinstance(key, float):
+401 272 key = self.floatstr(key)
+416 273 elif key is True:
+418 274 key = 'true'
+431 275 elif key is False:
+433 276 key = 'false'
+434 277 elif key is None:
+435 278 key = 'null'
+436 279 elif isinstance(key, int):
+438 280 key = str(int(key))
+447 281 elif self.encoder.skipkeys:
+453 282 continue
+457 285 f'not {type(key).__name__}')
+460 284 raise TypeError(f'keys must be str, int, float, bool or None, '
+463 285 f'not {type(key).__name__}')
+475 286 if first:
+477 287 first = False
+478 288 if newline_indent is not None:
+479 289 out.append(newline_indent)
+482 291 out.append(item_separator)
+485 292 out.append(self.string(key))
+489 293 out.append(self.encoder.key_separator)
+497 294 try:
+499 295 self.value(value, level + 1)
+l 498 501
+503 297 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+510 298 raise
+l 502 511
+517 299 if not first and newline_indent is not None:
+520 300 out.append('\n' + self.indent * level)
+527 301 out.append('}')
+529 302 self.unmark(markerid)
+533 304 def value(self, o, level):
+549 305 if isinstance(o, str):
+555 306 self.out.append(self.string(o))
+560 307 elif o is None:
+561 308 self.out.append('null')
+592 309 elif o is True:
+594 310 self.out.append('true')
+623 311 elif o is False:
+625 312 self.out.append('false')
+628 313 elif isinstance(o, int):
+630 317 self.out.append(str(int(o)))
+637 318 elif isinstance(o, float):
+639 320 self.out.append(self.floatstr(o))
+662 321 elif isinstance(o, (list, tuple)):
+675 322 self.array(o, level)
+692 323 elif isinstance(o, dict):
+700 324 self.object(o, level)
+702 326 markerid = self.mark(o)
+707 327 if self.encoder._snk_default is not None:
+713 328 newobj = self.encoder._snk_default(o)
+717 330 newobj = self.encoder.default(o)
+725 331 try:
+726 332 self.value(newobj, level)
+l 726 727
+730 334 exc.add_note(f'when serializing {type(o).__name__} object')
+737 335 raise
+l 728 738
+739 336 self.unmark(markerid)
+771 178 for chunk in self._snk_chunks(o, False):
+773 179 yield chunk
+805 168 """Encode the given object and yield each string
+807 178 for chunk in self._snk_chunks(o, False):
+850 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+855 57 """Constructor for JSONEncoder, with sensible defaults.
+860 99 self.skipkeys = skipkeys
+861 100 self.ensure_ascii = ensure_ascii
+862 101 self.check_circular = check_circular
+863 102 self.allow_nan = allow_nan
+864 103 self.sort_keys = sort_keys
+865 104 self.indent = indent
+866 105 self.item_separator = ', '
+867 106 self.key_separator = ': '
+868 107 if separators is not None:
+870 108 item_separator, key_separator = separators
+874 109 self.item_separator = item_separator
+875 110 self.key_separator = key_separator
+876 111 elif indent is not None:
+877 112 self.item_separator = ','
+879 114 self._snk_default = default
+899 116 def default(self, o: Any) -> Any:
+905 135 raise TypeError(f'Object of type {type(o).__name__} '
+912 138 def _snk_indent_text(self):
+916 139 if self.indent is None or isinstance(self.indent, str):
+917 140 return self.indent
+920 141 return ' ' * self.indent
+925 143 def _snk_plain(self, o):
+929 144 """o's text where json._encode can make it, else None."""
+934 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+941 146 if option is not True and option is not False:
+945 147 return None
+950 148 for option in (self.item_separator, self.key_separator):
+954 149 if not isinstance(option, str):
+955 150 return None
+962 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+971 152 self.item_separator, self.key_separator).encode(o)
+972 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+975 152 self.item_separator, self.key_separator).encode(o)
+976 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+980 154 def encode(self, o: Any) -> str:
+985 155 """Return a JSON string representation of a Python data structure.
+987 162 text = self._snk_plain(o)
+988 163 if text is None:
+990 164 text = ''.join(self._snk_chunks(o, True))
+997 165 return text
+1002 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1008 181 def _snk_chunks(self, o, whole):
+1014 182 writer = _Writer(self, whole)
+1020 183 writer.value(o, 0)
+1027 184 return writer.out
+1038 187 def _size(x):
+1047 189 if isinstance(x, dict):
+1056 190 return dict.__len__(x)
+1062 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1087 19 from json._encode import PlainEncoder, float_text
+1090 0 
+1095 19 from json._encode import PlainEncoder, float_text
+g 1207
+1208 19 from json._encode import PlainEncoder, float_text
+g 1223
+1224 19 from json._encode import PlainEncoder, float_text
+g 1226
+1227 19 from json._encode import PlainEncoder, float_text
+g 1229
+1230 19 from json._encode import PlainEncoder, float_text
+g 1232
+1233 19 from json._encode import PlainEncoder, float_text
+g 1235
+1236 19 from json._encode import PlainEncoder, float_text
+g 1240
+1241 19 from json._encode import PlainEncoder, float_text
+g 1290
+1291 19 from json._encode import PlainEncoder, float_text
+g 1293
+1294 19 from json._encode import PlainEncoder, float_text
+g 1296
+1297 19 from json._encode import PlainEncoder, float_text
+g 1299
+1300 19 from json._encode import PlainEncoder, float_text
+g 1302
+1303 19 from json._encode import PlainEncoder, float_text
+g 1305
+1306 19 from json._encode import PlainEncoder, float_text
+g 1308
+1309 19 from json._encode import PlainEncoder, float_text
+g 1311
+1312 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -1338,9 +1367,9 @@ l 543 546
 573 35 print(list(grow(L([1, 2, 3]))))
 f 144 594 1 <module>
 598 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 712
-713 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 716
-717 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 719
-720 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 711
+712 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 715
+716 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 718
+719 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""

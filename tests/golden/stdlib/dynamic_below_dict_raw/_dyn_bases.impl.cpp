@@ -25,15 +25,16 @@ import _dyn_collections;
 namespace snk::_dyn_bases {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::TypeError, py::dict, py::str;
+using py::Any, py::Object, py::TypeError, py::dict, py::str, py::tuple_of;
 
-// L12: def __init__(self, other=None, /, **kwds):
-void DictObject::init_(Any other, dict<str, Any> _dyn_kwds)
+// L12: def __init__(self, /, *args, **kwds):
+void DictObject::init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, other, _dyn_kwds, (Any) kwds, (Any) tmp_1, (Any) tmp_2,
-            (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
+    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
+            (Any) tmp_2, (Any) tmp_4, (Any) snk_u, (Any) tmp_5);
 
+    Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L13: if not hasattr(self, "_snk_d"):
     //          self._snk_d = {}
@@ -49,11 +50,13 @@ void DictObject::init_(Any other, dict<str, Any> _dyn_kwds)
         py::dyn::run(py::dyn::Op(49), "setattr", {tmp_4, snk_u, tmp_5});
                 SNK_DROP(snk_u, tmp_4, tmp_5); SNK_CHECK(14);
     }
-    // L15: self.update(other, **kwds)
-    Any tmp_6 = py::box(this);  SNK_KEEP(tmp_6); SNK_CHECK(15);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list*0", {other});  SNK_KEEP(tmp_7); SNK_CHECK(15);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_8); SNK_CHECK(15);
-    py::dyn::run(py::dyn::Op(36), "update/*", {tmp_6, tmp_7, tmp_8});  SNK_CHECK(15);
+            SNK_DROP(_dyn_args, _dyn_kwds, tmp_1, tmp_2);
+    // L15: self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+    SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
+            "_snk_d"), 15);
+    _snk_merge(py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
+            &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d"), py::box(str("dict")),
+            args, kwds);  SNK_CHECK(15);
 }
 
 // L17: def _snk_start(self):
@@ -217,12 +220,62 @@ Any DictObject::snk_u_ZuZuror_Zu(Any other)
 // L56: def __ior__(self, other):
 SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, other);
+    SNK_LIB_FRAME(Any);
 
-    update(other, dict<str, Any>());  SNK_DROP(other); SNK_CHECK(57);
+    // L57: self._snk_merge(self._snk_d, "update", (other,), {})
+    SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
+            "_snk_d"), 57);
+    Any d = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
+            &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
+            SNK_ROOTS_IN(py::ctx(), this, other, d, (Any) what, (Any) args);
+    Any what = py::box(str("update"));  SNK_KEEP(what);
+    Any args = py::box(std::tuple<Any>{other});  SNK_KEEP(args);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_DROP(other); SNK_CHECK(57);
+    _snk_merge(d, what, args, tmp_1);  SNK_DROP(args, d, what); SNK_CHECK(57);
     // L58: return self
-    Any tmp_1 = py::box(this);  SNK_CHECK(58);
-    return tmp_1;
+    Any tmp_2 = py::box(this);  SNK_CHECK(58);
+    return tmp_2;
+}
+
+// L60: def __ne__(self, other):
+bool DictObject::ne_(Any other)
+{
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+
+    if (py::any_is_object<::snk::_dyn_collections::DictBase>(other)) {
+        // L62: return self._snk_d != other._snk_held()
+        SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
+                "_snk_d"), 62);
+        Any snk_u = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
+                &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");  SNK_KEEP(snk_u);
+        ::snk::_dyn_collections::DictBase* tmp_1 =
+                py::unbox_object<::snk::_dyn_collections::DictBase>(other, nullptr);  SNK_CHECK(62);
+        Any _snk_held_1 = tmp_1->_snk_held();  SNK_CHECK(62);
+        bool tmp_2 = py::dyn::ne(snk_u, _snk_held_1);  SNK_DROP(snk_u); SNK_CHECK(62);
+        return tmp_2;
+    }
+    // L63: if isinstance(other, dict):
+    //          return self._snk_d != other
+    bool or_1 = py::any_is_dict(other);
+    if (!or_1) {
+        bool tmp_3 =
+                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
+                {other, py::box(str("dict"))}));  SNK_CHECK(63);
+        or_1 = tmp_3;
+    }
+    if (or_1) {
+        // L64: return self._snk_d != other
+        SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
+                "_snk_d"), 64);
+        bool tmp_4 =
+                py::dyn::ne(py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
+                &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d"), other);
+                SNK_CHECK(64);
+        return tmp_4;
+    }
+    // L65: return NotImplemented
+    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));  SNK_CHECK(65);
+    return tmp_5;
 }
 
 // L35: def fromkeys(cls, iterable, value=None, /):
@@ -236,8 +289,8 @@ DictObject* DictObject::snk_h_new_1_DictObject_0()
     //          for key in iterable:
     //              made[key] = value
     //          return made
-    DictObject* dictobject_1 = py::init_rooted(py::make<DictObject>(), Any(), dict<str, Any>());
-            SNK_CHECK(35);
+    DictObject* dictobject_1 = py::init_rooted(py::make<DictObject>(), tuple_of<Any>(),
+            dict<str, Any>());  SNK_CHECK(35);
     return dictobject_1;
 }
 
@@ -289,18 +342,19 @@ static const bool DictObject_repr_registered_ =
         [](Object* o) -> str { return static_cast<DictObject*>(o)->repr_(); });
 // the names of class DictObject for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_DictObject_params0_[] =
-        {{"other", 1, true}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
 static const py::dyn::Param snk_dyn_DictObject_params6_[] =
         {{"iterable", 1, false}, {"value", 1, true}};
 static const py::dyn::Param snk_dyn_DictObject_params7_[] = {{"other", 0, false}};
 static const py::dyn::Param snk_dyn_DictObject_params8_[] = {{"other", 0, false}};
 static const py::dyn::Param snk_dyn_DictObject_params9_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_DictObject_params10_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_DictObject_methods_[] = {
     {"__init__", snk_dyn_DictObject_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
-        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        static_cast<DictObject*>(o)->init_(a0_, a1_); return Any(); }},
+         const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+        if (py::raised()) return Any(); static_cast<DictObject*>(o)->init_(a0_, a1_); return Any();
+        }},
     {"_snk_start", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<DictObject*>(o)->_snk_start(); return Any(); }},
@@ -330,13 +384,15 @@ static const py::dyn::Method snk_dyn_DictObject_methods_[] = {
     {"__ior__", snk_dyn_DictObject_params9_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<DictObject*>(o)->snk_u_ZuZuior_Zu(a[0]); }},
+    {"__ne__", snk_dyn_DictObject_params10_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DictObject*>(o)->ne_(a[0])); }},
 };
 static const py::dyn::Param snk_dyn_DictObject_init_[] =
-        {{"other", 1, true}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
 static const py::dyn::ClassTable snk_dyn_DictObject_{&DictObject::descriptor, nullptr, 0,
-        snk_dyn_DictObject_methods_, 10, nullptr, 0, nullptr, snk_dyn_DictObject_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        snk_dyn_DictObject_methods_, 11, nullptr, 0, nullptr, snk_dyn_DictObject_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<DictObject>(), a0_, a1_))); }, "DictObject.__init__", 0, nullptr,

@@ -34,7 +34,7 @@ using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "_snk_d\000_snk_held\000keys\000values\000items\000get\000setdefault\000pop\000popitem\000clear\000update\000";
+        "_snk_d\000_snk_held\000keys\000values\000items\000get\000setdefault\000pop\000popitem\000clear\000update\000_snk_merge\000";
 void _fill(Any d, Any other);
 
 }  // namespace snk::_dyn_collections
@@ -112,8 +112,11 @@ struct DictBase : Object {
     // L79: def clear(self):
     virtual void clear();
 
-    // L82: def update(self, other=None, /, **kwds):
-    virtual void update(Any other, dict<str, Any> _dyn_kwds);
+    // L82: def update(self, /, *args, **kwds):
+    virtual void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L85: def _snk_merge(self, d, what, args, kwds):
+    void _snk_merge(Any d, Any what, Any args, Any kwds);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -138,10 +141,11 @@ inline constexpr py::Member DictBase_members_[] =
         {50, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {54, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {62, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {68, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t DictBase_by_name_[] = {0, 1, 9, 5, 4, 2, 7, 8, 6, 10, 3};
+        {68, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {75, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t DictBase_by_name_[] = {0, 1, 11, 9, 5, 4, 2, 7, 8, 6, 10, 3};
 inline constexpr py::TypeTable DictBase_table_{reflect_pool_, DictBase_members_, DictBase_by_name_,
-        11, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
+        12, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
         static_cast<std::int32_t>(offsetof(DictBase, fields_order_) -
         py::object_offset_of<DictBase>)};
 #if defined(__GNUC__) || defined(__clang__)
@@ -154,7 +158,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L89: def _fill(d, other):
+// L95: def _fill(d, other):
 // dict.update()'s part for its positional argument: a mapping, or (key, value) pairs
 SNK_SMALL void _fill(Any d, Any other);
 
