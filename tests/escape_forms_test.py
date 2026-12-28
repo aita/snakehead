@@ -51,7 +51,7 @@ NO_OBJECT = {
 }
 
 # taken alone, but not beside the others, whose subclasses of N have an == of their own
-ALONE = {"value_equal"}
+ALONE = {"value_equal", "text_format_optional"}   # (the second: not taken in one program with text_format_own, a class below N with a __format__)
 # Forms of dynamic code left out of what --build builds and compares
 NOT_BUILT = {
     "function_protocol": "a Protocol's table of attributes makes an object of an abstract class: the C++ does not compile",

@@ -149,15 +149,15 @@ class Leaves:
         # the bytes of each one's frame and of those of all that it calls: None where it counts, or is being asked about
         self.rooms: dict[str, int | None] = {}
         self.below = 0  # those of what the body asked about calls
-        for m in p.modules:
-            for c in m.classes:
-                if c.value:
-                    self.largest = max(self.largest, self.fields_bytes(c))
         # what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function,
         # since only a caller that counts has a safe point after a call that allocates, and that loop has none of its own
         self.given: dict[str, bool] = {}
         self.got: dict[str, bool] = {}  # the names of the attributes that dynamic code reads
         self.asked = ""  # whose body is asked about
+        for m in p.modules:
+            for c in m.classes:
+                if c.value:
+                    self.largest = max(self.largest, self.fields_bytes(c))
         for f in funcs:
             for g in [f] + [g for _, g in f.instances]:
                 self.values_of(g.params, g.body)

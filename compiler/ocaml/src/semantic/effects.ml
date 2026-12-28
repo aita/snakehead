@@ -2783,7 +2783,7 @@ let claims_and_rules (p : program) =
        | _ -> ());
       if formatted then
         match format_method c with
-        | Some m when (not (is_default_text m)) || m.moverrides <> [] ->
+        | Some m when (not (is_default_text m)) || List.exists (fun (o : meth) -> subclass o.mcls c) m.moverrides ->
           Syntax.Diag.error loc "a union or a `T | None` holding a %s is formatted by the runtime, which does not call __format__: not supported yet (narrow it first)" c.cname
         | _ -> ()) (List.rev !runtime_text);
   (* an override of a host class's virtual method may raise (SPEC.md 5.2 B5, H1): the
