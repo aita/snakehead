@@ -1,28 +1,28 @@
-# Language profiles: program, dynamic, system, kernel, staged
+# Language profiles: program, system, kernel, staged
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-28). Of this only `# snakehead: dynamic` is built (SPEC.md 3.2), and the system profile for mini-C++
-([mini-cpp.md](mini-cpp.md)), which is held by a test and not by the compiler.
+**Status: proposed** (2026-12-28). Built is only the system profile for mini-C++ ([mini-cpp.md](mini-cpp.md)), which is held by a
+test and not by the compiler.
 
 A **profile** says which part of the language a piece of code may use, and what the compiler can do with it for that. All of them are Python: CPython
 runs each, and gives the same result.
 
 ## In short
 
-- **Five profiles, one mechanism:** a line at the top of a module, or a mark on one function.
+- **Four profiles, one mechanism:** a line at the top of a module, or a mark on one function.
 - **`staged` is the subset for partial evaluation:** an interpreter written in it becomes a generator of MIR ([frontend.md](frontend.md)).
 - **`system` is the subset with a direct form in MIR.** What staged code is to have *expanded* in the program's MIR is written in it.
 - **`kernel` is the subset that runs for many elements at once**, on a CPU's vectors or threads or on a GPU.
 - **The rules are part of the language**, as those of `@noalloc` are (SPEC.md 4.5): they accept neither more nor less in a cleverer compiler, and a rejection
   names the line and the reason.
+- **A profile is not the typing mode.** `# snakehead: dynamic` (SPEC.md 3.2) says what a missing hint means; a profile says what may be written.
 
-## 1. The five
+## 1. The four
 
 | | for | takes away | adds |
 |---|---|---|---|
 | **program** | everything; the default | | |
-| **dynamic** | code without types | | `Any` wherever there is no hint |
 | **system** | what runs below the runtime, or inside the generated code | the heap, exceptions, closures, generators, `Any` | raw memory, machine integers that wrap, unsigned ones |
 | **kernel** | one function run for each element of arrays, in no order | what `system` takes away, but not raising; also recursion, calls through a value, raw addresses, and any write another element could see | the element's index, arrays as parameters, reductions |
 | **staged** | the part of an interpreter that walks the program | section 3 | `Static[T]`, and `Env`, ways out and `choose` of the library |
@@ -39,11 +39,18 @@ device and which targets come first belong to a design of kernels, which is not 
 
 ## 2. How it is asked for
 
-```python
-# snakehead: staged
-```
+Two questions, each with its own line at the top of a module:
 
-at the top of a module, where `# snakehead: dynamic` goes; or on one function of a program's module:
+| | the line | values |
+|---|---|---|
+| **typing mode**: what a missing hint means | `# snakehead: dynamic`, as today | typed (the default), dynamic |
+| **profile**: what may be written | `# snakehead: profile=staged` | program (the default), system, kernel, staged |
+
+**Dynamic goes with `program` only.** The others need every type: `system` and `kernel` to have a form in MIR, `staged` to know what is static. Both lines in one
+module are an error, and `--dynamic` leaves modules with another profile as they are. An interpreter *of* a dynamic language is typed code: its program's
+values are a union or `Any`, written out.
+
+A profile can also be given to one function of a program's module. In a dynamic module such a function has all its hints, and is typed code:
 
 ```python
 from snakehead import pragma
@@ -62,7 +69,7 @@ def int_add(a: int64, b: int64) -> tuple[int64, bool]: ...
 
 | | calls program | calls system | calls kernel | calls staged |
 |---|---|---|---|---|
-| **program**, dynamic | yes | yes | started over arrays | yes: it runs, as an interpreter |
+| **program**, typed or dynamic | yes | yes | started over arrays | yes: it runs, as an interpreter |
 | **system** | no, but for what is declared to it | yes | as a function, for one element | no |
 | **kernel** | no | what keeps to a kernel's rules, which the checker finds from its body | yes, for the same element | no |
 | **staged** | a call in the program's MIR | **expanded** in the program's MIR, or a call where it is large | the start of it, in the program's MIR | its generator is called |
@@ -130,7 +137,7 @@ it is done once, while compiling.
 
 ## Open
 
-- **P1. The names** `staged`, `Static`, `promote`.
+- **P1. The names** `staged`, `Static`, `promote`; and `profile`, which the VM's build has too (`vm_profile="mcu"`: defaults for a board, another thing).
 - **P2. One checker** for staged code and for comptime's plan and templates.
 - **P3. Exceptions of the interpreted language** in staged code (F4 of [frontend.md](frontend.md)).
 - **P4. How large** a system function may be and still be expanded without `inline`.
