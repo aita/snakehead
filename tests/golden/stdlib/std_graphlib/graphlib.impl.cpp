@@ -735,6 +735,7 @@ Iterator<Any>* TopologicalSorter::static_order()
 void snk_h_top()
 {
     graphlib::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    graphlib::snk_h_set_ZuZuall_Zu = false;
     graphlib::NODE_OUT_ = py::stored_global<Any>(py::dyn::unbound());
     graphlib::NODE_DONE_ = py::stored_global<Any>(py::dyn::unbound());
 

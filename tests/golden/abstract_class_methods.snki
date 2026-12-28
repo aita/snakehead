@@ -2,9 +2,9 @@ snakehead-interface 1
 module abstract_class_methods (abstract_class_methods.py)
 imports abc
 class A(abc.ABC): heap
-  def make() -> A: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in abstract_class_methods.B
-  def p() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in abstract_class_methods.B
-  def s(x: int) -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in abstract_class_methods.B
+  def make() -> A: virtual; may raise NotImplementedError; noalloc; overridden in abstract_class_methods.B
+  def p() -> int: virtual; may raise NotImplementedError; noalloc; overridden in abstract_class_methods.B
+  def s(x: int) -> int: virtual; may raise NotImplementedError; noalloc; overridden in abstract_class_methods.B
 class B(A): heap
   field v: int
   def __init__() -> None: noalloc

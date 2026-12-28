@@ -46,10 +46,10 @@ struct one final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L10: def stop(x: int) -> int:
-Int stop(Int x);
+SNK_SMALL Int stop(Int x);
 
 // L16: def keep(x: int) -> bool:
-bool keep(Int x);
+SNK_SMALL bool keep(Int x);
 
 // L25: lambda _:
 struct lambda_closure_0 {

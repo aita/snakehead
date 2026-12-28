@@ -1,0 +1,11 @@
+B.__init__: noraise; noalloc
+B.__eq__: noraise; noalloc
+B.__gt__: noraise; noalloc
+A.__lt__: noraise; noalloc
+A.__le__: noraise; noalloc
+A.__ge__: noraise; noalloc
+Z.__lt__: noraise; noalloc
+Z.__le__: noraise; noalloc
+Z.__ge__: noraise; noalloc
+$init: noraise; noalloc
+$start: noraise; noalloc

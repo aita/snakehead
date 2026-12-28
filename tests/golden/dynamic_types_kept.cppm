@@ -56,7 +56,9 @@ inline Any halves{};
 inline Any names{};
 inline Any also{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any one{};
+inline bool snk_h_set_one{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
@@ -73,7 +75,6 @@ inline bool snk_h_set_i{};
 inline list<Any> held = list<Any>::of_object(nullptr);
 inline Any _dyn_v_84_0{};
 inline bool snk_h_set_Zudyn_v_84_0{};
-inline bool snk_h_set_v{};
 inline Any _dyn_v_86_0{};
 inline bool snk_h_set_Zudyn_v_86_0{};
 inline std::tuple<Int, str, double> odd{};
@@ -83,7 +84,6 @@ inline Box* b{};
 inline bool snk_h_set_b{};
 inline Any _dyn_one_114_0{};
 inline bool snk_h_set_Zudyn_one_114_0{};
-inline bool snk_h_set_one{};
 
 // L105: def in_turn(items):
 // A generator: a state machine on the heap; `state` says where next() resumes.

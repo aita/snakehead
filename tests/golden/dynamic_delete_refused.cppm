@@ -52,9 +52,9 @@ struct C : Object {
 
 inline Any snk_u_Zudyncls_PZd_Zufields{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any _dyn_v_19_0{};
 inline bool snk_h_set_Zudyn_v_19_0{};
-inline bool snk_h_set_v{};
 inline Any k{};
 inline bool snk_h_set_k{};
 inline Any _dyn_v_31_0{};

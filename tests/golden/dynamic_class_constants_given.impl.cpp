@@ -249,10 +249,13 @@ void snk_h_top()
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_LATE =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_constants_given::snk_h_set_Zudyncls_VZd_LATE = false;
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_UP =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_constants_given::snk_h_set_Zudyncls_VZd_UP = false;
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_ZZERO =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_constants_given::snk_h_set_Zudyncls_VZd_ZZERO = false;
     py::dyn::setattr(site_ZERO_1, py::box(&V::descriptor),
             py::box(py::init(py::make<V>(), py::box(Int(0)))));  SNK_CHECK_GC(9);
     py::dyn::setattr(site_UP_1, py::box(&V::descriptor),
@@ -277,8 +280,10 @@ void snk_h_top()
     py::print_in_turn(held11, held11_2, held11_3, held11_4);  SNK_CHECK_GC(11);
     dynamic_class_constants_given::snk_u_Zudyncls_WZd_LATE =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_constants_given::snk_h_set_Zudyncls_WZd_LATE = false;
     dynamic_class_constants_given::snk_u_Zudyncls_WZd_UP =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_constants_given::snk_h_set_Zudyncls_WZd_UP = false;
     // L13: print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
     Any tmp_6 = py::dyn::getattr(site_ZERO_4, py::box(&W::descriptor));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(13);

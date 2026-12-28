@@ -90,6 +90,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_declared_only::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_declared_only::snk_h_set_f = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_f_25_0_item_1, (Any) held27);
     // L4: y: range = range(2)

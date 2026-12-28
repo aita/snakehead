@@ -1,0 +1,3 @@
+C.__repr__: noraise; may allocate: line 3 allocates a str
+$init: may raise NameError; may allocate: line 4 allocates a C object (it escapes: stored in a module variable at line 4)
+$start: may raise NameError; may allocate: line 4 calls $init, which allocates a C object (it escapes: stored in a module variable at line 4) (line 4)

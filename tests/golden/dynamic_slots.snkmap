@@ -165,8 +165,8 @@ l 920 924
 1164 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1170 294 return func(**changes)
 1178 0 
-1182 68 error = Error   # backward compatibility
-1187 0 
+1183 68 error = Error   # backward compatibility
+1188 0 
 file dynamic_slots.cppm dynamic_slots.py
 33 4 class S:
 50 19 class T(S): pass
@@ -294,32 +294,32 @@ l 77 81
 85 16 return o.b
 f 67 87 13 g
 90 0 
-115 5 __slots__ = ("a", "__p")
-118 6 k = 7
-120 17 s = S(1)
-124 18 print(f(s, "a", 2), f(s, "b", 1), f(s, "m", 1), f(s, "k", 1), g(s, 3), g(s, "x"), hasattr(s, "b"), s.m(), s.k, S.__slots__)
-151 20 t = T("t"); print(g(t, 1), f(t, "z", 2), f(t, "a", 5), t.a, f(t, "m", 9), g(s, 4))
-169 22 __slots__ = ["c"]
-173 24 u = U(); print(g(u, 1), f(u, "c", "q"), f(u, "a", 0))
-185 26 __slots__ = ()
-189 27 print(g(E(), 1), f(E(), "x", 1))
-194 29 m = M(); print(g(m, 5), m.b)
-204 33 __slots__ = ("d",)
-208 34 o = O(); print(g(o, 5), f(o, "d", 1), f(o, "e", 1))
-220 36 __slots__ = "only"
-223 37 d = D(); print(f(d, "only", 1), f(d, "o", 1))
-231 38 try: print(D().only)
-l 232 237
-238 39 except AttributeError as e: print("AE")
-l 238 239
-240 40 import copy
-242 41 q = copy.copy(s); print(q.a, g(q, 1))
-253 43 __slots__ = ("a", "__dict__")
-258 46 print(h(W(1), 1), h(W(1), "a"))
-f 91 263 1 <module>
-267 0 
-g 389
-g 392
-g 426
-g 468
-g 523
+120 5 __slots__ = ("a", "__p")
+123 6 k = 7
+125 17 s = S(1)
+129 18 print(f(s, "a", 2), f(s, "b", 1), f(s, "m", 1), f(s, "k", 1), g(s, 3), g(s, "x"), hasattr(s, "b"), s.m(), s.k, S.__slots__)
+156 20 t = T("t"); print(g(t, 1), f(t, "z", 2), f(t, "a", 5), t.a, f(t, "m", 9), g(s, 4))
+174 22 __slots__ = ["c"]
+178 24 u = U(); print(g(u, 1), f(u, "c", "q"), f(u, "a", 0))
+190 26 __slots__ = ()
+194 27 print(g(E(), 1), f(E(), "x", 1))
+199 29 m = M(); print(g(m, 5), m.b)
+209 33 __slots__ = ("d",)
+213 34 o = O(); print(g(o, 5), f(o, "d", 1), f(o, "e", 1))
+225 36 __slots__ = "only"
+228 37 d = D(); print(f(d, "only", 1), f(d, "o", 1))
+236 38 try: print(D().only)
+l 237 242
+243 39 except AttributeError as e: print("AE")
+l 243 244
+245 40 import copy
+247 41 q = copy.copy(s); print(q.a, g(q, 1))
+258 43 __slots__ = ("a", "__dict__")
+263 46 print(h(W(1), 1), h(W(1), "a"))
+f 91 268 1 <module>
+272 0 
+g 394
+g 397
+g 431
+g 473
+g 528

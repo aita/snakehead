@@ -5809,6 +5809,7 @@ struct FnObj : Object {
     const Func* fn;
     Object* self_;   // a bound method's object, else null
     std::uint32_t ncap;
+    Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
 };
@@ -5819,6 +5820,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
     while (o->fn->again != nullptr)   // (compiled again since the value was made: relink)
         o->fn = o->fn->again;
     t.edge(o->self_);
+    t.edge(o->wraps);
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
     const auto& rt = o->fn->rtypes;
@@ -5863,6 +5865,7 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->self_ = self;
     o->ncap = ncap;
     o->loose = false;
+    o->wraps = nullptr;
     return o;
 }
 
@@ -5891,6 +5894,8 @@ std::string fn_text(Object* o)
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
     if (f->fn->name.starts_with("_dyn_builtins."))   // (stdlib/_dyn_builtins.py)
         return "<built-in function " + std::string(f->fn->qualname) + ">";
+    while (f->wraps != nullptr && f->wraps->type == &fn_class_gctype())
+        f = static_cast<FnObj*>(f->wraps);
     return "<function " + std::string(f->fn->qualname) + " at " + snakehead::detail::address_text(o) + ">";
 }
 

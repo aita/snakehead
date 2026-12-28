@@ -68,7 +68,9 @@ struct Prop : Object {
 };
 
 inline Any V8{};
+inline bool snk_h_set_V8{};
 inline Any V9{};
+inline bool snk_h_set_V9{};
 inline list<Any> registry = list<Any>::of_object(nullptr);
 inline Any reg{};
 inline Prop* q{};
@@ -88,8 +90,6 @@ inline Int V6{};
 inline bool snk_h_set_V6{};
 inline Int V7{};
 inline bool snk_h_set_V7{};
-inline bool snk_h_set_V8{};
-inline bool snk_h_set_V9{};
 
 // L58: def __iter__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.

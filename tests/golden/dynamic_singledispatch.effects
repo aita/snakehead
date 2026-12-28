@@ -1,0 +1,24 @@
+[../../stdlib/functools.py]
+[../../stdlib/_dyn_functools.py]
+singledispatch.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 164 runs a dynamic operation, which may do anything
+singledispatch.dispatch: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 170 runs a dynamic operation, which may do anything
+singledispatch.register: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 184 runs a dynamic operation, which may do anything
+singledispatch.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 195 runs a dynamic operation, which may do anything
+singledispatch.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 200 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+lambda (line 189): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 189 calls singledispatch.register, which runs a dynamic operation, which may do anything (line 184)
+[dynamic_singledispatch.py]
+_decorated_show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+_decorated__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
+_decorated__$_2: noraise; may allocate: line 12 allocates a str
+_decorated_show_seq: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+_decorated__$_3: noraise; noalloc
+_decorated__$_4: noraise; noalloc
+_decorated_area: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything
+Sq.__init__: noraise; noalloc
+_decorated__$_5: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 runs a dynamic operation, which may do anything
+_genexpr_15_50_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which runs a dynamic operation, which may do anything (line 15)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 15)
+lambda (line 25): noraise; noalloc
+_genexpr_15_50 (line 15): noraise; may allocate: line 15 creates a generator, which allocates its frame

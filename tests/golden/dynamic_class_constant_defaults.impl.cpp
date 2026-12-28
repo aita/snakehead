@@ -223,7 +223,7 @@ static const py::dyn::ClassTable snk_dyn_Search_{&Search::descriptor, nullptr, 0
         [](Object* o) -> Any* { return &static_cast<Search*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Search>())); }, "Search", 0, nullptr, 0,
-        &py::dyn::clone_object<Search>};
+        &py::dyn::clone_object<Search>, false, &py::dyn::class_itself<Search>};
 static const bool snk_dyn_Search_registered_ = py::dyn::register_class(&snk_dyn_Search_);
 
 }  // namespace snk::dynamic_class_constant_defaults

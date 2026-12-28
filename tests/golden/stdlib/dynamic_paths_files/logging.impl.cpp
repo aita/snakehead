@@ -1634,6 +1634,7 @@ void snk_h_top()
     ::snk::datetime::snk_h_init();  SNK_CHECK(19);
     ::snk::traceback::snk_h_init();
     logging::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    logging::snk_h_set_ZuZuall_Zu = false;
     logging::BASIC_FORMAT = py::stored_global<Any>(py::dyn::unbound());
     logging::_names = py::stored_global<Any>(py::dyn::unbound());
     logging::_levels = py::stored_global<Any>(py::dyn::unbound());
@@ -1641,6 +1642,7 @@ void snk_h_top()
     logging::_defaultFormatter = py::stored_global<Any>(py::dyn::unbound());
     logging::_disable = py::stored_global<Any>(py::dyn::unbound());
     logging::root = py::stored_global<Any>(py::dyn::unbound());
+    logging::snk_h_set_root = false;
 
     logging::CRITICAL = 50;
     logging::FATAL = 50;

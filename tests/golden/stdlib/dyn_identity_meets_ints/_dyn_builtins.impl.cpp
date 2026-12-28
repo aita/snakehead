@@ -23,13 +23,13 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any;
 
-// L45: def hash_(obj, /):
+// L47: def hash_(obj, /):
 SNK_SMALL Any snk_u_hash_(Any obj)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
 
-    // L46: return hash(obj)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {obj});  SNK_CHECK(46);
+    // L48: return hash(obj)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {obj});  SNK_CHECK(48);
     return tmp_1;
 }
 

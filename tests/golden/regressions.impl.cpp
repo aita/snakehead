@@ -356,8 +356,6 @@ SNK_SMALL str literal_choice(bool flag)
 // L119: def narrowed_branch(b: B | None) -> str:
 SNK_SMALL str narrowed_branch(B* b)
 {
-    SNK_DEF("narrowed_branch", 119, str);
-
     return b != none ? b->name() : "none";
 }
 
@@ -397,7 +395,7 @@ void main()
     SNK_DEF("main", 144, void);
     SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (py::stack<Link>) link_obj,
             (py::stack<Grabber>) grabber_obj, (py::stack<Relay>) relay_obj, (str) snk_u,
-            (str) narrowed_branch_1, (str) narrowed_branch_2, (Link*) chain, (Int) g,
+            (str) snk_u_1, (str) snk_u_2, (Link*) chain, (Int) g,
             (regressions::generator_with_check*) generator_with_check_1, (str) literal_choice_1,
             (Int) grab_1, (Relay*) relay);
 
@@ -411,13 +409,10 @@ void main()
     Int uses_later_1 = regressions::uses_later();  SNK_CHECK(145);
     py::print(snk_u, uses_later_1);  SNK_DROP(snk_u); SNK_CHECK_GC(145);
     // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
-    str narrowed_branch_1 = regressions::narrowed_branch(b_obj_1.make());
-            SNK_KEEP(narrowed_branch_1); SNK_CHECK_GC(146);
-    str narrowed_branch_2 = regressions::narrowed_branch(nullptr);
-            SNK_KEEP(narrowed_branch_2); SNK_CHECK(146);
+    str snk_u_1 = regressions::narrowed_branch(b_obj_1.make());  SNK_KEEP(snk_u_1); SNK_GC();
+    str snk_u_2 = regressions::narrowed_branch(nullptr);  SNK_KEEP(snk_u_2);
     Int with_plain_1 = regressions::with_plain();  SNK_CHECK(146);
-    py::print(narrowed_branch_1, narrowed_branch_2, with_plain_1);
-            SNK_DROP(narrowed_branch_1, narrowed_branch_2); SNK_CHECK_GC(146);
+    py::print(snk_u_1, snk_u_2, with_plain_1);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(146);
     Link* chain = py::init(link_obj.make(), 2, py::init(py::make<Link>(), 1, nullptr));
             SNK_KEEP(chain); SNK_GC();
     // L148: print(field_or_local(chain, True), field_or_local(chain, False))

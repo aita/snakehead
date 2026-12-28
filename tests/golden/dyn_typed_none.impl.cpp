@@ -227,7 +227,7 @@ SNK_SMALL void keep_o(Zoo* z, dict<str, Animal*> d)
 // L89: def take_l(d: list[Animal]) -> str:
 SNK_SMALL str take_l(list<Animal*> d)
 {
-    SNK_DEF("take_l", 89, str);
+    SNK_DEF_LEAF("take_l", 89, str);
 
     // L90: return d[0].speak()
     Animal* item_1 = nullptr;
@@ -238,7 +238,7 @@ SNK_SMALL str take_l(list<Animal*> d)
 // L93: def keep_l(z: Zoo, d: list[Animal]) -> str:
 SNK_SMALL str keep_l(Zoo* z, list<Animal*> d)
 {
-    SNK_DEF("keep_l", 93, str);
+    SNK_DEF_LEAF("keep_l", 93, str);
 
     z->l = py::stored<list<Animal*>>(z, d);
     // L95: return z.l[0].speak()
@@ -4407,7 +4407,9 @@ void snk_h_top()
 
     dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_none::snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu = false;
     dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH = py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH = false;
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Level*) self_1, (Any) _dyncls_Level_members_1,
                     (Level*) level_1, (Any) tmp_2, (Any) _add_1, (Any) snk_u, (Any) tmp_3,
                     (Any) snk_u_1, (Any) tmp_4, (Any) snk_u_2, (Any) tmp_5, (Any) snk_u_3,
@@ -5512,7 +5514,8 @@ static const py::dyn::ClassTable snk_dyn_Level_{&Level::descriptor, nullptr, 0, 
         snk_dyn_Level_attrs_, 2, nullptr, snk_dyn_Level_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Level>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Level>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Level>, false,
+        &py::dyn::class_itself<Level>};
 static const bool snk_dyn_Level_registered_ = py::dyn::register_class(&snk_dyn_Level_);
 // the names of class Zoo for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Zoo_fields_[] = {

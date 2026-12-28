@@ -53,25 +53,25 @@ struct T : Object {
 
 inline Any D{};
 inline Any LATE{};
-inline Any LATER{};
-inline Any LAST{};
-inline Any snk_u_Zudyndef_fZd_t{};
-inline Any snk_u_Zudyndef_Zdov200_fZd_t{};
-inline Any snk_u_Zudyndef_Zdov250_fZd_t{};
-inline Any snk_u_Zudyndef_Zdov300_fZd_t{};
 inline bool snk_h_set_LATE{};
+inline Any LATER{};
 inline bool snk_h_set_LATER{};
+inline Any LAST{};
 inline bool snk_h_set_LAST{};
+inline Any snk_u_Zudyndef_fZd_t{};
+inline bool snk_h_set_Zudyndef_fZd_t{};
+inline Any snk_u_Zudyndef_Zdov200_fZd_t{};
+inline bool snk_h_set_Zudyndef_Zdov200_fZd_t{};
+inline Any snk_u_Zudyndef_Zdov250_fZd_t{};
+inline bool snk_h_set_Zudyndef_Zdov250_fZd_t{};
+inline Any snk_u_Zudyndef_Zdov300_fZd_t{};
+inline bool snk_h_set_Zudyndef_Zdov300_fZd_t{};
 inline str F1{};
 inline T* t{};
 inline bool snk_h_set_t{};
 inline str F{};
 inline str G{};
 inline str K{};
-inline bool snk_h_set_Zudyndef_fZd_t{};
-inline bool snk_h_set_Zudyndef_Zdov200_fZd_t{};
-inline bool snk_h_set_Zudyndef_Zdov250_fZd_t{};
-inline bool snk_h_set_Zudyndef_Zdov300_fZd_t{};
 
 // L6: def rd(d, fmt):
 Any rd(Any d, Any fmt);

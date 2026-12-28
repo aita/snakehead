@@ -35,7 +35,7 @@ class GzipFile(compression._streams.CompressedFile): heap
   field _gzip: _GzipReader | None
   classvar _ENOUGH: int = 131072
   def __init__(filename: PathLike | str | None, mode: str | None, compresslevel: int, fileobj: _BinaryBase | None, mtime: float | None) -> None: may raise ValueError, TypeError, IndexError, OverflowError, Exception, zlib.error, MemoryError, UnicodeEncodeError, LookupError, RuntimeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError, BaseException, struct.error, _gzip.BadGzipFile, EOFError; may allocate; escapes self, filename, compresslevel, fileobj, mtime
-  def __enter__() -> GzipFile: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
+  def __enter__() -> GzipFile: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError; may allocate; escapes self
   def __repr__() -> str: may allocate
   def name() -> str: noalloc
   def mode() -> str: noalloc

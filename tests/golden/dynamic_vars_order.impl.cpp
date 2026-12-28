@@ -266,6 +266,7 @@ void snk_h_top()
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_order::m = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_vars_order::snk_h_set_m = false;
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::box(Int(5)));
             SNK_GC();
     // L25: for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)

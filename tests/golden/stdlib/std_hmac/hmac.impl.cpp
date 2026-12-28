@@ -352,6 +352,7 @@ void snk_h_top()
 
     ::snk::hashlib::snk_h_init();  SNK_CHECK(18);
     hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    hmac::snk_h_set_ZuZuall_Zu = false;
 
     hmac::snk_h_default_ZuhashZd_data = py::stored_global<bytes>(py::bytes_literal<"">());
 }

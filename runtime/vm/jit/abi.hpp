@@ -43,6 +43,7 @@ struct Fn {
     const void* fn;
     void* self;
     std::uint32_t captures;
+    const void* wraps;
     bool loose;
 };
 

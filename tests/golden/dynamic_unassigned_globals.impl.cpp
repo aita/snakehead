@@ -169,17 +169,26 @@ void snk_h_top()
     static constinit const py::dyn::Site site_str_1{"__str__"};
     static constinit const py::dyn::Site site_go_2{"go"};
     dynamic_unassigned_globals::late = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_late = false;
     dynamic_unassigned_globals::cfg = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_cfg = false;
     dynamic_unassigned_globals::item = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_item = false;
     dynamic_unassigned_globals::text = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_text = false;
     dynamic_unassigned_globals::unicode2 = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_unicode2 = false;
     dynamic_unassigned_globals::w = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_w = false;
     dynamic_unassigned_globals::count = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_count = false;
     dynamic_unassigned_globals::n = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unassigned_globals::zz = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unassigned_globals::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unassigned_globals::tag = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_tag = false;
     dynamic_unassigned_globals::sign = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unassigned_globals::snk_h_set_sign = false;
             SNK_ROOTS((Any) tmp_1, (Any) tried_1, (Any) tmp_2, (Any) tried_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tried_3, (py::shadow::ErasedWide) held,
                     (Any) _dyn_item_33_0_item_1, (str) tmp_6, (Any) tmp_8, (Any) unicode2_3,

@@ -81,26 +81,26 @@ f 244 266 94 lt
 275 105 return o.__eq__
 f 270 277 104 taken
 280 0 
-292 47 for a in [A(1), A(2)]:
-302 48 print(div(a, 1), div(a, a), add(a, 1))
-315 51 print(less(T(), T()))
-318 52 print(A(1) / 2)
-325 86 for x in [M(1), M(2), 5]:
-336 87 print(eq(M(1), x))
-344 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
-361 108 for o in [M(1)]:
-370 109 f = taken(o)
-376 110 print(f(3), f(M(1)))
-f 281 386 1 <module>
-390 0 
-g 458
-g 462
-g 465
-g 468
-g 486
-g 489
-g 511
-g 515
-g 518
-g 521
-g 524
+293 47 for a in [A(1), A(2)]:
+303 48 print(div(a, 1), div(a, a), add(a, 1))
+316 51 print(less(T(), T()))
+319 52 print(A(1) / 2)
+326 86 for x in [M(1), M(2), 5]:
+337 87 print(eq(M(1), x))
+345 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
+362 108 for o in [M(1)]:
+371 109 f = taken(o)
+377 110 print(f(3), f(M(1)))
+f 281 387 1 <module>
+391 0 
+g 459
+g 463
+g 466
+g 469
+g 487
+g 490
+g 512
+g 516
+g 519
+g 522
+g 525

@@ -80,10 +80,10 @@ struct N : Object {
 };
 
 inline Any f{};
+inline bool snk_h_set_f{};
 inline I* ONE{};
 inline Any _dyn_f_83_0{};
 inline bool snk_h_set_Zudyn_f_83_0{};
-inline bool snk_h_set_f{};
 inline S* s{};
 inline bool snk_h_set_s{};
 inline N* n{};

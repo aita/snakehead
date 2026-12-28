@@ -275,13 +275,13 @@ struct Field : A {
 
 inline Any f{};
 inline Any snk_u_Zudyncls_BZd_run{};
+inline bool snk_h_set_Zudyncls_BZd_run{};
 inline Any snk_u_Zudyncls_K3Zd_take{};
+inline bool snk_h_set_Zudyncls_K3Zd_take{};
 inline Task* a{};
 inline Task* b{};
 inline Kinds* k{};
 inline Kept* p{};
-inline bool snk_h_set_Zudyncls_BZd_run{};
-inline bool snk_h_set_Zudyncls_K3Zd_take{};
 
 // L16: lambda:
 struct lambda_closure_6 {

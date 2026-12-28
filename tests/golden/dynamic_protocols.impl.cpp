@@ -132,7 +132,9 @@ void snk_h_top()
     py::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
     py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
     dynamic_protocols::snk_u_Zudyncls_SqZd_sides = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocols::snk_h_set_Zudyncls_SqZd_sides = false;
     dynamic_protocols::snk_u_Zudyncls_BagZd_size = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocols::snk_h_set_Zudyncls_BagZd_size = false;
 
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("sides")),

@@ -435,12 +435,15 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcache =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_h_set_Zudyn_attr_fibZdcache = false;
     dynamic_function_attributes::snk_u_Zudyn_attr_countZdof =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyncls_HasZd_n =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_h_set_Zudyncls_HasZd_n = false;
     dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = false;
     dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data =

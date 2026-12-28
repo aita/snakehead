@@ -1874,6 +1874,7 @@ inline constexpr py::TypeTable ArgumentParser_table_{reflect_pool_, ArgumentPars
 
 inline Any snk_u_ZuZuversion_Zu{};
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any THEME_{};
 inline Any SUPPRESS{};
 inline Any OPTIONAL_{};

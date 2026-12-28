@@ -79,14 +79,14 @@ struct T : S {
 };
 
 inline Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_EZd_A{};
-inline Any snk_u_Zudyncls_IZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_IZd_B{};
-inline Any x{};
 inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_EZd_A{};
 inline bool snk_h_set_Zudyncls_EZd_A{};
+inline Any snk_u_Zudyncls_IZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_IZd_B{};
 inline bool snk_h_set_Zudyncls_IZd_B{};
+inline Any x{};
 
 // L8: def f(x):
 SNK_SMALL Any f(J* x);
@@ -108,7 +108,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import dataclasses
+// L11: class S(abc.ABC):
 void snk_h_start();
 
 }  // namespace snk::dynamic_import_dataclasses

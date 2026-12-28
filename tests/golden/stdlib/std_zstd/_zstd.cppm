@@ -524,6 +524,7 @@ struct ZstdDecompressor : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline str zstd_version{};
 inline std::tuple<Int, Int, Int> zstd_version_info{};
 inline Int COMPRESSION_LEVEL_DEFAULT{};

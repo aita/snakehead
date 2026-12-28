@@ -92,6 +92,7 @@ struct NoInit : ::snk::_dyn_bases::ListObject {
 };
 
 inline Any z{};
+inline bool snk_h_set_z{};
 inline K* k{};
 inline bool snk_h_set_k{};
 inline D* d{};
@@ -100,7 +101,6 @@ inline bool snk_h_set_e{};
 inline NoInit* n{};
 inline L* xs{};
 inline bool snk_h_set_xs{};
-inline bool snk_h_set_z{};
 
 }  // namespace snk::dynamic_below_list_dict
 

@@ -39,8 +39,6 @@ Int C::snk_h_get0_B()
 // L27: def both(self) -> int:
 SNK_SMALL Int E::both()
 {
-    SNK_DEF("both", 27, Int);
-
     return py::own::add<1>(snk_h_get0_A() * 10, snk_h_get0_B());
 }
 
@@ -70,8 +68,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<C>) c_obj, (py::stack<E>) e_obj, (py::stack<E>) e_obj_1,
-            (list<Int>) made_1, (Int) get0_B_1, (Int) snk_u, (Int) snk_u_1, (Int) both_1,
-            (list<Dir>) comp, (py::shadow::ErasedWide) held, (Dir) d);
+            (list<Int>) made_1, (Int) get0_B_1, (list<Dir>) comp, (py::shadow::ErasedWide) held,
+            (Dir) d);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     py::stack<E> e_obj;  SNK_KEEP(e_obj);
@@ -101,11 +99,8 @@ void snk_h_top()
             class_constants_unpacked::snk_h_class_CZd_T,
             class_constants_unpacked::snk_h_class_CZd_U,
             class_constants_unpacked::snk_h_class_CZd_V);  SNK_CHECK_GC(36);
-    // L37: print(E.A, E().B, E.X, E().both())
-    Int snk_u = e_obj.make()->snk_h_get0_B();  SNK_KEEP(snk_u); SNK_GC();
-    Int snk_u_1 = class_constants_unpacked::snk_h_class_CZd_X;  SNK_KEEP(snk_u_1);
-    Int both_1 = e_obj_1.make()->both();  SNK_KEEP(both_1); SNK_CHECK_GC(37);
-    py::print(E::A, snk_u, snk_u_1, both_1);  SNK_CHECK_GC(37);
+    py::print(E::A, e_obj.make()->snk_h_get0_B(), class_constants_unpacked::snk_h_class_CZd_X,
+            e_obj_1.make()->both());  SNK_CHECK_GC(37);
     class_constants_unpacked::snk_h_class_CZd_L.append(2);
     py::print(class_constants_unpacked::snk_h_class_CZd_M,
             class_constants_unpacked::snk_h_class_CZd_L);  SNK_CHECK_GC(39);

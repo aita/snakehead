@@ -271,8 +271,6 @@ void Scan::init_(list<Int> xs)
 // L133: def __init__(self, p: tuple[int, int] | None) -> None:
 SNK_SMALL void Pair::init_(Optional<std::pair<Int, Int>> p)
 {
-    SNK_DEF("__init__", 133, void);
-
     if (p != none) {
         auto [unpacked135, unpacked135_2] = *p;
         this->a = py::stored<Int>(this, unpacked135);
@@ -313,7 +311,7 @@ void snk_h_top()
             (Child*) child_1, (Int) snk_u_2, (Child*) child_2, (py::shadow::ErasedWide) held_2,
             (std::variant<Int, str, std::monostate>) v_item_1,
             (std::variant<Int, str, std::monostate>) v_1, (Kind*) m_3, (Scan*) scan_1,
-            (Int) snk_u_6, (Int) snk_u_7, (Int) snk_u_8, (Int) snk_u_9, (Pair*) pair_2);
+            (Int) snk_u_6, (Int) snk_u_7, (Int) snk_u_8, (Int) snk_u_9, (Int) snk_u_10);
 
     py::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
     py::stack<Tag> tag_obj_1;  SNK_KEEP(tag_obj_1);
@@ -436,16 +434,14 @@ void snk_h_top()
     py::print(py::init(either_obj.make(), Optional<Int>{py::nothing}, 3)->v,
             py::init(either_obj_1.make(), Optional<str>{py::some, "a"}, "b")->v);
             SNK_CHECK_GC(163);
-    // L164: pair = Pair((3, 4))
-    Pair* pair_1 = py::init(py::make<Pair>(),
-            Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{3, 4}});  SNK_CHECK(164);
-    init_fields_in_branches::pair = py::stored_global<Pair*>(pair_1);  SNK_CHECK(164);
+    init_fields_in_branches::pair = py::stored_global<Pair*>(
+            py::init(py::make<Pair>(), Optional<std::pair<Int, Int>>{py::some,
+            std::pair<Int, Int>{3, 4}}));
     // L165: print(pair.a, pair.b, Pair(None).a)
     Int snk_u_8 = init_fields_in_branches::pair->a;  SNK_KEEP(snk_u_8);
     Int snk_u_9 = init_fields_in_branches::pair->b;  SNK_KEEP(snk_u_9);
-    Pair* pair_2 = py::init(pair_obj.make(), Optional<std::pair<Int, Int>>{py::nothing});
-            SNK_KEEP(pair_2); SNK_CHECK_GC(165);
-    Int snk_u_10 = pair_2->a;  SNK_DROP(pair_2);
+    Int snk_u_10 = py::init(pair_obj.make(), Optional<std::pair<Int, Int>>{py::nothing})->a;
+            SNK_KEEP(snk_u_10); SNK_GC();
     py::print(snk_u_8, snk_u_9, snk_u_10);  SNK_CHECK_GC(165);
 }
 

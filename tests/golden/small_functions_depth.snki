@@ -1,0 +1,21 @@
+snakehead-interface 1
+module small_functions_depth (small_functions_depth.py)
+imports traceback
+class Table: heap
+  field w: int
+  field h: int
+  field data: array[float]
+  def __init__(w: int, h: int) -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, RecursionError; may allocate; escapes w, h
+  def index(x: int, y: int) -> int: may raise IndexError, RecursionError; may allocate
+  def get(xy: tuple[int, int]) -> float: may raise IndexError, RecursionError; may allocate; escapes xy
+  def put(x: int, y: int, v: float) -> None: may raise IndexError, OverflowError, RecursionError; may allocate; escapes v
+  def add(x: int, y: int, v: float) -> float: may raise IndexError, RecursionError, OverflowError; may allocate; escapes x, y
+def even(n: int) -> bool: may raise RecursionError, KeyboardInterrupt; may allocate
+def odd(n: int) -> bool: may raise RecursionError, KeyboardInterrupt; may allocate
+def one(n: int) -> int: may allocate
+def two(n: int) -> int: may allocate
+def four(n: int) -> int: may allocate
+def down(n: int, t: Table) -> float: may raise IndexError, RecursionError, OverflowError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise OverflowError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError, TypeError, MemoryError, NameError; may allocate
+def $start() -> None: may raise OverflowError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError, TypeError, MemoryError, NameError; may allocate
+cpp-interface e616607de773bfdf5c4ec97f775337a4

@@ -27,10 +27,10 @@ using py::Any, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_builtins {
 
-// L67: def len_(obj, /):
+// L69: def len_(obj, /):
 SNK_SMALL Any len_(Any obj);
 
-// L71: def max_(*args, **kwds):
+// L73: def max_(*args, **kwds):
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 }  // namespace snk::_dyn_builtins

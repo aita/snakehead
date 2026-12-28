@@ -217,6 +217,7 @@ struct PrettyPrinter : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 
 // L65: def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int |
 //         None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool

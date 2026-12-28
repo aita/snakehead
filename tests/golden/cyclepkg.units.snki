@@ -4,6 +4,6 @@ imports cyclepkg cyclepkg.world
 class Unit: heap
   field name: str
   def __init__(name: str) -> None: noalloc; escapes name
-  def place(w: World) -> None: may raise RecursionError; may allocate; escapes self
+  def place(w: World) -> None: may allocate; escapes self
 def $init() -> None: may raise RecursionError; noalloc
 cpp-interface 86cbc0507cc4df977c9107cf54ad6205

@@ -153,7 +153,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: from dataclasses import dataclass
+// L4: from dataclasses import dataclass
 void snk_h_start();
 
 }  // namespace snk::dynamic_namedtuple_values

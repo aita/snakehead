@@ -95,50 +95,36 @@ SNK_SMALL bool Q::snk_u_ZuZugt_Zu(const Q& o) const
 // L25: total_ordering @dataclass(frozen=True) class Q:
 SNK_SMALL bool Q::snk_u_ZuZuge_Zu(const Q& o) const
 {
-    SNK_DEF("__ge__", 25, bool);
-
     return !snk_u_ZuZult_Zu(o);
 }
 
 bool lambda_closure_0::operator()(const P& left, const P& right)
 {
-    SNK_DEF("<lambda>", 47, bool);
-
     return left.snk_u_ZuZugt_Zu(right);
 }
 
 bool lambda_closure_1::operator()(const Q& left, const Q& right)
 {
-    SNK_DEF("<lambda>", 47, bool);
-
     return left.snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_2::operator()(const P& left, const P& right)
 {
-    SNK_DEF("<lambda>", 47, bool);
-
     return left.snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_3::operator()(const Q& left, const Q& right)
 {
-    SNK_DEF("<lambda>", 47, bool);
-
     return left.snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_4::operator()(const P& left, const P& right)
 {
-    SNK_DEF("<lambda>", 47, bool);
-
     return left.snk_u_ZuZugt_Zu(right);
 }
 
 bool lambda_closure_5::operator()(const Q& left, const Q& right)
 {
-    SNK_DEF("<lambda>", 47, bool);
-
     return left.snk_u_ZuZult_Zu(right);
 }
 

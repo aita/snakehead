@@ -67,8 +67,8 @@ struct T : Object {
 };
 
 inline Any d{};
-inline T* t{};
 inline bool snk_h_set_d{};
+inline T* t{};
 // L5: def find(self, k, d=None):
 template <> inline Any T::find<str>(str k, Optional<str> d)
 {

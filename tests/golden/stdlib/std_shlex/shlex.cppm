@@ -159,12 +159,13 @@ struct shlex : Object {
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
     // L337: def __next__(self) -> str:
-    str snk_u_ZuZunext_Zu();
+    SNK_SMALL str snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 
 // L344: def split(s: str, comments: bool = False, posix: bool = True) -> list[str]:
 list<str> split(str s, bool comments = false, bool posix = true);

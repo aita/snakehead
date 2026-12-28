@@ -339,6 +339,7 @@ void snk_h_top()
     ::snk::_lzma::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
     lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    lzma::snk_h_set_ZuZuall_Zu = false;
 }
 
 // The module's initialisation (../../stdlib/lzma.py's top): it runs once, at the first import of

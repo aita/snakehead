@@ -198,20 +198,21 @@ struct K : ::snk::_dyn_bases::DictObject {
 };
 
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any x{};
+inline bool snk_h_set_x{};
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any u{};
 inline Any snk_u_Zudyncls_MZd_append{};
+inline bool snk_h_set_Zudyncls_MZd_append{};
 inline M* m{};
 inline ::snk::_dyn_collections::Counter* c{};
 inline bool snk_h_set_c{};
 inline ::snk::_dyn_collections::OrderedDict* o{};
 inline ::snk::_dyn_collections::defaultdict* dd{};
-inline bool snk_h_set_a{};
-inline bool snk_h_set_b{};
-inline bool snk_h_set_x{};
-inline bool snk_h_set_d{};
 inline Any f{};
 inline bool snk_h_set_f{};
 

@@ -282,6 +282,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_declined_by_name::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_declined_by_name::snk_h_set_f = false;
             SNK_ROOTS((py::shadow::ErasedWide) held, (A*) a_item_1, (Int) div_1, (Int) div_2,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held_2, (Any) x_item_1, (Any) held101, (Any) held101_2,

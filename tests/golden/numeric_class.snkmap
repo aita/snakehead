@@ -178,38 +178,36 @@ f 471 477 41 __repr__
 485 42 return f"Vec({self.x}, {self.y})"
 f 481 487 41 __repr__
 490 51 def step(self) -> None:
-494 52 self.at.move(self.speed)
-f 491 495 51 step
-498 51 def step(self) -> None:
-502 52 self.at.move(self.speed)
-f 499 503 51 step
-506 54 def push(self) -> Vec[T]:
-511 55 return self.speed.scale(self.mass)
-f 507 513 54 push
-516 54 def push(self) -> Vec[T]:
-521 55 return self.speed.scale(self.mass)
-f 517 524 54 push
-527 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
-550 71 c = Vec(i8(100), i8(-100))
-565 73 a + a,
-567 74 b - b,
-569 75 -a,
-571 76 a.scale(3),
-572 77 b.dot(b),
-573 78 a.twice(),
-574 79 a == a,
-575 80 a == Vec(1, 3),
-576 81 a.x,
-577 82 b.longer(b.twice()),
-579 72 print(
-584 84 print(c + c, c.twice(), c.dot(c), -c)
-594 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
-597 86 p.step()
-598 87 p.step()
-600 88 print(p.at, p.push(), p)
-605 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
-611 90 q.step()
-613 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
-624 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
-f 528 637 1 <module>
-641 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+492 52 self.at.move(self.speed)
+496 51 def step(self) -> None:
+498 52 self.at.move(self.speed)
+502 54 def push(self) -> Vec[T]:
+507 55 return self.speed.scale(self.mass)
+f 503 509 54 push
+512 54 def push(self) -> Vec[T]:
+517 55 return self.speed.scale(self.mass)
+f 513 520 54 push
+523 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+546 71 c = Vec(i8(100), i8(-100))
+561 73 a + a,
+563 74 b - b,
+565 75 -a,
+567 76 a.scale(3),
+568 77 b.dot(b),
+569 78 a.twice(),
+570 79 a == a,
+571 80 a == Vec(1, 3),
+572 81 a.x,
+573 82 b.longer(b.twice()),
+575 72 print(
+580 84 print(c + c, c.twice(), c.dot(c), -c)
+590 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
+593 86 p.step()
+594 87 p.step()
+596 88 print(p.at, p.push(), p)
+601 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
+607 90 q.step()
+609 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
+620 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
+f 524 633 1 <module>
+637 70 a, b = Vec(1, 2), Vec(1.5, 2.5)

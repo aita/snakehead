@@ -551,6 +551,7 @@ inline constexpr py::TypeTable HtmlDiff_table_{reflect_pool_, HtmlDiff_members_,
 #endif
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any snk_u_Zudyndef_ZumdiffZd_charjunk{};
 inline Any _file_template{};
 inline Any _styles{};

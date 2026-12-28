@@ -27,4 +27,4 @@ class W: heap
 def h[V](o: W, x: V) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, x
 def $init() -> None: may raise RecursionError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface c5e788376785c85273d6acb58c95c549
+cpp-interface fcaaf0ba26ba1e874e8b794e7a39e102

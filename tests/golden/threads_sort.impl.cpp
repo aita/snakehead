@@ -79,7 +79,7 @@ void sorts(list<Item*> xs, Int rounds)
             SNK_TRY {
                 xs.sort_by(lambda_closure_0{i}, false);  SNK_CHECK(20);
             } SNK_EXCEPT(ValueError) {
-            } SNK_END_TRY
+            } SNK_END_GUARD  py::expect_none_left();
         }
                 SNK_GC();
     } else {
@@ -90,7 +90,7 @@ void sorts(list<Item*> xs, Int rounds)
                 SNK_TRY {
                     xs.sort_by(lambda_closure_0{i}, false);  SNK_CHECK(20);
                 } SNK_EXCEPT(ValueError) {
-                } SNK_END_TRY
+                } SNK_END_GUARD  py::expect_none_left();
             }
         }
     }
@@ -226,8 +226,6 @@ Int churn(Int rounds)
 
 Int lambda_closure_1::operator()(Item* x)
 {
-    SNK_DEF("<lambda>", 56, Int);
-
     return threads_sort::publishes(shelf, py::load(mine->value), x);
 }
 

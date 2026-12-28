@@ -167,7 +167,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", [x])` where the `__repr__` of an item prints or raises: the `"a "` before it is written after what the `__repr__`
   prints, and not at all where it raises; CPython has written it by then. (A value whose class has a `__str__` is as in CPython.)
-- **At the very limit of the recursion a call of a function that calls nothing succeeds**, where CPython raises
+- **At the very limit of the recursion a call of a function that calls nothing, or only such functions, succeeds**, where CPython raises
   `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
@@ -221,7 +221,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
-  and they are not called). In dynamic code so are `x.__class__ = C`, `x.__dict__ = d` and a special
+  and they are not called). Dynamic code has `__getattr__` (`tests/cases/dynamic_getattr_method.py`) and
+  `__init_subclass__`, which is called where a class statement writes its base by the name of the base's own class
+  statement or of an import of it (another name is an error). In dynamic code errors too are `x.__class__ = C`, `x.__dict__ = d` and a special
   method taken away by `__iadd__ = None` in a class body (`tests/rejects/dynamic_class_assigned.py`,
   `dynamic_dunder_none.py`).
 - `cls(...)` and `-> Self` are checked where mypy trusts the program, a TypeError where CPython goes on
@@ -394,6 +396,16 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 
 - In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- `print(*xs)` of typed code makes the texts of all its values before it writes them, at once: where a later value's `__str__` raises, CPython has
+  written the values before it, and a `file=` of the program's gets one `write()`. Dynamic code's `print(*xs)` writes piece by piece, as CPython does.
+- In dynamic code the keywords of a class statement, `class A(Plugin, name=f())`, are evaluated after the class's body, where `__init_subclass__` is
+  called. A class defined in a function is one class for all calls of the function: the hook gets the same class each time, and one that stores an attribute on
+  it is an error where the hook does so itself, but not where a function it calls does.
+- In dynamic code a call of an abstract class raises its TypeError without evaluating the call's arguments, and a dataclass's default factories run
+  before the TypeError of an argument left out.
+- In dynamic code `d[1:2]` of a dict is a TypeError; CPython 3.14, whose slices are hashable, raises a KeyError.
+- In dynamic code `f.__wrapped__(x)`, the function under `functools.wraps` called through the attribute, is an AttributeError; in compiled C++
+  `functools.update_wrapper(a, b)` as a call leaves `a.__name__` as it was.
 - In dynamic code `d == vars(x)` of a dict `d` asks the values' `__eq__` in the order of `x`'s attributes, CPython in `d`'s. Where the order in which `x` got its
   attributes is not known when compiling, `vars(x)` and `x.__dict__` raise a TypeError wherever that order could show, also as the right operand of an `==`
   that another class answers.
@@ -635,7 +647,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
-  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `wraps`, `accumulate`, `chain`, `groupby`, `starmap`,
   `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,
   `string.Template`, `asdict`, `astuple`, `fields`, `replace`, `is_dataclass`, `random.choice`, `choices` and `sample`,
   and `statistics`' averages and spread
@@ -657,10 +669,6 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
-- `functools.wraps(f)` changes nothing of a wrapper that dynamic code makes at the top of a module or at the
-  prompt: its `__name__` is the wrapper's own. Reading `__name__`, `__qualname__` or `__wrapped__` of what a
-  decorator of the same module gave is an error (`tests/rejects/dynamic_wraps_*.py`); no error says so where another
-  module, or a function given the wrapper, reads them, nor in its `repr` (types.md, "Decorators").
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
@@ -736,9 +744,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Proofs about indexes beyond linear inequalities (docs/design/relations.md): products of two
   values (`y * w + x` in a flat grid), what holds of every element (the rows of a grid all of one
   length), what a function gives back; no hoisting of loop-invariant conversions.
-- Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
-  generated `__repr__` in typed code (CPython shows its address: rejected; dynamic code shows one too, another in each run; so is printing a
-  `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only
+- Classes beyond the supported part: printing a `@dataclass(repr=False)` object (CPython shows its
+  address, as Snakehead does for a class that is no dataclass; so is `repr()` of a declared type whose class has only
   `__str__`, even where a subclass adds `__repr__`), a format spec on an object whose class has
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
@@ -783,7 +790,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Decorators beyond the supported part (types.md, "Decorators"): on a method, one
   that does more than set variables and wrap, and on static and class methods and `__init__`; a `ParamSpec`
   decorator that does more than that, or of another module; a class decorator that may give another class.
-- match statements beyond the supported part: `__match_args__` written in a class (only
+- match statements beyond the supported part: `__match_args__` written in a class, but in dynamic code in the module of the class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
   anything but a dict, and sequence patterns of anything but a list or a tuple, held as an `object`
   or not (as CPython never matches a str).

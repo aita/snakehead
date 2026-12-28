@@ -51,14 +51,14 @@ inline Any snk_u_Zudyncls_CZd_r{};
 inline Any snk_u_Zudyncls_CZd_q{};
 inline Any snk_u_Zudyncls_CZd_p{};
 inline Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_EZd_A{};
-inline Any snk_u_Zudyncls_EZd_B{};
-inline Any snk_u_Zudyncls_EZd_D{};
-inline str x{};
 inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_EZd_A{};
 inline bool snk_h_set_Zudyncls_EZd_A{};
+inline Any snk_u_Zudyncls_EZd_B{};
 inline bool snk_h_set_Zudyncls_EZd_B{};
+inline Any snk_u_Zudyncls_EZd_D{};
 inline bool snk_h_set_Zudyncls_EZd_D{};
+inline str x{};
 
 // L12: lambda:
 struct lambda_closure_0 {

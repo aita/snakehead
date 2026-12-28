@@ -293,7 +293,9 @@ void snk_h_top()
     dynamic_types_kept::names = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::also = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::v = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_types_kept::snk_h_set_v = false;
     dynamic_types_kept::one = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_types_kept::snk_h_set_one = false;
 
     dynamic_types_kept::COUNT = 3;
     dynamic_types_kept::RATE = 1.5;

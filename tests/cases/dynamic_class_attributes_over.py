@@ -39,7 +39,7 @@ class Shown:
 class E:
     def __init__(self, x): self.x = x
 class H: pass
-if sys.platform == "win32":
+if sys.platform == "aix":
     Shown.__repr__ = lambda self: "x"
     Shown.__str__ = lambda self: "s"
     E.__eq__ = lambda self, o: True
@@ -61,5 +61,5 @@ for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
 class S:
     __slots__ = ("a",)
 s = S(); s.a = 2; print(s.a)
-if sys.platform == "win32": S.a = 4
+if sys.platform == "aix": S.a = 4
 print(hasattr(S(), "a"))

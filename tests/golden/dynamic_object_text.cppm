@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_object_text {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_object_text
 
@@ -30,10 +30,15 @@ struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
+
+    // (object.__str__: its __repr__)
+    str str_();
 
     // L5: def __init__(self, x):
     SNK_SMALL void init_(Int x);
+
+    // L4: class V:
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -45,10 +50,18 @@ struct D : Object {
     static const py::Descriptor descriptor;
     py::member<V> v{};
     Int n{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(V* v, Int n);
+
+    // (the __repr__ @dataclass generates)
+    str repr_() const;
+
+    // (object.__str__: its __repr__)
+    str str_();
+
+    // (object.__format__: str(self), for an empty spec)
+    str format_(str);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -59,10 +72,15 @@ struct E : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<D> d{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(D* d);
+
+    // (the __repr__ @dataclass generates)
+    str repr_() const;
+
+    // (object.__str__: its __repr__)
+    str str_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -73,7 +91,7 @@ inline D* d{};
 str cut(str s);
 
 // L14: def f(d, xs):
-void f(D* d, Any xs);
+void f(D* d, list<V*> xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

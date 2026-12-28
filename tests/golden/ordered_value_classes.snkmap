@@ -31,17 +31,10 @@ g 68
 80 25 @total_ordering
 f 81 85 25 __le__
 f 89 93 25 __gt__
-f 97 101 25 __ge__
-103 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-f 104 108 47 <lambda>
-f 111 115 47 <lambda>
-f 118 122 47 <lambda>
-f 125 129 47 <lambda>
-f 132 136 47 <lambda>
-f 139 143 47 <lambda>
-146 3 from functools import total_ordering
-151 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
-157 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-181 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
-f 147 188 1 <module>
-192 3 from functools import total_ordering
+101 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+132 3 from functools import total_ordering
+137 46 ps, qs = [P(1), P(3), P(2)], [Q(1), Q(3), Q(2)]
+143 47 print(largest(ps), largest(qs), max(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
+167 48 print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
+f 133 174 1 <module>
+178 3 from functools import total_ordering

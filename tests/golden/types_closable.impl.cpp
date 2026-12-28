@@ -99,9 +99,10 @@ void main()
 {
     SNK_DEF("main", 75, void);
     SNK_ROOTS((py::stack<Owner>) owner_obj, (py::stack<Greeter_of<Loud*>>) greeter_of_obj,
-            (::snk::io::StringIO*) s, (::snk::io::BytesIO*) b, (str) read_1,
-            (::snk::io::StringIO*) rewound_1, (str) read_2, (::snk::io::BytesIO*) rewound_2,
-            (Tape*) t, (Tape*) rewound_3, (Door*) d, (Greeter*) g, (str) greet_1, (str) greet_2);
+            (::snk::io::StringIO*) s, (::snk::io::BytesIO*) b, (Int) size_1, (Int) size_2,
+            (str) read_1, (::snk::io::StringIO*) rewound_1, (str) read_2,
+            (::snk::io::BytesIO*) rewound_2, (Tape*) t, (Tape*) rewound_3, (Door*) d, (Greeter*) g,
+            (str) greet_1, (str) greet_2);
 
     py::stack<Owner> owner_obj;  SNK_KEEP(owner_obj);
     py::stack<Greeter_of<Loud*>> greeter_of_obj;  SNK_KEEP(greeter_of_obj);
@@ -111,8 +112,8 @@ void main()
     ::snk::io::BytesIO* b = py::init_rooted(py::make<::snk::io::BytesIO>(),
             py::bytes_literal<"bytes">());  SNK_KEEP(b); SNK_GC();
     // L78: print(size(s), size(b), s.tell())
-    Int size_1 = types_closable::size<::snk::io::StringIO*>(s);  SNK_CHECK(78);
-    Int size_2 = types_closable::size<::snk::io::BytesIO*>(b);  SNK_CHECK(78);
+    Int size_1 = types_closable::size<::snk::io::StringIO*>(s);  SNK_KEEP(size_1); SNK_CHECK(78);
+    Int size_2 = types_closable::size<::snk::io::BytesIO*>(b);  SNK_KEEP(size_2); SNK_CHECK(78);
     Int tell_1 = s->tell();  SNK_CHECK(78);
     py::print(size_1, size_2, tell_1);  SNK_CHECK_GC(78);
     // L79: print(s.read(4), rewound(s).read(6), rewound(b).read())

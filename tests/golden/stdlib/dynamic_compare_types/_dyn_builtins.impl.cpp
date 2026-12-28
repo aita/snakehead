@@ -23,13 +23,13 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::Int;
 
-// L67: def len_(obj, /):
+// L69: def len_(obj, /):
 SNK_SMALL Any len_(Any obj)
 {
     SNK_LIB_FRAME(Any);
 
-    // L68: return len(obj)
-    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(68);
+    // L70: return len(obj)
+    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
     return py::box(tmp_1);
 }
 

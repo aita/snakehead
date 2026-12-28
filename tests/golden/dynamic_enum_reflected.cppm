@@ -59,16 +59,14 @@ struct Own : Object {
 };
 
 inline Any snk_u_Zudyncls_SEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SEZd_A{};
-inline Any snk_u_Zudyncls_IEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_IEZd_A{};
-inline Any e{};
 inline bool snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_SEZd_A{};
 inline bool snk_h_set_Zudyncls_SEZd_A{};
+inline Any snk_u_Zudyncls_IEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_IEZd_A{};
 inline bool snk_h_set_Zudyncls_IEZd_A{};
-inline Any _dyn_e_28_0{};
-inline bool snk_h_set_Zudyn_e_28_0{};
+inline Any e{};
 inline bool snk_h_set_e{};
 inline Any f{};
 inline bool snk_h_set_f{};
@@ -109,7 +107,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_IEZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_IEZd_A);
     py::trace(tracer, e);
-    py::trace(tracer, _dyn_e_28_0);
     py::trace(tracer, f);
 }
 

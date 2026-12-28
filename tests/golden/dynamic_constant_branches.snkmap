@@ -191,24 +191,24 @@ f 339 353 53 rd
 355 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
 f 356 364 9 <lambda>
 367 0 
-379 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-g 386
-387 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-391 13 print(text("a"))
-395 18 print(text2("a"))
-399 22 print(items("a"))
-403 26 print(order("<h"))
-406 27 import struct
-408 32 print(read(b"\1\0\2\0", "<hh"), read(b"\1\0", b"<h"))
-413 35 try: bad(b"\1", "<q")
-l 414 416
-418 36 except struct.error as e: print(e)
-l 417 420
-422 40 print(size("<hh"), size("q"), read(b"\1", "b"))
-427 46 x = 1
-430 47 _y = 2
-434 48 print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
-441 56 print(rd(b"\1", "b", "int"), rd(b"\1", "b", str), rd(b"\1", "b"))
-f 368 454 1 <module>
-458 0 
-g 509
+381 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+g 388
+389 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+393 13 print(text("a"))
+397 18 print(text2("a"))
+401 22 print(items("a"))
+405 26 print(order("<h"))
+408 27 import struct
+410 32 print(read(b"\1\0\2\0", "<hh"), read(b"\1\0", b"<h"))
+415 35 try: bad(b"\1", "<q")
+l 416 418
+420 36 except struct.error as e: print(e)
+l 419 422
+424 40 print(size("<hh"), size("q"), read(b"\1", "b"))
+429 46 x = 1
+432 47 _y = 2
+436 48 print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
+443 56 print(rd(b"\1", "b", "int"), rd(b"\1", "b", str), rd(b"\1", "b"))
+f 368 456 1 <module>
+460 0 
+g 511

@@ -37,8 +37,8 @@ class Match: heap
   def start(group: int | str) -> int: may raise IndexError; may allocate; escapes group
   def end(group: int | str) -> int: may raise IndexError; may allocate; escapes group
   def span(group: int | str) -> tuple[int, int]: may raise IndexError; may allocate; escapes group
-  def expand(template: AnyStr) -> AnyStr: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate; escapes template
-  def _expand(t: _Template[AnyStr]) -> AnyStr: may raise IndexError; may allocate
+  def expand(template: AnyStr) -> AnyStr: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError; may allocate; escapes template
+  def _expand(t: _Template[AnyStr]) -> AnyStr: may raise IndexError, TypeError; may allocate
   def regs() -> tuple[tuple[int, int], ...]: may raise IndexError; may allocate
   def lastgroup() -> str | None: noalloc
   def __repr__() -> str: may raise IndexError, ValueError; may allocate
@@ -68,9 +68,9 @@ class Pattern: heap
   def _findall_groups(string: AnyStr, pos: int, endpos: int) -> list[tuple[AnyStr, ...]]: may raise ValueError, RuntimeError, OverflowError, MemoryError, Exception, IndexError, KeyError, TypeError; may allocate; escapes string, pos, endpos
   def split(string: AnyStr, maxsplit: int) -> list[AnyStr | Any]: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate; escapes string
   def _split_texts(string: AnyStr, maxsplit: int) -> list[AnyStr]: may raise ValueError, RuntimeError, OverflowError, MemoryError, Exception, IndexError, KeyError, TypeError; may allocate; escapes string
-  def sub(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> AnyStr: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, OverflowError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate; escapes self, repl, string
-  def subn(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> tuple[AnyStr, int]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, OverflowError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate; escapes self, repl, string
-  def _template(repl: AnyStr) -> _Template[AnyStr]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate; escapes repl
+  def sub(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> AnyStr: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError, OverflowError, MemoryError, Exception, RuntimeError, KeyError; may allocate; escapes self, repl, string
+  def subn(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> tuple[AnyStr, int]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError, OverflowError, MemoryError, Exception, RuntimeError, KeyError; may allocate; escapes self, repl, string
+  def _template(repl: AnyStr) -> _Template[AnyStr]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError; may allocate; escapes repl
   def __eq__(other: Pattern[AnyStr]) -> bool: noalloc
   def __hash__() -> int: may allocate
   def __repr__() -> str: may raise ValueError; may allocate
@@ -85,4 +85,4 @@ def _encoded[AnyStr](like: AnyStr, s: str) -> AnyStr: may raise UnicodeEncodeErr
 const _MAXTEMPLATES: int = 512
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface 8259d5e9d456ab64ccd59c2f34243122
+cpp-interface b371947aca2d14e627653d45dee40834

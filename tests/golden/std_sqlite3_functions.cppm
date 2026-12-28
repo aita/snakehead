@@ -56,7 +56,7 @@ struct I : Object {
     Any dyn_attrs_{};
 
     // L44: def __init__(self):
-    void init_();
+    SNK_SMALL void init_();
 
     // L45: def step(self, x):
     SNK_SMALL void step(Any x);
@@ -94,7 +94,7 @@ struct St : S {
     static const py::Descriptor descriptor;
 
     // L54: def step(self, x):
-    void step(Any x);
+    SNK_SMALL void step(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -105,7 +105,7 @@ struct F : S {
     static const py::Descriptor descriptor;
 
     // L57: def finalize(self):
-    Any finalize() override;
+    SNK_SMALL Any finalize() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -128,9 +128,9 @@ struct Joined : Object {
 
 inline Any con{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any _dyn_v_33_0{};
 inline bool snk_h_set_Zudyn_v_33_0{};
-inline bool snk_h_set_v{};
 inline Any cur{};
 inline Any c{};
 inline list<list<str>> kept = list<list<str>>::of_object(nullptr);
@@ -165,7 +165,7 @@ void over(Any x);
 void memo(Any x);
 
 // L29: def ki(x):
-void ki(Any x);
+SNK_SMALL void ki(Any x);
 
 // L32: lambda:
 struct lambda_closure_8 {

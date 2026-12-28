@@ -156,6 +156,7 @@ struct LZMAFile : ::snk::compression::_streams::CompressedFile {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 
 // L174: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None =
 //         None, check: int = -1, preset: int | None = None, filters: list[Any] | None = None,

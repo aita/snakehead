@@ -823,6 +823,7 @@ type fc = {
   mutable top : int;
   mutable maxreg : int;
   mutable nparams : int;   (* its parameters and captures, the first registers *)
+  mutable rebound : int list;  (* the variables that several of its statements assign (where the image is verified) *)
   mutable fresh : int;  (* a register that holds nothing yet: the next [into] may use it (chain_operand); -1: none *)
   mutable lines : (int * int) list;  (* reversed *)
   mutable line : int;
@@ -837,7 +838,7 @@ type fc = {
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
-let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; fresh = -1; lines = []; line = 0;
+let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; rebound = []; fresh = -1; lines = []; line = 0;
                      handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
 let word fc w =
@@ -1064,6 +1065,7 @@ let known_function fc (e : expr) =
   match e.e with
   | Closure _ | FuncRef _ | GenericRef _ -> true
   | Local _ when not !verified -> false   (* (of a program that loads modules: a variable may hold one of a module's) *)
+  | Local v when List.mem v.vid fc.rebound -> false   (* (a def in each branch: which one is not known) *)
   | Local v -> v.vglobal = None && not v.boxed && (match Hashtbl.find_opt fc.vars v.vid with Some r -> r >= fc.nparams | None -> false)
   | _ -> false
 
@@ -4129,6 +4131,13 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
   List.iter (fun (v : var) -> Hashtbl.replace fc.vars v.vid (temp A.no_loc fc)) captures;
   if captures_self then fc.self_reg <- temp A.no_loc fc;
   fc.nparams <- fc.top;
+  if !verified then begin
+    let once = Hashtbl.create 8 in
+    List.iter (iter_stmt (fun s ->
+        match s.s with
+        | Assign (v, _) -> if Hashtbl.mem once v.vid then fc.rebound <- v.vid :: fc.rebound else Hashtbl.replace once v.vid ()
+        | _ -> ())) body
+  end;
   let own = List.filter (fun (v : var) -> not (List.memq v captures)) (List.rev (vars_of_stmts [] body)) in
   List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own;
   (* the registers given so far are the variables' for the whole call (a temporary is above
@@ -4556,7 +4565,7 @@ let compile_dc_init file (c : cls) =
           else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
         (Semantic.Decl.dc_init_params c) in
   (* (... which this function of the image makes, a new one each call) *)
-  if params <> [] && !Semantic.Front.loads then
+  if params <> [] then
     List.iter (fun (f : field) -> match f.fopts.ffactory_x with
         | Some e ->
           let mk = new_fc ~echo:false in

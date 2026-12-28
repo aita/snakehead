@@ -193,13 +193,13 @@ inline constexpr py::TypeTable A_table_{reflect_pool_, A_members_, A_by_name_, 2
 #endif
 
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any o{};
+inline bool snk_h_set_o{};
 inline Any _dyn_k_23_0{};
 inline bool snk_h_set_Zudyn_k_23_0{};
-inline bool snk_h_set_k{};
 inline Any _dyn_o_24_4{};
 inline bool snk_h_set_Zudyn_o_24_4{};
-inline bool snk_h_set_o{};
 inline A* a{};
 
 // L19: def go(o, **k):

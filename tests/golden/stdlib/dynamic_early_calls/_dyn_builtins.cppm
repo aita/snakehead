@@ -27,10 +27,10 @@ using py::Any, py::tuple_of;
 
 export namespace snk::_dyn_builtins {
 
-// L37: def getattr_(obj, name, /, *default):
+// L39: def getattr_(obj, name, /, *default):
 SNK_SMALL Any getattr_(Any obj, Any name, tuple_of<Any> _dyn_default);
 
-// L79: def next_(iterator, /, *default):
+// L81: def next_(iterator, /, *default):
 Any next_(Any iterator, tuple_of<Any> _dyn_default);
 
 }  // namespace snk::_dyn_builtins

@@ -11717,6 +11717,7 @@ void snk_h_top()
 
     ::snk::_compat_pickle::snk_h_init();
     pickle::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    pickle::snk_h_set_ZuZuall_Zu = false;
     pickle::format_version = py::stored_global<Any>(py::dyn::unbound());
     pickle::compatible_formats = py::stored_global<Any>(py::dyn::unbound());
     pickle::HIGHEST_PROTOCOL = py::stored_global<Any>(py::dyn::unbound());
@@ -11754,11 +11755,17 @@ void snk_h_top()
     pickle::_known = py::stored_global<Any>(py::dyn::unbound());
     pickle::_named = py::stored_global<Any>(py::dyn::unbound());
     pickle::_opcodes = py::stored_global<Any>(py::dyn::unbound());
+    pickle::snk_h_set_Zuopcodes = false;
     pickle::_escapes = py::stored_global<Any>(py::dyn::unbound());
+    pickle::snk_h_set_Zuescapes = false;
     pickle::_plain = py::stored_global<Any>(py::dyn::unbound());
+    pickle::snk_h_set_Zuplain = false;
     pickle::_holders = py::stored_global<Any>(py::dyn::unbound());
+    pickle::snk_h_set_Zuholders = false;
     pickle::_types = py::stored_global<Any>(py::dyn::unbound());
+    pickle::snk_h_set_Zutypes = false;
     pickle::_other_builtins = py::stored_global<Any>(py::dyn::unbound());
+    pickle::snk_h_set_Zuother_builtins = false;
             SNK_ROOTS_GROUPS_IN(py::ctx(),
                     ((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,

@@ -7426,6 +7426,7 @@ namespace snk::difflib {
 void snk_h_top()
 {
     difflib::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    difflib::snk_h_set_ZuZuall_Zu = false;
     difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = py::stored_global<Any>(py::dyn::unbound());
     difflib::_file_template = py::stored_global<Any>(py::dyn::unbound());
     difflib::_styles = py::stored_global<Any>(py::dyn::unbound());

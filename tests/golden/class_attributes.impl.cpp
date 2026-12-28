@@ -91,8 +91,6 @@ Int Own::snk_h_get0_made()
 // L73: def show(self) -> str:
 str Low::show()
 {
-    SNK_DEF("show", 73, str);
-
     return snk_h_get0_label();
 }
 
@@ -143,8 +141,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Cell<Int>>) cell_obj, (py::stack<Cell<str>>) cell_obj_1, (Int) snk_u,
             (Int) snk_u_1, (Int) get0_made_1, (Int) get0_made_2, (Int) count_1, (Int) count_2,
-            (Int) snk_u_2, (Int) snk_u_3, (Int) count_3, (str) show_1, (str) kept_1, (str) show_2,
-            (str) snk_u_8, (Int) count_4, (py::shadow::ErasedWide) held);
+            (Int) snk_u_2, (Int) snk_u_3, (Int) count_3, (str) snk_u_8, (str) kept_1, (str) snk_u_9,
+            (str) snk_u_10, (Int) count_4, (py::shadow::ErasedWide) held);
 
     py::stack<Cell<Int>> cell_obj;  SNK_KEEP(cell_obj);
     py::stack<Cell<str>> cell_obj_1;  SNK_KEEP(cell_obj_1);
@@ -221,13 +219,13 @@ void snk_h_top()
     Low* low_1 = py::init(py::make<Low>(), 1);  SNK_CHECK(97);
     class_attributes::low = py::stored_global<Low*>(low_1);  SNK_CHECK(97);
     // L98: print(low.show(), kept(), low.show(), Counter.label, Low.count())
-    str show_1 = class_attributes::low->show();  SNK_KEEP(show_1); SNK_CHECK(98);
+    str snk_u_8 = class_attributes::low->show();  SNK_KEEP(snk_u_8);
     str kept_1 = class_attributes::kept();  SNK_KEEP(kept_1); SNK_CHECK(98);
-    str show_2 = class_attributes::low->show();  SNK_KEEP(show_2); SNK_CHECK(98);
-    str snk_u_8 = class_attributes::snk_h_class_CounterZd_label;  SNK_KEEP(snk_u_8);
+    str snk_u_9 = class_attributes::low->show();  SNK_KEEP(snk_u_9);
+    str snk_u_10 = class_attributes::snk_h_class_CounterZd_label;  SNK_KEEP(snk_u_10);
     Int count_4 = py::class_object<Low>()->count();  SNK_KEEP(count_4); SNK_CHECK_GC(98);
-    py::print(show_1, kept_1, show_2, snk_u_8, count_4);
-            SNK_DROP(kept_1, show_1, show_2, snk_u_8); SNK_CHECK_GC(98);
+    py::print(snk_u_8, kept_1, snk_u_9, snk_u_10, count_4);
+            SNK_DROP(kept_1, snk_u_10, snk_u_8, snk_u_9); SNK_CHECK_GC(98);
     class_attributes::snk_h_class_CounterZd_made = 3;
     class_attributes::snk_h_class_CounterZd_total = 3.0;
     py::print(class_attributes::snk_h_class_CounterZd_made,

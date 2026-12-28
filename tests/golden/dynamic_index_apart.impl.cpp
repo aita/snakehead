@@ -15,6 +15,7 @@ module;
 module dynamic_index_apart;
 
 import snakehead;
+import _dyn_slice;
 import traceback;
 
 namespace snk::dynamic_index_apart {
@@ -593,21 +594,22 @@ Int change(Rows* m)
             SNK_KEEP(aug_item160_4); SNK_CHECK_GC(160);
     aug_item160_4 = py::dyn::iadd(aug_item160_4, py::box(Int(3)));
             SNK_KEEP(aug_item160_4); SNK_CHECK_GC(160);
-    py::dyn::setitem(object160_4, py::box(Int(0)), aug_item160_4);
-            SNK_DROP(aug_item160_4, object160_4); SNK_CHECK_GC(160);
+    py::dyn::setitem(object160_4, py::box(Int(0)), aug_item160_4);  SNK_CHECK_GC(160);
     std::pair<Int, Int> key161_6 = std::pair<Int, Int>{1, 1};  SNK_KEEP(key161_6);
     Any aug_item161_4 = m->snk_u_ZuZugetitem_Zu(py::box(key161_6));
             SNK_KEEP(aug_item161_4); SNK_CHECK_GC(161);
     aug_item161_4 = py::dyn::iadd(aug_item161_4, py::box(Int(4)));
             SNK_KEEP(aug_item161_4); SNK_CHECK_GC(161);
-    m->snk_u_ZuZusetitem_Zu(py::box(key161_6), aug_item161_4);
-            SNK_DROP(aug_item161_4, key161_6); SNK_CHECK_GC(161);
+    m->snk_u_ZuZusetitem_Zu(py::box(key161_6), aug_item161_4);  SNK_CHECK_GC(161);
     // L162: m[0][1:] = [6.0, 7.0]
     Any snk_u = py::box(list<Any>{py::box(6.0), py::box(7.0)});  SNK_KEEP(snk_u); SNK_GC();
     Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(162);
-    py::dyn::setslice(_getitem_1, py::box(Int(1)), Any(), Any(), snk_u);
-            SNK_DROP(_getitem_1, snk_u); SNK_CHECK_GC(162);
+    py::dyn::run(py::dyn::Op(49), "setslice",
+            {_getitem_1, py::box(Int(1)), Any(), Any(), snk_u,
+            py::box(&::snk::_dyn_slice::slice::descriptor)});
+            SNK_DROP(_getitem_1, aug_item160_4, aug_item161_4, key161_6, object160_4, snk_u);
+            SNK_CHECK_GC(162);
     auto held = std::tuple<Int, double, std::pair<Int, Int>>{1, 2.5, std::pair<Int, Int>{3, 4}};
             SNK_KEEP(held);
     auto& [unpacked163, unpacked163_2, unpacked163_3] = held;
@@ -730,12 +732,12 @@ void snk_h_top()
             (Early*) e_7, (Any) held215_5, (Early*) e_8, (Any) held215_6, (Any) tmp_4, (Early*) e_9,
             (Any) tmp_5, (Early*) e_10, (Any) tmp_6, (Any) held220, (Int) held220_2,
             (Int) held220_3, (Any) held220_4, (Any) snk_u_1, (Any) tmp_7, (Int) either_1,
-            (Int) either_2, (Named*) named_1, (Int) snk_u_2, (Int) _getitem_3, (Any) tmp_8,
-            (Any) read_1);
+            (Int) either_2, (Named*) named_1, (Int) snk_u_2, (Int) _getitem_3, (Any) tmp_8);
 
     py::stack<Unsure> unsure_obj;  SNK_KEEP(unsure_obj);
     py::stack<Unsure> unsure_obj_1;  SNK_KEEP(unsure_obj_1);
     static constinit const py::dyn::Site site_read_1{"read"};
+    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
     ::snk::traceback::snk_h_init();
 
     dynamic_index_apart::said = py::stored_global<list<str>>(list<str>());  SNK_GC();
@@ -954,10 +956,12 @@ void snk_h_top()
     dynamic_index_apart::fails(tmp_8, tuple_of<Any>());  SNK_DROP(tmp_8); SNK_CHECK_GC(227);
     dynamic_index_apart::late->fill();  SNK_CHECK(228);
     // L229: print(late.read(), late.width)
-    Any read_1 = dynamic_index_apart::late->read();  SNK_KEEP(read_1); SNK_CHECK(229);
+    Any held229 = dynamic_index_apart::late->read();  SNK_CHECK(229);
     SNK_REQUIRE(py::field_set_ok(dynamic_index_apart::late, &Flat::fields_set_, 0, "width"), 229);
-    py::print(read_1, py::get_field(dynamic_index_apart::late, &Flat::width, &Flat::fields_set_, 0,
-            "width"));  SNK_DROP(read_1); SNK_CHECK_GC(229);
+    Int held229_2 = py::get_field(dynamic_index_apart::late, &Flat::width, &Flat::fields_set_, 0,
+            "width");
+    py::print(held229, held229_2);  SNK_CHECK_GC(229);
+    // L5: import traceback
 }
 
 // The module's initialisation (dynamic_index_apart.py's top): it runs once, at the first import of

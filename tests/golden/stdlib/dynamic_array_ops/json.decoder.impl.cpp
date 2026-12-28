@@ -1454,10 +1454,12 @@ void snk_h_top()
 
     ::snk::json::_scan::snk_h_init();
     decoder::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    decoder::snk_h_set_ZuZuall_Zu = false;
     decoder::NaN = py::stored_global<Any>(py::dyn::unbound());
     decoder::PosInf = py::stored_global<Any>(py::dyn::unbound());
     decoder::NegInf = py::stored_global<Any>(py::dyn::unbound());
     decoder::CONSTANTS_ = py::stored_global<Any>(py::dyn::unbound());
+    decoder::snk_h_set_ZuCONSTANTS = false;
     decoder::WHITESPACE_STR = py::stored_global<Any>(py::dyn::unbound());
     decoder::scanstring = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_IN(py::ctx(), (Any) tmp_4);

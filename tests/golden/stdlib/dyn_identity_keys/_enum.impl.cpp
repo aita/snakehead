@@ -2790,7 +2790,8 @@ static const py::dyn::ClassTable snk_dyn_Enum_{&Enum::descriptor, snk_dyn_Enum_f
         [](Object* o) -> Any* { return &static_cast<Enum*>(o)->dyn_attrs_; }, snk_dyn_Enum_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Enum>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>, false,
+        &py::dyn::class_itself<Enum>};
 static const bool snk_dyn_Enum_registered_ = py::dyn::register_class(&snk_dyn_Enum_);
 // the names of class IntEnum for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_IntEnum_params1_[] = {{"spec", 0, false}};
@@ -3011,7 +3012,7 @@ static const py::dyn::ClassTable snk_dyn_IntEnum_{&IntEnum::descriptor, nullptr,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<IntEnum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<IntEnum>};
+        &py::dyn::clone_object<IntEnum>, false, &py::dyn::class_itself<IntEnum>};
 static const bool snk_dyn_IntEnum_registered_ = py::dyn::register_class(&snk_dyn_IntEnum_);
 // the names of class StrEnum for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_StrEnum_params0_[] =
@@ -3373,7 +3374,7 @@ static const py::dyn::ClassTable snk_dyn_StrEnum_{&StrEnum::descriptor, nullptr,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<StrEnum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<StrEnum>};
+        &py::dyn::clone_object<StrEnum>, false, &py::dyn::class_itself<StrEnum>};
 static const bool snk_dyn_StrEnum_registered_ = py::dyn::register_class(&snk_dyn_StrEnum_);
 
 }  // namespace snk::_enum

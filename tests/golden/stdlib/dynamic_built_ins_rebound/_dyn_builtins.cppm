@@ -27,22 +27,22 @@ using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_builtins {
 
-// L67: def len_(obj, /):
+// L69: def len_(obj, /):
 SNK_SMALL Any len_(Any obj);
 
-// L71: def max_(*args, **kwds):
+// L73: def max_(*args, **kwds):
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-// L75: def min_(*args, **kwds):
+// L77: def min_(*args, **kwds):
 SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-// L104: def repr_(obj, /):
+// L144: def repr_(obj, /):
 SNK_SMALL Any snk_u_repr_(Any obj);
 
-// L116: def sorted_(iterable, /, *, key=None, reverse=False):
+// L156: def sorted_(iterable, /, *, key=None, reverse=False):
 SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false));
 
-// L120: def sum_(iterable, /, start=0):
+// L160: def sum_(iterable, /, start=0):
 SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)));
 
 }  // namespace snk::_dyn_builtins

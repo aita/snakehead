@@ -128,9 +128,9 @@ SNK_SMALL str Box::pick(bool s)
 // L48: def refill(self) -> int:
 SNK_SMALL Int Box::refill()
 {
-    SNK_DEF("refill", 48, Int);  SNK_ROOTS(this);
+    SNK_DEF_LEAF("refill", 48, Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    this->leaf = py::init_rooted(py::make<Leaf>(), 5);  SNK_GC();
+    this->leaf = py::init_rooted(py::make<Leaf>(), 5);
     reset();
     // L52: return self.leaf.v
     SNK_REQUIRE(py::not_none_attr_ok(this->leaf, "v"), 52);

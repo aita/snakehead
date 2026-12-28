@@ -155,6 +155,7 @@ void snk_h_top()
 
     dynamic_dataclass_eq::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::C = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_eq::snk_h_set_C = false;
     dynamic_dataclass_eq::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::ps = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_C_23_0_item_1, (V*) v_1,

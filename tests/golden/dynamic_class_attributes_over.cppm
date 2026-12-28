@@ -146,15 +146,19 @@ struct S : Object {
 };
 
 inline Any b{};
+inline bool snk_h_set_b{};
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_QZd_a{};
+inline bool snk_h_set_Zudyncls_QZd_a{};
 inline Any snk_u_Zudyncls_QZd_b{};
+inline bool snk_h_set_Zudyncls_QZd_b{};
 inline Any snk_u_Zudyncls_QZd_m{};
+inline bool snk_h_set_Zudyncls_QZd_m{};
 inline Any snk_u_Zudyncls_PlainZd_a{};
+inline bool snk_h_set_Zudyncls_PlainZd_a{};
 inline Any snk_u_Zudyncls_BodyZd_a{};
 inline bool snk_h_set_Zudyncls_BodyZd_a{};
 inline Plain* q{};
-inline bool snk_h_set_b{};
 inline Any a{};
 inline bool snk_h_set_a{};
 inline Any f{};

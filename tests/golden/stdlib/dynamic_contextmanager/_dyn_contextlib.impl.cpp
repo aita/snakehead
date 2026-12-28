@@ -5,7 +5,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// contextlib for dynamic code: contextmanager, as a function that takes any generator function
+// contextlib for dynamic code: contextmanager, as a function that takes any generator function,
+//         redirect_stdout and redirect_stderr
 // (compiler/ocaml/src/syntax/twins.ml). One whose result is annotated is split by the compiler
 //         (Syntax.Ctxmgr).
 //
@@ -25,8 +26,8 @@ import snakehead;
 namespace snk::_dyn_contextlib {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Object, py::RuntimeError, py::StopIteration, py::dict, py::fn,
-        py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Int, py::Object, py::RuntimeError, py::StopIteration,
+        py::dict, py::fn, py::str, py::tuple_of;
 
 // L15: def __init__(self, func, args, kwds):
 SNK_SMALL void GeneratorContextManager::init_(Any func, Any args, Any kwds)
@@ -231,6 +232,40 @@ Any contextmanager(Any func)
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });  SNK_CHECK(80);
     return tmp_1;
+}
+
+// ../../stdlib/_dyn_contextlib.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zusnk_which =
+            py::stored_global<Any>(py::dyn::unbound());
+    _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zusnk_which =
+            py::stored_global<Any>(py::dyn::unbound());
+    _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zusnk_which =
+            py::stored_global<Any>(py::box(Int(1)));
+
+    _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zusnk_which =
+            py::stored_global<Any>(py::box(Int(2)));
+}
+
+// The module's initialisation (../../stdlib/_dyn_contextlib.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

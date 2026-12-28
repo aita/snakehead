@@ -233,7 +233,9 @@ void snk_h_top()
     ::snk::json::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_vars::snk_h_init();
     dynamic_below_json::k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_json::snk_h_set_k = false;
     dynamic_below_json::o = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_json::snk_h_set_o = false;
     // L23: for k in ({}, {"indent": 1}, {"sort_keys": True}):
     //          for o in (D(a=1), D(), L([1, 2]), L(), M([1]), E(a=2), {"x": L([3])}, [D(q=1)],
     //         G(b=1), G({1: 2})):
@@ -513,7 +515,8 @@ static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_, a1_))); },
-        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
+        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>, false,
+        &py::dyn::class_itself<D>};
 static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 // the names of class L for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_L_methods_[] = {
@@ -557,7 +560,8 @@ static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, snk_dyn_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_, a1_))); },
-        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
+        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>, false,
+        &py::dyn::class_itself<E>};
 static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 // the names of class G for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_G_params0_[] = {{"k", 0, false}};
@@ -572,7 +576,8 @@ static const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, nullptr, 0, snk_dyn_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<G>(), a0_, a1_))); },
-        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<G>};
+        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<G>, false,
+        &py::dyn::class_itself<G>};
 static const bool snk_dyn_G_registered_ = py::dyn::register_class(&snk_dyn_G_);
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_A_fields_[] = {

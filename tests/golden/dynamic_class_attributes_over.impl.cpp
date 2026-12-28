@@ -274,14 +274,18 @@ void snk_h_top()
                     (S*) s_2, (Any) tmp_22);
     ::snk::snakehead_sys::snk_h_init();  SNK_GC();
     dynamic_class_attributes_over::b = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_over::snk_h_set_b = false;
     dynamic_class_attributes_over::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_over::snk_u_Zudyncls_QZd_a =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_over::snk_h_set_Zudyncls_QZd_a = false;
     dynamic_class_attributes_over::snk_u_Zudyncls_QZd_b =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_over::snk_h_set_Zudyncls_QZd_b = false;
     dynamic_class_attributes_over::snk_u_Zudyncls_QZd_m =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_over::snk_h_set_Zudyncls_QZd_m = false;
     py::dyn::setattr(site_a_1, py::box(&Q::descriptor), py::box(Int(5)));  SNK_CHECK_GC(14);
     py::dyn::setattr(site_b_1, py::box(&Q::descriptor), py::box(Int(6)));  SNK_CHECK_GC(14);
     py::dyn::setattr(site_m_1, py::box(&Q::descriptor), py::box(Int(7)));  SNK_CHECK_GC(14);
@@ -326,6 +330,7 @@ void snk_h_top()
     py::print_in_turn(held19, held19_2);  SNK_CHECK_GC(19);
     dynamic_class_attributes_over::snk_u_Zudyncls_PlainZd_a =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_over::snk_h_set_Zudyncls_PlainZd_a = false;
     dynamic_class_attributes_over::snk_u_Zudyncls_BodyZd_a =
             py::stored_global<Any>(py::box(Int(5)));  SNK_GC();
     dynamic_class_attributes_over::snk_h_set_Zudyncls_BodyZd_a = true;
@@ -365,7 +370,7 @@ void snk_h_top()
     Int store_3 = dynamic_class_attributes_over::store(py::box(py::make<Set>()));
             SNK_KEEP(store_3); SNK_CHECK_GC(35);
     py::print(store_1, store_2, store_3);  SNK_CHECK_GC(35);
-    if (::snk::snakehead_sys::_sys_platform == "win32") {
+    if (::snk::snakehead_sys::_sys_platform == "aix") {
         // L43: Shown.__repr__ = lambda self: "x"
         Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
                 []() -> const py::dyn::FuncInfo* {
@@ -545,7 +550,7 @@ void snk_h_top()
     S* s_2 = dynamic_class_attributes_over::s;  SNK_KEEP(s_2);
     SNK_REQUIRE(py::field_set_ok(s_2, &S::fields_set_, 0, "a"), 63);
     py::print(py::get_field(s_2, &S::a, &S::fields_set_, 0, "a"));  SNK_CHECK_GC(63);
-    if (::snk::snakehead_sys::_sys_platform == "win32") {
+    if (::snk::snakehead_sys::_sys_platform == "aix") {
         py::dyn::setattr(site_a_17, py::box(&S::descriptor), py::box(Int(4)));  SNK_CHECK_GC(64);
     }
     // L65: print(hasattr(S(), "a"))

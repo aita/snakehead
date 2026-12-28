@@ -8,26 +8,25 @@ file init_dispatch_more.cppm init_dispatch_more.py
 93 39 class Shown2(Shown):
 104 44 class Box[T]:
 121 45 def __init__(self, item: T) -> None:
-125 46 self.item = item
-126 47 self.text = ""
-127 48 self.text = self.show()
-f 122 128 45 __init__
-131 50 def show(self) -> str:
-133 51 return "box"
-149 54 class Labelled:
-164 63 class GBox[T](Labelled):
-180 64 def __init__(self, item: T) -> None:
-184 65 self.items = [item, item]
-185 66 super().__init__()
-f 181 186 64 __init__
-189 68 def show(self) -> str:
-193 69 return "gbox of " + str(len(self.items))
-f 190 194 68 show
-209 72 class Root:
-224 81 class Mid(Root):
-235 86 class Tip(Mid):
-247 92 class EqA:
-264 101 class EqB(EqA):
+123 46 self.item = item
+124 47 self.text = ""
+125 48 self.text = self.show()
+129 50 def show(self) -> str:
+131 51 return "box"
+147 54 class Labelled:
+162 63 class GBox[T](Labelled):
+178 64 def __init__(self, item: T) -> None:
+182 65 self.items = [item, item]
+183 66 super().__init__()
+f 179 184 64 __init__
+187 68 def show(self) -> str:
+191 69 return "gbox of " + str(len(self.items))
+f 188 192 68 show
+207 72 class Root:
+222 81 class Mid(Root):
+233 86 class Tip(Mid):
+245 92 class EqA:
+262 101 class EqB(EqA):
 file init_dispatch_more.impl.cpp init_dispatch_more.py
 0 117 main()
 28 11 def __init__(self, n: int) -> None:
@@ -83,11 +82,11 @@ f 143 149 93 __init__
 164 14 f: Callable[[int], int] = lambda k: self.step() * k
 f 165 171 14 <lambda>
 174 106 def main() -> None:
-209 107 print(BigLam(2).out, Lam(2).out)
-216 108 print(Shown().r, Shown().f, Shown().s)
-224 109 print(Shown2().r, Shown2().f, Shown2().s)
-233 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-247 111 t = Tip("t")
-249 112 print(t.tag, t.k, Mid().tag, Root().tag)
-258 113 print(EqA().same, EqB().same)
-f 175 263 106 main
+208 107 print(BigLam(2).out, Lam(2).out)
+215 108 print(Shown().r, Shown().f, Shown().s)
+223 109 print(Shown2().r, Shown2().f, Shown2().s)
+232 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+244 111 t = Tip("t")
+246 112 print(t.tag, t.k, Mid().tag, Root().tag)
+255 113 print(EqA().same, EqB().same)
+f 175 260 106 main

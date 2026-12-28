@@ -1006,7 +1006,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_close_2{"close"};
     dynamic_yield_from::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_yield_from::snk_h_set_f = false;
     dynamic_yield_from::g = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_yield_from::snk_h_set_g = false;
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
                     (Any) _dyn_f_67_0_item_1, (Any) _dyn_f_67_0_1, (Any) f_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) use_1, (Any) f_2, (Any) tmp_7,

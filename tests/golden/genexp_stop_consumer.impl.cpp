@@ -35,9 +35,9 @@ SNK_SMALL void H::init_(Int n, str how)
 }
 
 // L33: def __hash__(self) -> int:
-Int H::hash_()
+SNK_SMALL Int H::hash_()
 {
-    SNK_DEF("__hash__", 33, Int);
+    SNK_DEF_LEAF("__hash__", 33, Int);
 
     if (this->how == "hash") {
         // L35: raise StopIteration
@@ -47,9 +47,9 @@ Int H::hash_()
 }
 
 // L38: def __eq__(self, o: object) -> bool:
-bool H::eq_(H* o)
+SNK_SMALL bool H::eq_(H* o)
 {
-    SNK_DEF("__eq__", 38, bool);
+    SNK_DEF_LEAF("__eq__", 38, bool);
 
     if (this->how == "eq") {
         // L40: raise StopIteration
@@ -59,9 +59,9 @@ bool H::eq_(H* o)
 }
 
 // L43: def __bool__(self) -> bool:
-bool H::snk_u_ZuZubool_Zu()
+SNK_SMALL bool H::snk_u_ZuZubool_Zu()
 {
-    SNK_DEF("__bool__", 43, bool);
+    SNK_DEF_LEAF("__bool__", 43, bool);
 
     if (this->how == "bool") {
         // L45: raise StopIteration
@@ -71,9 +71,9 @@ bool H::snk_u_ZuZubool_Zu()
 }
 
 // L48: def check(self) -> "H":
-H* H::check()
+SNK_SMALL H* H::check()
 {
-    SNK_DEF("check", 48, H*);
+    SNK_DEF_LEAF("check", 48, H*);
 
     if (this->how == "check") {
         // L50: raise StopIteration
@@ -282,9 +282,9 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* swallow()
 }
 
 // L16: def stop() -> None:
-void stop()
+SNK_SMALL void stop()
 {
-    SNK_DEF("stop", 16, void);
+    SNK_DEF_LEAF("stop", 16, void);
 
     // L17: raise StopIteration
     SNK_RAISE(py::exception_with<StopIteration>(), 17);

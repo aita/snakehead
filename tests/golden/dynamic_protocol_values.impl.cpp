@@ -143,8 +143,10 @@ void snk_h_top()
                     (WithX*) withx_1);
     py::stack<NominalX> nominalx_obj;  SNK_KEEP(nominalx_obj);
     dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocol_values::snk_h_set_Zudyncls_ClassXZd_x = false;
     dynamic_protocol_values::snk_u_Zudyncls_RunnerYZd_y =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocol_values::snk_h_set_Zudyncls_RunnerYZd_y = false;
     dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop =
             py::stored_global<Any>(py::dyn::unbound());
     py::dyn::run(py::dyn::Op(49), "protocol",

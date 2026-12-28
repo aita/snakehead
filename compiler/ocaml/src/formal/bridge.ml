@@ -578,6 +578,8 @@ let as_tuple (x : expr) =
   | TList _, (Index ({ ty = TDict (_, (TTupleOf _ as t)) | TList (TTupleOf _ as t); _ }, _)
              | Call (Func { fsig = { ret = TTupleOf _ as t; _ }; _ }, _, _)
              | Call (Method { msig = { ret = TTupleOf _ as t; _ }; _ }, _, _)) -> { x with ty = t }
+  | TList t, (Call (Generic ({ fsig = { ret = TTupleOf _; _ }; _ }, _), _, _)   (* (its item type, with the type arguments) *)
+             | Call (GenericMethod ({ msig = { ret = TTupleOf _; _ }; _ }, _), _, _)) -> { x with ty = TTupleOf t }
   | _ -> x
 
 (* The kinds of function value of type [t], as class numbers: none (a type no value of the

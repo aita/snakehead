@@ -357,6 +357,7 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_parameters::snk_u_Zudyndef_MZd_acc2Zd_got =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_parameters::snk_h_set_Zudyndef_MZd_acc2Zd_got = false;
     dynamic_struct_parameters::D = py::stored_global<bytes>(
             py::bytes_literal<"\001\000\376\377">());  SNK_GC();
     // L16: print(f(D, "<h"), f(D, "<b"))

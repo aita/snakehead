@@ -782,6 +782,7 @@ inline constexpr py::TypeTable Reader_Zutable_{reflect_pool_, Reader_Zumembers_,
 export namespace snk::pickle {
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any format_version{};
 inline Any compatible_formats{};
 inline Any HIGHEST_PROTOCOL{};
@@ -819,16 +820,16 @@ inline Any _cached{};
 inline Any _known{};
 inline Any _named{};
 inline Any _opcodes{};
-inline Any _escapes{};
-inline Any _plain{};
-inline Any _holders{};
-inline Any _types{};
-inline Any _other_builtins{};
 inline bool snk_h_set_Zuopcodes{};
+inline Any _escapes{};
 inline bool snk_h_set_Zuescapes{};
+inline Any _plain{};
 inline bool snk_h_set_Zuplain{};
+inline Any _holders{};
 inline bool snk_h_set_Zuholders{};
+inline Any _types{};
 inline bool snk_h_set_Zutypes{};
+inline Any _other_builtins{};
 inline bool snk_h_set_Zuother_builtins{};
 
 }  // namespace snk::pickle

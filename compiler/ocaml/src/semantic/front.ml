@@ -946,7 +946,7 @@ and load_unit ?(again = false) st (u : unit_) =
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
         let parsed = if in_loaded u.path then
-            Syntax.Loaded.module_ ~own:own_of_loaded ~standard:Stdmods.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true parsed) else parsed in   (* (it leaves hints out) *)
+            Syntax.Loaded.module_ ~own:own_of_loaded ~standard:Stdmods.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)
         let parsed = decided_imports st u parsed in
         if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
         let parsed = if not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
@@ -955,6 +955,7 @@ and load_unit ?(again = false) st (u : unit_) =
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
         (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
+        Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path);
         let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
         if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then begin
           (try Pools.check ~dynamic:true ast.body with Syntax.Diag.Error (l, why) -> Hashtbl.replace pool_errors u.path (l, why));
@@ -987,7 +988,7 @@ and load_unit ?(again = false) st (u : unit_) =
       else Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt Syntax.Ctxmgr.unannotated !Syntax.Diag.file);
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
       (* `import typing as t` and the like (Syntax.Module_forms) *)
-      let ast = Syntax.Module_forms.module_ ~dynamic (Syntax.Bare_locals.module_ ~dynamic ast) in
+      let ast = Class_consts.plain_texts ~md:u.cname (Syntax.Module_forms.module_ ~dynamic (Syntax.Bare_locals.module_ ~dynamic ast)) in
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
@@ -1010,6 +1011,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname)
         then Syntax.Twins.module_ ~twin ~absolute { A.body = Dynamic.library_names ast.body } else ast in
       let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Singledispatch.module_ (Total_ordering.written_out ast) else ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
       let ast = if dynamic then ast else Syntax.Iterclass.module_ ast in
@@ -1032,6 +1034,7 @@ and load_unit ?(again = false) st (u : unit_) =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
           if not whole then Hashtbl.replace Types.mixed_mods u.cname ();
+          let ast = if Stdmods.in_dir u.path then ast else Class_consts.slice_objects ast in
           Dynamic.own_kinds := if Stdmods.in_dir u.path then [ "Enum" ] else Dynamic.enum_kinds;
           Dynamic.module_ ~path:u.path ~md:u.pyname ?package:u.package ~known:(if forced then !Dynamic.known else [])
             ~note:(fun tree ->
@@ -1040,6 +1043,7 @@ and load_unit ?(again = false) st (u : unit_) =
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
         end
         else
+          let ast = if Stdmods.in_dir u.path then ast else Syntax.Local_classes.without_hooks ast in
           let () = if not (Stdmods.in_dir u.path) then Dynamic.note_meanings ~md:u.pyname ~package:u.package ast.body in
           (* the built-in slice as a name (a parameter's type, isinstance(k, slice), slice(1, 2)): stdlib/'s class *)
           let ast = if u.pyname <> "snakehead_slice" && Syntax.Implicit_import.(reads "slice" ast.body || annotates "slice" ast.body) && not (Syntax.Implicit_import.binds "slice" ast.body) then
@@ -1568,7 +1572,9 @@ and inner_of st ((v : unit_), x) b : (unit_ * string) option =
     if Hashtbl.mem v.defs full then Some (v, full)
     else if List.exists (fun (s : A.stmt) -> W.def_name s = Some b) c.cbody then None
     else List.find_map (fun (e : A.expr) ->
-        match base_class st v (match e.desc with A.Subscript (e, _) -> e | _ -> e) with Some k -> inner_of st k b | None -> None) c.bases
+        match base_class st v (match e.desc with A.Subscript (e, _) -> e | _ -> e) with
+        | Some (w, y) when not (w == v && y = x) -> inner_of st (w, y) b
+        | _ -> None) c.bases   (* (class C(C): the name is the class itself here) *)
   | _ -> None
 
 (* The class of the program that a class statement of [v] names as a base *)
@@ -3263,7 +3269,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
@@ -3324,6 +3330,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | exception Class_consts.Load_again ->
       (* (with fewer copies other functions are called: what was reached is asked again) *)
       if !Const_params.forgotten then (Const_params.forgotten := false; Anys.trial := false; last_reach := None; last_unreached := None);
+      (* (what makes slice objects is reached from now on) *)
+      if Class_consts.slices_asked () then (last_reach := None; last_unreached := None);
       go true
     (* (every copy with an error goes at once) *)
     | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> (Typed_loops.refuse l && (loop_refused l m; true)) || any) false !Anys.failures -> go again
@@ -3463,7 +3471,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         | exception Anys.Widened when n < 4 && !Anys.imports_asked && !Anys.failures = [] && not !Anys.flow_failed && !Anys.flow_blamed = [] ->
           Anys.imports_asked := false; load false (n + 1)
         | exception Class_consts.Load_again when n < 4 ->
-          if !Const_params.forgotten then (Const_params.forgotten := false; last_reach := None; last_unreached := None);
+          if !Const_params.forgotten || Class_consts.slices_asked () then (Const_params.forgotten := false; last_reach := None; last_unreached := None);
           load true (n + 1)
         | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened | Class_consts.Load_again | Pools.Load_again | Anys.Another_form | Not_found | Invalid_argument _) as e) ->
           if !Dynamic.why then prerr_endline ("flow: the try ended with: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m | e -> Printexc.to_string e));
@@ -3589,7 +3597,7 @@ and load_program_once ~first ~again ~project source : program =
   Passes.given := None;   (* (an earlier load's program is not the one that an error of this is about) *)
   Dynamic.forget_stored (); Whose.reset ();
   Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
-  Class_consts.reset ~again ~first;
+  Class_consts.reset ~again ~first; Dynamic.hooks_found := false;
   Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
   Hashtbl.reset mod_files;
   Log_calls.reset ();

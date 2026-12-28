@@ -49,88 +49,87 @@ f 200 212 52 first
 217 58 self.pairs = 0
 218 59 self.ones = 0
 222 61 def __getitem__(self, key):
-226 62 self.pairs += 1 if isinstance(key, tuple) else 0
-227 66 a, b = key
-228 67 return a * 100 + b
-f 223 229 61 __getitem__
-232 61 def __getitem__(self, key):
-236 62 self.pairs += 1 if isinstance(key, tuple) else 0
-237 64 self.ones += 1
-239 65 return "row " + str(key)
-f 233 241 61 __getitem__
-244 70 def fill(m, w, h):
-251 71 for y in range(h):
-264 72 for x in range(w):
-276 73 m[x, y] = x + y * 10.0
-f 245 299 70 fill
-302 76 def swap(m, i, j):
-306 77 m[i], m[j] = m[j], m[i]
-f 303 310 76 swap
-313 80 def total(m, w, h):
-317 81 t = 0.0
-321 82 for y in range(h):
-334 83 for x in range(w):
-346 84 t = t * 0.5 + m[x, y]
-365 85 return t
-f 314 366 80 total
-369 88 def change(m):
-374 89 m[1][0] += 3
-380 90 m[1, 1] = m[1, 1] + 4
-382 91 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
-387 92 m[len(m[0]) - 2] = m[0]
-392 93 return x + a + b
-f 370 393 88 change
-396 96 def picks(m, up):
-400 97 k = 1 if up else 0
-402 98 t = sum([c * 2 for c in m[k]])
-413 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
-f 397 436 96 picks
-439 102 r = Rows(3, 2)
-451 103 f = Flat(3, 2)
-455 104 b = Below(3, 2)
-459 105 fill(r, 3, 2)
-460 106 fill(f, 3, 2)
-461 107 b.copy_from(r)
-462 108 swap(r, 0, 1)
-463 109 swap(b, 1, 0)
-466 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
-484 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
-497 112 top = r[0]
-502 113 r[0] = r[1]
-508 114 r[1] = top
-512 115 e = Early()
-514 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
-523 117 try:
-525 118 print(r[7])
-l 524 528
-530 120 print(ex)
-l 529 532
-533 121 try:
-535 122 print(r[7, 0])
-l 534 538
-540 124 print(ex)
-l 539 542
-f 440 543 1 <module>
-547 102 r = Rows(3, 2)
-g 646
-647 102 r = Rows(3, 2)
-g 650
-651 102 r = Rows(3, 2)
-g 657
-658 102 r = Rows(3, 2)
-g 664
-665 102 r = Rows(3, 2)
-g 696
-697 102 r = Rows(3, 2)
-g 700
-701 102 r = Rows(3, 2)
-g 707
-708 102 r = Rows(3, 2)
-g 714
-715 102 r = Rows(3, 2)
-g 729
-730 102 r = Rows(3, 2)
+224 62 self.pairs += 1 if isinstance(key, tuple) else 0
+225 66 a, b = key
+226 67 return a * 100 + b
+230 61 def __getitem__(self, key):
+234 62 self.pairs += 1 if isinstance(key, tuple) else 0
+235 64 self.ones += 1
+237 65 return "row " + str(key)
+f 231 239 61 __getitem__
+242 70 def fill(m, w, h):
+249 71 for y in range(h):
+262 72 for x in range(w):
+274 73 m[x, y] = x + y * 10.0
+f 243 297 70 fill
+300 76 def swap(m, i, j):
+304 77 m[i], m[j] = m[j], m[i]
+f 301 308 76 swap
+311 80 def total(m, w, h):
+315 81 t = 0.0
+319 82 for y in range(h):
+332 83 for x in range(w):
+344 84 t = t * 0.5 + m[x, y]
+363 85 return t
+f 312 364 80 total
+367 88 def change(m):
+372 89 m[1][0] += 3
+378 90 m[1, 1] = m[1, 1] + 4
+380 91 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+385 92 m[len(m[0]) - 2] = m[0]
+390 93 return x + a + b
+f 368 391 88 change
+394 96 def picks(m, up):
+398 97 k = 1 if up else 0
+400 98 t = sum([c * 2 for c in m[k]])
+411 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
+f 395 434 96 picks
+437 102 r = Rows(3, 2)
+449 103 f = Flat(3, 2)
+453 104 b = Below(3, 2)
+457 105 fill(r, 3, 2)
+458 106 fill(f, 3, 2)
+459 107 b.copy_from(r)
+460 108 swap(r, 0, 1)
+461 109 swap(b, 1, 0)
+464 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
+482 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
+495 112 top = r[0]
+500 113 r[0] = r[1]
+506 114 r[1] = top
+510 115 e = Early()
+512 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
+520 117 try:
+522 118 print(r[7])
+l 521 525
+527 120 print(ex)
+l 526 529
+530 121 try:
+532 122 print(r[7, 0])
+l 531 535
+537 124 print(ex)
+l 536 539
+f 438 540 1 <module>
+544 102 r = Rows(3, 2)
+g 643
+644 102 r = Rows(3, 2)
+g 647
+648 102 r = Rows(3, 2)
+g 654
+655 102 r = Rows(3, 2)
+g 661
+662 102 r = Rows(3, 2)
+g 693
+694 102 r = Rows(3, 2)
+g 697
+698 102 r = Rows(3, 2)
+g 704
+705 102 r = Rows(3, 2)
+g 711
+712 102 r = Rows(3, 2)
+g 726
+727 102 r = Rows(3, 2)
+g 747
+748 102 r = Rows(3, 2)
 g 750
 751 102 r = Rows(3, 2)
-g 753
-754 102 r = Rows(3, 2)

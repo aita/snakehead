@@ -428,6 +428,7 @@ void snk_h_top()
     py::stack<Mixed> mixed_obj;  SNK_KEEP(mixed_obj);
     dynamic_exit::w = py::stored_global<Any>(py::dyn::unbound());
     dynamic_exit::three = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_exit::snk_h_set_three = false;
 
     // L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
     //          go(W(r))

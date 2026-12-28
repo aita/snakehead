@@ -96,8 +96,10 @@ void snk_h_top()
                     (Any) held14_2, (A*) a_1, (Any) held23, (B*) b_1, (Any) held23_2, (SL*) sl_1);
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_object_dict_kinds::snk_h_set_Zudyncls_AZd_k = false;
     dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_object_dict_kinds::snk_h_set_Zudyncls_SLZd_ZuZuslots_Zu = false;
     dynamic_object_dict_kinds::p = py::stored_global<P*>(py::make<P>());
     py::dyn::setattr(site_b_1, py::box(dynamic_object_dict_kinds::p), py::box(Int(1)));
             SNK_CHECK_GC(7);

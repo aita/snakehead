@@ -41,73 +41,52 @@ SNK_SMALL void DictBase::init_()
 
     // L20: self._snk_d = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(20);
-    py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
-            py::stored<Any>(this, tmp_1);
+    this->_snk_d = py::stored<Any>(this, tmp_1);
 }
 
 // L22: def _snk_held(self):
 SNK_SMALL Any DictBase::_snk_held()
 {
-    SNK_LIB_FRAME(Any);
-
-    // L23: return self._snk_d
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 23);
-    return py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d");
+    return this->_snk_d;
 }
 
 // L25: def __len__(self):
 SNK_SMALL Int DictBase::snk_u_ZuZulen_Zu()
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L26: return len(self._snk_d)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 26);
-            SNK_ROOTS_IN(py::ctx(), this);
-    Int tmp_1 =
-            py::dyn::len(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-            "_snk_d"));  SNK_CHECK(26);
+    Int tmp_1 = py::dyn::len(this->_snk_d);  SNK_CHECK(26);
     return tmp_1;
 }
 
 // L28: def __iter__(self):
 SNK_SMALL Any DictBase::snk_u_ZuZuiter_Zu()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L29: return iter(self._snk_d)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 29);
-            SNK_ROOTS_IN(py::ctx(), this);
-    Any tmp_1 = py::dyn::iterator_of(
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"));
-            SNK_CHECK(29);
+    Any tmp_1 = py::dyn::iterator_of(this->_snk_d);  SNK_CHECK(29);
     return tmp_1;
 }
 
 // L31: def __reversed__(self):
 SNK_SMALL Any DictBase::snk_u_ZuZureversed_Zu()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L32: return reversed(self._snk_d)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 32);
-            SNK_ROOTS_IN(py::ctx(), this);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "reversed",
-            {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")});
-            SNK_CHECK(32);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "reversed", {this->_snk_d});  SNK_CHECK(32);
     return tmp_1;
 }
 
 // L34: def __contains__(self, key):
 SNK_SMALL bool DictBase::snk_u_ZuZucontains_Zu(Any key)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, key);
 
     // L35: return key in self._snk_d
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 35);
-            SNK_ROOTS_IN(py::ctx(), this, key);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {key, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, this->_snk_d}));
             SNK_CHECK(35);
     return tmp_1;
 }
@@ -115,21 +94,14 @@ SNK_SMALL bool DictBase::snk_u_ZuZucontains_Zu(Any key)
 // L37: def __getitem__(self, key):
 Any DictBase::snk_u_ZuZugetitem_Zu(Any key)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, key, (Any) value_1, (Any) tmp_3);
 
     // L38: return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 38);
-            SNK_ROOTS_IN(py::ctx(), this, key, (Any) value_1, (Any) tmp_3);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {key, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, this->_snk_d}));
             SNK_CHECK(38);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 38);
-        Any tmp_2 =
-                py::dyn::getitem(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d"), key);  SNK_CHECK(38);
+        Any tmp_2 = py::dyn::getitem(this->_snk_d, key);  SNK_CHECK(38);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     } else {
         Any tmp_3 = py::box(this);  SNK_KEEP(tmp_3); SNK_CHECK(38);
@@ -153,26 +125,17 @@ Any DictBase::snk_u_ZuZumissing_Zu(Any key)
 // L43: def __setitem__(self, key, value):
 SNK_SMALL void DictBase::snk_u_ZuZusetitem_Zu(Any key, Any value)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L44: self._snk_d[key] = value
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 44);
-            SNK_ROOTS_IN(py::ctx(), this, key, value);
-    py::dyn::setitem(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
-            key, value);  SNK_CHECK(44);
+    py::dyn::setitem(this->_snk_d, key, value);  SNK_CHECK(44);
 }
 
 // L46: def __delitem__(self, key):
 void DictBase::snk_u_ZuZudelitem_Zu(Any key)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key);
 
-    // L47: del self._snk_d[key]
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 47);
-            SNK_ROOTS_IN(py::ctx(), this, key);
-    py::dyn::run(py::dyn::Op(46), "",
-            {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), key});
-            SNK_CHECK(47);
+    py::dyn::run(py::dyn::Op(46), "", {this->_snk_d, key});  SNK_CHECK(47);
 }
 
 // L49: def __eq__(self, other):
@@ -183,12 +146,10 @@ bool DictBase::eq_(Any other)
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
     if (py::any_is_object<DictBase>(other)) {
         // L51: return self._snk_d == other._snk_held()
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 51);
-        Any snk_u = py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d");
-                SNK_KEEP(snk_u);
+        Any snk_u = this->_snk_d;  SNK_KEEP(snk_u);
         DictBase* tmp_1 = py::unbox_object<DictBase>(other, nullptr);  SNK_CHECK(51);
-        Any _snk_held_1 = tmp_1->_snk_held();  SNK_CHECK(51);
-        bool tmp_2 = py::dyn::eq(snk_u, _snk_held_1);  SNK_DROP(snk_u); SNK_CHECK(51);
+        Any snk_u_1 = tmp_1->_snk_held();
+        bool tmp_2 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(51);
         return tmp_2;
     }
     // L52: if isinstance(other, dict):
@@ -202,10 +163,7 @@ bool DictBase::eq_(Any other)
     }
     if (or_1) {
         // L53: return self._snk_d == other
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 53);
-        bool tmp_4 =
-                py::dyn::eq(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d"), other);  SNK_CHECK(53);
+        bool tmp_4 = py::dyn::eq(this->_snk_d, other);  SNK_CHECK(53);
         return tmp_4;
     }
     // L54: return NotImplemented
@@ -218,13 +176,11 @@ SNK_SMALL Any DictBase::keys()
 {
     SNK_LIB_FRAME(Any);
 
-    static constinit const py::dyn::Site site_keys_1{"keys"};
+    static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS_IN(py::ctx(), this);
     // L57: return self._snk_d.keys()
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 57);
-            SNK_ROOTS_IN(py::ctx(), this);
-    Any tmp_1 = py::dyn::callmethod(site_keys_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(57);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->keys()
+            : py::dyn::callmethod(site_keys_1, this->_snk_d, {});  SNK_CHECK(57);
     return tmp_1;
 }
 
@@ -233,13 +189,11 @@ SNK_SMALL Any DictBase::values()
 {
     SNK_LIB_FRAME(Any);
 
-    static constinit const py::dyn::Site site_values_1{"values"};
+    static constinit const py::dyn::Site site_values_1{"values"};  SNK_ROOTS_IN(py::ctx(), this);
     // L60: return self._snk_d.values()
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 60);
-            SNK_ROOTS_IN(py::ctx(), this);
-    Any tmp_1 = py::dyn::callmethod(site_values_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(60);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->values()
+            : py::dyn::callmethod(site_values_1, this->_snk_d, {});  SNK_CHECK(60);
     return tmp_1;
 }
 
@@ -248,13 +202,11 @@ SNK_SMALL Any DictBase::items()
 {
     SNK_LIB_FRAME(Any);
 
-    static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS_IN(py::ctx(), this);
     // L63: return self._snk_d.items()
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 63);
-            SNK_ROOTS_IN(py::ctx(), this);
-    Any tmp_1 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(63);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_CHECK(63);
     return tmp_1;
 }
 
@@ -264,12 +216,12 @@ SNK_SMALL Any DictBase::get(Any key, Any default_)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_get_1{"get"};
-    // L66: return self._snk_d.get(key, default)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 66);
             SNK_ROOTS_IN(py::ctx(), this, key, default_);
-    Any tmp_1 = py::dyn::callmethod(site_get_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
-            {key, default_});  SNK_CHECK(66);
+    // L66: return self._snk_d.get(key, default)
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->get(key, default_)
+            : py::dyn::callmethod(site_get_1, this->_snk_d, {key, default_});
+            SNK_KEEP(key, default_); SNK_CHECK(66);
     return tmp_1;
 }
 
@@ -279,12 +231,12 @@ SNK_SMALL Any DictBase::setdefault(Any key, Any default_)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
-    // L69: return self._snk_d.setdefault(key, default)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 69);
             SNK_ROOTS_IN(py::ctx(), this, key, default_);
-    Any tmp_1 = py::dyn::callmethod(site_setdefault_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
-            {key, default_});  SNK_CHECK(69);
+    // L69: return self._snk_d.setdefault(key, default)
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->setdefault(key, default_)
+            : py::dyn::callmethod(site_setdefault_1, this->_snk_d, {key, default_});
+            SNK_KEEP(key, default_); SNK_CHECK(69);
     return tmp_1;
 }
 
@@ -304,9 +256,7 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     bool tmp_1 = py::dyn::truth(default_);  SNK_CHECK(72);
     if (tmp_1) {
         // L73: return self._snk_d.pop(key, default[0])
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 73);
-        Any tmp_2 = py::dyn::method_there(site_pop_1,
-                py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"));
+        Any tmp_2 = py::dyn::method_there(site_pop_1, this->_snk_d);
                 SNK_KEEP(tmp_2); SNK_CHECK(73);
         Any tmp_3 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_CHECK(73);
         Any tmp_4 = py::dyn::callmethod(site_pop_2, tmp_2, {key, tmp_3});
@@ -315,10 +265,7 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     }
             SNK_DROP(default_);
     // L74: return self._snk_d.pop(key)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 74);
-    Any tmp_5 = py::dyn::callmethod(site_pop_3,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {key});
-            SNK_CHECK(74);
+    Any tmp_5 = py::dyn::callmethod(site_pop_3, this->_snk_d, {key});  SNK_CHECK(74);
     return tmp_5;
 }
 
@@ -327,13 +274,11 @@ SNK_SMALL Any DictBase::popitem()
 {
     SNK_LIB_FRAME(Any);
 
-    static constinit const py::dyn::Site site_popitem_1{"popitem"};
+    static constinit const py::dyn::Site site_popitem_1{"popitem"};  SNK_ROOTS_IN(py::ctx(), this);
     // L77: return self._snk_d.popitem()
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 77);
-            SNK_ROOTS_IN(py::ctx(), this);
-    Any tmp_1 = py::dyn::callmethod(site_popitem_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(77);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->popitem()
+            : py::dyn::callmethod(site_popitem_1, this->_snk_d, {});  SNK_CHECK(77);
     return tmp_1;
 }
 
@@ -342,13 +287,12 @@ SNK_SMALL void DictBase::clear()
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};
-    // L80: self._snk_d.clear()
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 80);
-            SNK_ROOTS_IN(py::ctx(), this);
-    py::dyn::callmethod(site_clear_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(80);
+    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS_IN(py::ctx(), this);
+    static_cast<void>(py::dyn::is_exactly_plainly<deque>(this->_snk_d)
+            ? (py::dyn::as_a<deque>(this->_snk_d)->clear() , Any())
+            : py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? (py::dyn::as_a<DictBase>(this->_snk_d)->clear() , Any())
+            : py::dyn::callmethod(site_clear_1, this->_snk_d, {}));  SNK_CHECK(80);
 }
 
 // L82: def update(self, /, *args, **kwds):
@@ -359,10 +303,7 @@ SNK_SMALL void DictBase::update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
-    // L83: self._snk_merge(self._snk_d, "update", args, kwds)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 83);
-    _snk_merge(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
-            py::box(str("update")), args, kwds);  SNK_CHECK(83);
+    _snk_merge(this->_snk_d, py::box(str("update")), args, kwds);  SNK_CHECK(83);
 }
 
 // L85: def _snk_merge(self, d, what, args, kwds):
@@ -634,13 +575,9 @@ bool Counter_elements::snk_h_step(Any& out)
         count = py::dyn::unbound();
         _ = py::dyn::unbound();
         // L435: for elem, count in self._snk_d.items():
-        if (!py::field_set_ok(self, &DictBase::fields_set_, 0, "_snk_d")) {
-            state = -1;
-            return py::raised_out(this);
-        }
-        tmp_1 = py::dyn::callmethod(site_items_1,
-                py::get_field(self, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-                SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::is_a_plainly<DictBase>(self->_snk_d)
+                ? py::dyn::as_a<DictBase>(self->_snk_d)->items()
+                : py::dyn::callmethod(site_items_1, self->_snk_d, {});  SNK_LEAVE_PASS();
         tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));  SNK_LEAVE_PASS();
         generator_1 = tmp_2;
     case 1:;
@@ -689,8 +626,7 @@ void Counter::init_(Any iterable, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L407: self._snk_d = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK(407);
-    py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
-            py::stored<Any>(this, tmp_1);
+    this->_snk_d = py::stored<Any>(this, tmp_1);
     // L408: self.update(iterable, **kwds)
     Any tmp_2 = py::box(this);  SNK_KEEP(tmp_2); SNK_CHECK(408);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*0", {iterable});
@@ -702,21 +638,14 @@ void Counter::init_(Any iterable, dict<str, Any> _dyn_kwds)
 // L410: def __getitem__(self, key):
 Any Counter::snk_u_ZuZugetitem_Zu(Any key)
 {
-    SNK_LIB_DEF_RECURSIVE(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, key, (Any) value_1, (Any) tmp_3, (Any) tmp_4);
 
     // L411: return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 411);
-            SNK_ROOTS(this, key, (Any) value_1, (Any) tmp_3, (Any) tmp_4);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {key, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, this->_snk_d}));
             SNK_CHECK_GC(411);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 411);
-        Any tmp_2 =
-                py::dyn::getitem(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d"), key);  SNK_CHECK(411);
+        Any tmp_2 = py::dyn::getitem(this->_snk_d, key);  SNK_CHECK(411);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     } else {
         Any tmp_3 = py::box(this);  SNK_KEEP(tmp_3); SNK_CHECK_GC(411);
@@ -739,22 +668,14 @@ Any Counter::snk_u_ZuZumissing_Zu(Any key)
 // Like dict.__delitem__() but does not raise KeyError for missing values.
 void Counter::snk_u_ZuZudelitem_Zu(Any elem)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, elem);
 
     // L419: if elem in self._snk_d:
     //           del self._snk_d[elem]
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 419);
-            SNK_ROOTS_IN(py::ctx(), this, elem);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {elem, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {elem, this->_snk_d}));
             SNK_CHECK(419);
     if (tmp_1) {
-        // L420: del self._snk_d[elem]
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 420);
-        py::dyn::run(py::dyn::Op(46), "",
-                {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
-                elem});  SNK_CHECK(420);
+        py::dyn::run(py::dyn::Op(46), "", {this->_snk_d, elem});  SNK_CHECK(420);
     }
 }
 
@@ -765,11 +686,11 @@ Any Counter::total()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_values_1{"values"};
-    // L424: return sum(self._snk_d.values())
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 424);
             SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
-    Any tmp_1 = py::dyn::callmethod(site_values_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
+    // L424: return sum(self._snk_d.values())
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->values()
+            : py::dyn::callmethod(site_values_1, this->_snk_d, {});
             SNK_KEEP(tmp_1); SNK_CHECK(424);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_1});  SNK_CHECK(424);
     return tmp_2;
@@ -782,13 +703,12 @@ Any Counter::most_common(Any n)
 
     static constinit const py::dyn::Site site_items_1{"items"};
     Any items = py::dyn::unbound();
-    // L430: items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 430);
             SNK_ROOTS_IN(py::ctx(), this, n, items, (Any) tmp_1, (Any) tmp_2, (Any) value_1,
                     (Any) snk_u, (Any) tmp_3);
-    Any tmp_1 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_KEEP(tmp_1); SNK_CHECK(430);
+    // L430: items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_KEEP(tmp_1); SNK_CHECK(430);
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&_dyn_collections::_count_of>,
             fn<Any(Any)>>(_dyn_collections::_count_of,
@@ -839,9 +759,7 @@ void Counter::update(Any iterable, dict<str, Any> _dyn_kwds)
     //         __setitem__ of its own)
     Any value_1;  SNK_KEEP(value_1);
     if (py::type_of(this) == &Counter::descriptor) {
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 441);
-        value_1 = py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d");
-                SNK_KEEP(value_1);
+        value_1 = this->_snk_d;  SNK_KEEP(value_1);
     } else {
         Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(441);
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
@@ -865,17 +783,11 @@ void Counter::update(Any iterable, dict<str, Any> _dyn_kwds)
         }
         bool and_1 = or_1;
         if (and_1) {
-            SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 443);
-            bool tmp_3 =
-                    py::dyn::truth(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                    "_snk_d"));  SNK_CHECK(443);
+            bool tmp_3 = py::dyn::truth(this->_snk_d);  SNK_CHECK(443);
             and_1 = !tmp_3;
         }
         if (and_1) {
-            // L444: _fill(self._snk_d, iterable)   # (values that are no numbers too)
-            SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 444);
-            _dyn_collections::_fill(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_,
-                    0, "_snk_d"), iterable);  SNK_CHECK(444);
+            _dyn_collections::_fill(this->_snk_d, iterable);  SNK_CHECK(444);
         } else {
             // L445: elif isinstance(iterable, dict):
             //           for elem, count in iterable.items():
@@ -965,9 +877,7 @@ void Counter::subtract(Any iterable, dict<str, Any> _dyn_kwds)
     //         __setitem__ of its own)
     Any value_1;  SNK_KEEP(value_1);
     if (py::type_of(this) == &Counter::descriptor) {
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 459);
-        value_1 = py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d");
-                SNK_KEEP(value_1);
+        value_1 = this->_snk_d;  SNK_KEEP(value_1);
     } else {
         Any tmp_1 = py::box(this);  SNK_CHECK(459);
         value_1 = tmp_1;  SNK_KEEP(value_1);
@@ -1077,13 +987,10 @@ str Counter::repr_()
 
     py::Unrooted unrooted_;
     Any d = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, d, (Any) most_common_1, (str) tmp_3, (str) tmp_4);
     // L478: if not self._snk_d:
     //           return f"{type(self).__name__}()"
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 478);
-            SNK_ROOTS_IN(py::ctx(), this, d, (Any) most_common_1, (str) tmp_3, (str) tmp_4);
-    bool tmp_1 =
-            py::dyn::truth(py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-            "_snk_d"));  SNK_CHECK(478);
+    bool tmp_1 = py::dyn::truth(this->_snk_d);  SNK_CHECK(478);
     if (!tmp_1) {
         return py::format(py::type_attr_name(py::type_of(this)), "()");
     }
@@ -1095,10 +1002,7 @@ str Counter::repr_()
                 SNK_DROP(most_common_1); SNK_CHECK(481);
         d = tmp_2;  SNK_KEEP(d);
     } SNK_EXCEPT(TypeError) {
-        // L483: d = self._snk_d                    # handle case where values are not orderable
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 483);
-        d = py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d");
-                SNK_KEEP(d);
+        d = this->_snk_d;  SNK_KEEP(d);
     } SNK_END_TRY
     // L484: return f"{type(self).__name__}({d!r})"
     str tmp_3 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_3);
@@ -1139,7 +1043,8 @@ bool Counter::eq_(Any other)
             // L491: for e in c._snk_d:
             //           if self[e] != other[e]:
             //               return False
-            Any tmp_2 = py::dyn::getattr(site_snk_d_1, c);  SNK_CHECK(491);
+            Any tmp_2 = py::dyn::is_a<DictBase>(c) ? py::dyn::as_a<DictBase>(c)->_snk_d
+                    : py::dyn::getattr(site_snk_d_1, c);  SNK_CHECK(491);
             py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(491);
             while (loop_1.next(_dyn_e_491_12)) {  SNK_KEEP(_dyn_e_491_12); SNK_GC_POLL(491);
                 e = _dyn_e_491_12;  SNK_KEEP(e);
@@ -1191,7 +1096,8 @@ bool Counter::snk_u_ZuZule_Zu(Any other)
             // L501: for e in c._snk_d:
             //           if self[e] > other[e]:
             //               return False
-            Any tmp_3 = py::dyn::getattr(site_snk_d_1, c);  SNK_CHECK(501);
+            Any tmp_3 = py::dyn::is_a<DictBase>(c) ? py::dyn::as_a<DictBase>(c)->_snk_d
+                    : py::dyn::getattr(site_snk_d_1, c);  SNK_CHECK(501);
             py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(501);
             while (loop_1.next(_dyn_e_501_12)) {  SNK_KEEP(_dyn_e_501_12);
                 e = _dyn_e_501_12;  SNK_KEEP(e);
@@ -1314,7 +1220,7 @@ Any Counter::operator+(Any other)
             SNK_ROOTS_IN(py::ctx(), this, other, result, elem, count, newcount,
                     (Counter*) counter_1, (Any) item529_12, (Any) tmp_2, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (Counter*) tmp_3, (Any) item533_12,
-                    (Counter*) tmp_5, (Any) _snk_held_1, (Any) tmp_6, (py::dyn::Loop) loop_2,
+                    (Counter*) tmp_5, (Any) tmp_6, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held_2);
     if (!py::any_is_object<Counter>(other)) {
         // L527: return NotImplemented
@@ -1330,10 +1236,9 @@ Any Counter::operator+(Any other)
     //           newcount = count + other[elem]
     //           if newcount > 0:
     //               result[elem] = newcount
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 529);
-    Any tmp_2 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_KEEP(tmp_2); SNK_CHECK(529);
+    Any tmp_2 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_KEEP(tmp_2); SNK_CHECK(529);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(529);
     while (loop_1.next(item529_12)) {  SNK_KEEP(item529_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item529_12, 2));  SNK_KEEP(held);
@@ -1358,10 +1263,8 @@ Any Counter::operator+(Any other)
     //           if elem not in self._snk_d and count > 0:
     //               result[elem] = count
     Counter* tmp_5 = py::unbox_object<Counter>(other, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK(533);
-    Any _snk_held_1 = tmp_5->_snk_held();  SNK_KEEP(_snk_held_1); SNK_CHECK(533);
-    Any tmp_6 = py::dyn::is_a_plainly<DictBase>(_snk_held_1)
-            ? py::dyn::as_a<DictBase>(_snk_held_1)->items()
-            : py::dyn::callmethod(site_items_2, _snk_held_1, {});  SNK_KEEP(tmp_6); SNK_CHECK(533);
+    Any tmp_6 = py::dyn::callmethod(site_items_2, tmp_5->_snk_held(), {});
+            SNK_KEEP(tmp_6); SNK_CHECK(533);
     py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(533);
     while (loop_2.next(item533_12)) {  SNK_KEEP(item533_12);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item533_12, 2));  SNK_KEEP(held_2);
@@ -1370,11 +1273,8 @@ Any Counter::operator+(Any other)
         count = _dyn_count_533_8;  SNK_KEEP(count);
         // L534: if elem not in self._snk_d and count > 0:
         //           result[elem] = count
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 534);
-        bool tmp_7 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-                {elem, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d")}));  SNK_CHECK(534);
+        bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {elem, this->_snk_d}));
+                SNK_CHECK(534);
         if (tmp_7) {
             bool tmp_8 = py::dyn::gt(count, py::box(Int(0)));  SNK_CHECK(534);
             if (tmp_8) {
@@ -1401,7 +1301,7 @@ Any Counter::operator-(Any other)
             SNK_ROOTS_IN(py::ctx(), this, other, result, elem, count, newcount,
                     (Counter*) counter_1, (Any) item543_12, (Any) tmp_2, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (Counter*) tmp_3, (Any) item547_12,
-                    (Counter*) tmp_5, (Any) _snk_held_1, (Any) tmp_6, (py::dyn::Loop) loop_2,
+                    (Counter*) tmp_5, (Any) tmp_6, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held_2);
     if (!py::any_is_object<Counter>(other)) {
         // L541: return NotImplemented
@@ -1417,10 +1317,9 @@ Any Counter::operator-(Any other)
     //           newcount = count - other[elem]
     //           if newcount > 0:
     //               result[elem] = newcount
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 543);
-    Any tmp_2 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_KEEP(tmp_2); SNK_CHECK(543);
+    Any tmp_2 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_KEEP(tmp_2); SNK_CHECK(543);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(543);
     while (loop_1.next(item543_12)) {  SNK_KEEP(item543_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item543_12, 2));  SNK_KEEP(held);
@@ -1445,10 +1344,8 @@ Any Counter::operator-(Any other)
     //           if elem not in self._snk_d and count < 0:
     //               result[elem] = 0 - count
     Counter* tmp_5 = py::unbox_object<Counter>(other, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK(547);
-    Any _snk_held_1 = tmp_5->_snk_held();  SNK_KEEP(_snk_held_1); SNK_CHECK(547);
-    Any tmp_6 = py::dyn::is_a_plainly<DictBase>(_snk_held_1)
-            ? py::dyn::as_a<DictBase>(_snk_held_1)->items()
-            : py::dyn::callmethod(site_items_2, _snk_held_1, {});  SNK_KEEP(tmp_6); SNK_CHECK(547);
+    Any tmp_6 = py::dyn::callmethod(site_items_2, tmp_5->_snk_held(), {});
+            SNK_KEEP(tmp_6); SNK_CHECK(547);
     py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(547);
     while (loop_2.next(item547_12)) {  SNK_KEEP(item547_12);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item547_12, 2));  SNK_KEEP(held_2);
@@ -1457,11 +1354,8 @@ Any Counter::operator-(Any other)
         count = _dyn_count_547_8;  SNK_KEEP(count);
         // L548: if elem not in self._snk_d and count < 0:
         //           result[elem] = 0 - count
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 548);
-        bool tmp_7 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-                {elem, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d")}));  SNK_CHECK(548);
+        bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {elem, this->_snk_d}));
+                SNK_CHECK(548);
         if (tmp_7) {
             bool tmp_8 = py::dyn::lt(count, py::box(Int(0)));  SNK_CHECK(548);
             if (tmp_8) {
@@ -1490,7 +1384,7 @@ Any Counter::snk_u_ZuZuor_Zu(Any other)
             SNK_ROOTS_IN(py::ctx(), this, other, result, elem, count, other_count, newcount,
                     (Counter*) counter_1, (Any) item557_12, (Any) tmp_2, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (Counter*) tmp_3, (Any) item562_12,
-                    (Counter*) tmp_6, (Any) _snk_held_1, (Any) tmp_7, (py::dyn::Loop) loop_2,
+                    (Counter*) tmp_6, (Any) tmp_7, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held_2);
     if (!py::any_is_object<Counter>(other)) {
         // L555: return NotImplemented
@@ -1507,10 +1401,9 @@ Any Counter::snk_u_ZuZuor_Zu(Any other)
     //           newcount = other_count if count < other_count else count
     //           if newcount > 0:
     //               result[elem] = newcount
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 557);
-    Any tmp_2 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_KEEP(tmp_2); SNK_CHECK(557);
+    Any tmp_2 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_KEEP(tmp_2); SNK_CHECK(557);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(557);
     while (loop_1.next(item557_12)) {  SNK_KEEP(item557_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item557_12, 2));  SNK_KEEP(held);
@@ -1538,10 +1431,8 @@ Any Counter::snk_u_ZuZuor_Zu(Any other)
     //           if elem not in self._snk_d and count > 0:
     //               result[elem] = count
     Counter* tmp_6 = py::unbox_object<Counter>(other, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK(562);
-    Any _snk_held_1 = tmp_6->_snk_held();  SNK_KEEP(_snk_held_1); SNK_CHECK(562);
-    Any tmp_7 = py::dyn::is_a_plainly<DictBase>(_snk_held_1)
-            ? py::dyn::as_a<DictBase>(_snk_held_1)->items()
-            : py::dyn::callmethod(site_items_2, _snk_held_1, {});  SNK_KEEP(tmp_7); SNK_CHECK(562);
+    Any tmp_7 = py::dyn::callmethod(site_items_2, tmp_6->_snk_held(), {});
+            SNK_KEEP(tmp_7); SNK_CHECK(562);
     py::dyn::Loop loop_2 = py::dyn::loop(tmp_7);  SNK_KEEP(loop_2); SNK_CHECK(562);
     while (loop_2.next(item562_12)) {  SNK_KEEP(item562_12);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item562_12, 2));  SNK_KEEP(held_2);
@@ -1550,11 +1441,8 @@ Any Counter::snk_u_ZuZuor_Zu(Any other)
         count = _dyn_count_562_8;  SNK_KEEP(count);
         // L563: if elem not in self._snk_d and count > 0:
         //           result[elem] = count
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 563);
-        bool tmp_8 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-                {elem, py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0,
-                "_snk_d")}));  SNK_CHECK(563);
+        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {elem, this->_snk_d}));
+                SNK_CHECK(563);
         if (tmp_8) {
             bool tmp_9 = py::dyn::gt(count, py::box(Int(0)));  SNK_CHECK(563);
             if (tmp_9) {
@@ -1595,10 +1483,9 @@ Any Counter::snk_u_ZuZuand_Zu(Any other)
     //           newcount = count if count < other_count else other_count
     //           if newcount > 0:
     //               result[elem] = newcount
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 572);
-    Any tmp_2 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(572);
+    Any tmp_2 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_CHECK(572);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(572);
     while (loop_1.next(item572_12)) {  SNK_KEEP(item572_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item572_12, 2));  SNK_KEEP(held);
@@ -1643,10 +1530,9 @@ Any Counter::snk_u_ZuZupos_Zu()
     // L582: for elem, count in self._snk_d.items():
     //           if count > 0:
     //               result[elem] = count
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 582);
-    Any tmp_1 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(582);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_CHECK(582);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(582);
     while (loop_1.next(item582_12)) {  SNK_KEEP(item582_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item582_12, 2));  SNK_KEEP(held);
@@ -1683,10 +1569,9 @@ Any Counter::snk_u_ZuZuneg_Zu()
     // L592: for elem, count in self._snk_d.items():
     //           if count < 0:
     //               result[elem] = 0 - count
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 592);
-    Any tmp_1 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_CHECK(592);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_CHECK(592);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(592);
     while (loop_1.next(item592_12)) {  SNK_KEEP(item592_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item592_12, 2));  SNK_KEEP(held);
@@ -1717,12 +1602,11 @@ Any Counter::_keep_positive()
     //           del self._snk_d[elem]
     list<Any> comp;
     Any item599_27;
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 599);
             SNK_ROOTS_IN(py::ctx(), this, elem, comp, item599_27, (Any) tmp_1,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) _dyn_elem_599_8);
-    Any tmp_1 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_KEEP(tmp_1); SNK_CHECK(599);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_KEEP(tmp_1); SNK_CHECK(599);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(599);
     while (loop_1.next(item599_27)) {  SNK_KEEP(item599_27);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item599_27, 2));  SNK_KEEP(held);
@@ -1735,11 +1619,7 @@ Any Counter::_keep_positive()
             SNK_KEEP(item599_27); SNK_CHECK(599);
     for (Any _dyn_elem_599_8 : comp) {  SNK_KEEP(_dyn_elem_599_8);
         elem = _dyn_elem_599_8;  SNK_KEEP(elem);
-        // L600: del self._snk_d[elem]
-        SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 600);
-        py::dyn::run(py::dyn::Op(46), "",
-                {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
-                elem});  SNK_CHECK(600);
+        py::dyn::run(py::dyn::Op(46), "", {this->_snk_d, elem});  SNK_CHECK(600);
     }
             SNK_DROP(elem, loop_1, comp, item599_27, tmp_1);
     // L601: return self
@@ -1859,16 +1739,15 @@ Any Counter::snk_u_ZuZuiand_Zu(Any other)
     Any count = py::dyn::unbound();
     Any other_count = py::dyn::unbound();
     Any item625_12;
+            SNK_ROOTS_IN(py::ctx(), this, other, elem, count, other_count, item625_12, (Any) tmp_1,
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
     // L625: for elem, count in list(self._snk_d.items()):
     //           other_count = other[elem]
     //           if other_count < count:
     //               self[elem] = other_count
-    SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 625);
-            SNK_ROOTS_IN(py::ctx(), this, other, elem, count, other_count, item625_12, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
-    Any tmp_1 = py::dyn::callmethod(site_items_1,
-            py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {});
-            SNK_KEEP(tmp_1); SNK_CHECK(625);
+    Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
+            ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
+            : py::dyn::callmethod(site_items_1, this->_snk_d, {});  SNK_KEEP(tmp_1); SNK_CHECK(625);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_DROP(tmp_1); SNK_CHECK(625);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(625);
     while (loop_1.next(item625_12)) {  SNK_KEEP(item625_12);
@@ -3288,13 +3167,13 @@ SNK_SMALL void _fill(Any d, Any other)
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_update_3{"update"};
-            SNK_ROOTS_IN(py::ctx(), d, other, (Any) tmp_1);
+            SNK_ROOTS_IN(py::ctx(), d, other, (Any) tmp_1, (DictBase*) tmp_2);
     if (py::any_is_object<DictBase>(other)) {
         // L98: d.update(other._snk_held())
         Any tmp_1 = py::dyn::method_there(site_update_1, d);  SNK_KEEP(tmp_1); SNK_CHECK(98);
-        DictBase* tmp_2 = py::unbox_object<DictBase>(other, nullptr);  SNK_CHECK(98);
-        Any _snk_held_1 = tmp_2->_snk_held();  SNK_CHECK(98);
-        py::dyn::callmethod(site_update_2, tmp_1, {_snk_held_1});  SNK_CHECK(98);
+        DictBase* tmp_2 = py::unbox_object<DictBase>(other, nullptr);
+                SNK_KEEP(tmp_2); SNK_CHECK(98);
+        py::dyn::callmethod(site_update_2, tmp_1, {tmp_2->_snk_held()});  SNK_CHECK(98);
     } else {
         py::dyn::callmethod(site_update_3, d, {other});  SNK_CHECK(100);
     }
@@ -3599,11 +3478,8 @@ const py::Descriptor Counter_elements::descriptor{"Counter_elements", nullptr,
         py::object_offset_of<Counter_elements>};
 // the names of class DictBase for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_DictBase_fields_[] = {
-    {"_snk_d", [](Object* o) -> Any { return static_cast<DictBase*>(o)->_snk_d; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<DictBase*>(o), &DictBase::_snk_d,
-        &DictBase::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<DictBase*>(o),
-        &DictBase::fields_set_, 0); }},
+    py::dyn::any_field("_snk_d", [](Object* o) -> Any* { return &static_cast<DictBase*>(o)->_snk_d;
+        }),
 };
 static const py::dyn::Param snk_dyn_DictBase_params5_[] = {{"key", 0, false}};
 static const py::dyn::Param snk_dyn_DictBase_params6_[] = {{"key", 0, false}};

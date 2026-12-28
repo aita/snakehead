@@ -414,6 +414,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     dynamic_none_operands::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_none_operands::snk_h_set_f = false;
 
     dynamic_none_operands::ONE = py::stored_global<I*>(py::init(py::make<I>(), 1));
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,

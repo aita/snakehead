@@ -43,8 +43,6 @@ bool lambda_closure_1::operator()(::snk::datetime::datetime* left, ::snk::dateti
 bool lambda_closure_2::operator()(::snk::datetime::timedelta* left,
         ::snk::datetime::timedelta* right)
 {
-    SNK_DEF("<lambda>", 34, bool);
-
     return left->snk_u_ZuZugt_Zu(right);
 }
 

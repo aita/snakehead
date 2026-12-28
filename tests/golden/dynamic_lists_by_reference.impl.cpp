@@ -332,6 +332,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_2{"append"};
     dynamic_lists_by_reference::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_lists_by_reference::n = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_lists_by_reference::snk_h_set_n = false;
             SNK_ROOTS((Any) n_1, (Q*) q_1, (Q*) q_2, (Any) snk_u, (Q*) q_3, (Any) held138,
                     (Any) n_2, (Any) held138_2);
 

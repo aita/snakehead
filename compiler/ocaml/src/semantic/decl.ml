@@ -1042,7 +1042,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
    | [ { desc = A.Name b; loc } ] when (match Hashtbl.find_opt menv.globals b with Some (GClass bc) -> bc != cls && is_typeddict bc | _ -> false) ->
      error loc "a TypedDict below %s, one of another module or one defined after it, is not supported yet: write its keys here too" b
    | _ -> ());
-  if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
+  if c.keywords <> [] && structural <> Some "TypedDict" then if !Dynamic.hooks_found then raise Class_consts.Load_again else error s.sloc "class keywords (metaclasses) are not supported";
   (match structural with
    | Some k ->
      if c.ctype_params <> [] && k <> "Protocol" then error s.sloc "a generic %s is not supported yet" k;
@@ -1233,7 +1233,7 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
     error s.sloc "__init__ must be annotated -> None";
   if f.fname = "__enter__" && List.length f.fargs.args <> 1 then error s.sloc "__enter__ takes only self";
   (* compiled code reads and sets a field where it lies: these would never be called *)
-  if List.mem f.fname [ "__getattr__"; "__getattribute__"; "__setattr__"; "__delattr__" ] then
+  if List.mem f.fname [ "__getattr__"; "__getattribute__"; "__setattr__"; "__delattr__" ] && not (f.fname = "__getattr__" && dynamic_now ()) then
     error s.sloc "%s is not supported: attributes are read and set directly, without calling it" f.fname;
   (* (a descriptor in a class body: what reads or sets the attribute would get or replace the object itself) *)
   if List.mem f.fname [ "__get__"; "__set__"; "__delete__"; "__set_name__" ] then
@@ -1493,6 +1493,26 @@ let base_ctor (b : cls) =
    its init_ on self, where it is. Where the base's __init__ may not run, the base and the
    classes above it are init_skipped: their fields are default-initialised and a read of one
    not set yet is CPython's AttributeError. *)
+
+(* The fields that an __init__ surely assigns before it lets `self` be seen: by the plain assignments it starts with, whose values
+   read of `self` those fields alone. [has]: whether the class gives a name another meaning (a property, a method) *)
+let assigned_first ~has (body : A.stmt list) =
+  let done_ = Hashtbl.create 8 in
+  let rec sees_self (e : A.expr) = match e.desc with
+    | A.Attribute ({ desc = A.Name "self"; _ }, f) -> not (Hashtbl.mem done_ f)
+    | A.Name ("self" | "super" | "__class__" | "locals" | "vars") -> true
+    | A.Yield _ | A.YieldFrom _ | A.Await _ -> true
+    | _ -> List.exists sees_self (W.children e) in
+  let rec go = function
+    | { A.s = A.Assign ([ t ], v) | A.AnnAssign (t, _, Some v, _); _ } :: rest when not (sees_self v) ->
+      (match t.desc with
+       | A.Attribute ({ desc = A.Name "self"; _ }, f) when not (has f) -> Hashtbl.replace done_ f (); go rest
+       | A.Name n when n <> "self" -> go rest
+       | _ -> ())
+    | _ -> () in
+  go body;
+  done_
+
 let base_init_shape cls =
   match cls.base with
   | Some b when b.chost = None && not b.cbuiltin -> (
@@ -1514,9 +1534,15 @@ let base_init_shape cls =
         (* the flag is the generic class's, which Hir.checked_field reads (a base given as
            Base[int]); a dataclass's generated methods read its fields through their bits too
            *)
+        let rec method_of (k : cls) f = List.exists (fun m -> m.mname = f) k.methods || (match k.base with Some b -> method_of b f | None -> false) in
+        let first = if method_of cls "__setattr__" then Hashtbl.create 1 else assigned_first ~has:(method_of cls) body in
+        (* (what its own __init__ assigns, as written: dynamic code's fields are found later; another field is a late one as it is) *)
+        let covered (k : cls) = Hashtbl.mem Types.dynamic_mods k.cmod && not k.dataclass && k.ckind = CKPlain && k.tparams = []
+                                && List.for_all (fun (f : field) -> Hashtbl.mem first f.fname) k.fields
+                                && List.for_all (fun m -> m.mname <> "__init__" || List.for_all (Hashtbl.mem first) (W.assigned_fields m.mast.body)) k.methods in
         let rec skip (k : cls) =
           let k = generic_of k in
-          k.init_skipped <- true;
+          if not (covered k) then k.init_skipped <- true;
           match k.base with Some kb when kb.chost = None && not kb.cbuiltin -> skip kb | _ -> () in
         skip b
       end
@@ -2436,7 +2462,19 @@ let overrides classes =
   List.iter (fun (m : meth) -> m.mvirtual <- false; m.moverrides <- []) !loose_methods;
   if !Dynamic.found_more then raise Class_consts.Load_again
 
+(* A class below one with an __init_subclass__ that Dynamic.subclass_hooks has not seen by the names of its bases *)
+let hooks_called classes =
+  if Hashtbl.length Dynamic.hooked > 0 then
+    List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
+        let hooked (k : cls) = Hashtbl.mem Types.dynamic_mods k.cmod && List.exists (fun (m : meth) -> String.starts_with ~prefix:Dynamic.hook_prefix m.mname) k.methods in
+        let rec above (k : cls) = match k.base with Some b -> hooked (generic_of b) || above (generic_of b) | None -> false in
+        if above cls && not (Hashtbl.mem Types.dynamic_mods cls.cmod && Dynamic.is_hooked cls.cname) then
+          error s.sloc "class %s: the __init_subclass__ of a class above it is called only where its base is written by the name of its class statement, in dynamic code" cls.cname)
+      classes
+
 let overrides classes =
+  if !Dynamic.hooks_found then raise Class_consts.Load_again;
+  if not !Dynamic.found_more then hooks_called classes;
   Dynamic.found_more := false;
   (* (another method's error may be one the next load has not) *)
   try overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again

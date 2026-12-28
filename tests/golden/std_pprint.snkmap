@@ -325,28 +325,28 @@ g 1398
 1909 470 return ("<Recursion on %s with id=%s>"
 1913 471 % (type(object).__name__, id(object)))
 1921 0 
-g 2006
-g 2024
-g 2027
-g 2030
-g 2048
-g 2051
-g 2123
-g 2137
-g 2140
-g 2143
-g 2146
-g 2149
-g 2153
-g 2157
-g 2161
-g 2165
-g 2169
-g 2173
-g 2177
-g 2181
-g 2184
-g 2187
+g 2007
+g 2025
+g 2028
+g 2031
+g 2049
+g 2052
+g 2124
+g 2138
+g 2141
+g 2144
+g 2147
+g 2150
+g 2154
+g 2158
+g 2162
+g 2166
+g 2170
+g 2174
+g 2178
+g 2182
+g 2185
+g 2188
 file std_pprint.cppm std_pprint.py
 0 27 main()
 file std_pprint.impl.cpp std_pprint.py

@@ -133,9 +133,9 @@ struct Keep : Object {
 
 inline Any w{};
 inline Any three{};
+inline bool snk_h_set_three{};
 inline Any r{};
 inline bool snk_h_set_r{};
-inline bool snk_h_set_three{};
 
 // L59: def gen(m: W):
 // A generator: a state machine on the heap; `state` says where next() resumes.

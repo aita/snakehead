@@ -227,10 +227,10 @@ inline constexpr py::TypeTable Child_table_{reflect_pool_, Child_members_, Child
 #endif
 
 inline Any snk_u_Zudyncls_AZd_k{};
-inline Any snk_u_Zudyncls_SLZd_ZuZuslots_Zu{};
-inline P* p{};
 inline bool snk_h_set_Zudyncls_AZd_k{};
+inline Any snk_u_Zudyncls_SLZd_ZuZuslots_Zu{};
 inline bool snk_h_set_Zudyncls_SLZd_ZuZuslots_Zu{};
+inline P* p{};
 
 template <class T> SNK_SMALL Any f(T x);
 

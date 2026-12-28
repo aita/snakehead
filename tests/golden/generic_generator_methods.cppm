@@ -169,8 +169,6 @@ template <class T> SNK_SMALL void Largest<T>::init_()
 // L86: def offer(self, x: T) -> T | None:
 template <class T> SNK_SMALL Optional<T> Largest<T>::offer(T x)
 {
-    SNK_DEF("offer", 86, Optional<T>);
-
     Optional<T> old = this->best;
     if (old == none || x->size() > py::value_of<T>(old)->size()) {
         this->best = py::stored<Optional<T>>(this, py::some_of<T>(x));

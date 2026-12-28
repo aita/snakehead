@@ -186,15 +186,16 @@ let names = [
    ("_check_closed _enter _own_repr",
     "_closed _held _holder"));
   (("io", "StringIO"),
-   ("_check_closed _enter _join _own_repr",
-    "_at _closed _end _held _holder _parts _seen _size _text _translate _universal"));
+   ("_check_closed _enter _join _own_repr _take_kept",
+    "_at _closed _end _held _holder _kept _parts _redirects _seen _size _text _translate _universal"));
   (("io", "TextIOBase"),
    ("_check_closed _enter _own_repr",
     "_closed _held _holder"));
   (("io", "TextIOWrapper"),
-   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _some _start_reading",
-    "_at _closed _codec _encoding _end _errors _held _holder _kind _mark_due _plain _raw _seen _starting _tail _telling _text \
-     _translate _universal _written_end"));
+   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _some _start_reading \
+     _take_kept",
+    "_at _closed _codec _encoding _end _errors _held _holder _kept _kind _mark_due _plain _raw _redirects _seen _starting \
+     _tail _telling _text _translate _universal _written_end"));
   (("io", "_BinaryBase"),
    ("_check_closed _enter _own_repr",
     "_closed _held _holder"));
@@ -316,9 +317,10 @@ let names = [
    ("_check_closed _drop _enter _enter_open _fill _next _own_repr _piece _rest _settle _shown _shut _some",
     "_at _closed _data _delete _delete_on_close _doomed _held _holder _path _pos _reads _size"));
   (("tempfile", "NamedTextFile"),
-   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _some _start_reading",
-    "_at _closed _codec _delete _delete_on_close _doomed _encoding _end _errors _held _holder _kind _mark_due _path _plain \
-     _raw _seen _starting _tail _telling _text _translate _universal _written_end"));
+   ("_bytes_read _characters _check_closed _decode _enter _forget _go _line _line_end _more _own_repr _some _start_reading \
+     _take_kept",
+    "_at _closed _codec _delete _delete_on_close _doomed _encoding _end _errors _held _holder _kept _kind _mark_due _path \
+     _plain _raw _redirects _seen _starting _tail _telling _text _translate _universal _written_end"));
   (("tempfile", "TemporaryDirectory"),
    ("",
     "_doomed"));

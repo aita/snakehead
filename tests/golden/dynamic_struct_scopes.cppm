@@ -85,10 +85,10 @@ struct W : Object {
 };
 
 inline Any snk_u_Zudyncls_CZd_F{};
+inline bool snk_h_set_Zudyncls_CZd_F{};
 inline Any snk_u_Zudyncls_CZd_x{};
 inline bytes D{};
 inline str F{};
-inline bool snk_h_set_Zudyncls_CZd_F{};
 inline str F2{};
 inline bool snk_h_set_F2{};
 

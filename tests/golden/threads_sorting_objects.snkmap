@@ -92,45 +92,39 @@ file threads_sorting_objects.impl.cpp threads_sorting_objects.py
 34 11 def __lt__(self, o: "V") -> bool:
 36 12 return self.n < o.n
 39 21 ys = sorted(shared)
-f 40 44 21 <lambda>
-46 22 out[k] = ys[0].n + max(shared).n + min(shared).n
-f 47 51 22 <lambda>
-f 54 58 22 <lambda>
-61 19 def work(k: int) -> None:
-65 20 for _ in range(20):
-66 21 ys = sorted(shared)
-69 22 out[k] = ys[0].n + max(shared).n + min(shared).n
-f 62 80 19 work
-82 40 changing.sort(reverse=k == 1)
-f 83 87 40 <lambda>
-90 36 def sorts(k: int) -> None:
-94 38 for _ in range(50):
-95 39 try:
-96 40 changing.sort(reverse=k == 1)
-l 96 98
-l 99 99
-f 91 101 36 sorts
-103 30 shared.sort()
-f 104 108 30 <lambda>
-110 50 changing.sort()
-f 111 115 50 <lambda>
-118 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
-134 15 shared = [V((i * 7919) % 101) for i in range(200)]
-147 16 out: list[int] = [0, 0, 0, 0]
-150 25 ts = [threading.Thread(target=work, args=(i,)) for i in range(4)]
-170 26 for t in ts:
-178 27 t.start()
-183 28 for t in ts:
-192 29 t.join()
-197 30 shared.sort()
-200 31 print(out, shared[0].n, shared[-1].n)
-209 33 changing = [V(i % 7) for i in range(50)]
-223 45 ps = [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
-242 46 for t in ps:
-251 47 t.start()
-256 48 for t in ps:
-265 49 t.join()
-271 50 changing.sort()
-274 51 print(len(changing), changing[0].n, changing[-1].n)
-f 119 282 1 <module>
-286 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
+44 22 out[k] = ys[0].n + max(shared).n + min(shared).n
+55 19 def work(k: int) -> None:
+59 20 for _ in range(20):
+60 21 ys = sorted(shared)
+63 22 out[k] = ys[0].n + max(shared).n + min(shared).n
+f 56 74 19 work
+76 40 changing.sort(reverse=k == 1)
+82 36 def sorts(k: int) -> None:
+86 38 for _ in range(50):
+87 39 try:
+88 40 changing.sort(reverse=k == 1)
+l 88 90
+l 91 91
+f 83 93 36 sorts
+95 30 shared.sort()
+100 50 changing.sort()
+106 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
+122 15 shared = [V((i * 7919) % 101) for i in range(200)]
+135 16 out: list[int] = [0, 0, 0, 0]
+138 25 ts = [threading.Thread(target=work, args=(i,)) for i in range(4)]
+158 26 for t in ts:
+166 27 t.start()
+171 28 for t in ts:
+180 29 t.join()
+185 30 shared.sort()
+188 31 print(out, shared[0].n, shared[-1].n)
+197 33 changing = [V(i % 7) for i in range(50)]
+211 45 ps = [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
+230 46 for t in ps:
+239 47 t.start()
+244 48 for t in ps:
+253 49 t.join()
+259 50 changing.sort()
+262 51 print(len(changing), changing[0].n, changing[-1].n)
+f 107 270 1 <module>
+274 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""

@@ -91,13 +91,13 @@ struct Own : S {
 inline Any v{};
 inline Any s{};
 inline Any snk_u_Zudyncls_TextZd_send{};
+inline bool snk_h_set_Zudyncls_TextZd_send{};
 inline Any w{};
 inline bool snk_h_set_w{};
 inline Any a{};
 inline Near* p{};
 inline P* o{};
 inline bool snk_h_set_o{};
-inline bool snk_h_set_Zudyncls_TextZd_send{};
 inline S* late{};
 inline S* named{};
 inline str word{};

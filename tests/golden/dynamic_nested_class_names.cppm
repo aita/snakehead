@@ -100,14 +100,14 @@ struct Sub : snk_u_OuterZpItem {
 inline Any snk_u_Zudyncls_OuterZpItemZd_Deep{};
 inline Any snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OuterZpColorZd_RED{};
+inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
 inline Any snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OuterZpNumZd_ONE{};
+inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 inline Any snk_u_Zudyncls_OuterZd_Item{};
 inline Any snk_u_Zudyncls_OuterZd_Color{};
 inline Any snk_u_Zudyncls_OuterZd_Num{};
 inline Any snk_u_Zudyncls_OuterZd_Error{};
-inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
-inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 
 // L34: def attempt(f):
 void attempt(fn<Any()> f);

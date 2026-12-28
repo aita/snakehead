@@ -35,7 +35,6 @@ struct R : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L49: def go(self, d):
     Any go(Any d);
 
     void trace_fields(py::Tracer& t) const;
@@ -50,16 +49,12 @@ struct Reader : Object {
     Int at{};
     Any dyn_attrs_{};
 
-    // L71: def __init__(self, big):
     SNK_SMALL void init_(Any big);
 
-    // L78: def go(self, d):
     Int go(Any d);
 
-    // L82: def go2(self, d):
     Any go2(Any d);
 
-    // L85: def next(self, d):
     Int next(Any d);
 
     void trace_fields(py::Tracer& t) const;
@@ -106,19 +101,19 @@ struct K : H {
 inline Any snk_u_Zudyncls_RZd_F{};
 inline Any d{};
 inline Any snk_u_Zudyncls_ReaderZd_HEAD{};
+inline bool snk_h_set_Zudyncls_ReaderZd_HEAD{};
 inline Any long_{};
+inline bool snk_h_set_long{};
 inline Any r{};
+inline bool snk_h_set_r{};
 inline Any snk_u_Zudyncls_HZd_FMT{};
+inline bool snk_h_set_Zudyncls_HZd_FMT{};
 inline Any m{};
+inline bool snk_h_set_m{};
 inline Any n{};
+inline bool snk_h_set_n{};
 inline str E1{};
 inline Int SIZE{};
-inline bool snk_h_set_Zudyncls_ReaderZd_HEAD{};
-inline bool snk_h_set_long{};
-inline bool snk_h_set_r{};
-inline bool snk_h_set_Zudyncls_HZd_FMT{};
-inline bool snk_h_set_m{};
-inline bool snk_h_set_n{};
 
 // L11: def local(d):
 Int local(Any d);

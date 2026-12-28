@@ -170,7 +170,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_slices_raise::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slices_raise::snk_h_set_f = false;
     dynamic_slices_raise::v = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slices_raise::snk_h_set_v = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_f_53_0_item_1, (Any) _dyn_f_53_0_1,
                     (Any) tmp_5, (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1,

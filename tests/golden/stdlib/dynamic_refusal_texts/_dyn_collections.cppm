@@ -18,7 +18,6 @@
 //         is stdlib/collections.py's.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -52,7 +51,6 @@ struct DictBase : Object {
     static const py::Descriptor descriptor;
     Any _snk_d{};
     Any dyn_attrs_{};
-    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  

@@ -1090,6 +1090,7 @@ std::pair<Int, Int> DecompressionParameter_bounds(DecompressionParameter self)
 void snk_h_top()
 {
     py::store_global(_zstd::snk_u_ZuZuall_Zu, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_zstd::snk_h_set_ZuZuall_Zu, false);
             SNK_ROOTS_IN(py::ctx(), (Int) tmp_1, (Int) tmp_2);
 
     py::store_global(_zstd::zstd_version, py::stored_global<str>(py::zstd::version()));
@@ -1386,7 +1387,8 @@ static const py::dyn::ClassTable snk_dyn_ZstdCompressor_{&ZstdCompressor::descri
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<ZstdCompressor>(), a0_, a1_, a2_))); }, "ZstdCompressor.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<ZstdCompressor>};
+        0, nullptr, 0, &py::dyn::clone_object<ZstdCompressor>, false,
+        &py::dyn::class_itself<ZstdCompressor>};
 static const bool snk_dyn_ZstdCompressor_registered_ =
         py::dyn::register_class(&snk_dyn_ZstdCompressor_);
 // the names of class ZstdDecompressor for dynamic code (snakehead::dyn::ClassTable)

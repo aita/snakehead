@@ -90,7 +90,7 @@ SNK_SMALL str Fixed::repr_()
 
 double lambda_closure_0::operator()(::snk::datetime::timedelta* d)
 {
-    SNK_DEF("<lambda>", 43, double);
+    SNK_DEF_LEAF("<lambda>", 43, double);
 
     // L43: d.total_seconds()
     double total_seconds_1 = d->total_seconds();  SNK_CHECK(43);
@@ -99,7 +99,7 @@ double lambda_closure_0::operator()(::snk::datetime::timedelta* d)
 
 double lambda_closure_1::operator()(::snk::datetime::timedelta* d)
 {
-    SNK_DEF("<lambda>", 43, double);
+    SNK_DEF_LEAF("<lambda>", 43, double);
 
     // L43: d.total_seconds()
     double total_seconds_1 = d->total_seconds();  SNK_CHECK(43);
@@ -466,7 +466,7 @@ void deltas()
 
 Int lambda_closure_2::operator()(::snk::datetime::snk_h_type_date* x)
 {
-    SNK_DEF("<lambda>", 68, Int);
+    SNK_DEF_LEAF("<lambda>", 68, Int);
 
     // L68: x.toordinal()
     Int toordinal_1 = x->toordinal();  SNK_CHECK(68);

@@ -23,34 +23,34 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::list;
 
-// L57: def isinstance_(obj, class_or_tuple, /):
+// L59: def isinstance_(obj, class_or_tuple, /):
 Any isinstance_(Any obj, Any class_or_tuple)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    // L58: if isinstance(class_or_tuple, tuple):
+    // L60: if isinstance(class_or_tuple, tuple):
     //          return any([isinstance_(obj, c) for c in class_or_tuple])
-    bool tmp_1 = py::dyn::is_tuple_value(class_or_tuple);  SNK_CHECK(58);
+    bool tmp_1 = py::dyn::is_tuple_value(class_or_tuple);  SNK_CHECK(60);
             SNK_ROOTS(obj, class_or_tuple, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1,
                     (Any) tmp_2);
     if (tmp_1) {
-        // L59: return any([isinstance_(obj, c) for c in class_or_tuple])
+        // L61: return any([isinstance_(obj, c) for c in class_or_tuple])
         list<Any> comp;  SNK_KEEP(comp);
         Any c;  SNK_KEEP(c);
-        py::dyn::Loop loop_1 = py::dyn::loop(class_or_tuple);  SNK_KEEP(loop_1); SNK_CHECK_GC(59);
-        while (loop_1.next(c)) {  SNK_KEEP(c); SNK_GC_POLL(59);
-            Any isinstance_1 = _dyn_builtins::isinstance_(obj, c);  SNK_CHECK(59);
-            comp.append(isinstance_1);  SNK_CHECK(59);
+        py::dyn::Loop loop_1 = py::dyn::loop(class_or_tuple);  SNK_KEEP(loop_1); SNK_CHECK_GC(61);
+        while (loop_1.next(c)) {  SNK_KEEP(c); SNK_GC_POLL(61);
+            Any isinstance_1 = _dyn_builtins::isinstance_(obj, c);  SNK_CHECK(61);
+            comp.append(isinstance_1);  SNK_CHECK(61);
         }
-                SNK_KEEP(c); SNK_CHECK_GC(59);
+                SNK_KEEP(c); SNK_CHECK_GC(61);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "any", {py::box(comp)});
-                SNK_KEEP(tmp_2); SNK_DROP(loop_1, comp, c); SNK_CHECK_GC(59);
+                SNK_KEEP(tmp_2); SNK_DROP(loop_1, comp, c); SNK_CHECK_GC(61);
         return tmp_2;
     }
-    // L60: return isinstance(obj, class_or_tuple)
+    // L62: return isinstance(obj, class_or_tuple)
     bool tmp_3 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance", {obj, class_or_tuple}));
-            SNK_DROP(class_or_tuple, obj); SNK_CHECK_GC(60);
+            SNK_DROP(class_or_tuple, obj); SNK_CHECK_GC(62);
     return py::box(tmp_3);
 }
 

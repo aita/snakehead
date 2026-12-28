@@ -16,19 +16,19 @@ f 94 116 13 _make
 f 120 141 9 f
 144 3 import collections
 157 0 
-161 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
-165 6 print(P(1)._asdict(), P(1, "a")._asdict()["y"])
-174 10 print(f(P(1, 1)))
-179 13 class Q(NamedTuple):
-184 17 q = Q(1)
-188 18 print(q._asdict(), Q._fields, q.both(), Q._make((2, "k")), dict(zip(q._fields, q)), q._replace(b="y"), Q.__name__)
-f 145 208 1 <module>
-212 3 import collections
-g 270
-271 3 import collections
-g 276
-277 3 import collections
-g 311
-312 3 import collections
-g 314
-315 3 import collections
+162 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
+166 6 print(P(1)._asdict(), P(1, "a")._asdict()["y"])
+175 10 print(f(P(1, 1)))
+180 13 class Q(NamedTuple):
+185 17 q = Q(1)
+189 18 print(q._asdict(), Q._fields, q.both(), Q._make((2, "k")), dict(zip(q._fields, q)), q._replace(b="y"), Q.__name__)
+f 145 209 1 <module>
+213 3 import collections
+g 271
+272 3 import collections
+g 277
+278 3 import collections
+g 313
+314 3 import collections
+g 316
+317 3 import collections

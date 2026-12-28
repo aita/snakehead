@@ -369,7 +369,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_constant_branches::snk_u_Zudyncls_CZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_constant_branches::snk_h_set_Zudyncls_CZd_x = false;
     dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_constant_branches::snk_h_set_Zudyncls_CZd_Zuy = false;
             SNK_ROOTS((Any) held9, (Any) o, (Any) tmp_1, (Any) held9_2, (Any) text_1, (Any) text2_1,
                     (Any) items_1, (Any) order_1, (Any) held32, (Any) held32_2, (str) tmp_2,
                     (Int) held40, (Int) held40_2, (Any) held40_3, (Any) held48, (Any) held48_2,

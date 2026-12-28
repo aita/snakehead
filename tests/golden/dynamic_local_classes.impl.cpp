@@ -536,9 +536,11 @@ void snk_h_top()
     dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_local_classes::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_local_classes::snk_h_set_c = false;
     dynamic_local_classes::rest = py::stored_global<Any>(py::dyn::unbound());
     dynamic_local_classes::snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_local_classes::snk_h_set_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu = false;
 
     dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind =
             py::stored_global<Any>(py::box(str("c")));  SNK_GC();
@@ -1087,7 +1089,7 @@ static const py::dyn::ClassTable snk_dyn_Outer_{&Outer::descriptor, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Outer*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Outer>())); }, "Outer", 0, nullptr, 0,
-        &py::dyn::clone_object<Outer>};
+        &py::dyn::clone_object<Outer>, false, &py::dyn::class_itself<Outer>};
 static const bool snk_dyn_Outer_registered_ = py::dyn::register_class(&snk_dyn_Outer_);
 // the names of class outer.<locals>.inner.<locals>.Deep for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_params0_[] =

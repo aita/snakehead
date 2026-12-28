@@ -56,18 +56,18 @@ f 210 281 52 typed
 350 82 return [ys, n, fs, (ys, fs)]
 f 285 360 79 annotated
 363 0 
-379 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-406 68 print(r)
-411 69 q = Q(3)
-413 70 q.add("s")
-415 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-426 72 s = f(1, 2)
-428 73 s[0] = (0, 0)
-430 74 s.append(None)
-433 75 for x in s:
-438 76 print(x)
-444 85 print(annotated(2))
-f 364 446 1 <module>
-450 0 
-g 493
-g 497
+380 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+407 68 print(r)
+412 69 q = Q(3)
+414 70 q.add("s")
+416 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+427 72 s = f(1, 2)
+429 73 s[0] = (0, 0)
+431 74 s.append(None)
+434 75 for x in s:
+439 76 print(x)
+445 85 print(annotated(2))
+f 364 447 1 <module>
+451 0 
+g 494
+g 498

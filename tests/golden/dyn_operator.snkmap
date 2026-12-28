@@ -3,41 +3,41 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-34 16 def reduce(function, iterable, initial=_missing, /):
-38 17 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-45 16 def reduce(function, iterable, initial=_missing, /):
-49 18 try:
-51 19 it = iter(iterable)
-l 50 53
-55 21 raise TypeError("reduce() arg 2 must support iteration") from None
-l 54 58
-65 22 if initial is _missing:
-67 23 value = next(it, _missing)
-71 24 if value is _missing:
-74 25 raise TypeError("reduce() of empty iterable with no initial value")
-78 27 value = initial
-84 28 for element in it:
-87 29 value = function(value, element)
-90 30 return value
-94 0 
-104 13 _missing = object()
-107 16 def reduce(function, iterable, initial=_missing, /):
-111 33 _kwd_mark = (object(),)
-118 0 
+37 18 def reduce(function, iterable, initial=_missing, /):
+41 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+48 18 def reduce(function, iterable, initial=_missing, /):
+52 20 try:
+54 21 it = iter(iterable)
+l 53 56
+58 23 raise TypeError("reduce() arg 2 must support iteration") from None
+l 57 61
+68 24 if initial is _missing:
+70 25 value = next(it, _missing)
+74 26 if value is _missing:
+77 27 raise TypeError("reduce() of empty iterable with no initial value")
+81 29 value = initial
+87 30 for element in it:
+90 31 value = function(value, element)
+93 32 return value
+97 0 
+107 15 _missing = object()
+110 18 def reduce(function, iterable, initial=_missing, /):
+114 35 _kwd_mark = (object(),)
+121 0 
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 9 def abs_(x, /):
-32 10 return abs(x)
-37 67 def len_(obj, /):
-42 68 return len(obj)
-47 71 def max_(*args, **kwds):
-56 72 return max(*args, **kwds)
-62 75 def min_(*args, **kwds):
-71 76 return min(*args, **kwds)
-77 120 def sum_(iterable, /, start=0):
-82 121 return sum(iterable, start)
+27 11 def abs_(x, /):
+32 12 return abs(x)
+37 69 def len_(obj, /):
+42 70 return len(obj)
+47 73 def max_(*args, **kwds):
+56 74 return max(*args, **kwds)
+62 77 def min_(*args, **kwds):
+71 78 return min(*args, **kwds)
+77 160 def sum_(iterable, /, start=0):
+82 161 return sum(iterable, start)
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 39 292 class itemgetter:
 63 317 class attrgetter:

@@ -23,13 +23,13 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any;
 
-// L9: def abs_(x, /):
+// L11: def abs_(x, /):
 SNK_SMALL Any abs_(Any x)
 {
     SNK_LIB_FRAME(Any);
 
-    // L10: return abs(x)
-    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(10);
+    // L12: return abs(x)
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(12);
     return tmp_1;
 }
 

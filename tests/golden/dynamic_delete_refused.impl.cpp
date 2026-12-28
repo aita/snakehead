@@ -56,6 +56,7 @@ void snk_h_top()
     dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_delete_refused::v = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_delete_refused::snk_h_set_v = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (py::shadow::ErasedWide) held, (Any) _dyn_v_19_0_item_1,

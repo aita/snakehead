@@ -38,8 +38,6 @@ SNK_SMALL Int P2::_decorated_decorators_methods_classes_2_P2_dist(P2* o)
 // L48: swap def dist(self, o: "P2") -> int:
 SNK_SMALL Int P2::dist(P2* b)
 {
-    SNK_DEF("inner", 48, Int);
-
     if (this->x > b->x) {
         return b->_decorated_decorators_methods_classes_2_P2_dist(this);
     }
@@ -215,9 +213,9 @@ void main()
     SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
             (py::stack<HasDist_of<P2*>>) hasdist_of_obj, (py::stack<Grand>) grand_obj,
             (Box<Int>*) b, (Int) get_1, (Int) val_1, (str) get_2, (py::shadow::ErasedWide) held,
-            (Int) dist_1, (Int) dist_2, (Int) snk_u, (HasDist*) h, (py::shadow::ErasedWide) held_2,
-            (Base*) x, (fn<Int(Int)>) g, (Int) result_1, (list<Int>) comp, (Int) elt,
-            (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
+            (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (HasDist*) h,
+            (py::shadow::ErasedWide) held_2, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
+            (list<Int>) comp, (Int) elt, (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -234,16 +232,16 @@ void main()
             py::init_rooted(py::make<P2>(), 5)};  SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
     // L107: print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
-    Int dist_1 = p->dist(q);  SNK_KEEP(dist_1); SNK_CHECK(107);
-    Int dist_2 = q->dist(p);  SNK_KEEP(dist_2); SNK_CHECK(107);
+    Int snk_u = p->dist(q);  SNK_KEEP(snk_u);
+    Int snk_u_1 = q->dist(p);  SNK_KEEP(snk_u_1);
     P2* plus_1 = p->plus(q);  SNK_CHECK(107);
-    Int snk_u = plus_1->x;  SNK_KEEP(snk_u);
+    Int snk_u_2 = plus_1->x;  SNK_KEEP(snk_u_2);
     bool eq_1 = p->eq_(q);  SNK_CHECK(107);
-    py::print(dist_1, dist_2, snk_u, eq_1);  SNK_CHECK_GC(107);
+    py::print(snk_u, snk_u_1, snk_u_2, eq_1);  SNK_CHECK_GC(107);
     HasDist* h = hasdist_of_obj.make(p);  SNK_KEEP(h); SNK_GC();
     // L109: print(h.dist(q))
-    Int dist_3 = h->dist(q);  SNK_DROP(h); SNK_CHECK(109);
-    py::print(dist_3);  SNK_CHECK_GC(109);
+    Int dist_1 = h->dist(q);  SNK_DROP(h); SNK_CHECK(109);
+    py::print(dist_1);  SNK_CHECK_GC(109);
     // L110: print(E.A.twice(), E.B.twice())
     Int E_twice_1 = decorators_methods_classes::E_twice(E::A);  SNK_CHECK(110);
     Int E_twice_2 = decorators_methods_classes::E_twice(E::B);  SNK_CHECK(110);
@@ -296,8 +294,6 @@ SNK_SMALL Int E_twice(E self)
 
 Int lambda_closure_0::operator()(P2* a0, P2* a1)
 {
-    SNK_DEF("<lambda>", 48, Int);
-
     return a0->_decorated_decorators_methods_classes_2_P2_dist(a1);
 }
 

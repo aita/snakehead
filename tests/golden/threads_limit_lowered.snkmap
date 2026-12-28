@@ -249,38 +249,40 @@ l 769 773
 file threads_limit_lowered.cppm threads_limit_lowered.py
 30 7 class Flag:
 file threads_limit_lowered.impl.cpp threads_limit_lowered.py
-28 8 def __init__(self) -> None:
-30 9 self.on = False
-34 12 def leaf(n: int) -> int:
-36 13 return n + 1
-40 16 def step(n: int) -> int:
-44 17 return leaf(n) + 1
-f 41 45 16 step
-48 20 def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-53 21 if n > 0:
-54 22 wait_deep(n - 1, deep, told, out)
-55 23 return
-59 24 out.append(str(step(1)))
-62 25 deep.set()
-63 26 while not told.on:
-66 29 try:
-68 30 out.append(str(step(2)))
-l 67 71
-72 32 out.append(type(e).__name__)
-l 72 73
-f 49 74 20 wait_deep
-77 35 def main() -> None:
-83 36 deep, told = Event(), Flag()
-87 37 out: list[str] = []
-89 38 t = Thread(target=wait_deep, args=(400, deep, told, out))
-94 39 t.start()
-95 40 deep.wait()
-96 41 sys.setrecursionlimit(300)
-97 42 told.on = True
-98 43 t.join()
-99 44 print(out, sys.getrecursionlimit())
-f 78 100 35 main
-103 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
-109 47 main()
-f 104 110 1 <module>
-114 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+29 8 def __init__(self) -> None:
+31 9 self.on = False
+35 12 def leaf(n: int) -> int:
+37 13 return n + 1
+41 16 def step(n: int) -> int:
+45 18 for _ in range(2):
+48 19 n = leaf(n)
+51 20 return n
+f 42 52 16 step
+55 23 def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
+60 24 if n > 0:
+61 25 wait_deep(n - 1, deep, told, out)
+62 26 return
+66 27 out.append(str(step(1)))
+69 28 deep.set()
+70 29 while not told.on:
+73 32 try:
+75 33 out.append(str(step(2)))
+l 74 78
+79 35 out.append(type(e).__name__)
+l 79 80
+f 56 81 23 wait_deep
+84 38 def main() -> None:
+90 39 deep, told = Event(), Flag()
+94 40 out: list[str] = []
+96 41 t = Thread(target=wait_deep, args=(400, deep, told, out))
+101 42 t.start()
+102 43 deep.wait()
+103 44 sys.setrecursionlimit(300)
+104 45 told.on = True
+105 46 t.join()
+106 47 print(out, sys.getrecursionlimit())
+f 85 107 38 main
+110 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+116 50 main()
+f 111 117 1 <module>
+121 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""

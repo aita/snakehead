@@ -19,14 +19,31 @@ import snakehead;
 namespace snk::dynamic_object_text {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_object_text.py";
+
+// (object.__str__: its __repr__)
+str V::str_()
+{
+    return repr_();
+}
 
 // L5: def __init__(self, x):
 SNK_SMALL void V::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
+}
+
+// L4: class V:
+SNK_SMALL str V::repr_()
+{
+    SNK_DEF("__repr__", 4, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
+            py::type_attr_name(py::type_of(this)), " object at ",
+            py::format_int(py::id_of(this), "#x"), ">");
 }
 
 // (the __init__ @dataclass generates)
@@ -36,10 +53,46 @@ void D::init_(V* v, Int n)
     this->n = py::stored<Int>(this, n);
 }
 
+// (the __repr__ @dataclass generates)
+str D::repr_() const
+{
+    const auto text_v = v->repr_();
+    if (py::raised())
+        return str();
+    return py::format("D(v=", text_v, ", n=", n, ")");
+}
+
+// (object.__str__: its __repr__)
+str D::str_()
+{
+    return repr_();
+}
+
+// (object.__format__: str(self), for an empty spec)
+str D::format_(str)
+{
+    return str_();
+}
+
 // (the __init__ @dataclass generates)
 void E::init_(D* d)
 {
     this->d = d;
+}
+
+// (the __repr__ @dataclass generates)
+str E::repr_() const
+{
+    const auto text_d = d->repr_();
+    if (py::raised())
+        return str();
+    return py::format("E(d=", text_d, ")");
+}
+
+// (object.__str__: its __repr__)
+str E::str_()
+{
+    return repr_();
 }
 
 // L13: def cut(s):
@@ -59,47 +112,37 @@ str cut(str s)
 }
 
 // L14: def f(d, xs):
-void f(D* d, Any xs)
+void f(D* d, list<V*> xs)
 {
     SNK_DEF("f", 14, void);
-    SNK_ROOTS(d, xs, (str) tmp_1, (str) cut_1, (str) tmp_2, (str) cut_2, (str) tmp_3, (str) tmp_4,
-            (str) cut_3, (str) tmp_5, (str) cut_4, (str) tmp_6, (str) cut_5, (str) tmp_7,
-            (str) tmp_8, (str) cut_6, (str) tmp_9, (str) tmp_10, (str) cut_7);
 
     // L15: print(cut(str(d)), cut(repr(d)), cut(f"{d} {d!r}"), cut(str(xs)), cut(f"{xs}"))
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(d)}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    str cut_1 = dynamic_object_text::cut(tmp_1);  SNK_KEEP(cut_1); SNK_CHECK(15);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(d)}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    str cut_2 = dynamic_object_text::cut(tmp_2);  SNK_KEEP(cut_2); SNK_CHECK(15);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {py::box(d)}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(d)}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
-    str cut_3 = dynamic_object_text::cut(py::format(tmp_3, " ", tmp_4));
-            SNK_KEEP(cut_3); SNK_CHECK_GC(15);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {xs}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(15);
-    str cut_4 = dynamic_object_text::cut(tmp_5);  SNK_KEEP(cut_4); SNK_CHECK(15);
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {xs}));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(15);
-    str cut_5 = dynamic_object_text::cut(py::format(tmp_6));  SNK_KEEP(cut_5); SNK_CHECK_GC(15);
-    py::print(cut_1, cut_2, cut_3, cut_4, cut_5);  SNK_CHECK_GC(15);
+    str _str_1 = d->str_();  SNK_CHECK(15);
+            SNK_ROOTS(d, xs, (str) cut_1, (str) tmp_1, (str) cut_2, (str) _format_1, (str) tmp_2,
+                    (str) cut_3, (str) tmp_3, (str) cut_4, (str) value_1, (str) _str_2, (str) tmp_4,
+                    (str) cut_6, (str) _format_2, (str) tmp_5, (str) cut_7);
+    str cut_1 = dynamic_object_text::cut(_str_1);  SNK_KEEP(cut_1); SNK_CHECK_GC(15);
+    str tmp_1 = str(repr_text(d));  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    str cut_2 = dynamic_object_text::cut(tmp_1);  SNK_KEEP(cut_2); SNK_DROP(tmp_1); SNK_CHECK(15);
+    str _format_1 = d->format_("");  SNK_KEEP(_format_1); SNK_CHECK(15);
+    str tmp_2 = str(repr_text(d));  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+    str cut_3 = dynamic_object_text::cut(py::format(_format_1, " ", tmp_2));
+            SNK_KEEP(cut_3); SNK_DROP(_format_1, tmp_2); SNK_CHECK_GC(15);
+    str tmp_3 = str(repr_text(xs));  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
+    str cut_4 = dynamic_object_text::cut(tmp_3);  SNK_KEEP(cut_4); SNK_DROP(tmp_3); SNK_CHECK(15);
+    str value_1 = py::format(xs);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str cut_5 = dynamic_object_text::cut(value_1);  SNK_DROP(value_1); SNK_CHECK(15);
+    py::print(cut_1, cut_2, cut_3, cut_4, cut_5);
+            SNK_DROP(cut_1, cut_2, cut_3, cut_4); SNK_CHECK_GC(15);
     // L16: print(cut("%s %r" % (d, xs)), cut("{} {!r}".format(d, d)))
-    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(d)}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(16);
-    str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {xs}));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(16);
-    str cut_6 = dynamic_object_text::cut(py::format(tmp_7, " ", tmp_8));
-            SNK_KEEP(cut_6); SNK_CHECK_GC(16);
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {py::box(d)}));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(16);
-    str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(d)}));
-            SNK_KEEP(tmp_10); SNK_DROP(cut_1, cut_2, cut_3, cut_4, cut_5, d, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, xs); SNK_CHECK_GC(16);
-    str cut_7 = dynamic_object_text::cut(py::format(tmp_9, " ", tmp_10));
-            SNK_KEEP(cut_7); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(16);
+    str _str_2 = d->str_();  SNK_KEEP(_str_2); SNK_CHECK(16);
+    str tmp_4 = str(repr_text(xs));  SNK_KEEP(tmp_4); SNK_DROP(xs); SNK_CHECK_GC(16);
+    str cut_6 = dynamic_object_text::cut(py::format(_str_2, " ", tmp_4));
+            SNK_KEEP(cut_6); SNK_DROP(_str_2, tmp_4); SNK_CHECK_GC(16);
+    str _format_2 = d->format_("");  SNK_KEEP(_format_2); SNK_CHECK(16);
+    str tmp_5 = str(repr_text(d));  SNK_KEEP(tmp_5); SNK_DROP(d); SNK_CHECK_GC(16);
+    str cut_7 = dynamic_object_text::cut(py::format(_format_2, " ", tmp_5));
+            SNK_KEEP(cut_7); SNK_DROP(_format_2, tmp_5); SNK_CHECK_GC(16);
     py::print(cut_6, cut_7);  SNK_DROP(cut_6, cut_7); SNK_CHECK_GC(16);
 }
 
@@ -107,41 +150,31 @@ void f(D* d, Any xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) tmp_1, (str) cut_1, (Any) tmp_2, (str) tmp_3, (str) cut_2, (str) tmp_4,
-            (str) cut_3, (str) tmp_5, (str) cut_4, (str) tmp_6);
+    SNK_ROOTS((py::stack<E>) e_obj, (py::stack<V>) v_obj, (str) _str_1, (str) cut_1, (str) tmp_1,
+            (str) cut_2, (str) tmp_2, (str) cut_3, (str) tmp_3, (str) cut_4, (str) _str_2);
 
+    py::stack<E> e_obj;  SNK_KEEP(e_obj);
+    py::stack<V> v_obj;  SNK_KEEP(v_obj);
     dynamic_object_text::d = py::stored_global<D*>(
             py::init_rooted(py::make<D>(), py::init(py::make<V>(), 1), 2));  SNK_GC();
-    dynamic_object_text::f(dynamic_object_text::d,
-            py::box(list<Any>{py::box(py::init(py::make<V>(), 1))}));  SNK_CHECK_GC(18);
+    dynamic_object_text::f(dynamic_object_text::d, list<V*>{py::init(py::make<V>(), 1)});
+            SNK_CHECK(18);
     // L18: print(cut(str(E(d))), cut(str({"a": d})), cut(str((V(1), 1))), cut(str([V(3)])),
     //         cut(str(V(2))))
-    str tmp_1 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::box(py::init_rooted(py::make<E>(), dynamic_object_text::d))}));
+    str _str_1 = py::init_rooted(e_obj.make(), dynamic_object_text::d)->str_();
+            SNK_KEEP(_str_1); SNK_CHECK_GC(18);
+    str cut_1 = dynamic_object_text::cut(_str_1);  SNK_KEEP(cut_1); SNK_DROP(_str_1); SNK_CHECK(18);
+    str tmp_1 = str(repr_text(dict<str, D*>{{"a", dynamic_object_text::d}}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    str cut_1 = dynamic_object_text::cut(tmp_1);  SNK_KEEP(cut_1); SNK_CHECK(18);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("a")), py::box(dynamic_object_text::d)});
+    str cut_2 = dynamic_object_text::cut(tmp_1);  SNK_KEEP(cut_2); SNK_DROP(tmp_1); SNK_CHECK(18);
+    str tmp_2 = str(py::repr_text(std::pair<V*, Int>{py::init(py::make<V>(), 1), 1}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_2}));
+    str cut_3 = dynamic_object_text::cut(tmp_2);  SNK_KEEP(cut_3); SNK_DROP(tmp_2); SNK_CHECK(18);
+    str tmp_3 = str(repr_text(list<V*>{py::init(py::make<V>(), 3)}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-    str cut_2 = dynamic_object_text::cut(tmp_3);  SNK_KEEP(cut_2); SNK_CHECK(18);
-    str tmp_4 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::box(std::pair<Any, Any>{py::box(py::init(py::make<V>(), 1)), py::box(Int(1))})}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
-    str cut_3 = dynamic_object_text::cut(tmp_4);  SNK_KEEP(cut_3); SNK_CHECK(18);
-    str tmp_5 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::box(list<Any>{py::box(py::init(py::make<V>(), 3))})}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(18);
-    str cut_4 = dynamic_object_text::cut(tmp_5);  SNK_KEEP(cut_4); SNK_CHECK(18);
-    str tmp_6 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::box(py::init(py::make<V>(), 2))}));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(18);
-    str cut_5 = dynamic_object_text::cut(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(18);
+    str cut_4 = dynamic_object_text::cut(tmp_3);  SNK_KEEP(cut_4); SNK_DROP(tmp_3); SNK_CHECK(18);
+    str _str_2 = py::init(v_obj.make(), 2)->str_();  SNK_KEEP(_str_2); SNK_CHECK_GC(18);
+    str cut_5 = dynamic_object_text::cut(_str_2);  SNK_DROP(_str_2); SNK_CHECK(18);
     py::print(cut_1, cut_2, cut_3, cut_4, cut_5);
             SNK_DROP(cut_1, cut_2, cut_3, cut_4); SNK_CHECK_GC(18);
 }
@@ -180,7 +213,6 @@ void snk_h_start()
 void V::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
@@ -189,7 +221,6 @@ void D::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
@@ -199,74 +230,10 @@ const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
 void E::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->d);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", nullptr, &E::gc_type, "__main__",
         py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>};
-// the names of class V for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_V_fields_[] = {
-    {"x", [](Object* o) -> Any { return py::box(static_cast<V*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<V*>(o)->x = py::stored<Int>(o, x); }, true},
-};
-static const py::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
-static const py::dyn::Method snk_dyn_V_methods_[] = {
-    {"__init__", snk_dyn_V_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<V*>(o)->init_(a0_); return Any(); }},
-};
-static const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
-static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
-        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
-static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
-// the names of class D for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_D_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<V*>(static_cast<D*>(o)->v)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<V>(v, false);
-        if (py::raised()) return; static_cast<D*>(o)->v = x; }},
-    {"n", [](Object* o) -> Any { return py::box(static_cast<D*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<D*>(o)->n = py::stored<Int>(o, x); }, true},
-};
-static const py::dyn::Param snk_dyn_D_init_[] = {{"v", 0, false}, {"n", 0, false}};
-static const py::dyn::DataField snk_dyn_D_data_[] = {
-    {"v", 15},
-    {"n", 15},
-};
-static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; },
-        snk_dyn_D_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<V>(a[0], false);
-        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_, a1_))); },
-        "D.__init__", 131, snk_dyn_D_data_, 2, &py::dyn::clone_object<D>};
-static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
-// the names of class E for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_E_fields_[] = {
-    {"d", [](Object* o) -> Any { return py::box(static_cast<D*>(static_cast<E*>(o)->d)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<D>(v, false);
-        if (py::raised()) return; static_cast<E*>(o)->d = x; }},
-};
-static const py::dyn::Param snk_dyn_E_init_[] = {{"d", 0, false}};
-static const py::dyn::DataField snk_dyn_E_data_[] = {
-    {"d", 15},
-};
-static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; },
-        snk_dyn_E_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<D>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
-        "E.__init__", 131, snk_dyn_E_data_, 1, &py::dyn::clone_object<E>};
-static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_object_text

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_index_apart (dynamic_index_apart.py)
-imports traceback
+imports _dyn_slice traceback
 class Flat: heap
   field width: int
   field height: int
@@ -43,8 +43,8 @@ def total(m: Flat, w: int, h: int) -> Any: may raise TypeError, AttributeError, 
 def rows(m: Rows, h: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def change(m: Rows) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def either(u: Unsure, flag: bool) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def maybe(e: Early, there: bool) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def fails(f: Any, _dyn_args: tuple[Any, ...]) -> None: may raise ValueError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate; escapes f, _dyn_args
+def maybe(e: Early, there: bool) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, TypeError; may allocate
+def fails(f: Any, _dyn_args: tuple[Any, ...]) -> None: may raise ValueError, KeyboardInterrupt, UnicodeEncodeError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_args
 def bad_get(m: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes m
 def bad_set(e: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes e
 def bad_seven(e: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes e

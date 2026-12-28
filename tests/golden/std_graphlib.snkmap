@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 124 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 127 for value in it:
-36 128 given = yield value
-45 129 if given is not None:
-46 130 it.send(given)  # (CPython's AttributeError)
-68 148 given = yield value
-91 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 127 for value in it:
-122 131 return None
-126 132 given = None
-127 133 thrown = None
-128 134 while True:
-129 135 try:
-130 136 if thrown is not None:
-131 137 if not hasattr(it, "throw"):
-143 138 raise thrown
-153 139 value = it.throw(thrown)
-160 140 elif given is None:
-161 141 value = next(it)
-169 143 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 167 for value in it:
+122 171 return None
+126 172 given = None
+127 173 thrown = None
+128 174 while True:
+129 175 try:
+130 176 if thrown is not None:
+131 177 if not hasattr(it, "throw"):
+143 178 raise thrown
+153 179 value = it.throw(thrown)
+160 180 elif given is None:
+161 181 value = next(it)
+169 183 value = it.send(given)
 l 130 177
-179 145 return stop.value
+179 185 return stop.value
 l 178 181
-182 135 try:
-186 146 thrown = None
-189 147 try:
-198 150 if hasattr(it, "close"):
-202 151 it.close()
-205 152 raise
-209 147 try:
-213 154 thrown = e
+182 175 try:
+186 186 thrown = None
+189 187 try:
+198 190 if hasattr(it, "close"):
+202 191 it.close()
+205 192 raise
+209 187 try:
+213 194 thrown = e
 file graphlib.cppm ../../stdlib/graphlib.py
 45 25 class _NodeInfo:
 73 40 class CycleError(ValueError):
 83 55 class TopologicalSorter:
-121 253 def static_order(self) -> Iterator[Any]:
+122 253 def static_order(self) -> Iterator[Any]:
 file graphlib.impl.cpp ../../stdlib/graphlib.py
 36 26 def __init__(self, node):
 38 28 self.node = node
@@ -162,20 +162,20 @@ l 706 713
 725 251 return None
 729 253 def static_order(self) -> Iterator[Any]:
 735 0 
-741 21 _NODE_OUT = -1
-742 22 _NODE_DONE = -2
-747 0 
-g 843
-g 881
-g 886
-g 889
-g 893
-g 896
-g 899
-g 902
-g 905
-g 909
-g 912
+742 21 _NODE_OUT = -1
+743 22 _NODE_DONE = -2
+748 0 
+g 844
+g 882
+g 887
+g 890
+g 894
+g 897
+g 900
+g 903
+g 906
+g 910
+g 913
 file std_graphlib.cppm std_graphlib.py
 0 39 main()
 file std_graphlib.impl.cpp std_graphlib.py

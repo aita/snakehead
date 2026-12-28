@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_queue_threads (dynamic_queue_threads.py)
+imports threading queue time random collections
+def worker() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, NameError, RuntimeError, AssertionError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, UnicodeEncodeError, AttributeError, ZeroDivisionError, StopIteration, RecursionError, NotImplementedError, queue.Empty; may allocate
+def $start() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, NameError, RuntimeError, AssertionError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, UnicodeEncodeError, AttributeError, ZeroDivisionError, StopIteration, RecursionError, NotImplementedError, queue.Empty; may allocate
+cpp-interface 2bac1f7944b2a4ab83a2b81a1cbf8117

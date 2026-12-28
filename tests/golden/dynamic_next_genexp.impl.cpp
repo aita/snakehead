@@ -1174,6 +1174,7 @@ void snk_h_top()
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     static constinit const py::dyn::Site site_items_1{"items"};
     dynamic_next_genexp::d = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_next_genexp::snk_h_set_d = false;
     dynamic_next_genexp::t = py::stored_global<T*>(
             py::init(py::make<T>(), list<Any>{py::box(Int(3)), py::box(str("a")), py::box(2.5)}));
             SNK_GC();

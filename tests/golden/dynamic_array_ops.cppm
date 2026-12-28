@@ -105,13 +105,13 @@ inline std::uint64_t hash_key(E* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(E* a, E* b) { return py::py_eq(a, b); }
 
 inline Any a{};
+inline bool snk_h_set_a{};
 inline str c{};
 inline bool snk_h_set_c{};
 inline Any v{};
 inline bool snk_h_set_v{};
 inline fn<Any()> g{};
 inline bool snk_h_set_g{};
-inline bool snk_h_set_a{};
 inline Any k{};
 inline bool snk_h_set_k{};
 inline Any kk{};

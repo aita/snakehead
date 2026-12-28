@@ -33,7 +33,7 @@ void J::init_(Any a, Any t)
 // L13: def f(self):
 Any S::f()
 {
-    SNK_DEF("f", 13, Any);
+    SNK_DEF_LEAF("f", 13, Any);
 
     // L13: def f(self): ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 13);
@@ -67,12 +67,22 @@ void snk_h_top()
     py::stack<J> j_obj_1;  SNK_KEEP(j_obj_1);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<J> j_obj_2;  SNK_KEEP(j_obj_2);
+    py::dyn::run(py::dyn::Op(49), "abstract",
+            {py::box(&S::descriptor),
+            py::box(
+            str(
+            "Can't instantiate abstract class S without an implementation for abstract method 'f'"))});
+            SNK_CHECK_GC(11);
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_EZd_ZuZumembers_Zu = false;
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_EZd_A = false;
     dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_ZuZumembers_Zu = false;
     dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_B = false;
     dynamic_import_dataclasses::x = py::stored_global<Any>(py::dyn::unbound());
     // L9: class E(enum.Enum): A = 1
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
@@ -146,12 +156,12 @@ void snk_h_init()
     }
 }
 
-// L3: import dataclasses
+// L11: class S(abc.ABC):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_import_dataclasses::snk_h_init();  SNK_CHECK(3);
+    dynamic_import_dataclasses::snk_h_init();  SNK_CHECK(11);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -250,7 +260,8 @@ static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr,
         snk_dyn_E_attrs_, 2, nullptr, snk_dyn_E_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>, false,
+        &py::dyn::class_itself<E>};
 static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 // the names of class I for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_I_attrs_[] = {
@@ -271,7 +282,8 @@ static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, nullptr,
         snk_dyn_I_attrs_, 2, nullptr, snk_dyn_I_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>, false,
+        &py::dyn::class_itself<I>};
 static const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_S_methods_[] = {

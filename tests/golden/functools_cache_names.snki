@@ -7,9 +7,9 @@ def $value_f(len: int, int_: str) -> int: may raise IndexError, KeyError; may al
 def f(len: int, int_: str) -> int: may raise IndexError, KeyError, RecursionError; may allocate; escapes len, int_
 def $info_f() -> CacheInfo: may allocate
 def $clear_f() -> None: noalloc
-def _decorated_h(x: str) -> int: may raise RecursionError; noalloc
-def $cached_h($how: int, x: str) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, x
-def $value_h(x: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x
+def _decorated_h(x: str) -> int: noalloc
+def $cached_h($how: int, x: str) -> int: may raise KeyError; may allocate; escapes $how, x
+def $value_h(x: str) -> int: may raise KeyError; may allocate; escapes x
 def h(x: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x
 def $info_h() -> CacheInfo: may allocate
 def $clear_h() -> None: noalloc

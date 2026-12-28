@@ -23,22 +23,22 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::Int, py::TypeError, py::str, py::tuple_of;
 
-// L37: def getattr_(obj, name, /, *default):
+// L39: def getattr_(obj, name, /, *default):
 SNK_SMALL Any getattr_(Any obj, Any name, tuple_of<Any> _dyn_default)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), obj, name, _dyn_default, (Any) default_, (Any) tmp_1, (Any) tmp_2);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
-    // L38: return getattr(obj, name, *default)
+    // L40: return getattr(obj, name, *default)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*001", {obj, name, default_});
-            SNK_KEEP(tmp_1); SNK_CHECK(38);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK(38);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr/*", {tmp_1, tmp_2});  SNK_CHECK(38);
+            SNK_KEEP(tmp_1); SNK_CHECK(40);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK(40);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr/*", {tmp_1, tmp_2});  SNK_CHECK(40);
     return tmp_3;
 }
 
-// L79: def next_(iterator, /, *default):
+// L81: def next_(iterator, /, *default):
 Any next_(Any iterator, tuple_of<Any> _dyn_default)
 {
     SNK_LIB_FRAME(Any);
@@ -46,30 +46,30 @@ Any next_(Any iterator, tuple_of<Any> _dyn_default)
             (Any) tmp_4, (Int) tmp_6, (str) value_1);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
-    // L80: if len(default) == 0:
+    // L82: if len(default) == 0:
     //          return next(iterator)
-    Int tmp_1 = py::dyn::len(default_);  SNK_KEEP(tmp_1); SNK_CHECK(80);
+    Int tmp_1 = py::dyn::len(default_);  SNK_KEEP(tmp_1); SNK_CHECK(82);
     if (tmp_1 == 0) {
-        // L81: return next(iterator)
-        Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {iterator});  SNK_CHECK(81);
+        // L83: return next(iterator)
+        Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {iterator});  SNK_CHECK(83);
         return tmp_2;
     }
-    // L82: if len(default) == 1:
+    // L84: if len(default) == 1:
     //          return next(iterator, default[0])
-    Int tmp_3 = py::dyn::len(default_);  SNK_KEEP(tmp_3); SNK_CHECK(82);
+    Int tmp_3 = py::dyn::len(default_);  SNK_KEEP(tmp_3); SNK_CHECK(84);
     if (tmp_3 == 1) {
-        // L83: return next(iterator, default[0])
-        Any tmp_4 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK(83);
+        // L85: return next(iterator, default[0])
+        Any tmp_4 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK(85);
         Any tmp_5 = py::dyn::run(py::dyn::Op(42), "", {iterator, tmp_4});
-                SNK_DROP(tmp_4); SNK_CHECK(83);
+                SNK_DROP(tmp_4); SNK_CHECK(85);
         return tmp_5;
     }
             SNK_DROP(_dyn_default, iterator);
-    // L84: raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
-    Int tmp_6 = py::dyn::len(default_);  SNK_KEEP(tmp_6); SNK_DROP(default_); SNK_CHECK(84);
+    // L86: raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
+    Int tmp_6 = py::dyn::len(default_);  SNK_KEEP(tmp_6); SNK_DROP(default_); SNK_CHECK(86);
     str value_1 = py::format("next expected at most 2 arguments, got ", tmp_6 + 1);
-            SNK_KEEP(value_1); SNK_CHECK(84);
-    SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 84);
+            SNK_KEEP(value_1); SNK_CHECK(86);
+    SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 86);
 }
 
 }  // namespace snk::_dyn_builtins

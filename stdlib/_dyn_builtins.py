@@ -5,6 +5,8 @@ any other (Dynamic.built_ins), shown as <built-in function max>. A call that nam
 the compiler's.
 """
 
+import sys
+
 
 def abs_(x, /):
     return abs(x)
@@ -96,9 +98,47 @@ def pow_(base, exp, mod=None):
     return pow(base, exp) if mod is None else pow(base, exp, mod)
 
 
-def print_(*args, sep=" ", end="\n"):
-    text = (" " if sep is None else sep).join([str(a) for a in args])
-    print(text + ("\n" if end is None else end), end="")
+def _print_texts(sep, end):
+    for name, text in (("sep", sep), ("end", end)):
+        if text is not None and not isinstance(text, str):
+            raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
+    return " " if sep is None else sep, "\n" if end is None else end
+
+
+# (each value is written before the next one's text is made, as CPython does)
+def print_(*args, sep=" ", end="\n", file=None, flush=False):
+    between, last = _print_texts(sep, end)
+    first = True
+    for a in args:
+        if file is None:
+            if not first:
+                print(between, end="")
+            print(str(a), end="")
+        else:
+            if not first:
+                file.write(between)
+            file.write(str(a))
+        first = False
+    if file is not None:
+        file.write(last)
+        if flush:
+            file.flush()
+    elif flush:
+        print(last, end="", flush=True)
+    else:
+        print(last, end="")
+
+
+# print(*args, file=sys.stderr)
+def print_err_(*args, sep=" ", end="\n", flush=False):
+    between, last = _print_texts(sep, end)
+    first = True
+    for a in args:
+        if not first:
+            print(between, end="", file=sys.stderr)
+        print(str(a), end="", file=sys.stderr)
+        first = False
+    print(last, end="", file=sys.stderr)
 
 
 def repr_(obj, /):

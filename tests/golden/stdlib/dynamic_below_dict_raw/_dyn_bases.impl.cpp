@@ -396,7 +396,7 @@ static const py::dyn::ClassTable snk_dyn_DictObject_{&DictObject::descriptor, nu
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<DictObject>(), a0_, a1_))); }, "DictObject.__init__", 0, nullptr,
-        0, &py::dyn::clone_object<DictObject>};
+        0, &py::dyn::clone_object<DictObject>, false, &py::dyn::class_itself<DictObject>};
 static const bool snk_dyn_DictObject_registered_ = py::dyn::register_class(&snk_dyn_DictObject_);
 
 }  // namespace snk::_dyn_bases

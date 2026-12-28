@@ -1,0 +1,172 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+43 16 class DictBase:
+128 108 class defaultdict(DictBase):
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+35 19 def __init__(self):
+40 20 self._snk_d = {}
+46 22 def _snk_held(self):
+51 23 return self._snk_d
+56 25 def __len__(self):
+61 26 return len(self._snk_d)
+70 28 def __iter__(self):
+75 29 return iter(self._snk_d)
+84 31 def __reversed__(self):
+89 32 return reversed(self._snk_d)
+98 34 def __contains__(self, key):
+103 35 return key in self._snk_d
+113 37 def __getitem__(self, key):
+118 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+142 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+147 41 raise KeyError(key)
+151 43 def __setitem__(self, key, value):
+156 44 self._snk_d[key] = value
+163 46 def __delitem__(self, key):
+168 47 del self._snk_d[key]
+176 49 def __eq__(self, other):
+181 50 if isinstance(other, DictBase):
+183 51 return self._snk_d == other._snk_held()
+193 52 if isinstance(other, dict):
+202 53 return self._snk_d == other
+209 54 return NotImplemented
+214 56 def keys(self):
+220 57 return self._snk_d.keys()
+229 59 def values(self):
+235 60 return self._snk_d.values()
+244 62 def items(self):
+250 63 return self._snk_d.items()
+259 65 def get(self, key, default=None):
+265 66 return self._snk_d.get(key, default)
+274 68 def setdefault(self, key, default=None):
+280 69 return self._snk_d.setdefault(key, default)
+289 71 def pop(self, key, *default):
+301 72 if default:
+304 73 return self._snk_d.pop(key, default[0])
+315 74 return self._snk_d.pop(key)
+323 76 def popitem(self):
+329 77 return self._snk_d.popitem()
+338 79 def clear(self):
+344 80 self._snk_d.clear()
+352 82 def update(self, /, *args, **kwds):
+360 83 self._snk_merge(self._snk_d, "update", args, kwds)
+366 85 def _snk_merge(self, d, what, args, kwds):
+370 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+377 87 if len(args) > 1:
+380 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+391 89 for other in args:
+394 90 _fill(d, other)
+400 91 for key in kwds:
+404 92 d[key] = kwds[key]
+411 118 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+418 119 if default_factory is not None and not callable(default_factory):
+426 120 raise TypeError("first argument must be callable or None")
+431 121 self._snk_d = {}
+434 122 self.default_factory = default_factory
+435 123 self._snk_in_repr = False
+436 124 if iterable is not None:
+438 125 _fill(self._snk_d, iterable)
+446 126 for key in kwds:
+450 127 self._snk_d[key] = kwds[key]
+459 129 def __getitem__(self, key):
+464 130 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+488 132 def __missing__(self, key):
+495 133 if self.default_factory is None:
+497 134 raise KeyError(key)
+500 136 return self._snk_d.setdefault(key, self.default_factory())
+513 138 def update(self, other=None, /, **kwds):
+519 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+526 141 def __repr__(self):
+536 142 if self._snk_in_repr:   # it holds itself
+539 143 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+544 144 self._snk_in_repr = True
+545 145 try:
+547 146 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 546 556
+557 148 self._snk_in_repr = False
+l 557 558
+559 145 try:
+564 150 def copy(self):
+569 152 return _new(type(self), self.default_factory, self)
+578 154 def __copy__(self):
+583 155 return self.copy()
+588 157 def __or__(self, other):
+593 158 if not isinstance(other, dict):
+605 159 return NotImplemented
+608 160 new = self.copy()
+610 161 _fill(new._snk_d, other)
+612 162 return new
+616 164 def __ror__(self, other):
+623 165 if not isinstance(other, dict):
+635 166 return NotImplemented
+638 167 new = _new(type(self), self.default_factory, other)
+642 168 new._snk_d.update(self._snk_d)
+648 169 return new
+652 171 def __ior__(self, other):
+657 172 _fill(self._snk_d, other)
+662 173 return self
+672 95 def _fill(d, other):
+680 97 if isinstance(other, DictBase):
+682 98 d.update(other._snk_held())
+687 100 d.update(other)
+692 103 def _new(cls, *args):
+699 105 return cls(*args)
+710 0 
+715 800 def update(self, other=(), /, **kwds):
+721 0 
+g 794
+g 797
+g 800
+g 803
+g 806
+g 809
+g 812
+g 815
+g 818
+g 821
+g 824
+g 827
+g 830
+g 833
+g 836
+g 840
+g 844
+g 848
+g 851
+g 854
+g 859
+g 887
+g 893
+g 896
+g 899
+g 904
+g 907
+g 910
+g 913
+g 916
+g 919
+file dynamic_default_factories.cppm dynamic_default_factories.py
+27 6 class T:
+46 19 class U(T):
+file dynamic_default_factories.impl.cpp dynamic_default_factories.py
+52 6 class T:
+57 9 c: object = field(default_factory=lambda: {"k": [1]})
+f 53 61 6 <lambda>
+64 6 class T:
+70 10 d: object = field(default_factory=lambda: defaultdict(int))
+f 65 77 6 <lambda>
+84 21 def make(cls, **k): return cls(**k)
+f 85 96 21 make
+99 4 from collections import defaultdict
+130 0 
+135 13 d = {"a": 1}
+139 14 x, y = T(**d), T(**d)
+155 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
+182 16 print(x, y, x.f, y.f)
+195 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
+237 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
+256 23 try: T(**{})
+l 257 267
+269 24 except TypeError as e: print(e)
+l 268 271
+f 100 272 1 <module>
+276 4 from collections import defaultdict

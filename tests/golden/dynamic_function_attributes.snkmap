@@ -74,30 +74,30 @@ f 380 400 78 by_import
 405 88 return counted.data
 413 81 return counted(2.5), hasattr(counted, "data")
 428 0 
-457 12 bench.data = None
-459 13 bench.runs = 0
-462 14 print(bench(3), bench(9))
-469 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
-477 26 try:
-478 27 fib(3)
-l 478 479
-481 29 print(e)
-l 480 483
-485 30 fib.cache = {}
-491 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-506 39 try:
-507 40 count()
-l 507 508
-510 42 print(e)
-l 509 512
-514 53 count.of = None
-517 54 print(outer(), count(), count.of, count.n)
-525 62 n = "its own"
-530 65 print(shadowed(Has()), [count() for _ in range(3)])
-548 66 for count.n in (10, 20):
-563 67 print(count())
-568 75 counted.data = 1
-570 86 data = "the class's"
-574 91 print(counted.data, by_import(), by_class(), counted.data)
-f 429 586 1 <module>
-590 0 
+460 12 bench.data = None
+462 13 bench.runs = 0
+465 14 print(bench(3), bench(9))
+472 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
+480 26 try:
+481 27 fib(3)
+l 481 482
+484 29 print(e)
+l 483 486
+488 30 fib.cache = {}
+494 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+509 39 try:
+510 40 count()
+l 510 511
+513 42 print(e)
+l 512 515
+517 53 count.of = None
+520 54 print(outer(), count(), count.of, count.n)
+528 62 n = "its own"
+533 65 print(shadowed(Has()), [count() for _ in range(3)])
+551 66 for count.n in (10, 20):
+566 67 print(count())
+571 75 counted.data = 1
+573 86 data = "the class's"
+577 91 print(counted.data, by_import(), by_class(), counted.data)
+f 429 589 1 <module>
+593 0 

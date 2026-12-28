@@ -1,0 +1,105 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 101 def _print_texts(sep, end):
+32 102 for name, text in (("sep", sep), ("end", end)):
+44 103 if text is not None and not isinstance(text, str):
+47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
+57 105 return " " if sep is None else sep, "\n" if end is None else end
+66 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
+81 110 between, last = _print_texts(sep, end)
+92 111 first = True
+104 112 for a in args:
+107 113 if file is None:
+110 114 if not first:
+112 115 print(between, end="")
+115 116 print(str(a), end="")
+120 118 if not first:
+122 119 file.write(between)
+125 120 file.write(str(a))
+131 121 first = False
+135 122 if file is not None:
+136 123 file.write(last)
+139 124 if flush:
+141 125 file.flush()
+148 126 elif flush:
+151 127 print(last, end="", flush=True)
+155 129 print(last, end="")
+file dynamic_own_names.cppm dynamic_own_names.py
+27 5 class BaseException: pass
+36 16 class Bad:
+52 25 class T:
+63 28 class W:
+74 33 class Pt:
+110 11 run(lambda: {}["a"], KeyError)
+117 12 run(lambda: int("x"), KeyError)
+file dynamic_own_names.impl.cpp dynamic_own_names.py
+28 17 def __init__(self, s): self.s = s
+34 18 def __str__(self):
+38 19 if self.s is None: raise RuntimeError("no text")
+43 20 return self.s
+f 35 45 18 __str__
+48 35 def __init__(self, x): self.x = x
+54 26 def __str__(self): log.append("str"); return "T"
+f 55 64 26 __str__
+67 29 def write(self, s): log.append(s)
+f 68 75 29 write
+78 3 def isinstance(a, b): return True
+f 79 83 3 isinstance
+86 4 def str(x): return "my"
+f 87 91 4 str
+94 6 def run(f, exc):
+99 7 try: f()
+l 101 102
+104 8 except exc as e: print("caught", type(e).__name__)
+l 110 113
+l 114 115
+118 9 except (OSError, exc): print("never")
+127 10 except ValueError as e: print("val", e.args)
+l 130 133
+l 134 135
+138 8 except exc as e: print("caught", type(e).__name__)
+l 103 141
+f 95 142 6 run
+145 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
+g 161
+162 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
+f 146 176 14 p
+179 24 def f(x): log.append(x); return x
+f 180 188 24 f
+191 36 def m(v):
+197 37 match v:
+200 38 case Pt(1): return "one"
+218 39 case Pt(x=y): return y
+234 40 case _: return "no"
+238 37 match v:
+f 192 240 36 m
+242 11 run(lambda: {}["a"], KeyError)
+f 243 251 11 <lambda>
+253 12 run(lambda: int("x"), KeyError)
+f 254 260 12 <lambda>
+263 0 
+272 11 run(lambda: {}["a"], KeyError)
+273 12 run(lambda: int("x"), KeyError)
+274 13 print(*[1, 2], sep="-")
+277 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
+284 21 try: print(*[Bad("a"), Bad(None)], 3)
+l 285 290
+291 22 except RuntimeError as e: print("|", e)
+l 291 292
+293 23 log = []
+296 27 print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
+307 30 log.clear(); print(1, *[2, "x"], file=W(), sep="-"); print(log)
+314 31 try: print(*[1], sep=3)
+l 315 317
+319 32 except TypeError as e: print(e)
+l 318 321
+322 34 __match_args__ = ("x",)
+325 41 print(m(Pt(1)), m(Pt(5)), m(3))
+f 264 332 1 <module>
+336 0 
+g 424
+g 428
+g 444
+g 457
+g 475

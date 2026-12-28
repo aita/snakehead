@@ -524,9 +524,11 @@ void snk_h_top()
     dynoverride::a = py::stored_global<Any>(py::dyn::unbound());
     dynoverride::b = py::stored_global<Any>(py::dyn::unbound());
     dynoverride::o = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::snk_h_set_o = false;
     dynoverride::f = py::stored_global<Any>(py::dyn::unbound());
     dynoverride::u = py::stored_global<Any>(py::dyn::unbound());
     dynoverride::x = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::snk_h_set_x = false;
 
     ::snk::bases::run(py::make<A>());  SNK_CHECK_GC(47);
     dynoverride::a = py::stored_global<Any>(py::box(py::make<A>()));  SNK_GC();

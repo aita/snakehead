@@ -1440,6 +1440,8 @@ void not_subscriptable(const Any& a)
 void no_item_assignment(const Any& a) { return type_error(quoted(a) + " object does not support item assignment"); }
 void no_slice(const Any& a, SliceUse use, bool keys)
 {
+    if (keys && quoted(a) == "'collections.deque'")
+        return type_error("sequence index must be integer, not 'slice'");
     if (keys)
         return refusal("a slice of a " + quoted(a) + " object is not supported in dynamic code yet");
     if (use == SliceUse::Get)
@@ -2103,7 +2105,14 @@ struct Shown {
     Shown(const char* n) : name(n) {}
     Shown(const std::string& n) : name(n) {}
     Shown(std::string_view c, std::string_view n) : cls(c), name(n) {}
-    std::string text() const { return cls.empty() ? std::string(name) : std::string(cls) + "." + std::string(name); }
+    std::string text() const
+    {
+        if (cls.empty())
+            return std::string(name);
+        // (a decorated method's, which its class has under a name of its own: Dynamic.decorated_methods)
+        const std::size_t own = name.starts_with("_snk_plain_") ? name.rfind("_snk_as_") + 8 : 0;
+        return std::string(cls) + "." + std::string(name.substr(own));
+    }
 };
 
 // a function value's name: a built-in's (stdlib/_dyn_builtins.py) is marked, for its repr
@@ -2584,6 +2593,13 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
     return true;
 }
 
+bool is_dict(const Any& a);
+// Whether the built-in sequence `of` is indexed by an object, which may be a slice (stdlib/_dyn_slice.py)
+inline bool takes_slice(const Any& of, const Any& key)
+{
+    return has_table(key) && !is_dict(of) && (!has_table(of) || namedtuple_table(of) != nullptr);
+}
+
 // v.__name__(rest...) of v's class, if it has that dunder method
 bool dunder(const Any& v, const Site& s, const Any* rest, std::size_t n, Any& out)
 {
@@ -2701,6 +2717,15 @@ Any native_bound_of(const Any& self, std::string_view name)
     return native_bound_to(self, of_str(str(name)));
 }
 
+// v.name by the __getattr__ of v's class, asked for what an object does not have
+bool asked_getattr(const Any& v, std::string_view name, Any& out)
+{
+    if (!has_table(v) || !has_method(v, "__getattr__"_site))
+        return false;
+    const Any asked = of_str(str(name));
+    return dunder(v, "__getattr__"_site, &asked, 1, out);
+}
+
 // getattr(v, name) where v has it: a field, an attribute set after __init__, a method (bound to
 // v) or a class attribute
 bool object_getattr(const Any& v, std::string_view name, Any& out)
@@ -2742,6 +2767,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
+    if (is_func(v) && !func_obj(v)->wrapped.is_none() && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
+        out = func_obj(v)->wrapped;
+        return name == "__wrapped__" || object_getattr(Any(out), name, out);
+    }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
         const std::string_view shown = shown_name(func_obj(v)->info);
         std::string_view n = shown;
@@ -2750,6 +2779,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = of_str(str(n));
         return true;
     }
+    if (is_bound(v) && name == "__name__" && bound_obj(v)->method == nullptr)
+        return object_getattr(bound_obj(v)->func, name, out);
     if (is_bound(v) && name == "__name__") {
         const std::string_view n = bound_name(bound_obj(v));
         out = of_str(str(n.substr(n.rfind('.') + 1)));   // (npos + 1: all of it)
@@ -2798,6 +2829,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         const Any r = c.attr->get(v.object());
         if (!raised())
             out = r;
+        else if (raised_is<AttributeError>() && has_method(v, "__getattr__"_site)) {
+            take_raised();
+            return asked_getattr(v, name, out);
+        }
         return true;
     }
     if (namedtuple_table(v) != nullptr && is_namedtuple_method(name)) {
@@ -2808,7 +2843,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
-    return exception && exception_attr(v.object(), name, out);
+    return (exception && exception_attr(v.object(), name, out)) || asked_getattr(v, name, out);
 }
 
 // the dict of an object's attributes made after __init__, where it has none yet: one thread's
@@ -4886,7 +4921,10 @@ void repr_into(std::string& out, const Any& a)
         }
         const std::string address = detail::address_text(a.object());
         out += "<function ";
-        out += func_obj(a)->info->name;
+        if (Any own; !func_obj(a)->wrapped.is_none() && object_getattr(a, "__qualname__", own) && is_str(own))
+            out += str_of(own).view();
+        else
+            out += func_obj(a)->info->name;
         out += " at ";
         out += address;
         out += '>';
@@ -6058,6 +6096,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
     if (f.kind() == Kind::Type) {   // a class: an object of it made with the arguments
         if (is_protocol(f.type_value()))
             return type_error("Protocols cannot be instantiated"), Any();
+        if (const std::string* const text = abstract_text(f.type_value())) [[unlikely]]
+            return type_error(*text), Any();
         const ClassTable* t = table_of(f.type_value());
         if (t == nullptr)
             if (const std::string_view of = type_short_name(f.type_value()); builtin_type(of) == f.type_value()) {
@@ -6236,6 +6276,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
                 return out;
         if (name == "add_note" && n == 1 && is_exception_value(self))
             return add_note_of(self, args[0]), Any();
+        if (Any f; asked_getattr(self, name, f))
+            return raised() ? Any() : call_spec(f, s, args, held);
         return attribute_error(self, name), Any();
     }
     if (s.nkw == 0) {   // the commonest calls, the number of their arguments right, before the checks of the others
@@ -7226,6 +7268,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return is("int") ? Any::of_int(0) : is("float") ? Any::of_float(0.0) : is("str") ? of_str(str("")) : Any::of_bool(false);
         return eval(is("int") ? Op::Int : is("float") ? Op::Float : is("str") ? Op::Str : Op::Truth, "", {x[0]});
     }
+    if (is("wraps")) {   // functools.wraps(x[1])(x[0])
+        if (is_func(x[0]))
+            store(func_obj(x[0])->wrapped, stored<Any>(func_obj(x[0]), x[1]));
+        return x[0];
+    }
     if (is("typeobj"))   // a built-in type by its name
         return Any::of_type(builtin_type(str_of(x[0]).view()));
     if (is("type")) {
@@ -7255,6 +7302,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("isinstance() arg 2 must be a type, a tuple of types, or a union"), Any();
         return Any::of_bool(instance_of(x[0], x[1].type_value()));
     }
+    if (is("abstract"))   // (a class, the text of the TypeError)
+        return note_abstract(x[0].type_value(), str_of(x[1]).view()), Any();
     if (is("protocol"))   // (P, its methods, its other members, whether it is @runtime_checkable)
         return note_protocol(x[0].type_value(), str_of(x[1]).view(), str_of(x[2]).view(), x[3].bool_value(), [](const Any& a, std::string_view name) {
             const Any with[3] = {a, of_str(str(name)), unbound()};
@@ -7404,6 +7453,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         const Any code = indexed(x[0]);
         return raised() ? Any() : chr_any(code);
+    }
+    if (is("getslice") || is("setslice") || is("delslice")) {   // x[0][x[1]:x[2]:x[3]] (= x[4]), where a class of the program takes a slice, which the last one makes
+        const Site& name = is("getslice") ? "__getitem__"_site : is("setslice") ? "__setitem__"_site : "__delitem__"_site;
+        if (!has_table(x[0]) || !has_method(x[0], name))
+            return eval(is("getslice") ? Op::GetSlice : is("setslice") ? Op::SetSlice : Op::DelSlice, "", {x[0], x[1], x[2], x[3], is("setslice") ? x[4] : Any()});
+        Any given[2] = {call_value(x[n - 1], "", x + 1, 3), is("setslice") ? x[4] : Any()}, out;
+        if (!raised())
+            dunder(x[0], name, given, is("setslice") ? 2 : 1, out);
+        return raised() || !is("getslice") ? Any() : out;
     }
     if (is("seq_index")) {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
         const Any a = indexed(x[0]);
@@ -8081,6 +8139,26 @@ void note_protocol(const Descriptor* d, std::string_view methods, std::string_vi
 {
     auto* const p = new NotedProtocol{d, words_of(methods), words_of(others), checkable, has, noted_protocols.load(std::memory_order_acquire)};
     while (!noted_protocols.compare_exchange_weak(p->next, p, std::memory_order_acq_rel)) {}
+}
+namespace {
+struct NotedAbstract {
+    const Descriptor* d;
+    std::string text;
+    const NotedAbstract* next;
+};
+constinit std::atomic<const NotedAbstract*> noted_abstract{nullptr};
+}  // namespace
+void note_abstract(const Descriptor* d, std::string_view text)
+{
+    auto* const p = new NotedAbstract{d, std::string(text), noted_abstract.load(std::memory_order_acquire)};
+    while (!noted_abstract.compare_exchange_weak(p->next, p, std::memory_order_acq_rel)) {}
+}
+const std::string* abstract_text(const Descriptor* d)
+{
+    for (const NotedAbstract* p = noted_abstract.load(std::memory_order_acquire); p != nullptr; p = p->next)
+        if (p->d == d)
+            return &p->text;
+    return nullptr;
 }
 bool is_protocol(const Descriptor* d) { return noted_protocols.load(std::memory_order_acquire) != nullptr && noted_protocol(d) != nullptr; }
 
@@ -8968,6 +9046,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return eval(Op::GetItem, "", {members, x[1]});
         if (is_array(x[0]))
             return array_getitem(x[0], x[1], array_host);
+        if (takes_slice(x[0], x[1]) && dunder(x[1], "_snk_get"_site, x, 1, r))
+            return r;
         if (x[0].kind() == Kind::Str || is_bytes_like(x[0])) {
             const Any at = indexed(x[1]);
             if (raised() || getitem(x[0], is_intlike(at) ? at : x[1], r))   // (an error names what was given)
@@ -9023,6 +9103,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         return not_subscriptable(x[0]), Any();
     case Op::SetItem:
+        if (takes_slice(x[0], x[1]))
+            if (const Any given[2] = {x[0], x[2]}; dunder(x[1], "_snk_set"_site, given, 2, r))
+                return Any();
         if (is_list(x[0])) {
             const std::int64_t size = seq_size(x[0]);
             const Any key = indexed(x[1]);
@@ -9137,6 +9220,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return Any();
     }
     case Op::DelItem:
+        if (takes_slice(x[0], x[1]) && dunder(x[1], "_snk_del"_site, x, 1, r))
+            return Any();
         if (is_list(x[0])) {
             const Any key = indexed(x[1]);
             if (raised())
@@ -9554,13 +9639,15 @@ namespace {
     case Answer::Slot: case Answer::Fixed: case Answer::ByCall:
         if (a->reads == o.type())
             return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
+        if (a->field->set == &property_set && has_method(o, "__getattr__"_site))
+            break;   // (its AttributeError asks that)
         return settled(a->field->get(o.object_unchecked()));
     default: break;
     }
     if (a->type == o.type()) {
         if (Any x; extra_at(a, s, o, x))
             return x;
-        if (a->what == Answer::OfClass)
+        if (a->what == Answer::OfClass && a->field->set != &property_set)
             return of_class(o, a->field->get(o.object_unchecked()));
     }
     return run(Op::GetAttr, std::string_view(s.name, s.size), {o});

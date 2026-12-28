@@ -314,8 +314,6 @@ SNK_SMALL void give(list<Int> xs)
 // L97: def give_deeper(xs: list[int], really: bool) -> None:
 SNK_SMALL void give_deeper(list<Int> xs, bool really)
 {
-    SNK_DEF("give_deeper", 97, void);
-
     if (really) {
         threads_asked::give(xs);
     }
@@ -422,7 +420,7 @@ Int shares_by_call(list<Int> own, ::snk::threading::Event* go)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(119);
-            threads_asked::give_deeper(own, i_big_1 == 0);  SNK_CHECK(120);
+            threads_asked::give_deeper(own, i_big_1 == 0);
             if (i_big_1 == 0) {
                 go->set();  SNK_CHECK(122);
             }
@@ -443,7 +441,7 @@ Int shares_by_call(list<Int> own, ::snk::threading::Event* go)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(119);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                threads_asked::give_deeper(own, i == 0);  SNK_CHECK(120);
+                threads_asked::give_deeper(own, i == 0);
                 if (i == 0) {
                     go->set();  SNK_CHECK(122);
                 }

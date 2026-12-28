@@ -24,6 +24,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     tomllib::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    tomllib::snk_h_set_ZuZuall_Zu = false;
 
     tomllib::_parser::snk_h_init();  SNK_CHECK(8);
 }

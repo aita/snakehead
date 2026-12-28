@@ -1921,6 +1921,7 @@ namespace snk::pprint {
 void snk_h_top()
 {
     pprint::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    pprint::snk_h_set_ZuZuall_Zu = false;
 }
 
 // The module's initialisation (../../stdlib/pprint.py's top): it runs once, at the first import of
