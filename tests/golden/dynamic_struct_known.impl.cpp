@@ -665,11 +665,17 @@ void snk_h_top()
     dynamic_struct_known::snk_u_Zudyncls_RZd_F = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_known::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_known::snk_u_Zudyncls_ReaderZd_HEAD = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_Zudyncls_ReaderZd_HEAD = false;
     dynamic_struct_known::long_ = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_long = false;
     dynamic_struct_known::r = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_r = false;
     dynamic_struct_known::snk_u_Zudyncls_HZd_FMT = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_Zudyncls_HZd_FMT = false;
     dynamic_struct_known::m = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_m = false;
     dynamic_struct_known::n = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_n = false;
 
     dynamic_struct_known::E1 = py::stored_global<str>("<");
     dynamic_struct_known::SIZE = 3;
@@ -998,7 +1004,7 @@ static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, nullptr, 0, snk_dyn_
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<H>())); }, "H", 0, nullptr, 0,
-        &py::dyn::clone_object<H>};
+        &py::dyn::clone_object<H>, false, &py::dyn::class_itself<H>};
 static const bool snk_dyn_H_registered_ = py::dyn::register_class(&snk_dyn_H_);
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_K_params0_[] = {{"d", 0, false}};
@@ -1011,7 +1017,7 @@ static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, nullptr, 0, snk_dyn_
         nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<K>())); }, "K", 0, nullptr, 0,
-        &py::dyn::clone_object<K>};
+        &py::dyn::clone_object<K>, false, &py::dyn::class_itself<K>};
 static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_struct_known

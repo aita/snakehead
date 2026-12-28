@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_print_keywords (dynamic_print_keywords.py)
+imports io _dyn_builtins
+def log(_dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes _dyn_a, _dyn_k
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
+cpp-interface 7af44533d3fbfb9d2c295e8c230d6753

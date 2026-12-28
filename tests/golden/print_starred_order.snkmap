@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file print_starred_order.cppm print_starred_order.py
+26 13 class C:
+file print_starred_order.impl.cpp print_starred_order.py
+24 14 def __init__(self, n: int) -> None: self.n = n
+30 15 def __str__(self) -> str: return f"C{self.n}"
+f 31 38 15 __str__
+41 2 def bump(b: list[int]) -> list[int]:
+46 3 b[0] += 1
+49 4 return b
+f 42 50 2 bump
+53 5 def end(x: list[int]) -> str:
+55 6 x.append(9)
+56 7 return "!\n"
+60 16 def inc(c: C) -> list[str]:
+64 17 c.n += 1
+65 18 return ["z"]
+f 61 66 16 inc
+69 8 b = [0]
+75 9 print(b, *bump(b))
+124 10 xs = [1, 2]
+126 11 print(*xs, end=end(xs))
+147 12 print("a", *xs, *bump(xs), sep=", ", end=end(xs))
+186 19 c = C(1)
+188 20 print(c, *inc(c), c)
+217 21 print(*range(3), sep="")
+227 22 t = ("a", "b")
+229 23 print(*t, end=end(xs), sep="-")
+253 24 print(*{"k": 1}, *(1, 2), 1.5, None)
+290 25 print(*"abc", sep=end(xs))
+f 70 309 1 <module>
+313 8 b = [0]

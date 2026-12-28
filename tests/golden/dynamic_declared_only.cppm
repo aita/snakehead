@@ -25,10 +25,10 @@ using py::Any, py::Int;
 export namespace snk::dynamic_declared_only {
 
 inline Any f{};
+inline bool snk_h_set_f{};
 inline Any y{};
 inline Any _dyn_f_25_0{};
 inline bool snk_h_set_Zudyn_f_25_0{};
-inline bool snk_h_set_f{};
 
 // L7: def declared():
 SNK_SMALL Any declared();

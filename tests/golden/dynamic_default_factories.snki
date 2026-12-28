@@ -1,0 +1,20 @@
+snakehead-interface 1
+module dynamic_default_factories (dynamic_default_factories.py)
+imports _dyn_collections
+def _snk_factory_T_c() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def _snk_factory_T_d() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class T: heap dataclass
+  field a: int
+  field b: Any
+  field c: Any
+  field d: Any
+  field e: str
+  field f: Any
+  dataclass eq repr; init(a: int, b: Any = factory List(elts=[]), c: Any = factory Call(func=Name(id="_snk_factory_T_c"), args=[], keywords=[]), d: Any = factory Call(func=Name(id="_snk_factory_T_d"), args=[], keywords=[]), e: str = "e", f: Any = factory Dict(keys=[], values=[]))
+class U(T): heap dataclass
+  field g: Any
+  dataclass eq repr; init(a: int, b: Any = factory List(elts=[]), c: Any = factory Call(func=Name(id="_snk_factory_T_c"), args=[], keywords=[]), d: Any = factory Call(func=Name(id="_snk_factory_T_d"), args=[], keywords=[]), e: str = "e", f: Any = factory Dict(keys=[], values=[]), *g: Any = factory Set(elts=[]))
+def make(cls: Any, _dyn_k: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes cls, _dyn_k
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 5f7a346946c6e8972179b53bcca14744

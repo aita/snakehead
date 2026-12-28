@@ -51,6 +51,7 @@ struct Writer : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 
 // L59: def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
 //         quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None,

@@ -108,10 +108,15 @@ void snk_h_top()
     dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
     dynamic_slots::snk_u_Zudyncls_SZd_k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_h_set_Zudyncls_UZd_ZuZuslots_Zu = false;
     dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_h_set_Zudyncls_EZd_ZuZuslots_Zu = false;
     dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_h_set_Zudyncls_OZd_ZuZuslots_Zu = false;
     dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_h_set_Zudyncls_DZd_ZuZuslots_Zu = false;
     dynamic_slots::snk_u_Zudyncls_WZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_h_set_Zudyncls_WZd_ZuZuslots_Zu = false;
     dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("a")), py::box(str("__p"))}));  SNK_GC();

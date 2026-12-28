@@ -122,12 +122,12 @@ struct Asked : Object {
 };
 
 inline Any snk_u_Zudyncls_IEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_IEZd_A{};
-inline Any snk_u_Zudyncls_SEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SEZd_A{};
 inline bool snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_IEZd_A{};
 inline bool snk_h_set_Zudyncls_IEZd_A{};
+inline Any snk_u_Zudyncls_SEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_SEZd_A{};
 inline bool snk_h_set_Zudyncls_SEZd_A{};
 inline list<Other*> others = list<Other*>::of_object(nullptr);
 inline Box* none{};

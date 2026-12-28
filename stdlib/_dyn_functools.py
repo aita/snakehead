@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
+"""functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
+update_wrapper, wraps and singledispatch
 (compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz
 Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has no
-Placeholder.
+Placeholder; update_wrapper keeps the wrapped function, and the names are read from it; singledispatch is
+a class, and takes the implementation of the class nearest to the argument's by issubclass().
 """
 
 _missing = object()
@@ -153,6 +155,51 @@ class partial:
         return f"functools.partial({', '.join(args)})"
 
 
+class singledispatch:
+    """Transforms a function into a generic function, which can have different behaviours depending upon the
+    type of its first argument."""
+
+    def __init__(self, func):
+        self.__wrapped__ = func
+        self.__name__ = func.__name__
+        self.registry = {object: func}
+        self._snk_found = {}
+
+    def dispatch(self, cls):
+        """The implementation for a class: that registered for it, or for the nearest class above it."""
+        if cls in self._snk_found:
+            return self._snk_found[cls]
+        best = object
+        for t in self.registry:
+            if t is not object and issubclass(cls, t):
+                if issubclass(t, best):
+                    best = t
+                elif not issubclass(best, t):
+                    raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
+        self._snk_found[cls] = self.registry[best]
+        return self.registry[best]
+
+    def register(self, cls, func=None):
+        """Registers an implementation for the class: register(cls, func), or the decorator @register(cls)."""
+        if not isinstance(cls, type):
+            if func is None:
+                raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
+            raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
+        if func is None:
+            return lambda f: self.register(cls, f)
+        self.registry[cls] = func
+        self._snk_found.clear()
+        return func
+
+    def __call__(self, *args, **kw):
+        if not args:
+            raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+        return self.dispatch(type(args[0]))(*args, **kw)
+
+    def __repr__(self):
+        return repr(self.__wrapped__)
+
+
 class _Key:
     def __init__(self, compare, obj):
         self._snk_compare = compare
@@ -177,3 +224,22 @@ class _Key:
 def cmp_to_key(mycmp):
     """Convert a cmp= function into a key= function"""
     return lambda obj: _Key(mycmp, obj)
+
+
+def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+    """Update a wrapper function to look like the wrapped function
+
+    wrapper is the function to be updated
+    wrapped is the original function"""
+    if type(wrapper).__name__ == "function":
+        return _function_wraps(wrapper, wrapped)
+    for attr in ("__name__", "__qualname__"):
+        if hasattr(wrapped, attr):
+            setattr(wrapper, attr, getattr(wrapped, attr))
+    wrapper.__wrapped__ = wrapped
+    return wrapper
+
+
+def wraps(wrapped, assigned=None, updated=None):
+    """Decorator factory to apply update_wrapper() to a wrapper function"""
+    return lambda wrapper: update_wrapper(wrapper, wrapped)

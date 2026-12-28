@@ -23,14 +23,14 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::str;
 
-// L104: def repr_(obj, /):
+// L144: def repr_(obj, /):
 SNK_SMALL Any snk_u_repr_(Any obj)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
 
-    // L105: return repr(obj)
+    // L145: return repr(obj)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {obj}));
-            SNK_DROP(obj); SNK_CHECK(105);
+            SNK_DROP(obj); SNK_CHECK(145);
     return py::box(tmp_1);
 }
 

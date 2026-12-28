@@ -10,4 +10,4 @@ class Own: heap
   def __rmul__(o: Any) -> Own: may raise RecursionError; may allocate; escapes o
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 96ce8911be3b3c3daabd87100815a735
+cpp-interface 728f0d3c30b9a9530fe926b943f442b8

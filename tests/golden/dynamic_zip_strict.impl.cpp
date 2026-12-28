@@ -222,6 +222,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_zip_strict::sizes = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_zip_strict::snk_h_set_sizes = false;
             SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) _dyn_sizes_43_0_item_1,
                     (Any) _dyn_sizes_43_0_1, (Any) sizes_1, (Any) held44, (list<Any>) comp, (Any) n,
                     (Any) sizes_2, (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,

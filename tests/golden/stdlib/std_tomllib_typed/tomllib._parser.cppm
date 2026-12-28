@@ -143,13 +143,13 @@ inline Any BARE_KEY_CHARS{};
 inline Any KEY_INITIAL_CHARS{};
 inline Any HEXDIGIT_CHARS{};
 inline Any snk_u_Zudyncls_FlagsZd_FROZZEN{};
+inline bool snk_h_set_Zudyncls_FlagsZd_FROZZEN{};
 inline Any snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST{};
+inline bool snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 inline Int MAX_KEY_PARTS{};
 inline py::dict<str, str> BASIC_STR_ESCAPE_REPLACEMENTS = py::dict<str, str>::of_object(nullptr);
 inline Any snk_h_default_loadZd_parse_float{};
 inline Any snk_h_default_loadsZd_parse_float{};
-inline bool snk_h_set_Zudyncls_FlagsZd_FROZZEN{};
-inline bool snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 
 }  // namespace snk::tomllib::_parser
 

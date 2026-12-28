@@ -65,6 +65,48 @@ exception Load_again
    one program. *)
 let declared : Hir.field list ref = ref []
 
+(* The classes, by module and name, whose objects the program prints and that no class gives a text: object's __repr__,
+   <__main__.C object at 0x...>, written into them when the program is loaded again. Lifetime: one program. *)
+let printed_plain : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+let print_plain (cs : Hir.cls list) =
+  let fresh = List.filter (fun (c : Hir.cls) -> not (Hashtbl.mem printed_plain (c.cmod, c.cname))) cs in
+  if fresh <> [] then (List.iter (fun (c : Hir.cls) -> Hashtbl.replace printed_plain (c.cmod, c.cname) ()) fresh; raise Load_again)
+(* (at the REPL's prompt every one without: a class whose objects the session has cannot get a method later) *)
+let all_plain = ref false
+let plain_texts ~md (m : A.module_) : A.module_ =
+  let own (s : A.stmt) = match s.s with A.FunctionDef f -> f.fname = "__repr__" | _ -> false in
+  let plain (c : A.classdef) =
+    Hashtbl.mem printed_plain (md, c.cname) || (!all_plain && c.bases = [] && c.cdecorators = [] && not (List.exists own c.cbody)) in
+  if Hashtbl.length printed_plain = 0 && not !all_plain then m
+  else { A.body = List.map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c when plain c ->
+        let text = "\"<\" + type(self).__module__ + \".\" + type(self).__qualname__ + \" object at \" + hex(id(self)) + \">\"" in
+        let value = Syntax.Parse.expr_of_string text 0 (String.length text) s.sloc.line (- s.sloc.col) in
+        let arg = { A.name = "self"; annotation = None; aloc = s.sloc } in
+        let fargs = { A.posonlyargs = []; args = [ arg ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+        let def = { A.sloc = s.sloc; s = A.FunctionDef { A.fname = "__repr__"; fargs; body = [ { A.sloc = s.sloc; s = A.Return (Some value) } ]; decorators = [];
+                                                         returns = Some (A.mk (A.Name "str") s.sloc); type_params = []; is_async = false } } in
+        { s with s = A.ClassDef { c with cbody = c.cbody @ [ def ] } }
+      | _ -> s) m.body }
+
+(* Whether o[a:b] of dynamic code may give a class of the program a slice object: each such module that writes a slice
+   imports the class (stdlib/_dyn_slice.py) when the program is loaded again. Lifetime: one program. *)
+let slices = ref false
+let slices_at_load = ref false   (* its value as this load began *)
+let slice_name = "_snk_slice"
+let need_slices () = slices := true; if not !slices_at_load then raise Load_again
+let slice_objects (m : A.module_) : A.module_ =
+  let module I = Syntax.Implicit_import in
+  let named = I.(reads "slice" m.body || annotates "slice" m.body) && not (I.binds "slice" m.body) in
+  let written = !slices_at_load && (let found = ref false in
+                            List.iter (fun s -> ignore (Syntax.Ctxmgr.map_stmt (fun (e : A.expr) -> (match e.desc with A.Slice _ -> found := true | _ -> ()); e) s)) m.body;
+                            !found) in
+  let import n body = I.add ~m:"_dyn_slice" ~as_:n "slice" body in
+  (* (a module whose names nothing reads is not loaded) *)
+  let read (body : A.stmt list) = match body with s :: _ -> body @ [ { s with s = A.Expr (A.mk (A.Name slice_name) s.sloc) } ] | [] -> body in
+  let body = if written then import slice_name (read m.body) else m.body in
+  { A.body = if named then import "slice" body else body }
+
 (* the same of the standard library's own text, and what that makes so: classes are told by their bare names here, and a class
    of the program may have the name of one of its *)
 let own_targets : (string * string, unit) Hashtbl.t = Hashtbl.create 8
@@ -75,9 +117,11 @@ let own : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 (* [first]: not where the program is taken again with more Anys: what the standard library's own text makes so stays then, or
    each such round would load the program as often again to find it *)
 let reset ~again ~first =
+  if not again && first then slices := false;
+  slices_at_load := !slices;
   declared := [];
   if not again then begin
-    if first then Hashtbl.reset own;
+    if first then (Hashtbl.reset own; Hashtbl.reset printed_plain);
     let keep k v = if Hashtbl.mem own k then Some v else None in
     Hashtbl.filter_map_inplace keep assigned; Hashtbl.filter_map_inplace keep Hir.instance_attributes
   end;

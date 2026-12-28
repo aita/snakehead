@@ -321,7 +321,9 @@ void snk_h_top()
     dynamic_globals_read::CASES = py::stored_global<Any>(py::dyn::unbound());
     dynamic_globals_read::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::dyn::unbound());
     dynamic_globals_read::later = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_globals_read::snk_h_set_later = false;
     dynamic_globals_read::name = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_globals_read::snk_h_set_name = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held34, (Any) tmp_3, (Any) held34_2,
                     (Any) ask_1, (Any) held35, (Any) ask_2, (Any) held35_2, (Any) held35_3,
                     (Any) held35_4, (Any) held37, (Any) held37_2, (Any) held37_3, (Any) held37_4,

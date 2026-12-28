@@ -490,7 +490,8 @@ static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_, a1_))); },
-        "Q.__new__", 51, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
+        "Q.__new__", 51, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>, false,
+        &py::dyn::class_itself<Q>};
 static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 // the names of class F for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_F_fields_[] = {

@@ -189,7 +189,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_and_or_mixed::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_and_or_mixed::snk_h_set_a = false;
     dynamic_and_or_mixed::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_and_or_mixed::snk_h_set_c = false;
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_a_30_0_item_1, (Any) _dyn_a_30_0_1,
                     (py::shadow::ErasedWide) held_2, (Optional<double>) b_item_1,
                     (py::shadow::ErasedWide) held_3, (Any) _dyn_c_32_8_item_1, (Any) _dyn_c_32_8_1,

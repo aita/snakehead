@@ -535,7 +535,8 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2
         snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
-        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false,
+        &py::dyn::class_itself<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_program_graph

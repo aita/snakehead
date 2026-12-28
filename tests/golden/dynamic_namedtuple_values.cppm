@@ -74,7 +74,7 @@ Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
 // L59: lambda:
 struct lambda_closure_0 {
-    Any mk;
+    py::Cell<Any>* mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -82,7 +82,7 @@ struct lambda_closure_0 {
 
 // L60: lambda:
 struct lambda_closure_1 {
-    Any mk;
+    py::Cell<Any>* mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -90,7 +90,7 @@ struct lambda_closure_1 {
 
 // L61: lambda:
 struct lambda_closure_2 {
-    Any mk;
+    py::Cell<Any>* mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -98,7 +98,7 @@ struct lambda_closure_2 {
 
 // L62: lambda:
 struct lambda_closure_3 {
-    Any mk;
+    py::Cell<Any>* mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -115,7 +115,7 @@ struct lambda_closure_4 {
 // L64: lambda:
 struct lambda_closure_5 {
     Any mq;
-    Any mk;
+    py::Cell<Any>* mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -131,7 +131,7 @@ struct lambda_closure_6 {
 
 // L71: lambda:
 struct lambda_closure_7 {
-    Any mk;
+    py::Cell<Any>* mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -153,7 +153,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: from dataclasses import dataclass
+// L4: from dataclasses import dataclass
 void snk_h_start();
 
 }  // namespace snk::dynamic_namedtuple_values

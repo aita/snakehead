@@ -2042,6 +2042,7 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
     // (CPython names the missing positional ones first; the keyword-only ones only when none is)
     Names missing;
     bool kwonly_missing = true;
+    list<Word> kept;   // (what a default_factory made, while the next one runs)
     for (std::uint32_t i = 0; i < np; i++) {
         if (set[i])
             continue;
@@ -2068,7 +2069,7 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
                 const Word made = call_function(make, nullptr, 0);
                 if (raised())
                     return out;
-                out[i] = box_dynamic(made, make->image, make->rtype - 1);
+                kept.append(out[i] = box_dynamic(made, make->image, make->rtype - 1));
                 break;
             }
             return throw_refused<TypeError>(std::string(shown) + "(): the default of '" + std::string(p->name)
@@ -3077,8 +3078,17 @@ constexpr snakehead::dyn::BytesHost bytes_host{
         return raised() ? snakehead::Any() : snakehead::Any::of_float(r.f);
     }};
 
+// Whether the built-in sequence v is indexed by an object, which may be a slice (stdlib/_dyn_slice.py)
+inline bool takes_slice(Word v, Word key)
+{
+    return script_class(key) != nullptr && !is_dict_w(v) && (script_class(v) == nullptr || is_namedtuple_w(v));
+}
+
 Word dyn_getitem(Word v, Word key)
 {
+    if (takes_slice(v, key)) [[unlikely]]
+        if (Word out; dunder(key, "_snk_get", &v, 1, &out))
+            return out;
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))
     if (is_typebox(v)) {
         std::vector<snakehead::Any> args;
@@ -3162,6 +3172,9 @@ Word dyn_getitem(Word v, Word key)
 
 void dyn_setitem(Word v, Word key, Word x)
 {
+    if (takes_slice(v, key)) [[unlikely]]
+        if (Word given[2] = {v, x}, out; dunder(key, "_snk_set", given, 2, &out))
+            return;
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetItem, {}, {v, key, x}))
     SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_any_list(v.p)) {
@@ -3369,6 +3382,9 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 
 void dyn_delitem(Word v, Word key)
 {
+    if (takes_slice(v, key)) [[unlikely]]
+        if (Word out; dunder(key, "_snk_del", &v, 1, &out))
+            return;
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::DelItem, {}, {v, key}))
     SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
@@ -3572,6 +3588,7 @@ Word of_class(Word o, Word x)
     FnObj* const b = new_fn(f->fn, object.p, f->ncap);
     for (std::uint32_t i = 0; i < f->ncap; i++)
         b->caps()[i] = f->caps()[i];
+    b->wraps = f->wraps;
     b->loose = f->fn->nparams == 0 || (!f->fn->params.empty() && f->fn->params[0].kind > 1)
                || f->fn->ptypes.size() == 0 || f->fn->ptypes[0] == 0 || !f->fn->image->types[f->fn->ptypes[0] - 1].any_value();
     return wp(b);
@@ -3745,8 +3762,15 @@ bool native_bound_text(Word w, std::string* out)
 }
 
 // a function value's __name__ and __qualname__
+Word dyn_getattr(Word v, std::string_view name);
 bool function_attr(Word v, std::string_view name, Word* out)
 {
+    if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->wraps != nullptr
+        && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
+        const Word of = wp(static_cast<FnObj*>(v.p)->wraps);
+        *out = name == "__wrapped__" ? of : dyn_getattr(of, name);
+        return true;
+    }
     if (name != "__name__" && name != "__qualname__")
         return false;
     if (is_native_bound(v)) {
@@ -3785,6 +3809,15 @@ bool exception_attr(Word v, std::string_view name, Word* out)
         return false;
     *out = from_any(r);
     return true;
+}
+
+// v.name by the __getattr__ of v's class, asked for what an object does not have
+bool asked_getattr(Word v, std::string_view name, Word* out)
+{
+    if (!has_method(v, "__getattr__"))
+        return false;
+    Word asked = of_str(str(name));
+    return dunder(v, "__getattr__", &asked, 1, out);
 }
 
 bool try_getattr(Word v, std::string_view name, Word* out)
@@ -3827,7 +3860,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
                     if (!snakehead::raised_is<snakehead::AttributeError>())
                         return true;
                     snakehead::take_raised();
-                    return false;
+                    return asked_getattr(v, name, out);
                 }
                 *out = f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
                 return true;
@@ -3843,7 +3876,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
             *out = new_native_bound(v, name);
             return true;
         }
-        return exception_attr(v, name, out);
+        return exception_attr(v, name, out) || asked_getattr(v, name, out);
     }
     if (exception_attr(v, name, out) || function_attr(v, name, out))
         return true;
@@ -4034,8 +4067,13 @@ Word dyn_getattr(Word v, std::string_view name)
             if (is_property(c, name)) {   // a property: its getter's value
                 Word self = v;
                 const Word r = call_function(f, &self, 1);
-                if (raised())
+                if (raised()) {
+                    if (Word w; snakehead::raised_is<snakehead::AttributeError>() && has_method(v, "__getattr__")) {
+                        snakehead::take_raised();
+                        return asked_getattr(v, name, &w) && !raised() ? w : Word();
+                    }
                     return Word();
+                }
                 return f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
             }
             return wp(new_fn(f, v.p, 0));
@@ -4054,6 +4092,8 @@ Word dyn_getattr(Word v, std::string_view name)
         if (c->namedtuple && snakehead::dyn::is_namedtuple_method(name))
             return new_native_bound(v, name);
     }
+    if (Word w; script_class(v) != nullptr && !exception_attr(v, name, &w) && asked_getattr(v, name, &w))
+        return raised() ? Word() : w;
     if (is_range(v) && (name == "start" || name == "stop" || name == "step")) {
         const auto* r = static_cast<const DynIter*>(v.p);
         return box_int(name == "start" ? r->index : name == "stop" ? r->stop : r->step);
@@ -5079,7 +5119,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         else if (find_method(c, "_snk_getattr") != nullptr)   // (pytest.mark.skip(...))
             fn = dyn_getattr(v, name);
 #endif
-        else
+        else if (!asked_getattr(v, name, &fn))
             return no_method(v, name), Word();
         if (raised())
             return Word();
@@ -6632,6 +6672,24 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return r;
         return from_any(snakehead::dyn::pow_mod_any(to_any(given[0]), to_any(given[1]), to_any(given[2])));
     }
+    if (name == "getslice" || name == "setslice" || name == "delslice") {   // x[0][x[1]:x[2]:x[3]] (= x[4]), where a class of the program takes a slice, which the last one makes
+        const bool get = name == "getslice", set = name == "setslice";
+        const char* const method = get ? "__getitem__" : set ? "__setitem__" : "__delitem__";
+        if (!has_method(x[0], method)) {
+            if (get)
+                return dyn_getslice(x[0], x[1], x[2], x[3]);
+            if (set)
+                dyn_setslice(x[0], x[1], x[2], x[3], x[4]);
+            else
+                dyn_delslice(x[0], x[1], x[2], x[3]);
+            return wp(nullptr);
+        }
+        Word bounds[4] = {x[n - 1], x[1], x[2], x[3]};
+        Word given[2] = {dyn_call_any(bounds, 4, no_names), set ? x[4] : Word()}, out = Word();
+        if (!raised())
+            dunder(x[0], method, given, set ? 2 : 1, &out);
+        return raised() || !get ? wp(nullptr) : out;
+    }
     if (name == "seq_index") {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
         const Word a = indexed(x[0]);
         if (raised())
@@ -6714,8 +6772,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (name == "hasattr")   // (a NamedTuple class has a property there, and a dataclass may have a default, which type_getattr refuses)
             if (const VClass* const c = pickled_class(x[0]); c != nullptr && ((c->namedtuple && field_of(c, attr) >= 0) || (!c->slots && std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 3 && m.first == attr; }))))
                 return box_bool(true);
-        if (try_getattr(x[0], attr, &out))
-            return raised() ? Word() : name == "hasattr" ? box_bool(true) : out;
+        if (try_getattr(x[0], attr, &out)) {
+            if (raised()) {   // an AttributeError of its __getattr__ is "not there"
+                if ((name == "getattr" && npos == 2) || !snakehead::raised_is<snakehead::AttributeError>())
+                    return Word();
+                snakehead::take_raised();
+                return name == "hasattr" ? box_bool(false) : x[2];
+            }
+            return name == "hasattr" ? box_bool(true) : out;
+        }
         if (script_class(x[0]) == nullptr && snakehead::dyn::builtin_attribute(to_any(x[0]), attr)) {
             if (name == "hasattr")
                 return box_bool(true);
@@ -7158,6 +7223,13 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         for (std::size_t i = 0; i < kws.size(); i++)
             d.set(AnyKey{of_str(str(kws[i]))}, x[npos + i]);
         return wp(d.object());
+    }
+    if (name == "wraps") {   // functools.wraps(x[1])(x[0])
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype() && any_kind(x[1]) == A_OBJ) {
+            static_cast<FnObj*>(x[0].p)->wraps = x[1].p;
+            shade_word(wp(x[1].p));
+        }
+        return x[0];
     }
     if (name == "typename")   // type(x).__name__
         return of_str(str(std::string_view(any_type_name(x[0]))));

@@ -80,6 +80,11 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
         *r = to_word(write_output(int_of_word(a[0]), bytes::of_object(pointer_from_word<BytesObject*>(a[1])))); }},
     {"sys:$flush_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(flush_output(int_of_word(a[0]))); }},
     {"sys:$output_lines", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { output_lines(int_of_word(a[0]), a[1] != 0); *r = 0; }},
+    {"sys:$open_kept_output", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(open_kept_output()); }},
+    {"sys:$close_kept_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { close_kept_output(int_of_word(a[0])); *r = 0; }},
+    {"sys:$take_kept_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(take_kept_output(int_of_word(a[0]))); }},
+    {"sys:$push_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { push_output(int_of_word(a[0]), int_of_word(a[1])); *r = 0; }},
+    {"sys:$pop_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { pop_output(int_of_word(a[0]), int_of_word(a[1])); *r = 0; }},
     {nullptr, nullptr},
 };
 """

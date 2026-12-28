@@ -41,10 +41,10 @@ struct K : Object {
 };
 
 inline Any x{};
+inline bool snk_h_set_x{};
 inline K* k{};
 inline Int _dyn_x_21_0{};
 inline bool snk_h_set_Zudyn_x_21_0{};
-inline bool snk_h_set_x{};
 inline Any _dyn_x_28_0{};
 inline bool snk_h_set_Zudyn_x_28_0{};
 inline Int i{};

@@ -333,9 +333,12 @@ void snk_h_top()
     dyn_identity_keys::snk_u_Zudyncls_LooseZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_keys::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
     dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_h_set_Zudyncls_ColorZd_RED = false;
     dyn_identity_keys::c = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_keys::d = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_h_set_d = false;
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1,
                     (Color*) color_1, (Any) tmp_2, (Any) _add_1, (Any) tmp_3,
                     (std::tuple<Any, Any, Any>) values_1, (Any) a_1, (Any) b_1, (Any) a_2,
@@ -946,7 +949,8 @@ static const py::dyn::ClassTable snk_dyn_Color_{&Color::descriptor, nullptr, 0, 
         snk_dyn_Color_attrs_, 2, nullptr, snk_dyn_Color_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Color>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>, false,
+        &py::dyn::class_itself<Color>};
 static const bool snk_dyn_Color_registered_ = py::dyn::register_class(&snk_dyn_Color_);
 
 }  // namespace snk::dyn_identity_keys

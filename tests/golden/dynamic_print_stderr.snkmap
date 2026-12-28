@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 101 def _print_texts(sep, end):
+32 102 for name, text in (("sep", sep), ("end", end)):
+44 103 if text is not None and not isinstance(text, str):
+47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
+57 105 return " " if sep is None else sep, "\n" if end is None else end
+66 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
+81 110 between, last = _print_texts(sep, end)
+92 111 first = True
+104 112 for a in args:
+107 113 if file is None:
+110 114 if not first:
+112 115 print(between, end="")
+115 116 print(str(a), end="")
+120 118 if not first:
+122 119 file.write(between)
+125 120 file.write(str(a))
+131 121 first = False
+135 122 if file is not None:
+136 123 file.write(last)
+139 124 if flush:
+141 125 file.flush()
+148 126 elif flush:
+151 127 print(last, end="", flush=True)
+155 129 print(last, end="")
+161 133 def print_err_(*args, sep=" ", end="\n", flush=False):
+169 134 between, last = _print_texts(sep, end)
+180 135 first = True
+187 136 for a in args:
+192 137 if not first:
+194 138 print(between, end="", file=sys.stderr)
+197 139 print(str(a), end="", file=sys.stderr)
+199 140 first = False
+203 141 print(last, end="", file=sys.stderr)
+file dynamic_print_stderr.cppm dynamic_print_stderr.py
+file dynamic_print_stderr.impl.cpp dynamic_print_stderr.py
+25 4 def f(*a, **k): print(*a, file=sys.stderr, **k)
+g 41
+42 4 def f(*a, **k): print(*a, file=sys.stderr, **k)
+f 26 51 4 f
+58 8 g = lambda *a: print("log", *a, file=sys.stderr)
+g 74
+75 8 g = lambda *a: print("log", *a, file=sys.stderr)
+f 59 87 8 <lambda>
+94 0 
+100 5 print(*[1, 2], file=sys.stderr, sep="-")
+102 6 print(*[1, 2], file=sys.stdout, flush=True)
+104 7 f(1, "x", end="!\n")
+107 8 g = lambda *a: print("log", *a, file=sys.stderr)
+g 113
+114 8 g = lambda *a: print("log", *a, file=sys.stderr)
+117 9 g(3)
+118 10 try: print(*[1], "a", sep=b"")
+l 119 122
+124 11 except TypeError as e: print(e)
+l 123 126
+f 95 127 1 <module>
+131 0 

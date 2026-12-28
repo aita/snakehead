@@ -1,61 +1,61 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 124 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 127 for value in it:
-36 128 given = yield value
-45 129 if given is not None:
-46 130 it.send(given)  # (CPython's AttributeError)
-68 148 given = yield value
-91 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 127 for value in it:
-122 131 return None
-126 132 given = None
-127 133 thrown = None
-128 134 while True:
-129 135 try:
-130 136 if thrown is not None:
-131 137 if not hasattr(it, "throw"):
-143 138 raise thrown
-153 139 value = it.throw(thrown)
-160 140 elif given is None:
-161 141 value = next(it)
-169 143 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 167 for value in it:
+122 171 return None
+126 172 given = None
+127 173 thrown = None
+128 174 while True:
+129 175 try:
+130 176 if thrown is not None:
+131 177 if not hasattr(it, "throw"):
+143 178 raise thrown
+153 179 value = it.throw(thrown)
+160 180 elif given is None:
+161 181 value = next(it)
+169 183 value = it.send(given)
 l 130 177
-179 145 return stop.value
+179 185 return stop.value
 l 178 181
-182 135 try:
-186 146 thrown = None
-189 147 try:
-198 150 if hasattr(it, "close"):
-202 151 it.close()
-205 152 raise
-209 147 try:
-213 154 thrown = e
+182 175 try:
+186 186 thrown = None
+189 187 try:
+198 190 if hasattr(it, "close"):
+202 191 it.close()
+205 192 raise
+209 187 try:
+213 194 thrown = e
 file difflib.cppm ../../stdlib/difflib.py
 102 51 class Match:
 211 83 class SequenceMatcher:
 336 765 class Differ:
 366 1804 def expand_tabs(line):
 386 1727 class HtmlDiff:
-441 590 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
-539 1137 def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
-664 1222 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
-810 1333 def decode(s):
-820 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-886 915 def _dump(self, tag, x, lo, hi):
-926 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-977 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
-1032 1038 def _qformat(self, aline, bline, atags, btags):
-1072 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
-1215 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
-1320 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-1353 1445 def _line_iterator(diff_lines_iterator):
-1465 1531 def _line_pair_iterator(line_iterator):
-1511 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
-1589 2080 def restore(delta: Any, which: int) -> Iterator[str]:
-1633 1872 def _line_wrapper(self,diffs):
+442 590 def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
+540 1137 def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
+665 1222 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
+811 1333 def decode(s):
+821 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+887 915 def _dump(self, tag, x, lo, hi):
+927 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+978 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+1033 1038 def _qformat(self, aline, bline, atags, btags):
+1073 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+1216 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
+1321 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+1354 1445 def _line_iterator(diff_lines_iterator):
+1466 1531 def _line_pair_iterator(line_iterator):
+1512 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
+1590 2080 def restore(delta: Any, which: int) -> Iterator[str]:
+1634 1872 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 69
 75 54 def __init__(self, a: int, b: int, size: int) -> None:
@@ -886,63 +886,63 @@ l 6938 6944
 7413 1723 raise LookupError(f"unknown encoding: {charset}")
 7420 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
 7449 0 
-7465 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-7469 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
-7473 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
-7476 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-g 7483
-7484 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-7488 1559 charjunk=IS_CHARACTER_JUNK):
-g 7495
-7496 1559 charjunk=IS_CHARACTER_JUNK):
-7501 1648 _file_template = """
-7506 1668 _styles = """
-7511 1686 _table_template = """
-7516 1696 _legend = """
-7521 1743 _file_template = _file_template
-7523 1744 _styles = _styles
-7524 1745 _table_template = _table_template
-7526 1746 _legend = _legend
-7527 1747 _default_prefix = 0
-7532 0 
-g 8500
-g 8505
-g 8508
-g 8511
-g 8514
-g 8517
-g 8520
-g 8556
-g 8564
-g 8567
-g 8570
-g 8573
-g 8576
-g 8588
-g 8591
-g 8595
-g 8599
-g 8602
-g 8608
-g 8611
-g 8614
-g 8659
-g 8664
-g 8667
-g 8670
-g 8674
-g 8678
-g 8682
-g 8731
-g 8742
-g 8753
-g 8756
-g 8759
-g 8762
-g 8765
-g 8768
-g 8771
-g 8774
+7466 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+7470 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+7474 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
+7477 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 7484
+7485 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+7489 1559 charjunk=IS_CHARACTER_JUNK):
+g 7496
+7497 1559 charjunk=IS_CHARACTER_JUNK):
+7502 1648 _file_template = """
+7507 1668 _styles = """
+7512 1686 _table_template = """
+7517 1696 _legend = """
+7522 1743 _file_template = _file_template
+7524 1744 _styles = _styles
+7525 1745 _table_template = _table_template
+7527 1746 _legend = _legend
+7528 1747 _default_prefix = 0
+7533 0 
+g 8501
+g 8506
+g 8509
+g 8512
+g 8515
+g 8518
+g 8521
+g 8557
+g 8565
+g 8568
+g 8571
+g 8574
+g 8577
+g 8589
+g 8592
+g 8596
+g 8600
+g 8603
+g 8609
+g 8612
+g 8615
+g 8660
+g 8665
+g 8668
+g 8671
+g 8675
+g 8679
+g 8683
+g 8732
+g 8743
+g 8754
+g 8757
+g 8760
+g 8763
+g 8766
+g 8769
+g 8772
+g 8775
 file std_difflib.cppm std_difflib.py
 0 30 main()
 file std_difflib.impl.cpp std_difflib.py

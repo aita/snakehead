@@ -878,9 +878,13 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_lambdas::snk_u_Zudyncls_SZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_h_set_Zudyncls_SZd_x = false;
     dynamic_class_lambdas::snk_u_Zudyncls_TZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_x = false;
     dynamic_class_lambdas::snk_u_Zudyncls_TZd_y = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_y = false;
     dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_h_set_Zudyncls_VZd_x = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (py::shadow::ErasedWide) held, (L*) o_item_1, (Any) tmp_12, (Any) tmp_13,

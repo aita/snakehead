@@ -1,0 +1,11 @@
+snakehead-interface 1
+module _dyn_contextlib (../../stdlib/_dyn_contextlib.py)
+imports 
+class RedirectStream: heap
+  field _new_target: Any
+  def __init__(new_target: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes new_target
+  def __enter__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes self
+  def __exit__(exctype: Any, excinst: Any, exctb: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes self
+class redirect_stdout(RedirectStream): heap
+def $init() -> None: noalloc
+cpp-interface 20f33dc2ce2cf6c6ab6f30267ca4281e

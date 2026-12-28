@@ -798,53 +798,53 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 353 331 _done = object()
 359 0 
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-41 126 class partial:
+44 128 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-35 131 def __init__(self, func, /, *args, **keywords):
-49 132 if not callable(func):
-56 133 raise TypeError("the first argument must be callable")
-59 134 if isinstance(func, partial):
-61 135 args = func.args + args
-65 136 merged = dict(func.keywords)
-69 137 merged.update(keywords)
-70 138 keywords = merged
-71 139 func = func.func
-74 140 self.func = func
-75 141 self.args = args
-76 142 self.keywords = keywords
-80 144 def __call__(self, /, *args, **keywords):
-92 145 given = dict(self.keywords)
-95 146 given.update(keywords)
-97 147 return self.func(*self.args, *args, **given)
-107 149 def __repr__(self):
-118 150 args = [repr(self.func)]
-128 151 args.extend([repr(x) for x in self.args])
-140 152 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-159 153 return f"functools.partial({', '.join(args)})"
-165 16 def reduce(function, iterable, initial=_missing, /):
-169 17 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-176 16 def reduce(function, iterable, initial=_missing, /):
-180 18 try:
-182 19 it = iter(iterable)
-l 181 184
-186 21 raise TypeError("reduce() arg 2 must support iteration") from None
-l 185 189
-196 22 if initial is _missing:
-198 23 value = next(it, _missing)
-202 24 if value is _missing:
-205 25 raise TypeError("reduce() of empty iterable with no initial value")
-209 27 value = initial
-215 28 for element in it:
-218 29 value = function(value, element)
-221 30 return value
-225 0 
-235 13 _missing = object()
-238 16 def reduce(function, iterable, initial=_missing, /):
-242 33 _kwd_mark = (object(),)
-249 0 
-g 298
-g 303
-g 308
+38 133 def __init__(self, func, /, *args, **keywords):
+52 134 if not callable(func):
+59 135 raise TypeError("the first argument must be callable")
+62 136 if isinstance(func, partial):
+64 137 args = func.args + args
+68 138 merged = dict(func.keywords)
+72 139 merged.update(keywords)
+73 140 keywords = merged
+74 141 func = func.func
+77 142 self.func = func
+78 143 self.args = args
+79 144 self.keywords = keywords
+83 146 def __call__(self, /, *args, **keywords):
+95 147 given = dict(self.keywords)
+98 148 given.update(keywords)
+100 149 return self.func(*self.args, *args, **given)
+110 151 def __repr__(self):
+121 152 args = [repr(self.func)]
+131 153 args.extend([repr(x) for x in self.args])
+143 154 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+162 155 return f"functools.partial({', '.join(args)})"
+168 18 def reduce(function, iterable, initial=_missing, /):
+172 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+179 18 def reduce(function, iterable, initial=_missing, /):
+183 20 try:
+185 21 it = iter(iterable)
+l 184 187
+189 23 raise TypeError("reduce() arg 2 must support iteration") from None
+l 188 192
+199 24 if initial is _missing:
+201 25 value = next(it, _missing)
+205 26 if value is _missing:
+208 27 raise TypeError("reduce() of empty iterable with no initial value")
+212 29 value = initial
+218 30 for element in it:
+221 31 value = function(value, element)
+224 32 return value
+228 0 
+238 15 _missing = object()
+241 18 def reduce(function, iterable, initial=_missing, /):
+245 35 _kwd_mark = (object(),)
+252 0 
+g 301
+g 306
+g 311
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py

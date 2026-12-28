@@ -47,6 +47,50 @@ let take ~md (m : A.module_) : A.module_ =
     { A.body = List.map (Syntax.Ctxmgr.map_stmt left) body }
   end
 
+(* In dynamic code the methods are written out where the decorator is, from the first order that the class's own body has *)
+let written_out (m : A.module_) : A.module_ =
+  let names = ref [] in
+  let drop (als : A.alias list) = List.filter (fun (a : A.alias) ->
+      if a.aname = "total_ordering" then (names := Option.value a.asname ~default:a.aname :: !names; false) else true) als in
+  let rec import (s : A.stmt) = match s.s with
+    | A.ImportFrom (Some "functools", als, 0) when List.exists (fun (a : A.alias) -> a.aname = "total_ordering") als ->
+      { s with s = (match drop als with [] -> A.Pass | kept -> A.ImportFrom (Some "functools", kept, 0)) }
+    | A.FunctionDef _ | A.ClassDef _ -> s
+    | _ -> W.map_blocks (List.map import) s in
+  let body = List.map import m.body in
+  let ours (e : A.expr) = match e.desc with
+    | A.Name n -> List.mem n !names
+    | A.Attribute ({ desc = A.Name _; _ }, "total_ordering") -> true
+    | _ -> false in
+  let made = function   (* each: the order, whether it is the root's answer negated, and the ==  beside it *)
+    | "__lt__" -> [ ("__gt__", "not r and self != other"); ("__le__", "r or self == other"); ("__ge__", "not r") ]
+    | "__le__" -> [ ("__ge__", "not r or self == other"); ("__lt__", "r and self != other"); ("__gt__", "not r") ]
+    | "__gt__" -> [ ("__lt__", "not (r or self == other)"); ("__ge__", "r or self == other"); ("__le__", "not r") ]
+    | _ -> [ ("__le__", "not r or self == other"); ("__gt__", "r and self != other"); ("__lt__", "not r") ] in
+  let class_ (c : A.classdef) at =
+    let has n = List.exists (fun (s : A.stmt) -> W.def_name s = Some n) c.cbody in
+    match List.find_opt has [ "__lt__"; "__le__"; "__gt__"; "__ge__" ] with
+    | None -> error at "total_ordering: the class has none of __lt__, __le__, __gt__ and __ge__ in its own body (CPython raises ValueError where no class above has one)"
+    | Some root ->
+      let expr text = Syntax.Parse.expr_of_string text 0 (String.length text) at.A.line (- at.A.col) in
+      let st s = { A.s; sloc = at } in
+      let arg name = { A.name; annotation = None; aloc = at } in
+      let methods = List.filter_map (fun (n, text) ->
+          if has n then None
+          else
+            let e desc = A.mk desc at in
+            let asked = e (A.Call (e (A.Call (e (A.Name (Context.Hidden.builtin "getattr")), [ e (A.Name "self"); e (A.Constant (A.Str root)) ], [])), [ e (A.Name "other") ], [])) in
+            let fargs = { A.posonlyargs = []; args = [ arg "self"; arg "other" ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+            let body = [ st (A.Assign ([ A.mk (A.Name "r") at ], asked));
+                         st (A.If (expr "r is NotImplemented", [ st (A.Return (Some (A.mk (A.Name "NotImplemented") at))) ], []));
+                         st (A.Return (Some (expr text))) ] in
+            Some (st (A.FunctionDef { A.fname = n; fargs; body; decorators = []; returns = None; type_params = []; is_async = false }))) (made root) in
+      { c with cdecorators = List.filter (fun d -> not (ours d)) c.cdecorators; cbody = c.cbody @ methods } in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c when List.exists ours c.cdecorators -> { s with s = A.ClassDef (class_ c s.sloc) }
+    | _ -> W.map_blocks (List.map stmt) s in
+  { A.body = List.map stmt body }
+
 (* -- the methods ---------------------------------------------------------------------- *)
 
 let orders = [ "__lt__"; "__le__"; "__gt__"; "__ge__" ]   (* (as CPython prefers them) *)

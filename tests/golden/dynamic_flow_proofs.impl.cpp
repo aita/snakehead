@@ -484,10 +484,14 @@ void snk_h_top()
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu = false;
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_A = false;
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = false;
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A = false;
 
     // L9: class IE(IntEnum):
     //         A = 1
@@ -685,7 +689,8 @@ static const py::dyn::ClassTable snk_dyn_IE_{&IE::descriptor, nullptr, 0, nullpt
         snk_dyn_IE_attrs_, 2, nullptr, snk_dyn_IE_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<IE>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<IE>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<IE>, false,
+        &py::dyn::class_itself<IE>};
 static const bool snk_dyn_IE_registered_ = py::dyn::register_class(&snk_dyn_IE_);
 // the names of class SE for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_SE_attrs_[] = {
@@ -705,7 +710,8 @@ static const py::dyn::ClassTable snk_dyn_SE_{&SE::descriptor, nullptr, 0, nullpt
         snk_dyn_SE_attrs_, 2, nullptr, snk_dyn_SE_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<SE>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<SE>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<SE>, false,
+        &py::dyn::class_itself<SE>};
 static const bool snk_dyn_SE_registered_ = py::dyn::register_class(&snk_dyn_SE_);
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Box_fields_[] = {

@@ -2589,6 +2589,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     sqlite3::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    sqlite3::snk_h_set_ZuZuall_Zu = false;
             SNK_ROOTS_IN(py::ctx(), (list<Any>) comp, (list<str>) tmp_1, (str) x, (Int) tmp_2);
     sqlite3::sqlite_version = py::stored_global<str>(py::sqlite3::version());
     // L347: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in

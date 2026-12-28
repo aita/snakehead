@@ -176,6 +176,7 @@ SNK_SMALL BZ2File* BZ2File::enter_()
 {
     SNK_LIB_FRAME(BZ2File*);
 
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     _check_closed();  SNK_CHECK(96);
     return this;
 }

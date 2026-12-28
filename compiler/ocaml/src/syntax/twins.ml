@@ -20,13 +20,13 @@ let names = [
   ("heapq", [ "heappush"; "heappop"; "heapify"; "heapreplace"; "heappushpop"; "nsmallest"; "nlargest"; "merge";
              "heappush_max"; "heappop_max"; "heapify_max"; "heapreplace_max"; "heappushpop_max" ]);
   ("bisect", [ "bisect"; "bisect_left"; "bisect_right"; "insort"; "insort_left"; "insort_right" ]);
-  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key" ]);
+  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key"; "wraps"; "update_wrapper"; "singledispatch" ]);
   ("operator", [ "lt"; "le"; "eq"; "ne"; "ge"; "gt"; "add"; "sub"; "mul"; "truediv"; "floordiv"; "mod"; "neg"; "pos"; "abs"; "and_"; "or_"; "xor";
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
-  ("contextlib", [ "contextmanager"; "GeneratorContextManager" ]);
+  ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager" ]);
   ("math", [ "prod" ]);
   ("string", [ "Template" ]);
   ("random", [ "choice"; "choices"; "sample" ]);
@@ -41,6 +41,7 @@ let names = [
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let n = String.length prefix in
+  if m = "_dyn_slice" then "builtins" else   (* (the built-in slice) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)

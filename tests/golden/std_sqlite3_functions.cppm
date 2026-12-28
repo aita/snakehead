@@ -128,9 +128,9 @@ struct Joined : Object {
 
 inline Any con{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any _dyn_v_33_0{};
 inline bool snk_h_set_Zudyn_v_33_0{};
-inline bool snk_h_set_v{};
 inline Any cur{};
 inline Any c{};
 inline list<list<str>> kept = list<list<str>>::of_object(nullptr);

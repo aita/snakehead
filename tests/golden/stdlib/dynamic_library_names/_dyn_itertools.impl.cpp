@@ -343,7 +343,8 @@ static const py::dyn::ClassTable snk_dyn_chain_{&chain::descriptor, snk_dyn_chai
         1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<chain>(), a0_))); },
-        "chain.__init__", 0, nullptr, 0, &py::dyn::clone_object<chain>};
+        "chain.__init__", 0, nullptr, 0, &py::dyn::clone_object<chain>, false,
+        &py::dyn::class_itself<chain>};
 static const bool snk_dyn_chain_registered_ = py::dyn::register_class(&snk_dyn_chain_);
 
 }  // namespace snk::_dyn_itertools

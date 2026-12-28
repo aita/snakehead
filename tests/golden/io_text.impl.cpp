@@ -1342,10 +1342,11 @@ void main()
             (::snk::io::TextIOWrapper*) f_1, (Int) count_1, (::snk::io::StringIO*) stringio_1,
             (::snk::io::TextIOWrapper*) _sys_stdout_2, (::snk::io::TextIOWrapper*) _sys_stdout_3,
             (::snk::io::TextIOWrapper*) _sys_stdout_4, (str) name_1, (str) snk_u, (str) snk_u_1,
-            (Int) fileno_1, (::snk::io::TextIOWrapper*) out_, (::snk::io::TextIOWrapper*) tmp_2,
-            (::snk::io::TextIOWrapper*) f_2, (Int) snk_u_2, (Int) tell_1, (str) readline_2,
-            (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_3, (Int) snk_u_3,
-            (Int) tell_3, (str) readline_4);
+            (Int) fileno_1, (::snk::io::TextIOWrapper*) _sys_stdout_9,
+            (::snk::io::TextIOWrapper*) _sys_stdout_10, (::snk::io::TextIOWrapper*) out_,
+            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f_2, (Int) snk_u_2,
+            (Int) tell_1, (str) readline_2, (::snk::io::TextIOWrapper*) tmp_3,
+            (::snk::io::TextIOWrapper*) f_3, (Int) snk_u_3, (Int) tell_3, (str) readline_4);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build"}, 511, true);  SNK_CHECK_GC(245);
@@ -1407,10 +1408,12 @@ void main()
     str snk_u_1 = _sys_stdout_7->encoding();  SNK_KEEP(snk_u_1);
     ::snk::io::TextIOWrapper* _sys_stdout_8 = ::snk::io::_sys_stdout();  SNK_CHECK(260);
     Int fileno_1 = _sys_stdout_8->fileno();  SNK_KEEP(fileno_1); SNK_CHECK(260);
-    ::snk::io::TextIOWrapper* _sys_stdout_9 = ::snk::io::_sys_stdout();  SNK_CHECK(260);
-    bool writable_1 = _sys_stdout_9->writable();  SNK_CHECK(260);
-    ::snk::io::TextIOWrapper* _sys_stdout_10 = ::snk::io::_sys_stdout();  SNK_CHECK(260);
-    bool readable_1 = _sys_stdout_10->readable();  SNK_CHECK(260);
+    ::snk::io::TextIOWrapper* _sys_stdout_9 = ::snk::io::_sys_stdout();
+            SNK_KEEP(_sys_stdout_9); SNK_CHECK(260);
+    bool writable_1 = _sys_stdout_9->writable();  SNK_DROP(_sys_stdout_9); SNK_CHECK(260);
+    ::snk::io::TextIOWrapper* _sys_stdout_10 = ::snk::io::_sys_stdout();
+            SNK_KEEP(_sys_stdout_10); SNK_CHECK(260);
+    bool readable_1 = _sys_stdout_10->readable();  SNK_DROP(_sys_stdout_10); SNK_CHECK(260);
     py::print(name_1, snk_u, snk_u_1, fileno_1, writable_1, readable_1);
             SNK_DROP(name_1, snk_u, snk_u_1); SNK_CHECK_GC(260);
     ::snk::io::TextIOWrapper* out_ = ::snk::io::_sys_stdout();  SNK_KEEP(out_); SNK_CHECK(261);

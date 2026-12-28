@@ -165,8 +165,8 @@ l 922 926
 1166 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1172 294 return func(**changes)
 1180 0 
-1184 68 error = Error   # backward compatibility
-1189 0 
+1185 68 error = Error   # backward compatibility
+1190 0 
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 46 16 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
@@ -493,45 +493,45 @@ f 454 468 111 outer
 f 472 510 125 walk
 513 4 import copy
 535 0 
-543 17 kind = "c"
-546 32 c, *rest = simple(5)
-571 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
-584 54 print(reduces())
-588 76 print(raises(0), raises(3))
-593 82 __slots__ = ("v",)
-598 105 items, zero, cls = Outer().make("ab")
-614 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
-640 107 p, q = Outer.points()
-648 108 print(p, q)
-653 122 print(outer(4))
-657 143 print(walk(4))
-f 514 659 1 <module>
-663 4 import copy
-g 874
-875 4 import copy
-g 893
-894 4 import copy
-g 898
-899 4 import copy
-g 901
-902 4 import copy
-g 938
-939 4 import copy
-g 941
-942 4 import copy
-g 944
-945 4 import copy
-g 999
-1000 4 import copy
-g 1002
-1003 4 import copy
-g 1079
-1080 4 import copy
-g 1082
-1083 4 import copy
-g 1097
-1098 4 import copy
-g 1126
-1127 4 import copy
-g 1131
-1132 4 import copy
+545 17 kind = "c"
+548 32 c, *rest = simple(5)
+573 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
+586 54 print(reduces())
+590 76 print(raises(0), raises(3))
+595 82 __slots__ = ("v",)
+600 105 items, zero, cls = Outer().make("ab")
+616 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
+642 107 p, q = Outer.points()
+650 108 print(p, q)
+655 122 print(outer(4))
+659 143 print(walk(4))
+f 514 661 1 <module>
+665 4 import copy
+g 876
+877 4 import copy
+g 895
+896 4 import copy
+g 900
+901 4 import copy
+g 903
+904 4 import copy
+g 940
+941 4 import copy
+g 943
+944 4 import copy
+g 946
+947 4 import copy
+g 1001
+1002 4 import copy
+g 1004
+1005 4 import copy
+g 1081
+1082 4 import copy
+g 1084
+1085 4 import copy
+g 1099
+1100 4 import copy
+g 1128
+1129 4 import copy
+g 1133
+1134 4 import copy

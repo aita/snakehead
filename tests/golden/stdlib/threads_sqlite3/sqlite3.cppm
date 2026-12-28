@@ -536,6 +536,7 @@ struct Connection : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline str sqlite_version{};
 inline tuple_of<Any> sqlite_version_info = tuple_of<Any>(list<Any>::of_object(nullptr));
 inline dict<Int, str> ERROR_NAMES_ = dict<Int, str>::of_object(nullptr);

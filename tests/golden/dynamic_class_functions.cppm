@@ -98,13 +98,13 @@ inline bool key_equal(const I* a, const I* b) { return py::key_equal(as_tuple_(a
 inline Any snk_u_Zudyncls_IZd_Zufields{};
 inline Any xs{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any o{};
+inline bool snk_h_set_o{};
 inline Any _dyn_c_69_0{};
 inline Any _dyn_o_69_0{};
 inline bool snk_h_set_Zudyn_c_69_0{};
 inline bool snk_h_set_Zudyn_o_69_0{};
-inline bool snk_h_set_c{};
-inline bool snk_h_set_o{};
 inline dict<str, Any> table = dict<str, Any>::of_object(nullptr);
 inline bool snk_h_set_table{};
 

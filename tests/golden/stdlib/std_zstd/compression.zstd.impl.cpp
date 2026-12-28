@@ -394,6 +394,7 @@ void snk_h_top()
     ::snk::_zstd::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
     zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    zstd::snk_h_set_ZuZuall_Zu = false;
 }
 
 // The module's initialisation (../../stdlib/compression/zstd.py's top): it runs once, at the first
@@ -615,7 +616,7 @@ static const py::dyn::ClassTable snk_dyn_ZstdFile_{&ZstdFile::descriptor, snk_dy
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<ZstdFile>(), a0_, a1_, a2_, a3_, a4_))); }, "ZstdFile.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<ZstdFile>};
+        nullptr, 0, &py::dyn::clone_object<ZstdFile>, false, &py::dyn::class_itself<ZstdFile>};
 static const bool snk_dyn_ZstdFile_registered_ = py::dyn::register_class(&snk_dyn_ZstdFile_);
 
 }  // namespace snk::compression::zstd

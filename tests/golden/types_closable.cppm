@@ -212,10 +212,10 @@ struct Owner : Object {
 template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> SNK_SMALL Int size(
         Seekable_f f)
 {
-    SNK_DEF("size", 52, Int);
+    SNK_DEF("size", 52, Int);  SNK_ROOTS(f, (Int) here, (Int) end);
 
-    Int here = f->tell();  SNK_CHECK(53);
-    Int end = f->seek(0, 2);  SNK_CHECK(54);
+    Int here = f->tell();  SNK_KEEP(here); SNK_CHECK_GC(53);
+    Int end = f->seek(0, 2);  SNK_KEEP(end); SNK_CHECK(54);
     f->seek(here, 0);  SNK_CHECK(55);
     return end;
 }
@@ -223,9 +223,9 @@ template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> SNK_SMALL I
 // L59: def rewound[T: Seekable](f: T) -> T:
 template <class T> SNK_SMALL T rewound(T f)
 {
-    SNK_DEF("rewound", 59, T);
+    SNK_DEF("rewound", 59, T);  SNK_ROOTS(f);
 
-    f->seek(0, 0);  SNK_CHECK(60);
+    f->seek(0, 0);  SNK_CHECK_GC(60);
     return f;
 }
 

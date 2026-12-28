@@ -496,8 +496,8 @@ l 920 924
 1164 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1170 294 return func(**changes)
 1178 0 
-1182 68 error = Error   # backward compatibility
-1187 0 
+1183 68 error = Error   # backward compatibility
+1188 0 
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 42 class ScanError(Exception):
 60 62 class Scanner:
@@ -1048,23 +1048,23 @@ l 974 974
 1442 268 if m is not None:
 1450 19 from json._scan import ScanError, Scanner
 1455 0 
-1465 24 NaN = float("nan")
-1468 25 PosInf = float("inf")
-1471 26 NegInf = float("-inf")
-1479 51 _CONSTANTS = {
-1486 57 WHITESPACE_STR = ' \t\n\r'
-1489 91 scanstring = py_scanstring
-g 1496
-1497 91 scanstring = py_scanstring
-1504 19 from json._scan import ScanError, Scanner
-g 1620
-1621 19 from json._scan import ScanError, Scanner
-g 1630
-1631 19 from json._scan import ScanError, Scanner
-g 1634
-1635 19 from json._scan import ScanError, Scanner
-g 1637
-1638 19 from json._scan import ScanError, Scanner
+1467 24 NaN = float("nan")
+1470 25 PosInf = float("inf")
+1473 26 NegInf = float("-inf")
+1481 51 _CONSTANTS = {
+1488 57 WHITESPACE_STR = ' \t\n\r'
+1491 91 scanstring = py_scanstring
+g 1498
+1499 91 scanstring = py_scanstring
+1506 19 from json._scan import ScanError, Scanner
+g 1622
+1623 19 from json._scan import ScanError, Scanner
+g 1632
+1633 19 from json._scan import ScanError, Scanner
+g 1636
+1637 19 from json._scan import ScanError, Scanner
+g 1639
+1640 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
@@ -1234,7 +1234,7 @@ g 611
 file json.encoder.cppm ../../stdlib/json/encoder.py
 67 25 class JSONEncoder:
 106 187 class _Writer:
-150 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+151 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
 file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 37 190 def __init__(self, encoder):
 43 191 self.encoder = encoder
@@ -1412,37 +1412,37 @@ l 704 714
 1003 184 return writer.out
 1009 19 from json._encode import PlainEncoder, float_text
 1012 0 
-1017 19 from json._encode import PlainEncoder, float_text
-g 1128
-1129 19 from json._encode import PlainEncoder, float_text
-g 1144
-1145 19 from json._encode import PlainEncoder, float_text
-g 1147
-1148 19 from json._encode import PlainEncoder, float_text
-g 1150
-1151 19 from json._encode import PlainEncoder, float_text
-g 1153
-1154 19 from json._encode import PlainEncoder, float_text
-g 1156
-1157 19 from json._encode import PlainEncoder, float_text
-g 1161
-1162 19 from json._encode import PlainEncoder, float_text
-g 1209
-1210 19 from json._encode import PlainEncoder, float_text
-g 1212
-1213 19 from json._encode import PlainEncoder, float_text
-g 1215
-1216 19 from json._encode import PlainEncoder, float_text
-g 1218
-1219 19 from json._encode import PlainEncoder, float_text
-g 1221
-1222 19 from json._encode import PlainEncoder, float_text
-g 1224
-1225 19 from json._encode import PlainEncoder, float_text
-g 1227
-1228 19 from json._encode import PlainEncoder, float_text
-g 1230
-1231 19 from json._encode import PlainEncoder, float_text
+1018 19 from json._encode import PlainEncoder, float_text
+g 1129
+1130 19 from json._encode import PlainEncoder, float_text
+g 1145
+1146 19 from json._encode import PlainEncoder, float_text
+g 1148
+1149 19 from json._encode import PlainEncoder, float_text
+g 1151
+1152 19 from json._encode import PlainEncoder, float_text
+g 1154
+1155 19 from json._encode import PlainEncoder, float_text
+g 1157
+1158 19 from json._encode import PlainEncoder, float_text
+g 1162
+1163 19 from json._encode import PlainEncoder, float_text
+g 1210
+1211 19 from json._encode import PlainEncoder, float_text
+g 1213
+1214 19 from json._encode import PlainEncoder, float_text
+g 1216
+1217 19 from json._encode import PlainEncoder, float_text
+g 1219
+1220 19 from json._encode import PlainEncoder, float_text
+g 1222
+1223 19 from json._encode import PlainEncoder, float_text
+g 1225
+1226 19 from json._encode import PlainEncoder, float_text
+g 1228
+1229 19 from json._encode import PlainEncoder, float_text
+g 1231
+1232 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -1486,11 +1486,11 @@ g 315
 431 112 from json.decoder import JSONDecodeError, JSONDecoder
 438 113 from json.encoder import JSONEncoder
 439 0 
-445 115 __version__ = '2.0.9'
-447 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
-451 123 _default_encoder = JSONEncoder()
-457 124 _default_decoder = JSONDecoder()
-465 112 from json.decoder import JSONDecodeError, JSONDecoder
+446 115 __version__ = '2.0.9'
+448 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
+452 123 _default_encoder = JSONEncoder()
+458 124 _default_decoder = JSONDecoder()
+466 112 from json.decoder import JSONDecodeError, JSONDecoder
 file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
 38 15 class Field:
 file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
@@ -1620,33 +1620,33 @@ f 171 191 37 r
 194 3 import dataclasses, collections, copy, json
 235 4 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass
 236 0 
-241 24 P = collections.namedtuple("P", "u v")
-245 31 l = [1, {"k": A(2)}]
-255 32 b = B(A(1, "q"), l)
-263 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
-274 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
-323 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 355
-356 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 370
-371 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 386
-387 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-400 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-g 406
-407 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-470 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 481
-482 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 493
-494 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-514 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
-532 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
-f 195 563 1 <module>
-567 3 import dataclasses, collections, copy, json
-g 798
-799 3 import dataclasses, collections, copy, json
-g 801
-802 3 import dataclasses, collections, copy, json
-g 828
-829 3 import dataclasses, collections, copy, json
+242 24 P = collections.namedtuple("P", "u v")
+246 31 l = [1, {"k": A(2)}]
+256 32 b = B(A(1, "q"), l)
+264 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
+275 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
+324 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 356
+357 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 371
+372 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 387
+388 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+401 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+g 407
+408 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+471 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 482
+483 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 494
+495 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+515 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
+533 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
+f 195 564 1 <module>
+568 3 import dataclasses, collections, copy, json
+g 799
+800 3 import dataclasses, collections, copy, json
+g 802
+803 3 import dataclasses, collections, copy, json
+g 830
+831 3 import dataclasses, collections, copy, json

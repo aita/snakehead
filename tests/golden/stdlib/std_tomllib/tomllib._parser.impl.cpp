@@ -2604,7 +2604,9 @@ void snk_h_top()
     _parser::KEY_INITIAL_CHARS = py::stored_global<Any>(py::dyn::unbound());
     _parser::HEXDIGIT_CHARS = py::stored_global<Any>(py::dyn::unbound());
     _parser::snk_u_Zudyncls_FlagsZd_FROZZEN = py::stored_global<Any>(py::dyn::unbound());
+    _parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN = false;
     _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = py::stored_global<Any>(py::dyn::unbound());
+    _parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST = false;
 
     _parser::TYPE_CHECKING = py::stored_global<Any>(py::box(false));
     // L21: if TYPE_CHECKING:

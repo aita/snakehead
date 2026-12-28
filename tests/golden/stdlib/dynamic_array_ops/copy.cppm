@@ -114,6 +114,7 @@ inline constexpr py::TypeTable Error_table_{reflect_pool_, nullptr, nullptr, 0, 
 
 inline Any error{};
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 
 // L73: def copy(x: Any) -> Any:
 Any copy(Any x);

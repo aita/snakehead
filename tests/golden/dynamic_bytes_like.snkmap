@@ -262,8 +262,8 @@ g 718
 719 127 ZLIB_VERSION: str = _version(False)
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 67 def len_(obj, /):
-32 68 return len(obj)
+27 69 def len_(obj, /):
+32 70 return len(obj)
 file dynamic_bytes_like.cppm dynamic_bytes_like.py
 30 9 class Other:
 file dynamic_bytes_like.impl.cpp dynamic_bytes_like.py

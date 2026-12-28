@@ -42,6 +42,8 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
   let shown = ref [] in
   (* the first field of a dataclass on the way that has no text, for the message *)
   let blamed = ref None in
+  (* the classes on the way that no class gives a text: object's (Class_consts.print_plain) *)
+  let plain = ref [] in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ -> true
     | TLiteral (b, _) -> ok b
@@ -51,6 +53,8 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
       if List.exists has_type_var c.targs then ignore (Type_args.show ());
       Type_args.print loc c;
       true
+    | TClass c when (not c.dataclass) && not c.cbuiltin && c.chost = None && c.ckind = CKPlain && c.base = None && not (Stdmods.is_std_module c.cmod) ->
+      plain := generic_of c :: !plain; false
     | TClass c when (not c.dataclass) && not c.cbuiltin && (match c.base with Some b -> b.dataclass || not b.cbuiltin | None -> false) ->
       (* an ordinary class below a dataclass: printed by the dataclass's __repr__ *)
       (match c.base with Some b -> ok (TClass b) | None -> false)
@@ -112,6 +116,7 @@ and printable_now ~try_ ~as_repr (loc : A.loc) (t : ty) =
     List.iter mark k.subclasses in
   (* asked once: a class it has seen counts as printable the second time *)
   let fine = t = TAny || ok_top t in
+  if not (fine || try_) then Class_consts.print_plain !plain;
   if fine || not try_ then List.iter mark !shown;
   if t = TAny then any_use loc "printing it"
   else if fine then ()
@@ -610,7 +615,11 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | _ -> name in
   method_fact ~allocates ~writes ~fails cpp
 
-let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
+let base_exception menv =
+  (* (by one below it where the program has a BaseException of its own) *)
+  let rec root c = match c.base with Some b -> root b | None -> c in
+  let known n = match Hashtbl.find_opt menv.globals n with Some (GClass c) when c.cbuiltin -> Some (root c) | _ -> None in
+  Option.get (List.find_map known [ "BaseException"; "Exception"; "KeyboardInterrupt"; "SystemExit"; "GeneratorExit"; "ValueError"; "OSError" ])
 
 (* -- the builtins of one value, checked --------------------------------------------- *)
 

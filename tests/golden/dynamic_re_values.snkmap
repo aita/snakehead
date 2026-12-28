@@ -3717,8 +3717,8 @@ g 2341
 2342 12 import re
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 104 def repr_(obj, /):
-32 105 return repr(obj)
+27 144 def repr_(obj, /):
+32 145 return repr(obj)
 file dynamic_re_values.cppm dynamic_re_values.py
 64 11 show(p.match, 3); show(p.match, b"x"); show(p.sub, lambda m: 3, "ab"); show(p.sub, lambda m: None, "ab.")
 78 13 show(m.groups); show(m.groups, "-"); show(m.groupdict); show(lambda: m[2]); show(lambda: m.re is p)

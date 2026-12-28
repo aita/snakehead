@@ -182,6 +182,7 @@ struct LZMADecompressor : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any LZMA_OPTIONS_{};
 inline Any DELTA_OPTIONS_{};
 inline Any BCJ_OPTIONS_{};

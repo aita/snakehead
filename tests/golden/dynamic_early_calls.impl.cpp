@@ -432,7 +432,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_early_calls::V8 = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_early_calls::snk_h_set_V8 = false;
     dynamic_early_calls::V9 = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_early_calls::snk_h_set_V9 = false;
             SNK_ROOTS((Any) tmp_1, (Any) register_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (fn<Iterator<Any>*(Any)>) _genexpr_73_6, (Any) tmp_12,

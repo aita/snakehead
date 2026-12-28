@@ -829,6 +829,7 @@ SNK_SMALL bool is_check_supported(Int check_id)
 void snk_h_top()
 {
     _lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::snk_h_set_ZuZuall_Zu = false;
     _lzma::LZMA_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
     _lzma::DELTA_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
     _lzma::BCJ_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());

@@ -35,13 +35,13 @@ struct M : Object {
 
     SNK_SMALL void init_(Any x, dict<str, Any> _dyn_kw);
 
-    SNK_SMALL Any _snk_plain_M_go(Any x, Any y = py::box(Int(2)));
+    SNK_SMALL Any _snk_plain_dynamic_decorated_methods_M_snk_as_go(Any x, Any y = py::box(Int(2)));
 
-    SNK_SMALL Any _snk_plain_M_twice(Any x);
+    SNK_SMALL Any _snk_plain_dynamic_decorated_methods_M_snk_as_twice(Any x);
 
-    SNK_SMALL Generator<Any, Any, Any>* _snk_plain_M_gen(Any n);
+    SNK_SMALL Generator<Any, Any, Any>* _snk_plain_dynamic_decorated_methods_M_snk_as_gen(Any n);
 
-    SNK_SMALL Any snk_u_Zusnk_plain_M_ZuZuadd_Zu(Any o);
+    SNK_SMALL Any snk_u_Zusnk_plain_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu(Any o);
 
     SNK_SMALL Any make(Any d);
 
@@ -57,7 +57,7 @@ struct N : M {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    SNK_SMALL Any _snk_plain_N_go(Any x, Any y = py::box(Int(3)));
+    SNK_SMALL Any _snk_plain_dynamic_decorated_methods_N_snk_as_go(Any x, Any y = py::box(Int(3)));
 
     SNK_SMALL Any twice(Any x);
 
@@ -65,31 +65,30 @@ struct N : M {
 };
 
 inline Any snk_u_Zudyncls_MZd_go{};
+inline bool snk_h_set_Zudyncls_MZd_go{};
 inline Any snk_u_Zudyncls_MZd_twice{};
+inline bool snk_h_set_Zudyncls_MZd_twice{};
 inline Any snk_u_Zudyncls_MZd_gen{};
+inline bool snk_h_set_Zudyncls_MZd_gen{};
 inline Any snk_u_Zudyncls_MZd_ZuZuadd_Zu{};
+inline bool snk_h_set_Zudyncls_MZd_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
+inline bool snk_h_set_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_NZd_go{};
+inline bool snk_h_set_Zudyncls_NZd_go{};
 inline Any m{};
 inline Any g{};
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
 inline Any i{};
 inline Any j{};
-inline bool snk_h_set_Zudyncls_MZd_twice{};
-inline bool snk_h_set_Zudyncls_MZd_gen{};
-inline bool snk_h_set_Zudyncls_NZd_go{};
-inline bool snk_h_set_a{};
-inline Any _dyn_i_79_0{};
-inline Any _dyn_j_79_0{};
-inline bool snk_h_set_Zudyn_i_79_0{};
-inline bool snk_h_set_Zudyn_j_79_0{};
 inline bool snk_h_set_i{};
 inline bool snk_h_set_j{};
 
 // L41: def gen(self, n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct M_Zusnk_plain_M_gen final : Generator<Any, Any, Any> {
+struct M_Zusnk_plain_dynamic_decorated_methods_M_snk_as_gen final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -105,7 +104,7 @@ struct M_Zusnk_plain_M_gen final : Generator<Any, Any, Any> {
     py::RangeLoop<true> _dyn_i_42_8_range_1;
     Any tmp_1;
 
-    M_Zusnk_plain_M_gen(M* self, Any n);
+    M_Zusnk_plain_dynamic_decorated_methods_M_snk_as_gen(M* self, Any n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -120,8 +119,8 @@ struct M_Zusnk_plain_M_gen final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L8: def w(self, *a, **k):
-struct w_closure_0 {
+// L7: @functools.wraps(f) def w(self, *a, **k):
+struct _decorated_w_closure_0 {
     Any f;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -163,7 +162,7 @@ struct go_closure_3 {
 };
 
 // L30: log def go(self, x, y=2):
-Any _snk_function_M_go();
+Any _snk_function_dynamic_decorated_methods_M_snk_as_go();
 
 // L35: imes(2) @log def twice(self, x):
 struct twice_closure_4 {
@@ -173,7 +172,7 @@ struct twice_closure_4 {
 };
 
 // L35: times(2) @log def twice(self, x):
-Any _snk_function_M_twice();
+Any _snk_function_dynamic_decorated_methods_M_snk_as_twice();
 
 // L40: og def gen(self, n):
 struct gen_closure_5 {
@@ -183,7 +182,7 @@ struct gen_closure_5 {
 };
 
 // L40: log def gen(self, n):
-Any _snk_function_M_gen();
+Any _snk_function_dynamic_decorated_methods_M_snk_as_gen();
 
 // L45: og def __add__(self, o):
 struct snk_u_ZuZuadd_Zu_closure_6 {
@@ -193,7 +192,7 @@ struct snk_u_ZuZuadd_Zu_closure_6 {
 };
 
 // L45: log def __add__(self, o):
-Any snk_u_Zusnk_function_M_ZuZuadd_Zu();
+Any snk_u_Zusnk_function_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu();
 
 // L59: og def go(self, x, y=3):
 struct go_closure_7 {
@@ -203,7 +202,7 @@ struct go_closure_7 {
 };
 
 // L59: log def go(self, x, y=3):
-Any _snk_function_N_go();
+Any _snk_function_dynamic_decorated_methods_N_snk_as_go();
 
 }  // namespace snk::dynamic_decorated_methods
 
@@ -230,8 +229,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, b);
     py::trace(tracer, i);
     py::trace(tracer, j);
-    py::trace(tracer, _dyn_i_79_0);
-    py::trace(tracer, _dyn_j_79_0);
 }
 
 // dynamic_decorated_methods.py's top, which the initialisation runs.

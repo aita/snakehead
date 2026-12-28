@@ -555,3 +555,6 @@ let global_of fs n =
 
 (* A name that is neither a local nor a global: a builtin's (print, len...) or an unknown one. *)
 let builtin_name fs n = lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) && not (Hashtbl.mem fs.menv.globals n)
+
+(* the built-in function [n] for a call that the checker writes, where the program has a name [n] too *)
+let own_builtin fs n = if builtin_name fs n then n else Hidden.builtin n

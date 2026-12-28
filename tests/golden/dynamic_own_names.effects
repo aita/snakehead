@@ -1,0 +1,19 @@
+[../../stdlib/_dyn_builtins.py]
+_print_texts: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 102 allocates a list
+print_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 110 calls _print_texts, which allocates a list (line 102)
+[dynamic_own_names.py]
+isinstance: noraise; noalloc
+str: noraise; noalloc
+run: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 7 calls a function value, which may do anything
+p: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 makes a function value, which allocates
+Bad.__init__: noraise; noalloc
+Bad.__str__: may raise RuntimeError, TypeError; noalloc
+f: may raise NameError, TypeError; may allocate: line 24 appends to a list, which can allocate
+T.__str__: may raise NameError, TypeError; may allocate: line 26 appends to a list, which can allocate
+W.write: may raise NameError, TypeError; may allocate: line 29 appends to a list, which can allocate
+Pt.__init__: noraise; noalloc
+m: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 11 makes a function value, which allocates
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which makes a function value, which allocates (line 11)
+lambda (line 11): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 runs a dynamic operation, which may do anything
+lambda (line 12): may raise ValueError; may allocate: line 12 makes an int that has no range (`int("x")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

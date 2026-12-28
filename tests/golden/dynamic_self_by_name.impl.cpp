@@ -209,6 +209,7 @@ void snk_h_top()
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     dynamic_self_by_name::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_self_by_name::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_self_by_name::snk_h_set_f = false;
 
     dynamic_self_by_name::says(py::box(&B::descriptor), dict<str, Any>{{"self", py::box(Int(1))}});
             SNK_CHECK_GC(48);
@@ -423,7 +424,7 @@ static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
-        &py::dyn::clone_object<A>};
+        &py::dyn::clone_object<A>, false, &py::dyn::class_itself<A>};
 static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 // the names of class B for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_B_fields_[] = {

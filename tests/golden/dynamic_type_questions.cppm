@@ -112,14 +112,14 @@ inline std::pair<Any, Any> as_tuple_(const Point* o) { return {o->x, o->y}; }
 
 inline Any snk_u_Zudyncls_TwoZd_Zufields{};
 inline Any snk_u_Zudyncls_ColourZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_ColourZd_RED{};
-inline Any snk_u_Zudyncls_WordZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_WordZd_YES{};
-inline Any snk_u_Zudyncls_PointZd_Zufields{};
 inline bool snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_ColourZd_RED{};
 inline bool snk_h_set_Zudyncls_ColourZd_RED{};
+inline Any snk_u_Zudyncls_WordZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_WordZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_WordZd_YES{};
 inline bool snk_h_set_Zudyncls_WordZd_YES{};
+inline Any snk_u_Zudyncls_PointZd_Zufields{};
 
 // L34: def values():
 // A generator: a state machine on the heap; `state` says where next() resumes.

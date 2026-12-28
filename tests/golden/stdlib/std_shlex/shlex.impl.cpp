@@ -2005,6 +2005,7 @@ str quote(str s)
 void snk_h_top()
 {
     ::snk::shlex::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    ::snk::shlex::snk_h_set_ZuZuall_Zu = false;
 }
 
 // The module's initialisation (../../stdlib/shlex.py's top): it runs once, at the first import of

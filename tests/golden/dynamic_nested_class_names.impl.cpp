@@ -190,10 +190,12 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED = false;
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpNumZd_ONE = false;
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color =
@@ -457,7 +459,8 @@ static const py::dyn::ClassTable snk_dyn_snk_u_OuterZpColor_{&snk_u_OuterZpColor
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<snk_u_OuterZpColor>(), a[0], a[1]))); }, "Enum.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpColor>};
+        nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpColor>, false,
+        &py::dyn::class_itself<snk_u_OuterZpColor>};
 static const bool snk_dyn_snk_u_OuterZpColor_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpColor_);
 // the names of class Outer.Num for dynamic code (snakehead::dyn::ClassTable)
@@ -483,7 +486,8 @@ static const py::dyn::ClassTable snk_dyn_snk_u_OuterZpNum_{&snk_u_OuterZpNum::de
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<snk_u_OuterZpNum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr,
-        0, &py::dyn::clone_object<snk_u_OuterZpNum>};
+        0, &py::dyn::clone_object<snk_u_OuterZpNum>, false,
+        &py::dyn::class_itself<snk_u_OuterZpNum>};
 static const bool snk_dyn_snk_u_OuterZpNum_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpNum_);
 // the names of class Outer.Error for dynamic code (snakehead::dyn::ClassTable)

@@ -47,26 +47,26 @@ l 186 187
 l 188 191
 f 147 192 55 main
 195 0 
-213 6 total = 0
-215 7 label = "c"
-217 21 _one = None
-220 31 entries = {}
-223 32 tag = "R"
-225 48 tag = "S"
-228 52 entries = {}
-f 196 233 1 <module>
-237 0 
-256 55 def main():
-261 71 main()
-g 312
-313 71 main()
-g 316
-317 71 main()
-g 341
-342 71 main()
-g 361
-362 71 main()
-g 365
-366 71 main()
-g 368
-369 71 main()
+215 6 total = 0
+217 7 label = "c"
+219 21 _one = None
+222 31 entries = {}
+225 32 tag = "R"
+227 48 tag = "S"
+230 52 entries = {}
+f 196 235 1 <module>
+239 0 
+258 55 def main():
+263 71 main()
+g 314
+315 71 main()
+g 318
+319 71 main()
+g 343
+344 71 main()
+g 363
+364 71 main()
+g 367
+368 71 main()
+g 370
+371 71 main()
