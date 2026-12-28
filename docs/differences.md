@@ -632,7 +632,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
-  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `wraps`, `accumulate`, `chain`, `groupby`, `starmap`,
   `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,
   `string.Template`, `asdict`, `astuple`, `fields`, `replace`, `is_dataclass`, `random.choice`, `choices` and `sample`,
   and `statistics`' averages and spread
@@ -654,10 +654,6 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
-- `functools.wraps(f)` changes nothing of a wrapper that dynamic code makes at the top of a module or at the
-  prompt: its `__name__` is the wrapper's own. Reading `__name__`, `__qualname__` or `__wrapped__` of what a
-  decorator of the same module gave is an error (`tests/rejects/dynamic_wraps_*.py`); no error says so where another
-  module, or a function given the wrapper, reads them, nor in its `repr` (types.md, "Decorators").
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).

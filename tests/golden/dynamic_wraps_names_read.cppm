@@ -33,8 +33,8 @@ struct C : Object {
 
 inline Any one{};
 
-// L7: def inner(*a, **k):
-struct inner_closure_0 {
+// L6: @functools.wraps(f) def inner(*a, **k):
+struct _decorated_inner_closure_0 {
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -44,8 +44,8 @@ struct inner_closure_0 {
 // L5: def log(f):
 Any log(Any f);
 
-// L14: def w(*a):
-struct w_closure_1 {
+// L13: @functools.wraps(f) def w(*a):
+struct _decorated_w_closure_1 {
     Any f;
     Any operator()(tuple_of<Any> _dyn_a);
 
