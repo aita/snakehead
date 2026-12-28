@@ -60,7 +60,11 @@
 #define SNAKEHEAD_COLD [[gnu::cold]] [[gnu::noinline]]
 #define SNAKEHEAD_NOINLINE [[gnu::noinline]]
 #define SNAKEHEAD_INLINE __attribute__((always_inline)) inline
+#if defined(_MSC_VER)   // (clang for Windows: it ignores the standard one, with a warning)
+#define SNK_EMPTY_MEMBER [[msvc::no_unique_address]]
+#else
 #define SNK_EMPTY_MEMBER [[no_unique_address]]
+#endif
 #endif
 
 // `inline` is written out on every function defined inside a class here that is not a template's.
