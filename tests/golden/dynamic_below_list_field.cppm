@@ -22,7 +22,8 @@ import _dyn_bases;
 namespace snk::dynamic_below_list_field {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::dict,
+        py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_below_list_field
 
@@ -90,6 +91,35 @@ struct Counts : ::snk::_dyn_bases::DictObject {
 
     // L82: class Counts(dict):
     ::snk::_dyn_bases::DictObject* snk_h_new_1_DictObject_0() override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L98: class Kept(list):
+struct Kept : ::snk::_dyn_bases::ListObject {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str tag{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+
+    // L99: def __init__(self, *a):
+    SNK_SMALL void init_(tuple_of<Any> _dyn_a);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L105: class KeptDict(dict):
+struct KeptDict : ::snk::_dyn_bases::DictObject {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    std::int64_t z{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+
+    // L106: def __init__(self, *a, **k):
+    void init_(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
+
+    // L105: class KeptDict(dict):
+    SNK_SMALL ::snk::_dyn_bases::DictObject* snk_h_new_1_DictObject_0() override;
 
     void trace_fields(py::Tracer& t) const;
 };

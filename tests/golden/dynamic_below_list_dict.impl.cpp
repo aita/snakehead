@@ -98,7 +98,7 @@ SNK_SMALL void NoInit::init_(Any a, Any b)
 {
     SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, a, b);
 
-    _snk_start();  SNK_GC();
+    _snk_start();  SNK_CHECK_GC(14);
     py::set_field(this, &NoInit::a, &NoInit::fields_set_, 0) = py::stored<Any>(this, a);
             SNK_DROP(a);
     append(b);  SNK_CHECK(14);

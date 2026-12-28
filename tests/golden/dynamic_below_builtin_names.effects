@@ -107,7 +107,7 @@ $init: noraise; may allocate: line 800 makes an object of what it stores as Any,
 [../../stdlib/_dyn_bases.py]
 DictObject.__init__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 calls DictObject._snk_own, which runs a dynamic operation, which may do anything (line 21)
 DictObject._snk_own: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 runs a dynamic operation, which may do anything
-DictObject._snk_start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 runs a dynamic operation, which may do anything
+DictObject._snk_start: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 calls DictObject._snk_own, which runs a dynamic operation, which may do anything (line 21)
 DictObject._snk_raw: may raise AttributeError; noalloc
 DictObject.__repr__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
 DictObject.__copy__: may raise TypeError; noalloc
@@ -123,7 +123,7 @@ _extend: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 _given: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 90 calls _items, which runs a dynamic operation, which may do anything (line 78)
 ListObject.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 95 runs a dynamic operation, which may do anything
 ListObject._snk_own: may raise AttributeError; may allocate: line 103 allocates a list
-ListObject._snk_start: noraise; may allocate: line 106 allocates a list
+ListObject._snk_start: may raise AttributeError; may allocate: line 106 calls ListObject._snk_own, which allocates a list (line 103)
 ListObject.__repr__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 109 runs a dynamic operation, which may do anything
 ListObject.__copy__: may raise TypeError; noalloc
 ListObject.__len__: may raise AttributeError; noalloc

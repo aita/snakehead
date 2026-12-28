@@ -93,3 +93,27 @@ print(b, len(b), b.get("a"), sorted(b))
 c = Counts(4)
 c["x"] = c["x"] + 1
 print(c, c["y"], c.start, "y" in c)
+
+
+class Kept(list):
+    def __init__(self, *a):
+        self.tag = "t"
+        if a:
+            super().__init__(a[0])
+
+
+class KeptDict(dict):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.z = 1
+
+
+# __init__ called again keeps what the object holds, but where it calls the base's
+again = Kept([1, 2, 3])
+again.__init__([9])
+print(again, len(again))
+again.__init__()
+print(again)
+kept = KeptDict([("k", 1)], y=2)
+kept.__init__(w=3)
+print(kept, sorted(kept))

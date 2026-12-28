@@ -21,7 +21,7 @@ class DictObject(DictBase):
         return self._snk_d if hasattr(self, "_snk_d") else {}
 
     def _snk_start(self):
-        self._snk_d = {}
+        self._snk_d = self._snk_own()
 
     def _snk_raw(self):
         """What dict(x), {**x}, f(**x) and update(x) copy, past a __getitem__ of the class's own"""
@@ -103,7 +103,7 @@ class ListObject:
         return self._snk_l if hasattr(self, "_snk_l") else []
 
     def _snk_start(self):
-        self._snk_l = []
+        self._snk_l = self._snk_own()
 
     def __repr__(self):
         return repr(self._snk_l)

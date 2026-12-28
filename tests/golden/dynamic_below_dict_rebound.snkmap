@@ -155,7 +155,7 @@ g 31
 57 19 def _snk_own(self) -> dict:
 62 21 return self._snk_d if hasattr(self, "_snk_d") else {}
 76 23 def _snk_start(self):
-81 24 self._snk_d = {}
+81 24 self._snk_d = self._snk_own()
 88 26 def _snk_raw(self):
 93 28 return self._snk_d
 100 30 def __repr__(self):

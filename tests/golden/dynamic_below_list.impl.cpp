@@ -44,7 +44,7 @@ SNK_SMALL void M::init_(Int n)
 {
     SNK_DEF("__init__", 7, void);  SNK_ROOTS(this, n, (Any) tmp_1);
 
-    _snk_start();  SNK_GC();
+    _snk_start();  SNK_CHECK_GC(7);
     // L8: list.__init__(self, range(n)); self.n = n
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);

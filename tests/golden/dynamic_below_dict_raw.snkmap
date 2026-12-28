@@ -94,7 +94,7 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 51 19 def _snk_own(self) -> dict:
 56 21 return self._snk_d if hasattr(self, "_snk_d") else {}
 70 23 def _snk_start(self):
-75 24 self._snk_d = {}
+75 24 self._snk_d = self._snk_own()
 82 26 def _snk_raw(self):
 87 28 return self._snk_d
 94 30 def __repr__(self):
