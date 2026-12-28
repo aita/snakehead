@@ -1,0 +1,359 @@
+# MIR's middle level: extensible, for a JIT and ahead of time
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: proposed** (2026-12-28). Nothing here is built. The order of SPEC.md section 10 stands: MIR comes after 0.4,
+with the JIT and the compiler ahead of time that need it.
+
+[backend-experiment.md](backend-experiment.md) tested MIR's language-neutral core. This note plans the level above it, where
+an operation is still Python's. Four things are asked of it:
+
+1. it can be extended without a change to the core;
+2. a JIT and a compiler ahead of time both use it;
+3. it suits a method JIT and a tracing JIT;
+4. the register VM's bytecode can be translated to it, with types.
+
+## In short
+
+- **One data structure, several sets of instructions** (dialects). The middle level is MIR with the dialects `py` and
+  `spec`; lowering removes them until only the core and `rt` are left. There is no second IR.
+- **What differs between JIT and AOT is where a failed test goes, and how a symbol gets its address.** Neither
+  is in the operations.
+- **A method and a trace are the same thing to every pass:** a function whose parameters are the VM's registers at its
+  entry. One translator, instruction by instruction, serves two drivers.
+- **A value's type says how its bits are read** (`int`, `any`, `ref`, `f64`, ...) and is checked. What else is known of the
+  value (a `list[int]`, a class) is a *fact* beside it, which may be missing.
+- **The bytecode already gives most types.** Of the instructions that write a register, 84% have an exact type
+  today; 94% if the natives had signatures (section 5). A run's profile is needed for `Any`, not for typed code.
+
+## 1. The dialects
+
+| dialect | what is in it | who makes it | gone after |
+|---|---|---|---|
+| core | the experiment's 65 instructions: machine integers, floats, memory, branches, calls | anyone | the back end |
+| `py` | Python's operations: `py.int.add`, `py.list.get`, `py.box`, `py.any.add`, `py.call_method` | from the bytecode; from the HIR | lowering to the runtime |
+| `spec` | what a compiler assumes: `spec.state`, `spec.guard`, `spec.exit` | a JIT | lowering of exits |
+| `rt` | the runtime's contract: `rt.poll`, `rt.barrier`, `rt.alloc` | lowering of `py` | the back end, or its library functions |
+
+A level is not a kind of module but a **property** the pass manager already knows how to hold: "no `py`", "no
+`spec`". A pass requires and provides them as it does `legal` today. So a function may be half lowered, and
+one text form, one verifier, one interpreter and one reducer serve every level.
+
+A module's first lines name the dialects it uses and their versions (`use py 1`). One that the reader has not is an
+error, not something to skip.
+
+*Not taken:* a separate middle IR. It would need its own text, verifier and interpreter, and each pass (dead code, common
+subexpressions, inlining) twice.
+
+### What the extensions lack
+
+The experiment's extension is an entry of the table with a meaning and a library function. That was enough for `gc.shade`
+and `sat.add`. It is not enough here:
+
+| | now (`backend/snkbe/`) | needed |
+|---|---|---|
+| **E1** types | `ty.py` has a closed list of kinds; `HANDLES` is two names | an entry adds a type: its name, the core type it lowers to, whether it is a reference |
+| **E2** immediates | `Inst` has fixed fields (`pred`, `align`, `callee`...), `Part` a closed list | named immediates that the entry declares (an int, a name, a language type), printed and parsed by the declaration |
+| **E3** effects | one of pure, read, write, end | a set: reads, writes (of which memory: fields, items, globals, frame), allocates, may collect, may raise, may run the program's code |
+| **E4** lowering | a call of a library function | also an *expansion*: the instruction is replaced by blocks. A guard has to leave the function, which a call cannot |
+| **E5** what passes ask | nothing | optional functions of an entry: fold constants, the fact of a result from the operands' |
+
+A pass never tests for an instruction by name if the entry can answer. The test of the design is then: **a new
+operation is one entry, its meaning, and one lowering, and no pass is edited.** The table is put together when the
+compiler starts; nothing is loaded while it runs, so it stays in Snakehead's subset.
+
+An instruction with a meaning only the runtime has (a dict lookup) is a call to the interpreter's host, as `gc.shade` is.
+
+## 2. The types of the middle level
+
+Three words of 64 bits look alike in the VM's registers and are read differently. Mixing them up is the error this level
+has to catch, so they are types, and the verifier refuses one for another:
+
+| type | bits | lowers to |
+|---|---|---|
+| `int` | Int's word: twice the value, or a big integer's address + 1 | `i64` |
+| `any` | the VM's NaN-box | `i64` |
+| `ref` | an object of the collector's heap, or null for None | `ptr`, a reference |
+| `word` | **not known**: it can be moved, kept in a frame and passed on, nothing else | `i64` |
+| `i64`, `f64`, `i8` | the core's: an unboxed integer, a float, a bool | themselves |
+
+The layouts are the VM's. The C++ path holds an `Any` in 16 bytes, so `py`'s types are given their layout by the target, as
+a pointer is given its size.
+
+**Facts.** A value may have a language type beside its own: `%xs: ref !list[int]`. Rules:
+
+- a fact is an index into the module's table of language types, whose entries are those of the VM's image (`TypeDesc`);
+- it is true wherever the value is. What a test proves holds only after it, so the test gives a **new value** with the
+  fact: `%o2 = spec.guard.class %o, Ship, %s`;
+- dropping every fact leaves a correct program, only a slower one. The tests can do just that;
+- facts are for passes. An instruction whose *meaning* depends on a type names the type in an immediate.
+
+This keeps "how do I read it", which must be right, apart from "what do I know", which may be nothing.
+
+## 3. JIT and AOT
+
+| | ahead of time | JIT |
+|---|---|---|
+| unit | the program's modules | one function or trace, its callees as symbols |
+| `$name` | a relocation | an address in the running process |
+| what the VM may change (a method given anew, a class that hides one) | not assumed, or tested | assumed, listed with the code, which is dropped when it changes |
+| a failed test | goes to the general path, in the same function | leaves for the interpreter |
+| types seen in a run | read from a file, of the last run | read from the caches, now |
+| time to compile | seconds | about a microsecond an instruction in today's JIT; see "Open" |
+
+The rows are handled in two places only.
+
+**The environment** is an interface the compiler is given: address or relocation of a symbol, profile of a place, "may I assume
+this". The IR has names. An object's address is never in it, as compiled code holds none today: the collector moves
+objects, so a constant is read from a table.
+
+**A test that may fail is written in one of two ways:**
+
+- `brif %fits, @fast, @general`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
+  at a place with several types.
+- `spec.guard %fits, %state`: no general path; leave. Only where an interpreter can go on. AOT may use it only in a program
+  that carries the VM; the property "no `spec`" holds for the others.
+
+`py.int.add` therefore has two expansions, chosen by the pipeline:
+
+```
+; ahead of time                                 ; JIT
+  %small = int.both_small %a, %b                  %small = int.both_small %a, %b
+  brif %small, @f, @slow                          spec.guard %small, %st
+@f:                                               %r, %o = add.ovf %a, %b
+  %r, %o = add.ovf %a, %b                         %fits = icmp eq %o, 0
+  brif %o, @slow, @next(%r)                       spec.guard %fits, %st
+@slow:
+  %q = call $snk_int_add_big(%a, %b)
+  br @next(%q)
+```
+
+**Exceptions** are as in the experiment: tested. An operation that may raise gives a flag as its last result, and a `brif`
+goes to the handler or out. A JIT whose handler is not compiled leaves with the exception pending, as today's does.
+
+## 4. Method and trace
+
+### One unit
+
+A compiled unit is a MIR function whose parameters are the VM registers live at its entry, each with its type:
+
+| unit | entry | what follows a branch |
+|---|---|---|
+| a method | pc 0 | both sides |
+| a loop entered in the middle | the loop's head | both sides, from there |
+| a trace | the loop's head | the side that was taken; a guard for the other |
+| a side trace | a guard's exit | as a trace |
+
+A trace is one loop, or a line that ends in another unit, and passes need no case for it. It needs one instruction the
+experiment left out: **a tail call**, by which a unit goes on in another one. A guard that fails often becomes a tail call to a
+side trace, so an exit is `patchable`.
+
+### One translator, two drivers
+
+`translate(pc, registers) -> registers` writes the MIR of one bytecode instruction. It holds the meaning, so there is one of it.
+
+- The **method driver** finds the blocks and visits each in reverse postorder; at a join a register becomes a block's
+  parameter.
+- The **trace driver** follows a recording: a list of pcs and of what was seen at each. A call pushes a frame of registers
+  and goes on inside; a conditional jump becomes a guard.
+
+Inlining in a method is the trace driver's way with a call, used by the method driver.
+
+### Leaving
+
+A `spec.state` says where the interpreter goes on, and with what:
+
+```
+%st = spec.state [ total pc 8 { r1 = %s: int, r2 = %x: int, r4 = %i: int } ]
+```
+
+- **It means "go on at this pc with these registers"**, never "in the middle of an instruction". Today's stencils do the same:
+  they leave before changing anything. After an operation that had an effect, the state is that of the next pc.
+- A list of frames, the outermost first: an inlined call has more than one. Each has its function, pc and registers, and the
+  register its result goes to.
+- Each value keeps its type, so the exit knows how to make the VM's word of it: an unboxed `f64` in an `any` register is
+  boxed there, on the way out, not in the loop.
+- Only live registers are listed. One that is not listed still holds an older value; the collector reads a variable's register by
+  its type, so the frame must never hold one of another type.
+- **The verifier's rule:** no effect between a state and a guard that uses it. It makes a wrong move of a guard an
+  error at compile time, not a wrong result in one run in a thousand.
+
+**The first version can be simple:** write every result to its VM register, as the JIT does now. The states are then
+nearly empty, and the collector needs nothing new. Keeping values in machine registers across a loop is a pass that comes later,
+"frame stores to states", and only it needs the full form. While the collector scans the C stack conservatively and pins what
+it finds, no stack maps are needed. One rule makes them possible later: no address *inside* an object lives across
+an instruction that may collect.
+
+### Which first
+
+**The method driver.** It is what today's JIT compiles, it can be compared with it function by function, and it needs no
+recorder. A trace is of most use for dynamic code through several calls. SPEC.md already asks to measure what a JIT gains over caches
+and a recorded build before one is begun; the same holds for traces over methods.
+
+## 5. Bytecode to MIR: the types
+
+### What the bytecode knows
+
+The registers have no tags, but the *instructions* are typed: the compiler knew every type and chose `ADDI` or
+`ADDF`. The image also has the types of parameters, results, fields, globals and variables' registers. So most of
+this is reading back, not guessing.
+
+Two questions, with different answers:
+
+- **How are the bits read?** The instruction that *uses* a register says: `ADDI` reads an `int`, `ADDF` an `f64`. An
+  unknown source stays a `word` until then. This is never a guess, and it never needs a guard.
+- **What is it?** (which list, which class) From the four sources below. It may stay unknown.
+
+| | source | gives | guard? |
+|---|---|---|---|
+| **T1** | the instruction: `ADDI`, `LGETF`, `CONCAT`, `LLEN` | the result's type | no |
+| **T2** | the image's tables: `CALL`'s result, `GETF`'s field, `GETG`, `UNBOX`, a variable's register | the declared type | no |
+| **T3** | the flow: `MOV`, an item of a list whose type is known, `R is None` and the jump after it | a fact | no |
+| **T4** | a run: the caches of `DYN` (the class seen last), a recording | what was seen | **yes** |
+
+T1 to T3 are one forward pass to a fixed point, before any MIR is written. T4 is asked only where the value is an `any`, or
+a `ref` whose class matters.
+
+### Measured
+
+The images of `tests/cases` and `tests/corpus`, compiled by the compiler of `e3b0c0eb`; each function counted once. For every reachable
+instruction that writes a register: is the result's type known without a run? The analysis was a script made for this note; it
+counts, it does not prove that a type is right. It read 841 of 905 images, and 121 of the 123 of modules marked `# snakehead: dynamic`. The rows
+with an "if" are upper bounds: they take it that each signature gives one exact type.
+
+| of the writes | ordinary modules (386,642) | marked dynamic (56,586) |
+|---|---:|---:|
+| the instruction alone, or a variable's register (what the loader knows) | 39% | 37% |
+| **T1 to T3, exact** | **84.1%** | **83.4%** |
+| ... a reference, of what is not known in full | 3.3% | 4.1% |
+| ... not known | 12.6% | 12.4% |
+| exact, if every native had a signature | **94.1%** | **92.5%** |
+| exact, if also what a generator yields and a function value returns were known | 95.3% | 93.5% |
+| of all: an `Any` ("exact", but its content is for T4) | 4.3% | 30.3% |
+
+So:
+
+- **Give the natives signatures.** They are nearly all of what is missing: `natives.def` has names only. Its lines
+  get the result's type and the effects of E3. The table is the VM's and the compiler's, so **no image grows and its version
+  stays**. Some results depend on an argument (`dict.get`); those need a rule, not a type.
+- **T4 is for `Any` alone**: 4% of the writes in ordinary modules, 30% in marked ones.
+- What the image leaves out, for when it is next changed: what a generator yields and a `Callable`'s signature (`T_GEN` and
+  `T_FUNC` say neither), and the element types of `NEWLIST` and `NEWDICT` (they give a storage kind).
+- **One real ambiguity:** `LOADK` of a constant with tag 1 is a float, or the bits of an `Any` (`KRaw` in `vmgen.ml`). The
+  translator cannot tell them apart. It needs a tag of its own.
+
+### Registers and joins
+
+- **A temporary's register holds several types in turn.** SSA splits it into values, and that is all.
+- **At a join** where the types differ, the parameter is a `word`. That is right for a register that is dead there, the usual
+  case. If something reads it, the reading instruction says how. It is **never boxed** to make the types meet: a box needs to
+  know what it boxes.
+- **`int | None` is an `any`** in the bytecode already, so no join has to make one.
+- **A variable's register may hold 0 before its first assignment.** T2 therefore gives a `ref` its class but not "is no None";
+  that comes from T1 (`NEW`), from T3, or from a test.
+- **A register that is not live gets no parameter**; liveness runs first.
+- **A handler's entry:** variables' registers have their declared types, temporaries are `word`s, the exception's
+  register is a `ref`.
+
+### If the image is wrong
+
+`verify_registers` checks only what an instruction fixes by itself, and leaves calls, fields and items to the collector's check. T1 to T3
+find such errors too. **Where two sources contradict each other the function is not compiled**, and the VM interprets it. A debug build
+reports it. The same pass could later be the loader's complete check.
+
+### `int`
+
+An `int` of the bytecode is of any size. `py.int.add` keeps that meaning; "small" is something to be learnt:
+
+1. the expansion tests both operands' tag bits and the overflow (section 3), as the stencils do;
+2. a result that passed is known to be small, so the next operation need not ask;
+3. a loop's parameter whose every source is small is small: the test moves in front of the loop;
+4. only then is it worth holding the plain value in an `i64`, which is a pass of its own.
+
+The compiler proves many ranges (`snakehead check --ranges`) and the image drops them. Whether they are worth a table in the
+image is a later question, to be asked with numbers from step 3.
+
+### An example
+
+```python
+def total(xs: list[int]) -> int:
+    s = 0
+    for x in xs:
+        s += x
+    return s
+```
+
+The loop's bytecode today, and each result's source:
+
+```
+ 4  LLEN  r6 r3          int   T1
+ 5  JFLTI r4 r6 -> 11    reads two ints
+ 7  LGETI r2 r3 r4       int   T1; r3 is a list[int] by T3 (MOV of r0, a parameter)
+ 8  ADDI  r1 r1 r2       int   T1, T2 (r1 is s)
+ 9  ADDI  r4 r4 r5       int   T1
+10  LOOP  -> 4
+```
+
+The method's loop in the middle level (a sketch; nothing parses it yet):
+
+```
+@head(int %s, int %i):
+    rt.poll
+    %n = py.list.len %xs                        ; %xs: ref !list[int]
+    %more = py.int.cmp slt %i, %n
+    brif %more, @body, @done
+@body:
+    %x, %raised = py.list.get.int %xs, %i
+    brif %raised, @out, @go
+@go:
+    %s2 = py.int.add %s, %x
+    %i2 = py.int.add %i, 1
+    br @head(%s2, %i2)
+```
+
+A trace of it has a guard on `%more` in place of the `brif`, and is otherwise the same. In dynamic code whose `xs` and `s` are
+`Any`s, only the translation of `DYN2` differs. With T4 it is a guard and the same `py.int.add`:
+
+```
+    %st = spec.state [ total pc 8 { r1 = %s: any, r2 = %x: any, r4 = %i: int } ]
+    %si = spec.guard.is_int %s, %st             ; any -> int
+    %xi = spec.guard.is_int %x, %st
+    %t = py.int.add %si, %xi
+    %s2 = py.box %t                             ; gone where the next turn unboxes it
+```
+
+With nothing seen at the place it is `py.any.add %s, %x`: a call of the runtime, always right.
+
+## 6. From the HIR
+
+The compiler ahead of time writes `py` from the HIR, which has every type, the ranges and the effects. It needs none of section 5.
+Both ways meet in `py`, so what follows is shared, and one checks the other: **the same function by both ways must
+give the same results** on MIR's interpreter.
+
+C++ stays the path that ships (SPEC.md 10); this replaces nothing.
+
+## 7. Order of work
+
+Each step is useful if the next is never taken. 1 to 4 make no machine code.
+
+| | step | done when |
+|---|---|---|
+| 1 | Extensions E1 to E5 in `backend/` | `sat.add` and `gc.shade` are written with them, and a type and an expansion are added with no edit to the core or a pass |
+| 2 | Signatures and effects in `natives.def`; the constants' tag | the count of section 5 is run again, by a script in the tree |
+| 3 | `py` for ints, floats, lists and calls; the translator and the method driver | `bench/vm_jit/typed.py`'s functions run on MIR's interpreter and give shvm's results |
+| 4 | `spec`: states, guards, exits | **every guard made to fail in turn**, the VM going on from its state, gives the same output |
+| 5 | A back end that makes code in the process | typed and dynamic code against the stencils: speed, and time to compile |
+| 6 | The recorder and the trace driver | measured against 5 on dynamic code |
+
+Step 4's test is the reason for having states in the IR before there is a JIT: it finds errors that otherwise show up only when a rare type arrives.
+
+## Open
+
+- **O1. What runs the compiler inside the VM?** The library is typed Python. Compiled by Snakehead to C++ it could be linked into shvm, but
+  its objects would be on the collector's heap of the program being run. The other ways are C++ by hand, and a process or thread
+  beside the VM. To be decided before step 5, not before.
+- **O2. Is it fast enough to compile?** The experiment names values and blocks by strings, which suits text and not a JIT. Proposed in
+  step 1: numbers in memory, names in a side table for printing.
+- **O3. Do the stencils stay as the first tier?** They compile in a microsecond an instruction and MIR will not. Proposed: they
+  stay, and MIR is for what is still hot. SPEC.md has the question open.
+- **O4. More than one thread**, and freeing code: 0.4 settles them for the stencils, and this takes what it settles.
