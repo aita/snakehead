@@ -78,7 +78,8 @@ let rec check_meth (m : meth) =
     if not (List.for_all2 (fun b (_, (g : meth)) -> b == g.mbody) before m.mmono) then m.mbody <- Numeric_args.meth_body m
   end
 
-let definite_assignment (p : program) =
+(* [again]: of a program that has been through it (analyse_again), whose flags are in it *)
+let definite_assignment ~again (p : program) =
   Hashtbl.reset Defassign.unbound_globals;
   List.iter (fun (m : module_) ->
       List.iter (function
@@ -100,7 +101,7 @@ let definite_assignment (p : program) =
     if n > known then go n in
   Hashtbl.reset Defassign.unset_reads;
   go 0;
-  Unset_locals.program p
+  if not again then Unset_locals.program p
 
 (* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
    value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,
@@ -553,7 +554,7 @@ let given : program option ref = ref None
 (* What an error or a warning of the effects may rest on: a proof that was left out *)
 exception Unproven
 
-let analyse_once ~trial (p : program) =
+let analyse_once ~trial ~again (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
@@ -564,7 +565,7 @@ let analyse_once ~trial (p : program) =
   Any_args.program p;
   Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
-  definite_assignment p;
+  definite_assignment ~again p;
   if not trial then begin
   Jobs_check.program p;
   Unset.classes p;
@@ -600,13 +601,13 @@ let forget (p : program) =
 
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
-let analyse ?(trial = false) (p : program) =
+let analyse ?(trial = false) ?(again = false) (p : program) =
   let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
-  try analyse_once ~trial p with Unproven ->
+  try analyse_once ~trial ~again p with Unproven ->
     Relations.standard := true;
     Syntax.Diag.warnings := warnings; Syntax.Diag.file := file;
     forget p;
-    analyse_once ~trial p
+    analyse_once ~trial ~again p
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
@@ -616,5 +617,5 @@ let analyse ?(trial = false) (p : program) =
    checked. *)
 let analyse_again (p : program) =
   forget p;
-  analyse p;
+  analyse ~again:true p;
   Syntax.Diag.reset_warnings ()
