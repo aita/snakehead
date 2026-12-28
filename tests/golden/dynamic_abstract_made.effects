@@ -1,0 +1,11 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[dynamic_abstract_made.py]
+Shape.area: may raise NotImplementedError; noalloc
+Shape.name: may raise NotImplementedError; noalloc
+Shape.describe: may raise NotImplementedError, OverflowError; may allocate: line 10 calls Circle.area, which makes an int that has no range (`self.r` is a field of plain int), which may be a big int, which allocates (line 13)
+Circle.__init__: noraise; noalloc
+Circle.area: may raise OverflowError; may allocate: line 13 makes an int that has no range (`self.r` is a field of plain int), which may be a big int, which allocates
+Circle.name: noraise; noalloc
+$init: may raise NotImplementedError, OverflowError; may allocate: line 17 calls Shape.describe, which allocates a str (line 10)
+$start: may raise NotImplementedError, OverflowError; may allocate: line 3 calls $init, which allocates a str (line 19)

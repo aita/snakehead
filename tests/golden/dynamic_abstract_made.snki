@@ -1,0 +1,16 @@
+snakehead-interface 1
+module dynamic_abstract_made (dynamic_abstract_made.py)
+imports abc
+class Shape(abc.ABC): heap
+  def area() -> float: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dynamic_abstract_made.Circle
+  def name() -> str: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dynamic_abstract_made.Circle
+  def describe() -> str: may raise NotImplementedError, RecursionError, OverflowError; may allocate
+class Circle(Shape): heap
+  field r: int
+  def __init__(r: int) -> None: noalloc; escapes r
+  def area() -> float: may raise OverflowError; may allocate
+  def name() -> str: noalloc
+class Bad(Shape): heap
+def $init() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, OverflowError, ValueError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, OverflowError, ValueError; may allocate
+cpp-interface 1aa3cb17b371744a57b87bacc13165f1
