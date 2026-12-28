@@ -28,10 +28,10 @@ marked line counts as caught when any error that is not one of those is reported
 columns are rough where a form is missing and the message does not say so: `caught` holds some lines
 refused for the missing form, and `type error` some valid lines that need one.
 
-## Last run (2026-12-26)
+## Last run (2026-12-28)
 
-1130 marked lines (and groups): 309 caught, 42 accepted, 335 not supported, 444 not reached.
-Valid lines refused: 317 with a type error, 1208 as not supported.
+1130 marked lines (and groups): 354 caught, 21 accepted, 325 not supported, 430 not reached.
+Valid lines refused: 344 with a type error, 1167 as not supported. (`assert_type()` is checked since then: it shows where a type is another than the suite has.)
 
 ### Accepted where the value can then have another type: one hole
 
@@ -69,32 +69,15 @@ that, so each "yes" is a place where it is, whatever the class.
 
 | file: lines | n | class | mypy | what |
 |---|--:|---|---|---|
-| protocols_explicit: 134 | 1 | hole | yes | the class inherits a Protocol method with a `...` body (above) |
-| protocols_definition: 287 | 1 | run | yes | keyword-only parameters pass for positional ones (below) |
-| directives_assert_type: 27, 28, 29, 30, 33 | 5 | decided | yes | `assert_type` of another type |
+| directives_assert_type: 30 | 1 | decided | yes | `assert_type` of another type |
 | enums_behaviors: 27, 31 | 2 | decided | yes | `assert_type` |
 | generics_scoping: 15, 19 | 2 | decided | yes | `assert_type` |
-| tuples_type_compat: 126, 129 | 2 | decided | yes | `assert_type` |
 | enums_expansion: 56 | 1 | decided | no | `assert_type` |
-| typeddicts_readonly: 24, 36 | 2 | decided | yes | a write to a `ReadOnly` key; no TypedDict passes for one of another value type |
 | literals_literalstring: 119, 133 | 2 | decided | no | a `str` where `LiteralString` is wanted |
-| generics_base_class: 68 | 1 | harmless | yes | `Generic[T, T]`; CPython raises `TypeError` when the class is made |
-| generics_basic: 49 | 1 | harmless | yes | a TypeVar of one constraint; CPython raises |
-| generics_paramspec_variance: 100, 101, 102 | 3 | harmless | yes | ParamSpec variance flags that exclude each other; CPython raises |
-| generics_syntax_infer_variance: 15, 17 | 2 | harmless | yes | `infer_variance` with a variance; CPython raises |
-| generics_upper_bound: 57 | 1 | harmless | yes | constraints and a bound; CPython raises |
-| generics_variance: 14 | 1 | harmless | yes | covariant and contravariant; CPython raises |
-| namedtuples_define_class: 77 | 1 | harmless | yes | a NamedTuple field `_y`; CPython raises |
-| typeddicts_usage: 40 | 1 | harmless | yes | `bound=TypedDict`, on a TypeVar nothing uses |
-| overloads_definitions: 15 | 1 | harmless | yes | a single `@overload` that agrees with its function (one that does not is refused) |
-| qualifiers_final_annotation: 71, 155 | 2 | harmless | yes | a `Final` name assigned again: the run is CPython's |
 | qualifiers_final_annotation: 184 | 1 | harmless | yes | an artifact of the tool: the checker refuses this at the `import *` two lines above, which the tool then takes out |
-| typeddicts_inheritance: 54, 65 | 2 | harmless | yes | a field declared again with another type: the two TypedDicts do not pass for each other |
-| historical_positional: 18 | 1 | harmless | yes | `__x` (the old positional-only form) passed by keyword: CPython takes it too |
 | historical_positional: 26, 54 | 2 | harmless | no | `__x` after an ordinary parameter |
 | constructors_call_init: 56, 107 | 2 | harmless | no | `__init__` with a `self` of other type arguments: the fields are checked against the arguments given |
 | protocols_definition: 288 | 1 | harmless | no | positional-only parameters: a call by keyword through the Protocol is refused where it is |
-| specialtypes_never: 19 | 1 | harmless | yes | a `NoReturn` function that can end: the run stops there with `AssertionError` |
 
 The keyword-only case, which runs where CPython fails, silently:
 

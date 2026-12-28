@@ -249,7 +249,6 @@ L0011 part
 L0013 part
 L0060 differs
 L0063 differs
-L0069 part
 L0074 differs
 L0096 part
 L0100 differs
@@ -261,7 +260,6 @@ L0127 part
 L0130 differs
 L0131 differs
 L0134 differs
-L0138 part
 L0143 part
 L0148 differs
 L0149 part
@@ -664,7 +662,7 @@ E0130 rejected
 L0054 differs
 L0061 part
 L0063 part
-L0065 part
+L0065 differs
 L0072 differs
 L0074 differs
 L0075 differs
@@ -703,6 +701,8 @@ L0082 part
 L0089 differs
 L0097 part
 L0113 part
+L0117 differs
+L0118 differs
 L0126 part
 L0142 part
 L0146 differs
@@ -753,7 +753,7 @@ L0126 part
 L0135 part
 L0143 part
 L0155 part
-L0157 part
+L0157 differs
 L0162 part
 L0179 part
 L0183 part
@@ -876,7 +876,7 @@ L0063 part
 L0072 differs
 L0077 differs
 L0087 part
-L0091 part
+L0091 differs
 [dataclasses_transform_field]
 E0064 rejected
 E0075 rejected
@@ -900,7 +900,7 @@ E0096 rejected
 G0088[Customer3Subclass] rejected
 L0007 part
 L0012 part
-L0019 part
+L0019 differs
 L0028 part
 L0032 part
 L0038 part
@@ -954,12 +954,12 @@ L0239 part
 L0241 part
 L0245 differs
 [directives_assert_type]
-E0027 differs
-E0028 differs
-E0029 differs
+E0027 same
+E0028 same
+E0029 same
 E0030 differs
 E0032 same
-E0033 differs
+E0033 same
 E0034 same
 [directives_cast]
 E0015 same
@@ -1034,6 +1034,7 @@ L0012 part
 E0033 same
 E0050 rejected
 E0059 rejected
+L0018 differs
 L0034 differs
 [enums_behaviors]
 E0044 rejected
@@ -1104,16 +1105,20 @@ L0143 part
 L0048 differs
 L0055 differs
 L0062 differs
+L0064 differs
 L0069 differs
+L0071 differs
 L0076 differs
+L0078 differs
 L0083 differs
+L0085 differs
 [generics_base_class]
 E0026 rejected
 E0029 rejected
 E0030 rejected
 E0049 rejected
 E0061 rejected
-E0068 differs
+E0068 same
 E0098 rejected
 L0012 part
 L0015 part
@@ -1133,10 +1138,10 @@ L0097 part
 [generics_basic]
 E0040 same
 E0041 same
-E0049 differs
+E0049 same
 E0055 same
 E0069 rejected
-E0121 rejected
+E0121 same
 E0157 rejected
 E0158 rejected
 E0162 rejected
@@ -1155,7 +1160,6 @@ L0063 part
 L0092 part
 L0096 part
 L0115 part
-L0122 part
 L0132 part
 L0135 part
 L0138 part
@@ -1189,9 +1193,11 @@ L0065 differs
 L0114 part
 L0118 part
 L0122 differs
+L0123 part
 L0124 part
 L0135 part
 L0139 differs
+L0140 part
 L0141 part
 L0151 part
 L0158 part
@@ -1215,6 +1221,7 @@ L0015 part
 L0016 part
 L0017 part
 L0020 part
+L0023 part
 L0024 part
 L0025 part
 L0027 part
@@ -1340,9 +1347,9 @@ E0069 rejected
 E0088 rejected
 E0090 rejected
 E0092 rejected
-E0100 differs
-E0101 differs
-E0102 differs
+E0100 rejected
+E0101 same
+E0102 same
 E0110 same
 E0111 same
 E0117 rejected
@@ -1373,7 +1380,6 @@ L0087 differs
 L0089 differs
 L0091 differs
 L0105 part
-L0108 part
 L0114 part
 L0122 differs
 L0128 part
@@ -1396,7 +1402,7 @@ E0107 same
 G0015[fun1] differs
 G0019[fun2] differs
 G0049[method-str] rejected
-G0053[method-bytes] rejected
+G0053[method-bytes] same
 L0077 part
 L0087 part
 L0094 part
@@ -1476,8 +1482,8 @@ L0076 part
 L0080 part
 L0083 part
 [generics_syntax_infer_variance]
-E0015 differs
-E0017 differs
+E0015 same
+E0017 same
 E0029 rejected
 E0047 rejected
 E0056 rejected
@@ -1602,7 +1608,7 @@ L0056 part
 [generics_typevartuple_overloads]
 L0007 part
 L0018 part
-L0022 part
+L0022 differs
 L0029 part
 [generics_typevartuple_specialization]
 E0109 rejected
@@ -1705,13 +1711,13 @@ L0117 part
 [generics_upper_bound]
 E0024 same
 E0052 rejected
-E0057 differs
+E0057 same
 G0043[mixed-collections] rejected
 L0007 part
 L0015 part
 L0047 part
 [generics_variance]
-E0014 differs
+E0014 rejected
 E0077 rejected
 E0081 rejected
 E0093 rejected
@@ -1813,7 +1819,7 @@ L0189 part
 L0193 part
 L0204 differs
 [historical_positional]
-E0018 differs
+E0018 same
 E0026 differs
 E0054 differs
 E0059 same
@@ -1828,6 +1834,8 @@ L0024 part
 L0032 part
 L0040 part
 L0044 differs
+L0048 part
+L0049 part
 L0050 differs
 L0069 differs
 L0085 differs
@@ -1843,6 +1851,7 @@ E0133 differs
 E0171 rejected
 L0020 part
 L0031 part
+L0167 differs
 L0175 part
 [literals_parameterizations]
 E0041 rejected
@@ -1893,7 +1902,7 @@ E0048 same
 E0049 same
 E0050 same
 E0070 same
-E0077 differs
+E0077 same
 E0087 same
 E0107 rejected
 E0121 same
@@ -2007,6 +2016,8 @@ E0039 same
 L0019 part
 L0022 differs
 L0026 differs
+L0037 differs
+L0038 differs
 L0048 part
 L0053 part
 L0059 part
@@ -2015,19 +2026,19 @@ G0025[return_type] same
 G0041[parameter_type] same
 L0006 part
 L0066 part
-L0070 part
+L0070 differs
 L0081 part
-L0085 part
+L0085 differs
 L0106 part
 L0112 part
 L0115 part
 [overloads_definitions]
-G0015[func1] differs
+G0015[func1] same
 G0027[func2] rejected
 G0058[not_abstract] rejected
 G0071[func5] same
-G0084[func6] rejected
-G0122[invalid_final] same
+G0084[func6] same
+G0122[invalid_final] differs
 G0137[invalid_final_2] same
 G0175[override-final] same
 G0195[bad_override] same
@@ -2046,8 +2057,10 @@ E0046 same
 E0051 same
 E0116 same
 L0055 differs
+L0059 differs
 L0067 differs
 L0106 differs
+L0107 differs
 L0123 differs
 L0127 differs
 L0149 differs
@@ -2057,19 +2070,24 @@ L0173 part
 L0176 part
 L0180 part
 L0205 differs
+L0206 differs
 L0217 differs
 L0221 differs
+L0235 differs
 L0251 part
 L0255 part
 L0259 part
 L0262 differs
+L0268 differs
 L0276 differs
 L0280 differs
 L0289 differs
 L0290 differs
+L0324 differs
 L0337 part
 L0341 part
 L0344 differs
+L0350 differs
 L0356 differs
 L0357 differs
 L0365 differs
@@ -2245,8 +2263,6 @@ L0085 differs
 [protocols_self]
 L0014 part
 L0023 part
-L0031 part
-L0033 differs
 L0041 part
 L0046 part
 L0059 part
@@ -2335,7 +2351,7 @@ E0062 same
 E0063 rejected
 E0065 same
 E0067 same
-E0071 differs
+E0071 same
 E0081 same
 E0094 same
 E0107 rejected
@@ -2346,7 +2362,7 @@ E0131 rejected
 E0136 rejected
 E0148 rejected
 E0149 rejected
-E0155 differs
+E0155 same
 E0159 rejected
 E0161 rejected
 E0163 rejected
@@ -2378,10 +2394,6 @@ L0072 part
 L0107 part
 L0117 part
 [specialtypes_any]
-L0012 part
-L0014 differs
-L0016 part
-L0018 differs
 L0021 differs
 L0022 differs
 L0023 differs
@@ -2394,7 +2406,7 @@ L0061 differs
 L0071 part
 L0081 part
 [specialtypes_never]
-E0019 differs
+E0019 same
 E0085 rejected
 E0104 rejected
 L0039 part
@@ -2482,8 +2494,8 @@ G0085[func5_3] rejected
 G0101[func6_1] rejected
 G0106[func6_2] rejected
 G0111[func6_3] rejected
-G0126[func7_1] differs
-G0129[func7_2] differs
+G0126[func7_1] same
+G0129[func7_2] same
 L0013 part
 L0022 part
 L0046 differs
@@ -2543,7 +2555,6 @@ E0027 rejected
 E0031 same
 E0035 rejected
 L0010 part
-L0043 part
 [typeddicts_class_syntax]
 E0030 same
 E0049 rejected
@@ -2626,26 +2637,24 @@ L0025 differs
 L0026 part
 [typeddicts_inheritance]
 E0044 rejected
-E0065 differs
-G0054[Y1] differs
+E0065 same
+G0054[Y1] same
 L0024 differs
 [typeddicts_operations]
-E0022 rejected
-E0023 rejected
-E0024 rejected
-E0026 rejected
-E0028 rejected
+E0022 same
+E0023 same
+E0024 same
+E0026 same
+E0028 same
 E0029 same
-E0032 same
+E0032 rejected
 E0037 rejected
 E0047 rejected
-E0049 rejected
+E0049 same
 E0062 rejected
-L0016 part
-L0018 differs
 [typeddicts_readonly]
-E0024 differs
-E0036 differs
+E0024 same
+E0036 same
 E0050 rejected
 E0051 rejected
 E0060 rejected
@@ -2671,12 +2680,12 @@ L0041 differs
 L0078 differs
 L0079 differs
 [typeddicts_readonly_inheritance]
-E0036 rejected
+E0036 same
 E0050 rejected
 E0065 rejected
 E0082 same
 E0083 same
-E0084 rejected
+E0084 same
 E0094 rejected
 E0098 rejected
 E0106 rejected
@@ -2688,7 +2697,6 @@ L0043 part
 L0058 part
 L0062 part
 L0072 part
-L0079 part
 L0089 part
 L0090 part
 L0102 part
@@ -2741,7 +2749,7 @@ E0023 same
 E0024 same
 E0028 same
 E0035 same
-E0040 differs
+E0040 same
 [typeforms_typeform]
 E0023 rejected
 E0024 rejected
