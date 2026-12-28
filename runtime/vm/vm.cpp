@@ -2905,6 +2905,7 @@ constexpr NativeEntry native_table[] = {
     {"re.json_put", NV(x) snakehead::re::json_put(ba(a[0]), as_str(a[1])); *r = wp(nullptr); NE},
     {"re.json_quote", NV(x) snakehead::re::json_quote(ba(a[0]), as_str(a[1]), a[2].i != 0); *r = wp(nullptr); NE},
     {"re.json_text", NV(x) *r = of_str(snakehead::re::json_text(ba(a[0]))); NE},
+    {"re.xml_plain", NV(x) *r = wi(snakehead::re::xml_plain(as_str(a[0]), a[1].i != 0) ? 1 : 0); NE},
     {"re.json_plain_end", NV(x) *r = wi(snakehead::re::json_plain_end(as_str(a[0]), iv(a[1]).value(), a[2].i != 0)); NE},
     {"re.iscased", NV(x) *r = wi(snakehead::re::iscased(iv(a[0])) ? 1 : 0); NE},
     {"time.perf_counter", NV(x) *r = wf(snakehead::time::perf_counter()); NE},

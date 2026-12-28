@@ -1768,6 +1768,16 @@ std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
     return static_cast<std::int64_t>(i);
 }
 
+bool xml_plain(const str& s, bool attribute)
+{
+    // a bit for each byte below 64 that needs an escape
+    constexpr std::uint64_t text = 1ull << '&' | 1ull << '<' | 1ull << '>', more = text | 1ull << '"' | 1ull << '\t' | 1ull << '\n' | 1ull << '\r';
+    const std::uint64_t set = attribute ? more : text;
+    for (const char c : s.view())
+        if (const auto b = static_cast<unsigned char>(c); b < 64 && (set >> b & 1) != 0)
+            return false;
+    return true;
+}
 static ByteView bytes_of(std::string_view t) { return {reinterpret_cast<const unsigned char*>(t.data()), t.size()}; }
 void json_put(const bytearray& out, const str& s) { out.extend(bytes_of(s.view())); }
 void json_quote(const bytearray& out, const str& s, bool ascii)

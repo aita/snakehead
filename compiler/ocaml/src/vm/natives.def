@@ -417,6 +417,7 @@ re.str_start
 re.text_of_bytes
 re.text_of_str
 re.upper_char
+re.xml_plain
 reflect.fields
 reflect.get
 reflect.get_dict
