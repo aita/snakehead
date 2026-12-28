@@ -21,7 +21,7 @@ an operation is still Python's. Four things are asked of it:
 - **What differs between JIT and AOT is where a failed test goes, and how a symbol gets its address.** Neither
   is in the operations.
 - **A method and a trace are the same thing to every pass:** a function whose parameters are the VM's registers at its
-  entry. Both are made from one **general form**, in which a place whose types vary is one instruction, `spec.choose`.
+  entry. Both are made from one **general form**, in which a place whose types vary is one instruction, `spec::choose`.
 - **The copy-and-patch JIT is the baseline below both.** It gathers the types they need, and is where their code leaves to (section 4).
 - **A value's type says how its bits are read** (`int`, `any`, `ref`, `f64`, ...) and is checked. What else is known of the
   value (a `list[int]`, a class) is a *fact* beside it, which may be missing.
@@ -33,9 +33,9 @@ an operation is still Python's. Four things are asked of it:
 | dialect | what is in it | who makes it | gone after |
 |---|---|---|---|
 | core | the experiment's 65 instructions: machine integers, floats, memory, branches, calls | anyone | the back end |
-| `py` | Python's operations: `py.int.add`, `py.list.get`, `py.box`. None is dynamic: those are calls of the runtime | from the bytecode; from the HIR | lowering to the runtime |
-| `spec` | what a compiler assumes: `spec.choose`, `spec.cached`, `spec.state`, `spec.guard`, `spec.exit` | a front end (`choose`), a JIT | lowering of choices and exits |
-| `rt` | the runtime's contract: `rt.poll`, `rt.barrier`, `rt.alloc` | lowering of `py` | the back end, or its library functions |
+| `py` | Python's operations: `py::int::add`, `py::list::get`, `py::box`. None is dynamic: those are calls of the runtime | from the bytecode; from the HIR | lowering to the runtime |
+| `spec` | what a compiler assumes: `spec::choose`, `spec::cached`, `spec::state`, `spec::guard`, `spec::exit` | a front end (`choose`), a JIT | lowering of choices and exits |
+| `rt` | the runtime's contract: `rt::poll`, `rt::barrier`, `rt::alloc` | lowering of `py` | the back end, or its library functions |
 
 A level is not a kind of module but a **property** the pass manager already knows how to hold: "no `py`", "no
 `spec`". A pass requires and provides them as it does `legal` today. So a function may be half lowered, and
@@ -49,8 +49,8 @@ subexpressions, inlining) twice.
 
 ### What the extensions lack
 
-The experiment's extension is an entry of the table with a meaning and a library function. That was enough for `gc.shade`
-and `sat.add`. It is not enough here:
+The experiment's extension is an entry of the table with a meaning and a library function. That was enough for `gc::shade`
+and `sat::add`. It is not enough here:
 
 | | now (`backend/snkbe/`) | needed |
 |---|---|---|
@@ -65,7 +65,7 @@ operation is one definition, and no pass is edited.** [mir-ops.md](mir-ops.md) s
 hygienic macro that may be expanded late. The body is both the meaning and the lowering, so E4 and the meaning in Python become one thing. The table is put together when the
 compiler starts; nothing is loaded while it runs, so it stays in Snakehead's subset.
 
-An instruction with a meaning only the runtime has (a dict lookup) is a call to the interpreter's host, as `gc.shade` is.
+An instruction with a meaning only the runtime has (a dict lookup) is a call to the interpreter's host, as `gc::shade` is.
 
 ## 2. The types of the middle level
 
@@ -83,11 +83,11 @@ has to catch, so they are types, and the verifier refuses one for another:
 The layouts are the VM's. The C++ path holds an `Any` in 16 bytes, and other languages have other ways, so a type is given with its
 size and its ops for testing, boxing and unboxing ([mir-ops.md](mir-ops.md), section 6).
 
-**Facts.** A value may have a language type beside its own: `%xs: ref !list[int]`. Rules:
+**Facts.** A value may have a language type beside its own: `xs: ref`, a `list[int]`. Rules:
 
 - a fact is an index into the module's table of language types, whose entries are those of the VM's image (`TypeDesc`);
 - it is true wherever the value is. What a test proves holds only after it, so the test gives a **new value** with the
-  fact: `%o2 = spec.guard.class %o, Ship, %s`;
+  fact: `let o2 = guard::class(o, Ship, st);`;
 - dropping every fact leaves a correct program, only a slower one. The tests can do just that;
 - facts are for passes. An instruction whose *meaning* depends on a type names the type in an immediate.
 
@@ -98,7 +98,7 @@ This keeps "how do I read it", which must be right, apart from "what do I know",
 | | ahead of time | JIT |
 |---|---|---|
 | unit | the program's modules | one function or trace, its callees as symbols |
-| `$name` | a relocation | an address in the running process |
+| a function's name | a relocation | an address in the running process |
 | what the VM may change (a method given anew, a class that hides one) | not assumed, or tested | assumed, listed with the code, which is dropped when it changes |
 | a failed test | goes to the general path, in the same function | leaves for the baseline's code, or the interpreter |
 | types seen in a run | read from a file, of the last run | read from the caches, now |
@@ -108,20 +108,24 @@ The rows are handled in two places only.
 
 **A place whose types vary** is one instruction, for the VM's `DYN` and for any language's ([frontend.md](frontend.md)):
 
-```
-%r = spec.choose #12 (%a, %b), %st [ (is_int, is_int): $int_add, (is_float, is_float): $float_add ] else $dyn_add
+```rust
+let r = spec::choose(site(12), st) match (a, b) {
+    (int, int)     => int_add,
+    (float, float) => float_add,
+    _              => dyn_add,
+};
 ```
 
-`#12` names the place in the record of types. A case is an ordinary MIR function, whose operands have the types its tests proved. The
-`else` is always right, whatever comes. Passes lower it:
+`site(12)` names the place in the record of types. A case is an ordinary MIR function, whose operands have the types its tests proved. The
+last arm is always right, whatever comes. Passes lower it:
 
 | for | to |
 |---|---|
-| ahead of time | the tests in order, then `else`; with a recorded run, the cases it saw first |
+| ahead of time | the tests in order, then the last arm; with a recorded run, the cases it saw first |
 | a JIT's general form | the same, and the record of what came |
 | optimised code | the cases that were seen, inlined behind a guard |
 
-For answers that cannot be listed before, as the place of a field in each class, there is `spec.cached`. Both are ops of the library
+For answers that cannot be listed before, as the place of a field in each class, there is `spec::cached`. Both are ops of the library
 ([mir-ops.md](mir-ops.md), section 6), not built in.
 
 **The environment** is an interface the compiler is given: address or relocation of a symbol, profile of a place, "may I assume
@@ -130,27 +134,35 @@ objects, so a constant is read from a table.
 
 **A test that may fail is written in one of two ways:**
 
-- `brif %fits, @fast, @general`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
+- `if fits { goto 'fast } else { goto 'general }`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
   at a place with several types.
-- `spec.guard %fits, %state`: no general path; leave. Only where the VM can go on. It is an instruction and not a branch, so
+- `spec::guard(fits, st)`: no general path; leave. Only where the VM can go on. It is an instruction and not a branch, so
   that a trace stays one line, whose guards a pass can move and join. AOT may use it only in a program
   that carries the VM; the property "no `spec`" holds for the others.
 
-`py.int.add` therefore has two expansions, chosen by the pipeline:
+`py::int::add` therefore has two expansions, chosen by the pipeline:
 
-```
-; ahead of time                                 ; JIT
-  %small = int.both_small %a, %b                  %small = int.both_small %a, %b
-  brif %small, @f, @slow                          spec.guard %small, %st
-@f:                                               %r, %o = add.ovf %a, %b
-  %r, %o = add.ovf %a, %b                         %fits = icmp eq %o, 0
-  brif %o, @slow, @next(%r)                       spec.guard %fits, %st
-@slow:
-  %q = call $snk_int_add_big(%a, %b)
-  br @next(%q)
+```rust
+// ahead of time
+    let small = int::both_small(a, b);
+    if small { goto 'fast } else { goto 'slow }
+'fast: {
+    let (r, over) = add_ovf(a, b);
+    if over { goto 'slow } else { goto 'next(r) }
+}
+'slow: {
+    let q = snk_int_add_big(a, b);
+    goto 'next(q)
+}
+
+// JIT
+    let small = int::both_small(a, b);
+    spec::guard(small, st);
+    let (r, over) = add_ovf(a, b);
+    spec::guard(icmp::eq(over, 0), st);
 ```
 
-**Exceptions** are as in the experiment: tested. An operation that may raise gives a flag as its last result, and a `brif`
+**Exceptions** are as in the experiment: tested. An operation that may raise gives a flag as its last result, and an `if`
 goes to the handler or out. A JIT whose handler is not compiled leaves with the exception pending, as today's does.
 
 ## 4. Method and trace
@@ -195,12 +207,12 @@ Both have a limit, after which the code is left to the baseline.
 
 `translate(pc, registers) -> registers` writes the MIR of one bytecode instruction. It holds the meaning, so there is one of it. Applied to a
 function's blocks in reverse postorder, a register at a join becoming a block's parameter, it gives the **general form**: right for every
-input, with `spec.choose` where types vary. A front end for another language gives the same form.
+input, with `spec::choose` where types vary. A front end for another language gives the same form.
 
 Both drivers go from there, MIR to MIR, and know no bytecode:
 
 - The **method driver** takes the whole function, or a loop of it. A call it inlines is the callee's general form, copied in.
-- The **trace driver** takes a recording: which way each `brif` and `switch` went, which case each `spec.choose` took, which function each
+- The **trace driver** takes a recording: which way each `if` and `match` went, which case each `spec::choose` took, which function each
   call reached. It copies the instructions on that way, puts a guard where another was possible, and goes into the calls.
 
 | who records | how |
@@ -208,7 +220,7 @@ Both drivers go from there, MIR to MIR, and know no bytecode:
 | the VM | its interpreter, at the pcs the translator noted for those instructions |
 | a language made with the framework | a second build of the general form that notes them, made by a pass when a loop is hot. It has the same slots, so one goes from one to the other at the loop's head |
 
-A trace follows the *program*. A call of the language's own functions is followed; a call of the runtime's (`$dyn_add`) is not. So this is
+A trace follows the *program*. A call of the language's own functions is followed; a call of the runtime's (`dyn_add`) is not. So this is
 no meta-tracing: nothing traces an interpreter.
 
 It ends where it began, at another trace, or when it is given up: too long, out of the function it began in, or in an operation that cannot
@@ -218,11 +230,11 @@ be left. A loop given up a few times is not tried again.
 
 ### Leaving
 
-A `spec.state` says where the VM goes on, and with what. The baseline uses the interpreter's frames and can be entered at the
+A `spec::state` says where the VM goes on, and with what. The baseline uses the interpreter's frames and can be entered at the
 instructions it has code for, so one form serves both:
 
-```
-%st = spec.state [ total pc 8 { r1 = %s: int, r2 = %x: int, r4 = %i: int } ]
+```rust
+let st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
 ```
 
 - **It means "go on at this pc with these registers"**, never "in the middle of an instruction". Today's stencils do the same:
@@ -280,8 +292,8 @@ The baseline does so and takes 1.2 times C++'s time on `fib` ([jit.md](jit.md), 
 `objects` and `bintrees` spend what time is left in allocation, so an optimising JIT has to do without some objects. When it leaves,
 they must exist. A state may therefore say how to make one:
 
-```
-%st = spec.state [ step pc 14 { r2 = new Vec { x = %a: f64, y = %b: f64 } } ]
+```rust
+let st = spec::state(step @ pc(14) { r2: new Vec { x: a, y: b } });
 ```
 
 An object named twice is made once, and one may hold another. The form is there from the start, since the verifier, the interpreter and
@@ -293,7 +305,7 @@ A function defined anew in the REPL, or an attribute that hides a method, ends w
 
 - Each unit has a **list of what it assumes**. What changes such a thing finds the units by it and marks them.
 - A marked unit's entry goes to the baseline.
-- It **looks at its mark after each call and at a loop's head** (the same test as `rt.poll`'s), and leaves. So there is a state
+- It **looks at its mark after each call and at a loop's head** (the same test as `rt::poll`'s), and leaves. So there is a state
   after every call.
 - Its memory is freed when no frame returns into it.
 
@@ -381,7 +393,7 @@ reports it. The same pass could later be the loader's complete check.
 
 ### `int`
 
-An `int` of the bytecode is of any size. `py.int.add` keeps that meaning; "small" is something to be learnt:
+An `int` of the bytecode is of any size. `py::int::add` keeps that meaning; "small" is something to be learnt:
 
 1. the expansion tests both operands' tag bits and the overflow (section 3), as the stencils do;
 2. a result that passed is known to be small, so the next operation need not ask;
@@ -414,33 +426,36 @@ The loop's bytecode today, and each result's source:
 
 The method's loop in the middle level (a sketch; nothing parses it yet):
 
-```
-@head(int %s, int %i):
-    rt.poll
-    %n = py.list.len %xs                        ; %xs: ref !list[int]
-    %more = py.int.cmp slt %i, %n
-    brif %more, @body, @done
-@body:
-    %x, %raised = py.list.get.int %xs, %i
-    brif %raised, @out, @go
-@go:
-    %s2 = py.int.add %s, %x
-    %i2 = py.int.add %i, 1
-    br @head(%s2, %i2)
-```
-
-A trace of it has a guard on `%more` in place of the `brif`, and is otherwise the same. In dynamic code whose `xs` and `s` are
-`Any`s, only the translation of `DYN2` differs. It is a `spec.choose`, and with T4 a guard and the same `py.int.add`:
-
-```
-    %st = spec.state [ total pc 8 { r1 = %s: any, r2 = %x: any, r4 = %i: int } ]
-    %si = spec.guard.is_int %s, %st             ; any -> int
-    %xi = spec.guard.is_int %x, %st
-    %t = py.int.add %si, %xi
-    %s2 = py.box %t                             ; gone where the next turn unboxes it
+```rust
+'head(s: int, i: int): {
+    rt::poll();
+    let n = py::list::len(xs);                      // xs: ref, known to be a list[int]
+    let more = py::int::lt(i, n);
+    if more { goto 'body } else { goto 'done }
+}
+'body: {
+    let (x, raised) = py::list::get_int(xs, i);
+    if raised { goto 'out } else { goto 'go }
+}
+'go: {
+    let s2 = py::int::add(s, x);
+    let i2 = py::int::add(i, 1);
+    goto 'head(s2, i2)
+}
 ```
 
-With nothing seen at the place the `else` is left: `call $dyn_add(%s, %x)`, of the runtime.
+A trace of it has a guard on `more` in place of the `if`, and is otherwise the same. In dynamic code whose `xs` and `s` are
+`Any`s, only the translation of `DYN2` differs. It is a `spec::choose`, and with T4 a guard and the same `py::int::add`:
+
+```rust
+let st = spec::state(total @ pc(8) { r1: s, r2: x, r4: i });
+let si = any::to_int(s, st);                        // any -> int, or leave
+let xi = any::to_int(x, st);
+let t = py::int::add(si, xi);
+let s2 = any::of_int(t);                            // gone where the next turn unboxes it
+```
+
+With nothing seen at the place the last arm is left: `dyn_add(s, x)`, of the runtime.
 
 ## 7. From the HIR
 
@@ -486,7 +501,7 @@ Each step is useful if the next is never taken; 1 to 4 make no machine code.
 
 | | step | done when |
 |---|---|---|
-| 1 | Extensions E1 to E5 in `backend/` | `sat.add` and `gc.shade` are ops with a body ([mir-ops.md](mir-ops.md), section 7), and a type and an expansion are added with no edit to the core or a pass |
+| 1 | Extensions E1 to E5 in `backend/` | `sat::add` and `gc::shade` are ops with a body ([mir-ops.md](mir-ops.md), section 7), and a type and an expansion are added with no edit to the core or a pass |
 | 2 | Signatures and effects in `natives.def`; the constants' tag | the count of section 6 is run again, by a script in the tree |
 | 3 | `py` for ints, floats, lists and calls; the translator and the method driver | `bench/vm_jit/typed.py`'s functions run on MIR's interpreter and give shvm's results |
 | 4 | `spec`: choices, states, guards, exits | **every guard made to fail in turn**, the VM going on from its state, gives the same output |

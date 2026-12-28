@@ -64,7 +64,7 @@ MIR and through LIR, and the documentation begins with that choice.
 
 ## 3. A target
 
-A Python file that makes a table. There is no language of its own for it, as TableGen is LLVM's.
+A Python file that makes a table, and beside it the `select` rules in MIR's text. There is no language of its own for it, as TableGen is LLVM's.
 
 | part | what it says |
 |---|---|
@@ -72,7 +72,7 @@ A Python file that makes a table. There is no language of its own for it, as Tab
 | instructions | operands with their class, use or definition, fixed register, "the same as the first operand"; what else is overwritten; effects |
 | meaning | what it does, as MIR's table says it, so that LIR runs on the interpreter with no machine |
 | encoding | fields to bits, and the relocations |
-| patterns | the MIR an instruction stands for |
+| patterns | the MIR an instruction stands for: `select` rules ([mir-syntax.md](mir-syntax.md), section 3) |
 | moves | a copy, a spill, a reload, a constant into a register |
 | conventions | where arguments and results are, and which registers a call keeps |
 
@@ -139,6 +139,4 @@ apart to show where.
 
 - **L1. Debug information and unwinding.** Lines come from MIR. DWARF and Windows' tables are not planned here.
 - **L2. Vectors.** MIR has the types and no instruction.
-- **L3. How a pattern is written:** as MIR text, or as a Python function. Text can be read, printed and checked against the meaning; a
-  function can do more. To be tried in step 4.
-- **L4. Where it lives.** It imports nothing of the compiler, so it could be a package of its own, with a name that is not a working one.
+- **L3. Where it lives.** It imports nothing of the compiler, so it could be a package of its own, with a name that is not a working one.

@@ -63,7 +63,7 @@ def stmt(f: Fn, s: Stmt) -> None:
 | what must run on the way out (`finally`, `defer`), at every exit | what each node means |
 | values apart from places (a variable, a field, an item) | how its types are held in MIR's |
 | the source line of each instruction | its runtime functions |
-| `specialize`: its cases made functions, and one `spec.choose` | which cases are worth having |
+| `specialize`: its cases made functions, and one `spec::choose` | which cases are worth having |
 
 - **There is no type inference in it.** Languages differ most there. A language with static types picks the case itself and never
   calls `specialize`.
@@ -73,10 +73,10 @@ def stmt(f: Fn, s: Stmt) -> None:
 
 ## 3. One general form, several ways to run
 
-`specialize` writes one instruction, `spec.choose` ([mir.md](mir.md), section 3). Passes make the rest of it, so **a running program needs neither the AST
+`specialize` writes one instruction, `spec::choose` ([mir.md](mir.md), section 3). Passes make the rest of it, so **a running program needs neither the AST
 nor the rules**, only the general form.
 
-| | what becomes of `spec.choose` |
+| | what becomes of `spec::choose` |
 |---|---|
 | **general form** | every case behind its test, then `otherwise`; in a JIT it also records which types came |
 | ahead of time | the same without the record; with a recorded run, the cases it saw come first, the rest is behind them |
