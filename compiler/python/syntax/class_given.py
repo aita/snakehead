@@ -5,10 +5,12 @@
 from __future__ import annotations
 
 from syntax.ast_map import map_block, map_blocks
+from syntax.ast_names import assigned_names, handler_names
 from syntax.ast_walk import blocks, children, own_exprs, target_names
 from syntax.ctxmgr import after_future, import_at, import_one
 from syntax.pyast import (
     AnnAssign,
+    Arguments,
     Assign,
     Attribute,
     AugAssign,
@@ -16,15 +18,21 @@ from syntax.pyast import (
     ClassDef,
     Constant,
     Dict,
+    DictComp,
     Expr,
     ExprStmt,
     For,
     FunctionDef,
+    GeneratorExp,
     Import,
     ImportFrom,
+    Lambda,
     List,
+    ListComp,
     Name,
+    NamedExpr,
     Set,
+    SetComp,
     SourceError,
     Starred,
     Stmt,
@@ -35,7 +43,57 @@ from syntax.pyast import (
 )
 
 CLASS_METHODS = ["__init_subclass__", "__new__", "__class_getitem__"]
+PLAIN_DECORATORS = ["property", "cached_property", "setter", "getter", "deleter", "override", "final", "abstractmethod"]
 KINDS = {"dict": ("DictObject", "_snk_dict_base"), "list": ("ListObject", "_snk_list_base")}
+
+
+def takes_self(a: Arguments) -> bool:
+    return any(p.name == "self" for p in a.all_args())
+
+
+def binds_self(x: Expr) -> bool:
+    """Whether an expression, or one in it, binds `self` in a scope of its own, or by `:=`."""
+    match x.e:
+        case Lambda(a, _):
+            here = takes_self(a)
+        case ListComp(_, cs) | SetComp(_, cs) | GeneratorExp(_, cs) | DictComp(_, _, cs):
+            here = any("self" in target_names(c.target) for c in cs)
+        case NamedExpr(t, _):
+            here = named(t) == "self"
+        case _:
+            here = False
+    return here or any(binds_self(y) for y in children(x))
+
+
+def rebinds_self(ss: list[Stmt]) -> bool:
+    names = assigned_names(ss)
+    handler_names(ss, names)
+    return "self" in names or any(rebinds_inside(s) for s in ss)
+
+
+def rebinds_inside(s: Stmt) -> bool:
+    if any(binds_self(x) for x in own_exprs(s)):
+        return True
+    match s.s:
+        case FunctionDef() as f:
+            return takes_self(f.args) or rebinds_self(f.body)
+        case ClassDef() as c:
+            return rebinds_self(c.body)
+        case _:
+            return any(rebinds_inside(t) for b in blocks(s) for t in b)
+
+
+def own_self(f: FunctionDef) -> bool:
+    """Whether `self` is an object of the class in all of the method: its first parameter, not of a static or class method (or one
+    under a decorator that may give it another object), which nothing in it binds again."""
+    for d in f.decorators:
+        match d.e:
+            case Name(n) | Attribute(_, n) if n in PLAIN_DECORATORS:
+                pass
+            case _:
+                return False
+    args = f.args.posonlyargs + f.args.args
+    return len(args) > 0 and args[0].name == "self" and not rebinds_self(f.body)
 
 
 def slot_names(v: Expr) -> list[str]:
@@ -373,10 +431,10 @@ class BuiltinBases:
             case _:
                 return b
 
-    def held(self, mine: list[str], me: str, x: Expr) -> Expr:
+    def held(self, mine: list[str], x: Expr) -> Expr:
         match x.e:
             case Call(Expr(e=Attribute(Expr(e=Name(n)) as b, m), loc=loc), args, kws) if n in mine and n in self.kinds:
-                if m == "fromkeys" or len(args) == 0 or named(args[0]) != me:
+                if m == "fromkeys" or len(args) == 0 or named(args[0]) != "self":
                     return x
                 return Expr(Call(Expr(Attribute(self.base(b), m), loc), args, kws), x.loc)
             case _:
@@ -386,11 +444,8 @@ class BuiltinBases:
         """A method of a class below `mine`: dict.m(self, ...) is the base class's, and __init__ begins with _snk_start()."""
         match s.s:
             case FunctionDef() as f:
-                args = f.args.posonlyargs + f.args.args
-                if len(args) == 0 or any(named(d) in ["staticmethod", "classmethod"] for d in f.decorators):
-                    return s
-                me = args[0].name
-                return map_block(lambda x: self.held(mine, me, x), [started(s)])[0]
+                own = started(s)
+                return map_block(lambda x: self.held(mine, x), [own])[0] if own_self(f) else own
             case _:
                 return s
 
