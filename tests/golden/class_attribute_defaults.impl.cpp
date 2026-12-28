@@ -89,15 +89,15 @@ void Base::add(Int n)
     SNK_DEF("add", 19, void);
 
     // L20: self.count += n
-    Int attribute_value_5;
+    Int attribute_value_4;
     if (py::field_is_set(this, &Base::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "count"), 20);
-        attribute_value_5 = py::get_field(this, &Base::count, &Base::fields_set_, 0, "count");
+        attribute_value_4 = py::get_field(this, &Base::count, &Base::fields_set_, 0, "count");
     } else {
-        attribute_value_5 = snk_h_get0_count();
+        attribute_value_4 = snk_h_get0_count();
     }
     py::set_field(this, &Base::count, &Base::fields_set_, 0) =
-            py::stored<Int>(this, attribute_value_5 + n);
+            py::stored<Int>(this, attribute_value_4 + n);
 }
 
 // L22: def show(self) -> str:

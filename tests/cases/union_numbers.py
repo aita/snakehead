@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-# Arithmetic on an int | float that a hint writes: an int stays an int, as in CPython (SPEC.md 8.1, item 23).
+# snakehead: dynamic
+# Arithmetic on an int | float that a hint writes in dynamic code: an int stays an int, as in CPython (SPEC.md 8.1, item 23).
 from dataclasses import dataclass
 
 
@@ -54,6 +55,13 @@ def main() -> None:
         print(ops(2**2000, 0.5))
     except OverflowError as e:
         print(e)
+
+    print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a, 1) for a, b in pairs])
+    print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a, b in pairs])
+
+
+def half(x: float) -> float:
+    return x / 2
 
 
 main()

@@ -631,7 +631,7 @@ let bool_int (x : expr) =
 
 let int_of loc (x : expr) =
   match x.ty with
-  | t when num_union t -> dyn_number "int" TInt loc [ x ]
+  | t when num_union t && dynamic_now () -> dyn_number "int" TInt loc [ x ]
   | TBool -> bool_int x
   | TStr -> call_builtin ParseInt TInt loc [ x ]
   | TFloat -> call_builtin FloatToInt TInt loc [ x ]
@@ -658,7 +658,7 @@ let int_base_of loc (base : expr) (x : expr) =
 
 let float_of loc (x : expr) =
   match x.ty with
-  | t when num_union t -> known_as TFloat (for_dynamic (fun () -> to_any loc x))
+  | t when num_union t && dynamic_now () -> known_as TFloat (for_dynamic (fun () -> to_any loc x))
   | TInt -> mk (ToFloat x) TFloat loc
   | TBool -> mk (ToFloat (bool_int x)) TFloat loc
   | TFloat -> x
@@ -687,7 +687,7 @@ let bool_of loc (x : expr) =
     (* bool(u64(...)): x != 0, which compares a u64 over its whole range, as a condition does *)
     mk (Compare (A.NotEq, x, mk (Int 0L) TInt loc)) TBool loc
   | TInt | TFloat | TStr | TBytes | TByteArray | TArray _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
-  | t when num_union t -> dyn_number "truth" TBool loc [ x ]
+  | t when num_union t && dynamic_now () -> dyn_number "truth" TBool loc [ x ]
   | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
 
 let ord_of loc (x : expr) =

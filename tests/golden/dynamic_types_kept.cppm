@@ -327,7 +327,7 @@ template <> inline Any smaller<double, str>(double a, str b)
 }
 
 // L20: def total(row):
-Any total(Any row);
+std::variant<double, Int> total(Any row);
 
 // L27: def scaled(x, by=RATE, times=COUNT):
 SNK_SMALL std::variant<double, Int> scaled(std::variant<double, Int> x,

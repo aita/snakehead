@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::union_numbers {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -48,13 +48,16 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::union_numbers {
 
-// L6: @dataclass
-// L7: class Vec:
+double half(double x);
+
+// L7: @dataclass
+// L8: class Vec:
 struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<double, Int> x, std::variant<double, Int> y);
@@ -65,29 +68,32 @@ struct Vec : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    // L11: def __add__(self, o: "Vec") -> "Vec":
+    // L12: def __add__(self, o: "Vec") -> "Vec":
     Vec* operator+(Vec* o);
 
-    // L14: def scale(self, k: int | float) -> "Vec":
+    // L15: def scale(self, k: int | float) -> "Vec":
     Vec* scale(std::variant<double, Int> k);
 
-    // L17: def grow(self) -> None:
+    // L18: def grow(self) -> None:
     SNK_SMALL void grow();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L22: def ops(a: int | float, b: int | float) -> list[int | float]:
+// L23: def ops(a: int | float, b: int | float) -> list[int | float]:
 list<std::variant<double, Int>> ops(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L26: def tests(a: int | float, b: int | float) -> list[bool]:
+// L27: def tests(a: int | float, b: int | float) -> list[bool]:
 list<bool> tests(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L30: def total(xs: list[int | float]) -> int | float:
+// L31: def total(xs: list[int | float]) -> int | float:
 std::variant<double, Int> total(list<std::variant<double, Int>> xs);
 
-// L39: def main() -> None:
+// L40: def main() -> None:
 void main();
+
+// L63: def half(x: float) -> float:
+SNK_SMALL double half(double x);
 
 // union_numbers.py's top, which the initialisation runs.
 void snk_h_top();
@@ -96,7 +102,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L59: main()
+// L67: main()
 void snk_h_start();
 
 }  // namespace snk::union_numbers

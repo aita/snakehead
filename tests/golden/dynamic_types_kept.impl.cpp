@@ -212,20 +212,22 @@ std::variant<double, Int> clamp(std::variant<double, Int> low, std::variant<doub
 }
 
 // L20: def total(row):
-Any total(Any row)
+std::variant<double, Int> total(Any row)
 {
-    SNK_DEF("total", 20, Any);
+    SNK_DEF("total", 20, std::variant<double, Int>);
 
-    Any n = py::dyn::unbound();  SNK_ROOTS(row, n, (Any) v, (py::dyn::Loop) loop_1);
-    n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
-    Any v;  SNK_KEEP(v);
+    std::variant<double, Int> n = std::variant<double, Int>{std::in_place_index<1>, 0};
+    Any v;  SNK_ROOTS(row, n, v, (py::dyn::Loop) loop_1);
     // L22: for v in row:
     //          n = n + v
-    py::dyn::Loop loop_1 = py::dyn::loop(row);  SNK_KEEP(loop_1); SNK_DROP(row); SNK_CHECK_GC(22);
+    py::dyn::Loop loop_1 = py::dyn::loop(row);  SNK_KEEP(loop_1); SNK_CHECK_GC(22);
     while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(22);
-        n = py::dyn::add(n, v);  SNK_KEEP(n); SNK_CHECK(23);
+        // L23: n = n + v
+        Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, n), v);
+                SNK_CHECK(23);
+        n = py::num::read(tmp_1);  SNK_KEEP(n); SNK_CHECK(23);
     }
-            SNK_DROP(loop_1, v); SNK_CHECK_GC(22);
+            SNK_DROP(loop_1, row, v); SNK_CHECK_GC(22);
     return n;
 }
 
@@ -298,8 +300,9 @@ void snk_h_top()
                     (Any) held68, (list<std::variant<double, Int>>) held68_2, (Any) held68_3,
                     (Any) held68_4, (list<list<Int>>) comp_8, (list<Int>) comp_9,
                     (py::shadow::ErasedWide) held_3, (list<Int>) row_item_1, (list<Any>) comp_10,
-                    (py::shadow::ErasedWide) held_4, (str) n, (Any) held83, (Any) held83_2,
-                    (Any) held83_3, (Any) held83_4, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held_4, (str) n, (std::variant<double, Int>) total_1,
+                    (std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3,
+                    (std::variant<double, Int>) total_4, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held_5),
                     ((Any) _dyn_v_86_0_item_1, (std::tuple<Int, str, double>) taken89_9,
                     (list<Any>) taken_items89_9, (Any) _dyn_v_89_0_item_1, (Any) tmp_7,
@@ -561,22 +564,23 @@ void snk_h_top()
     py::print(dynamic_types_kept::names, py::box(dynamic_types_kept::held));  SNK_CHECK_GC(80);
 
     // L83: print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
-    Any held83 = dynamic_types_kept::total(
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(held83); SNK_CHECK_GC(83);
-
-    Any held83_2 = dynamic_types_kept::total(
-            py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
-            SNK_KEEP(held83_2); SNK_CHECK_GC(83);
-
-    Any held83_3 = dynamic_types_kept::total(
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(2.5)}));
-            SNK_KEEP(held83_3); SNK_CHECK_GC(83);
-
-    Any held83_4 = dynamic_types_kept::total(py::box(list<Any>{py::box(true), py::box(true)}));
-            SNK_KEEP(held83_4); SNK_CHECK_GC(83);
-
-    py::print_in_turn(held83, held83_2, held83_3, held83_4);  SNK_CHECK_GC(83);
+    std::variant<double, Int> total_1 =
+            dynamic_types_kept::total(py::box(
+            std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
+            SNK_KEEP(total_1); SNK_CHECK_GC(83);
+    std::variant<double, Int> total_2 =
+            dynamic_types_kept::total(py::box(
+            std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
+            SNK_KEEP(total_2); SNK_CHECK_GC(83);
+    std::variant<double, Int> total_3 =
+            dynamic_types_kept::total(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(2.5)}));
+            SNK_KEEP(total_3); SNK_CHECK_GC(83);
+    std::variant<double, Int> total_4 =
+            dynamic_types_kept::total(py::box(list<Any>{py::box(true), py::box(true)}));
+            SNK_KEEP(total_4); SNK_CHECK_GC(83);
+    py::print(dynamic_types_kept::union_text_(total_1), dynamic_types_kept::union_text_(total_2),
+            dynamic_types_kept::union_text_(total_3), dynamic_types_kept::union_text_(total_4));
+            SNK_CHECK_GC(83);
     // L84: for v in PAIR:
     //          print(v, end=" ")
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_types_kept::PAIR);

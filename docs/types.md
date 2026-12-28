@@ -787,10 +787,10 @@ instead, converted at the call ("The host API and the project file").
   member (`Check.unify_members`). For each constraint the union must have as many members, in the
   same canonical order, since the template's `std::variant` is written once
   (`tests/cases/generic_param_unions.py`, `tests/rejects/union_param_and_constraint.py`).
-- An `int | float` is a number: `+ - * / // % **`, `-x`, `+x`, `abs()`, the comparisons (`0 < x < 10`), `x += 1`, a condition, `int(x)`,
+- In dynamic code an `int | float` is a number, whether a hint says it or the inference: `+ - * / // % **`, `-x`, `+x`, `abs()`, the comparisons (`0 < x < 10`), `x += 1`, a condition, `int(x)`,
   `float(x)` and `bool(x)`, beside another or an int or a float. An int stays an int, as in CPython: the result is a `float` where one
-  operand is one or for `/`, else an `int | float` (`tests/cases/union_numbers.py`; `snakehead::num`, dynamic.hpp). Not yet: `round()`,
-  `divmod()`, `min()`, `max()`, `sum()`, and a `float` parameter given one (write `float(x)`). A bitwise operator wants an int.
+  operand is one or for `/`, else an `int | float` (`tests/cases/union_numbers.py`; `snakehead::num`, dynamic.hpp). In typed code
+  its arithmetic is an error (SPEC.md 8.1, item 23): narrow it first.
 - `print`, `str()`, `repr()` and f-strings show the member it holds, as CPython does; so do
   containers of unions (`[1, 'two']`).
 - Unions of ints, strs, bools, plain Enum members, None and frozen dataclasses (those with the
