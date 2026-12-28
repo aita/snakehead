@@ -505,6 +505,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
     (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
+  | "contains", _, [ _; _ ] -> (f "is_in" xs, TBool)
+  | "notcontains", _, [ _; _ ] -> (f "is_not_in" xs, TBool)
+  | ("str" | "repr"), "", [ _ ] -> (f (op ^ "_text") xs, TAny)
+  | "format", "", [ _ ] -> (f "plain_text" xs, TAny)
   | "is", _, [ _; _ ] -> (f "is_same" xs, TBool)
   | "isnot", _, [ _; _ ] -> (f "is_not_same" xs, TBool)
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)

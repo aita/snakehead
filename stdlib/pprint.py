@@ -33,7 +33,8 @@ Author:      Fred L. Drake, Jr.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 this repository). Changes: dynamic code with typeshed's types on the public signatures; what is
-laid out told by the type and not by its __repr__; no regular expressions.
+laid out told by the type and not by its __repr__; no regular expressions; the format() of an
+item called directly where no class overrides it.
 """
 
 from typing import Any
@@ -142,6 +143,22 @@ def _safe_tuple(t):
     return _safe_key(t[0]), _safe_key(t[1])
 
 
+def _snk_sorted_items(object: Any) -> Any:
+    "The dict's items by their keys, which need no _safe_key where they are strs alone or ints alone"
+    keys = list(object)
+    if len(keys) < 2:
+        return object.items()
+    typ = type(keys[0])
+    if typ is str or typ is int:
+        for k in keys:
+            if type(k) is not typ:
+                break
+        else:
+            keys.sort()
+            return [(k, object[k]) for k in keys]
+    return sorted(object.items(), key=_safe_tuple)
+
+
 class PrettyPrinter:
     def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream: Any = None, *,
                  compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> None:
@@ -188,6 +205,7 @@ class PrettyPrinter:
         self._compact = bool(compact)
         self._sort_dicts = sort_dicts
         self._underscore_numbers = underscore_numbers
+        self._snk_plain: bool = type(self) is PrettyPrinter
 
     def pprint(self, object: Any) -> None:
         self._format(object, self._stream, 0, 0, {}, 0)
@@ -234,7 +252,7 @@ class PrettyPrinter:
         length = len(object)
         if length:
             if self._sort_dicts:
-                items = sorted(object.items(), key=_safe_tuple)
+                items = _snk_sorted_items(object)
             else:
                 items = object.items()
             self._format_dict_items(items, stream, indent, allowance + 1,
@@ -375,8 +393,8 @@ class PrettyPrinter:
                          context, level)
 
     def _repr(self, object, context, level):
-        repr, readable, recursive = self.format(object, context.copy(),
-                                                self._depth, level)
+        repr, readable, recursive = self._snk_item(object, context if self._snk_plain else context.copy(),
+                                                   self._depth, level)
         if not readable:
             self._readable = False
         if recursive:
@@ -390,7 +408,20 @@ class PrettyPrinter:
         """
         return self._safe_repr(object, context, maxlevels, level)
 
+    def _snk_item(self, object: Any, context: Any, maxlevels: Any, level: Any) -> tuple[Any, Any, Any]:
+        "format() of an item, without a call by name where no class overrides it"
+        if self._snk_plain:
+            typ = type(object)
+            if typ is str or typ is int and not self._underscore_numbers:
+                return repr(object), True, False
+            return self._snk_safe_repr(object, context, maxlevels, level)
+        rep, readable, recursive = self.format(object, context, maxlevels, level)
+        return rep, readable, recursive
+
     def _safe_repr(self, object, context, maxlevels, level):
+        return self._snk_safe_repr(object, context, maxlevels, level)
+
+    def _snk_safe_repr(self, object: Any, context: Any, maxlevels: Any, level: Any) -> tuple[Any, Any, Any]:
         # Return triple (repr_string, isreadable, isrecursive).
         typ = type(object)
         if typ is int:
@@ -410,57 +441,55 @@ class PrettyPrinter:
             context[objid] = 1
             readable = True
             recursive = False
-            components = []
-            append = components.append
+            components: list[str] = []
             level += 1
             if self._sort_dicts:
-                items = sorted(object.items(), key=_safe_tuple)
+                items = _snk_sorted_items(object)
             else:
                 items = object.items()
             for k, v in items:
-                krepr, kreadable, krecur = self.format(
+                krepr, kreadable, krecur = self._snk_item(
                     k, context, maxlevels, level)
-                vrepr, vreadable, vrecur = self.format(
+                vrepr, vreadable, vrecur = self._snk_item(
                     v, context, maxlevels, level)
-                append("%s: %s" % (krepr, vrepr))
+                components.append(f"{krepr}: {vrepr}")
                 readable = readable and kreadable and vreadable
                 if krecur or vrecur:
                     recursive = True
             del context[objid]
-            return "{%s}" % ", ".join(components), readable, recursive
+            return "{" + ", ".join(components) + "}", readable, recursive
 
         if typ is list or typ is tuple:
             if typ is list:
                 if not object:
                     return "[]", True, False
-                format = "[%s]"
+                opening, closing = "[", "]"
             elif len(object) == 1:
-                format = "(%s,)"
+                opening, closing = "(", ",)"
             else:
                 if not object:
                     return "()", True, False
-                format = "(%s)"
+                opening, closing = "(", ")"
             objid = id(object)
             if maxlevels and level >= maxlevels:
-                return format % "...", False, objid in context
+                return f"{opening}...{closing}", False, objid in context
             if objid in context:
                 return _recursion(object), False, True
             context[objid] = 1
             readable = True
             recursive = False
-            components = []
-            append = components.append
+            components: list[str] = []
             level += 1
             for o in object:
-                orepr, oreadable, orecur = self.format(
+                orepr, oreadable, orecur = self._snk_item(
                     o, context, maxlevels, level)
-                append(orepr)
+                components.append(orepr)
                 if not oreadable:
                     readable = False
                 if orecur:
                     recursive = True
             del context[objid]
-            return format % ", ".join(components), readable, recursive
+            return f"{opening}{', '.join(components)}{closing}", readable, recursive
 
         rep = repr(object)
         return rep, (rep != '' and not rep.startswith('<')), False

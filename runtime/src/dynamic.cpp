@@ -10358,6 +10358,35 @@ Any type_of_other(Any a)
         return Any::of_type(&dict_type);
     return is_iter(a) ? run(Op::Builtin, "type", {a}) : Any::of_type(type_of_value(a));
 }
+// x looked for in c by its table (1: there, 0: not), or -1: by the operation
+int in_table(const Any& x, const Any& c)
+{
+    if (const AnyTable* const t = own_table(c))
+        if (const Place p = place_of(*t, x); p.at != AnyTable::ask) [[likely]]
+            return p.at >= 0 ? 1 : 0;
+    return -1;
+}
+bool is_in(Any x, Any c)
+{
+    if (const int in = in_table(x, c); in >= 0) [[likely]]
+        return in != 0;
+    return run(Op::Contains, "", {x, c}).bool_value();
+}
+bool is_not_in(Any x, Any c)
+{
+    if (const int in = in_table(x, c); in >= 0) [[likely]]
+        return in == 0;
+    return run(Op::NotContains, "", {x, c}).bool_value();
+}
+Any int_text(const Any& a) { return settled(box(str(to_text(a.int_value())))); }
+Any str_text(Any a) { return a.type() == &StrObject::descriptor ? a : is_index(a) ? int_text(a) : run(Op::Str, "", {a}); }
+Any plain_text(Any a) { return a.type() == &StrObject::descriptor ? a : is_index(a) ? int_text(a) : run(Op::Format, "", {a}); }
+Any repr_text(Any a)
+{
+    if (a.type() == &StrObject::descriptor)
+        return settled(box(repr(str::of_object(static_cast<StrObject*>(a.object_unchecked())))));
+    return is_index(a) ? int_text(a) : run(Op::Repr, "", {a});
+}
 Any id_of(Any a) { return a.object() == nullptr || is_iter(a) ? run(Op::Builtin, "id", {a}) : Any::of_int(id_number(identity(a))); }
 Any getslice(Any o, Any from, Any to, Any step)
 {

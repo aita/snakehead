@@ -2567,6 +2567,12 @@ inline Any type_of(Any a)
     return type_of_other(a);
 }
 Any id_of(Any a);
+// x in c, x not in c, str(a), repr(a) and format(a)
+bool is_in(Any x, Any c);
+bool is_not_in(Any x, Any c);
+Any str_text(Any a);
+Any repr_text(Any a);
+Any plain_text(Any a);
 // getattr(o, name, d) and hasattr(o, name) of a name that only a class or the object's own attributes give
 // (__deepcopy__): what a class lacks is known at the place
 Any getattr_or(const Site& s, Any o, Any d);
