@@ -34,7 +34,7 @@ pub op add<T: Int>(a: T, b: T) -> T {
 |---|---|
 | `<T: Int>` | types it is given, each of a class; immediates too (`<const N: i64>`) |
 | `#[pure]` | its effects (E3 of [mir.md](mir.md)) and laws (`commutes`). Passes read these and never the body |
-| the last expression | the results |
+| the last expression, or `return` | the results. `return` leaves the op |
 | `out: Block(T)` as a parameter | a place to go that the user gives |
 
 **When it is expanded** is said by the pipeline, not by the op: "expand `py`" is a pass, and "no `py`" what it provides. An op the target
@@ -50,7 +50,7 @@ edge values.
 | a name of the body meets one of the user's | **values and blocks of the body are new at each use.** In memory they are objects, not names; the printer picks names that are free |
 | a name of the body means something else where it is used | **Functions, globals, types and ops in the body are those of the place where the op is defined.** Names are of a module (`sat::limit`), and what only the body uses comes with it |
 | an operand is worked out twice | cannot happen: an operand is a value, not an expression |
-| the body jumps into the user's code | it ends with its value, or goes to a block **it was given**. It cannot return from the user's function |
+| the body jumps into the user's code | it ends with its value, or goes to a block **it was given**. Its `return` leaves the op, never the user's function |
 | the body quietly uses what is around it | it sees its parameters only. **What it needs it asks for** (below) |
 | a `slot` in a body used in a loop | the slot moves to the function's entry (the experiment's M9), and its content is unwritten at the start of each use |
 | two uses share a place in the record of types | each use has a number of its own; an op within an op has its user's and its own (`site: 12.1`) |

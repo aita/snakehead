@@ -14,26 +14,40 @@ who has never seen it.
 extern "C" { fn snk_int_add_big(a: i64, b: i64) -> i64; }
 
 pub fn sum_to(n: i64) -> i64 {
-    br head(0, 0);
+    br 'head(0, 0);
 
-    block head(i: i64, acc: i64) {
-        done = ge_s(i, n);
-        br if done { exit(acc) } else { body };
-    }
-    block body {
+    'head(i: i64, acc: i64) {
+        if ge_s(i, n) { return acc; }
         acc2, over = add_ovf(acc, i);
-        i2 = add(i, 1);
-        br if over { slow } else { head(i2, acc2) };
-    }
-    block slow {
-        big = call snk_int_add_big(acc, i);    // the runtime's slow path
-        return big;
-    }
-    block exit(sum: i64) {
-        return sum;
+        if over { return call snk_int_add_big(acc, i); }    // the runtime's slow path
+        br 'head(add(i, 1), acc2);
     }
 }
 ```
+
+**There is one kind of body.** A function has one, and so have an op, a labelled part and a branch of an `if`:
+
+> body = instructions, one exit, and labelled bodies for use inside it
+
+| exit | |
+|---|---|
+| `br 'a(x);` | to a labelled body, with its arguments |
+| `return x;` | out of the function, or out of the op |
+| `if c { .. } else { .. }`, `match n { 0 => { .. } _ => { .. } }` | one of several bodies. Each leaves by an exit of its own, so the `else` may be left out: what follows the `if` is then it |
+| `become f(x);`, `unreachable;` | a tail call; never |
+
+- **What a body sees** is what is written before it in the bodies around it, and their parameters: the scope of any language, and SSA's rule that a definition dominates its
+  uses.
+- **Labelled bodies stand at the end** of the body they belong to. They see what is before its first `if` without an `else`, not what comes after: the branch of that
+  `if` may go to them too, and has not been there. One that needs a later value is written in an `else { .. }`, whose body it then belongs to.
+- A label is known in the body where it is written, from its start, and in what is inside. **Only a place with several ways in needs one:** where branches meet, and a loop's head. Nothing
+  flows into a labelled body without a `br`.
+- The entry is the function's body, and its parameters are the function's. Nothing goes back to it.
+- There is no word `block`, and no `r = block { .. }`: a value made in branches comes as the parameter of the body where they meet, or from an op.
+
+**In memory, and in the binary form, blocks are flat.** The parser makes them so; the printer puts each block inside the one that dominates it, which every flow of control allows, a
+loop with two entries too. A branch that is only a `br` is an edge and no block. So the same module comes back, and passes know nothing of nesting. When a pass changes what dominates what, the
+text changes more than the module did. A block that nothing reaches has no place in this text, so the parser and every pass leave none (the verifier refuses it). **LIR whose blocks have been laid out is printed flat,** every block with its label, since there the order means something.
 
 | | |
 |---|---|
@@ -41,10 +55,7 @@ pub fn sum_to(n: i64) -> i64 {
 | names | a bare name used as a value is always one of this function: a parameter or a result. A new global or a new instruction therefore never changes what a function means |
 | the address of a global or a function | `&table`, `&callback` |
 | a register of the CPU, in LIR | `%rax`. Before allocation it may stand beside values, one of which may be called `rax` |
-| a name that is a word of the syntax | `r#block`, as in Rust. The printer writes it so by itself, and calls a value without a name `v12` |
-| blocks | `block name(x: i64) { .. }`. No falling from one into the next, and none inside another. A value and a block of one function never share a name |
-| the entry | what is written before the first `block`. Nothing goes to it, so it has no name |
-| the end of a block | `br a(x);`, `br if c { a(x) } else { b };`, `br match n { 0 => a, _ => b };`, `return x;`, `unreachable;`, a tail call `become f(x);` |
+| a name that is a word of the syntax | `r#match`, as in Rust. The printer writes it so by itself, and calls a value without a name `v12` |
 | instructions and ops | alike, `add(a, b)`; which it is, its definition says |
 | calls of functions | `call f(a, b)`, `call_ptr::<fn(i64) -> i64>(p, a)`: a call costs and does more than an instruction, and has to be seen |
 | names of modules (section 5) | `sat::add`, `x64::mov_rm`, brought in by `use sat;` |
@@ -56,10 +67,6 @@ pub fn sum_to(n: i64) -> i64 {
 | properties | `#[pure]`, `#[align(16)]`; of the whole module, `#![layout(unit = 16, endian = "big")]` |
 | the source's line | `r = add(a, b) @41;` |
 | the end of a line | means nothing; `;` ends an instruction, so a long one may go over several lines, and after an error the parser goes on at the next `;` |
-
-**Blocks are not nested**, as `loop` and `if` are in Rust: after optimising, a flow of control may have a shape that nesting cannot say. Structured writing is
-[frontend.md](frontend.md)'s part. `br if` is not Rust's either; `br` is the word of LLVM and WebAssembly, and a block's last line always begins with the word that leaves it.
-Unlike WebAssembly's `br_if` it never goes on to the next line: the `else` has to be there.
 
 **What it is not.** There is no owning and borrowing, no inference beyond constants, and **no `a + b`**: an integer has no sign here, so an operator would have
 to hide which comparison or division is meant. The words are Rust's; the meaning is the table's.
@@ -102,7 +109,8 @@ pub op add<T: Int>(a: T, b: T) -> T {
 struct Node { next: ref, item: ref, key: i64 }
 ```
 
-The value of an op is its last expression, the one with no `;`, as in Rust. A use has no `!`: whether an op
+The value of an op is its last expression, the one with no `;`, as in Rust, or what it returns: `return` leaves the op, never the function that uses
+it. A use has no `!`: whether an op
 is a macro is not its user's business.
 
 **Only the text looks like Rust. A procedural macro is written in Python** ([mir-ops.md](mir-ops.md), section 4), and is used as any op, attribute or
