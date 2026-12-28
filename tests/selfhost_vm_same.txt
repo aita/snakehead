@@ -520,6 +520,7 @@ dynamic_protocol_values
 dynamic_protocols
 dynamic_protocols_import
 dynamic_quick_loops
+dynamic_quick_loops_more
 dynamic_raise_from_order
 dynamic_raise_value
 dynamic_raise_values
