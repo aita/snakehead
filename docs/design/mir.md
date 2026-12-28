@@ -267,7 +267,10 @@ A read can leave a loop if no write in the loop changes it. The effects of E3 na
 list's length, each global, the frame. An operation that may run the program's code spoils all of it. A list's items and
 its length are apart, so storing an item does not bring back the test of the next index.
 
-**With threads this is not settled:** another thread may write between any two reads (O5).
+**With threads**, SPEC.md 5.3 T7 is the rule. Only a program compiled ahead of time has them: the register VM runs one thread and refuses
+`import threading`. An object another thread can reach may change at any moment, so what is known of its length, or of a field that a test
+narrowed, does not last. A value just read or stored may be used again while nothing in between can order the thread's operations with another's.
+So an operation has one more effect, "synchronises", and a value one more fact, "no other thread reaches it".
 
 ## 6. Bytecode to MIR: the types
 
@@ -438,5 +441,3 @@ Step 4's test is the reason for having states in the IR before there is a JIT: i
 - **O3. A check of facts.** The verifier cannot see a wrong fact (section 2), and code built on one is wrong. Proposed: a debug mode that turns
   each fact into a test when the program runs.
 - **O4. More than one thread**, and freeing code: 0.4 settles them for the stencils, and this takes what it settles.
-- **O5. Threads and reads.** Which reads may be moved or joined when the program has threads, by SPEC.md 5.3's guarantee. Until it is settled:
-  none across a safe point, in a program that imports `threading`.
