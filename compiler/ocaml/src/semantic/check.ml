@@ -14013,7 +14013,9 @@ and range_room fs loc (target : A.expr) (body : A.stmt list) rloc (start : expr)
     | Some { cs_kind = `List; cs_append; _ }, [ s ] -> s == cs_append && target.desc = A.Name Hidden.elt
     | _ -> false in
   let small (e : expr) = match const_int e with Some n -> Int64.abs n < 0x100000000000000L && n <> Int64.min_int | None -> false in
-  if not (whole && dynamic_now () && !Syntax.Int_mode.bigint) || (small start && small stop) then ([], start, stop)
+  (* (a module with the marker that is no ordinary program, and has no Any with the solver's hints: dynamic code's rule all the same) *)
+  let dynamic = dynamic_now () || !Anys.flow_first && Hashtbl.mem marked_mods !cur_mod in
+  if not (whole && dynamic && !Syntax.Int_mode.bigint) || (small start && small stop) then ([], start, stop)
   else begin
     let at desc = A.mk desc rloc in
     let int n = at (A.Constant (A.Int (Int64.to_string n))) in
