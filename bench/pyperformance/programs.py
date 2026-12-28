@@ -32,7 +32,7 @@ def _base64(name: str, encode: str, decode: str) -> Case:
 
 
 def _pickle(name: str) -> Case:
-    return Case(f"bench_{name}(100, pickle, options)", "pickle.loads(pickle.dumps(DICT, options.protocol)) == DICT", "import pickle\noptions = Options(pickle.HIGHEST_PROTOCOL)", 100)
+    return Case(f"bench_{name}(100, pickle, options)", "pickle.loads(pickle.dumps(DICT, options.protocol)) == DICT", "options = Options(pickle.HIGHEST_PROTOCOL)", 100)
 
 
 def _logging(name: str) -> Case:
@@ -135,6 +135,9 @@ def counted_and_removed(files):
     return count
 """),
     "pickle": Program({n: _pickle(n) for n in ("pickle", "pickle_dict", "pickle_list", "unpickle", "unpickle_list")}, """
+import pickle   # (a name of the module, as in the suite's main block)
+
+
 class Options:
     def __init__(self, protocol):
         self.protocol = protocol
