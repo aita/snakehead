@@ -3409,7 +3409,44 @@ and reflects fs loc op (a : expr) (b : expr) =
     not (takes a.ty (Option.get (Dunders.binop op)) (unwiden b)))
   | _ -> false
 
+(* In dynamic code, whether `a op b` is a call of a's method and nothing else: its class is one of the program's with the method,
+   none of the methods an object of it may have says NotImplemented, and no class that b may be of has the reflected one *)
+and calls_own_operator op (a : expr) (b : expr) =
+  let names = match Dunders.binop op, Dunders.reflected op with Some n, Some r -> Some (n, r) | _ -> None in
+  let rec below (k : cls) = k :: List.concat_map below k.subclasses in
+  let declines (m : meth) =
+    let found = ref false in
+    let rec expr (e : A.expr) = (match e.desc with A.Name "NotImplemented" -> found := true | _ -> ()); List.iter expr (Syntax.Ast_walk.children e) in
+    let rec stmt (s : A.stmt) = List.iter expr (Syntax.Ast_walk.own_exprs s); List.iter (List.iter stmt) (Syntax.Ast_walk.blocks s) in
+    List.iter stmt m.mast.body; !found in
+  match a.ty, names with
+  | TClass c, Some (n, r) when dynamic_now () && dyn_object a && c.ckind = CKPlain && not c.value && c.chost = None && c.tparams = [] && c.targs = []
+                               && Hashtbl.mem dynamic_mods c.cmod && not (Dynamic.is_stored n || Dynamic.is_stored r) ->
+    let plain (k : cls) = k.chost = None && k.ckind = CKPlain in
+    let ks = below c in
+    (match find_method c n with
+     | Some m ->
+       List.for_all plain ks
+       && List.for_all (fun (k : cls) -> List.for_all (fun (x : meth) -> x.mname <> n || not (declines x)) k.methods) (m.mcls :: ks) && not (declines m)
+       && not (implicit_meth m) && method_overloads c m = None && not (is_class_level m)
+       (* (an Any may be the NotImplemented of a function that it calls) *)
+       && not (mentions_any m.msig.ret)
+       && (match m.msig.params with
+           | [ { pkind = Positional; pty; _ } ] -> equal_ty pty b.ty || assignable ~target:pty b.ty || pty = TAny
+           | _ -> false)
+       && (match b.ty with
+           | TInt | TFloat | TStr -> true
+           | t when num_union t -> true
+           | TClass d -> d.chost = None && List.for_all (fun (k : cls) -> plain k && find_method k r = None) (below d)
+           | _ -> false)
+     | None -> false)
+  | _ -> false
+
 and check_binop ?(direct = false) ?(aug = false) fs loc op (a : expr) (b : expr) =
+  if (not aug) && calls_own_operator op a b then
+    let c = match a.ty with TClass c -> c | _ -> assert false in
+    dunder_of fs loc a c (Option.get (Dunders.binop op)) [ (b.loc, b) ] ~order:[ 0; 1 ]
+  else
   let a, b = none_operands op a b in
   (* (str % None is its text; a list's += takes any iterable) *)
   if (op = A.Mod && (a.ty = TStr || a.ty = TBytes)) || (aug && not (may_be_none a) && match a.ty with TList _ | TByteArray -> true | _ -> false) then check_operands ~direct fs loc op a b

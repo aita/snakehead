@@ -584,8 +584,23 @@ What had to be followed before a set was one of numbers, since one open paramete
   is an error where it is checked, and the name an `Any` again.
 - What a function that nothing reaches gives is read as the type that is wanted, with the test when it runs.
 
-**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call): pyperformance's chaos 4.73 to 2.72, of which the solver's part alone gives
-3.37 (PyPy 3.11: 6.5). Its raytrace does not gain yet (31 and 32; PyPy 11): its tuples of three ints meet tuples of three floats, and
-`Sphere` meets `Halfspace`, which have no type together, and those `Any`s reach the coordinates.
+The same holds of other sets of a few types:
 
-Tests: `tests/cases/dynamic_int_or_float.py`, `tests/flow/shape_keywords.py`.
+- Objects of up to four classes with no class above them all: their union, `Vector | Point`. A method or a field is the one of the member
+  held; a member that has none is dynamic code's call, with CPython's error.
+- Tuples of one length: a tuple of what each place holds, so `(0, 0)` and `(0.5, 1.5)` are `tuple[int | float, int | float]`. A tuple of
+  floats becomes one as a copy, where the program asks for no tuple's identity.
+- An `int | float` that may be None too is a number where it is used as one; None is the TypeError of dynamic code.
+
+And `a op b` of dynamic code is a direct call of the method where that is all it can be (`Check.calls_own_operator`): the classes a and b may
+be of are the program's, no method in reach says NotImplemented or gives an Any, and b's classes have no reflected one.
+
+**What the collector sees**: a union's slot is copied whole and traced by the member it holds, as every union's was; a big int in it is
+an edge as in an int. An operation of `snakehead::num` that may allocate ends with a safe point of its own, its result in a root, so it
+counts as an operation of dynamic code does (`Shadow.is_dyn_operation`), and none is written after it. No check was left out for the unions.
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call, before and after in the same turns): pyperformance's chaos 4.7 to 2.5 (the solver's
+part alone: 3.4; PyPy 3.11: 6.5), its raytrace 31.8 to 25.3 (PyPy: 11). What is left in raytrace is the objects it makes and the
+roots of its functions more than its numbers; the `Point - Point` that is always a Vector is a `Vector | Point` to the solver.
+
+Tests: `tests/cases/dynamic_int_or_float.py`, `dynamic_int_or_float_more.py`, `dynamic_class_unions.py`, `union_numbers.py`; `tests/flow/shape_keywords.py`.
