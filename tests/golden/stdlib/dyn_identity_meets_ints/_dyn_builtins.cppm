@@ -27,7 +27,7 @@ using py::Any;
 
 export namespace snk::_dyn_builtins {
 
-// L45: def hash_(obj, /):
+// L47: def hash_(obj, /):
 SNK_SMALL Any snk_u_hash_(Any obj);
 
 }  // namespace snk::_dyn_builtins

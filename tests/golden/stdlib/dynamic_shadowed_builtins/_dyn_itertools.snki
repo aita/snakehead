@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_itertools (../../stdlib/_dyn_itertools.py)
+imports 
+def takewhile(predicate: Any, iterable: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes predicate, iterable
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
+cpp-interface c227cbd8a6b55b8b729ab85a9fdcf688

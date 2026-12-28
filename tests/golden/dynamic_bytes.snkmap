@@ -169,10 +169,10 @@ l 920 924
 1188 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 67 def len_(obj, /):
-32 68 return len(obj)
-37 71 def max_(*args, **kwds):
-46 72 return max(*args, **kwds)
+27 69 def len_(obj, /):
+32 70 return len(obj)
+37 73 def max_(*args, **kwds):
+46 74 return max(*args, **kwds)
 file dynamic_bytes.cppm dynamic_bytes.py
 56 10 class Rec:
 79 17 class Free:

@@ -615,7 +615,11 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | _ -> name in
   method_fact ~allocates ~writes ~fails cpp
 
-let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
+let base_exception menv =
+  (* (by one below it where the program has a BaseException of its own) *)
+  let rec root c = match c.base with Some b -> root b | None -> c in
+  let known n = match Hashtbl.find_opt menv.globals n with Some (GClass c) when c.cbuiltin -> Some (root c) | _ -> None in
+  Option.get (List.find_map known [ "BaseException"; "Exception"; "KeyboardInterrupt"; "SystemExit"; "GeneratorExit"; "ValueError"; "OSError" ])
 
 (* -- the builtins of one value, checked --------------------------------------------- *)
 

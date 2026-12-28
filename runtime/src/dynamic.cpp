@@ -2067,7 +2067,14 @@ struct Shown {
     Shown(const char* n) : name(n) {}
     Shown(const std::string& n) : name(n) {}
     Shown(std::string_view c, std::string_view n) : cls(c), name(n) {}
-    std::string text() const { return cls.empty() ? std::string(name) : std::string(cls) + "." + std::string(name); }
+    std::string text() const
+    {
+        if (cls.empty())
+            return std::string(name);
+        // (a decorated method's, which its class has under a name of its own: Dynamic.decorated_methods)
+        const std::size_t own = name.starts_with("_snk_plain_") ? name.rfind("_snk_as_") + 8 : 0;
+        return std::string(cls) + "." + std::string(name.substr(own));
+    }
 };
 
 // a function value's name: a built-in's (stdlib/_dyn_builtins.py) is marked, for its repr

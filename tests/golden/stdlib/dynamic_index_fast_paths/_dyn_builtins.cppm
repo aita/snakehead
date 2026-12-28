@@ -27,7 +27,7 @@ using py::Any;
 
 export namespace snk::_dyn_builtins {
 
-// L9: def abs_(x, /):
+// L11: def abs_(x, /):
 SNK_SMALL Any abs_(Any x);
 
 }  // namespace snk::_dyn_builtins

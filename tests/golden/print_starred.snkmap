@@ -1305,19 +1305,19 @@ file print_starred.cppm print_starred.py
 file print_starred.impl.cpp print_starred.py
 24 6 def shown(name: str, *values: float) -> None:
 29 7 print(name, *values, sep=": ")
-f 25 38 6 shown
-41 2 import io
-47 10 xs = [1, 2, 3]
-49 11 print(*xs)
-72 12 print("a", *xs, 2.5, None, end="!\n")
-87 13 print(*[x * x for x in xs], *("p", "q"), sep="-")
-114 14 print(*"abc", *{"k": 1, "l": 2}, sep=",")
-134 15 shown("v", 1.5, 2.0)
-135 16 shown("none")
-137 17 out = io.StringIO()
-143 18 print(*xs, "end", file=out)
-158 19 print(repr(out.getvalue()))
-161 20 print("e", *xs, file=sys.stderr)
-174 21 print(*xs, flush=True)
-f 42 184 1 <module>
-188 2 import io
+f 25 49 6 shown
+52 2 import io
+58 10 xs = [1, 2, 3]
+61 11 print(*xs)
+102 12 print("a", *xs, 2.5, None, end="!\n")
+125 13 print(*[x * x for x in xs], *("p", "q"), sep="-")
+167 14 print(*"abc", *{"k": 1, "l": 2}, sep=",")
+201 15 shown("v", 1.5, 2.0)
+202 16 shown("none")
+204 17 out = io.StringIO()
+211 18 print(*xs, "end", file=out)
+234 19 print(repr(out.getvalue()))
+238 20 print("e", *xs, file=sys.stderr)
+259 21 print(*xs, flush=True)
+f 53 276 1 <module>
+280 2 import io

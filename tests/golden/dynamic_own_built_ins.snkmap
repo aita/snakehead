@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 67 def len_(obj, /):
-32 68 return len(obj)
-37 71 def max_(*args, **kwds):
-46 72 return max(*args, **kwds)
-52 75 def min_(*args, **kwds):
-61 76 return min(*args, **kwds)
-67 123 def sorted_(iterable, /, *, key=None, reverse=False):
-72 124 return sorted(iterable, key=key, reverse=reverse)
+27 69 def len_(obj, /):
+32 70 return len(obj)
+37 73 def max_(*args, **kwds):
+46 74 return max(*args, **kwds)
+52 77 def min_(*args, **kwds):
+61 78 return min(*args, **kwds)
+67 156 def sorted_(iterable, /, *, key=None, reverse=False):
+72 157 return sorted(iterable, key=key, reverse=reverse)
 file dynamic_own_built_ins.cppm dynamic_own_built_ins.py
 file dynamic_own_built_ins.impl.cpp dynamic_own_built_ins.py
 27 9 def f(xs):

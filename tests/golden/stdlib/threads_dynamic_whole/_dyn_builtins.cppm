@@ -27,10 +27,10 @@ using py::Any;
 
 export namespace snk::_dyn_builtins {
 
-// L111: def repr_(obj, /):
+// L144: def repr_(obj, /):
 SNK_SMALL Any snk_u_repr_(Any obj);
 
-// L123: def sorted_(iterable, /, *, key=None, reverse=False):
+// L156: def sorted_(iterable, /, *, key=None, reverse=False):
 SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false));
 
 }  // namespace snk::_dyn_builtins

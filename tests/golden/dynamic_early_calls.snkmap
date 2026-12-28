@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 37 def getattr_(obj, name, /, *default):
-34 38 return getattr(obj, name, *default)
-42 79 def next_(iterator, /, *default):
-51 80 if len(default) == 0:
-54 81 return next(iterator)
-59 82 if len(default) == 1:
-62 83 return next(iterator, default[0])
-69 84 raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
+27 39 def getattr_(obj, name, /, *default):
+34 40 return getattr(obj, name, *default)
+42 81 def next_(iterator, /, *default):
+51 82 if len(default) == 0:
+54 83 return next(iterator)
+59 84 if len(default) == 1:
+62 85 return next(iterator, default[0])
+69 86 raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
 file dynamic_early_calls.cppm dynamic_early_calls.py
 29 11 class Base:
 41 16 class Deep(Base):

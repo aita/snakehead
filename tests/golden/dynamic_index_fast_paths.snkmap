@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 9 def abs_(x, /):
-32 10 return abs(x)
+27 11 def abs_(x, /):
+32 12 return abs(x)
 file dynamic_index_fast_paths.cppm dynamic_index_fast_paths.py
 29 10 class Rows:
 48 26 class Below(Rows):

@@ -78,8 +78,10 @@ let written_out (m : A.module_) : A.module_ =
       let methods = List.filter_map (fun (n, text) ->
           if has n then None
           else
+            let e desc = A.mk desc at in
+            let asked = e (A.Call (e (A.Call (e (A.Name (Context.Hidden.builtin "getattr")), [ e (A.Name "self"); e (A.Constant (A.Str root)) ], [])), [ e (A.Name "other") ], [])) in
             let fargs = { A.posonlyargs = []; args = [ arg "self"; arg "other" ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
-            let body = [ st (A.Assign ([ A.mk (A.Name "r") at ], expr (Printf.sprintf "getattr(self, \"%s\")(other)" root)));
+            let body = [ st (A.Assign ([ A.mk (A.Name "r") at ], asked));
                          st (A.If (expr "r is NotImplemented", [ st (A.Return (Some (A.mk (A.Name "NotImplemented") at))) ], []));
                          st (A.Return (Some (expr text))) ] in
             Some (st (A.FunctionDef { A.fname = n; fargs; body; decorators = []; returns = None; type_params = []; is_async = false }))) (made root) in

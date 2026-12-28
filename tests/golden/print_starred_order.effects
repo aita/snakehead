@@ -1,0 +1,7 @@
+bump: may raise IndexError; may allocate: line 3 makes an int that has no range (an element of plain int), which may be a big int, which allocates
+end: noraise; may allocate: line 6 appends to a list, which can allocate
+C.__init__: noraise; noalloc
+C.__str__: noraise; may allocate: line 15 allocates a str
+inc: noraise; may allocate: line 17 makes an int that has no range (`c.n` is a field of plain int), which may be a big int, which allocates
+$init: may raise IndexError; may allocate: line 8 allocates a list
+$start: may raise IndexError; may allocate: line 8 calls $init, which allocates a list (line 8)

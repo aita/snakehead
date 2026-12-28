@@ -1,78 +1,78 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-33 131 def delegate_(it):
+33 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-36 134 for value in it:
-38 135 given = yield value
-47 136 if given is not None:
-48 137 it.send(given)  # (CPython's AttributeError)
-70 155 given = yield value
-93 132 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-103 133 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-115 134 for value in it:
-124 138 return None
-128 139 given = None
-129 140 thrown = None
-130 141 while True:
-131 142 try:
-132 143 if thrown is not None:
-133 144 if not hasattr(it, "throw"):
-145 145 raise thrown
-155 146 value = it.throw(thrown)
-162 147 elif given is None:
-163 148 value = next(it)
-171 150 value = it.send(given)
+36 167 for value in it:
+38 168 given = yield value
+47 169 if given is not None:
+48 170 it.send(given)  # (CPython's AttributeError)
+70 188 given = yield value
+93 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+103 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+115 167 for value in it:
+124 171 return None
+128 172 given = None
+129 173 thrown = None
+130 174 while True:
+131 175 try:
+132 176 if thrown is not None:
+133 177 if not hasattr(it, "throw"):
+145 178 raise thrown
+155 179 value = it.throw(thrown)
+162 180 elif given is None:
+163 181 value = next(it)
+171 183 value = it.send(given)
 l 132 179
-181 152 return stop.value
+181 185 return stop.value
 l 180 183
-184 142 try:
-188 153 thrown = None
-191 154 try:
-200 157 if hasattr(it, "close"):
-204 158 it.close()
-207 159 raise
-211 154 try:
-215 161 thrown = e
-253 164 def bind_(name, names, kinds, given, defaults, args, keywords, module):
-262 165 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-303 168 kwds = {}
-311 169 for part in keywords:
-320 170 for key in part:
-326 171 if key in kwds:
-331 172 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-342 173 kwds[key] = part[key]
-348 174 values = list(defaults)
-349 175 have = [c == "1" for c in given]
-360 176 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-381 177 for i, value in zip(positional, args):
-389 178 values[i] = value
-390 179 have[i] = True
-401 180 if "*" in kinds:
-405 181 values[kinds.index("*")] = tuple(args[len(positional):])
-420 182 elif len(args) > len(positional):
-424 183 least = len([i for i in positional if given[i] == "0"]) + 1
-438 184 most = len(positional) + 1
-442 185 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-460 186 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-472 187 rest = {}
-485 188 for key in kwds:
-488 189 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-517 190 if at:
-521 191 if at[0] in positional[:len(args)]:
-531 192 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-541 193 values[at[0]] = kwds[key]
-545 194 have[at[0]] = True
-553 195 elif "K" in kinds:
-557 196 rest[key] = kwds[key]
-561 198 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-575 199 if "K" in kinds:
-579 200 values[kinds.index("K")] = rest
-583 201 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-592 202 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-628 203 if missing:
-632 204 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-664 205 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-683 206 return values
+184 175 try:
+188 186 thrown = None
+191 187 try:
+200 190 if hasattr(it, "close"):
+204 191 it.close()
+207 192 raise
+211 187 try:
+215 194 thrown = e
+253 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+262 198 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+303 201 kwds = {}
+311 202 for part in keywords:
+320 203 for key in part:
+326 204 if key in kwds:
+331 205 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+342 206 kwds[key] = part[key]
+348 207 values = list(defaults)
+349 208 have = [c == "1" for c in given]
+360 209 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+381 210 for i, value in zip(positional, args):
+389 211 values[i] = value
+390 212 have[i] = True
+401 213 if "*" in kinds:
+405 214 values[kinds.index("*")] = tuple(args[len(positional):])
+420 215 elif len(args) > len(positional):
+424 216 least = len([i for i in positional if given[i] == "0"]) + 1
+438 217 most = len(positional) + 1
+442 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+460 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+472 220 rest = {}
+485 221 for key in kwds:
+488 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+517 223 if at:
+521 224 if at[0] in positional[:len(args)]:
+531 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+541 226 values[at[0]] = kwds[key]
+545 227 have[at[0]] = True
+553 228 elif "K" in kinds:
+557 229 rest[key] = kwds[key]
+561 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+575 232 if "K" in kinds:
+579 233 values[kinds.index("K")] = rest
+583 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+592 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+628 236 if missing:
+632 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+664 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+683 239 return values
 file dynamic_generator_kwargs.cppm dynamic_generator_kwargs.py
 30 5 class S:
 54 27 class T(S):
