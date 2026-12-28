@@ -142,11 +142,11 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"obj", 1, false}};
             static constexpr py::dyn::FuncInfo info{"<built-in>len", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
     Any held34_3 = dynamic_packed_arguments::tries(tmp_2,
-            tuple_of<Any>{dynamic_packed_arguments::xs});  SNK_KEEP(held34_3); SNK_CHECK(34);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(34);
+            tuple_of<Any>{dynamic_packed_arguments::xs});
+            SNK_KEEP(held34_3); SNK_DROP(tmp_2); SNK_CHECK(34);
+    Any tmp_3 = py::box(&py::list_type);  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
     Any held34_4 = dynamic_packed_arguments::tries(tmp_3, tuple_of<Any>());
             SNK_KEEP(held34_4); SNK_DROP(tmp_3); SNK_CHECK_GC(34);
     py::print_in_turn(held34, held34_2, held34_3, held34_4);

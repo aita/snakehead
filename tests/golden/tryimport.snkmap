@@ -949,40 +949,40 @@ l 721 731
 1031 187 def _size(x):
 1040 189 if isinstance(x, dict):
 1049 190 return dict.__len__(x)
-1055 191 return list.__len__(x) if isinstance(x, list) else len(x)
-1073 19 from json._encode import PlainEncoder, float_text
-1076 0 
-1082 19 from json._encode import PlainEncoder, float_text
-g 1194
-1195 19 from json._encode import PlainEncoder, float_text
-g 1210
-1211 19 from json._encode import PlainEncoder, float_text
-g 1213
-1214 19 from json._encode import PlainEncoder, float_text
-g 1216
-1217 19 from json._encode import PlainEncoder, float_text
-g 1219
-1220 19 from json._encode import PlainEncoder, float_text
-g 1222
-1223 19 from json._encode import PlainEncoder, float_text
-g 1227
-1228 19 from json._encode import PlainEncoder, float_text
-g 1277
-1278 19 from json._encode import PlainEncoder, float_text
-g 1280
-1281 19 from json._encode import PlainEncoder, float_text
-g 1283
-1284 19 from json._encode import PlainEncoder, float_text
-g 1286
-1287 19 from json._encode import PlainEncoder, float_text
-g 1289
-1290 19 from json._encode import PlainEncoder, float_text
-g 1292
-1293 19 from json._encode import PlainEncoder, float_text
-g 1295
-1296 19 from json._encode import PlainEncoder, float_text
-g 1298
-1299 19 from json._encode import PlainEncoder, float_text
+1054 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1071 19 from json._encode import PlainEncoder, float_text
+1074 0 
+1080 19 from json._encode import PlainEncoder, float_text
+g 1192
+1193 19 from json._encode import PlainEncoder, float_text
+g 1208
+1209 19 from json._encode import PlainEncoder, float_text
+g 1211
+1212 19 from json._encode import PlainEncoder, float_text
+g 1214
+1215 19 from json._encode import PlainEncoder, float_text
+g 1217
+1218 19 from json._encode import PlainEncoder, float_text
+g 1220
+1221 19 from json._encode import PlainEncoder, float_text
+g 1225
+1226 19 from json._encode import PlainEncoder, float_text
+g 1275
+1276 19 from json._encode import PlainEncoder, float_text
+g 1278
+1279 19 from json._encode import PlainEncoder, float_text
+g 1281
+1282 19 from json._encode import PlainEncoder, float_text
+g 1284
+1285 19 from json._encode import PlainEncoder, float_text
+g 1287
+1288 19 from json._encode import PlainEncoder, float_text
+g 1290
+1291 19 from json._encode import PlainEncoder, float_text
+g 1293
+1294 19 from json._encode import PlainEncoder, float_text
+g 1296
+1297 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../../stdlib/json/__init__.py
 file json.impl.cpp ../../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

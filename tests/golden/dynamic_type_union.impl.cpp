@@ -139,8 +139,7 @@ void snk_h_top()
     bool part_asked_result_2 = py::any_is_int(py::box(part_asked_2)) ||
             py::box(part_asked_2).is_none();  SNK_GC();
     bool held29_4 = part_asked_result_2;
-    Any held29_5 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_type_union::x});
-            SNK_KEEP(held29_5); SNK_CHECK_GC(29);
+    Any held29_5 = py::dyn::type_of(dynamic_type_union::x);  SNK_KEEP(held29_5); SNK_CHECK(29);
     str held29_6 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {dynamic_type_union::x}));
             SNK_KEEP(held29_6); SNK_CHECK_GC(29);
@@ -333,15 +332,13 @@ void snk_h_top()
             SNK_KEEP(tmp_62); SNK_CHECK_GC(35);
     Any held35_2 = dynamic_type_union::either(tmp_62, py::box(dynamic_type_union::T));
             SNK_KEEP(held35_2); SNK_CHECK_GC(35);
-    Any tmp_63 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_63); SNK_CHECK_GC(35);
+    Any tmp_63 = py::box(&py::list_type);  SNK_KEEP(tmp_63); SNK_CHECK_GC(35);
     Any of_1 = dynamic_type_union::of(tmp_63, tuple_of<Any>{py::box(dynamic_type_union::T)});
             SNK_KEEP(of_1); SNK_CHECK_GC(35);
     Any tmp_64 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_64); SNK_CHECK_GC(35);
     Any held35_3 = dynamic_type_union::either(of_1, tmp_64);  SNK_KEEP(held35_3); SNK_CHECK(35);
-    Any tmp_65 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_65); SNK_CHECK_GC(35);
+    Any tmp_65 = py::box(&py::dict_type);  SNK_KEEP(tmp_65); SNK_CHECK_GC(35);
     Any tmp_66 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_66); SNK_CHECK_GC(35);
     Any tmp_67 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
@@ -353,47 +350,39 @@ void snk_h_top()
     py::print_in_turn(held35, held35_2, held35_3, held35_4);  SNK_CHECK_GC(35);
     // L36: print(of(list, int), of(tuple, int, str), of(tuple), type(of(list, int)), of(list, int)
     //         == of(list, int), of(set, P))
-    Any tmp_68 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_68); SNK_CHECK_GC(36);
+    Any tmp_68 = py::box(&py::list_type);  SNK_KEEP(tmp_68); SNK_CHECK_GC(36);
     Any tmp_69 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_69); SNK_CHECK_GC(36);
     Any held36 = dynamic_type_union::of(tmp_68, tuple_of<Any>{tmp_69});
             SNK_KEEP(held36); SNK_CHECK(36);
-    Any tmp_70 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-            SNK_KEEP(tmp_70); SNK_CHECK_GC(36);
+    Any tmp_70 = py::box(&py::tuple_type);  SNK_KEEP(tmp_70); SNK_CHECK_GC(36);
     Any tmp_71 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_71); SNK_CHECK_GC(36);
     Any tmp_72 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_72); SNK_CHECK_GC(36);
     Any held36_2 = dynamic_type_union::of(tmp_70, tuple_of<Any>{tmp_71, tmp_72});
             SNK_KEEP(held36_2); SNK_CHECK(36);
-    Any tmp_73 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-            SNK_KEEP(tmp_73); SNK_CHECK_GC(36);
+    Any tmp_73 = py::box(&py::tuple_type);  SNK_KEEP(tmp_73); SNK_CHECK_GC(36);
     Any held36_3 = dynamic_type_union::of(tmp_73, tuple_of<Any>());
             SNK_KEEP(held36_3); SNK_CHECK_GC(36);
-    Any tmp_74 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_74); SNK_CHECK_GC(36);
+    Any tmp_74 = py::box(&py::list_type);  SNK_KEEP(tmp_74); SNK_CHECK_GC(36);
     Any tmp_75 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_75); SNK_CHECK_GC(36);
     Any of_2 = dynamic_type_union::of(tmp_74, tuple_of<Any>{tmp_75});
             SNK_KEEP(of_2); SNK_CHECK(36);
-    Any held36_4 = py::dyn::run(py::dyn::Op(49), "type", {of_2});
-            SNK_KEEP(held36_4); SNK_CHECK_GC(36);
-    Any tmp_76 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_76); SNK_CHECK_GC(36);
+    Any held36_4 = py::dyn::type_of(of_2);  SNK_KEEP(held36_4); SNK_CHECK(36);
+    Any tmp_76 = py::box(&py::list_type);  SNK_KEEP(tmp_76); SNK_CHECK_GC(36);
     Any tmp_77 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_77); SNK_CHECK_GC(36);
     Any of_3 = dynamic_type_union::of(tmp_76, tuple_of<Any>{tmp_77});
             SNK_KEEP(of_3); SNK_CHECK(36);
-    Any tmp_78 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_78); SNK_CHECK_GC(36);
+    Any tmp_78 = py::box(&py::list_type);  SNK_KEEP(tmp_78); SNK_CHECK_GC(36);
     Any tmp_79 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_79); SNK_CHECK_GC(36);
     Any of_4 = dynamic_type_union::of(tmp_78, tuple_of<Any>{tmp_79});
             SNK_KEEP(of_4); SNK_CHECK(36);
     bool held36_5 = py::dyn::eq(of_3, of_4);  SNK_CHECK(36);
-    Any tmp_80 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-            SNK_KEEP(tmp_80); SNK_CHECK_GC(36);
+    Any tmp_80 = py::box(&py::set_type);  SNK_KEEP(tmp_80); SNK_CHECK_GC(36);
     Any held36_6 = dynamic_type_union::of(tmp_80, tuple_of<Any>{py::box(&P::descriptor)});
             SNK_KEEP(held36_6); SNK_CHECK_GC(36);
     py::print_in_turn(held36, held36_2, held36_3, held36_4, held36_5, held36_6);  SNK_CHECK_GC(36);
@@ -457,8 +446,7 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_88); SNK_CHECK_GC(41);
     Any tmp_89 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(tmp_89); SNK_GC();
-    Any tmp_90 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_90); SNK_CHECK_GC(41);
+    Any tmp_90 = py::box(&py::list_type);  SNK_KEEP(tmp_90); SNK_CHECK_GC(41);
     Any tmp_91 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_91); SNK_CHECK_GC(41);
     Any of_5 = dynamic_type_union::of(tmp_90, tuple_of<Any>{tmp_91});
@@ -478,8 +466,7 @@ void snk_h_top()
     Any tmp_93 = py::box(Int(1));  SNK_KEEP(tmp_93); SNK_GC();
     Any tmp_94 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_94); SNK_CHECK_GC(42);
-    Any tmp_95 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_95); SNK_CHECK_GC(42);
+    Any tmp_95 = py::box(&py::list_type);  SNK_KEEP(tmp_95); SNK_CHECK_GC(42);
     Any tmp_96 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_96); SNK_CHECK_GC(42);
     Any of_6 = dynamic_type_union::of(tmp_95, tuple_of<Any>{tmp_96});
@@ -500,8 +487,7 @@ void snk_h_top()
     Any tmp_98 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(tmp_98); SNK_GC();
     Any tmp_99 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_99); SNK_CHECK_GC(43);
-    Any tmp_100 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_100); SNK_CHECK_GC(43);
+    Any tmp_100 = py::box(&py::list_type);  SNK_KEEP(tmp_100); SNK_CHECK_GC(43);
     Any tmp_101 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_101); SNK_CHECK_GC(43);
     Any of_7 = dynamic_type_union::of(tmp_100, tuple_of<Any>{tmp_101});

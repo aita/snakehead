@@ -134,8 +134,7 @@ void snk_h_top()
     Int m_3 = c_obj.make()->m<Int>(2, py::dyn::omitted_value());  SNK_KEEP(m_3); SNK_CHECK_GC(11);
     py::print(m_1, m_2, m_3);  SNK_CHECK_GC(11);
     // L12: dict
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+    Any tmp_2 = py::box(&py::dict_type);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     dynamic_default_calls_later::snk_u_Zudyndef_gZd_f = py::stored_global<Any>(tmp_2);
             SNK_CHECK(12);
     dynamic_default_calls_later::snk_h_set_Zudyndef_gZd_f = true;

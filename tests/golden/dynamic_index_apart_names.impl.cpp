@@ -106,8 +106,7 @@ void snk_h_top()
                     (Any) tmp_7, (Any) held44, (B*) b_4, (Any) tmp_8, (Any) held44_2, (B*) b_5,
                     (Any) tmp_9, (str) tmp_10);
     // L0:
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {py::box(std::tuple<>{})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(0);
+    Any tmp_1 = py::dyn::type_of(py::box(std::tuple<>{}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(0);
     dynamic_index_apart_names::tuple = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
     dynamic_index_apart_names::snk_h_set_tuple = true;
     // L5: tuple = int

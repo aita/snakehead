@@ -40,8 +40,7 @@ SNK_SMALL str coroutine::repr_()
     // L16: return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->snk_u_ZuZuqualname_Zu}));
             SNK_KEEP(tmp_1); SNK_CHECK(16);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "id", {py::box(this)});
-            SNK_KEEP(tmp_2); SNK_CHECK(16);
+    Any tmp_2 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(16);
     str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "#x", {tmp_2}));
             SNK_DROP(tmp_2); SNK_CHECK(16);
     return py::format("<coroutine object ", tmp_1, " at ", tmp_3, ">");
@@ -176,7 +175,7 @@ Any awaited(Any x)
     //              raise RuntimeError("coroutine is being awaited already")
     //          x._snk_state = 2   # (from here on the one that awaits it has it)
     //          return x._snk_gen
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(tmp_1); SNK_CHECK(55);
+    Any tmp_1 = py::dyn::type_of(x);  SNK_KEEP(tmp_1); SNK_CHECK(55);
     bool tmp_2 = py::dyn::is_same(tmp_1, py::box(&coroutine::descriptor));  SNK_CHECK(55);
     if (tmp_2) {
         // L56: if x._snk_state != 0:

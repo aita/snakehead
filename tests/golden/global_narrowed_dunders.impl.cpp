@@ -61,6 +61,8 @@ SNK_SMALL bool Bag::snk_u_ZuZucontains_Zu(Any x)
 // L49: def __eq__(self, o: object) -> bool:
 SNK_SMALL bool Bag::eq_(Bag* o)
 {
+    SNK_DEF("__eq__", 49, bool);
+
     global_narrowed_dunders::clear();
     return true;
 }
@@ -444,12 +446,12 @@ SNK_SMALL Int equal(Int w)
     SNK_DEF("equal", 249, Int);
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
-            SNK_ROOTS((Int) tmp_1);
     if (global_narrowed_dunders::cur != none) {
         // L253: return (1 if bag == bag else 0) + cur.k
-        Int tmp_1 = global_narrowed_dunders::bag->eq_(global_narrowed_dunders::bag) ? Int(1)
-                : Int(0);  SNK_KEEP(tmp_1);
-        SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 253);  SNK_GC();
+        bool eq_1 = global_narrowed_dunders::bag->eq_(global_narrowed_dunders::bag);
+                SNK_CHECK_GC(253);
+        Int tmp_1 = eq_1 ? Int(1) : Int(0);
+        SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 253);
         Int tmp_2 = py::not_none(global_narrowed_dunders::cur)->k;
         return tmp_1 + tmp_2;
     }

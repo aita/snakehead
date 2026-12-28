@@ -7107,7 +7107,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
         // L1312: raise TypeError('input must be a sequence of strings, not %s' %
         //                        type(a).__name__)
         Any snk_u = py::box(str("input must be a sequence of strings, not %s"));  SNK_KEEP(snk_u);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "type", {a});  SNK_CHECK(1313);
+        Any tmp_13 = py::dyn::type_of(a);  SNK_CHECK(1313);
         Any tmp_14 = py::dyn::getattr(site_name_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(1313);
         Any tmp_15 = py::dyn::mod(snk_u,
                 py::line_arg(tmp_14));  SNK_DROP(snk_u, tmp_14); SNK_CHECK(1313);
@@ -7118,7 +7118,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
         //                        type(b).__name__)
         Any snk_u_1 = py::box(str("input must be a sequence of strings, not %s"));
                 SNK_KEEP(snk_u_1);
-        Any tmp_16 = py::dyn::run(py::dyn::Op(49), "type", {b});  SNK_CHECK(1316);
+        Any tmp_16 = py::dyn::type_of(b);  SNK_CHECK(1316);
         Any tmp_17 = py::dyn::getattr(site_name_2, tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(1316);
         Any tmp_18 = py::dyn::mod(snk_u_1,
                 py::line_arg(tmp_17));  SNK_DROP(snk_u_1, tmp_17); SNK_CHECK(1316);

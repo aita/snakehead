@@ -37,6 +37,7 @@ struct Point : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any y{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
@@ -55,6 +56,7 @@ inline std::pair<Any, Any> as_tuple_(const Point* o) { return {o->x, o->y}; }
 struct Nothing : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_();
@@ -76,6 +78,7 @@ struct Many : Object {
     Any c{};
     Any d{};
     Any e{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b, Any c, Any d, Any e);
@@ -96,6 +99,7 @@ struct Typed : Object {
     Int n{};
     str name{};
     std::pair<Int, str> pair{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Int n, str name, std::pair<Int, str> pair);

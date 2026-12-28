@@ -214,7 +214,7 @@ Any singledispatch::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _d
     }
     // L197: return self.dispatch(type(args[0]))(*args, **kw)
     Any tmp_3 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK(197);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {tmp_3});  SNK_KEEP(tmp_4); SNK_CHECK(197);
+    Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(197);
     Any dispatch_1 = dispatch(tmp_4);  SNK_KEEP(dispatch_1); SNK_CHECK(197);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});  SNK_KEEP(tmp_5); SNK_CHECK(197);
     Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {dispatch_1, args, tmp_5});  SNK_CHECK(197);

@@ -38,9 +38,9 @@ g 302
 303 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
 308 16 t = {1, 2}
 312 17 print(t in {t.__class__, frozenset(t)}, t, frozenset([1, 2]) in s)
-330 29 print({5} in {Same()})
-344 30 print(s)
-f 145 345 1 <module>
-349 0 
-g 400
-g 403
+329 29 print({5} in {Same()})
+343 30 print(s)
+f 145 344 1 <module>
+348 0 
+g 399
+g 402

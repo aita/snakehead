@@ -137,7 +137,7 @@ Any tests(Any v)
     }
     // L21: if v.__class__ is int:
     //          out.append(f(v))
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "type", {v});  SNK_KEEP(tmp_7); SNK_CHECK_GC(21);
+    Any tmp_7 = py::dyn::type_of(v);  SNK_KEEP(tmp_7); SNK_CHECK(21);
     bool tmp_8 = py::dyn::is_same(tmp_7, py::box(&py::int_type));  SNK_CHECK_GC(21);
     if (tmp_8) {
         // L22: out.append(f(v))
@@ -148,7 +148,7 @@ Any tests(Any v)
     }
     // L23: if type(v) in (int, bool):
     //          out.append(f(v))
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "type", {v});  SNK_KEEP(tmp_11); SNK_CHECK_GC(23);
+    Any tmp_11 = py::dyn::type_of(v);  SNK_KEEP(tmp_11); SNK_CHECK(23);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(23);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});
@@ -165,7 +165,7 @@ Any tests(Any v)
     }
     // L25: if issubclass(type(v), int):
     //          out.append(f(v))
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "type", {v});  SNK_KEEP(tmp_17); SNK_CHECK_GC(25);
+    Any tmp_17 = py::dyn::type_of(v);  SNK_KEEP(tmp_17); SNK_CHECK(25);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(25);
     bool tmp_19 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "issubclass", {tmp_17, tmp_18}));

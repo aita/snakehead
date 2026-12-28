@@ -354,7 +354,7 @@ file dynamic_bare_hints.cppm dynamic_bare_hints.py
 28 11 class Bag:
 45 23 class Row:
 60 29 class Point(NamedTuple):
-80 34 class Shape:
+81 34 class Shape:
 file dynamic_bare_hints.impl.cpp dynamic_bare_hints.py
 27 15 def __init__(self, items: list) -> None:
 31 16 self.items = items

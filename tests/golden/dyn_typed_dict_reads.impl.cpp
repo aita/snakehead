@@ -478,9 +478,8 @@ void main()
     Any tmp_25 = py::dyn::is_exactly<Shop>(shop->value)
             ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->words)
             : py::dyn::getattr(site_words_4, shop->value);  SNK_KEEP(tmp_25); SNK_CHECK_GC(136);
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "id", {tmp_25});
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(136);
-    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "id", {d});  SNK_KEEP(tmp_27); SNK_CHECK_GC(136);
+    Any tmp_26 = py::dyn::id_of(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(136);
+    Any tmp_27 = py::dyn::id_of(d);  SNK_KEEP(tmp_27); SNK_CHECK(136);
     bool held136_4 = py::dyn::eq(tmp_26, tmp_27);  SNK_CHECK(136);
     Any tmp_28 = py::dyn::is_exactly<Shop>(shop->value)
             ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->empty)
@@ -1578,8 +1577,7 @@ Any lambda_closure_86::operator()(Any d)
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
             SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
     // L118: dict.fromkeys(d, 0)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
     Any tmp_2 = py::dyn::callmethod(site_fromkeys_1, tmp_1, {d, py::box(Int(0))});
             SNK_KEEP(tmp_2); SNK_DROP(d, tmp_1); SNK_CHECK_GC(118);
     return tmp_2;

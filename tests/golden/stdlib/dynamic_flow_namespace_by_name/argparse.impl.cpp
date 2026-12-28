@@ -2305,8 +2305,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
             SNK_KEEP(action_2); SNK_CHECK(416);
     actions = py::box(comp);  SNK_KEEP(actions);
     // L418: action_groups = dict.fromkeys(actions)
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_3); SNK_CHECK(418);
+    Any tmp_3 = py::box(&py::dict_type);  SNK_KEEP(tmp_3); SNK_CHECK(418);
     action_groups = py::dyn::callmethod(site_fromkeys_1, tmp_3, {actions});
             SNK_KEEP(action_groups); SNK_CHECK(418);
     Any _dyn_group_419_8;  SNK_KEEP(_dyn_group_419_8);

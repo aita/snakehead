@@ -3771,11 +3771,23 @@ bool type_getattr(Word v, std::string_view name, Word* out)
     return false;
 }
 
+// The method that C.name of a class of the program is; null: C is no such class, or it has none
+const Func* method_of_type(Word type, std::string_view name)
+{
+    if (is_typebox(type))
+        for (const auto& [n, c] : linker.classes)
+            if (c->descp == reinterpret_cast<const Descriptor*>(fields_of(type.p)[0].p))
+                return find_method(c, name);
+    return nullptr;
+}
+
 bool native_bound_text(Word w, std::string* out)
 {
     if (!is_native_bound(w))
         return false;
     const Word* const bound = fields_of(static_cast<const DynIter*>(w.p)->src.p);
+    if (const Func* const f = method_of_type(bound[0], as_str(bound[1]).view()))   // (C.m of a class of the program is a function)
+        return *out = "<function " + std::string(f->qualname) + " at " + snakehead::detail::address_text(f) + ">", true;
     *out = snakehead::dyn::native_method_text(to_any(bound[0]), as_str(bound[1]).view());
     return true;
 }
@@ -3794,6 +3806,8 @@ bool function_attr(Word v, std::string_view name, Word* out)
         return false;
     if (is_native_bound(v)) {
         const Word* const bound = fields_of(static_cast<DynIter*>(v.p)->src.p);
+        if (const Func* const f = name == "__qualname__" ? method_of_type(bound[0], as_str(bound[1]).view()) : nullptr)
+            return *out = of_str(str(f->qualname)), true;
         *out = name == "__name__" ? bound[1] : of_str(str(snakehead::dyn::native_method_qualname(to_any(bound[0]), as_str(bound[1]).view())));
         return true;
     }
@@ -4151,8 +4165,6 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
                     shade_word(x);
                     return;
                 }
-        return throw_text<TypeError>("setting '" + std::string(name) + "' of the class '" + std::string(snakehead::type_attr_qualname(d).view())
-                                     + "' this way is not supported in dynamic code yet");
     }
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
@@ -4229,6 +4241,9 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_typebox(v) || script_class(v) != nullptr || (any_kind(v) == A_OBJ && v.p != nullptr && v.p->type == &fn_class_gctype()))   // (CPython's takes it, but where the class has __slots__)
         snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + any_type_name(v) + "', which keeps its attributes in fixed places");
 #endif
+    if (is_typebox(v))
+        return throw_text<TypeError>("setting the attribute '" + std::string(name) + "' of the class '"
+                                     + std::string(snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p)).view()) + "' is not supported by Snakehead yet");
     return snakehead::dyn::attribute_store_error(to_any(v), name);
 }
 

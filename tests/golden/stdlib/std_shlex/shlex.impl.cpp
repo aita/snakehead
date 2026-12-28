@@ -214,8 +214,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
         // L108: t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
         Any tmp_5 = py::dyn::method_there(site_maketrans_1, py::box(this->wordchars));
                 SNK_KEEP(tmp_5); SNK_CHECK(108);
-        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_KEEP(tmp_6); SNK_CHECK(108);
+        Any tmp_6 = py::box(&py::dict_type);  SNK_KEEP(tmp_6); SNK_CHECK(108);
         Any tmp_7 = py::dyn::callmethod(site_fromkeys_1, tmp_6, {punctuation_chars});
                 SNK_KEEP(tmp_7); SNK_CHECK(108);
         t = py::dyn::callmethod(site_maketrans_2, tmp_5, {tmp_7});  SNK_KEEP(t); SNK_CHECK(108);

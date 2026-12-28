@@ -187,6 +187,7 @@ UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_declined_by_name.py", "A.__add__"): "its operand",
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
+    ("tests/cases/dynamic_quick_loops.py", "Grid.__setitem__"): "the items of data, a list of None at first",
     ("tests/cases/dynamic_slices_unreached.py", "H.clear"): "the items of a list that nothing fills",
     ("tests/cases/dynamic_array_types.py", "mixed"): "c and d, one array or the other of two types",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
@@ -288,7 +289,7 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)"),
             *((f"{f}.py", "lambda (value)") for f in ("dynamic_below_builtin_names", "dynamic_below_list_dict", "dynamic_class_attributes_over", "dynamic_except_computed", "dynamic_functools_wraps", "dynamic_own_names", "dynamic_slice_objects", "dynamic_stdout_assigned", "dynamic_class_scope", "dynamic_replaced_methods", "dynamic_struct_formats", "dynamic_top_lambdas")),
             ("dynamic_top_lambdas.py", "lambda"), ("dynamic_namedtuple_asdict.py", "f"),
-            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_slices_unreached.py", "H.__init__"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
+            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), *(("dynamic_copy_shapes.py", u) for u in ("circles", "others", "shared")), ("dynamic_quick_loops.py", "Grid.__init__"), ("dynamic_quick_loops.py", "Rows.__init__"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_slices_unreached.py", "H.__init__"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
             *(("dynamic_struct_known.py", u) for u in ("H.g", "R.go", "again", "mixed")),
             *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "rd")),
             *(("dynamic_struct_unset.py", u) for u in ("$ov200_f", "T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
@@ -951,7 +952,7 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             ("ordered_listed.py", "of_bound[W]"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"),
             *((f"{f}.py", "lambda (value)") for f in ("dynamic_below_builtin_names", "dynamic_below_list_dict", "dynamic_class_attributes_over", "dynamic_except_computed", "dynamic_functools_wraps", "dynamic_own_names", "dynamic_slice_objects", "dynamic_stdout_assigned")), ("dynamic_namedtuple_asdict.py", "f"),
-            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_slices_unreached.py", "H.__init__"),
+            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), *(("dynamic_copy_shapes.py", u) for u in ("circles", "others", "shared")), ("dynamic_quick_loops.py", "Grid.__init__"), ("dynamic_quick_loops.py", "Rows.__init__"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_slices_unreached.py", "H.__init__"),
             # a field only a function outside the slice fills: any element type fits what is left
             ("decided.py", "Box.__init__"), ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
             ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),

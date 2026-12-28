@@ -151,13 +151,12 @@ void snk_h_top()
     dynamic_built_ins_rebound::max = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
     dynamic_built_ins_rebound::int_ = py::stored_global<Any>(py::box(&py::int_type));  SNK_GC();
     // L0:
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "type", {py::box(py::list<Any>())});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(0);
+    Any tmp_2 = py::dyn::type_of(py::box(py::list<Any>()));  SNK_KEEP(tmp_2); SNK_CHECK_GC(0);
     dynamic_built_ins_rebound::list = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
     dynamic_built_ins_rebound::snk_h_set_list = true;
     // L0:
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(0);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {tmp_3});  SNK_KEEP(tmp_4); SNK_CHECK_GC(0);
+    Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(0);
     dynamic_built_ins_rebound::dict = py::stored_global<Any>(tmp_4);  SNK_CHECK(0);
     dynamic_built_ins_rebound::snk_h_set_dict = true;
     // L0:
@@ -205,8 +204,7 @@ void snk_h_top()
     dynamic_built_ins_rebound::sum = py::stored_global<Any>(tmp_7);  SNK_CHECK(0);
     dynamic_built_ins_rebound::snk_h_set_sum = true;
     // L0:
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {py::box(std::tuple<>{})});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(0);
+    Any tmp_8 = py::dyn::type_of(py::box(std::tuple<>{}));  SNK_KEEP(tmp_8); SNK_CHECK_GC(0);
     dynamic_built_ins_rebound::tuple = py::stored_global<Any>(tmp_8);  SNK_CHECK(0);
     dynamic_built_ins_rebound::snk_h_set_tuple = true;
     py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(5);

@@ -296,7 +296,7 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a1_))); },
         "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false,
-        &py::dyn::class_itself<P>};
+        &py::dyn::class_itself<P>, &py::dyn::hash_kept<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Q_fields_[] = {
@@ -338,7 +338,7 @@ static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_, a1_))); },
         "Q.__new__", 51, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>, false,
-        &py::dyn::class_itself<Q>};
+        &py::dyn::class_itself<Q>, &py::dyn::hash_kept<Q>};
 static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_namedtuple_asdict

@@ -19,18 +19,24 @@ from syntax.ast_walk import blocks, children, own_exprs, target_names
 from syntax.class_given import BuiltinBases, Given
 from syntax.ctxmgr import is_doc
 from syntax.dynamic_classes import (
+    BUILT_INS,
     BuiltIns,
     Defaults,
     Enums,
     any_type,
     class_attr,
     class_scope,
+    first_value,
+    has_first_value,
     named_tuples,
     own_built_ins,
     special_attr,
     special_def,
 )
+from syntax.dynamic_clauses import ComputedHandlers, ExceptNames, OwnMatchArgs, StarredLambdas
 from syntax.dynamic_forms import CachedProperties, UnionAliases
+from syntax.dynamic_methods import DecoratedMethods, SubclassHooks, named_factories
+from syntax.early_names import built_ins_first, clause_names
 from syntax.pyast import (
     NO_LOC,
     Alias,
@@ -639,6 +645,7 @@ class Function:
         returns = self.returns()
         names = [x.name for x in packed]
         declared = to_declare(names + [x.name for x in given.all_args()], f.body)
+        declared += [n for n in clause_names(f) if n not in declared]
         body = Loops(names + declared).block(nested(f.body))
         if self.is_method and f.name == "__init__":
             body = fields(self.may_lack, self.methods, self.class_fields, body)
@@ -1035,17 +1042,29 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
     return False
 
 
-def module(ss: list[Stmt], known: list[str], std: bool = False) -> list[Stmt]:
-    """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns."""
+def written(stem: str, ss: list[Stmt], first: list[Stmt]) -> list[Stmt]:
+    """The module's forms that the checker knows by others, before its classes are read."""
+    body = ComputedHandlers(first).scope({}, OwnMatchArgs().module(first))
+    body = ExceptNames(True, [], body).block(body)
+    body = StarredLambdas().block(False, named_factories(body))
+    return SubclassHooks(stem).module(BuiltinBases(ss, body).module(body))
+
+
+def module(given_body: list[Stmt], known: list[str], std: bool = False, stem: str = ".") -> list[Stmt]:
+    """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns; `stem`: the name of the module's file."""
+    ss = DecoratedMethods(stem, given_body).block(given_body)  # (first: such a method is an attribute that the class is given)
     given = Given([] if std else ss)
     first, tuples = named_tuples(ss)
     built_ins = BuiltIns(known, std)
-    plain = CachedProperties().module(first if std else BuiltinBases(ss, first).module(first))
+    plain = CachedProperties().module(first if std else written(stem, ss, first))
     plain = UnionAliases(plain).module(plain)
     body = built_ins.module(base_inits(Enums().module(own_built_ins(plain))))
     defaults = Defaults()
     whole = class_attrs(defaults.block([], body, False), given)
     declared = known + [n for n in to_declare([], whole) if n not in known]
+    first_values = [] if std else [n for n in built_ins_first(has_first_value, whole) if n in declared]
+    if any(n in BUILT_INS for n in first_values) and built_ins.used == 0:
+        built_ins.named_late = True
     body = Loops(declared).block(nested(whole))
     # the declarations after the docstring and the imports at the top
     top = 1 if len(body) > 0 and is_doc(body[0]) else 0
@@ -1067,7 +1086,8 @@ def module(ss: list[Stmt], known: list[str], std: bool = False) -> list[Stmt]:
     out.extend(built_ins.imports())
     if tuples:
         out.extend(imported([("typing", "NamedTuple")], whole, at))
-    out.extend([declaration(at, n, name_expr(UNBOUND, at)) for n in declared])
+    for n in declared:
+        out.append(declaration(at, n, first_value(at, n) if n in first_values else name_expr(UNBOUND, at)))
     return out + body[top:]
 
 

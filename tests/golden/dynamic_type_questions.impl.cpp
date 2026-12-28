@@ -393,7 +393,7 @@ bool values::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_36 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});  SNK_GC();
+        tmp_36 = py::box(&py::tuple_type);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
@@ -716,7 +716,7 @@ Any exactly(Any x)
                     (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) tmp_39,
                     (py::shadow::ErasedWide) held, (Any) item50_19, (py::shadow::ErasedWide) held_2,
                     (Any) tmp_41);
-    t = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(t); SNK_CHECK_GC(49);
+    t = py::dyn::type_of(x);  SNK_KEEP(t); SNK_CHECK_GC(49);
     list<Any> comp;  SNK_KEEP(comp);
     // L50: [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple",
     //         tuple), ("list", list), ("dict", dict),
@@ -740,20 +740,16 @@ Any exactly(Any x)
             SNK_KEEP(tmp_11); SNK_CHECK_GC(50);
     Any tmp_12 = py::box(std::pair<Any, Any>{tmp_10, tmp_11});  SNK_KEEP(tmp_12); SNK_GC();
     Any tmp_13 = py::box(str("tuple"));  SNK_KEEP(tmp_13); SNK_GC();
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(50);
+    Any tmp_14 = py::box(&py::tuple_type);  SNK_KEEP(tmp_14); SNK_CHECK_GC(50);
     Any tmp_15 = py::box(std::pair<Any, Any>{tmp_13, tmp_14});  SNK_KEEP(tmp_15); SNK_GC();
     Any tmp_16 = py::box(str("list"));  SNK_KEEP(tmp_16); SNK_GC();
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(50);
+    Any tmp_17 = py::box(&py::list_type);  SNK_KEEP(tmp_17); SNK_CHECK_GC(50);
     Any tmp_18 = py::box(std::pair<Any, Any>{tmp_16, tmp_17});  SNK_KEEP(tmp_18); SNK_GC();
     Any tmp_19 = py::box(str("dict"));  SNK_KEEP(tmp_19); SNK_GC();
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(50);
+    Any tmp_20 = py::box(&py::dict_type);  SNK_KEEP(tmp_20); SNK_CHECK_GC(50);
     Any tmp_21 = py::box(std::pair<Any, Any>{tmp_19, tmp_20});  SNK_KEEP(tmp_21); SNK_GC();
     Any tmp_22 = py::box(str("set"));  SNK_KEEP(tmp_22); SNK_GC();
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(51);
+    Any tmp_23 = py::box(&py::set_type);  SNK_KEEP(tmp_23); SNK_CHECK_GC(51);
     Any tmp_24 = py::box(std::pair<Any, Any>{tmp_22,
             tmp_23});  SNK_KEEP(tmp_24); SNK_GC();
     Any tmp_25 = py::box(str("frozenset"));  SNK_KEEP(tmp_25); SNK_GC();
@@ -770,15 +766,14 @@ Any exactly(Any x)
     Any tmp_33 = py::box(std::pair<Any, Any>{tmp_31, tmp_32});  SNK_KEEP(tmp_33); SNK_GC();
     Any tmp_34 = py::box(str("range"));  SNK_KEEP(tmp_34); SNK_GC();
     Any tmp_35 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("range"))});
-            SNK_KEEP(tmp_35); SNK_CHECK_GC(51);
-    Any tmp_36 = py::box(std::pair<Any, Any>{tmp_34, tmp_35});  SNK_KEEP(tmp_36); SNK_GC();
-    Any tmp_37 = py::box(str("type"));  SNK_KEEP(tmp_37); SNK_GC();
-    Any tmp_38 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("type"))});
-            SNK_KEEP(tmp_38);
+            SNK_KEEP(tmp_35);
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_13, tmp_14, tmp_16, tmp_17, tmp_19);
             SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_23, tmp_25, tmp_26, tmp_28, tmp_29);
-            SNK_DROP(tmp_31, tmp_32, tmp_34, tmp_35, tmp_4, tmp_5, tmp_7, tmp_8); SNK_DROP(x);
-            SNK_CHECK_GC(51);
+            SNK_DROP(tmp_31, tmp_32, tmp_4, tmp_5, tmp_7, tmp_8, x); SNK_CHECK_GC(51);
+    Any tmp_36 = py::box(std::pair<Any, Any>{tmp_34, tmp_35});
+            SNK_KEEP(tmp_36); SNK_DROP(tmp_34, tmp_35); SNK_GC();
+    Any tmp_37 = py::box(str("type"));  SNK_KEEP(tmp_37); SNK_GC();
+    Any tmp_38 = py::box(&py::type_type);  SNK_KEEP(tmp_38); SNK_CHECK_GC(51);
     Any tmp_39 = py::box(std::pair<Any, Any>{tmp_37, tmp_38});
             SNK_KEEP(tmp_39); SNK_DROP(tmp_37, tmp_38); SNK_GC();
     {
@@ -872,11 +867,13 @@ void main()
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(62);
     Any snk_u_1 = py::box(str("str"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(62);
+    Any tmp_5 = py::box(&py::tuple_type);  SNK_KEEP(tmp_5); SNK_CHECK_GC(62);
     kinds = py::dyn::run(py::dyn::Op(49), "dict_of",
             {tmp_3, snk_u, tmp_4, snk_u_1, tmp_5, py::box(str("tuple"))});
-            SNK_KEEP(kinds); SNK_CHECK_GC(62);
+            SNK_KEEP(kinds);
+            SNK_DROP(_dyn_x_57_4, _genexpr_60_8, found, g, genexpr_60_8, name, result_1, held61_2);
+            SNK_DROP(held61_3, snk_u, snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(values_1, x); SNK_CHECK_GC(62);
     // L63: print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
     list<Any> comp;  SNK_KEEP(comp);
     {
@@ -884,8 +881,7 @@ void main()
                 py::box(list<Any>()), py::box(true)};  SNK_KEEP(held); SNK_GC();
         for (Any x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(63);
             Any tmp_6 = py::dyn::method_there(site_get_1, kinds);  SNK_KEEP(tmp_6); SNK_CHECK(63);
-            Any tmp_7 = py::dyn::run(py::dyn::Op(49), "type", {x_2});
-                    SNK_KEEP(tmp_7); SNK_CHECK(63);
+            Any tmp_7 = py::dyn::type_of(x_2);  SNK_KEEP(tmp_7); SNK_CHECK(63);
             Any tmp_8 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_6)
                     ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_6)->get(tmp_7,
                     py::box(str("?"))) : py::dyn::callmethod(site_get_2, tmp_6,
@@ -893,9 +889,7 @@ void main()
             comp.append(tmp_8);  SNK_CHECK(63);
         }
     }
-            SNK_DROP(_dyn_x_57_4, _genexpr_60_8, found, g, genexpr_60_8, kinds, name, result_1);
-            SNK_DROP(held61_2, held61_3, snk_u, snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, values_1, x);
+            SNK_DROP(kinds);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(63);
     // L64: print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
     std::pair<Any, Any> part_asked = std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))};
@@ -1229,7 +1223,7 @@ static const py::dyn::ClassTable snk_dyn_Two_{&Two::descriptor, snk_dyn_Two_fiel
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Two>(), a[0], a[1])));
         }, "Two.__new__", 51, snk_dyn_Two_data_, 2, &py::dyn::clone_object<Two>, false,
-        &py::dyn::class_itself<Two>};
+        &py::dyn::class_itself<Two>, &py::dyn::hash_kept<Two>};
 static const bool snk_dyn_Two_registered_ = py::dyn::register_class(&snk_dyn_Two_);
 // the names of class Pair for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Pair_init_[] = {{"a", 0, false}, {"b", 0, false}};
@@ -1326,7 +1320,7 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
         }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
-        &py::dyn::class_itself<Point>};
+        &py::dyn::class_itself<Point>, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 }  // namespace snk::dynamic_type_questions

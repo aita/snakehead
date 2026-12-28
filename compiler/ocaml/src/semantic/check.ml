@@ -8851,8 +8851,13 @@ and read_by_name fs loc (b : expr) attr =
        (match class_attr_owner fs c attr with
         | None -> x
         | Some var ->
-          let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None
-            then check_expr fs (A.mk (A.Name var) loc) else x in
+          (* (not where it may be a function, or an object with a __get__: self.f binds those) *)
+          let unbound (t : ty) = match t with TInt | TFloat | TBool | TStr | TBytes | TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TArray _ | TEnum _ -> true | _ -> false in
+          let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
+              let read = check_expr fs (A.mk (A.Name var) loc) in
+              if unbound read.ty then read
+              else match List.find_map (fun target -> read_as_proved ~target read) [ TInt; TFloat ] with Some y -> y | None -> x
+            end else x in
           (* (a number where the flow of types proves the read one: arithmetic keeps its type) *)
           if x.ty <> TAny then x
           else match List.find_map (fun target -> read_as_proved ~target x) [ TInt; TFloat ] with Some y -> y | None -> x)
@@ -14954,7 +14959,7 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
         dup rest in
     dup ks;
     let below_dict = ty' = TAny && Hashtbl.mem pctx.module_globals "_dyn_bases" in
-    let len = A.mk (A.Call (a_name "len" l, [ path ], [])) l in
+    let len = a_call (own_builtin fs "len") [ path ] l in
     tests
     (* (CPython asks len() first, which a class below dict may have of its own) *)
     @ (if below_dict && ks <> [] then [ MTest (a_cmp len A.GtE (A.mk (A.Constant (A.Int (string_of_int (List.length ks)))) l) l) ] else [])

@@ -17,13 +17,13 @@ file dynamic_tuple_identity.impl.cpp dynamic_tuple_identity.py
 f 33 37 8 pick
 40 4 import operator
 44 0 
-47 10 p = (1, 2)
-49 11 b = P(p)
-51 12 c = P("s")
-53 13 xs = [p, "x"]
-56 14 print(b.pos is p, xs[0] is p, xs[0] is b.pos, pick(1, p, "z") is p)
-69 15 print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
-f 41 81 1 <module>
-85 4 import operator
-g 127
-128 4 import operator
+46 10 p = (1, 2)
+48 11 b = P(p)
+50 12 c = P("s")
+52 13 xs = [p, "x"]
+55 14 print(b.pos is p, xs[0] is p, xs[0] is b.pos, pick(1, p, "z") is p)
+67 15 print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
+f 41 78 1 <module>
+82 4 import operator
+g 124
+125 4 import operator

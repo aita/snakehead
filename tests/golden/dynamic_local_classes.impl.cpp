@@ -351,12 +351,12 @@ Any reduces()
 
     Any c = py::dyn::unbound();
             SNK_ROOTS(c, (snk_u_reducesZpZflocalsZgZpC*) c_1, (Any) d, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9);
+                    (Any) tmp_3, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9);
     // L48: c = C()
 
     snk_u_reducesZpZflocalsZgZpC* c_1 = py::init_rooted(py::make<snk_u_reducesZpZflocalsZgZpC>());
             SNK_KEEP(c_1); SNK_CHECK_GC(48);
-    c = py::box(c_1);  SNK_KEEP(c); SNK_GC();
+    c = py::box(c_1);  SNK_KEEP(c); SNK_DROP(c_1); SNK_GC();
     static_cast<void>(py::dyn::is_exactly<snk_u_simpleZpZflocalsZgZpC>(c)
             ? static_cast<void>(py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(c)->a =
             py::stored<Any>(py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(c), py::box(Int(7))))
@@ -379,11 +379,10 @@ Any reduces()
             SNK_KEEP(tmp_3); SNK_CHECK(51);
     Any tmp_4 = py::dyn::is_exactly<snk_u_reducesZpZflocalsZgZpC>(c)
             ? py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(c)->b : py::dyn::getattr(site_b_3, c);
-            SNK_KEEP(tmp_4); SNK_CHECK(51);
-    bool tmp_5 = py::dyn::is_same(tmp_3, tmp_4);  SNK_CHECK_GC(51);
+            SNK_DROP(c); SNK_CHECK(51);
+    bool tmp_5 = py::dyn::is_same(tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK_GC(51);
     Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "type", {d});
-            SNK_KEEP(tmp_7); SNK_DROP(c, c_1, d, tmp_3, tmp_4); SNK_CHECK_GC(51);
+    Any tmp_7 = py::dyn::type_of(d);  SNK_KEEP(tmp_7); SNK_DROP(d); SNK_CHECK(51);
     bool tmp_8 = py::dyn::is_same(tmp_7, py::box(&snk_u_reducesZpZflocalsZgZpC::descriptor));
             SNK_DROP(tmp_7); SNK_CHECK_GC(51);
     Any tmp_9 = py::box(tmp_8);  SNK_KEEP(tmp_9); SNK_GC();
@@ -459,9 +458,9 @@ Any outer(Int k)
             SNK_ROOTS(k, inner, (Any) get_1, (Any) tmp_1, (Any) tmp_2);
     // L119: return inner().get(k), inner().__class__.__qualname__
 
-    Any get_1 = inner()->get(py::box(k));  SNK_KEEP(get_1); SNK_CHECK_GC(119);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {py::box(inner())});
-            SNK_KEEP(tmp_1); SNK_DROP(inner, k); SNK_CHECK_GC(119);
+    Any get_1 = inner()->get(py::box(k));  SNK_KEEP(get_1); SNK_DROP(k); SNK_CHECK_GC(119);
+    Any tmp_1 = py::dyn::type_of(py::box(inner()));
+            SNK_KEEP(tmp_1); SNK_DROP(inner); SNK_CHECK_GC(119);
     Any tmp_2 = py::dyn::getattr(site_qualname_1, tmp_1);
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(119);
     return py::box(std::pair<Any, Any>{get_1, tmp_2});
@@ -571,13 +570,13 @@ void snk_h_top()
             py::box(list<Any>{tmp_3, tmp_4, tmp_6, tmp_8, tmp_10, tmp_12}));  SNK_GC();
     // L33: print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
     Any c_1 = dynamic_local_classes::c;  SNK_KEEP(c_1);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "type", {c_1});  SNK_KEEP(tmp_13); SNK_CHECK_GC(33);
+    Any tmp_13 = py::dyn::type_of(c_1);  SNK_KEEP(tmp_13); SNK_CHECK(33);
     str tmp_14 = py::dyn::attr_as<str>(site_qualname_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(33);
     Any c_2 = dynamic_local_classes::c;  SNK_KEEP(c_2);
     str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {c_2}));
             SNK_KEEP(tmp_15); SNK_CHECK_GC(33);
     Any c_3 = dynamic_local_classes::c;  SNK_KEEP(c_3);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "type", {c_3});  SNK_KEEP(tmp_16); SNK_CHECK_GC(33);
+    Any tmp_16 = py::dyn::type_of(c_3);  SNK_KEEP(tmp_16); SNK_CHECK(33);
     str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_16}));
             SNK_KEEP(tmp_17); SNK_CHECK_GC(33);
     py::print(dynamic_local_classes::rest, tmp_14, tmp_15, tmp_17);  SNK_CHECK_GC(33);

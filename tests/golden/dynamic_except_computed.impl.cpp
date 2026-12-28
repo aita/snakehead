@@ -33,7 +33,9 @@ void R::go()
 {
     SNK_DEF("go", 48, void);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(this, e, (Any) tmp_1, (str) tmp_3);
+    static constinit const py::dyn::Site site_errors_1{"errors"};
+    Any e = py::dyn::unbound();
+            SNK_ROOTS(this, e, (Any) tmp_1, (Any) snk_u, (Any) tmp_2, (str) tmp_4);
     SNK_TRY {
         // L49: {}["a"]
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
@@ -41,16 +43,17 @@ void R::go()
         py::dyn::getitem(tmp_1, py::box(str("a")));  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
     } SNK_EXCEPT(BaseException, _snk_caught_50_8) {
         // L50: except self.errors as e: print(repr(e))
-        bool tmp_2 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance",
-                {py::box(_snk_caught_50_8), dynamic_except_computed::snk_u_Zudyncls_RZd_errors}));
+        Any snk_u = py::box(_snk_caught_50_8);  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_2 = py::dyn::getattr(site_errors_1, py::box(this));
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
+        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance", {snk_u, tmp_2}));
                 SNK_CHECK_GC(50);
-        if (tmp_2) {
+        if (tmp_3) {
             e = py::box(_snk_caught_50_8);  SNK_KEEP(e); SNK_GC();
             SNK_TRY {
-                str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
-                        SNK_KEEP(tmp_3); SNK_CHECK_GC(50);
-                py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(50);
+                str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {e}));
+                        SNK_KEEP(tmp_4); SNK_CHECK_GC(50);
+                py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(50);
             } SNK_FINALLY {
                 e = py::dyn::unbound();  SNK_KEEP(e);
             } SNK_END_TRY
@@ -514,13 +517,7 @@ Any lambda_closure_6::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<R>) r_obj, (Any) tmp_1, (Any) tmp_2, (Any) held25, (Any) tmp_3,
-            (Any) held25_2, (Any) tmp_4, (Any) held25_3, (Any) tmp_5, (Any) held26, (Any) tmp_6,
-            (Any) held26_2, (Any) tmp_7, (Any) held26_3, (Any) tmp_8, (Any) held26_4, (Any) held38,
-            (Any) held38_2, (Any) tmp_9, (Any) e_1, (str) tmp_11, (Any) retry_1, (Any) tmp_12,
-            (Any) tmp_14);
 
-    py::stack<R> r_obj;  SNK_KEEP(r_obj);
     ::snk::io::snk_h_init();
     dynamic_except_computed::snk_u_Zudyndef_attemptZd_exc =
             py::stored_global<Any>(py::dyn::unbound());
@@ -535,6 +532,11 @@ void snk_h_top()
     dynamic_except_computed::snk_u_Zudyndef_retryZd_exc =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_except_computed::snk_h_set_Zudyndef_retryZd_exc = false;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held25, (Any) tmp_3, (Any) held25_2,
+                    (Any) tmp_4, (Any) held25_3, (Any) tmp_5, (Any) held26, (Any) tmp_6,
+                    (Any) held26_2, (Any) tmp_7, (Any) held26_3, (Any) tmp_8, (Any) held26_4,
+                    (Any) held38, (Any) held38_2, (Any) tmp_9, (Any) e_1, (str) tmp_11,
+                    (Any) retry_1, (Any) tmp_12, (Any) tmp_14);
     dynamic_except_computed::snk_u_Zudyndef_attemptZd_exc =
             py::stored_global<Any>(py::box(&Exception::descriptor));  SNK_GC();
     // L3: print
@@ -624,7 +626,7 @@ void snk_h_top()
     dynamic_except_computed::snk_u_Zudyncls_RZd_errors =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(&KeyError::descriptor)}));
             SNK_GC();
-    r_obj.make()->go();  SNK_CHECK_GC(51);
+    py::make<R>()->go();  SNK_CHECK(51);
 
     dynamic_except_computed::ERRS = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{py::box(&KeyError::descriptor),

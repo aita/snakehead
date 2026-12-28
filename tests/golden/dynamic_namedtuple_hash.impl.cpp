@@ -515,7 +515,8 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         snk_dyn_Point_methods_, 1, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
-        }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
+        }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
+        nullptr, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 // the names of class Nothing for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Nothing_attrs_[] = {
@@ -529,7 +530,8 @@ static const py::dyn::ClassTable snk_dyn_Nothing_{&Nothing::descriptor, nullptr,
         snk_dyn_Nothing_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Nothing>()))); },
-        "Nothing.__new__", 51, nullptr, 0, &py::dyn::clone_object<Nothing>};
+        "Nothing.__new__", 51, nullptr, 0, &py::dyn::clone_object<Nothing>, false, nullptr,
+        &py::dyn::hash_kept<Nothing>};
 static const bool snk_dyn_Nothing_registered_ = py::dyn::register_class(&snk_dyn_Nothing_);
 // the names of class Many for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Many_fields_[] = {
@@ -565,7 +567,8 @@ static const py::dyn::ClassTable snk_dyn_Many_{&Many::descriptor, snk_dyn_Many_f
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Many>(), a[0], a[1], a[2], a[3], a[4]))); }, "Many.__new__", 51,
-        snk_dyn_Many_data_, 5, &py::dyn::clone_object<Many>};
+        snk_dyn_Many_data_, 5, &py::dyn::clone_object<Many>, false, nullptr,
+        &py::dyn::hash_kept<Many>};
 static const bool snk_dyn_Many_registered_ = py::dyn::register_class(&snk_dyn_Many_);
 // the names of class Typed for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Typed_fields_[] = {
@@ -611,7 +614,8 @@ static const py::dyn::ClassTable snk_dyn_Typed_{&Typed::descriptor, snk_dyn_Type
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Typed>(), a0_, a1_, a2_))); }, "Typed.__new__", 51,
-        snk_dyn_Typed_data_, 3, &py::dyn::clone_object<Typed>};
+        snk_dyn_Typed_data_, 3, &py::dyn::clone_object<Typed>, false, nullptr,
+        &py::dyn::hash_kept<Typed>};
 static const bool snk_dyn_Typed_registered_ = py::dyn::register_class(&snk_dyn_Typed_);
 // the names of class Below for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Below_init_[] = {{"x", 0, false}, {"y", 0, false}};

@@ -16,13 +16,24 @@ let rec of_hir p = match p with Path.Pident i -> Ident.name i = "Hir" || Ident.n
 let rec holds ~here t = match Types.get_desc t with
   | Types.Tconstr (p, args, _) ->
     (List.mem (Path.last p) cyclic && (match p with Path.Pident _ -> here | _ -> of_hir p)) || List.exists (holds ~here) args
-  | Ttuple ts -> List.exists (holds ~here) ts
+  (* (a tuple's parts by Btype: OCaml 5.4 gives them labels, 5.3 does not) *)
+  | Ttuple _ ->
+    let found = ref false in
+    Btype.iter_type_expr (fun t -> if holds ~here t then found := true) t;
+    !found
   | _ -> false
+
+(* The expressions directly in [e], in order (an application: the function, then the arguments given). Found by
+   the iterator, not by the constructors' arguments: those of tuples and applications differ between OCaml 5.3 and 5.4. *)
+let children (e : expression) =
+  let found = ref [] in
+  Tast_iterator.default_iterator.expr { Tast_iterator.default_iterator with expr = (fun _ x -> found := x :: !found) } e;
+  List.rev !found
 
 (* An expression of constructors, constants and values that hold no type: comparing with it ends *)
 let rec constant ~here (e : expression) = match e.exp_desc with
   | Texp_construct (_, _, xs) -> List.for_all (constant ~here) xs
-  | Texp_tuple xs -> List.for_all (constant ~here) xs
+  | Texp_tuple _ -> List.for_all (constant ~here) (children e)
   | Texp_constant _ -> true
   | _ -> not (holds ~here e.exp_type)
 
@@ -47,8 +58,8 @@ let () =
   for i = 1 to Array.length Sys.argv - 1 do
     let here = String.ends_with ~suffix:"hir__Hir.cmt" Sys.argv.(i) || String.ends_with ~suffix:"/hir.cmt" Sys.argv.(i) in
     let expr (it : Tast_iterator.iterator) (e : expression) = match e.exp_desc with
-      | Texp_apply (({ exp_desc = Texp_ident (p, _, _); _ } as f), args) ->
-        let xs = List.filter_map snd args in
+      | Texp_apply (({ exp_desc = Texp_ident (p, _, _); _ } as f), _) ->
+        let xs = List.tl (children e) in
         let ends = List.length xs <= 2 && List.exists (constant ~here) xs in
         look ~here f ~ends:(ends && not (String.starts_with ~prefix:"Stdlib.Hashtbl." (Path.name p)));
         List.iter (it.expr it) xs

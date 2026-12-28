@@ -31,6 +31,7 @@ struct P : Object {
     list<Int> ys{};
     Any any{};
     str z{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Int x, list<Int> ys, Any any, str z = "z");

@@ -42,8 +42,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_tuple_identity::p = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) item_1, (Any) item_2, (Any) pick_1, (Any) item_3, (Any) is_1,
-                    (Any) item_4, (Any) tmp_5, (Any) tmp_6);
+            SNK_ROOTS((Any) is_1, (Any) tmp_5);
     dynamic_tuple_identity::p = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     dynamic_tuple_identity::b = py::stored_global<P*>(
@@ -56,26 +55,24 @@ void snk_h_top()
     bool tmp_1 = py::dyn::is_same(dynamic_tuple_identity::b->pos, dynamic_tuple_identity::p);
             SNK_CHECK_GC(14);
     Any item_1{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_1), 14);  SNK_KEEP(item_1);
+    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_1), 14);
     bool tmp_2 = py::dyn::is_same(item_1, dynamic_tuple_identity::p);  SNK_CHECK_GC(14);
     Any item_2{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_2), 14);  SNK_KEEP(item_2);
+    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_2), 14);
     bool tmp_3 = py::dyn::is_same(item_2, dynamic_tuple_identity::b->pos);  SNK_CHECK_GC(14);
-    Any pick_1 = dynamic_tuple_identity::pick(1, dynamic_tuple_identity::p, "z");
-            SNK_KEEP(pick_1); SNK_CHECK(14);
+    Any pick_1 = dynamic_tuple_identity::pick(1, dynamic_tuple_identity::p, "z");  SNK_CHECK(14);
     bool tmp_4 = py::dyn::is_same(pick_1, dynamic_tuple_identity::p);  SNK_CHECK_GC(14);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4);  SNK_GC();
     // L15: print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
     Any item_3{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_3), 15);  SNK_KEEP(item_3);
+    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_3), 15);
     Any is_1 = ::snk::_dyn_operator::is_(item_3, dynamic_tuple_identity::p);
             SNK_KEEP(is_1); SNK_CHECK(15);
     Any item_4{};
-    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_4), 15);  SNK_KEEP(item_4);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "id", {item_4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(15);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "id", {dynamic_tuple_identity::p});
-            SNK_KEEP(tmp_6); SNK_DROP(item_1, item_2, item_3, item_4, pick_1); SNK_CHECK_GC(15);
-    bool tmp_7 = py::dyn::eq(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK(15);
+    SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_4), 15);
+    Any tmp_5 = py::dyn::id_of(item_4);  SNK_KEEP(tmp_5); SNK_CHECK(15);
+    Any tmp_6 = py::dyn::id_of(dynamic_tuple_identity::p);  SNK_CHECK(15);
+    bool tmp_7 = py::dyn::eq(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(15);
     bool tmp_8 = py::dyn::eq(dynamic_tuple_identity::c->pos, py::box(str("s")));  SNK_CHECK_GC(15);
     py::print(is_1, tmp_7, tmp_8);  SNK_DROP(is_1); SNK_CHECK_GC(15);
 }

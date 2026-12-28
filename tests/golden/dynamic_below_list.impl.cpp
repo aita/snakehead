@@ -281,8 +281,7 @@ void snk_h_top()
     Any tmp_4 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
     bool held14_3 = py::any_is_object<L>(tmp_4);  SNK_GC();
     Any snk_u = py::box(&L::descriptor);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
+    Any tmp_5 = py::box(&py::list_type);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
     bool held14_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "issubclass", {snk_u, tmp_5}));
             SNK_CHECK_GC(14);
     Any held14_5 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_below_list::a});

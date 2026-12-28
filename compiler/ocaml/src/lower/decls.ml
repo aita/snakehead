@@ -1342,6 +1342,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
   let fields = fields @ (if Dyn_tables.carries_extras c then [ C.MField ("snakehead::Any", Dyn_tables.extras_member, C.Brace []) ] else []) in
   (* the fields that may be read before they are set (Semantic.Unset): a bit each, set where the
      field is written and tested where it is read (Lexpr.field_cpp) *)
+  (* (a text and no field: it holds nothing to trace) *)
+  let kept_hash = if Dyn_tables.keeps_hash c then [ C.MText (Printf.sprintf "snakehead::dyn::KeptHash %s{};   // its hash, once it is asked for" Dyn_tables.hash_member) ] else [] in
   let set_bits =
     if c.maybe_unset = [] then []
     else begin
@@ -1416,7 +1418,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
        @ (if Semantic.Thread_types.is_unshared c then [ C.MText "using never_shared_ = void;   // (no other thread reaches an object of it: snakehead::never_shared)" ] else []))
     @ classvars
     @ fields
-    @ set_bits
+    @ kept_hash @ set_bits
     @ order
     @ Structural.extra_fields c
     @ defaults_ctor

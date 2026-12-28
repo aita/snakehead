@@ -611,8 +611,7 @@ void snk_h_top()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_20); SNK_CHECK_GC(15);
     dynamic_re_values::show(tmp_20, tuple_of<Any>{dynamic_re_values::p});  SNK_CHECK(15);
-    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("type"))});
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(15);
+    Any tmp_21 = py::box(&py::type_type);  SNK_KEEP(tmp_21); SNK_CHECK_GC(15);
     dynamic_re_values::show(tmp_21, tuple_of<Any>{dynamic_re_values::m});  SNK_CHECK(15);
     Any tmp_22 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
             []() -> const py::dyn::FuncInfo* {

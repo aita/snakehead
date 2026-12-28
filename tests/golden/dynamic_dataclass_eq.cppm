@@ -99,6 +99,7 @@ struct N : Object {
     static const py::Descriptor descriptor;
     Any v{};
     Any n{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Any v, Any n);

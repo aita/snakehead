@@ -124,16 +124,19 @@ double Draw::step()
 // L26: def text(self):
 str Draw::text()
 {
-    SNK_DEF("text", 26, str);  SNK_ROOTS((Int) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4);
+    SNK_DEF("text", 26, str);
 
+    static constinit const py::dyn::Site site_label_1{"label"};
+            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2, (str) tmp_3, (Any) tmp_4, (str) tmp_5);
     // L27: return self.label + str(self.big + 1)
-    Int tmp_1 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_DrawZd_big, nullptr);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    str tmp_2 = py::to_str(tmp_1 + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    Any tmp_3 = py::dyn::add(dynamic_class_constants::snk_u_Zudyncls_DrawZd_label, py::box(tmp_2));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(27);
-    str tmp_4 = py::unbox_str(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(27);
-    return tmp_4;
+    Any tmp_1 = py::dyn::getattr(site_label_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    Int tmp_2 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_DrawZd_big, nullptr);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+    str tmp_3 = py::to_str(tmp_2 + 1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    Any tmp_4 = py::dyn::add(tmp_1, py::box(tmp_3));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(27);
+    str tmp_5 = py::unbox_str(tmp_4, nullptr);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+    return tmp_5;
 }
 
 // L70: def __init__(self):

@@ -157,19 +157,19 @@ g 67
 68 13 d.default_factory = factory
 72 14 print(d["k"], dict(d), d["other"], dict(d), d["k"])
 86 15 e = defaultdict(list)
-94 16 e["a"].append(1)
-98 17 print(e["a"], e["b"], dict(e))
-112 18 for make in (frozenset, set):
-121 19 for args in ((), ([1],), ([1], [2])):
-129 20 try:
-131 21 print(make(*args))
-l 130 140
-142 23 print(err)
-l 141 144
-149 24 try:
-151 25 print(frozenset([1], [2]))
-l 150 155
-157 27 print(err)
-l 156 159
-f 40 160 1 <module>
-164 3 from collections import defaultdict
+93 16 e["a"].append(1)
+97 17 print(e["a"], e["b"], dict(e))
+111 18 for make in (frozenset, set):
+119 19 for args in ((), ([1],), ([1], [2])):
+127 20 try:
+129 21 print(make(*args))
+l 128 138
+140 23 print(err)
+l 139 142
+147 24 try:
+149 25 print(frozenset([1], [2]))
+l 148 153
+155 27 print(err)
+l 154 157
+f 40 158 1 <module>
+162 3 from collections import defaultdict

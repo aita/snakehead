@@ -48,8 +48,7 @@ void snk_h_top()
     Int held15_2 = g_1;  SNK_KEEP(held15_2);
 
     Int g_2 = new_types_dynamic::g(1);  SNK_KEEP(g_2); SNK_CHECK(15);
-    Any held15_3 = py::dyn::run(py::dyn::Op(49), "type", {py::box(g_2)});
-            SNK_KEEP(held15_3); SNK_CHECK_GC(15);
+    Any held15_3 = py::dyn::type_of(py::box(g_2));  SNK_KEEP(held15_3); SNK_CHECK_GC(15);
 
     Any held15_4 = py::box(list<Any>{py::box(Int(2))});  SNK_KEEP(held15_4); SNK_GC();
 
