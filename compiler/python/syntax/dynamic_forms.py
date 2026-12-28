@@ -51,6 +51,22 @@ from syntax.pyast import (
 TYPES = "int str float bool bytes bytearray list dict tuple set frozenset range".split(" ")
 
 
+def hidden_builtin(n: str) -> str:
+    """The built-in of the name, whatever the program calls so."""
+    return "$builtin_" + n
+
+
+def binds_top(s: Stmt) -> str:
+    """The one name that a def, a class or an assignment binds (Ast_walk.def_name), or ""."""
+    match s.s:
+        case FunctionDef(name) | ClassDef(name):
+            return name
+        case AnnAssign(Expr(e=Name(n))) | Assign([Expr(e=Name(n))], _):
+            return n
+        case _:
+            return ""
+
+
 def shown(a: Alias) -> str:
     return a.name if a.asname is None else a.asname
 
@@ -154,7 +170,7 @@ def written_out(s: Stmt, f: FunctionDef, loc: Loc) -> list[Stmt]:
         return m.e(k, Attribute(m.e(k, Name(me.name)), held))
 
     compute = FunctionDef("_snk_compute_" + f.name, a, f.body, [], f.returns, f.type_params, f.is_async)
-    has = m.e(1, Call(m.e(1, Name("hasattr")), [m.e(1, Name(me.name)), m.e(1, Constant("str", held.encode("utf-8")))], []))
+    has = m.e(1, Call(m.e(1, Name(hidden_builtin("hasattr"))), [m.e(1, Name(me.name)), m.e(1, Constant("str", held.encode("utf-8")))], []))
     made = m.e(2, Call(m.e(2, Attribute(m.e(2, Name(me.name)), compute.name)), [], []))
     first = m.s(1, If(m.e(1, UnaryOp("Not", has)), [m.s(2, Assign([kept(2)], made))], []))
     body = [first, m.s(3, Return(kept(3)))]

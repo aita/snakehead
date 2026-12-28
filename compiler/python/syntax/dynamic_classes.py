@@ -14,6 +14,7 @@ from syntax.ast_map import Mapper, map_block
 from syntax.ast_names import Names, add_all, assigned_names
 from syntax.ast_walk import children, target_names
 from syntax.ctxmgr import is_doc
+from syntax.dynamic_enums import FlagsByName, is_made
 from syntax.dynamic_forms import Bound
 from syntax.made import CLASS_ATTR, DEFAULT, made
 from syntax.pyast import (
@@ -508,8 +509,6 @@ class Enums:
             case Name(n):
                 return n in self.known or n in self.names
             case Attribute(Expr(e=Name(m)), kind) if m in self.modules:
-                if kind == "Flag" or kind == "IntFlag":
-                    raise SourceError(b.loc, f"{m}.{kind}: write `from enum import {kind}`")
                 return kind in OWN_ENUMS
             case _:
                 return False
@@ -522,7 +521,7 @@ class Enums:
                 return False
 
     def module(self, ss: list[Stmt]) -> list[Stmt]:
-        body = self.imports(ss)
+        body = self.imports(FlagsByName(ss).module(ss))
         if len(self.names) == 0 and len(self.modules) == 0:
             return body
         out: list[Stmt] = []
@@ -606,11 +605,11 @@ class EnumClass:
     def stmt(self, s: Stmt) -> list[Stmt]:
         """What stays of a statement in the class: its members are made after it."""
         match s.s:
-            case Assign([Expr(e=Name(n))], v) if self.is_member(n):
+            case Assign([Expr(e=Name(n))], v) if self.is_member(n) and not is_made(v):
                 self.members.append((n, v, s.loc))
                 return []
             case AnnAssign(Expr(e=Name(n)), _, given) if self.is_member(n):
-                if given is None:
+                if given is None or is_made(given):
                     return [s]
                 self.members.append((n, given, s.loc))
                 return []
@@ -864,6 +863,17 @@ class BuiltIns:
             case Name(n) if n in BUILT_INS and n not in self.bound:
                 self.used += 1
                 return Expr(Attribute(name_expr(BUILT_INS_MODULE, x.loc), n + "_"), x.loc)
+            # print(*a, **k), print(*a): the function (sys.stdout and sys.stderr are no values here)
+            case Call(Expr(e=Attribute(Expr(e=Name(m)) as b, "print_")) as f, args, kws) if m == BUILT_INS_MODULE and (
+                any(k.arg is None for k in kws) or any(is_starred(a) for a in args)
+            ):
+                files = [standard_file(k) for k in kws]
+                others = [k for k, file in zip(kws, files) if file == ""]
+                if len(kws) - len(others) != 1:
+                    return x
+                if "stderr" in files:
+                    return Expr(Call(Expr(Attribute(b, "print_err_"), f.loc), args, others), x.loc)
+                return Expr(Call(f, args, others), x.loc)
             # (an expression's parts come first: a callee goes back to what it was)
             case Call(Expr(e=Attribute(Expr(e=Name(m)), n)) as f, args, kws) if m == BUILT_INS_MODULE:
                 self.used -= 1
@@ -939,6 +949,15 @@ def first_value(at: Loc, n: str) -> Expr:
         case _:
             return Expr(Attribute(name_expr(BUILT_INS_MODULE, at), n + "_"), at)
     return Expr(Call(name_expr("type", at), [shown], []), at)
+
+
+def standard_file(k: Keyword) -> str:
+    """Which file of sys `file=sys.stdout` gives, or ""."""
+    match k.value.e:
+        case Attribute(Expr(e=Name("sys")), "stdout" | "stderr" as n) if k.arg == "file":
+            return n
+        case _:
+            return ""
 
 
 def is_starred(x: Expr) -> bool:

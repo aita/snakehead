@@ -33,7 +33,9 @@ from syntax.dynamic_classes import (
     special_attr,
     special_def,
 )
+from syntax.dynamic_clauses import ComputedHandlers, ExceptNames, OwnMatchArgs, StarredLambdas
 from syntax.dynamic_forms import CachedProperties, UnionAliases
+from syntax.dynamic_methods import DecoratedMethods, SubclassHooks, named_factories
 from syntax.early_names import built_ins_first, clause_names
 from syntax.pyast import (
     NO_LOC,
@@ -1040,12 +1042,21 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
     return False
 
 
-def module(ss: list[Stmt], known: list[str], std: bool = False) -> list[Stmt]:
-    """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns."""
+def written(stem: str, ss: list[Stmt], first: list[Stmt]) -> list[Stmt]:
+    """The module's forms that the checker knows by others, before its classes are read."""
+    body = ComputedHandlers(first).scope({}, OwnMatchArgs().module(first))
+    body = ExceptNames(True, [], body).block(body)
+    body = StarredLambdas().block(False, named_factories(body))
+    return SubclassHooks(stem).module(BuiltinBases(ss, body).module(body))
+
+
+def module(given_body: list[Stmt], known: list[str], std: bool = False, stem: str = ".") -> list[Stmt]:
+    """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns; `stem`: the name of the module's file."""
+    ss = DecoratedMethods(stem, given_body).block(given_body)  # (first: such a method is an attribute that the class is given)
     given = Given([] if std else ss)
     first, tuples = named_tuples(ss)
     built_ins = BuiltIns(known, std)
-    plain = CachedProperties().module(first if std else BuiltinBases(ss, first).module(first))
+    plain = CachedProperties().module(first if std else written(stem, ss, first))
     plain = UnionAliases(plain).module(plain)
     body = built_ins.module(base_inits(Enums().module(own_built_ins(plain))))
     defaults = Defaults()
