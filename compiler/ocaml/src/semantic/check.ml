@@ -5487,6 +5487,17 @@ and call_builtin_fn_ fs loc n args kws =
     (match Stdmods.defines m x with
      | Ok b -> mk (Bool b) TBool loc
      | Error why -> error loc "hasattr() of module %s: %s" m why)
+  (* hasattr(self, "f") of dynamic code, f a field of the class: whether it is set, with nothing else that could answer *)
+  | "hasattr", [ ({ desc = A.Name "self"; _ } as o); { desc = A.Constant (A.Str f); _ } ]
+    when kws = [] && dynamic_now () && not !Implicit.active && builtin_name fs n
+         && (match check_expr_ fs o with
+             | { ty = TClass c; e = Self; _ } ->
+               find_field c f <> None && not (has_class_value c f) && class_attr_owner fs c f = None && not (own_class_attr c f)
+               && find_method c f = None && find_method c "__getattr__" = None && find_method c "__getattribute__" = None
+             | _ -> false) ->
+    (match check_expr_ fs o with
+     | { ty = TClass c; _ } as x -> mk (HasField (x, Option.get (find_field c f), false)) TBool loc
+     | _ -> assert false)
   (* (Front's, no name that a program can write) *)
   | _, [ m; x ] when n = Names.module_attribute ->
     dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]

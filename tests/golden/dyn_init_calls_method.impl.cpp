@@ -283,8 +283,7 @@ Any Reg::show()
     SNK_DEF("show", 61, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
 
     // L62: return hasattr(self, "last"), getattr(self, "last", "none")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(this), py::box(str("last"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
+    Any tmp_1 = py::box(py::field_is_set(this, &Reg::fields_set_, 2));  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr",
             {py::box(this), py::box(str("last")), py::box(str("none"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(62);

@@ -27,59 +27,64 @@ import _dyn_collections;
 namespace snk::_dyn_bases {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "_snk_start\000_snk_raw\000copy\000fromkeys\000append\000extend\000insert\000pop\000remove\000clear\000index\000count\000sort\000reverse\000";
+        "_snk_own\000_snk_start\000_snk_raw\000copy\000fromkeys\000_snk_l\000append\000extend\000insert\000pop\000remove\000clear\000index\000count\000sort\000reverse\000";
 Any _items(Any x);
+void _extend(Any items, Any iterable);
 Any _given(Any x);
 
 }  // namespace snk::_dyn_bases
 
 export namespace snk::_dyn_bases {
 
-// L11: class DictObject(DictBase):
+// L13: class DictObject(DictBase):
 struct DictObject : ::snk::_dyn_collections::DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L12: def __init__(self, /, *args, **kwds):
-    void init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+    // L14: def __init__(self, /, *args, **kwds):
+    SNK_SMALL void init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L17: def _snk_start(self):
+    // L19: def _snk_own(self) -> dict:
+    // The dict of an object that has one already, whose __init__ is called again, or a new one
+    SNK_SMALL Any _snk_own();
+
+    // L23: def _snk_start(self):
     SNK_SMALL void _snk_start();
 
-    // L20: def _snk_raw(self):
+    // L26: def _snk_raw(self):
     // What dict(x), {**x}, f(**x) and update(x) copy, past a __getitem__ of the class's own
     SNK_SMALL Any _snk_raw();
 
-    // L24: def __repr__(self):
+    // L30: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L27: def __copy__(self):
+    // L33: def __copy__(self):
     void snk_u_ZuZucopy_Zu();
 
-    // L30: def copy(self):
+    // L36: def copy(self):
     // Return a shallow copy of the dict.
     SNK_SMALL Any copy();
 
-    // L35: def fromkeys(cls, iterable, value=None, /):
+    // L41: def fromkeys(cls, iterable, value=None, /):
     Any fromkeys(Any iterable, Any value = Any());
 
-    // L42: def __or__(self, other):
+    // L48: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L49: def __ror__(self, other):
+    // L55: def __ror__(self, other):
     Any snk_u_ZuZuror_Zu(Any other);
 
-    // L56: def __ior__(self, other):
+    // L62: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
 
-    // L60: def __ne__(self, other):
+    // L66: def __ne__(self, other):
     bool ne_(Any other) override;
 
-    // L35: def fromkeys(cls, iterable, value=None, /):
+    // L41: def fromkeys(cls, iterable, value=None, /):
     virtual DictObject* snk_h_new_1_DictObject_0();
 
     void trace_fields(py::Tracer& t) const;
@@ -91,29 +96,35 @@ struct DictObject : ::snk::_dyn_collections::DictBase {
 #endif
 inline constexpr py::Member DictObject_members_[] =
         {{0, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {11, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {9, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {20, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {25, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t DictObject_by_name_[] = {1, 0, 2, 3};
+        {29, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {34, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t DictObject_by_name_[] = {0, 2, 1, 3, 4};
 inline constexpr py::TypeTable DictObject_table_{reflect_pool_, DictObject_members_,
-        DictObject_by_name_, 4, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
+        DictObject_by_name_, 5, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
         static_cast<std::int32_t>(offsetof(::snk::_dyn_collections::DictBase, fields_order_) -
         py::object_offset_of<::snk::_dyn_collections::DictBase>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
-// L81: class ListObject:
+// L94: class ListObject:
 struct ListObject : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    list<Any> _snk_l{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    py::FieldOrder<1> fields_order_;   // the order of first assignments, for vars()
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     void init_(Any iterable = Any::of_type(&py::dyn::omitted));
+
+    SNK_SMALL list<Any> _snk_own();
 
     SNK_SMALL void _snk_start();
 
@@ -188,37 +199,52 @@ struct ListObject : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
+inline constexpr py::FieldType ListObject_types_[] =
+        {{py::Kind::List, 0, false, 1, py::reflect::container_descriptor<list<Any>>(), nullptr}};
 inline constexpr py::Member ListObject_members_[] =
-        {{0, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {34, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {41, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {48, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {55, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {59, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {66, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {72, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {78, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {84, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {89, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {20, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t ListObject_by_name_[] = {0, 1, 6, 11, 8, 2, 7, 3, 4, 5, 10, 9};
+        {{43, py::MemberKind::Field, 1166, &ListObject_types_[0],
+        static_cast<std::uint32_t>(offsetof(ListObject, _snk_l) - py::object_offset_of<ListObject>),
+        0, 0, 0, 0, nullptr,
+        static_cast<std::uint32_t>(offsetof(ListObject, fields_set_) -
+        py::object_offset_of<ListObject>), 0, 0},
+        {0, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {9, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {50, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {57, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {64, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {71, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {75, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {82, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {88, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {94, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {100, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {105, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {29, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t ListObject_by_name_[] =
+        {0, 1, 2, 3, 8, 13, 10, 4, 9, 5, 6, 7, 12, 11};
 inline constexpr py::TypeTable ListObject_table_{reflect_pool_, ListObject_members_,
-        ListObject_by_name_, 12, nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
+        ListObject_by_name_, 14, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
+        static_cast<std::int32_t>(offsetof(ListObject, fields_order_) -
+        py::object_offset_of<ListObject>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
+inline Any EMPTY_{};
 inline Any snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable{};
 
 }  // namespace snk::_dyn_bases
 
 namespace snk::_dyn_bases {
 
-// L68: def _items(x):
+// L74: def _items(x):
 // The list that x is or holds, or None
 SNK_SMALL Any _items(Any x);
 
-// L75: def _given(x):
+// L84: def _extend(items: Any, iterable):
+SNK_SMALL void _extend(Any items, Any iterable);
+
+// L88: def _given(x):
 Any _given(Any x);
 
 }  // namespace snk::_dyn_bases
@@ -228,6 +254,7 @@ export namespace snk::_dyn_bases {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, EMPTY_);
     py::trace(tracer, snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable);
 }
 
