@@ -93,7 +93,7 @@ SNK_SMALL Int Empty::f()
 // L57: def area(self) -> int:
 Int Shape::area()
 {
-    SNK_DEF("area", 57, Int);
+    SNK_DEF_LEAF("area", 57, Int);
 
     // L57: def area(self) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 57);

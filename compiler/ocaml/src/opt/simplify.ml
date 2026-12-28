@@ -26,6 +26,13 @@ let removable (b : stmt list) =
   iter_exprs (fun x -> match x.e with Closure _ -> closure := true | _ -> ()) b;
   if !closure then refuse "what it drops holds a nested function"
 
+(* The module variables [b] assigns stay declared: the C++ declares one, and its flag, by the assignments of the
+   module's top (Decls.module_vars), and a function may read it. [all]: also one the top leaves assigned at its end,
+   which another statement assigns unless the end is never reached. *)
+let keeps_variables ~all (b : stmt list) =
+  let check (v : var) = if v.vglobal <> None && (all || v.vmaybe) then refuse "what it drops assigns a module variable" in
+  List.iter (iter_stmt (fun (s : stmt) -> List.iter check (binds s))) b
+
 let leaves (s : stmt) = match s.s with Return _ | Raise _ | Break | Continue -> true | _ -> false
 
 let body cx (b : stmt list) =
@@ -62,7 +69,7 @@ let body cx (b : stmt list) =
   (* the statements of a block some path reaches *)
   and live = function
     | s :: (next :: _ as rest) when leaves s ->
-      candidate cx ~at:next.sloc ~what:"statements after a jump" ~keep:(s :: rest) (fun () -> removable rest; [ s ])
+      candidate cx ~at:next.sloc ~what:"statements after a jump" ~keep:(s :: rest) (fun () -> removable rest; keeps_variables ~all:true rest; [ s ])
     | s :: rest -> s :: live rest
     | [] -> []
   and stmt (s : stmt) =
@@ -79,8 +86,12 @@ let body cx (b : stmt list) =
     let s = map_stmt expr (fun b -> block b) s in
     match s.s with
     | If ({ e = Bool c; _ }, a, b) ->
-      candidate cx ~at:s.sloc ~what:"a constant condition" ~keep:[ s ] (fun () -> removable (if c then b else a); if c then a else b)
-    | While ({ e = Bool false; _ }, b) -> candidate cx ~at:s.sloc ~what:"a constant condition" ~keep:[ s ] (fun () -> removable b; [])
+      candidate cx ~at:s.sloc ~what:"a constant condition" ~keep:[ s ] (fun () ->
+          let dropped = if c then b else a in
+          removable dropped;
+          keeps_variables ~all:false dropped;
+          if c then a else b)
+    | While ({ e = Bool false; _ }, b) -> candidate cx ~at:s.sloc ~what:"a constant condition" ~keep:[ s ] (fun () -> removable b; keeps_variables ~all:false b; [])
     | _ -> [ s ] in
   block b
 

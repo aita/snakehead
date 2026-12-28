@@ -708,7 +708,7 @@ instead, converted at the call ("The host API and the project file").
   A program that 0.2 accepted may be refused for it, as mypy refuses it: after `v = 5` of a
   `v: int | str`, `y = v` makes `y` an int and `xs = [v]` a `list[int]`, so `y = "s"` and
   `xs.append("b")` are errors. Declare the wider type: `y: int | str = v`, `xs: list[int | str] = [v]`.
-- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+- A module variable read in a function (any function, whether or not one rebinds it), a class attribute the program assigns and a local a nested
   function assigns are read again with the same check. For an optional reference (`N | None`) the
   check is left out where only forms known to run no code of the program stand between the test and the
   read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
@@ -716,6 +716,8 @@ instead, converted at the call ("The host API and the project file").
   literals, `str()`, `int()`, `min()`, `max()`, `print()` and f-strings of such values, and loops over
   `range()` or a list whose body holds nothing else); any other form counts as running code
   (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
+  In a generator or a coroutine the module's top may assign the variable between two steps, so a read after a
+  `yield` or an `await` is checked too (`tests/cases/module_var_narrowed_steps.py`).
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an
@@ -1394,9 +1396,16 @@ imported from another is an error. Not yet: `default=`, `TypeVarTuple`, `Protoco
 
 `List`, `Dict`, `Set`, `FrozenSet`, `Tuple`, `Type` and `Text` are the built-in types; a `LiteralString` is a str; `NoneType` is
 None's, in an annotation and in `isinstance()`, which takes a union too (`isinstance(x, int | None)`). A function whose result is
-`Never` or `NoReturn` ends the block that calls it, as `raise` does, called by its name or as `self.fail(...)`. `assert_type(x, T)` is
-`x`, and `ReadOnly[T]` a `T`: whether they hold, a type checker says. `Generator[Y]` is `Generator[Y, None, None]`. Tests:
-`tests/cases/typing_names.py`.
+`Never` or `NoReturn` ends the block that calls it, as `raise` does, called by its name or as `self.fail(...)`. Such a function may not
+return nor reach its end. `assert_type(x, T)` is `x`, and an error where `x` is of another type (`Types.same_to_a_checker`); what a
+type checker tells apart and the compiler does not passes: an `Any` and an `object`, a `Literal` or an Enum's member and its base; and
+a test of `sys.version_info` narrows nothing here. A `ReadOnly[T]` key is a `T` that no `d[k] = v` or `del d[k]` may name. `Generator[Y]` is `Generator[Y, None, None]`. Tests:
+`tests/cases/typing_names.py`, `typing_checker_rules.py`.
+
+What mypy refuses and CPython runs is refused here too: another assignment of a `Final` name (`Syntax.Final_names`), a TypedDict's key
+with another type than in a TypedDict above, a single `@overload`, `f(__x=1)` of a parameter named `__x` before any other. And what
+CPython refuses as the module runs: `Generic[T, T]`, a TypeVar of one constraint, with constraints and a bound, or of both variances, a
+NamedTuple's field `_y`.
 
 A parameter of `SupportsInt` or `SupportsFloat` is one of a type parameter `T: Numeric` (typed modules; not of `__init__` and
 other special methods, and without a default), so a call gives it an int, a float, a fixed-width number, a Decimal or a Fraction, and no

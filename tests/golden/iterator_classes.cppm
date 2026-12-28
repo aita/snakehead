@@ -98,7 +98,7 @@ struct Lines : Object {
 
     SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu();
 
-    str snk_u_ZuZunext_Zu();
+    SNK_SMALL str snk_u_ZuZunext_Zu();
 
     SNK_SMALL Iterator<str>* _snk_iterate();
 

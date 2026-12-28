@@ -2,6 +2,6 @@ snakehead-interface 1
 module std_binascii (std_binascii.py)
 imports binascii
 def show(data: bytes) -> None: may raise IndexError, ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise ValueError, NameError, IndexError, binascii.Error, TypeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise ValueError, NameError, IndexError, binascii.Error, TypeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise ValueError, NameError, binascii.Error, IndexError, TypeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, NameError, binascii.Error, IndexError, TypeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
 cpp-interface 01fb2b7a18fe32131f35ee810b2e6f92

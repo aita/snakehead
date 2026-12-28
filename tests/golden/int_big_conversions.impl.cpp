@@ -281,11 +281,11 @@ SNK_SMALL str get_item()
 // L80: def get_char() -> str:
 SNK_SMALL str get_char()
 {
-    SNK_DEF("get_char", 80, str);
+    SNK_DEF_LEAF("get_char", 80, str);
 
     // L81: return "abc"[-big(1)]
     str item_1{};
-    SNK_REQUIRE(str("abc").item(-int_big_conversions::big(1), item_1), 81);  SNK_GC_WITH(item_1);
+    SNK_REQUIRE(str("abc").item(-int_big_conversions::big(1), item_1), 81);
     return item_1;
 }
 
@@ -365,10 +365,10 @@ SNK_SMALL str pop_none()
 // L115: def repeat_str() -> str:
 SNK_SMALL str repeat_str()
 {
-    SNK_DEF("repeat_str", 115, str);
+    SNK_DEF_LEAF("repeat_str", 115, str);
 
     // L116: return "ab" * -big(1)
-    str value_1 = str("ab") * -int_big_conversions::big(1);  SNK_CHECK(116); SNK_GC_WITH(value_1);
+    str value_1 = str("ab") * -int_big_conversions::big(1);  SNK_CHECK(116);
     return value_1;
 }
 

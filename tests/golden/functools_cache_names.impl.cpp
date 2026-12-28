@@ -130,8 +130,6 @@ namespace snk::functools_cache_names {
 // L12: @cache def h(x: str) -> int:
 SNK_SMALL Int _decorated_h(str x)
 {
-    SNK_DEF("h", 12, Int);
-
     return functools_cache_names::len(x);
 }
 
@@ -161,7 +159,7 @@ Int snk_h_cached_h(Int how, str x)
     functools_cache_names::snk_h_misses_h =
             py::stored_global<Int>(functools_cache_names::snk_h_misses_h);
 
-    Int result = functools_cache_names::_decorated_h(x);  SNK_CHECK(12);
+    Int result = functools_cache_names::_decorated_h(x);
 
     functools_cache_names::snk_h_cache_h.set(key, result);
 

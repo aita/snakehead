@@ -132,9 +132,7 @@ void main()
         // L61: print(latest.value, latest.last().value)
         SNK_REQUIRE(py::not_none_attr_ok(flow_none_joins::latest, "value"), 61);
         Int snk_u_1 = py::not_none(flow_none_joins::latest)->value;  SNK_KEEP(snk_u_1);
-        SNK_REQUIRE(py::not_none_attr_ok(flow_none_joins::latest, "last"), 61);
-        Node* last_1 = py::not_none(flow_none_joins::latest)->last();
-                SNK_KEEP(last_1); SNK_CHECK(61);
+        Node* last_1 = flow_none_joins::latest->last();  SNK_KEEP(last_1); SNK_CHECK(61);
         SNK_REQUIRE(py::not_none_attr_ok(last_1, "value"), 61);
         py::print(snk_u_1, py::not_none(last_1)->value);  SNK_DROP(last_1); SNK_CHECK_GC(61);
     }

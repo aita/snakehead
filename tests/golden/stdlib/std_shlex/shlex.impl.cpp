@@ -1836,7 +1836,7 @@ SNK_SMALL Any shlex::snk_u_ZuZuiter_Zu()
 }
 
 // L337: def __next__(self) -> str:
-str shlex::snk_u_ZuZunext_Zu()
+SNK_SMALL str shlex::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(str);
 

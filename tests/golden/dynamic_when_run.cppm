@@ -45,7 +45,7 @@ void b();
 void c();
 
 // L37: def d():
-void d();
+SNK_SMALL void d();
 
 // dynamic_when_run.py's top, which the initialisation runs.
 void snk_h_top();

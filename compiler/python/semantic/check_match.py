@@ -1049,10 +1049,17 @@ class Matching:
                     raise SourceError(k.loc, "the mapping pattern has this key twice")
                 case _:
                     pass
+        # (CPython asks len() first, then get(), which a class below dict may have of its own)
+        below_dict = self.body.dynamic and value == TAny() and any(m.name == "_dyn_bases" for m in self.p.modules)
+        if below_dict and len(keys) > 0:
+            out = out + [Test(compare_at(call_at("len", [path], l), "GtE", number_at(len(keys), l), l))]
         for k in keys:
             out = out + [Test(compare_at(k, "In", path, l))]
         for k, q in zip(keys, ps):
-            out = out + self.part(Expr(Subscript(path, k), q.loc), value, q, "value")
+            read = Expr(Subscript(path, k), q.loc)
+            if below_dict:
+                read = Expr(Call(Expr(Attribute(path, "get"), q.loc), [k], []), q.loc)
+            out = out + self.part(read, value, q, "value")
         if rest is not None:
             # **rest: the other items, in order
             key = name_at(hidden.REST_KEY, l)

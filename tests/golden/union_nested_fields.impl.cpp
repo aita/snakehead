@@ -157,8 +157,6 @@ SNK_SMALL std::variant<X*, Y*> make(Int n)
 // L68: def twice(r: Half | Twice) -> int:
 SNK_SMALL Int twice(std::variant<Half*, Twice*> r)
 {
-    SNK_DEF("twice", 68, Int);
-
     return r.index() == 0 ? (*std::get_if<0>(&r))->twice() : (*std::get_if<1>(&r))->twice;
 }
 
@@ -187,8 +185,8 @@ void main()
             (std::variant<X*, Y*>) part_union_2, (std::variant<A*, B*>) part_union_result_2,
             (std::variant<A*, B*>) part_union2_2, (Int) part_union2_result_2,
             (std::variant<X*, Y*>) part_union_3, (std::variant<A*, B*>) part_union_result_3,
-            (std::variant<A*, B*>) part_union2_3, (Int) part_union2_result_3, (Int) twice_1,
-            (Int) twice_2, (Int) twice_3, (str) shown_1, (str) shown_2);
+            (std::variant<A*, B*>) part_union2_3, (Int) part_union2_result_3, (str) shown_1,
+            (str) shown_2);
 
     py::stack<Half> half_obj;  SNK_KEEP(half_obj);
     py::stack<Twice> twice_obj;  SNK_KEEP(twice_obj);
@@ -261,17 +259,12 @@ void main()
             std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), 7)})}));
             SNK_CHECK_GC(79);
     py::print(among_1, among_2, among_3);  SNK_GC();
-    // L80: print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-    Int twice_1 = union_nested_fields::twice(
-            std::variant<Half*, Twice*>{std::in_place_index<0>, py::init(half_obj.make(), 4)});
-            SNK_KEEP(twice_1); SNK_CHECK_GC(80);
-    Int twice_2 = union_nested_fields::twice(
-            std::variant<Half*, Twice*>{std::in_place_index<1>,
-            py::init_rooted(twice_obj.make(), 5)});  SNK_KEEP(twice_2); SNK_CHECK_GC(80);
-    Int twice_3 = union_nested_fields::twice(
-            std::variant<Half*, Twice*>{std::in_place_index<0>, py::init(sub_obj.make(), 6)});
-            SNK_KEEP(twice_3); SNK_CHECK_GC(80);
-    py::print(twice_1, twice_2, twice_3);  SNK_CHECK_GC(80);
+    py::print(union_nested_fields::twice(
+            std::variant<Half*, Twice*>{std::in_place_index<0>, py::init(half_obj.make(), 4)}),
+            union_nested_fields::twice(std::variant<Half*, Twice*>{std::in_place_index<1>,
+            py::init_rooted(twice_obj.make(), 5)}),
+            union_nested_fields::twice(std::variant<Half*, Twice*>{std::in_place_index<0>,
+            py::init(sub_obj.make(), 6)}));  SNK_CHECK_GC(80);
     // L81: print(shown(Sub(1)), shown(Text("c")))
     str shown_1 = union_nested_fields::shown(
             std::variant<Sub*, Text*>{std::in_place_index<0>, py::init(sub_obj_1.make(), 1)});

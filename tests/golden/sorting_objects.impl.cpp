@@ -288,64 +288,46 @@ list<V*> fresh(Int n)
 
 bool lambda_closure_0::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 63, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_1::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 63, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_2::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 64, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_3::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 65, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_4::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 65, bool);
-
     return right->snk_u_ZuZult_Zu(left);
 }
 
 bool lambda_closure_5::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 66, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_6::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 68, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_7::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 68, bool);
-
     return right->snk_u_ZuZult_Zu(left);
 }
 
 bool lambda_closure_8::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 71, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
@@ -423,22 +405,16 @@ bool lambda_closure_16::operator()(Picky* left, Picky* right)
 
 bool lambda_closure_17::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 87, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_18::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 90, bool);
-
     return right->snk_u_ZuZult_Zu(left);
 }
 
 bool lambda_closure_19::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 90, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 

@@ -22,11 +22,7 @@ __all__ = ["encodebytes", "decodebytes", "b64encode", "b64decode", "b32encode", 
 
 def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes:
     """s with the bytes a and b changed to to_a and to_b"""
-    out = bytearray()
-    for i in range(len(s)):
-        c = s[i]
-        out.append(to_a if c == a else to_b if c == b else c)
-    return bytes(out)
+    return s.translate(bytes.maketrans(bytes([b, a]), bytes([to_b, to_a])))
 
 
 def _plain(s: bytes | bytearray) -> bytes:
@@ -75,14 +71,18 @@ def standard_b64decode(s: str | bytes | bytearray) -> bytes:
     return b64decode(s)
 
 
+_urlsafe_encode_translation = bytes.maketrans(b"+/", b"-_")
+_urlsafe_decode_translation = bytes.maketrans(b"-_", b"+/")
+
+
 def urlsafe_b64encode(s: bytes | bytearray) -> bytes:
     """Encode bytes using the URL- and filesystem-safe Base64 alphabet."""
-    return _swap(b64encode(s), 43, 47, 45, 95)
+    return b64encode(s).translate(_urlsafe_encode_translation)
 
 
 def urlsafe_b64decode(s: str | bytes | bytearray) -> bytes:
     """Decode bytes using the URL- and filesystem-safe Base64 alphabet."""
-    return b64decode(_swap(_bytes_from_decode_data(s), 45, 95, 43, 47))
+    return b64decode(_bytes_from_decode_data(s).translate(_urlsafe_decode_translation))
 
 
 # Base32
@@ -184,10 +184,8 @@ def b16decode(s: str | bytes | bytearray, casefold: bool = False) -> bytes:
     data = _bytes_from_decode_data(s)
     if casefold:
         data = data.upper()
-    for i in range(len(data)):
-        c = data[i]
-        if not (48 <= c <= 57 or 65 <= c <= 70):
-            raise binascii.Error("Non-base16 digit found")
+    if data.translate(None, b"0123456789ABCDEF"):
+        raise binascii.Error("Non-base16 digit found")
     return binascii.unhexlify(data)
 
 

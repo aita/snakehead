@@ -1634,7 +1634,7 @@ class Effects:
     def change_raises(self, t: Ty) -> list[Cls]:
         """A change of a list of Anys: a TypeError where typed code holds a copy of it."""
         match t:
-            case TList(TAny()) if self.dynamic:
+            case TList(TAny() | TVar()) if self.dynamic:  # (a generic function's T may be Any)
                 return self.err("TypeError")
             case _:
                 return []

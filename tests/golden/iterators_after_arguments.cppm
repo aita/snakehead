@@ -35,7 +35,7 @@ struct It : Object {
 
     SNK_SMALL It* snk_u_ZuZuiter_Zu();
 
-    Int snk_u_ZuZunext_Zu();
+    SNK_SMALL Int snk_u_ZuZunext_Zu();
 
     SNK_SMALL Iterator<Int>* _snk_iterate();
 

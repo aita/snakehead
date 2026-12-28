@@ -1320,6 +1320,36 @@ std::string builtin_names(std::string_view type)
     return names;
 }
 
+bool special_attribute(const Whose& a, std::string_view name)
+{
+    if (!name.starts_with("__"))
+        return false;
+    const std::string word = " " + std::string(name) + " ";
+    const auto in = [&](std::string_view names) { return names.find(word) != std::string_view::npos; };
+    if (in(object_names) || (a.exception && in(" __cause__ __context__ __dict__ __setstate__ __suppress_context__ __traceback__ ")))
+        return true;
+    const std::string_view type = a.type;
+    if (a.of_program)
+        return in(" __firstlineno__ __module__ __static_attributes__ ") || (a.has_dict && in(" __dict__ __weakref__ "));
+    if (type == "type")
+        return in(" __annotate__ __annotations__ __base__ __bases__ __basicsize__ __call__ __dict__ __dictoffset__ __flags__ __instancecheck__ "
+                  "__itemsize__ __module__ __mro__ __name__ __or__ __prepare__ __qualname__ __ror__ __subclasscheck__ __subclasses__ "
+                  "__text_signature__ __type_params__ __weakrefoffset__ ")
+            || in(builtin_names(a.class_name));
+    if (type == "function")
+        return in(" __annotate__ __annotations__ __builtins__ __call__ __closure__ __code__ __defaults__ __dict__ __get__ __globals__ "
+                  "__kwdefaults__ __module__ __name__ __qualname__ __type_params__ ");
+    if (type == "method")
+        return in(" __call__ __func__ __get__ __module__ __name__ __qualname__ __self__ ");
+    if (type == "builtin_function_or_method")
+        return in(" __call__ __module__ __name__ __qualname__ __self__ __text_signature__ ");
+    if (type == "generator")
+        return in(" __class_getitem__ __del__ __iter__ __name__ __next__ __qualname__ ");
+    if (type == "iterator")
+        return in(" __iter__ __next__ ");
+    return false;
+}
+
 #if defined(SNAKEHEAD_VM_LOADING)
 #include "absent_names.inc"
 #endif
@@ -1970,7 +2000,11 @@ struct ClassMember {
     const Method* method = nullptr;
     const Field* attr = nullptr;
 };
-ClassMember find_member(const Descriptor* type, std::string_view name)
+// Whether a class attribute has not been given its value yet (Dynamic.class_attrs): the class above is asked
+bool not_given(const Field& attr) { return attr.global != nullptr && snakehead::load_global(*attr.global).type() == &unbound_desc; }
+
+// (passed: whether one was passed over, so that the answer may be another later)
+ClassMember find_member(const Descriptor* type, std::string_view name, bool* passed = nullptr)
 {
     for (const Descriptor* d = type; d != nullptr; d = d->base) {
         const ClassTable* t = table_of(d);
@@ -1980,8 +2014,12 @@ ClassMember find_member(const Descriptor* type, std::string_view name)
             if (name == t->methods[i].name)
                 return {t, &t->methods[i], nullptr};
         for (std::uint16_t i = 0; i < t->nattrs; i++)
-            if (name == t->attrs[i].name)
-                return {t, nullptr, &t->attrs[i]};
+            if (name == t->attrs[i].name) {
+                if (!not_given(t->attrs[i]))
+                    return {t, nullptr, &t->attrs[i]};
+                if (passed != nullptr)
+                    *passed = true;
+            }
     }
     return {};
 }
@@ -2385,7 +2423,13 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
             a->writes = type;
         return a;
     }
-    const ClassMember m = find_member(type, name);
+    bool passed = false;
+    const ClassMember m = find_member(type, name, &passed);
+    if (passed) {
+        a->extras = -1;
+        a->what = Answer::Asked;
+        return a;
+    }
     if (m.method != nullptr) {
         a->what = Answer::IsMethod;
         a->method = m.method;
@@ -2578,6 +2622,17 @@ bool dunder(const Any& v, const Site& s, const Any* rest, std::size_t n, Any& ou
     return !said_no(asking, out) && !(n == 1 && raised() && operand_declined(v.type(), std::string_view(s.name, s.size)));
 }
 
+// The dict that an object of a class below dict holds (stdlib/_dyn_bases.py), where CPython copies it without asking the
+// object: v itself of every other value.
+Any plain_dict(const Any& v)
+{
+    if (v.object() == nullptr || known(v))
+        return v;
+    if (Any raw; dunder(v, "_snk_raw"_site, nullptr, 0, raw) && !raised())
+        return raw;
+    return v;
+}
+
 // whether v is an object of a class of dynamic code with the method of that name
 bool has_method(const Any& v, const Site& s) { return method_at(v, s) != nullptr; }
 
@@ -2688,7 +2743,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         for (; d != nullptr; d = d->base)
             if (const ClassTable* t = table_of(d))
                 for (std::uint16_t i = 0; i < t->nattrs; i++)
-                    if (name == t->attrs[i].name && t->attrs[i].set != &property_set) {
+                    if (name == t->attrs[i].name && t->attrs[i].set != &property_set && !not_given(t->attrs[i])) {
                         out = t->attrs[i].get(nullptr);
                         return true;
                     }
@@ -2831,6 +2886,17 @@ list<Any> values_of(const Any& v, const char* no_items = nullptr);
 // put: of an object being made, as object.__setattr__ (a frozen one's too); true too where it raised
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
 {
+    if (v.kind() == Kind::Type) {   // C.n = x: C's own variable
+        if (const ClassTable* t = table_of(v.type_value()))
+            for (std::uint16_t i = 0; i < t->nattrs; i++)
+                if (name == t->attrs[i].name && t->attrs[i].global != nullptr) {
+                    if (find_member(v.type_value(), "_snk_compute_" + std::string(name)).method != nullptr)
+                        return over_cached(v.type_value(), name), true;
+                    snakehead::store_global(const_cast<Any&>(*t->attrs[i].global), snakehead::stored_global(x));
+                    return true;
+                }
+        return type_error("setting '" + std::string(name) + "' of the class '" + type_attr_qualname(v.type_value()).text() + "' this way is not supported in dynamic code yet"), true;
+    }
     if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr
         && find_member(v, name).table == nullptr) {
         const Any items = name == "args" ? list_any(values_of(x)) : Any();
@@ -5306,7 +5372,9 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                 at += 2;
                 continue;
             }
-            const Any& m = x[at++];
+            const Any m = plain_dict(x[at++]);
+            if (raised())
+                return Any();
             if (Any ks; !is_dict(m) && dunder(m, "keys"_site, nullptr, 0, ks)) {   // an object with keys(), a mapping
                 if (raised())
                     return Any();
@@ -5620,10 +5688,10 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
                 return Any();
             } else if (found) {
                 if (name == "remove") {   // (an __eq__ may have shortened it)
-                    if (shared)
-                        (void)l.erase_same(i, x);
-                    else
+                    if (!shared)
                         l.erase_at(i);
+                    else if (!l.erase_same(i, x))
+                        return list_method(self, name, args, n);   // (another thread took it out meanwhile: looked for again)
                     return Any();
                 }
                 count++;
@@ -5757,6 +5825,8 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "copy" && n == 0)
         return strs ? box(strs->copy()) : box_adict(own_dict(self).value().copy());
     if (name == "update" && n == 1) {   // another dict, or (key, value) pairs
+        if (const Any raw = plain_dict(args[0]); raised() || raw.object() != args[0].object())
+            return raised() ? Any() : dict_method(self, name, &raw, 1);
         if (Any ks; dunder(args[0], "keys"_site, nullptr, 0, ks)) {   // an object with keys(): its other[k] of each
             if (raised())
                 return Any();
@@ -6100,6 +6170,9 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
                 return type_error("unbound method " + std::string(t->name) + "." + std::string(m.name) + "() needs an argument"), Any();
             if (!instance_of(args[0], t))
                 return type_error("descriptor '" + std::string(m.name) + "' for '" + t->name + "' objects doesn't apply to a '" + type_name(args[0]) + "' object"), Any();
+            if (const Descriptor* const base = held_base(args[0], t); base != nullptr)   // dict.get(d, k), d of a class below dict: not d.get()
+                if (const Method* const own = find_member(base, m.name).method; own != nullptr && !own->class_level)
+                    return call_bound(args[0], own, args + 1, s.npos - 1, s.kw.data(), s.nkw, held);
             m.npos--;
             return call_method(args[0], m, args + 1, m.npos + m.nkw, held);
         }
@@ -6549,18 +6622,22 @@ bool is_builtin_instance(const Any& x, std::string_view t)
         return is_tuple(x) || instance_of(x, &tuple_type);
     if (t == "dict")
         return is_dict(x) || instance_of(x, &dict_type);
+    if (t == "list")
+        return is_list(x) || instance_of(x, builtin_type(t));
     return t == "object" || (t == "range" && is_range(x)) || (t == "<sequence>" && is_sequence(x)) || (t == "set" && is_set(x) && !is_frozenset(x))
            || (t == "frozenset" && is_frozenset(x)) || (t == "bytes" && is_bytes(x)) || (t == "bytearray" && is_bytearray(x))
            || (t == "type" && x.kind() == Kind::Type);
 }
 
-// The built-ins that ask for a type, which loops call: answered before the others are told apart by their names
+// The built-ins that ask for a type, and id() of an object, which loops call: answered before the others are told apart by their names
 bool type_question(std::string_view name, const Any* x, std::size_t n, Any& out)
 {
     if (n == 2 && name == "isinstance_builtin")
         out = Any::of_bool(is_builtin_instance(x[0], str_of(x[1]).view()));
     else if (n == 1 && name == "type")
         out = Any::of_type(type_of_value(x[0]));
+    else if (n == 1 && name == "id" && x[0].object() != nullptr)
+        out = Any::of_int(id_number(identity(x[0])));
     else if (n == 1 && name == "typeobj")
         out = Any::of_type(builtin_type(str_of(x[0]).view()));
     else
@@ -6714,6 +6791,18 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return attribute_error(x[0], attr), Any();
         }
         const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
+        if (is("hasattr")) {
+            const ClassTable* const of = type_object || x[0].object() == nullptr ? nullptr : table_of(x[0].type());
+            const Whose whose{type_name(x[0]), type_object ? type_attr_name(x[0].type_value()).view() : std::string_view(), of != nullptr,
+                                   of != nullptr && (of->generated & no_dict) == 0,
+                                   x[0].object() != nullptr && !known(x[0]) && is_instance(x[0].object(), &BaseException::descriptor)};
+            if (special_attribute(whose, attr))
+                return Any::of_bool(true);
+            if (attr.starts_with("__") && whose.known()) {
+                note_absent(x[0], attr);
+                return Any::of_bool(false);
+            }
+        }
         if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !listed_whole(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
             return not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'"), Any();
         note_absent(x[0], attr);
@@ -7942,6 +8031,39 @@ bool collections_class(const Any& v, std::string_view base)
     return false;
 }
 
+// ... from ListObject of stdlib/_dyn_bases.py, as a class below list does
+bool below_list(const Descriptor* d)
+{
+    for (; d != nullptr; d = d->base)
+        if (d->module != nullptr && std::strcmp(d->module, "_dyn_bases") == 0 && type_short_name(d) == std::string_view("ListObject"))
+            return true;
+    return false;
+}
+
+// C.n = x where a cached_property n is above C (or of C): an object may hold the value of its own already, which CPython reads first
+void over_cached(const Descriptor* c, std::string_view name)
+{
+    type_error("setting '" + std::string(name) + "' of the class '" + type_attr_qualname(c).text() + "' over a cached_property is not supported in dynamic code yet");
+}
+
+const Descriptor* held_base(const Any& v, const Descriptor* t)
+{
+    if (v.object() == nullptr || known(v))
+        return nullptr;
+    const bool dict = t == &dict_type;
+    if (!dict && t != builtin_type("list"))
+        return nullptr;
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base) {
+        const std::string_view module = d->module != nullptr ? d->module : "", name = type_short_name(d);
+        if (dict && module == "_dyn_vars")   // (vars(x), whose methods read x)
+            return nullptr;
+        if (dict ? (module == "_dyn_bases" && name == "DictObject") || (module == "collections" && name == "DictBase")
+                 : module == "_dyn_bases" && name == "ListObject")
+            return d;
+    }
+    return nullptr;
+}
+
 bool own_member_value(const Any& a, Any& out)
 {
     const Field* f = find_field(a, "_value_");
@@ -8061,6 +8183,8 @@ bool instance_of(const Any& a, const Descriptor* t)
     // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
     if (a.object() != nullptr && !known(a) && t == &dict_type && collections_class(a, "DictBase"))
         return true;
+    if (a.object() != nullptr && !known(a) && t == builtin_type("list") && below_list(a.type()))
+        return true;
     if (a.object() != nullptr && !known(a) && is_subtype(a.type(), t))
         return true;
     if (noted_protocols.load(std::memory_order_relaxed) != nullptr) [[unlikely]]
@@ -8114,6 +8238,8 @@ bool subclass_of(const Descriptor* d, const Descriptor* t)
     if (t == &PlainObject::descriptor || d == t || (d == &bool_type && t == &int_type))
         return true;
     // the classes that CPython derives from a built-in type (instance_of)
+    if (t == builtin_type("list") && below_list(d))
+        return true;
     for (const Descriptor* b = d; b != nullptr; b = b->base) {
         if (b->module == nullptr)
             continue;

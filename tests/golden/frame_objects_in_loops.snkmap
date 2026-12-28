@@ -33,273 +33,270 @@ g 96
 102 157 def add(self, o: "P") -> "P":
 106 158 return P(self.x + o.x, self.y + o.y)
 110 160 def swap(self) -> "P":
-114 161 self.x, self.y = self.y, self.x
-117 162 return self
-f 111 118 160 swap
-121 246 def __init__(self, n: Node) -> None:
-123 247 self.n = n
-127 249 def __enter__(self) -> Node:
-129 250 return self.n
-133 252 def __exit__(self, a: object, b: object, c: object) -> bool:
-137 253 self.n.bump()
-138 254 return True
-f 134 139 252 __exit__
-155 136 c = Node(k)
-162 137 for i in range(k):
-167 138 d = Node(i)
-170 139 got = d.bump() + c.bump()
-174 140 yield got
-179 141 yield d.n + c.n
-c 145 188 135 f8
-215 35 def ident(n: Node) -> Node:
-217 36 m = n
-218 37 return m
-222 40 def pick(a: Node, b: Node, k: int) -> Node:
-226 41 r = a
-229 42 for i in range(k):
-239 43 r = b if i % 2 else a
-249 44 return r
-f 223 250 40 pick
-253 47 def f1() -> int:
-260 48 a = ident(Node(1))
-263 49 b = Node(2)
-264 50 c = pick(a, b, 2)
-266 51 d = Node(3).me()
-270 52 e = Node(4).other(Node(5))
-276 53 return a.n * 10000 + b.n * 1000 + c.n * 100 + d.n * 10 + e.n
-f 254 279 47 f1
-282 56 def f2(k: int) -> list[int]:
-286 57 out: list[int] = []
-287 58 prev: Node | None = None
-293 59 for i in range(k):
-306 60 cur = Node(i, prev)
-307 61 if cur.next is not None:
-309 62 out.append(cur.next.n)
-312 63 prev = cur
-319 60 cur = Node(i, prev)
-320 61 if cur.next is not None:
-322 62 out.append(cur.next.n)
-325 63 prev = cur
-329 64 while prev is not None:
-330 65 out.append(prev.n)
-331 66 prev = prev.next
-333 67 return out
-f 283 334 56 f2
-337 70 def f3(k: int) -> list[int]:
-344 71 out: list[int] = []
-345 72 best = Node(-1)
-351 73 for i in range(k):
-364 74 c = Node(i * 7 % 5)
-366 75 if c.n > best.n:
-367 76 best = c
-369 77 out.append(best.n)
-376 74 c = Node(i * 7 % 5)
-378 75 if c.n > best.n:
-379 76 best = c
-381 77 out.append(best.n)
-385 78 return out
-f 338 386 70 f3
-389 81 def f4(k: int) -> list[int]:
-398 82 out: list[int] = []
-399 83 c = Node(100)
-407 84 for i in range(k):
-420 85 old = c.n
-421 86 c = Node(old + 1)
-422 87 out.append(c.n)
-423 88 if i == 3:
-424 89 break
-426 90 c.bump()
-431 85 old = c.n
-432 86 c = Node(old + 1)
-433 87 out.append(c.n)
-434 88 if i == 3:
-435 89 break
-437 90 c.bump()
-440 91 out.append(c.n)
-441 92 return out
-f 390 442 81 f4
-445 95 def f5(k: int) -> list[int]:
-453 96 out: list[int] = []
-454 97 c = Node(0)
-461 98 for i in range(k):
-474 99 try:
-476 100 c = Node(10 // (i - 2))
-l 475 482
-483 102 out.append(c.n + 1000)
-l 483 484
-485 103 out.append(c.n)
-492 99 try:
-494 100 c = Node(10 // (i - 2))
-l 493 500
-501 102 out.append(c.n + 1000)
-l 501 502
-503 103 out.append(c.n)
-507 104 return out
-f 446 508 95 f5
-510 108 return lambda: c.bump()
-f 511 515 108 <lambda>
-518 107 def bumper(c: Node) -> Callable[[], int]:
-522 108 return lambda: c.bump()
-f 519 523 107 bumper
-526 111 def f6(k: int) -> list[int]:
-530 112 fs: list[Callable[[], int]] = []
-535 113 for i in range(k):
-551 114 c = Node(i)
-553 115 fs.append(bumper(c))
-561 114 c = Node(i)
-563 115 fs.append(bumper(c))
-572 116 for i in range(k):
-585 117 d = Node(i + 50)
-588 119 fs.append(d.bump)
-595 117 d = Node(i + 50)
-598 119 fs.append(d.bump)
-603 120 return [f() for f in fs] + [f() for f in fs]
-f 527 615 111 f6
-618 123 def f7(k: int) -> int:
-625 124 kp = Keeper()
-626 125 t = 0
-632 126 for i in range(k):
-645 127 n = Node(i)
-647 128 t += kp.keep(n)
-649 129 if kp.last is not None:
-651 130 t += kp.last.n
-660 127 n = Node(i)
-662 128 t += kp.keep(n)
-664 129 if kp.last is not None:
-666 130 t += kp.last.n
-672 131 assert kp.last is not None
-676 132 return t * 100 + kp.last.n
-f 619 678 123 f7
-681 144 def f9(k: int, depth: int) -> int:
-689 145 a = Node(k)
-690 146 if depth == 0:
-691 147 return a.n
-694 148 b = Node(f9(k + 1, depth - 1))
-698 149 return a.n * 3 + b.n + a.bump()
-f 682 701 144 f9
-704 165 def f10(k: int) -> str:
-720 166 p = P(0, 1)
-728 167 for i in range(k):
-741 168 q = P(i, i + 1)
-742 169 p = p.add(q)
-743 170 r = q.swap()
-744 171 p = p.add(r)
-745 172 q = P(q.y, r.x)
-746 173 p = q if i == 2 else p
-753 168 q = P(i, i + 1)
-754 169 p = p.add(q)
-755 170 r = q.swap()
-756 171 p = p.add(r)
-757 172 q = P(q.y, r.x)
-758 173 p = q if i == 2 else p
-762 174 a = P(1, 2)
-763 175 b = a
-764 176 b.x = 9
-765 177 c = P(1, 2) if k > 100 else a
-766 178 c.y = 7
-768 179 return f"{p} {a} {b == P(9, 7)} {P(3, 4)} {P(1, 2) == P(1, 2)} {a is b}"
-f 705 776 165 f10
-779 182 def f11(k: int) -> list[int]:
-786 183 out: list[int] = []
-796 184 for i in range(k):
-809 185 a = Node(i)
-811 186 b = a
-812 187 a = Node(i + 10)
-814 188 out.append(a.n * 100 + b.n)
-815 189 for j in range(2):
-818 190 b = Node(j + a.n)
-820 191 a.tags = b.tags
-824 192 out.append(sum(a.tags))
-831 185 a = Node(i)
-833 186 b = a
-834 187 a = Node(i + 10)
-836 188 out.append(a.n * 100 + b.n)
-837 189 for j in range(2):
-840 190 b = Node(j + a.n)
-842 191 a.tags = b.tags
-846 192 out.append(sum(a.tags))
-850 193 return out
-f 780 851 182 f11
-854 196 def f12(k: int) -> list[int]:
-860 197 out: list[int] = []
-861 198 n: Node | None = None
-862 199 i = 0
-863 200 while True:
-864 201 if n is not None and n.n % 4 == 3:
-865 202 out.append(n.n)
-866 203 break
-868 204 n = Node(i)
-869 205 i += 1
-870 206 if i > k:
-871 207 return out
-873 208 out.append(i - 1)
-875 209 return out
-f 855 876 196 f12
-879 212 def f13(k: int) -> int:
-888 213 c = Node(0)
-891 214 for i in range(k):
-904 215 c = Node(c.n + i)
-918 216 e = Node(1, Node(2, Node(3)))
-925 217 assert e.next is not None and e.next.next is not None
-934 218 return c.n * 100 + e.next.next.n
-f 880 939 212 f13
-942 221 def f14(k: int) -> list[int]:
-951 222 out: list[int] = []
-952 223 n = Node(5)
-960 224 for i in range(k):
-973 225 for j in range(3):
-976 226 n = Node(i * j)
-978 227 if j == 1:
-979 228 continue
-981 229 out.append(n.n)
-984 230 out.append(n.n + 1)
-991 225 for j in range(3):
-994 226 n = Node(i * j)
-996 227 if j == 1:
-997 228 continue
-999 229 out.append(n.n)
-1002 230 out.append(n.n + 1)
-1006 231 return out
-f 943 1007 221 f14
-1010 234 def f15(k: int) -> list[int]:
-1016 235 c = Node(1)
-1017 236 d = c
-1018 237 out: list[int] = []
-1023 238 for i in range(k):
-1036 239 t = Node(d.n + i)
-1038 240 d, c = t, d
-1041 241 out.append(d.n * 100 + c.n)
-1048 239 t = Node(d.n + i)
-1050 240 d, c = t, d
-1053 241 out.append(d.n * 100 + c.n)
-1057 242 return out
-f 1011 1058 234 f15
-1061 257 def f16(k: int) -> list[int]:
-1071 258 out: list[int] = []
-1072 259 m = Node(77)
-1079 260 for i in range(k):
-1096 261 with Ctx(Node(i)) as n:
-1102 262 m = n
-1103 263 out.append(n.n)
-1105 264 out.append(10 // (i - 1))
-l 1100 1108
-1110 261 with Ctx(Node(i)) as n:
-1111 265 out.append(m.n)
-1122 261 with Ctx(Node(i)) as n:
-1128 262 m = n
-1129 263 out.append(n.n)
-1131 264 out.append(10 // (i - 1))
-l 1126 1134
-1136 261 with Ctx(Node(i)) as n:
-1137 265 out.append(m.n)
-1141 266 return out
-f 1062 1142 257 f16
-1145 269 def main() -> None:
-1157 270 print(f1(), f2(4), f3(9), f4(6), f5(5), f6(3), f7(4))
-1168 271 print(list(f8(3)), f9(1, 5), f10(4), f11(3), f12(9), f12(2), f13(5), f14(3), f15(5), f16(3))
-1186 272 g = f8(4)
-1187 273 h = f8(4)
-1189 274 print(next(g), next(h), next(g), next(h), next(g), f9(1, 3), next(h), list(g), list(h))
-f 1146 1212 269 main
-1215 277 main()
-f 1216 1220 1 <module>
+112 161 self.x, self.y = self.y, self.x
+115 162 return self
+119 246 def __init__(self, n: Node) -> None:
+121 247 self.n = n
+125 249 def __enter__(self) -> Node:
+127 250 return self.n
+131 252 def __exit__(self, a: object, b: object, c: object) -> bool:
+133 253 self.n.bump()
+134 254 return True
+151 136 c = Node(k)
+158 137 for i in range(k):
+163 138 d = Node(i)
+166 139 got = d.bump() + c.bump()
+170 140 yield got
+175 141 yield d.n + c.n
+c 141 184 135 f8
+211 35 def ident(n: Node) -> Node:
+213 36 m = n
+214 37 return m
+218 40 def pick(a: Node, b: Node, k: int) -> Node:
+222 41 r = a
+225 42 for i in range(k):
+235 43 r = b if i % 2 else a
+245 44 return r
+f 219 246 40 pick
+249 47 def f1() -> int:
+256 48 a = ident(Node(1))
+259 49 b = Node(2)
+260 50 c = pick(a, b, 2)
+262 51 d = Node(3).me()
+266 52 e = Node(4).other(Node(5))
+272 53 return a.n * 10000 + b.n * 1000 + c.n * 100 + d.n * 10 + e.n
+f 250 275 47 f1
+278 56 def f2(k: int) -> list[int]:
+282 57 out: list[int] = []
+283 58 prev: Node | None = None
+289 59 for i in range(k):
+302 60 cur = Node(i, prev)
+303 61 if cur.next is not None:
+305 62 out.append(cur.next.n)
+308 63 prev = cur
+315 60 cur = Node(i, prev)
+316 61 if cur.next is not None:
+318 62 out.append(cur.next.n)
+321 63 prev = cur
+325 64 while prev is not None:
+326 65 out.append(prev.n)
+327 66 prev = prev.next
+329 67 return out
+f 279 330 56 f2
+333 70 def f3(k: int) -> list[int]:
+340 71 out: list[int] = []
+341 72 best = Node(-1)
+347 73 for i in range(k):
+360 74 c = Node(i * 7 % 5)
+362 75 if c.n > best.n:
+363 76 best = c
+365 77 out.append(best.n)
+372 74 c = Node(i * 7 % 5)
+374 75 if c.n > best.n:
+375 76 best = c
+377 77 out.append(best.n)
+381 78 return out
+f 334 382 70 f3
+385 81 def f4(k: int) -> list[int]:
+394 82 out: list[int] = []
+395 83 c = Node(100)
+403 84 for i in range(k):
+416 85 old = c.n
+417 86 c = Node(old + 1)
+418 87 out.append(c.n)
+419 88 if i == 3:
+420 89 break
+422 90 c.bump()
+427 85 old = c.n
+428 86 c = Node(old + 1)
+429 87 out.append(c.n)
+430 88 if i == 3:
+431 89 break
+433 90 c.bump()
+436 91 out.append(c.n)
+437 92 return out
+f 386 438 81 f4
+441 95 def f5(k: int) -> list[int]:
+449 96 out: list[int] = []
+450 97 c = Node(0)
+457 98 for i in range(k):
+470 99 try:
+472 100 c = Node(10 // (i - 2))
+l 471 478
+479 102 out.append(c.n + 1000)
+l 479 480
+481 103 out.append(c.n)
+488 99 try:
+490 100 c = Node(10 // (i - 2))
+l 489 496
+497 102 out.append(c.n + 1000)
+l 497 498
+499 103 out.append(c.n)
+503 104 return out
+f 442 504 95 f5
+506 108 return lambda: c.bump()
+512 107 def bumper(c: Node) -> Callable[[], int]:
+516 108 return lambda: c.bump()
+f 513 517 107 bumper
+520 111 def f6(k: int) -> list[int]:
+524 112 fs: list[Callable[[], int]] = []
+529 113 for i in range(k):
+545 114 c = Node(i)
+547 115 fs.append(bumper(c))
+555 114 c = Node(i)
+557 115 fs.append(bumper(c))
+566 116 for i in range(k):
+579 117 d = Node(i + 50)
+582 119 fs.append(d.bump)
+589 117 d = Node(i + 50)
+592 119 fs.append(d.bump)
+597 120 return [f() for f in fs] + [f() for f in fs]
+f 521 607 111 f6
+610 123 def f7(k: int) -> int:
+617 124 kp = Keeper()
+618 125 t = 0
+624 126 for i in range(k):
+637 127 n = Node(i)
+639 128 t += kp.keep(n)
+641 129 if kp.last is not None:
+643 130 t += kp.last.n
+652 127 n = Node(i)
+654 128 t += kp.keep(n)
+656 129 if kp.last is not None:
+658 130 t += kp.last.n
+664 131 assert kp.last is not None
+668 132 return t * 100 + kp.last.n
+f 611 670 123 f7
+673 144 def f9(k: int, depth: int) -> int:
+681 145 a = Node(k)
+682 146 if depth == 0:
+683 147 return a.n
+686 148 b = Node(f9(k + 1, depth - 1))
+690 149 return a.n * 3 + b.n + a.bump()
+f 674 693 144 f9
+696 165 def f10(k: int) -> str:
+712 166 p = P(0, 1)
+720 167 for i in range(k):
+733 168 q = P(i, i + 1)
+734 169 p = p.add(q)
+735 170 r = q.swap()
+736 171 p = p.add(r)
+737 172 q = P(q.y, r.x)
+738 173 p = q if i == 2 else p
+745 168 q = P(i, i + 1)
+746 169 p = p.add(q)
+747 170 r = q.swap()
+748 171 p = p.add(r)
+749 172 q = P(q.y, r.x)
+750 173 p = q if i == 2 else p
+754 174 a = P(1, 2)
+755 175 b = a
+756 176 b.x = 9
+757 177 c = P(1, 2) if k > 100 else a
+758 178 c.y = 7
+760 179 return f"{p} {a} {b == P(9, 7)} {P(3, 4)} {P(1, 2) == P(1, 2)} {a is b}"
+f 697 768 165 f10
+771 182 def f11(k: int) -> list[int]:
+778 183 out: list[int] = []
+788 184 for i in range(k):
+801 185 a = Node(i)
+803 186 b = a
+804 187 a = Node(i + 10)
+806 188 out.append(a.n * 100 + b.n)
+807 189 for j in range(2):
+810 190 b = Node(j + a.n)
+812 191 a.tags = b.tags
+816 192 out.append(sum(a.tags))
+823 185 a = Node(i)
+825 186 b = a
+826 187 a = Node(i + 10)
+828 188 out.append(a.n * 100 + b.n)
+829 189 for j in range(2):
+832 190 b = Node(j + a.n)
+834 191 a.tags = b.tags
+838 192 out.append(sum(a.tags))
+842 193 return out
+f 772 843 182 f11
+846 196 def f12(k: int) -> list[int]:
+852 197 out: list[int] = []
+853 198 n: Node | None = None
+854 199 i = 0
+855 200 while True:
+856 201 if n is not None and n.n % 4 == 3:
+857 202 out.append(n.n)
+858 203 break
+860 204 n = Node(i)
+861 205 i += 1
+862 206 if i > k:
+863 207 return out
+865 208 out.append(i - 1)
+867 209 return out
+f 847 868 196 f12
+871 212 def f13(k: int) -> int:
+880 213 c = Node(0)
+883 214 for i in range(k):
+896 215 c = Node(c.n + i)
+910 216 e = Node(1, Node(2, Node(3)))
+917 217 assert e.next is not None and e.next.next is not None
+926 218 return c.n * 100 + e.next.next.n
+f 872 931 212 f13
+934 221 def f14(k: int) -> list[int]:
+943 222 out: list[int] = []
+944 223 n = Node(5)
+952 224 for i in range(k):
+965 225 for j in range(3):
+968 226 n = Node(i * j)
+970 227 if j == 1:
+971 228 continue
+973 229 out.append(n.n)
+976 230 out.append(n.n + 1)
+983 225 for j in range(3):
+986 226 n = Node(i * j)
+988 227 if j == 1:
+989 228 continue
+991 229 out.append(n.n)
+994 230 out.append(n.n + 1)
+998 231 return out
+f 935 999 221 f14
+1002 234 def f15(k: int) -> list[int]:
+1008 235 c = Node(1)
+1009 236 d = c
+1010 237 out: list[int] = []
+1015 238 for i in range(k):
+1028 239 t = Node(d.n + i)
+1030 240 d, c = t, d
+1033 241 out.append(d.n * 100 + c.n)
+1040 239 t = Node(d.n + i)
+1042 240 d, c = t, d
+1045 241 out.append(d.n * 100 + c.n)
+1049 242 return out
+f 1003 1050 234 f15
+1053 257 def f16(k: int) -> list[int]:
+1063 258 out: list[int] = []
+1064 259 m = Node(77)
+1071 260 for i in range(k):
+1088 261 with Ctx(Node(i)) as n:
+1094 262 m = n
+1095 263 out.append(n.n)
+1097 264 out.append(10 // (i - 1))
+l 1092 1100
+1102 261 with Ctx(Node(i)) as n:
+1103 265 out.append(m.n)
+1114 261 with Ctx(Node(i)) as n:
+1120 262 m = n
+1121 263 out.append(n.n)
+1123 264 out.append(10 // (i - 1))
+l 1118 1126
+1128 261 with Ctx(Node(i)) as n:
+1129 265 out.append(m.n)
+1133 266 return out
+f 1054 1134 257 f16
+1137 269 def main() -> None:
+1149 270 print(f1(), f2(4), f3(9), f4(6), f5(5), f6(3), f7(4))
+1160 271 print(list(f8(3)), f9(1, 5), f10(4), f11(3), f12(9), f12(2), f13(5), f14(3), f15(5), f16(3))
+1178 272 g = f8(4)
+1179 273 h = f8(4)
+1181 274 print(next(g), next(h), next(g), next(h), next(g), f9(1, 3), next(h), list(g), list(h))
+f 1138 1204 269 main
+1207 277 main()
+f 1208 1212 1 <module>

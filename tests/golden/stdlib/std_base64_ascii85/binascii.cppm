@@ -34,7 +34,7 @@ using py::Int, py::ValueError, py::bytes, py::list, py::str;
 
 export namespace snk::binascii {
 
-// L21: class Error(ValueError):
+// L24: class Error(ValueError):
 struct Error : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -52,7 +52,19 @@ inline list<Int> CRC_ = list<Int>::of_object(nullptr);
 
 namespace snk::binascii {
 
-// L34: def _values(alphabet: bytes) -> list[int]:
+// L38: def _hex_text(data: bytes, /) -> bytes:
+SNK_SMALL bytes _hex_text(bytes data);
+
+// L42: def _hex_data(text: bytes, /) -> bytes:
+SNK_SMALL bytes _hex_data(bytes text);
+
+// L46: def _base64_text(data: bytes, newline: bool, /) -> bytes:
+SNK_SMALL bytes _base64_text(bytes data, bool newline);
+
+// L50: def _base64_data(text: bytes, /) -> bytes:
+SNK_SMALL bytes _base64_data(bytes text);
+
+// L56: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet);
 
@@ -60,38 +72,27 @@ list<Int> _values(bytes alphabet);
 
 export namespace snk::binascii {
 
-// L45: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L67: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 bytes b2a_hex(bytes data, str sep = "", Int bytes_per_sep = 1);
 
-// L68: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L92: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 SNK_SMALL bytes hexlify(bytes data, str sep = "", Int bytes_per_sep = 1);
 
-}  // namespace snk::binascii
-
-namespace snk::binascii {
-
-// L73: def _digit(c: int) -> int:
-Int _digit(Int c);
-
-}  // namespace snk::binascii
-
-export namespace snk::binascii {
-
-// L83: def a2b_hex(hexstr: bytes, /) -> bytes:
+// L97: def a2b_hex(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
 bytes a2b_hex(bytes hexstr);
 
-// L93: def unhexlify(hexstr: bytes, /) -> bytes:
+// L107: def unhexlify(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
 SNK_SMALL bytes unhexlify(bytes hexstr);
 
-// L98: def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
+// L112: def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
 // Base64-code line of data.
-bytes b2a_base64(bytes data, bool newline = true);
+SNK_SMALL bytes b2a_base64(bytes data, bool newline = true);
 
-// L125: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
+// L117: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
 // Decode a line of base64 data.
 bytes a2b_base64(bytes data, bool strict_mode = false);
 
@@ -99,7 +100,7 @@ bytes a2b_base64(bytes data, bool strict_mode = false);
 
 namespace snk::binascii {
 
-// L173: def _crc_table() -> list[int]:
+// L170: def _crc_table() -> list[int]:
 list<Int> _crc_table();
 
 }  // namespace snk::binascii

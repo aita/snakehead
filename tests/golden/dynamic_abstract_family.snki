@@ -4,9 +4,9 @@ imports abc
 class Shape(abc.ABC): heap
   field name: str
   def __init__(name: str) -> None: noalloc; escapes name
-  def area() -> Any: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dynamic_abstract_family.Square, dynamic_abstract_family.Circle
+  def area() -> Any: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_abstract_family.Square, dynamic_abstract_family.Circle
   def describe(prefix: Any) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes prefix; overridden in dynamic_abstract_family.Square, dynamic_abstract_family.Circle
-  def twice() -> Any: may raise NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError; may allocate
+  def twice() -> Any: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError; may allocate
 class Square(Shape): heap
   field side: Any
   def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side

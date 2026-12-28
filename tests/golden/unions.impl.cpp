@@ -87,7 +87,7 @@ SNK_SMALL str describe(std::variant<Int, str, std::monostate> v)
 // L37: def size(s: Point | Circle) -> float:
 SNK_SMALL double size(std::variant<Circle*, Point*> s)
 {
-    SNK_DEF("size", 37, double);
+    SNK_DEF_LEAF("size", 37, double);
 
     if (s.index() == 0) {
         return (*std::get_if<0>(&s))->area();

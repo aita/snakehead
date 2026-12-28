@@ -31,13 +31,26 @@ let module_ (m : A.module_) : A.module_ =
           | { desc = A.Constant (A.Str g); _ } :: ts -> (g, ts)
           | _ -> error call.loc "%s() takes a name: %s = %s(\"%s\")" what n what n in
         if given <> n then error call.loc "%s(\"%s\") is assigned to %s: a type checker wants the same name" what given n;
-        let bound = ref None in
+        let bound = ref None and ways = ref [] in
+        let flag (k : A.keyword) = match k.value.desc with A.Constant (A.Bool false) -> false | _ -> true in
         List.iter (fun (k : A.keyword) -> match k.arg with
             | Some "bound" when what = "TypeVar" -> bound := Some k.value
             (* (which way a class varies, a type checker says) *)
-            | Some ("covariant" | "contravariant" | "infer_variance") -> ()
+            | Some ("covariant" | "contravariant" | "infer_variance" as w) -> if flag k then ways := w :: !ways
             | Some a -> error k.kloc "%s(%s=...) is not supported yet" what a
             | None -> error k.kloc "%s(**...) is not supported" what) kws;
+        (* what CPython refuses as the module runs *)
+        if List.mem "covariant" !ways && List.mem "contravariant" !ways then
+          error call.loc "%s(\"%s\") is both covariant and contravariant (CPython raises ValueError: Bivariant types are not supported.)" what n;
+        if List.length !ways > 1 then
+          error call.loc "%s(\"%s\") has infer_variance beside a variance (CPython raises ValueError: Variance cannot be specified with infer_variance.)" what n;
+        if List.length types = 1 then
+          error call.loc "%s(\"%s\") has one constraint: write two or more, or bound=... (CPython raises TypeError: A single constraint is not allowed)" what n;
+        if types <> [] && !bound <> None then
+          error call.loc "%s(\"%s\") has constraints and a bound: write one of them (CPython raises TypeError: Constraints cannot be combined with bound=...)" what n;
+        (match !bound with
+         | Some { desc = A.Name "TypedDict"; loc } -> error loc "TypedDict is no type of its own: name the TypedDict that bounds %s" n
+         | _ -> ());
         let tbound = if types <> [] then Some (A.mk (A.Tuple types) call.loc) else !bound in
         vars := (n, { A.tname = (if what = "ParamSpec" then "**" ^ n else n); tbound; tloc = s.sloc }) :: !vars;
         true
@@ -67,6 +80,13 @@ let module_ (m : A.module_) : A.module_ =
           | A.Subscript ({ desc = A.Name "Protocol"; _ }, _) -> has "Protocol"
           | _ -> false in
         let forms, rest = List.partition is_form c.bases in
+        List.iter (fun (f : A.expr) -> match f.desc with
+            | A.Subscript ({ desc = A.Name g; _ }, args) ->
+              let named = match args.desc with A.Tuple xs -> xs | _ -> [ args ] in
+              let names = List.filter_map (fun (x : A.expr) -> match x.desc with A.Name n -> Some n | _ -> None) named in
+              if List.length (List.sort_uniq compare names) <> List.length names then
+                error f.loc "%s[...] names a type variable twice (CPython raises TypeError: Parameters to %s[...] must all be unique)" g g
+            | _ -> ()) forms;
         let mine = match forms with
           | f :: _ -> named [] f
           | [] -> List.filter (fun n -> not (List.mem n bound)) (List.fold_left named [] rest) in   (* `class Ints(Box[T])` *)

@@ -1,0 +1,53 @@
+snakehead-sourcemap 1
+file module_var_never_assigned.cppm module_var_never_assigned.py
+file module_var_never_assigned.impl.cpp module_var_never_assigned.py
+25 36 def read_number() -> int:
+30 37 return number
+f 26 33 36 read_number
+36 40 def read_names() -> int:
+41 41 return len(names)
+f 37 44 40 read_names
+47 44 def read_either() -> int:
+52 45 return either if isinstance(either, int) else 0
+f 48 63 44 read_either
+66 48 def read_item() -> int:
+71 49 return item
+f 67 74 48 read_item
+77 52 def read_after() -> int:
+82 53 return after
+f 78 85 52 read_after
+88 56 def read_chosen() -> int:
+90 57 return chosen
+94 60 def add() -> int:
+99 62 number += 1
+104 63 return number
+f 95 107 60 add
+110 66 def put() -> None:
+112 68 number = 4
+117 71 def attempt(f: Callable[[], int]) -> None:
+121 72 try:
+123 73 print(f())
+l 122 125
+127 75 print(e)
+l 126 129
+f 118 130 71 attempt
+133 5 number: int
+137 6 if False:
+138 7 number = 3
+142 10 while False:
+143 11 names = []
+146 14 if True:
+148 17 either = 1
+153 20 if False:
+154 21 for item in range(3):
+159 25 while True:
+160 26 break
+161 27 after = 3
+164 33 chosen = 2
+166 78 for f in [
+179 87 attempt(f)
+183 88 put()
+184 89 attempt(add)
+185 90 attempt(read_number)
+f 134 186 1 <module>
+190 5 number: int

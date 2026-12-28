@@ -35,7 +35,6 @@ struct R : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L49: def go(self, d):
     Any go(Any d);
 
     void trace_fields(py::Tracer& t) const;
@@ -50,16 +49,12 @@ struct Reader : Object {
     Int at{};
     Any dyn_attrs_{};
 
-    // L71: def __init__(self, big):
     SNK_SMALL void init_(Any big);
 
-    // L78: def go(self, d):
     Int go(Any d);
 
-    // L82: def go2(self, d):
     Any go2(Any d);
 
-    // L85: def next(self, d):
     Int next(Any d);
 
     void trace_fields(py::Tracer& t) const;

@@ -1,0 +1,699 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+42 16 class DictBase:
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+g 35
+41 19 def __init__(self):
+46 20 self._snk_d = {}
+52 22 def _snk_held(self):
+57 23 return self._snk_d
+62 25 def __len__(self):
+67 26 return len(self._snk_d)
+76 28 def __iter__(self):
+81 29 return iter(self._snk_d)
+90 31 def __reversed__(self):
+95 32 return reversed(self._snk_d)
+104 34 def __contains__(self, key):
+109 35 return key in self._snk_d
+119 37 def __getitem__(self, key):
+124 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+148 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+153 41 raise KeyError(key)
+157 43 def __setitem__(self, key, value):
+162 44 self._snk_d[key] = value
+169 46 def __delitem__(self, key):
+174 47 del self._snk_d[key]
+182 49 def __eq__(self, other):
+187 50 if isinstance(other, DictBase):
+189 51 return self._snk_d == other._snk_held()
+199 52 if isinstance(other, dict):
+208 53 return self._snk_d == other
+215 54 return NotImplemented
+220 56 def keys(self):
+226 57 return self._snk_d.keys()
+235 59 def values(self):
+241 60 return self._snk_d.values()
+250 62 def items(self):
+256 63 return self._snk_d.items()
+265 65 def get(self, key, default=None):
+271 66 return self._snk_d.get(key, default)
+280 68 def setdefault(self, key, default=None):
+286 69 return self._snk_d.setdefault(key, default)
+295 71 def pop(self, key, *default):
+307 72 if default:
+310 73 return self._snk_d.pop(key, default[0])
+321 74 return self._snk_d.pop(key)
+329 76 def popitem(self):
+335 77 return self._snk_d.popitem()
+344 79 def clear(self):
+350 80 self._snk_d.clear()
+358 82 def update(self, /, *args, **kwds):
+366 83 self._snk_merge(self._snk_d, "update", args, kwds)
+372 85 def _snk_merge(self, d, what, args, kwds):
+376 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+383 87 if len(args) > 1:
+386 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+397 89 for other in args:
+400 90 _fill(d, other)
+406 91 for key in kwds:
+410 92 d[key] = kwds[key]
+422 95 def _fill(d, other):
+430 97 if isinstance(other, DictBase):
+432 98 d.update(other._snk_held())
+437 100 d.update(other)
+446 0 
+451 800 def update(self, other=(), /, **kwds):
+457 0 
+g 514
+g 517
+g 520
+g 523
+g 526
+g 529
+g 532
+g 535
+g 538
+g 541
+g 544
+g 547
+g 550
+g 553
+g 556
+g 560
+g 564
+g 568
+g 571
+g 574
+g 579
+file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
+38 11 class DictObject(DictBase):
+84 81 class ListObject:
+file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
+31 12 def __init__(self, /, *args, **kwds):
+41 13 if not hasattr(self, "_snk_d"):
+47 14 self._snk_d = {}
+55 15 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+63 17 def _snk_start(self):
+68 18 self._snk_d = {}
+75 20 def _snk_raw(self):
+80 22 return self._snk_d
+87 24 def __repr__(self):
+93 25 return repr(self._snk_d)
+103 27 def __copy__(self):
+109 28 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+116 30 def copy(self):
+121 32 return dict(self._snk_d)
+130 35 def fromkeys(cls, iterable, value=None, /):
+134 36 """Create a new dictionary with keys from iterable and values set to value."""
+139 37 made = cls()
+144 38 for key in iterable:
+148 39 made[key] = value
+151 40 return made
+155 42 def __or__(self, other):
+160 43 if not isinstance(other, dict):
+172 44 return NotImplemented
+176 45 made = dict(self._snk_d)
+182 46 made.update(other)
+183 47 return made
+187 49 def __ror__(self, other):
+193 50 if not isinstance(other, dict):
+205 51 return NotImplemented
+208 52 made = dict(other)
+211 53 made.update(self._snk_d)
+217 54 return made
+221 56 def __ior__(self, other):
+226 57 self._snk_merge(self._snk_d, "update", (other,), {})
+236 58 return self
+241 60 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+245 61 if isinstance(other, DictBase):
+247 62 return self._snk_d != other._snk_held()
+259 63 if isinstance(other, dict):
+268 64 return self._snk_d != other
+277 65 return NotImplemented
+282 35 def fromkeys(cls, iterable, value=None, /):
+g 298
+304 82 def __init__(self, iterable=(), /):
+326 83 if hasattr(self, "_snk_l"):
+332 84 self._snk_l.clear()
+342 86 self._snk_l = []
+348 87 self._snk_l.extend(_given(iterable))
+359 89 def _snk_start(self):
+366 90 self._snk_l = []
+372 92 def __repr__(self):
+380 93 return repr(self._snk_l)
+387 95 def __copy__(self):
+393 96 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
+399 98 def __len__(self):
+405 99 return len(self._snk_l)
+412 101 def __iter__(self):
+418 102 return iter(self._snk_l)
+425 104 def __reversed__(self):
+432 105 return reversed(self._snk_l)
+439 107 def __contains__(self, value):
+446 108 return value in self._snk_l
+454 110 def __getitem__(self, i):
+460 111 return self._snk_l[i]
+467 113 def __setitem__(self, i, value):
+473 114 self._snk_l[i] = value
+479 116 def __delitem__(self, i):
+486 117 del self._snk_l[i]
+492 119 def __eq__(self, other):
+498 120 items = _items(other)
+501 121 return NotImplemented if items is None else self._snk_l == items
+517 123 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+522 124 items = _items(other)
+525 125 return NotImplemented if items is None else self._snk_l != items
+540 127 def __lt__(self, other):
+546 128 items = _items(other)
+549 129 return NotImplemented if items is None else self._snk_l < items
+564 131 def __le__(self, other):
+569 132 items = _items(other)
+572 133 return NotImplemented if items is None else self._snk_l <= items
+587 135 def __gt__(self, other):
+592 136 items = _items(other)
+595 137 return NotImplemented if items is None else self._snk_l > items
+610 139 def __ge__(self, other):
+615 140 items = _items(other)
+618 141 return NotImplemented if items is None else self._snk_l >= items
+633 143 def __add__(self, other):
+639 144 items = _items(other)
+641 145 if items is None:
+644 146 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+652 147 return self._snk_l + items
+659 149 def __radd__(self, other):
+664 150 items = _items(other)
+667 151 return NotImplemented if items is None else items + self._snk_l
+681 153 def __iadd__(self, other):
+691 154 self._snk_l.extend(_given(other))
+700 155 return self
+705 157 def __mul__(self, n):
+712 158 return self._snk_l * n
+719 160 def __rmul__(self, n):
+725 161 return self._snk_l * n
+732 163 def __imul__(self, n):
+740 164 self._snk_l *= n
+749 165 return self
+755 167 def append(self, value, /):
+763 169 self._snk_l.append(value)
+772 171 def extend(self, iterable, /):
+782 173 self._snk_l.extend(_given(iterable))
+794 175 def insert(self, index, value, /):
+802 177 self._snk_l.insert(index, value)
+814 179 def pop(self, index=-1, /):
+822 184 return self._snk_l.pop(index)
+834 186 def remove(self, value, /):
+842 191 self._snk_l.remove(value)
+851 193 def clear(self):
+859 195 self._snk_l.clear()
+869 197 def index(self, value, /, *where):
+880 202 return self._snk_l.index(value, *where)
+892 204 def count(self, value, /):
+900 206 return self._snk_l.count(value)
+910 208 def sort(self, *, key=None, reverse=False):
+917 210 self._snk_l.sort(key=key, reverse=reverse)
+924 212 def reverse(self):
+932 214 self._snk_l.reverse()
+941 216 def copy(self):
+948 218 return self._snk_l[:]
+960 68 def _items(x):
+965 70 if isinstance(x, ListObject):
+967 71 return x._snk_l
+971 72 return x if type(x) is list else None
+978 75 def _given(x):
+982 76 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+983 77 items = _items(x)
+984 78 return x if items is None else items
+992 8 from _dyn_collections import DictBase
+995 0 
+997 82 def __init__(self, iterable=(), /):
+1003 8 from _dyn_collections import DictBase
+g 1062
+1063 8 from _dyn_collections import DictBase
+g 1067
+1068 8 from _dyn_collections import DictBase
+g 1070
+1071 8 from _dyn_collections import DictBase
+g 1073
+1074 8 from _dyn_collections import DictBase
+g 1076
+1077 8 from _dyn_collections import DictBase
+g 1079
+1080 8 from _dyn_collections import DictBase
+g 1082
+1083 8 from _dyn_collections import DictBase
+g 1087
+1088 8 from _dyn_collections import DictBase
+g 1090
+1091 8 from _dyn_collections import DictBase
+g 1093
+1094 8 from _dyn_collections import DictBase
+g 1096
+1097 8 from _dyn_collections import DictBase
+g 1140
+1141 8 from _dyn_collections import DictBase
+g 1145
+1146 8 from _dyn_collections import DictBase
+g 1148
+1149 8 from _dyn_collections import DictBase
+g 1151
+1152 8 from _dyn_collections import DictBase
+g 1154
+1155 8 from _dyn_collections import DictBase
+g 1157
+1158 8 from _dyn_collections import DictBase
+g 1160
+1161 8 from _dyn_collections import DictBase
+g 1163
+1164 8 from _dyn_collections import DictBase
+g 1166
+1167 8 from _dyn_collections import DictBase
+g 1169
+1170 8 from _dyn_collections import DictBase
+g 1172
+1173 8 from _dyn_collections import DictBase
+g 1175
+1176 8 from _dyn_collections import DictBase
+g 1178
+1179 8 from _dyn_collections import DictBase
+g 1181
+1182 8 from _dyn_collections import DictBase
+g 1184
+1185 8 from _dyn_collections import DictBase
+g 1187
+1188 8 from _dyn_collections import DictBase
+g 1190
+1191 8 from _dyn_collections import DictBase
+g 1193
+1194 8 from _dyn_collections import DictBase
+g 1196
+1197 8 from _dyn_collections import DictBase
+g 1199
+1200 8 from _dyn_collections import DictBase
+g 1202
+1203 8 from _dyn_collections import DictBase
+g 1205
+1206 8 from _dyn_collections import DictBase
+g 1208
+1209 8 from _dyn_collections import DictBase
+g 1211
+1212 8 from _dyn_collections import DictBase
+g 1214
+1215 8 from _dyn_collections import DictBase
+g 1217
+1218 8 from _dyn_collections import DictBase
+g 1220
+1221 8 from _dyn_collections import DictBase
+g 1224
+1225 8 from _dyn_collections import DictBase
+g 1227
+1228 8 from _dyn_collections import DictBase
+g 1230
+1231 8 from _dyn_collections import DictBase
+g 1234
+1235 8 from _dyn_collections import DictBase
+g 1237
+1238 8 from _dyn_collections import DictBase
+g 1243
+1244 8 from _dyn_collections import DictBase
+g 1246
+1247 8 from _dyn_collections import DictBase
+file copy.cppm ../../stdlib/copy.py
+94 66 class Error(Exception):
+file copy.impl.cpp ../../stdlib/copy.py
+82 73 def copy(x: Any) -> Any:
+90 74 """Shallow copy operation on arbitrary Python objects.
+96 78 cls = type(x)
+100 80 if cls is list or cls is dict or cls is set:
+117 81 return x.copy()
+120 82 if isinstance(x, BaseException):
+123 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+129 84 module = cls.__module__
+132 85 if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+135 86 return __clone__(x)
+140 87 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+143 88 return x.copy()
+147 90 copier = getattr(x, "__copy__", None)
+149 91 if copier is not None:
+151 92 return copier()
+155 94 rv = _reduced(x, "shallow")
+156 95 if rv is None:
+158 96 return __clone__(x)
+161 97 if isinstance(rv, str):
+162 98 return x
+165 99 return _reconstruct(x, None, *rv)
+g 175
+176 99 return _reconstruct(x, None, *rv)
+193 102 def _reduced(x, how):
+197 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+202 104 reductor = getattr(x, "__reduce_ex__", None)
+204 105 if reductor is not None:
+206 106 return reductor(4)
+209 107 reductor = getattr(x, "__reduce__", None)
+211 108 if reductor is not None:
+213 109 return reductor()
+216 110 for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
+225 111 if getattr(x, name, None) is not None:   # (hasattr() knows the one that every object has)
+230 112 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+246 113 return None
+257 116 def deepcopy(x: Any, memo: Any = None) -> Any:
+262 121 return _deepcopy(x, {} if memo is None else memo)
+279 124 def _deepcopy(x, memo):
+285 125 cls = type(x)
+299 127 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+323 128 return x
+326 130 d = id(x)
+329 131 if d in memo:
+332 132 return memo[d]
+335 133 if isinstance(x, BaseException):
+338 134 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+345 135 module = cls.__module__
+373 137 if cls is list:
+377 138 y = _deepcopy_list(x, memo)
+404 139 elif cls is dict:
+408 140 y = _deepcopy_dict(x, memo)
+433 141 elif cls is tuple:
+437 142 y = _deepcopy_tuple(x, memo)
+460 143 elif cls is set:
+465 144 y = set([_deepcopy(a, memo) for a in x])
+495 145 elif cls is frozenset:
+500 146 y = frozenset([_deepcopy(a, memo) for a in x])
+529 147 elif module == "builtins":   # a range, a function ...: itself
+532 148 y = __clone__(x)
+550 149 elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+553 150 y = _deepcopy_dict(x, memo)
+555 152 copier = getattr(x, "__deepcopy__", None)
+558 153 if copier is not None:
+559 154 y = copier(memo)
+561 156 rv = _reduced(x, "deep")
+563 157 if rv is None:
+564 158 y = _deepcopy_object(x, memo)
+567 159 elif isinstance(rv, str):
+568 160 y = x
+571 162 y = _reconstruct(x, memo, *rv)
+g 585
+586 162 y = _reconstruct(x, memo, *rv)
+629 165 if y is not x:
+631 166 memo[d] = y
+632 167 _keep_alive(x, memo) # Make sure x lives at least as long as d
+634 168 return y
+638 171 def _deepcopy_list(x, memo):
+643 172 y = []
+650 173 memo[id(x)] = y
+652 174 append = y.append
+656 175 for a in x:
+660 176 append(_deepcopy(a, memo))
+664 177 return y
+668 180 def _deepcopy_tuple(x, memo):
+672 181 y = [_deepcopy(a, memo) for a in x]
+691 184 if id(x) in memo:
+696 185 return memo[id(x)]
+704 186 for k, j in zip(x, y):
+713 187 if k is not j:
+716 188 return tuple(y)
+722 189 return x
+726 192 def _deepcopy_dict(x, memo):
+731 193 y = {}
+738 194 memo[id(x)] = y
+743 195 for key, value in x.items():
+751 196 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+756 197 return y
+760 200 def _deepcopy_object(x, memo):
+765 201 y = __clone__(x)
+776 202 memo[id(x)] = y
+797 203 for name in __fields__(y):
+819 204 if hasattr(y, name):
+823 205 held = getattr(y, name)
+840 206 if type(held) is list and __alias__(y, name, y, name):
+852 209 key = ("field", id(held))
+856 210 first = memo.get(key)
+858 211 if first is None:
+859 212 __put__(y, name, [])
+861 213 memo[key] = (y, name)
+864 214 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+876 216 __alias__(y, name, first[0], first[1])
+886 218 __put__(y, name, _deepcopy(held, memo))
+896 219 return y
+908 222 def _keep_alive(x, memo):
+914 232 try:
+916 233 memo[id(memo)].append(x)
+l 915 919
+921 236 memo[id(memo)]=[x]
+l 920 924
+928 239 def _reconstruct(x, memo, func, args,
+937 241 deep = memo is not None
+955 242 if deep and args:
+959 243 args = [_deepcopy(arg, memo) for arg in args]
+971 244 y = func(*args)
+977 245 if deep:
+980 246 memo[id(x)] = y
+984 248 if state is not None:
+987 249 if deep:
+989 250 state = _deepcopy(state, memo)
+1004 251 if hasattr(y, '__setstate__'):
+1008 252 y.__setstate__(state)
+1014 254 if isinstance(state, tuple) and len(state) == 2:
+1022 255 state, slotstate = state
+1027 257 slotstate = None
+1029 258 if state is not None:
+1033 259 for key, value in state.items():
+1041 260 __put__(y, key, value)
+1046 261 if slotstate is not None:
+1050 262 for key, value in slotstate.items():
+1059 263 __put__(y, key, value)
+1069 265 if listiter is not None:
+1077 266 if deep:
+1083 267 for item in listiter:
+1086 268 item = _deepcopy(item, memo)
+1087 269 y.append(item)
+1094 271 for item in listiter:
+1097 272 y.append(item)
+1103 273 if dictiter is not None:
+1112 274 if deep:
+1119 275 for key, value in dictiter:
+1125 276 key = _deepcopy(key, memo)
+1126 277 value = _deepcopy(value, memo)
+1127 278 y[key] = value
+1134 280 for key, value in dictiter:
+1140 281 y[key] = value
+1146 282 return y
+1154 285 def replace(obj: Any, /, **changes: Any) -> Any:
+1158 286 """Return a new object replacing specified fields with new values.
+1160 291 func = getattr(obj, '__replace__', None)
+1162 292 if func is None:
+1164 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1170 294 return func(**changes)
+1178 0 
+1183 68 error = Error   # backward compatibility
+1188 0 
+file dynamic_below_list_dict.cppm dynamic_below_list_dict.py
+32 4 class L(list):
+40 6 class K(L):
+54 9 class D(dict):
+68 11 class E(dict):
+82 13 class NoInit(list):
+111 53 show(lambda: L(x * 2 for x in range(3)))
+160 19 show(lambda: (len(k), k.first(), bool(k), list(k)))
+167 20 show(lambda: sorted(k, key=lambda v: v))
+188 22 show(lambda: (d["a"], d.get("a"), list(d.values()), dict(d), d))
+195 24 show(lambda: (e, e["y"], len(e), "z" in e))
+202 26 show(lambda: (n, n.a, len(n)))
+209 27 show(lambda: L([1]) + (2,))
+216 28 show(lambda: [1] + L([2]))
+223 29 show(lambda: L([1]) + L([2]))
+230 30 show(lambda: type(L([1]) + [2]).__name__)
+237 31 show(lambda: type(L([1]).copy()).__name__)
+244 32 show(lambda: L([1, 2]) == L([1, 2]))
+251 33 show(lambda: L([1, 2]) == (1, 2))
+258 34 show(lambda: L([[1], [2]]) == [[1], [2]])
+265 35 show(lambda: "%s %r" % (L([1]), L(["a"])))
+272 36 show(lambda: L("abc").index("c"))
+279 37 show(lambda: L([1, 2, 3]).count(2))
+286 38 show(lambda: L([1, 2]) * 2)
+293 39 show(lambda: 2 * L([1, 2]))
+300 40 show(lambda: [isinstance(v, (list, dict)) for v in (L(), 1)])
+307 41 show(lambda: [isinstance(v, (list, dict)) for v in (D(), 1)])
+314 42 show(lambda: [isinstance(v, list) for v in ([], L(), K(), (), D())])
+321 43 show(lambda: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)])
+328 44 show(lambda: [type(v) is list for v in ([], L())])
+335 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
+342 53 show(lambda: L(x * 2 for x in range(3)))
+356 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
+363 55 xs.reverse(); xs.insert(1, 9); show(lambda: (xs, xs.pop(1), xs)); xs.clear(); show(lambda: xs)
+377 57 z = L([1, 2]); swap(z); show(lambda: z)
+384 58 z += (5, 6); show(lambda: (type(z).__name__, z))
+391 60 show(lambda: copy.deepcopy(z))
+398 61 show(lambda: hash(z))
+405 62 show(lambda: min(z) + max(z) + sum(z, 10))
+412 63 show(lambda: enumerate(z) is None)
+419 64 show(lambda: {**E(a=1), **D(b=2)})
+426 65 show(lambda: D([("p", 1)]) | {"q": 2})
+433 66 show(lambda: [v for v in map(str, z)] + list(filter(None, z)))
+440 67 show(lambda: " ".join(L(["a", "b"])))
+447 68 show(lambda: str(L()) + repr(E()))
+file dynamic_below_list_dict.impl.cpp dynamic_below_list_dict.py
+33 7 def __len__(self): return 99
+39 8 def first(self): return self[0]
+f 40 46 8 first
+49 10 def __getitem__(self, k): return "own " + str(super().__getitem__(k))
+f 50 59 10 __getitem__
+62 9 class D(dict):
+74 12 def __missing__(self, k): self[k] = v = [k]; return v
+f 75 82 12 __missing__
+85 11 class E(dict):
+97 14 def __init__(self, a, b): self.a = a; self.append(b)
+f 98 105 14 __init__
+121 53 show(lambda: L(x * 2 for x in range(3)))
+c 115 150 53 _genexpr_53_14_gen
+c 154 185 53 _genexpr_53_14_gen
+223 15 def show(f):
+227 16 try: print(f())
+l 228 231
+233 17 except Exception as e: print(type(e).__name__, e)
+l 232 236
+f 224 237 15 show
+240 45 def match(v):
+247 47 case [a, b]: return "two", a, b
+276 48 case {"a": x}: return "map", x
+299 49 case list(): return "list"
+310 50 case dict(): return "dict"
+324 51 return "none"
+f 241 325 45 match
+328 56 def swap(v): v[0], v[1] = v[1], v[0]
+f 329 340 56 swap
+342 19 show(lambda: (len(k), k.first(), bool(k), list(k)))
+f 343 368 19 <lambda>
+370 20 show(lambda: sorted(k, key=lambda v: v))
+g 394
+395 20 show(lambda: sorted(k, key=lambda v: v))
+f 381 397 20 <lambda>
+399 22 show(lambda: (d["a"], d.get("a"), list(d.values()), dict(d), d))
+f 400 418 22 <lambda>
+420 24 show(lambda: (e, e["y"], len(e), "z" in e))
+f 421 445 24 <lambda>
+447 26 show(lambda: (n, n.a, len(n)))
+f 448 461 26 <lambda>
+463 27 show(lambda: L([1]) + (2,))
+f 464 474 27 <lambda>
+476 28 show(lambda: [1] + L([2]))
+f 477 487 28 <lambda>
+489 29 show(lambda: L([1]) + L([2]))
+f 490 502 29 <lambda>
+504 30 show(lambda: type(L([1]) + [2]).__name__)
+f 505 518 30 <lambda>
+520 31 show(lambda: type(L([1]).copy()).__name__)
+f 521 531 31 <lambda>
+533 32 show(lambda: L([1, 2]) == L([1, 2]))
+f 534 546 32 <lambda>
+548 33 show(lambda: L([1, 2]) == (1, 2))
+f 549 559 33 <lambda>
+561 34 show(lambda: L([[1], [2]]) == [[1], [2]])
+f 562 575 34 <lambda>
+577 35 show(lambda: "%s %r" % (L([1]), L(["a"])))
+f 578 589 35 <lambda>
+591 36 show(lambda: L("abc").index("c"))
+f 592 600 36 <lambda>
+602 37 show(lambda: L([1, 2, 3]).count(2))
+f 603 612 37 <lambda>
+614 38 show(lambda: L([1, 2]) * 2)
+f 615 625 38 <lambda>
+627 39 show(lambda: 2 * L([1, 2]))
+f 628 638 39 <lambda>
+640 40 show(lambda: [isinstance(v, (list, dict)) for v in (L(), 1)])
+f 641 677 40 <lambda>
+679 41 show(lambda: [isinstance(v, (list, dict)) for v in (D(), 1)])
+f 680 716 41 <lambda>
+718 42 show(lambda: [isinstance(v, list) for v in ([], L(), K(), (), D())])
+f 719 754 42 <lambda>
+756 43 show(lambda: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)])
+f 757 798 43 <lambda>
+800 44 show(lambda: [type(v) is list for v in ([], L())])
+f 801 825 44 <lambda>
+827 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
+f 828 859 52 <lambda>
+861 53 show(lambda: L(x * 2 for x in range(3)))
+f 862 866 53 _genexpr_53_14
+f 869 888 53 <lambda>
+890 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
+f 891 899 54 <lambda>
+901 55 xs.reverse(); xs.insert(1, 9); show(lambda: (xs, xs.pop(1), xs)); xs.clear(); show(lambda: xs)
+f 902 916 55 <lambda>
+f 919 927 55 <lambda>
+929 57 z = L([1, 2]); swap(z); show(lambda: z)
+f 930 937 57 <lambda>
+939 58 z += (5, 6); show(lambda: (type(z).__name__, z))
+f 940 954 58 <lambda>
+956 60 show(lambda: copy.deepcopy(z))
+f 957 966 60 <lambda>
+968 61 show(lambda: hash(z))
+f 969 978 61 <lambda>
+980 62 show(lambda: min(z) + max(z) + sum(z, 10))
+f 981 1001 62 <lambda>
+1003 63 show(lambda: enumerate(z) is None)
+f 1004 1013 63 <lambda>
+1015 64 show(lambda: {**E(a=1), **D(b=2)})
+f 1016 1032 64 <lambda>
+1034 65 show(lambda: D([("p", 1)]) | {"q": 2})
+f 1035 1048 65 <lambda>
+1050 66 show(lambda: [v for v in map(str, z)] + list(filter(None, z)))
+f 1051 1081 66 <lambda>
+1083 67 show(lambda: " ".join(L(["a", "b"])))
+f 1084 1102 67 <lambda>
+1104 68 show(lambda: str(L()) + repr(E()))
+f 1105 1116 68 <lambda>
+1119 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+1128 0 
+1131 18 k = K([3, 2, 1])
+1136 19 show(lambda: (len(k), k.first(), bool(k), list(k)))
+1137 20 show(lambda: sorted(k, key=lambda v: v))
+1139 21 d = D(a=1)
+1142 22 show(lambda: (d["a"], d.get("a"), list(d.values()), dict(d), d))
+1144 23 e = E(); e["x"].append(1)
+1155 24 show(lambda: (e, e["y"], len(e), "z" in e))
+1157 25 n = NoInit(1, 2)
+1161 26 show(lambda: (n, n.a, len(n)))
+1162 27 show(lambda: L([1]) + (2,))
+1163 28 show(lambda: [1] + L([2]))
+1164 29 show(lambda: L([1]) + L([2]))
+1165 30 show(lambda: type(L([1]) + [2]).__name__)
+1166 31 show(lambda: type(L([1]).copy()).__name__)
+1167 32 show(lambda: L([1, 2]) == L([1, 2]))
+1168 33 show(lambda: L([1, 2]) == (1, 2))
+1169 34 show(lambda: L([[1], [2]]) == [[1], [2]])
+1170 35 show(lambda: "%s %r" % (L([1]), L(["a"])))
+1171 36 show(lambda: L("abc").index("c"))
+1172 37 show(lambda: L([1, 2, 3]).count(2))
+1173 38 show(lambda: L([1, 2]) * 2)
+1174 39 show(lambda: 2 * L([1, 2]))
+1175 40 show(lambda: [isinstance(v, (list, dict)) for v in (L(), 1)])
+1176 41 show(lambda: [isinstance(v, (list, dict)) for v in (D(), 1)])
+1177 42 show(lambda: [isinstance(v, list) for v in ([], L(), K(), (), D())])
+1178 43 show(lambda: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)])
+1179 44 show(lambda: [type(v) is list for v in ([], L())])
+1180 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
+1182 53 show(lambda: L(x * 2 for x in range(3)))
+1185 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
+1195 55 xs.reverse(); xs.insert(1, 9); show(lambda: (xs, xs.pop(1), xs)); xs.clear(); show(lambda: xs)
+1204 57 z = L([1, 2]); swap(z); show(lambda: z)
+1213 58 z += (5, 6); show(lambda: (type(z).__name__, z))
+1219 59 import copy
+1220 60 show(lambda: copy.deepcopy(z))
+1221 61 show(lambda: hash(z))
+1222 62 show(lambda: min(z) + max(z) + sum(z, 10))
+1223 63 show(lambda: enumerate(z) is None)
+1224 64 show(lambda: {**E(a=1), **D(b=2)})
+1225 65 show(lambda: D([("p", 1)]) | {"q": 2})
+1226 66 show(lambda: [v for v in map(str, z)] + list(filter(None, z)))
+1227 67 show(lambda: " ".join(L(["a", "b"])))
+1228 68 show(lambda: str(L()) + repr(E()))
+f 1120 1229 1 <module>
+1233 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1434
+1435 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1437
+1438 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1453
+1454 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1469
+1470 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1492
+1493 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""

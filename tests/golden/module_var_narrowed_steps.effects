@@ -1,0 +1,16 @@
+Node.__init__: noraise; noalloc
+steps: may raise TypeError; may allocate: line 15 is a generator, whose call allocates its frame
+forever: may raise TypeError; may allocate: line 21 is a generator, whose call allocates its frame
+numbers: may raise AttributeError; may allocate: line 27 is a generator, whose call allocates its frame
+Reader.steps: noraise; may allocate: line 34 creates a generator, which allocates its frame
+put: noraise; noalloc
+resumed: may raise TypeError, AttributeError, StopIteration, ValueError; may allocate: line 49 creates a generator, which allocates its frame
+Putting.__enter__: noraise; noalloc
+Putting.__exit__: noraise; noalloc
+after_with: may raise TypeError; may allocate: line 65 makes an int that has no range (`value` is an int out of a union), which may be a big int, which allocates
+attempt: may raise AttributeError, StopIteration, ValueError; may allocate: line 72 calls a function value, which may do anything
+advance: may raise AttributeError, StopIteration, ValueError; may allocate: line 78 makes a function value, which allocates
+Reader_steps: may raise TypeError; may allocate: line 34 is a generator, whose call allocates its frame
+$init: may raise NameError, StopIteration, ValueError, TypeError, AttributeError; may allocate: line 12 allocates a Node object (it escapes: stored in a module variable at line 12)
+$start: may raise NameError, StopIteration, ValueError, TypeError, AttributeError; may allocate: line 11 calls $init, which allocates a Node object (it escapes: stored in a module variable at line 12) (line 12)
+lambda (line 78): may raise TypeError, AttributeError, StopIteration, ValueError; may allocate: line 78 resumes a generator, which may do anything

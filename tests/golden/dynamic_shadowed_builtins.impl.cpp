@@ -207,7 +207,7 @@ bool V::snk_u_ZuZule_Zu(Any other)
 // L39: def area(self):
 Int Shape::area()
 {
-    SNK_DEF("area", 39, Int);
+    SNK_DEF_LEAF("area", 39, Int);
 
     // L39: def area(self): ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 39);

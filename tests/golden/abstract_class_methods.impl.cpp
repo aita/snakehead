@@ -26,7 +26,7 @@ constexpr const char* snk_file_ = "abstract_class_methods.py";
 // L9: def make(cls) -> "A":
 A* A::make()
 {
-    SNK_DEF("make", 9, A*);
+    SNK_DEF_LEAF("make", 9, A*);
 
     // L9: def make(cls) -> "A": ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 9);
@@ -35,7 +35,7 @@ A* A::make()
 // L13: def p(self) -> int:
 Int A::p()
 {
-    SNK_DEF("p", 13, Int);
+    SNK_DEF_LEAF("p", 13, Int);
 
     // L13: def p(self) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 13);
@@ -44,7 +44,7 @@ Int A::p()
 // L17: def s(x: int) -> int:
 Int A::s(Int x)
 {
-    SNK_DEF("s", 17, Int);
+    SNK_DEF_LEAF("s", 17, Int);
 
     // L17: def s(x: int) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 17);

@@ -80,14 +80,11 @@ Any clear(Any xs)
 }
 
 // L18: def bad(x):
-Any bad(Any x)
+Int bad(Int x)
 {
-    SNK_DEF("bad", 18, Any);  SNK_ROOTS(x);
+    SNK_DEF("bad", 18, Int);
 
-    // L19: if x == 2:
-    //          raise KeyError("two")
-    bool tmp_1 = py::dyn::eq(x, py::box(Int(2)));  SNK_CHECK_GC(19);
-    if (tmp_1) {
+    if (x == 2) {
         // L20: raise KeyError("two")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("two"))), 20);
     }
@@ -155,12 +152,13 @@ void main()
         // L34: xs.sort(key=bad)
         Any tmp_6 =
                 py::dyn::module_function<py::dyn::FunctionTag<&dynamic_sort_changed::bad>,
-                fn<Any(Any)>>(dynamic_sort_changed::bad,
+                fn<Int(Int)>>(dynamic_sort_changed::bad,
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"bad", ps, 1}; return &info; }(),
-                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_6); SNK_CHECK_GC(34);
+                [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+                 const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+                return py::box(f(a0_)); });  SNK_KEEP(tmp_6); SNK_CHECK_GC(34);
         py::dyn::run(py::dyn::Op(36), "sort/key", {xs, tmp_6});  SNK_DROP(tmp_6); SNK_CHECK_GC(34);
     } SNK_EXCEPT(KeyError, e) {
         // L36: print(repr(e), xs)

@@ -14,7 +14,9 @@ class ObjectDict(DictBase):
 
     def _snk_held(self):
         d = vars(self._snk_of)   # (a TypeError where the order of the attributes is not known)
-        return {name.removeprefix("_snk_cached_"): d[name] for name in d}   # (a cached_property's value by its own name)
+        # (a cached_property's value by its own name; without the dict or the list that a class below one holds)
+        held = "_snk_d" if isinstance(self._snk_of, dict) else "_snk_l" if isinstance(self._snk_of, list) else ""
+        return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
 
     def _snk_named(self):
         """The same for what does not show their order."""
@@ -104,11 +106,9 @@ class ObjectDict(DictBase):
         for key in self._snk_named():
             del self[key]
 
-    def update(self, other=None, /, **kwds):
+    def update(self, /, *args, **kwds):
         d = {}
-        if other is not None:
-            d.update(other._snk_held() if isinstance(other, DictBase) else other)
-        d.update(kwds)
+        self._snk_merge(d, "update", args, kwds)
         for key in d:
             self[key] = d[key]
 

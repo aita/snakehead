@@ -29,8 +29,6 @@ SNK_SMALL void Counter::init_(Int n)
 // L21: def bump(self) -> int:
 SNK_SMALL Int Counter::bump()
 {
-    SNK_DEF("bump", 21, Int);
-
     this->n = py::stored<Int>(this, tools::helper(this->n));
     return this->n;
 }

@@ -59,6 +59,8 @@ COMPILED = {
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
+    "cases/protocol_left_out": "a method of a Protocol called by dynamic code is not compiled to C++ yet",
+    "cases/protocol_generic_forms": "a Protocol below an instance of a generic one is not compiled to C++ in dynamic code yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
 }
@@ -84,24 +86,24 @@ REFUSED: dict[str, str] = {
         "cases/memoryview_bytes", "cases/memoryview_cast", "cases/mmap_unix", "cases/std_mmap",
         "cases/threads_memoryview", "cases/threads_mmap", "cases/threads_views_released"), MEMORYVIEW),
     **dict.fromkeys((
-        "cases/assignment_expr_constrained", "cases/assignment_expr_uses", "cases/bytes_unions",
-        "cases/callable_objects_kinds", "cases/class_attributes", "cases/class_declared_fields", "cases/class_slots",
-        "cases/closure_default_captures", "cases/for_place_bound_again", "cases/generator_generic",
-        "cases/generator_method_later", "cases/generic_base", "cases/generic_base_match",
+        "cases/assignment_expr_constrained", "cases/bytes_unions",
+        "cases/callable_objects_kinds", "cases/class_declared_fields", "cases/class_slots",
+        "cases/generator_generic",
+        "cases/generic_base", "cases/generic_base_match",
         "cases/generic_base_members", "cases/generic_base_operators", "cases/generic_class_bounds",
-        "cases/generic_class_constrained", "cases/generic_class_more", "cases/generic_constrained_branches",
+        "cases/generic_class_constrained", "cases/generic_constrained_branches",
         "cases/generic_constrained_closure", "cases/generic_constrained_collected",
-        "cases/generic_constrained_shapes", "cases/generic_hashed", "cases/generic_optional_param",
+        "cases/generic_constrained_shapes", "cases/generic_optional_param",
         "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
-        "cases/hashable_listed", "cases/init_dispatch_more", "cases/init_fields_in_branches", "cases/isinstance_generic",
-        "cases/isinstance_generic_below", "cases/overload_methods",
+        "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
+        "cases/isinstance_generic_below",
         "cases/special_methods_generic",
         "cases/std_collections_more", "cases/std_queue", "cases/std_re_threads",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
         "cases/threads_unshared", "cases/threads_unshared_fixed", "cases/threads_unshared_function",
         "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
     **dict.fromkeys((
-        "cases/decorators_exit", "cases/decorators_methods", "cases/decorators_methods_overrides",
+        "cases/decorators_methods", "cases/decorators_methods_overrides",
         "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
         "cases/local_classes", "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
@@ -120,14 +122,12 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
-        "cases/features_generics_unions", "cases/literals", "cases/nested_classes", "cases/type_aliases",
-        "cases/typevar_generics"), TYPING_VALUE),
+        "cases/empty_constructors", "cases/literals", "cases/nested_classes",
+        "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
-    "corpus/dunder_raises": "functools.total_ordering",
     "cases/functools_reduce_initial": "reduce(initial=...)",
     "cases/module_forms": "collections.abc as an attribute of collections",
-    "cases/next_genexp_order": "next() of a generator expression",
     "cases/slice_annotation": "xs[*k]",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
@@ -135,10 +135,7 @@ REFUSED: dict[str, str] = {
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
     "cases/empty_constructors": "`...` as a value",
-    "cases/generator_kept_elsewhere": "next() of a generator expression",
-    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/generic_optional_generators", "cases/generic_optional_none",
-                     "cases/protocol_generic", "cases/protocol_left_out", "vm/cases/generic_optional_none",
-                     "cases/generic_none_is_none"), GENERIC),
+    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

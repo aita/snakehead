@@ -32,7 +32,7 @@ struct Counter : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    Any add(Int by = 1);
+    Int add(Int by = 1);
 
     SNK_SMALL void reset();
 
@@ -45,7 +45,7 @@ struct Single : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Any get();
+    SNK_SMALL Single* get();
 
     SNK_SMALL Single* snk_h_new_0_Single_0();
 

@@ -34,7 +34,7 @@ g 175
 211 108 if reductor is not None:
 213 109 return reductor()
 216 110 for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-224 111 if hasattr(x, name):
+225 111 if getattr(x, name, None) is not None:   # (hasattr() knows the one that every object has)
 230 112 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
 246 113 return None
 257 116 def deepcopy(x: Any, memo: Any = None) -> Any:

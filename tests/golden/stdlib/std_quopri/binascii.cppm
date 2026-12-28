@@ -49,18 +49,18 @@ namespace snk::binascii {
 
 constexpr std::int64_t MAXLINE_ = 76;
 
-// L34: def _values(alphabet: bytes) -> list[int]:
+// L56: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet);
 
-// L173: def _crc_table() -> list[int]:
+// L170: def _crc_table() -> list[int]:
 list<Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L194: def a2b_qp(data: bytes, header: bool = False) -> bytes:
+// L191: def a2b_qp(data: bytes, header: bool = False) -> bytes:
 // Decode a string of qp-encoded data.
 bytes a2b_qp(bytes data, bool header = false);
 
@@ -68,24 +68,24 @@ bytes a2b_qp(bytes data, bool header = false);
 
 namespace snk::binascii {
 
-// L229: def _hex_value(c: int) -> int:
+// L226: def _hex_value(c: int) -> int:
 SNK_SMALL Int _hex_value(Int c);
 
-// L242: def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header:
+// L239: def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header:
 //         bool) -> bool:
 bool _must_quote(bytes data, Int at, Int linelen, bool quotetabs, bool istext, bool header);
 
-// L252: def _quoted(out: bytearray, c: int) -> None:
+// L249: def _quoted(out: bytearray, c: int) -> None:
 SNK_SMALL void _quoted(bytearray out_, Int c);
 
-// L258: def _soft_break(out: bytearray, crlf: bool) -> None:
+// L255: def _soft_break(out: bytearray, crlf: bool) -> None:
 SNK_SMALL void _soft_break(bytearray out_, bool crlf);
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L265: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
+// L262: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
 //         -> bytes:
 // Encode a string using quoted-printable encoding.
 bytes b2a_qp(bytes data, bool quotetabs = false, bool istext = true, bool header = false);

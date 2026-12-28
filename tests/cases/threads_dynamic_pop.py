@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-"""A list that threads share in dynamic code: pop(), pop(i), insert(), reverse() and extend() each at one moment, so that
-nothing is lost or there twice."""
+"""A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+that nothing is lost or there twice."""
 
 from threading import Thread
 
@@ -36,6 +36,22 @@ def held(n):
         ITEMS.extend(mine)
 
 
+class Same:
+    def __init__(self, n):
+        self.n = n
+
+    def __eq__(self, other):
+        return isinstance(other, Same) and self.n == other.n
+
+
+EQUAL = [Same(1) if i % 50 else "other" for i in range(1000)]
+
+
+def removed(n):
+    for _ in range(n):
+        EQUAL.remove(Same(1))
+
+
 def work(k):
     if k == 0:
         taken_at(5000)
@@ -55,6 +71,12 @@ def main():
         for t in threads:
             t.join()
         print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+    threads = [Thread(target=removed, args=(245,)) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    print(len(EQUAL), [x for x in EQUAL if x != "other"])
 
 
 main()

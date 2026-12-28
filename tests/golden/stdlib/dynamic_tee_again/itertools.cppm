@@ -224,7 +224,7 @@ template <class T> bool TeeData_<T>::fill(Int i)
         if (py::len(got) == 0) {
             this->done = true;
         } else {
-            this->values.append(got.unchecked(0));
+            this->values.append(got.unchecked(0));  SNK_CHECK(452);
         }
                 SNK_DROP(got);
     }

@@ -1,0 +1,21 @@
+snakehead-sourcemap 1
+file dynamic_override_stars.cppm dynamic_override_stars.py
+28 6 class A:
+40 11 class D(A):
+file dynamic_override_stars.impl.cpp dynamic_override_stars.py
+26 7 def label(self, end="."):
+28 8 return "A" + end
+32 12 def label(self, end="?", *more):
+37 13 return "D" + end
+f 33 38 12 label
+41 16 def show(s):
+47 17 print(s.label())
+f 42 50 16 show
+53 20 show(A())
+58 21 show(D())
+f 54 59 1 <module>
+63 20 show(A())
+g 107
+108 20 show(A())
+g 121
+122 20 show(A())

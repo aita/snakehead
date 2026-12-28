@@ -345,9 +345,8 @@ static const py::dyn::DataField snk_dyn_T_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 1, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; },
-        snk_dyn_T_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
+        snk_dyn_T_init_, 1, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(dynamic_factory_literals::_snk_factory_T_z())
         : py::dyn::to_list(a[0])); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a0_))); },
@@ -387,9 +386,8 @@ static const py::dyn::DataField snk_dyn_U_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 7, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; },
-        snk_dyn_U_init_, 7,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
+        snk_dyn_U_init_, 7, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(dynamic_factory_literals::_snk_factory_U_a())
         : py::dyn::to_list(a[0])); const auto a1_ =
         (py::dyn::missing(a[1]) ? static_cast<Any>(dynamic_factory_literals::_snk_factory_U_b())
@@ -427,8 +425,8 @@ static const py::dyn::ClassTable snk_dyn_snk_u_nestedZpZflocalsZgZpV_{
         nullptr, 0, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<snk_u_nestedZpZflocalsZgZpV*>(o)->dyn_attrs_; },
         snk_dyn_snk_u_nestedZpZflocalsZgZpV_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
+        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(
         dynamic_factory_literals::snk_u_Zusnk_factory_nested_Zulocals_ZuV_z())
         : py::dyn::to_list(a[0])); if (py::raised()) return Any();

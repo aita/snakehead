@@ -62,6 +62,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::base64 {
 
+inline bytes _urlsafe_encode_translation{};
+inline bytes _urlsafe_decode_translation{};
 inline bytes _b32alphabet{};
 inline bytes _b32hexalphabet{};
 inline bytes _a85alphabet{};
@@ -81,25 +83,25 @@ constexpr std::int64_t MAXBINSIZE_ = 57;
 
 // L23: def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes:
 // s with the bytes a and b changed to to_a and to_b
-bytes _swap(bytes s, Int a, Int b, Int to_a, Int to_b);
+SNK_SMALL bytes _swap(bytes s, Int a, Int b, Int to_a, Int to_b);
 
-// L32: def _plain(s: bytes | bytearray) -> bytes:
+// L28: def _plain(s: bytes | bytearray) -> bytes:
 SNK_SMALL bytes _plain(std::variant<bytearray, bytes> s);
 
-// L36: def _bytes_from_decode_data(s: str | bytes | bytearray) -> bytes:
+// L32: def _bytes_from_decode_data(s: str | bytes | bytearray) -> bytes:
 bytes _bytes_from_decode_data(std::variant<bytearray, bytes, str> s);
 
 }  // namespace snk::base64
 
 export namespace snk::base64 {
 
-// L44: def b64encode(s: bytes | bytearray, altchars: bytes | bytearray | None = None) -> bytes:
+// L40: def b64encode(s: bytes | bytearray, altchars: bytes | bytearray | None = None) -> bytes:
 // Encode the bytes-like object s using Base64 and return a bytes object.
 bytes b64encode(std::variant<bytearray, bytes> s,
         std::variant<bytearray, bytes, std::monostate> altchars =
         std::variant<bytearray, bytes, std::monostate>{std::in_place_index<2>});
 
-// L54: def b64decode(s: str | bytes | bytearray, altchars: str | bytes | bytearray | None = None,
+// L50: def b64decode(s: str | bytes | bytearray, altchars: str | bytes | bytearray | None = None,
 //         validate: bool = False) -> bytes:
 // Decode the Base64 encoded bytes-like object or ASCII string s.
 bytes b64decode(std::variant<bytearray, bytes, str> s,
@@ -107,7 +109,7 @@ bytes b64decode(std::variant<bytearray, bytes, str> s,
         std::variant<bytearray, bytes, str, std::monostate>{std::in_place_index<3>},
         bool validate = false);
 
-// L73: def standard_b64decode(s: str | bytes | bytearray) -> bytes:
+// L69: def standard_b64decode(s: str | bytes | bytearray) -> bytes:
 // Decode bytes encoded with the standard Base64 alphabet.
 SNK_SMALL bytes standard_b64decode(std::variant<bytearray, bytes, str> s);
 
@@ -162,7 +164,7 @@ bytes b16decode(std::variant<bytearray, bytes, str> s, bool casefold = false);
 
 namespace snk::base64 {
 
-// L206: def _85encode(b: bytes, chars: bytes, pad: bool, foldnuls: bool, foldspaces: bool) ->
+// L204: def _85encode(b: bytes, chars: bytes, pad: bool, foldnuls: bool, foldspaces: bool) ->
 //         bytes:
 // Helper function for a85encode and b85encode
 bytes _85encode(bytes b, bytes chars, bool pad, bool foldnuls, bool foldspaces);
@@ -171,7 +173,7 @@ bytes _85encode(bytes b, bytes chars, bool pad, bool foldnuls, bool foldspaces);
 
 export namespace snk::base64 {
 
-// L231: def a85encode(b: bytes | bytearray, *, foldspaces: bool = False, wrapcol: int = 0, pad:
+// L229: def a85encode(b: bytes | bytearray, *, foldspaces: bool = False, wrapcol: int = 0, pad:
 //         bool = False, adobe: bool = False) -> bytes:
 // Encode bytes-like object b using Ascii85 and return a bytes object.
 //
@@ -193,7 +195,7 @@ export namespace snk::base64 {
 bytes a85encode(std::variant<bytearray, bytes> b, bool foldspaces = false, Int wrapcol = 0,
         bool pad = false, bool adobe = false);
 
-// L265: def a85decode(b: str | bytes | bytearray, *, foldspaces: bool = False, adobe: bool = False,
+// L263: def a85decode(b: str | bytes | bytearray, *, foldspaces: bool = False, adobe: bool = False,
 //         ignorechars: bytes | bytearray = _A85SPACE) -> bytes:
 // Decode the Ascii85 encoded bytes-like object or ASCII string b.
 //
@@ -214,7 +216,7 @@ bytes a85encode(std::variant<bytearray, bytes> b, bool foldspaces = false, Int w
 bytes a85decode(std::variant<bytearray, bytes, str> b, bool foldspaces, bool adobe,
         std::variant<bytearray, bytes> ignorechars);
 
-// L325: def b85encode(b: bytes | bytearray, pad: bool = False) -> bytes:
+// L323: def b85encode(b: bytes | bytearray, pad: bool = False) -> bytes:
 // Encode bytes-like object b in base85 format and return a bytes object.
 //
 // The input is padded with b' ' so its length is a multiple of 4
@@ -227,40 +229,42 @@ SNK_SMALL bytes b85encode(std::variant<bytearray, bytes> b, bool pad = false);
 
 namespace snk::base64 {
 
-// L336: def _85decode(data: bytes, alphabet: bytes, name: str) -> bytes:
+// L334: def _85decode(data: bytes, alphabet: bytes, name: str) -> bytes:
 bytes _85decode(bytes data, bytes alphabet, str name);
 
 }  // namespace snk::base64
 
 export namespace snk::base64 {
 
-// L361: def b85decode(b: str | bytes | bytearray) -> bytes:
+// L359: def b85decode(b: str | bytes | bytearray) -> bytes:
 // Decode the base85-encoded bytes-like object or ASCII string b
 //
 // The result is returned as a bytes object.
 SNK_SMALL bytes b85decode(std::variant<bytearray, bytes, str> b);
 
-// L369: def z85encode(s: bytes | bytearray) -> bytes:
+// L367: def z85encode(s: bytes | bytearray) -> bytes:
 // Encode bytes-like object b in z85 format and return a bytes object.
 SNK_SMALL bytes z85encode(std::variant<bytearray, bytes> s);
 
-// L374: def z85decode(s: str | bytes | bytearray) -> bytes:
+// L372: def z85decode(s: str | bytes | bytearray) -> bytes:
 // Decode the z85-encoded bytes-like object or ASCII string b
 //
 // The result is returned as a bytes object.
 SNK_SMALL bytes z85decode(std::variant<bytearray, bytes, str> s);
 
-// L387: def encodebytes(s: bytes | bytearray) -> bytes:
+// L385: def encodebytes(s: bytes | bytearray) -> bytes:
 // Encode a bytestring into a bytes object containing multiple lines of base-64 data.
 bytes encodebytes(std::variant<bytearray, bytes> s);
 
-// L396: def decodebytes(s: bytes | bytearray) -> bytes:
+// L394: def decodebytes(s: bytes | bytearray) -> bytes:
 // Decode a bytestring of base-64 data into a bytes object.
 SNK_SMALL bytes decodebytes(std::variant<bytearray, bytes> s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _urlsafe_encode_translation);
+    py::trace(tracer, _urlsafe_decode_translation);
     py::trace(tracer, _b32alphabet);
     py::trace(tracer, _b32hexalphabet);
     py::trace(tracer, _a85alphabet);

@@ -23,7 +23,7 @@ constexpr const char* snk_file_ = "dynamic_init_again.py";
 // L5: def __init__(self, x, y=2):
 SNK_SMALL void A::init_(Any x, Any y)
 {
-    SNK_DEF("__init__", 5, void);
+    SNK_DEF_LEAF("__init__", 5, void);
 
     // L6: self.x = x
     Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(6);

@@ -97,8 +97,8 @@ void main()
     bool put_1 = c->put(Optional<Int>{py::nothing});
     bool put_2 = c->put(Optional<Int>{py::some, 4});
     Optional<Int> get_1 = c->get();  SNK_KEEP(get_1); SNK_CHECK(101);
-    Optional<Int> swap_1 = c->swap(Optional<Int>{py::nothing});  SNK_KEEP(swap_1); SNK_CHECK(101);
-    Optional<Int> swap_2 = c->swap(Optional<Int>{py::some, 3});  SNK_KEEP(swap_2); SNK_CHECK(101);
+    Optional<Int> swap_1 = c->swap(Optional<Int>{py::nothing});  SNK_KEEP(swap_1);
+    Optional<Int> swap_2 = c->swap(Optional<Int>{py::some, 3});  SNK_KEEP(swap_2);
     Optional<Int> get_or_1 = c->get_or(Optional<Int>{py::some, 9});
             SNK_KEEP(get_or_1); SNK_CHECK(101);
     Int walrus_1 = c->walrus();  SNK_KEEP(walrus_1); SNK_CHECK(101);
@@ -118,9 +118,9 @@ void main()
     //         None, a.walrus(), f(a.v), f(a.get()))
     bool put_3 = a->put(Any());  SNK_GC();
     bool put_4 = a->put(py::box(str("q")));  SNK_GC();
-    Any swap_3 = a->swap(Any());  SNK_KEEP(swap_3); SNK_CHECK_GC(105);
+    Any swap_3 = a->swap(Any());  SNK_KEEP(swap_3); SNK_GC();
     bool snk_u_4 = swap_3.is_none();  SNK_DROP(swap_3); SNK_GC();
-    Any swap_4 = a->swap(py::box(Int(3)));  SNK_KEEP(swap_4); SNK_CHECK_GC(105);
+    Any swap_4 = a->swap(py::box(Int(3)));  SNK_KEEP(swap_4); SNK_GC();
     bool snk_u_5 = swap_4.is_none();  SNK_DROP(swap_4); SNK_GC();
     Any get_or_3 = a->get_or(py::box(Int(9)));  SNK_KEEP(get_or_3); SNK_CHECK_GC(105);
     bool snk_u_6 = get_or_3.is_none();  SNK_DROP(get_or_3); SNK_GC();

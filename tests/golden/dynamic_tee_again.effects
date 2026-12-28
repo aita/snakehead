@@ -1,7 +1,7 @@
 [../../stdlib/itertools.py]
 _as_tuple: noraise; noalloc
-_take: may raise RuntimeError, ValueError, IndexError, TypeError; may allocate: line 377 resumes a generator, which may do anything
-tee: may raise ValueError, RuntimeError, IndexError, TypeError; may allocate: line 410 allocates a list
+_take: may raise RuntimeError, ValueError, TypeError, IndexError; may allocate: line 377 resumes a generator, which may do anything
+tee: may raise ValueError, RuntimeError, TypeError, IndexError; may allocate: line 410 allocates a list
 _copied: noraise; noalloc
 _TeeData.__init__: noraise; may allocate: line 436 allocates a list
 _TeeData.fill: may raise RuntimeError, IndexError, TypeError, ValueError; may allocate: line 446 calls _take, which resumes a generator, which may do anything (line 377)

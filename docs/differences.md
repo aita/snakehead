@@ -167,7 +167,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", [x])` where the `__repr__` of an item prints or raises: the `"a "` before it is written after what the `__repr__`
   prints, and not at all where it raises; CPython has written it by then. (A value whose class has a `__str__` is as in CPython.)
-- **At the very limit of the recursion a call of a function that calls nothing succeeds**, where CPython raises
+- **At the very limit of the recursion a call of a function that calls nothing, or only such functions, succeeds**, where CPython raises
   `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
@@ -399,7 +399,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `print(*xs)` of typed code makes the texts of all its values before it writes them, at once: where a later value's `__str__` raises, CPython has
   written the values before it, and a `file=` of the program's gets one `write()`. Dynamic code's `print(*xs)` writes piece by piece, as CPython does.
 - In dynamic code the keywords of a class statement, `class A(Plugin, name=f())`, are evaluated after the class's body, where `__init_subclass__` is
-  called.
+  called. A class defined in a function is one class for all calls of the function: the hook gets the same class each time, and one that stores an attribute on
+  it is an error where the hook does so itself, but not where a function it calls does.
 - In dynamic code a call of an abstract class raises its TypeError without evaluating the call's arguments, and a dataclass's default factories run
   before the TypeError of an argument left out.
 - In dynamic code `d[1:2]` of a dict is a TypeError; CPython 3.14, whose slices are hashable, raises a KeyError.
@@ -625,6 +626,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython's gives NotImplemented (`d - 5` is CPython's TypeError). `"%d" % x` of a Decimal or a Fraction is a TypeError.
 - `Fraction(x)` of an `x` whose type is known only as the program runs takes an int, a float, a str or a Fraction; of another
   object with `as_integer_ratio()`, a Decimal, it is a TypeError.
+- In dynamic code a class below `dict` or `list` holds one (`stdlib/_dyn_bases.py`): typed code, which takes a `list[int]`, takes
+  no object of it (a TypeError; give it `list(x)`), and a slice of one, `copy.copy()` of one and an `__iter__` of its own are errors.
+  A mapping pattern asks `k in x` before `x.get(k)`, where CPython asks `get()` alone. In typed code such a class is an error.
+- Dynamic code gives a class an attribute as it runs, `C.n = v`, `cls.n = v` and `type(self).n = v`. Of a special name
+  (`C.__eq__ = f`), of a name in `__slots__`, the class's or a base's, and over a `cached_property` of a base, it is a TypeError.
 - A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
   (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one, by its name or as a value (`for p in [P, Q]`), reads the
   members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`

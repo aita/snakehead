@@ -148,3 +148,15 @@ def type_cpp(name: str, hidden_types: dict[str, bool]) -> str:
     the program has too."""
     n = cpp(name)
     return f"{HIDDEN_PREFIX}type_{spell(name)}" if n in hidden_types else n
+
+
+SET_FLAG = "$is_set_"
+
+
+def set_flag(name: str) -> str:
+    """The flag of a local that may be read before it is set (semantic/unset_locals.ml)."""
+    return SET_FLAG + name
+
+
+def is_set_flag(name: str) -> bool:
+    return name.startswith(SET_FLAG)

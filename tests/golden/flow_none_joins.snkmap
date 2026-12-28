@@ -45,8 +45,8 @@ f 82 93 34 find
 129 59 print(o.find(7) is None, latest is not None)
 131 60 if latest is not None:
 133 61 print(latest.value, latest.last().value)
-f 103 141 51 main
-144 43 latest = None
-150 64 main()
-f 145 151 1 <module>
-155 43 latest = None
+f 103 139 51 main
+142 43 latest = None
+148 64 main()
+f 143 149 1 <module>
+153 43 latest = None

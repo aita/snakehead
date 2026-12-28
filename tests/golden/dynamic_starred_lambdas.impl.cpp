@@ -41,13 +41,13 @@ Any C::m(tuple_of<Any> _dyn_a)
 //         len(a)):
 Any _snk_lambda_22_29_closure_3::operator()(tuple_of<Any> _dyn_b)
 {
-    SNK_DEF("<lambda>", 22, Any);
+    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) b);
 
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS((Any) b, (Any) tmp_1);
     Any b = py::box(_dyn_b);  SNK_KEEP(b); SNK_GC();
     // L22: (self.n, a, b)
-    Any tmp_1 = py::dyn::getattr(site_n_1, py::box(self_));  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    return py::box(std::tuple<Any, Any, Any>{tmp_1, a, b});
+    SNK_REQUIRE(py::var_is_set(dynamic_starred_lambdas::snk_h_set_Zudyncls_CZd_n,
+            py::FaultKind::NameError, "name '_dyncls_C$_n' is not defined"), 22);  SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{dynamic_starred_lambdas::snk_u_Zudyncls_CZd_n, a, b});
 }
 
 }  // namespace snk::dynamic_starred_lambdas

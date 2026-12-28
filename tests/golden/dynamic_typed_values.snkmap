@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_typed_values.cppm dynamic_typed_values.py
+27 8 class Grid(object):
+file dynamic_typed_values.impl.cpp dynamic_typed_values.py
+26 9 def __init__(self, w, h):
+30 10 self.w = w
+31 11 self.rows = [array("d", [0]) * w for y in range(h)]
+f 27 67 9 __init__
+70 13 def __getitem__(self, at):
+74 14 x, y = at
+76 15 return self.rows[y][x]
+f 71 81 13 __getitem__
+84 17 def __setitem__(self, at, v):
+88 18 x, y = at
+90 19 self.rows[y][x] = v
+f 85 93 17 __setitem__
+96 21 def copy_from(self, other):
+106 22 for a, b in zip(self.rows, other.rows):
+112 23 a[:] = b
+f 97 115 21 copy_from
+118 26 def run(n, scale):
+126 27 g = Grid(n, 2)
+127 28 h = Grid(n, 2)
+130 29 for x in range(n):
+144 30 g[x, 1] = x * scale
+159 31 h.copy_from(g)
+161 32 return h[n - 1, 1] + h[0, 0]
+f 119 164 26 run
+167 35 def pairs(xs, ys):
+171 36 n = 0
+178 37 for x, y in zip(xs, ys):
+183 38 n += x * len(y)
+184 39 xs[-1] = 10
+187 40 return n
+f 168 188 35 pairs
+191 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 203
+204 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+215 44 print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
+220 45 print(len(TABLE), sorted(TABLE))
+f 192 222 1 <module>
+226 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 286
+287 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 290
+291 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 297
+298 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 304
+305 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}

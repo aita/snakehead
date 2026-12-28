@@ -2230,6 +2230,15 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
            && !(n == 1 && raised() && snakehead::dyn::operand_declined(c->descp, name));
 }
 
+// The dict that an object of a class below dict holds (stdlib/_dyn_bases.py), where CPython copies it without asking the
+// object: w itself of every other value.
+Word plain_dict(Word w)
+{
+    if (Word raw; dunder(w, "_snk_raw", nullptr, 0, &raw) && !raised())
+        return raw;
+    return w;
+}
+
 Word indexed(Word x);
 // snakehead::structs::number: what pack() takes an object of the program as
 Word struct_number(Word x, std::int64_t kind)
@@ -3500,16 +3509,26 @@ std::string_view const_name(const Image* im, std::uint32_t name)
 
 // a class attribute of dynamic code (class C: x = 1), of c or a base: the module global
 // mod._dyncls_C$_x the compiler made of it, by its place among the globals (which only grow), or -1
-int class_attr_place(const VClass* c, std::string_view name)
+// A variable without a value yet (Dynamic.class_attrs) is passed over: the class above is asked. (passed: whether one was,
+// so that the answer may be another later. own: c's own alone, with a value or without.)
+inline bool not_given(Word w) { return w.u == UNBOUND; }
+int class_attr_place(const VClass* c, std::string_view name, bool* passed = nullptr, bool own = false)
 {
     while (c != nullptr) {
         const std::size_t dot = module_end(c);
         if (dot != std::string::npos) {
             const std::string g = c->link.substr(0, dot) + "._dyncls_" + c->link.substr(dot + 1) + "$_" + std::string(name);
             for (std::size_t i = linker.globals.size(); i-- > 0;)
-                if (linker.globals[i].first == g)
-                    return static_cast<int>(i);
+                if (linker.globals[i].first == g) {
+                    if (own || !not_given(*linker.globals[i].second))
+                        return static_cast<int>(i);
+                    if (passed != nullptr)
+                        *passed = true;
+                    break;
+                }
         }
+        if (own)
+            return -1;
         const Descriptor* b = c->descp->base;
         c = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
     }
@@ -3554,7 +3573,7 @@ const Func* seen_method(const VClass* c, std::string_view name)
                 return f;
         if (const std::string prefix = attrs_prefix(k); !prefix.empty())
             for (const auto& [g, at] : linker.globals)
-                if (g.size() == prefix.size() + name.size() && g.starts_with(prefix) && g.ends_with(name))
+                if (g.size() == prefix.size() + name.size() && g.starts_with(prefix) && g.ends_with(name) && !not_given(*at))
                     return nullptr;
     }
     return nullptr;
@@ -4121,6 +4140,20 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_module(v))
         return module_setattr(v, name, x);
 #endif
+    if (is_typebox(v)) {   // C.n = x: C's own variable
+        const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+        for (auto& [n, c] : linker.classes)
+            if (c->descp == d)
+                if (const int g = class_attr_place(c, name, nullptr, true); g >= 0) {
+                    if (find_method(c, "_snk_compute_" + std::string(name)) != nullptr)
+                        return snakehead::dyn::over_cached(d, name);
+                    *linker.globals[static_cast<std::size_t>(g)].second = x;
+                    shade_word(x);
+                    return;
+                }
+        return throw_text<TypeError>("setting '" + std::string(name) + "' of the class '" + std::string(snakehead::type_attr_qualname(d).view())
+                                     + "' this way is not supported in dynamic code yet");
+    }
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, field_of(c, name) >= 0, has_method(v, name));
@@ -4143,7 +4176,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
-        if (is_property(c, name)) {
+        if (is_property(c, name) && seen_method(c, name) != nullptr) {   // (not one that a class attribute hides)
             // (its setter: a hidden method, Hir.setter_prefix)
             const Func* f = find_method(c, "$set_" + std::string(name));
             if (f == nullptr)
@@ -4304,9 +4337,14 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     } else {
         i = field_of(c, name);
         // (no field nor method: a class attribute, as -2 less its place)
-        if (i < 0 && c->set_slot < 0 && e != nullptr && op == DOp::GetAttr && class_value(c, name) == nullptr && find_method(c, name) == nullptr)
-            if (const int g = class_attr_place(c, name); g >= 0)
+        if (i < 0 && c->set_slot < 0 && e != nullptr && op == DOp::GetAttr && class_value(c, name) == nullptr && find_method(c, name) == nullptr) {
+            bool passed = false;
+            const int g = class_attr_place(c, name, &passed);
+            if (passed)   // (another answer later: asked each time)
+                return false;
+            if (g >= 0)
                 i = -2 - g;
+        }
         if (e != nullptr) {
             *e = FieldEntry{c, i};
             const auto offset = [&](int k) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(fields_of(x[0].p) + k) - reinterpret_cast<const char*>(x[0].p)); };
@@ -4571,7 +4609,9 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                 at += 2;
                 continue;
             }
-            Word m = x[at++];
+            Word m = plain_dict(x[at++]);
+            if (raised())
+                return Word();
             SNAKEHEAD_VM_OWN(own_mapping, m);
             if (raised())
                 return Word();
@@ -4816,6 +4856,9 @@ Word index_of_value(const Word* args, std::uint32_t n)
 // d.update(other): another dict, or (key, value) pairs
 void dict_update(Word d, Word other)
 {
+    other = plain_dict(other);
+    if (raised())
+        return;
     SNAKEHEAD_VM_OWN(own_mapping, other);
     if (raised())
         return;
@@ -6786,6 +6829,14 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                 return box_bool(true);
             return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
         }
+        if (name == "hasattr") {
+            const VClass* const of = is_typebox(x[0]) ? nullptr : script_class(x[0]);
+            const std::string type(any_type_name(x[0]));
+            const std::string class_name(is_typebox(x[0]) ? snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p)).view() : "");
+            const bool exception = any_kind(x[0]) == A_OBJ && is_instance(x[0].p, &BaseException::descriptor);
+            if (snakehead::dyn::special_attribute({type, class_name, of != nullptr, of != nullptr && !of->slots, exception}, attr))
+                return box_bool(true);
+        }
         if (const VClass* const c = script_class(x[0]); c != nullptr && refused_slot(c, attr, false))
             return Word();
         snakehead::dyn::note_absent(to_any(x[0]), attr);
@@ -7269,6 +7320,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool
         const std::string_view t = as_str(x[1]).view();
         return wi(t == "object" || (t == "tuple" && (is_tuple_w(x[0]) || is_namedtuple_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
+                          || (t == "list" && ((any_kind(x[0]) == A_OBJ && is_list_object(x[0].p)) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
                           || (t == "dict" && (is_dict_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && (is_range(x[0]) || snakehead::dyn::is_sequence(to_any(x[0]))))
                           || (t == "set" && is_set(x[0]) && !is_frozenset_object(x[0].p))
                           || (t == "frozenset" && is_set(x[0]) && is_frozenset_object(x[0].p))
@@ -7518,6 +7570,10 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             if (!snakehead::dyn::instance_of(to_any(x[1]), t))
                 return throw_text<TypeError>("descriptor '" + std::string(name) + "' for '" + t->name + "' objects doesn't apply to a '"
                                       + any_tp_name(x[1]) + "' object"), Word();
+            if (const Descriptor* const base = snakehead::dyn::held_base(to_any(x[1]), t); base != nullptr)   // dict.get(d, k), d of a class below dict: not d.get()
+                for (const auto& [link, c] : linker.classes)
+                    if (const Func* own = c->descp == base ? find_method(c, name) : nullptr; own != nullptr)
+                        return dyn_call(own, x + 1, n - 1, 1, kws);
             return dyn_callmethod_kw(x + 1, n - 1, name, kws);
         }
         shade_word(x[0] = bound[0]);

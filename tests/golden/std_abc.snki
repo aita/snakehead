@@ -2,8 +2,8 @@ snakehead-interface 1
 module std_abc (std_abc.py)
 imports abc
 class Shape(abc.ABC): heap
-  def area() -> float: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in std_abc.Square, std_abc.Circle
-  def name() -> str: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in std_abc.Square, std_abc.Circle
+  def area() -> float: virtual; may raise NotImplementedError; noalloc; overridden in std_abc.Square, std_abc.Circle
+  def name() -> str: virtual; may raise NotImplementedError; noalloc; overridden in std_abc.Square, std_abc.Circle
   def describe() -> str: may raise NotImplementedError, RecursionError; may allocate
 class Square(Shape): heap
   field side: float
@@ -16,7 +16,7 @@ class Circle(Shape): heap dataclass
   def area() -> float: noalloc
   def name() -> str: noalloc
 class Named(abc.ABC): heap
-  def label() -> str: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in std_abc.Tag
+  def label() -> str: virtual; may raise NotImplementedError; noalloc; overridden in std_abc.Tag
 class Tag(Named): heap
   def label() -> str: noalloc
 def main() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, KeyboardInterrupt; may allocate

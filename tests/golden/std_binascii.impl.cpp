@@ -45,10 +45,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
             (bytes) tmp_6, (list<Int>) comp, (bytes) tmp_7, (py::shadow::ErasedWide) held,
-            (bytes) data_item_1, (bytes) coded_1, (bytes) b2a_base64_2, (bytes) a2b_base64_1,
-            (bytes) data_3, (bytes) hexlify_1, (bytes) b2a_hex_1, (bytes) hexlify_2,
-            (bytes) hexlify_3, (bytes) a2b_hex_1, (bytes) data_10, (bytes) hexlify_6,
-            (bytes) unhexlify_1, (bytes) data_12, (Int) crc32_1, (Int) crc32_2,
+            (bytes) data_item_1, (bytes) data_1, (bytes) coded_1, (bytes) snk_u,
+            (bytes) a2b_base64_1, (bytes) data_3, (bytes) hexlify_1, (bytes) b2a_hex_1,
+            (bytes) hexlify_2, (bytes) hexlify_3, (bytes) a2b_hex_1, (bytes) data_10,
+            (bytes) hexlify_6, (bytes) unhexlify_1, (bytes) data_12, (Int) crc32_1, (Int) crc32_2,
             (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (py::shadow::ErasedWide) held_3,
             (bytes) bad_item_1, (py::shadow::ErasedWide) held_4, (bytes) text_item_2,
             (bytes) a2b_hex_2, (bytes) hexlify_7, (py::shadow::ErasedWide) held_5,
@@ -74,21 +74,20 @@ void snk_h_top()
             std_binascii::data = data_item_1;  SNK_POLL(14);
             std_binascii::snk_h_set_data = true;
             // L15: coded = binascii.b2a_base64(data)
-            bytes data_1 = std_binascii::data;
-            bytes b2a_base64_1 = ::snk::binascii::b2a_base64(data_1, true);  SNK_CHECK(15);
-            std_binascii::coded = py::stored_global<bytes>(b2a_base64_1);  SNK_CHECK(15);
+            bytes data_1 = std_binascii::data;  SNK_KEEP(data_1);
+            std_binascii::coded = py::stored_global<bytes>(
+                    ::snk::binascii::b2a_base64(data_1, true));
             std_binascii::snk_h_set_coded = true;
             // L16: print(coded, binascii.b2a_base64(data, newline=False),
             //         binascii.a2b_base64(coded) == data)
             bytes coded_1 = std_binascii::coded;  SNK_KEEP(coded_1);
             bytes data_2 = std_binascii::data;
-            bytes b2a_base64_2 = ::snk::binascii::b2a_base64(data_2, false);
-                    SNK_KEEP(b2a_base64_2); SNK_CHECK(16);
+            bytes snk_u = ::snk::binascii::b2a_base64(data_2, false);  SNK_KEEP(snk_u);
             bytes coded_2 = std_binascii::coded;
             bytes a2b_base64_1 = ::snk::binascii::a2b_base64(coded_2, false);
                     SNK_KEEP(a2b_base64_1); SNK_CHECK(16);
             bytes data_3 = std_binascii::data;  SNK_KEEP(data_3);
-            py::print(coded_1, b2a_base64_2, a2b_base64_1 == data_3);
+            py::print(coded_1, snk_u, a2b_base64_1 == data_3);
             // L17: print(binascii.hexlify(data), binascii.b2a_hex(data, ":"),
             //         binascii.hexlify(data, "-", 4),
             //            binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))

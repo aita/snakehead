@@ -6,7 +6,7 @@ class Count: heap
   field stop: int
   def __init__(stop: int) -> None: noalloc; escapes stop
   def __iter__() -> Count: noalloc; escapes self
-  def __next__() -> int: virtual; may raise StopIteration, RecursionError; may allocate; overridden in iterator_classes.Doubled
+  def __next__() -> int: virtual; may raise StopIteration; may allocate; overridden in iterator_classes.Doubled
   def _snk_iterate() -> Iterator[int]: virtual; may raise RecursionError; may allocate; escapes self; overridden in iterator_classes.Doubled
 class Doubled(Count): heap
   def __next__() -> int: may raise StopIteration, RecursionError; may allocate
@@ -32,4 +32,4 @@ def Lines__snk_iterate(self: Lines) -> Iterator[str]: generator; may raise Index
 def Broken__snk_iterate(self: Broken) -> Iterator[int]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; noalloc; escapes self
 def $init() -> None: may raise StopIteration, RecursionError, KeyboardInterrupt, ValueError, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate
 def $start() -> None: may raise StopIteration, RecursionError, KeyboardInterrupt, ValueError, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate
-cpp-interface 82fd8208b071c4625e66cbbbeec02486
+cpp-interface 95e21faa5054e849eccd7a3fb826ae02

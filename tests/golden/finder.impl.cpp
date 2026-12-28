@@ -205,8 +205,6 @@ void main()
 // finder.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
     ::snk::addons::snk_h_init();
 }
 
@@ -230,7 +228,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    finder::snk_h_init();  SNK_CHECK(27);
+    finder::snk_h_init();
     finder::main();  SNK_CHECK(34);
 }
 

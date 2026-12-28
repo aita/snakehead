@@ -341,8 +341,6 @@ template <class T> void Tagged<T>::init_(T v)
 // L57: def unbox[T](b: Box[T]) -> T:
 template <class T> SNK_SMALL T unbox(Box<T>* b)
 {
-    SNK_DEF("unbox", 57, T);
-
     return b->get();
 }
 

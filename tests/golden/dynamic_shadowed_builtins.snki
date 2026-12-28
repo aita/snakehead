@@ -17,7 +17,7 @@ class V: heap
   def __ge__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes self, other
   def __le__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes self, other
 class Shape(abc.ABC): heap
-  def area() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dynamic_shadowed_builtins.Sq
+  def area() -> int: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_shadowed_builtins.Sq
 class Sq(Shape): heap
   def area() -> int: noalloc
 class P: heap

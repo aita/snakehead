@@ -51,16 +51,12 @@ template <> void V<double>::init_(double x)
 // L41: def a(self) -> T:
 template <> Int V<Int>::a()
 {
-    SNK_DEF("a", 41, Int);
-
     return b() + 1;
 }
 
 // L41: def a(self) -> T:
 template <> double V<double>::a()
 {
-    SNK_DEF("a", 41, double);
-
     return b() + 1.0;
 }
 
@@ -81,7 +77,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<V<Int>>) v_obj, (py::stack<V<double>>) v_obj_1, (Int) go_1, (Int) lo_1,
-            (Int) a_1);
+            (Int) snk_u);
 
     py::stack<V<Int>> v_obj;  SNK_KEEP(v_obj);
     py::stack<V<double>> v_obj_1;  SNK_KEEP(v_obj_1);
@@ -96,11 +92,11 @@ void snk_h_top()
     double go_2 = numeric_called_early::k->go<double>(1.5);  SNK_CHECK(57);
     Int lo_1 = numeric_called_early::k->lo<Int>(2);  SNK_KEEP(lo_1); SNK_CHECK(57);
     double lo_2 = numeric_called_early::k->lo<double>(2.5);  SNK_CHECK(57);
-    Int a_1 = py::init(v_obj.make(), 3)->a();  SNK_KEEP(a_1); SNK_CHECK_GC(57);
-    double a_2 = py::init(v_obj_1.make(), 1.5)->a();  SNK_CHECK_GC(57);
+    Int snk_u = py::init(v_obj.make(), 3)->a();  SNK_KEEP(snk_u); SNK_GC();
+    double snk_u_1 = py::init(v_obj_1.make(), 1.5)->a();  SNK_GC();
     Int f_1 = numeric_called_early::f<Int>(1);  SNK_CHECK(57);
     double f_2 = numeric_called_early::f<double>(0.5);  SNK_CHECK(57);
-    py::print(plain_1, go_1, go_2, lo_1, lo_2, a_1, a_2, f_1, f_2);  SNK_CHECK_GC(57);
+    py::print(plain_1, go_1, go_2, lo_1, lo_2, snk_u, snk_u_1, f_1, f_2);  SNK_CHECK_GC(57);
 }
 
 // The module's initialisation (numeric_called_early.py's top): it runs once, at the first import of

@@ -356,8 +356,8 @@ static const py::dyn::DataField snk_dyn_T_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 6, nullptr, 0,
         snk_dyn_T_attrs_, 1, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; },
-        snk_dyn_T_init_, 6,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_T_init_, 6, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_c()) : a[2]);
@@ -392,7 +392,8 @@ static const py::dyn::DataField snk_dyn_U_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1, nullptr, 0,
         snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 7,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_c()) : a[2]);

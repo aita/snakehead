@@ -215,6 +215,16 @@ void note_absent(const Any& v, std::string_view name);
 // and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
 // every object has; what every object has alone for a type that is none of those
 std::string builtin_names(std::string_view type);
+// whether CPython has the attribute __name__ of what no list above tells: an object of a class of the program (has_dict: one
+// without __slots__), an exception, or, by its type's name, a function, a method, a generator, an iterator or a class
+// (class_name: which)
+struct Whose {
+    std::string_view type, class_name;
+    bool of_program = false, has_dict = false, exception = false;
+    // whether what it has not is known too
+    SNAKEHEAD_INLINE bool known() const { return of_program || exception || type == "type" || type == "function" || type == "method" || type == "generator"; }
+};
+bool special_attribute(const Whose& a, std::string_view name);
 
 // a slice's (or find()'s) start or stop: None, or an int, one of any size at the end it is past
 Bound bound_of(const Any& a);
@@ -652,6 +662,8 @@ Any boxed_as(const Stored<H>& x)
         return boxed(x);
 }
 // A list where a list[T] is an item: the same one where it is such a list held by an Any, else a new one
+template <class T>
+bool item_from(const Any& x, tuple_of<T>& out);
 template <class T>
 bool item_from(const Any& x, list<T>& out);
 template <bool OrNone, class T>
@@ -1146,6 +1158,29 @@ Object* typed_list_as(const Any& a)
     else
         return of;
 }
+// (a tuple[T, ...] is a list in C++: not one of these here)
+template <class T>
+bool item_from(const Any& x, tuple_of<T>& out)
+{
+    if (!is_any_tuple(x))
+        return false;
+    if constexpr (std::is_same_v<T, Any>) {
+        out = to_tuple(x);
+        return true;
+    } else if constexpr (ItemOfAny<T>) {
+        tuple_of<T> made;
+        for (const Any& v : items_given(x)) {
+            T item{};
+            if (!item_as<false>(v, item))
+                return false;
+            made.append(item);
+        }
+        out = made;
+        return true;
+    } else {
+        return false;
+    }
+}
 template <class T>
 bool item_from(const Any& x, list<T>& out)
 {
@@ -1251,12 +1286,14 @@ void lend_all(const Any& a, const T& typed, Given how)
 }
 list<Any> items_given(const Any& a);   // (a list's or a tuple's)
 template <class T>
-bool same_item(const Any& a, const T&)
+bool same_item(const Any& a, [[maybe_unused]] const T& typed)
 {
     if constexpr (std::is_same_v<T, double>)
         return a.type() == &float_type;
     else if constexpr (std::is_same_v<T, Int>)
         return a.type() == &int_type;
+    else if constexpr (requires(const T& v) { v.index(); std::variant_size<T>::value; })
+        return std::visit([&](const auto& x) { return same_item(a, x); }, typed);
     else
         return true;
 }
@@ -2625,6 +2662,9 @@ bool subclass_of(const Descriptor* d, const Descriptor* t);
 // Whether a sequence pattern matches a, which is no list and no tuple: a range, a deque of dynamic code
 bool is_sequence(const Any& a);
 bool collections_class(const Any& v, std::string_view base);
+// The class of stdlib/ with the methods that t, which is dict or list, has for v, an object of a class below t; else null
+const Descriptor* held_base(const Any& v, const Descriptor* t);
+void over_cached(const Descriptor* c, std::string_view name);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)

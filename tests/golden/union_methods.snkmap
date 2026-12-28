@@ -74,22 +74,21 @@ f 351 364 81 emptied
 372 87 return x.pop(0)
 f 368 381 86 last
 384 90 def one(x: A | B | None) -> int:
-388 91 if x is None:
-389 92 return 0
-391 93 x.n = 3
-400 94 return x.n + x.m(1)
-f 385 402 90 one
-405 97 print(f(A()), f(B()))
-428 98 make(True).show(noisy(1), noisy(2))
-448 99 print(make(False).m(noisy(3)))
-461 100 make(True).n = noisy(9)
-476 101 kinds([A(), B(), C(9)])
-483 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
-505 103 top: A | B = make(True)
-507 104 top.n += 5
-518 105 print(top.n, top.kind())
-526 106 print(last({0: "d"}), last(["l", "m"]))
-534 107 print(one(None), one(A()), one(B()))
-545 120 print(Pair(A()).step(), Pair(B()).step())
-f 406 552 1 <module>
-556 97 print(f(A()), f(B()))
+386 91 if x is None:
+387 92 return 0
+389 93 x.n = 3
+398 94 return x.n + x.m(1)
+403 97 print(f(A()), f(B()))
+426 98 make(True).show(noisy(1), noisy(2))
+446 99 print(make(False).m(noisy(3)))
+459 100 make(True).n = noisy(9)
+474 101 kinds([A(), B(), C(9)])
+481 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
+503 103 top: A | B = make(True)
+505 104 top.n += 5
+516 105 print(top.n, top.kind())
+524 106 print(last({0: "d"}), last(["l", "m"]))
+532 107 print(one(None), one(A()), one(B()))
+543 120 print(Pair(A()).step(), Pair(B()).step())
+f 404 550 1 <module>
+554 97 print(f(A()), f(B()))

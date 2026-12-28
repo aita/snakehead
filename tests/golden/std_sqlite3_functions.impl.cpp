@@ -70,9 +70,9 @@ Any S::finalize()
 }
 
 // L44: def __init__(self):
-void I::init_()
+SNK_SMALL void I::init_()
 {
-    SNK_DEF("__init__", 44, void);
+    SNK_DEF_LEAF("__init__", 44, void);
 
     // L44: raise ValueError
     SNK_RAISE(py::exception_with<ValueError>(), 44);
@@ -91,7 +91,7 @@ SNK_SMALL Int I::finalize()
 SNK_SMALL void NF::step(Any x) {}
 
 // L54: def step(self, x):
-void St::step(Any x)
+SNK_SMALL void St::step(Any x)
 {
     SNK_DEF("step", 54, void);
 
@@ -101,9 +101,9 @@ void St::step(Any x)
 }
 
 // L57: def finalize(self):
-Any F::finalize()
+SNK_SMALL Any F::finalize()
 {
-    SNK_DEF("finalize", 57, Any);
+    SNK_DEF_LEAF("finalize", 57, Any);
 
     // L57: raise ValueError
     SNK_RAISE(py::exception_with<ValueError>(), 57);
@@ -241,9 +241,9 @@ void memo(Any x)
 }
 
 // L29: def ki(x):
-void ki(Any x)
+SNK_SMALL void ki(Any x)
 {
-    SNK_DEF("ki", 29, void);
+    SNK_DEF_LEAF("ki", 29, void);
 
     // L29: raise KeyboardInterrupt
     SNK_RAISE(py::exception_with<KeyboardInterrupt>(), 29);

@@ -279,8 +279,7 @@ str shared(std::variant<Int, str> v_arg)
     } else if (v->value.index() == 1) {
         return "str";
     } else {
-        py::raise_assertion(
-                str("a value changed between the tests of its type: none of them holds"));
+        py::raise_assertion(str("no branch matched: v changed between the tests of it"));
                 SNK_CHECK_GC(208);
     }
             SNK_DROP(v);

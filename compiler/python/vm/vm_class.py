@@ -61,7 +61,7 @@ from vm.vm_layout import (
     tracked,
     vtable_names,
 )
-from vm.vm_ops import CALL, MOV, RET0, SETF, SETFS
+from vm.vm_ops import CALL, MOV, RET, RET0, SETF, SETFS
 from vm.vm_types import (
     ANY,
     BOOL,
@@ -129,6 +129,12 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
             kind = "keyword_only" if f.keyword_only else "positional"
             var = Var(-1, f.ty, False, False, False, f.name)
             params.append(Param(f.name.removesuffix(MARK), f.ty, kind, f.default if f.factory is None else f.factory, var))
+        # (... which this function of the image makes, a new one each call)
+        for f in inits:
+            if f.factory is not None:
+                make = Code()
+                make.abc(RET, expr(g, make, f.factory), 0, 0)
+                emit_func(g, Frame(f"{class_link(g, c)}.__init__.$make_{f.name}", "$make", "$make", file, line, 0, [], f.ty), make)
     frame = Frame(class_link(g, c) + ".__init__", "__init__", name, file, line, 1 + len(inits), params, NONE)
     frame.types = [f.ty for f in inits]
     emit_func(g, frame, code)

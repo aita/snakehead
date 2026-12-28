@@ -388,7 +388,7 @@ struct Quiet : Object {
     static const py::Descriptor descriptor;
 
     // L59: def __repr__(self) -> str:
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer&) const;
 };

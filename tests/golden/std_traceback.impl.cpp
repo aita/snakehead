@@ -368,8 +368,6 @@ void main()
 // std_traceback.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
     ::snk::traceback::snk_h_init();
 }
 
@@ -393,7 +391,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    std_traceback::snk_h_init();  SNK_CHECK(69);
+    std_traceback::snk_h_init();
     std_traceback::main();  SNK_CHECK(125);
 }
 

@@ -23,7 +23,7 @@ using py::Any, py::Exception, py::Int, py::RuntimeError, py::StopIteration, py::
 constexpr const char* snk_file_ = "dynamic_genexp_stop.py";
 
 // L5: def stop(x):
-Any stop(Any x)
+SNK_SMALL Any stop(Any x)
 {
     SNK_DEF("stop", 5, Any);  SNK_ROOTS(x);
 

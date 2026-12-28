@@ -98,6 +98,10 @@ b.strip
 b.to_list
 b.translate
 b.upper
+binascii.base64_data = snakehead::binascii::base64_data
+binascii.base64_text = snakehead::binascii::base64_text
+binascii.hex_data = snakehead::binascii::hex_data
+binascii.hex_text = snakehead::binascii::hex_text
 bit_count = enum_bit_count_
 bytearray.fromhex
 bytearray.new = snakehead::bytearray
