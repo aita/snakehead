@@ -2823,7 +2823,10 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GClass c) when const_owner c attr <> None -> class_constant fs loc c attr None
     (* C.x of a class attribute of dynamic code: its module variable, of C or the nearest base *)
     | Some (GClass c) when dynamic_now () && lookup_local fs m = None && class_attr_owner fs c attr <> None ->
-      check_expr fs (A.mk (A.Name (Option.get (class_attr_owner fs c attr))) loc)
+      let x = check_expr fs (A.mk (A.Name (Option.get (class_attr_owner fs c attr))) loc) in
+      (* (a number where the flow of types proves the read one, as an object's attribute: read_by_name) *)
+      if x.ty <> TAny || not (mixed_now ()) then x
+      else Option.value (List.find_map (fun target -> read_as_proved ~target x) [ TInt; TFloat ]) ~default:x
     | Some (GEnum en) -> (
       let rec find i = function
         | [] -> (
@@ -13835,7 +13838,7 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
   let loop ty make =
     (match target.desc with
      | A.Name n when ty = TAny && fs.comp_state = None && lookup_local fs n = None ->
-       Option.iter (fun t -> ignore (declare_var fs target.loc n t)) (loop_class target)
+       Option.iter (fun t -> ignore (declare_var fs target.loc n t)) (target_class target)
      | _ -> ());
     match target.desc, (if fs.comp_state = None then lookup_local fs name else None) with
     | A.Name _, Some v when fs.comp_state = None && not (equal_ty v.vty ty)
@@ -14096,10 +14099,11 @@ and held_list fs loc (x : expr) name =
     if l.ty = TList TAny then Some l else None
   | _ -> None
 
-(* The type of a for's variable whose values are Anys: the class that the solver has for all it ever holds *)
-and loop_class (target : A.expr) =
+(* The type of a for's variable whose values are Anys, or of a name in a tuple of targets: the class that the solver has for
+   all it ever holds *)
+and target_class (target : A.expr) =
   if not (mixed_now ()) then None
-  else match !Types.loop_objects !cur_mod target.loc with
+  else match !Types.target_objects !cur_mod target.loc with
     | None -> None
     | Some (names, none) ->
       let cls (m, n) = match Option.bind (Hashtbl.find_opt pctx.module_globals m) (fun g -> Hashtbl.find_opt g n) with
@@ -16432,7 +16436,12 @@ and assign_part fs loc (n : A.expr) (x : A.expr) =
     let x = unwiden (check_expr fs x) in
     let v = declare_var fs n.loc nm x.ty in
     [ mk_stmt (Assign (v, x)) loc ]
-  | _ -> check_stmt fs { A.s = A.Assign ([ n ], x); sloc = loc }
+  | _ ->
+    (* (`first, last = None, None`: the type that they are given later) *)
+    (match n.desc with
+     | A.Name nm when lookup_local fs nm = None && Hashtbl.mem fs.local_names nm -> Option.iter (fun t -> ignore (declare_var fs n.loc nm t)) (target_class n)
+     | _ -> ());
+    check_stmt fs { A.s = A.Assign ([ n ], x); sloc = loc }
 
 (* a, *rest, z = v: v in a hidden name (a list as it is, another iterable as the list of its
    items, as CPython takes them all), its length tested, then each target's part of it: an item,

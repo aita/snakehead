@@ -1345,46 +1345,46 @@ f 57 65 9 total
 68 10 def append(self, x): super().append(x * 2); return None
 f 69 75 10 append
 91 34 while xs: v = xs.pop(0); yield v
-c 81 106 33 grow
-133 22 def f(*args, **kw): return args, kw
-f 134 140 22 f
-143 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-194 0 
-198 11 a = L(); a.append(3); a.append(1); a.extend([2, 5])
-217 12 print(a, len(a), sorted(a), a[-1], 5 in a, list(a), [x for x in a], a == [3, 1, 2, 5], [3, 1, 2, 5] == a, type(a).__name__)
-249 13 a.sort(); print(a, a.index(5), a.pop(), a.pop(0), a, a + [9], [9] + a, a * 2, bool(a), bool(L()))
-276 14 print(isinstance(a, list), isinstance(a, L), isinstance([1], L), issubclass(L, list), max(a), sum(a), ",".join(map(str, a)))
-305 15 m = M(4); m.append(10); print(m, m.total(), m.n, len(m), str(m), repr(m), f"{m}")
-330 16 x, y = L([1, 2]); print(x, y, [0, *L([4, 5])])
-348 17 for i, v in enumerate(L("ab")): print(i, v)
-368 18 del m[0]; m[0] = 7; print(m); m += [1]; print(m, type(m).__name__)
-380 19 d = D(a=1); d["b"] = 2; d.update({"c": 3})
-392 20 print(d, len(d), d["a"], d.get("z"), "b" in d, list(d), dict(d), d == {"a": 1, "b": 2, "c": 3}, {**d}, sorted(d.items()), isinstance(d, dict))
-427 21 print(tuple(L([1, 2])), set(L([1, 1])), L([1]) < L([2]), L([1]) != [1], [L([1])], {"k": D()}, any(L([0])), list(reversed(L([1, 2]))), list(zip(L([1]), L([2]))))
-493 23 print(f(*L([1, 2]), **D(x=1)))
-g 501
-502 23 print(f(*L([1, 2]), **D(x=1)))
-518 24 try: {L(): 1}
-l 519 525
-527 25 except TypeError as e: print(e)
-l 526 529
-530 26 try: L([1])[4]
-l 531 535
-537 27 except IndexError as e: print(e)
+c 81 110 33 grow
+137 22 def f(*args, **kw): return args, kw
+f 138 144 22 f
+147 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+200 0 
+204 11 a = L(); a.append(3); a.append(1); a.extend([2, 5])
+223 12 print(a, len(a), sorted(a), a[-1], 5 in a, list(a), [x for x in a], a == [3, 1, 2, 5], [3, 1, 2, 5] == a, type(a).__name__)
+255 13 a.sort(); print(a, a.index(5), a.pop(), a.pop(0), a, a + [9], [9] + a, a * 2, bool(a), bool(L()))
+282 14 print(isinstance(a, list), isinstance(a, L), isinstance([1], L), issubclass(L, list), max(a), sum(a), ",".join(map(str, a)))
+311 15 m = M(4); m.append(10); print(m, m.total(), m.n, len(m), str(m), repr(m), f"{m}")
+336 16 x, y = L([1, 2]); print(x, y, [0, *L([4, 5])])
+354 17 for i, v in enumerate(L("ab")): print(i, v)
+376 18 del m[0]; m[0] = 7; print(m); m += [1]; print(m, type(m).__name__)
+388 19 d = D(a=1); d["b"] = 2; d.update({"c": 3})
+400 20 print(d, len(d), d["a"], d.get("z"), "b" in d, list(d), dict(d), d == {"a": 1, "b": 2, "c": 3}, {**d}, sorted(d.items()), isinstance(d, dict))
+435 21 print(tuple(L([1, 2])), set(L([1, 1])), L([1]) < L([2]), L([1]) != [1], [L([1])], {"k": D()}, any(L([0])), list(reversed(L([1, 2]))), list(zip(L([1]), L([2]))))
+503 23 print(f(*L([1, 2]), **D(x=1)))
+g 511
+512 23 print(f(*L([1, 2]), **D(x=1)))
+528 24 try: {L(): 1}
+l 529 535
+537 25 except TypeError as e: print(e)
 l 536 539
-540 28 try: L([1]).remove(4)
-l 541 545
-547 29 except ValueError as e: print(e)
-l 546 549
-551 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
-562 31 import json
-564 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
-576 35 print(list(grow(L([1, 2, 3]))))
-f 144 597 1 <module>
-601 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 715
-716 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 719
-720 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 722
-723 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+540 26 try: L([1])[4]
+l 541 550
+552 27 except IndexError as e: print(e)
+l 551 554
+555 28 try: L([1]).remove(4)
+l 556 560
+562 29 except ValueError as e: print(e)
+l 561 564
+566 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
+577 31 import json
+579 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
+591 35 print(list(grow(L([1, 2, 3]))))
+f 148 611 1 <module>
+615 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 729
+730 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 733
+734 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 736
+737 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""

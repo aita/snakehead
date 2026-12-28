@@ -562,7 +562,9 @@ void snk_h_top()
                     }
                             SNK_DROP(tcall_type);
 
-                    Any tmp_4 = py::dyn::callmethod(site_go_1, py::box(tcall_value), {});
+                    Any tmp_4 = py::dyn::is_a_plainly<Chosen>(py::box(tcall_value))
+                            ? static_cast<Chosen*>(tcall_value)->go()
+                            : py::dyn::callmethod(site_go_1, py::box(tcall_value), {});
                             SNK_DROP(tcall_value); SNK_CHECK(48);
                     comp.append(tmp_4);  SNK_CHECK(48);
                 }
@@ -656,7 +658,9 @@ void snk_h_top()
             SNK_KEEP(tmp_9); SNK_CHECK_GC(108);
     py::dyn::setattr(site_named_1, py::box(dynamic_replaced_methods::k), tmp_9);  SNK_CHECK_GC(108);
     // L109: print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
-    Any held109 = py::dyn::callmethod(site_go_2, py::box(dynamic_replaced_methods::k), {});
+    Any held109 = py::dyn::is_exactly_plainly<Kinds>(py::box(dynamic_replaced_methods::k))
+            ? static_cast<Kinds*>(dynamic_replaced_methods::k)->go()
+            : py::dyn::callmethod(site_go_2, py::box(dynamic_replaced_methods::k), {});
             SNK_KEEP(held109); SNK_CHECK_GC(109);
     Any held109_2 = py::dyn::callmethod(site_go_3, py::box(py::make<Kinds>()), {});
             SNK_KEEP(held109_2); SNK_CHECK_GC(109);
@@ -668,7 +672,9 @@ void snk_h_top()
     dynamic_replaced_methods::put(dynamic_replaced_methods::p, str("tot") + str("als"), 2);
             SNK_CHECK_GC(125);
     // L126: print(p.go(), p.totals)
-    Any held126 = py::dyn::callmethod(site_go_4, py::box(dynamic_replaced_methods::p), {});
+    Any held126 = py::dyn::is_exactly_plainly<Kept>(py::box(dynamic_replaced_methods::p))
+            ? static_cast<Kept*>(dynamic_replaced_methods::p)->go()
+            : py::dyn::callmethod(site_go_4, py::box(dynamic_replaced_methods::p), {});
             SNK_KEEP(held126); SNK_CHECK_GC(126);
     Any held126_2 = py::dyn::getattr(site_totals_1, py::box(dynamic_replaced_methods::p));
             SNK_KEEP(held126_2); SNK_CHECK_GC(126);
@@ -698,7 +704,8 @@ void snk_h_top()
     Any held146 = py::dyn::callmethod(site_go_5, py::box(py::make<Base>()), {});
             SNK_KEEP(held146); SNK_CHECK_GC(146);
     K2* k2_1 = py::init_rooted(py::make<K2>());  SNK_KEEP(k2_1); SNK_CHECK_GC(146);
-    Any held146_2 = py::dyn::callmethod(site_go_6, py::box(k2_1), {});
+    Any held146_2 = py::dyn::is_a_plainly<Base>(py::box(k2_1)) ? static_cast<Base*>(k2_1)->go()
+            : py::dyn::callmethod(site_go_6, py::box(k2_1), {});
             SNK_KEEP(held146_2); SNK_CHECK_GC(146);
     Any held146_3 = py::dyn::callmethod(site_go_7, py::box(py::make<K3>()), {});
             SNK_KEEP(held146_3); SNK_CHECK_GC(146);

@@ -405,8 +405,9 @@ void walks()
 {
     SNK_DEF("walks", 71, void);
 
-    Any late = py::dyn::unbound();
-            SNK_ROOTS(late, (Any) r, (Any) held73, (Int) held73_2, (Any) held73_3, (Any) held73_4,
+    std::int64_t late;
+    bool is_set_late = false;
+            SNK_ROOTS((Any) r, (Any) held73, (Int) held73_2, (Any) held73_3, (Any) held73_4,
                     (Any) held73_7, (list<Int>) comp, (list<Int>) held73_8, (Int) held73_9,
                     (py::shadow::ErasedWide) held, (str) counted74_17,
                     (py::shadow::ErasedWide) held_2, (Any) item76_8, (Any) tmp_1,
@@ -495,22 +496,30 @@ void walks()
     list<std::pair<Int, str>> held80_4 = comp_2;  SNK_KEEP(held80_4);
     Int held80_5 = py::list_max(list<Int>{3, 8, 1});  SNK_KEEP(held80_5); SNK_CHECK_GC(80);
     Any held80_6 = py::dyn::run(py::dyn::Op(49), "min", {py::box(str("bca"))});
-            SNK_KEEP(held80_6); SNK_DROP(it, loop_1, r, comp, comp_2, held73, held73_3, held73_4);
-            SNK_DROP(held73_7, held73_8, held78, held78_2, item76_8, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(80);
+            SNK_KEEP(held80_6);
+            SNK_DROP(loop_1, r, comp, comp_2, held73, held73_3, held73_4, held73_7);
+            SNK_DROP(held73_8, held78, held78_2, item76_8, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(80);
     py::print_in_turn(held80, held80_2, held80_3, held80_4, held80_5, held80_6);
             SNK_DROP(held80, held80_2, held80_3, held80_4, held80_6); SNK_CHECK_GC(80);
     std::int64_t n = 0;
     if (n != 0) {
-        late = py::box(Int(1));  SNK_KEEP(late); SNK_GC();
+        late = 1;
+        is_set_late = true;
     }
     SNK_TRY {
         // L85: print(late)
-        Any tmp_4 = py::dyn::bound(late, "late");  SNK_CHECK(85);
-        py::print(tmp_4);  SNK_CHECK_GC(85);
+        if (!is_set_late) {
+            SNK_RAISE(py::exception_with<UnboundLocalError>(
+                    py::box(
+                    str(
+                    "cannot access local variable 'late' where it is not associated with a value"))),
+                    85);
+        }
+        std::int64_t read85 = late;
+        py::print(read85);  SNK_CHECK_GC(85);
     } SNK_EXCEPT(UnboundLocalError, e) {
         py::print("UnboundLocalError:", py::text_of_exception(e));  SNK_CHECK_GC(87);
-    } SNK_END_GUARD  SNK_DROP(late); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(it); SNK_PASS();
     list<str> words = str("to be or not").split();  SNK_KEEP(words); SNK_GC();
     // L89: print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w)
     //         == 2])

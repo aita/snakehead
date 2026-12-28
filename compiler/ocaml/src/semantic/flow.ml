@@ -124,7 +124,7 @@ type state = {
   insts : (int * int, int) Hashtbl.t;
   makes : (int * int, unit) Hashtbl.t;   (** a function, a class that a call in it makes an object of *)
   mutable limit : int;   (** the runs of a body after which the contexts are given up *)
-  loop_vars : (string * A.loc, key) Hashtbl.t;   (** the variable of a for, by the place of its name there *)
+  targets : (string * A.loc, key) Hashtbl.t;   (** the local that a for or a tuple of targets binds, by the place of its name there *)
   values : (string * A.loc, v) Hashtbl.t;   (** what the expression at a place of a module gives, in any function's copy (only with [convert]) *)
   receivers : (string * A.loc, v) Hashtbl.t;   (** what the object of an attribute or of a method call is, by the module and the object's place *)
   todo : int Queue.t;
@@ -1741,6 +1741,14 @@ and made_array ~star args pos kw =
 
 (* -- statements ---------------------------------------------------------------------------- *)
 
+(* (a local bound with no value of its own beside it, where no hint can be written: Types.target_objects) *)
+and note_target ctx (t : A.expr) =
+  match t.desc with
+  | A.Name n when convert -> (match resolve ctx n with
+      | Place (Var (f, n)) -> Hashtbl.replace (s ()).targets ((fn_of ctx.f).u.cname, t.loc) (Var ((fn_of f).orig, n))
+      | _ -> ())
+  | _ -> ()
+
 and assign ctx (t : A.expr) v =
   match t.desc with
   | A.Name n -> (match resolve ctx n with Place k -> add k v | Builtin _ -> goes ~star:false [ v ])
@@ -1771,7 +1779,7 @@ and assign ctx (t : A.expr) v =
               | a -> items (one a)) (S.elements s)) in
         match x.desc with
         | A.Starred y -> leave part; assign ctx y Top
-        | _ -> assign ctx x part) ts
+        | _ -> note_target ctx x; assign ctx x part) ts
   | A.Starred y -> leave v; assign ctx y Top
   | _ -> goes ~star:false [ v ]
 
@@ -1888,12 +1896,7 @@ and stmt ctx (st : A.stmt) =
     | A.Return x -> add (Ret ctx.f) (match x with Some x -> ev x | None -> one None_)
     | A.If (c, a, b) | A.While (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in stmts (under_ ctx yes) a; stmts (under_ ctx no) b
     | A.For (t, it, a, b) ->
-      (match t.desc with
-       | A.Name n when convert -> (match resolve ctx n with
-           | Place (Var (f, n)) -> Hashtbl.replace (s ()).loop_vars ((fn_of ctx.f).u.cname, t.loc) (Var ((fn_of f).orig, n))
-           | _ -> ())
-       | _ -> ());
-      assign ctx t (items (ev it)); stmts ctx a; stmts ctx b
+      note_target ctx t; assign ctx t (items (ev it)); stmts ctx a; stmts ctx b
     | A.With (its, b) ->
       List.iter (fun (w : A.withitem) -> let v = ev w.context_expr in
                   Option.iter (fun t -> leave v; assign ctx t Top) w.optional_vars) its;
@@ -2289,7 +2292,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
-            cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; loop_vars = Hashtbl.create 16; receivers = Hashtbl.create 256;
+            cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; targets = Hashtbl.create 16; receivers = Hashtbl.create 256;
             leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; all_index = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; spread = Hashtbl.create 8; replaced = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
             named = Hashtbl.create 64; methods_named = Hashtbl.create 64; cur = -1; steps = 0 } in
   st := Some s;
@@ -2418,8 +2421,8 @@ let solve (units : unit_in list) =
     end
   end;
   full_state := !st;
-  (* (a value that a for gives its variable is one of all that the variable holds) *)
-  Hashtbl.iter (fun at k -> Hashtbl.replace (s ()).values at (place k).v) (s ()).loop_vars;
+  (* (what is bound there is one of all that the local holds) *)
+  Hashtbl.iter (fun at k -> Hashtbl.replace (s ()).values at (place k).v) (s ()).targets;
   seconds := Sys.time () -. t0
 
 (* -- what was found, told ------------------------------------------------------------------- *)
@@ -2809,9 +2812,9 @@ let () = if convert then Types.proved := (fun cname loc t ->
             not (S.is_empty x) && S.for_all (of_type t) x))
 
 let () = if convert then begin
-    Types.loop_objects := (fun cname loc -> match if !solved then !full_state else None with
+    Types.target_objects := (fun cname loc -> match if !solved then !full_state else None with
       | None -> None
-      | Some s -> (match if Hashtbl.mem s.loop_vars (cname, loc) then Hashtbl.find_opt s.values (cname, loc) else None with
+      | Some s -> (match if Hashtbl.mem s.targets (cname, loc) then Hashtbl.find_opt s.values (cname, loc) else None with
           | Some (Of x) ->
             let named = List.filter_map (function
                 | Obj (c, _) -> let k = s.classes.(c) in if k.top && not (k.opaque || k.enum || k.outside) then Some (k.cu.cname, k.cdef.cname) else None

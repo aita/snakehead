@@ -97,11 +97,11 @@ struct Counts : ::snk::_dyn_bases::DictObject {
 inline Any snk_u_Zudyndef_NamedZd_ZuZuinit_ZuZd_items{};
 inline Any r{};
 inline Any m{};
-inline Any kept{};
 inline Any again{};
 inline Any b{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
+inline Row* kept{};
 inline Counts* c{};
 
 }  // namespace snk::dynamic_below_list_field
@@ -295,10 +295,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyndef_NamedZd_ZuZuinit_ZuZd_items);
     py::trace(tracer, r);
     py::trace(tracer, m);
-    py::trace(tracer, kept);
     py::trace(tracer, again);
     py::trace(tracer, b);
     py::trace(tracer, bad);
+    py::trace(tracer, kept);
     py::trace(tracer, c);
 }
 

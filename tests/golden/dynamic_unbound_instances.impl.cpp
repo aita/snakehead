@@ -9,6 +9,7 @@
 //         UnboundLocalError.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_unbound_instances;
@@ -27,17 +28,27 @@ str alone(bool bind)
 
     str result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(result, y);
+    std::int64_t y;
+    bool is_set_y = false;
     if (bind) {
-        y = py::box(Int(1));  SNK_KEEP(y); SNK_GC();
+        y = 1;
+        is_set_y = true;
     }
+            SNK_ROOTS(result);
     SNK_TRY {
+        if (!is_set_y) {
+            // L37: y
+            SNK_RAISE(py::exception_with<UnboundLocalError>(
+                    py::box(
+                    str(
+                    "cannot access local variable 'y' where it is not associated with a value"))),
+                    37);
+        }
         // L37: y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(37);
     } SNK_EXCEPT(UnboundLocalError) {
         result = "a name alone is read";  SNK_KEEP(result);
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(y); py::expect_none_left();
+    } SNK_END_GUARD  py::expect_none_left();
     if (returning)
         return result;  SNK_DROP(result); SNK_GC();
     return "bound";
