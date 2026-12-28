@@ -192,8 +192,8 @@ def program(seed: int) -> str:
 # What Snakehead says it does not do yet, in dynamic code, as the program runs: a class's attribute set from outside,
 # an object's __dict__ by a computed name or under a property
 NOT_YET = re.compile(
-    r"^AttributeError: ('type' object has no attribute '|'\w+' object has no attribute '__dict__'"
-    r"|property '\w+' of '\w+' object has no setter)|^TypeError: removing an attribute through __dict__",
+    r"^AttributeError: ('\w+' object has no attribute '__dict__'|property '\w+' of '\w+' object has no setter)"
+    r"|^TypeError: (removing an attribute through __dict__|setting the attribute '\w+' of the class '\w+' is not supported)",
     re.MULTILINE,
 )
 

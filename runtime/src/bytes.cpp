@@ -712,6 +712,21 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
     return c < 0 ? -1 : (c > 0 ? 1 : 0);
 }
 
+// a + b of two bytes: one object of the result's size, their bytes copied into it, as str's is. (The
+// mini collector may collect and compact inside the allocation: a and b are pointers into their cells,
+// which its conservative scan of the stack and registers keeps in place.)
+bytes concat_bytes(std::string_view a, std::string_view b)
+{
+    if (a.empty() && b.empty())
+        return bytes();
+    BytesObject* o = new_zero_bytes(a.size() + b.size());   // (zeroed: the NUL after them is there too)
+    if (!a.empty())
+        std::memcpy(o->data(), a.data(), a.size());
+    if (!b.empty())
+        std::memcpy(o->data() + a.size(), b.data(), b.size());
+    return bytes::of_object(o);
+}
+
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
     std::int64_t n;

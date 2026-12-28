@@ -1,0 +1,74 @@
+snakehead-sourcemap 1
+file dynamic_method_qualnames.cppm dynamic_method_qualnames.py
+27 6 def h(): pass
+33 4 class B:
+54 16 class D:
+66 24 class L:
+78 21 class In:
+90 20 class A:
+113 15 def inner():
+123 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+file dynamic_method_qualnames.impl.cpp dynamic_method_qualnames.py
+23 5 def g(self):
+27 6 def h(): pass
+28 7 return h
+f 24 33 5 g
+g 31
+32 7 return h
+36 9 def s(): pass
+39 11 def c(cls): pass
+42 12 def __call__(self, a): pass
+45 17 def m(self, x): pass
+48 25 def q(self): pass
+51 22 def k(self): pass
+54 23 def mk(self):
+58 26 return L()
+f 55 59 23 mk
+62 6 def h(): pass
+65 3 def f():
+69 13 return B
+f 66 70 3 f
+72 15 def inner():
+74 18 return D()
+78 14 def outer():
+82 15 def inner():
+84 19 return inner()
+f 79 85 14 outer
+87 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+f 88 96 31 <lambda>
+f 99 107 31 <lambda>
+f 110 116 31 <lambda>
+f 119 129 31 <lambda>
+f 132 139 31 <lambda>
+142 0 
+190 26 return L()
+193 27 B = f(); b = B()
+199 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
+217 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
+232 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
+249 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 252
+253 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 257
+258 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 262
+263 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 267
+268 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 272
+273 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+282 32 try: bad()
+l 283 285
+286 33 except TypeError as e: print(e)
+l 286 288
+292 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
+f 143 313 1 <module>
+317 0 
+g 399
+g 402
+g 405
+g 408
+g 427
+g 445
+g 461
+g 474
