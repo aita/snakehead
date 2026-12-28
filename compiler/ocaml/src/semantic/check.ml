@@ -3036,6 +3036,12 @@ and of_each_member fs loc (b : expr) ts left (of_member : expr -> expr) =
       let reads = List.map (fun t ->
           let k = Option.get (List.find_index (equal_ty t) ts) in
           (k, of_member (mk (UnionGet (b, k)) t b.loc))) left in
+      (* (dynamic code: a call that gives nothing beside others that give a value, as a method that only raises) *)
+      let as_ ty k (r : expr) = match r.e with
+        | (Call _ | CallValue _ | Comp _) when r.ty = TNone && dynamic_now () ->
+          let res = new_var (Hidden.part (Printf.sprintf "union_none%d" k) loc) ty in
+          mk (Comp ([ mk_stmt (ExprStmt r) loc; mk_stmt (Assign (res, expect_ty loc ~target:ty (mk None_ TNone loc))) loc ], res)) ty loc
+        | _ -> expect_ty loc ~target:ty r in
       if List.for_all (fun (_, (r : expr)) -> r.ty = TNone) reads then begin
         (* calls without a result: statements *)
         let rec chain = function
@@ -3047,11 +3053,11 @@ and of_each_member fs loc (b : expr) ts left (of_member : expr -> expr) =
       end
       else
       let types = List.fold_left (fun acc (_, (r : expr)) -> if List.exists (equal_ty r.ty) acc then acc else acc @ [ r.ty ]) [] reads in
-      let ty = match types with [ t ] -> t | ts -> Types.union_ty loc (List.map (fun t -> (loc, t)) ts) in
+      let ty = match types with [ t ] -> t | ts when dynamic_now () && List.mem TAny ts -> TAny | ts -> Types.union_ty loc (List.map (fun t -> (loc, t)) ts) in
       let rec chain = function
         | [] -> assert false
-        | [ (_, r) ] -> expect_ty loc ~target:ty r
-        | (k, r) :: rest -> mk (IfExp (mk (IsInstance (b, k)) TBool loc, expect_ty loc ~target:ty r, chain rest)) ty loc in
+        | [ (k, r) ] -> as_ ty k r
+        | (k, r) :: rest -> mk (IfExp (mk (IsInstance (b, k)) TBool loc, as_ ty k r, chain rest)) ty loc in
       chain reads)
 
 (* x.m(...) of a union: the method of the member it holds, as mypy types it. The arguments are written once in each
@@ -3413,10 +3419,12 @@ and check_binop ?(direct = false) ?(aug = false) fs loc op (a : expr) (b : expr)
    too, and the others what the two are when it runs. None where the result has another type (a power, whose exponent
    may be negative) *)
 and number_binop loc op (a : expr) (b : expr) =
-  let union = if num_union a.ty then a.ty else b.ty in
+  let union = TUnion [ TFloat; TInt ] in
+  let maybe = not (number a.ty && number b.ty) in   (* one of them may be None: the operation is dynamic code's, whose error says so *)
   let as_float (e : expr) = if num_union e.ty then known_as TFloat (for_dynamic (fun () -> to_any e.loc e)) else to_float e in
   match op with
-  | (A.Add | A.Sub | A.Mult | A.Mod | A.FloorDiv | A.Div) when a.ty = TFloat || b.ty = TFloat -> Some (mk (Arith (op, as_float a, as_float b)) TFloat loc)
+  | (A.Add | A.Sub | A.Mult | A.Mod | A.FloorDiv) when maybe && (a.ty = TFloat || b.ty = TFloat) -> Some (known_as TFloat (dyn (dyn_binop op) TAny loc [ a; b ]))
+  | (A.Add | A.Sub | A.Mult | A.Mod | A.FloorDiv | A.Div) when not maybe && (a.ty = TFloat || b.ty = TFloat) -> Some (mk (Arith (op, as_float a, as_float b)) TFloat loc)
   | A.Div -> Some (known_as TFloat (dyn_number (dyn_binop op) TAny loc [ a; b ]))
   | A.Add | A.Sub | A.Mult | A.Mod | A.FloorDiv -> Some (known_as union (dyn_number (dyn_binop op) TAny loc [ a; b ]))
   | A.Pow when not (dynamic_now ()) || (match b.e with Int n -> n >= 0L | _ -> false) -> Some (known_as union (dyn_number (dyn_binop op) TAny loc [ a; b ]))
@@ -3572,6 +3580,8 @@ and check_operands ~direct fs loc op (a : expr) (b : expr) =
     mk (Arith (op, a, b)) a.ty loc
   | (TArray _ | TInt), _ when Array_check.binop loc op a b <> None -> Option.get (Array_check.binop loc op a b)
   | (TBytes | TByteArray | TInt), _ when Bytes_check.binop loc op a b <> None -> Option.get (Bytes_check.binop loc op a b)
+  | _ when dynamic_now () && not (number a.ty && number b.ty) && number_or_none a.ty && number_or_none b.ty && number_binop loc op a b <> None ->
+    Option.get (number_binop loc op a b)
   | _ when (num_union a.ty || num_union b.ty) && number a.ty && number b.ty && number_binop loc op a b <> None ->
     Option.get (number_binop loc op a b)
   | (TUnion _, _ | _, TUnion _)
@@ -4046,7 +4056,8 @@ and compare_checked fs loc ops xs =
         (List.map (fun (e : expr) -> if e.ty = TNone then expect_ty loc ~target e else e) [ x; y ]) in
     if op = A.NotEq then mk (Not same) TBool loc else same
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
-  | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when (num_union x.ty || num_union y.ty) && number x.ty && number y.ty ->
+  | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when (num_union x.ty || num_union y.ty || dynamic_now () && not (number x.ty && number y.ty))
+                                                                              && (if dynamic_now () then number_or_none x.ty && number_or_none y.ty else number x.ty && number y.ty) ->
     dyn_number (dyn_cmpop op) TBool loc [ x; y ]
   | _ when dynamic_now () && List.exists (fun (x : expr) -> num_union x.ty) xs && dyn_boxable xs -> dyn_chain fs loc xs ops
   | _ :: _ :: _, _ when List.exists (fun (x : expr) -> num_union x.ty) xs && List.for_all (fun (x : expr) -> number x.ty) xs

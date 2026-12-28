@@ -2539,6 +2539,11 @@ namespace num {
 SNAKEHEAD_INLINE bool is_float(double) { return true; }
 SNAKEHEAD_INLINE bool is_float(Int) { return false; }
 SNAKEHEAD_INLINE bool is_float(const Num& a) { return a.index() == 0; }
+// (one that may be None too)
+using MaybeNum = std::variant<double, Int, std::monostate>;
+SNAKEHEAD_INLINE bool is_float(const MaybeNum& a) { return a.index() == 0; }
+SNAKEHEAD_INLINE double float_in(const MaybeNum& a) { return *std::get_if<0>(&a); }
+SNAKEHEAD_INLINE Any any(const MaybeNum& a) { return box(a); }
 SNAKEHEAD_INLINE double float_in(double a) { return a; }
 SNAKEHEAD_INLINE double float_in(Int) { return 0.0; }
 SNAKEHEAD_INLINE double float_in(const Num& a) { return *std::get_if<0>(&a); }
@@ -2568,6 +2573,11 @@ SNAKEHEAD_INLINE double as_double(const Num& a) { return float_in(a); }
 SNAKEHEAD_INLINE bool exact(Int a) { return a.is_small() && static_cast<std::uint64_t>(a.value()) + (std::uint64_t{1} << 53) <= (std::uint64_t{1} << 54); }
 SNAKEHEAD_INLINE bool exact(double) { return true; }
 SNAKEHEAD_INLINE bool exact(const Num& a) { return is_float(a); }
+SNAKEHEAD_INLINE bool float_or_small(const MaybeNum& a) { return is_float(a); }
+SNAKEHEAD_INLINE double as_double(const MaybeNum& a) { return float_in(a); }
+SNAKEHEAD_INLINE bool exact(const MaybeNum& a) { return is_float(a); }
+template <class A, class B>
+inline constexpr bool maybe_none = std::is_same_v<A, MaybeNum> || std::is_same_v<B, MaybeNum>;
 
 // (out of line: an int among the operands. An int of the small range and a float are the float operation of
 // CPython; anything else is dynamic code's)
@@ -2604,7 +2614,10 @@ SNAKEHEAD_INLINE Num add(const A& a, const B& b)
         if constexpr (one_int<A, B>)
             if (float_or_small(a) && float_or_small(b)) [[likely]]
                 return Num(as_double(a) + as_double(b));
-        return add_ints(a, b);
+        if constexpr (maybe_none<A, B>)
+            return of_any(dyn::add(any(a), any(b)));
+        else
+            return add_ints(a, b);
     }
 }
 template <class A, class B>
@@ -2616,7 +2629,10 @@ SNAKEHEAD_INLINE Num sub(const A& a, const B& b)
         if constexpr (one_int<A, B>)
             if (float_or_small(a) && float_or_small(b)) [[likely]]
                 return Num(as_double(a) - as_double(b));
-        return sub_ints(a, b);
+        if constexpr (maybe_none<A, B>)
+            return of_any(dyn::sub(any(a), any(b)));
+        else
+            return sub_ints(a, b);
     }
 }
 template <class A, class B>
@@ -2628,7 +2644,10 @@ SNAKEHEAD_INLINE Num mul(const A& a, const B& b)
         if constexpr (one_int<A, B>)
             if (float_or_small(a) && float_or_small(b)) [[likely]]
                 return Num(as_double(a) * as_double(b));
-        return mul_ints(a, b);
+        if constexpr (maybe_none<A, B>)
+            return of_any(dyn::mul(any(a), any(b)));
+        else
+            return mul_ints(a, b);
     }
 }
 template <class A, class B>
@@ -2640,7 +2659,12 @@ SNAKEHEAD_INLINE double truediv(const A& a, const B& b)
         if constexpr (one_int<A, B>)
             if (exact(a) && exact(b) && as_double(b) != 0.0) [[likely]]
                 return as_double(a) / as_double(b);
-        return truediv_ints(a, b);
+        if constexpr (maybe_none<A, B>) {
+            const Any r = dyn::truediv(any(a), any(b));
+            return r.type() == &float_type ? r.float_value() : 0.0;   // (an exception is pending)
+        }
+        else
+            return truediv_ints(a, b);
     }
 }
 // a ** b of a b that is a constant and not negative: an int's is an int
@@ -2651,6 +2675,9 @@ SNAKEHEAD_INLINE Num pow(const Num& a, Int b)
 SNAKEHEAD_INLINE Num neg(const Num& a) { return is_float(a) ? Num(-float_in(a)) : of_any(dyn::neg(any(a))); }
 SNAKEHEAD_INLINE Num absolute(const Num& a) { return is_float(a) ? Num(std::fabs(float_in(a))) : of_any(dyn::absolute(any(a))); }
 SNAKEHEAD_INLINE double to_float(const Num& a) { return is_float(a) ? float_in(a) : float_of_int(int_in(a)); }
+SNAKEHEAD_INLINE bool truth(const MaybeNum& a) { return is_float(a) ? float_in(a) != 0.0 : a.index() == 1 && std::get_if<1>(&a)->sign() != 0; }
+SNAKEHEAD_INLINE Num neg(const MaybeNum& a) { return is_float(a) ? Num(-float_in(a)) : of_any(dyn::neg(any(a))); }
+SNAKEHEAD_INLINE Num absolute(const MaybeNum& a) { return is_float(a) ? Num(std::fabs(float_in(a))) : of_any(dyn::absolute(any(a))); }
 SNAKEHEAD_INLINE bool truth(const Num& a) { return is_float(a) ? float_in(a) != 0.0 : int_in(a).sign() != 0; }
 
 #define SNK_NUM_COMPARE(NAME, OP, SYMBOL)                                                                              \
@@ -2663,7 +2690,10 @@ SNAKEHEAD_INLINE bool truth(const Num& a) { return is_float(a) ? float_in(a) != 
         if constexpr (one_int<A, B>)                                                                                   \
             if (exact(a) && exact(b)) [[likely]]                                                                       \
                 return as_double(a) SYMBOL as_double(b);                                                               \
-        return compare_ints(dyn::Op::OP, a, b);                                                                        \
+        if constexpr (maybe_none<A, B>)                                                                                \
+            return dyn::compares(dyn::Op::OP, any(a), any(b));                                                         \
+        else                                                                                                           \
+            return compare_ints(dyn::Op::OP, a, b);                                                                    \
         }                                                                                                              \
     }
 SNK_NUM_COMPARE(eq, Eq, ==)
