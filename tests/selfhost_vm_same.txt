@@ -267,6 +267,7 @@ dynamic_bare_hints_inferred
 dynamic_bare_local
 dynamic_below_builtin_names
 dynamic_below_dict_raw
+dynamic_below_dict_rebound
 dynamic_below_json
 dynamic_below_list
 dynamic_below_list_dict
