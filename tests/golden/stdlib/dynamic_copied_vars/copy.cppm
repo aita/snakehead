@@ -76,7 +76,7 @@ import snakehead;
 namespace snk::copy {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::dict, py::str;
+using py::Any, py::Exception, py::Object, py::dict, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "";
@@ -113,6 +113,33 @@ inline constexpr py::TypeTable Error_table_{reflect_pool_, nullptr, nullptr, 0, 
 #pragma GCC diagnostic pop
 #endif
 
+}  // namespace snk::copy
+
+namespace snk::copy {
+
+// L129: class _Nothing:
+struct Nothing_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    void trace_fields(py::Tracer& t) const;
+};
+// _Nothing's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Nothing_Zutable_{reflect_pool_, nullptr, nullptr, 0, nullptr,
+        nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+}  // namespace snk::copy
+
+export namespace snk::copy {
+
 inline Any error{};
 inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
@@ -142,28 +169,28 @@ SNK_SMALL Any deepcopy(Any x, Any memo = Any());
 
 namespace snk::copy {
 
-// L132: def _deepcopy(x, memo):
+// L136: def _deepcopy(x, memo):
 Any _deepcopy(Any x, Any memo);
 
-// L163: def _deepcopy_other(x, cls, memo):
+// L167: def _deepcopy_other(x, cls, memo):
 Any _deepcopy_other(Any x, Any cls, Any memo);
 
-// L182: def _deepcopy_list(x, memo):
+// L186: def _deepcopy_list(x, memo):
 Any _deepcopy_list(Any x, Any memo);
 
-// L192: def _deepcopy_tuple(x, memo):
+// L196: def _deepcopy_tuple(x, memo):
 Any _deepcopy_tuple(Any x, Any memo);
 
-// L210: def _deepcopy_dict(x, memo):
+// L214: def _deepcopy_dict(x, memo):
 Any _deepcopy_dict(Any x, Any memo);
 
-// L218: def _deepcopy_object(x, memo):
+// L222: def _deepcopy_object(x, memo):
 Any _deepcopy_object(Any x, Any memo);
 
-// L240: def _keep_alive(x, memo):
+// L244: def _keep_alive(x, memo):
 void _keep_alive(Any x, Any memo);
 
-// L258: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
+// L262: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
 Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any listiter = Any(),
         Any dictiter = Any());
 
@@ -171,7 +198,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any li
 
 export namespace snk::copy {
 
-// L304: def replace(obj: Any, /, **changes: Any) -> Any:
+// L308: def replace(obj: Any, /, **changes: Any) -> Any:
 Any replace(Any obj, dict<str, Any> changes);
 
 // The module variables that hold references: roots of the collector.

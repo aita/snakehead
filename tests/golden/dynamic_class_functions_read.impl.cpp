@@ -42,38 +42,34 @@ Any A::go()
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_v_2{"v"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(this, (Any) v, (Any) w, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_15, (Any) tmp_16);
+            SNK_ROOTS(this, (Any) v, (Any) w, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11,
+                    (Any) tmp_13, (Any) tmp_14);
     Any v = py::dyn::getattr(site_p_1, py::box(this));  SNK_KEEP(v); SNK_CHECK_GC(20);
     Any w = py::dyn::getattr(site_n_1, py::box(this));  SNK_KEEP(w); SNK_CHECK_GC(20);
     // L21: return v(), w(), self.k + 1, self.f * 2, self.s + "!", self.xs, self.c().v, self.o.v,
     //         self.b([1])
     Any tmp_1 = py::dyn::call(v, {});  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK(21);
     Any tmp_2 = py::dyn::call(w, {});  SNK_KEEP(tmp_2); SNK_DROP(w); SNK_CHECK(21);
-    Int tmp_3 = py::unbox_int(dynamic_class_functions_read::snk_u_Zudyncls_AZd_k, nullptr);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-    Any tmp_4 = py::box(tmp_3 + 1);  SNK_KEEP(tmp_4); SNK_GC();
-    double tmp_5 = py::unbox_float(dynamic_class_functions_read::snk_u_Zudyncls_AZd_f, nullptr);
-            SNK_CHECK_GC(21);
-    Any tmp_6 = py::box(tmp_5 * 2.0);  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::dyn::getattr(site_s_1, py::box(this));  SNK_KEEP(tmp_7); SNK_CHECK_GC(21);
-    Any tmp_8 = py::dyn::add(tmp_7, py::box(str("!")));
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(21);
-    Any tmp_9 = py::dyn::getattr(site_xs_1, py::box(this));  SNK_KEEP(tmp_9); SNK_CHECK_GC(21);
-    Any tmp_10 = py::dyn::callmethod(site_c_1, py::box(this), {});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(21);
-    Int tmp_11 = py::dyn::is_exactly<Plain>(tmp_10) ? Int(py::dyn::as_a<Plain>(tmp_10)->v)
-            : py::dyn::attr_as<Int>(site_v_1, tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(21);
-    Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::dyn::getattr(site_o_1, py::box(this));  SNK_KEEP(tmp_13); SNK_CHECK_GC(21);
-    Int tmp_14 = py::dyn::is_exactly<Plain>(tmp_13) ? Int(py::dyn::as_a<Plain>(tmp_13)->v)
-            : py::dyn::attr_as<Int>(site_v_2, tmp_13);  SNK_DROP(tmp_13); SNK_CHECK(21);
-    Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15); SNK_GC();
-    Any tmp_16 = py::dyn::callmethod(site_b_1, py::box(this),
-            {py::box(list<Any>{py::box(Int(1))})});  SNK_KEEP(tmp_16); SNK_CHECK_GC(21);
-    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any>{tmp_1, tmp_2, tmp_4,
-            tmp_6, tmp_8, tmp_9, tmp_12, tmp_15, tmp_16});
+    Any tmp_3 = py::box(Int(5 + 1));  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::box(2.5 * 2.0);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::getattr(site_s_1, py::box(this));  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
+    Any tmp_6 = py::dyn::add(tmp_5, py::box(str("!")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(21);
+    Any tmp_7 = py::dyn::getattr(site_xs_1, py::box(this));  SNK_KEEP(tmp_7); SNK_CHECK_GC(21);
+    Any tmp_8 = py::dyn::callmethod(site_c_1, py::box(this), {});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(21);
+    Int tmp_9 = py::dyn::is_exactly<Plain>(tmp_8) ? Int(py::dyn::as_a<Plain>(tmp_8)->v)
+            : py::dyn::attr_as<Int>(site_v_1, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(21);
+    Any tmp_10 = py::box(tmp_9);  SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::dyn::getattr(site_o_1, py::box(this));  SNK_KEEP(tmp_11); SNK_CHECK_GC(21);
+    Int tmp_12 = py::dyn::is_exactly<Plain>(tmp_11) ? Int(py::dyn::as_a<Plain>(tmp_11)->v)
+            : py::dyn::attr_as<Int>(site_v_2, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(21);
+    Any tmp_13 = py::box(tmp_12);  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_14 = py::dyn::callmethod(site_b_1, py::box(this),
+            {py::box(list<Any>{py::box(Int(1))})});  SNK_KEEP(tmp_14); SNK_CHECK_GC(21);
+    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3,
+            tmp_4, tmp_6, tmp_7, tmp_10, tmp_13, tmp_14});
 }
 
 // L4: def function(self, x=1):

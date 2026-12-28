@@ -107,18 +107,10 @@ double Draw::step()
     SNK_REQUIRE(py::field_set_ok(this, &Draw::fields_set_, 0, "k"), 20);
     double k = py::get_field(this, &Draw::k, &Draw::fields_set_, 0, "k") - 3.0;
     if (k < 0) {
-        // L22: k += self.top
-        Int tmp_1 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_DrawZd_top, nullptr);
-                SNK_CHECK(22);
-        double value_1{};
-        SNK_REQUIRE(py::to_float(tmp_1, value_1), 22);
-        k += value_1;
+        k += 2147483647.0;
     }
     py::set_field(this, &Draw::k, &Draw::fields_set_, 0) = k;
-    // L24: return k * self.scale
-    double tmp_2 = py::unbox_float(dynamic_class_constants::snk_u_Zudyncls_DrawZd_scale, nullptr);
-            SNK_CHECK(24);
-    return k * tmp_2;
+    return k * 4.6566128752457969e-10;
 }
 
 // L26: def text(self):

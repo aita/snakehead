@@ -2558,8 +2558,12 @@ inline bool is_same(const Any& a, const Any& b)
 Any type_of_other(Any a);
 inline Any type_of(Any a)
 {
-    if (const Kind k = a.kind(); k == Kind::Int || k == Kind::Float)
-        return box(k == Kind::Int ? &int_type : &float_type);
+    // (what most values are; one of another form of list, dict or tuple too goes on)
+    const Descriptor* const t = a.type();
+    if (t == &int_type || t == &float_type || t == &bool_type || t == &StrObject::descriptor || t == &tuple_type)
+        return Any::of_type(t);
+    if (t == &ListObject<Any>::descriptor)
+        return Any::of_type(&list_type);
     return type_of_other(a);
 }
 Any id_of(Any a);
