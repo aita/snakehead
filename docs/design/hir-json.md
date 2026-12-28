@@ -222,7 +222,7 @@ module, assigned by its `init`.
 
 `name`: str. `type`: type. `loc`: place. `default`: expression?. `factory_syntax`: syntax?, the
 `default_factory` as written, and `factory`: expression?, checked, for a field that is not in
-`__init__`. `init`, `repr`, `compare`: bool, and `hash`: bool? (`null` follows `compare`): the options of
+`__init__`, or where the program has dynamic code. `init`, `repr`, `compare`: bool, and `hash`: bool? (`null` follows `compare`): the options of
 `dataclasses.field`. `keyword_only`, `init_var`: bool. `tags_syntax`: [syntax] and `tags`: [constant
 node], the extras of `Annotated[T, ...]` as written and as constants. `metadata_syntax`: `{name, value:
 syntax}` and `metadata`: `{name, value: constant node}`, of `field(metadata={...})`.
