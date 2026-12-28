@@ -2,12 +2,12 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed for 0.5; built is section 1's rule on conflicts, for 0.4** (2026-12-27). **[Decided]** by the owner: no `Any` is forbidden, inference is not cut off, and where no one type fits a variant or a Protocol is inferred before anything is asked; and the name of an option that trusts hints, `--trust-hints`, should there be one.
-Section 2 finds that **speed does not need it**; section 1's rule on conflicts could. The rest is **[Proposed]**.
+**Status: proposed for 0.5; built is section 1's rule on conflicts, for 0.4** (2026-12-27). **[Decided]** by the owner: no `Any` is forbidden, inference is not cut off, and where no one type fits a variant or a Protocol is inferred before anything is asked.
+An option that trusts hints, `--trust-hints`, was planned and is **dropped** (2026-12-28; section 2). The rest is **[Proposed]**.
 Marks as in [separate-compilation.md](separate-compilation.md), which this goes with: **measured**, **read** (in the code at `81f040db`), **run** (a small program through `snakehead check` of that commit), *est.*
 
 **In short.** A hint that a programmer wrote in full is already trusted, in typed and in dynamic code: no mode drops it or tries another type. What is slow is something else: **one gap in one function has the hinted functions checked again too**, once for each restart. Leaving them out changes no result, so it needs no option and
-should come for every program. Not every conflict with a hint is an error yet: in dynamic code one that goes through a name without a hint shows only when it runs (section 1). Code without hints gets faster by other means (sections 4 and 5). An option that ignores hints is section 7; what inference does for an `Any`, section 8.
+should come for every program. A conflict with a hint that the compiler can see is an error, in dynamic code too since 0.4 (section 1). Code without hints gets faster by other means (sections 4 and 5). An option that ignores hints is section 7; what inference does for an `Any`, section 8.
 
 ## 1. What a written hint is today
 
@@ -23,7 +23,7 @@ Beside these, the REPL's prompt and a module loaded while a program runs take hi
 
 **A conflict between a hint and a value.** Typed code: always a compile error. `--pedantic` changes nothing in either: it only adds reports (rule R3 of [pedantic.md](pedantic.md)). Dynamic code, 60 small programs through `check`, and those it accepted on the register VM (**run**):
 
-| in dynamic code | what happens now |
+| in dynamic code | what happened before the rule below |
 |---|---|
 | the expression has a type of its own: a literal, `None`, a display, `f(g())` of a hinted `g`, an object of a known class; given to a parameter, a hinted local or module variable, a result, a default, a field of a hinted object, a `list[int]`, `dict`, `set`, `tuple`, `Callable`, `yield`. In a function that nothing calls too, and inside `try: ... except TypeError` | **a compile error**, as in typed code; it comes after some loads that make other names `Any`s in vain |
 | **1. through a name without a hint**: `v = "a"`, then `f(v)`; a local, a parameter (`h("a")` with `f(v)` in it), a result (`f(g())` of an unhinted `g`), an operation's result (`"a" + "b"`), the item of a list; `return v` for `-> int`; `v = ["a"]` for a `list[int]` | accepted: `v` becomes an `Any`. A `TypeError` when it runs |
@@ -46,35 +46,22 @@ No conflict was found that passes without a test: 1 to 4 all end in `expected in
 - 6 stays a conversion, with the warning where all types are ints. 7 becomes an error, as mypy has it. 8: an unedited hint is the compiler's own guess; if it is to bind too, `annotate` writes no record.
 - The error must not come from a name having been *made* an `Any`: the set decides, not the order of loads.
 
-**What is built**: an argument to a function, a method or a class's `__init__`, a result, an assignment to a hinted variable or field, and `p.x = v`, `p.m(v)` of an object without a hint. Also inside `try: ... except TypeError`, and where the line is never reached: a literal is refused there too. A name that the program hinted `Any` is the way out; it is
+**What is built**: an argument to a function, a method or a class's `__init__`, a result, an assignment to a hinted variable or field, and `p.x = v`, `p.m(v)` of an object without a hint. Also inside `try: ... except TypeError`, and where the line is never reached: a literal is refused there too. Not where a test of the value that the flow does not read may keep the place from running (`if type(v) is int: f(v)`), here or in a caller: a conflict
+is looked for again with every name in such a test taken as anything. A helper that raises for the value (`need(v)`, then `f(v)`) is not seen as one. A name that the program hinted `Any` is the way out; it is
 always tested when it runs. **Still found only when it runs**: `g = f; g("a")`; `setattr()`; `x, y = "a", 2`; a dataclass's field through an object without a hint; the items of a list, dict or set; the bool for an int, the override (7), and all of a program that the solver leaves alone.
 
 **Measured**: none of the 2,813 programs under `tests`, `docs/examples`, `bench`, `demos`, `stdlib` and `compiler/python` is refused for it, as written or with `--dynamic`; nor is any of 3,198 variants of the tests' programs from which half of the hints were taken out at random. So the sets were too narrow in none of them.
 
-What was weighed before it was decided:
+## 2. No option that trusts hints
 
-| | breaks |
-|---|---|
-| always, in 0.4 | programs that compile today and raise when they run, or never come to the place. Those that mean to: `try: f(v) except TypeError`. A hint that was wrong and harmless, since CPython checks none: unmodified programs and packages are where such hints are, and `--dynamic` is what runs them. SPEC.md 3.2 says "converted there or raises `TypeError`" and changes. How many of the tests' programs is not counted. And it rests on the solver's sets, new as proofs in 0.4: a set too narrow would then refuse a right program, where now it raises |
-| always, in 0.5 | the same, with time to count over the tests, pyperformance and are-we-fast-yet, and to mend the sets |
-| under `--trust-hints` | nothing that exists. But a conflict stays silent until it runs for all who do not know the option |
+`--trust-hints` was to make hints binding, for speed. It is dropped, as nothing is left for it to switch on:
 
-An `# snakehead: ignore[...]` tag as the way out would need the error to be a warning set to `error` by default; that is a fourth form, between the first and the last.
+- hints written in full bind already, and section 1's rule on conflicts holds for every program;
+- the hints of `annotate` stay as written once the file `snakehead.hints` is gone (**run**), and an edited one always does. If that is wanted, a switch of `annotate` that writes no record;
+- a bare `list` taken as `list[Any]` at once would be a slower program for one load less;
+- checking a hinted function by itself needs no promise from the programmer: see below.
 
-## 2. Is an option needed?
-
-What `--trust-hints` could still change:
-
-| | worth an option? |
-|---|---|
-| `annotate`'s hints stay as written | No: without the file `snakehead.hints` they do so today (**run**), and an edited one always does. If wanted, a switch of `annotate` that writes no record |
-| a bare `list` taken as `list[Any]` at once | No: slower programs, for one load less in those where the items do not settle |
-| a conflict that the compiler can see is an error (section 1) | **the one use it could have**, if the rule is not to hold always |
-| a hinted function is checked by itself | needs no promise from the programmer: see below |
-
-**For speed: no option.** What an option would promise holds already. Its one use would be strictness: to carry section 1's rule, should the owner not want it for every program. A module whose hints are ignored (section 7) is outside either way.
-
-**What is slow, and can go without one.** `Infer.has_gaps` asks for the program: one missing hint, or one `xs = []`, in any module starts the inference, and each of its runs checks every reached function, hinted ones too; only the instances of unhinted functions are kept between runs. **Measured** with the compiler of `81f040db` on 500 functions
+**What is slow, and can go.** `Infer.has_gaps` asks for the program: one missing hint, or one `xs = []`, in any module starts the inference, and each of its runs checks every reached function, hinted ones too; only the instances of unhinted functions are kept between runs. **Measured** with the compiler of `81f040db` on 500 functions
 with every hint and no gap (7,000 lines), and beside them functions that each have one `xs = []`:
 
 | gaps | runs of the inference | seconds in them (CPU) | `check`, user seconds |
@@ -211,7 +198,7 @@ An `int` given to `x: float` then stays an `int`, as in CPython.
 So in small programs (most of these are under a hundred lines) ignoring hints costs little time where it works. All 1,099 took 125 s in the last row for 56 s as written: those that do not settle are the dear ones. What settled a type and is gone, by the first error of the 606: a type argument that no argument gives (generic classes and functions, `T` itself), empty lists,
 `None` first and something else later, functions given to `Callable` parameters, items or results of several types, `write` and other methods called by a Protocol.
 
-**What it costs beyond that**: every function takes part in the inference, so section 2's gain is nothing; a unit's shape depends on callers and bodies, and at a package's border an unhinted public function is an `Any` or is specialised (section 6); section 1's rule on conflicts has nothing to apply to. It is part of every key. `trust-hints`, should it come, and `ignore-hints` on one module are an error.
+**What it costs beyond that**: every function takes part in the inference, so section 2's gain is nothing; a unit's shape depends on callers and bodies, and at a package's border an unhinted public function is an `Any` or is specialised (section 6); section 1's rule on conflicts has nothing to apply to. It is part of every key.
 
 **Who gains**: a program whose hints are wrong, or more general than what it does (`x: object`, `Sequence[float]` given ints), and a comparison of what inference finds with what was written.
 
@@ -246,6 +233,5 @@ For a **written** `Any` a proof must leave what the program can see as it is: th
 
 ## 10. To decide
 
-1. Whether `--trust-hints` is dropped: section 1's rule holds always, which leaves the option without a use.
-2. The caps: four members for a variant, eight classes for a Protocol; guesses until step 3 has figures.
-3. What `--ignore-hints` does with the types of dataclass fields and with fixed widths (section 7).
+1. The caps: four members for a variant, eight classes for a Protocol; guesses until step 3 has figures.
+2. What `--ignore-hints` does with the types of dataclass fields and with fixed widths (section 7).
