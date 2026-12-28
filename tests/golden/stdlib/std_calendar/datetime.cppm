@@ -901,6 +901,7 @@ inline const snakehead::dyn::Field snk_dyn_timedelta_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_timedelta_init_[] = {{"days", 0, true}, {"seconds", 0, true}, {"microseconds", 0, true}, {"milliseconds", 0, true}, {"minutes", 0, true}, {"hours", 0, true}, {"weeks", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_timedelta_{&timedelta::descriptor, snk_dyn_timedelta_fields_, 3, snk_dyn_timedelta_methods_, 22, snk_dyn_timedelta_attrs_, 3, nullptr, snk_dyn_timedelta_init_, 7, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[0], "float | int")); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[1], "float | int")); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[2], "float | int")); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[3], "float | int")); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[4], "float | int")); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[5], "float | int")); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<std::variant<double, snakehead::Int>>(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0}) : snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(a[6], "float | int")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<timedelta>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); }, "timedelta.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<timedelta>};
+inline const bool snk_dyn_timedelta_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_timedelta_, nullptr, 0, &snakehead::dyn::class_self<timedelta>);
 inline const bool snk_dyn_timedelta_registered_ = snakehead::dyn::register_class(&snk_dyn_timedelta_);
 
 // the names of class IsoCalendarDate for dynamic code (snakehead::dyn::ClassTable)
@@ -978,6 +979,14 @@ inline const snakehead::dyn::Field snk_dyn_date_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_date_init_[] = {{"year", 0, false}, {"month", 0, false}, {"day", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_date_{&snk_h_type_date::descriptor, snk_dyn_date_fields_, 3, snk_dyn_date_methods_, 26, snk_dyn_date_attrs_, 3, nullptr, snk_dyn_date_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); const auto a2_ = snakehead::dyn::to_int(a[2]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<snk_h_type_date>(), a0_, a1_, a2_))); }, "date.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<snk_h_type_date>};
+inline const snakehead::dyn::OfClass snk_dyn_date_of_class_[] = {
+    {5, 2, nullptr},
+    {6, 2, nullptr},
+    {7, 2, nullptr},
+    {8, 2, nullptr},
+    {9, 2, nullptr},
+};
+inline const bool snk_dyn_date_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_date_, snk_dyn_date_of_class_, 5, &snakehead::dyn::class_self<snk_h_type_date>);
 inline const bool snk_dyn_date_registered_ = snakehead::dyn::register_class(&snk_dyn_date_);
 
 // the names of class tzinfo for dynamic code (snakehead::dyn::ClassTable)
@@ -993,6 +1002,14 @@ inline const snakehead::dyn::Method snk_dyn_tzinfo_methods_[] = {
     {"fromutc", snk_dyn_tzinfo_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->fromutc(a0_)); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_tzinfo_{&snk_h_type_tzinfo::descriptor, nullptr, 0, snk_dyn_tzinfo_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<snk_h_type_tzinfo>())); }, "tzinfo", 0, nullptr, 0, &snakehead::dyn::clone_object<snk_h_type_tzinfo>};
+inline const snakehead::dyn::OfClass snk_dyn_tzinfo_of_class_[] = {
+    {0, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::repr_()); }},
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::boxed(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::tzname(a0_)); }},
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::utcoffset(a0_)); }},
+    {3, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], true); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::dst(a0_)); }},
+    {4, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<datetime>(a[0], false); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::fromutc(a0_)); }},
+};
+inline const bool snk_dyn_tzinfo_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_tzinfo_, snk_dyn_tzinfo_of_class_, 5, nullptr);
 inline const bool snk_dyn_tzinfo_registered_ = snakehead::dyn::register_class(&snk_dyn_tzinfo_);
 
 // the names of class timezone for dynamic code (snakehead::dyn::ClassTable)
@@ -1020,6 +1037,7 @@ inline const snakehead::dyn::Method snk_dyn_timezone_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_timezone_init_[] = {{"offset", 0, false}, {"name", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_timezone_{&timezone::descriptor, snk_dyn_timezone_fields_, 2, snk_dyn_timezone_methods_, 10, nullptr, 0, nullptr, snk_dyn_timezone_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::str, std::monostate>>(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1], "str | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<timezone>(), a0_, a1_))); }, "timezone.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<timezone>};
+inline const bool snk_dyn_timezone_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_timezone_, nullptr, 0, &snakehead::dyn::class_self<timezone>);
 inline const bool snk_dyn_timezone_registered_ = snakehead::dyn::register_class(&snk_dyn_timezone_);
 
 // the names of class time for dynamic code (snakehead::dyn::ClassTable)
@@ -1076,6 +1094,10 @@ inline const snakehead::dyn::Field snk_dyn_time_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_time_init_[] = {{"hour", 0, true}, {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true}, {"tzinfo", 0, true}, {"fold", 2, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_time_{&snk_h_type_time::descriptor, snk_dyn_time_fields_, 6, snk_dyn_time_methods_, 21, snk_dyn_time_attrs_, 6, nullptr, snk_dyn_time_init_, 6, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[0])); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[2])); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[3])); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snk_h_type_tzinfo*>(nullptr) : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[4], true)); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[5])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<snk_h_type_time>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "time.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<snk_h_type_time>};
+inline const snakehead::dyn::OfClass snk_dyn_time_of_class_[] = {
+    {1, 2, nullptr},
+};
+inline const bool snk_dyn_time_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_time_, snk_dyn_time_of_class_, 1, &snakehead::dyn::class_self<snk_h_type_time>);
 inline const bool snk_dyn_time_registered_ = snakehead::dyn::register_class(&snk_dyn_time_);
 
 // the names of class datetime for dynamic code (snakehead::dyn::ClassTable)
@@ -1164,6 +1186,16 @@ inline const snakehead::dyn::Field snk_dyn_datetime_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_datetime_init_[] = {{"year", 0, false}, {"month", 0, false}, {"day", 0, false}, {"hour", 0, true}, {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true}, {"tzinfo", 0, true}, {"fold", 2, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_datetime_{&datetime::descriptor, snk_dyn_datetime_fields_, 9, snk_dyn_datetime_methods_, 39, snk_dyn_datetime_attrs_, 9, nullptr, snk_dyn_datetime_init_, 9, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); const auto a2_ = snakehead::dyn::to_int(a[2]); const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[3])); const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[4])); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[5])); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[6])); const auto a7_ = (snakehead::dyn::missing(a[7]) ? static_cast<snk_h_type_tzinfo*>(nullptr) : snakehead::dyn::to_object<snk_h_type_tzinfo>(a[7], true)); const auto a8_ = (snakehead::dyn::missing(a[8]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[8])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<datetime>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); }, "datetime.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<datetime>};
+inline const snakehead::dyn::OfClass snk_dyn_datetime_of_class_[] = {
+    {5, 2, nullptr},
+    {6, 2, nullptr},
+    {7, 2, nullptr},
+    {8, 2, nullptr},
+    {9, 2, nullptr},
+    {10, 2, nullptr},
+    {11, 2, nullptr},
+};
+inline const bool snk_dyn_datetime_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_datetime_, snk_dyn_datetime_of_class_, 7, &snakehead::dyn::class_self<datetime>);
 inline const bool snk_dyn_datetime_registered_ = snakehead::dyn::register_class(&snk_dyn_datetime_);
 
 }  // namespace snk::datetime

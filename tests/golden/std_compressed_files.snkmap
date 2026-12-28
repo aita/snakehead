@@ -75,59 +75,73 @@ g 1900
 g 1901
 g 1902
 1903 2152 def __next__(self) -> str:
-g 1922
-g 1923
-g 1924
-g 1925
-1926 2152 def __next__(self) -> str:
-g 1927
-g 1928
-g 1929
-g 1930
-g 1931
-g 1932
-g 1933
-g 1934
-g 1935
-1936 2152 def __next__(self) -> str:
+g 1909
+g 1910
+g 1911
+g 1912
+g 1913
+g 1914
+g 1915
+g 1916
+g 1917
+g 1918
+g 1919
+g 1920
+1921 2152 def __next__(self) -> str:
 g 1937
-1938 2152 def __next__(self) -> str:
+g 1938
+g 1939
+g 1940
+1941 2152 def __next__(self) -> str:
+g 1942
+g 1943
 g 1944
-1945 2152 def __next__(self) -> str:
-g 1955
+g 1945
+g 1946
+g 1947
+g 1948
+g 1949
+g 1950
+1951 2152 def __next__(self) -> str:
+g 1952
+1953 2152 def __next__(self) -> str:
 g 1956
 g 1957
 g 1958
-1959 2152 def __next__(self) -> str:
-g 1988
+g 1959
+g 1960
+1961 2152 def __next__(self) -> str:
+g 1967
+1968 2152 def __next__(self) -> str:
+g 1971
+1972 2152 def __next__(self) -> str:
+g 1982
+g 1983
+g 1984
+g 1985
+1986 2152 def __next__(self) -> str:
 g 1989
 g 1990
 g 1991
-g 1992
-g 1993
-g 1994
-g 1995
-g 1996
-g 1997
-g 1998
-g 1999
-g 2000
-g 2001
-g 2002
-g 2003
-g 2004
-g 2005
-g 2006
-g 2007
-g 2008
-g 2009
-g 2010
-g 2011
-g 2012
-g 2013
-g 2014
-g 2015
-2016 2152 def __next__(self) -> str:
+1992 2152 def __next__(self) -> str:
+g 2021
+g 2022
+g 2023
+g 2024
+g 2025
+g 2026
+g 2027
+g 2028
+g 2029
+g 2030
+g 2031
+g 2032
+g 2033
+g 2034
+g 2035
+g 2036
+g 2037
+g 2038
 g 2039
 g 2040
 g 2041
@@ -138,11 +152,13 @@ g 2045
 g 2046
 g 2047
 g 2048
-g 2049
-g 2050
-g 2051
-g 2052
-2053 2152 def __next__(self) -> str:
+2049 2152 def __next__(self) -> str:
+g 2072
+g 2073
+g 2074
+g 2075
+g 2076
+g 2077
 g 2078
 g 2079
 g 2080
@@ -151,52 +167,44 @@ g 2082
 g 2083
 g 2084
 g 2085
-g 2086
-g 2087
-g 2088
-g 2089
-g 2090
-g 2091
-g 2092
-g 2093
-g 2094
+2086 2152 def __next__(self) -> str:
 g 2095
 g 2096
 g 2097
-2098 2152 def __next__(self) -> str:
-g 2109
-g 2110
-g 2111
-g 2112
-g 2113
-g 2114
-g 2115
-g 2116
-g 2117
-2118 2152 def __next__(self) -> str:
+g 2098
+g 2099
+2100 2152 def __next__(self) -> str:
+g 2119
+g 2120
+g 2121
+g 2122
+g 2123
+g 2124
+g 2125
+g 2126
+g 2127
+g 2128
+g 2129
+g 2130
+g 2131
+g 2132
+g 2133
+g 2134
+g 2135
+g 2136
 g 2137
 g 2138
-g 2139
-g 2140
-g 2141
-g 2142
-g 2143
-g 2144
-g 2145
-g 2146
-g 2147
-g 2148
-g 2149
+2139 2152 def __next__(self) -> str:
 g 2150
 g 2151
 g 2152
 g 2153
 g 2154
 g 2155
-2156 2152 def __next__(self) -> str:
-g 2175
-g 2176
-g 2177
+g 2156
+g 2157
+g 2158
+2159 2152 def __next__(self) -> str:
 g 2178
 g 2179
 g 2180
@@ -211,14 +219,12 @@ g 2188
 g 2189
 g 2190
 g 2191
-2192 2152 def __next__(self) -> str:
-g 2209
-g 2210
-g 2211
-g 2212
-2213 2152 def __next__(self) -> str:
-g 2214
-g 2215
+g 2192
+g 2193
+g 2194
+g 2195
+g 2196
+2197 2152 def __next__(self) -> str:
 g 2216
 g 2217
 g 2218
@@ -226,48 +232,80 @@ g 2219
 g 2220
 g 2221
 g 2222
-2223 2152 def __next__(self) -> str:
+g 2223
 g 2224
-2225 2152 def __next__(self) -> str:
-g 2271
-g 2272
+g 2225
+g 2226
+g 2227
+g 2228
+g 2229
+g 2230
+g 2231
+g 2232
+2233 2152 def __next__(self) -> str:
+g 2250
+g 2251
+g 2252
+g 2253
+2254 2152 def __next__(self) -> str:
+g 2255
+g 2256
+g 2257
+g 2258
+g 2259
+g 2260
+g 2261
+g 2262
+g 2263
+2264 2152 def __next__(self) -> str:
+g 2265
+2266 2152 def __next__(self) -> str:
 g 2273
 g 2274
 g 2275
 g 2276
 g 2277
 g 2278
-g 2279
-g 2280
-g 2281
-g 2282
-g 2283
-g 2284
-g 2285
-g 2286
-g 2287
-g 2288
-g 2289
-g 2290
-g 2291
-g 2292
-g 2293
-g 2294
-g 2295
-g 2296
-g 2297
-g 2298
-g 2299
-g 2300
-g 2301
-2302 2152 def __next__(self) -> str:
+2279 2152 def __next__(self) -> str:
 g 2321
 g 2322
 g 2323
 g 2324
 g 2325
 g 2326
-2327 2152 def __next__(self) -> str:
+g 2327
+g 2328
+g 2329
+g 2330
+g 2331
+g 2332
+g 2333
+g 2334
+g 2335
+g 2336
+g 2337
+g 2338
+g 2339
+g 2340
+g 2341
+g 2342
+g 2343
+g 2344
+g 2345
+g 2346
+g 2347
+g 2348
+g 2349
+g 2350
+g 2351
+2352 2152 def __next__(self) -> str:
+g 2371
+g 2372
+g 2373
+g 2374
+g 2375
+g 2376
+2377 2152 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1345 101 def __init__(self) -> None:
 1347 102 self._closed = False
@@ -2054,39 +2092,63 @@ g 282
 g 283
 g 284
 285 226 class CompressedFile(io.BufferedIOBase):
-g 307
-g 308
-g 309
-g 310
-g 311
-g 312
-g 313
-g 314
-g 315
+g 288
+g 289
+g 290
+g 291
+g 292
+g 293
+294 226 class CompressedFile(io.BufferedIOBase):
 g 316
 g 317
 g 318
-319 226 class CompressedFile(io.BufferedIOBase):
-g 341
-g 342
-g 343
-g 344
-g 345
-g 346
-g 347
-g 348
-g 349
-g 350
-g 351
-g 352
-g 353
-g 354
+g 319
+g 320
+g 321
+g 322
+g 323
+g 324
+g 325
+g 326
+g 327
+328 226 class CompressedFile(io.BufferedIOBase):
+g 332
+g 333
+334 226 class CompressedFile(io.BufferedIOBase):
 g 355
 g 356
 g 357
 g 358
 g 359
-360 226 class CompressedFile(io.BufferedIOBase):
+g 360
+g 361
+g 362
+g 363
+g 364
+g 365
+g 366
+g 367
+g 368
+g 369
+g 370
+g 371
+g 372
+g 373
+374 226 class CompressedFile(io.BufferedIOBase):
+g 382
+g 383
+g 384
+g 385
+g 386
+g 387
+g 388
+g 389
+g 390
+g 391
+g 392
+g 393
+g 394
+395 226 class CompressedFile(io.BufferedIOBase):
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 32 58 def decompress(self, data: bytes, max_length: int) -> bytes:
 36 59 raise NotImplementedError()
@@ -4505,16 +4567,12 @@ g 710
 g 711
 g 712
 713 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 734
-735 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 742
-743 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 782
-g 783
-g 784
-g 785
-g 786
-g 787
+g 731
+732 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 738
+739 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 747
+748 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 788
 g 789
 g 790
@@ -4524,37 +4582,43 @@ g 793
 g 794
 g 795
 g 796
-797 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 797
 g 798
 g 799
 g 800
 g 801
 g 802
-g 803
+803 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 804
 g 805
 g 806
-807 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 807
 g 808
 g 809
 g 810
 g 811
 g 812
-g 813
+813 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 814
 g 815
-816 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 816
+g 817
 g 818
 g 819
 g 820
 g 821
 822 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 829
-830 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 840
-841 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 848
-849 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 824
+g 825
+g 826
+g 827
+828 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 835
+836 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 851
+852 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 860
+861 600 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 file pathlib.impl.cpp ../../stdlib/pathlib.py
 46 77 def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
 50 78 self._windows = False
@@ -5216,8 +5280,8 @@ g 747
 g 748
 g 749
 750 535 class ZstdDecompressor:
-g 772
-773 535 class ZstdDecompressor:
+g 773
+774 535 class ZstdDecompressor:
 file _zstd.impl.cpp ../../stdlib/_zstd.py
 50 163 def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
 53 164 self._decompressed_size: int | None = decompressed_size

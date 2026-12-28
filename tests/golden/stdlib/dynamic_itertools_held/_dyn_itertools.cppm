@@ -380,6 +380,10 @@ inline const snakehead::dyn::Method snk_dyn_chain_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_chain_init_[] = {{"_dyn_iterables", 3, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_chain_{&chain::descriptor, snk_dyn_chain_fields_, 1, snk_dyn_chain_methods_, 4, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<chain*>(o)->dyn_attrs_; }, snk_dyn_chain_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_tuple(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<chain>(), a0_))); }, "chain.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<chain>};
+inline const snakehead::dyn::OfClass snk_dyn_chain_of_class_[] = {
+    {1, 1, nullptr},
+};
+inline const bool snk_dyn_chain_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_chain_, snk_dyn_chain_of_class_, 1, &snakehead::dyn::class_self<chain>);
 inline const bool snk_dyn_chain_registered_ = snakehead::dyn::register_class(&snk_dyn_chain_);
 
 // the names of class _Groups for dynamic code (snakehead::dyn::ClassTable)

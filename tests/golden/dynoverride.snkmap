@@ -15,18 +15,35 @@ g 203
 g 204
 g 205
 206 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 217
-g 218
-g 219
-g 220
-221 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 231
+g 212
+g 213
+g 214
+g 215
+g 216
+217 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 225
+g 226
+g 227
+g 228
+229 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 g 232
 g 233
 g 234
-g 235
-g 236
-237 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+235 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 245
+g 246
+g 247
+g 248
+g 249
+g 250
+251 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 254
+g 255
+g 256
+g 257
+g 258
+g 259
+260 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 file bases.impl.cpp bases.py
 g 36
 42 10 def __init__(self, n: int) -> None:
@@ -111,24 +128,27 @@ g 220
 g 221
 g 222
 223 95 class X(bases.T):
-g 235
-g 236
-237 95 class X(bases.T):
-g 245
-g 246
-247 95 class X(bases.T):
-g 261
-g 262
-g 263
-g 264
-g 265
+g 230
+g 231
+232 95 class X(bases.T):
+g 240
+g 241
+242 95 class X(bases.T):
+g 250
+g 251
+252 95 class X(bases.T):
 g 266
 g 267
-268 95 class X(bases.T):
-g 276
-g 277
-g 278
-279 95 class X(bases.T):
+g 268
+g 269
+g 270
+g 271
+g 272
+273 95 class X(bases.T):
+g 281
+g 282
+g 283
+284 95 class X(bases.T):
 file dynoverride.impl.cpp dynoverride.py
 24 10 def ident(self, x):
 58 11 return bases.Item(x.n + 1)

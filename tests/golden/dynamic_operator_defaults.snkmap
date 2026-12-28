@@ -9,11 +9,14 @@ g 117
 g 118
 g 119
 120 33 class Point:
-g 129
-g 130
-131 33 class Point:
-g 142
-143 33 class Point:
+g 124
+g 125
+126 33 class Point:
+g 134
+g 135
+136 33 class Point:
+g 147
+148 33 class Point:
 file dynamic_operator_defaults.impl.cpp dynamic_operator_defaults.py
 19 8 def __init__(self, n):
 21 9 self.n = n

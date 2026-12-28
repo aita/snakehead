@@ -49,7 +49,7 @@ from hir.hir import (
     YieldFrom,
     children,
 )
-from vm.image import Unsupported, u8, u16, u32, u64, ztext
+from vm.image import Unsupported, text, u8, u16, u32, u64, ztext
 from vm.vm_ops import FORGT, JFEQI, MOV
 from vm.vm_types import INT_MAX, INT_MIN, Gen, global_index, param_word, type_index
 
@@ -426,6 +426,7 @@ class Frame:
     params: list[Param]
     ret: Ty | None
     types: list[Ty] = field(default_factory=list)  # the parameters', where they have no records
+    self_name: str = ""  # "staticmethod" or "classmethod": what a method is, where it is one of them
 
 
 def type_word(g: Gen, t: Ty | None, line: int) -> int:
@@ -475,7 +476,7 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
     u32(b, type_word(g, returns, f.line))
     # the parameters' names, kinds and defaults; a method's self first
     for _ in range(f.nparams - len(f.params)):
-        u32(b, 0)
+        text(b, f.self_name.encode("utf-8"))
         u8(b, 1)
         u8(b, 0)
     for p in f.params:

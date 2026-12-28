@@ -15,14 +15,16 @@ file dynamic_unhashable_below.cppm dynamic_unhashable_below.py
 g 200
 g 201
 202 31 class D8(H0):
-g 209
-210 31 class D8(H0):
-g 217
-218 31 class D8(H0):
-g 230
-231 31 class D8(H0):
-g 268
-269 31 class D8(H0):
+g 206
+207 31 class D8(H0):
+g 213
+214 31 class D8(H0):
+g 221
+222 31 class D8(H0):
+g 234
+235 31 class D8(H0):
+g 272
+273 31 class D8(H0):
 file dynamic_unhashable_below.impl.cpp dynamic_unhashable_below.py
 23 6 def __init__(self, a): self.a = a
 29 7 def __hash__(self): return 1

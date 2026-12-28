@@ -83,6 +83,7 @@ inline const snakehead::dyn::Method snk_dyn_Sub_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Sub_init_[] = {{"_dyn_maps", 3, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1, nullptr, 0, nullptr, snk_dyn_Sub_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_tuple(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Sub>(), a0_))); }, "ChainMap.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Sub>};
+inline const bool snk_dyn_Sub_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Sub_, nullptr, 0, &snakehead::dyn::class_self<Sub>);
 inline const bool snk_dyn_Sub_registered_ = snakehead::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_mapping_views

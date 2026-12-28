@@ -284,6 +284,15 @@ inline const snakehead::dyn::Method snk_dyn_Decoder_methods_[] = {
     {"follows", snk_dyn_Decoder_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::boxed(static_cast<Decoder*>(o)->follows(a0_, a1_)); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Decoder_{&Decoder::descriptor, nullptr, 0, snk_dyn_Decoder_methods_, 6, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Decoder>())); }, "Decoder", 0, nullptr, 0, &snakehead::dyn::clone_object<Decoder>};
+inline const snakehead::dyn::OfClass snk_dyn_Decoder_of_class_[] = {
+    {0, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Decoder*>(o)->Decoder::decompress(a0_, a1_)); }},
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Decoder*>(o)->Decoder::ended()); }},
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Decoder*>(o)->Decoder::needs_input()); }},
+    {3, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Decoder*>(o)->Decoder::unused_data()); }},
+    {4, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Decoder*>(o)->Decoder::another()); }},
+    {5, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::boxed(static_cast<Decoder*>(o)->Decoder::follows(a0_, a1_)); }},
+};
+inline const bool snk_dyn_Decoder_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Decoder_, snk_dyn_Decoder_of_class_, 6, nullptr);
 inline const bool snk_dyn_Decoder_registered_ = snakehead::dyn::register_class(&snk_dyn_Decoder_);
 
 // the names of class DecompressReader for dynamic code (snakehead::dyn::ClassTable)
@@ -319,6 +328,11 @@ inline const snakehead::dyn::Method snk_dyn_DecompressReader_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_DecompressReader_init_[] = {{"fp", 0, false}, {"decoder", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_DecompressReader_{&DecompressReader::descriptor, snk_dyn_DecompressReader_fields_, 7, snk_dyn_DecompressReader_methods_, 12, nullptr, 0, nullptr, snk_dyn_DecompressReader_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<::snk::io::BinaryBase_>(a[0], false); const auto a1_ = snakehead::dyn::to_object<Decoder>(a[1], false); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<DecompressReader>(), a0_, a1_))); }, "DecompressReader.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<DecompressReader>};
+inline const snakehead::dyn::OfClass snk_dyn_DecompressReader_of_class_[] = {
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<DecompressReader*>(o)->DecompressReader::more(a0_)); }},
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<DecompressReader*>(o)->DecompressReader::rewind(); return snakehead::Any(); }},
+};
+inline const bool snk_dyn_DecompressReader_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_DecompressReader_, snk_dyn_DecompressReader_of_class_, 2, nullptr);
 inline const bool snk_dyn_DecompressReader_registered_ = snakehead::dyn::register_class(&snk_dyn_DecompressReader_);
 
 // the names of class CompressedFile for dynamic code (snakehead::dyn::ClassTable)
@@ -364,6 +378,22 @@ inline const snakehead::dyn::Field snk_dyn_CompressedFile_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_CompressedFile_init_[] = {{"fp", 0, false}, {"owned", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_CompressedFile_{&CompressedFile::descriptor, snk_dyn_CompressedFile_fields_, 5, snk_dyn_CompressedFile_methods_, 19, snk_dyn_CompressedFile_attrs_, 2, nullptr, snk_dyn_CompressedFile_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<::snk::io::BinaryBase_>(a[0], false); const auto a1_ = snakehead::dyn::to_bool(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<CompressedFile>(), a0_, a1_))); }, "CompressedFile.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<CompressedFile>};
+inline const snakehead::dyn::OfClass snk_dyn_CompressedFile_of_class_[] = {
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::_packed(a0_)); }},
+    {3, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::_rest()); }},
+    {7, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::fileno()); }},
+    {8, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::seekable()); }},
+    {9, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::readable()); }},
+    {10, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::writable()); }},
+    {11, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(-1) : snakehead::dyn::to_int(a[0])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::peek(a0_)); }},
+    {12, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::read(a0_)); }},
+    {13, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::read1(a0_)); }},
+    {14, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::readline(a0_)); }},
+    {15, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::write(a0_)); }},
+    {16, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<CompressedFile*>(o)->CompressedFile::flush(); return snakehead::Any(); }},
+    {17, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(0) : snakehead::dyn::to_int(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<CompressedFile*>(o)->CompressedFile::seek(a0_, a1_)); }},
+};
+inline const bool snk_dyn_CompressedFile_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_CompressedFile_, snk_dyn_CompressedFile_of_class_, 13, nullptr);
 inline const bool snk_dyn_CompressedFile_registered_ = snakehead::dyn::register_class(&snk_dyn_CompressedFile_);
 
 }  // namespace snk::compression::_streams

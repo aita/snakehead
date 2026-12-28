@@ -758,6 +758,7 @@ inline const snakehead::dyn::Field snk_dyn_ZstdCompressor_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_ZstdCompressor_init_[] = {{"level", 0, true}, {"options", 0, true}, {"zstd_dict", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_ZstdCompressor_{&ZstdCompressor::descriptor, snk_dyn_ZstdCompressor_fields_, 2, snk_dyn_ZstdCompressor_methods_, 5, snk_dyn_ZstdCompressor_attrs_, 3, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<ZstdCompressor*>(o)->dyn_attrs_; }, snk_dyn_ZstdCompressor_init_, 3, nullptr, "ZstdCompressor.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<ZstdCompressor>};
+inline const bool snk_dyn_ZstdCompressor_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_ZstdCompressor_, nullptr, 0, &snakehead::dyn::class_self<ZstdCompressor>);
 inline const bool snk_dyn_ZstdCompressor_registered_ = snakehead::dyn::register_class(&snk_dyn_ZstdCompressor_);
 
 // the names of class ZstdDecompressor for dynamic code (snakehead::dyn::ClassTable)

@@ -696,6 +696,11 @@ bool is_bound(Word w) { return any_kind(w) == A_OBJ && w.p->type == &fn_class_gc
 // a bytes or a bytearray (their operations: dynamic_bytes.cpp, for both engines)
 inline bool is_bytes_w(Word w) { return any_kind(w) == A_OBJ && is_bytes_like(w.p); }
 
+// what C.m gives of a method m of the program's class C: the method, or null for another value
+const Func* class_method(Word w);
+// whether a method that a value holds with an object is a static or a class method, which its class alone tells
+bool of_class(const FnObj* m);
+
 int value_equal(Word a, Word b)
 {
     if (is_range(a) && is_range(b)) {
@@ -705,11 +710,15 @@ int value_equal(Word a, Word b)
     }
     if (is_bound(a) && is_bound(b)) {
         const auto *x = static_cast<const FnObj*>(a.p), *y = static_cast<const FnObj*>(b.p);
-        return x->fn == y->fn && x->self_ == y->self_ ? 1 : 0;
+        return x->fn == y->fn && (x->self_ == y->self_ || (x->self_->type == y->self_->type && of_class(x))) ? 1 : 0;
     }
     if (is_native_bound(a) && is_native_bound(b)) {   // (its value and the method's name)
         const Word x = static_cast<const DynIter*>(a.p)->src, y = static_cast<const DynIter*>(b.p)->src;
-        return fields_of(x.p)[0].u == fields_of(y.p)[0].u && any_equal(fields_of(x.p)[1], fields_of(y.p)[1]) ? 1 : 0;
+        const Func *f = class_method(a), *g = class_method(b);
+        if (f != nullptr || g != nullptr)
+            return f == g ? 1 : 0;
+        const Word s = fields_of(x.p)[0], t = fields_of(y.p)[0];
+        return (is_typebox(s) && is_typebox(t) ? fields_of(s.p)[0].p == fields_of(t.p)[0].p : s.u == t.u) && any_equal(fields_of(x.p)[1], fields_of(y.p)[1]) ? 1 : 0;
     }
     return -1;
 }
@@ -805,9 +814,16 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     }
     if (is_bound_method(o)) {   // by its object and its function
         const auto* m = static_cast<const FnObj*>(o);
-        *out = snk_hash_fix(snakehead::identity_hash(m->self_) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(m->fn) >> 4));
+        *out = snk_hash_fix((of_class(m) ? 0 : snakehead::identity_hash(m->self_)) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(m->fn) >> 4));
         return true;
     }
+    if (const Func* f = class_method(w)) {
+        *out = snk_hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(f) >> 4));
+        return true;
+    }
+    if (is_native_bound(w))   // str.upper, by its name
+        if (const Word* bound = fields_of(static_cast<const DynIter*>(w.p)->src.p); is_typebox(bound[0]))
+            return hash_of(bound[1], out, bad);
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
     *out = snk_hash_fix(snakehead::identity_hash(o));
     return true;
@@ -3232,6 +3248,64 @@ bool is_property(const VClass* c, std::string_view name)
     return false;
 }
 
+// Whether a method is a static or a class method: what the compiler names its self, which other methods' leave empty
+bool is_static(const Func* f) { return f->params.size() != 0 && f->params[0].name == "staticmethod"; }
+bool class_level(const Func* f) { return is_static(f) || (f->params.size() != 0 && f->params[0].name == "classmethod"); }
+
+bool of_class(const FnObj* m) { return m->self_->type->trace == trace_vobj && class_level(m->fn); }
+
+// whether C.name is the _make that a NamedTuple has from the compiler, not one that a class below it writes
+bool own_make(const VClass* c, std::string_view name)
+{
+    if (name != "_make" || !c->namedtuple)
+        return false;
+    for (const VClass* k = c; k != nullptr; k = base_of(k))
+        for (const auto& [n, f] : k->methods)
+            if (n == name)
+                return base_of(k) == nullptr || !base_of(k)->namedtuple;
+    return true;
+}
+
+const Func* class_method(Word w)
+{
+    if (!is_native_bound(w))
+        return nullptr;
+    const Word* bound = fields_of(static_cast<const DynIter*>(w.p)->src.p);
+    if (!is_typebox(bound[0]))
+        return nullptr;
+    const auto* d = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
+    for (const auto& [n, c] : linker.classes)
+        if (c->descp == d) {
+            const std::string_view name = as_str(bound[1]).view();
+            return own_make(c, name) ? nullptr : seen_method(c, name);
+        }
+    return nullptr;
+}
+
+// repr() of xs.append, str.upper and, of a class of the program's, C.m
+std::string native_bound_text(Object* o)
+{
+    const Word* bound = fields_of(static_cast<const DynIter*>(o)->src.p);
+    const std::string name = as_str(bound[1]).text();
+    if (const Func* f = class_method(wp(o)))
+        return "<function " + std::string(f->qualname) + " at " + snakehead::detail::address_text(o) + ">";
+    if (is_typebox(bound[0]))
+        return "<method '" + name + "' of '" + snakehead::type_short_name(reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p)) + "' objects>";
+    return "<built-in method " + name + " of " + any_type_name(bound[0]) + " object at "
+        + snakehead::detail::address_text(any_kind(bound[0]) == A_OBJ ? bound[0].p : nullptr) + ">";
+}
+
+// repr() of a static or class method, held with an object of its class
+std::string class_level_text(Object* o)
+{
+    const auto* m = static_cast<const FnObj*>(o);
+    const VClass* c = class_of(m->self_);
+    const std::string_view q(m->fn->qualname);
+    if (is_static(m->fn))
+        return "<function " + std::string(q) + " at " + snakehead::detail::address_text(o) + ">";
+    return "<bound method " + std::string(q) + " of " + snakehead::type_repr(c->descp).text() + ">";
+}
+
 // the method o.name(...) calls: null for a property, whose getter gives what is called
 const Func* called_method(const VClass* c, std::string_view name)
 {
@@ -3288,11 +3362,16 @@ bool type_getattr(Word v, std::string_view name, Word* out)
     }
     for (auto& [n, c] : linker.classes)   // a class attribute
         if (c->descp == d) {
+            if (const Func* f = seen_method(c, name); f != nullptr && !is_property(c, name) && !own_make(c, name)) {   // C.m
+                // (a static or class method runs on an object of the class that no __init__ ran on, as compiled code calls it)
+                *out = class_level(f) ? wp(new_fn(f, new_object(c), 0)) : new_native_bound(v, name);
+                return true;
+            }
             if (Word* slot = class_attr(c, name)) {
                 *out = *slot;
                 return true;
             }
-            if (c->namedtuple && (name == "_fields" || name == "_make")) {
+            if (c->namedtuple && (name == "_fields" || name == "_make" || snakehead::dyn::is_namedtuple_method(name))) {
                 *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
                 return true;
             }
@@ -3310,6 +3389,10 @@ bool function_attr(Word v, std::string_view name, Word* out)
 {
     if (name != "__name__" && name != "__qualname__")
         return false;
+    if (const Func* f = class_method(v); f != nullptr && name == "__qualname__") {
+        *out = of_str(str(f->qualname));
+        return true;
+    }
     if (is_native_bound(v)) {
         *out = fields_of(static_cast<DynIter*>(v.p)->src.p)[1];
         return true;
@@ -6395,6 +6478,19 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
     if (is_native_bound(x[0])) {
         const Word* bound = fields_of(static_cast<DynIter*>(x[0].p)->src.p);
         const std::string_view name = as_str(bound[1]).view();
+        if (const Func* f = class_method(x[0])) {   // C.m(o, ...): m of o, an object of m's class (CPython takes any), which no override takes
+            if (n - 1 <= kws.size())
+                return throw_text<TypeError>("unbound method " + std::string(f->qualname) + "() needs an argument"), Word();
+            const auto* t = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
+            for (const Descriptor* d = t; d != nullptr && d->type != nullptr && d->type->trace == trace_vobj; d = d->base)
+                for (const auto& [m, g] : reinterpret_cast<const VClass*>(d->type)->methods)
+                    if (g == f)
+                        t = d;
+            if (!snakehead::dyn::instance_of(to_any(x[1]), t))
+                return throw_text<TypeError>("descriptor '" + std::string(name) + "' for '" + snakehead::type_short_name(t) + "' objects doesn't apply to a '"
+                                      + any_type_name(x[1]) + "' object"), Word();
+            return dyn_call(f, x + 1, n - 1, 1, kws);
+        }
         if (is_typebox(bound[0])) {   // str.upper(s)
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
             if (name == "_make") {   // a NamedTuple's

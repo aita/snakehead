@@ -208,10 +208,10 @@ g 377
 g 378
 g 379
 380 115 def zip_longest(*iterables, fillvalue=None):
-g 398
-g 399
-g 400
-401 115 def zip_longest(*iterables, fillvalue=None):
+g 402
+g 403
+g 404
+405 115 def zip_longest(*iterables, fillvalue=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 80 23 for element in it:
 82 24 total = total + element if func is None else func(total, element)

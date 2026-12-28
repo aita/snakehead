@@ -7,6 +7,7 @@
 #include "snakehead/dynamic.hpp"
 #include "snakehead/program.hpp"
 
+#include <unordered_map>
 #include <deque>
 #include <mutex>
 #include <algorithm>
@@ -1806,7 +1807,7 @@ const Descriptor NativeBound::descriptor = detail::runtime_descriptor<NativeBoun
 bool is_native_bound(const Any& a) { return a.type() == &NativeBound::descriptor; }
 NativeBound* native_bound(const Any& a) { return static_cast<NativeBound*>(a.object()); }
 
-// a method of an object: what o.m gives (CPython's bound method)
+// a method of an object: what o.m gives (CPython's bound method); self a type object: what C.m gives
 struct BoundObj : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -1819,11 +1820,44 @@ const Descriptor BoundObj::descriptor = detail::runtime_descriptor<BoundObj>("me
 
 bool is_bound(const Any& a) { return a.type() == &BoundObj::descriptor; }
 BoundObj* bound_obj(const Any& a) { return static_cast<BoundObj*>(a.object()); }
+bool of_type(const Any& a) { return is_bound(a) && bound_obj(a)->self.kind() == Kind::Type; }
+const Descriptor* class_of_self(const Any& self) { return self.kind() == Kind::Type ? self.type_value() : self.type(); }
+
+// what register_of_class filed, by the class's table
+struct ClassReads {
+    const OfClass* methods;
+    std::uint16_t n;
+    Object* (*self)();
+};
+std::unordered_map<const ClassTable*, ClassReads>& class_reads()
+{
+    static auto* const all = new std::unordered_map<const ClassTable*, ClassReads>;
+    return *all;
+}
+Object* (*class_self_of(const Descriptor* d))()
+{
+    const auto at = class_reads().find(table_of(d));
+    return at == class_reads().end() ? nullptr : at->second.self;
+}
+// m read off class d, which has it or a base of whose does
+OfClass of_class(const Descriptor* d, const Method* m)
+{
+    for (; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods) {
+            if (const auto at = class_reads().find(t); at != class_reads().end())
+                for (std::uint16_t i = 0; i < at->second.n; i++)
+                    if (const OfClass& x = at->second.methods[i]; t->methods + x.method == m)
+                        return x;
+            break;
+        }
+    return {0, 0, nullptr};
+}
+std::uint8_t bound_kind(const BoundObj* b) { return of_class(class_of_self(b->self), b->method).kind; }
 
 // The class a method is in, by its table: for its name in CPython's errors (Point.moved())
 const char* method_class(const Any& self, const Method* m)
 {
-    for (const Descriptor* d = self.type(); d != nullptr; d = d->base)
+    for (const Descriptor* d = class_of_self(self); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
             return type_short_name(d);
     return type_name(self);
@@ -1959,6 +1993,42 @@ Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t np
         return Any();
     const Unrooted unrooted(held);
     return m->call(self.object(), bound);
+}
+
+// C.m(args...) of a method m of class C, `cls`: a static method, a class method on C, or m of the first argument, an
+// object of m's class (CPython takes any object there), which no override of m's takes
+Any call_unbound(const Any& cls, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held)
+{
+    const Shown shown(method_class(cls, m), m->name);
+    if (m->call == nullptr)
+        return not_yet("the method " + shown.text() + "()"), Any();
+    Object* self = nullptr;
+    const OfClass how = of_class(cls.type_value(), m);
+    if (how.kind != 0) {
+        Object* (*const make_self)() = class_self_of(cls.type_value());
+        if (make_self == nullptr)
+            return not_yet("the method " + shown.text() + "() of the class"), Any();
+        self = make_self();
+    } else {
+        if (npos == 0)
+            return type_error("unbound method " + shown.text() + "() needs an argument"), Any();
+        const Descriptor* of = cls.type_value();
+        for (const Descriptor* d = of; d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
+                of = d;
+        if (!instance_of(args[0], of))
+            return type_error("descriptor '" + std::string(m->name) + "' for '" + type_short_name(of) + "' objects doesn't apply to a '"
+                              + type_name(args[0]) + "' object"), Any();
+        self = args[0].object();
+        args++;
+        npos--;
+    }
+    Any bound[max_params];
+    bind_args(shown, m->params, m->nparams, how.kind == 1 ? 0 : 1, args, npos, kw, nkw, bound);
+    if (raised())
+        return Any();
+    const Unrooted unrooted(held);
+    return (how.own != nullptr ? how.own : m->call)(self, bound);
 }
 
 // f called with the arguments bound: f in a root meanwhile, as its closure may be held by nothing else
@@ -2226,14 +2296,19 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
             out = of_str(type_attr_module(d));
             return true;
         }
-        for (; d != nullptr; d = d->base)
-            if (const ClassTable* t = table_of(d))
-                for (std::uint16_t i = 0; i < t->nattrs; i++)
-                    if (name == t->attrs[i].name && t->attrs[i].set != &property_set) {
-                        out = t->attrs[i].get(nullptr);
-                        return true;
-                    }
-        const ClassTable* tuple = name == "_fields" || name == "_make" ? namedtuple_of(v.type_value()) : nullptr;
+        const ClassMember c = find_member(d, name);
+        if (c.attr != nullptr && c.attr->set != &property_set) {
+            out = c.attr->get(nullptr);
+            return true;
+        }
+        const ClassTable* tuple = name == "_fields" || name == "_make" || is_namedtuple_method(name) ? namedtuple_of(v.type_value()) : nullptr;
+        if (c.method != nullptr && (name != "_make" || tuple == nullptr || c.table != tuple)) {   // C.m (a NamedTuple's _make: below)
+            BoundObj* b = make<BoundObj>();
+            b->self = stored_new(b, v);
+            b->method = c.method;
+            out = Any::of_object(&BoundObj::descriptor, b);
+            return true;
+        }
         if (tuple != nullptr && name == "_fields") {
             out = namedtuple_fields(tuple);
             return true;
@@ -2256,8 +2331,9 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = of_str(str(n));
         return true;
     }
-    if (is_bound(v) && name == "__name__") {
-        out = of_str(str(bound_obj(v)->method->name));
+    if (is_bound(v) && (name == "__name__" || name == "__qualname__")) {
+        const BoundObj* b = bound_obj(v);
+        out = of_str(str(name == "__name__" ? std::string(b->method->name) : std::string(method_class(b->self, b->method)) + "." + b->method->name));
         return true;
     }
     if (is_native_bound(v) && name == "__name__") {
@@ -2290,8 +2366,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (c.method != nullptr) {
+        // (a static or class method is its class's: P(1).cm == P(2).cm)
+        const bool own = of_class(v.type(), c.method).kind != 0 && class_self_of(v.type()) != nullptr;
         BoundObj* b = make<BoundObj>();
-        b->self = stored_new(b, v);
+        b->self = stored_new(b, own ? Any::of_type(v.type()) : v);
         b->method = c.method;
         out = Any::of_object(&BoundObj::descriptor, b);
         return true;
@@ -2447,8 +2525,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             return false;
         }
     }
+    if (is_native_bound(a) && native_bound(a)->self.kind() == Kind::Type)   // str.upper, by its name
+        return hash_of(native_bound(a)->name, out, bad);
     if (is_bound(a)) {   // by its object and its method
-        *out = seen(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        *out = seen((of_type(a) ? 0 : snakehead::identity_hash(bound_obj(a)->self.object())) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
@@ -3730,9 +3810,13 @@ bool equal(const Any& a, const Any& b)
     if (compare_dunder_call(Op::Eq, a, b, r))
         return r;
     if (is_native_bound(a) && is_native_bound(b))
-        return equal(native_bound(a)->name, native_bound(b)->name) && native_bound(a)->self.object() == native_bound(b)->self.object();
+        return equal(native_bound(a)->name, native_bound(b)->name) && native_bound(a)->self.kind() == native_bound(b)->self.kind()
+            && (native_bound(a)->self.kind() == Kind::Type ? native_bound(a)->self.type_value() == native_bound(b)->self.type_value()
+                                                           : native_bound(a)->self.object() == native_bound(b)->self.object());
     if (is_bound(a) && is_bound(b))   // the same method of the same object
-        return bound_obj(a)->method == bound_obj(b)->method && bound_obj(a)->self.object() == bound_obj(b)->self.object();
+        return bound_obj(a)->method == bound_obj(b)->method && of_type(a) == of_type(b)
+            && (of_type(a) ? bound_kind(bound_obj(a)) != 2 || bound_obj(a)->self.type_value() == bound_obj(b)->self.type_value()
+                           : bound_obj(a)->self.object() == bound_obj(b)->self.object());
     return a.type() == b.type() && identity(a) == identity(b);
 }
 
@@ -3889,11 +3973,19 @@ void repr_into(std::string& out, const Any& a)
         out += address;
         out += '>';
     } else if (is_native_bound(a)) {
+        if (const Any& of = native_bound(a)->self; of.kind() == Kind::Type) {   // str.upper
+            out += "<method '" + std::string(str_of(native_bound(a)->name).view()) + "' of '" + type_short_name(of.type_value()) + "' objects>";
+            return;
+        }
         const std::string address = detail::address_text(native_bound(a)->self.object());
         out += "<built-in method " + std::string(str_of(native_bound(a)->name).view()) + " of " + type_name(native_bound(a)->self)
             + " object at " + address + ">";
     } else if (is_bound(a)) {
         const BoundObj* b = bound_obj(a);
+        if (of_type(a) && bound_kind(b) != 2) {
+            out += "<function " + std::string(method_class(b->self, b->method)) + "." + b->method->name + " at " + std::string(detail::address_text(a.object())) + ">";
+            return;
+        }
         out += "<bound method ";
         out += method_class(b->self, b->method);
         out += '.';
@@ -4964,6 +5056,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
     }
     if (is_bound(f)) {
         const BoundObj* b = bound_obj(f);
+        if (of_type(f))
+            return call_unbound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw, held);
         return call_bound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw, held);
     }
     if (has_table(f)) {
@@ -5010,7 +5104,8 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
         }
         if (unknown.size() != 0)
             return type_error("Got unexpected field names: " + text(list_any(unknown), false)), true;
-        const Any made = t->make(static_cast<ListObject<Any>*>(items.object())->items.begin());
+        const ClassTable* own = table_of(n.type());   // (of a class below the NamedTuple: one of its own)
+        const Any made = (own != nullptr && own->make != nullptr && own->ninit == t->ninit ? own : t)->make(static_cast<ListObject<Any>*>(items.object())->items.begin());
         out = made;
         return true;
     }
@@ -6449,6 +6544,11 @@ bool register_class(const ClassTable* t)
     nclass_tables++;
     hook_dynamic();   // print() of a list holding its objects
     return true;
+}
+
+bool register_of_class(const ClassTable* t, const OfClass* methods, std::uint16_t n, Object* (*self)())
+{
+    return class_reads().emplace(t, ClassReads{methods, n, self}).second;
 }
 
 void refuse_field_list(std::string_view what)

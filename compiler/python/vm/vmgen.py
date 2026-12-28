@@ -281,7 +281,8 @@ def meth_body(g: Gen, file: str, link: str, m: Meth, of: Meth, owner: Cls) -> No
     name = f"{generic_of(m.cls).name}.{shown}"
     # (no file for a method the compiler made, whose frame no traceback shows)
     where = "" if m.name.startswith("$dflt_") or m.name.startswith("$new_") or is_bridge(m) else file
-    emit_func(g, Frame(link, shown, name, where, m.loc[0], 1 + len(of.params), of.params, of.result), code)
+    level = "staticmethod" if m.static else "classmethod" if m.class_level else ""
+    emit_func(g, Frame(link, shown, name, where, m.loc[0], 1 + len(of.params), of.params, of.result, [], level), code)
 
 
 def compile_program(p: Program) -> bytearray:

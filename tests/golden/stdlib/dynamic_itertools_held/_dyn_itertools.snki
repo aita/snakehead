@@ -26,4 +26,4 @@ def groupby(iterable: Any, key: Any) -> Iterator[Any]: generator; may raise Type
 def starmap(function: Any, iterable: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes function, iterable
 def zip_longest(_dyn_iterables: tuple[Any, ...], fillvalue: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _dyn_iterables, fillvalue
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 35c02244b9c6904bc2eaa96e97775918
+cpp-interface a24986d63e4212f7d10e53eabc031e3c

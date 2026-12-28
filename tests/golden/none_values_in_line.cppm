@@ -46,6 +46,10 @@ inline const snakehead::dyn::Method snk_dyn_Base_methods_[] = {
     {"note", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Base*>(o)->note(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Base*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Base>())); }, "Base", 0, nullptr, 0, &snakehead::dyn::clone_object<Base>};
+inline const snakehead::dyn::OfClass snk_dyn_Base_of_class_[] = {
+    {0, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Base*>(o)->Base::note(); return snakehead::Any(); }},
+};
+inline const bool snk_dyn_Base_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Base_, snk_dyn_Base_of_class_, 1, nullptr);
 inline const bool snk_dyn_Base_registered_ = snakehead::dyn::register_class(&snk_dyn_Base_);
 
 // the names of class Sub for dynamic code (snakehead::dyn::ClassTable)

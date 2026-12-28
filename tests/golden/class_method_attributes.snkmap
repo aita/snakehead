@@ -9,12 +9,12 @@ file class_method_attributes.cppm class_method_attributes.py
 g 116
 g 117
 118 51 class Own(Registry):
-g 128
-129 51 class Own(Registry):
-g 139
-g 140
-g 141
-142 51 class Own(Registry):
+g 133
+134 51 class Own(Registry):
+g 148
+g 149
+g 150
+151 51 class Own(Registry):
 file class_method_attributes.impl.cpp class_method_attributes.py
 0 71 main()
 45 35 def add(cls, key):

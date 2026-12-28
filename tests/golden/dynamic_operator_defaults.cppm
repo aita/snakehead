@@ -120,6 +120,11 @@ inline const snakehead::dyn::Method snk_dyn_Money_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Money_init_[] = {{"n", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 1, snk_dyn_Money_methods_, 5, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Money*>(o)->dyn_attrs_; }, snk_dyn_Money_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Money>(), a0_))); }, "Money.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Money>};
+inline const snakehead::dyn::OfClass snk_dyn_Money_of_class_[] = {
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(7))) : a[1]); if (snakehead::raised()) return snakehead::Any(); return static_cast<Money*>(o)->Money::snk_u_ZuZuadd_Zu(a[0], a1_); }},
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[0]); if (snakehead::raised()) return snakehead::Any(); return static_cast<Money*>(o)->Money::snk_u_ZuZusub_Zu(a0_); }},
+};
+inline const bool snk_dyn_Money_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Money_, snk_dyn_Money_of_class_, 2, nullptr);
 inline const bool snk_dyn_Money_registered_ = snakehead::dyn::register_class(&snk_dyn_Money_);
 
 // the names of class Coin for dynamic code (snakehead::dyn::ClassTable)

@@ -3382,9 +3382,8 @@ g 893
 g 894
 g 895
 896 1450 class datetime:
-g 913
-914 1450 class datetime:
-g 947
+g 914
+915 1450 class datetime:
 g 948
 g 949
 g 950
@@ -3410,68 +3409,53 @@ g 969
 g 970
 g 971
 g 972
-973 1450 class datetime:
-g 989
-g 990
-g 991
-g 992
-g 993
-994 1450 class datetime:
+g 973
+974 1450 class datetime:
+g 998
+g 999
+g 1000
+g 1001
+g 1002
+1003 1450 class datetime:
+g 1006
+g 1007
+g 1008
+g 1009
 g 1010
-g 1011
-g 1012
-g 1013
-g 1014
-g 1015
-g 1016
-g 1017
-g 1018
-g 1019
-1020 1450 class datetime:
-g 1047
-g 1048
-g 1049
-g 1050
-g 1051
-g 1052
-g 1053
-g 1054
-g 1055
-g 1056
-g 1057
-g 1058
-g 1059
-g 1060
-g 1061
-g 1062
-g 1063
-g 1064
+1011 1450 class datetime:
+g 1027
+g 1028
+g 1029
+g 1030
+g 1031
+g 1032
+g 1033
+g 1034
+g 1035
+g 1036
+1037 1450 class datetime:
 g 1065
 g 1066
 g 1067
-1068 1450 class datetime:
-g 1114
-g 1115
-g 1116
-g 1117
-g 1118
-g 1119
-g 1120
-g 1121
-g 1122
-g 1123
-g 1124
-g 1125
-g 1126
-g 1127
-g 1128
-g 1129
-g 1130
-g 1131
-g 1132
-g 1133
-g 1134
-g 1135
+g 1068
+g 1069
+g 1070
+g 1071
+g 1072
+g 1073
+g 1074
+g 1075
+g 1076
+g 1077
+g 1078
+g 1079
+g 1080
+g 1081
+g 1082
+g 1083
+g 1084
+g 1085
+1086 1450 class datetime:
 g 1136
 g 1137
 g 1138
@@ -3489,7 +3473,29 @@ g 1149
 g 1150
 g 1151
 g 1152
-1153 1450 class datetime:
+g 1153
+g 1154
+g 1155
+g 1156
+g 1157
+g 1158
+g 1159
+g 1160
+g 1161
+g 1162
+g 1163
+g 1164
+g 1165
+g 1166
+g 1167
+g 1168
+g 1169
+g 1170
+g 1171
+g 1172
+g 1173
+g 1174
+1175 1450 class datetime:
 file datetime.impl.cpp ../../stdlib/datetime.py
 75 906 def __repr__(self) -> str:
 83 907 return f"datetime.IsoCalendarDate(year={self.year}, week={self.week}, weekday={self.weekday})"

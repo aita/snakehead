@@ -11,4 +11,4 @@ def same(x: Any) -> Any: noalloc; escapes x
 def main() -> None: may raise RuntimeError, ValueError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 321e0dcfdc0ee53da3d511b4bbb34815
+cpp-interface f9a52d1929024f166d1a370e6cf07a01

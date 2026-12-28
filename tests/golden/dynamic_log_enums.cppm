@@ -109,6 +109,7 @@ inline const snakehead::dyn::Field snk_dyn_Color_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Color_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Color_{&Color::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Color_attrs_, 3, nullptr, snk_dyn_Color_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Color>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Color>};
+inline const bool snk_dyn_Color_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Color_, nullptr, 0, &snakehead::dyn::class_self<Color>);
 inline const bool snk_dyn_Color_registered_ = snakehead::dyn::register_class(&snk_dyn_Color_);
 
 // the names of class Level for dynamic code (snakehead::dyn::ClassTable)
@@ -118,6 +119,7 @@ inline const snakehead::dyn::Field snk_dyn_Level_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Level_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Level_{&Level::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Level_attrs_, 2, nullptr, snk_dyn_Level_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Level>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Level>};
+inline const bool snk_dyn_Level_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Level_, nullptr, 0, &snakehead::dyn::class_self<Level>);
 inline const bool snk_dyn_Level_registered_ = snakehead::dyn::register_class(&snk_dyn_Level_);
 
 // the names of class Kind for dynamic code (snakehead::dyn::ClassTable)
@@ -127,6 +129,7 @@ inline const snakehead::dyn::Field snk_dyn_Kind_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Kind_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Kind_{&Kind::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Kind_attrs_, 2, nullptr, snk_dyn_Kind_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Kind>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Kind>};
+inline const bool snk_dyn_Kind_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Kind_, nullptr, 0, &snakehead::dyn::class_self<Kind>);
 inline const bool snk_dyn_Kind_registered_ = snakehead::dyn::register_class(&snk_dyn_Kind_);
 
 // the names of class Own for dynamic code (snakehead::dyn::ClassTable)
@@ -140,6 +143,7 @@ inline const snakehead::dyn::Field snk_dyn_Own_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Own_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 2, snk_dyn_Own_attrs_, 2, nullptr, snk_dyn_Own_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Own>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Own>};
+inline const bool snk_dyn_Own_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Own_, nullptr, 0, &snakehead::dyn::class_self<Own>);
 inline const bool snk_dyn_Own_registered_ = snakehead::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::dynamic_log_enums

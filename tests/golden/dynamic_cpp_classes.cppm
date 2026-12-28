@@ -254,6 +254,10 @@ inline const snakehead::dyn::Field snk_dyn_Shape_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Shape_init_[] = {{"size", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 1, snk_dyn_Shape_methods_, 4, snk_dyn_Shape_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Shape>(), a0_))); }, "Shape.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Shape>};
+inline const snakehead::dyn::OfClass snk_dyn_Shape_of_class_[] = {
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Shape*>(o)->Shape::area(); }},
+};
+inline const bool snk_dyn_Shape_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Shape_, snk_dyn_Shape_of_class_, 1, nullptr);
 inline const bool snk_dyn_Shape_registered_ = snakehead::dyn::register_class(&snk_dyn_Shape_);
 
 // the names of class Square for dynamic code (snakehead::dyn::ClassTable)

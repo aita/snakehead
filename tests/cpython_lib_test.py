@@ -1098,10 +1098,6 @@ class Pieces:
         "TestDialectRegistry.test_copy": "the file's import of copy",
         "TestDialectRegistry.test_pickle": "the file's import of pickle",
         **dict.fromkeys([
-            "TestDictFields.test_write_field_not_in_field_names_raise",
-            "TestDictFields.test_write_field_not_in_field_names_ignore",
-        ], "a method read from its class (csv.DictWriter.writerow)"),
-        **dict.fromkeys([
             "TestDictFields.test_dict_reader_fieldnames_accepts_iter",
             "TestDictFields.test_dict_reader_fieldnames_accepts_list",
             "TestDictFields.test_dict_reader_set_fieldnames",

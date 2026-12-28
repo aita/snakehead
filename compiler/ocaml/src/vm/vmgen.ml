@@ -3874,7 +3874,7 @@ let source_line file line =
       a in
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
-let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?(lents = []) ?ret fc =
+let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?(lents = []) ?(self = "") ?ret fc =
   let file = if file = "" then file else image_file !here_mod file defloc.line in
   let b = Buffer.create 256 in
   (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
@@ -3904,13 +3904,14 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   (* and what it returns *)
   u32 b (ty_word (match ret with Some (TGen (_, _, r)) -> Some r | _ -> None));
   (* the parameters' names, kinds (0 by position or keyword, 1 by position only, 2 by keyword
-     only, 3 *args, 4 **kwargs) and defaults, for dynamic code's calls with keywords; a method's self first *)
+     only, 3 *args, 4 **kwargs) and defaults, for dynamic code's calls with keywords; a method's self first,
+     named only for a static or a class method (by its decorator) *)
   let params = List.map Option.some params in
   let params = List.init (nparams - List.length params) (fun _ -> None) @ params in
   let lents = List.map lent_number lents in
   let lents = List.init (List.length params - List.length lents) (fun _ -> 0) @ lents in
   List.iter2 (fun lent -> function
-      | None -> u32 b 0; Buffer.add_uint8 b 1; Buffer.add_uint8 b 0
+      | None -> str b self; Buffer.add_uint8 b 1; Buffer.add_uint8 b 0
       | Some (p : param) ->
         u32 b (String.length p.pname); Buffer.add_string b p.pname;
         Buffer.add_uint8 b ((match p.pkind with Positional -> 0 | PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4) lor (lent lsl 4));
@@ -4073,7 +4074,8 @@ let compile_meth ?cls file (m : meth) =
       | _ -> m in
     let fc, n = compile_body ~self:true ~self_ty:(TClass owner) ~ret:m.msig.ret ~params:m.msig.params m.mbody in
     emit_func ~link ~shown:(shown_meth m) ~qual:(written_name (generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
-      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.meth_lents m) m.msig.params) ~ret:m.msig.ret fc
+      ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~lents:(Semantic.Given.written (fun () -> Semantic.Given.meth_lents m) m.msig.params)
+      ~self:(if is_static_method m then "staticmethod" else if is_class_method m then "classmethod" else "") ~ret:m.msig.ret fc
   end
 
 (* -- generic instances -------------------------------------------------------------------- *)

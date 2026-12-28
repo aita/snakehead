@@ -5,8 +5,10 @@ file none_values_in_line.cppm none_values_in_line.py
 31 10 class Sub(Base):
 g 46
 47 10 class Sub(Base):
-g 53
-54 10 class Sub(Base):
+g 50
+51 10 class Sub(Base):
+g 57
+58 10 class Sub(Base):
 file none_values_in_line.impl.cpp none_values_in_line.py
 0 22 main()
 19 6 def note(self):

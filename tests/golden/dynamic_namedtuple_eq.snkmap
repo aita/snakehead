@@ -9,9 +9,9 @@ g 120
 g 121
 g 122
 123 44 show(lambda: mk())
-g 142
-g 143
-144 44 show(lambda: mk())
+g 146
+g 147
+148 44 show(lambda: mk())
 file dynamic_namedtuple_eq.impl.cpp dynamic_namedtuple_eq.py
 27 11 def __eq__(self, o):
 37 12 return isinstance(o, tuple) and self[0] == o[0]

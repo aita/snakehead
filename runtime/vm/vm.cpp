@@ -821,7 +821,7 @@ struct VClass {
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
     // answer, else a TypeError), slots (vars() is a TypeError), vars()'s order where every
     // object has every field, and its other members by name (1 a method, 2 a ClassVar, 3 an
-    // InitVar with a class default, 4 one without)
+    // InitVar with a class default, 4 one without, 5 a property)
     bool closed = false, slots = false, has_vars_order = false;
     bool frozen = false;   // a frozen dataclass's (or below one): setattr() raises FrozenInstanceError
     std::vector<std::uint32_t> vars_order;
@@ -3064,6 +3064,8 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
 
 std::string gen_text(Object* o);
 std::string fn_text(Object* o);
+bool is_native_bound(Word w);
+std::string native_bound_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct = false);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
@@ -4396,6 +4398,8 @@ std::string any_text(Word w, bool as_str_)
         return gen_text(o);
     if (o->type == &fn_class_gctype())
         return fn_text(o);
+    if (is_native_bound(wp(o)))
+        return native_bound_text(o);
     if (descriptor_of(o) != nullptr && is_instance(o, &BaseException::descriptor))   // (a class's own __str__ first)
         return object_text(o, as_str_);
     if (o->type->trace != trace_vobj && !is_dynamic_iterator(o))   // the runtime's own (object()): no VClass
@@ -5186,9 +5190,13 @@ Object* function_value(const Func* f)
     return f->value;
 }
 
+bool of_class(const FnObj* m);
+std::string class_level_text(Object* o);
 std::string fn_text(Object* o)
 {
     auto* f = static_cast<FnObj*>(o);
+    if (f->self_ != nullptr && of_class(f))
+        return class_level_text(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
     if (f->fn->name.starts_with("_dyn_builtins."))   // (stdlib/_dyn_builtins.py)

@@ -185,6 +185,7 @@ inline const snakehead::dyn::Field snk_dyn_snk_u_OuterZpColor_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_snk_u_OuterZpColor_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_snk_u_OuterZpColor_{&snk_u_OuterZpColor::descriptor, nullptr, 0, nullptr, 0, snk_dyn_snk_u_OuterZpColor_attrs_, 2, nullptr, snk_dyn_snk_u_OuterZpColor_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<snk_u_OuterZpColor>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<snk_u_OuterZpColor>};
+inline const bool snk_dyn_snk_u_OuterZpColor_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_snk_u_OuterZpColor_, nullptr, 0, &snakehead::dyn::class_self<snk_u_OuterZpColor>);
 inline const bool snk_dyn_snk_u_OuterZpColor_registered_ = snakehead::dyn::register_class(&snk_dyn_snk_u_OuterZpColor_);
 
 // the names of class Outer.Num for dynamic code (snakehead::dyn::ClassTable)
@@ -194,6 +195,7 @@ inline const snakehead::dyn::Field snk_dyn_snk_u_OuterZpNum_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_snk_u_OuterZpNum_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_snk_u_OuterZpNum_{&snk_u_OuterZpNum::descriptor, nullptr, 0, nullptr, 0, snk_dyn_snk_u_OuterZpNum_attrs_, 2, nullptr, snk_dyn_snk_u_OuterZpNum_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<snk_u_OuterZpNum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<snk_u_OuterZpNum>};
+inline const bool snk_dyn_snk_u_OuterZpNum_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_snk_u_OuterZpNum_, nullptr, 0, &snakehead::dyn::class_self<snk_u_OuterZpNum>);
 inline const bool snk_dyn_snk_u_OuterZpNum_registered_ = snakehead::dyn::register_class(&snk_dyn_snk_u_OuterZpNum_);
 
 // the names of class Outer.Error for dynamic code (snakehead::dyn::ClassTable)

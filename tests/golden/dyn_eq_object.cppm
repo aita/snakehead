@@ -103,6 +103,11 @@ inline const snakehead::dyn::Method snk_dyn_Named_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Named_init_[] = {{"name", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Named_fields_, 1, snk_dyn_Named_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Named*>(o)->dyn_attrs_; }, snk_dyn_Named_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Named>(), a[0]))); }, "Named.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Named>};
+inline const snakehead::dyn::OfClass snk_dyn_Named_of_class_[] = {
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Named*>(o)->Named::eq_(a[0])); }},
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Named*>(o)->Named::hash_()); }},
+};
+inline const bool snk_dyn_Named_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Named_, snk_dyn_Named_of_class_, 2, nullptr);
 inline const bool snk_dyn_Named_registered_ = snakehead::dyn::register_class(&snk_dyn_Named_);
 
 // the names of class Louder for dynamic code (snakehead::dyn::ClassTable)

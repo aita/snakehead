@@ -12,14 +12,10 @@ g 535
 g 536
 g 537
 538 254 class StrEnum(Enum):
-g 584
-g 585
-g 586
-g 587
-g 588
-g 589
-g 590
-g 591
+g 546
+g 547
+g 548
+549 254 class StrEnum(Enum):
 g 592
 g 593
 g 594
@@ -65,16 +61,15 @@ g 633
 g 634
 g 635
 g 636
-637 254 class StrEnum(Enum):
-g 710
-g 711
-g 712
-g 713
-g 714
-g 715
-g 716
-g 717
-g 718
+g 637
+g 638
+g 639
+g 640
+g 641
+g 642
+g 643
+g 644
+645 254 class StrEnum(Enum):
 g 719
 g 720
 g 721
@@ -130,7 +125,16 @@ g 770
 g 771
 g 772
 g 773
-774 254 class StrEnum(Enum):
+g 774
+g 775
+g 776
+g 777
+g 778
+g 779
+g 780
+g 781
+g 782
+783 254 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 25
 31 13 def __init__(self, member_name_, member_value_):
@@ -622,9 +626,9 @@ file dynamic_log_enums.cppm dynamic_log_enums.py
 27 15 class Level(IntEnum):
 35 19 class Kind(StrEnum):
 43 23 class Own(Enum):
-g 134
-g 135
-136 23 class Own(Enum):
+g 137
+g 138
+139 23 class Own(Enum):
 file dynamic_log_enums.impl.cpp dynamic_log_enums.py
 67 26 def __repr__(self):
 69 27 return "own"

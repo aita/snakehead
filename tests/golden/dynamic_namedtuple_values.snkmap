@@ -13,11 +13,11 @@ file dynamic_namedtuple_values.cppm dynamic_namedtuple_values.py
 g 160
 g 161
 162 71 tryit(lambda: isinstance(mk(1), tuple))
-g 183
-g 184
-g 185
-g 186
-187 71 tryit(lambda: isinstance(mk(1), tuple))
+g 187
+g 188
+g 189
+g 190
+191 71 tryit(lambda: isinstance(mk(1), tuple))
 file dynamic_namedtuple_values.impl.cpp dynamic_namedtuple_values.py
 27 8 class P(NamedTuple):
 f 28 61 8 _make

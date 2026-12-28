@@ -405,6 +405,7 @@ inline const snakehead::dyn::Field snk_dyn_GzipFile_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_GzipFile_init_[] = {{"filename", 0, true}, {"mode", 0, true}, {"compresslevel", 0, true}, {"fileobj", 0, true}, {"mtime", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_GzipFile_{&GzipFile::descriptor, snk_dyn_GzipFile_fields_, 7, snk_dyn_GzipFile_methods_, 19, snk_dyn_GzipFile_attrs_, 5, nullptr, snk_dyn_GzipFile_init_, 5, nullptr, "GzipFile.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<GzipFile>};
+inline const bool snk_dyn_GzipFile_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_GzipFile_, nullptr, 0, &snakehead::dyn::class_self<GzipFile>);
 inline const bool snk_dyn_GzipFile_registered_ = snakehead::dyn::register_class(&snk_dyn_GzipFile_);
 
 }  // namespace snk::gzip

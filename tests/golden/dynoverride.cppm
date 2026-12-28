@@ -226,6 +226,11 @@ inline const snakehead::dyn::Field snk_dyn_A_attrs_[] = {
     {"$own_4_size_A", [](snakehead::Object* o) -> snakehead::Any { return static_cast<A*>(o)->snk_h_own_4_size_A(); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 5, snk_dyn_A_attrs_, 2, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<A>())); }, "A", 0, nullptr, 0, &snakehead::dyn::clone_object<A>};
+inline const snakehead::dyn::OfClass snk_dyn_A_of_class_[] = {
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[1]); const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(0))) : a[2]); if (snakehead::raised()) return snakehead::Any(); return static_cast<A*>(o)->A::snk_h_own_5_count_A(a[0], a1_, a2_); }},
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<A*>(o)->A::snk_h_own_4_name_A(a[0]); }},
+};
+inline const bool snk_dyn_A_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_A_, snk_dyn_A_of_class_, 2, nullptr);
 inline const bool snk_dyn_A_registered_ = snakehead::dyn::register_class(&snk_dyn_A_);
 
 // the names of class B for dynamic code (snakehead::dyn::ClassTable)

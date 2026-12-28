@@ -404,6 +404,11 @@ inline const snakehead::dyn::Method snk_dyn_Handler_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Handler_init_[] = {{"level", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_Handler_{&Handler::descriptor, snk_dyn_Handler_fields_, 2, snk_dyn_Handler_methods_, 7, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Handler*>(o)->dyn_attrs_; }, snk_dyn_Handler_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(::snk::logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Handler>(), a0_))); }, "Handler.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Handler>};
+inline const snakehead::dyn::OfClass snk_dyn_Handler_of_class_[] = {
+    {4, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Handler*>(o)->Handler::emit(a[0]); return snakehead::Any(); }},
+    {5, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Handler*>(o)->Handler::handle(a[0]); return snakehead::Any(); }},
+};
+inline const bool snk_dyn_Handler_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Handler_, snk_dyn_Handler_of_class_, 2, nullptr);
 inline const bool snk_dyn_Handler_registered_ = snakehead::dyn::register_class(&snk_dyn_Handler_);
 
 // the names of class StreamHandler for dynamic code (snakehead::dyn::ClassTable)

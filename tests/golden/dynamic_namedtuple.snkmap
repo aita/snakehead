@@ -18,11 +18,11 @@ g 209
 g 210
 g 211
 212 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
-g 231
-g 232
-g 233
-g 234
-235 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 235
+g 236
+g 237
+g 238
+239 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 file dynamic_namedtuple.impl.cpp dynamic_namedtuple.py
 47 19 def total(self):
 55 20 return self.x + self.y

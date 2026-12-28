@@ -289,18 +289,21 @@ g 209
 g 210
 g 211
 212 159 ws.sort(key=lambda w: w.n % 10)
-g 221
-g 222
-223 159 ws.sort(key=lambda w: w.n % 10)
-g 236
-g 237
-238 159 ws.sort(key=lambda w: w.n % 10)
-g 250
-g 251
-252 159 ws.sort(key=lambda w: w.n % 10)
-g 264
-g 265
-266 159 ws.sort(key=lambda w: w.n % 10)
+g 216
+g 217
+218 159 ws.sort(key=lambda w: w.n % 10)
+g 226
+g 227
+228 159 ws.sort(key=lambda w: w.n % 10)
+g 241
+g 242
+243 159 ws.sort(key=lambda w: w.n % 10)
+g 255
+g 256
+257 159 ws.sort(key=lambda w: w.n % 10)
+g 269
+g 270
+271 159 ws.sort(key=lambda w: w.n % 10)
 file dynamic_sort_calls.impl.cpp dynamic_sort_calls.py
 27 11 def __init__(self, seed):
 29 12 self.n = seed

@@ -215,6 +215,10 @@ inline const snakehead::dyn::Method snk_dyn_W_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_W_init_[] = {{"r", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1, snk_dyn_W_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<W>(), a[0]))); }, "W.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<W>};
+inline const snakehead::dyn::OfClass snk_dyn_W_of_class_[] = {
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<W*>(o)->W::exit_(a[0], a[1], a[2]); }},
+};
+inline const bool snk_dyn_W_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_W_, snk_dyn_W_of_class_, 1, nullptr);
 inline const bool snk_dyn_W_registered_ = snakehead::dyn::register_class(&snk_dyn_W_);
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)

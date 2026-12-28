@@ -604,6 +604,17 @@ inline const snakehead::dyn::Method snk_dyn_DictBase_methods_[] = {
     {"update", snk_dyn_DictBase_params18_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]); const auto a1_ = snakehead::dyn::to_dict(a[1]); if (snakehead::raised()) return snakehead::Any(); static_cast<DictBase*>(o)->update(a0_, a1_); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_DictBase_{&DictBase::descriptor, snk_dyn_DictBase_fields_, 1, snk_dyn_DictBase_methods_, 19, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<DictBase*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<DictBase>()))); }, "DictBase.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<DictBase>};
+inline const snakehead::dyn::OfClass snk_dyn_DictBase_of_class_[] = {
+    {5, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<DictBase*>(o)->DictBase::snk_u_ZuZugetitem_Zu(a[0]); }},
+    {6, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<DictBase*>(o)->DictBase::snk_u_ZuZumissing_Zu(a[0]); }},
+    {9, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<DictBase*>(o)->DictBase::eq_(a[0])); }},
+    {10, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<DictBase*>(o)->DictBase::keys(); }},
+    {11, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<DictBase*>(o)->DictBase::values(); }},
+    {12, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<DictBase*>(o)->DictBase::items(); }},
+    {14, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]); if (snakehead::raised()) return snakehead::Any(); return static_cast<DictBase*>(o)->DictBase::setdefault(a[0], a1_); }},
+    {18, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[0]); const auto a1_ = snakehead::dyn::to_dict(a[1]); if (snakehead::raised()) return snakehead::Any(); static_cast<DictBase*>(o)->DictBase::update(a0_, a1_); return snakehead::Any(); }},
+};
+inline const bool snk_dyn_DictBase_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_DictBase_, snk_dyn_DictBase_of_class_, 8, nullptr);
 inline const bool snk_dyn_DictBase_registered_ = snakehead::dyn::register_class(&snk_dyn_DictBase_);
 
 // the names of class defaultdict for dynamic code (snakehead::dyn::ClassTable)
@@ -647,6 +658,12 @@ inline const snakehead::dyn::Method snk_dyn_View_p_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_View_p_init_[] = {{"mapping", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_View_p_{&View_::descriptor, snk_dyn_View_p_fields_, 1, snk_dyn_View_p_methods_, 5, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<View_*>(o)->dyn_attrs_; }, snk_dyn_View_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<View_>(), a[0]))); }, "_View.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<View_>};
+inline const snakehead::dyn::OfClass snk_dyn_View_p_of_class_[] = {
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<View_*>(o)->View_::repr_()); }},
+    {3, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<View_*>(o)->View_::snk_u_ZuZucontains_Zu(a[0])); }},
+    {4, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<View_*>(o)->View_::snk_u_ZuZuiter_Zu(); }},
+};
+inline const bool snk_dyn_View_p_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_View_p_, snk_dyn_View_p_of_class_, 3, nullptr);
 inline const bool snk_dyn_View_p_registered_ = snakehead::dyn::register_class(&snk_dyn_View_p_);
 
 // the names of class _SetView for dynamic code (snakehead::dyn::ClassTable)
@@ -826,6 +843,11 @@ inline const snakehead::dyn::Field snk_dyn_ChainMap_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_ChainMap_init_[] = {{"_dyn_maps", 3, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_ChainMap_{&ChainMap::descriptor, snk_dyn_ChainMap_fields_, 1, snk_dyn_ChainMap_methods_, 28, snk_dyn_ChainMap_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<ChainMap*>(o)->dyn_attrs_; }, snk_dyn_ChainMap_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_tuple(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<ChainMap>(), a0_))); }, "ChainMap.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<ChainMap>};
+inline const snakehead::dyn::OfClass snk_dyn_ChainMap_of_class_[] = {
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<ChainMap*>(o)->ChainMap::snk_u_ZuZumissing_Zu(a[0]); }},
+    {15, 2, nullptr},
+};
+inline const bool snk_dyn_ChainMap_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_ChainMap_, snk_dyn_ChainMap_of_class_, 2, &snakehead::dyn::class_self<ChainMap>);
 inline const bool snk_dyn_ChainMap_registered_ = snakehead::dyn::register_class(&snk_dyn_ChainMap_);
 
 }  // namespace snk::_dyn_collections

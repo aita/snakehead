@@ -183,6 +183,10 @@ inline const snakehead::dyn::DataField snk_dyn_Q_data_[] = {
     {"b", 7},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2, snk_dyn_Q_methods_, 1, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::str>("b") : snakehead::dyn::to_str(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Q>(), a0_, a1_))); }, "Q.__new__", 51, snk_dyn_Q_data_, 2, &snakehead::dyn::clone_object<Q>};
+inline const snakehead::dyn::OfClass snk_dyn_Q_of_class_[] = {
+    {0, 2, nullptr},
+};
+inline const bool snk_dyn_Q_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Q_, snk_dyn_Q_of_class_, 1, &snakehead::dyn::class_self<Q>);
 inline const bool snk_dyn_Q_registered_ = snakehead::dyn::register_class(&snk_dyn_Q_);
 
 // the names of class F for dynamic code (snakehead::dyn::ClassTable)

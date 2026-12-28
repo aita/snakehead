@@ -312,7 +312,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `csv`: CPython 3.14's `_csv.c` behaviour, over any iterable of lines, with the `QUOTE_*` constants and the dialects
     `excel`, `excel-tab` and `unix`; what else is there and what differs is in
     [the table](#what-names-and-where-it-stands) (a `csv.Error` where CPython would give None, floats or a list of
-    extra fields: `tests/expect/stdlib/csv_*.py`). `tests/cases/std_csv.py`; 18 of the 128 tests of `test_csv.py`
+    extra fields: `tests/expect/stdlib/csv_*.py`). `tests/cases/std_csv.py`; 20 of the 128 tests of `test_csv.py`
     (`tests/cpython_lib_test.py csv`, the others named with their reasons).
   - `ipaddress` (CPython 3.14's, typed): `IPv4Address`, `IPv6Address` and `ip_address`, with
     the CPython messages and the `is_private`, `is_global` and other properties; no networks or

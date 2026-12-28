@@ -1115,6 +1115,24 @@ Any clone_object(const Object* o)
 
 // Files a class's table (the value is for a static initialiser).
 bool register_class(const ClassTable* t);
+
+// What a method is when it is read off its class (C.m), where that is no function which calls it on its
+// first argument. (Beside the tables, whose records a host's programs have too: Program::misfit.)
+struct OfClass {
+    std::uint16_t method;   // its index in the class's table
+    std::uint8_t kind;      // 0 a method that a class may override, 1 a static method, 2 a class method
+    Any (*own)(Object* self, const Any* args);   // of kind 0: the class's own, whatever overrides it
+};
+// self: the object a class's static and class methods, its bases' among them, run on; null: it has none
+bool register_of_class(const ClassTable* t, const OfClass* methods, std::uint16_t n, Object* (*self)());
+template <class T>
+Object* class_self()
+{
+    if constexpr (BoxedValue<T>)
+        return make<ValueBox<T>>(T{});
+    else
+        return class_object<T>();
+}
 // Whether an argument was omitted: its parameter's default is taken.
 bool missing(const Any& a);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".

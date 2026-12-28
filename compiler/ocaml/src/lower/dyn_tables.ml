@@ -85,7 +85,9 @@ let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : s
 (* Whether a method is called on the object with its arguments (a @staticmethod or @classmethod
    too, whose class is the object's; not a @property): the
    others are listed, and calling them stops as not run yet *)
-let plain_method (me : meth) = me.mast.decorators = [] || is_class_level me
+let plain_method (me : meth) =
+  me.mast.decorators = [] || is_class_level me
+  || (List.length me.mast.decorators = 1 && Hashtbl.mem Semantic.Stdmods.abstract (Semantic.Stdmods.abstract_key me.mcls me.mname))   (* (A.f(o) of an abstract one) *)
 
 (* Which table is written: dynamic code's own, or a host's record's (Register_cpp), inside a function: the
    class's public names, its generic methods too, each that cannot be reached by name with a null call,
@@ -183,6 +185,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               (String.concat ", " (List.map (fun (p : param) ->
                    Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
                      (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) ps)) ]) methods) in
+    let of_class = ref [] in
     let method_entry i (me : meth) =
       let ps = me.msig.params in
       (* an __exit__ whose C++ takes the exception's pointers (some parameter annotated) *)
@@ -218,9 +221,18 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         | "__eq__", [ { pty = TClass k; _ } ] ->
           Option.map (Printf.sprintf "if (!snakehead::any_is_object<%s>(a[0])) return snakehead::Any::of_type(&snakehead::dyn::not_implemented); %s" (cls_cpp k)) body
         | _ -> body in
-      let fn = match body with
-        | Some b -> Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b
-        | None -> "nullptr" in
+      let lambda b = Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b in
+      let fn = match body with Some b -> lambda b | None -> "nullptr" in
+      (* read off its class (C.m): a static or class method, and the function no override takes *)
+      let of_class kind own = of_class := Printf.sprintf "    {%d, %d, %s}," i kind own :: !of_class in
+      if purpose = Dynamic_code then begin
+        if Hir.is_static_method me then of_class 1 "nullptr"
+        else if Hir.is_class_method me then of_class 2 "nullptr"
+        else if body <> None && not pointers && me.mvirtual then
+          let own = Printf.sprintf "%s->%s::%s(%s)" cast cn (cpp_name me) given in
+          if me.msig.ret = TNone then of_class 0 (lambda (held ^ own ^ "; return snakehead::Any();"))
+          else Option.iter (fun b -> of_class 0 (lambda (held ^ "return " ^ b ^ ";"))) (box_text me.msig.ret own)
+      end;
       Printf.sprintf "    {%s, %s, %d, %s}," (c_string (Hir.shown_own me.mname))
         (if ps = [] then "nullptr" else params_name i) (List.length ps) fn in
     let array name ty entries =
@@ -277,13 +289,20 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
         Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
+    let class_self =
+      let rec up (k : cls) = List.exists Hir.is_class_level k.methods || (match k.base with Some b -> up b | None -> false) in
+      if up c then Printf.sprintf "&snakehead::dyn::class_self<%s>" cn else "nullptr" in
+    let odecl, oref = array "of_class" "OfClass" (List.rev !of_class) in
     let lines =
       [ Printf.sprintf "// the names of class %s for %s (snakehead::dyn::ClassTable)" c.cname (if purpose = Dynamic_code then "dynamic code" else "a host") ]
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
       @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
             (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone;
-        ] in
+        ]
+      @ (if purpose <> Dynamic_code || (!of_class = [] && class_self = "nullptr") then [] else
+           odecl @ [ Printf.sprintf "inline const bool %s_of_class_registered_ = snakehead::dyn::register_of_class(&%s_, %s, %d, %s);"
+                       pre pre oref (List.length !of_class) class_self ]) in
     let refusals =
       { methods = List.map (fun (me : meth) ->
             if me.mmono <> [] || me.mast.type_params <> [] then Some "it is generic"

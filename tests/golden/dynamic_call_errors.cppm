@@ -90,6 +90,10 @@ inline const snakehead::dyn::Method snk_dyn_A_methods_[] = {
     {"c", snk_dyn_A_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(1))) : a[1]); if (snakehead::raised()) return snakehead::Any(); static_cast<A*>(o)->c(a[0], a1_); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<A>())); }, "A", 0, nullptr, 0, &snakehead::dyn::clone_object<A>};
+inline const snakehead::dyn::OfClass snk_dyn_A_of_class_[] = {
+    {2, 2, nullptr},
+};
+inline const bool snk_dyn_A_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_A_, snk_dyn_A_of_class_, 1, &snakehead::dyn::class_self<A>);
 inline const bool snk_dyn_A_registered_ = snakehead::dyn::register_class(&snk_dyn_A_);
 
 }  // namespace snk::dynamic_call_errors

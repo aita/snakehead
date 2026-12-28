@@ -197,6 +197,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   another number of times than CPython before it raises "list modified during sort".
 - `{**d, ...}` in typed code copies `d` before it is merged in: a key's `__eq__` that changes the size of `d`
   during the merge is not the "dict mutated during update" it is in CPython.
+- A method that dynamic code reads off its class (`P.add(o, 2)`, `map(P.add, ps)`) takes an object of that class as its
+  first argument; another is a `TypeError`, as of a built-in type's method, where CPython 3 runs the function on any object.
 - In dynamic code, the TypeError of a static method given too many arguments counts one more than CPython's
   on both sides ("takes 2 positional arguments but 3 were given"), as if it had a `self`.
 - On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)

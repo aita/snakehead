@@ -382,6 +382,10 @@ inline const snakehead::dyn::Method snk_dyn_Chosen_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Chosen_init_[] = {{"fast", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Chosen_{&Chosen::descriptor, nullptr, 0, snk_dyn_Chosen_methods_, 4, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Chosen*>(o)->dyn_attrs_; }, snk_dyn_Chosen_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Chosen>(), a[0]))); }, "Chosen.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Chosen>};
+inline const snakehead::dyn::OfClass snk_dyn_Chosen_of_class_[] = {
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Chosen*>(o)->Chosen::run(); }},
+};
+inline const bool snk_dyn_Chosen_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Chosen_, snk_dyn_Chosen_of_class_, 1, nullptr);
 inline const bool snk_dyn_Chosen_registered_ = snakehead::dyn::register_class(&snk_dyn_Chosen_);
 
 // the names of class Below for dynamic code (snakehead::dyn::ClassTable)
@@ -402,6 +406,10 @@ inline const snakehead::dyn::Method snk_dyn_Always_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Always_init_[] = {{"f", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Always_{&Always::descriptor, nullptr, 0, snk_dyn_Always_methods_, 4, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Always*>(o)->dyn_attrs_; }, snk_dyn_Always_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Always>(), a[0]))); }, "Always.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Always>};
+inline const snakehead::dyn::OfClass snk_dyn_Always_of_class_[] = {
+    {2, 1, nullptr},
+};
+inline const bool snk_dyn_Always_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Always_, snk_dyn_Always_of_class_, 1, &snakehead::dyn::class_self<Always>);
 inline const bool snk_dyn_Always_registered_ = snakehead::dyn::register_class(&snk_dyn_Always_);
 
 // the names of class Sized for dynamic code (snakehead::dyn::ClassTable)
@@ -434,6 +442,11 @@ inline const snakehead::dyn::Method snk_dyn_Kinds_methods_[] = {
     {"go", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Kinds*>(o)->go(); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Kinds_{&Kinds::descriptor, nullptr, 0, snk_dyn_Kinds_methods_, 4, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Kinds*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Kinds>())); }, "Kinds", 0, nullptr, 0, &snakehead::dyn::clone_object<Kinds>};
+inline const snakehead::dyn::OfClass snk_dyn_Kinds_of_class_[] = {
+    {0, 1, nullptr},
+    {1, 2, nullptr},
+};
+inline const bool snk_dyn_Kinds_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Kinds_, snk_dyn_Kinds_of_class_, 2, &snakehead::dyn::class_self<Kinds>);
 inline const bool snk_dyn_Kinds_registered_ = snakehead::dyn::register_class(&snk_dyn_Kinds_);
 
 // the names of class Kept for dynamic code (snakehead::dyn::ClassTable)

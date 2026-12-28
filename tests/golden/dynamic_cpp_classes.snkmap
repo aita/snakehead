@@ -33,8 +33,10 @@ g 247
 g 248
 g 249
 250 100 class Square(Shape):
-g 261
-262 100 class Square(Shape):
+g 258
+259 100 class Square(Shape):
+g 265
+266 100 class Square(Shape):
 file dynamic_cpp_classes.impl.cpp dynamic_cpp_classes.py
 19 11 def __init__(self, cents, cur="EUR"):
 21 12 self.cents = cents

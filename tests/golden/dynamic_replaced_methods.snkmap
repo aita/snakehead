@@ -38,41 +38,43 @@ g 379
 g 380
 g 381
 382 155 print(go(Field(lambda: "held")))
-g 389
-390 155 print(go(Field(lambda: "held")))
-g 398
-g 399
-g 400
-g 401
-402 155 print(go(Field(lambda: "held")))
-g 413
-g 414
-415 155 print(go(Field(lambda: "held")))
+g 386
+387 155 print(go(Field(lambda: "held")))
+g 393
+394 155 print(go(Field(lambda: "held")))
+g 402
+g 403
+g 404
+g 405
+406 155 print(go(Field(lambda: "held")))
+g 421
 g 422
-g 423
-424 155 print(go(Field(lambda: "held")))
+423 155 print(go(Field(lambda: "held")))
+g 430
 g 431
-g 432
-g 433
-g 434
-435 155 print(go(Field(lambda: "held")))
+432 155 print(go(Field(lambda: "held")))
+g 439
+g 440
 g 441
 g 442
 443 155 print(go(Field(lambda: "held")))
-g 449
-450 155 print(go(Field(lambda: "held")))
-g 459
-g 460
-461 155 print(go(Field(lambda: "held")))
-g 478
-479 155 print(go(Field(lambda: "held")))
-g 486
-g 487
-488 155 print(go(Field(lambda: "held")))
-g 497
-498 155 print(go(Field(lambda: "held")))
-g 516
-517 155 print(go(Field(lambda: "held")))
+g 454
+g 455
+456 155 print(go(Field(lambda: "held")))
+g 462
+463 155 print(go(Field(lambda: "held")))
+g 472
+g 473
+474 155 print(go(Field(lambda: "held")))
+g 491
+492 155 print(go(Field(lambda: "held")))
+g 499
+g 500
+501 155 print(go(Field(lambda: "held")))
+g 510
+511 155 print(go(Field(lambda: "held")))
+g 529
+530 155 print(go(Field(lambda: "held")))
 file dynamic_replaced_methods.impl.cpp dynamic_replaced_methods.py
 20 5 def __init__(self, n):
 22 6 self.n = n

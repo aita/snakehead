@@ -495,6 +495,12 @@ inline const snakehead::dyn::Method snk_dyn_Random_methods_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_Random_init_[] = {{"x", 0, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_Random_{&Random::descriptor, snk_dyn_Random_fields_, 3, snk_dyn_Random_methods_, 32, nullptr, 0, nullptr, snk_dyn_Random_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Random>(), a0_))); }, "Random.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Random>};
+inline const snakehead::dyn::OfClass snk_dyn_Random_of_class_[] = {
+    {1, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None"); if (snakehead::raised()) return snakehead::Any(); static_cast<Random*>(o)->Random::_start(a0_); return snakehead::Any(); }},
+    {2, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0], "int | None")); if (snakehead::raised()) return snakehead::Any(); static_cast<Random*>(o)->Random::seed(a0_); return snakehead::Any(); }},
+    {5, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->Random::random()); }},
+};
+inline const bool snk_dyn_Random_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_Random_, snk_dyn_Random_of_class_, 3, nullptr);
 inline const bool snk_dyn_Random_registered_ = snakehead::dyn::register_class(&snk_dyn_Random_);
 
 // the names of class _Shared for dynamic code (snakehead::dyn::ClassTable)

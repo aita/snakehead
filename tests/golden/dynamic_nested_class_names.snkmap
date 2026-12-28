@@ -12,13 +12,9 @@ g 534
 g 535
 g 536
 537 254 class StrEnum(Enum):
-g 583
-g 584
-g 585
-g 586
-g 587
-g 588
-g 589
+g 545
+g 546
+547 254 class StrEnum(Enum):
 g 590
 g 591
 g 592
@@ -65,15 +61,14 @@ g 632
 g 633
 g 634
 g 635
-636 254 class StrEnum(Enum):
-g 709
-g 710
-g 711
-g 712
-g 713
-g 714
-g 715
-g 716
+g 636
+g 637
+g 638
+g 639
+g 640
+g 641
+g 642
+643 254 class StrEnum(Enum):
 g 717
 g 718
 g 719
@@ -130,7 +125,15 @@ g 769
 g 770
 g 771
 g 772
-773 254 class StrEnum(Enum):
+g 773
+g 774
+g 775
+g 776
+g 777
+g 778
+g 779
+g 780
+781 254 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 25
 31 13 def __init__(self, member_name_, member_value_):

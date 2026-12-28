@@ -202,6 +202,7 @@ inline const snakehead::dyn::Field snk_dyn_ZstdFile_attrs_[] = {
 };
 inline const snakehead::dyn::Param snk_dyn_ZstdFile_init_[] = {{"file", 1, false}, {"mode", 0, true}, {"level", 2, true}, {"options", 2, true}, {"zstd_dict", 2, true}};
 inline const snakehead::dyn::ClassTable snk_dyn_ZstdFile_{&ZstdFile::descriptor, snk_dyn_ZstdFile_fields_, 1, snk_dyn_ZstdFile_methods_, 6, snk_dyn_ZstdFile_attrs_, 3, nullptr, snk_dyn_ZstdFile_init_, 5, nullptr, "ZstdFile.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<ZstdFile>};
+inline const bool snk_dyn_ZstdFile_of_class_registered_ = snakehead::dyn::register_of_class(&snk_dyn_ZstdFile_, nullptr, 0, &snakehead::dyn::class_self<ZstdFile>);
 inline const bool snk_dyn_ZstdFile_registered_ = snakehead::dyn::register_class(&snk_dyn_ZstdFile_);
 
 }  // namespace snk::compression::zstd
