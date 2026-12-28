@@ -222,7 +222,7 @@ struct Whose {
     std::string_view type, class_name;
     bool of_program = false, has_dict = false, exception = false;
     // whether what it has not is known too
-    bool known() const { return of_program || exception || type == "type" || type == "function" || type == "method" || type == "generator"; }
+    SNAKEHEAD_INLINE bool known() const { return of_program || exception || type == "type" || type == "function" || type == "method" || type == "generator"; }
 };
 bool special_attribute(const Whose& a, std::string_view name);
 
