@@ -3323,6 +3323,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | _ when Late_fields.more Anys.trees -> once_more (); go false
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
+      (* (... and the names with the solver's hint that dynamic code reaches unseen, whose type a call by name does not convert to) *)
+      else if lay_back None then go false
       else if !Anys.trial then (Anys.trial := false; go false)
       else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
       else if Whose.disproved () then go false

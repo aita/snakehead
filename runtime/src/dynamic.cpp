@@ -9736,6 +9736,13 @@ str str_to_find(const Any& a)
     return to_str(a);
 }
 
+Any no_exact(const Any& a, const char* type)
+{
+    type_error("expected " + std::string(type) + ", got " + type_name(a));
+    settle();
+    return Any();
+}
+
 Int index_value(Any a)
 {
     if (a.type() == &int_type) [[likely]]

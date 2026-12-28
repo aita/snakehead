@@ -2306,6 +2306,10 @@ SNAKEHEAD_INLINE Any defined(Any a, const char* name)   // a variable of the mod
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);
+// a, whose type is the int or the str that is read and no Enum's member (the builtin "exact")
+Any no_exact(const Any& a, const char* type);
+SNAKEHEAD_INLINE Any exact_int(const Any& a) { return a.type() == &int_type ? a : no_exact(a, "int"); }
+SNAKEHEAD_INLINE Any exact_str(const Any& a) { return a.type() == &StrObject::descriptor ? a : no_exact(a, "str"); }
 str str_to_find(const Any& a);   // x of `x in s`, s a str
 
 // a name of the program's, its hash with it (made when the program is compiled)

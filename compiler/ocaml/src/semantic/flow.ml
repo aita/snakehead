@@ -2693,7 +2693,8 @@ and members_text u depth (l : atom list) =
     (* (a generic one needs its type arguments, which the sets do not tell) *)
     (match List.find_opt (fun b -> List.for_all (fun c -> List.mem b (cls_of c).mro) cs) (cls_of (List.hd cs)).mro with
      | Some b -> if (cls_of b).cdef.ctype_params <> [] then None else class_name u b
-     | None when Types.numbers_kept -> classes_text u cs
+     (* (of what comes out of a container, a union of classes costs more to read than the Any that it is there) *)
+     | None when Types.numbers_kept && not !with_contexts -> classes_text u cs
      | None -> None)
   | _ when all fn_of_atom ->
     if !with_contexts then None else

@@ -463,9 +463,9 @@ let number_operation (e : expr) : expr option =
   match e.e with
   | Call (Builtin { bk = Dyn spec; _ }, args, _) when e.ty = TBool -> on spec args
   | Call (Builtin { bk = DynTo _; _ }, [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, x :: _, _); _ } ], _) when T.num_union e.ty -> to_ "read" [ x ]
-  (* (objects and None: the read tests the type itself, and there is no int for a float or a bool for an int to pass) *)
+  (* (without a float: the read tests the type itself and takes a bool as an int, as the test before it would let it pass) *)
   | Call ((Builtin { bk = DynTo (TUnion ts, _); _ } as read), [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, x :: _, _); _ } ], _)
-    when List.for_all (function TNone | TStr | TClass _ -> true | _ -> false) ts -> Some { e with e = Call (read, [ x ], [ 0 ]) }
+    when List.for_all (function TNone | TStr | TClass _ | TInt | TBool | TBytes -> true | _ -> false) ts -> Some { e with e = Call (read, [ x ], [ 0 ]) }
   | Call (Builtin { bk = DynTo _; _ }, [ { e = Call (Builtin { bk = Dyn spec; _ }, args, _); _ } ], _) -> on spec args
   | Call (Builtin { bk = DynTo (TFloat, _); _ }, [ x ], _) -> (match bare x with Some y when T.num_union y.ty -> to_ "to_float" [ y ] | _ -> None)
   | _ -> None
@@ -517,6 +517,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "isinstance_builtin", [ x; C.Call (_, [ C.Call (_, [ C.Id "\"tuple\"" ]) ]) ] -> (f "is_tuple_value" [ x ], TBool)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "omitted", [] -> (f "left_out" [], TAny)
+  | "builtin", "exact", [ x; C.Call (_, [ C.Call (_, [ C.Id (("\"int\"" | "\"str\"") as t) ]) ]) ] -> (f (if t = "\"int\"" then "exact_int" else "exact_str") [ x ], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
   | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)

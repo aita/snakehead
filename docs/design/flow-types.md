@@ -620,3 +620,30 @@ about twice as long (raytrace with every name an `Any`: 1.2 s, 2.2 s).
 raytrace 56.5 to 25.0, the figures of the programs without hints.
 
 Test: `tests/cases/dynamic_any_hints.py`.
+
+## 15. What comes out of a class below `list`
+
+A class of dynamic code below `list` holds its list in a field (`stdlib/_dyn_bases.py`), a list of Anys whatever is put in. What kept its items'
+types from the names around it, and what is done now:
+
+- **The solver takes an object of such a class for a list** (`Flow.below_list`), whose items are one place for each context of the class (section 7), so a
+  list of variables and one of constraints are two. A class with a special method or a list's method of its own is not followed, as before.
+- **The hints of names use the sets with contexts too**, where those without have no one type (`Flow.apart_hint_of`). This is what section 7 tried and
+  took out again; since section 10 the `Any` that comes out of a container is read as the proved type. No union of classes that nothing joins is
+  taken this way: to test which member an `Any` is cost CD and Havlak more than the `Any`, 6% and 16%.
+- **A name with no assignment of its own to hang a hint on**, a for's variable and a name in a tuple of targets (`prev, first = None, None`), asks the
+  solver where it is declared (`Types.target_objects`): the class of all that it ever holds.
+- **A local that may be read before it is assigned keeps its type**, with the flag that a local with a written hint has (`Unset_locals`). Only one
+  that stays an `Any` needs to be declared as one.
+- **`len(xs)`, a loop, `xs[i]` of an int, `append` and `pop`** go to the list that the object holds, with no call between (`Check.held_list`), where no class of
+  its line has another method for them, in its body or stored later.
+- **A method that the static class has not** (`c.execute()` of a `Constraint` that is one of four below it) asks for up to four classes, those below the static one
+  alone (`Known_classes.families`): three was the limit, over the whole program.
+- **A number that a class holds** and is read by the class's name (`Direction.FORWARD`) is an int or a float where that is proved.
+
+In C++ the read of an `int | None` and of an int in a program with Enums tests the value's type in place; both went through the evaluator.
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms, before and after in the same turns): pyperformance's deltablue 1.07 to 0.23 (PyPy 3.11: 0.29 to
+0.52 from run to run), are-we-fast-yet's CD 66 to 42 (PyPy: 113) and Havlak 404 to 384 (PyPy: 470 to 570); the others of both within 2%.
+
+Tests: `tests/flow/shape_below_list.py`, `tests/cases/dynamic_below_list_direct.py`, `dynamic_target_types.py`, `dynamic_unset_typed.py`.
