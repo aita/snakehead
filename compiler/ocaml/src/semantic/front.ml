@@ -3263,7 +3263,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
