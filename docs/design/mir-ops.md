@@ -13,6 +13,7 @@ can be used anywhere without a thought for what is inside it.
   done its work it is an instruction.
 - **The body is the meaning.** MIR's interpreter runs it, so nothing is said twice.
 - **It is hygienic, always.** There is no way to capture a name, and none to ask for one.
+- **What has to be worked out is a procedural macro:** a function in Python from MIR to MIR, hygienic as well.
 - **What is dynamic is made of these.** The core has no instruction for dynamic code; `choose` and `cached` are ops of the library.
 
 ## 1. An op
@@ -76,18 +77,62 @@ An instruction made by an expansion has two lines: that of the use, and that in 
 app.mir:41: in any.to_int (lib/any.mir:7): spec.guard: a write is between the state and the guard
 ```
 
-## 4. When a body has to be worked out
+## 4. Procedural macros
 
-`choose` has as many tests as it is given cases. Loops and conditions for the expander would make MIR's text a second programming language,
-so it has none. Such an op has a signature in MIR and an **expansion in Python**, a function that is handed a builder:
+Some code has to be worked out: `choose` has as many tests as it is given cases, and a trace function has a line for each reference in a
+struct. Loops and conditions for the expander would make MIR's text a second programming language, so it has none. Such a macro is **a
+function in Python that takes MIR and gives MIR**, as Rust's procedural macros take and give tokens. It works on MIR's own data structure, never on text.
 
-- it sees the operands' types and facts, the immediates, and what the record says of the place. It does not see the function around it;
-- the builder gives only new values and blocks, so it is as hygienic as text. It has no call that takes a name;
-- the same input gives the same output;
-- what it writes is verified at each use, since it cannot be before.
+| kind | is given | gives | for |
+|---|---|---|---|
+| **op** | the operands' types and facts, immediates, blocks | instructions in the place of the use | `spec.choose`, `spec.cached`, an unrolled copy |
+| **region** | the same, and a piece of code written at the use | instructions | a loop's body repeated, a piece that is timed or locked |
+| **attribute**, on a function | the function | the function changed, and others beside it | an entry that tests its arguments, a count of calls |
+| **derive**, on a struct | its layout | functions and globals | a collector's trace function, equality, a printer |
+
+```python
+@derive("gc.trace")
+def trace(m: Items, s: Struct, name: FnName) -> None:
+    with m.function(name, [PTR, PTR], []) as f:
+        obj, tracer = f.params
+        for field in s.fields:
+            if field.type.is_reference:
+                f.call(m.here("$gc_visit"), [tracer, f.load(field, obj)])
+        f.ret()
+```
+
+```
+struct Node { ref next, ref item, i64 key } derive gc.trace as $trace_Node
+```
+
+(A sketch; the names are not settled.)
+
+### They are hygienic too
+
+- Values, blocks, private functions and globals come from the builder, which makes new ones. It has no call that takes a name as text.
+- `m.here("$gc_visit")` is looked up **where the macro is defined**. What belongs to the user reaches the macro as an argument, already looked up.
+- **A name the user is to see is given by the user**, as `$trace_Node` above. Rust's macros may make up such names; here the use would not show where one
+  comes from.
+- A region is a value to be placed, once, often or not at all. Its names stay the user's, and the macro cannot ask for them. What the two
+  exchange goes through the region's parameters and `yield`.
+
+### What holds for them
+
+- **They see what they are given and nothing else:** not the function around the use, no files, no clock. The same input gives the same output, so
+  a result can be kept.
+- **Their output is verified at each use**, since it cannot be before. An error names the macro and the use; `--expand` prints what it wrote.
+- A macro reports a wrong use itself, at the operand or field concerned.
+- They may use ops and macros. Depth and size have a limit, since nothing else ends them.
+- Attributes and derives run first, in the order written, before the module is verified as a whole. Ops and regions run when their dialect is expanded.
 
 An op may have several expansions, by what they are for (`general`, `ahead`, `optimised`), in text or in Python. **One is its meaning, `general`**,
 and the tests hold the others to it.
+
+### In a JIT
+
+The compiler inside the VM is compiled code and loads no Python. The macros that a JIT expands while the program runs (`choose`, `cached`, a
+language's own) are **built into it**. All others have run before: the general form a program carries has none of them left. A
+language's author who writes a macro of the first kind builds a JIT with it in; ops written as text are data and need no build.
 
 ## 5. What is built in
 
@@ -129,7 +174,7 @@ box.
 ## 7. Order of work
 
 This is most of step 1 of [mir.md](mir.md): the text of ops and its verifier; expansion with the rules of section 2; `sat.add` and `gc.shade` written so, their
-meanings in Python gone; then `choose` and `cached`.
+meanings in Python gone; then procedural ops, with `choose` and `cached`; then derives, with `gc.trace`. Regions and attributes wait for a use.
 
 **The test of hygiene** is random: ops whose names are those of their users, ops in ops, in loops, with blocks given. Expanding at once, late, or
 never (the interpreter runs the body) must give the same output.
@@ -139,3 +184,4 @@ never (the interpreter runs the body) must give the same output.
 - **P1. The code's size.** An op used often is copied often. Whether a body may be made a function by a mark, or by a pass that finds it large.
 - **P2. Where ops live.** A file of ops that a module uses; its version, and what happens when two modules use two of them.
 - **P3. The types of classes with many members** (any pointer, any vector): checking a body with each is not possible, so it has to be checked for the class.
+- **P4. Macros loaded into a running JIT.** SPEC.md's loading of bytecode while a program runs might allow it. Not planned.
