@@ -8936,6 +8936,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_namedtuple c && attr = "_replace" && dynamic_now () && (match b.e with Local _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> false | _ -> true) ->
     (* (of a value that is no name: held as an Any, whose method the runtimes have) *)
     method_by_name fs loc (to_any loc b) attr args kws
+  | None when is_namedtuple c && List.mem attr [ "_asdict"; "count"; "index" ] && dynamic_now () -> method_by_name fs loc (to_any loc b) attr args kws
   (* self.B(...) of a class defined inside the class (a class attribute of dynamic code) *)
   | None when dynamic_now () && inner_attr fs c attr -> method_by_name fs loc (to_any loc b) attr args kws
   | None when dynamic_now () && find_field c attr = None && class_attr_owner fs c attr <> None -> stored_call fs loc (to_any loc b) attr args kws
