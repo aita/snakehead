@@ -517,6 +517,22 @@ def after_doc(imports: list[Stmt], ss: list[Stmt]) -> list[Stmt]:
     return ss[:n] + imports + ss[n:]
 
 
+def after_future(imports: list[Stmt], ss: list[Stmt]) -> list[Stmt]:
+    """The same after the docstring and the __future__ imports."""
+    n = 1 if len(ss) > 0 and is_doc(ss[0]) else 0
+    while n < len(ss) and is_future(ss[n]):
+        n += 1
+    return ss[:n] + imports + ss[n:]
+
+
+def is_future(s: Stmt) -> bool:
+    match s.s:
+        case ImportFrom("__future__", _, _):
+            return True
+        case _:
+            return False
+
+
 def module(ss: list[Stmt], facts: Facts) -> list[Stmt]:
     managers = bindings(ss, "contextmanager")
     nulls = bindings(ss, "nullcontext")

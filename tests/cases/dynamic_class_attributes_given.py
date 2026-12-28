@@ -35,7 +35,7 @@ class Reg_3:
     def bump(self): self.__class__.total += 10; type(self).last = "b"
 class R1_3(Reg_3): pass
 class R2_3(Reg_3): total = 100
-R1_3.add("a").add("b"); R2_3.add("c")
+R1_3.add("a"); R1_3.add("b"); R2_3.add("c")
 print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
 R1_3().bump(); R2_3().bump(); print(Reg_3.total, R1_3.total, R2_3.total, R1_3.last, hasattr(Reg_3, "last"), hasattr(Reg_3(), "last"), R1_3().last)
 R1_3.total = 7; R1_3.fresh = [1]; print(R1_3.total, R1_3().fresh, hasattr(Reg_3, "fresh"))
