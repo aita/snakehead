@@ -6,12 +6,12 @@ test_class_mangling rejected
 test_del_global_not_found_regression rejected
 test_function_no___annotations__ rejected
 test_lineno rejected
-test_non_simple_func_annotation differs
+test_non_simple_func_annotation same
 test_nonexistent_target differs
 test_scoping rejected
 test_side_effects_2 rejected
 test_ternary_expression_bug rejected
-test_unboundlocal differs
+test_unboundlocal same
 test_unevaluated_name same
 [interpreter/test/apptest_annotations_string.py]
 test_future_bug rejected
@@ -158,8 +158,8 @@ test_annotations_mangle rejected
 test_argument_parse_errors_use_qualname rejected
 test_attributes differs
 test_builtin_as_special_method_is_not_bound rejected
-test_builtin_bound_method_repr differs
-test_builtin_function_in_method_objclass differs
+test_builtin_bound_method_repr same
+test_builtin_function_in_method_objclass same
 test_builtin_functions___self__ rejected
 test_call_builtin part
 test_cannot_pickle_static_and_classmethod rejected
@@ -182,7 +182,7 @@ test_get_none_none_invalid rejected
 test_invalid_creation same
 test_issue1293 rejected
 test_kw_nonascii rejected
-test_kwargs_bound_blind differs
+test_kwargs_bound_blind same
 test_kwargs_confusing_name rejected
 test_kwargs_disallows_same_name_twice same
 test_kwargs_nondict_mapping differs
@@ -691,7 +691,7 @@ test_string_format same
 test_struct_error rejected
 test_struct_object part
 test_struct_object_attrib same
-test_struct_subclass differs
+test_struct_subclass same
 test_struct_weakrefable part
 test_struct_with_bytes_as_format_string part
 test_trailing_counter part
@@ -1103,7 +1103,7 @@ test_attribute_error2 part
 test_binop_rule rejected
 test_bool___contains__ rejected
 test_byte_results_unicode part
-test_class_getitem differs
+test_class_getitem same
 test_correct_order_error_msg part
 test_data_descriptor_without_delete rejected
 test_data_descriptor_without_set part
