@@ -82,6 +82,8 @@ BUILT_INS = (
     "abs all any bin callable chr divmod getattr hasattr hash hex id isinstance iter len max min next oct ord pow print "
     "repr round setattr sorted sum"
 ).split(" ")
+# those that are types, each by a value of its own
+TYPES = "tuple list dict str int float bool".split(" ")
 # what `max = max` is asked of (own_built_ins)
 OWN_BUILT_INS = (
     "abs all any ascii bin bool bytearray bytes callable chr dict dir divmod enumerate filter float format frozenset getattr "
@@ -262,6 +264,44 @@ def made_tuple(s: Stmt, makers: Names) -> Stmt:
             return s
 
 
+def is_body(s: Stmt) -> bool:
+    """Not `__slots__ = ()` or `pass`"""
+    match s.s:
+        case Assign([Expr(e=Name("__slots__"))], Expr(e=Tuple([]) | List([]))) | Simple("Pass"):
+            return False
+        case _:
+            return True
+
+
+def derived_tuple(s: Stmt, makers: Names) -> Stmt:
+    """class P(namedtuple("P", "x y")): the fields and its own body in one class; P = namedtuple(...) as made_tuple."""
+    match s.s:
+        case ClassDef(name, [Expr(e=Call(f, args, kws), loc=loc)], keywords, body, decorators, params) if (
+            len(args) > 0 and makes_tuple(f, makers)
+        ):
+            named = Expr(Constant("str", name.encode("utf-8")), loc)
+            call = Expr(Call(f, [named] + args[1:], kws), loc)
+            made = made_tuple(Stmt(Assign([name_expr(name, loc)], call), s.loc), makers)
+            match made.s:
+                case ClassDef(bases=bases, body=given):
+                    fields: list[Stmt] = []
+                    for i, b in enumerate([b for b in given if is_body(b)]):
+                        at = b.loc
+                        fields.append(Stmt(b.s, Loc(at.line, at.col + i + 1, at.end_line, at.end_col)))
+                    own = [b for b in body if is_body(b)]
+                    if len(own) == 0 and len(fields) == 0:
+                        own = given
+                    elif len(own) > 0 and is_doc(own[0]):
+                        own = [own[0]] + fields + own[1:]
+                    else:
+                        own = fields + own
+                    return Stmt(ClassDef(name, bases, keywords, own, decorators, params), s.loc)
+                case _:
+                    return s
+        case _:
+            return made_tuple(s, makers)
+
+
 def tuple_members(c: ClassDef, fields: list[tuple[str, Expr]], loc: Loc) -> list[Stmt]:
     """What a NamedTuple's class gets beside its own: _fields, _make and, where a field may be anything, __repr__."""
     m = At(loc)
@@ -318,7 +358,7 @@ def named_tuples(ss: list[Stmt]) -> tuple[list[Stmt], bool]:
     out: list[Stmt] = []
     any_made = False
     for given in body:
-        s = made_tuple(given, makers)
+        s = derived_tuple(given, makers)
         match s.s:
             case ClassDef(name, [Expr(e=Name(base)) as b], keywords, inside, decorators, params) as c if (
                 base == MADE_BASE or (typed and base == "NamedTuple")
@@ -817,6 +857,7 @@ class BuiltIns:
         self.used = 0
         self.binds = False
         self.delegates = False
+        self.named_late = False  # for the first value of a built-in's name alone (first_value)
 
     def one(self, x: Expr) -> Expr:
         match x.e:
@@ -869,7 +910,35 @@ class BuiltIns:
             out.append(Stmt(ImportFrom("_dyn_vars", names, 0), NO_LOC))
         if self.delegates:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("delegate_", DELEGATE_NAME, NO_LOC)], 0), NO_LOC))
+        if self.named_late:
+            out.append(Stmt(Import([Alias(BUILT_INS_MODULE, None, NO_LOC)]), NO_LOC))
         return out
+
+
+def has_first_value(n: str) -> bool:
+    return n in BUILT_INS or n in TYPES
+
+
+def first_value(at: Loc, n: str) -> Expr:
+    """A built-in as a value, where the module's top has a variable of its name, which begins with it (early_names.py)."""
+    match n:
+        case "tuple":
+            shown = Expr(Tuple([]), at)
+        case "list":
+            shown = Expr(List([]), at)
+        case "dict":
+            shown = Expr(Dict([], []), at)
+        case "str":
+            shown = Expr(Constant("str", b""), at)
+        case "int":
+            shown = Expr(Constant("int", b"0"), at)
+        case "float":
+            shown = Expr(Constant("float", b"0.0"), at)
+        case "bool":
+            shown = Expr(Constant("bool", b"0"), at)
+        case _:
+            return Expr(Attribute(name_expr(BUILT_INS_MODULE, at), n + "_"), at)
+    return Expr(Call(name_expr("type", at), [shown], []), at)
 
 
 def is_starred(x: Expr) -> bool:
