@@ -8,10 +8,13 @@
    loop would (an int that is not small, a result past 64 bits, an index out of range, a field not set, an object of another
    class, an exception raised), and at the first that is not as it wants it stops. The loop itself then starts at that round.
 
-   Lemma (a round is done whole or not at all). A round's one effect is its last step, the store of a float into an array:
-   [run] refuses a body in which anything follows a store. So where the copy stops in a round, the round has done nothing, and
+       for i in range(a, b): total += x[col[i]] * val[i]      (a float local; col an array of ints)
+       for k in range(a, b): m[i][k] -= m[i][j] * m[j][k]     (m's rows in a list of arrays, by an index that stays)
+
+   Lemma (a round is done whole or not at all). A round's one effect is its last step, the store of a float into an array or
+   into a local: [run] refuses a body in which anything follows a store. So where the copy stops in a round, the round has done nothing, and
    the loop does it from its start: its value, its exception and its traceback are the loop's own. The store changes no int, no
-   field and no array's length, and no code of the program's runs in the copy but at its safe point, after which all is read
+   field, no list and no array's length, and no code of the program's runs in the copy but at its safe point, after which all is read
    again: so what was read for a block holds for all of it.
 
    Not in a program with threads, whose arrays and fields other threads may change. *)
@@ -29,20 +32,27 @@ let enabled = ref true
 exception No
 
 (* An int, by how it is computed: [X] is the loop's variable, [Read] a small int read for the block, by the name that has it,
-   [Wide] a std::int64_t of the function around *)
-type int_ = X | Read of string | Wide of string | Const of int64 | Op of A.binop * int_ * int_
+   [Wide] a std::int64_t of the function around, [Item] an item of an array of ints, read in each round, by its name *)
+type int_ = X | Read of string | Wide of string | Item of string | Const of int64 | Op of A.binop * int_ * int_
 
 type value =
   | Num of int_
   | Flo of C.expr
   | Obj of C.expr * cls
   | Arr of { items : string; len : string }   (* an array of floats, by the names of its items' place and of its length *)
+  | Ints of string   (* an array of ints, by the name of its quick form *)
+  | Rows of C.expr   (* a list of arrays of floats *)
   | Tup of value list
   | Boxed of value   (* an Any that holds it *)
 
 type step =
   | Do of C.stmt
   | Load of { into : string; arr : string; index : int_; at : C.expr }
+
+(* A round's last step *)
+type last_step =
+  | Into of { arr : string; index : int_; at : C.expr; value : C.expr }   (* the array, the index, its C++ and the value *)
+  | Local_float of C.expr * C.expr   (* the local, and its new value *)
 
 type state = {
   fx : fctx;
@@ -54,7 +64,7 @@ type state = {
   ints : (int_, C.expr) Hashtbl.t;
   known : (C.expr, value) Hashtbl.t;   (* the fields read *)
   tested : (C.expr, unit) Hashtbl.t;
-  mutable stored : (string * int_ * C.expr * C.expr) option;   (* the array, the index, its C++ and the value *)
+  mutable stored : last_step option;
   mutable steps : int;
   mutable depth : int;   (* the most activations at once that count *)
 }
@@ -62,7 +72,7 @@ type state = {
 let most_steps = 120
 let most_nested = 4
 
-let rec fixed = function X -> false | Read _ | Wide _ | Const _ -> true | Op (_, a, b) -> fixed a && fixed b
+let rec fixed = function X | Item _ -> false | Read _ | Wide _ | Const _ -> true | Op (_, a, b) -> fixed a && fixed b
 
 let id s = C.Id s
 let call f xs = C.Call (id ("snakehead::" ^ f), xs)
@@ -94,7 +104,7 @@ let stop_if st ~once (c : C.expr) =
 let rec int_cpp st (n : int_) : C.expr =
   match n with
   | X -> id st.x
-  | Read s | Wide s -> id s
+  | Read s | Wide s | Item s -> id s
   | Const k -> id (int_literal k)
   | Op (op, a, b) ->
     match Hashtbl.find_opt st.ints n with
@@ -141,6 +151,34 @@ let array_items st stem (c : C.expr) =
     Hashtbl.replace st.known c v;
     v
 
+let array_ints st stem (c : C.expr) =
+  match Hashtbl.find_opt st.known c with
+  | Some v -> v
+  | None ->
+    let t = fresh st.fx stem in
+    add st ~once:true (C.s (C.Decl ("snakehead::QuickInts", t, C.Eq (id "{}"))));
+    stop_if st ~once:true (C.Un ("!", call "quick_ints" [ c; id t ]));
+    let v = Ints t in
+    Hashtbl.replace st.known c v;
+    v
+
+(* The array at an index of a list that stays the same in the loop *)
+let row st (rows : C.expr) (index : int_) =
+  if not (fixed index) then raise No;
+  let at = int_cpp st index in
+  let c = call "quick_row" [ rows; at ] in
+  match Hashtbl.find_opt st.known c with
+  | Some v -> v
+  | None ->
+    let t = fresh st.fx "row" in
+    let len = fresh st.fx "row_len" in
+    add st ~once:true (C.s (C.Decl ("double*", t, C.Eq (id "nullptr"))));
+    add st ~once:true (C.s (C.Decl ("std::int64_t", len, C.Eq (id "0"))));
+    stop_if st ~once:true (C.Un ("!", call "quick_row" [ rows; at; id t; id len ]));
+    let v = Arr { items = t; len } in
+    Hashtbl.replace st.known c v;
+    v
+
 let plain_class (c : cls) =
   c.ckind = CKPlain && not c.value && c.chost = None && not c.cbuiltin && c.tparams = [] && c.targs = [] && c.origin = None
 
@@ -172,7 +210,16 @@ let field st (o : C.expr) (k : cls) (f : field) =
        let v = Flo (id t) in
        Hashtbl.replace st.known c v; v)
   | TArray TFloat -> array_items st n c
+  | TArray TInt -> array_ints st n c
+  | TList (TArray TFloat) -> Rows c
   | _ -> raise No
+
+let load_int st ints index =
+  let at = int_cpp st index in
+  stop_if st ~once:(fixed index) (C.Un ("!", call "quick_inside" [ at; id (ints ^ ".size") ]));
+  let t = fresh st.fx "at" in
+  add st ~once:false (C.s (C.Decl ("const std::int64_t", t, C.Eq (call "quick_int_item" [ id ints; at ]))));
+  Num (Item t)
 
 let load st ~arr ~len index =
   let once = fixed index in
@@ -182,6 +229,8 @@ let load st ~arr ~len index =
   let into = fresh st.fx "item" in
   st.round <- Load { into; arr; index; at } :: st.round;
   Flo (id into)
+
+let sign = function A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | _ -> raise No
 
 type env = { self : value option; vars : (int * value) list; nested : int; counted : int }
 
@@ -200,6 +249,8 @@ let rec eval st env (x : expr) : value =
     | TFloat -> Flo c
     | TClass k when plain_class k -> Obj (c, k)
     | TArray TFloat -> array_items st "items" c
+    | TArray TInt -> array_ints st "ints" c
+    | TList (TArray TFloat) -> Rows c
     | _ -> raise No)
   | Int k -> Num (Const k)
   | Float _ -> Flo (fst (st.outer x))
@@ -220,6 +271,13 @@ let rec eval st env (x : expr) : value =
     let l = eval st env l in
     let i = eval st env i in
     (match (l, i) with Arr { items; len }, Num i -> load st ~arr:items ~len i | _ -> raise No)
+  | Index (l, i) when (l.ty = TArray TInt || l.ty = TList (TArray TFloat)) && i.ty = TInt ->
+    let l = eval st env l in
+    let i = eval st env i in
+    (match (l, i) with
+     | Ints t, Num i -> load_int st t i
+     | Rows c, Num i -> row st c i
+     | _ -> raise No)
   | Call (Builtin { bk = AnyBox; _ }, [ a ], _) -> (match eval st env a with Flo _ as v -> Boxed v | _ -> raise No)
   | Call (Builtin { bk = AnyGet TFloat | DynTo (TFloat, _); _ }, [ a ], _) -> (match eval st env a with Boxed (Flo _ as v) -> v | _ -> raise No)
   | Call (Method m, o :: xs, _) -> (match method_call st env m o xs with Some v -> v | None -> raise No)
@@ -287,8 +345,26 @@ and run st env (body : stmt list) : value option =
          let at = int_cpp st i in
          stop_if st ~once:(fixed i) (C.Un ("!", call "quick_inside" [ at; id len ]));
          count st;
-         st.stored <- Some (a, i, at, value)
+         st.stored <- Some (Into { arr = a; index = i; at; value })
        | _ -> raise No);
+      run st env rest
+    (* (the item is read before the value is computed, as the loop does) *)
+    | AugIndex (l, i, ((A.Add | A.Sub | A.Mult) as op), x) when l.ty = TArray TFloat && i.ty = TInt && x.ty = TFloat ->
+      let l = eval st env l in
+      let i = eval st env i in
+      (match (l, i) with
+       | Arr { items = a; len }, Num i ->
+         let old = match load st ~arr:a ~len i with Flo c -> c | _ -> raise No in
+         let value = match eval st env x with Flo c -> c | _ -> raise No in
+         count st;
+         st.stored <- Some (Into { arr = a; index = i; at = int_cpp st i; value = C.Bin (sign op, old, value) })
+       | _ -> raise No);
+      run st env rest
+    | AugLocal (v, ((A.Add | A.Sub | A.Mult) as op), x) when env.nested = 0 && v.vty = TFloat && x.ty = TFloat && v.vid <> st.loop_var.vid ->
+      let into = match eval st env { x with e = Local v } with Flo (C.Id _ as c) -> c | _ -> raise No in
+      let value = match eval st env x with Flo c -> c | _ -> raise No in
+      count st;
+      st.stored <- Some (Local_float (into, C.Bin (sign op, into, value)));
       run st env rest
     | _ -> raise No
 
@@ -324,13 +400,13 @@ and compare st env wanted op (a : expr) (b : expr) =
   | _ -> raise No
 
 (* The variable's value of the round before *)
-let rec before = function X -> Op (A.Sub, X, Const 1L) | Op (op, a, b) -> Op (op, before a, before b) | n -> n
+let rec before = function X -> Op (A.Sub, X, Const 1L) | Item _ -> Item "" | Op (op, a, b) -> Op (op, before a, before b) | n -> n
 
 (* The copy: from [from] to [upto], two locals that hold ints; [from] is then where the loop begins.
    [outer]: a name of the function's, or a float's literal, as C++. None: the loop has none *)
 let copy fx ~(outer : expr -> C.expr * bool) (s : stmt) (v : var) ~from ~upto (body : stmt list) : C.stmt list option =
   let one = match body with
-    | [ { s = ExprStmt { e = Call (Method _, _, _); _ } | SetIndex _; _ } ] -> true
+    | [ { s = ExprStmt { e = Call (Method _, _, _); _ } | SetIndex _ | AugIndex _ | AugLocal _; _ } ] -> true
     | _ -> false in
   if not (!enabled && one && !Syntax.Int_mode.bigint) || !Syntax.Threads.on || !Semantic.Relations.host_threads || !host_trace then None
   else begin
@@ -342,25 +418,31 @@ let copy fx ~(outer : expr -> C.expr * bool) (s : stmt) (v : var) ~from ~upto (b
     | _ ->
       match st.stored with
       | None -> None
-      | Some (arr, index, at, value) ->
+      | Some last_step ->
         uses_tests := true;
         need "cstdint";
         let stop = fresh fx (v.cname_ ^ "_stop") and block_end = fresh fx (v.cname_ ^ "_end") in
         (* An item that the round before stored is taken from a register: read back from the store it would hold up every round *)
-        let again = before index in
-        let kept = List.exists (function Load l -> l.arr = arr && l.index = again | Do _ -> false) st.round in
+        let held = match last_step with
+          | Into { arr; index; _ } ->
+            let again = before index in
+            fun arr' index' -> arr' = arr && index' = again
+          | Local_float _ -> fun _ _ -> false in
+        let kept = List.exists (function Load l -> held l.arr l.index | Do _ -> false) st.round in
         let last = fresh fx "last" in
         let last_at = fresh fx "last_at" in
         let step = function
           | Do s -> [ s ]
-          | Load l when kept && l.arr = arr && l.index = again ->
+          | Load l when held l.arr l.index ->
             [ C.s (C.Decl ("double", l.into, C.Eq (id last)));
               C.s (C.If (C.Bin ("!=", l.at, id last_at), [ C.s (C.ExprS (C.Bin ("=", id l.into, C.Index (id l.arr, l.at)))) ], [])) ]
           | Load l -> [ C.s (C.Decl ("const double", l.into, C.Eq (C.Index (id l.arr, l.at)))) ] in
-        let named, stored = match value with
-          | C.Id n -> ([], n)
-          | _ -> let n = fresh fx "value" in ([ C.s (C.Decl ("const double", n, C.Eq value)) ], n) in
-        let store =
+        let store = match last_step with
+          | Local_float (into, value) -> [ C.s (C.ExprS (C.Bin ("=", into, value))) ]
+          | Into { arr; at; value; _ } ->
+          let named, stored = match value with
+            | C.Id n -> ([], n)
+            | _ -> let n = fresh fx "value" in ([ C.s (C.Decl ("const double", n, C.Eq value)) ], n) in
           named @ [ C.s (C.ExprS (C.Bin ("=", C.Index (id arr, at), id stored))) ]
           @ if kept then [ C.s (C.ExprS (C.Bin ("=", id last, id stored))); C.s (C.ExprS (C.Bin ("=", id last_at, at))) ] else [] in
         let none = id "" in
