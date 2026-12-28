@@ -408,7 +408,8 @@ static const py::dyn::ClassTable snk_dyn_SE_{&SE::descriptor, nullptr, 0, nullpt
         snk_dyn_SE_attrs_, 2, nullptr, snk_dyn_SE_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<SE>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<SE>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<SE>, false,
+        &py::dyn::class_itself<SE>};
 static const bool snk_dyn_SE_registered_ = py::dyn::register_class(&snk_dyn_SE_);
 // the names of class IE for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_IE_attrs_[] = {
@@ -428,7 +429,8 @@ static const py::dyn::ClassTable snk_dyn_IE_{&IE::descriptor, nullptr, 0, nullpt
         snk_dyn_IE_attrs_, 2, nullptr, snk_dyn_IE_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<IE>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<IE>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<IE>, false,
+        &py::dyn::class_itself<IE>};
 static const bool snk_dyn_IE_registered_ = py::dyn::register_class(&snk_dyn_IE_);
 // the names of class Own for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Own_fields_[] = {

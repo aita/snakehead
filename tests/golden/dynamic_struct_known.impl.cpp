@@ -998,7 +998,7 @@ static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, nullptr, 0, snk_dyn_
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<H>())); }, "H", 0, nullptr, 0,
-        &py::dyn::clone_object<H>};
+        &py::dyn::clone_object<H>, false, &py::dyn::class_itself<H>};
 static const bool snk_dyn_H_registered_ = py::dyn::register_class(&snk_dyn_H_);
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_K_params0_[] = {{"d", 0, false}};
@@ -1011,7 +1011,7 @@ static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, nullptr, 0, snk_dyn_
         nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<K>())); }, "K", 0, nullptr, 0,
-        &py::dyn::clone_object<K>};
+        &py::dyn::clone_object<K>, false, &py::dyn::class_itself<K>};
 static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_struct_known

@@ -4243,8 +4243,8 @@ g 1331
 g 1336
 g 1342
 g 1347
-g 1410
-g 1422
+g 1411
+g 1423
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):

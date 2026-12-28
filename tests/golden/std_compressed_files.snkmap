@@ -5309,86 +5309,86 @@ g 3245
 3246 17 import ntpath
 g 3254
 3255 17 import ntpath
-g 3370
-3371 17 import ntpath
-g 3373
-3374 17 import ntpath
-g 3376
-3377 17 import ntpath
-g 3381
-3382 17 import ntpath
-g 3384
-3385 17 import ntpath
-g 3389
-3390 17 import ntpath
-g 3394
-3395 17 import ntpath
-g 3399
-3400 17 import ntpath
-g 3402
-3403 17 import ntpath
-g 3405
-3406 17 import ntpath
-g 3408
-3409 17 import ntpath
-g 3411
-3412 17 import ntpath
-g 3414
-3415 17 import ntpath
-g 3417
-3418 17 import ntpath
-g 3420
-3421 17 import ntpath
-g 3425
-3426 17 import ntpath
-g 3428
-3429 17 import ntpath
-g 3442
-3443 17 import ntpath
-g 3454
-3455 17 import ntpath
-g 3458
-3459 17 import ntpath
-g 3471
-3472 17 import ntpath
-g 3474
-3475 17 import ntpath
-g 3483
-3484 17 import ntpath
-g 3493
-3494 17 import ntpath
-g 3496
-3497 17 import ntpath
-g 3501
-3502 17 import ntpath
-g 3504
-3505 17 import ntpath
-g 3510
-3511 17 import ntpath
-g 3518
-3519 17 import ntpath
-g 3522
-3523 17 import ntpath
-g 3527
-3528 17 import ntpath
-g 3530
-3531 17 import ntpath
-g 3535
-3536 17 import ntpath
-g 3540
-3541 17 import ntpath
-g 3549
-3550 17 import ntpath
-g 3558
-3559 17 import ntpath
-g 3563
-3564 17 import ntpath
-g 3568
-3569 17 import ntpath
-g 3575
-3576 17 import ntpath
-g 3580
-3581 17 import ntpath
+g 3372
+3373 17 import ntpath
+g 3375
+3376 17 import ntpath
+g 3378
+3379 17 import ntpath
+g 3383
+3384 17 import ntpath
+g 3386
+3387 17 import ntpath
+g 3391
+3392 17 import ntpath
+g 3396
+3397 17 import ntpath
+g 3401
+3402 17 import ntpath
+g 3404
+3405 17 import ntpath
+g 3407
+3408 17 import ntpath
+g 3410
+3411 17 import ntpath
+g 3413
+3414 17 import ntpath
+g 3416
+3417 17 import ntpath
+g 3419
+3420 17 import ntpath
+g 3422
+3423 17 import ntpath
+g 3427
+3428 17 import ntpath
+g 3430
+3431 17 import ntpath
+g 3444
+3445 17 import ntpath
+g 3456
+3457 17 import ntpath
+g 3460
+3461 17 import ntpath
+g 3473
+3474 17 import ntpath
+g 3476
+3477 17 import ntpath
+g 3485
+3486 17 import ntpath
+g 3495
+3496 17 import ntpath
+g 3498
+3499 17 import ntpath
+g 3503
+3504 17 import ntpath
+g 3506
+3507 17 import ntpath
+g 3512
+3513 17 import ntpath
+g 3520
+3521 17 import ntpath
+g 3524
+3525 17 import ntpath
+g 3529
+3530 17 import ntpath
+g 3532
+3533 17 import ntpath
+g 3537
+3538 17 import ntpath
+g 3542
+3543 17 import ntpath
+g 3551
+3552 17 import ntpath
+g 3560
+3561 17 import ntpath
+g 3565
+3566 17 import ntpath
+g 3570
+3571 17 import ntpath
+g 3577
+3578 17 import ntpath
+g 3582
+3583 17 import ntpath
 file tempfile.cppm ../../stdlib/tempfile.py
 474 223 class _Doomed:
 510 434 class TemporaryDirectory:
@@ -5757,8 +5757,8 @@ g 1331
 g 1336
 g 1342
 g 1347
-g 1410
-g 1422
+g 1411
+g 1423
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):

@@ -2284,7 +2284,8 @@ static const py::dyn::ClassTable snk_dyn_Service_{&Service::descriptor, snk_dyn_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Service>(), a0_))); },
-        "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Service>};
+        "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Service>, false,
+        &py::dyn::class_itself<Service>};
 static const bool snk_dyn_Service_registered_ = py::dyn::register_class(&snk_dyn_Service_);
 // the names of class Dearer for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Dearer_params0_[] = {{"item", 0, false}};
@@ -2305,7 +2306,8 @@ static const py::dyn::ClassTable snk_dyn_Dearer_{&Dearer::descriptor, nullptr, 0
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dearer>(), a0_))); },
-        "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dearer>};
+        "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dearer>, false,
+        &py::dyn::class_itself<Dearer>};
 static const bool snk_dyn_Dearer_registered_ = py::dyn::register_class(&snk_dyn_Dearer_);
 
 }  // namespace snk::dynamic_coroutines_driven

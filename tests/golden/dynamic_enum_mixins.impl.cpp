@@ -527,7 +527,8 @@ static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_
         snk_dyn_S_attrs_, 3, nullptr, snk_dyn_S_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<S>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<S>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<S>, false,
+        &py::dyn::class_itself<S>};
 static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_N_params1_[] = {{"spec", 0, false}};
@@ -561,7 +562,8 @@ static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, nullptr, 0, snk_dyn_
         snk_dyn_N_attrs_, 3, nullptr, snk_dyn_N_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>};
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>, false,
+        &py::dyn::class_itself<N>};
 static const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 // the names of class Color for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Color_params0_[] = {{"s", 0, false}};
@@ -598,7 +600,8 @@ static const py::dyn::ClassTable snk_dyn_Color_{&Color::descriptor, nullptr, 0,
         snk_dyn_Color_methods_, 1, snk_dyn_Color_attrs_, 5, nullptr, snk_dyn_Color_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Color>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>, false,
+        &py::dyn::class_itself<Color>};
 static const bool snk_dyn_Color_registered_ = py::dyn::register_class(&snk_dyn_Color_);
 
 }  // namespace snk::dynamic_enum_mixins

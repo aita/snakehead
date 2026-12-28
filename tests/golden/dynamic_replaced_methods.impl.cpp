@@ -1008,7 +1008,8 @@ static const py::dyn::ClassTable snk_dyn_Always_{&Always::descriptor, nullptr, 0
         snk_dyn_Always_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Always>(), a[0]))); },
-        "Always.__init__", 0, nullptr, 0, &py::dyn::clone_object<Always>};
+        "Always.__init__", 0, nullptr, 0, &py::dyn::clone_object<Always>, false,
+        &py::dyn::class_itself<Always>};
 static const bool snk_dyn_Always_registered_ = py::dyn::register_class(&snk_dyn_Always_);
 // the names of class Sized for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Sized_fields_[] = {
@@ -1070,7 +1071,7 @@ static const py::dyn::ClassTable snk_dyn_Kinds_{&Kinds::descriptor, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Kinds*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Kinds>())); }, "Kinds", 0, nullptr, 0,
-        &py::dyn::clone_object<Kinds>};
+        &py::dyn::clone_object<Kinds>, false, &py::dyn::class_itself<Kinds>};
 static const bool snk_dyn_Kinds_registered_ = py::dyn::register_class(&snk_dyn_Kinds_);
 // the names of class Kept for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Kept_methods_[] = {

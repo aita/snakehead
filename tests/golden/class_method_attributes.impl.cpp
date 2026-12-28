@@ -333,7 +333,7 @@ static const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, nullptr,
         [](Object* o) -> Any* { return &static_cast<Counter*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Counter>())); }, "Counter", 0, nullptr,
-        0, &py::dyn::clone_object<Counter>};
+        0, &py::dyn::clone_object<Counter>, false, &py::dyn::class_itself<Counter>};
 static const bool snk_dyn_Counter_registered_ = py::dyn::register_class(&snk_dyn_Counter_);
 // the names of class Single for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Single_methods_[] = {
@@ -352,7 +352,7 @@ static const py::dyn::ClassTable snk_dyn_Single_{&Single::descriptor, nullptr, 0
         [](Object* o) -> Any* { return &static_cast<Single*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Single>())); }, "Single", 0, nullptr, 0,
-        &py::dyn::clone_object<Single>};
+        &py::dyn::clone_object<Single>, false, &py::dyn::class_itself<Single>};
 static const bool snk_dyn_Single_registered_ = py::dyn::register_class(&snk_dyn_Single_);
 // the names of class Registry for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Registry_params0_[] = {{"key", 0, false}};
@@ -384,7 +384,7 @@ static const py::dyn::ClassTable snk_dyn_Registry_{&Registry::descriptor, nullpt
         [](Object* o) -> Any* { return &static_cast<Registry*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Registry>())); }, "Registry", 0,
-        nullptr, 0, &py::dyn::clone_object<Registry>};
+        nullptr, 0, &py::dyn::clone_object<Registry>, false, &py::dyn::class_itself<Registry>};
 static const bool snk_dyn_Registry_registered_ = py::dyn::register_class(&snk_dyn_Registry_);
 // the names of class Shares for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Shares_attrs_[] = {
@@ -397,7 +397,7 @@ static const py::dyn::ClassTable snk_dyn_Shares_{&Shares::descriptor, nullptr, 0
         snk_dyn_Shares_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shares>())); }, "Shares", 0, nullptr, 0,
-        &py::dyn::clone_object<Shares>};
+        &py::dyn::clone_object<Shares>, false, &py::dyn::class_itself<Shares>};
 static const bool snk_dyn_Shares_registered_ = py::dyn::register_class(&snk_dyn_Shares_);
 // the names of class Own for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Own_attrs_[] = {
@@ -411,7 +411,7 @@ static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, null
         snk_dyn_Own_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
-        &py::dyn::clone_object<Own>};
+        &py::dyn::clone_object<Own>, false, &py::dyn::class_itself<Own>};
 static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::class_method_attributes

@@ -1378,7 +1378,8 @@ static const py::dyn::ClassTable snk_dyn_ZstdCompressor_{&ZstdCompressor::descri
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<ZstdCompressor>(), a0_, a1_, a2_))); }, "ZstdCompressor.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<ZstdCompressor>};
+        0, nullptr, 0, &py::dyn::clone_object<ZstdCompressor>, false,
+        &py::dyn::class_itself<ZstdCompressor>};
 static const bool snk_dyn_ZstdCompressor_registered_ =
         py::dyn::register_class(&snk_dyn_ZstdCompressor_);
 // the names of class ZstdDecompressor for dynamic code (snakehead::dyn::ClassTable)
