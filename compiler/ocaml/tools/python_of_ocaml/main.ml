@@ -1,0 +1,158 @@
+(* SPDX-License-Identifier: MIT *)
+(* python_of_ocaml: OCaml's typed trees to Python in Snakehead's subset. README.md *)
+
+open Typedtree
+open Names
+open Out
+open Trans
+
+let dataclass frozen = "@" ^ std "dataclass" ^ (if frozen then "(slots=True, frozen=True)" else "(slots=True)")
+
+let class_ name params frozen fields =
+  [ L (dataclass frozen);
+    B (strf "class %s:" (generic name params), if fields = [] then [ L "pass" ] else fields) ]
+
+let type_decl m (d : type_declaration) : block =
+  let i = Hashtbl.find m.types d.typ_name.txt in
+  Hashtbl.reset tv;
+  List.iteri (fun k p -> Hashtbl.replace tv (T.get_id p) (if List.length i.params = 1 then "T" else String.make 1 (Char.chr (65 + k)))) i.params;
+  let names = List.map ty i.params in
+  let alias n t = [ L ""; L ""; L (strf "type %s = %s" n t) ] in
+  L "" :: L "" :: At (line_of d.typ_loc) ::
+  match i.kind, i.decl.type_kind with
+  | Record (c, _), Type_record (ls, _) ->
+    class_ c names (List.for_all (fun (l : T.label_declaration) -> l.ld_mutable = Immutable) ls)
+      (List.concat_map (fun (l : T.label_declaration) -> [ At (line_of l.ld_loc); L (python_name (Ident.name l.ld_id) ^ ": " ^ ty l.ld_type) ]) ls)
+  | Enum (c, cs), _ -> [ B (strf "class %s(%s):" c (std "Enum"), List.mapi (fun i (_, n) -> L (strf "%s = %d" n i)) cs) ]
+  | Union cs, Type_variant (ds, _) ->
+    List.concat (List.map2 (fun (_, c) (d : T.constructor_declaration) ->
+        let args = tuple_args d.cd_args in
+        let used = List.filteri (fun k _ -> List.exists (occurs (List.nth i.params k)) args) names in
+        [ L ""; L ""; At (line_of d.cd_loc) ] @ class_ c.cls used true (List.map2 (fun n t -> L (n ^ ": " ^ ty t)) c.fields args)
+        @ (match c.singleton with Some s -> [ L ""; L ""; L (strf "%s = %s()" s c.cls) ] | None -> [])) cs ds)
+    @ (match i.name with Some n -> alias n (union_text m i cs []) | None -> [])
+  | Alias t, _ -> (match i.name with Some n -> alias n (ty t) | None -> [])
+  | _ -> []
+
+let exn m (c : extension_constructor) = match Hashtbl.find_opt m.exns c.ext_name.txt with
+  | None -> []
+  | Some (k, args) ->
+    let ps = List.combine k.fields (List.map ty args) in
+    [ B (strf "class %s(Exception):" k.cls,
+         if ps = [] then [ L "pass" ]
+         else [ B (strf "def __init__(self, %s) -> None:" (String.concat ", " (List.map (fun (n, t) -> n ^ ": " ^ t) ps)),
+                   L "super().__init__()" :: List.map (fun (n, _) -> L (strf "self.%s = %s" n n)) ps) ]) ]
+
+let rec module_ ?names m : string =
+  out_mod := m; current := Some m;
+  let before = !todos in
+  rt_used := SS.empty; std_used := SS.empty; Hashtbl.reset mods_used; poly_used := false;
+  if names = None then Mono.run m.str;
+  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := [];
+  let f = new_scope None in
+  let taken = Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty in
+  let taken = SS.union taken (Option.value names ~default:SS.empty) in
+  let env = { f; scope = SS.union taken (SS.of_list [ "poly" ]); tail = None } in
+  let guard loc g = try (try g () with Not_found | Assert_failure _ | Failure _ | Invalid_argument _ -> unsupported loc "a form the translator does not know") with Unsupported (l, s) -> todos := ((if l = Location.none then loc else l), s) :: !todos; [ L ""; L ""; L (strf "# not translated (line %d): %s" l.loc_start.pos_lnum s) ] in
+  let rec item it : block = match it.str_desc with
+    | Tstr_type (_, ds) -> List.concat_map (fun d -> guard d.typ_loc (fun () -> type_decl m d)) ds
+    | Tstr_exception x -> guard it.str_loc (fun () -> L "" :: L "" :: At (line_of it.str_loc) :: exn m x.tyexn_constructor)
+    | Tstr_value (_, [ { vb_pat = { pat_desc = Tpat_var (id, _, _); _ }; _ } ]) when Hashtbl.mem m.valiases (Ident.unique_name id) -> []
+    | Tstr_value (_, vbs) ->
+      List.concat_map (fun vb -> guard vb.vb_loc (fun () ->
+          Hashtbl.reset tv;
+          let at = At (line_of vb.vb_loc) in
+          let var = var_of vb.vb_pat in
+          match vb.vb_pat.pat_desc with
+          | _ when var <> None ->
+            let id = Option.get var in
+            let n = Hashtbl.find m.stamps (Ident.unique_name id) in
+            (match (plain_call vb.vb_expr).exp_desc with
+             | Texp_function _ -> [ L ""; L ""; at ] @ define env n (Some id) vb.vb_expr vb.vb_pat.pat_type
+             | _ -> [ L ""; at ] @ stmt env (Set (n, ty vb.vb_expr.exp_type, ref true)) vb.vb_expr)
+          | Tpat_construct _ | Tpat_any -> [ L ""; at ] @ stmt env Drop vb.vb_expr
+          | _ -> unsupported vb.vb_loc "a pattern at the module's level")) vbs
+    | Tstr_open _ | Tstr_attribute _ -> []
+    | Tstr_module { mb_id = Some id; _ } when Hashtbl.mem m.aliases (Ident.unique_name id) -> []
+    | Tstr_module { mb_expr; _ } when (match inside mb_expr with `Items _ -> true | _ -> false) ->
+      (match inside mb_expr with `Items l -> L "" :: L "" :: At (line_of it.str_loc) :: List.concat_map item l | _ -> [])
+    | Tstr_eval (e, _) -> guard it.str_loc (fun () -> At (line_of it.str_loc) :: stmt env Drop e)
+    | _ -> guard it.str_loc (fun () -> unsupported it.str_loc "this item") in
+  let body = List.concat_map item m.str.str_items in
+  let body = body @ List.concat_map (fun t -> L "" :: L "" :: snd (Hashtbl.find comparers t)) (List.rev !comparer_list) in
+  match names with
+  | None ->
+    (* again, now that the modules it uses are known: their names are taken *)
+    let used = Hashtbl.fold (fun _ m acc -> SS.add (py_module m) acc) mods_used SS.empty in
+    todos := before;
+    module_ ~names:used m
+  | Some _ ->
+  let b = Buffer.create 4096 in
+  let comments = ref (if Sys.file_exists m.source then comments_of m.source else []) in
+  let doc = match !comments with (n, c) :: rest when n <= 3 -> comments := rest; c | _ -> [] in
+  Buffer.add_string b "# SPDX-License-Identifier: MIT\n";
+  Buffer.add_string b (strf "\"\"\"%s\n\nWritten by compiler/ocaml/tools/python_of_ocaml from %s: do not edit.\"\"\"\n\n" (String.concat "\n" doc) m.source);
+  Buffer.add_string b "from __future__ import annotations\n\n";
+  let from m l =
+    let s = strf "from %s import %s" m (String.concat ", " l) in
+    if l = [] then () else if String.length s <= 120 then Buffer.add_string b (s ^ "\n")
+    else Buffer.add_string b (strf "from %s import (\n%s)\n" m (String.concat "" (List.map (fun n -> "    " ^ n ^ ",\n") l))) in
+  let of_std l = List.filter (fun n -> SS.mem n !std_used) l in
+  from "collections.abc" (of_std [ "Callable" ]);
+  from "dataclasses" (of_std [ "dataclass"; "replace" ]);
+  from "enum" (of_std [ "Enum" ]);
+  from "typing" (of_std [ "NoReturn" ]);
+  Buffer.add_string b "\n";
+  if !poly_used then Buffer.add_string b "import poly\n";
+  from "ocaml_rt" (SS.elements !rt_used);
+  Hashtbl.fold (fun _ m acc -> (m.package, py_module m) :: acc) mods_used [] |> List.sort compare |> List.iter (fun (p, n) -> from p [ n ]);
+  print b comments body;
+  (* two blank lines at most *)
+  let blank = ref 0 in
+  String.split_on_char '\n' (Buffer.contents b)
+  |> List.filter (fun l -> if l = "" then incr blank else blank := 0; !blank <= 2)
+  |> String.concat "\n"
+
+let poly_module () =
+  let tags = List.sort compare (Hashtbl.fold (fun t h acc -> (t, h) :: acc) poly []) in
+  "# SPDX-License-Identifier: MIT\n\"\"\"The polymorphic variants of the program: a class for each tag. Written by compiler/ocaml/tools/python_of_ocaml: do not edit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n"
+  ^ String.concat "" (List.map (fun (t, h) ->
+      let c = class_name t in
+      if h then strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s[T]:\n    a0: T\n" c
+      else strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s:\n    pass\n\n\n%s_ = %s()\n" c c c) tags)
+
+let write path s =
+  let rec mk d = if not (Sys.file_exists d) then (mk (Filename.dirname d); Sys.mkdir d 0o755) in
+  mk (Filename.dirname path);
+  Out_channel.with_open_bin path (fun oc -> output_string oc s)
+
+let () =
+  let out = ref "" and mods = ref [] and runtime = ref "" in
+  Arg.parse
+    [ ("-I", Arg.String (fun s -> match String.index_opt s '=' with
+          | Some i -> dirs := (String.sub s 0 i, String.sub s (i + 1) (String.length s - i - 1)) :: !dirs
+          | None -> raise (Arg.Bad "-I LIBRARY=DIRECTORY")), "LIB=DIR  the .cmt files of a library");
+      ("-o", Arg.Set_string out, "DIR  where the Python goes");
+      ("--runtime", Arg.Set_string runtime, "FILE  ocaml_rt.py") ]
+    (fun m -> mods := m :: !mods) "python_of_ocaml -I LIB=DIR ... --runtime FILE -o DIR MODULE ...";
+  scan ();
+  let src = In_channel.with_open_bin !runtime In_channel.input_all in
+  List.iter (fun l -> if String.starts_with ~prefix:"def " l then
+                let l = String.sub l 4 (String.length l - 4) in
+                let stop = List.fold_left (fun a c -> match String.index_opt l c with Some i -> min a i | None -> a) (String.length l) [ '('; '[' ] in
+                Hashtbl.replace rt_defs (String.sub l 0 stop) ()) (String.split_on_char '\n' src);
+  if !mods = [ "all" ] then mods := List.sort compare (Hashtbl.fold (fun n _ l -> if Hashtbl.mem wrappers n then l else n :: l) units []);
+  (* and what they use, in turn *)
+  let made = Hashtbl.create 64 in
+  let rec make n =
+    if not (Hashtbl.mem made n) then begin
+      Hashtbl.replace made n ();
+      let m = load n in
+      write (Filename.concat !out (Filename.concat m.package (py_module m ^ ".py"))) (module_ m);
+      List.iter make (Hashtbl.fold (fun n _ l -> n :: l) mods_used [])
+    end in
+  List.iter make (List.rev !mods);
+  write (Filename.concat !out "poly.py") (poly_module ());
+  write (Filename.concat !out "ocaml_rt.py") src;
+  List.iter (fun ((l : Location.t), s) -> Printf.printf "%s:%d: not translated: %s\n" l.loc_start.pos_fname l.loc_start.pos_lnum s) (List.sort_uniq compare !todos);
+  exit (if !todos = [] then 0 else 1)

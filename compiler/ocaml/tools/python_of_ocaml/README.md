@@ -1,0 +1,61 @@
+<!-- SPDX-License-Identifier: MIT -->
+# python_of_ocaml
+
+Translates the compiler's OCaml to Python in Snakehead's subset, from the typed trees that `ocamlc` leaves
+(`.cmt` files, of OCaml 5.3). It is a trial of a way to the self-hosted compiler (SPEC.md, section 10): while
+the OCaml is the source of truth the Python is made again from it, and is not edited; once all of it agrees with the
+OCaml it can become the source, and be made better by hand.
+
+```bash
+dune build ./compiler/ocaml/tools ./compiler/ocaml/tests/tokens ./compiler/ocaml/src/cli/main.exe
+```
+
+```bash
+python tests/python_of_ocaml_test.py --compiled
+```
+
+`main.exe -I LIBRARY=DIRECTORY ... --runtime ocaml_rt.py -o OUT MODULE ...` writes the modules and all that they use,
+or `all`; it lists what it could not translate (`# not translated` in the Python) and then exits with 1.
+
+| OCaml | Python |
+|---|---|
+| `int`, `char`, `int64` | `int`, a character as its code with the character in a comment |
+| `string`, `Buffer.t` | `bytes`, `bytearray` |
+| `'a list`, `'a option` | `Cons[T] \| Nil`, `Some[T] \| None` |
+| a record, a constructor | a dataclass, frozen where nothing in it changes; `X_` is a constant constructor's one object |
+| a type of constant constructors | an `Enum` |
+| a polymorphic variant | a class of `poly.py` for each tag |
+| `ref` | a variable where it is only read and written, else `Ref` |
+| a function that calls itself last | a loop; any other recursion stays (`sys.setrecursionlimit` at the entry) |
+| `match` | `match`, with a last `case _` that raises where Python's checkers do not see that nothing is left |
+| a format | bytes joined where the format is written; `msg: bytes` for a function that takes one |
+| `=`, `compare`, a key of a `Hashtbl` | `==`; a function made for the type |
+
+`names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one type, `trans.ml` translates,
+`out.ml` writes, and `ocaml_rt.py` is what is used of OCaml's library (functions come last among the arguments, so that
+a lambda's parameters have types). The arguments of a call are worked out from the last to the first, as OCaml does: a
+value that would come too late is kept in a variable first.
+
+## What it does not do
+
+- Functors (`Set.Make`, `Map.Make`), GADTs, first-class modules, `Format`, and some of the library; Menhir's parser (the
+  harness has a `parse.py` in its place).
+- `int` does not wrap at 63 bits (`lsl`, `+`), and an index of -1 reads from the end where OCaml raises.
+- A `Hashtbl` is walked in the order of its keys' first insertion, not in that of OCaml's buckets.
+- A key of a `Hashtbl` that is no string, number or `Enum` is given as bytes that say it, so such a table is not walked.
+
+## Where the trial stands
+
+`format_parse.ml`, `bigint.ml`, `lexer.ml` and what they use give the OCaml's answers, under CPython and compiled.
+The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
+was 1.5 times the port:
+
+| | to the OCaml | to the port |
+|---|---|---|
+| `format_parse`: templates, percent formats, specs | 0.88, 0.97, 1.78 | 1.11, 1.37, 1.33 |
+| `lexer` | 1.0 | 2.8 |
+| `bigint` | 2.1 | (none: Python's `int`) |
+
+The lexer misses the aim: it keeps the OCaml's algorithm (operators and keywords looked for along a list, a list turned
+round at the end), which the port does not. Of all of `syntax`, `hir` and `semantic`, 361 places are not translated yet,
+and the rest of it has not been checked or run.

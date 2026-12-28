@@ -1,0 +1,5 @@
+; what tests/python_of_ocaml_test.py asks of the OCaml
+
+(executables
+ (names format big)
+ (libraries semantic syntax hir))
