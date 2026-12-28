@@ -3764,17 +3764,17 @@ f 36 41 9 __setitem__
 f 45 58 11 clear
 61 13 def add(self, _name, **_params):
 70 14 self.h.append((_name, sorted(_params.items())))
-f 62 81 13 add
-84 3 import re
-95 4 R = re.compile("[a]")
-100 15 h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
-f 85 119 1 <module>
-123 3 import re
-g 170
-171 3 import re
-g 174
-175 3 import re
-g 177
-178 3 import re
-g 181
-182 3 import re
+f 62 79 13 add
+82 3 import re
+93 4 R = re.compile("[a]")
+98 15 h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
+f 83 117 1 <module>
+121 3 import re
+g 168
+169 3 import re
+g 172
+173 3 import re
+g 175
+176 3 import re
+g 178
+179 3 import re

@@ -36,10 +36,10 @@ struct H : Object {
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any name, Any val);
 
     // L11: def clear(self, name):
-    void clear(str name);
+    void clear(Any name);
 
     // L13: def add(self, _name, **_params):
-    SNK_SMALL void add(str _name, dict<str, Any> snk_u_Zudyn_Zuparams);
+    SNK_SMALL void add(Any _name, dict<str, Any> snk_u_Zudyn_Zuparams);
 
     void trace_fields(py::Tracer& t) const;
 };

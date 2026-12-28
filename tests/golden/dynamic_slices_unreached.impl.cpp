@@ -41,14 +41,14 @@ SNK_SMALL void H::snk_u_ZuZusetitem_Zu(Any name, Any val)
 }
 
 // L11: def clear(self, name):
-void H::clear(str name)
+void H::clear(Any name)
 {
     SNK_DEF("clear", 11, void);
 
     list<Any> comp;  SNK_ROOTS(this, name, comp, (Any) kv);
     for (Any kv : this->h) {  SNK_KEEP(kv); SNK_GC_POLL(12);
         // L12: [kv for kv in self.h if kv != name]
-        bool tmp_1 = py::dyn::ne(kv, py::box(name));  SNK_CHECK(12);
+        bool tmp_1 = py::dyn::ne(kv, name);  SNK_CHECK(12);
         if (tmp_1) {
             comp.append(kv);  SNK_CHECK(12);
         }
@@ -58,25 +58,23 @@ void H::clear(str name)
 }
 
 // L13: def add(self, _name, **_params):
-SNK_SMALL void H::add(str _name, dict<str, Any> snk_u_Zudyn_Zuparams)
+SNK_SMALL void H::add(Any _name, dict<str, Any> snk_u_Zudyn_Zuparams)
 {
     SNK_DEF("add", 13, void);
 
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(this, _name, snk_u_Zudyn_Zuparams, (Any) _params, (list<Any>) snk_u,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u_1);
+                    (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1);
     Any _params = py::box(snk_u_Zudyn_Zuparams);  SNK_KEEP(_params); SNK_GC();
     // L14: self.h.append((_name, sorted(_params.items())))
     list<Any> snk_u = this->h;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::box(_name);  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(_params)
+    Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(_params)
             ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(_params)->items()
-            : py::dyn::callmethod(site_items_1, _params, {});  SNK_KEEP(tmp_2); SNK_CHECK(14);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_name, _params, snk_u_Zudyn_Zuparams, tmp_2);
-            SNK_CHECK_GC(14);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-            SNK_KEEP(snk_u_1); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+            : py::dyn::callmethod(site_items_1, _params, {});  SNK_KEEP(tmp_1); SNK_CHECK(14);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(_params, snk_u_Zudyn_Zuparams, tmp_1); SNK_CHECK_GC(14);
+    Any snk_u_1 = py::box(std::pair<Any, Any>{_name, tmp_2});
+            SNK_KEEP(snk_u_1); SNK_DROP(_name, tmp_2); SNK_GC();
     snk_u.append(snk_u_1);  SNK_CHECK(14);
 }
 
@@ -99,9 +97,9 @@ void snk_h_top()
     // L15: h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
     H* h_1 = py::init_rooted(py::make<H>(), Any());  SNK_KEEP(h_1); SNK_CHECK_GC(15);
     dynamic_slices_unreached::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(15);
-    dynamic_slices_unreached::h->add("a", dict<str, Any>{{"b", py::box(Int(1))}});
+    dynamic_slices_unreached::h->add(py::box(str("a")), dict<str, Any>{{"b", py::box(Int(1))}});
             SNK_CHECK_GC(15);
-    dynamic_slices_unreached::h->add("c", dict<str, Any>());  SNK_CHECK_GC(15);
+    dynamic_slices_unreached::h->add(py::box(str("c")), dict<str, Any>());  SNK_CHECK_GC(15);
     Any val = py::box(Int(3));  SNK_KEEP(val); SNK_GC();
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
@@ -110,7 +108,7 @@ void snk_h_top()
     Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(15);
     dynamic_slices_unreached::h->snk_u_ZuZusetitem_Zu(tmp_1, val);
             SNK_DROP(tmp_1, val); SNK_CHECK(15);
-    dynamic_slices_unreached::h->clear("x");  SNK_CHECK(15);
+    dynamic_slices_unreached::h->clear(py::box(str("x")));  SNK_CHECK_GC(15);
     Any held15 = py::dyn::getattr(site_last_1, py::box(dynamic_slices_unreached::h));
             SNK_KEEP(held15); SNK_CHECK_GC(15);
     Any held15_2 = py::box(dynamic_slices_unreached::h->h);  SNK_KEEP(held15_2); SNK_GC();
@@ -174,13 +172,12 @@ static const py::dyn::Method snk_dyn_H_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<H*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
     {"clear", snk_dyn_H_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<H*>(o)->clear(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<H*>(o)->clear(a[0]);
+        return Any(); }},
     {"add", snk_dyn_H_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
-        if (py::raised()) return Any(); static_cast<H*>(o)->add(a0_, a1_); return Any(); }},
+         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
+        static_cast<H*>(o)->add(a[0], a1_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_H_init_[] = {{"items", 0, true}};
 static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 1,
