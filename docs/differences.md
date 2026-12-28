@@ -399,7 +399,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `print(*xs)` of typed code makes the texts of all its values before it writes them, at once: where a later value's `__str__` raises, CPython has
   written the values before it, and a `file=` of the program's gets one `write()`. Dynamic code's `print(*xs)` writes piece by piece, as CPython does.
 - In dynamic code the keywords of a class statement, `class A(Plugin, name=f())`, are evaluated after the class's body, where `__init_subclass__` is
-  called.
+  called. A class defined in a function is one class for all calls of the function: the hook gets the same class each time, and one that stores an attribute on
+  it is an error where the hook does so itself, but not where a function it calls does.
 - In dynamic code a call of an abstract class raises its TypeError without evaluating the call's arguments, and a dataclass's default factories run
   before the TypeError of an argument left out.
 - In dynamic code `d[1:2]` of a dict is a TypeError; CPython 3.14, whose slices are hashable, raises a KeyError.
