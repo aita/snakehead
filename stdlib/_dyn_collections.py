@@ -135,6 +135,9 @@ class defaultdict(DictBase):
         # (what the factory itself has set there stays, as in CPython 3.14)
         return self._snk_d.setdefault(key, self.default_factory())
 
+    def update(self, other=None, /, **kwds):
+        self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+
     def __repr__(self):
         if self._snk_in_repr:   # it holds itself
             return f"{type(self).__name__}({self.default_factory!r}, {{...}})"

@@ -14804,11 +14804,15 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
          | _ -> ());
         dup rest in
     dup ks;
+    let below_dict = ty' = TAny && Hashtbl.mem pctx.module_globals "_dyn_bases" in
+    let len = A.mk (A.Call (a_name "len" l, [ path ], [])) l in
     tests
+    (* (CPython asks len() first, which a class below dict may have of its own) *)
+    @ (if below_dict && ks <> [] then [ MTest (a_cmp len A.GtE (A.mk (A.Constant (A.Int (string_of_int (List.length ks)))) l) l) ] else [])
     @ List.map (fun k -> MTest (a_cmp k A.In path l)) ks
     @ List.concat (List.map2 (fun (k : A.expr) (q : A.pattern) ->
         (* (CPython asks get(), which a class below dict may have beside a __getitem__ of its own) *)
-        let value = if ty' = TAny && Hashtbl.mem pctx.module_globals "_dyn_bases" then A.mk (A.Call (A.mk (A.Attribute (path, "get")) q.ploc, [ k ], [])) q.ploc
+        let value = if below_dict then A.mk (A.Call (A.mk (A.Attribute (path, "get")) q.ploc, [ k ], [])) q.ploc
           else A.mk (A.Subscript (path, k)) q.ploc in
         sub value vt q "value") ks ps)
     @ (match rest with

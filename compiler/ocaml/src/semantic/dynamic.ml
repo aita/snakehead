@@ -1161,6 +1161,19 @@ let note_meanings ~md ~package (body : A.stmt list) =
 let kinds_above ~md n =
   let seen = Hashtbl.create 8 in
   let cut n = Option.map (fun i -> (String.sub n 0 i, String.sub n (i + 1) (String.length n - i - 1))) (String.rindex_opt n '.') in
+  (* the modules that the name [n] of the module [m] may be: a.b too, b of the module a *)
+  let rec modules_of past (m, n) =
+    if List.mem (m, n) past then []
+    else
+      let past = (m, n) :: past in
+      Hashtbl.find_all modules (m, n)
+      @ List.concat_map (function
+          | Member (m, k) -> (if m = "" then k else m ^ "." ^ k) :: modules_of past (m, k)
+          | Kind _ -> []) (Hashtbl.find_all meanings (m, n))
+      @ List.concat_map (fun from -> modules_of past (from, n)) (Hashtbl.find_all stars m)
+      @ (match cut n with
+          | Some (o, x) -> List.concat_map (fun m -> (m ^ "." ^ x) :: modules_of past (m, x)) (modules_of past (m, o))
+          | None -> []) in
   let rec up (m, n) =
     if Hashtbl.mem seen (m, n) then []
     else begin
@@ -1170,13 +1183,40 @@ let kinds_above ~md n =
       | [] ->
         let of_module = match cut n with
           | Some (o, x) ->
-            (* o.x, o a module of that name there, or what another module calls so: a module or a class *)
-            List.concat_map (fun m -> up (m, x)) (Hashtbl.find_all modules (m, o))
-            @ List.concat_map (function Member (m, k) -> up ((if m = "" then k else m ^ "." ^ k), x) @ up (m, k ^ "." ^ x) | Kind _ -> []) (Hashtbl.find_all meanings (m, o))
+            (* o.x, o a module, or a class of another module *)
+            List.concat_map (fun m -> up (m, x)) (modules_of [] (m, o))
+            @ List.concat_map (function Member (m, k) -> up (m, k ^ "." ^ x) | Kind _ -> []) (Hashtbl.find_all meanings (m, o))
           | None -> [] in
         of_module @ List.concat_map (fun from -> up (from, n)) (Hashtbl.find_all stars m)
     end in
   List.sort_uniq compare (up (md, n))
+
+(* Whether `self` is an object of the class in all of the method [f]: its first parameter, not of a static or class method (or one
+   under a decorator that may give it another object), which nothing in it, an inner function, lambda or comprehension, binds again *)
+let own_self (f : A.funcdef) =
+  let plain (d : A.expr) = match d.desc with
+    | A.Name n | A.Attribute (_, n) -> List.mem n [ "property"; "cached_property"; "setter"; "getter"; "deleter"; "override"; "final"; "abstractmethod" ]
+    | _ -> false in
+  let named (a : A.arg) = a.name = "self" in
+  let takes (a : A.arguments) = List.exists named (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg) in
+  let binds (e : A.expr) = match e.desc with
+    | A.Lambda (a, _) -> takes a
+    | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
+      List.exists (fun (c : A.comprehension) -> List.mem "self" (Ast_walk.target_names c.target)) cs
+    | A.NamedExpr (t, _) -> t.desc = A.Name "self"
+    | _ -> false in
+  let rec rebinds (body : A.stmt list) =
+    Hashtbl.mem (Ast_walk.assigned_names body) "self" || Hashtbl.mem (Ast_walk.handler_names body) "self" || List.exists inner body
+  and inner (s : A.stmt) =
+    List.exists (Ast_walk.exists_expr binds) (Ast_walk.own_exprs s)
+    || (match s.s with
+        | A.FunctionDef { fargs; body; _ } -> takes fargs || rebinds body
+        | A.ClassDef c -> rebinds c.cbody
+        | A.Delete ts -> List.exists (fun (t : A.expr) -> t.desc = A.Name "self") ts
+        | _ -> List.exists (List.exists inner) (Ast_walk.blocks s)) in
+  List.for_all plain f.decorators
+  && (match f.fargs.posonlyargs @ f.fargs.args with a :: _ -> named a | [] -> false)
+  && not (rebinds f.body)
 
 (* A class below dict or list derives from a class of stdlib/_dyn_bases.py that holds one:
 
@@ -1201,21 +1241,20 @@ let builtin_bases ~md (body : A.stmt list) =
       let mine = kinds_above ~md c.cname in
       if mine = [] then { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
       else
-        let held self (e : A.expr) = match e.desc with
-          | A.Call ({ desc = A.Attribute (({ desc = A.Name n; _ } as b), m); _ } as f, ({ desc = A.Name x; _ } :: _ as args), kws)
-            when x = self && m <> "fromkeys" && List.mem n mine && List.mem_assoc n kinds ->
+        let held (e : A.expr) = match e.desc with
+          | A.Call ({ desc = A.Attribute (({ desc = A.Name n; _ } as b), m); _ } as f, ({ desc = A.Name "self"; _ } :: _ as args), kws)
+            when m <> "fromkeys" && List.mem n mine && List.mem_assoc n kinds ->
             { e with desc = A.Call ({ f with desc = A.Attribute (base b, m) }, args, kws) }
           | _ -> e in
-        let plain (d : A.expr) = match d.desc with A.Name ("staticmethod" | "classmethod") -> false | _ -> true in
         let method_ (b : A.stmt) = match b.s with
-          | A.FunctionDef f when List.for_all plain f.decorators ->
-            (match f.fargs.posonlyargs @ f.fargs.args with
-             | self :: _ ->
-               let e desc = A.mk desc b.sloc in
-               let start = { b with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name self.name), "_snk_start")), [], []))) } in
-               let b = if f.fname = "__init__" then { b with s = A.FunctionDef { f with body = start :: f.body } } else b in
-               Ctxmgr.map_stmt (held self.name) b
-             | [] -> b)
+          | A.FunctionDef f ->
+            let started = match f.fargs.posonlyargs @ f.fargs.args with
+              | self :: _ when f.fname = "__init__" ->
+                let e desc = A.mk desc b.sloc in
+                let start = { b with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name self.name), "_snk_start")), [], []))) } in
+                { b with s = A.FunctionDef { f with body = start :: f.body } }
+              | _ -> b in
+            if own_self f then Ctxmgr.map_stmt held started else started
           | _ -> b in
         (* (CPython's own C code reads past an __iter__ in some places and asks it in others) *)
         List.iter (fun (b : A.stmt) -> if Ast_walk.def_name b = Some "__iter__" then
@@ -1369,33 +1408,6 @@ let given ~first ~known cname n =
 let own_namespace = ref false
 let computed_std = ref false
 let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
-
-(* Whether `self` is an object of the class in all of the method [f]: its first parameter, not of a static or class method (or one
-   under a decorator that may give it another object), which nothing in it, an inner function, lambda or comprehension, binds again *)
-let own_self (f : A.funcdef) =
-  let plain (d : A.expr) = match d.desc with
-    | A.Name n | A.Attribute (_, n) -> List.mem n [ "property"; "cached_property"; "setter"; "getter"; "deleter"; "override"; "final"; "abstractmethod" ]
-    | _ -> false in
-  let named (a : A.arg) = a.name = "self" in
-  let takes (a : A.arguments) = List.exists named (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg) in
-  let binds (e : A.expr) = match e.desc with
-    | A.Lambda (a, _) -> takes a
-    | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
-      List.exists (fun (c : A.comprehension) -> List.mem "self" (Ast_walk.target_names c.target)) cs
-    | A.NamedExpr (t, _) -> t.desc = A.Name "self"
-    | _ -> false in
-  let rec rebinds (body : A.stmt list) =
-    Hashtbl.mem (Ast_walk.assigned_names body) "self" || Hashtbl.mem (Ast_walk.handler_names body) "self" || List.exists inner body
-  and inner (s : A.stmt) =
-    List.exists (Ast_walk.exists_expr binds) (Ast_walk.own_exprs s)
-    || (match s.s with
-        | A.FunctionDef { fargs; body; _ } -> takes fargs || rebinds body
-        | A.ClassDef c -> rebinds c.cbody
-        | A.Delete ts -> List.exists (fun (t : A.expr) -> t.desc = A.Name "self") ts
-        | _ -> List.exists (List.exists inner) (Ast_walk.blocks s)) in
-  List.for_all plain f.decorators
-  && (match f.fargs.posonlyargs @ f.fargs.args with a :: _ -> named a | [] -> false)
-  && not (rebinds f.body)
 
 let note_stores ~std (body : A.stmt list) =
   let store n = Hashtbl.replace stored n () in
