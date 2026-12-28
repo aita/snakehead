@@ -6,12 +6,12 @@ test_class_mangling rejected
 test_del_global_not_found_regression rejected
 test_function_no___annotations__ rejected
 test_lineno rejected
-test_non_simple_func_annotation rejected
+test_non_simple_func_annotation same
 test_nonexistent_target differs
 test_scoping rejected
 test_side_effects_2 rejected
 test_ternary_expression_bug rejected
-test_unboundlocal rejected
+test_unboundlocal same
 test_unevaluated_name same
 [interpreter/test/apptest_annotations_string.py]
 test_future_bug rejected
@@ -290,9 +290,9 @@ test_throw_bug rejected
 test_throw_context same
 test_throw_context_set_from_active_exception same
 test_throw_context_set_inside_generator rejected
-test_throw_fail rejected
+test_throw_fail same
 test_throw_fail2 same
-test_throw_fail3 rejected
+test_throw_fail3 same
 test_throw_finishes_generator part
 test_throw_invalid_args_do_not_kill_generator part
 test_throw_non_exception_error_message differs
@@ -571,7 +571,7 @@ test_null_bytes rejected
 test_simple rejected
 test_unicode rejected
 test_unicode_encoding part
-test_weird_globals_builtins_eval rejected
+test_weird_globals_builtins_eval part
 [module/__builtin__/test/apptest_descriptor.py]
 test_dont_segfault part
 test_property_class_qualname_in_error rejected
@@ -680,7 +680,7 @@ test_iter_unpack_empty_struct same
 test_iter_unpack_holds_bytearray_export part
 test_native_floats same
 test_overflow same
-test_overflow_error rejected
+test_overflow_error same
 test_pack_native same
 test_pack_standard_big same
 test_pack_standard_little same
@@ -688,10 +688,10 @@ test_pad_format same
 test_pascal_format same
 test_standard_floats same
 test_string_format same
-test_struct_error rejected
+test_struct_error same
 test_struct_object part
 test_struct_object_attrib same
-test_struct_subclass differs
+test_struct_subclass same
 test_struct_weakrefable part
 test_struct_with_bytes_as_format_string part
 test_trailing_counter part
@@ -819,7 +819,7 @@ test_len same
 test_lt same
 test_mul same
 test_ne same
-test_reversed_subclass_overriding_len rejected
+test_reversed_subclass_overriding_len same
 test_setitem same
 [objspace/std/test/apptest_memoryobject.py]
 test_cast_bytearray_exports_balanced rejected
@@ -1071,7 +1071,7 @@ test_descr_get rejected
 test_descr_set rejected
 test_dict rejected
 test_emptyclass same
-test_getattr rejected
+test_getattr same
 test_getattribute rejected
 test_getstate rejected
 test_instance_overrides_meth same
@@ -1087,7 +1087,7 @@ test_unboundmethod same
 test_overriding_base_binop_explict same
 [objspace/test/apptest_descriptor.py]
 test_descr_funny_new rejected
-test_failing_get rejected
+test_failing_get part
 test_hash part
 test_issue3255 rejected
 test_member rejected
@@ -1095,15 +1095,15 @@ test_non_data_descr rejected
 test_set_without_get rejected
 test_special_methods_returning_strings rejected
 [objspace/test/apptest_descroperation.py]
-test_64bit_hash rejected
+test_64bit_hash same
 test__eq__called rejected
 test_addition rejected
-test_attribute_error rejected
+test_attribute_error part
 test_attribute_error2 part
 test_binop_rule rejected
 test_bool___contains__ rejected
 test_byte_results_unicode part
-test_class_getitem differs
+test_class_getitem same
 test_correct_order_error_msg part
 test_data_descriptor_without_delete rejected
 test_data_descriptor_without_set part
@@ -1112,8 +1112,8 @@ test_delslice part
 test_eq_order rejected
 test_equality_among_different_types part
 test_error_ipow same
-test_getslice rejected
-test_getslice_nolength rejected
+test_getslice same
+test_getslice_nolength same
 test_invalid_iterator same
 test_ipow same
 test_isinstance_and_issubclass rejected
@@ -1142,6 +1142,6 @@ test_string_subclass rejected
 test_subclass_addition rejected
 test_subclass_comparison rejected
 test_subclass_comparison_more rejected
-test_type_subscription_message rejected
+test_type_subscription_message same
 test_typechecks part
 test_unordeable_types part

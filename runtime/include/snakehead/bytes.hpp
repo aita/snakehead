@@ -980,14 +980,22 @@ template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 inline bool operator>=(const A& a, const B& b) { return detail::compare_bytes(a.view(), b.view()) >= 0; }
 
+namespace detail {
+// a + b of two bytes, as one object of the result's size with the bytes copied straight into it
+bytes concat_bytes(std::string_view a, std::string_view b);
+}
 // a + b: of the left operand's type; a * n and n * a (n < 0 gives an empty one)
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 A operator+(const A& a, const B& b)
 {
-    std::string out(a.view());
-    out += b.view();
-    return A::from(out);
+    if constexpr (std::is_same_v<A, bytes>)
+        return detail::concat_bytes(a.view(), b.view());
+    else {
+        std::string out(a.view());
+        out += b.view();
+        return A::from(out);
+    }
 }
 namespace detail {
 // b * n (of_bytes) and ba * n: SPEC.md 4.3's memory rule, its error left pending
