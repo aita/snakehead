@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file dynamic_hook_in_function.cppm dynamic_hook_in_function.py
+26 3 class P:
+37 10 class A(P, tag=i * 2):
+48 16 class B(P): pass
+56 17 class C(B, tag=len(P.seen)): pass
+64 22 class D(P, tag=n): pass
+72 27 class Q:
+84 29 class R(Q): pass
+92 34 class E(P, tag=t): pass
+100 32 class H:
+120 21 def inner(n):
+file dynamic_hook_in_function.impl.cpp dynamic_hook_in_function.py
+24 11 def hi(self): return "hi"
+30 28 def __init_subclass__(cls): print("Q hook", cls.__name__)
+f 32 40 28 __init_subclass__
+43 33 def m(self, t):
+47 34 class E(P, tag=t): pass
+49 35 return E
+f 44 50 33 m
+53 5 def __init_subclass__(cls, tag=0, **k):
+65 6 super().__init_subclass__(**k)
+78 7 P.seen.append((cls.__name__, tag))
+f 54 84 5 __init_subclass__
+87 8 def f(i):
+93 9 print("before", len(P.seen))
+96 10 class A(P, tag=i * 2):
+98 12 return A().hi()
+f 88 99 8 f
+102 14 def g(yes):
+106 15 if yes: return 0
+109 16 class B(P): pass
+112 17 class C(B, tag=len(P.seen)): pass
+118 18 return C.__name__
+f 103 119 14 g
+121 21 def inner(n):
+125 22 class D(P, tag=n): pass
+128 23 return D
+f 122 129 21 inner
+132 20 def deco():
+136 21 def inner(n):
+137 24 return inner
+f 133 138 20 deco
+141 26 def own():
+146 29 class R(Q): pass
+150 30 return R().__class__.__name__
+f 142 154 26 own
+157 0 
+168 4 seen = []
+171 13 print(f(1), f(2))
+175 19 print(g(True), g(False), P.seen)
+181 25 print(deco()(7).__name__, P.seen[-1])
+190 31 print(own(), own())
+193 36 H().m("x"); H().m("y"); print(P.seen[-2:])
+f 158 199 1 <module>
+203 0 
+g 339
+g 361
+g 408
+g 448

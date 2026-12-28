@@ -5406,6 +5406,13 @@ and call_builtin_fn_ fs loc n args kws =
   | _, [ x; t ] when n = Names.protocol_instance -> dyn "builtin:isinstance" TBool loc [ check_any fs x; check_any fs t ]
   | _, p :: what when n = Names.protocol ->
     dyn "builtin:protocol" TAny loc (check_any fs p :: List.map (fun x -> to_any loc (check_expr fs x)) what)
+  | _, [ { desc = A.Name c; _ } ] when n = Names.abstract ->
+    (match global_of fs c with
+     | Some (GClass c) ->
+       (match Stdmods.missing_abstract c with
+        | Some text -> dyn "builtin:abstract" TAny loc [ Anys.unreached (fun () -> to_any loc (mk (TypeRef (TClass c)) (TType (TClass c)) loc)); to_any loc (mk (Str text) TStr loc) ]
+        | None -> mk None_ TNone loc)
+     | _ -> mk None_ TNone loc)
   | _ -> call_builtin_values fs loc n args kws
 
 (* Of dynamic code: a built-in whose result has a type where its arguments do is typed code's, which gives the same
@@ -18015,7 +18022,15 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* in a cycle, the initialisation's function exists before any member's is checked: a
        member's import of this one runs it *)
     if cyclic then ignore (module_init_shell mod_name ~loc:(init_loc !init_stmts)) in
+  (* (dynamic code's abstract classes: what a call of one as a value raises) *)
+  let abstract_notes () =
+    if not (Hashtbl.mem dynamic_mods mod_name) || Stdmods.is_std_module mod_name then []
+    else List.filter_map (fun ((c : cls), _, (s : A.stmt)) ->
+        if c.tparams = [] && c.ckind = CKPlain && Stdmods.checks_abstract c && Stdmods.missing_abstract c <> None then
+          Some { s with s = A.Expr (a_call Names.abstract [ a_name c.cname s.sloc ] s.sloc) }
+        else None) !classes in
   let init () =
+    init_stmts := abstract_notes () @ !init_stmts;
     init_result := module_init (menv ()) mod_name ~loc:(init_loc !init_stmts) ~keep:cyclic !init_stmts in
   (* the initialisation, then the bodies: one phase in a module alone (check_bodies runs the
      initialisation first), two in a cycle, where every member's initialisation types its

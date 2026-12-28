@@ -68,29 +68,29 @@ l 239 242
 243 81 print("AttributeError:", e)
 l 243 244
 f 201 245 73 main
-248 6 from abc import ABC, abstractmethod
-252 84 main()
-f 249 253 1 <module>
-257 6 from abc import ABC, abstractmethod
-g 344
-345 6 from abc import ABC, abstractmethod
-g 350
-351 6 from abc import ABC, abstractmethod
-g 370
-371 6 from abc import ABC, abstractmethod
-g 374
-375 6 from abc import ABC, abstractmethod
+248 9 class Shape(ABC):
+259 84 main()
+f 249 260 1 <module>
+264 9 class Shape(ABC):
+g 351
+352 9 class Shape(ABC):
+g 357
+358 9 class Shape(ABC):
 g 377
-378 6 from abc import ABC, abstractmethod
-g 398
-399 6 from abc import ABC, abstractmethod
-g 402
-403 6 from abc import ABC, abstractmethod
+378 9 class Shape(ABC):
+g 381
+382 9 class Shape(ABC):
+g 384
+385 9 class Shape(ABC):
 g 405
-406 6 from abc import ABC, abstractmethod
-g 419
-420 6 from abc import ABC, abstractmethod
-g 432
-433 6 from abc import ABC, abstractmethod
-g 435
-436 6 from abc import ABC, abstractmethod
+406 9 class Shape(ABC):
+g 409
+410 9 class Shape(ABC):
+g 412
+413 9 class Shape(ABC):
+g 426
+427 9 class Shape(ABC):
+g 439
+440 9 class Shape(ABC):
+g 442
+443 9 class Shape(ABC):

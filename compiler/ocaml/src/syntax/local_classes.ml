@@ -19,6 +19,23 @@ module W = Ast_walk
 
 let error = Diag.error
 
+(* In a module that may be dynamic code ([marks]) a statement C.$hook( **keywords) is left where a class with a base was: each time the
+   function runs it calls the __init_subclass__ of a class above, where one has it (Dynamic.subclass_hooks); else it is dropped *)
+let marks = ref false
+let hook = "$hook"
+let hooked (s : A.stmt) = match s.s with
+  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name n; _ }, h); _ }, [], kws); _ } when h = hook -> Some (n, kws)
+  | _ -> None
+let rec replace_hooks f (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) -> match hooked s with
+      | Some (n, kws) -> f s n kws
+      | None -> [ match s.s with
+          | A.FunctionDef d -> { s with s = A.FunctionDef { d with body = filled s (replace_hooks f d.body) } }
+          | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = filled s (replace_hooks f c.cbody) } }
+          | _ -> W.map_blocks (fun b -> if b = [] then b else filled s (replace_hooks f b)) s ]) body
+and filled (s : A.stmt) body = if body = [] then [ { s with s = A.Pass } ] else body
+let without_hooks (m : A.module_) : A.module_ = { A.body = replace_hooks (fun _ _ _ -> []) m.body }
+
 let is_class (s : A.stmt) = match s.s with A.ClassDef _ -> true | _ -> false
 
 (* The names that [e] reads, those a lambda or a comprehension inside binds left out *)
@@ -106,7 +123,8 @@ let check ~known ~around ~above (s : A.stmt) (c : A.classdef) =
         | A.Attribute ({ desc = A.Name m; _ }, "dataclass") -> `Known = known m
         | _ -> false in
       if not (named (match d.desc with A.Call (f, _, _) -> f | _ -> d)) then refuse d.loc "has a decorator, which would run once and not in each call of the function") c.cdecorators;
-  List.iter (fun n -> if n <> c.cname && Hashtbl.mem around n then refuse s.sloc "reads %s, a variable of the function" n) (free s);
+  List.iter (fun n -> if n <> c.cname && Hashtbl.mem around n then refuse s.sloc "reads %s, a variable of the function" n)
+    (free { s with s = A.ClassDef { c with keywords = [] } });   (* (the keywords are for the call where the statement is) *)
   List.iter (fun (b : A.expr) ->
       List.iter (fun n -> match above n with
           | `Above -> ()
@@ -159,8 +177,14 @@ let rec func ~known ~path ~around ~above (f : A.funcdef) : A.stmt list * A.funcd
       List.iter look f.body;
       if !shadowed then error s.sloc "%s names the class defined here and a variable of a function inside %s: not supported (rename one)" n f.fname;
       let names = [ (n, full) ] in
-      lifted := List.map (renamed names) !lifted @ (match (renamed names s).s with A.ClassDef c -> [ { s with s = A.ClassDef { c with cname = full } } ] | _ -> []);
-      List.filter_map (fun (t : A.stmt) -> if t.sloc = s.sloc && is_class t then None else Some (renamed names t)) body) f.body classes in
+      let calls = !marks && c.bases <> [] in
+      lifted := List.map (renamed names) !lifted @ (match (renamed names s).s with
+          | A.ClassDef c -> [ { s with s = A.ClassDef { c with cname = full; keywords = c.keywords } } ]
+          | _ -> []);
+      let call () =
+        let e desc = A.mk desc s.sloc in
+        { s with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name full), hook)), [], c.keywords))) } in
+      List.filter_map (fun (t : A.stmt) -> if t.sloc = s.sloc && is_class t then (if calls then Some (renamed names (call ())) else None) else Some (renamed names t)) body) f.body classes in
   let body = if body = [] then [ { A.s = A.Pass; sloc = (List.hd f.body).sloc } ] else body in
   let inner, body = block ~known ~path ~around ~above body in
   (!lifted @ inner, { f with body })

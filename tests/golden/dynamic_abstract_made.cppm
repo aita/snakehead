@@ -73,7 +73,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import abc class Shape(abc.ABC):
+// L4: class Shape(abc.ABC):
 void snk_h_start();
 
 }  // namespace snk::dynamic_abstract_made

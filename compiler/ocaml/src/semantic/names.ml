@@ -65,6 +65,9 @@ let module_attribute = "module attribute"
 let protocol = "protocol of dynamic code"
 let protocol_instance = "isinstance of a protocol"
 
+(* ... and what a call of an abstract class as a value raises (Check.check_module) *)
+let abstract = "abstract class of dynamic code"
+
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 

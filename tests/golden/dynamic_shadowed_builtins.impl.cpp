@@ -784,7 +784,13 @@ void snk_h_top()
     py::stack<Seq> seq_obj;  SNK_KEEP(seq_obj);
     py::stack<Seq> seq_obj_1;  SNK_KEEP(seq_obj_1);
     py::stack<Seq> seq_obj_2;  SNK_KEEP(seq_obj_2);
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    py::dyn::run(py::dyn::Op(49), "abstract",
+            {py::box(&Shape::descriptor),
+            py::box(
+            str(
+            "Can't instantiate abstract class Shape without an implementation for abstract method 'area'"))});
+            SNK_CHECK_GC(37);
+    ::snk::_dyn_slice::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::_dyn_contextlib::snk_h_init();
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
@@ -1100,12 +1106,12 @@ void snk_h_init()
     }
 }
 
-// L4: import contextlib as cl
+// L37: class Shape(A):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_shadowed_builtins::snk_h_init();  SNK_CHECK(4);
+    dynamic_shadowed_builtins::snk_h_init();  SNK_CHECK(37);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

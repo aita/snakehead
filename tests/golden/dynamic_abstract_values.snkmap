@@ -1,0 +1,80 @@
+snakehead-sourcemap 1
+file abc.cppm ../../stdlib/abc.py
+43 22 class ABC:
+68 30 def abstractmethod[F](funcobj: F, /) -> F:
+70 49 return funcobj
+file abc.impl.cpp ../../stdlib/abc.py
+file dynamic_abstract_values.cppm dynamic_abstract_values.py
+26 4 class A(ABC):
+45 10 class M(A):
+56 12 class B(M):
+67 28 class S(A):
+81 31 class T(S):
+file dynamic_abstract_values.impl.cpp dynamic_abstract_values.py
+24 5 def __init__(self, v=0): self.v = v
+30 7 def f(self): ...
+f 31 35 7 f
+38 9 def g(self): ...
+f 39 43 9 g
+46 11 def f(self): return "M.f"
+f 47 51 11 f
+54 13 def g(self): return "g"
+f 55 59 13 g
+62 30 def make(cls): return cls()
+f 63 69 30 make
+85 32 def f(self): return 1
+f 86 90 32 f
+93 33 def g(self): return 2
+f 94 98 33 g
+101 31 class T(S):
+109 14 def h(c, *a):
+117 15 try: return type(c(*a)).__name__
+l 118 128
+130 16 except TypeError as e: return str(e)
+l 129 132
+133 15 try: return type(c(*a)).__name__
+f 110 134 14 h
+137 21 def mk(c=A): return c()
+f 138 152 21 mk
+155 4 class A(ABC):
+172 10 class M(A):
+178 28 class S(A):
+184 0 
+188 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
+199 18 for c in (A, M, B): print(h(c))
+212 19 kinds = {"a": A, "b": B}
+216 20 print([h(k) for k in kinds.values()])
+227 21 def mk(c=A): return c()
+230 22 try: mk()
+l 231 232
+234 23 except TypeError as e: print(e)
+l 233 236
+238 24 print(mk(B).f())
+243 25 k = A
+244 26 try: k(**{"v": 3})
+l 245 253
+255 27 except TypeError as e: print(e)
+l 254 257
+259 34 print(T.make().f())
+262 35 try: S.make()
+l 263 264
+266 36 except TypeError as e: print(e)
+l 265 268
+269 37 try: A(1)
+l 270 278
+280 38 except TypeError as e: print(e)
+l 279 282
+f 156 283 1 <module>
+287 4 class A(ABC):
+g 378
+379 4 class A(ABC):
+g 397
+398 4 class A(ABC):
+g 411
+412 4 class A(ABC):
+g 425
+426 4 class A(ABC):
+g 440
+441 4 class A(ABC):
+g 442
+443 4 class A(ABC):

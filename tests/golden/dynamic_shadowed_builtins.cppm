@@ -307,7 +307,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L4: import contextlib as cl
+// L37: class Shape(A):
 void snk_h_start();
 
 }  // namespace snk::dynamic_shadowed_builtins

@@ -1,0 +1,17 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[dynamic_abstract_values.py]
+A.__init__: noraise; noalloc
+A.f: noraise; noalloc
+A.g: noraise; noalloc
+M.f: noraise; noalloc
+B.g: noraise; noalloc
+h: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+mk: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 runs a dynamic operation, which may do anything
+S.make: may raise TypeError; may allocate: line 30 calls T.$new_2_S_0, which allocates a T object (it escapes: returned at line 31) (line 31)
+S.$new_2_S_0: may raise TypeError; noalloc
+T.f: noraise; noalloc
+T.g: noraise; noalloc
+T.$new_2_S_0: noraise; may allocate: line 31 allocates a T object (it escapes: returned at line 31)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 4)

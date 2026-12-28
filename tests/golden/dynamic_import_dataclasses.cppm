@@ -108,7 +108,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import dataclasses
+// L11: class S(abc.ABC):
 void snk_h_start();
 
 }  // namespace snk::dynamic_import_dataclasses

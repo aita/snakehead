@@ -11,6 +11,6 @@ class Circle(Shape): heap
   def area() -> float: may raise OverflowError; may allocate
   def name() -> str: noalloc
 class Bad(Shape): heap
-def $init() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, OverflowError, ValueError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, NotImplementedError, RecursionError, OverflowError, ValueError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 cpp-interface 1aa3cb17b371744a57b87bacc13165f1

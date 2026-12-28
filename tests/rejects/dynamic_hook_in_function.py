@@ -1,10 +1,8 @@
-# error: 7:5: class A, defined in a function, below a class with an __init_subclass__ is not supported yet (define it in the module)
+# error: 6:5: class A, defined in a function, below a class whose __init_subclass__ gives it an attribute is not supported yet (define it in the module)
 # snakehead: dynamic
 class P:
-    n = 0
-    def __init_subclass__(cls, tag=0): P.n += 1
-def f():
-    class A(P): pass
+    def __init_subclass__(cls, tag=0): cls.tag = tag
+def f(i):
+    class A(P, tag=i): pass
     return A
-f(); f()
-print(P.n)
+print(f(1).tag, f(2).tag)

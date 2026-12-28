@@ -67,6 +67,12 @@ void snk_h_top()
     py::stack<J> j_obj_1;  SNK_KEEP(j_obj_1);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<J> j_obj_2;  SNK_KEEP(j_obj_2);
+    py::dyn::run(py::dyn::Op(49), "abstract",
+            {py::box(&S::descriptor),
+            py::box(
+            str(
+            "Can't instantiate abstract class S without an implementation for abstract method 'f'"))});
+            SNK_CHECK_GC(11);
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_import_dataclasses::snk_h_set_Zudyncls_EZd_ZuZumembers_Zu = false;
@@ -150,12 +156,12 @@ void snk_h_init()
     }
 }
 
-// L3: import dataclasses
+// L11: class S(abc.ABC):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_import_dataclasses::snk_h_init();  SNK_CHECK(3);
+    dynamic_import_dataclasses::snk_h_init();  SNK_CHECK(11);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

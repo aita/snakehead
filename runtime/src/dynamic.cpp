@@ -6026,6 +6026,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
     if (f.kind() == Kind::Type) {   // a class: an object of it made with the arguments
         if (is_protocol(f.type_value()))
             return type_error("Protocols cannot be instantiated"), Any();
+        if (const std::string* const text = abstract_text(f.type_value())) [[unlikely]]
+            return type_error(*text), Any();
         const ClassTable* t = table_of(f.type_value());
         if (t == nullptr)
             if (const std::string_view of = type_short_name(f.type_value()); builtin_type(of) == f.type_value()) {
@@ -7211,6 +7213,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("isinstance() arg 2 must be a type, a tuple of types, or a union"), Any();
         return Any::of_bool(instance_of(x[0], x[1].type_value()));
     }
+    if (is("abstract"))   // (a class, the text of the TypeError)
+        return note_abstract(x[0].type_value(), str_of(x[1]).view()), Any();
     if (is("protocol"))   // (P, its methods, its other members, whether it is @runtime_checkable)
         return note_protocol(x[0].type_value(), str_of(x[1]).view(), str_of(x[2]).view(), x[3].bool_value(), [](const Any& a, std::string_view name) {
             const Any with[3] = {a, of_str(str(name)), unbound()};
@@ -8013,6 +8017,26 @@ void note_protocol(const Descriptor* d, std::string_view methods, std::string_vi
 {
     auto* const p = new NotedProtocol{d, words_of(methods), words_of(others), checkable, has, noted_protocols.load(std::memory_order_acquire)};
     while (!noted_protocols.compare_exchange_weak(p->next, p, std::memory_order_acq_rel)) {}
+}
+namespace {
+struct NotedAbstract {
+    const Descriptor* d;
+    std::string text;
+    const NotedAbstract* next;
+};
+constinit std::atomic<const NotedAbstract*> noted_abstract{nullptr};
+}  // namespace
+void note_abstract(const Descriptor* d, std::string_view text)
+{
+    auto* const p = new NotedAbstract{d, std::string(text), noted_abstract.load(std::memory_order_acquire)};
+    while (!noted_abstract.compare_exchange_weak(p->next, p, std::memory_order_acq_rel)) {}
+}
+const std::string* abstract_text(const Descriptor* d)
+{
+    for (const NotedAbstract* p = noted_abstract.load(std::memory_order_acquire); p != nullptr; p = p->next)
+        if (p->d == d)
+            return &p->text;
+    return nullptr;
 }
 bool is_protocol(const Descriptor* d) { return noted_protocols.load(std::memory_order_acquire) != nullptr && noted_protocol(d) != nullptr; }
 

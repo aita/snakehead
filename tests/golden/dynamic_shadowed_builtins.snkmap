@@ -2359,83 +2359,84 @@ f 722 727 88 format
 f 731 739 89 dict
 741 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
 f 742 749 85 <lambda>
-752 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-792 0 
-813 13 buf = io.StringIO()
-819 14 with rs(buf): print("in", *[1, 2])
-l 823 827
-829 15 with cl.redirect_stdout(buf): print("in2")
-l 833 835
-837 16 print(repr(buf.getvalue()))
-841 26 @deco2
-g 847
-848 26 @deco2
-856 25 @deco
-862 30 print(named(1), named.__name__)
-868 36 print(V(1) <= V(1), V(2) < V(1))
-879 42 try: Shape()
-l 880 888
-890 43 except TypeError as e: print(e)
-l 889 892
-893 44 print(Sq().area())
-895 47 print(P().zip, P().x)
-902 51 class E(str, en.Enum):
-906 52 A = "a"
-922 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
-942 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
-962 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-967 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
-977 67 g(KeyError)
-978 69 __match_args__ = ("a", "b")
-982 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
-992 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-g 998
-999 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-1005 81 print(next(tw))
-1008 82 try: next(tw)
-l 1009 1010
-1012 83 except ValueError as e: print(e)
-l 1011 1014
-1017 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-g 1021
-1022 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-1029 93 c = CC(); print(c.v, c.v)
-1039 94 class E2(int, en.Enum):
-1044 95 ONE = 1
-1055 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
-f 753 1081 1 <module>
-1085 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1238
-1239 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1241
-1242 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+752 37 class Shape(A):
+793 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+798 0 
+819 13 buf = io.StringIO()
+825 14 with rs(buf): print("in", *[1, 2])
+l 829 833
+835 15 with cl.redirect_stdout(buf): print("in2")
+l 839 841
+843 16 print(repr(buf.getvalue()))
+847 26 @deco2
+g 853
+854 26 @deco2
+862 25 @deco
+868 30 print(named(1), named.__name__)
+874 36 print(V(1) <= V(1), V(2) < V(1))
+885 42 try: Shape()
+l 886 894
+896 43 except TypeError as e: print(e)
+l 895 898
+899 44 print(Sq().area())
+901 47 print(P().zip, P().x)
+908 51 class E(str, en.Enum):
+912 52 A = "a"
+928 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
+948 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
+968 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
+973 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
+983 67 g(KeyError)
+984 69 __match_args__ = ("a", "b")
+988 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
+998 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+g 1004
+1005 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+1011 81 print(next(tw))
+1014 82 try: next(tw)
+l 1015 1016
+1018 83 except ValueError as e: print(e)
+l 1017 1020
+1023 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+g 1027
+1028 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+1035 93 c = CC(); print(c.v, c.v)
+1045 94 class E2(int, en.Enum):
+1050 95 ONE = 1
+1061 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
+f 753 1087 1 <module>
+1091 37 class Shape(A):
 g 1244
-1245 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+1245 37 class Shape(A):
 g 1247
-1248 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+1248 37 class Shape(A):
 g 1250
-1251 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+1251 37 class Shape(A):
 g 1253
-1254 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1278
-1279 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1291
-1292 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1304
-1305 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1319
-1320 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1322
-1323 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1376
-1377 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1379
-1380 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1398
-1399 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1421
-1422 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1440
-1441 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-g 1443
-1444 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+1254 37 class Shape(A):
+g 1256
+1257 37 class Shape(A):
+g 1259
+1260 37 class Shape(A):
+g 1284
+1285 37 class Shape(A):
+g 1297
+1298 37 class Shape(A):
+g 1310
+1311 37 class Shape(A):
+g 1325
+1326 37 class Shape(A):
+g 1328
+1329 37 class Shape(A):
+g 1382
+1383 37 class Shape(A):
+g 1385
+1386 37 class Shape(A):
+g 1404
+1405 37 class Shape(A):
+g 1427
+1428 37 class Shape(A):
+g 1446
+1447 37 class Shape(A):
+g 1449
+1450 37 class Shape(A):

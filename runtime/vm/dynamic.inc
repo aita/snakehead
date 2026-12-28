@@ -6879,6 +6879,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                                                any_type_name(x[0]));
         return Word();
     }
+    if (name == "abstract") {   // (a class, the text of the TypeError)
+        if (!is_typebox(x[0]))   // (a loaded module's image may say anything)
+            return throw_text<TypeError>("an abstract class must be a class"), Word();
+        return snakehead::dyn::note_abstract(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p), as_str(x[1]).view()), Word();
+    }
     if (name == "protocol") {   // (P, its methods, its other members, whether it is @runtime_checkable)
         if (!is_typebox(x[0]))   // (a loaded module's image may say anything)
             return throw_text<TypeError>("a protocol must be a class"), Word();
@@ -7526,6 +7531,8 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 return dyn_builtin_kw(of, x + 1, n - 1, kws);
             if (snakehead::dyn::is_protocol(d))
                 return throw_text<TypeError>("Protocols cannot be instantiated"), Word();
+            if (const std::string* const text = snakehead::dyn::abstract_text(d)) [[unlikely]]
+                return throw_text<TypeError>(*text), Word();
             if (Word members, m; enum_members(x[0], &members)) {   // an Enum: the member with that value
                 if (n != 2 || !kws.empty())
                     return throw_text<TypeError>(std::string(snakehead::type_short_name(d)) + "(...) of an Enum takes a member's value"), Word();
