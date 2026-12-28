@@ -20,8 +20,9 @@ open Syntax
 module A = Ast
 module W = Ast_walk
 
-(* The reads met: the module's file and the place, and the module that the name stands for. Lifetime: one program *)
-let reads : (string * (int * int), string) Hashtbl.t = Hashtbl.create 4
+(* The reads met: the module's file and the place; the name as written (`os.path`: `os` begins at the same place), and the module
+   that it stands for. Lifetime: one program *)
+let reads : (string * (int * int), string * string) Hashtbl.t = Hashtbl.create 4
 (* The public names of the modules met *)
 let public : (string, string list) Hashtbl.t = Hashtbl.create 4
 (* Those of their names that an object never gives: private ones, and modules *)
@@ -50,8 +51,8 @@ let wanted m =
 let key path (l : A.loc) = (path, Anys.at (A.written l))
 
 (* A read of [m] as a value, met by the loader *)
-let meet ~path (l : A.loc) m ~names ~others =
-  Hashtbl.replace reads (key path l) m;
+let meet ~path (e : A.expr) m ~names ~others =
+  Hashtbl.replace reads (key path e.loc) (Option.value (W.dotted_name e) ~default:"", m);
   Hashtbl.replace public m (List.sort_uniq compare names);
   Hashtbl.replace hidden m (List.sort_uniq compare others);
   found := true
@@ -100,13 +101,13 @@ let module_ ~path (m : A.module_) : A.module_ =
   else begin
     let used = ref [] in
     let expr (e : A.expr) = match e.desc with
-      | A.Name _ -> (
+      | A.Name _ | A.Attribute _ -> (
         match Hashtbl.find_opt reads (key path e.loc) with
-        | Some md ->
+        | Some (written, md) when W.dotted_name e = Some written ->
           if not (List.mem md !used) then used := !used @ [ md ];
           let at desc = { e with desc } in
           at (A.Call (at (A.Name maker), [ at (A.Constant (A.Str md)); at (A.Name (getter md)) ], []))
-        | None -> e)
+        | _ -> e)
       | _ -> e in
     let body = List.map (Ctxmgr.map_stmt expr) m.body in
     if !used = [] then m

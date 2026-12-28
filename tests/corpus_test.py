@@ -142,6 +142,7 @@ PROGRAMS = [
     ("pickle_classes", "tests/corpus/pickle_classes.py", "tests/corpus/pickle_classes.py", []),
     # (programs over large modules of the standard library, whose C++ is no golden file)
     ("dynamic_module_value", "tests/corpus/dynamic_module_value.py", "tests/corpus/dynamic_module_value.py", []),
+    ("dynamic_submodule_value", "tests/corpus/dynamic_submodule_value.py", "tests/corpus/dynamic_submodule_value.py", []),
     ("dynamic_pickle_pickler", "tests/corpus/dynamic_pickle_pickler.py", "tests/corpus/dynamic_pickle_pickler.py", []),
     ("std_pickle_dump", "tests/corpus/std_pickle_dump.py", "tests/corpus/std_pickle_dump.py", []),
     ("dynamic_xml_etree", "tests/corpus/dynamic_xml_etree.py", "tests/corpus/dynamic_xml_etree.py", []),
