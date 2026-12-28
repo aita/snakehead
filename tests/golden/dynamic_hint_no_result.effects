@@ -1,8 +1,0 @@
-Parser.__init__: noraise; noalloc
-Parser.parse: noraise; may allocate: line 10 allocates a list
-Parser.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 allocates a str
-parsed: noraise; may allocate: line 15 calls Parser.parse, which allocates a list (line 10)
-Counter.__init__: noraise; noalloc
-Counter.bump: noraise; may allocate: line 24 makes an int that has no range (`self.count` is a field of plain int), which may be a big int, which allocates
-$init: noraise; may allocate: line 27 allocates a list
-$start: noraise; may allocate: line 27 calls $init, which allocates a list (line 27)

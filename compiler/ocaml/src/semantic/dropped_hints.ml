@@ -4,8 +4,7 @@
    CPython reads no hint as a program runs. In a module that did not pass as an ordinary one, a hint whose type cannot be made
    (`n: range`, an Iterable as a field) is dropped, the whole hint of that one name, which is as one without; and so is one of a type as which no
    Any can be read, where an Any is given (`words: list[list[bytes]] = found`).
-   So is the result's hint of a function that never gives a value (`-> Parser` of one without a `return p`).
-   Any other hint whose type can be made keeps its meaning, and one that the program contradicts is an error. In a class body the field stays, of any value, and so do ClassVar,
+   A hint whose type can be made keeps its meaning, and one that the program contradicts is an error. In a class body the field stays, of any value, and so do ClassVar,
    InitVar and Final around the type. Each one dropped is told of by `--show-inferred` (Anys_report).
 
    The program is loaded again without them, as with the names that become Anys (Front.load_program). *)
@@ -135,27 +134,6 @@ let unreadable (file, (l : A.loc), msg, _) =
        List.exists (fun h -> drop path h n msg)
          (List.filter_map (fun (x : A.arg) -> if x.name = n then x.annotation else None) args @ List.concat_map declared body)
      | _ -> false)
-  | _ -> false
-
-(* `-> T` of a function that never gives a value, neither by a return nor by a yield, and runs to its end: CPython's gives None.
-   (One that gives a value on some path and none on another stays an error: the hint says something of it.) *)
-let no_result (file, (l : A.loc), msg, _) =
-  match tree file with
-  | Some (path, m) when Defassign.is_no_result msg ->
-    let gives (f : A.funcdef) =
-      let rec stmt (s : A.stmt) = match s.s with
-        | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
-        | A.Return (Some _) -> true
-        | A.FunctionDef _ | A.ClassDef _ -> false
-        | _ -> List.exists (List.exists stmt) (W.blocks s) in
-      Anys.yields f.body || List.exists stmt f.body in
-    let rec stmt (s : A.stmt) = match s.s with
-      | A.FunctionDef ({ returns = Some h; _ } as f) when Anys.at (A.written s.sloc) = Anys.at (A.written l) && not (gives f) ->
-        drop path h (Printf.sprintf "the result of %s()" f.fname) msg
-      | A.FunctionDef f -> List.exists stmt f.body
-      | A.ClassDef c -> List.exists stmt c.cbody
-      | _ -> List.exists (List.exists stmt) (W.blocks s) in
-    List.exists stmt m.body
   | _ -> false
 
 (* The lines of `--show-inferred` *)

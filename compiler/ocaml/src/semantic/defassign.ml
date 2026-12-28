@@ -397,15 +397,9 @@ let completes (body : stmt list) =
 let params (ps : param list) = List.fold_left (fun acc p -> S.add p.pvar.vid acc) S.empty ps
 
 (* A function returning a value may not reach its end (CPython would return None). *)
-let no_result = " can reach its end without returning a "
-(* Whether an error says so (Dropped_hints) *)
-let is_no_result m =
-  let k = String.length no_result in
-  let rec at i = i + k <= String.length m && (String.sub m i k = no_result || at (i + 1)) in
-  at 0
 let check_end ~ret ~(loc : Syntax.Ast.loc) ~what (st : state) =
   if st <> [] && ret <> TNone then
-    Syntax.Diag.error loc "%s%s%s" what no_result (ty_name ret)
+    Syntax.Diag.error loc "%s can reach its end without returning a %s" what (ty_name ret)
 
 (* [params]: a local that is none of them is first declared "unbound" (Dynamic.local_declaration), which is no `del` *)
 let note_free md ~params (body : stmt list) =
