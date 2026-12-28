@@ -1,16 +1,17 @@
 [../../stdlib/copy.py]
 copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 78 runs a dynamic operation, which may do anything
 _reduced: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 104 runs a dynamic operation, which may do anything
-deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 121 runs a dynamic operation, which may do anything
-_deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 125 runs a dynamic operation, which may do anything
-_deepcopy_list: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 172 allocates a list
-_deepcopy_tuple: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 181 allocates a list
-_deepcopy_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 193 runs a dynamic operation, which may do anything
-_deepcopy_object: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 201 runs a dynamic operation, which may do anything
-_keep_alive: may raise TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, KeyError; may allocate: line 233 runs a dynamic operation, which may do anything
-_reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 242 runs a dynamic operation, which may do anything
-replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 291 runs a dynamic operation, which may do anything
-$init: noraise; noalloc
+deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 126 runs a dynamic operation, which may do anything
+_deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 133 runs a dynamic operation, which may do anything
+_deepcopy_other: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 165 runs a dynamic operation, which may do anything
+_deepcopy_list: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 183 allocates a list
+_deepcopy_tuple: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 193 runs a dynamic operation, which may do anything
+_deepcopy_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 211 runs a dynamic operation, which may do anything
+_deepcopy_object: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 219 runs a dynamic operation, which may do anything
+_keep_alive: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 250 runs a dynamic operation, which may do anything
+_reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 261 runs a dynamic operation, which may do anything
+replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 310 runs a dynamic operation, which may do anything
+$init: noraise; may allocate: line 129 allocates a list
 [std_copy.py]
 Node.__init__: noraise; noalloc
 Leaf.__init__: noraise; may allocate: line 25 allocates a list
@@ -18,5 +19,5 @@ Counted.__init__: noraise; noalloc
 Counted.__copy__: noraise; may allocate: line 34 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Counted.__deepcopy__: noraise; may allocate: line 37 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 47 allocates a list
-$init: noraise; noalloc
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 76 calls main, which allocates a list (line 47)
+$init: noraise; may allocate: line 4 calls $init, which allocates a list (line 129)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 46 calls $init, which calls $init, which allocates a list (line 129)

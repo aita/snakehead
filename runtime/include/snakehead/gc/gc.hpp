@@ -471,6 +471,27 @@ inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = stat
 
 inline std::atomic<bool> cut_wanted{false};  /* cut_steps() */
 
+/* The type of an atomic in thread-local storage that must be constant-initialized. MSVC (19.43) rejects a
+ * constinit thread_local that is or holds a std::atomic (C2127): there the value is a plain member, reached
+ * as an atomic. */
+#if defined(_MSC_VER) && !defined(__clang__)
+template <class T>
+struct ThreadAtomic {
+    T value;
+    T load(std::memory_order order = std::memory_order_seq_cst) const noexcept
+    {
+        return std::atomic_ref<T>(const_cast<T &>(value)).load(order);
+    }
+    void store(T to, std::memory_order order = std::memory_order_seq_cst) noexcept
+    {
+        std::atomic_ref<T>(value).store(to, order);
+    }
+};
+#else
+template <class T>
+using ThreadAtomic = std::atomic<T>;
+#endif
+
 #if !defined(SNAKEHEAD_GC_MINI)
 /* What a safe point tests (step_wanted()): a step of the thread's current heap may
  * be due. Raised by the allocation that makes one due and by set_step_at(), lowered by
@@ -480,7 +501,7 @@ inline std::atomic<bool> cut_wanted{false};  /* cut_steps() */
 /* (A thread that asks all others to stop raises theirs, ask_to_stop(): so a safe point is one test. Who
  * lowers its own looks at the request after, and the one who asks writes that before the flags: one of
  * the two sees the other's.) */
-inline constinit thread_local std::atomic<bool> step_due{true};
+inline constinit thread_local ThreadAtomic<bool> step_due{true};
 #else
 inline constinit thread_local bool step_due = true;
 #endif
@@ -1230,7 +1251,7 @@ void cut_steps(bool cut) noexcept;
 #if defined(SNAKEHEAD_THREADS)
 /* After cut_steps(true): the thread whose flag this is (its detail::step_due) finds step_wanted() at its
  * next safe point, however little it allocates. */
-inline void ask_to_stop(std::atomic<bool> &due) noexcept { due.store(true, std::memory_order_seq_cst); }
+inline void ask_to_stop(detail::ThreadAtomic<bool> &due) noexcept { due.store(true, std::memory_order_seq_cst); }
 #endif
 
 /* A whole collection at once (a mark under way is finished first). */

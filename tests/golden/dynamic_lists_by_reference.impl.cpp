@@ -210,9 +210,9 @@ void main()
     Any held54 = r;  SNK_KEEP(held54);
     Any tmp_2 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
     bool held54_2 = py::dyn::is_same(r, tmp_2);  SNK_CHECK_GC(54);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {r});  SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
+    Any tmp_3 = py::dyn::id_of(r);  SNK_KEEP(tmp_3); SNK_CHECK(54);
     Any tmp_4 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "id", {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
+    Any tmp_5 = py::dyn::id_of(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(54);
     bool held54_3 = py::dyn::eq(tmp_3, tmp_5);  SNK_CHECK(54);
     py::print_in_turn(xs, held54, held54_2, held54_3);  SNK_CHECK_GC(54);
     xs.append(8);

@@ -252,7 +252,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
     }
             SNK_KEEP(_dyn_f_139_4); SNK_CHECK(139);
     // L149: return type(obj)(**changes)
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "type", {obj});  SNK_KEEP(tmp_12); SNK_CHECK(149);
+    Any tmp_12 = py::dyn::type_of(obj);  SNK_KEEP(tmp_12); SNK_CHECK(149);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_13); SNK_CHECK(149);
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {changes});
             SNK_KEEP(tmp_14); SNK_CHECK(149);
@@ -263,7 +263,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
 // ../../stdlib/_dyn_dataclasses.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
+    SNK_LIB_FRAME(void);
 
     ::snk::copy::snk_h_init();
     _dyn_dataclasses::snk_u_Zudyndef_asdictZd_dict_factory =
@@ -272,13 +272,12 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
 
     // L80: dict
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_1); SNK_CHECK(80);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_CHECK(80);
     _dyn_dataclasses::snk_u_Zudyndef_asdictZd_dict_factory = py::stored_global<Any>(tmp_1);
             SNK_CHECK(80);
 
     // L119: tuple
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});  SNK_CHECK(119);
+    Any tmp_2 = py::box(&py::tuple_type);  SNK_CHECK(119);
     _dyn_dataclasses::snk_u_Zudyndef_astupleZd_tuple_factory = py::stored_global<Any>(tmp_2);
             SNK_CHECK(119);
 }

@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file quick_loops_names.cppm quick_loops_names.py
+25 21 class Held:
+file quick_loops_names.impl.cpp quick_loops_names.py
+24 22 def __init__(self) -> None:
+29 23 self.data = array("d", [1.0, 2.0, 3.0, 4.0])
+f 25 32 22 __init__
+35 25 def add(self, data_1_len: float, data_len_1: float) -> None:
+39 26 for i in range(4):
+41 27 self.data[i] = self.data[i] * data_1_len + data_len_1
+f 36 45 25 add
+48 6 def scaled(xs: array[float], items_1_len: float, xs_len_1: float, n: int) -> None:
+54 7 for i in range(n):
+87 8 xs[i] = xs[i] * items_1_len + xs_len_1
+f 49 102 6 scaled
+105 11 def moved(xs: array[float], items_1_len: int, items_len_1: int, n: int) -> None:
+111 12 for i in range(n):
+156 13 xs[items_1_len - items_len_1] = xs[i] + 1.0
+f 106 173 11 moved
+177 16 def summed(xs: array[float], last_1_at: float, last_at_1: float, last_1: float, n: int) -> None:
+183 17 for i in range(1, n):
+227 18 xs[i] = xs[i - 1] + last_1_at + last_at_1 + last_1
+f 178 243 16 summed
+246 30 xs = array("d", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+256 31 scaled(xs, 0.5, 0.25, 6)
+257 32 print(list(xs))
+258 33 moved(xs, 4, 3, 6)
+259 34 print(list(xs))
+260 35 summed(xs, 0.5, 0.25, 0.125, 6)
+261 36 print(list(xs))
+263 37 h = Held()
+265 38 h.add(0.5, 3.0)
+266 39 print(list(h.data))
+f 247 267 1 <module>
+271 30 xs = array("d", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])

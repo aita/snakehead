@@ -68,13 +68,12 @@ void snk_h_top()
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
                     (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
                     (py::shadow::ErasedWide) held, (Any) method_item_1, (str) held13,
-                    (Any) held13_2, (Any) tmp_26, (Any) item_1, (Any) tmp_27, (Any) tmp_28,
-                    (Any) tmp_29, (str) cut_1);
+                    (Any) held13_2, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
+                    (str) cut_1);
     // L11: print(list.append.__qualname__, str.join.__qualname__, [].append.__qualname__,
     //         "a".join.__name__, list.append.__name__)
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::box(&py::list_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     Any tmp_2 = py::dyn::getattr(site_append_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(11);
     Any held11 = py::dyn::getattr(site_qualname_1, tmp_2);  SNK_KEEP(held11); SNK_CHECK(11);
 
@@ -91,8 +90,7 @@ void snk_h_top()
             SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
     Any held11_4 = py::dyn::getattr(site_name_1, tmp_6);  SNK_KEEP(held11_4); SNK_CHECK(11);
 
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(11);
+    Any tmp_7 = py::box(&py::list_type);  SNK_KEEP(tmp_7); SNK_CHECK_GC(11);
     Any tmp_8 = py::dyn::getattr(site_append_3, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(11);
     Any held11_5 = py::dyn::getattr(site_name_2, tmp_8);  SNK_KEEP(held11_5); SNK_CHECK(11);
 
@@ -109,21 +107,23 @@ void snk_h_top()
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(12);
     Any tmp_14 = py::dyn::getattr(site_add_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(12);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(12);
+    Any tmp_15 = py::box(&py::list_type);  SNK_KEEP(tmp_15); SNK_CHECK_GC(12);
     Any tmp_16 = py::dyn::getattr(site_append_5, tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(12);
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(12);
     Any tmp_18 = py::dyn::getattr(site_join_4, tmp_17);  SNK_KEEP(tmp_18); SNK_CHECK(12);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(12);
+    Any tmp_19 = py::box(&py::dict_type);  SNK_KEEP(tmp_19); SNK_CHECK_GC(12);
     Any tmp_20 = py::dyn::getattr(site_items_1, tmp_19);  SNK_KEEP(tmp_20); SNK_CHECK(12);
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(12);
-    Any tmp_22 = py::dyn::getattr(site_from_number_1, tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(12);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(12);
-    Any tmp_24 = py::dyn::getattr(site_fromkeys_1, tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(12);
+            SNK_KEEP(tmp_21);
+            SNK_DROP(held11_2, held11_3, held11, held11_4, held11_5, tmp_1, tmp_11, tmp_13);
+            SNK_DROP(tmp_15, tmp_17, tmp_19, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(12);
+    Any tmp_22 = py::dyn::getattr(site_from_number_1, tmp_21);
+            SNK_KEEP(tmp_22); SNK_DROP(tmp_21); SNK_CHECK(12);
+    Any tmp_23 = py::box(&py::dict_type);  SNK_KEEP(tmp_23); SNK_CHECK_GC(12);
+    Any tmp_24 = py::dyn::getattr(site_fromkeys_1, tmp_23);
+            SNK_KEEP(tmp_24); SNK_DROP(tmp_23); SNK_CHECK(12);
     Any tmp_25 = py::dyn::getattr(site_len_1, py::box(str("a")));
             SNK_KEEP(tmp_25); SNK_CHECK_GC(12);
     {
@@ -145,13 +145,9 @@ void snk_h_top()
     Any tmp_26 = py::dyn::getattr(site_append_6, py::box(list<Any>()));
             SNK_KEEP(tmp_26); SNK_CHECK_GC(14);
     Any item_1{};
-    SNK_REQUIRE((dict<str, Any>{{"f", tmp_26}}.item("f", item_1)), 14);  SNK_KEEP(item_1);
+    SNK_REQUIRE((dict<str, Any>{{"f", tmp_26}}.item("f", item_1)), 14);  SNK_DROP(tmp_26);
     Any tmp_27 = py::dyn::getattr(site_name_3, item_1);  SNK_KEEP(tmp_27); SNK_CHECK(14);
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_28);
-            SNK_DROP(item_1, held11_2, held11_3, held11, held11_4, held11_5, tmp_1, tmp_11);
-            SNK_DROP(tmp_13, tmp_15, tmp_17, tmp_19, tmp_2, tmp_21, tmp_23, tmp_26);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(14);
+    Any tmp_28 = py::box(&py::list_type);  SNK_KEEP(tmp_28); SNK_CHECK_GC(14);
     Any tmp_29 = py::dyn::getattr(site_append_7, tmp_28);
             SNK_KEEP(tmp_29); SNK_DROP(tmp_28); SNK_CHECK(14);
     str cut_1 = dynamic_method_names::cut(py::box(list<Any>{tmp_29}));

@@ -633,7 +633,7 @@ static const py::dyn::ClassTable snk_dyn_Base_0_{&Base_0::descriptor, snk_dyn_Ba
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Base_0>(), a[0], a[1]))); }, "Base_0.__new__", 51,
         snk_dyn_Base_0_data_, 2, &py::dyn::clone_object<Base_0>, false,
-        &py::dyn::class_itself<Base_0>};
+        &py::dyn::class_itself<Base_0>, &py::dyn::hash_kept<Base_0>};
 static const bool snk_dyn_Base_0_registered_ = py::dyn::register_class(&snk_dyn_Base_0_);
 // the names of class P_0 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_P_0_methods_[] = {
@@ -684,7 +684,7 @@ static const py::dyn::ClassTable snk_dyn_B_1_{&B_1::descriptor, snk_dyn_B_1_fiel
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B_1>(), a0_, a1_))); },
         "B_1.__new__", 51, snk_dyn_B_1_data_, 2, &py::dyn::clone_object<B_1>, false,
-        &py::dyn::class_itself<B_1>};
+        &py::dyn::class_itself<B_1>, &py::dyn::hash_kept<B_1>};
 static const bool snk_dyn_B_1_registered_ = py::dyn::register_class(&snk_dyn_B_1_);
 // the names of class P_1 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_P_1_methods_[] = {
@@ -739,7 +739,7 @@ static const py::dyn::ClassTable snk_dyn_Token_2_{&Token_2::descriptor, snk_dyn_
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Token_2>(), a[0], a1_)));
         }, "Token_2.__new__", 51, snk_dyn_Token_2_data_, 2, &py::dyn::clone_object<Token_2>, false,
-        &py::dyn::class_itself<Token_2>};
+        &py::dyn::class_itself<Token_2>, &py::dyn::hash_kept<Token_2>};
 static const bool snk_dyn_Token_2_registered_ = py::dyn::register_class(&snk_dyn_Token_2_);
 // the names of class Point_3 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Point_3_fields_[] = {
@@ -787,7 +787,7 @@ static const py::dyn::ClassTable snk_dyn_Point_3_{&Point_3::descriptor, snk_dyn_
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Point_3>(), a[0], a[1]))); }, "Point_3.__new__", 51,
         snk_dyn_Point_3_data_, 2, &py::dyn::clone_object<Point_3>, false,
-        &py::dyn::class_itself<Point_3>};
+        &py::dyn::class_itself<Point_3>, &py::dyn::hash_kept<Point_3>};
 static const bool snk_dyn_Point_3_registered_ = py::dyn::register_class(&snk_dyn_Point_3_);
 // the names of class Named_3 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Named_3_fields_[] = {
@@ -818,7 +818,7 @@ static const py::dyn::ClassTable snk_dyn_Named_3_{&Named_3::descriptor, snk_dyn_
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named_3>(), a[0]))); },
         "Named_3.__new__", 51, snk_dyn_Named_3_data_, 1, &py::dyn::clone_object<Named_3>, false,
-        &py::dyn::class_itself<Named_3>};
+        &py::dyn::class_itself<Named_3>, &py::dyn::hash_kept<Named_3>};
 static const bool snk_dyn_Named_3_registered_ = py::dyn::register_class(&snk_dyn_Named_3_);
 // the names of class Q_3 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Q_3_methods_[] = {

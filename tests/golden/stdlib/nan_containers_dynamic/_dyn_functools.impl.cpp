@@ -147,7 +147,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         Any a;  SNK_KEEP(a);
         py::dyn::Loop loop_2 = py::dyn::loop(args);  SNK_KEEP(loop_2); SNK_CHECK(67);
         while (loop_2.next(a)) {  SNK_KEEP(a);
-            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {a});  SNK_CHECK(67);
+            Any tmp_4 = py::dyn::type_of(a);  SNK_CHECK(67);
             comp.append(tmp_4);  SNK_CHECK(67);
         }
                 SNK_KEEP(a); SNK_CHECK(67);
@@ -165,7 +165,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
                     SNK_KEEP(tmp_7); SNK_CHECK(69);
             py::dyn::Loop loop_3 = py::dyn::loop(tmp_7);  SNK_KEEP(loop_3); SNK_CHECK(69);
             while (loop_3.next(v)) {  SNK_KEEP(v);
-                Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {v});  SNK_CHECK(69);
+                Any tmp_8 = py::dyn::type_of(v);  SNK_CHECK(69);
                 comp_2.append(tmp_8);  SNK_CHECK(69);
             }
                     SNK_KEEP(v); SNK_CHECK(69);

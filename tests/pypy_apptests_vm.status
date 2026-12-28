@@ -1,7 +1,7 @@
 # PyPy's app-level tests (https://github.com/pypy/pypy, 3ce8ee955977343ff96902fdedbc5dad535d0f95), each as a dynamic program.
 # Written by python tests/pypy_apptests.py --update.
 [interpreter/test/apptest_annotations.py]
-test_annotation_builtin_type part
+test_annotation_builtin_type same
 test_class_mangling rejected
 test_del_global_not_found_regression rejected
 test_function_no___annotations__ rejected
@@ -156,7 +156,7 @@ test_non_function_callable_uses_repr differs
 test_annotations rejected
 test_annotations_mangle rejected
 test_argument_parse_errors_use_qualname rejected
-test_attributes differs
+test_attributes part
 test_builtin_as_special_method_is_not_bound rejected
 test_builtin_bound_method_repr same
 test_builtin_function_in_method_objclass same
@@ -168,7 +168,7 @@ test_classmethod_not_callable rejected
 test_classmethod_of_random_callable rejected
 test_classmethod_reduce rejected
 test_code_is_ok rejected
-test_custom_callable_errors part
+test_custom_callable_errors same
 test_default_arg same
 test_defaults_keyword_override_but_leaves_empty_positional rejected
 test_defaults_keyword_overrides same
@@ -227,7 +227,7 @@ test_static_class_method_repr rejected
 test_subclassing rejected
 test_text_signature_set_and_clear rejected
 test_text_signature_unset_raises same
-test_underunder_attributes differs
+test_underunder_attributes part
 test_unicode_docstring rejected
 test_unpack_dict_without_length same
 test_write___doc__ rejected
@@ -571,7 +571,7 @@ test_null_bytes rejected
 test_simple rejected
 test_unicode rejected
 test_unicode_encoding part
-test_weird_globals_builtins_eval rejected
+test_weird_globals_builtins_eval part
 [module/__builtin__/test/apptest_descriptor.py]
 test_dont_segfault part
 test_property_class_qualname_in_error rejected
@@ -680,7 +680,7 @@ test_iter_unpack_empty_struct same
 test_iter_unpack_holds_bytearray_export part
 test_native_floats same
 test_overflow same
-test_overflow_error rejected
+test_overflow_error same
 test_pack_native same
 test_pack_standard_big same
 test_pack_standard_little same
@@ -688,7 +688,7 @@ test_pad_format same
 test_pascal_format same
 test_standard_floats same
 test_string_format same
-test_struct_error rejected
+test_struct_error same
 test_struct_object part
 test_struct_object_attrib same
 test_struct_subclass same
@@ -819,7 +819,7 @@ test_len same
 test_lt same
 test_mul same
 test_ne same
-test_reversed_subclass_overriding_len rejected
+test_reversed_subclass_overriding_len same
 test_setitem same
 [objspace/std/test/apptest_memoryobject.py]
 test_cast_bytearray_exports_balanced rejected
@@ -1071,7 +1071,7 @@ test_descr_get rejected
 test_descr_set rejected
 test_dict rejected
 test_emptyclass same
-test_getattr rejected
+test_getattr same
 test_getattribute rejected
 test_getstate rejected
 test_instance_overrides_meth same
@@ -1087,7 +1087,7 @@ test_unboundmethod same
 test_overriding_base_binop_explict same
 [objspace/test/apptest_descriptor.py]
 test_descr_funny_new rejected
-test_failing_get rejected
+test_failing_get part
 test_hash part
 test_issue3255 rejected
 test_member rejected
@@ -1098,7 +1098,7 @@ test_special_methods_returning_strings rejected
 test_64bit_hash same
 test__eq__called rejected
 test_addition rejected
-test_attribute_error rejected
+test_attribute_error part
 test_attribute_error2 part
 test_binop_rule rejected
 test_bool___contains__ rejected
@@ -1112,8 +1112,8 @@ test_delslice part
 test_eq_order rejected
 test_equality_among_different_types part
 test_error_ipow same
-test_getslice rejected
-test_getslice_nolength rejected
+test_getslice same
+test_getslice_nolength same
 test_invalid_iterator same
 test_ipow same
 test_isinstance_and_issubclass rejected
@@ -1142,6 +1142,6 @@ test_string_subclass rejected
 test_subclass_addition rejected
 test_subclass_comparison rejected
 test_subclass_comparison_more rejected
-test_type_subscription_message rejected
+test_type_subscription_message same
 test_typechecks part
 test_unordeable_types part

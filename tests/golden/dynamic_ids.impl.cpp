@@ -178,8 +178,7 @@ Any objects()
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
             SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::box(&Plain::descriptor);  SNK_KEEP(tmp_14); SNK_GC();
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "type", {py::box(plain)});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(17);
+    Any tmp_15 = py::dyn::type_of(py::box(plain));  SNK_KEEP(tmp_15); SNK_CHECK_GC(17);
     Any tmp_16 = py::box(py::exception_with<ValueError>(py::box(str("x"))));
             SNK_KEEP(tmp_16); SNK_GC();
     Any tmp_17 =
@@ -228,7 +227,7 @@ void main()
     py::dyn::Loop loop_1 = py::dyn::loop(held);  SNK_KEEP(loop_1); SNK_CHECK_GC(22);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(22);
         // L22: [id(x) for x in held]
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_CHECK(22);
+        Any tmp_1 = py::dyn::id_of(x);  SNK_CHECK(22);
         comp.append(tmp_1);  SNK_CHECK(22);
     }
             SNK_KEEP(x); SNK_CHECK_GC(22);
@@ -239,7 +238,7 @@ void main()
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(held);  SNK_KEEP(loop_2); SNK_CHECK_GC(23);
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(23);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "id", {x_2});  SNK_CHECK(23);
+        Any tmp_2 = py::dyn::id_of(x_2);  SNK_CHECK(23);
         comp_2.append(tmp_2);  SNK_CHECK(23);
     }
             SNK_KEEP(x_2); SNK_CHECK_GC(23);
@@ -269,33 +268,27 @@ void main()
     // L24: print(id(held[13]) == id(held[14]) == id(Plain), id(None) == id(None), id(True) ==
     //         id(True), id(True) == id(False))
     Any tmp_8 = py::dyn::getitem(held, py::box(Int(13)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
-    Any part_chained_0 = py::dyn::run(py::dyn::Op(49), "id", {tmp_8});
-            SNK_KEEP(part_chained_0); SNK_CHECK_GC(24);
+    Any part_chained_0 = py::dyn::id_of(tmp_8);  SNK_KEEP(part_chained_0); SNK_CHECK(24);
     Any tmp_9 = py::dyn::getitem(held, py::box(Int(14)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(24);
-    Any part_chained_1 = py::dyn::run(py::dyn::Op(49), "id", {tmp_9});
-            SNK_KEEP(part_chained_1); SNK_CHECK_GC(24);
+    Any part_chained_1 = py::dyn::id_of(tmp_9);  SNK_KEEP(part_chained_1); SNK_CHECK(24);
     bool tmp_10 = py::dyn::eq(part_chained_0, part_chained_1);  SNK_CHECK(24);
     bool and_2 = tmp_10;
     if (and_2) {
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "id", {py::box(&Plain::descriptor)});
+        Any tmp_11 = py::dyn::id_of(py::box(&Plain::descriptor));
                 SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
         bool tmp_12 = py::dyn::eq(part_chained_1, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(24);
         and_2 = tmp_12;
     }
     bool part_chained_1_result = and_2;
     bool part_chained_0_result = part_chained_1_result;
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "id", {Any()});  SNK_KEEP(tmp_13); SNK_CHECK_GC(24);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "id", {Any()});  SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
+    Any tmp_13 = py::dyn::id_of(Any());  SNK_KEEP(tmp_13); SNK_CHECK_GC(24);
+    Any tmp_14 = py::dyn::id_of(Any());  SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
     bool tmp_15 = py::dyn::eq(tmp_13, tmp_14);  SNK_CHECK(24);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "id", {py::box(true)});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(24);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "id", {py::box(true)});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
+    Any tmp_16 = py::dyn::id_of(py::box(true));  SNK_KEEP(tmp_16); SNK_CHECK_GC(24);
+    Any tmp_17 = py::dyn::id_of(py::box(true));  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
     bool tmp_18 = py::dyn::eq(tmp_16, tmp_17);  SNK_CHECK(24);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "id", {py::box(true)});
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(24);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "id", {py::box(false)});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(24);
+    Any tmp_19 = py::dyn::id_of(py::box(true));  SNK_KEEP(tmp_19); SNK_CHECK_GC(24);
+    Any tmp_20 = py::dyn::id_of(py::box(false));  SNK_KEEP(tmp_20); SNK_CHECK_GC(24);
     bool tmp_21 = py::dyn::eq(tmp_19, tmp_20);  SNK_CHECK(24);
     py::print(part_chained_0_result, tmp_15, tmp_18, tmp_21);  SNK_GC();
     dict<Int, Int> comp_5;  SNK_KEEP(comp_5);
@@ -308,7 +301,7 @@ void main()
         auto& [n, x_3] = held_2;
         count25_34 += 1;  SNK_KEEP(count25_34);
         // L25: {id(x): n for n, x in enumerate(held)}
-        Any tmp_22 = py::dyn::run(py::dyn::Op(49), "id", {x_3});  SNK_CHECK(25);
+        Any tmp_22 = py::dyn::id_of(x_3);  SNK_CHECK(25);
         Int tmp_23 = py::unbox_int(tmp_22, nullptr);  SNK_CHECK(25);
         comp_5.set(tmp_23, n);
     }
@@ -319,7 +312,7 @@ void main()
     Any x_4;  SNK_KEEP(x_4);
     py::dyn::Loop loop_4 = py::dyn::loop(held);  SNK_KEEP(loop_4); SNK_CHECK_GC(26);
     while (loop_4.next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(26);
-        Any tmp_24 = py::dyn::run(py::dyn::Op(49), "id", {x_4});  SNK_CHECK(26);
+        Any tmp_24 = py::dyn::id_of(x_4);  SNK_CHECK(26);
         Int tmp_25 = py::unbox_int(tmp_24, nullptr);  SNK_CHECK(26);
         Int item_1{};
         SNK_REQUIRE(by_id.item(tmp_25, item_1), 26);  SNK_KEEP(item_1);
@@ -336,12 +329,12 @@ void main()
     py::dyn::setitem(tmp_27, py::box(str("k")), snk_u_1);  SNK_CHECK_GC(28);
     // L29: print(id(held[2]) == ids[2], id(held[4]) == ids[4], held[2] is held[3])
     Any tmp_28 = py::dyn::getitem(held, py::box(Int(2)));  SNK_KEEP(tmp_28); SNK_CHECK_GC(29);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "id", {tmp_28});  SNK_KEEP(tmp_29); SNK_CHECK_GC(29);
+    Any tmp_29 = py::dyn::id_of(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(29);
     Any item_2{};
     SNK_REQUIRE(ids.item(2, item_2), 29);  SNK_KEEP(item_2);
     bool tmp_30 = py::dyn::eq(tmp_29, item_2);  SNK_CHECK(29);
     Any tmp_31 = py::dyn::getitem(held, py::box(Int(4)));  SNK_KEEP(tmp_31); SNK_CHECK_GC(29);
-    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "id", {tmp_31});  SNK_KEEP(tmp_32); SNK_CHECK_GC(29);
+    Any tmp_32 = py::dyn::id_of(tmp_31);  SNK_KEEP(tmp_32); SNK_CHECK(29);
     Any item_3{};
     SNK_REQUIRE(ids.item(4, item_3), 29);  SNK_KEEP(item_3);
     bool tmp_33 = py::dyn::eq(tmp_32, item_3);  SNK_CHECK(29);

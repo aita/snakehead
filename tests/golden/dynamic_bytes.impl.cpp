@@ -752,8 +752,7 @@ void run(Any b)
     }
     bool held157 = or_1;
     bool held157_2 = py::any_is_int(b) || py::any_is_str(b);  SNK_GC();
-    Any held157_3 = py::dyn::run(py::dyn::Op(49), "type", {b});
-            SNK_KEEP(held157_3); SNK_CHECK_GC(157);
+    Any held157_3 = py::dyn::type_of(b);  SNK_KEEP(held157_3); SNK_CHECK(157);
     bool held157_4 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(49), "typeis", {b, py::box(str("bytes"))}));
             SNK_CHECK_GC(157);

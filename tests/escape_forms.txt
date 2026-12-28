@@ -435,8 +435,10 @@ text_format keeps: C_text_format_keeps: heap (it escapes: passed to C_text_forma
 text_format keeps: C_text_format_keeps: frame
 text_format reads: C_text_format_reads: frame
 text_format reads: C_text_format_reads: frame
-text_format_optional keeps: not taken: printing a N | None is not supported yet
-text_format_optional reads: not taken: printing a N | None is not supported yet
+text_format_optional keeps: C_text_format_optional_keeps: heap (it escapes: printed by a __str__ that keeps it at line 54)
+text_format_optional keeps: C_text_format_optional_keeps: frame
+text_format_optional reads: C_text_format_optional_reads: frame
+text_format_optional reads: C_text_format_optional_reads: frame
 text_format_union keeps: C_text_format_union_keeps: heap (it escapes: printed by a __str__ that keeps it at line 54)
 text_format_union keeps: C_text_format_union_keeps: frame
 text_format_union reads: C_text_format_union_reads: frame
@@ -465,8 +467,12 @@ text_in_list keeps: C_text_in_list_keeps: heap (it escapes: stored in a literal 
 text_in_list keeps: C_text_in_list_keeps: heap (it escapes: stored in a literal at line 53)
 text_in_list reads: C_text_in_list_reads: heap (it escapes: stored in a literal at line 53)
 text_in_list reads: C_text_in_list_reads: heap (it escapes: stored in a literal at line 53)
-text_in_dataclass keeps: not taken: printing a D_text_in_dataclass_keeps is not supported yet: D_text_in_dataclass_keeps's field o is a N, and N has no __repr__ (write one, or leave the field out with field(repr=False))
-text_in_dataclass reads: not taken: printing a D_text_in_dataclass_reads is not supported yet: D_text_in_dataclass_reads's field o is a N, and N has no __repr__ (write one, or leave the field out with field(repr=False))
+text_in_dataclass keeps: C_text_in_dataclass_keeps: heap (it escapes: passed to D_text_in_dataclass_keeps(), which keeps it at line 58)
+text_in_dataclass keeps: C_text_in_dataclass_keeps: frame
+text_in_dataclass keeps: D_text_in_dataclass_keeps: frame
+text_in_dataclass reads: C_text_in_dataclass_reads: heap (it escapes: passed to D_text_in_dataclass_reads(), which keeps it at line 58)
+text_in_dataclass reads: C_text_in_dataclass_reads: frame
+text_in_dataclass reads: D_text_in_dataclass_reads: frame
 sorted_key keeps: N: heap (it escapes: stored in a literal at line 51)
 sorted_key reads: N: heap (it escapes: stored in a literal at line 51)
 sorted_less keeps: C_sorted_less_keeps: heap (it escapes: stored in a literal at line 53)
@@ -1177,10 +1183,10 @@ text_in_list reads (dynamic): C_text_in_list_reads: heap (it escapes: stored in 
 text_in_list reads (dynamic): C_text_in_list_reads: heap (it escapes: stored in a literal at line 50)
 text_in_dataclass keeps (dynamic): C_text_in_dataclass_keeps: heap (it escapes: passed to D_text_in_dataclass_keeps(), which keeps it at line 54)
 text_in_dataclass keeps (dynamic): C_text_in_dataclass_keeps: frame
-text_in_dataclass keeps (dynamic): D_text_in_dataclass_keeps: heap (it escapes: passed to a built-in at line 54)
+text_in_dataclass keeps (dynamic): D_text_in_dataclass_keeps: frame
 text_in_dataclass reads (dynamic): C_text_in_dataclass_reads: heap (it escapes: passed to D_text_in_dataclass_reads(), which keeps it at line 54)
 text_in_dataclass reads (dynamic): C_text_in_dataclass_reads: frame
-text_in_dataclass reads (dynamic): D_text_in_dataclass_reads: heap (it escapes: passed to a built-in at line 54)
+text_in_dataclass reads (dynamic): D_text_in_dataclass_reads: frame
 sorted_key keeps (dynamic): N: heap (it escapes: stored in a literal at line 47)
 sorted_key reads (dynamic): N: heap (it escapes: stored in a literal at line 47)
 sorted_less keeps (dynamic): C_sorted_less_keeps: heap (it escapes: stored in a literal at line 50)

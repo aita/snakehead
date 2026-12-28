@@ -1065,6 +1065,8 @@ and call_value ?at v pos kw ~star =
       | Cls c ->
         let k = cls_of c in
         if k.opaque then (goes ~star (pos @ List.map snd kw); Top)
+        (* (Loud("Animal", "ant bee") is a class below the Enum, whose members its methods get) *)
+        else if k.enum && (star || List.length pos + List.length kw > 1) then (made c; goes ~star (pos @ List.map snd kw); open_cls c; Top)
         else begin
           made c;
           let st = s () in
@@ -1719,6 +1721,17 @@ and stmt ctx (st : A.stmt) =
     | A.Expr x -> ignore (ev x)
     | A.Assign (ts, x) ->
       let v = ev x in
+      (* (what Dynamic.enums has put beside an Enum's class, as a method under a decorator: its objects have it all the same) *)
+      List.iter (fun (t : A.expr) -> match t.desc with
+          | A.Name n -> (match Syntax.Made.parts n with
+              | Some (kind, [ c; attr ]) when kind = Syntax.Made.class_attr ->
+                let s = s () in
+                for i = 0 to s.ncls - 1 do
+                  let k = s.classes.(i) in
+                  if k.enum && k.cdef.cname = c && k.cu.cname = u.cname then add (Cattr (i, attr)) v
+                done
+              | _ -> ())
+          | _ -> ()) ts;
       (match ctx.in_cls with
        | Some c when (cls_of c).enum && List.for_all (fun (t : A.expr) -> match t.desc with A.Name n -> not (special n) && n <> "_ignore_" | _ -> false) ts
                      && (match v with Of s -> not (S.exists (function Fn _ | Bound _ | Bound_cls _ | Cls _ -> true | _ -> false) s) | Top -> true) ->
@@ -2300,9 +2313,12 @@ let show () =
   let lines = ref [] in
   let out fmt = Printf.ksprintf (fun l -> lines := l :: !lines) fmt in
   let file (u : unit_in) = Filename.basename u.path in
-  (* (a copy of a function for a constant that a call gives it, Const_params, by the function's own name) *)
+  (* (a copy of a function for a constant that a call gives it, Const_params, by the function's own name; the generator that has
+     the body of an `async def` of a module, Coroutines, by the def's: an await may enter it with nothing calling the def) *)
   let own (f : fn) =
-    let n = f.name in
+    let hidden = Syntax.Coroutines.hidden None "" in
+    let n = if f.cls = None && String.starts_with ~prefix:hidden f.name
+      then String.sub f.name (String.length hidden) (String.length f.name - String.length hidden) else f.name in
     if String.length n > 3 && String.sub n 0 3 = "$ov" then (match String.index_opt n '_' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n) else n in
   (* (the line CPython has for a function: its first decorator's) *)
   let line (f : fn) = match f.body with

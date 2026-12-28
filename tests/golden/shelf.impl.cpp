@@ -80,6 +80,8 @@ SNK_SMALL Int lazy_module(Int n)
 
 Int inner_closure_0::operator()(Int k)
 {
+    SNK_DEF("inner", 49, Int);
+
     return ::snk::colors::mix(k, n);
 }
 
@@ -88,9 +90,11 @@ Int nested(Int n)
 {
     SNK_DEF("nested", 46, Int);
 
-    fn<Int(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner);
+    fn<Int(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner, (Int) result_1);
+    // L52: return inner(1)
 
-    return inner(Int(1));
+    Int result_1 = inner(Int(1));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(52);
+    return result_1;
 }
 
 // L55: def main() -> None:

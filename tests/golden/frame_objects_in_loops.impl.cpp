@@ -505,6 +505,8 @@ list<Int> f5(Int k)
 
 Int lambda_closure_0::operator()()
 {
+    SNK_DEF("<lambda>", 108, Int);
+
     return c->bump();
 }
 
@@ -545,7 +547,7 @@ list<Int> f6(Int k)
             Node* c = py::init_rooted(py::make<Node>(), i_big_1, nullptr);  SNK_CHECK(114);
             // L115: fs.append(bumper(c))
             fn<Int()> bumper_1 = frame_objects_in_loops::bumper(c);  SNK_CHECK(115);
-            fs.append(bumper_1);
+            fs.append(bumper_1);  SNK_CHECK(115);
         }
                 SNK_GC();
     } else {
@@ -555,7 +557,7 @@ list<Int> f6(Int k)
                 Node* c = py::init_rooted(py::make<Node>(), i, nullptr);  SNK_CHECK(114);
                 // L115: fs.append(bumper(c))
                 fn<Int()> bumper_2 = frame_objects_in_loops::bumper(c);  SNK_CHECK(115);
-                fs.append(bumper_2);
+                fs.append(bumper_2);  SNK_CHECK(115);
             }
         }
     }
@@ -579,7 +581,7 @@ list<Int> f6(Int k)
             Node* d = py::init_rooted(py::make<Node>(), i_big_2 + 50, nullptr);
                     SNK_KEEP(d); SNK_CHECK(117);
 
-            fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d);
+            fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d); SNK_CHECK(119);
         }
                 SNK_GC();
     } else {
@@ -589,18 +591,20 @@ list<Int> f6(Int k)
                 Node* d = py::init_rooted(py::make<Node>(), Int(i) + 50, nullptr);
                         SNK_KEEP(d); SNK_CHECK(117);
 
-                fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d);
+                fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d); SNK_CHECK(119);
             }
         }
     }
     // L120: return [f() for f in fs] + [f() for f in fs]
     list<Int> comp;  SNK_KEEP(comp);
     for (fn<Int()> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(120);
-        comp.append(f());
+        Int result_1 = f();  SNK_CHECK(120);
+        comp.append(result_1);
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (fn<Int()> f_2 : fs) {  SNK_KEEP(f_2); SNK_GC_POLL(120);
-        comp_2.append(f_2());
+        Int result_2 = f_2();  SNK_CHECK(120);
+        comp_2.append(result_2);
     }
             SNK_DROP(fs);
     return comp + comp_2;

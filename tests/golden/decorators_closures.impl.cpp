@@ -116,6 +116,8 @@ namespace snk::decorators_closures {
 
 Int lambda_closure_6::operator()()
 {
+    SNK_DEF("<lambda>", 8, Int);
+
     return decorators_closures::_decorated_one(x);
 }
 
@@ -124,8 +126,10 @@ Int one(Int x)
 {
     SNK_DEF("w", 51, Int);
 
-    fn<Int()> g = lambda_closure_6{x};  SNK_ROOTS(g);
-    return g();
+    fn<Int()> g = lambda_closure_6{x};  SNK_ROOTS(g, (Int) result_1);
+    // L9: return g()
+    Int result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(9);
+    return result_1;
 }
 
 }  // namespace snk::decorators_closures
@@ -148,10 +152,11 @@ namespace snk::decorators_closures {
 
 str lambda_closure_7::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 8, str);
+    SNK_DEF("<lambda>", 8, str);  SNK_ROOTS((str) _decorated_two_1);
 
     // L8: fn(*args, **kwargs)
-    str _decorated_two_1 = decorators_closures::_decorated_two(s, k);  SNK_CHECK(8);
+    str _decorated_two_1 = decorators_closures::_decorated_two(s, k);
+            SNK_KEEP(_decorated_two_1); SNK_CHECK_GC(8);
     return _decorated_two_1;
 }
 
@@ -222,6 +227,8 @@ namespace snk::decorators_closures {
 
 void add_closure_9::operator()()
 {
+    SNK_DEF("add", 18, void);
+
     xs.append(decorators_closures::_decorated_three(x));
 }
 
@@ -234,8 +241,8 @@ Int three(Int x)
 
     fn<void()> add = add_closure_9{xs, x};  SNK_ROOTS(xs, add);
 
-    add();  SNK_GC();
-    add();  SNK_DROP(add); SNK_GC();
+    add();  SNK_CHECK_GC(21);
+    add();  SNK_DROP(add); SNK_CHECK_GC(22);
     // L23: print(len(xs), xs[0])
     Int snk_u = py::len(xs);
     Int item_1{};
@@ -263,7 +270,9 @@ namespace snk::decorators_closures {
 
 void add_closure_10::operator()()
 {
-    xs.append(decorators_closures::_decorated_four(s));
+    SNK_DEF("add", 18, void);
+
+    xs.append(decorators_closures::_decorated_four(s));  SNK_GC();
 }
 
 // L73: kept def four(s: str) -> str:
@@ -275,8 +284,8 @@ str four(str s)
 
     fn<void()> add = add_closure_10{xs, s};  SNK_ROOTS(xs, add);
 
-    add();  SNK_GC();
-    add();  SNK_DROP(add); SNK_GC();
+    add();  SNK_CHECK_GC(21);
+    add();  SNK_DROP(add); SNK_CHECK_GC(22);
     // L23: print(len(xs), xs[0])
     Int snk_u = py::len(xs);
     str item_1{};
@@ -304,6 +313,8 @@ namespace snk::decorators_closures {
 
 Int inner_closure_11::operator()(Int y)
 {
+    SNK_DEF("inner", 32, Int);
+
     return decorators_closures::_decorated_a(y) * decorators_closures::snk_u_Zudecorated_aZd_n;
 }
 
@@ -342,6 +353,8 @@ namespace snk::decorators_closures {
 
 Int inner_closure_13::operator()(Int y)
 {
+    SNK_DEF("inner", 32, Int);
+
     return decorators_closures::_decorated_b(y) * decorators_closures::snk_u_Zudecorated_bZd_n;
 }
 
@@ -380,6 +393,8 @@ namespace snk::decorators_closures {
 
 Int lambda_closure_15::operator()(Int q)
 {
+    SNK_DEF("<lambda>", 45, Int);
+
     return decorators_closures::_decorated_up(q);
 }
 
@@ -412,6 +427,8 @@ namespace snk::decorators_closures {
 
 Int lambda_closure_16::operator()(Int q)
 {
+    SNK_DEF("<lambda>", 45, Int);
+
     return decorators_closures::_decorated_down(q);
 }
 

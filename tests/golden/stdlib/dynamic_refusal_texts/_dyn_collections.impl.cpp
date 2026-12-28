@@ -1984,7 +1984,7 @@ Any ChainMap::fromkeys(Any iterable, Any value)
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
             SNK_ROOTS_IN(py::ctx(), this, iterable, value);
     // L752: return cls(dict.fromkeys(iterable, value))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});  SNK_CHECK(752);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_CHECK(752);
     Any tmp_2 = py::dyn::callmethod(site_fromkeys_1, tmp_1, {iterable, value});
             SNK_DROP(iterable, value); SNK_CHECK(752);
     ChainMap* new_0_ChainMap = snk_h_new_0_ChainMap_1(tmp_2);  SNK_CHECK(752);

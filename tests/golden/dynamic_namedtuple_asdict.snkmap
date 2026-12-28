@@ -3,7 +3,7 @@ file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
 file dynamic_namedtuple_asdict.cppm dynamic_namedtuple_asdict.py
 29 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
-51 13 class Q(NamedTuple):
+52 13 class Q(NamedTuple):
 file dynamic_namedtuple_asdict.impl.cpp dynamic_namedtuple_asdict.py
 35 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
 f 36 55 5 _make

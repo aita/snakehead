@@ -1494,18 +1494,16 @@ Any lambda_closure_70::operator()()
             py::line_arg(tmp_1));  SNK_KEEP(tmp_2);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 267);  SNK_GC(); SNK_GC();
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(267);
+    Any tmp_3 = py::dyn::type_of(dynamic_array_ops::a);  SNK_KEEP(tmp_3); SNK_CHECK(267);
     Any tmp_4 = py::dyn::getattr(site_module_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(267);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 268);  SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_5); SNK_CHECK(268);
+    Any tmp_5 = py::dyn::type_of(dynamic_array_ops::a);  SNK_KEEP(tmp_5); SNK_CHECK(268);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
-            "name 'a' is not defined"), 268);  SNK_GC(); SNK_GC();
+            "name 'a' is not defined"), 268);  SNK_GC();
     Any tmp_6 = py::dyn::getslice(dynamic_array_ops::a, Any(), Any(), Any());
             SNK_KEEP(tmp_6); SNK_CHECK_GC(268);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "type", {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK_GC(268);
+    Any tmp_7 = py::dyn::type_of(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(268);
     bool tmp_8 = py::dyn::is_same(tmp_5, tmp_7);  SNK_CHECK_GC(268);
     Any tmp_9 = py::box(
             py::line_arg(tmp_8));  SNK_KEEP(tmp_9);
@@ -1530,8 +1528,7 @@ Any lambda_closure_70::operator()()
     Any tmp_13 = py::box(or_1);  SNK_KEEP(tmp_13);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 271);  SNK_GC(); SNK_GC();
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(271);
+    Any tmp_14 = py::dyn::type_of(dynamic_array_ops::a);  SNK_KEEP(tmp_14); SNK_CHECK(271);
     str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_14}));
             SNK_KEEP(tmp_15); SNK_DROP(tmp_1, tmp_14, tmp_3, tmp_5, tmp_6, tmp_7);
             SNK_CHECK_GC(271);

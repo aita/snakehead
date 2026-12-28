@@ -1062,6 +1062,13 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let range_loop = if big_bounds && not raw then Some (fresh fx (v.cname_ ^ "_range")) else None in
   (* the bounds' temporaries, for a raw counter's RangeLoop where it is cut (below) *)
   let bound_names = ref None in
+  (* the rounds that are of small ints alone, by a loop of their own before it (Quick) *)
+  let quick_copy from upto =
+    let header = raw || Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
+    if not (strip && header && step = 1L) then []
+    else
+      let outer (x : expr) = match lexpr_k fx sx x with [], c, k -> (c, k = KRaw) | _ -> raise Quick.No in
+      Option.value (Quick.copy fx ~outer s v ~from ~upto b) ~default:[] in
   let pre_a, ca, ka, pre_b, cb, kb, bounds =
     if not big_bounds then (pre_a, ca, ka, pre_b, cb, kb, false)
     else begin
@@ -1085,7 +1092,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
             C.s (C.Decl (raw_int (), hi, C.Eq (C.Id "0"))) ] @ base_decl
           @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args))) ] in
       (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
-       @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb))) ] @ bounds_decls,
+       @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb))) ] @ quick_copy from upto @ bounds_decls,
        C.Id lo, KRaw, [], C.Id hi, KRaw, true)
     end in
   (* the counter is a std::int64_t: a snakehead::Int start gives its value (no implicit conversion back) *)

@@ -350,12 +350,12 @@ g 1956
 g 1959
 g 1962
 file copy.cppm ../../stdlib/copy.py
-94 66 class Error(Exception):
+95 66 class Error(Exception):
 file copy.impl.cpp ../../stdlib/copy.py
 82 73 def copy(x: Any) -> Any:
-90 74 """Shallow copy operation on arbitrary Python objects.
-96 78 cls = type(x)
-100 80 if cls is list or cls is dict or cls is set:
+92 74 """Shallow copy operation on arbitrary Python objects.
+98 78 cls = type(x)
+102 80 if cls is list or cls is dict or cls is set:
 117 81 return x.copy()
 120 82 if isinstance(x, BaseException):
 123 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
@@ -365,158 +365,173 @@ file copy.impl.cpp ../../stdlib/copy.py
 140 87 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
 143 88 return x.copy()
 147 90 copier = getattr(x, "__copy__", None)
-149 91 if copier is not None:
-151 92 return copier()
-155 94 rv = _reduced(x, "shallow")
-156 95 if rv is None:
-158 96 return __clone__(x)
-161 97 if isinstance(rv, str):
-162 98 return x
-165 99 return _reconstruct(x, None, *rv)
-g 175
-176 99 return _reconstruct(x, None, *rv)
-193 102 def _reduced(x, how):
-197 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-202 104 reductor = getattr(x, "__reduce_ex__", None)
-204 105 if reductor is not None:
-206 106 return reductor(4)
-209 107 reductor = getattr(x, "__reduce__", None)
-211 108 if reductor is not None:
-213 109 return reductor()
-216 110 for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-225 111 if getattr(x, name, None) is not None:   # (hasattr() knows the one that every object has)
-230 112 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-246 113 return None
-257 116 def deepcopy(x: Any, memo: Any = None) -> Any:
-262 121 return _deepcopy(x, {} if memo is None else memo)
-279 124 def _deepcopy(x, memo):
-285 125 cls = type(x)
-299 127 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-323 128 return x
-326 130 d = id(x)
-329 131 if d in memo:
-332 132 return memo[d]
-335 133 if isinstance(x, BaseException):
-338 134 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-345 135 module = cls.__module__
-373 137 if cls is list:
-377 138 y = _deepcopy_list(x, memo)
-404 139 elif cls is dict:
-408 140 y = _deepcopy_dict(x, memo)
-433 141 elif cls is tuple:
-437 142 y = _deepcopy_tuple(x, memo)
-460 143 elif cls is set:
-465 144 y = set([_deepcopy(a, memo) for a in x])
-495 145 elif cls is frozenset:
-500 146 y = frozenset([_deepcopy(a, memo) for a in x])
-529 147 elif module == "builtins":   # a range, a function ...: itself
-532 148 y = __clone__(x)
-550 149 elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
-553 150 y = _deepcopy_dict(x, memo)
-555 152 copier = getattr(x, "__deepcopy__", None)
-558 153 if copier is not None:
-559 154 y = copier(memo)
-561 156 rv = _reduced(x, "deep")
-563 157 if rv is None:
-564 158 y = _deepcopy_object(x, memo)
-567 159 elif isinstance(rv, str):
-568 160 y = x
-571 162 y = _reconstruct(x, memo, *rv)
-g 585
-586 162 y = _reconstruct(x, memo, *rv)
-629 165 if y is not x:
-631 166 memo[d] = y
-632 167 _keep_alive(x, memo) # Make sure x lives at least as long as d
-634 168 return y
-638 171 def _deepcopy_list(x, memo):
-643 172 y = []
-650 173 memo[id(x)] = y
-652 174 append = y.append
-656 175 for a in x:
-660 176 append(_deepcopy(a, memo))
-664 177 return y
-668 180 def _deepcopy_tuple(x, memo):
-672 181 y = [_deepcopy(a, memo) for a in x]
-691 184 if id(x) in memo:
-696 185 return memo[id(x)]
-704 186 for k, j in zip(x, y):
-713 187 if k is not j:
-716 188 return tuple(y)
-722 189 return x
-726 192 def _deepcopy_dict(x, memo):
-731 193 y = {}
-738 194 memo[id(x)] = y
-743 195 for key, value in x.items():
-751 196 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-756 197 return y
-760 200 def _deepcopy_object(x, memo):
-765 201 y = __clone__(x)
-776 202 memo[id(x)] = y
-797 203 for name in __fields__(y):
-819 204 if hasattr(y, name):
-823 205 held = getattr(y, name)
-840 206 if type(held) is list and __alias__(y, name, y, name):
-852 209 key = ("field", id(held))
-856 210 first = memo.get(key)
-858 211 if first is None:
-859 212 __put__(y, name, [])
-861 213 memo[key] = (y, name)
-864 214 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-876 216 __alias__(y, name, first[0], first[1])
-886 218 __put__(y, name, _deepcopy(held, memo))
-896 219 return y
-908 222 def _keep_alive(x, memo):
-914 232 try:
-916 233 memo[id(memo)].append(x)
-l 915 919
-921 236 memo[id(memo)]=[x]
-l 920 924
-928 239 def _reconstruct(x, memo, func, args,
-937 241 deep = memo is not None
-955 242 if deep and args:
-959 243 args = [_deepcopy(arg, memo) for arg in args]
-971 244 y = func(*args)
-977 245 if deep:
-980 246 memo[id(x)] = y
-984 248 if state is not None:
-987 249 if deep:
-989 250 state = _deepcopy(state, memo)
-1004 251 if hasattr(y, '__setstate__'):
-1008 252 y.__setstate__(state)
-1014 254 if isinstance(state, tuple) and len(state) == 2:
-1022 255 state, slotstate = state
-1027 257 slotstate = None
-1029 258 if state is not None:
-1033 259 for key, value in state.items():
-1041 260 __put__(y, key, value)
-1046 261 if slotstate is not None:
-1050 262 for key, value in slotstate.items():
-1059 263 __put__(y, key, value)
-1069 265 if listiter is not None:
-1077 266 if deep:
-1083 267 for item in listiter:
-1086 268 item = _deepcopy(item, memo)
-1087 269 y.append(item)
-1094 271 for item in listiter:
-1097 272 y.append(item)
-1103 273 if dictiter is not None:
-1112 274 if deep:
-1119 275 for key, value in dictiter:
-1125 276 key = _deepcopy(key, memo)
-1126 277 value = _deepcopy(value, memo)
-1127 278 y[key] = value
-1134 280 for key, value in dictiter:
-1140 281 y[key] = value
-1146 282 return y
-1154 285 def replace(obj: Any, /, **changes: Any) -> Any:
-1158 286 """Return a new object replacing specified fields with new values.
-1160 291 func = getattr(obj, '__replace__', None)
-1162 292 if func is None:
-1164 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1170 294 return func(**changes)
-1178 0 
-1183 68 error = Error   # backward compatibility
-1188 0 
+148 91 if copier is not None:
+150 92 return copier()
+154 94 rv = _reduced(x, "shallow")
+155 95 if rv is None:
+157 96 return __clone__(x)
+160 97 if isinstance(rv, str):
+161 98 return x
+164 99 return _reconstruct(x, None, *rv)
+g 174
+175 99 return _reconstruct(x, None, *rv)
+192 102 def _reduced(x, how):
+210 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+215 104 reductor = getattr(x, "__reduce_ex__", None)
+216 105 if reductor is not None:
+218 106 return reductor(4)
+221 107 reductor = getattr(x, "__reduce__", None)
+222 108 if reductor is not None:
+224 109 return reductor()
+233 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+238 112 else "__setstate__" if getattr(x, "__setstate__", None) is not None
+245 113 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
+252 114 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
+259 115 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else None)
+274 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+275 116 if name is not None:
+278 117 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+290 118 return None
+301 121 def deepcopy(x: Any, memo: Any = None) -> Any:
+306 126 return _deepcopy(x, {} if memo is None else memo)
+323 132 def _deepcopy(x, memo):
+328 133 cls = type(x)
+338 135 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+361 136 return x
+364 138 d = id(x)
+365 139 y = memo.get(d, _nil)
+368 140 if y is not _nil:
+370 141 return y
+385 143 if cls is list:
+388 144 y = _deepcopy_list(x, memo)
+400 145 elif cls is dict:
+403 146 y = _deepcopy_dict(x, memo)
+413 147 elif cls is tuple:
+416 148 y = _deepcopy_tuple(x, memo)
+424 149 elif cls is set:
+428 150 y = set([_deepcopy(a, memo) for a in x])
+443 151 elif cls is frozenset:
+448 152 y = frozenset([_deepcopy(a, memo) for a in x])
+460 154 y = _deepcopy_other(x, cls, memo)
+475 157 if y is not x:
+477 158 memo[d] = y
+478 159 _keep_alive(x, memo) # Make sure x lives at least as long as d
+480 160 return y
+484 163 def _deepcopy_other(x, cls, memo):
+492 164 if isinstance(x, BaseException):
+500 165 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+507 166 module = cls.__module__
+510 167 if module == "builtins":   # a range, a function ...: itself
+513 168 return __clone__(x)
+519 169 if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+522 170 return _deepcopy_dict(x, memo)
+525 171 copier = getattr(x, "__deepcopy__", None)
+526 172 if copier is not None:
+528 173 return copier(memo)
+532 174 rv = _reduced(x, "deep")
+533 175 if rv is None:
+535 176 return _deepcopy_object(x, memo)
+539 177 if isinstance(rv, str):
+540 178 return x
+544 179 return _reconstruct(x, memo, *rv)
+g 554
+555 179 return _reconstruct(x, memo, *rv)
+570 182 def _deepcopy_list(x, memo):
+576 183 y = []
+583 184 memo[id(x)] = y
+591 185 for a in x:
+594 186 cls = type(a)
+597 188 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+627 189 return y
+631 192 def _deepcopy_tuple(x, memo):
+635 193 for a in x:
+655 194 cls = type(a)
+658 195 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+677 196 break
+682 193 for a in x:
+683 198 return x
+685 199 y = [_deepcopy(a, memo) for a in x]
+698 202 if id(x) in memo:
+703 203 return memo[id(x)]
+711 204 for k, j in zip(x, y):
+720 205 if k is not j:
+723 206 return tuple(y)
+729 207 return x
+733 210 def _deepcopy_dict(x, memo):
+738 211 y = {}
+745 212 memo[id(x)] = y
+750 213 for key, value in x.items():
+758 214 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+763 215 return y
+767 218 def _deepcopy_object(x, memo):
+772 219 y = __clone__(x)
+783 220 memo[id(x)] = y
+804 221 for name in __fields__(y):
+826 222 if hasattr(y, name):
+830 223 held = getattr(y, name)
+847 224 if type(held) is list and __alias__(y, name, y, name):
+859 227 key = ("field", id(held))
+862 228 first = memo.get(key)
+864 229 if first is None:
+865 230 __put__(y, name, [])
+867 231 memo[key] = (y, name)
+870 232 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+882 234 __alias__(y, name, first[0], first[1])
+892 236 __put__(y, name, _deepcopy(held, memo))
+902 237 return y
+906 240 def _keep_alive(x, memo):
+913 241 """Keeps a reference to the object x in the memo.
+916 250 kept = memo.get(id(memo), _nil)
+925 251 if kept is not _nil:
+927 252 kept.append(x)
+930 255 memo[id(memo)]=[x]
+937 258 def _reconstruct(x, memo, func, args,
+948 260 deep = memo is not None
+966 261 if deep and args:
+970 262 args = [_deepcopy(arg, memo) for arg in args]
+982 263 y = func(*args)
+988 264 if deep:
+991 265 memo[id(x)] = y
+995 267 if state is not None:
+998 268 if deep:
+1000 269 state = _deepcopy(state, memo)
+1015 270 if hasattr(y, '__setstate__'):
+1019 271 y.__setstate__(state)
+1025 273 if isinstance(state, tuple) and len(state) == 2:
+1033 274 state, slotstate = state
+1038 276 slotstate = None
+1040 277 if state is not None:
+1044 278 for key, value in state.items():
+1052 279 __put__(y, key, value)
+1057 280 if slotstate is not None:
+1061 281 for key, value in slotstate.items():
+1070 282 __put__(y, key, value)
+1080 284 if listiter is not None:
+1088 285 if deep:
+1094 286 for item in listiter:
+1097 287 item = _deepcopy(item, memo)
+1098 288 y.append(item)
+1105 290 for item in listiter:
+1108 291 y.append(item)
+1114 292 if dictiter is not None:
+1123 293 if deep:
+1130 294 for key, value in dictiter:
+1136 295 key = _deepcopy(key, memo)
+1137 296 value = _deepcopy(value, memo)
+1138 297 y[key] = value
+1145 299 for key, value in dictiter:
+1151 300 y[key] = value
+1157 301 return y
+1165 304 def replace(obj: Any, /, **changes: Any) -> Any:
+1169 305 """Return a new object replacing specified fields with new values.
+1171 310 func = getattr(obj, '__replace__', None)
+1173 311 if func is None:
+1175 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1181 313 return func(**changes)
+1189 0 
+1195 68 error = Error   # backward compatibility
+1197 129 _nil = []
+1202 0 
 file dynamic_deque_values.cppm dynamic_deque_values.py
 32 24 class Hist(deque):
 72 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
@@ -569,76 +584,76 @@ f 353 368 13 <lambda>
 f 371 380 16 <lambda>
 f 383 392 16 <lambda>
 f 395 403 16 <lambda>
-f 406 415 16 <lambda>
-f 418 441 16 <lambda>
-444 3 from collections import deque
-471 4 ds = [deque([1, 2, 3]), None, "a"]
-478 5 d = ds[0]
-482 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 485
-486 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 491
-492 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 497
-498 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 503
-504 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 509
-510 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 515
-516 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 521
-522 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-526 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 529
-530 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 535
-536 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 541
-542 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 552
-553 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-558 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 563
-564 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 569
-570 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 575
-576 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 581
-582 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 587
-588 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 593
-594 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 599
-600 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-605 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 610
-611 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 616
-617 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 622
-623 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 628
-629 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 634
-635 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 640
-641 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-643 17 a, *b = d
-652 18 print(a, b, [*d], max(deque([3, 1])), sorted(deque("cab")), "".join(deque("xy")), dict(deque([(1, 2)])), set(deque([1])), tuple(d))
-701 23 print(m(deque([1, 2])), m(d))
-711 27 h = Hist(2)
-714 28 for i in range(4): h.append(i)
-725 29 print(h, h.k, isinstance(h, deque), h.maxlen)
-731 30 import copy
-733 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
-744 32 print(len(c) - len(d), e[0] == d, e[0] is d)
-753 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
-f 445 802 1 <module>
-806 3 from collections import deque
-g 901
-902 3 from collections import deque
-g 904
-905 3 from collections import deque
+f 406 414 16 <lambda>
+f 417 440 16 <lambda>
+443 3 from collections import deque
+470 4 ds = [deque([1, 2, 3]), None, "a"]
+477 5 d = ds[0]
+481 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 484
+485 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 490
+491 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 496
+497 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 502
+503 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 508
+509 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 514
+515 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 520
+521 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+525 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 528
+529 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 534
+535 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 540
+541 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 551
+552 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+557 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 562
+563 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 568
+569 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 574
+575 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 580
+581 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 586
+587 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 592
+593 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 598
+599 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+604 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 609
+610 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 615
+616 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 621
+622 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 627
+628 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 633
+634 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 639
+640 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+642 17 a, *b = d
+651 18 print(a, b, [*d], max(deque([3, 1])), sorted(deque("cab")), "".join(deque("xy")), dict(deque([(1, 2)])), set(deque([1])), tuple(d))
+700 23 print(m(deque([1, 2])), m(d))
+710 27 h = Hist(2)
+713 28 for i in range(4): h.append(i)
+724 29 print(h, h.k, isinstance(h, deque), h.maxlen)
+730 30 import copy
+732 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
+743 32 print(len(c) - len(d), e[0] == d, e[0] is d)
+752 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
+f 444 801 1 <module>
+805 3 from collections import deque
+g 900
+901 3 from collections import deque
+g 903
+904 3 from collections import deque

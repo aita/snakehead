@@ -30,6 +30,7 @@ struct R : Object {
     static const py::Descriptor descriptor;
     Int a{};
     str b{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b = "b");
@@ -54,6 +55,7 @@ struct U : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int a{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Int a);

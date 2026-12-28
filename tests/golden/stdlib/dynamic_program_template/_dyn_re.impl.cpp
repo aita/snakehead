@@ -1520,9 +1520,8 @@ bool Pattern::eq_(Any other)
     SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, other, (Pattern*) tmp_2, (Any) flags_1, (Pattern*) tmp_4, (Any) flags_2,
-                    (Any) pattern_1, (Any) tmp_6, (Pattern*) tmp_7, (Any) pattern_2, (Any) tmp_8,
-                    (Any) pattern_3, (Pattern*) tmp_10);
+            SNK_ROOTS(this, other, (Pattern*) tmp_2, (Any) flags_1, (Pattern*) tmp_4, (Any) tmp_6,
+                    (Pattern*) tmp_7, (Any) pattern_3, (Pattern*) tmp_10);
     if (!py::any_is_object<Pattern>(other)) {
         // L344: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -1533,7 +1532,7 @@ bool Pattern::eq_(Any other)
     // L345: if self is other:
     //           return True
     Pattern* tmp_2 = py::unbox_object<Pattern>(other, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(345);
-    bool tmp_3 = py::same_object(this, tmp_2);  SNK_CHECK(345);
+    bool tmp_3 = py::same_object(this, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(345);
     if (tmp_3) {
         return true;
     }
@@ -1541,22 +1540,19 @@ bool Pattern::eq_(Any other)
     //         self.pattern == other.pattern
     Any flags_1 = flags();  SNK_KEEP(flags_1); SNK_CHECK(347);
     Pattern* tmp_4 = py::unbox_object<Pattern>(other, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(347);
-    Any flags_2 = tmp_4->flags();  SNK_KEEP(flags_2); SNK_CHECK(347);
-    bool tmp_5 = py::dyn::eq(flags_1, flags_2);  SNK_CHECK(347);
+    Any flags_2 = tmp_4->flags();  SNK_DROP(tmp_4); SNK_CHECK(347);
+    bool tmp_5 = py::dyn::eq(flags_1, flags_2);  SNK_DROP(flags_1); SNK_CHECK(347);
     bool and_1 = tmp_5;
     if (and_1) {
-        Any pattern_1 = pattern();  SNK_KEEP(pattern_1); SNK_CHECK(347);
-        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "type", {pattern_1});
-                SNK_KEEP(tmp_6); SNK_CHECK_GC(347);
+        Any pattern_1 = pattern();  SNK_CHECK(347);
+        Any tmp_6 = py::dyn::type_of(pattern_1);  SNK_KEEP(tmp_6); SNK_CHECK(347);
         Pattern* tmp_7 = py::unbox_object<Pattern>(other, nullptr);
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(347);
-        Any pattern_2 = tmp_7->pattern();  SNK_KEEP(pattern_2); SNK_CHECK(347);
-        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {pattern_2});
-                SNK_KEEP(tmp_8); SNK_DROP(pattern_1, pattern_2, tmp_7); SNK_CHECK_GC(347);
-        bool tmp_9 = py::dyn::is_same(tmp_6, tmp_8);  SNK_DROP(tmp_6, tmp_8); SNK_CHECK_GC(347);
+        Any pattern_2 = tmp_7->pattern();  SNK_DROP(tmp_7); SNK_CHECK(347);
+        Any tmp_8 = py::dyn::type_of(pattern_2);  SNK_CHECK(347);
+        bool tmp_9 = py::dyn::is_same(tmp_6, tmp_8);  SNK_DROP(tmp_6); SNK_CHECK_GC(347);
         and_1 = tmp_9;
     }
-            SNK_DROP(flags_1, flags_2, tmp_2, tmp_4);
     if (and_1) {
         Any pattern_3 = pattern();  SNK_KEEP(pattern_3); SNK_CHECK(347);
         Pattern* tmp_10 = py::unbox_object<Pattern>(other, nullptr);
@@ -1756,10 +1752,9 @@ Any compile(Any pattern, Int flags)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("first argument must be string or compiled pattern"))), 367);
     }
-    bits = py::box(flags);  SNK_KEEP(bits);
+    bits = py::box(flags);  SNK_KEEP(bits); SNK_DROP(flags);
     // L369: key = (type(pattern), pattern, bits)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "type", {pattern});
-            SNK_KEEP(tmp_2); SNK_DROP(flags); SNK_CHECK(369);
+    Any tmp_2 = py::dyn::type_of(pattern);  SNK_KEEP(tmp_2); SNK_CHECK(369);
     key = py::box(std::tuple<Any, Any, Any>{tmp_2, pattern, bits});  SNK_KEEP(key); SNK_DROP(tmp_2);
     p = py::dyn::callmethod(site_get_1, _dyn_re::_known, {key});  SNK_KEEP(p); SNK_CHECK(370);
     if (p.is_none()) {

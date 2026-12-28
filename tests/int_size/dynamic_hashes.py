@@ -32,6 +32,11 @@ def main():
     twin(range(5), range(0, 5, 1))
     twin(None, None)
     twin(float("inf"), float("inf"))
+    some = {None, 1, "a"}
+    some.add(None)
+    print(None in some, len(some), len(some - {None}), len(some | {None, 2}), {None: 1, 2: 3}[None])
+    some.discard(None)
+    print(None in some, len(some))
 
 
 main()

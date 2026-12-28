@@ -107,7 +107,7 @@ struct Record {
     snakehead::gc::Heap own;                    // its region, but the main thread's
     snakehead::gc::Heap* heap = &own;
     Context* context = nullptr;                 // its thread's, once it runs
-    std::atomic<bool>* due = nullptr;           // and what its safe points test (snakehead::gc::ask_to_stop)
+    snakehead::gc::detail::ThreadAtomic<bool>* due = nullptr;         // and what its safe points test (snakehead::gc::ask_to_stop)
     std::int64_t ident = 0;
     // what it runs, and the Thread object with the word its end sets: roots of its heap
     fn<void()> run;
@@ -540,11 +540,15 @@ void end_region(Record* r)
     snakehead::gc::hand_over(r->own);
     snakehead::detail::hand_over_cleanups();
     std::lock_guard<std::mutex> hold(w.lock);
-    if (r->done != nullptr) {
-        r->done->store(int_word(1), std::memory_order_release);
-        unpark(r->done, true);
-    }
+    // Out of the list before who waits in join() is woken: that is a call of the system's, in which another thread may run on
+    // for long, and as long as this one counts (one_thread_left()) it would lock whatever it does. (After the store the
+    // Thread may be gone: its word's address is a key alone to unpark().)
+    Word* const done = r->done;
+    if (done != nullptr)
+        done->store(int_word(1), std::memory_order_release);
     unlink(w, r);
+    if (done != nullptr)
+        unpark(done, true);
     w.changed.notify_all();
 }
 

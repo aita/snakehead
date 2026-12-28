@@ -31,18 +31,19 @@ using py::Any, py::Int, py::Object, py::ValueError, py::fn, py::list, py::str, p
 constexpr const char* snk_file_ = "dynamic_program_template.py";
 
 // L6: def __init__(self, src):
-void Template::init_(Any src)
+SNK_SMALL void Template::init_(Any src)
 {
     SNK_DEF("__init__", 6, void);
 
+    static constinit const py::dyn::Site site_TAG_1{"TAG"};
     static constinit const py::dyn::Site site_split_1{"split"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) parse_1);
+            SNK_ROOTS(this, src, (Any) tmp_1, (Any) parse_1);
     // L6: self.tokens = self.TAG.split(src); self.pos = 0; self.root = self.parse()
-    Any tmp_1 = py::dyn::callmethod(site_split_1,
-            dynamic_program_template::snk_u_Zudyncls_TemplateZd_TAG, {src});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::getattr(site_TAG_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_2 = py::dyn::callmethod(site_split_1, tmp_1, {src});
+            SNK_DROP(src, tmp_1); SNK_CHECK(6);
     py::set_field(this, &Template::tokens, &Template::fields_set_, 0) =
-            py::stored<Any>(this, tmp_1);  SNK_DROP(tmp_1);
+            py::stored<Any>(this, tmp_2);
     py::set_field(this, &Template::pos, &Template::fields_set_, 1) = 0;
     Any parse_1 = parse(tuple_of<Any>());  SNK_KEEP(parse_1); SNK_CHECK_GC(6);
     py::set_field(this, &Template::root, &Template::fields_set_, 2) =

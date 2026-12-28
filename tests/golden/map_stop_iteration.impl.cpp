@@ -234,7 +234,7 @@ bool p(Int x)
 
 Int lambda_closure_0::operator()(Int a, Int b)
 {
-    SNK_DEF_LEAF("<lambda>", 30, Int);
+    SNK_DEF("<lambda>", 30, Int);
 
     // L30: f(a + b)
     Int f_1 = map_stop_iteration::f(a + b);  SNK_CHECK(30);

@@ -30,6 +30,7 @@ struct R : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
+    // L48: def go(self):
     void go();
 
     void trace_fields(py::Tracer& t) const;

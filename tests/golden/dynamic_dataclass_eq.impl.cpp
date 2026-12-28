@@ -566,7 +566,8 @@ static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 2
         snk_dyn_N_methods_, 1, snk_dyn_N_attrs_, 1, nullptr, snk_dyn_N_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a[0], a[1]))); },
-        "N.__new__", 51, snk_dyn_N_data_, 2, &py::dyn::clone_object<N>};
+        "N.__new__", 51, snk_dyn_N_data_, 2, &py::dyn::clone_object<N>, false, nullptr,
+        &py::dyn::hash_kept<N>};
 static const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 
 }  // namespace snk::dynamic_dataclass_eq

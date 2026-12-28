@@ -2762,40 +2762,40 @@ l 724 734
 1034 187 def _size(x):
 1043 189 if isinstance(x, dict):
 1052 190 return dict.__len__(x)
-1058 191 return list.__len__(x) if isinstance(x, list) else len(x)
-1083 19 from json._encode import PlainEncoder, float_text
-1086 0 
-1092 19 from json._encode import PlainEncoder, float_text
-g 1207
-1208 19 from json._encode import PlainEncoder, float_text
-g 1223
-1224 19 from json._encode import PlainEncoder, float_text
-g 1226
-1227 19 from json._encode import PlainEncoder, float_text
-g 1229
-1230 19 from json._encode import PlainEncoder, float_text
-g 1232
-1233 19 from json._encode import PlainEncoder, float_text
-g 1235
-1236 19 from json._encode import PlainEncoder, float_text
-g 1240
-1241 19 from json._encode import PlainEncoder, float_text
-g 1290
-1291 19 from json._encode import PlainEncoder, float_text
-g 1293
-1294 19 from json._encode import PlainEncoder, float_text
-g 1296
-1297 19 from json._encode import PlainEncoder, float_text
-g 1299
-1300 19 from json._encode import PlainEncoder, float_text
-g 1302
-1303 19 from json._encode import PlainEncoder, float_text
-g 1305
-1306 19 from json._encode import PlainEncoder, float_text
-g 1308
-1309 19 from json._encode import PlainEncoder, float_text
-g 1311
-1312 19 from json._encode import PlainEncoder, float_text
+1057 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1081 19 from json._encode import PlainEncoder, float_text
+1084 0 
+1090 19 from json._encode import PlainEncoder, float_text
+g 1205
+1206 19 from json._encode import PlainEncoder, float_text
+g 1221
+1222 19 from json._encode import PlainEncoder, float_text
+g 1224
+1225 19 from json._encode import PlainEncoder, float_text
+g 1227
+1228 19 from json._encode import PlainEncoder, float_text
+g 1230
+1231 19 from json._encode import PlainEncoder, float_text
+g 1233
+1234 19 from json._encode import PlainEncoder, float_text
+g 1238
+1239 19 from json._encode import PlainEncoder, float_text
+g 1288
+1289 19 from json._encode import PlainEncoder, float_text
+g 1291
+1292 19 from json._encode import PlainEncoder, float_text
+g 1294
+1295 19 from json._encode import PlainEncoder, float_text
+g 1297
+1298 19 from json._encode import PlainEncoder, float_text
+g 1300
+1301 19 from json._encode import PlainEncoder, float_text
+g 1303
+1304 19 from json._encode import PlainEncoder, float_text
+g 1306
+1307 19 from json._encode import PlainEncoder, float_text
+g 1309
+1310 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -3027,24 +3027,24 @@ g 316
 317 25 print(go(o, **k))
 337 28 a = A()
 341 29 print(json.dumps(a.__dict__), json.dumps(vars(a)), dict.__len__(a.__dict__), dict.get(vars(a), "x"), dict.keys(vars(a)))
-372 30 vars(a).update({"x": 5}, y=6); print(a.x, a.__dict__)
-387 31 try: vars(a).update(None)
-l 388 393
-395 32 except TypeError as e: print(e)
-l 394 397
-f 207 398 1 <module>
-402 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+369 30 vars(a).update({"x": 5}, y=6); print(a.x, a.__dict__)
+384 31 try: vars(a).update(None)
+l 385 390
+392 32 except TypeError as e: print(e)
+l 391 394
+f 207 395 1 <module>
+399 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 503
+504 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
 g 506
 507 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 509
-510 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 524
-525 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 539
-540 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 554
-555 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 570
-571 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 589
-590 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 521
+522 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 536
+537 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 551
+552 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 567
+568 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 586
+587 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""

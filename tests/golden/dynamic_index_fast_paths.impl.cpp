@@ -572,8 +572,7 @@ void snk_h_top()
     Any tmp_27 = py::box(py::make<Bare>());  SNK_KEEP(tmp_27); SNK_GC();
     Rows* rows_10 = py::init_rooted(py::make<Rows>(), 1, 1);  SNK_KEEP(rows_10); SNK_CHECK_GC(106);
     Any tmp_28 = py::box(rows_10);  SNK_KEEP(tmp_28); SNK_GC();
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(106);
+    Any tmp_29 = py::box(&py::tuple_type);  SNK_KEEP(tmp_29); SNK_CHECK_GC(106);
     Any tmp_30 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_30); SNK_CHECK_GC(106);
     Any tmp_31 =
@@ -901,7 +900,8 @@ static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_f
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a0_, a1_))); },
-        "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>};
+        "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>, false, nullptr,
+        &py::dyn::hash_kept<Pair>};
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Sized for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Sized_methods_[] = {
@@ -942,7 +942,8 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         snk_dyn_Point_methods_, 1, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
-        }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
+        }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
+        nullptr, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 }  // namespace snk::dynamic_index_fast_paths

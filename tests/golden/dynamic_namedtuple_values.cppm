@@ -29,6 +29,7 @@ struct P : Object {
     static const py::Descriptor descriptor;
     Int a{};
     Any b{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Any b = Any());
