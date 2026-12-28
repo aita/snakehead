@@ -64,6 +64,13 @@ dune build
 dune exec snakehead -- run path/to/program.py
 ```
 
+To build everything in one command, including the register VM that `snakehead repl` and
+`snakehead vm FILE --run` use (otherwise built the first time one of them needs it):
+
+```
+python tools/build.py     # or: make
+```
+
 `snakehead check` reports what a program would need changed, without building it.
 
 ## Documentation
