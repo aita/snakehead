@@ -177,6 +177,27 @@ void Rows::fill(double v)
         Int i_from_1 = Int(0);
         SNK_REQUIRE(py::field_set_ok(this, &Grid::fields_set_, 0, "w"), 39);
         Int i_to_1 = py::get_field(this, &Grid::w, &Grid::fields_set_, 0, "w");
+        // The rounds with small ints and indexes in range; the loop below goes on where this one
+        //         stops.
+        std::int64_t i_quick_1 = 0;
+        std::int64_t i_stop_1 = 0;
+        if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+            for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(39);
+                double* items_1 = nullptr;
+                std::int64_t items_1_len = 0;
+                if (!py::quick_items(r, items_1, items_1_len))
+                    break;
+                const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
+                for (; i_quick_1 < i_end_1; i_quick_1++) {
+                    if (!py::quick_inside(i_quick_1, items_1_len))
+                        break;
+                    items_1[i_quick_1] = v;
+                }
+                if (i_quick_1 < i_end_1)
+                    break;
+            }
+            i_from_1 = Int(i_quick_1);
+        }
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
@@ -189,8 +210,8 @@ void Rows::fill(double v)
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(39);
-                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                for (; i < i_end_1; i++) {
+                const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
+                for (; i < i_end_2; i++) {
                     SNK_REQUIRE(r.put(i, v), 40);
                 }
             }

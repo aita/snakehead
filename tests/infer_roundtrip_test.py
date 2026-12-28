@@ -156,6 +156,7 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/quick_loops.py": "Loud.__setitem__ overrides a method that the module calls: with every hint stripped its types cannot be inferred there yet (each unit recovers alone)",
     "tests/cases/override_more_forms.py::Node.visit": WIDER_OVERRIDE,
     "tests/cases/override_more_forms.py::Node.size": WIDER_OVERRIDE,
     "tests/cases/override_more_forms.py::Total.visit": WIDER_OVERRIDE,

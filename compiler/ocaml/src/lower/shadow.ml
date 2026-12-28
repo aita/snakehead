@@ -200,6 +200,7 @@ let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
       "structs::read_uint"; "structs::read_int"; "structs::read_bool"; "structs::read_float"; "structs::write_int";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "abs64"; "counted"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
+      "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_inside"; "quick_room";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod";
       "init"; "Int"; "Int::from_u64"; "add64"; "sub64"; "mul64"; "Wide"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "abs_int"; "to_int"; "int_bit_length"; "replace" ]
@@ -212,6 +213,7 @@ let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "holds_value"; "some_of"; "none_of"; "value_of"; "not_none"; "not_none_attr_ok";
       "narrowed_ok"; "narrowed_cast"; "same_object"; "py_lt"; "py_le"; "py_gt"; "py_ge"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_step";
       "structs::read_bool"; "structs::read_float"; "structs::write_int"; "abs64"; "counted"; "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
+      "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items"; "quick_inside"; "quick_room";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
 let no_room_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "set"; "put" ]
@@ -222,7 +224,7 @@ let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
       "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod"; "ipow"; "delegate" ]
 (* The runtime's other functions that write a local given by name, wherever it stands among the arguments *)
 let writes_args = Hashtbl.create 16
-let () = List.iter (fun f -> Hashtbl.replace writes_args ("snakehead::" ^ f) ()) [ "range_bounds"; "replace" ]
+let () = List.iter (fun f -> Hashtbl.replace writes_args ("snakehead::" ^ f) ()) [ "range_bounds"; "replace"; "quick_int"; "quick_add"; "quick_sub"; "quick_mul"; "quick_items" ]
 let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set"; "put" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)

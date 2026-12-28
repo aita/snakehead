@@ -95,6 +95,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | built | [docs/design/displays.md](docs/design/displays.md) |
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` | built | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
+| The quick copy of a loop over arrays of floats: every test, and no more | built | [docs/design/quick-loops.md](docs/design/quick-loops.md) |
 | The HIR as JSON: the format for tools in other languages | built | [docs/design/hir-json.md](docs/design/hir-json.md) |
 | The recursion limit and the native stack | built | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Threads: collecting the shared heap while they run | built | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
