@@ -101,7 +101,7 @@ place. For this a state's place is not always a VM's pc ([mir.md](mir.md), "Leav
 | | |
 |---|---|
 | a small language for the documentation | dynamic types, functions, a loop: it shows every part |
-| the C compiler SPEC.md 10 speaks of | static types; places, `br`, `switch`; never `specialize` |
+| the C compiler SPEC.md 10 speaks of | static types; places, `goto`, `switch`; never `specialize` |
 | Snakehead's HIR to MIR | the compiler ahead of time; its types are settled, so it is as C here |
 | the register VM's bytecode to MIR | only the part that makes variables SSA: a register is a variable |
 
