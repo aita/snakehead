@@ -13493,11 +13493,14 @@ and computed_range fs loc (target : A.expr) rloc ~back a b k body =
 and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
   (* whether range()'s step is known when compiling *)
   let known_step k = let k = check_expr fs k in const_int k <> None || (Types.const_exact k && const_value k <> None) in
+  (* (in dynamic code of three ints alone, which are taken as they are; and not in a comprehension, whose list may be asked its size first: range_room) *)
+  let counted ints = not (dynamic_now ()) || (fs.comp_state = None && List.for_all (fun (x : A.expr) ->
+      (match x.desc with A.Starred _ -> false | _ -> true) && (check_expr fs x).ty = TInt) ints) in
   match iter.desc with
-  | A.Call ({ desc = A.Name "range"; _ }, [ a; b; k ], []) when builtin_name fs "range" && not (dynamic_now ()) && not (known_step k) ->
+  | A.Call ({ desc = A.Name "range"; _ }, [ a; b; k ], []) when builtin_name fs "range" && counted [ a; b; k ] && not (known_step k) ->
     computed_range fs loc target iter.loc ~back:false a b k source_body
   | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, [ a; b; k ], []); loc = rloc } ], [])
-    when builtin_name fs "reversed" && builtin_name fs "range" && not (dynamic_now ()) && not (known_step k) ->
+    when builtin_name fs "reversed" && builtin_name fs "range" && counted [ a; b; k ] && not (known_step k) ->
     computed_range fs loc target rloc ~back:true a b k source_body
   | _ -> check_for_known fs loc target iter source_body
 
@@ -13526,7 +13529,7 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
     let var = declare_var fs target.loc name ty in
     Option.iter (note_temp var) !loop_over;
     loop_body fs loc body (make var) in
-  (* a range whose step dynamic code computes: its object, iterated *)
+  (* a range whose step dynamic code computes and whose arguments may be no ints: its object, iterated *)
   let computed_step = function
     | [ _; _; s ] -> dynamic_now () && const_int (check_expr fs s) = None
     | _ -> false in

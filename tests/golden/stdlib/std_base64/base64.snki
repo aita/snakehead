@@ -1,13 +1,13 @@
 snakehead-interface 1
 module base64 (../../stdlib/base64.py)
 imports binascii
-def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes: may raise ValueError; may allocate; escapes to_a, to_b
+def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes: may raise ValueError; may allocate; escapes a, b, to_a, to_b
 def _plain(s: bytearray | bytes) -> bytes: may allocate; escapes s
 def _bytes_from_decode_data(s: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError; may allocate; escapes s
-def b64encode(s: bytearray | bytes, altchars: bytearray | bytes | None) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate; escapes s, altchars
+def b64encode(s: bytearray | bytes, altchars: bytearray | bytes | None) -> bytes: may raise AssertionError, ValueError; may allocate; escapes s, altchars
 def b64decode(s: bytearray | bytes | str, altchars: bytearray | bytes | str | None, validate: bool) -> bytes: may raise ValueError, UnicodeEncodeError, AssertionError, binascii.Error, IndexError; may allocate; escapes s, altchars
-def standard_b64encode(s: bytearray | bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate; escapes s
-def urlsafe_b64encode(s: bytearray | bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate; escapes s
+def standard_b64encode(s: bytearray | bytes) -> bytes: may raise AssertionError, ValueError; may allocate; escapes s
+def urlsafe_b64encode(s: bytearray | bytes) -> bytes: may raise AssertionError, ValueError; may allocate; escapes s
 def urlsafe_b64decode(s: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError, AssertionError, binascii.Error, IndexError; may allocate; escapes s
 def _b32encode(alphabet: bytes, data: bytearray | bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate; escapes data
 def _b32decode(alphabet: bytes, data: bytearray | bytes | str, casefold: bool, map01: bytearray | bytes | str | None) -> bytes: may raise ValueError, UnicodeEncodeError, IndexError, binascii.Error, AssertionError, KeyError; may allocate; escapes data, map01
@@ -16,13 +16,13 @@ def b32decode(s: bytearray | bytes | str, casefold: bool, map01: bytearray | byt
 def b32hexencode(s: bytearray | bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate; escapes s
 def b32hexdecode(s: bytearray | bytes | str, casefold: bool) -> bytes: may raise ValueError, UnicodeEncodeError, IndexError, binascii.Error, AssertionError, KeyError; may allocate; escapes s
 def b16encode(s: bytearray | bytes) -> bytes: may raise ValueError, TypeError, IndexError; may allocate; escapes s
-def b16decode(s: bytearray | bytes | str, casefold: bool) -> bytes: may raise ValueError, UnicodeEncodeError, binascii.Error, IndexError; may allocate; escapes s
+def b16decode(s: bytearray | bytes | str, casefold: bool) -> bytes: may raise ValueError, UnicodeEncodeError, binascii.Error; may allocate; escapes s
 def _85encode(b: bytes, chars: bytes, pad: bool, foldnuls: bool, foldspaces: bool) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError, KeyError; may allocate
 def b85encode(b: bytearray | bytes, pad: bool) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError, KeyError; may allocate; escapes b
 def _85decode(data: bytes, alphabet: bytes, name: str) -> bytes: may raise IndexError, MemoryError, OverflowError, ValueError, KeyError; may allocate; escapes alphabet
 def b85decode(b: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError, IndexError, MemoryError, OverflowError, KeyError; may allocate; escapes b
 const _MAXBINSIZE: int = 57
-def encodebytes(s: bytearray | bytes) -> bytes: may raise IndexError, ValueError; may allocate; escapes s
+def encodebytes(s: bytearray | bytes) -> bytes: may allocate; escapes s
 def decodebytes(s: bytearray | bytes) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate; escapes s
 def $init() -> None: may raise ValueError; may allocate
-cpp-interface 7ef89e804418ea0ade26851b6688d67b
+cpp-interface 8096dfe839fbb2efd55745221514c252

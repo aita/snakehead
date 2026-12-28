@@ -3,7 +3,7 @@ module std_base64_ascii85 (std_base64_ascii85.py)
 imports base64 binascii random
 def ascii85() -> None: may raise ValueError, OverflowError, IndexError, MemoryError, KeyError, UnicodeEncodeError, TypeError, KeyboardInterrupt, UnicodeDecodeError, RecursionError; may allocate
 def errors() -> None: may raise TypeError, IndexError, KeyError, UnicodeEncodeError, ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
-def arguments() -> None: may raise IndexError, ValueError, AssertionError, UnicodeEncodeError, binascii.Error, MemoryError, OverflowError, UnicodeDecodeError, KeyError, TypeError, RecursionError, KeyboardInterrupt; may allocate
+def arguments() -> None: may raise AssertionError, ValueError, UnicodeEncodeError, binascii.Error, IndexError, MemoryError, OverflowError, UnicodeDecodeError, KeyError, TypeError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, MemoryError, OverflowError, IndexError, KeyError, UnicodeEncodeError, TypeError, KeyboardInterrupt, UnicodeDecodeError, RecursionError, AssertionError, binascii.Error; may allocate
 def $start() -> None: may raise ValueError, MemoryError, OverflowError, IndexError, KeyError, UnicodeEncodeError, TypeError, KeyboardInterrupt, UnicodeDecodeError, RecursionError, AssertionError, binascii.Error; may allocate
 cpp-interface 40526a54007a64da164e2034f9dd32ec

@@ -1,0 +1,16 @@
+snakehead-interface 1
+module base64 (../../stdlib/base64.py)
+imports binascii
+def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes: may raise ValueError; may allocate; escapes a, b, to_a, to_b
+def _plain(s: bytearray | bytes) -> bytes: may allocate; escapes s
+def _bytes_from_decode_data(s: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError; may allocate; escapes s
+def b64encode(s: bytearray | bytes, altchars: bytearray | bytes | None) -> bytes: may raise AssertionError, ValueError; may allocate; escapes s, altchars
+def b64decode(s: bytearray | bytes | str, altchars: bytearray | bytes | str | None, validate: bool) -> bytes: may raise ValueError, UnicodeEncodeError, AssertionError, binascii.Error, IndexError; may allocate; escapes s, altchars
+def urlsafe_b64encode(s: bytearray | bytes) -> bytes: may raise AssertionError, ValueError; may allocate; escapes s
+def urlsafe_b64decode(s: bytearray | bytes | str) -> bytes: may raise ValueError, UnicodeEncodeError, AssertionError, binascii.Error, IndexError; may allocate; escapes s
+def b16encode(s: bytearray | bytes) -> bytes: may raise ValueError, TypeError, IndexError; may allocate; escapes s
+def b16decode(s: bytearray | bytes | str, casefold: bool) -> bytes: may raise ValueError, UnicodeEncodeError, binascii.Error; may allocate; escapes s
+const _MAXBINSIZE: int = 57
+def encodebytes(s: bytearray | bytes) -> bytes: may allocate; escapes s
+def $init() -> None: may raise ValueError; may allocate
+cpp-interface dd56c6da2dc316000c620a67d3b9d233

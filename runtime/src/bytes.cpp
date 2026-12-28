@@ -1025,4 +1025,103 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 #endif
 }
 
+namespace binascii {
+
+namespace {
+constexpr char base64_alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+struct ValueTable {
+    std::uint8_t of[256];   // 255: not in the alphabet
+};
+constexpr ValueTable base64_values = [] {
+    ValueTable t{};
+    for (std::uint8_t& v : t.of)
+        v = 255;
+    for (std::uint8_t i = 0; i < 64; ++i)
+        t.of[static_cast<std::uint8_t>(base64_alphabet[i])] = i;
+    return t;
+}();
+constexpr ValueTable hex_values = [] {
+    ValueTable t{};
+    for (std::uint8_t& v : t.of)
+        v = 255;
+    for (std::uint8_t i = 0; i < 16; ++i)
+        t.of[static_cast<std::uint8_t>("0123456789abcdef"[i])] = t.of[static_cast<std::uint8_t>("0123456789ABCDEF"[i])] = i;
+    return t;
+}();
+}  // namespace
+
+bytes hex_text(const bytes& data)
+{
+    const std::string_view s = data.view();
+    std::string out(2 * s.size(), '\0');
+    char* o = out.data();
+    for (const char c : s) {
+        const auto b = static_cast<std::uint8_t>(c);
+        *o++ = "0123456789abcdef"[b >> 4];
+        *o++ = "0123456789abcdef"[b & 15];
+    }
+    return bytes(out);
+}
+
+bytes hex_data(const bytes& text)
+{
+    const std::string_view s = text.view();
+    std::string out(s.size() / 2, '\0');
+    std::size_t n = 0;
+    for (; n < out.size(); ++n) {
+        const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(s[2 * n])], low = hex_values.of[static_cast<std::uint8_t>(s[2 * n + 1])];
+        if ((high | low) > 15)
+            break;
+        out[n] = static_cast<char>(high << 4 | low);
+    }
+    return bytes(std::string_view(out).substr(0, n));
+}
+
+bytes base64_text(const bytes& data, bool newline)
+{
+    const std::string_view s = data.view();
+    const std::size_t n = s.size();
+    std::string out((n + 2) / 3 * 4 + (newline ? 1 : 0), '=');
+    char* o = out.data();
+    const auto at = [&](std::size_t i) { return static_cast<std::uint32_t>(static_cast<std::uint8_t>(s[i])); };
+    std::size_t i = 0;
+    for (; n - i >= 3; i += 3) {
+        const std::uint32_t v = at(i) << 16 | at(i + 1) << 8 | at(i + 2);
+        *o++ = base64_alphabet[v >> 18];
+        *o++ = base64_alphabet[v >> 12 & 63];
+        *o++ = base64_alphabet[v >> 6 & 63];
+        *o++ = base64_alphabet[v & 63];
+    }
+    if (n != i) {   // (one byte or two, and what is left of the group stays "=")
+        const std::uint32_t v = at(i) << 16 | (n - i == 2 ? at(i + 1) << 8 : 0);
+        o[0] = base64_alphabet[v >> 18];
+        o[1] = base64_alphabet[v >> 12 & 63];
+        if (n - i == 2)
+            o[2] = base64_alphabet[v >> 6 & 63];
+    }
+    if (newline)
+        out.back() = '\n';
+    return bytes(out);
+}
+
+bytes base64_data(const bytes& text)
+{
+    const std::string_view s = text.view();
+    std::string out(s.size() / 4 * 3, '\0');
+    char* o = out.data();
+    const auto of = [&](std::size_t i) { return static_cast<std::uint32_t>(base64_values.of[static_cast<std::uint8_t>(s[i])]); };
+    for (std::size_t i = 0; s.size() - i >= 4; i += 4) {
+        const std::uint32_t a = of(i), b = of(i + 1), c = of(i + 2), d = of(i + 3);
+        if ((a | b | c | d) > 63)
+            break;
+        const std::uint32_t v = a << 18 | b << 12 | c << 6 | d;
+        *o++ = static_cast<char>(v >> 16);
+        *o++ = static_cast<char>(v >> 8);
+        *o++ = static_cast<char>(v);
+    }
+    return bytes(std::string_view(out).substr(0, static_cast<std::size_t>(o - out.data())));
+}
+
+}  // namespace binascii
+
 }  // namespace snakehead

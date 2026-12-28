@@ -44,18 +44,18 @@ inline list<Int> CRC_ = list<Int>::of_object(nullptr);
 
 namespace snk::binascii {
 
-// L34: def _values(alphabet: bytes) -> list[int]:
+// L56: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet);
 
-// L173: def _crc_table() -> list[int]:
+// L170: def _crc_table() -> list[int]:
 list<Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L186: def crc32(data: bytes, value: int = 0, /) -> int:
+// L183: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 Int crc32(bytes data, Int value = 0);
 

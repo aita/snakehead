@@ -1,0 +1,14 @@
+walk: may raise ValueError, ZeroDivisionError; may allocate: line 7 allocates a list
+back: may raise ValueError, ZeroDivisionError; may allocate: line 14 allocates a list
+doubled: may raise ValueError; may allocate: line 22 allocates a list
+leaves: may raise ValueError, ZeroDivisionError; may allocate: line 35 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+changed: may raise ValueError, ZeroDivisionError, TypeError, AttributeError, UnboundLocalError; may allocate: line 46 allocates a list
+order: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 55 makes a function value, which allocates
+given: may raise ValueError, ZeroDivisionError; may allocate: line 64 is a generator, whose call allocates its frame
+Index.__init__: noraise; noalloc
+Index.__index__: noraise; noalloc
+anything: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError, ValueError; may allocate: line 79 allocates a list
+main: may raise ValueError, ZeroDivisionError, TypeError, AttributeError, UnboundLocalError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 91 allocates a list
+$init: may raise ValueError, ZeroDivisionError, TypeError, AttributeError, UnboundLocalError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 106 calls main, which allocates a list (line 91)
+$start: may raise ValueError, ZeroDivisionError, TypeError, AttributeError, UnboundLocalError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 106 calls $init, which calls main, which allocates a list (line 91)
+say (line 55): may raise TypeError; may allocate: line 56 appends to a list, which can allocate

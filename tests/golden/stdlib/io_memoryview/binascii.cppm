@@ -44,7 +44,10 @@ inline list<Int> CRC_ = list<Int>::of_object(nullptr);
 
 namespace snk::binascii {
 
-// L34: def _values(alphabet: bytes) -> list[int]:
+// L38: def _hex_text(data: bytes, /) -> bytes:
+SNK_SMALL bytes _hex_text(bytes data);
+
+// L56: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet);
 
@@ -52,11 +55,11 @@ list<Int> _values(bytes alphabet);
 
 export namespace snk::binascii {
 
-// L45: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L67: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 bytes b2a_hex(bytes data, str sep = "", Int bytes_per_sep = 1);
 
-// L68: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L92: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 SNK_SMALL bytes hexlify(bytes data, str sep = "", Int bytes_per_sep = 1);
 
@@ -64,14 +67,14 @@ SNK_SMALL bytes hexlify(bytes data, str sep = "", Int bytes_per_sep = 1);
 
 namespace snk::binascii {
 
-// L173: def _crc_table() -> list[int]:
+// L170: def _crc_table() -> list[int]:
 list<Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L186: def crc32(data: bytes, value: int = 0, /) -> int:
+// L183: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 Int crc32(bytes data, Int value = 0);
 
