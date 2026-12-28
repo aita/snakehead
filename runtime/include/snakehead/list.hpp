@@ -965,6 +965,84 @@ public:
             return false;
         }
     }
+    // from[a:b], as a part of a join
+    struct Part {
+        const list& from;
+        Bound a, b;
+        SliceRange range() const { return slice_range(a, b, 1, static_cast<std::int64_t>(from.o_->items.size())); }
+    };
+    // this[a:b] + y[c:d] + ...: one new list, without one for each part and each sum (every part is read at once,
+    // as its own slice would be)
+    template <class... Rest>
+    SNAKEHEAD_INLINE list join_parts(Bound a, Bound b, const Rest&... rest) const
+    {
+        return with_parts([](auto... part) { return list::joined_of({part...}); }, *this, a, b, rest...);
+    }
+    // this[start:stop] = x[a:b] + y[c:d] + ...: in place where the part keeps its length
+    template <class... Rest>
+    SNAKEHEAD_INLINE void set_parts(Bound start, Bound stop, const Rest&... rest) const
+    {
+        with_parts([&](auto... part) {
+            if (!replace_joined(start, stop, {part...}))
+                replace_slice(start, stop, 1, list::joined_of({part...}));
+        }, rest...);
+    }
+    template <class F, class... Rest>
+    static SNAKEHEAD_INLINE auto with_parts(const F& f, const list& from, const Bound& a, const Bound& b, const Rest&... rest)
+    {
+        return with_parts([&](auto... more) { return f(Part{from, a, b}, more...); }, rest...);
+    }
+    template <class F>
+    static SNAKEHEAD_INLINE auto with_parts(const F& f) { return f(); }
+    static list joined_of(std::initializer_list<Part> parts)
+    {
+        list out;
+        std::size_t n = 0;
+        for (const Part& p : parts) {
+            const LockedRead hold(p.from.o_);
+            n += static_cast<std::size_t>(p.range().count);
+        }
+        out.o_->items.reserve(n);
+        for (const Part& p : parts) {
+            const LockedRead hold(p.from.o_);
+            const SliceRange r = p.range();
+            const auto* const at = p.from.o_->items.begin() + r.start;
+            out.o_->items.insert(out.o_->items.end(), at, at + r.count);
+        }
+        return out;
+    }
+    // false, with nothing changed: another length, a long one, or threads
+    bool replace_joined(Bound start, Bound stop, std::initializer_list<Part> parts) const
+    {
+        using Item = typename Slot::type;
+        if constexpr (std::is_trivially_copyable_v<Item> && std::is_default_constructible_v<Item> && sizeof(Item) <= 16) {
+            constexpr std::int64_t most = 512;
+            if (detail::apart_now())
+                return false;
+            if (!changing()) [[unlikely]]
+                return true;
+            const SliceRange to = slice_range(start, stop, 1, static_cast<std::int64_t>(o_->items.size()));
+            std::int64_t n = 0;
+            for (const Part& p : parts)
+                n += p.range().count;
+            if (n != to.count || n > most)
+                return false;
+            alignas(Item) std::byte room[static_cast<std::size_t>(most) * sizeof(Item)];   // (no item made before its value)
+            Item* const all = reinterpret_cast<Item*>(room);
+            Item* next = all;
+            for (const Part& p : parts) {
+                const SliceRange r = p.range();
+                next = std::uninitialized_copy_n(p.from.o_->items.begin() + r.start, r.count, next);
+            }
+            for (const Item* x = all; x != next; ++x)
+                (void)stored(o_, Slot::get(*x));
+            dropping_all(static_cast<std::size_t>(to.start), static_cast<std::size_t>(to.count));
+            o_->items.overwrite(static_cast<std::size_t>(to.start), all, static_cast<std::size_t>(n));
+            return true;
+        } else {
+            return false;
+        }
+    }
     // false, with nothing changed: a step other than 1, and not as many values as positions
     bool replace_slice(Bound start, Bound stop, Int step, const list& values, std::int64_t* given = nullptr,
                        std::int64_t* wanted = nullptr) const
