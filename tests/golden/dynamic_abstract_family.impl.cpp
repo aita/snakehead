@@ -35,7 +35,7 @@ SNK_SMALL void Shape::init_(str name)
 // L14: def area(self):
 Any Shape::area()
 {
-    SNK_DEF("area", 14, Any);
+    SNK_DEF_LEAF("area", 14, Any);
 
     // L14: def area(self):
     //          pass

@@ -31,11 +31,7 @@ SNK_SMALL Any C::go(Any n)
 // L13: def ho(self, n):
 SNK_SMALL std::pair<str, Int> D::ho(Int n)
 {
-    SNK_DEF("ho", 13, std::pair<str, Int>);
-
-    // L14: return call(self, n)
-    std::pair<str, Int> call_1 = dynamic_top_lambdas::call(this, n);  SNK_CHECK(14);
-    return call_1;
+    return dynamic_top_lambdas::call(this, n);
 }
 
 // L16: def last(self, n):
@@ -47,8 +43,6 @@ SNK_SMALL std::pair<str, Int> D::last(Int n)
 // L20: def call(o, n):
 SNK_SMALL std::pair<str, Int> call(D* o, Int n)
 {
-    SNK_DEF("call", 20, std::pair<str, Int>);
-
     return o->last(n + 1);
 }
 
@@ -65,13 +59,11 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj, (std::pair<str, Int>) ho_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj);
 
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
 
-    // L24: D().ho(0)
-    std::pair<str, Int> ho_1 = d_obj.make()->ho(0);  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
-    return py::box(ho_1);
+    return py::box(d_obj.make()->ho(0));
 }
 
 Any lambda_closure_2::operator()()
@@ -87,13 +79,11 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj, (std::pair<str, Int>) ho_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj);
 
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
 
-    // L24: D().ho(0)
-    std::pair<str, Int> ho_1 = d_obj.make()->ho(0);  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
-    return py::box(ho_1);
+    return py::box(d_obj.make()->ho(0));
 }
 
 // dynamic_top_lambdas.py's top, which the initialisation runs.

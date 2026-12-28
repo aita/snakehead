@@ -5,7 +5,7 @@ class Other(Exception): heap
 class Deep(walker.Node): heap
   def visit(depth: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes depth
 class Shallow(walker.Node): heap
-  def visit(depth: int) -> int: may raise RecursionError; may allocate
+  def visit(depth: int) -> int: may allocate
 def ping(n: int) -> int: may raise Other, walker.Bad, RecursionError, KeyboardInterrupt; may allocate
 def pong(n: int) -> int: may raise walker.Bad, Other, RecursionError, KeyboardInterrupt; may allocate
 def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError, KeyboardInterrupt; may allocate

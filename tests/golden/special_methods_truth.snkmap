@@ -520,36 +520,35 @@ f 48 66 19 pick
 74 27 return a
 f 70 75 25 loud
 78 30 def opt(d: deque[int] | None) -> str:
-82 31 return "yes" if d else "no"
-f 79 83 30 opt
-85 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-90 53 f: defaultdict[str, float] = defaultdict(float)
-96 34 def main() -> None:
-123 35 xs: list[A] = [A(1), B(2), A(0)]
-126 36 print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
-140 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
-148 38 x = xs[0]
-151 39 if x and len(x) > 0:
-157 40 print("and")
-162 41 while x:
-167 42 x.n -= 1
-171 43 print(opt(None), opt(deque()), opt(deque([1])))
-182 44 d: deque[int] = deque(maxlen=2)
-185 45 for i in range(5):
-188 46 d.append(i)
-189 47 assert len(d) <= 2
-195 48 print(d)
-197 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-201 50 grid[0, 1] += 2
-205 51 grid[0, 1] -= 1
-210 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
-215 53 f: defaultdict[str, float] = defaultdict(float)
-219 54 f["a"] += 1.5
-223 55 print(f)
-226 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
-238 57 print(c.most_common(1)[0][0], c)
-f 97 244 34 main
-247 3 from collections import deque, Counter, defaultdict
-251 60 main()
-f 248 252 1 <module>
-256 3 from collections import deque, Counter, defaultdict
+80 31 return "yes" if d else "no"
+83 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+88 53 f: defaultdict[str, float] = defaultdict(float)
+94 34 def main() -> None:
+121 35 xs: list[A] = [A(1), B(2), A(0)]
+124 36 print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
+138 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
+146 38 x = xs[0]
+149 39 if x and len(x) > 0:
+155 40 print("and")
+160 41 while x:
+165 42 x.n -= 1
+169 43 print(opt(None), opt(deque()), opt(deque([1])))
+179 44 d: deque[int] = deque(maxlen=2)
+182 45 for i in range(5):
+185 46 d.append(i)
+186 47 assert len(d) <= 2
+192 48 print(d)
+194 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+198 50 grid[0, 1] += 2
+202 51 grid[0, 1] -= 1
+207 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
+212 53 f: defaultdict[str, float] = defaultdict(float)
+216 54 f["a"] += 1.5
+220 55 print(f)
+223 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
+235 57 print(c.most_common(1)[0][0], c)
+f 95 241 34 main
+244 3 from collections import deque, Counter, defaultdict
+248 60 main()
+f 245 249 1 <module>
+253 3 from collections import deque, Counter, defaultdict

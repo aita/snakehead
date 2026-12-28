@@ -162,8 +162,6 @@ SNK_SMALL void Body::init_(const Vec& at)
 // L94: def move(self, by: Vec) -> None:
 SNK_SMALL void Body::move(const Vec& by)
 {
-    SNK_DEF("move", 94, void);
-
     this->trail.append(this->at);
     this->last = Optional<Vec>{py::some, this->at};
     this->at = this->at.operator+(by);
@@ -578,7 +576,7 @@ void main()
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(244);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            body->move(Vec{static_cast<double>(i), 1.0, 0.5});  SNK_CHECK(245);
+            body->move(Vec{static_cast<double>(i), 1.0, 0.5});
         }
     }
     // L246: print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)

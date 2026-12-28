@@ -39,7 +39,7 @@ class Body: heap
   field last: Vec | None
   field trail: list[Vec]
   def __init__(at: Vec) -> None: may raise RecursionError; may allocate; escapes at
-  def move(by: Vec) -> None: may raise RecursionError; may allocate
+  def move(by: Vec) -> None: may allocate
 class Tag: value dataclass frozen
   field n: int
   dataclass eq hash repr; init(n: int)

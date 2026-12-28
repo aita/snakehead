@@ -51,36 +51,26 @@ SNK_SMALL list<V*> H::get()
 
 bool lambda_closure_0::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 26, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_1::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 27, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_2::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 27, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_3::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 29, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_4::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 30, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 

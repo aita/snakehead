@@ -38,8 +38,8 @@ def take(d: dict[str, Animal]) -> str: may raise KeyError, RecursionError; noall
 def keep(z: Zoo, d: dict[str, Animal]) -> str: may raise KeyError, RecursionError; noalloc; escapes d
 def take_o(d: dict[str, Animal | None]) -> int: noalloc
 def keep_o(z: Zoo, d: dict[str, Animal | None]) -> None: may raise RecursionError; may allocate; escapes d
-def take_l(d: list[Animal]) -> str: may raise IndexError, RecursionError; noalloc
-def keep_l(z: Zoo, d: list[Animal]) -> str: may raise IndexError, RecursionError; noalloc; escapes d
+def take_l(d: list[Animal]) -> str: may raise IndexError; noalloc
+def keep_l(z: Zoo, d: list[Animal]) -> str: may raise IndexError; noalloc; escapes d
 def put(d: Any, k: Any, v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, k, v
 def nothing() -> None: noalloc
 def anys(x: Any) -> Any: may raise RecursionError; may allocate; escapes x

@@ -31,37 +31,26 @@ struct Money : Object {
     str cur{};
     Any dyn_attrs_{};
 
-    // L11: def __init__(self, cents, cur="EUR"):
     SNK_SMALL void init_(Any cents, str cur = "EUR");
 
-    // L15: def __add__(self, other):
     SNK_SMALL Money* operator+(Any other);
 
-    // L20: def __radd__(self, other):
     SNK_SMALL Money* snk_u_ZuZuradd_Zu(Any other);
 
-    // L23: def __sub__(self, other):
     SNK_SMALL Money* operator-(Any other);
 
-    // L26: def __neg__(self):
     SNK_SMALL Money* snk_u_ZuZuneg_Zu();
 
-    // L29: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    // L32: def __lt__(self, other):
     SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
-    // L35: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    // L38: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L41: def __str__(self):
     SNK_SMALL str str_();
 
-    // L44: def scaled(self, k, *, rounding="down"):
     Money* scaled(Any k, str rounding = "down");
 
     void trace_fields(py::Tracer& t) const;

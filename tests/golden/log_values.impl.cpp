@@ -84,9 +84,9 @@ str Broken::repr_()
 }
 
 // L59: def __repr__(self) -> str:
-str Quiet::repr_()
+SNK_SMALL str Quiet::repr_()
 {
-    SNK_DEF("__repr__", 59, str);
+    SNK_DEF_LEAF("__repr__", 59, str);
 
     // L60: raise KeyError()
     SNK_RAISE(py::exception_with<KeyError>(), 60);

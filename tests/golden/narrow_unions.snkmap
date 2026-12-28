@@ -18,58 +18,57 @@ f 46 52 26 pick_a
 60 31 return narrow(A, x).name()
 f 56 62 30 pick_a3
 65 34 def up(x: C) -> str:
-69 35 return narrow(A, x).name()
-f 66 70 34 up
-73 38 def to_base(x: A | None) -> str:
-78 39 return narrow(Base, x).name()
-f 74 80 38 to_base
-83 42 def down(x: Base | int) -> str:
-88 43 return narrow(A, x).name()
-f 84 90 42 down
-93 46 def widen(x: A | int) -> str:
-98 47 return narrow(Base, x).name()
-f 94 100 46 widen
-103 50 def report(f: str) -> None:
-107 51 print("TypeError:", f)
-f 104 108 50 report
-111 54 def main() -> None:
-134 55 print(pick_a(A()), pick_a(C()))
-141 56 try:
-142 57 pick_a(B())
-l 142 144
-146 59 report(str(e))
-l 145 148
-150 60 print(pick_a3(A()))
-154 61 vs: list[A | int | None] = [3, None]
-157 62 for v in vs:
-158 63 try:
-159 64 pick_a3(v)
-l 159 160
-162 66 report(str(e))
-l 161 164
-168 67 print(up(C()))
-171 68 print(to_base(A()), to_base(C()))
-174 69 try:
-175 70 to_base(None)
-l 175 176
-178 72 report(str(e))
-l 177 180
-182 73 print(down(A()), down(C()))
-189 74 ws: list[Base | int] = [B(), 5]
-192 75 for w in ws:
-193 76 try:
-194 77 down(w)
-l 194 195
-197 79 report(str(e))
-l 196 199
-203 80 print(widen(A()))
-207 81 try:
-208 82 widen(7)
-l 208 209
-211 84 report(str(e))
-l 210 213
-214 85 flag = True
-215 86 print(narrow(int, flag) + 1)
-f 112 216 54 main
-219 89 main()
-f 220 224 1 <module>
+67 35 return narrow(A, x).name()
+71 38 def to_base(x: A | None) -> str:
+76 39 return narrow(Base, x).name()
+f 72 78 38 to_base
+81 42 def down(x: Base | int) -> str:
+86 43 return narrow(A, x).name()
+f 82 88 42 down
+91 46 def widen(x: A | int) -> str:
+96 47 return narrow(Base, x).name()
+f 92 98 46 widen
+101 50 def report(f: str) -> None:
+105 51 print("TypeError:", f)
+f 102 106 50 report
+109 54 def main() -> None:
+132 55 print(pick_a(A()), pick_a(C()))
+139 56 try:
+140 57 pick_a(B())
+l 140 142
+144 59 report(str(e))
+l 143 146
+148 60 print(pick_a3(A()))
+152 61 vs: list[A | int | None] = [3, None]
+155 62 for v in vs:
+156 63 try:
+157 64 pick_a3(v)
+l 157 158
+160 66 report(str(e))
+l 159 162
+165 67 print(up(C()))
+167 68 print(to_base(A()), to_base(C()))
+170 69 try:
+171 70 to_base(None)
+l 171 172
+174 72 report(str(e))
+l 173 176
+178 73 print(down(A()), down(C()))
+185 74 ws: list[Base | int] = [B(), 5]
+188 75 for w in ws:
+189 76 try:
+190 77 down(w)
+l 190 191
+193 79 report(str(e))
+l 192 195
+199 80 print(widen(A()))
+203 81 try:
+204 82 widen(7)
+l 204 205
+207 84 report(str(e))
+l 206 209
+210 85 flag = True
+211 86 print(narrow(int, flag) + 1)
+f 110 212 54 main
+215 89 main()
+f 216 220 1 <module>

@@ -26,7 +26,7 @@ export namespace snk::dynamic_genexp_stop {
 inline Any xs{};
 
 // L5: def stop(x):
-Any stop(Any x);
+SNK_SMALL Any stop(Any x);
 
 // L11: def tried(f):
 Any tried(fn<Any()> f);

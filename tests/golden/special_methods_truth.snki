@@ -9,7 +9,7 @@ class B(A): heap
   def __len__() -> int: may allocate
 def pick(a: A | None) -> int: may raise ValueError, RecursionError; may allocate
 def loud(a: A) -> A: may raise RecursionError; noalloc; escapes a
-def opt(d: deque[int] | None) -> str: may raise RecursionError; noalloc
+def opt(d: deque[int] | None) -> str: noalloc
 def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate

@@ -92,13 +92,33 @@ SNAKEHEAD_INLINE std::uint64_t array_load(const ArrayObject* o, std::int64_t i)
     default: return as(std::uint64_t{});
     }
 }
+// The same where the program knows what the elements are (T): most often of eight bytes, and a float's or a double's alone
+template <class T>
+SNAKEHEAD_INLINE std::uint64_t array_load_as(const ArrayObject* o, std::int64_t i)
+{
+    if (o->shift == 3) [[likely]] {
+        std::uint64_t bits;
+        std::memcpy(&bits, o->items.begin() + i * 8, 8);
+        return bits;
+    }
+    if constexpr (std::is_same_v<T, double>) {
+        std::uint32_t bits;
+        std::memcpy(&bits, o->items.begin() + i * 4, 4);
+        return bits;
+    } else {
+        return array_load(o, i);
+    }
+}
 SNAKEHEAD_INLINE void array_save(std::uint8_t* p, std::uint8_t shift, std::int64_t i, std::uint64_t bits)
 {
+    if (shift == 3) [[likely]] {
+        std::memcpy(p + i * 8, &bits, 8);
+        return;
+    }
     switch (shift) {
     case 0: p[i] = static_cast<std::uint8_t>(bits); break;
     case 1: { const auto v = static_cast<std::uint16_t>(bits); std::memcpy(p + i * 2, &v, 2); break; }
-    case 2: { const auto v = static_cast<std::uint32_t>(bits); std::memcpy(p + i * 4, &v, 4); break; }
-    default: std::memcpy(p + i * 8, &bits, 8);
+    default: { const auto v = static_cast<std::uint32_t>(bits); std::memcpy(p + i * 4, &v, 4); }
     }
 }
 // A value from its bits
@@ -198,7 +218,7 @@ public:
     inline str typecode() const { return str(std::string_view(&o_->code, 1)); }
 
     // the element at a position already checked
-    SNAKEHEAD_INLINE T unchecked(std::int64_t i) const { return detail::array_value<T>(o_->code, detail::array_load(o_, i)); }
+    SNAKEHEAD_INLINE T unchecked(std::int64_t i) const { return detail::array_value<T>(o_->code, detail::array_load_as<T>(o_, i)); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
         T out{};
@@ -215,10 +235,9 @@ public:
         std::uint64_t bits = 0;
         {
             const Locked hold(o_);
-            const std::int64_t i = position(given);
-            there = i >= 0;
+            there = position(given);
             if (there) [[likely]]
-                bits = detail::array_load(o_, i);
+                bits = detail::array_load_as<T>(o_, given);
         }
         if (!there) [[unlikely]] {
             raise_kind(FaultKind::IndexError, "array index out of range");
@@ -238,10 +257,9 @@ public:
         bool there = false;
         {
             const LockedWrite hold(o_);
-            const std::int64_t i = position(given);
-            there = i >= 0;
+            there = position(given);
             if (there && f.why == nullptr) [[likely]]
-                detail::array_save(o_->items.begin(), o_->shift, i, bits);
+                detail::array_save(o_->items.begin(), o_->shift, given, bits);
         }
         if (!there) [[unlikely]]
             f = {"array assignment index out of range", FaultKind::IndexError};
@@ -465,7 +483,7 @@ public:
             const Locked hold(o_);
             if (i_ >= o_->count())
                 return false;
-            bits_ = detail::array_load(o_, i_);
+            bits_ = detail::array_load_as<T>(o_, i_);
             return true;
         }
         inline void trace_fields(Tracer& t) const { t.edge(o_); }
@@ -486,13 +504,13 @@ private:
     template <class U>
     friend class array;
 
-    // the place index names, or -1 (the array's lock held)
-    SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const
+    // whether there is an element at index i, which becomes its place (the array's lock held)
+    SNAKEHEAD_INLINE bool position(std::int64_t& i) const
     {
         const std::int64_t n = o_->count();
         if (i < 0)
             i += n;
-        return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? i : -1;
+        return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n);
     }
     inline std::int64_t find(T value, std::int64_t start, std::int64_t stop) const
     {

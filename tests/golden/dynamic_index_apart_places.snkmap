@@ -9,22 +9,21 @@ file dynamic_index_apart_places.impl.cpp dynamic_index_apart_places.py
 34 5 def __getitem__(self, i):
 36 8 return i
 40 19 def matched(m, x):
-44 21 case 1 if m[0] == 0:
-45 22 return "zero"
-47 24 return m[1, 1]
-f 41 49 19 matched
-51 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-f 52 59 30 <lambda>
-f 62 71 30 <lambda>
-g 83
-84 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-f 74 89 30 <lambda>
-92 0 
-101 11 p = Pair()
-105 15 x = p[2] + 1
-108 16 y = p[1, 1]
-114 27 print(Body.x, Body.y, matched(p, 1), matched(p, 2))
-125 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-f 93 151 1 <module>
-155 0 
-g 210
+42 21 case 1 if m[0] == 0:
+43 22 return "zero"
+45 24 return m[1, 1]
+49 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 50 57 30 <lambda>
+f 60 69 30 <lambda>
+g 81
+82 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 72 87 30 <lambda>
+90 0 
+99 11 p = Pair()
+102 15 x = p[2] + 1
+105 16 y = p[1, 1]
+110 27 print(Body.x, Body.y, matched(p, 1), matched(p, 2))
+119 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 91 145 1 <module>
+149 0 
+g 204

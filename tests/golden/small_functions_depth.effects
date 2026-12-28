@@ -1,0 +1,23 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[small_functions_depth.py]
+Table.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 12 allocates a list
+Table.index: may raise IndexError; may allocate: line 16 makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates
+Table.get: may raise IndexError; may allocate: line 21 calls Table.index, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 16)
+Table.put: may raise IndexError, OverflowError; may allocate: line 24 calls Table.index, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 16)
+Table.add: may raise IndexError, OverflowError; may allocate: line 27 calls Table.get, which calls Table.index, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 16)
+even: noraise; may allocate: line 32 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+odd: noraise; may allocate: line 36 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+one: noraise; may allocate: line 40 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+two: noraise; may allocate: line 44 calls one, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 40)
+four: noraise; may allocate: line 48 calls two, which calls one, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 40)
+down: may raise IndexError, OverflowError; may allocate: line 53 calls Table.add, which calls Table.get, which calls Table.index, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 16)
+$init: may raise OverflowError, IndexError, ValueError, TypeError, MemoryError, NameError; may allocate: line 57 allocates a Table object (it escapes: stored in a module variable at line 57)
+$start: may raise OverflowError, IndexError, ValueError, TypeError, MemoryError, NameError; may allocate: line 4 calls $init, which allocates a Table object (it escapes: stored in a module variable at line 57) (line 57)

@@ -15,6 +15,6 @@ class Watch: heap
   def __enter__() -> Watch: noalloc; escapes self
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
-def $init() -> None: may raise RecursionError; noalloc
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
+def $init() -> None: noalloc
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
 cpp-interface 8f6a815ed49d20abf7115698581b141d

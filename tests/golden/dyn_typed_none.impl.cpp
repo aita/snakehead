@@ -227,7 +227,7 @@ SNK_SMALL void keep_o(Zoo* z, dict<str, Animal*> d)
 // L89: def take_l(d: list[Animal]) -> str:
 SNK_SMALL str take_l(list<Animal*> d)
 {
-    SNK_DEF("take_l", 89, str);
+    SNK_DEF_LEAF("take_l", 89, str);
 
     // L90: return d[0].speak()
     Animal* item_1 = nullptr;
@@ -238,7 +238,7 @@ SNK_SMALL str take_l(list<Animal*> d)
 // L93: def keep_l(z: Zoo, d: list[Animal]) -> str:
 SNK_SMALL str keep_l(Zoo* z, list<Animal*> d)
 {
-    SNK_DEF("keep_l", 93, str);
+    SNK_DEF_LEAF("keep_l", 93, str);
 
     z->l = py::stored<list<Animal*>>(z, d);
     // L95: return z.l[0].speak()

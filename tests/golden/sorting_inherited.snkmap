@@ -17,23 +17,17 @@ file sorting_inherited.impl.cpp sorting_inherited.py
 40 18 self.name = name
 f 36 41 16 __init__
 43 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
-f 44 48 23 <lambda>
-f 51 55 23 <lambda>
-f 58 62 23 <lambda>
-64 24 xs.sort(reverse=True)
-f 65 69 24 <lambda>
-71 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
-f 72 76 26 <lambda>
-78 28 print([x.n for x in sorted(mixed)])
-f 79 83 28 <lambda>
-86 21 def main() -> None:
-90 22 xs = [A(3), A(1), A(2)]
-92 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
-109 24 xs.sort(reverse=True)
-111 25 print([x.n for x in xs])
-118 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
-131 27 mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
-134 28 print([x.n for x in sorted(mixed)])
-f 87 142 21 main
-145 31 main()
-f 146 150 1 <module>
+58 24 xs.sort(reverse=True)
+63 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
+68 28 print([x.n for x in sorted(mixed)])
+74 21 def main() -> None:
+78 22 xs = [A(3), A(1), A(2)]
+80 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
+97 24 xs.sort(reverse=True)
+99 25 print([x.n for x in xs])
+106 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
+119 27 mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
+122 28 print([x.n for x in sorted(mixed)])
+f 75 130 21 main
+133 31 main()
+f 134 138 1 <module>

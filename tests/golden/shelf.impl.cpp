@@ -56,8 +56,6 @@ SNK_SMALL Int shadowed()
 // L28: def lazy_area(w: float, h: float) -> float:
 SNK_SMALL double lazy_area(double w, double h)
 {
-    SNK_DEF("lazy_area", 28, double);
-
     return ::snk::measures::area(w, h);
 }
 
@@ -77,15 +75,11 @@ SNK_SMALL double lazy_root(double x)
 // L40: def lazy_module(n: int) -> int:
 SNK_SMALL Int lazy_module(Int n)
 {
-    SNK_DEF("lazy_module", 40, Int);
-
     return ::snk::tools::double_(n) + ::snk::tools::triple(n);
 }
 
 Int inner_closure_0::operator()(Int k)
 {
-    SNK_DEF("inner", 49, Int);
-
     return ::snk::colors::mix(k, n);
 }
 
@@ -94,11 +88,9 @@ Int nested(Int n)
 {
     SNK_DEF("nested", 46, Int);
 
-    fn<Int(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner, (Int) result_1);
-    // L52: return inner(1)
+    fn<Int(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner);
 
-    Int result_1 = inner(Int(1));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(52);
-    return result_1;
+    return inner(Int(1));
 }
 
 // L55: def main() -> None:
@@ -106,8 +98,8 @@ void main()
 {
     SNK_DEF("main", 55, void);
     SNK_ROOTS((py::stack<::snk::tools::Counter>) counter_obj, (Int) snk_u, (Int) snk_u_1,
-            (Int) bump_1, (Int) count_items_1, (Int) shadowed_1, (Int) lazy_module_1,
-            (list<Int>) comp, (list<str>) comp_2, (py::shadow::ErasedWide) held, (str) measures);
+            (Int) bump_1, (Int) count_items_1, (Int) shadowed_1, (Int) snk_u_3, (list<Int>) comp,
+            (list<str>) comp_2, (py::shadow::ErasedWide) held, (str) measures);
 
     py::stack<::snk::tools::Counter> counter_obj;  SNK_KEEP(counter_obj);
     py::print(::snk::colors::RED, ::snk::colors::GREEN,
@@ -117,18 +109,18 @@ void main()
     // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
     Int snk_u = ::snk::tools::double_(4);  SNK_KEEP(snk_u);
     Int snk_u_1 = ::snk::tools::triple(2);  SNK_KEEP(snk_u_1);
-    Int bump_1 = py::init(counter_obj.make(), 3)->bump();  SNK_KEEP(bump_1); SNK_CHECK_GC(57);
+    Int bump_1 = py::init(counter_obj.make(), 3)->bump();  SNK_KEEP(bump_1); SNK_GC();
     py::print(snk_u, snk_u_1, bump_1, ::snk::tools::double_(5));  SNK_CHECK_GC(57);
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0),
     //         lazy_module(21), nested(4))
     Int count_items_1 = shelf::count_items(list<Int>{1, 2, 3});
             SNK_KEEP(count_items_1); SNK_CHECK(58);
     Int shadowed_1 = shelf::shadowed();  SNK_KEEP(shadowed_1); SNK_CHECK(58);
-    double lazy_area_1 = shelf::lazy_area(2.0, 3.5);  SNK_CHECK(58);
+    double snk_u_2 = shelf::lazy_area(2.0, 3.5);
     double lazy_root_1 = shelf::lazy_root(16.0);  SNK_CHECK(58);
-    Int lazy_module_1 = shelf::lazy_module(21);  SNK_KEEP(lazy_module_1); SNK_CHECK(58);
+    Int snk_u_3 = shelf::lazy_module(21);  SNK_KEEP(snk_u_3);
     Int nested_1 = shelf::nested(4);  SNK_CHECK(58);
-    py::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
+    py::print(count_items_1, shadowed_1, snk_u_2, lazy_root_1, snk_u_3, nested_1);
             SNK_CHECK_GC(58);
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
     list<Int> comp;  SNK_KEEP(comp);

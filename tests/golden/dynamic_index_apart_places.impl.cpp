@@ -39,8 +39,6 @@ SNK_SMALL Int Pair::snk_h_ov240_ZuZugetitem_Zu(Int i)
 // L19: def matched(m, x):
 SNK_SMALL Optional<str> matched(Pair* m, Int x)
 {
-    SNK_DEF("matched", 19, Optional<str>);
-
     if (x == 1 && m->snk_h_ov240_ZuZugetitem_Zu(0) == 0) {
         return Optional<str>{py::some, "zero"};
     } else {
@@ -99,9 +97,8 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_index_apart_places::p = py::stored_global<Pair*>(py::make<Pair>());
-            SNK_ROOTS((Optional<str>) matched_1, (Optional<str>) matched_2, (fn<Any(Any)>) tmp_1,
-                    (Any) result_1, (Any) held30, (list<Any>) comp, (Any) held30_2, (str) value_1,
-                    (str) held30_3);
+            SNK_ROOTS((fn<Any(Any)>) tmp_1, (Any) result_1, (Any) held30, (list<Any>) comp,
+                    (Any) held30_2, (str) value_1, (str) held30_3);
     dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x =
             py::stored_global<Any>(py::box(
             dynamic_index_apart_places::p->snk_h_ov240_ZuZugetitem_Zu(2) + 1));  SNK_GC();
@@ -110,16 +107,13 @@ void snk_h_top()
             dynamic_index_apart_places::p->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 1})));
             SNK_GC();
 
-    // L27: print(Body.x, Body.y, matched(p, 1), matched(p, 2))
-    Optional<str> matched_1 = dynamic_index_apart_places::matched(dynamic_index_apart_places::p, 1);
-            SNK_KEEP(matched_1); SNK_CHECK(27);
-    Optional<str> matched_2 = dynamic_index_apart_places::matched(dynamic_index_apart_places::p, 2);
-            SNK_KEEP(matched_2); SNK_CHECK(27);
     py::print(dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x,
             dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_y,
-            dynamic_index_apart_places::union_text_(matched_1),
-            dynamic_index_apart_places::union_text_(matched_2));
-            SNK_DROP(matched_1, matched_2); SNK_CHECK_GC(27);
+            dynamic_index_apart_places::union_text_(
+            dynamic_index_apart_places::matched(dynamic_index_apart_places::p, 1)),
+            dynamic_index_apart_places::union_text_(
+            dynamic_index_apart_places::matched(dynamic_index_apart_places::p, 2)));
+            SNK_CHECK_GC(27);
 
     // L30: print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
     fn<Any(Any)> tmp_1 = lambda_closure_2{};  SNK_KEEP(tmp_1);

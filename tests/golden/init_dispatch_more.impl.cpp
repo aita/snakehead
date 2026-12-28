@@ -183,11 +183,10 @@ void main()
             (py::stack<Root>) root_obj, (py::stack<EqA>) eqa_obj, (py::stack<EqB>) eqb_obj,
             (BigLam*) biglam_1, (Int) snk_u, (Lam*) lam_1, (Shown*) shown_1, (str) snk_u_2,
             (Shown*) shown_2, (str) snk_u_3, (Shown*) shown_3, (Shown2*) shown2_1, (str) snk_u_5,
-            (Shown2*) shown2_2, (str) snk_u_6, (Shown2*) shown2_3, (Box<str>*) box_1, (str) snk_u_8,
-            (Box<Int>*) box_2, (str) snk_u_9, (GBox<Int>*) gbox_1, (str) snk_u_10,
-            (GBox<str>*) gbox_2, (str) snk_u_11, (Labelled*) labelled_1, (Tip*) t, (str) snk_u_13,
-            (str) snk_u_14, (Mid*) mid_1, (str) snk_u_15, (Root*) root_1, (EqA*) eqa_1,
-            (EqB*) eqb_1);
+            (Shown2*) shown2_2, (str) snk_u_6, (Shown2*) shown2_3, (str) snk_u_8, (str) snk_u_9,
+            (GBox<Int>*) gbox_1, (str) snk_u_10, (GBox<str>*) gbox_2, (str) snk_u_11,
+            (Labelled*) labelled_1, (Tip*) t, (str) snk_u_13, (str) snk_u_14, (Mid*) mid_1,
+            (str) snk_u_15, (Root*) root_1, (EqA*) eqa_1, (EqB*) eqb_1);
 
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
     py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
@@ -230,10 +229,8 @@ void main()
     py::print(snk_u_5, snk_u_6, snk_u_7);  SNK_DROP(snk_u_5, snk_u_6); SNK_CHECK_GC(109);
     // L110: print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label,
     //         Labelled().label)
-    Box<str>* box_1 = py::init(box_obj.make(), "s");  SNK_KEEP(box_1); SNK_CHECK_GC(110);
-    str snk_u_8 = box_1->text;  SNK_KEEP(snk_u_8); SNK_DROP(box_1);
-    Box<Int>* box_2 = py::init(box_obj_1.make(), 3);  SNK_KEEP(box_2); SNK_CHECK_GC(110);
-    str snk_u_9 = box_2->text;  SNK_KEEP(snk_u_9); SNK_DROP(box_2);
+    str snk_u_8 = py::init(box_obj.make(), "s")->text;  SNK_KEEP(snk_u_8); SNK_GC();
+    str snk_u_9 = py::init(box_obj_1.make(), 3)->text;  SNK_KEEP(snk_u_9); SNK_GC();
     GBox<Int>* gbox_1 = py::init_rooted(gbox_obj.make(), 4);  SNK_KEEP(gbox_1); SNK_CHECK_GC(110);
     str snk_u_10 = gbox_1->label;  SNK_KEEP(snk_u_10); SNK_DROP(gbox_1);
     GBox<str>* gbox_2 = py::init_rooted(gbox_obj_1.make(), "x");

@@ -28,8 +28,6 @@ SNK_SMALL Any second(Box<Any>* box, Any y)
 // L19: def inside(box: Box[Any]) -> Any:
 SNK_SMALL Any inside(Box<Any>* box)
 {
-    SNK_DEF("inside", 19, Any);
-
     return box->get();
 }
 
@@ -38,19 +36,16 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Box<Any>>) box_obj, (py::stack<Box<Any>>) box_obj_1,
-            (py::stack<Box<Int>>) box_obj_2, (Any) snk_u, (Any) inside_1);
+            (py::stack<Box<Int>>) box_obj_2);
 
     py::stack<Box<Any>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<Any>> box_obj_1;  SNK_KEEP(box_obj_1);
     py::stack<Box<Int>> box_obj_2;  SNK_KEEP(box_obj_2);
 
-    // L23: print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
-    Any snk_u = dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))),
-            py::box(Int(2)));  SNK_KEEP(snk_u); SNK_GC();
-    Any inside_1 = dynamic_generic_class::inside(py::init(box_obj_1.make(), py::box(str("text"))));
-            SNK_KEEP(inside_1); SNK_CHECK_GC(23);
-    py::print(snk_u, inside_1, py::init(box_obj_2.make(), 3)->get() + 1);
-            SNK_DROP(inside_1, snk_u); SNK_CHECK_GC(23);
+    py::print(dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))),
+            py::box(Int(2))),
+            dynamic_generic_class::inside(py::init(box_obj_1.make(), py::box(str("text")))),
+            py::init(box_obj_2.make(), 3)->get() + 1);  SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (dynamic_generic_class.py's top): it runs once, at the first import

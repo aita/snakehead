@@ -69,13 +69,10 @@ struct Parser : Object {
     Any env{};
     Any dyn_attrs_{};
 
-    // L17: def __init__(self, s):
     SNK_SMALL void init_(str s);
 
-    // L18: def peek(self):
     SNK_SMALL Any peek();
 
-    // L19: def expr(self, p=0):
     Any expr(Any p = py::box(Int(0)));
 
     void trace_fields(py::Tracer& t) const;

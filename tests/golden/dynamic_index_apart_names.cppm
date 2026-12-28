@@ -6,8 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -42,7 +40,6 @@ struct A : Object {
     Any v{};
     Any text{};
     Any dyn_attrs_{};
-    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L20: def __init__(self, k):
     void init_(Int k);
@@ -62,7 +59,6 @@ struct B : A {
 };
 
 inline Any tuple{};
-inline bool snk_h_set_tuple{};
 inline Own* own{};
 
 // L35: def which(o):

@@ -25,7 +25,7 @@ constexpr const char* snk_file_ = "decorators_methods_overrides.py";
 // L15: @abstractmethod @loud def m(self, x: int) -> str:
 str Base::m(Int x)
 {
-    SNK_DEF("m", 15, str);
+    SNK_DEF_LEAF("m", 15, str);
 
     // L15: @abstractmethod
     //      @loud
@@ -34,9 +34,9 @@ str Base::m(Int x)
 }
 
 // L19: @abstractmethod @loud def n(self) -> str:
-str Base::_decorated_decorators_methods_overrides_4_Base_n()
+SNK_SMALL str Base::_decorated_decorators_methods_overrides_4_Base_n()
 {
-    SNK_DEF("n", 19, str);
+    SNK_DEF_LEAF("n", 19, str);
 
     // L22: raise NotImplementedError
     SNK_RAISE(py::exception_with<NotImplementedError>(), 22);
@@ -45,7 +45,7 @@ str Base::_decorated_decorators_methods_overrides_4_Base_n()
 // L20: loud def n(self) -> str:
 str Base::n()
 {
-    SNK_DEF("w", 20, str);
+    SNK_DEF_LEAF("w", 20, str);
 
     // L9: return f(*args, **kwargs) + "!"
     str _decorated_decorators_methods_overrides_4_Base_n_1 =
@@ -72,8 +72,6 @@ SNK_SMALL str Impl::_decorated_decorators_methods_overrides_4_Impl_n()
 // L29: loud def n(self) -> str:
 SNK_SMALL str Impl::n()
 {
-    SNK_DEF("w", 29, str);
-
     return _decorated_decorators_methods_overrides_4_Impl_n() + "!";
 }
 
@@ -86,8 +84,6 @@ SNK_SMALL Int A::_decorated_decorators_methods_overrides_1_A_m(Int x)
 // L45: plus def m(self, x: int) -> int:
 Int A::m(Int x)
 {
-    SNK_DEF("w", 45, Int);
-
     return _decorated_decorators_methods_overrides_1_A_m(x) + 1;
 }
 
@@ -96,9 +92,7 @@ SNK_SMALL Int B::m(Int x)
 {
     SNK_DEF("m", 51, Int);
 
-    // L52: return super().m(x) * 10
-    Int m_1 = A::m(x);  SNK_CHECK(52);
-    return m_1 * 10;
+    return A::m(x) * 10;
 }
 
 // L56: def m(self, x: int) -> int:
@@ -128,8 +122,6 @@ fn<Int(A*, Int)> plus(fn<Int(A*, Int)> f)
 
 Int lambda_closure_0::operator()(A* a0, Int a1)
 {
-    SNK_DEF("<lambda>", 45, Int);
-
     return a0->_decorated_decorators_methods_overrides_1_A_m(a1);
 }
 
@@ -137,7 +129,7 @@ Int lambda_closure_0::operator()(A* a0, Int a1)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Impl>) impl_obj, (py::stack<Impl>) impl_obj_1, (str) m_1, (str) n_1,
+    SNK_ROOTS((py::stack<Impl>) impl_obj, (py::stack<Impl>) impl_obj_1, (str) m_1,
             (py::shadow::ErasedWide) held, (A*) a_item_1);
 
     py::stack<Impl> impl_obj;  SNK_KEEP(impl_obj);
@@ -145,8 +137,7 @@ void snk_h_top()
 
     // L34: print(Impl().m(1), Impl().n())
     str m_1 = impl_obj.make()->m(1);  SNK_KEEP(m_1); SNK_CHECK_GC(34);
-    str n_1 = impl_obj_1.make()->n();  SNK_KEEP(n_1); SNK_CHECK_GC(34);
-    py::print(m_1, n_1);  SNK_DROP(m_1, n_1); SNK_CHECK_GC(34);
+    py::print(m_1, impl_obj_1.make()->n());  SNK_DROP(m_1); SNK_CHECK_GC(34);
 
     {
         auto&& held = list<A*>{py::make<A>(), py::make<B>(), py::make<C>()};  SNK_KEEP(held);

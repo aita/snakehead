@@ -40,8 +40,6 @@ SNK_SMALL void Node::flip()
 // L12: def kind(self) -> str:
 SNK_SMALL str Node::kind()
 {
-    SNK_DEF("kind", 12, str);
-
     if (this->v.index() == 0) {
         return "int";
     }
@@ -78,8 +76,6 @@ SNK_SMALL void Tree::clear()
 // L35: def by_isinstance(self) -> str:
 SNK_SMALL str Tree::by_isinstance()
 {
-    SNK_DEF("by_isinstance", 35, str);
-
     if (this->kid == none) {
         return "none";
     }
@@ -93,8 +89,6 @@ SNK_SMALL str Tree::by_isinstance()
 // L43: def by_none(self) -> str:
 SNK_SMALL str Tree::by_none()
 {
-    SNK_DEF("by_none", 43, str);
-
     if (this->kid == none) {
         return "none";
     }
@@ -164,8 +158,7 @@ void snk_h_top()
 
     // L76: print(Node("a").kind(), Node("a").still(), Node(1).still())
     str kind_1 = py::init(py::make<Node>(),
-            std::variant<Int, str>{std::in_place_index<1>, "a"})->kind();
-            SNK_KEEP(kind_1); SNK_CHECK(76);
+            std::variant<Int, str>{std::in_place_index<1>, "a"})->kind();  SNK_KEEP(kind_1);
     py::print(kind_1, py::init(py::make<Node>(),
             std::variant<Int, str>{std::in_place_index<1>, "a"})->still(),
             py::init(py::make<Node>(), std::variant<Int, str>{std::in_place_index<0>, 1})->still());
@@ -173,9 +166,9 @@ void snk_h_top()
     // L77: print(Tree(Tree(None)).by_isinstance(), Tree(Tree(None)).by_none())
     str by_isinstance_1 = py::init(tree_obj.make(),
             py::init(py::make<Tree>(), nullptr))->by_isinstance();
-            SNK_KEEP(by_isinstance_1); SNK_CHECK_GC(77);
+            SNK_KEEP(by_isinstance_1); SNK_GC();
     str by_none_1 = py::init(tree_obj_1.make(), py::init(py::make<Tree>(), nullptr))->by_none();
-            SNK_KEEP(by_none_1); SNK_CHECK_GC(77);
+            SNK_KEEP(by_none_1); SNK_GC();
     py::print(by_isinstance_1, by_none_1);  SNK_DROP(by_isinstance_1, by_none_1); SNK_CHECK_GC(77);
     // L78: print(shared("a"), shared(1))
     str shared_1 = isinstance_after_call::shared(

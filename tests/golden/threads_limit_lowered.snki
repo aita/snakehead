@@ -5,9 +5,9 @@ class Flag: heap
   field on: bool
   def __init__() -> None: noalloc
 def leaf(n: int) -> int: may allocate
-def step(n: int) -> int: may raise RecursionError; may allocate
-def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate
+def step(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
+def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None: may raise KeyboardInterrupt, RecursionError, ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
-cpp-interface d54af8b674762f4b7da3256ce265e96f
+cpp-interface 5c13ac52c527d40b99183d8256f5126d

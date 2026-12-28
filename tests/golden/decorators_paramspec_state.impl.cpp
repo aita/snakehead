@@ -95,8 +95,6 @@ Int Shape::_decorated_decorators_paramspec_state_5_Shape_scale(Int k)
 // L134: twice_at_most def scale(self, k: int) -> int:
 Int Shape::scale(Int k)
 {
-    SNK_DEF("wrapper", 134, Int);
-
     if (decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left == 0) {
         return -1;
     }
@@ -448,16 +446,14 @@ void main()
     str label_2 = b->label();  SNK_CHECK(157);
     py::print(label_1, label_2);  SNK_DROP(label_1); SNK_CHECK_GC(157);
     // L158: print(a.scale(2), b.scale(2), a.scale(2), a.side)
-    Int scale_1 = a->scale(2);  SNK_CHECK(158);
-    Int scale_2 = b->scale(2);  SNK_CHECK(158);
-    Int scale_3 = a->scale(2);  SNK_CHECK(158);
+    Int scale_1 = a->scale(2);
+    Int scale_2 = b->scale(2);
+    Int scale_3 = a->scale(2);
     py::print(scale_1, scale_2, scale_3, a->side);  SNK_CHECK_GC(158);
 }
 
 Int lambda_closure_0::operator()(Shape* a0, Int a1)
 {
-    SNK_DEF("<lambda>", 134, Int);
-
     return a0->_decorated_decorators_paramspec_state_5_Shape_scale(a1);
 }
 

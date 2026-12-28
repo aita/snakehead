@@ -4,7 +4,7 @@ imports functools
 def twice(f: Callable[[int], int]) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes f
 def add(n: int, m: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]: may raise RecursionError; may allocate; escapes n, m
 def _decorated_inc(x: int) -> int: may allocate
-def inc(x: int) -> int: may raise RecursionError; may allocate
+def inc(x: int) -> int: may allocate
 def _decorated_dec(x: int) -> int: may allocate
 def _decorated_dec$_2(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def dec(x: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
@@ -17,7 +17,7 @@ def _decorated_nothing() -> None: may raise RecursionError; noalloc
 def nothing() -> None: may raise RecursionError; noalloc
 def _decorated_down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
 cpp-interface 6f36334d7c6355789afad4b328f38100

@@ -21,7 +21,7 @@ class Empty: heap
   classvar LIMIT: int = 3
   def f() -> int: noalloc
 class Shape(abc.ABC): heap
-  def area() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in class_slots.Square
+  def area() -> int: virtual; may raise NotImplementedError; noalloc; overridden in class_slots.Square
 class Square(Shape): heap
   field side: int
   def __init__(side: int) -> None: noalloc; escapes side

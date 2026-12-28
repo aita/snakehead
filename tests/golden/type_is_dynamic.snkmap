@@ -53,41 +53,40 @@ f 124 137 66 union
 168 81 return "other"
 f 141 169 74 object_
 172 84 def animal(a: Animal | None) -> str:
-176 85 if not is_dog(a):
-177 86 return "no dog"
-180 87 return a.bark()
-f 173 181 84 animal
-184 90 def color(c: Color | str) -> str:
-188 91 return c.name if is_color(c) else c
-f 185 189 90 color
-192 94 def short(x: int | str) -> str:
-197 95 return "short" if is_short(x) else "long or int"
-f 193 200 94 short
-203 108 def is_v(x: V | W) -> TypeIs[V]:
-205 109 return isinstance(x, V)
-209 112 def of_values(x: V | W) -> str:
-213 113 if is_v(x):
-215 114 return str(x.n)
-218 115 return x.s
-f 210 219 112 of_values
-222 118 def main() -> None:
-238 119 print(of_values(V(1)), of_values(W("a")), is_v(V(3)))
-247 120 print(union("a"), union(4), union(None))
-259 121 print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
-271 122 print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
-278 123 print(color(Color.RED), color("green"))
-284 124 xs: list[int | str] = [1, "a", 2, "b"]
-290 125 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
-311 126 y: int | str = xs[1]
-312 127 b = is_str(y) and y == "a"
-314 128 print(b, is_str(y), short("abc"), short(1), short("long text"))
-326 129 i = 0
-327 130 v: int | str = "x"
-328 131 while is_str(v):
-329 132 i += 1
-330 133 v = v + "x" if i < 4 else i
-333 134 print(v)
-335 136 print(v, Reader.is_int(x=3))
-f 223 337 118 main
-340 139 main()
-f 341 345 1 <module>
+174 85 if not is_dog(a):
+175 86 return "no dog"
+178 87 return a.bark()
+182 90 def color(c: Color | str) -> str:
+186 91 return c.name if is_color(c) else c
+f 183 187 90 color
+190 94 def short(x: int | str) -> str:
+195 95 return "short" if is_short(x) else "long or int"
+f 191 198 94 short
+201 108 def is_v(x: V | W) -> TypeIs[V]:
+203 109 return isinstance(x, V)
+207 112 def of_values(x: V | W) -> str:
+211 113 if is_v(x):
+213 114 return str(x.n)
+216 115 return x.s
+f 208 217 112 of_values
+220 118 def main() -> None:
+236 119 print(of_values(V(1)), of_values(W("a")), is_v(V(3)))
+245 120 print(union("a"), union(4), union(None))
+257 121 print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
+268 122 print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
+272 123 print(color(Color.RED), color("green"))
+278 124 xs: list[int | str] = [1, "a", 2, "b"]
+284 125 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
+305 126 y: int | str = xs[1]
+306 127 b = is_str(y) and y == "a"
+308 128 print(b, is_str(y), short("abc"), short(1), short("long text"))
+320 129 i = 0
+321 130 v: int | str = "x"
+322 131 while is_str(v):
+323 132 i += 1
+324 133 v = v + "x" if i < 4 else i
+327 134 print(v)
+329 136 print(v, Reader.is_int(x=3))
+f 221 331 118 main
+334 139 main()
+f 335 339 1 <module>

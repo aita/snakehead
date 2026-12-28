@@ -120,7 +120,7 @@ struct inside final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L6: def f(x: int) -> int:
-Int f(Int x);
+SNK_SMALL Int f(Int x);
 
 // L12: def p(x: int) -> bool:
 bool p(Int x);

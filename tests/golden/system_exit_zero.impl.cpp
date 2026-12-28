@@ -22,9 +22,9 @@ using py::Int, py::SystemExit, py::list;
 constexpr const char* snk_file_ = "system_exit_zero.py";
 
 // L5: def check(xs: list[int]) -> int:
-Int check(list<Int> xs)
+SNK_SMALL Int check(list<Int> xs)
 {
-    SNK_DEF("check", 5, Int);
+    SNK_DEF_LEAF("check", 5, Int);
 
     if (py::len(xs) == 0) {
         // L7: sys.exit()
