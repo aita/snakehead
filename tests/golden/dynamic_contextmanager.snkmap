@@ -1,81 +1,81 @@
 snakehead-sourcemap 1
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
-37 22 def inner(*args, **kwds):
-46 12 class GeneratorContextManager:
-71 77 def helper(*args, **kwds):
+38 22 def inner(*args, **kwds):
+47 12 class GeneratorContextManager:
+75 77 def helper(*args, **kwds):
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-32 15 def __init__(self, func, args, kwds):
-37 16 self.gen = func(*args, **kwds)
-40 17 self.func = func
-41 18 self.args = args
-42 19 self.kwds = kwds
-46 21 def __call__(self, func):
-50 22 def inner(*args, **kwds):
-54 26 return inner
-g 61
-62 26 return inner
-68 28 def __enter__(self):
-75 29 try:
-77 30 return next(self.gen)
-l 76 80
-83 32 raise RuntimeError("generator didn't yield") from None
-l 81 86
-87 29 try:
-93 34 def __exit__(self, typ, value, traceback):
-103 35 if typ is None:
-104 36 try:
-105 37 next(self.gen)
-l 105 106
-107 39 return False
-l 107 109
-110 36 try:
-112 40 try:
-114 41 raise RuntimeError("generator didn't stop")
-l 113 115
-116 43 self.gen.close()
-l 116 117
-119 44 try:
-120 45 self.gen.throw(value)
-l 120 121
-122 50 return exc is not value
-l 122 124
-125 53 if exc is value:
-126 54 return False
-132 58 if isinstance(value, StopIteration) and exc.__cause__ is value:
-135 59 return False
-141 60 raise
-l 125 142
-143 65 if exc is not value:
-145 66 raise
-147 67 return False
-l 143 149
-150 44 try:
-152 68 try:
-154 69 raise RuntimeError("generator didn't stop after throw()")
-l 153 156
-157 71 self.gen.close()
-l 157 158
-159 68 try:
-163 22 def inner(*args, **kwds):
-179 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-184 24 return func(*args, **kwds)
-l 182 190
-194 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-199 77 def helper(*args, **kwds):
-207 78 return GeneratorContextManager(func, args, kwds)
-215 74 def contextmanager(func):
-219 77 def helper(*args, **kwds):
-223 80 return helper
-g 230
-231 80 return helper
-g 284
-285 80 return helper
-g 287
-288 80 return helper
-g 290
-291 80 return helper
-g 293
-294 80 return helper
+33 15 def __init__(self, func, args, kwds):
+38 16 self.gen = func(*args, **kwds)
+41 17 self.func = func
+42 18 self.args = args
+43 19 self.kwds = kwds
+47 21 def __call__(self, func):
+51 22 def inner(*args, **kwds):
+55 26 return inner
+g 62
+63 26 return inner
+69 28 def __enter__(self):
+76 29 try:
+78 30 return next(self.gen)
+l 77 81
+84 32 raise RuntimeError("generator didn't yield") from None
+l 82 87
+88 29 try:
+94 34 def __exit__(self, typ, value, traceback):
+104 35 if typ is None:
+105 36 try:
+106 37 next(self.gen)
+l 106 107
+108 39 return False
+l 108 110
+111 36 try:
+113 40 try:
+115 41 raise RuntimeError("generator didn't stop")
+l 114 116
+117 43 self.gen.close()
+l 117 118
+120 44 try:
+121 45 self.gen.throw(value)
+l 121 122
+123 50 return exc is not value
+l 123 125
+126 53 if exc is value:
+127 54 return False
+133 58 if isinstance(value, StopIteration) and exc.__cause__ is value:
+136 59 return False
+142 60 raise
+l 126 143
+144 65 if exc is not value:
+146 66 raise
+148 67 return False
+l 144 150
+151 44 try:
+153 68 try:
+155 69 raise RuntimeError("generator didn't stop after throw()")
+l 154 157
+158 71 self.gen.close()
+l 158 159
+160 68 try:
+164 22 def inner(*args, **kwds):
+180 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+185 24 return func(*args, **kwds)
+l 183 191
+195 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+200 77 def helper(*args, **kwds):
+208 78 return GeneratorContextManager(func, args, kwds)
+216 74 def contextmanager(func):
+220 77 def helper(*args, **kwds):
+224 80 return helper
+g 231
+232 80 return helper
+238 0 
+244 84 _snk_which = 1
+247 116 _snk_which = 2
+253 0 
+g 319
+g 322
+g 325
+g 328
 file contextlib.cppm ../../stdlib/contextlib.py
 61 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
@@ -121,53 +121,53 @@ f 308 312 18 _contextmanager_hold
 315 19 def hold(self): self.n += 1; yield self; self.n -= 1
 f 316 332 19 hold
 335 2 """@contextmanager functions and methods without hints."""
-371 0 
-376 4 @contextlib.contextmanager
-g 386
-387 4 @contextlib.contextmanager
-391 9 l = []
-392 10 with cd(3, l) as y: print(y)
-l 400 405
-l 406 418
-l 399 419
-l 420 424
-425 11 with cd("a", l) as y: print(y)
-l 433 438
-l 439 451
-l 432 452
-l 453 457
-458 12 try:
-459 13 with cd([1], l): raise KeyError("k")
-l 466 468
-l 469 481
-l 465 482
-l 483 487
-l 459 488
-489 14 except KeyError as e: print("caught", e)
-l 489 490
-491 15 print(l)
-493 20 r = R()
-495 21 with r.hold() as q: print(q.n, r is q)
-l 502 512
-l 513 525
-l 501 526
-l 527 531
-533 22 print(r.n)
-539 23 @contextlib.contextmanager
-g 546
-547 23 @contextlib.contextmanager
-551 27 with sup(): raise ValueError
-l 557 559
-l 560 572
-l 556 573
-l 574 578
-579 28 with contextlib.suppress(KeyError): {}["a"]
-l 582 587
-f 336 590 1 <module>
-594 2 """@contextmanager functions and methods without hints."""
-g 677
-678 2 """@contextmanager functions and methods without hints."""
-g 680
-681 2 """@contextmanager functions and methods without hints."""
-g 683
-684 2 """@contextmanager functions and methods without hints."""
+372 0 
+377 4 @contextlib.contextmanager
+g 387
+388 4 @contextlib.contextmanager
+392 9 l = []
+393 10 with cd(3, l) as y: print(y)
+l 401 406
+l 407 419
+l 400 420
+l 421 425
+426 11 with cd("a", l) as y: print(y)
+l 434 439
+l 440 452
+l 433 453
+l 454 458
+459 12 try:
+460 13 with cd([1], l): raise KeyError("k")
+l 467 469
+l 470 482
+l 466 483
+l 484 488
+l 460 489
+490 14 except KeyError as e: print("caught", e)
+l 490 491
+492 15 print(l)
+494 20 r = R()
+496 21 with r.hold() as q: print(q.n, r is q)
+l 503 513
+l 514 526
+l 502 527
+l 528 532
+534 22 print(r.n)
+540 23 @contextlib.contextmanager
+g 547
+548 23 @contextlib.contextmanager
+552 27 with sup(): raise ValueError
+l 558 560
+l 561 573
+l 557 574
+l 575 579
+580 28 with contextlib.suppress(KeyError): {}["a"]
+l 583 588
+f 336 591 1 <module>
+595 2 """@contextmanager functions and methods without hints."""
+g 678
+679 2 """@contextmanager functions and methods without hints."""
+g 681
+682 2 """@contextmanager functions and methods without hints."""
+g 684
+685 2 """@contextmanager functions and methods without hints."""

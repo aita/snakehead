@@ -1115,6 +1115,14 @@ Int write_output(Int which, const bytes& data);
 Int flush_output(Int which);
 // sys.stdout.reconfigure(line_buffering=...), for print() too. (The errors' output goes out at once in any case.)
 void output_lines(Int which, bool on);
+// contextlib.redirect_stdout and redirect_stderr (stdlib/io.py): what is printed to the output `which` (1 or 2) is kept
+// for the object with that number (open_kept_output gives one), or goes to the other output (-1 or -2), from
+// push_output to pop_output; the last one pushed counts. take_kept_output: what was kept since it was asked last.
+Int open_kept_output();
+void close_kept_output(Int number);
+str take_kept_output(Int number);
+void push_output(Int which, Int to);
+void pop_output(Int which, Int to);
 // n.to_bytes(length, byteorder, signed=...): CPython's errors, pending (bytes.cpp)
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder

@@ -368,6 +368,7 @@ void snk_h_top()
                     (Any) contextmanager_2, (Any) _dyn_with_mgr_27_5, (Any) tmp_18, (Any) tmp_19,
                     (py::shadow::ErasedWide) held, (Any) tmp_21);
     py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
+    ::snk::_dyn_contextlib::snk_h_init();  SNK_GC();
     dynamic_contextmanager::l = py::stored_global<Any>(py::dyn::unbound());
     dynamic_contextmanager::y = py::stored_global<Any>(py::dyn::unbound());
     dynamic_contextmanager::r = py::stored_global<Any>(py::dyn::unbound());

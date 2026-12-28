@@ -67,7 +67,8 @@ let binds n (body : A.stmt list) =
   List.exists stmt body
 
 (* The files of sys, which io makes when they are first read, and io's function for each *)
-let sys_files = [ ("stdin", "_sys_stdin"); ("stdout", "_sys_stdout"); ("stderr", "_sys_stderr") ]
+let sys_files = [ ("stdin", "_sys_stdin"); ("stdout", "_sys_stdout"); ("stderr", "_sys_stderr");
+                  ("__stdout__", "_own_sys_stdout"); ("__stderr__", "_own_sys_stderr") ]
 
 (* The rest of sys, which stdlib/snakehead_sys.py defines (sys.path: stdlib/_snakehead_path.py, which a program that
    does not read it is without) *)
@@ -247,6 +248,12 @@ let files ~allowed (m : A.module_) : A.module_ =
                            kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
       [ { s with s = A.FunctionDef { f with fargs; returns = Option.map annotation f.returns; body = b f.body } } ]
     | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = b c.cbody } } ]
+    | A.Assign ([ { desc = A.Call ({ desc = A.Name ("_sys_stdout" | "_sys_stderr" as n); _ } as f, [], []); _ } as t ], v) ->
+      use ("_set" ^ n);
+      [ { s with s = A.Expr { t with desc = A.Call ({ f with desc = A.Name ("_set" ^ n) }, [ v ], []) } } ]
+    (* (buf = sys.stdout = v) *)
+    | A.Assign ([ ({ desc = A.Name _; _ } as x); ({ desc = A.Call ({ desc = A.Name ("_sys_stdout" | "_sys_stderr"); _ }, [], []); _ } as t) ], v) ->
+      { s with s = A.Assign ([ x ], v) } :: stmt { s with s = A.Assign ([ t ], x) }
     | A.AnnAssign (t, a, v, simple) -> [ { s with s = A.AnnAssign (t, annotation a, v, simple) } ]
     | A.If (c, x, o) -> [ { s with s = A.If (c, b x, b o) } ]
     | A.While (c, x, o) -> [ { s with s = A.While (c, b x, b o) } ]
@@ -273,6 +280,11 @@ let files ~allowed (m : A.module_) : A.module_ =
     | _ -> [ s ] in
   let body = List.concat_map (fun s -> stmt (Ctxmgr.map_stmt expr s)) body in
   if allowed then List.iter (fun n -> if reads n body && not (binds n body) then use n) [ "open"; "input" ];
+  (* sys.stdout = f, and what the module reads of it then *)
+  let assigned = List.filter (fun n -> List.mem ("_set" ^ n) !used) [ "_sys_stdout"; "_sys_stderr" ] in
+  let body = if assigned = [] then body else List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
+      | A.Name n when List.mem n assigned -> use ("_now" ^ n); { e with desc = A.Name ("_now" ^ n) }
+      | _ -> e)) body in
   (* (sys.exit read alone among calls of it) *)
   let values = List.filter (fun n -> reads n body) !values in
   (* (a standard stream that only a print() names is the print()'s own) *)
