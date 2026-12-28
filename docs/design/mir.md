@@ -21,7 +21,7 @@ an operation is still Python's. Four things are asked of it:
 - **What differs between JIT and AOT is where a failed test goes, and how a symbol gets its address.** Neither
   is in the operations.
 - **A method and a trace are the same thing to every pass:** a function whose parameters are the VM's registers at its
-  entry. One translator, instruction by instruction, serves two drivers.
+  entry. Both are made from one **general form**, in which a place whose types vary is one instruction, `spec.choose`.
 - **The copy-and-patch JIT is the baseline below both.** It gathers the types they need, and is where their code leaves to (section 4).
 - **A value's type says how its bits are read** (`int`, `any`, `ref`, `f64`, ...) and is checked. What else is known of the
   value (a `list[int]`, a class) is a *fact* beside it, which may be missing.
@@ -34,7 +34,7 @@ an operation is still Python's. Four things are asked of it:
 |---|---|---|---|
 | core | the experiment's 65 instructions: machine integers, floats, memory, branches, calls | anyone | the back end |
 | `py` | Python's operations: `py.int.add`, `py.list.get`, `py.box`, `py.any.add`, `py.call_method` | from the bytecode; from the HIR | lowering to the runtime |
-| `spec` | what a compiler assumes: `spec.state`, `spec.guard`, `spec.exit` | a JIT | lowering of exits |
+| `spec` | what a compiler assumes: `spec.choose`, `spec.state`, `spec.guard`, `spec.exit` | a front end (`choose`), a JIT | lowering of choices and exits |
 | `rt` | the runtime's contract: `rt.poll`, `rt.barrier`, `rt.alloc` | lowering of `py` | the back end, or its library functions |
 
 A level is not a kind of module but a **property** the pass manager already knows how to hold: "no `py`", "no
@@ -105,6 +105,21 @@ This keeps "how do I read it", which must be right, apart from "what do I know",
 
 The rows are handled in two places only.
 
+**A place whose types vary** is one instruction, for the VM's `DYN` and for any language's ([frontend.md](frontend.md)):
+
+```
+%r = spec.choose #12 (%a, %b) [ (is_int, is_int): $int_add, (is_float, is_float): $float_add ] else $dyn_add
+```
+
+`#12` names the place in the record of types. A case is an ordinary MIR function, whose operands have the types its tests proved. The
+`else` is always right, whatever comes. Passes lower it:
+
+| for | to |
+|---|---|
+| ahead of time | the tests in order, then `else`; with a recorded run, the cases it saw first |
+| a JIT's general form | the same, and the record of what came |
+| optimised code | the cases that were seen, inlined behind a guard |
+
 **The environment** is an interface the compiler is given: address or relocation of a symbol, profile of a place, "may I assume
 this". The IR has names. An object's address is never in it, as compiled code holds none today: the collector moves
 objects, so a constant is read from a table.
@@ -172,16 +187,30 @@ experiment left out: **a tail call**, by which a unit goes on in another one. Ex
 `patchable`. One taken often becomes a tail call to a side trace; in a method, the function is compiled again with the general path there.
 Both have a limit, after which the code is left to the baseline.
 
-### One translator, two drivers
+### One general form, two drivers
 
-`translate(pc, registers) -> registers` writes the MIR of one bytecode instruction. It holds the meaning, so there is one of it.
+`translate(pc, registers) -> registers` writes the MIR of one bytecode instruction. It holds the meaning, so there is one of it. Applied to a
+function's blocks in reverse postorder, a register at a join becoming a block's parameter, it gives the **general form**: right for every
+input, with `spec.choose` where types vary. A front end for another language gives the same form.
 
-- The **method driver** finds the blocks and visits each in reverse postorder; at a join a register becomes a block's
-  parameter.
-- The **trace driver** follows a recording: a list of pcs and of what was seen at each. A call pushes a frame of registers
-  and goes on inside; a conditional jump becomes a guard.
+Both drivers go from there, MIR to MIR, and know no bytecode:
 
-Inlining in a method is the trace driver's way with a call, used by the method driver.
+- The **method driver** takes the whole function, or a loop of it. A call it inlines is the callee's general form, copied in.
+- The **trace driver** takes a recording: which way each `brif` and `switch` went, which case each `spec.choose` took, which function each
+  call reached. It copies the instructions on that way, puts a guard where another was possible, and goes into the calls.
+
+| who records | how |
+|---|---|
+| the VM | its interpreter, at the pcs the translator noted for those instructions |
+| a language made with the framework | a second build of the general form that notes them, made by a pass when a loop is hot. It has the same slots, so one goes from one to the other at the loop's head |
+
+A trace follows the *program*. A call of the language's own functions is followed; a call of the runtime's (`$dyn_add`) is not. So this is
+no meta-tracing: nothing traces an interpreter.
+
+It ends where it began, at another trace, or when it is given up: too long, out of the function it began in, or in an operation that cannot
+be left. A loop given up a few times is not tried again.
+
+*The cost:* the functions a trace passes through are translated whole. Their general form is kept, and the method JIT needs it too.
 
 ### Leaving
 
@@ -194,8 +223,8 @@ instructions it has code for, so one form serves both:
 
 - **It means "go on at this pc with these registers"**, never "in the middle of an instruction". Today's stencils do the same:
   they leave before changing anything. After an operation that had an effect, the state is that of the next pc.
-- **The place is the front end's to define.** Here it is a function of the image and a pc; for a language made with
-  [frontend.md](frontend.md) it is a place in the general form of its MIR. The passes only carry it.
+- **The place is an instruction of the general form**, from which the optimised code was made, so the two cannot disagree. For the VM
+  it is written as the pc it came from; for a language made with [frontend.md](frontend.md) it is the instruction itself. Passes only carry it.
 - A list of frames from the start, the outermost first: an inlined call has more than one, in a trace nearly always. Each has its function, pc and registers, and the
   register its result goes to.
 - Each value keeps its type, so the exit knows how to make the VM's word of it: an unboxed `f64` in an `any` register is
@@ -218,7 +247,7 @@ an instruction that may collect.
 special case without them. Passes and a register allocator written for lines alone would have to be written again. The method JIT can
 also be compared with the baseline function by function, and it needs no recorder.
 
-The recorder is a second jump table of the interpreter's, so that a VM that records nothing pays nothing. 0.4 plans one for the JIT's flag
+The VM's recorder is a second jump table of the interpreter's, so that a VM that records nothing pays nothing. 0.4 plans one for the JIT's flag
 ([jit.md](jit.md), section 7).
 
 ## 5. The VM's frames, and what code assumes
@@ -397,7 +426,7 @@ The method's loop in the middle level (a sketch; nothing parses it yet):
 ```
 
 A trace of it has a guard on `%more` in place of the `brif`, and is otherwise the same. In dynamic code whose `xs` and `s` are
-`Any`s, only the translation of `DYN2` differs. With T4 it is a guard and the same `py.int.add`:
+`Any`s, only the translation of `DYN2` differs. It is a `spec.choose`, and with T4 a guard and the same `py.int.add`:
 
 ```
     %st = spec.state [ total pc 8 { r1 = %s: any, r2 = %x: any, r4 = %i: int } ]
@@ -407,7 +436,7 @@ A trace of it has a guard on `%more` in place of the `brif`, and is otherwise th
     %s2 = py.box %t                             ; gone where the next turn unboxes it
 ```
 
-With nothing seen at the place it is `py.any.add %s, %x`: a call of the runtime, always right.
+With nothing seen at the place the `else` is left: `py.any.add %s, %x`, a call of the runtime.
 
 ## 7. From the HIR
 
@@ -456,10 +485,10 @@ Each step is useful if the next is never taken; 1 to 4 make no machine code.
 | 1 | Extensions E1 to E5 in `backend/` | `sat.add` and `gc.shade` are written with them, and a type and an expansion are added with no edit to the core or a pass |
 | 2 | Signatures and effects in `natives.def`; the constants' tag | the count of section 6 is run again, by a script in the tree |
 | 3 | `py` for ints, floats, lists and calls; the translator and the method driver | `bench/vm_jit/typed.py`'s functions run on MIR's interpreter and give shvm's results |
-| 4 | `spec`: states, guards, exits | **every guard made to fail in turn**, the VM going on from its state, gives the same output |
+| 4 | `spec`: choices, states, guards, exits | **every guard made to fail in turn**, the VM going on from its state, gives the same output |
 | 5 | The baseline records the types seen at a place | its speed is the same within the noise, or the loss is known |
 | 6 | A back end that makes code in the process ([lir.md](lir.md)), with a register allocator for any flow graph: the method JIT | typed and dynamic code against the baseline: speed, and time to compile |
-| 7 | The recorder and the trace driver: the tracing JIT | measured against 6 on dynamic code |
+| 7 | The trace driver on the general form, the VM's recorder: the tracing JIT | measured against 6 on dynamic code |
 
 Step 4's test is the reason for having states in the IR before there is a JIT: it finds errors that otherwise show up only when a rare type arrives.
 

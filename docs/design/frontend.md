@@ -11,9 +11,10 @@ AST: it is a library above MIR, and MIR does not know of it.
 ## In short
 
 - **The author writes rules, not an interpreter:** a function that takes a node and writes its MIR.
-- **The same rules serve every way of running:** interpreted, ahead of time, and compiled again for the types a run has seen.
+- **The rules run once.** They give the general form, in MIR; ahead of time, the method JIT and the tracing JIT all start from it.
 - **The AST is the author's own.** No base class, no table of nodes: rules are ordinary functions with `match`.
-- **Decided: no meta-tracing.** The framework does not derive a compiler by tracing a language's interpreter.
+- **Decided: ahead of time, the method JIT and the tracing JIT; no meta-tracing.** A trace follows the program, never an
+  interpreter of it.
 
 ## 1. Why rules
 
@@ -62,7 +63,7 @@ def stmt(f: Fn, s: Stmt) -> None:
 | what must run on the way out (`finally`, `defer`), at every exit | what each node means |
 | values apart from places (a variable, a field, an item) | how its types are held in MIR's |
 | the source line of each instruction | its runtime functions |
-| the tests, the record and the exits of `specialize` | which cases are worth having |
+| `specialize`: its cases made functions, and one `spec.choose` | which cases are worth having |
 
 - **There is no type inference in it.** Languages differ most there. A language with static types picks the case itself and never
   calls `specialize`.
@@ -70,20 +71,27 @@ def stmt(f: Fn, s: Stmt) -> None:
   of [mir.md](mir.md), lowered later.
 - Without help from the framework the experiment's `Builder` leaves all of the left column to the author.
 
-## 3. One rule, several ways to run
+## 3. One general form, several ways to run
 
-| | what `specialize` writes |
+`specialize` writes one instruction, `spec.choose` ([mir.md](mir.md), section 3). Passes make the rest of it, so **a running program needs neither the AST
+nor the rules**, only the general form.
+
+| | what becomes of `spec.choose` |
 |---|---|
 | **general form** | every case behind its test, then `otherwise`; in a JIT it also records which types came |
-| ahead of time | the general form without the record; with a recorded run, the cases it saw come first, the rest is behind them |
-| **optimised**, in a JIT | the cases that were seen, behind guards; a failed guard goes to the general form |
+| ahead of time | the same without the record; with a recorded run, the cases it saw come first, the rest is behind them |
+| the method JIT | the cases that were seen, behind guards; a failed guard goes to the general form |
+| the tracing JIT | the one case the trace took, behind a guard |
 
 The general form is MIR, so MIR's interpreter runs it: **a language works as soon as its rules are written**, and that is also its reference. The
 other forms are tested against it, with each guard made to fail in turn.
 
 **The tiers of a language made this way** are the general form, interpreted or compiled with LIR's plain methods
-([lir.md](lir.md)), and the optimised one, for a method at a time. The tracing JIT of [mir.md](mir.md) is the register VM's and is
-not offered here.
+([lir.md](lir.md)), then the method JIT and the tracing JIT of [mir.md](mir.md), which are the VM's too. A language's author does nothing for them but say
+which calls are of the program's functions and which of the runtime's.
+
+**What this costs:** a program with a JIT carries its general form, so MIR needs the binary form the experiment left out; and a rule cannot
+write something else for the optimised code than for the general one, but as a case.
 
 **Leaving.** With the plain allocation each value of the general form has a slot, so leaving is filling the slots and going on at the
 place. For this a state's place is not always a VM's pc ([mir.md](mir.md), "Leaving").
@@ -114,9 +122,10 @@ its barriers and its safe points as instructions of its dialect.
 |---|---|---|
 | 1 | variables to SSA, structured control, ways out | random structured programs give what a direct interpreter gives |
 | 2 | the small language, ahead of time, through C and WebAssembly | it runs, and its front end is short enough to be read in one sitting |
-| 3 | `specialize`: general form and record | the small language's types are recorded |
-| 4 | the optimised form | faster than the general one; the same output with every guard failing. After step 6 of [mir.md](mir.md) |
-| 5 | HIR to MIR on it | section 7 of [mir.md](mir.md) |
+| 3 | `specialize` and the record; MIR's binary form | the small language's types are recorded, by a program without its AST |
+| 4 | the method JIT | faster than the general form; the same output with every guard failing. After step 6 of [mir.md](mir.md) |
+| 5 | the general form that records; the tracing JIT | the same. After step 7 of [mir.md](mir.md) |
+| 6 | HIR to MIR on it | section 7 of [mir.md](mir.md) |
 
 1 and 2 need no JIT and no LIR.
 
