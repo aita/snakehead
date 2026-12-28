@@ -309,11 +309,11 @@ std::pair<Int, Int> loop(Any xs)
 {
     SNK_DEF("loop", 82, std::pair<Int, Int>);
 
-    Int t;
-    bool is_set_t = false;
     Int u;
     bool is_set_u = false;
-    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1, (Int) read87);
+    Int t;
+    bool is_set_t = false;
+    Any v;  SNK_ROOTS(u, t, v, (py::dyn::Loop) loop_1, (Int) read87);
     // L83: for v in xs:
     //          t: int = v * 2
     //          if t > 4:
@@ -383,25 +383,17 @@ Int cl(Int i)
 }
 
 // L99: def bare(i):
-Int bare(Int i)
+SNK_SMALL Any bare(Int i)
 {
-    SNK_DEF("bare", 99, Int);
+    SNK_DEF("bare", 99, Any);
 
-    std::int64_t t;
-    bool is_set_t = false;
+    Any t = py::dyn::unbound();
     if (i != 0) {
-        t = 5;
-        is_set_t = true;
+        t = py::box(Int(5));  SNK_GC_WITH(t);
     }
     // L103: return t
-    if (!is_set_t) {
-        SNK_RAISE(py::exception_with<UnboundLocalError>(
-                py::box(
-                str("cannot access local variable 't' where it is not associated with a value"))),
-                103);
-    }
-    std::int64_t read103 = t;
-    return py::small(read103);
+    Any tmp_1 = py::dyn::bound(t, "t");  SNK_CHECK(103);
+    return tmp_1;
 }
 
 // L106: def redo(i):
@@ -416,14 +408,15 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    dynamic_unbound_closures::fn = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unbound_closures::n = 7;
             SNK_ROOTS((list<Int>) held45, (str) held45_2,
                     (std::pair<list<Int>, list<Int>>) held45_3, (Any) held45_4,
                     (py::shadow::ErasedWide) held, (Int) q_item_1, (str) print_arg0,
                     (py::shadow::ErasedWide) held_2, (Int) a_item_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (py::shadow::ErasedWide) held_3, (Any) fn_item_1, (Any) fn_1, (Int) a_1,
-                    (str) print_arg0_2, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (py::shadow::ErasedWide) held_3, (Any) _dyn_fn_113_4_item_1, (Any) fn_1,
+                    (Int) a_1, (str) print_arg0_2, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (py::shadow::ErasedWide) held_4, (Any) xs_item_1);
     // L45: print(f(), nested(), comp(), h())
 
@@ -509,13 +502,13 @@ void snk_h_top()
                     return py::box(f(a0_)); });  SNK_KEEP(tmp_4); SNK_CHECK(113);
             Any tmp_5 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unbound_closures::bare>,
-                    py::fn<Int(Int)>>(dynamic_unbound_closures::bare,
+                    py::fn<Any(Int)>>(dynamic_unbound_closures::bare,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] = {{"i", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"bare", ps, 1}; return &info; }(),
-                    [](const py::fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+                    [](const py::fn<Any(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-                    return py::box(f(a0_)); });  SNK_KEEP(tmp_5); SNK_CHECK(113);
+                    return f(a0_); });  SNK_KEEP(tmp_5); SNK_CHECK(113);
             Any tmp_6 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unbound_closures::redo>,
                     py::fn<Int(Int)>>(dynamic_unbound_closures::redo,
@@ -528,8 +521,11 @@ void snk_h_top()
             {
                 auto&& held_3 = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};
                         SNK_KEEP(held_3);
-                for (Any fn_item_1 : held_3) {  SNK_KEEP(fn_item_1); SNK_GC();
-                    dynamic_unbound_closures::fn = fn_item_1;  SNK_POLL(113);
+                for (Any _dyn_fn_113_4_item_1 : held_3) {  SNK_KEEP(_dyn_fn_113_4_item_1); SNK_GC();
+                    dynamic_unbound_closures::_dyn_fn_113_4 = _dyn_fn_113_4_item_1;  SNK_POLL(113);
+                    dynamic_unbound_closures::snk_h_set_Zudyn_fn_113_4 = true;
+                    Any _dyn_fn_113_4_1 = dynamic_unbound_closures::_dyn_fn_113_4;
+                    dynamic_unbound_closures::fn = py::stored_global<Any>(_dyn_fn_113_4_1);
                     dynamic_unbound_closures::snk_h_set_fn = true;
                     SNK_TRY {
                         // L115: print(fn(a))
@@ -601,12 +597,12 @@ void snk_h_init()
     }
 }
 
-// L5: n = 7 def f():
+// L0: n = 7 def f():
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_unbound_closures::snk_h_init();  SNK_CHECK(5);
+    dynamic_unbound_closures::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

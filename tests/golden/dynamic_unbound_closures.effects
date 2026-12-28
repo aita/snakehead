@@ -11,7 +11,7 @@ cl: may raise NameError; may allocate: line 94 makes a function value, which all
 bare: may raise UnboundLocalError; noalloc
 redo: noraise; noalloc
 $init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnboundLocalError; may allocate: line 45 calls f, which makes a function value, which allocates (line 9)
-$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnboundLocalError; may allocate: line 5 calls $init, which calls f, which makes a function value, which allocates (line 9)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnboundLocalError; may allocate: line 0 calls $init, which calls f, which makes a function value, which allocates (line 9)
 g (line 9): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
 lambda (line 19): may raise NameError; noalloc
 lambda (line 26): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything

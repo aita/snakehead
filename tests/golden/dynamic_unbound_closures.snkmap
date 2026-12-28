@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file dynamic_unbound_closures.cppm dynamic_unbound_closures.py
-36 9 def g():
-47 19 k = lambda: n
-58 26 fs = [lambda: len(z) for _ in range(2)]
-70 34 def b():
-79 33 def a():
-94 55 def n(k):
-106 65 def n():
-113 68 def n():
-123 74 def a():
-132 77 def b():
-145 94 def show():
+38 9 def g():
+49 19 k = lambda: n
+60 26 fs = [lambda: len(z) for _ in range(2)]
+72 34 def b():
+81 33 def a():
+96 55 def n(k):
+108 65 def n():
+115 68 def n():
+125 74 def a():
+134 77 def b():
+147 94 def show():
 file dynamic_unbound_closures.impl.cpp dynamic_unbound_closures.py
 24 9 def g():
 29 10 return n + 1
@@ -106,47 +106,49 @@ f 352 365 94 show
 381 96 return show()
 f 369 383 90 cl
 386 99 def bare(i):
+390 100 t: int
 391 101 if i:
-393 102 t = 5
-397 103 return t
-f 387 405 99 bare
-408 106 def redo(i):
-410 107 t = 3
-411 109 return t
-415 5 n = 7
-430 45 print(f(), nested(), comp(), h())
-440 46 for q in (1, 0):
-445 47 try:
-447 48 print(g(q))
-l 446 450
-452 50 print(type(e).__name__, e)
-l 451 455
-459 112 for a in (0, 5):
+392 102 t = 5
+395 103 return t
+f 387 397 99 bare
+400 106 def redo(i):
+402 107 t = 3
+403 109 return t
+407 0 
+412 5 n = 7
+423 45 print(f(), nested(), comp(), h())
+433 46 for q in (1, 0):
+438 47 try:
+440 48 print(g(q))
+l 439 443
+445 50 print(type(e).__name__, e)
+l 444 448
+452 112 for a in (0, 5):
+467 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 473
 474 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 480
-481 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 489
-490 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 498
-499 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 507
-508 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 516
-517 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 525
-526 113 for fn in (counted, either, mutual, cl, bare, redo):
-534 114 try:
-536 115 print(fn(a))
-l 535 541
-543 117 print(type(e).__name__, e)
-l 542 547
-549 119 print(e, 'raised')
-l 548 551
-562 120 for xs in ([], [1], [3, 4]):
-570 121 try:
-572 122 print(loop(xs))
-l 571 575
-577 124 print(e)
-l 576 579
-f 416 582 1 <module>
-586 5 n = 7
+g 482
+483 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 491
+492 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 500
+501 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 509
+510 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 518
+519 113 for fn in (counted, either, mutual, cl, bare, redo):
+530 114 try:
+532 115 print(fn(a))
+l 531 537
+539 117 print(type(e).__name__, e)
+l 538 543
+545 119 print(e, 'raised')
+l 544 547
+558 120 for xs in ([], [1], [3, 4]):
+566 121 try:
+568 122 print(loop(xs))
+l 567 571
+573 124 print(e)
+l 572 575
+f 408 578 1 <module>
+582 0 
