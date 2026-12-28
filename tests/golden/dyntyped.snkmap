@@ -187,40 +187,40 @@ file loose.impl.cpp loose.py
 25 7 def use(cm: Any, fail: Any) -> None:
 34 8 with cm as c:
 44 9 print("in", c.n)
-48 10 if fail:
-51 11 raise ValueError("no")
-l 42 53
-54 8 with cm as c:
-l 54 72
-l 41 73
-l 74 78
-79 12 print("after")
-f 26 80 7 use
-83 15 def make(cls: Any) -> Any:
-91 16 return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
-f 84 111 15 make
-114 19 def show(x: Any) -> None:
-118 20 print(x)
-f 115 119 19 show
-122 23 def reads(o: Any) -> None:
-147 24 xs = o.xs
-162 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
-190 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
-216 27 for x in xs:
-218 28 print(x, end=" ")
-221 29 a, *b = xs
-229 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
-257 31 ys = list(xs)
-264 32 ys.append(7)
-265 33 zs = xs.copy()
-266 34 zs.append(8)
-268 35 print(ys, zs, o.xs)
-271 36 o.xs = o.xs + [4]
-275 37 o.ys = ys
-277 38 print(o.xs, o.ys)
-280 39 t = [xs, xs]
-282 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
-f 123 288 23 reads
+46 10 if fail:
+48 11 raise ValueError("no")
+l 42 50
+51 8 with cm as c:
+l 51 69
+l 41 70
+l 71 75
+76 12 print("after")
+f 26 77 7 use
+80 15 def make(cls: Any) -> Any:
+88 16 return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
+f 81 108 15 make
+111 19 def show(x: Any) -> None:
+115 20 print(x)
+f 112 116 19 show
+119 23 def reads(o: Any) -> None:
+144 24 xs = o.xs
+159 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
+187 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
+213 27 for x in xs:
+215 28 print(x, end=" ")
+218 29 a, *b = xs
+226 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
+254 31 ys = list(xs)
+261 32 ys.append(7)
+262 33 zs = xs.copy()
+263 34 zs.append(8)
+265 35 print(ys, zs, o.xs)
+268 36 o.xs = o.xs + [4]
+272 37 o.ys = ys
+274 38 print(o.xs, o.ys)
+277 39 t = [xs, xs]
+279 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
+f 120 285 23 reads
 file dyntyped.cppm dyntyped.py
 28 13 class Guard:
 47 26 class Bag:
@@ -265,52 +265,52 @@ g 90
 133 79 loose.use(Guard(2), True)
 134 80 try:
 135 81 loose.use(Guard(1), True)
-l 135 137
-138 83 print("left", e)
-l 138 139
-141 84 loose.show(loose.make(Bag))
-143 85 b = Box()
-145 86 c = copy.deepcopy(b)
-148 87 c.xs.append(5)
-149 88 print(c.xs, c.ys, b.xs, b.ys)
-151 89 s = copy.copy(b)
-153 90 s.xs.append(6)
-154 91 print(b.xs, s.ys)
-155 92 b.xs.pop()
-156 93 loose.reads(b)
-157 94 n = Node("n")
-158 95 m = Node("m")
-159 96 n.peers.append(m)
-160 97 n.peers.append(n)
-161 98 m.other = n.peers
-162 99 m.peers = n.peers
-164 100 k = copy.deepcopy(n)
-168 101 k.peers.append(Node("new"))
-174 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
-186 103 shared = [1, 2]
-187 104 ds = [D(shared, shared), D(shared, [1, 2])]
-191 105 es = copy.deepcopy(ds)
-202 106 es[0].a.append(3)
-205 107 print(es, ds)
-206 108 h = Holder(Square(2.0))
-208 109 h.swap(Square(3.0))
-210 110 print(h.shape.area(), Node("a", n).first is n)
-f 121 213 77 main
-216 6 import copy
-222 113 main()
-f 217 223 1 <module>
-227 6 import copy
-g 332
-333 6 import copy
-g 336
-337 6 import copy
-g 339
-340 6 import copy
-g 444
-445 6 import copy
-g 499
-500 6 import copy
-g 569
-570 6 import copy
-g 573
-574 6 import copy
+l 135 136
+137 83 print("left", e)
+l 137 138
+140 84 loose.show(loose.make(Bag))
+142 85 b = Box()
+144 86 c = copy.deepcopy(b)
+147 87 c.xs.append(5)
+148 88 print(c.xs, c.ys, b.xs, b.ys)
+150 89 s = copy.copy(b)
+152 90 s.xs.append(6)
+153 91 print(b.xs, s.ys)
+154 92 b.xs.pop()
+155 93 loose.reads(b)
+156 94 n = Node("n")
+157 95 m = Node("m")
+158 96 n.peers.append(m)
+159 97 n.peers.append(n)
+160 98 m.other = n.peers
+161 99 m.peers = n.peers
+163 100 k = copy.deepcopy(n)
+167 101 k.peers.append(Node("new"))
+173 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
+185 103 shared = [1, 2]
+186 104 ds = [D(shared, shared), D(shared, [1, 2])]
+190 105 es = copy.deepcopy(ds)
+201 106 es[0].a.append(3)
+204 107 print(es, ds)
+205 108 h = Holder(Square(2.0))
+207 109 h.swap(Square(3.0))
+209 110 print(h.shape.area(), Node("a", n).first is n)
+f 121 212 77 main
+215 6 import copy
+221 113 main()
+f 216 222 1 <module>
+226 6 import copy
+g 331
+332 6 import copy
+g 335
+336 6 import copy
+g 338
+339 6 import copy
+g 443
+444 6 import copy
+g 498
+499 6 import copy
+g 568
+569 6 import copy
+g 572
+573 6 import copy

@@ -1744,15 +1744,7 @@ and assign ctx (t : A.expr) v =
   | _ -> goes ~star:false [ v ]
 
 (* Whether a body may come to its end *)
-and falls (body : A.stmt list) =
-  match List.rev body with
-  | [] -> true
-  | (s : A.stmt) :: _ -> (match s.s with
-      | A.Return _ | A.Raise _ -> false
-      | A.If (_, a, b) -> falls a || falls b
-      | A.While ({ desc = A.Constant (A.Bool true); _ }, b, _) -> W.breaks b
-      | A.Try (b, hs, o, f) -> falls f && (falls (b @ o) || List.exists (fun (h : A.handler) -> falls h.hbody) hs)
-      | _ -> true)
+and falls (body : A.stmt list) = Bare_hints.falls body
 
 and decorator_kind (ds : A.expr list) =
   match List.filter (fun d -> not (transparent d || is_cpp d)) ds with
@@ -2943,6 +2935,7 @@ let candidate (k : Anys.key) =
   && (match Hashtbl.find_opt Bare_hints.left_out k, k with
       | None, _ -> true
       | Some _, Anys.Field _ -> false
+      | Some { kind = Anything; _ }, _ -> true
       | Some b, _ -> (match hint_of k with
           | Some t ->
             let kind, _ = List.find (fun (_, x) -> x = b.kind) Bare_hints.kinds in

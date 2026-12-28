@@ -604,3 +604,19 @@ part alone: 3.4; PyPy 3.11: 6.5), its raytrace 31.8 to 25.3 (PyPy: 11). What is 
 roots of its functions more than its numbers; the `Point - Point` that is always a Vector is a `Vector | Point` to the solver.
 
 Tests: `tests/cases/dynamic_int_or_float.py`, `dynamic_int_or_float_more.py`, `dynamic_class_unions.py`, `union_numbers.py`; `tests/flow/shape_keywords.py`.
+
+## 14. `Any` as a hint
+
+In dynamic code a name whose hint is `Any` (a parameter, a result, a local, a field, a module's variable) is one without a hint to the
+inference, where the program is seen whole, is no ordinary one, and does not ask for its hints when it runs (`Bare_hints`, as a `list`
+with no arguments is). Where no type is found the name is the `Any` that it says. A container's `list[Any]` stays as it is written.
+`SNAKEHEAD_ANY_HINTS=0` is without this.
+
+**What compiles does not change**: the program is loaded as it is written first, and its errors and warnings are those; only one that passes is
+loaded again without the hints (`Front.load_program`), and as it is written once more should that fail. So `check` of such a program takes
+about twice as long (raytrace with every name an `Any`: 1.2 s, 2.2 s).
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call): with `Any` for every parameter and result, pyperformance's chaos 6.9 to 2.6 and its
+raytrace 56.5 to 25.0, the figures of the programs without hints.
+
+Test: `tests/cases/dynamic_any_hints.py`.

@@ -24,7 +24,7 @@ using py::Any;
 export namespace snk::loose {
 
 // L7: def use(cm: Any, fail: Any) -> None:
-void use(Any cm, Any fail);
+void use(Any cm, bool fail);
 
 // L15: def make(cls: Any) -> Any:
 Any make(Any cls);

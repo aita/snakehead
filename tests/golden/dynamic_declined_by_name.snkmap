@@ -17,14 +17,14 @@ file dynamic_declined_by_name.impl.cpp dynamic_declined_by_name.py
 f 29 37 11 __eq__
 40 14 def __truediv__(self, o) -> int:
 46 15 me: Any = self
-47 16 r = me.__eq__(o)
-48 17 return 6
-f 41 49 14 __truediv__
-52 19 def __add__(self, o) -> bool:
-59 20 me: Any = self
-61 21 print(me == o, me.__eq__(o) is NotImplemented)
+48 16 r = me.__eq__(o)
+49 17 return 6
+f 41 50 14 __truediv__
+53 19 def __add__(self, o) -> bool:
+60 20 me: Any = self
+62 21 print(me == o, me.__eq__(o) is NotImplemented)
 68 22 return False
-f 53 69 19 __add__
+f 54 69 19 __add__
 72 26 def __eq__(self, o) -> bool:
 78 27 return NotImplemented
 f 73 81 26 __eq__
@@ -44,14 +44,14 @@ f 105 121 59 __eq__
 130 65 return NotImplemented if o is None else self.n < 3
 f 125 140 64 __lt__
 143 67 def __ne__(self, o):
-149 68 me: Any = self
+148 68 me: Any = self
 150 69 r = me.__eq__(o)
 153 70 if r is NotImplemented:
 158 71 return NotImplemented
 164 72 return not r
 f 144 166 67 __ne__
 169 74 def __le__(self, o) -> bool:
-175 75 me: Any = self
+174 75 me: Any = self
 176 76 r = me.__eq__(o)
 179 77 if r is NotImplemented:
 183 78 return False
@@ -97,10 +97,10 @@ g 457
 g 461
 g 464
 g 467
-g 485
-g 488
-g 510
-g 514
-g 517
-g 520
-g 523
+g 484
+g 487
+g 509
+g 513
+g 516
+g 519
+g 522

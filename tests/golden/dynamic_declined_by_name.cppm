@@ -43,7 +43,7 @@ struct A : Object {
     SNK_SMALL Int operator/(Any o);
 
     // L19: def __add__(self, o) -> bool:
-    bool operator+(Int o);
+    SNK_SMALL bool operator+(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };

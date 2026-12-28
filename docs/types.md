@@ -892,6 +892,9 @@ same tree as CPython's `ast`).
 
 ## Any
 
+In dynamic code the compiler looks for what a name with the hint `Any` holds, as for one without a hint, and makes typed code
+of it where it finds that; results and errors are the same (docs/design/flow-types.md, 14).
+
 `Any` only where it is written (SPEC.md 3.2): `x: Any`, `list[Any]`, `dict[str, Any]`,
 `-> Any`, a field or a parameter of type `Any`. `Any | None` is `Any` (a box holds None too);
 a union of `Any` with one other type is a `T | Any` (below); with more it is rejected. It holds None, a bool,
