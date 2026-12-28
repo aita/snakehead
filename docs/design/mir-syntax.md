@@ -52,7 +52,7 @@ pub fn sum_to(n: i64) -> i64 {
 | a type that nothing gives | on the result, `x: i16 = load(p);`; on a constant, `0i32`; inside another instruction, where there is no result to write it on, `load::<i16>(p)` |
 | what is not a value | by its name, after the values: `load(p, align: 1)`, `any::to_int(v, state: st)`. So one sees which arguments are worked out when the program runs |
 | comparisons | `lt_s`, `lt_u`, `lt_f`: signed, unsigned, floats; `eq`, `ne` |
-| memory | `static`, `const` with an address space, `struct`; an address `addr::<Node>(p.next)`, `addr::<[i16; 3]>(&t[i])` |
+| memory (section 4) | `static`, `const` with an address space, `struct`; an address `addr::<Node>(p.next)`, `addr::<[i16; 3]>(&t[i])` |
 | properties | `#[pure]`, `#[align(1)]`, `#[layout(unit = 16, endian = "big")]` |
 | the source's line | `r = add(a, b) @41;` |
 | the end of a line | means nothing; `;` ends an instruction, so a long one may go over several lines, and after an error the parser goes on at the next `;` |
@@ -162,6 +162,51 @@ choosing the cheapest at the end (an e-graph).
 
 A JIT uses few rules, sorted beforehand by the instruction they begin with.
 
+## 4. Memory
+
+```rust
+struct Point { x: f64, y: f64 }
+struct Line { from: Point, to: Point, next: ptr }    // from and to lie inside
+
+a = slot::<Line>();
+py = addr::<Line>(a.from.y);        // an address; nothing is read
+y: f64 = load(py);
+s = add(y, 1.0);
+store(s, py);
+copy(b, a, size_of::<Line>());
+```
+
+**A pointer does not say what it points at.** There is `ptr`, and one more for each address space, `ptr<flash>`. The type is written where memory is
+used. A type on the pointer would promise nothing, since the `load` decides, and every other view of the same address would need an instruction that does nothing.
+An output that must know, as SPIR-V, reads it from a parameter that may say so, `p: ptr of Point`; everywhere else leaving it out
+changes nothing (E1 of [backend-experiment.md](backend-experiment.md)).
+
+- Memory is touched by `load`, `store`, `copy` and its like, and calls. There is no `*p`, and `a.from.y` stands only inside `addr`. So `=` always
+  names a new value.
+- A pointer may be moved anywhere (`ptradd`); only an access out of bounds is undefined, and the interpreter reports it, as in the experiment.
+- Between pointers and integers one goes by `ptoi` and `itop`, never silently.
+
+**A struct is a layout and never a value.** Values of structs would need instructions to take a field out and to put one in, and every pass would have two ways to
+hold the same thing. The layout is C's, or `#[packed]`. A last field may be `[i64; _]`. There is no union: the same address is read as another
+struct.
+
+- A small one travels as its fields: a function has several results, `x, y = call mid(ax, ay, bx, by);`.
+- One in a `slot` is taken apart by a pass when its address goes nowhere else, so a front end may simply use slots.
+- C's functions that take or return a struct by value say so in their `extern "C"` declaration, and are given addresses. Spreading it over registers is
+  the target's work, not the front end's.
+
+**`ref` is not `ptr`.** A `ref` is an object of the collector's: it is not moved, and not made an integer. The address of a field in it is taken
+only after `py` is lowered to `rt`, and does not live across an instruction that may collect ([mir.md](mir.md), "Leaving"); the
+verifier refuses it.
+
+**Do two accesses meet?** Never guessed from the types, as C does: that breaks programs without a word. It is known in two ways:
+
+- where the pointers come from: two slots, or two globals, are apart;
+- from the front end, `load(p, mem: list_items)`. Accesses with different names are promised to be apart. The names are those of the effects (E3 of
+  [mir.md](mir.md)). Without one an access may meet any other, which is slower and never wrong.
+
 ## Open
 
 - **S1. How large the formatter's part is.** One way to print, from the start, as `rustfmt` has.
+- **S2. A call of a C function with a struct by value:** how the addresses of the argument and of the place for the result are written.
+- **S3. `volatile` and atomic accesses.** Named settings of `load` and `store`, `volatile: true`; their meaning beside threads is not worked out.
