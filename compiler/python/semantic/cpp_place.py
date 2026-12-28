@@ -233,10 +233,10 @@ class Place:
         self.paths: dict[int, list[list[Step]]] = {}
         self.decisions: dict[int, tuple[str, int]] = {}
         self.raw_loops: dict[int, bool] = {}
+        self.flags: list[tuple[str, int]] = []
         self.walk([], 0, body)
         # a variable with a flag that says whether it is set is one all through the function, as the flag is: declared where
         # that is first given a value
-        self.flags: list[tuple[str, int]] = []
         for s in body:
             match s.s:
                 case Assign(f, Expr(e=Leaf("bool", bit))) if bit == 0 and is_set_flag(f.name):
