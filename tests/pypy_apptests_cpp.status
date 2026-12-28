@@ -159,7 +159,7 @@ test_argument_parse_errors_use_qualname rejected
 test_attributes part
 test_builtin_as_special_method_is_not_bound rejected
 test_builtin_bound_method_repr same
-test_builtin_function_in_method_objclass rejected
+test_builtin_function_in_method_objclass same
 test_builtin_functions___self__ rejected
 test_call_builtin part
 test_cannot_pickle_static_and_classmethod rejected
@@ -168,7 +168,7 @@ test_classmethod_not_callable rejected
 test_classmethod_of_random_callable rejected
 test_classmethod_reduce rejected
 test_code_is_ok rejected
-test_custom_callable_errors part
+test_custom_callable_errors same
 test_default_arg same
 test_defaults_keyword_override_but_leaves_empty_positional rejected
 test_defaults_keyword_overrides same
@@ -182,7 +182,7 @@ test_get_none_none_invalid rejected
 test_invalid_creation same
 test_issue1293 rejected
 test_kw_nonascii rejected
-test_kwargs_bound_blind differs
+test_kwargs_bound_blind same
 test_kwargs_confusing_name rejected
 test_kwargs_disallows_same_name_twice same
 test_kwargs_nondict_mapping differs
@@ -201,7 +201,7 @@ test_method_equals_with_identity rejected
 test_method_getattr rejected
 test_method_hash rejected
 test_method_ne_NotImplemented rejected
-test_method_repr differs
+test_method_repr same
 test_method_repr_2 differs
 test_method_w_callable rejected
 test_method_w_callable_call_function rejected
@@ -216,7 +216,7 @@ test_posonly_default same
 test_qualname part
 test_qualname_global part
 test_qualname_in_error rejected
-test_qualname_method rejected
+test_qualname_method same
 test_simple_call same
 test_simple_call_default part
 test_simple_kwargs same

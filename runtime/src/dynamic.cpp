@@ -2092,7 +2092,7 @@ const char* method_class(const Any& self, const Method* m)
 {
     for (const Descriptor* d = self.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
-            return type_short_name(d);
+            return type_qual_name(d);
     return type_name(self);
 }
 
@@ -2138,6 +2138,19 @@ Any of_class(const Any& o, const Any& x)
 }
 // the name of the method b in CPython's errors and texts
 std::string_view bound_name(const BoundObj* b) { return b->method != nullptr ? std::string_view(b->method->name) : shown_name(func_obj(b->func)->info); }
+
+// The method `name` of the program's class d, and in `of` the class whose body defines it, d or one above; null: it has none
+const Method* own_method_of(const Descriptor* d, std::string_view name, const Descriptor*& of)
+{
+    for (of = d; of != nullptr; of = of->base)
+        if (const ClassTable* const t = table_of(of))
+            for (std::uint16_t i = 0; i < t->nmethods; i++)
+                if (name == t->methods[i].name)
+                    return &t->methods[i];
+    return nullptr;
+}
+// ... as CPython's __qualname__ has it: f.<locals>.B.g
+std::string method_qualname(const Descriptor* of, std::string_view name) { return Shown(type_attr_qualname(of).view(), name).text(); }
 
 // The arguments of a call bound to the parameters as CPython binds them (npos by position, then
 // those named in kw by keyword, the rest left missing() for their defaults), with CPython's
@@ -2779,15 +2792,23 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = of_str(str(n));
         return true;
     }
-    if (is_bound(v) && name == "__name__" && bound_obj(v)->method == nullptr)
+    if (is_bound(v) && (name == "__name__" || name == "__qualname__") && bound_obj(v)->method == nullptr)
         return object_getattr(bound_obj(v)->func, name, out);
     if (is_bound(v) && name == "__name__") {
         const std::string_view n = bound_name(bound_obj(v));
         out = of_str(str(n.substr(n.rfind('.') + 1)));   // (npos + 1: all of it)
         return true;
     }
+    if (const Descriptor* of; is_bound(v) && name == "__qualname__" && own_method_of(bound_obj(v)->self.type(), bound_name(bound_obj(v)), of) != nullptr) {
+        out = of_str(str(method_qualname(of, bound_name(bound_obj(v)))));
+        return true;
+    }
     if (is_native_bound(v) && (name == "__name__" || name == "__qualname__")) {
         const NativeBound* const b = native_bound(v);
+        if (const Descriptor* of; name == "__qualname__" && b->self.kind() == Kind::Type && own_method_of(b->self.type_value(), str_of(b->name).view(), of) != nullptr) {
+            out = of_str(str(method_qualname(of, str_of(b->name).view())));
+            return true;
+        }
         out = name == "__name__" ? b->name : of_str(str(native_method_qualname(b->self, str_of(b->name).view())));
         return true;
     }
@@ -4937,7 +4958,13 @@ void repr_into(std::string& out, const Any& a)
         out += address;
         out += '>';
     } else if (is_native_bound(a)) {
-        out += native_method_text(native_bound(a)->self, str_of(native_bound(a)->name).view());
+        const NativeBound* const b = native_bound(a);
+        const Descriptor* of = nullptr;
+        // (C.m of a class of the program is a function)
+        if (const Method* const m = b->self.kind() == Kind::Type ? own_method_of(b->self.type_value(), str_of(b->name).view(), of) : nullptr)
+            out += "<function " + method_qualname(of, m->name) + " at " + detail::address_text(m) + ">";
+        else
+            out += native_method_text(b->self, str_of(b->name).view());
     } else if (is_bound(a)) {
         const BoundObj* b = bound_obj(a);
         out += "<bound method ";
