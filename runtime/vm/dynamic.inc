@@ -3771,11 +3771,23 @@ bool type_getattr(Word v, std::string_view name, Word* out)
     return false;
 }
 
+// The method that C.name of a class of the program is; null: C is no such class, or it has none
+const Func* method_of_type(Word type, std::string_view name)
+{
+    if (is_typebox(type))
+        for (const auto& [n, c] : linker.classes)
+            if (c->descp == reinterpret_cast<const Descriptor*>(fields_of(type.p)[0].p))
+                return find_method(c, name);
+    return nullptr;
+}
+
 bool native_bound_text(Word w, std::string* out)
 {
     if (!is_native_bound(w))
         return false;
     const Word* const bound = fields_of(static_cast<const DynIter*>(w.p)->src.p);
+    if (const Func* const f = method_of_type(bound[0], as_str(bound[1]).view()))   // (C.m of a class of the program is a function)
+        return *out = "<function " + std::string(f->qualname) + " at " + snakehead::detail::address_text(f) + ">", true;
     *out = snakehead::dyn::native_method_text(to_any(bound[0]), as_str(bound[1]).view());
     return true;
 }
@@ -3794,6 +3806,8 @@ bool function_attr(Word v, std::string_view name, Word* out)
         return false;
     if (is_native_bound(v)) {
         const Word* const bound = fields_of(static_cast<DynIter*>(v.p)->src.p);
+        if (const Func* const f = name == "__qualname__" ? method_of_type(bound[0], as_str(bound[1]).view()) : nullptr)
+            return *out = of_str(str(f->qualname)), true;
         *out = name == "__name__" ? bound[1] : of_str(str(snakehead::dyn::native_method_qualname(to_any(bound[0]), as_str(bound[1]).view())));
         return true;
     }

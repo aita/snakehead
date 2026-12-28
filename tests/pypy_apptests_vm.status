@@ -216,7 +216,7 @@ test_posonly_default same
 test_qualname part
 test_qualname_global part
 test_qualname_in_error rejected
-test_qualname_method differs
+test_qualname_method same
 test_simple_call same
 test_simple_call_default part
 test_simple_kwargs same
