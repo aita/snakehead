@@ -155,7 +155,11 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
+NO_RESULT = "the hint is not what the function gives, which the program is about: it never gives a value, and None is found"
+
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_hint_no_result.py::Counter.bump": NO_RESULT,
+    "tests/cases/dynamic_hint_no_result.py::parsed": NO_RESULT,
     "tests/cases/quick_loops.py": "Loud.__setitem__ overrides a method that the module calls: with every hint stripped its types cannot be inferred there yet (each unit recovers alone)",
     "tests/cases/override_more_forms.py::Node.visit": WIDER_OVERRIDE,
     "tests/cases/override_more_forms.py::Node.size": WIDER_OVERRIDE,
