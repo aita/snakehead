@@ -8,19 +8,19 @@ file object_default_text.cppm object_default_text.py
 file object_default_text.impl.cpp object_default_text.py
 g 24
 g 30
-36 6 def show(self):
+36 6 def show(self) -> str:
 41 7 return str(self)
 f 37 43 6 show
-46 9 def both(self):
+46 9 def both(self) -> tuple[str, str]:
 51 10 return f"{self}", repr(self)
 f 47 55 9 both
 58 5 class Value:
 f 59 67 5 __repr__
-70 14 def __init__(self, s):
+70 14 def __init__(self, s: str) -> None:
 72 15 self.s = s
-76 17 def __str__(self):
+76 17 def __str__(self) -> str:
 78 18 return self.s
-82 22 def __repr__(self):
+82 22 def __repr__(self) -> str:
 84 23 return "Named"
 g 88
 g 94

@@ -32,7 +32,7 @@ str Value::format_(str)
     return str_();
 }
 
-// L6: def show(self):
+// L6: def show(self) -> str:
 SNK_SMALL str Value::show()
 {
     SNK_DEF("show", 6, str);
@@ -42,7 +42,7 @@ SNK_SMALL str Value::show()
     return _str_1;
 }
 
-// L9: def both(self):
+// L9: def both(self) -> tuple[str, str]:
 SNK_SMALL std::pair<str, str> Value::both()
 {
     SNK_DEF("both", 9, std::pair<str, str>);
@@ -66,19 +66,19 @@ str Value::repr_()
             py::format_int(py::id_of(this), "#x"), ">");
 }
 
-// L14: def __init__(self, s):
+// L14: def __init__(self, s: str) -> None:
 SNK_SMALL void Number::init_(str s)
 {
     this->s = py::stored<str>(this, s);
 }
 
-// L17: def __str__(self):
+// L17: def __str__(self) -> str:
 SNK_SMALL str Number::str_()
 {
     return this->s;
 }
 
-// L22: def __repr__(self):
+// L22: def __repr__(self) -> str:
 SNK_SMALL str Named::repr_()
 {
     return "Named";

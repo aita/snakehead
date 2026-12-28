@@ -3,23 +3,23 @@ import dataclasses
 
 
 class Value:
-    def show(self):
+    def show(self) -> str:
         return str(self)
 
-    def both(self):
+    def both(self) -> tuple[str, str]:
         return f"{self}", repr(self)
 
 
 class Number(Value):
-    def __init__(self, s):
+    def __init__(self, s: str) -> None:
         self.s = s
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.s
 
 
 class Named(Value):
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "Named"
 
 
