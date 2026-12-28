@@ -5,10 +5,10 @@
 module A = Ast
 module W = Ast_walk
 
-(* `from [m] import [name]` first in [body], after its docstring and its __future__ imports *)
-let add ~m name (body : A.stmt list) =
+(* `from [m] import [name]` (as [as_]) first in [body], after its docstring and its __future__ imports *)
+let add ~m ?as_ name (body : A.stmt list) =
   let at = match body with s :: _ -> { s.A.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> A.no_loc in
-  let import = { A.s = A.ImportFrom (Some m, [ { A.aname = name; asname = None; alias_loc = at } ], 0); sloc = at } in
+  let import = { A.s = A.ImportFrom (Some m, [ { A.aname = name; asname = (if as_ = Some name then None else as_); alias_loc = at } ], 0); sloc = at } in
   let rec future = function
     | ({ A.s = A.ImportFrom (Some "__future__", _, _); _ } as f) :: rest -> f :: future rest
     | rest -> import :: rest in
