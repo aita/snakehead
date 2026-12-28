@@ -2941,6 +2941,8 @@ constexpr NativeEntry native_table[] = {
     {"pickle.classes", NV(x) *r = pickle_classes(); NE},
     {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
     {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
+    {"pickle.plain_dumps", NV(x) *r = wp(nullptr); NE},   // (stdlib/pickle.py does it)
+    {"pickle.plain_loads", NV(x) *r = wp(nullptr); NE},
 #if SNAKEHEAD_VM_LOADING
     {"import.module", NV(x) *r = import_module(as_str(a[0]).text(), false); NE},
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},

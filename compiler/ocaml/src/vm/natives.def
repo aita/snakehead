@@ -374,6 +374,8 @@ percent_spec = snakehead::percent_spec
 pickle.blank = snakehead::pickle::blank
 pickle.classes = snakehead::pickle::classes
 pickle.facts = snakehead::pickle::facts
+pickle.plain_dumps = snakehead::pickle::plain_dumps
+pickle.plain_loads = snakehead::pickle::plain_loads
 pow_mod
 put_aside = snakehead::put_aside
 put_back = snakehead::put_back

@@ -10862,6 +10862,520 @@ Any facts(const Any& type)
     return list_any(out);
 }
 
+// -- plain values (stdlib/pickle.py's _Writer and _Reader do the same for every value, and say what is wrong) --
+
+namespace {
+constexpr std::size_t frame_target = 64 * 1024;
+constexpr std::int64_t batch = 1000;
+constexpr int deepest = 200;   // (deeper values are left to pickle.py, whose stack is its own)
+
+void put_number(std::string& out, std::uint64_t v, int bytes)
+{
+    for (int i = 0; i < bytes; i++)
+        out += static_cast<char>(v >> (8 * i) & 0xFF);
+}
+SNK_AT_ONCE std::uint64_t number_at(const char* p, int bytes)
+{
+    if (bytes == 1)
+        return static_cast<unsigned char>(*p);
+    std::uint64_t v = 0;
+    for (int i = 0; i < bytes; i++)
+        v |= static_cast<std::uint64_t>(static_cast<unsigned char>(p[i])) << (8 * i);
+    return v;
+}
+
+// The library's datetime.date, where the program has it
+const Descriptor* date_type()
+{
+    for (const PickledClass* c = pickled_classes; c != nullptr; c = c->next)
+        if (const Descriptor* const d = c->table->type; d->module != nullptr && std::string_view(d->module) == "datetime" && std::string_view(d->name) == "datetime.date")
+            return d;
+    return nullptr;
+}
+
+// A stream of protocol 4 or 5 of a value made of None, bools, ints, floats, strs, bytes, dates, lists, tuples and dicts. No code of the
+// program's runs, so that every object stays where it is and is known by its address.
+class PlainWriter {
+public:
+    explicit PlainWriter(int protocol) : out_{'\x80', static_cast<char>(protocol)}, places_(64) {}
+    bool value(const Any& a, int depth)   // false: a value that it does not take
+    {
+        if (buf_.size() >= frame_target)
+            commit_frame();
+        if (a.type() == &StrObject::descriptor) {
+            const std::string_view t = str_of(a).view();
+            const Object* const o = t.empty() ? empty(0) : a.object();
+            if (!known(o)) {
+                sized(t, '\x8c', 'X', '\x8d');
+                memoize(o);
+            }
+            return true;
+        } else if (a.type() == &int_type) {
+            integer(a.int_value());
+            return true;
+        } else if (a.is_none()) {
+            buf_ += 'N';
+            return true;
+        } else if (a.type() == &bool_type) {
+            buf_ += a.bool_value() ? '\x88' : '\x89';
+            return true;
+        } else if (a.type() == &float_type) {
+            const auto bits = std::bit_cast<std::uint64_t>(a.float_value());
+            buf_ += 'G';
+            for (int i = 56; i >= 0; i -= 8)
+                buf_ += static_cast<char>(bits >> i & 0xFF);
+            return true;
+        } else if (depth == 0) {
+            return false;
+        } else if (a.type() == &tuple_type) {
+            return tuple(a, depth);
+        } else if (a.type() == &ListObject<Any>::descriptor) {
+            if (known(a.object()))
+                return true;
+            const list<Any> items = list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())).stable();
+            buf_ += ']';
+            memoize(a.object());
+            const std::int64_t n = items.size().value();
+            return batches(n, 1, 'a', 'e', [&](std::int64_t i) { return value(items[Int(i)], depth - 1); });
+        } else if (const AnyTable* const t = own_table(a)) {
+            if (known(a.object()))
+                return true;
+            buf_ += '}';
+            memoize(a.object());
+            std::size_t at = 0;
+            return batches(t->used, 2, 's', 'u', [&](std::int64_t) {
+                while (!t->entries[at].live)
+                    at++;
+                const auto& e = t->entries[at++];
+                return value(e.key.a, depth - 1) && value(e.value, depth - 1);
+            });
+        } else if (const Descriptor* const d = a.kind() == Kind::Class ? date_type() : nullptr; d != nullptr && a.type() == d) {
+            return date(a, d);
+        } else if (a.type() == &BytesObject::descriptor) {
+            const std::string_view t = byte_view(a);
+            const Object* const o = t.empty() ? empty(1) : a.object();
+            if (!known(o)) {
+                sized(t, 'C', 'B', '\x8e');
+                memoize(o);
+            }
+            return true;
+        }
+        return false;
+    }
+    std::string finish()
+    {
+        buf_ += '.';
+        commit_frame();
+        return std::move(out_);
+    }
+
+private:
+    void commit_frame()
+    {
+        if (buf_.size() >= 4) {
+            out_ += '\x95';
+            put_number(out_, buf_.size(), 8);
+        }
+        out_ += buf_;
+        buf_.clear();
+    }
+    void sized(std::string_view t, char small, char large, char huge)
+    {
+        const std::size_t n = t.size();
+        std::string& to = n >= frame_target ? (commit_frame(), out_) : buf_;
+        if (n <= 0xFF) {
+            to += small;
+            to += static_cast<char>(n);
+        } else if (n <= 0xFFFFFFFF) {
+            to += large;
+            put_number(to, n, 4);
+        } else {
+            to += huge;
+            put_number(to, n, 8);
+        }
+        to += t;
+    }
+    void integer(const Int& x)
+    {
+        if (x.is_small()) {
+            const std::int64_t v = x.value();
+            if (v >= 0 && v <= 0xFFFF) {
+                buf_ += v <= 0xFF ? 'K' : 'M';
+                return put_number(buf_, static_cast<std::uint64_t>(v), v <= 0xFF ? 1 : 2);
+            }
+            if (v >= INT32_MIN && v <= INT32_MAX) {
+                buf_ += 'J';
+                return put_number(buf_, static_cast<std::uint64_t>(v), 4);
+            }
+            const int n = std::bit_width(static_cast<std::uint64_t>(v < 0 ? ~v : v)) / 8 + 1;
+            buf_ += '\x8a';
+            buf_ += static_cast<char>(n);
+            return put_number(buf_, static_cast<std::uint64_t>(v), n);
+        }
+        const Int bits = int_bit_length(x < 0 ? -x - 1 : x);
+        const std::size_t n = static_cast<std::size_t>(bits.value()) / 8 + 1;
+        if (n < 256) {
+            buf_ += '\x8a';
+            buf_ += static_cast<char>(n);
+        } else {
+            buf_ += '\x8b';
+            put_number(buf_, n, 4);
+        }
+        buf_ += int_to_bytes(x, Int(static_cast<std::int64_t>(n)), "little", true).view();
+    }
+    // n values, `size` items each, as CPython's batches: one alone without a mark
+    template <class F>
+    bool batches(std::int64_t n, int size, char one, char many, F each)
+    {
+        if (n == 0)
+            return true;
+        if (n == 1) {
+            if (!each(0))
+                return false;
+            buf_ += one;
+            return true;
+        }
+        for (std::int64_t i = 0; i < n;) {
+            buf_ += '(';
+            const std::int64_t end = std::min(i + batch, n);
+            const bool full = end - i == batch;
+            for (; i < end; i++)
+                if (!each(i))
+                    return false;
+            buf_ += many;
+            if (i == n && full && size == 2)   // (a dict ends with a batch that is not full: one of none)
+                (buf_ += '(') += many;
+        }
+        return true;
+    }
+    bool tuple(const Any& a, int depth)
+    {
+        const auto& items = static_cast<const ListObject<Any>*>(a.object())->items;
+        const std::size_t n = items.size();
+        if (n == 0) {
+            buf_ += ')';
+            return true;
+        }
+        if (known(a.object()))
+            return true;
+        if (n > 3)
+            buf_ += '(';
+        for (std::size_t i = 0; i < n; i++)
+            if (!value(items[i], depth - 1))
+                return false;
+        if (find(a.object()) >= 0)   // (it holds itself)
+            return false;
+        buf_ += n > 3 ? 't' : static_cast<char>(0x84 + n);
+        memoize(a.object());
+        return true;
+    }
+
+    // datetime.date, called with its four bytes
+    bool date(const Any& a, const Descriptor* d)
+    {
+        if (known(a.object()))
+            return true;
+        const Unrooted held;
+        const Any fields[3] = {getattr("year"_site, a), getattr("month"_site, a), getattr("day"_site, a)};
+        std::int64_t of[3];
+        for (int i = 0; i < 3; i++) {
+            if (!is_index(fields[i]))
+                return false;
+            of[i] = fields[i].int_value().value();
+        }
+        const auto* const cls = reinterpret_cast<const Object*>(d);
+        if (!known(cls)) {
+            for (const std::string_view name : {std::string_view("datetime"), std::string_view("date")}) {
+                sized(name, '\x8c', 'X', '\x8d');
+                memoize(nullptr);
+            }
+            buf_ += '\x93';
+            memoize(cls);
+        }
+        const char four[4] = {static_cast<char>(of[0] >> 8), static_cast<char>(of[0]), static_cast<char>(of[1]), static_cast<char>(of[2])};
+        sized(std::string_view(four, 4), 'C', 'B', '\x8e');
+        memoize(nullptr);
+        buf_ += '\x85';
+        memoize(nullptr);
+        buf_ += 'R';
+        memoize(a.object());
+        return true;
+    }
+
+    // -- the memo: the objects' addresses, by open addressing --
+    struct Slot {
+        const Object* object = nullptr;
+        std::int64_t index = -1;   // -1: free
+    };
+    // (the empty str's address and the empty bytes', one of each)
+    static const Object* empty(int which)
+    {
+        alignas(16) static constexpr char at[2][16] = {};
+        return reinterpret_cast<const Object*>(at[which]);
+    }
+    std::size_t slot_of(const Object* o) const
+    {
+        std::size_t i = static_cast<std::size_t>((reinterpret_cast<std::uintptr_t>(o) >> 4) * 0x9E3779B97F4A7C15u >> 20) & (places_.size() - 1);
+        while (places_[i].index >= 0 && places_[i].object != o)
+            i = (i + 1) & (places_.size() - 1);
+        return i;
+    }
+    std::int64_t find(const Object* o) const { return places_[slot_of(o)].index; }
+    bool known(const Object* o)
+    {
+        const std::int64_t at = find(o);
+        if (at < 0)
+            return false;
+        buf_ += at < 256 ? 'h' : 'j';
+        put_number(buf_, static_cast<std::uint64_t>(at), at < 256 ? 1 : 4);
+        return true;
+    }
+    void memoize(const Object* o)   // (null: of nothing that comes again)
+    {
+        buf_ += '\x94';
+        if (o == nullptr) {
+            count_++;
+            return;
+        }
+        if (static_cast<std::size_t>(count_ + 1) * 2 > places_.size()) {
+            const std::vector<Slot> before = std::exchange(places_, std::vector<Slot>(places_.size() * 4));
+            for (const Slot& s : before)
+                if (s.index >= 0)
+                    places_[slot_of(s.object)] = s;
+        }
+        places_[slot_of(o)] = {o, count_++};
+    }
+
+    std::string out_, buf_;   // what is written; the frame under way
+    std::vector<Slot> places_;
+    std::int64_t count_ = 0;
+};
+
+// Whether t is UTF-8, a surrogate allowed as "surrogatepass" does
+bool utf8_or_surrogates(std::string_view t)
+{
+    for (std::size_t i = 0; i < t.size();) {
+        if (std::uint64_t eight; i + 8 <= t.size() && (std::memcpy(&eight, t.data() + i, 8), (eight & 0x8080808080808080u) == 0)) {
+            i += 8;
+            continue;
+        }
+        const auto b = static_cast<unsigned char>(t[i]);
+        if (b < 0x80) {
+            i++;
+            continue;
+        }
+        const std::size_t n = b < 0xC2 ? 0 : b < 0xE0 ? 2 : b < 0xF0 ? 3 : b < 0xF5 ? 4 : 0;
+        if (n == 0 || i + n > t.size())
+            return false;
+        for (std::size_t k = 1; k < n; k++)
+            if ((static_cast<unsigned char>(t[i + k]) & 0xC0) != 0x80)
+                return false;
+        const auto c = static_cast<unsigned char>(t[i + 1]);
+        if ((b == 0xE0 && c < 0xA0) || (b == 0xF0 && c < 0x90) || (b == 0xF4 && c > 0x8F))
+            return false;
+        i += n;
+    }
+    return true;
+}
+
+// The value of such a stream (and of protocols 2 and 3), with the opcodes that CPython writes for it; an empty optional where
+// it has another opcode or is not well formed, which pickle.py then reads from the start
+std::optional<Any> plain_read(std::string_view data)
+{
+    const Unrooted held;   // (a date's __init__ runs, and what is made is in these alone)
+    std::vector<Any> stack, memo;
+    std::vector<std::size_t> marks;
+    stack.reserve(64);
+    memo.reserve(64);
+    const char* p = data.data();
+    const char* const end = p + data.size();
+    const auto left = [&] { return static_cast<std::uint64_t>(end - p); };
+    const auto floor = [&] { return marks.empty() ? std::size_t{0} : marks.back(); };   // (what is above the last mark)
+    const auto tuple_of_top = [&](std::size_t n) {
+        const Any t = tuple_any(list<Any>());
+        if (n != 0)
+            static_cast<ListObject<Any>*>(t.object())->items.assign(stack.data() + (stack.size() - n), stack.data() + stack.size());
+        stack.resize(stack.size() - n);
+        stack.push_back(t);
+    };
+    const auto is_key = [](const Any& k) {
+        std::int64_t h;
+        return k.is_none() || k.type() == &bool_type || k.type() == &float_type || plain_hash(k, h);
+    };
+    while (p != end) {
+        const auto op = static_cast<unsigned char>(*p++);
+        switch (op) {
+        case 0x80:   // PROTO
+            if (left() < 1 || static_cast<unsigned char>(*p++) > 5)
+                return std::nullopt;
+            break;
+        case 0x95:   // FRAME
+            if (left() < 8 || number_at(p, 8) > left() - 8)
+                return std::nullopt;
+            p += 8;
+            break;
+        case 0x94:   // MEMOIZE
+            if (stack.size() <= floor())
+                return std::nullopt;
+            memo.push_back(stack.back());
+            break;
+        case 'q': case 'r': {   // BINPUT, LONG_BINPUT
+            const int n = op == 'q' ? 1 : 4;
+            if (left() < static_cast<std::uint64_t>(n) || stack.size() <= floor() || number_at(p, n) != memo.size())
+                return std::nullopt;
+            p += n;
+            memo.push_back(stack.back());
+            break;
+        }
+        case 'h': case 'j': {   // BINGET, LONG_BINGET
+            const int n = op == 'h' ? 1 : 4;
+            if (left() < static_cast<std::uint64_t>(n) || number_at(p, n) >= memo.size())
+                return std::nullopt;
+            stack.push_back(memo[number_at(p, n)]);
+            p += n;
+            break;
+        }
+        case 'K': case 'M': case 'J': {   // BININT1, BININT2, BININT
+            const int n = op == 'K' ? 1 : op == 'M' ? 2 : 4;
+            if (left() < static_cast<std::uint64_t>(n))
+                return std::nullopt;
+            const std::uint64_t v = number_at(p, n);
+            p += n;
+            stack.push_back(Any::of_int(Int(op == 'J' ? static_cast<std::int64_t>(static_cast<std::int32_t>(v)) : static_cast<std::int64_t>(v))));
+            break;
+        }
+        case 0x8a: {   // LONG1
+            if (left() < 1 || left() - 1 < static_cast<unsigned char>(*p))
+                return std::nullopt;
+            const auto n = static_cast<unsigned char>(*p++);
+            stack.push_back(Any::of_int(n == 0 ? Int(0) : int_from_bytes(ByteView{reinterpret_cast<const unsigned char*>(p), n}, "little", true)));
+            p += n;
+            break;
+        }
+        case 'G': {   // BINFLOAT
+            if (left() < 8)
+                return std::nullopt;
+            std::uint64_t bits = 0;
+            for (int i = 0; i < 8; i++)
+                bits = bits << 8 | static_cast<unsigned char>(*p++);
+            stack.push_back(Any::of_float(std::bit_cast<double>(bits)));
+            break;
+        }
+        case 'N': stack.push_back(Any()); break;
+        case 0x88: case 0x89: stack.push_back(Any::of_bool(op == 0x88)); break;
+        case 0x8c: case 'X': case 'C': case 'B': {   // SHORT_BINUNICODE, BINUNICODE, SHORT_BINBYTES, BINBYTES
+            const int n = op == 0x8c || op == 'C' ? 1 : 4;
+            if (left() < static_cast<std::uint64_t>(n) || number_at(p, n) > left() - static_cast<std::uint64_t>(n))
+                return std::nullopt;
+            const std::string_view t(p + n, static_cast<std::size_t>(number_at(p, n)));
+            p += static_cast<std::size_t>(n) + t.size();
+            if (op == 'C' || op == 'B') {
+                if (p == end)   // (nothing is left for STOP: pickle.py's to say)
+                    return std::nullopt;
+                stack.push_back(box(bytes(t)));
+            } else {
+                if (!utf8_or_surrogates(t))
+                    return std::nullopt;
+                stack.push_back(box(str(t)));
+            }
+            break;
+        }
+        case ']': stack.push_back(list_any(list<Any>())); break;
+        case '}': stack.push_back(box_adict(ADict())); break;
+        case ')': tuple_of_top(0); break;
+        case '(': marks.push_back(stack.size()); break;
+        case 0x85: case 0x86: case 0x87:   // TUPLE1, TUPLE2, TUPLE3
+            if (stack.size() < floor() + (op - 0x84u))
+                return std::nullopt;
+            tuple_of_top(op - 0x84u);
+            break;
+        case 't': case 'e': case 'u': case 'a': case 's': {   // TUPLE, APPENDS, SETITEMS, APPEND, SETITEM
+            const bool marked = op == 't' || op == 'e' || op == 'u';
+            if (marked && marks.empty())
+                return std::nullopt;
+            const std::size_t from = marked ? marks.back() : stack.size() - (op == 'a' ? 1 : 2);
+            if (marked)
+                marks.pop_back();
+            if (op == 't') {
+                tuple_of_top(stack.size() - from);
+                break;
+            }
+            if (from > stack.size() || from <= floor())
+                return std::nullopt;
+            const Any to = stack[from - 1];
+            if (op == 'e' || op == 'a') {
+                if (to.type() != &ListObject<Any>::descriptor)
+                    return std::nullopt;
+                const list<Any> items = list<Any>::of_object(static_cast<ListObject<Any>*>(to.object()));
+                for (std::size_t i = from; i < stack.size(); i++)
+                    items.append(stack[i]);
+            } else {
+                if (to.type() != &DictObject<AnyKey, Any>::descriptor || (stack.size() - from) % 2 != 0)
+                    return std::nullopt;
+                for (std::size_t i = from; i < stack.size(); i += 2) {
+                    if (!is_key(stack[i]))
+                        return std::nullopt;
+                    dict_set(to, stack[i], stack[i + 1]);
+                }
+            }
+            stack.resize(from);
+            break;
+        }
+        case 0x93: {   // STACK_GLOBAL
+            if (stack.size() < floor() + 2)
+                return std::nullopt;
+            const Any module = stack[stack.size() - 2], name = stack.back();
+            const Descriptor* const d = module.type() == &StrObject::descriptor && name.type() == &StrObject::descriptor
+                                                && str_of(module).view() == "datetime" && str_of(name).view() == "date" ? date_type() : nullptr;
+            if (d == nullptr)
+                return std::nullopt;
+            stack.resize(stack.size() - 2);
+            stack.push_back(Any::of_type(d));
+            break;
+        }
+        case 'R': {   // REDUCE
+            if (stack.size() < floor() + 2)
+                return std::nullopt;
+            const Any func = stack[stack.size() - 2], given = stack.back();
+            if (func.kind() != Kind::Type || func.type_value() != date_type() || given.type() != &tuple_type || list_of(given).size() != 1)
+                return std::nullopt;
+            const Any four = list_of(given)[Int(0)];
+            if (four.type() != &BytesObject::descriptor || byte_view(four).size() != 4)
+                return std::nullopt;
+            const auto* const b = reinterpret_cast<const unsigned char*>(byte_view(four).data());
+            const int year = b[0] << 8 | b[1], month = b[2], day = b[3];
+            if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 28)   // (another day: pickle.py's to ask)
+                return std::nullopt;
+            const Any args[3] = {Any::of_int(year), Any::of_int(month), Any::of_int(day)};
+            const Any made = call_value(func, "", args, 3);
+            if (raised())
+                return std::nullopt;
+            stack.resize(stack.size() - 2);
+            stack.push_back(made);
+            break;
+        }
+        case '.':
+            if (stack.size() <= floor())
+                return std::nullopt;
+            return stack.back();
+        default: return std::nullopt;
+        }
+    }
+    return std::nullopt;
+}
+}  // namespace
+
+Any plain_dumps(const Any& v, const Int& protocol)
+{
+    PlainWriter w(static_cast<int>(protocol.value()));
+    return w.value(v, deepest) ? settled(box(bytes(w.finish()))) : Any();
+}
+Any plain_loads(const bytes& data)
+{
+    const std::optional<Any> v = plain_read(data.view());
+    return v && !raised() ? settled(list_any(list<Any>{*v})) : Any();
+}
+
 }  // namespace snakehead::pickle
 
 namespace snakehead::detail {

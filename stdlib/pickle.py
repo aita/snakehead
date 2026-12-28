@@ -1918,7 +1918,12 @@ def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) ->
     try to map the new Python 3 names to the old module names used in
     Python 2, so that the pickle data stream is readable with Python 2.
     """
-    return _Writer(_protocol(protocol), fix_imports).dump(obj)
+    proto = _protocol(protocol)
+    if proto >= 4:
+        data = _snakehead_pickle.plain_dumps(obj, proto)
+        if data is not None:
+            return data
+    return _Writer(proto, fix_imports).dump(obj)
 
 
 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
@@ -1937,4 +1942,6 @@ def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str
     respectively.  The *encoding* can be 'bytes' to read these 8-bit
     string instances as bytes objects.
     """
-    return _Reader(data if isinstance(data, bytes) else bytes(data), fix_imports, encoding, errors).load()
+    stream = data if isinstance(data, bytes) else bytes(data)
+    plain = _snakehead_pickle.plain_loads(stream)
+    return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()

@@ -7,7 +7,7 @@ from typing import Any
 
 from snakehead.pragma import cpp
 
-__all__ = ["blank", "classes", "facts"]
+__all__ = ["blank", "classes", "facts", "plain_dumps", "plain_loads"]
 
 
 @cpp("snakehead::pickle::classes", raises=False, allocates="a list")
@@ -25,3 +25,13 @@ def blank(cls: Any, /) -> Any:
 def facts(cls: Any, /) -> Any:
     """[what the class is, its special methods in a str, its and its bases' modules in another, in a third what of its fields typed
     code holds in a form of its own ("name:what;", snakehead::dyn::PickledClass::held), then a name and whether every object has it for each field]"""
+
+
+@cpp("snakehead::pickle::plain_dumps", raises=False, allocates="a bytes object")
+def plain_dumps(obj: Any, protocol: int, /) -> Any:
+    """dumps() of a value of the plain built-in types alone, of protocol 4 or 5. None: another value"""
+
+
+@cpp("snakehead::pickle::plain_loads", raises=False, allocates="the values")
+def plain_loads(data: bytes, /) -> Any:
+    """[loads() of the stream of such a value]. None: another stream, or one with a fault"""

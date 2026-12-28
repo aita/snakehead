@@ -380,6 +380,10 @@ Any blank(const Any& type);  // an object of the class with no field set, or Non
 // properties', each of these after a "=", in one str,
 // its module and its bases' in another, then of each field, a base's first, its name and whether every object has it]; None of another type
 Any facts(const Any& type);
+// dumps() of protocol 4 or 5 of a value of the plain built-in types alone, and [the value] of loads() of such a stream: at
+// once. None: another value, another stream or one with a fault, which stdlib/pickle.py does itself
+Any plain_dumps(const Any& v, const Int& protocol);
+Any plain_loads(const bytes& data);
 
 }  // namespace snakehead::pickle
 
