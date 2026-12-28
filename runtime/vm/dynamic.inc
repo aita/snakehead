@@ -4151,8 +4151,6 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
                     shade_word(x);
                     return;
                 }
-        return throw_text<TypeError>("setting '" + std::string(name) + "' of the class '" + std::string(snakehead::type_attr_qualname(d).view())
-                                     + "' this way is not supported in dynamic code yet");
     }
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
@@ -4229,6 +4227,9 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_typebox(v) || script_class(v) != nullptr || (any_kind(v) == A_OBJ && v.p != nullptr && v.p->type == &fn_class_gctype()))   // (CPython's takes it, but where the class has __slots__)
         snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + any_type_name(v) + "', which keeps its attributes in fixed places");
 #endif
+    if (is_typebox(v))
+        return throw_text<TypeError>("setting the attribute '" + std::string(name) + "' of the class '"
+                                     + std::string(snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p)).view()) + "' is not supported by Snakehead yet");
     return snakehead::dyn::attribute_store_error(to_any(v), name);
 }
 

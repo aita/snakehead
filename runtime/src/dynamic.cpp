@@ -2895,7 +2895,7 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
                     snakehead::store_global(const_cast<Any&>(*t->attrs[i].global), snakehead::stored_global(x));
                     return true;
                 }
-        return type_error("setting '" + std::string(name) + "' of the class '" + type_attr_qualname(v.type_value()).text() + "' this way is not supported in dynamic code yet"), true;
+        return false;   // (a class of a module that is loaded has another way: Op::SetAttr)
     }
     if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr
         && find_member(v, name).table == nullptr) {
