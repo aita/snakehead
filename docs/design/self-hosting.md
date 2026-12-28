@@ -42,6 +42,20 @@ Of `syntax`, `hir` and `semantic` 361 places are not translated yet (2026-12-28)
 | `Ok`, `Error`, `Queue`, `Stack`, files, `Digest`, `Filename` | in the runtime, on `os` and `hashlib`, which Snakehead has |
 | Menhir's parser | open: its tables and actions written as Python by a tool, or a parser by hand. Until then the trees come from the OCaml, as for the ports of the passes |
 
+**On Snakehead's runtime** (decided, 2026-12-28; how is proposed). What is translated is Python that Snakehead compiles: no OCaml runtime is under it, and its memory, strings and tables are Snakehead's. What is left of OCaml is
+`ocaml_rt.py`, 1,241 lines of Python for its library, and the shapes of its data. Both are to shrink, for speed and for whoever extends the compiler in Python:
+
+| OCaml | the trial | aim | when it can be |
+|---|---|---|---|
+| `'a option` | `Some[T] \| None` | `T \| None` | `T` holds no None itself; else `Some` stays |
+| `'a list` | `Cons[T] \| Nil` | `list[T]`, which the translated code never changes in place | no `x :: l` and no pattern takes its tail, but where a list is gathered and turned round: that is `append`. Else each step would copy it |
+| `Hashtbl.t` | a class over two dicts | `dict[K, V]` | nothing uses `add` to hide an entry, or `find_all` |
+| `List.map f l`, `iter`, `filter`, `exists` | a function of `ocaml_rt.py` with a lambda | a comprehension, a `for`, `any(..)` | `f` is written there |
+| `string` | `bytes` | `bytes`; `str` where a tool or a message has it (open) | |
+
+A type is decided for the whole program: the tool gathers all places a value of it flows through, and takes the plain form where all of them allow it. The data that an extension meets (the tree, the two HIRs) comes first, its lists and options being
+mostly of the plain kind. The aim is measured as in the trial, against the OCaml and the hand-written port.
+
 **In what order:** nothing left untranslated; `mypy --strict` and `snakehead check` accept it; the typed HIR of the test programs is the OCaml's, one module of the checker after another; compiled, and measured.
 
 ## What was built

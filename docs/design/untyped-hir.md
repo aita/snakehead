@@ -108,7 +108,17 @@ One runner for the passes over the untyped HIR and for the rewrites of the typed
 def suspend(m: Module) -> Module: ...
 ```
 
-(Until the compiler is in Python, the same record in OCaml.)
+**Passes and rules are written in Python** (decided, 2026-12-28), in the subset that Snakehead compiles, over the classes of the HIR as Python has them ([self-hosting.md](self-hosting.md), "On Snakehead's runtime"). Until the compiler in Python is the one
+that is used, the same record exists in OCaml, for the compiler's own.
+
+| how it is run (proposed) | for |
+|---|---|
+| **compiled in:** listed with the compiler's own, and the compiler built again | what ships; no cost of its own |
+| **loaded:** `snakehead check --pass=my_pass.py`, run by the VM inside the compiler | trying a pass without building the compiler |
+| the compiler itself under CPython | debugging, with a Python debugger |
+
+The three give the same result, as for any program of the subset. The runner and its checks are the same, so a loaded pass that breaks a property is named too. The cache of builds has the pass's text in its key.
+
 
 - **The order follows from what they require and provide.** Two that do not say how they stand to each other run in the order they are listed; a circle, or a requirement nobody provides, is an error when the compiler is built.
 - **A property is tested, not believed:** each has a check that looks for what it forbids (`no-await-inside` looks for one). A debug build of the compiler runs them after every pass; so a pass at the wrong place is named by the first run, not by a wrong program.
@@ -121,7 +131,7 @@ def suspend(m: Module) -> Module: ...
 | the compiler | in its list |
 | a front end | in its own list, for its language; it may name properties of its own |
 | a tool outside | on the JSON, between two runs of the compiler, as with the typed HIR today (`--from-hir`) |
-| a program or a library | no (proposed): what it may change is said in the language, by decorators and comptime ([comptime.md](comptime.md)), which the REPL, CPython and an editor see too |
+| a program or a library | no (proposed): what it may change is said in the language, by decorators and comptime ([comptime.md](comptime.md)), which the REPL, CPython and an editor see too. `--pass` is for work on the compiler |
 
 ## 6. What holds them
 
@@ -159,3 +169,4 @@ This is another question than that note's. There the typed HIR opens to several 
 - **U3. The REPL and `Syntax.Made`:** both read from a name what the compiler made it of. With identities (step 2) that could be a field.
 - **U4. Rules asked often:** a call through an object for each operator, in the hottest part of the checker. To be measured on the largest programs before the second group is moved.
 - **U5. Messages:** a rule's fault says what Python says. Whether the machinery's own messages name Python's things (`Optional`, `None`), and how a language replaces those.
+- **U6. What an extension may rely on:** the classes of the HIR change with the compiler. Proposed: a version, as the JSON has, checked when a pass is loaded; no promise from one version to the next before 1.0.
