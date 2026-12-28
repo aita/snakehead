@@ -17629,7 +17629,11 @@ let flag_var (v : var) =
    compound statement assigning it has run, PR 4c, has one too: Front.cycle_guards). *)
 let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
   let set_flags = set_flags ~want in
+  (* (an expression's: `(x := 1)`, a comprehension's) *)
+  let sets (x : expr) = List.exists (exists_stmt (fun s -> match s.s with Assign (v, _) -> want v | _ -> false)) (List.concat (comp_blocks x)) in
+  let rec expr x = if sets x then Guards.map_children expr set_flags x else x in
   List.concat_map (fun (s : stmt) ->
+      let s = if List.exists sets (stmt_exprs s) then Guards.map_stmt expr Fun.id s else s in
       let set vs = List.filter_map (fun (v : var) ->
           if want v then Some (mk_stmt (Assign (flag_var v, mk (Bool true) TBool s.sloc)) s.sloc) else None) vs in
       (* the end of an except clause, however it is left, unbinds the variable of its `as` name *)

@@ -547,6 +547,7 @@ void snk_h_top()
                     range_computed_step::i = py::stored_global<Int>(
                             py::own::add<2>(part_range_start_2,
                             part_range_at_56_24_big_1 * part_range_step_2));
+                    range_computed_step::snk_h_set_i = true;
                     Int i_3 = range_computed_step::i;
                     Int i_4 = range_computed_step::i;
                     comp.append(i_3 * i_4);
@@ -561,6 +562,7 @@ void snk_h_top()
                         range_computed_step::i = py::stored_global<Int>(
                                 py::own::add<2>(part_range_start_2,
                                 Int(part_range_at_56_24) * part_range_step_2));
+                        range_computed_step::snk_h_set_i = true;
                         Int i_5 = range_computed_step::i;
                         Int i_6 = range_computed_step::i;
                         comp.append(i_5 * i_6);
@@ -605,6 +607,7 @@ void snk_h_top()
                     range_computed_step::i = py::stored_global<Int>(
                             py::own::add<2>(part_range_start_3,
                             part_range_at_57_23_big_1 * part_range_step_3));
+                    range_computed_step::snk_h_set_i = true;
                     Int i_7 = range_computed_step::i;
                     sum_of_comp += i_7;  SNK_KEEP(sum_of_comp);
                 }
@@ -618,6 +621,7 @@ void snk_h_top()
                         range_computed_step::i = py::stored_global<Int>(
                                 py::own::add<2>(part_range_start_3,
                                 Int(part_range_at_57_23) * part_range_step_3));
+                        range_computed_step::snk_h_set_i = true;
                         Int i_8 = range_computed_step::i;
                         sum_of_comp += i_8;  SNK_KEEP(sum_of_comp);
                     }
@@ -667,6 +671,7 @@ void snk_h_top()
                     SNK_KEEP_MOVED(part_range_at_59_41_range_1); SNK_GC_POLL(59);
             range_computed_step::i = py::stored_global<Int>(part_range_start_4 +
                     (part_range_at_59_41_big_1 * part_range_step_4).value());
+            range_computed_step::snk_h_set_i = true;
             Int i_9 = range_computed_step::i;  SNK_KEEP(i_9);
             Int part_range_start_5 = i_9;  SNK_KEEP(part_range_start_5);
             std::int64_t part_range_stop_5 = 4;
@@ -703,6 +708,7 @@ void snk_h_top()
                         SNK_GC();
                 range_computed_step::i = py::stored_global<Int>(part_range_start_4 +
                         (py::small(part_range_at_59_41) * part_range_step_4).value());
+                range_computed_step::snk_h_set_i = true;
                 Int i_12 = range_computed_step::i;  SNK_KEEP(i_12);
                 Int part_range_start_5 = i_12;  SNK_KEEP(part_range_start_5);
                 std::int64_t part_range_stop_5 = 4;

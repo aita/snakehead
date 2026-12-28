@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file dynamic_hasattr_every.cppm dynamic_hasattr_every.py
+31 6 class Plain:
+43 11 class Below(Plain):
+51 15 class Slots:
+66 19 def numbers():
+89 23 def shown(o, names):
+96 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 92 136 23 shown
+138 23 def shown(o, names):
+144 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 140 178 23 shown
+180 23 def shown(o, names):
+186 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 182 218 23 shown
+220 23 def shown(o, names):
+226 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 222 260 23 shown
+262 23 def shown(o, names):
+268 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 264 300 23 shown
+302 23 def shown(o, names):
+307 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 303 336 23 shown
+file dynamic_hasattr_every.impl.cpp dynamic_hasattr_every.py
+25 7 def m(self):
+27 8 return 1
+44 20 yield 1
+c 34 56 19 numbers
+83 0 
+92 12 x = 3
+94 16 __slots__ = ("a",)
+97 27 ALL = ("__class__", "__doc__", "__module__", "__eq__", "__hash__", "__init__", "__repr__", "__dict__", "__call__", "__len__", "__iter__", "m", "x")
+102 28 shown(Plain(), ALL)
+104 29 shown(Below(), ALL)
+106 30 shown(Slots(), ALL)
+108 31 shown(Plain, ("__name__", "__mro__", "__bases__", "__init__", "m", "x", "__dict__", "__nothing__"))
+112 32 shown(Below, ("__name__", "__qualname__", "__base__", "m", "x", "y"))
+117 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
+g 121
+122 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
+127 34 shown(Plain().m, ("__self__", "__func__", "__name__", "__call__", "__len__"))
+133 35 shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
+140 36 shown(ValueError("a"), ("args", "__cause__", "__context__", "__traceback__", "__class__", "code"))
+144 37 shown(None, ("__class__", "__bool__", "x"))
+f 84 146 1 <module>
+150 0 
+g 213

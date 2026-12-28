@@ -52,12 +52,13 @@ void snk_h_top()
                     (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
                     (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held,
                     (Any) values_item_1);
+    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+
     // L14: for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3},
     //         frozenset({1, 2, 3}), range(3), deque([1, 2, 3]),
     //                     {1: 1, 2: 2, 3: 3}.keys(), {1: 1, 2: 2, 3: 3}.items(), iter([1, 2, 3]),
     //         "a", [1], {1}, range(1), "ab", 5, None]:
     //          two(values)
-
     Any tmp_1 = py::box(str("abc"));  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::box(py::bytes_literal<"abc">());  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});

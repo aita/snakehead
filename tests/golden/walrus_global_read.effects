@@ -1,0 +1,5 @@
+get: may raise NameError; noalloc
+two: may raise NameError; noalloc
+three: may raise NameError; noalloc
+$init: may raise NameError; may allocate: line 14 allocates a list
+$start: may raise NameError; may allocate: line 14 calls $init, which allocates a list (line 14)

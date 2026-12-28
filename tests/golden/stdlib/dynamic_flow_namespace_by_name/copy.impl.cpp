@@ -199,8 +199,8 @@ Any _reduced(Any x, Any how)
     Any reductor = py::dyn::unbound();
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (py::shadow::ErasedWide) held,
-                    (str) _dyn_name_110_4, (Any) tmp_3, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
-                    (str) tmp_8);
+                    (str) _dyn_name_110_4, (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (str) tmp_6,
+                    (str) tmp_7);
     reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce_ex__")), Any()});
             SNK_KEEP(reductor); SNK_CHECK(104);
     if (!reductor.is_none()) {
@@ -220,26 +220,26 @@ Any _reduced(Any x, Any how)
                 "__getnewargs_ex__", "__getinitargs__"};  SNK_KEEP(held);
         for (str _dyn_name_110_4 : held) {  SNK_KEEP(_dyn_name_110_4);
             name = py::box(_dyn_name_110_4);  SNK_KEEP(name);
-            // L111: if hasattr(x, name):
+            // L111: if getattr(x, name, None) is not None:   # (hasattr() knows the one that every
+            //         object has)
             //           raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
             //         type(x), name))
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, name});
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr", {x, name, Any()});
                     SNK_KEEP(tmp_3); SNK_CHECK(111);
-            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(111);
-            if (tmp_4) {
+            if (!tmp_3.is_none()) {
                 // L112: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
                 //         type(x), name))
-                str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {how}));
+                str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {how}));
+                        SNK_KEEP(tmp_4); SNK_CHECK(112);
+                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "type", {x});
                         SNK_KEEP(tmp_5); SNK_CHECK(112);
-                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "type", {x});
+                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
                         SNK_KEEP(tmp_6); SNK_CHECK(112);
-                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
+                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
                         SNK_KEEP(tmp_7); SNK_CHECK(112);
-                str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                        SNK_KEEP(tmp_8); SNK_CHECK(112);
                 SNK_RAISE(py::exception_with<Error>(
-                        py::box(py::format("un(", tmp_5, ")copyable object of type ", tmp_7,
-                        ": it defines ", tmp_8, "()"))), 112);
+                        py::box(py::format("un(", tmp_4, ")copyable object of type ", tmp_6,
+                        ": it defines ", tmp_7, "()"))), 112);
             }
                     SNK_DROP(tmp_3);
         }
