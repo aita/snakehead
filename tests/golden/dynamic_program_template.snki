@@ -1,0 +1,14 @@
+snakehead-interface 1
+module dynamic_program_template (dynamic_program_template.py)
+imports re collections itertools textwrap string json _dyn_re _dyn_builtins
+class Template: heap
+  field tokens: Any
+  field pos: int
+  field root: Any
+  def __init__(src: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes self, src
+  def parse(_dyn_ends: tuple[Any, ...]) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes _dyn_ends
+  def value(e: Any, ctx: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes e, ctx
+  def render(ctx: Any, nodes: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes ctx, nodes
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt, BaseException, UnicodeDecodeError, MemoryError, Exception; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt, BaseException, UnicodeDecodeError, MemoryError, Exception; may allocate
+cpp-interface 96ea3a71f3c07b06544793e7a1a260de

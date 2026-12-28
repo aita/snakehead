@@ -155,16 +155,21 @@ void snk_h_top()
     // L19: print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
-            fn<void(tuple_of<Any>, Any, Any)>>(::snk::_dyn_builtins::print_,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
-            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}};
-            static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 3}; return &info; }(),
-            [](const fn<void(tuple_of<Any>, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
-            if (py::raised()) return Any(); f(a0_, a1_, a2_); return Any(); });
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     str capture_1 = dynamic_stdout_assigned::capture(tmp_3,
             tuple_of<Any>{py::box(Int(1)), py::box(Int(2))});

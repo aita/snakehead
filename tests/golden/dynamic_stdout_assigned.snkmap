@@ -1570,9 +1570,15 @@ g 6869
 6870 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 99 def print_(*args, sep=" ", end="\n"):
-37 100 text = (" " if sep is None else sep).join([str(a) for a in args])
-53 101 print(text + ("\n" if end is None else end), end="")
+27 99 def print_(*args, sep=" ", end="\n", file=None, flush=False):
+40 100 text = (" " if sep is None else sep).join([str(a) for a in args]) + ("\n" if end is None else end)
+58 101 if file is not None:
+59 102 file.write(text)
+62 103 if flush:
+64 104 file.flush()
+71 105 elif flush:
+74 106 print(text, end="", flush=True)
+78 108 print(text, end="")
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
 32 0 
@@ -1608,27 +1614,27 @@ f 100 108 19 <lambda>
 153 8 sys.stdout = old
 154 9 print("got", repr(s))
 156 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
-g 163
-164 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
-g 176
-177 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
-183 23 sys.stderr = io.StringIO()
-187 24 print("e", file=sys.stderr); sys.stderr.write("f")
-193 25 t = sys.stderr.getvalue(); sys.stderr = sys.__stderr__
-205 26 print(repr(t)); print("back", file=sys.stderr)
-213 27 sys.stdout = sys.stderr; print("to err"); sys.stdout = sys.__stdout__; print("out")
-219 31 from contextlib import redirect_stdout
-220 37 with Tee() as t: print("in")
-l 227 229
-l 230 242
-l 226 243
-l 244 248
-250 38 print(t.buf.getvalue(), end="")
-f 112 254 1 <module>
-258 3 import sys, io
-g 321
-322 3 import sys, io
-g 324
-325 3 import sys, io
-g 327
-328 3 import sys, io
+g 166
+167 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
+g 181
+182 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
+188 23 sys.stderr = io.StringIO()
+192 24 print("e", file=sys.stderr); sys.stderr.write("f")
+198 25 t = sys.stderr.getvalue(); sys.stderr = sys.__stderr__
+210 26 print(repr(t)); print("back", file=sys.stderr)
+218 27 sys.stdout = sys.stderr; print("to err"); sys.stdout = sys.__stdout__; print("out")
+224 31 from contextlib import redirect_stdout
+225 37 with Tee() as t: print("in")
+l 232 234
+l 235 247
+l 231 248
+l 249 253
+255 38 print(t.buf.getvalue(), end="")
+f 112 259 1 <module>
+263 3 import sys, io
+g 326
+327 3 import sys, io
+g 329
+330 3 import sys, io
+g 332
+333 3 import sys, io

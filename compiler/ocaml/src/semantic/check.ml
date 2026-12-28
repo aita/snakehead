@@ -10169,6 +10169,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   let tys = List.map (fun (_, m) ->
       match List.assoc_opt m !bound with
       | Some t -> t
+      | None when dynamic_now () -> TAny   (* (queue.Queue()) *)
       | None -> error loc "the type of %s could not be inferred from the arguments" (List.assoc m (List.map (fun (a, b) -> (b, a)) fresh))) fresh in
   (* bounds and constraints: what a call binds a type parameter to must meet them *)
   List.iter2 (fun (orig, _) t ->
