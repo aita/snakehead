@@ -997,7 +997,7 @@ and load_unit ?(again = false) st (u : unit_) =
           Syntax.Module_stores.with_flags @@ Syntax.Module_stores.calls
             ~own:(fun m -> find_file st m <> None && not (Stdmods.is_std_module m) && not (Hashtbl.mem st.units m))
             ~std:(fun m n -> m = "re" && not (Hashtbl.mem st.units "_dyn_re") && List.mem n [ "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ])
-            (Syntax.Module_stores.settable ~md:u.pyname ~apart:false ast) in
+            (Syntax.Module_stores.settable ~md:u.pyname ~apart:false (Syntax.Coroutines.by_name ~names:(Syntax.Module_stores.of_module u.pyname) ast)) in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in

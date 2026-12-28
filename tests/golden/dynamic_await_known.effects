@@ -1,0 +1,43 @@
+[../../stdlib/_dyn_coroutines.py]
+coroutine.__init__: noraise; noalloc
+coroutine.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
+coroutine.__await__: noraise; noalloc
+coroutine.__iter__: may raise TypeError; noalloc
+coroutine._snk_go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 runs a dynamic operation, which may do anything
+coroutine.send: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 29 calls coroutine._snk_go, which runs a dynamic operation, which may do anything (line 25)
+coroutine.throw: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 40 calls coroutine._snk_go, which runs a dynamic operation, which may do anything (line 25)
+coroutine.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 50 runs a dynamic operation, which may do anything
+awaited: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 runs a dynamic operation, which may do anything
+[../../stdlib/_dyn_builtins.py]
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 124 is a generator, whose call allocates its frame
+[dynamic_await_known.py]
+Wait.__init__: noraise; noalloc
+Wait.__await__: noraise; may allocate: line 10 creates a generator, which allocates its frame
+_dyn_co_ask: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 15 is a generator, whose call allocates its frame
+_dyn_co_plain: noraise; may allocate: line 19 is a generator, whose call allocates its frame
+plain: noraise; may allocate: line 19 creates a generator, which allocates its frame
+_dyn_co_given: noraise; may allocate: line 23 is a generator, whose call allocates its frame
+given: noraise; may allocate: line 23 creates a generator, which allocates its frame
+_dyn_co_later: noraise; may allocate: line 27 is a generator, whose call allocates its frame
+later: noraise; may allocate: line 27 creates a generator, which allocates its frame
+_dyn_co_replaced: noraise; may allocate: line 31 is a generator, whose call allocates its frame
+replaced: noraise; may allocate: line 31 creates a generator, which allocates its frame
+_dyn_co_tells: noraise; may allocate: line 35 is a generator, whose call allocates its frame
+tells: noraise; may allocate: line 35 creates a generator, which allocates its frame
+_dyn_co_calls: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 39 is a generator, whose call allocates its frame
+calls: noraise; may allocate: line 39 creates a generator, which allocates its frame
+_dyn_co_order: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 45 is a generator, whose call allocates its frame
+order: noraise; may allocate: line 45 creates a generator, which allocates its frame
+_dyn_co_parameter: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 54 is a generator, whose call allocates its frame
+parameter: noraise; may allocate: line 54 creates a generator, which allocates its frame
+_dyn_co_looped: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 58 is a generator, whose call allocates its frame
+looped: noraise; may allocate: line 58 creates a generator, which allocates its frame
+_dyn_co_raises: may raise ValueError; may allocate: line 65 is a generator, whose call allocates its frame
+raises: noraise; may allocate: line 65 creates a generator, which allocates its frame
+_dyn_co_thrown: may raise TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, KeyError; may allocate: line 74 is a generator, whose call allocates its frame
+thrown: noraise; may allocate: line 74 creates a generator, which allocates its frame
+drive: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 81 runs a dynamic operation, which may do anything
+Wait___await__: noraise; may allocate: line 10 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 81 makes an object of what it stores as Any, which allocates
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which makes an object of what it stores as Any, which allocates (line 81)
+say (line 46): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 runs a dynamic operation, which may do anything
