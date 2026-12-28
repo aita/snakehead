@@ -4,6 +4,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
@@ -942,6 +943,16 @@ std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_re
 std::int64_t detail::hash_binary(const bytes& b)
 {
     const std::string_view v = b.view();
+    if (v.size() == 1) {   // (each byte's kept, once asked for: 0 is no hash of one)
+        static constinit std::atomic<std::int64_t> kept[256] = {};
+        std::atomic<std::int64_t>& h = kept[static_cast<unsigned char>(v[0])];
+        std::int64_t known = h.load(std::memory_order_relaxed);
+        if (known == 0) [[unlikely]] {
+            known = snk_hash_bytes(v.data(), 1);
+            h.store(known, std::memory_order_relaxed);
+        }
+        return known;
+    }
     return snk_hash_bytes(v.data(), v.size());
 }
 
