@@ -51,7 +51,7 @@ struct Wait : Object {
 struct Service : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int base{};
+    Any base{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int base);
@@ -98,22 +98,12 @@ struct _dyn_co_fibonacci final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    void close_dropped() override { py::close_generator(this); }
     Int n;
-    Any snk_h_from_it;
     Any returned_1;
     Any returned_2;
-    Any fibonacci_1;
-    Any awaited_1;
     Any tmp_1;
-    bool tmp_2;
-    Any fibonacci_2;
-    Any awaited_2;
-    Any tmp_3;
-    bool tmp_4;
-    Any tmp_5;
-    Generator<Any, Any, Any>* inner_1 = nullptr;
-    Generator<Any, Any, Any>* inner_2 = nullptr;
+    dynamic_coroutines_driven::_dyn_co_fibonacci* inner_1 = nullptr;
+    dynamic_coroutines_driven::_dyn_co_fibonacci* inner_2 = nullptr;
 
     explicit _dyn_co_fibonacci(Int n);
 
@@ -139,28 +129,24 @@ struct _dyn_co_ask final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_append_1{"append"};
-    Any name;
+    str name;
     Any more;
-    Any times;
+    Int times;
     Any kept;
     Any out_;
-    Any i;
     Any returned_1;
-    Int _dyn_i_25_4;
+    Int i;
     Any snk_h_from_it;
-    Int _dyn_i_25_4_from_1;
-    Any tmp_5;
-    Int tmp_6;
-    Int _dyn_i_25_4_to_1;
-    py::RangeLoop<true> _dyn_i_25_4_range_1;
-    str tmp_1;
-    str tmp_2;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
+    str value_1;
     Any awaited_1;
-    Any tmp_3;
-    bool tmp_4;
+    Any tmp_1;
+    bool tmp_2;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
-    _dyn_co_ask(Any name, Any more, Any times, Any kept);
+    _dyn_co_ask(str name, Any more, Int times, Any kept);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -183,9 +169,9 @@ struct _dyn_co_careful final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
+    Any operand_1;
     Any snk_h_from_it;
     ValueError* e = nullptr;
-    str operand_1;
     Any returned_1;
     str tmp_3;
     Any awaited_2;
@@ -491,10 +477,10 @@ struct _dyn_co_inner_gen final : Generator<Any, Any, Any> {
 export namespace snk::dynamic_coroutines_driven {
 
 // L16: async def fibonacci(n: int) -> int:
-Any fibonacci(Int n);
+SNK_SMALL Any fibonacci(Int n);
 
 // L22: async def ask(name, *more, times=1, **kept):
-SNK_SMALL Any ask(Any name, tuple_of<Any> _dyn_more, Any times, dict<str, Any> _dyn_kept);
+SNK_SMALL Any ask(str name, tuple_of<Any> _dyn_more, Int times, dict<str, Any> _dyn_kept);
 
 // L52: def drive(coro, answers):
 Any drive(Any coro, Any answers);
