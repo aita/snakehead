@@ -164,7 +164,8 @@ R"notice(- snakehead/stdlib/re/_casefix.py: Lib/re/_casefix.py. Changes: a type 
 - snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
 - snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
 - snakehead/runtime/native/zlib.cpp: Modules/zlibmodule.c (the loops over deflate() and inflate(), the errors and their messages). Changes: C++; an error is a reply that the Python module raises.
-- snakehead/stdlib/xml/etree/ElementTree.py and snakehead/stdlib/_dyn_xml.py: Lib/xml/etree/ElementTree.py and Modules/_elementtree.c (the messages; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a scanner of XML of its own in place of Expat; the iterators keep a stack of their own; what is written is encoded at once; no warnings.
+- snakehead/stdlib/_dyn_xml.py: Lib/xml/etree/ElementTree.py (iterparse() and the queue of XMLPullParser; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a class with __next__ in place of a generator.
+- snakehead/stdlib/xml/etree/ElementTree.py: Lib/xml/etree/ElementTree.py and Modules/_elementtree.c (the messages; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a scanner of XML of its own in place of Expat; the iterators keep a stack of their own; what is written is encoded at once; no warnings.
 - snakehead/stdlib/xml/etree/ElementPath.py: Lib/xml/etree/ElementPath.py (Copyright (c) 2003-2009 by Fredrik Lundh). Changes: the closures of a path are functions of their own; a path's tokens are a list.
 - snakehead/runtime/src/re.cpp: Modules/_sre/sre.c (sre_category; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables; one switch for a category and its negation.
 - snakehead/runtime/include/snakehead/re.hpp: Modules/_sre/sre.c (unicode_iscased; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables.
@@ -263,14 +264,14 @@ Python Software Foundation License Version 2.
 
 Starting with Python 3.8.6, examples, recipes, and other code in
 the documentation are dual licensed under the PSF License Version 2
-and the Zero-Clause BSD license.
+)notice",
+R"notice(and the Zero-Clause BSD license.
 
 Some software incorporated into Python is under different licenses.
 The licenses are listed with code falling under that license.
 
 
-)notice",
-R"notice(PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2
+PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2
 --------------------------------------------
 
 1. This LICENSE AGREEMENT is between the Python Software Foundation
@@ -504,11 +505,11 @@ are met:
 
   2. Redistributions in binary form must reproduce the above copyright
  notice, this list of conditions and the following disclaimer in the
- documentation and/or other materials provided with the distribution.
+)notice",
+R"notice( documentation and/or other materials provided with the distribution.
 
   3. The names of its contributors may not be used to endorse or promote
-)notice",
-R"notice( products derived from this software without specific prior written
+ products derived from this software without specific prior written
  permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
@@ -742,10 +743,10 @@ software and any associated documentation (the "Software") to deal in the
 Data Files or Software without restriction, including without limitation
 the rights to use, copy, modify, merge, publish, distribute, and/or sell
 copies of the Data Files or Software, and to permit persons to whom the
-Data Files or Software are furnished to do so, provided that either (a)
-this copyright and permission notice appear with all copies of the Data
 )notice",
-R"notice(Files or Software, or (b) this copyright and permission notice appear in
+R"notice(Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
 associated Documentation.
 
 THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY

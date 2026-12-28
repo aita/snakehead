@@ -3334,8 +3334,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     (* (what was one name for a field and a method are two in the next) *)
     | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
     | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
-    | _ when Module_values.again () -> go true
-    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Module_values.again () -> go true
+    | exception (Module_values.Load_again | Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Module_values.again () -> go true
     | exception Syntax.Diag.Error (l, m) when Module_values.refuse l m -> go true
     | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> Module_values.refuse l m || any) false !Anys.failures -> go true
     | _ when !Typed_loops.dropped -> go again
@@ -3671,6 +3670,8 @@ and load_program_once ~first ~again ~project source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* (before anything is told of the names whose value is not there yet) *)
+  if Module_values.again () then raise Module_values.Load_again;
   (match project.dynamic with
    | Project.Named ns ->
      List.iter (fun n -> if not (Hashtbl.mem st.units n) then

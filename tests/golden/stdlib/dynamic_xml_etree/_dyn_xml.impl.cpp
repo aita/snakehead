@@ -8,6 +8,12 @@
 // What xml.etree.ElementTree's iterparse() gives, and the events that a pull parser holds: classes
 //         of its own that a program
 // meets without a name for them in that module.
+//
+// Adapted from CPython 3.14's Lib/xml/etree/ElementTree.py (whose own notice is in
+//         stdlib/xml/etree/ElementTree.py).
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+// Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
+// this repository). Changes: a class with __next__ in place of a generator.
 module;
 
 #include "snakehead/check.hpp"
@@ -21,7 +27,7 @@ namespace snk::_dyn_xml {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::StopIteration, py::list;
 
-// L11: def __init__(self):
+// L17: def __init__(self):
 SNK_SMALL void Events::init_()
 {
     SNK_ROOTS_IN(py::ctx(), this);
@@ -30,7 +36,7 @@ SNK_SMALL void Events::init_()
     this->at = py::stored<Any>(this, py::box(Int(0)));
 }
 
-// L15: def append(self, event):
+// L21: def append(self, event):
 SNK_SMALL void Events::append(Any event)
 {
     SNK_LIB_FRAME(void);
@@ -40,53 +46,53 @@ SNK_SMALL void Events::append(Any event)
     static_cast<void>(py::dyn::is_exactly_plainly<Events>(this->items)
             ? (py::dyn::as_a<Events>(this->items)->append(event) , Any())
             : py::dyn::callmethod(site_append_1, this->items, {event}));
-            SNK_KEEP(event); SNK_CHECK(16);
+            SNK_KEEP(event); SNK_CHECK(22);
 }
 
-// L18: def more(self):
+// L24: def more(self):
 SNK_SMALL Any Events::more()
 {
     SNK_LIB_FRAME(Any);
 
-    // L19: return self.at < len(self.items)
+    // L25: return self.at < len(self.items)
     Any snk_u = this->at;  SNK_ROOTS_IN(py::ctx(), this, snk_u);
-    Int tmp_1 = py::dyn::len(this->items);  SNK_CHECK(19);
+    Int tmp_1 = py::dyn::len(this->items);  SNK_CHECK(25);
     Any snk_u_1 = py::box(tmp_1);
-    bool tmp_2 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(19);
+    bool tmp_2 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(25);
     return py::box(tmp_2);
 }
 
-// L21: def popleft(self):
+// L27: def popleft(self):
 Any Events::popleft()
 {
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
     Any event = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, event, (Any) aug_item23_8, (Any) snk_u, (Int) tmp_1,
+            SNK_ROOTS_IN(py::ctx(), this, event, (Any) aug_item29_8, (Any) snk_u, (Int) tmp_1,
                     (Any) snk_u_1);
-    event = py::dyn::getitem(this->items, this->at);  SNK_KEEP(event); SNK_CHECK(22);
-    Any aug_item23_8 = this->at;  SNK_KEEP(aug_item23_8);
-    aug_item23_8 = py::dyn::iadd(aug_item23_8, py::box(Int(1)));
-            SNK_KEEP(aug_item23_8); SNK_CHECK(23);
-    this->at = py::stored<Any>(this, aug_item23_8);
-    // L24: if self.at == len(self.items):
+    event = py::dyn::getitem(this->items, this->at);  SNK_KEEP(event); SNK_CHECK(28);
+    Any aug_item29_8 = this->at;  SNK_KEEP(aug_item29_8);
+    aug_item29_8 = py::dyn::iadd(aug_item29_8, py::box(Int(1)));
+            SNK_KEEP(aug_item29_8); SNK_CHECK(29);
+    this->at = py::stored<Any>(this, aug_item29_8);
+    // L30: if self.at == len(self.items):
     //          self.items.clear()
     //          self.at = 0
     Any snk_u = this->at;  SNK_KEEP(snk_u);
-    Int tmp_1 = py::dyn::len(this->items);  SNK_KEEP(tmp_1); SNK_CHECK(24);
+    Int tmp_1 = py::dyn::len(this->items);  SNK_KEEP(tmp_1); SNK_CHECK(30);
     Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1);
-    bool tmp_2 = py::dyn::eq(snk_u, snk_u_1);  SNK_CHECK(24);
+    bool tmp_2 = py::dyn::eq(snk_u, snk_u_1);  SNK_CHECK(30);
     if (tmp_2) {
         static_cast<void>(py::dyn::is_exactly_plainly<Events>(this->items)
                 ? (py::dyn::as_a<Events>(this->items)->clear() , Any())
-                : py::dyn::callmethod(site_clear_1, this->items, {}));  SNK_CHECK(25);
+                : py::dyn::callmethod(site_clear_1, this->items, {}));  SNK_CHECK(31);
         this->at = py::stored<Any>(this, py::box(Int(0)));
     }
     return event;
 }
 
-// L29: def clear(self):
+// L35: def clear(self):
 SNK_SMALL void Events::clear()
 {
     SNK_LIB_FRAME(void);
@@ -94,11 +100,11 @@ SNK_SMALL void Events::clear()
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS_IN(py::ctx(), this);
     static_cast<void>(py::dyn::is_exactly_plainly<Events>(this->items)
             ? (py::dyn::as_a<Events>(this->items)->clear() , Any())
-            : py::dyn::callmethod(site_clear_1, this->items, {}));  SNK_CHECK(30);
+            : py::dyn::callmethod(site_clear_1, this->items, {}));  SNK_CHECK(36);
     this->at = py::stored<Any>(this, py::box(Int(0)));
 }
 
-// L35: def __init__(self, source, pullparser, close_source):
+// L41: def __init__(self, source, pullparser, close_source):
 SNK_SMALL void IterParseIterator::init_(Any source, Any pullparser, Any close_source)
 {
     this->root = py::stored<Any>(this, Any());
@@ -108,13 +114,13 @@ SNK_SMALL void IterParseIterator::init_(Any source, Any pullparser, Any close_so
     this->_snk_ended = py::stored<Any>(this, py::box(false));
 }
 
-// L42: def __iter__(self):
+// L48: def __iter__(self):
 SNK_SMALL Any IterParseIterator::snk_u_ZuZuiter_Zu()
 {
     return py::box(this);
 }
 
-// L45: def __next__(self):
+// L51: def __next__(self):
 Any IterParseIterator::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);
@@ -130,8 +136,8 @@ Any IterParseIterator::snk_u_ZuZunext_Zu()
     Any data = py::dyn::unbound();
     Any event = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, queue, data, event, (Any) tmp_4);
     queue = py::dyn::getattr(site_events_queue_1, this->_snk_parser);
-            SNK_KEEP(queue); SNK_CHECK(46);
-    // L47: while not queue.more():
+            SNK_KEEP(queue); SNK_CHECK(52);
+    // L53: while not queue.more():
     //          if self._snk_ended:
     //              raise StopIteration
     //          try:
@@ -150,77 +156,77 @@ Any IterParseIterator::snk_u_ZuZunext_Zu()
     while (true) {
         Any tmp_1 = py::dyn::is_exactly_plainly<Events>(queue)
                 ? py::dyn::as_a<Events>(queue)->more()
-                : py::dyn::callmethod(site_more_1, queue, {});  SNK_CHECK(47);
-        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(47);
+                : py::dyn::callmethod(site_more_1, queue, {});  SNK_CHECK(53);
+        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(53);
         if (!(!tmp_2))
             break;
-        // L48: if self._snk_ended:
+        // L54: if self._snk_ended:
         //          raise StopIteration
-        bool tmp_3 = py::dyn::truth(this->_snk_ended);  SNK_CHECK(48);
+        bool tmp_3 = py::dyn::truth(this->_snk_ended);  SNK_CHECK(54);
         if (tmp_3) {
-            // L49: raise StopIteration
-            SNK_RAISE(py::exception_with<StopIteration>(), 49);
+            // L55: raise StopIteration
+            SNK_RAISE(py::exception_with<StopIteration>(), 55);
         }
         SNK_TRY {
-            // L52: data = self._snk_source.read(16 * 1024)
+            // L58: data = self._snk_source.read(16 * 1024)
             Any tmp_4 = py::dyn::method_there(site_read_1, this->_snk_source);
-                    SNK_KEEP(tmp_4); SNK_CHECK(52);
+                    SNK_KEEP(tmp_4); SNK_CHECK(58);
             Any tmp_5 = py::dyn::callmethod(site_read_2, tmp_4, {py::box(Int(16 * 1024))});
-                    SNK_DROP(tmp_4); SNK_CHECK(52);
+                    SNK_DROP(tmp_4); SNK_CHECK(58);
             data = tmp_5;  SNK_KEEP(data);
-            // L53: if data:
+            // L59: if data:
             //          self._snk_parser.feed(data)
             //      else:
             //          self._snk_ended = True
             //          self.root = self._snk_parser._close_and_return_root()
-            bool tmp_6 = py::dyn::truth(data);  SNK_CHECK(53);
+            bool tmp_6 = py::dyn::truth(data);  SNK_CHECK(59);
             if (tmp_6) {
-                py::dyn::callmethod(site_feed_1, this->_snk_parser, {data});  SNK_CHECK(54);
+                py::dyn::callmethod(site_feed_1, this->_snk_parser, {data});  SNK_CHECK(60);
             } else {
                 this->_snk_ended = py::stored<Any>(this, py::box(true));
-                // L57: self.root = self._snk_parser._close_and_return_root()
+                // L63: self.root = self._snk_parser._close_and_return_root()
                 Any tmp_7 = py::dyn::callmethod(site_close_and_return_root_1, this->_snk_parser,
-                        {});  SNK_CHECK(57);
+                        {});  SNK_CHECK(63);
                 this->root = py::stored<Any>(this, tmp_7);
             }
         } SNK_EXCEPT(BaseException) {
-            close();  SNK_CHECK(59);
-            // L60: raise
-            SNK_REQUIRE(py::reraise(), 60);  SNK_PASS();
+            close();  SNK_CHECK(65);
+            // L66: raise
+            SNK_REQUIRE(py::reraise(), 66);  SNK_PASS();
         } SNK_END_TRY
-        // L61: if self._snk_ended:
+        // L67: if self._snk_ended:
         //          self._snk_done()
-        bool tmp_8 = py::dyn::truth(this->_snk_ended);  SNK_CHECK(61);
+        bool tmp_8 = py::dyn::truth(this->_snk_ended);  SNK_CHECK(67);
         if (tmp_8) {
-            _snk_done();  SNK_CHECK(62);
+            _snk_done();  SNK_CHECK(68);
         }
     }
     event = py::dyn::is_exactly_plainly<Events>(queue) ? py::dyn::as_a<Events>(queue)->popleft()
-            : py::dyn::callmethod(site_popleft_1, queue, {});  SNK_KEEP(event); SNK_CHECK(63);
+            : py::dyn::callmethod(site_popleft_1, queue, {});  SNK_KEEP(event); SNK_CHECK(69);
     if (py::any_is_object<Exception>(event)) {
-        close();  SNK_CHECK(65);
-        // L66: raise event
-        Exception* tmp_9 = py::unbox_object<Exception>(event, nullptr);  SNK_CHECK(66);
-        SNK_RAISE(tmp_9, 66);
+        close();  SNK_CHECK(71);
+        // L72: raise event
+        Exception* tmp_9 = py::unbox_object<Exception>(event, nullptr);  SNK_CHECK(72);
+        SNK_RAISE(tmp_9, 72);
     }
     return event;
 }
 
-// L69: def _snk_done(self):
+// L75: def _snk_done(self):
 SNK_SMALL void IterParseIterator::_snk_done()
 {
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_close_1{"close"};  SNK_ROOTS_IN(py::ctx(), this);
-    // L70: if self._snk_close_source:
+    // L76: if self._snk_close_source:
     //          self._snk_source.close()
-    bool tmp_1 = py::dyn::truth(this->_snk_close_source);  SNK_CHECK(70);
+    bool tmp_1 = py::dyn::truth(this->_snk_close_source);  SNK_CHECK(76);
     if (tmp_1) {
-        py::dyn::callmethod(site_close_1, this->_snk_source, {});  SNK_CHECK(71);
+        py::dyn::callmethod(site_close_1, this->_snk_source, {});  SNK_CHECK(77);
     }
 }
 
-// L73: def close(self):
+// L79: def close(self):
 SNK_SMALL void IterParseIterator::close()
 {
     SNK_LIB_FRAME(void);
@@ -228,14 +234,14 @@ SNK_SMALL void IterParseIterator::close()
     static constinit const py::dyn::Site site_events_queue_1{"_events_queue"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
             SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
-    _snk_done();  SNK_CHECK(74);
+    _snk_done();  SNK_CHECK(80);
     this->_snk_ended = py::stored<Any>(this, py::box(true));
-    // L76: self._snk_parser._events_queue.clear()
+    // L82: self._snk_parser._events_queue.clear()
     Any tmp_1 = py::dyn::getattr(site_events_queue_1, this->_snk_parser);
-            SNK_KEEP(tmp_1); SNK_CHECK(76);
+            SNK_KEEP(tmp_1); SNK_CHECK(82);
     static_cast<void>(py::dyn::is_exactly_plainly<Events>(tmp_1)
             ? (py::dyn::as_a<Events>(tmp_1)->clear() , Any())
-            : py::dyn::callmethod(site_clear_1, tmp_1, {}));  SNK_CHECK(76);
+            : py::dyn::callmethod(site_clear_1, tmp_1, {}));  SNK_CHECK(82);
 }
 
 // ../../stdlib/_dyn_xml.py's top, which the initialisation runs.

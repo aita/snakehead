@@ -8,6 +8,12 @@
 // What xml.etree.ElementTree's iterparse() gives, and the events that a pull parser holds: classes
 //         of its own that a program
 // meets without a name for them in that module.
+//
+// Adapted from CPython 3.14's Lib/xml/etree/ElementTree.py (whose own notice is in
+//         stdlib/xml/etree/ElementTree.py).
+// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+// Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
+// this repository). Changes: a class with __next__ in place of a generator.
 module;
 
 #include "snakehead/check.hpp"
@@ -25,7 +31,7 @@ using py::Any, py::Object;
 
 export namespace snk::_dyn_xml {
 
-// L9: class Events:
+// L15: class Events:
 // The events that wait for read_events()
 struct Events : Object {
     static const py::GcType gc_type;
@@ -34,25 +40,25 @@ struct Events : Object {
     Any at{};
     Any dyn_attrs_{};
 
-    // L11: def __init__(self):
+    // L17: def __init__(self):
     SNK_SMALL void init_();
 
-    // L15: def append(self, event):
+    // L21: def append(self, event):
     SNK_SMALL void append(Any event);
 
-    // L18: def more(self):
+    // L24: def more(self):
     SNK_SMALL Any more();
 
-    // L21: def popleft(self):
+    // L27: def popleft(self):
     Any popleft();
 
-    // L29: def clear(self):
+    // L35: def clear(self):
     SNK_SMALL void clear();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L34: class IterParseIterator:
+// L40: class IterParseIterator:
 struct IterParseIterator : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -63,19 +69,19 @@ struct IterParseIterator : Object {
     Any _snk_ended{};
     Any dyn_attrs_{};
 
-    // L35: def __init__(self, source, pullparser, close_source):
+    // L41: def __init__(self, source, pullparser, close_source):
     SNK_SMALL void init_(Any source, Any pullparser, Any close_source);
 
-    // L42: def __iter__(self):
+    // L48: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L45: def __next__(self):
+    // L51: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
-    // L69: def _snk_done(self):
+    // L75: def _snk_done(self):
     SNK_SMALL void _snk_done();
 
-    // L73: def close(self):
+    // L79: def close(self):
     SNK_SMALL void close();
 
     void trace_fields(py::Tracer& t) const;

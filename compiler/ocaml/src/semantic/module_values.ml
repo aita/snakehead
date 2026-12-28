@@ -36,6 +36,7 @@ let refused : (string * string, string) Hashtbl.t = Hashtbl.create 4
 let lines : (int, string * string) Hashtbl.t = Hashtbl.create 16
 let first_line = 10_000_000
 let found = ref false
+exception Load_again
 
 let reset () =
   List.iter Hashtbl.reset [ given; public; hidden ];

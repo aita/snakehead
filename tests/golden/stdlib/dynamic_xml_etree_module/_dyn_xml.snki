@@ -21,4 +21,4 @@ class IterParseIterator: heap
   def _snk_done() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError; may allocate
   def close() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError; may allocate
 def $init() -> None: noalloc
-cpp-interface f1d8df6a9e4a847cc7fdd3c47e92909d
+cpp-interface 5a1dc525debb045324a283d3518c879d

@@ -6513,74 +6513,74 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 592 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
 598 128 from ._compiler import dis, make_code
 file _dyn_xml.cppm ../../stdlib/_dyn_xml.py
-30 9 class Events:
-56 34 class IterParseIterator:
+36 15 class Events:
+62 40 class IterParseIterator:
 file _dyn_xml.impl.cpp ../../stdlib/_dyn_xml.py
-25 11 def __init__(self):
-29 12 self.items = []
-30 13 self.at = 0
-34 15 def append(self, event):
-40 16 self.items.append(event)
-47 18 def more(self):
-52 19 return self.at < len(self.items)
-60 21 def popleft(self):
-65 22 event = self.items[self.at]
-69 23 self.at += 1
-76 24 if self.at == len(self.items):
-81 25 self.items.clear()
-84 26 self.at = 0
-86 27 return event
-90 29 def clear(self):
-95 30 self.items.clear()
-98 31 self.at = 0
-102 35 def __init__(self, source, pullparser, close_source):
-104 36 self.root = None
-105 37 self._snk_source = source
-106 38 self._snk_parser = pullparser
-107 39 self._snk_close_source = close_source
-108 40 self._snk_ended = False
-112 42 def __iter__(self):
-114 43 return self
-118 45 def __next__(self):
-129 46 queue = self._snk_parser._events_queue
-150 47 while not queue.more():
-159 48 if self._snk_ended:
-162 49 raise StopIteration
-164 50 try:
-166 52 data = self._snk_source.read(16 * 1024)
-176 53 if data:
-178 54 self._snk_parser.feed(data)
-180 56 self._snk_ended = True
-182 57 self.root = self._snk_parser._close_and_return_root()
-l 165 186
-187 59 self.close()
-189 60 raise
-l 187 190
-193 61 if self._snk_ended:
-195 62 self._snk_done()
-198 63 event = queue.popleft()
-200 64 if isinstance(event, Exception):
-201 65 self.close()
-203 66 raise event
-206 67 return event
-210 69 def _snk_done(self):
-217 70 if self._snk_close_source:
-219 71 self._snk_source.close()
-224 73 def close(self):
-231 74 self._snk_done()
-232 75 self._snk_ended = True
-234 76 self._snk_parser._events_queue.clear()
-242 0 
-g 306
-g 309
+31 17 def __init__(self):
+35 18 self.items = []
+36 19 self.at = 0
+40 21 def append(self, event):
+46 22 self.items.append(event)
+53 24 def more(self):
+58 25 return self.at < len(self.items)
+66 27 def popleft(self):
+71 28 event = self.items[self.at]
+75 29 self.at += 1
+82 30 if self.at == len(self.items):
+87 31 self.items.clear()
+90 32 self.at = 0
+92 33 return event
+96 35 def clear(self):
+101 36 self.items.clear()
+104 37 self.at = 0
+108 41 def __init__(self, source, pullparser, close_source):
+110 42 self.root = None
+111 43 self._snk_source = source
+112 44 self._snk_parser = pullparser
+113 45 self._snk_close_source = close_source
+114 46 self._snk_ended = False
+118 48 def __iter__(self):
+120 49 return self
+124 51 def __next__(self):
+135 52 queue = self._snk_parser._events_queue
+156 53 while not queue.more():
+165 54 if self._snk_ended:
+168 55 raise StopIteration
+170 56 try:
+172 58 data = self._snk_source.read(16 * 1024)
+182 59 if data:
+184 60 self._snk_parser.feed(data)
+186 62 self._snk_ended = True
+188 63 self.root = self._snk_parser._close_and_return_root()
+l 171 192
+193 65 self.close()
+195 66 raise
+l 193 196
+199 67 if self._snk_ended:
+201 68 self._snk_done()
+204 69 event = queue.popleft()
+206 70 if isinstance(event, Exception):
+207 71 self.close()
+209 72 raise event
+212 73 return event
+216 75 def _snk_done(self):
+223 76 if self._snk_close_source:
+225 77 self._snk_source.close()
+230 79 def close(self):
+237 80 self._snk_done()
+238 81 self._snk_ended = True
+240 82 self._snk_parser._events_queue.clear()
+248 0 
 g 312
 g 315
 g 318
-g 345
-g 348
+g 321
+g 324
 g 351
 g 354
 g 357
+g 360
+g 363
 file _snakehead_xml.cppm ../../stdlib/_snakehead_xml.py
 119 92 class XMLError(Exception):
 137 102 class _Wrong(Exception):

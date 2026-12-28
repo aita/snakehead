@@ -1,7 +1,13 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
 """What xml.etree.ElementTree's iterparse() gives, and the events that a pull parser holds: classes of its own that a program
-meets without a name for them in that module."""
+meets without a name for them in that module.
+
+Adapted from CPython 3.14's Lib/xml/etree/ElementTree.py (whose own notice is in stdlib/xml/etree/ElementTree.py).
+Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
+Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
+this repository). Changes: a class with __next__ in place of a generator.
+"""
 
 __all__ = ["Events", "IterParseIterator"]
 
