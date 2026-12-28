@@ -24,7 +24,7 @@ runs each, and gives the same result.
 | **program** | everything; the default | | |
 | **dynamic** | code without types | | `Any` wherever there is no hint |
 | **system** | what runs below the runtime, or inside the generated code | the heap, exceptions, closures, generators, `Any` | raw memory, machine integers that wrap, unsigned ones |
-| **kernel** | one function run for each element of arrays, in no order | what `system` takes away; also recursion, calls through a value, raw addresses, and any write another element could see | the element's index, arrays as parameters, reductions |
+| **kernel** | one function run for each element of arrays, in no order | what `system` takes away, but not raising; also recursion, calls through a value, raw addresses, and any write another element could see | the element's index, arrays as parameters, reductions |
 | **staged** | the part of an interpreter that walks the program | section 3 | `Static[T]`, and `Env`, ways out and `choose` of the library |
 
 `system` is mini-C++'s system profile seen from Python: the same operations by the same table, so that a function in it can go to mini-C++ or to MIR. A
@@ -33,7 +33,8 @@ in MIR. Without the mark both are errors.
 
 **`kernel` is `system` without raw memory and with rules on what elements share**, so the two have one checker and one way to MIR. What a kernel does with an array is
 seen from its parameters: it is read, or written at the element's own index, or gathered into by a reduction. That is what lets the elements run in any order, and
-what a GPU needs. Its operations are those *every* target has; `f64` and wide integers, which some GPUs lack, are asked for by name. How it is started, how arrays reach a
+what a GPU needs. Its operations are those *every* target has; `f64` and wide integers, which some GPUs lack, are asked for by name. **It may raise:** [exceptions.md](exceptions.md) has the rule
+(the first block with a violation is run again element by element, so the exception is the same for any number of threads); how a GPU keeps it is open (P5). How a kernel is started, how arrays reach a
 device and which targets come first belong to a design of kernels, which is not written (P5).
 
 ## 2. How it is asked for
@@ -133,4 +134,4 @@ it is done once, while compiling.
 - **P2. One checker** for staged code and for comptime's plan and templates.
 - **P3. Exceptions of the interpreted language** in staged code (F4 of [frontend.md](frontend.md)).
 - **P4. How large** a system function may be and still be expanded without `inline`.
-- **P5. The design of kernels:** starting one, devices and their memory, groups and barriers, the first target.
+- **P5. The design of kernels:** starting one, devices and their memory, groups and barriers, exceptions on a GPU, the first target.
