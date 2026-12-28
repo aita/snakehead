@@ -463,6 +463,8 @@ dynamic_math_log
 dynamic_math_prod
 dynamic_method_keys
 dynamic_method_names
+dynamic_method_owner_names
+dynamic_method_qualnames
 dynamic_methods_give_family
 dynamic_module_stores
 dynamic_mul_errors
