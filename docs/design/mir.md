@@ -5,7 +5,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: proposed** (2026-12-28). Nothing here is built. The order of SPEC.md section 10 stands: MIR comes after 0.4,
 with the JIT and the compiler ahead of time that need it.
 
-[backend-experiment.md](backend-experiment.md) tested MIR's language-neutral core; [lir.md](lir.md) plans what is below it. This note plans the level above it, where
+[backend-experiment.md](backend-experiment.md) tested MIR's language-neutral core; [lir.md](lir.md) plans what is below it, and
+[frontend.md](frontend.md) how other languages come to it. This note plans the level above it, where
 an operation is still Python's. Four things are asked of it:
 
 1. it can be extended without a change to the core;
@@ -193,6 +194,8 @@ instructions it has code for, so one form serves both:
 
 - **It means "go on at this pc with these registers"**, never "in the middle of an instruction". Today's stencils do the same:
   they leave before changing anything. After an operation that had an effect, the state is that of the next pc.
+- **The place is the front end's to define.** Here it is a function of the image and a pc; for a language made with
+  [frontend.md](frontend.md) it is a place in the general form of its MIR. The passes only carry it.
 - A list of frames from the start, the outermost first: an inlined call has more than one, in a trace nearly always. Each has its function, pc and registers, and the
   register its result goes to.
 - Each value keeps its type, so the exit knows how to make the VM's word of it: an unboxed `f64` in an `any` register is
