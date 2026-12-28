@@ -1040,13 +1040,15 @@ Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept
     if (offset != header_after_vtable)
         return Status::bad_layout;
     const auto a = reinterpret_cast<std::uintptr_t>(cell);
-    auto &larges = records(h).larges;
-    auto large = larges.find(a);
-    if (large != larges.end()) {
-        large->second.offset = offset;
-        return Status::ok;
+    PageHeader *pg = page_of(cell);  /* (a run's first page: the cell starts there) */
+    if (pg->kind != PageKind::small) {
+        auto &larges = records(h).larges;
+        auto large = larges.find(a);
+        if (large != larges.end()) {
+            large->second.offset = offset;
+            return Status::ok;
+        }
     }
-    PageHeader *pg = page_of(cell);
     const std::size_t i = cell_index(pg, a - reinterpret_cast<std::uintptr_t>(pg) - page_header);
     pg->shifted[i >> 6] |= std::uint64_t{1} << (i & 63);
     return Status::ok;
