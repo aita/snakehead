@@ -416,7 +416,37 @@ C++ stays the path that ships (SPEC.md 10); this replaces nothing.
 
 ## 8. Order of work
 
-First the trial of O1. Then each step is useful if the next is never taken; 1 to 4 make no machine code.
+### First, one thin path to the end
+
+The steps below build layer on layer, and the first number for speed would come some ten steps in, those of [lir.md](lir.md) counted. Three
+things would be unknown until then, each dear to find out late: whether `backend/` can run inside the VM (O1), whether it compiles
+fast enough, and whether MIR, LIR and the VM's frames meet as planned. So step 0 is a trial that goes all the way, for one
+function with a loop over numbers:
+
+```
+bytecode -> MIR (`py` for int and float alone) -> LIR (x86-64, some fifteen instructions) -> run in shvm
+```
+
+| | in it | not in it |
+|---|---|---|
+| types | `int`, `f64`, `i8` | `Any`, objects |
+| exits | a state of one frame | inlining, objects never made |
+| allocation | the least linear scan | the interfaces of [lir.md](lir.md), the tool that compares |
+| unit | a method, entered at its start or at the loop's head | traces |
+
+It is done when
+
+1. `int_loop` and `float_loop` of `bench/vm_jit/typed.py` give the interpreter's results, also with each guard made to fail in turn;
+2. it is known how fast they run, how long they take to compile, what is added to the VM's size, and whether the compiler's objects can be kept off
+   the program's heap. **It has to be faster than the baseline**, which takes 1.1 times C++'s time on `float_loop` and 1.9 times on
+   `int_loop` ([jit.md](jit.md), section 3): the second is where a gain can show.
+
+**Its code is thrown away.** What it teaches goes into these notes. Kept, it would become the ground of everything without
+having been made to be extended or read.
+
+### Then the layers
+
+Each step is useful if the next is never taken; 1 to 4 make no machine code.
 
 | | step | done when |
 |---|---|---|
@@ -434,8 +464,8 @@ Step 4's test is the reason for having states in the IR before there is a JIT: i
 
 - **O1. What runs the compiler inside the VM?** The library is typed Python. Compiled by Snakehead to C++ it could be linked into shvm:
   one compiler for everything, but its objects must be kept off the heap of the program being run. The other way is C++ by hand,
-  with its table of instructions generated from this one, which changes how step 1 writes the table and keeps experiments ([lir.md](lir.md)) out of the JIT. **Proposed: a small trial before step 1**,
-  linking `backend/` into shvm, that measures the time to compile a short trace, the size it adds, and whether the heaps can be kept apart.
+  with its table of instructions generated from this one, which changes how step 1 writes the table and keeps experiments ([lir.md](lir.md)) out of the JIT. **Step 0 is to
+  answer it.** If `backend/` cannot be linked into shvm, the trial's compiler runs in a process beside it, so that the rest is still learnt.
 - **O2. Is it fast enough to compile?** The experiment names values and blocks by strings, which suits text and not a JIT. Proposed in
   step 1: numbers in memory, names in a side table for printing.
 - **O3. A check of facts.** The verifier cannot see a wrong fact (section 2), and code built on one is wrong. Proposed: a debug mode that turns

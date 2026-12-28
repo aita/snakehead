@@ -113,7 +113,7 @@ reference is one setting that never changes; its table is the example a new targ
 
 ## 6. What this asks of the JIT
 
-- **The compiler inside the VM is this library, if the trial of [mir.md](mir.md) (O1) allows it.** A second one in C++ would keep the
+- **The compiler inside the VM is this library, if the trial of [mir.md](mir.md) (step 0) allows it.** A second one in C++ would keep the
   experiments out of the JIT.
 - **Values are numbers in memory and names in text and in the API.** The numbers are for the JIT's speed; an author does not see them.
 - **The VM's frames are plain memory** ([mir.md](mir.md), section 5): `rt` lowers to loads and stores, and no back end has to make stack maps.
@@ -121,7 +121,7 @@ reference is one setting that never changes; its table is the example a new targ
 
 ## 7. Order of work
 
-After step 1 of [mir.md](mir.md), which gives the tables their extensions:
+After the trial of [mir.md](mir.md) (step 0), whose LIR is thrown away, and its step 1, which gives the tables their extensions:
 
 | | step | done when |
 |---|---|---|
