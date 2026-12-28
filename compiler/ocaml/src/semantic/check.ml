@@ -4094,7 +4094,7 @@ and compare_checked fs loc ops xs =
     if op = A.NotEq then mk (Not same) TBool loc else same
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when (num_union x.ty || num_union y.ty || dynamic_now () && not (number x.ty && number y.ty))
-                                                                              && (if dynamic_now () then number_or_none x.ty && number_or_none y.ty else number x.ty && number y.ty) ->
+                                                                              && (if dynamic_now () then number_or_none x.ty && number_or_none y.ty else number x.ty && number y.ty && op <> A.Eq && op <> A.NotEq) ->   (* (typed code's == raises nothing: below) *)
     dyn_number (dyn_cmpop op) TBool loc [ x; y ]
   | _ when dynamic_now () && List.exists (fun (x : expr) -> num_union x.ty) xs && dyn_boxable xs -> dyn_chain fs loc xs ops
   | _ :: _ :: _, _ when List.exists (fun (x : expr) -> num_union x.ty) xs && List.for_all (fun (x : expr) -> number x.ty) xs
