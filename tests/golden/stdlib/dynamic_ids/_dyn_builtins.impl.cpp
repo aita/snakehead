@@ -26,10 +26,10 @@ using py::Any;
 // L53: def id_(obj, /):
 SNK_SMALL Any id_(Any obj)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
+    SNK_LIB_FRAME(Any);
 
     // L54: return id(obj)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {obj});  SNK_CHECK(54);
+    Any tmp_1 = py::dyn::id_of(obj);  SNK_CHECK(54);
     return tmp_1;
 }
 

@@ -407,8 +407,7 @@ Any lambda_closure_20::operator()()
     SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1, (str) tmp_2);
 
     // L16: repr(type(d))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_deque_values::d});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::type_of(dynamic_deque_values::d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
     return py::box(tmp_2);

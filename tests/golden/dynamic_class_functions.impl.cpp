@@ -508,7 +508,8 @@ static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, snk_dyn_I_fields_, 1
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>(), a0_))); },
-        "I.__new__", 51, snk_dyn_I_data_, 1, &py::dyn::clone_object<I>};
+        "I.__new__", 51, snk_dyn_I_data_, 1, &py::dyn::clone_object<I>, false, nullptr,
+        &py::dyn::hash_kept<I>};
 static const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
 
 }  // namespace snk::dynamic_class_functions

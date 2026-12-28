@@ -1160,8 +1160,7 @@ Any lambda_closure_56::operator()(Any s)
 
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};  SNK_ROOTS(s, (Any) tmp_1);
     // L83: dict.fromkeys(s)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
     Any tmp_2 = py::dyn::callmethod(site_fromkeys_1, tmp_1, {s});  SNK_CHECK(83);
     return tmp_2;
 }

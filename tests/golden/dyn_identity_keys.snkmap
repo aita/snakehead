@@ -563,10 +563,10 @@ file dyn_identity_keys.cppm dyn_identity_keys.py
 66 27 class Only(Node):
 77 32 class Hashed(Node):
 90 37 class Pair(NamedTuple):
-107 42 Loose = namedtuple("Loose", "a b")
-125 46 class Frozen:
-138 51 class Data:
-151 55 class Color(Enum):
+108 42 Loose = namedtuple("Loose", "a b")
+127 46 class Frozen:
+140 51 class Data:
+153 55 class Color(Enum):
 file dyn_identity_keys.impl.cpp dyn_identity_keys.py
 28 11 def __init__(self, n):
 30 12 self.n = n
@@ -639,4 +639,4 @@ g 811
 g 825
 g 838
 g 855
-g 882
+g 883

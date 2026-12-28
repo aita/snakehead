@@ -205,13 +205,13 @@ bool _genexpr_11_12_gen::body_1(Any& out)
                 return false;
             }
             // L11: (y for y in t.xs if type(y) is type(x))
-            tmp_2 = py::dyn::run(py::dyn::Op(49), "type", {y});
+            tmp_2 = py::dyn::type_of(y);
             if (py::raised()) {
                 py::tb_here(&fn_, 11);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {x});
+            tmp_3 = py::dyn::type_of(x);
             if (py::raised()) {
                 py::tb_here(&fn_, 11);
                 tstate_1 = 0;

@@ -62,6 +62,7 @@ struct Point : Object {
     static const py::Descriptor descriptor;
     tuple_of<Any> at{};
     list<Any> tags{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(tuple_of<Any> at, list<Any> tags);

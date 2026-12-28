@@ -1492,13 +1492,13 @@ l 178 181
 file dynamic_type_questions.cppm dynamic_type_questions.py
 32 8 class Plain:
 41 12 Two = collections.namedtuple("Two", ["a", "b"])
-61 15 class Pair(Two):
-70 19 class Below(Pair):
-78 23 class Colour(enum.IntEnum):
-86 27 class Word(enum.StrEnum):
-94 31 Point = collections.namedtuple("Point", "x y")
-126 34 def values():
-211 60 g = (i for i in range(3))
+62 15 class Pair(Two):
+71 19 class Below(Pair):
+79 23 class Colour(enum.IntEnum):
+87 27 class Word(enum.StrEnum):
+95 31 Point = collections.namedtuple("Point", "x y")
+128 34 def values():
+213 60 g = (i for i in range(3))
 file dynamic_type_questions.impl.cpp dynamic_type_questions.py
 40 12 Two = collections.namedtuple("Two", ["a", "b"])
 f 41 56 12 _make
@@ -1527,46 +1527,46 @@ f 608 699 41 asked
 702 48 def exactly(x):
 707 49 t = type(x)
 720 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-755 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
-757 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-758 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
-759 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-797 52 ("NoneType", type(None))] if t is k]
-798 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-799 52 ("NoneType", type(None))] if t is k]
-800 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-806 53 return t.__name__, found
-f 703 808 48 exactly
-810 60 g = (i for i in range(3))
-f 811 815 60 _genexpr_60_8
-818 56 def main():
-824 57 for x in values():
-841 58 name, found = exactly(x)
-847 59 print(asked(x), name, found)
-l 838 851
-l 852 853
-855 60 g = (i for i in range(3))
-863 61 print(isinstance(g, tuple), type(g).__name__, next(g))
-869 62 kinds = {int: "int", str: "str", tuple: "tuple"}
-881 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
-901 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
-f 819 919 56 main
-922 4 import collections
-930 0 
-942 12 Two = collections.namedtuple("Two", ["a", "b"])
-948 23 class Colour(enum.IntEnum):
-954 24 RED = 1
-967 27 class Word(enum.StrEnum):
-976 28 YES = "yes"
-988 31 Point = collections.namedtuple("Point", "x y")
-992 67 main()
-f 923 993 1 <module>
-997 4 import collections
-g 1205
-1206 4 import collections
-g 1208
-1209 4 import collections
-g 1298
-1299 4 import collections
-g 1301
-1302 4 import collections
+752 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
+753 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+754 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
+755 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+792 52 ("NoneType", type(None))] if t is k]
+793 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+794 52 ("NoneType", type(None))] if t is k]
+795 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+801 53 return t.__name__, found
+f 703 803 48 exactly
+805 60 g = (i for i in range(3))
+f 806 810 60 _genexpr_60_8
+813 56 def main():
+819 57 for x in values():
+836 58 name, found = exactly(x)
+842 59 print(asked(x), name, found)
+l 833 846
+l 847 848
+850 60 g = (i for i in range(3))
+858 61 print(isinstance(g, tuple), type(g).__name__, next(g))
+864 62 kinds = {int: "int", str: "str", tuple: "tuple"}
+878 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
+895 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
+f 814 913 56 main
+916 4 import collections
+924 0 
+936 12 Two = collections.namedtuple("Two", ["a", "b"])
+942 23 class Colour(enum.IntEnum):
+948 24 RED = 1
+961 27 class Word(enum.StrEnum):
+970 28 YES = "yes"
+982 31 Point = collections.namedtuple("Point", "x y")
+986 67 main()
+f 917 987 1 <module>
+991 4 import collections
+g 1199
+1200 4 import collections
+g 1202
+1203 4 import collections
+g 1293
+1294 4 import collections
+g 1296
+1297 4 import collections

@@ -60,6 +60,7 @@ struct Vec : Object {
     static const py::Descriptor descriptor;
     double x{};
     Int y{};
+    py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
     void init_(double x, Int y);

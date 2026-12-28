@@ -136,11 +136,10 @@ void main()
             str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
                     SNK_KEEP(tmp_4); SNK_CHECK(43);
             str held43_3 = py::format(tmp_4);  SNK_KEEP(held43_3);
-            Any held43_4 = py::dyn::run(py::dyn::Op(49), "type", {x});
-                    SNK_KEEP(held43_4); SNK_CHECK(43);
+            Any held43_4 = py::dyn::type_of(x);  SNK_KEEP(held43_4); SNK_CHECK(43);
             str held43_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-                    SNK_KEEP(held43_5); SNK_CHECK(43);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_DROP(tmp_4); SNK_CHECK(43);
+                    SNK_KEEP(held43_5); SNK_DROP(tmp_4); SNK_CHECK(43);
+            Any tmp_5 = py::dyn::type_of(x);  SNK_CHECK(43);
             str held43_6 = py::dyn::attr_as<str>(site_qualname_1, tmp_5);
                     SNK_KEEP(held43_6); SNK_CHECK(43);
             py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5, held43_6);

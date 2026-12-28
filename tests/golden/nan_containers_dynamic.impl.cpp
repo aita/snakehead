@@ -504,7 +504,8 @@ static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fiel
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },
-        "Vec.__new__", 51, snk_dyn_Vec_data_, 2, &py::dyn::clone_object<Vec>};
+        "Vec.__new__", 51, snk_dyn_Vec_data_, 2, &py::dyn::clone_object<Vec>, false, nullptr,
+        &py::dyn::hash_kept<Vec>};
 static const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Box_fields_[] = {

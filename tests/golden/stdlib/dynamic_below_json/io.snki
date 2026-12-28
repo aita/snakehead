@@ -259,4 +259,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, UnicodeEncodeError, LookupError, IndexError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, UnicodeDecodeError, UnicodeEncodeError, LookupError, IndexError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 44531ed49f05a308931a474fe0fdb231
+cpp-interface 5ee22156bf1342122a28b2763f71d8a9

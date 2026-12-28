@@ -20,333 +20,333 @@ file pprint.impl.cpp ../../stdlib/pprint.py
 119 120 return self.obj < other.obj
 l 118 124
 127 122 return ((str(type(self.obj)), id(self.obj)) < \
-135 123 (str(type(other.obj)), id(other.obj)))
-141 122 return ((str(type(self.obj)), id(self.obj)) < \
-142 123 (str(type(other.obj)), id(other.obj)))
-143 122 return ((str(type(self.obj)), id(self.obj)) < \
-l 125 151
-152 119 try:
-186 146 def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream: Any = None, *,
-193 174 indent = int(indent)
-196 175 width = int(width)
-200 176 if indent < 0:
-203 177 raise ValueError('indent must be >= 0')
-205 178 if depth is not None and depth <= 0:
-207 179 raise ValueError('depth must be > 0')
-211 180 if not width:
-214 181 raise ValueError('width must be != 0')
-216 182 self._depth = depth
-218 183 self._indent_per_level = indent
-219 184 self._width = width
-220 185 self._stream = _Output() if stream is None else stream
-222 186 self._readable = True
-223 187 self._recursive = False
-224 188 self._compact = bool(compact)
-225 189 self._sort_dicts = sort_dicts
-226 190 self._underscore_numbers = underscore_numbers
-230 192 def pprint(self, object: Any) -> None:
-236 193 self._format(object, self._stream, 0, 0, {}, 0)
-243 194 self._stream.write("\n")
-252 196 def pformat(self, object: Any) -> str:
-257 197 sio = _Text()
-261 198 self._format(object, sio, 0, 0, {}, 0)
-267 199 return sio.getvalue()
-274 201 def isrecursive(self, object: Any) -> bool:
-279 202 return self.format(object, {}, 0, 0)[2]
-288 204 def isreadable(self, object: Any) -> bool:
-292 205 s, readable, recursive = self.format(object, {}, 0, 0)
-309 206 return readable and not recursive
-320 208 def _format(self, object, stream, indent, allowance, context, level):
-333 209 objid = id(object)
-349 210 if objid in context:
-353 211 stream.write(_recursion(object))
-361 212 self._recursive = True
-362 213 self._readable = False
-363 214 return
-365 215 rep = self._repr(object, context, level)
-367 216 max_width = self._width - indent - allowance
-379 217 if len(rep) > max_width:
-382 218 typ = type(object)
-386 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
-402 220 self._pprint_tuple if typ is tuple else self._pprint_str if typ is str else
-420 221 self._pprint_set if typ is set or typ is frozenset else None)
-450 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
-451 222 if p is not None:
-452 223 context[objid] = 1
-454 224 p(object, stream, indent, allowance, context, level + 1)
-456 225 del context[objid]
-457 226 return
-461 227 stream.write(rep)
-469 229 def _pprint_dict(self, object, stream, indent, allowance, context, level):
-477 230 write = stream.write
-483 231 write('{')
-486 232 if self._indent_per_level > 1:
-489 233 write((self._indent_per_level - 1) * ' ')
-495 234 length = len(object)
-504 235 if length:
-510 236 if self._sort_dicts:
-513 237 items = sorted(object.items(), key=_safe_tuple)
-g 522
-523 237 items = sorted(object.items(), key=_safe_tuple)
-527 239 items = object.items()
-531 240 self._format_dict_items(items, stream, indent, allowance + 1,
-535 242 write('}')
-539 244 def _pprint_list(self, object, stream, indent, allowance, context, level):
-548 245 stream.write('[')
-555 246 self._format_items(object, stream, indent, allowance + 1,
-557 248 stream.write(']')
-565 250 def _pprint_tuple(self, object, stream, indent, allowance, context, level):
-572 251 stream.write('(')
-581 252 endchar = ',)' if len(object) == 1 else ')'
-585 253 self._format_items(object, stream, indent, allowance + len(endchar),
-588 255 stream.write(endchar)
-597 257 def _pprint_set(self, object, stream, indent, allowance, context, level):
-610 258 if not len(object):
-621 259 stream.write(repr(object))
-630 260 return
-632 261 typ = type(object)
-640 262 if typ is set:
-644 263 stream.write('{')
-649 264 endchar = '}'
-652 266 stream.write(typ.__name__ + '({')
-661 267 endchar = '})'
-663 268 indent += len(typ.__name__) + 1
-667 269 object = sorted(object, key=_safe_key)
-671 270 self._format_items(object, stream, indent, allowance + len(endchar),
-674 272 stream.write(endchar)
-683 274 def _pprint_str(self, object, stream, indent, allowance, context, level):
-695 275 write = stream.write
-723 276 if not len(object):
-726 277 write(repr(object))
-729 278 return
-731 279 chunks = []
-732 280 lines = object.splitlines(True)
-737 281 if level == 1:
-739 282 indent += 1
-740 283 allowance += 1
-742 284 max_width1 = max_width = self._width - indent
-745 285 for i, line in enumerate(lines):
-777 286 rep = repr(line)
-782 287 if i == len(lines) - 1:
-785 288 max_width1 -= allowance
-806 289 if len(rep) <= max_width1:
-809 290 chunks.append(rep)
-811 292 parts = _words(line)
-812 293 max_width2 = max_width
-813 294 current = ''
-814 295 for j, part in enumerate(parts):
-834 296 candidate = current + part
-837 297 if j == len(parts) - 1 and i == len(lines) - 1:
-843 298 max_width2 -= allowance
-853 299 if len(repr(candidate)) > max_width2:
-859 300 if current:
-862 301 chunks.append(repr(current))
-869 302 current = part
-871 304 current = candidate
-878 305 if current:
-881 306 chunks.append(repr(current))
-896 307 if len(chunks) == 1:
-899 308 write(rep)
-901 309 return
-905 310 if level == 1:
-907 311 write('(')
-912 312 for i, rep in enumerate(chunks):
-928 313 if i > 0:
-931 314 write('\n' + ' '*indent)
-936 315 write(rep)
-941 316 if level == 1:
-943 317 write(')')
-948 319 def _format_dict_items(self, items, stream, indent, allowance, context,
-954 321 write = stream.write
-968 322 indent += self._indent_per_level
-970 323 delimnl = ',\n' + ' ' * indent
-974 324 last_index = len(items) - 1
-976 325 for i, (key, ent) in enumerate(items):
-1000 326 last = i == last_index
-1002 327 rep = self._repr(key, context, level)
-1003 328 write(rep)
-1004 329 write(': ')
-1008 330 self._format(ent, stream, indent + len(rep) + 2,
-1012 331 allowance if last else 1,
-1013 330 self._format(ent, stream, indent + len(rep) + 2,
-1014 331 allowance if last else 1,
-1018 333 if not last:
-1020 334 write(delimnl)
-1027 336 def _format_items(self, items, stream, indent, allowance, context, level):
-1034 337 write = stream.write
-1049 338 indent += self._indent_per_level
-1052 339 if self._indent_per_level > 1:
-1055 340 write((self._indent_per_level - 1) * ' ')
-1061 341 delimnl = ',\n' + ' ' * indent
-1064 342 delim = ''
-1066 343 width = max_width = self._width - indent + 1
-1071 344 it = iter(items)
-1072 345 try:
-1074 346 next_ent = next(it)
-l 1073 1076
-1077 348 return
-l 1077 1078
-1079 345 try:
-1081 349 last = False
-1108 350 while not last:
-1112 351 ent = next_ent
-1113 352 try:
-1115 353 next_ent = next(it)
-l 1114 1117
-1118 355 last = True
-1120 356 max_width -= allowance
-1123 357 width -= allowance
-l 1118 1125
-1139 358 if self._compact:
-1141 359 rep = self._repr(ent, context, level)
-1143 360 w = len(rep) + 2
-1149 361 if width < w:
-1151 362 width = max_width
-1154 363 if delim:
-1156 364 delim = delimnl
-1165 365 if width >= w:
-1167 366 width -= w
-1168 367 write(delim)
-1169 368 delim = ', '
-1170 369 write(rep)
-1171 370 continue
-1174 371 write(delim)
-1175 372 delim = delimnl
-1179 374 allowance if last else 1,
-1180 373 self._format(ent, stream, indent,
-1181 374 allowance if last else 1,
-1186 377 def _repr(self, object, context, level):
+133 123 (str(type(other.obj)), id(other.obj)))
+138 122 return ((str(type(self.obj)), id(self.obj)) < \
+139 123 (str(type(other.obj)), id(other.obj)))
+140 122 return ((str(type(self.obj)), id(self.obj)) < \
+l 125 146
+147 119 try:
+181 146 def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream: Any = None, *,
+188 174 indent = int(indent)
+191 175 width = int(width)
+195 176 if indent < 0:
+198 177 raise ValueError('indent must be >= 0')
+200 178 if depth is not None and depth <= 0:
+202 179 raise ValueError('depth must be > 0')
+206 180 if not width:
+209 181 raise ValueError('width must be != 0')
+211 182 self._depth = depth
+213 183 self._indent_per_level = indent
+214 184 self._width = width
+215 185 self._stream = _Output() if stream is None else stream
+217 186 self._readable = True
+218 187 self._recursive = False
+219 188 self._compact = bool(compact)
+220 189 self._sort_dicts = sort_dicts
+221 190 self._underscore_numbers = underscore_numbers
+225 192 def pprint(self, object: Any) -> None:
+231 193 self._format(object, self._stream, 0, 0, {}, 0)
+238 194 self._stream.write("\n")
+247 196 def pformat(self, object: Any) -> str:
+252 197 sio = _Text()
+256 198 self._format(object, sio, 0, 0, {}, 0)
+262 199 return sio.getvalue()
+269 201 def isrecursive(self, object: Any) -> bool:
+274 202 return self.format(object, {}, 0, 0)[2]
+283 204 def isreadable(self, object: Any) -> bool:
+287 205 s, readable, recursive = self.format(object, {}, 0, 0)
+304 206 return readable and not recursive
+315 208 def _format(self, object, stream, indent, allowance, context, level):
+328 209 objid = id(object)
+344 210 if objid in context:
+348 211 stream.write(_recursion(object))
+356 212 self._recursive = True
+357 213 self._readable = False
+358 214 return
+360 215 rep = self._repr(object, context, level)
+362 216 max_width = self._width - indent - allowance
+374 217 if len(rep) > max_width:
+377 218 typ = type(object)
+381 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
+395 220 self._pprint_tuple if typ is tuple else self._pprint_str if typ is str else
+412 221 self._pprint_set if typ is set or typ is frozenset else None)
+441 219 p = (self._pprint_dict if typ is dict else self._pprint_list if typ is list else
+442 222 if p is not None:
+443 223 context[objid] = 1
+445 224 p(object, stream, indent, allowance, context, level + 1)
+447 225 del context[objid]
+448 226 return
+452 227 stream.write(rep)
+460 229 def _pprint_dict(self, object, stream, indent, allowance, context, level):
+468 230 write = stream.write
+474 231 write('{')
+477 232 if self._indent_per_level > 1:
+480 233 write((self._indent_per_level - 1) * ' ')
+486 234 length = len(object)
+495 235 if length:
+501 236 if self._sort_dicts:
+504 237 items = sorted(object.items(), key=_safe_tuple)
+g 513
+514 237 items = sorted(object.items(), key=_safe_tuple)
+518 239 items = object.items()
+522 240 self._format_dict_items(items, stream, indent, allowance + 1,
+526 242 write('}')
+530 244 def _pprint_list(self, object, stream, indent, allowance, context, level):
+539 245 stream.write('[')
+546 246 self._format_items(object, stream, indent, allowance + 1,
+548 248 stream.write(']')
+556 250 def _pprint_tuple(self, object, stream, indent, allowance, context, level):
+563 251 stream.write('(')
+572 252 endchar = ',)' if len(object) == 1 else ')'
+576 253 self._format_items(object, stream, indent, allowance + len(endchar),
+579 255 stream.write(endchar)
+588 257 def _pprint_set(self, object, stream, indent, allowance, context, level):
+601 258 if not len(object):
+612 259 stream.write(repr(object))
+621 260 return
+623 261 typ = type(object)
+631 262 if typ is set:
+634 263 stream.write('{')
+639 264 endchar = '}'
+642 266 stream.write(typ.__name__ + '({')
+651 267 endchar = '})'
+653 268 indent += len(typ.__name__) + 1
+657 269 object = sorted(object, key=_safe_key)
+661 270 self._format_items(object, stream, indent, allowance + len(endchar),
+664 272 stream.write(endchar)
+673 274 def _pprint_str(self, object, stream, indent, allowance, context, level):
+685 275 write = stream.write
+713 276 if not len(object):
+716 277 write(repr(object))
+719 278 return
+721 279 chunks = []
+722 280 lines = object.splitlines(True)
+727 281 if level == 1:
+729 282 indent += 1
+730 283 allowance += 1
+732 284 max_width1 = max_width = self._width - indent
+735 285 for i, line in enumerate(lines):
+767 286 rep = repr(line)
+772 287 if i == len(lines) - 1:
+775 288 max_width1 -= allowance
+796 289 if len(rep) <= max_width1:
+799 290 chunks.append(rep)
+801 292 parts = _words(line)
+802 293 max_width2 = max_width
+803 294 current = ''
+804 295 for j, part in enumerate(parts):
+824 296 candidate = current + part
+827 297 if j == len(parts) - 1 and i == len(lines) - 1:
+833 298 max_width2 -= allowance
+843 299 if len(repr(candidate)) > max_width2:
+849 300 if current:
+852 301 chunks.append(repr(current))
+859 302 current = part
+861 304 current = candidate
+868 305 if current:
+871 306 chunks.append(repr(current))
+886 307 if len(chunks) == 1:
+889 308 write(rep)
+891 309 return
+895 310 if level == 1:
+897 311 write('(')
+902 312 for i, rep in enumerate(chunks):
+918 313 if i > 0:
+921 314 write('\n' + ' '*indent)
+926 315 write(rep)
+931 316 if level == 1:
+933 317 write(')')
+938 319 def _format_dict_items(self, items, stream, indent, allowance, context,
+944 321 write = stream.write
+958 322 indent += self._indent_per_level
+960 323 delimnl = ',\n' + ' ' * indent
+964 324 last_index = len(items) - 1
+966 325 for i, (key, ent) in enumerate(items):
+990 326 last = i == last_index
+992 327 rep = self._repr(key, context, level)
+993 328 write(rep)
+994 329 write(': ')
+998 330 self._format(ent, stream, indent + len(rep) + 2,
+1002 331 allowance if last else 1,
+1003 330 self._format(ent, stream, indent + len(rep) + 2,
+1004 331 allowance if last else 1,
+1008 333 if not last:
+1010 334 write(delimnl)
+1017 336 def _format_items(self, items, stream, indent, allowance, context, level):
+1024 337 write = stream.write
+1039 338 indent += self._indent_per_level
+1042 339 if self._indent_per_level > 1:
+1045 340 write((self._indent_per_level - 1) * ' ')
+1051 341 delimnl = ',\n' + ' ' * indent
+1054 342 delim = ''
+1056 343 width = max_width = self._width - indent + 1
+1061 344 it = iter(items)
+1062 345 try:
+1064 346 next_ent = next(it)
+l 1063 1066
+1067 348 return
+l 1067 1068
+1069 345 try:
+1071 349 last = False
+1098 350 while not last:
+1102 351 ent = next_ent
+1103 352 try:
+1105 353 next_ent = next(it)
+l 1104 1107
+1108 355 last = True
+1110 356 max_width -= allowance
+1113 357 width -= allowance
+l 1108 1115
+1129 358 if self._compact:
+1131 359 rep = self._repr(ent, context, level)
+1133 360 w = len(rep) + 2
+1139 361 if width < w:
+1141 362 width = max_width
+1144 363 if delim:
+1146 364 delim = delimnl
+1155 365 if width >= w:
+1157 366 width -= w
+1158 367 write(delim)
+1159 368 delim = ', '
+1160 369 write(rep)
+1161 370 continue
+1164 371 write(delim)
+1165 372 delim = delimnl
+1169 374 allowance if last else 1,
+1170 373 self._format(ent, stream, indent,
+1171 374 allowance if last else 1,
+1176 377 def _repr(self, object, context, level):
+1181 378 repr, readable, recursive = self.format(object, context.copy(),
+1190 379 self._depth, level)
 1191 378 repr, readable, recursive = self.format(object, context.copy(),
-1200 379 self._depth, level)
-1201 378 repr, readable, recursive = self.format(object, context.copy(),
-1210 380 if not readable:
-1212 381 self._readable = False
-1216 382 if recursive:
-1218 383 self._recursive = True
-1220 384 return repr
-1227 386 def format(self, object: Any, context: Any, maxlevels: Any, level: Any) -> Any:
-1232 391 return self._safe_repr(object, context, maxlevels, level)
-1238 393 def _safe_repr(self, object, context, maxlevels, level):
-1249 395 typ = type(object)
-1289 396 if typ is int:
-1295 397 if self._underscore_numbers:
-1298 398 return f"{object:_d}", True, False
-1304 400 return repr(object), True, False
-1340 402 if typ is dict:
-1346 403 if not object:
-1348 404 return "{}", True, False
-1351 405 objid = id(object)
-1354 406 if maxlevels and level >= maxlevels:
-1359 407 return "{...}", False, objid in context
-1369 408 if objid in context:
-1373 409 return _recursion(object), False, True
-1376 410 context[objid] = 1
-1377 411 readable = True
-1378 412 recursive = False
-1379 413 components = []
-1380 414 append = components.append
-1381 415 level += 1
-1386 416 if self._sort_dicts:
-1389 417 items = sorted(object.items(), key=_safe_tuple)
-g 1398
-1399 417 items = sorted(object.items(), key=_safe_tuple)
-1403 419 items = object.items()
-1415 420 for k, v in items:
-1423 421 krepr, kreadable, krecur = self.format(
-1434 423 vrepr, vreadable, vrecur = self.format(
-1444 425 append("%s: %s" % (krepr, vrepr))
-1452 426 readable = readable and kreadable and vreadable
-1464 427 if krecur or vrecur:
-1471 428 recursive = True
-1475 429 del context[objid]
-1478 430 return "{%s}" % ", ".join(components), readable, recursive
-1520 432 if typ is list or typ is tuple:
-1541 433 if typ is list:
-1547 434 if not object:
-1549 435 return "[]", True, False
-1552 436 format = "[%s]"
-1560 437 elif len(object) == 1:
-1562 438 format = "(%s,)"
-1566 440 if not object:
-1568 441 return "()", True, False
-1571 442 format = "(%s)"
-1574 443 objid = id(object)
-1577 444 if maxlevels and level >= maxlevels:
-1582 445 return format % "...", False, objid in context
-1593 446 if objid in context:
-1597 447 return _recursion(object), False, True
-1600 448 context[objid] = 1
-1601 449 readable = True
-1602 450 recursive = False
-1603 451 components = []
-1604 452 append = components.append
-1605 453 level += 1
-1615 454 for o in object:
-1620 455 orepr, oreadable, orecur = self.format(
-1629 457 append(orepr)
-1632 458 if not oreadable:
-1634 459 readable = False
-1638 460 if orecur:
-1640 461 recursive = True
-1644 462 del context[objid]
-1647 463 return format % ", ".join(components), readable, recursive
-1656 465 rep = repr(object)
-1664 466 return rep, (rep != '' and not rep.startswith('<')), False
-1679 65 def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
-1685 67 """Pretty-print a Python object to a stream [default is sys.stdout]."""
-1692 68 printer = PrettyPrinter(
-1697 72 printer.pprint(object)
-1706 75 def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
-1715 78 return PrettyPrinter(indent=indent, width=width, depth=depth,
-1727 83 def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
-1732 86 pprint(object, stream, indent, width, depth, compact=compact, sort_dicts=sort_dicts,
-1738 90 def saferepr(object: Any) -> str:
-1747 92 return PrettyPrinter()._safe_repr(object, {}, None, 0)[0]
-1763 95 def isreadable(object: Any) -> bool:
-1772 97 return PrettyPrinter()._safe_repr(object, {}, None, 0)[1]
-1788 100 def isrecursive(object: Any) -> bool:
-1797 102 return PrettyPrinter()._safe_repr(object, {}, None, 0)[2]
-1816 126 def _words(line):
-1824 127 "Each run of what is not whitespace, with the whitespace after it"
-1829 128 parts = []
-1830 129 start = i = 0
-1839 130 while i < len(line):
-1846 131 while i < len(line) and not line[i].isspace():
-1858 132 i += 1
-1862 133 while i < len(line) and line[i].isspace():
-1874 134 i += 1
-1877 135 parts.append(line[start:i])
-1880 136 start = i
-1882 137 return parts
-1887 140 def _safe_tuple(t):
-1893 142 return _safe_key(t[0]), _safe_key(t[1])
-1901 469 def _recursion(object):
-1907 471 % (type(object).__name__, id(object)))
-1909 470 return ("<Recursion on %s with id=%s>"
-1913 471 % (type(object).__name__, id(object)))
-1921 0 
-g 2006
-g 2024
-g 2027
-g 2030
-g 2048
-g 2051
+1200 380 if not readable:
+1202 381 self._readable = False
+1206 382 if recursive:
+1208 383 self._recursive = True
+1210 384 return repr
+1217 386 def format(self, object: Any, context: Any, maxlevels: Any, level: Any) -> Any:
+1222 391 return self._safe_repr(object, context, maxlevels, level)
+1228 393 def _safe_repr(self, object, context, maxlevels, level):
+1239 395 typ = type(object)
+1279 396 if typ is int:
+1285 397 if self._underscore_numbers:
+1288 398 return f"{object:_d}", True, False
+1294 400 return repr(object), True, False
+1330 402 if typ is dict:
+1335 403 if not object:
+1337 404 return "{}", True, False
+1340 405 objid = id(object)
+1343 406 if maxlevels and level >= maxlevels:
+1348 407 return "{...}", False, objid in context
+1358 408 if objid in context:
+1362 409 return _recursion(object), False, True
+1365 410 context[objid] = 1
+1366 411 readable = True
+1367 412 recursive = False
+1368 413 components = []
+1369 414 append = components.append
+1370 415 level += 1
+1375 416 if self._sort_dicts:
+1378 417 items = sorted(object.items(), key=_safe_tuple)
+g 1387
+1388 417 items = sorted(object.items(), key=_safe_tuple)
+1392 419 items = object.items()
+1404 420 for k, v in items:
+1412 421 krepr, kreadable, krecur = self.format(
+1423 423 vrepr, vreadable, vrecur = self.format(
+1433 425 append("%s: %s" % (krepr, vrepr))
+1441 426 readable = readable and kreadable and vreadable
+1453 427 if krecur or vrecur:
+1460 428 recursive = True
+1464 429 del context[objid]
+1467 430 return "{%s}" % ", ".join(components), readable, recursive
+1509 432 if typ is list or typ is tuple:
+1528 433 if typ is list:
+1533 434 if not object:
+1535 435 return "[]", True, False
+1538 436 format = "[%s]"
+1546 437 elif len(object) == 1:
+1548 438 format = "(%s,)"
+1552 440 if not object:
+1554 441 return "()", True, False
+1557 442 format = "(%s)"
+1560 443 objid = id(object)
+1563 444 if maxlevels and level >= maxlevels:
+1568 445 return format % "...", False, objid in context
+1579 446 if objid in context:
+1583 447 return _recursion(object), False, True
+1586 448 context[objid] = 1
+1587 449 readable = True
+1588 450 recursive = False
+1589 451 components = []
+1590 452 append = components.append
+1591 453 level += 1
+1601 454 for o in object:
+1606 455 orepr, oreadable, orecur = self.format(
+1615 457 append(orepr)
+1618 458 if not oreadable:
+1620 459 readable = False
+1624 460 if orecur:
+1626 461 recursive = True
+1630 462 del context[objid]
+1633 463 return format % ", ".join(components), readable, recursive
+1642 465 rep = repr(object)
+1650 466 return rep, (rep != '' and not rep.startswith('<')), False
+1665 65 def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
+1671 67 """Pretty-print a Python object to a stream [default is sys.stdout]."""
+1678 68 printer = PrettyPrinter(
+1683 72 printer.pprint(object)
+1692 75 def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
+1701 78 return PrettyPrinter(indent=indent, width=width, depth=depth,
+1713 83 def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
+1718 86 pprint(object, stream, indent, width, depth, compact=compact, sort_dicts=sort_dicts,
+1724 90 def saferepr(object: Any) -> str:
+1733 92 return PrettyPrinter()._safe_repr(object, {}, None, 0)[0]
+1749 95 def isreadable(object: Any) -> bool:
+1758 97 return PrettyPrinter()._safe_repr(object, {}, None, 0)[1]
+1774 100 def isrecursive(object: Any) -> bool:
+1783 102 return PrettyPrinter()._safe_repr(object, {}, None, 0)[2]
+1802 126 def _words(line):
+1810 127 "Each run of what is not whitespace, with the whitespace after it"
+1815 128 parts = []
+1816 129 start = i = 0
+1825 130 while i < len(line):
+1832 131 while i < len(line) and not line[i].isspace():
+1844 132 i += 1
+1848 133 while i < len(line) and line[i].isspace():
+1860 134 i += 1
+1863 135 parts.append(line[start:i])
+1866 136 start = i
+1868 137 return parts
+1873 140 def _safe_tuple(t):
+1879 142 return _safe_key(t[0]), _safe_key(t[1])
+1887 469 def _recursion(object):
+1893 471 % (type(object).__name__, id(object)))
+1895 470 return ("<Recursion on %s with id=%s>"
+1899 471 % (type(object).__name__, id(object)))
+1907 0 
+g 1992
+g 2010
+g 2013
+g 2016
+g 2034
+g 2037
+g 2109
 g 2123
-g 2137
-g 2140
+g 2126
+g 2129
+g 2132
+g 2135
+g 2139
 g 2143
-g 2146
-g 2149
-g 2153
-g 2157
-g 2161
-g 2165
-g 2169
+g 2147
+g 2151
+g 2155
+g 2159
+g 2163
+g 2167
+g 2170
 g 2173
-g 2177
-g 2181
-g 2184
-g 2187
 file std_pprint.cppm std_pprint.py
 0 27 main()
 file std_pprint.impl.cpp std_pprint.py

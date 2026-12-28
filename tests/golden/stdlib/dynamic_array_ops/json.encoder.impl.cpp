@@ -126,7 +126,7 @@ Any Writer_::mark(Any o)
     if (this->markers.is_none()) {
         return Any();
     }
-    markerid = py::dyn::run(py::dyn::Op(49), "id", {o});  SNK_KEEP(markerid); SNK_CHECK(214);
+    markerid = py::dyn::id_of(o);  SNK_KEEP(markerid); SNK_CHECK(214);
     // L215: if markerid in self.markers:
     //           raise ValueError("Circular reference detected")
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {markerid, this->markers}));
@@ -1048,16 +1048,14 @@ Any _size(Any x)
     }
     if (or_1) {
         // L190: return dict.__len__(x)
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_CHECK(190);
+        Any tmp_2 = py::box(&py::dict_type);  SNK_CHECK(190);
         Any tmp_3 = py::dyn::callmethod(site_len_1, tmp_2, {x});  SNK_CHECK(190);
         return tmp_3;
     }
     // L191: return list.__len__(x) if isinstance(x, list) else len(x)
     Any value_1;  SNK_KEEP(value_1);
     if (py::any_is_list(x)) {
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-                SNK_CHECK(191);
+        Any tmp_4 = py::box(&py::list_type);  SNK_CHECK(191);
         Any tmp_5 = py::dyn::callmethod(site_len_2, tmp_4, {x});  SNK_CHECK(191);
         value_1 = tmp_5;  SNK_KEEP(value_1);
     } else {

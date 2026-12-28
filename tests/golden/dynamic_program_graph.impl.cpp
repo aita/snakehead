@@ -43,8 +43,7 @@ void Graph::init_(Any edges)
                     (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_2,
                     (Any) item7_12, (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held);
     // L6: self.adj = collections.defaultdict(dict)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::box(&py::dict_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_1, Any(),
             dict<str, Any>());  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(6);
@@ -535,7 +534,8 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2
         snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
-        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false, nullptr,
+        &py::dyn::hash_kept<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_program_graph

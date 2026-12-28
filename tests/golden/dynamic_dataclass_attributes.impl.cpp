@@ -169,32 +169,31 @@ Any sets(Any o)
     static constinit const py::dyn::Site site_level_5{"level"};
     Any before = py::dyn::unbound();
             SNK_ROOTS(o, before, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) aug_item31_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
+                    (Any) aug_item31_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9,
+                    (Any) tmp_11);
     // L28: before = o.kind, o.level
     Any tmp_1 = py::dyn::getattr(site_kind_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     Any tmp_2 = py::dyn::getattr(site_level_1, o);  SNK_KEEP(tmp_2); SNK_CHECK(28);
-    before = py::box(std::pair<Any, Any>{tmp_1, tmp_2});  SNK_KEEP(before); SNK_GC();
+    before = py::box(std::pair<Any, Any>{tmp_1, tmp_2});
+            SNK_KEEP(before); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     py::dyn::setattr(site_zz_1, o, py::box(Int(6)));  SNK_CHECK_GC(29);
     // L30: o.kind = o.kind + "!"
     Any tmp_3 = py::dyn::getattr(site_kind_2, o);  SNK_KEEP(tmp_3); SNK_CHECK(30);
-    Any tmp_4 = py::dyn::add(tmp_3, py::box(str("!")));  SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
-    py::dyn::setattr(site_kind_3, o, tmp_4);  SNK_CHECK(30);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str("!")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(30);
+    py::dyn::setattr(site_kind_3, o, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(30);
     Any aug_item31_4 = py::dyn::getattr(site_level_2, o);  SNK_KEEP(aug_item31_4); SNK_CHECK(31);
     aug_item31_4 = py::dyn::iadd(aug_item31_4, py::box(Int(2)));
             SNK_KEEP(aug_item31_4); SNK_CHECK_GC(31);
-    py::dyn::setattr(site_level_3, o, aug_item31_4);  SNK_CHECK(31);
+    py::dyn::setattr(site_level_3, o, aug_item31_4);  SNK_DROP(aug_item31_4); SNK_CHECK(31);
     // L32: return before, o.zz, o.kind, o.level, type(o).kind, type(o).level
     Any tmp_5 = py::dyn::getattr(site_zz_2, o);  SNK_KEEP(tmp_5); SNK_CHECK(32);
     Any tmp_6 = py::dyn::getattr(site_kind_4, o);  SNK_KEEP(tmp_6); SNK_CHECK(32);
     Any tmp_7 = py::dyn::getattr(site_level_4, o);  SNK_KEEP(tmp_7); SNK_CHECK(32);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {o});  SNK_KEEP(tmp_8); SNK_CHECK_GC(32);
+    Any tmp_8 = py::dyn::type_of(o);  SNK_CHECK(32);
     Any tmp_9 = py::dyn::getattr(site_kind_5, tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(32);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "type", {o});
-            SNK_KEEP(tmp_10); SNK_DROP(o, aug_item31_4, tmp_1, tmp_2, tmp_3, tmp_4, tmp_8);
-            SNK_CHECK_GC(32);
-    Any tmp_11 = py::dyn::getattr(site_level_5, tmp_10);
-            SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK(32);
+    Any tmp_10 = py::dyn::type_of(o);  SNK_DROP(o); SNK_CHECK(32);
+    Any tmp_11 = py::dyn::getattr(site_level_5, tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(32);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{before, tmp_5, tmp_6, tmp_7, tmp_9,
             tmp_11});
 }

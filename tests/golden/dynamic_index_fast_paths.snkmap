@@ -10,8 +10,8 @@ file dynamic_index_fast_paths.cppm dynamic_index_fast_paths.py
 68 35 class Raises:
 80 40 class Bare:
 89 44 class Pair(NamedTuple):
-109 52 class Sized:
-121 57 Point = namedtuple("Point", "x y")
+110 52 class Sized:
+122 57 Point = namedtuple("Point", "x y")
 file dynamic_index_fast_paths.impl.cpp dynamic_index_fast_paths.py
 29 11 def __init__(self, w, h):
 33 12 self.data = [array("d", [0]) * w for y in range(h)]
@@ -102,25 +102,25 @@ g 537
 538 103 attempt(put, a, 0, float("nan"))
 548 104 print(a)
 556 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
-g 585
-586 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
-603 107 print(is_tuple(x), end=" ")
-608 108 print()
-612 109 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
-636 110 attempt(abs, x)
-g 643
-644 110 attempt(abs, x)
-654 117 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
-681 118 attempt(absolute, x)
-g 687
-688 118 attempt(absolute, x)
-f 253 694 1 <module>
-698 0 
-g 809
-g 813
-g 816
-g 841
-g 856
-g 884
+g 584
+585 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
+602 107 print(is_tuple(x), end=" ")
+607 108 print()
+611 109 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
+635 110 attempt(abs, x)
+g 642
+643 110 attempt(abs, x)
+653 117 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
+680 118 attempt(absolute, x)
+g 686
+687 118 attempt(absolute, x)
+f 253 693 1 <module>
+697 0 
+g 808
+g 812
+g 815
+g 840
+g 855
+g 883
 g 909
 g 926

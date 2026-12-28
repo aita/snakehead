@@ -191,9 +191,9 @@ void reads(Any o)
     bool tmp_2 = py::dyn::is_same(xs, tmp_1);  SNK_CHECK_GC(26);
     Any tmp_3 = py::dyn::getattr(site_ys_1, o);  SNK_KEEP(tmp_3); SNK_CHECK(26);
     bool tmp_4 = py::dyn::is_same(xs, tmp_3);  SNK_CHECK_GC(26);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "id", {xs});  SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
+    Any tmp_5 = py::dyn::id_of(xs);  SNK_KEEP(tmp_5); SNK_CHECK(26);
     Any tmp_6 = py::dyn::getattr(site_xs_3, o);  SNK_KEEP(tmp_6); SNK_CHECK(26);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "id", {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
+    Any tmp_7 = py::dyn::id_of(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(26);
     bool tmp_8 = py::dyn::eq(tmp_5, tmp_7);  SNK_CHECK(26);
     Any tmp_9 = py::dyn::getattr(site_ys_2, o);  SNK_KEEP(tmp_9); SNK_CHECK(26);
     bool tmp_10 = py::dyn::eq(xs, tmp_9);  SNK_CHECK(26);

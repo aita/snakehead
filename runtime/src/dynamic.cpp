@@ -2971,6 +2971,12 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         return false;
     }
     if (is_plain_tuple(a) || (is_tuple(a) && !defines(a, "__hash__"_site) && !defines(a, "__eq__"_site))) {
+        const ClassTable* const named = namedtuple_table(a);
+        KeptHash* const kept = named != nullptr && named->hash != nullptr ? named->hash(a.object()) : nullptr;
+        if (kept != nullptr && kept->get() != 0) {
+            *out = kept->get();
+            return true;
+        }
         const nested_count depth;
         if (nested_too_deep() || !depth) {
             *out = 0;
@@ -2986,7 +2992,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             size++;
             return true;
         };
-        if (const ClassTable* const named = namedtuple_table(a)) {   // (its fields are read where they are: no list of them is made)
+        if (named != nullptr) {   // (its fields are read where they are: no list of them is made)
             for (std::uint16_t i = 0; i < named->ndata; i++)
                 if (!add(data_field(a, named, i)))
                     return raised();
@@ -2996,6 +3002,8 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
                     return raised();
         }
         *out = detail::hash_seen_word(snk_hash_tuple_end(acc, static_cast<std::uint64_t>(size)));
+        if (kept != nullptr)
+            kept->set(*out);
         return true;
     }
     if (is_frozenset(a)) {
@@ -9577,6 +9585,30 @@ Any getattr_of(const Site& s, Any o)
     return getattr_by_answer(s, o);
 }
 
+namespace {
+// Whether o, an object of a class with a table, surely has no such attribute
+bool surely_absent(const Site& s, const Any& o)
+{
+    if (!has_table(o))
+        return false;
+    const Answer* const a = answer_of(s, o);
+    if (a->type != o.type() || a->what != Answer::Nothing || a->asks || a->generated || a->of_tuple)
+        return false;
+    if (const Any* const own = extras_at(a, o); own != nullptr && !load(*own).is_none())
+        return false;
+    note_absent(o, std::string_view(s.name, s.size));
+    return true;
+}
+}  // namespace
+Any getattr_or(const Site& s, Any o, Any d)
+{
+    return surely_absent(s, o) ? d : run(Op::Builtin, "getattr", {o, of_str(str::of_literal(s.name, s.size)), d});
+}
+bool hasattr_of(const Site& s, Any o)
+{
+    return !surely_absent(s, o) && as_bool(run(Op::Builtin, "hasattr", {o, of_str(str::of_literal(s.name, s.size))}));
+}
+
 Any method_held_of(const Site& s, Any o)
 {
     if (has_table(o) || o.kind() == Kind::Type)
@@ -9637,6 +9669,13 @@ void setattr_of(const Site& s, Any o, Any v)
 
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
+    if (const std::size_t n = args.size(); (n == 1 || n == 2) && s.hash == name_hash("get") && std::string_view(s.name, s.size) == "get"
+        && is_dict(o) && !is_iter(*args.begin())) {
+        set_dynamic_repr(repr_dynamic);
+        dyn_dict_hook = str_dict;
+        const std::optional<Any> v = dict_find(o, *args.begin());
+        return settled(v ? *v : n == 2 && !raised() ? args.begin()[1] : Any());   // (it may be held here alone by then)
+    }
     if (args.size() == 1) {   // (the two that loops call most, of types whose methods are the runtime's)
         if (o.type() == list_desc() && s.hash == name_hash("append") && std::string_view(s.name, s.size) == "append") {
             list_of(o).append(*args.begin());
@@ -10032,6 +10071,8 @@ Any run(Op op, std::string_view name, std::initializer_list<Any> args)
         return settled(r);
     return settled(eval(op, name, args));
 }
+Any type_of_other(Any a) { return is_iter(a) ? run(Op::Builtin, "type", {a}) : Any::of_type(type_of_value(a)); }
+Any id_of(Any a) { return a.object() == nullptr || is_iter(a) ? run(Op::Builtin, "id", {a}) : Any::of_int(id_number(identity(a))); }
 Any getslice(Any o, Any from, Any to, Any step)
 {
     const Any x[4] = {o, from, to, step};

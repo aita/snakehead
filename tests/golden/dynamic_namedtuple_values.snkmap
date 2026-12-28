@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file dynamic_namedtuple_values.cppm dynamic_namedtuple_values.py
 27 8 class P(NamedTuple):
-45 14 class Q:
-76 59 tryit(lambda: mk(1)[2])
-84 60 tryit(lambda: mk(1).c)
-92 61 tryit(lambda: mk(1) + [1])
-100 62 tryit(lambda: mk(1) < 3)
-108 63 tryit(lambda: q["a"])
-116 64 tryit(lambda: mq(1, []) < mk(1))
-125 65 tryit(lambda: hash(q))
-133 71 tryit(lambda: isinstance(mk(1), tuple))
+46 14 class Q:
+77 59 tryit(lambda: mk(1)[2])
+85 60 tryit(lambda: mk(1).c)
+93 61 tryit(lambda: mk(1) + [1])
+101 62 tryit(lambda: mk(1) < 3)
+109 63 tryit(lambda: q["a"])
+117 64 tryit(lambda: mq(1, []) < mk(1))
+126 65 tryit(lambda: hash(q))
+134 71 tryit(lambda: isinstance(mk(1), tuple))
 file dynamic_namedtuple_values.impl.cpp dynamic_namedtuple_values.py
 34 8 class P(NamedTuple):
 f 35 48 8 __repr__
@@ -111,7 +111,7 @@ f 214 603 41 main
 f 607 618 1 <module>
 622 0 
 g 722
-g 757
-g 760
-g 763
-g 766
+g 758
+g 761
+g 764
+g 767

@@ -270,18 +270,16 @@ Int N::m()
     }
     // L25: x = [N(self.n - 1)][0]
     Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    N* x = list<N*>{py::init(py::make<N>(), tmp_2)}.unchecked(0);  SNK_KEEP(x);
+    N* x = list<N*>{py::init(py::make<N>(), tmp_2)}.unchecked(0);  SNK_KEEP(x); SNK_DROP(tmp_2);
     // L26: type(K0)(x)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 26);  SNK_GC();
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_class_called::K0});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-    py::dyn::call(tmp_3, {py::box(x)});  SNK_CHECK_GC(26);
+    Any tmp_3 = py::dyn::type_of(dynamic_class_called::K0);  SNK_KEEP(tmp_3); SNK_CHECK(26);
+    py::dyn::call(tmp_3, {py::box(x)});  SNK_DROP(tmp_3); SNK_CHECK_GC(26);
     // L27: type(K0)(x)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 27);  SNK_GC();
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_class_called::K0});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(27);
+    Any tmp_4 = py::dyn::type_of(dynamic_class_called::K0);  SNK_KEEP(tmp_4); SNK_CHECK(27);
     py::dyn::call(tmp_4, {py::box(x)});  SNK_DROP(tmp_4, x); SNK_CHECK_GC(27);
     return 1;
 }
@@ -369,8 +367,7 @@ void main()
     // L110: print(type(K0)([N(9)][0]).x.n)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 110);  SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_class_called::K0});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(110);
+    Any tmp_1 = py::dyn::type_of(dynamic_class_called::K0);  SNK_KEEP(tmp_1); SNK_CHECK(110);
     Any tmp_2 = py::dyn::call(tmp_1,
             {py::box(list<N*>{py::init(py::make<N>(), py::box(Int(9)))}.unchecked(0))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(110);
@@ -810,7 +807,8 @@ static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_f
         snk_dyn_Pair_methods_, 2, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
-        }, "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>};
+        }, "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>, false, nullptr,
+        &py::dyn::hash_kept<Pair>};
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Copied for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Copied_fields_[] = {

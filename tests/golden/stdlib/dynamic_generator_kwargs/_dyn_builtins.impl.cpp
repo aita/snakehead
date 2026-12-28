@@ -100,7 +100,7 @@ bool delegate_::snk_h_step(Any& out)
         //               if given is not None:
         //                   it.send(given)  # (CPython's AttributeError)
         //           return None
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {it});  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::type_of(it);  SNK_LEAVE_PASS();
         tmp_2 = py::dyn::getattr(site_module_1, tmp_1);  SNK_LEAVE_PASS();
         tmp_3 = py::dyn::eq(tmp_2, py::box(str("builtins")));  SNK_LEAVE_PASS();
         and_1 = tmp_3;

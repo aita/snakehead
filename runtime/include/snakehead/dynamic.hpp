@@ -1795,6 +1795,30 @@ struct DataField {
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
                                  data_tuple_bit = 16, data_frozen = 32, no_dict = 64, data_class = 128 };   // (order: over the fields of eq; the last four: a NamedTuple, a frozen dataclass, any class whose objects have slots alone, a dataclass)
 
+// The hash of a tuple's items, kept from the first time it is asked for, as CPython 3.14 does (0: not asked for yet, or 0).
+// Two threads that ask at once write the same. A copy asks anew: a deep one gets other items after it is made.
+struct KeptHash {
+    KeptHash() = default;
+    SNAKEHEAD_INLINE KeptHash(const KeptHash&) {}
+    SNAKEHEAD_INLINE KeptHash& operator=(const KeptHash&)
+    {
+        set(0);
+        return *this;
+    }
+#if defined(SNAKEHEAD_THREADS)
+    SNAKEHEAD_INLINE std::int64_t get() const { return value_.load(std::memory_order_relaxed); }
+    SNAKEHEAD_INLINE void set(std::int64_t h) { value_.store(h, std::memory_order_relaxed); }
+
+private:
+    std::atomic<std::int64_t> value_{0};
+#else
+    SNAKEHEAD_INLINE std::int64_t get() const { return value_; }
+    SNAKEHEAD_INLINE void set(std::int64_t h) { value_ = h; }
+
+private:
+    std::int64_t value_ = 0;
+#endif
+};
 struct ClassTable {
     const Descriptor* type;
     const Field* fields;
@@ -1822,7 +1846,14 @@ struct ClassTable {
     bool asks = false;
     // the class as the object that its static and class methods run on when they are called on it (class_object); null: none is
     Any (*itself)() = nullptr;
+    // of a NamedTuple: where an object keeps its hash (KeptHash); null: it is worked out each time
+    KeptHash* (*hash)(Object* self) = nullptr;
 };
+template <class T>
+KeptHash* hash_kept(Object* self)
+{
+    return &static_cast<T*>(self)->hash_kept_;
+}
 template <class T>
 Any class_itself()
 {
@@ -2511,8 +2542,23 @@ inline bool is_same(const Any& a, const Any& b)
     const auto of_a_class = [](const Any& v) { return v.kind() == Kind::Class && (v.type()->flags & DescFlags::dyn_function) == 0; };
     if (of_a_class(a) || of_a_class(b)) [[likely]]
         return a.type() == b.type() && a.object() == b.object();
+    if (a.kind() == Kind::Type && b.kind() == Kind::Type)
+        return a.type_value() == b.type_value();
     return is_same_other(a, b);
 }
+// type(a), and id(a)
+Any type_of_other(Any a);
+inline Any type_of(Any a)
+{
+    if (const Kind k = a.kind(); k == Kind::Int || k == Kind::Float)
+        return box(k == Kind::Int ? &int_type : &float_type);
+    return type_of_other(a);
+}
+Any id_of(Any a);
+// getattr(o, name, d) and hasattr(o, name) of a name that only a class or the object's own attributes give
+// (__deepcopy__): what a class lacks is known at the place
+Any getattr_or(const Site& s, Any o, Any d);
+bool hasattr_of(const Site& s, Any o);
 inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)

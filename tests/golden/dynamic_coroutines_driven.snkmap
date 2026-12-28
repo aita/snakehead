@@ -9,70 +9,70 @@ file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
 31 13 self.__qualname__ = name
 35 15 def __repr__(self):
 41 16 return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
-51 18 def __await__(self):
-53 19 return self
-57 21 def __iter__(self):
-62 22 raise TypeError("'coroutine' object is not iterable")
-67 24 def _snk_go(self):
-73 25 if self._snk_state == 2:
-76 26 raise RuntimeError("cannot reuse already awaited coroutine")
-82 28 def send(self, value):
-89 29 self._snk_go()
-92 30 if self._snk_state == 0 and value is not None:
-95 31 raise TypeError("can't send non-None value to a just-started coroutine")
-98 32 self._snk_state = 1
-99 33 try:
-101 34 return self._snk_gen.send(value)
-l 100 107
-109 36 self._snk_state = 2
-111 37 raise
-l 108 112
-113 33 try:
-119 39 def throw(self, value):
-126 40 self._snk_go()
-127 41 self._snk_state = 1
-128 42 try:
-130 43 return self._snk_gen.throw(value)
-l 129 136
-138 45 self._snk_state = 2
-140 46 raise
-l 137 141
-142 42 try:
-148 48 def close(self):
-153 49 self._snk_state = 2
-154 50 self._snk_gen.close()
-160 53 def awaited(x):
-168 54 """What `await x` goes over: a generator."""
-179 55 if type(x) is coroutine:
-186 56 if x._snk_state != 0:
-192 57 if x._snk_state == 2:
-197 58 raise RuntimeError("cannot reuse already awaited coroutine")
-201 59 raise RuntimeError("coroutine is being awaited already")
-204 60 x._snk_state = 2   # (from here on the one that awaits it has it)
-209 61 return x._snk_gen
-213 62 how = getattr(x, "__await__", None)
-215 63 if how is None:
-217 64 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
-222 65 it = how()
-225 66 if not hasattr(it, "__next__"):
-230 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
-236 68 return it
-g 271
-272 68 return it
-g 274
-275 68 return it
-g 277
-278 68 return it
-g 280
-281 68 return it
-g 283
-284 68 return it
-g 286
-287 68 return it
-g 289
-290 68 return it
-g 292
-293 68 return it
+50 18 def __await__(self):
+52 19 return self
+56 21 def __iter__(self):
+61 22 raise TypeError("'coroutine' object is not iterable")
+66 24 def _snk_go(self):
+72 25 if self._snk_state == 2:
+75 26 raise RuntimeError("cannot reuse already awaited coroutine")
+81 28 def send(self, value):
+88 29 self._snk_go()
+91 30 if self._snk_state == 0 and value is not None:
+94 31 raise TypeError("can't send non-None value to a just-started coroutine")
+97 32 self._snk_state = 1
+98 33 try:
+100 34 return self._snk_gen.send(value)
+l 99 106
+108 36 self._snk_state = 2
+110 37 raise
+l 107 111
+112 33 try:
+118 39 def throw(self, value):
+125 40 self._snk_go()
+126 41 self._snk_state = 1
+127 42 try:
+129 43 return self._snk_gen.throw(value)
+l 128 135
+137 45 self._snk_state = 2
+139 46 raise
+l 136 140
+141 42 try:
+147 48 def close(self):
+152 49 self._snk_state = 2
+153 50 self._snk_gen.close()
+159 53 def awaited(x):
+167 54 """What `await x` goes over: a generator."""
+178 55 if type(x) is coroutine:
+185 56 if x._snk_state != 0:
+191 57 if x._snk_state == 2:
+196 58 raise RuntimeError("cannot reuse already awaited coroutine")
+200 59 raise RuntimeError("coroutine is being awaited already")
+203 60 x._snk_state = 2   # (from here on the one that awaits it has it)
+208 61 return x._snk_gen
+212 62 how = getattr(x, "__await__", None)
+214 63 if how is None:
+216 64 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
+221 65 it = how()
+224 66 if not hasattr(it, "__next__"):
+229 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
+235 68 return it
+g 270
+271 68 return it
+g 273
+274 68 return it
+g 276
+277 68 return it
+g 279
+280 68 return it
+g 282
+283 68 return it
+g 285
+286 68 return it
+g 288
+289 68 return it
+g 291
+292 68 return it
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 124 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py

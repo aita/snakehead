@@ -498,8 +498,7 @@ void snk_h_top()
     Any tmp_8 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_8); SNK_CHECK_GC(70);
     dynamic_early_calls::tried(tmp_7, tuple_of<Any>{tmp_8});  SNK_CHECK(70);
     // L71: tried(list, q)
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(71);
+    Any tmp_9 = py::box(&py::list_type);  SNK_KEEP(tmp_9); SNK_CHECK_GC(71);
     Any tmp_10 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_10); SNK_CHECK_GC(71);
     dynamic_early_calls::tried(tmp_9, tuple_of<Any>{tmp_10});  SNK_CHECK(71);
     // L72: tried(q)
@@ -590,16 +589,15 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(90);
-    Any tmp_21 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_21); SNK_CHECK_GC(90);
-    dynamic_early_calls::tried(tmp_20, tuple_of<Any>{tmp_21});  SNK_CHECK(90);
-    // L91: tried(list, q)
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_22);
+            SNK_KEEP(tmp_20);
             SNK_DROP(_genexpr_73_6, genexpr_73_6, register_1, result_1, tmp_1, tmp_10, tmp_11);
             SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
-            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(91);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(90);
+    Any tmp_21 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_21); SNK_CHECK_GC(90);
+    dynamic_early_calls::tried(tmp_20, tuple_of<Any>{tmp_21});
+            SNK_DROP(tmp_20, tmp_21); SNK_CHECK(90);
+    // L91: tried(list, q)
+    Any tmp_22 = py::box(&py::list_type);  SNK_KEEP(tmp_22); SNK_CHECK_GC(91);
     Any tmp_23 = py::box(dynamic_early_calls::q);  SNK_KEEP(tmp_23); SNK_CHECK_GC(91);
     dynamic_early_calls::tried(tmp_22, tuple_of<Any>{tmp_23});
             SNK_DROP(tmp_22, tmp_23); SNK_CHECK(91);
