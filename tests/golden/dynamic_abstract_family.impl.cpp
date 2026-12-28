@@ -249,7 +249,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_abstract_family::main();  SNK_CHECK_GC(84);
+    py::dyn::run(py::dyn::Op(49), "abstract",
+            {py::box(&Shape::descriptor),
+            py::box(
+            str(
+            "Can't instantiate abstract class Shape without an implementation for abstract methods 'area', 'describe'"))});
+            SNK_CHECK_GC(9);
+
+    dynamic_abstract_family::main();  SNK_CHECK(84);
 }
 
 // The module's initialisation (dynamic_abstract_family.py's top): it runs once, at the first import
@@ -267,12 +274,12 @@ void snk_h_init()
     }
 }
 
-// L6: from abc import ABC
+// L9: class Shape(ABC):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_abstract_family::snk_h_init();  SNK_CHECK(6);
+    dynamic_abstract_family::snk_h_init();  SNK_CHECK(9);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

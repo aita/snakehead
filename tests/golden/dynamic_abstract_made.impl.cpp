@@ -79,6 +79,18 @@ void snk_h_top()
     SNK_ROOTS((py::stack<Circle>) circle_obj, (str) describe_1, (str) tmp_1, (str) tmp_2);
 
     py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
+    py::dyn::run(py::dyn::Op(49), "abstract",
+            {py::box(&Shape::descriptor),
+            py::box(
+            str(
+            "Can't instantiate abstract class Shape without an implementation for abstract methods 'area', 'name'"))});
+            SNK_CHECK_GC(4);
+    py::dyn::run(py::dyn::Op(49), "abstract",
+            {py::box(&Bad::descriptor),
+            py::box(
+            str(
+            "Can't instantiate abstract class Bad without an implementation for abstract methods 'area', 'name'"))});
+            SNK_CHECK_GC(16);
     // L17: print(Circle(2).describe())
     str describe_1 = py::init(circle_obj.make(), 2)->describe();
             SNK_KEEP(describe_1); SNK_CHECK_GC(17);
@@ -128,12 +140,12 @@ void snk_h_init()
     }
 }
 
-// L3: import abc class Shape(abc.ABC):
+// L4: class Shape(abc.ABC):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_abstract_made::snk_h_init();  SNK_CHECK(3);
+    dynamic_abstract_made::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
