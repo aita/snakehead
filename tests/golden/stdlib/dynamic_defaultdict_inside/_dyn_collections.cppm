@@ -140,23 +140,26 @@ struct defaultdict : DictBase {
     // L132: def __missing__(self, key):
     Any snk_u_ZuZumissing_Zu(Any key) override;
 
-    // L138: def __repr__(self):
+    // L138: def update(self, other=None, /, **kwds):
+    SNK_SMALL void update(Any other, dict<str, Any> _dyn_kwds);
+
+    // L141: def __repr__(self):
     str repr_();
 
-    // L147: def copy(self):
+    // L150: def copy(self):
     // D.copy() -> a shallow copy of D.
     SNK_SMALL Any copy();
 
-    // L151: def __copy__(self):
+    // L154: def __copy__(self):
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
-    // L154: def __or__(self, other):
+    // L157: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L161: def __ror__(self, other):
+    // L164: def __ror__(self, other):
     Any snk_u_ZuZuror_Zu(Any other);
 
-    // L168: def __ior__(self, other):
+    // L171: def __ior__(self, other):
     Any snk_u_ZuZuior_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;

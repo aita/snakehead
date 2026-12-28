@@ -1,0 +1,327 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+43 16 class DictBase:
+131 108 class defaultdict(DictBase):
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+g 35
+41 19 def __init__(self):
+46 20 self._snk_d = {}
+52 22 def _snk_held(self):
+57 23 return self._snk_d
+62 25 def __len__(self):
+67 26 return len(self._snk_d)
+76 28 def __iter__(self):
+81 29 return iter(self._snk_d)
+90 31 def __reversed__(self):
+95 32 return reversed(self._snk_d)
+104 34 def __contains__(self, key):
+109 35 return key in self._snk_d
+119 37 def __getitem__(self, key):
+124 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+148 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+153 41 raise KeyError(key)
+157 43 def __setitem__(self, key, value):
+162 44 self._snk_d[key] = value
+169 46 def __delitem__(self, key):
+174 47 del self._snk_d[key]
+182 49 def __eq__(self, other):
+187 50 if isinstance(other, DictBase):
+189 51 return self._snk_d == other._snk_held()
+199 52 if isinstance(other, dict):
+208 53 return self._snk_d == other
+215 54 return NotImplemented
+220 56 def keys(self):
+226 57 return self._snk_d.keys()
+235 59 def values(self):
+241 60 return self._snk_d.values()
+250 62 def items(self):
+256 63 return self._snk_d.items()
+265 65 def get(self, key, default=None):
+271 66 return self._snk_d.get(key, default)
+280 68 def setdefault(self, key, default=None):
+286 69 return self._snk_d.setdefault(key, default)
+295 71 def pop(self, key, *default):
+307 72 if default:
+310 73 return self._snk_d.pop(key, default[0])
+321 74 return self._snk_d.pop(key)
+329 76 def popitem(self):
+335 77 return self._snk_d.popitem()
+344 79 def clear(self):
+350 80 self._snk_d.clear()
+358 82 def update(self, /, *args, **kwds):
+366 83 self._snk_merge(self._snk_d, "update", args, kwds)
+372 85 def _snk_merge(self, d, what, args, kwds):
+376 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+383 87 if len(args) > 1:
+386 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+397 89 for other in args:
+400 90 _fill(d, other)
+406 91 for key in kwds:
+410 92 d[key] = kwds[key]
+417 118 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+424 119 if default_factory is not None and not callable(default_factory):
+432 120 raise TypeError("first argument must be callable or None")
+437 121 self._snk_d = {}
+440 122 self.default_factory = default_factory
+441 123 self._snk_in_repr = False
+442 124 if iterable is not None:
+444 125 _fill(self._snk_d, iterable)
+452 126 for key in kwds:
+456 127 self._snk_d[key] = kwds[key]
+465 129 def __getitem__(self, key):
+470 130 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+494 132 def __missing__(self, key):
+501 133 if self.default_factory is None:
+503 134 raise KeyError(key)
+506 136 return self._snk_d.setdefault(key, self.default_factory())
+519 138 def update(self, other=None, /, **kwds):
+525 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+532 141 def __repr__(self):
+542 142 if self._snk_in_repr:   # it holds itself
+545 143 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+550 144 self._snk_in_repr = True
+551 145 try:
+553 146 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 552 562
+563 148 self._snk_in_repr = False
+l 563 564
+565 145 try:
+570 150 def copy(self):
+575 152 return _new(type(self), self.default_factory, self)
+584 154 def __copy__(self):
+589 155 return self.copy()
+594 157 def __or__(self, other):
+599 158 if not isinstance(other, dict):
+611 159 return NotImplemented
+614 160 new = self.copy()
+616 161 _fill(new._snk_d, other)
+618 162 return new
+622 164 def __ror__(self, other):
+629 165 if not isinstance(other, dict):
+641 166 return NotImplemented
+644 167 new = _new(type(self), self.default_factory, other)
+648 168 new._snk_d.update(self._snk_d)
+654 169 return new
+658 171 def __ior__(self, other):
+663 172 _fill(self._snk_d, other)
+668 173 return self
+678 95 def _fill(d, other):
+686 97 if isinstance(other, DictBase):
+688 98 d.update(other._snk_held())
+693 100 d.update(other)
+698 103 def _new(cls, *args):
+705 105 return cls(*args)
+716 0 
+721 800 def update(self, other=(), /, **kwds):
+727 0 
+g 800
+g 803
+g 806
+g 809
+g 812
+g 815
+g 818
+g 821
+g 824
+g 827
+g 830
+g 833
+g 836
+g 839
+g 842
+g 846
+g 850
+g 854
+g 857
+g 860
+g 865
+g 893
+g 899
+g 902
+g 905
+g 910
+g 913
+g 916
+g 919
+g 922
+g 925
+file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
+35 11 class DictObject(DictBase):
+file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
+g 31
+37 12 def __init__(self, /, *args, **kwds):
+47 13 if not hasattr(self, "_snk_d"):
+53 14 self._snk_d = {}
+61 15 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+69 17 def _snk_start(self):
+74 18 self._snk_d = {}
+81 20 def _snk_raw(self):
+86 22 return self._snk_d
+93 24 def __repr__(self):
+99 25 return repr(self._snk_d)
+109 27 def __copy__(self):
+115 28 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+122 30 def copy(self):
+127 32 return dict(self._snk_d)
+136 35 def fromkeys(cls, iterable, value=None, /):
+140 36 """Create a new dictionary with keys from iterable and values set to value."""
+145 37 made = cls()
+150 38 for key in iterable:
+154 39 made[key] = value
+157 40 return made
+161 42 def __or__(self, other):
+166 43 if not isinstance(other, dict):
+178 44 return NotImplemented
+182 45 made = dict(self._snk_d)
+188 46 made.update(other)
+189 47 return made
+193 49 def __ror__(self, other):
+199 50 if not isinstance(other, dict):
+211 51 return NotImplemented
+214 52 made = dict(other)
+217 53 made.update(self._snk_d)
+223 54 return made
+227 56 def __ior__(self, other):
+232 57 self._snk_merge(self._snk_d, "update", (other,), {})
+242 58 return self
+247 60 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+251 61 if isinstance(other, DictBase):
+253 62 return self._snk_d != other._snk_held()
+265 63 if isinstance(other, dict):
+274 64 return self._snk_d != other
+283 65 return NotImplemented
+288 35 def fromkeys(cls, iterable, value=None, /):
+304 8 from _dyn_collections import DictBase
+307 0 
+309 82 def __init__(self, iterable=(), /):
+315 8 from _dyn_collections import DictBase
+g 360
+361 8 from _dyn_collections import DictBase
+g 365
+366 8 from _dyn_collections import DictBase
+g 368
+369 8 from _dyn_collections import DictBase
+g 371
+372 8 from _dyn_collections import DictBase
+g 374
+375 8 from _dyn_collections import DictBase
+g 377
+378 8 from _dyn_collections import DictBase
+g 380
+381 8 from _dyn_collections import DictBase
+g 385
+386 8 from _dyn_collections import DictBase
+g 388
+389 8 from _dyn_collections import DictBase
+g 391
+392 8 from _dyn_collections import DictBase
+g 394
+395 8 from _dyn_collections import DictBase
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 157 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+37 158 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+78 161 kwds = {}
+86 162 for part in keywords:
+95 163 for key in part:
+101 164 if key in kwds:
+106 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+117 166 kwds[key] = part[key]
+123 167 values = list(defaults)
+124 168 have = [c == "1" for c in given]
+135 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+156 170 for i, value in zip(positional, args):
+164 171 values[i] = value
+165 172 have[i] = True
+176 173 if "*" in kinds:
+180 174 values[kinds.index("*")] = tuple(args[len(positional):])
+195 175 elif len(args) > len(positional):
+199 176 least = len([i for i in positional if given[i] == "0"]) + 1
+213 177 most = len(positional) + 1
+217 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+235 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+247 180 rest = {}
+260 181 for key in kwds:
+263 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+292 183 if at:
+296 184 if at[0] in positional[:len(args)]:
+306 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+316 186 values[at[0]] = kwds[key]
+320 187 have[at[0]] = True
+328 188 elif "K" in kinds:
+332 189 rest[key] = kwds[key]
+336 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+350 192 if "K" in kinds:
+354 193 values[kinds.index("K")] = rest
+358 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+367 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+403 196 if missing:
+407 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+439 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+458 199 return values
+file dynamic_below_dict_rebound.cppm dynamic_below_dict_rebound.py
+35 13 def h(self, k): return dict.get(self, k)
+41 8 class D(dict):
+67 24 class Zero(dict):
+81 26 class One(dict):
+95 37 class X(defaultdict):
+file dynamic_below_dict_rebound.impl.cpp dynamic_below_dict_rebound.py
+32 9 def __init__(self, *a):
+42 10 dict.__init__(self, *a)
+68 11 self["n"] = 1
+f 33 69 9 __init__
+72 12 def m(self, o):
+77 13 def h(self, k): return dict.get(self, k)
+81 14 return h(o, "a"), h(self, "n"), dict.get(self, "n")
+f 73 92 12 m
+95 15 def r(self, o):
+100 16 self = o
+102 17 return dict.get(self, "a")
+f 96 109 15 r
+112 18 def l(self, os): return [dict.get(self, "a") for self in os], dict.get(self, "n")
+f 113 143 18 l
+146 19 def f(self, os):
+156 20 for self in os: print(dict.get(self, "a"), dict.__len__(self))
+f 147 171 19 f
+174 8 class D(dict):
+197 25 def __len__(self): print("len"); return 0
+f 198 203 25 __len__
+206 24 class Zero(dict):
+219 27 def __len__(self): return 1
+225 26 class One(dict):
+237 38 def update(self, other=None, /, **kwds): print("own"); super().update(other or {}, **kwds)
+f 238 277 38 update
+280 13 def h(self, k): return dict.get(self, k)
+f 281 294 13 h
+297 28 def matched(x):
+305 29 match x:
+311 30 case {"a": v, "b": w}: return v, w
+339 31 case {"a": v}: return v
+362 32 case {**r}: return "rest", r
+387 33 case _: return "no"
+391 29 match x:
+f 298 392 28 matched
+395 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+418 5 from collections import defaultdict
+419 0 
+422 21 d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]); print(D({"q": 1}))
+466 34 print(matched(Zero(a=1)), matched({"a": 1}), matched(One(a=1, b=2)), matched({"a": 1, "b": 2, "c": 3}), matched(3), matched([1]))
+489 39 x = X(int); x.update({"a": 1}, b=2); x["c"] += 1; print(dict(x)); defaultdict.update(x, {"q": 1}); dict.update(x, z=1); print(len(x))
+f 396 532 1 <module>
+536 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 622
+623 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 626
+627 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 629
+630 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 632
+633 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 635
+636 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 649
+650 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 664
+665 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 680
+681 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an

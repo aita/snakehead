@@ -282,9 +282,13 @@ Any match(Any v)
         }
         bool and_2 = or_3;
         if (and_2) {
-            bool tmp_6 = py::dyn::as_bool(
+            Int tmp_6 = py::dyn::len(v);  SNK_CHECK(48);
+            and_2 = tmp_6 >= 1;
+        }
+        if (and_2) {
+            bool tmp_7 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), v}));  SNK_CHECK_GC(48);
-            and_2 = tmp_6;
+            and_2 = tmp_7;
         }
         if (and_2) {
             Any x = py::dyn::callmethod(site_get_1, v, {py::box(str("a"))});
@@ -294,10 +298,10 @@ Any match(Any v)
             // L49: list()
             bool or_4 = py::any_is_list(v);  SNK_GC();
             if (!or_4) {
-                bool tmp_7 = py::dyn::as_bool(
+                bool tmp_8 = py::dyn::as_bool(
                         py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                         {v, py::box(str("list"))}));  SNK_CHECK_GC(49);
-                or_4 = tmp_7;
+                or_4 = tmp_8;
             }
             if (or_4) {
                 return py::box(str("list"));
@@ -305,10 +309,10 @@ Any match(Any v)
                 // L50: dict()
                 bool or_5 = py::any_is_dict(v);  SNK_GC();
                 if (!or_5) {
-                    bool tmp_8 = py::dyn::as_bool(
+                    bool tmp_9 = py::dyn::as_bool(
                             py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                             {v, py::box(str("dict"))}));  SNK_CHECK_GC(50);
-                    or_5 = tmp_8;
+                    or_5 = tmp_9;
                 }
                 if (or_5) {
                     return py::box(str("dict"));

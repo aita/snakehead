@@ -62,7 +62,7 @@ g 36
 433 98 d.update(other._snk_held())
 439 100 d.update(other)
 448 0 
-453 797 def update(self, other=(), /, **kwds):
+453 800 def update(self, other=(), /, **kwds):
 459 0 
 g 518
 g 521

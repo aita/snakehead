@@ -73,74 +73,77 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 495 133 if self.default_factory is None:
 497 134 raise KeyError(key)
 500 136 return self._snk_d.setdefault(key, self.default_factory())
-513 138 def __repr__(self):
-523 139 if self._snk_in_repr:   # it holds itself
-526 140 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-531 141 self._snk_in_repr = True
-532 142 try:
-534 143 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
-l 533 543
-544 145 self._snk_in_repr = False
-l 544 545
-546 142 try:
-551 147 def copy(self):
-556 149 return _new(type(self), self.default_factory, self)
-565 151 def __copy__(self):
-570 152 return self.copy()
-575 154 def __or__(self, other):
-580 155 if not isinstance(other, dict):
-592 156 return NotImplemented
-595 157 new = self.copy()
-597 158 _fill(new._snk_d, other)
-599 159 return new
-603 161 def __ror__(self, other):
-610 162 if not isinstance(other, dict):
-622 163 return NotImplemented
-625 164 new = _new(type(self), self.default_factory, other)
-629 165 new._snk_d.update(self._snk_d)
-635 166 return new
-639 168 def __ior__(self, other):
-644 169 _fill(self._snk_d, other)
-649 170 return self
-659 95 def _fill(d, other):
-667 97 if isinstance(other, DictBase):
-669 98 d.update(other._snk_held())
-674 100 d.update(other)
-679 103 def _new(cls, *args):
-686 105 return cls(*args)
-697 0 
-702 797 def update(self, other=(), /, **kwds):
-708 0 
-g 781
-g 784
-g 787
-g 790
-g 793
-g 796
-g 799
-g 802
-g 805
-g 808
-g 811
-g 814
-g 817
-g 820
-g 823
+513 138 def update(self, other=None, /, **kwds):
+519 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+526 141 def __repr__(self):
+536 142 if self._snk_in_repr:   # it holds itself
+539 143 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+544 144 self._snk_in_repr = True
+545 145 try:
+547 146 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 546 556
+557 148 self._snk_in_repr = False
+l 557 558
+559 145 try:
+564 150 def copy(self):
+569 152 return _new(type(self), self.default_factory, self)
+578 154 def __copy__(self):
+583 155 return self.copy()
+588 157 def __or__(self, other):
+593 158 if not isinstance(other, dict):
+605 159 return NotImplemented
+608 160 new = self.copy()
+610 161 _fill(new._snk_d, other)
+612 162 return new
+616 164 def __ror__(self, other):
+623 165 if not isinstance(other, dict):
+635 166 return NotImplemented
+638 167 new = _new(type(self), self.default_factory, other)
+642 168 new._snk_d.update(self._snk_d)
+648 169 return new
+652 171 def __ior__(self, other):
+657 172 _fill(self._snk_d, other)
+662 173 return self
+672 95 def _fill(d, other):
+680 97 if isinstance(other, DictBase):
+682 98 d.update(other._snk_held())
+687 100 d.update(other)
+692 103 def _new(cls, *args):
+699 105 return cls(*args)
+710 0 
+715 800 def update(self, other=(), /, **kwds):
+721 0 
+g 794
+g 797
+g 800
+g 803
+g 806
+g 809
+g 812
+g 815
+g 818
+g 821
+g 824
 g 827
-g 831
-g 835
-g 838
-g 841
-g 846
-g 872
-g 878
-g 881
-g 884
+g 830
+g 833
+g 836
+g 840
+g 844
+g 848
+g 851
+g 854
+g 859
 g 887
-g 890
 g 893
 g 896
 g 899
+g 904
+g 907
+g 910
+g 913
+g 916
+g 919
 file dynamic_defaultdict_inside.cppm dynamic_defaultdict_inside.py
 file dynamic_defaultdict_inside.impl.cpp dynamic_defaultdict_inside.py
 29 8 def factory():
