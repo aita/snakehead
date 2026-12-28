@@ -1065,6 +1065,8 @@ and call_value ?at v pos kw ~star =
       | Cls c ->
         let k = cls_of c in
         if k.opaque then (goes ~star (pos @ List.map snd kw); Top)
+        (* (Loud("Animal", "ant bee") is a class below the Enum, whose members its methods get) *)
+        else if k.enum && (star || List.length pos + List.length kw > 1) then (made c; goes ~star (pos @ List.map snd kw); open_cls c; Top)
         else begin
           made c;
           let st = s () in
@@ -1719,6 +1721,17 @@ and stmt ctx (st : A.stmt) =
     | A.Expr x -> ignore (ev x)
     | A.Assign (ts, x) ->
       let v = ev x in
+      (* (what Dynamic.enums has put beside an Enum's class, as a method under a decorator: its objects have it all the same) *)
+      List.iter (fun (t : A.expr) -> match t.desc with
+          | A.Name n -> (match Syntax.Made.parts n with
+              | Some (kind, [ c; attr ]) when kind = Syntax.Made.class_attr ->
+                let s = s () in
+                for i = 0 to s.ncls - 1 do
+                  let k = s.classes.(i) in
+                  if k.enum && k.cdef.cname = c && k.cu.cname = u.cname then add (Cattr (i, attr)) v
+                done
+              | _ -> ())
+          | _ -> ()) ts;
       (match ctx.in_cls with
        | Some c when (cls_of c).enum && List.for_all (fun (t : A.expr) -> match t.desc with A.Name n -> not (special n) && n <> "_ignore_" | _ -> false) ts
                      && (match v with Of s -> not (S.exists (function Fn _ | Bound _ | Bound_cls _ | Cls _ -> true | _ -> false) s) | Top -> true) ->
