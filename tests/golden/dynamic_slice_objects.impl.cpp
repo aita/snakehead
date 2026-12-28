@@ -136,11 +136,11 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any key)
 }
 
 // L41: def __setitem__(self, key, v):
-SNK_SMALL void Grid::snk_u_ZuZusetitem_Zu(Any key, Any v)
+SNK_SMALL void Grid::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Any v)
 {
-    SNK_DEF("__setitem__", 41, void);  SNK_ROOTS(this);
+    SNK_DEF("__setitem__", 41, void);  SNK_ROOTS(this, key, v);
 
-    py::dyn::setitem(this->d, key, v);  SNK_CHECK_GC(41);
+    py::dyn::setitem(this->d, py::box(key), v);  SNK_DROP(key, v); SNK_CHECK_GC(41);
 }
 
 // L51: def __init__(self):
@@ -640,8 +640,7 @@ void snk_h_top()
     // L42: g = Grid(); g[1, 2] = 5
     Grid* grid_1 = py::init_rooted(py::make<Grid>());  SNK_KEEP(grid_1); SNK_CHECK_GC(42);
     dynamic_slice_objects::g = py::stored_global<Grid*>(grid_1);  SNK_CHECK(42);
-    dynamic_slice_objects::g->snk_u_ZuZusetitem_Zu(
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}), py::box(Int(5)));
+    dynamic_slice_objects::g->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{1, 2}, py::box(Int(5)));
             SNK_CHECK_GC(42);
     // L43: print(g[1, 2], g[0, 0], g[1:, 2])
     Any held43 = dynamic_slice_objects::g->snk_u_ZuZugetitem_Zu(
@@ -1162,7 +1161,11 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
          return static_cast<Grid*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
     {"__setitem__", snk_dyn_Grid_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Grid*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, int]"));
+        if (py::raised()) return Any(); static_cast<Grid*>(o)->snk_u_ZuZusetitem_Zu(a0_, a[1]);
+        return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 1,
         snk_dyn_Grid_methods_, 3, nullptr, 0,

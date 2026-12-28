@@ -641,7 +641,7 @@ static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_))); },
-        "D.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
+        "D.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>, false, &py::dyn::class_itself<D>};
 static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 // the names of class Zero for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Zero_methods_[] = {
@@ -656,7 +656,8 @@ static const py::dyn::ClassTable snk_dyn_Zero_{&Zero::descriptor, nullptr, 0, sn
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Zero>(), a0_, a1_))); },
-        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<Zero>};
+        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<Zero>, false,
+        &py::dyn::class_itself<Zero>};
 static const bool snk_dyn_Zero_registered_ = py::dyn::register_class(&snk_dyn_Zero_);
 // the names of class One for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_One_methods_[] = {
@@ -671,7 +672,8 @@ static const py::dyn::ClassTable snk_dyn_One_{&One::descriptor, nullptr, 0, snk_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<One>(), a0_, a1_))); },
-        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<One>};
+        "DictObject.__init__", 0, nullptr, 0, &py::dyn::clone_object<One>, false,
+        &py::dyn::class_itself<One>};
 static const bool snk_dyn_One_registered_ = py::dyn::register_class(&snk_dyn_One_);
 // the names of class X for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_X_params0_[] = {{"other", 1, true}, {"_dyn_kwds", 4, false}};

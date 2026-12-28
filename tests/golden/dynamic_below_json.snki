@@ -15,11 +15,11 @@ class E(_dyn_bases.DictObject): heap
 class G(_dyn_bases.DictObject): heap
   def __getitem__(k: Any) -> Any: may raise RecursionError; noalloc
   def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
-def go(o: Any, _dyn_k: dict[str, Any]) -> Any: may raise ValueError, MemoryError, OverflowError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt, Exception, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes o, _dyn_k
+def go(o: Any, _dyn_k: dict[str, Any]) -> Any: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, Exception, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes o, _dyn_k
 class A: heap
   field x: Any
   field t: Any
   def __init__() -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate
-cpp-interface dc28e8f3effb3532540eaec3e726e208
+cpp-interface 63073746882f0bf87462459de60fa2ca

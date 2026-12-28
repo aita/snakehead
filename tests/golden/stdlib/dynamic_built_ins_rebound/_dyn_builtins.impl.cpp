@@ -23,17 +23,17 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
-// L67: def len_(obj, /):
+// L69: def len_(obj, /):
 SNK_SMALL Any len_(Any obj)
 {
     SNK_LIB_FRAME(Any);
 
-    // L68: return len(obj)
-    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(68);
+    // L70: return len(obj)
+    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
     return py::box(tmp_1);
 }
 
-// L71: def max_(*args, **kwds):
+// L73: def max_(*args, **kwds):
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
@@ -42,13 +42,13 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    // L72: return max(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(72);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(72);
+    // L74: return max(*args, **kwds)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(74);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
     return tmp_2;
 }
 
-// L75: def min_(*args, **kwds):
+// L77: def min_(*args, **kwds):
 SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
@@ -57,41 +57,41 @@ SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    // L76: return min(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(76);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/*", {args, tmp_1});  SNK_CHECK(76);
+    // L78: return min(*args, **kwds)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(78);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/*", {args, tmp_1});  SNK_CHECK(78);
     return tmp_2;
 }
 
-// L104: def repr_(obj, /):
+// L144: def repr_(obj, /):
 SNK_SMALL Any snk_u_repr_(Any obj)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
 
-    // L105: return repr(obj)
+    // L145: return repr(obj)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {obj}));
-            SNK_DROP(obj); SNK_CHECK(105);
+            SNK_DROP(obj); SNK_CHECK(145);
     return py::box(tmp_1);
 }
 
-// L116: def sorted_(iterable, /, *, key=None, reverse=False):
+// L156: def sorted_(iterable, /, *, key=None, reverse=False):
 SNK_SMALL Any sorted_(Any iterable, Any key, Any reverse)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, key, reverse);
 
-    // L117: return sorted(iterable, key=key, reverse=reverse)
+    // L157: return sorted(iterable, key=key, reverse=reverse)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {iterable, key, reverse});
-            SNK_CHECK(117);
+            SNK_CHECK(157);
     return tmp_1;
 }
 
-// L120: def sum_(iterable, /, start=0):
+// L160: def sum_(iterable, /, start=0):
 SNK_SMALL Any sum_(Any iterable, Any start)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, start);
 
-    // L121: return sum(iterable, start)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(121);
+    // L161: return sum(iterable, start)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(161);
     return tmp_1;
 }
 

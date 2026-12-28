@@ -110,8 +110,8 @@ struct Zoo : Object {
 };
 
 inline Any snk_u_Zudyncls_LevelZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_LevelZd_HIGH{};
 inline bool snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_LevelZd_HIGH{};
 inline bool snk_h_set_Zudyncls_LevelZd_HIGH{};
 inline Any CASES{};
 

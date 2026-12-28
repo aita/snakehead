@@ -88,6 +88,7 @@ struct Sub : Tool {
 
 inline Any count{};
 inline Any snk_u_Zudyncls_ToolZd_shared{};
+inline bool snk_h_set_Zudyncls_ToolZd_shared{};
 inline list<Int> rest = list<Int>::of_object(nullptr);
 inline Tool* t{};
 inline Any table{};

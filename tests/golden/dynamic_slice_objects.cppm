@@ -78,7 +78,7 @@ struct Grid : Object {
     Any snk_u_ZuZugetitem_Zu(Any key);
 
     // L41: def __setitem__(self, key, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Any v);
 
     void trace_fields(py::Tracer& t) const;
 };

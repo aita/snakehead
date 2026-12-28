@@ -229,7 +229,7 @@ g 686
 file dynamic_class_constants_given.cppm dynamic_class_constants_given.py
 33 4 class V:
 76 12 class W(V): pass
-110 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+115 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
 file dynamic_class_constants_given.impl.cpp dynamic_class_constants_given.py
 29 5 def __init__(self, x): self.x = x
 35 6 def __eq__(self, o): return isinstance(o, V) and self.x == o.x
@@ -255,38 +255,38 @@ f 165 174 26 <lambda>
 f 177 185 26 <lambda>
 188 0 
 250 8 def up(self): return V.UP.x + self.x
-256 9 V.ZERO = V(0)
-258 10 V.UP = V(1)
-261 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
-278 12 class W(V): pass
-283 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
-299 14 W.UP = V(10)
-302 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
-324 22 print(total(W(0), 3000), total(V(0), 3000))
-329 23 w = W(1)
-332 24 w.UP = V(7)
-336 25 print(w.UP.x, W.UP.x, vars(w).keys())
-353 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 356
-357 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+259 9 V.ZERO = V(0)
+261 10 V.UP = V(1)
+264 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
+281 12 class W(V): pass
+288 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
+304 14 W.UP = V(10)
+307 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
+329 22 print(total(W(0), 3000), total(V(0), 3000))
+334 23 w = W(1)
+337 24 w.UP = V(7)
+341 25 print(w.UP.x, W.UP.x, vars(w).keys())
+358 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
 g 361
 362 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
 g 366
 367 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-373 27 try: print(f())
-l 374 377
-378 28 except AttributeError as e: print(e)
-l 378 380
-383 30 try: print(V.LATE)
-l 384 388
-390 31 except AttributeError as e: print(e)
-l 389 392
-393 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
-420 33 V.LATE = 4; print(V.LATE, W.LATE)
-427 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
-f 189 447 1 <module>
-451 0 
-g 518
-g 521
-g 524
-g 527
+g 371
+372 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+378 27 try: print(f())
+l 379 382
+383 28 except AttributeError as e: print(e)
+l 383 385
+388 30 try: print(V.LATE)
+l 389 393
+395 31 except AttributeError as e: print(e)
+l 394 397
+398 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
+425 33 V.LATE = 4; print(V.LATE, W.LATE)
+432 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
+f 189 452 1 <module>
+456 0 
+g 523
+g 526
+g 529
+g 532

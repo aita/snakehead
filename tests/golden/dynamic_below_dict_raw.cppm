@@ -83,13 +83,13 @@ struct Low : D {
 };
 
 inline Any d{};
+inline bool snk_h_set_d{};
 inline Any e{};
+inline bool snk_h_set_e{};
 inline Any c{};
 inline bool snk_h_set_c{};
-inline bool snk_h_set_d{};
 inline list<Any> out_ = list<Any>::of_object(nullptr);
 inline bool snk_h_set_out{};
-inline bool snk_h_set_e{};
 inline Any n{};
 inline bool snk_h_set_n{};
 

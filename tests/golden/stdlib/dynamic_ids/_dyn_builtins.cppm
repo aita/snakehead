@@ -27,7 +27,7 @@ using py::Any;
 
 export namespace snk::_dyn_builtins {
 
-// L53: def id_(obj, /):
+// L55: def id_(obj, /):
 SNK_SMALL Any id_(Any obj);
 
 }  // namespace snk::_dyn_builtins

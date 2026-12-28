@@ -194,6 +194,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_hook_1{"hook"};
     dynamic_named_only::count = py::stored_global<Any>(py::dyn::unbound());
     dynamic_named_only::snk_u_Zudyncls_ToolZd_shared = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_named_only::snk_h_set_Zudyncls_ToolZd_shared = false;
 
     dynamic_named_only::count = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
     dynamic_named_only::rest = py::stored_global<list<Int>>(list<Int>{1, 2, 3});

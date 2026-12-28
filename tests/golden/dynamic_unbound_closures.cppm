@@ -23,6 +23,7 @@ using py::Any, py::Int, py::list, py::str;
 export namespace snk::dynamic_unbound_closures {
 
 inline Any fn{};
+inline bool snk_h_set_fn{};
 inline Int n{};
 inline Int q{};
 inline bool snk_h_set_q{};
@@ -30,7 +31,6 @@ inline Int a{};
 inline bool snk_h_set_a{};
 inline Any _dyn_fn_113_4{};
 inline bool snk_h_set_Zudyn_fn_113_4{};
-inline bool snk_h_set_fn{};
 inline Any xs{};
 inline bool snk_h_set_xs{};
 

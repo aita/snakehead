@@ -92,10 +92,15 @@ inline constexpr py::TypeTable W_table_{reflect_pool_, nullptr, nullptr, 0, null
 #endif
 
 inline Any snk_u_Zudyncls_VZd_LATE{};
+inline bool snk_h_set_Zudyncls_VZd_LATE{};
 inline Any snk_u_Zudyncls_VZd_UP{};
+inline bool snk_h_set_Zudyncls_VZd_UP{};
 inline Any snk_u_Zudyncls_VZd_ZZERO{};
+inline bool snk_h_set_Zudyncls_VZd_ZZERO{};
 inline Any snk_u_Zudyncls_WZd_LATE{};
+inline bool snk_h_set_Zudyncls_WZd_LATE{};
 inline Any snk_u_Zudyncls_WZd_UP{};
+inline bool snk_h_set_Zudyncls_WZd_UP{};
 inline W* w{};
 inline Any f{};
 inline bool snk_h_set_f{};
