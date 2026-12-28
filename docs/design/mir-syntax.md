@@ -47,13 +47,13 @@ pub fn sum_to(n: i64) -> i64 {
 | the end of a block | `goto a(x);`, `goto if c { a(x) } else { b };`, `goto match n { 0 => a, _ => b };`, `return x;`, `unreachable;`, a tail call `become f(x);` |
 | instructions and ops | alike, `add(a, b)`; which it is, its definition says |
 | calls of functions | `call f(a, b)`, `call_ptr::<fn(i64) -> i64>(p, a)`: a call costs and does more than an instruction, and has to be seen |
-| names of modules | `sat::add`, `x64::mov_rm`, brought in by `use sat;` |
+| names of modules (section 5) | `sat::add`, `x64::mov_rm`, brought in by `use sat;` |
 | types | `i64`, `f32x4`, `ptr`, `ptr<flash>`, `[i16; 3]`; what a language adds: `py::any`, `ref` |
 | a type that nothing gives | on the result, `x: i16 = load(p);`; on a constant, `0i32`; inside another instruction, where there is no result to write it on, `load::<i16>(p)` |
 | what is not a value | by its name, after the values: `load(p, align: 1)`, `any::to_int(v, state: st)`. So one sees which arguments are worked out when the program runs |
 | comparisons | `lt_s`, `lt_u`, `lt_f`: signed, unsigned, floats; `eq`, `ne` |
 | memory (section 4) | `static`, `const` with an address space, `struct`; an address `addr::<Node>(p.next)`, `addr::<[i16; 3]>(&t[i])` |
-| properties | `#[pure]`, `#[align(1)]`, `#[layout(unit = 16, endian = "big")]` |
+| properties | `#[pure]`, `#[align(16)]`; of the whole module, `#![layout(unit = 16, endian = "big")]` |
 | the source's line | `r = add(a, b) @41;` |
 | the end of a line | means nothing; `;` ends an instruction, so a long one may go over several lines, and after an error the parser goes on at the next `;` |
 
@@ -87,8 +87,10 @@ stage.
 ## 2. Ops and macros
 
 ```rust
+module sat;
+
 #[pure]
-op sat::add<T: Int>(a: T, b: T) -> T {
+pub op add<T: Int>(a: T, b: T) -> T {
     r, over = add_ovf(a, b);
     down = lt_s(a, 0);
     limit = select(down, T::MIN, T::MAX);
@@ -204,6 +206,44 @@ verifier refuses it.
 - where the pointers come from: two slots, or two globals, are apart;
 - from the front end, `load(p, mem: list_items)`. Accesses with different names are promised to be apart. The names are those of the effects (E3 of
   [mir.md](mir.md)). Without one an access may meet any other, which is slower and never wrong.
+
+## 5. A module
+
+```rust
+module app;
+
+use py 1;                                   // a dialect, and its version
+use sat;
+#![layout(ptr = 64, endian = "little")]
+
+struct Point { x: f64, y: f64 }
+
+const TABLE: [i16; 3] = [10, 20, 30];       // memory that is only read
+static counter: i64 = 0;                    // memory that is written
+static buffer: [i8; 4096];                  // zeros
+#[space(flash)] const FONT: [i8; 2] = [1, 2];
+
+extern "C" {                                // defined elsewhere
+    fn snk_int_add_big(a: i64, b: i64) -> i64;
+    #[pure] fn sqrt(x: f64) -> f64;
+    static version: i32;
+}
+
+pub fn main() -> i32 { .. }                 // seen from outside
+fn helper(x: i64) -> i64 { .. }             // not
+```
+
+- **A file is one module.** Its name stands in it, since MIR also comes from memory or a pipe, where there is no file's name. One that nobody
+  uses may leave it out. Modules do not nest.
+- A definition is written with its bare name and is called `sat::add` from outside, if it is `pub`.
+- **`use` takes in ops, structs and rules when compiling; `extern` names a function or global that is joined when linking.** A function of another MIR module is
+  `extern` too, so each module is compiled by itself. `use` has no circles, so that expansion ends.
+- **The linker's name of a `pub` function or global is the name as written,** without the module's. How a language makes names is its front end's
+  affair; one that is no identifier here is given by `#[symbol("Point.length")]`. Two modules with the same `pub fn` therefore clash when linked.
+- The order does not matter and nothing is declared ahead of its definition.
+- `static` has no `mut`: `const` is what is not written. Unlike Rust's, a `const` always lies in memory, and `&TABLE` is its address.
+- An `extern` function without attributes may do anything. Forgetting one makes a program slower, not wrong; **a wrong one makes it wrong**.
+- Instructions with no body in MIR (`add`, `load`, `spec::guard`) are not declared in text. Their meaning is a function in the table, in Python.
 
 ## Open
 

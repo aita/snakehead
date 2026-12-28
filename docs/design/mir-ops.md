@@ -19,8 +19,10 @@ can be used anywhere without a thought for what is inside it.
 ## 1. An op
 
 ```rust
+module sat;
+
 #[pure]
-op sat::add<T: Int>(a: T, b: T) -> T {
+pub op add<T: Int>(a: T, b: T) -> T {
     r, over = add_ovf(a, b);
     down = lt_s(a, 0);
     limit = select(down, T::MIN, T::MAX);
@@ -57,8 +59,10 @@ edge values.
 be a capture. So they are parameters, and the use shows them:
 
 ```rust
-op any::to_int(v: any, state: State) -> int { .. spec::guard(is, state: state); .. }
+// in module any
+pub op to_int(v: any, state: State) -> int { .. spec::guard(is, state: state); .. }
 
+// where it is used
 i = any::to_int(v, state: st);
 ```
 
