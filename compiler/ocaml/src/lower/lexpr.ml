@@ -439,6 +439,29 @@ let known_types = List.map (fun (n, d) -> ("\"" ^ n ^ "\"", "snakehead::" ^ d))
 let copying = List.map (fun n -> ("\"" ^ n ^ "\"", n))
     [ "__copy__"; "__deepcopy__"; "__reduce_ex__"; "__reduce__"; "__getstate__"; "__setstate__"; "__getnewargs__"; "__getnewargs_ex__"; "__getinitargs__" ]
 
+(* The operations of snakehead::num (dynamic.hpp) in place of dynamic code's: where one operand is an int | float and the
+   others are numbers, boxed for the tree alone (Semantic.Types.num_union). None for any other expression *)
+let number_operation (e : expr) : expr option =
+  let module T = Semantic.Types in
+  let bare (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) when T.number y.ty -> Some y | _ -> None in
+  let to_ n xs = Some Semantic.Builtin_facts.(call_rt (runtime ~fails:true ~allocates:(Some "allocates a big int") (CFunc ("snakehead::num::" ^ n))) e.ty e.loc xs) in
+  let on spec args =
+    let xs = List.filter_map bare args in
+    if List.length xs <> List.length args || not (List.exists (fun (x : expr) -> T.num_union x.ty) xs) then None
+    else match spec, xs with
+      | ("add" | "sub" | "mul" | "neg"), _ when T.num_union e.ty -> to_ spec xs
+      | "abs", _ when T.num_union e.ty -> to_ "absolute" xs
+      | "pow", [ a; { ty = TInt; _ } ] when T.num_union e.ty && T.num_union a.ty -> to_ spec xs
+      | "truediv", _ when e.ty = TFloat -> to_ spec xs
+      | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _ when e.ty = TBool -> to_ spec xs
+      | _ -> None in
+  match e.e with
+  | Call (Builtin { bk = Dyn spec; _ }, args, _) when e.ty = TBool -> on spec args
+  | Call (Builtin { bk = DynTo _; _ }, [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, x :: _, _); _ } ], _) when T.num_union e.ty -> to_ "read" [ x ]
+  | Call (Builtin { bk = DynTo _; _ }, [ { e = Call (Builtin { bk = Dyn spec; _ }, args, _); _ } ], _) -> on spec args
+  | Call (Builtin { bk = DynTo (TFloat, _); _ }, [ x ], _) -> (match bare x with Some y when T.num_union y.ty -> to_ "to_float" [ y ] | _ -> None)
+  | _ -> None
+
 let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = []) ~line (spec : string) (xs : C.expr list) : C.expr * ty =
   let typed = if typed = [] then List.map (fun _ -> None) xs else typed in
   let of_ = match typed with Some (t, _) :: _ -> t | _ -> TAny in
@@ -1388,6 +1411,7 @@ let assigned_test fx (v : var) =
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
+  let e = Option.value (number_operation e) ~default:e in
   let first, last = !stmt_lines in
   let l = e.loc.line in
   (* an operation that fails in this function's own frame, or a call that may raise (the
@@ -2793,6 +2817,7 @@ and lcall_places fx sx callee params (args : expr list) order =
 (* An expression as the value of a declaration or assignment: value structs and
    lists keep their braces. *)
 let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
+  let x = Option.value (number_operation x) ~default:x in
   match x.e with
   | Call ((Ctor (c, _) as ctor), args, order) when c.value ->
     let pre, ce = lcall fx sx ~top:true x ctor args order in

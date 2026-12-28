@@ -1575,6 +1575,15 @@ let dyn_cmpop : Syntax.Ast.cmpop -> string = function
 (* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
 let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
 
+(* The union int | float, whose arithmetic dynamic code has: what a name holds that the program gives ints and floats
+   and nothing else. An int stays an int in it. The operations are dynamic code's on the two boxed (so the VM runs them as
+   any other), the result read as the type it is known to have; the C++ calls snakehead::num's (Lexpr.number_operation).
+   SNAKEHEAD_NUMBERS=0 is without it: such a name is an Any. *)
+let numbers_kept = Sys.getenv_opt "SNAKEHEAD_NUMBERS" <> Some "0"
+let num_union = function TUnion [ TFloat; TInt ] | TUnion [ TInt; TFloat ] -> true | _ -> false
+let number t = t = TInt || t = TFloat || num_union t
+let known_as ty (e : expr) = Builtin_facts.call (DynTo (ty, LKeep)) ty e.loc [ e ]
+
 (* An object of a plain class in dynamic code: an operator on it is its dunder method's *)
 let dyn_object (x : expr) = dynamic_now () && (match x.ty with TClass _ -> unboxable x.ty = None | _ -> false)
 
@@ -2001,6 +2010,7 @@ let read_as_proved ~target (e : expr) =
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
     | TArray _ -> Some (DynTo (target, LKeep))
     | (TClass _ as t) | TOptional (TClass _ as t) when same_object t -> Some (DynTo (target, LKeep))
+    | t when num_union t -> Some (DynTo (target, LKeep))
     | _ -> None in
   (* (a parameter's default is no place for a read with a test: the variable of one that its def computes) *)
   let default = !Def_defaults.checking <> None
@@ -2008,6 +2018,7 @@ let read_as_proved ~target (e : expr) =
   match bk with
   | Some bk when not default && !proved !cur_mod e.loc target ->
     incr converted;
+    if num_union target then Some (dyn_to e.loc ~target e) else
     (* (in a program with Enums of dynamic code the read takes an IntEnum's member as its int, a StrEnum's as its str) *)
     let e = match target with
       | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
@@ -2038,6 +2049,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  | (TInt | TFloat), _ when num_union e.ty && dynamic_now () -> expect_ty loc ~target (to_any loc e)
   | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
     (match read_as_proved ~target e with
      | Some x -> x

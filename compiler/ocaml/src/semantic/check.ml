@@ -1101,6 +1101,7 @@ and check_unary fs loc op (a : A.expr) =
       e
     | TFloat -> mk (Neg a) a.ty loc
     | TBool -> mk (Neg (bool_int a)) TInt loc   (* -True is the int -1 *)
+    | t when num_union t && dynamic_now () -> known_as t (dyn "neg" TAny loc [ a ])
     | TVar n when (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) ->
       mk (Neg a) a.ty loc   (* a constrained type parameter of int and float *)
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
@@ -1108,7 +1109,7 @@ and check_unary fs loc op (a : A.expr) =
     let a = enum_as_value (as_bound (settle (Raises "bad operand type for unary +: 'NoneType'") (check_any fs a))) in
     if dyn_any [ a ] || dyn_object a then dyn "pos" TAny loc [ a ] else
     if fixed_int_of a <> None then unwiden a   (* +x keeps the type *)
-    else if a.ty = TFloat then a
+    else if a.ty = TFloat || (num_union a.ty && dynamic_now ()) then a
     else if a.ty = TInt || a.ty = TBool then int_of loc a   (* +True is the int 1 *)
     else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.Not -> mk (Not (check_cond fs a)) TBool loc
@@ -2206,6 +2207,7 @@ and check_cond_ fs (e : A.expr) : expr =
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny when dynamic_now () -> dyn "truth" TBool e.loc [ x ]
     | TAny -> any_use e.loc "using it as a condition (or test `x is not None`)"
+    | t when num_union t && dynamic_now () -> dyn "truth" TBool e.loc [ x ]
     | _ when dyn_boxable [ x ] -> dyn "truth" TBool e.loc [ x ]
     | t -> error e.loc "a %s as a condition is not supported yet" (ty_name t))
 
@@ -3407,6 +3409,19 @@ and check_binop ?(direct = false) ?(aug = false) fs loc op (a : expr) (b : expr)
   if (op = A.Mod && (a.ty = TStr || a.ty = TBytes)) || (aug && not (may_be_none a) && match a.ty with TList _ | TByteArray -> true | _ -> false) then check_operands ~direct fs loc op a b
   else none_checked fs loc ~texts:(none_texts ~aug op) a b (check_operands ~direct fs loc op)
 
+(* a op b of dynamic code where one is an int | float and the other a number: with a float it is a float, / gives one
+   too, and the others what the two are when it runs. None where the result has another type (a power, whose exponent
+   may be negative) *)
+and number_binop loc op (a : expr) (b : expr) =
+  let union = if num_union a.ty then a.ty else b.ty in
+  let as_float (e : expr) = if num_union e.ty then known_as TFloat (to_any e.loc e) else to_float e in
+  match op with
+  | (A.Add | A.Sub | A.Mult | A.Mod | A.FloorDiv | A.Div) when a.ty = TFloat || b.ty = TFloat -> Some (mk (Arith (op, as_float a, as_float b)) TFloat loc)
+  | A.Div -> Some (known_as TFloat (dyn (dyn_binop op) TAny loc [ a; b ]))
+  | A.Add | A.Sub | A.Mult | A.Mod | A.FloorDiv -> Some (known_as union (dyn (dyn_binop op) TAny loc [ a; b ]))
+  | A.Pow when (match b.e with Int n -> n >= 0L | _ -> false) -> Some (known_as union (dyn (dyn_binop op) TAny loc [ a; b ]))
+  | _ -> None
+
 and check_operands ~direct fs loc op (a : expr) (b : expr) =
   if (of_dynamic_class a || of_dynamic_class b) && a.ty <> TAny && b.ty <> TAny && for_dynamic (fun () -> dyn_boxable [ a; b ]) then
     for_dynamic (fun () -> dyn (dyn_binop op) TAny loc [ a; b ])
@@ -3557,6 +3572,8 @@ and check_operands ~direct fs loc op (a : expr) (b : expr) =
     mk (Arith (op, a, b)) a.ty loc
   | (TArray _ | TInt), _ when Array_check.binop loc op a b <> None -> Option.get (Array_check.binop loc op a b)
   | (TBytes | TByteArray | TInt), _ when Bytes_check.binop loc op a b <> None -> Option.get (Bytes_check.binop loc op a b)
+  | _ when dynamic_now () && (num_union a.ty || num_union b.ty) && number a.ty && number b.ty && number_binop loc op a b <> None ->
+    Option.get (number_binop loc op a b)
   | (TUnion _, _ | _, TUnion _)
     when List.for_all (fun t -> match t with TUnion us -> List.for_all (fun u -> u = TInt || u = TFloat || u = TBool) us | TInt | TFloat | TBool -> true | _ -> false) [ a.ty; b.ty ] ->
     (* mypy accepts int | float arithmetic; compiled code keeps an int and a float apart (SPEC.md 8.1 item 23) *)
@@ -4030,6 +4047,9 @@ and compare_checked fs loc ops xs =
         (List.map (fun (e : expr) -> if e.ty = TNone then expect_ty loc ~target e else e) [ x; y ]) in
     if op = A.NotEq then mk (Not same) TBool loc else same
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
+  | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when dynamic_now () && (num_union x.ty || num_union y.ty) && number x.ty && number y.ty ->
+    dyn (dyn_cmpop op) TBool loc [ x; y ]
+  | _ when dynamic_now () && List.exists (fun (x : expr) -> num_union x.ty) xs && dyn_boxable xs -> dyn_chain fs loc xs ops
   (* objects of a dataclass with a field that is an Any, and lists of them: as the runtime compares two Anys *)
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when dynamic_now () && dyn_boxable xs && not (eq_comparable x.ty && eq_comparable y.ty) -> dyn (dyn_cmpop op) TBool loc [ x; y ]
   (* objects of two classes, or one and another value, in dynamic code: what the classes say when it runs *)
@@ -5515,6 +5535,7 @@ and builtin_fn fs loc ~typed n args kws =
         else match x.ty with TClass c when find_method c ("__" ^ n ^ "__") <> None && dyn_boxable [ x ] -> to_any loc x | _ -> x in
       (* of a typed value that ordinary code refuses: CPython's answer, or its TypeError, when it runs *)
       let refused = match (n, x.ty) with
+        | ("int" | "float" | "abs" | "bool"), t when num_union t -> true
         | "len", (TInt | TFloat | TBool | TNone | TFunc _ | TClass _) -> true
         | ("len" | "bool"), TTuple _ -> (match a.desc with A.Name _ | A.Attribute _ | A.Tuple _ -> false | _ -> true)
         | "bool", (TNone | TFunc _ | TClass _) -> true
@@ -5532,7 +5553,9 @@ and builtin_fn fs loc ~typed n args kws =
         | "str" -> dyn "str" TStr loc [ x ]
         | "repr" -> dyn "repr" TStr loc [ x ]
         | "bool" -> dyn "truth" TBool loc [ x ]
-        | _ -> dyn "abs" TAny loc [ x ])
+        | _ -> (match x.e with
+            | Call (Builtin { bk = AnyBox; _ }, [ y ], _) when num_union y.ty -> known_as y.ty (dyn "abs" TAny loc [ x ])
+            | _ -> dyn "abs" TAny loc [ x ]))
     | _ -> None in
   (* of a cdata (snakehead.ffi) *)
   let cdata = match args with
@@ -13229,7 +13252,17 @@ and none_target fs loc (target : A.expr) op (value : A.expr) =
        Some (first :: second :: third :: check_stmt fs (st (A.Assign ([ target ], a_name r.vname target.loc)))))
   | _ -> None
 
+(* Whether the target is a name or a field of one that holds an int | float of dynamic code *)
+and number_target fs (target : A.expr) =
+  dynamic_now ()
+  && (match target.desc with
+      | A.Name n -> (match lookup_local fs n with Some v -> num_union v.vty | None -> false)
+      | A.Attribute ({ desc = A.Name _; _ }, _) -> (match check_expr_ fs target with x -> num_union x.ty | exception Syntax.Diag.Error _ -> false)
+      | _ -> false)
+
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
+  (* (numbers change in no place: x = x op value, whichever of the two the result is) *)
+  if number_target fs target then check_stmt fs { A.s = A.Assign ([ target ], A.mk (A.BinOp (target, op, value)) loc); sloc = loc } else
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match enum_member_set fs loc target (inplace_call loc op target value) with
