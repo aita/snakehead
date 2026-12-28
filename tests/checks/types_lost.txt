@@ -1,4 +1,4 @@
-21 programs lose every type
+22 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -13,6 +13,7 @@ dynamic_itertools_of_generators: a T made into an Any would be another object
 dynamic_operator_order: an Any value where only T was seen
 dynamic_paths_files: a T made into an Any would be copied
 dynamic_program_graph: a T made into an Any would be copied
+dynamic_subclass_hook: class keywords (metaclasses) are not supported
 dynamic_type_questions: a T made into an Any would be another object
 dynamic_unassigned_globals: A.__str__() reads module variable tag, which is assigned only later in the module's top: CPython raises NameError here (assign tag before this line)
 dynoverride: an Any value where only T was seen
