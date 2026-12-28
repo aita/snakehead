@@ -134,7 +134,7 @@ objects, so a constant is read from a table.
 
 **A test that may fail is written in one of two ways:**
 
-- `goto if fits { fast } else { general };`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
+- `br if fits { fast } else { general };`: the general path is there. For AOT, for a build from a recorded run (SPEC.md 10), and for a JIT
   at a place with several types.
 - `spec::guard(fits, state: st)`: no general path; leave. Only where the VM can go on. It is an instruction and not a branch, so
   that a trace stays one line, whose guards a pass can move and join. AOT may use it only in a program
@@ -145,14 +145,14 @@ objects, so a constant is read from a table.
 ```rust
 // ahead of time
     small = int::both_small(a, b);
-    goto if small { fast } else { slow };
+    br if small { fast } else { slow };
 block fast {
     r, over = add_ovf(a, b);
-    goto if over { slow } else { next(r) };
+    br if over { slow } else { next(r) };
 }
 block slow {
     big = call snk_int_add_big(a, b);
-    goto next(big);
+    br next(big);
 }
 
 // JIT
@@ -163,7 +163,7 @@ block slow {
     spec::guard(fits, state: st);
 ```
 
-**Exceptions** are as in the experiment: tested. An operation that may raise gives a flag as its last result, and a `goto if`
+**Exceptions** are as in the experiment: tested. An operation that may raise gives a flag as its last result, and a `br if`
 goes to the handler or out. A JIT whose handler is not compiled leaves with the exception pending, as today's does.
 
 ## 4. Method and trace
@@ -213,7 +213,7 @@ input, with `spec::choose` where types vary. A front end for another language gi
 Both drivers go from there, MIR to MIR, and know no bytecode:
 
 - The **method driver** takes the whole function, or a loop of it. A call it inlines is the callee's general form, copied in.
-- The **trace driver** takes a recording: which way each `goto if` and `goto match` went, which case each `spec::choose` took, which function each
+- The **trace driver** takes a recording: which way each `br if` and `br match` went, which case each `spec::choose` took, which function each
   call reached. It copies the instructions on that way, puts a guard where another was possible, and goes into the calls.
 
 | who records | how |
@@ -432,20 +432,20 @@ block head(s: int, i: int) {
     rt::poll();
     n = py::list::len(xs);                  // xs: ref, known to be a list[int]
     more = py::int::lt(i, n);
-    goto if more { body } else { done };
+    br if more { body } else { done };
 }
 block body {
     x, raised = py::list::get_int(xs, i);
-    goto if raised { out } else { next };
+    br if raised { out } else { next };
 }
 block next {
     s2 = py::int::add(s, x);
     i2 = py::int::add(i, 1);
-    goto head(s2, i2);
+    br head(s2, i2);
 }
 ```
 
-A trace of it has a guard on `more` in place of the `goto if`, and is otherwise the same. In dynamic code whose `xs` and `s` are
+A trace of it has a guard on `more` in place of the `br if`, and is otherwise the same. In dynamic code whose `xs` and `s` are
 `Any`s, only the translation of `DYN2` differs. It is a `spec::choose`, and with T4 a guard and the same `py::int::add`:
 
 ```rust

@@ -14,16 +14,16 @@ who has never seen it.
 extern "C" { fn snk_int_add_big(a: i64, b: i64) -> i64; }
 
 pub fn sum_to(n: i64) -> i64 {
-    goto head(0, 0);
+    br head(0, 0);
 
     block head(i: i64, acc: i64) {
         done = ge_s(i, n);
-        goto if done { exit(acc) } else { body };
+        br if done { exit(acc) } else { body };
     }
     block body {
         acc2, over = add_ovf(acc, i);
         i2 = add(i, 1);
-        goto if over { slow } else { head(i2, acc2) };
+        br if over { slow } else { head(i2, acc2) };
     }
     block slow {
         big = call snk_int_add_big(acc, i);    // the runtime's slow path
@@ -44,7 +44,7 @@ pub fn sum_to(n: i64) -> i64 {
 | a name that is a word of the syntax | `r#block`, as in Rust. The printer writes it so by itself, and calls a value without a name `v12` |
 | blocks | `block name(x: i64) { .. }`. No falling from one into the next, and none inside another. A value and a block of one function never share a name |
 | the entry | what is written before the first `block`. Nothing goes to it, so it has no name |
-| the end of a block | `goto a(x);`, `goto if c { a(x) } else { b };`, `goto match n { 0 => a, _ => b };`, `return x;`, `unreachable;`, a tail call `become f(x);` |
+| the end of a block | `br a(x);`, `br if c { a(x) } else { b };`, `br match n { 0 => a, _ => b };`, `return x;`, `unreachable;`, a tail call `become f(x);` |
 | instructions and ops | alike, `add(a, b)`; which it is, its definition says |
 | calls of functions | `call f(a, b)`, `call_ptr::<fn(i64) -> i64>(p, a)`: a call costs and does more than an instruction, and has to be seen |
 | names of modules (section 5) | `sat::add`, `x64::mov_rm`, brought in by `use sat;` |
@@ -58,7 +58,8 @@ pub fn sum_to(n: i64) -> i64 {
 | the end of a line | means nothing; `;` ends an instruction, so a long one may go over several lines, and after an error the parser goes on at the next `;` |
 
 **Blocks are not nested**, as `loop` and `if` are in Rust: after optimising, a flow of control may have a shape that nesting cannot say. Structured writing is
-[frontend.md](frontend.md)'s part. `goto if` is not Rust's either; it is here so that a block's last line always begins with the word that leaves it.
+[frontend.md](frontend.md)'s part. `br if` is not Rust's either; `br` is the word of LLVM and WebAssembly, and a block's last line always begins with the word that leaves it.
+Unlike WebAssembly's `br_if` it never goes on to the next line: the `else` has to be there.
 
 **What it is not.** There is no owning and borrowing, no inference beyond constants, and **no `a + b`**: an integer has no sign here, so an operator would have
 to hide which comparison or division is meant. The words are Rust's; the meaning is the table's.
@@ -200,6 +201,21 @@ struct.
 **`ref` is not `ptr`.** A `ref` is an object of the collector's: it is not moved, and not made an integer. The address of a field in it is taken
 only after `py` is lowered to `rt`, and does not live across an instruction that may collect ([mir.md](mir.md), "Leaving"); the
 verifier refuses it.
+
+**Promises to the collector, and hints.** The difference is what happens when one is left out:
+
+| | left out | written as |
+|---|---|---|
+| a promise | the program is wrong | instructions and types, which the verifier checks as far as it can: `rt::barrier`, `rt::poll`, "may collect" among the effects, `ref` |
+| a hint | it is slower at most | the setting `hint:`, and nothing else is ever called so. Any collector may ignore it, and any pass may drop it |
+
+- **No hint is defined yet.** One comes with a collector that uses it (`hint: long_lived` wants one with generations, which Snakehead's is not): until then
+  nobody would notice a wrong one.
+- That an object may lie on the stack, or that a barrier is not needed, is no hint: wrong, it breaks the program. **A pass proves it**, and a front end
+  does not write it. A barrier is not needed for a null. For the first stores into a new object, with nothing between that may collect, it has still to be checked
+  against the heap that threads share.
+- `#[frozen] next: ref` in a struct says that the field is not written after the object is made, so a read may leave a loop. It is a promise.
+- Whether an object holds references is seen from its struct's fields.
 
 **Do two accesses meet?** Never guessed from the types, as C does: that breaks programs without a word. It is known in two ways:
 
