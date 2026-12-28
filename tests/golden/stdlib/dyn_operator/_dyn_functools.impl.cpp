@@ -6,7 +6,7 @@
 // does not read like the Python.
 //
 // functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-// update_wrapper and wraps
+// update_wrapper, wraps and singledispatch
 // (compiler/ocaml/src/syntax/twins.ml).
 //
 // Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and
@@ -16,7 +16,9 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has
 //         no
-// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it.
+// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it;
+//         singledispatch is
+// a class, and takes the implementation of the class nearest to the argument's by issubclass().
 module;
 
 #include <tuple>
@@ -31,7 +33,7 @@ namespace snk::_dyn_functools {
 namespace py = snakehead;
 using py::Any, py::TypeError, py::str;
 
-// L17: def reduce(function, iterable, initial=_missing, /):
+// L18: def reduce(function, iterable, initial=_missing, /):
 Any reduce(Any function, Any iterable, Any initial)
 {
     SNK_LIB_FRAME(Any);
@@ -40,54 +42,54 @@ Any reduce(Any function, Any iterable, Any initial)
     Any value = py::dyn::unbound();
     Any element = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), function, iterable, initial, it, value, element,
-                    (Any) _dyn_element_29_4, (py::dyn::Loop) loop_1);
-    // L17: _missing
+                    (Any) _dyn_element_30_4, (py::dyn::Loop) loop_1);
+    // L18: _missing
 
-    bool tmp_1 = py::dyn::is_omitted(initial);  SNK_CHECK(17);
+    bool tmp_1 = py::dyn::is_omitted(initial);  SNK_CHECK(18);
     if (tmp_1) {
         initial = _dyn_functools::snk_u_Zudyndef_reduceZd_initial;  SNK_KEEP(initial);
     }
     SNK_TRY {
-        // L20: it = iter(iterable)
-        Any tmp_2 = py::dyn::iterator_of(iterable);  SNK_CHECK(20);
+        // L21: it = iter(iterable)
+        Any tmp_2 = py::dyn::iterator_of(iterable);  SNK_CHECK(21);
         it = tmp_2;  SNK_KEEP(it);
     } SNK_EXCEPT(TypeError) {
-        // L22: raise TypeError("reduce() arg 2 must support iteration") from None
+        // L23: raise TypeError("reduce() arg 2 must support iteration") from None
         SNK_RAISE(
                 py::with_cause(py::exception_with<TypeError>(
-                py::box(str("reduce() arg 2 must support iteration"))), nullptr), 22);
+                py::box(str("reduce() arg 2 must support iteration"))), nullptr), 23);
     } SNK_END_TRY
-    // L23: if initial is _missing:
+    // L24: if initial is _missing:
     //          value = next(it, _missing)
     //          if value is _missing:
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
-    bool tmp_3 = py::dyn::is_same(initial, _dyn_functools::_missing);  SNK_CHECK(23);
+    bool tmp_3 = py::dyn::is_same(initial, _dyn_functools::_missing);  SNK_CHECK(24);
     if (tmp_3) {
         value = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_functools::_missing});
-                SNK_KEEP(value); SNK_CHECK(24);
-        // L25: if value is _missing:
+                SNK_KEEP(value); SNK_CHECK(25);
+        // L26: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
-        bool tmp_4 = py::dyn::is_same(value, _dyn_functools::_missing);  SNK_CHECK(25);
+        bool tmp_4 = py::dyn::is_same(value, _dyn_functools::_missing);  SNK_CHECK(26);
         if (tmp_4) {
-            // L26: raise TypeError("reduce() of empty iterable with no initial value")
+            // L27: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(py::exception_with<TypeError>(
-                    py::box(str("reduce() of empty iterable with no initial value"))), 26);
+                    py::box(str("reduce() of empty iterable with no initial value"))), 27);
         }
     } else {
         value = initial;  SNK_KEEP(value);
     }
             SNK_DROP(initial, iterable);
-    Any _dyn_element_29_4;  SNK_KEEP(_dyn_element_29_4);
-    // L29: for element in it:
+    Any _dyn_element_30_4;  SNK_KEEP(_dyn_element_30_4);
+    // L30: for element in it:
     //          value = function(value, element)
-    py::dyn::Loop loop_1 = py::dyn::loop(it);  SNK_KEEP(loop_1); SNK_DROP(it); SNK_CHECK(29);
-    while (loop_1.next(_dyn_element_29_4)) {  SNK_KEEP(_dyn_element_29_4);
-        element = _dyn_element_29_4;  SNK_KEEP(element);
-        value = py::dyn::call(function, {value, element});  SNK_KEEP(value); SNK_CHECK(30);
+    py::dyn::Loop loop_1 = py::dyn::loop(it);  SNK_KEEP(loop_1); SNK_DROP(it); SNK_CHECK(30);
+    while (loop_1.next(_dyn_element_30_4)) {  SNK_KEEP(_dyn_element_30_4);
+        element = _dyn_element_30_4;  SNK_KEEP(element);
+        value = py::dyn::call(function, {value, element});  SNK_KEEP(value); SNK_CHECK(31);
     }
-            SNK_KEEP(_dyn_element_29_4); SNK_CHECK(29);
+            SNK_KEEP(_dyn_element_30_4); SNK_CHECK(30);
     return value;
 }
 
@@ -100,17 +102,17 @@ void snk_h_top()
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
-    // L14: _missing = object()
+    // L15: _missing = object()
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(14);
-    _dyn_functools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(14);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(15);
+    _dyn_functools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
 
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
             py::stored_global<Any>(_dyn_functools::_missing);
 
-    // L34: _kwd_mark = (object(),)
+    // L35: _kwd_mark = (object(),)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(34);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(35);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
 }
 
