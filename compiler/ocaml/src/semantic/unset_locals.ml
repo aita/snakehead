@@ -10,7 +10,7 @@ open Hir
 open Context
 module G = Guards
 
-let flag_name (v : var) = Names.hidden ("bound_" ^ v.vname)
+let flag_name (v : var) = Names.set_flag v.vname
 
 let bool b loc = mk (Bool b) TBool loc
 let set (f : var) b loc = G.mk_stmt (Assign (f, bool b loc)) loc

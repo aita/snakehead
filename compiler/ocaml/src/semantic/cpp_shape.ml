@@ -391,6 +391,14 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         List.iteri (walk p) (blocks_of s)) b
   in
   walk [] 0 body;
+  (* a variable with a flag that says whether it is set (Unset_locals) is one all through the function, as the flag is: declared
+     where that is first given a value, or a loop's body would have a new one each pass that the flag took for the last pass's *)
+  let flagged = List.filter_map (fun (s : stmt) -> match s.s with
+      | Assign (f, { e = Bool false; _ }) when Names.is_set_flag f.vname -> Some (f.vname, s.id)
+      | _ -> None) body in
+  if flagged <> [] then
+    Hashtbl.iter (fun vid (v : var) ->
+        Option.iter (fun id -> Hashtbl.replace occ vid ((v, [ (id, 0) ]) :: Hashtbl.find occ vid)) (List.assoc_opt (Names.set_flag v.vname) flagged)) vars;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
   let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~params body else Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->

@@ -2,6 +2,7 @@
 # snakehead: dynamic
 # A local with a hint, and a def in a branch: the hint stays, also for typed code that is given the value, and a read that may come
 # before the local is set tests a flag (Semantic.Unset_locals), UnboundLocalError; in a closure, NameError.
+import io
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
@@ -117,7 +118,7 @@ def later(k):
 
 
 def lists(k):
-    with open(__file__):
+    with io.StringIO(""):
         g: list[list[int]] = []
         g.append([k])
     return count(g)
