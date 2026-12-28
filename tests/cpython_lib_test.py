@@ -425,7 +425,6 @@ SUITES: dict[str, Suite] = {
         (r"\bexcept exc_type as e:", "except Exception as e:\n            self.assertTrue(isinstance(e, exc_type))"),
         (r"\bsys\.hash_info\.modulus", "(2**61 - 1)"), (r"\bsys\.hash_info\.inf", "314159"), (r"(?m)^    @requires_IEEE_754$", ""),
         (r"(?m)^ +self\.assert\w+\(.*\d\.?j\b.*$", "")], not_run={
-        "FractionTest.testFromFloat": "a class method of a typed class in dynamic code",
         "FractionTest.test_three_argument_pow": "pow() of three arguments says another message",
         **{f"FractionTest.{t}": "needs decimal" for t in ("testInitFromDecimal", "testFromDecimal", "testMixingWithDecimal")},
         **{f"FractionTest.{t}": "uses the numbers module's classes" for t in (
@@ -878,7 +877,6 @@ class Pieces:
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
-        "UsabilityTest.test_as_integer_ratio": "a method of a class as a value",
         "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
