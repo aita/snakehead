@@ -3806,6 +3806,15 @@ bool exception_attr(Word v, std::string_view name, Word* out)
     return true;
 }
 
+// v.name by the __getattr__ of v's class, asked for what an object does not have
+bool asked_getattr(Word v, std::string_view name, Word* out)
+{
+    if (!has_method(v, "__getattr__"))
+        return false;
+    Word asked = of_str(str(name));
+    return dunder(v, "__getattr__", &asked, 1, out);
+}
+
 bool try_getattr(Word v, std::string_view name, Word* out)
 {
 #if SNAKEHEAD_VM_LOADING
@@ -3846,7 +3855,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
                     if (!snakehead::raised_is<snakehead::AttributeError>())
                         return true;
                     snakehead::take_raised();
-                    return false;
+                    return asked_getattr(v, name, out);
                 }
                 *out = f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
                 return true;
@@ -3862,7 +3871,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
             *out = new_native_bound(v, name);
             return true;
         }
-        return exception_attr(v, name, out);
+        return exception_attr(v, name, out) || asked_getattr(v, name, out);
     }
     if (exception_attr(v, name, out) || function_attr(v, name, out))
         return true;
@@ -4053,8 +4062,13 @@ Word dyn_getattr(Word v, std::string_view name)
             if (is_property(c, name)) {   // a property: its getter's value
                 Word self = v;
                 const Word r = call_function(f, &self, 1);
-                if (raised())
+                if (raised()) {
+                    if (Word w; snakehead::raised_is<snakehead::AttributeError>() && has_method(v, "__getattr__")) {
+                        snakehead::take_raised();
+                        return asked_getattr(v, name, &w) && !raised() ? w : Word();
+                    }
                     return Word();
+                }
                 return f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
             }
             return wp(new_fn(f, v.p, 0));
@@ -4073,6 +4087,8 @@ Word dyn_getattr(Word v, std::string_view name)
         if (c->namedtuple && snakehead::dyn::is_namedtuple_method(name))
             return new_native_bound(v, name);
     }
+    if (Word w; script_class(v) != nullptr && !exception_attr(v, name, &w) && asked_getattr(v, name, &w))
+        return raised() ? Word() : w;
     if (is_range(v) && (name == "start" || name == "stop" || name == "step")) {
         const auto* r = static_cast<const DynIter*>(v.p);
         return box_int(name == "start" ? r->index : name == "stop" ? r->stop : r->step);
@@ -5122,7 +5138,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         else if (find_method(c, "_snk_getattr") != nullptr)   // (pytest.mark.skip(...))
             fn = dyn_getattr(v, name);
 #endif
-        else
+        else if (!asked_getattr(v, name, &fn))
             return no_method(v, name), Word();
         if (raised())
             return Word();
@@ -6757,8 +6773,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (name == "hasattr")   // (a NamedTuple class has a property there, and a dataclass may have a default, which type_getattr refuses)
             if (const VClass* const c = pickled_class(x[0]); c != nullptr && ((c->namedtuple && field_of(c, attr) >= 0) || (!c->slots && std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 3 && m.first == attr; }))))
                 return box_bool(true);
-        if (try_getattr(x[0], attr, &out))
-            return raised() ? Word() : name == "hasattr" ? box_bool(true) : out;
+        if (try_getattr(x[0], attr, &out)) {
+            if (raised()) {   // an AttributeError of its __getattr__ is "not there"
+                if ((name == "getattr" && npos == 2) || !snakehead::raised_is<snakehead::AttributeError>())
+                    return Word();
+                snakehead::take_raised();
+                return name == "hasattr" ? box_bool(false) : x[2];
+            }
+            return name == "hasattr" ? box_bool(true) : out;
+        }
         if (script_class(x[0]) == nullptr && snakehead::dyn::builtin_attribute(to_any(x[0]), attr)) {
             if (name == "hasattr")
                 return box_bool(true);
