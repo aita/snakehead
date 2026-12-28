@@ -1,4 +1,4 @@
-22 programs lose every type
+23 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -12,6 +12,7 @@ dynamic_itertools_of_generators: a T made into an Any would be another object
 dynamic_operator_order: an Any value where only T was seen
 dynamic_paths_files: a T made into an Any would be copied
 dynamic_program_graph: a T made into an Any would be copied
+dynamic_singledispatch: ?fn:dynamic_singledispatch._decorated_show_seq where Any is expected: a ?fn:dynamic_singledispatch._decorated_show_seq cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)
 dynamic_starred_lambdas: _snk_lambda_3_4, whose types are inferred, is used as a function value of 2 parameter(s) but has 1: not supported yet (a compile-time difference: mypy accepts it); add hints to _snk_lambda_3_4
 dynamic_subclass_hook: class keywords (metaclasses) are not supported
 dynamic_type_questions: a T made into an Any would be another object

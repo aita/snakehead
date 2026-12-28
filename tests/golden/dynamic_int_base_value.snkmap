@@ -2,37 +2,37 @@ snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-42 127 class partial:
+44 128 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-36 132 def __init__(self, func, /, *args, **keywords):
-50 133 if not callable(func):
-57 134 raise TypeError("the first argument must be callable")
-60 135 if isinstance(func, partial):
-62 136 args = func.args + args
-66 137 merged = dict(func.keywords)
-70 138 merged.update(keywords)
-71 139 keywords = merged
-72 140 func = func.func
-75 141 self.func = func
-76 142 self.args = args
-77 143 self.keywords = keywords
-81 145 def __call__(self, /, *args, **keywords):
-93 146 given = dict(self.keywords)
-96 147 given.update(keywords)
-98 148 return self.func(*self.args, *args, **given)
-108 150 def __repr__(self):
-119 151 args = [repr(self.func)]
-129 152 args.extend([repr(x) for x in self.args])
-141 153 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-160 154 return f"functools.partial({', '.join(args)})"
-166 0 
-176 14 _missing = object()
-179 17 def reduce(function, iterable, initial=_missing, /):
-183 34 _kwd_mark = (object(),)
-190 0 
-g 236
-g 241
-g 246
+38 133 def __init__(self, func, /, *args, **keywords):
+52 134 if not callable(func):
+59 135 raise TypeError("the first argument must be callable")
+62 136 if isinstance(func, partial):
+64 137 args = func.args + args
+68 138 merged = dict(func.keywords)
+72 139 merged.update(keywords)
+73 140 keywords = merged
+74 141 func = func.func
+77 142 self.func = func
+78 143 self.args = args
+79 144 self.keywords = keywords
+83 146 def __call__(self, /, *args, **keywords):
+95 147 given = dict(self.keywords)
+98 148 given.update(keywords)
+100 149 return self.func(*self.args, *args, **given)
+110 151 def __repr__(self):
+121 152 args = [repr(self.func)]
+131 153 args.extend([repr(x) for x in self.args])
+143 154 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+162 155 return f"functools.partial({', '.join(args)})"
+168 0 
+178 15 _missing = object()
+181 18 def reduce(function, iterable, initial=_missing, /):
+185 35 _kwd_mark = (object(),)
+192 0 
+g 238
+g 243
+g 248
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py
