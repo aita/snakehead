@@ -370,7 +370,7 @@ void snk_h_top()
     Int store_3 = dynamic_class_attributes_over::store(py::box(py::make<Set>()));
             SNK_KEEP(store_3); SNK_CHECK_GC(35);
     py::print(store_1, store_2, store_3);  SNK_CHECK_GC(35);
-    if (::snk::snakehead_sys::_sys_platform == "win32") {
+    if (::snk::snakehead_sys::_sys_platform == "aix") {
         // L43: Shown.__repr__ = lambda self: "x"
         Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
                 []() -> const py::dyn::FuncInfo* {
@@ -550,7 +550,7 @@ void snk_h_top()
     S* s_2 = dynamic_class_attributes_over::s;  SNK_KEEP(s_2);
     SNK_REQUIRE(py::field_set_ok(s_2, &S::fields_set_, 0, "a"), 63);
     py::print(py::get_field(s_2, &S::a, &S::fields_set_, 0, "a"));  SNK_CHECK_GC(63);
-    if (::snk::snakehead_sys::_sys_platform == "win32") {
+    if (::snk::snakehead_sys::_sys_platform == "aix") {
         py::dyn::setattr(site_a_17, py::box(&S::descriptor), py::box(Int(4)));  SNK_CHECK_GC(64);
     }
     // L65: print(hasattr(S(), "a"))

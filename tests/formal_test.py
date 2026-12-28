@@ -186,6 +186,7 @@ INTERP_GAPS = {
 UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_declined_by_name.py", "A.__add__"): "its operand",
+    ("tests/cases/dynamic_array_types.py", "mixed"): "c and d, one array or the other of two types",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
     ("tests/cases/dynamic_flow_wider.py", "Turns.__next__"): "what it goes over",
     ("tests/cases/dynamic_inplace.py", "V.__isub__"): "n",
@@ -283,8 +284,8 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)"),
             ("dynamic_bytes_objects.py", "lambda (value)"), ("dynamic_math_log.py", "main"), ("dynamic_namedtuple.py", "lambda (value)"),
             ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)"),
-            *((f"{f}.py", "lambda (value)") for f in ("dynamic_class_scope", "dynamic_replaced_methods", "dynamic_struct_formats", "dynamic_top_lambdas")),
-            ("dynamic_top_lambdas.py", "lambda"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
+            *((f"{f}.py", "lambda (value)") for f in ("dynamic_below_builtin_names", "dynamic_below_list_dict", "dynamic_class_attributes_over", "dynamic_class_scope", "dynamic_replaced_methods", "dynamic_struct_formats", "dynamic_top_lambdas")),
+            ("dynamic_top_lambdas.py", "lambda"), ("dynamic_namedtuple_asdict.py", "f"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
             *(("dynamic_struct_known.py", u) for u in ("H.g", "R.go", "again", "mixed")),
             *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "rd")),
             *(("dynamic_struct_unset.py", u) for u in ("$ov200_f", "T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
@@ -946,6 +947,7 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             ("ordered_listed.py", "of_bound[W]"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"),
+            *((f"{f}.py", "lambda (value)") for f in ("dynamic_below_builtin_names", "dynamic_below_list_dict", "dynamic_class_attributes_over")), ("dynamic_namedtuple_asdict.py", "f"),
             # a field only a function outside the slice fills: any element type fits what is left
             ("decided.py", "Box.__init__"), ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
             ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),

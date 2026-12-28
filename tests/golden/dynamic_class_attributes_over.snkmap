@@ -108,7 +108,7 @@ f 211 218 56 <lambda>
 345 32 q.a = 3; print(q.a, Plain().a, Set().a)
 355 33 b = Body(); b.a = 4; print(b.a, Body.a)
 366 35 print(store(Plain()), store(Body()), store(Set()))
-373 42 if sys.platform == "win32":
+373 42 if sys.platform == "aix":
 375 43 Shown.__repr__ = lambda self: "x"
 g 379
 380 43 Shown.__repr__ = lambda self: "x"
@@ -159,7 +159,7 @@ l 534 537
 l 538 539
 542 62 __slots__ = ("a",)
 544 63 s = S(); s.a = 2; print(s.a)
-553 64 if sys.platform == "win32": S.a = 4
+553 64 if sys.platform == "aix": S.a = 4
 557 65 print(hasattr(S(), "a"))
 f 222 565 1 <module>
 569 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
