@@ -22,18 +22,14 @@ using py::Any, py::Int, py::list, py::str;
 
 export namespace snk::dynamic_unbound_closures {
 
-inline Any fn{};
-inline Any xs{};
 inline Int n{};
 inline Int q{};
 inline bool snk_h_set_q{};
 inline Int a{};
 inline bool snk_h_set_a{};
-inline Any _dyn_fn_112_4{};
-inline bool snk_h_set_Zudyn_fn_112_4{};
+inline Any fn{};
 inline bool snk_h_set_fn{};
-inline Any _dyn_xs_119_0{};
-inline bool snk_h_set_Zudyn_xs_119_0{};
+inline Any xs{};
 inline bool snk_h_set_xs{};
 
 // L9: def g():
@@ -95,8 +91,9 @@ str nested();
 std::pair<list<Int>, list<Int>> comp();
 
 // L55: def n(k):
-struct snk_h_ov241_n_closure_5 {
-    py::Cell<Any>* n;
+struct n_closure_5 {
+    py::Cell<py::fn<Any(Any)>>* n;
+    py::Cell<bool>* snk_h_bound_n;
     Any operator()(Any k);
 
     void trace_fields(py::Tracer& t) const;
@@ -142,12 +139,13 @@ struct b_closure_9 {
 Int mutual(Int i);
 
 // L82: def loop(xs):
-Any loop(Any xs);
+std::pair<Int, Int> loop(Any xs);
 
-// L91: def show():
+// L94: def show():
 struct show_closure_10 {
-    py::Cell<Any>* t;
-    Any operator()();
+    Int t;
+    bool snk_h_bound_t;
+    Int operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -155,22 +153,20 @@ struct show_closure_10 {
 // L90: def cl(i):
 Int cl(Int i);
 
-// L98: def bare(i):
-SNK_SMALL Any bare(Int i);
+// L99: def bare(i):
+Int bare(Int i);
 
-// L105: def redo(i):
+// L106: def redo(i):
 SNK_SMALL Int redo(Int i);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, fn);
-    py::trace(tracer, xs);
     py::trace(tracer, n);
     py::trace(tracer, q);
     py::trace(tracer, a);
-    py::trace(tracer, _dyn_fn_112_4);
-    py::trace(tracer, _dyn_xs_119_0);
+    py::trace(tracer, fn);
+    py::trace(tracer, xs);
 }
 
 // dynamic_unbound_closures.py's top, which the initialisation runs.
@@ -180,7 +176,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: n = 7 def f():
+// L5: n = 7 def f():
 void snk_h_start();
 
 }  // namespace snk::dynamic_unbound_closures

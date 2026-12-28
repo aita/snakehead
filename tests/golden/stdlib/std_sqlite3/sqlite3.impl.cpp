@@ -472,19 +472,19 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
     bool returning = false;
     Any failed = py::dyn::unbound();
     Any func = py::dyn::unbound();
-    Any values = py::dyn::unbound();
     Any step = py::dyn::unbound();
     Any made = py::dyn::unbound();
     Any finalize = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, what, number, aggregate, failed, func, values, step, made,
-                    finalize, (Any) item_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) item_2,
-                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
+            SNK_ROOTS_IN(py::ctx(), this, what, number, aggregate, failed, func, step, made,
+                    finalize, (Any) item_1, (Any) values, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) item_2, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     failed = py::box(str("user-defined function raised exception"));  SNK_KEEP(failed);
     SNK_TRY {
         // L950: func = self._snk_functions[number]
         Any item_1{};
         SNK_REQUIRE(this->_snk_functions.item(number, item_1), 950);  SNK_KEEP(item_1);
         func = item_1;  SNK_KEEP(func);
+        Any values;  SNK_KEEP(values);
         if (what < 2) {
             // L952: values: Any = _call_values(self._snk_handle)
             Any tmp_1 = py::sqlite3::call_values(this->_snk_handle);  SNK_CHECK(952);
@@ -539,7 +539,7 @@ void Connection::_snk_called(Int what, Int number, Int aggregate)
             returning = true;
             return;
         }
-                SNK_DROP(item_1);
+                SNK_DROP(item_1, values);
         made = this->_snk_aggregates.pop(aggregate, Any());  SNK_KEEP(made);
         if (made.is_none()) {
             returning = true;

@@ -7,19 +7,19 @@ counted: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 either: may raise NameError; may allocate: line 65 makes a function value, which allocates
 mutual: may raise NameError; may allocate: line 74 makes a function value, which allocates
 loop: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnboundLocalError; may allocate: line 83 runs a dynamic operation, which may do anything
-cl: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 91 makes a function value, which allocates
+cl: may raise NameError; may allocate: line 94 makes a function value, which allocates
 bare: may raise UnboundLocalError; noalloc
 redo: noraise; noalloc
 $init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnboundLocalError; may allocate: line 45 calls f, which makes a function value, which allocates (line 9)
-$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnboundLocalError; may allocate: line 0 calls $init, which calls f, which makes a function value, which allocates (line 9)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnboundLocalError; may allocate: line 5 calls $init, which calls f, which makes a function value, which allocates (line 9)
 g (line 9): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
 lambda (line 19): may raise NameError; noalloc
 lambda (line 26): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 26 runs a dynamic operation, which may do anything
 b (line 34): may raise NameError; noalloc
 a (line 33): may raise NameError; may allocate: line 34 makes a function value, which allocates
-$ov241_n (line 55): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 runs a dynamic operation, which may do anything
+n (line 55): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 runs a dynamic operation, which may do anything
 n (line 65): noraise; noalloc
 n (line 68): noraise; noalloc
 a (line 74): may raise NameError; may allocate: line 75 calls a function value, which may do anything
 b (line 77): noraise; noalloc
-show (line 91): may raise NameError; noalloc
+show (line 94): may raise NameError; noalloc
