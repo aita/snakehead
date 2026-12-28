@@ -294,6 +294,9 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
 // a blank between) and those of the Protocols it derives from. `has`: the engine's, whether x has the attribute (2: it is None)
 void note_protocol(const Descriptor* d, std::string_view methods, std::string_view others, bool checkable, int (*has)(const Any& x, std::string_view name));
 bool is_protocol(const Descriptor* d);
+// A class of dynamic code that is abstract (below abc.ABC), noted as its module starts: a call of it as a value raises `text`
+void note_abstract(const Descriptor* d, std::string_view text);
+const std::string* abstract_text(const Descriptor* d);   // null: it is not
 
 // -- array.array (dynamic_array.cpp), for both engines --
 inline bool is_array(const Any& a) { return a.type() == &ArrayObject::descriptor; }

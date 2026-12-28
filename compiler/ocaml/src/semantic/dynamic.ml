@@ -1092,13 +1092,16 @@ let word s = String.map (fun c -> match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. 
 let hooked : (string * string, (string * string) option) Hashtbl.t = Hashtbl.create 4   (* a class: its base, None for its own hook *)
 let hooks_found = ref false   (* whether this load found one: the module of a class below it may have been read before *)
 let is_hooked cname = Hashtbl.fold (fun (_, n) _ any -> any || n = cname) hooked false
+let module_stem p =
+  let stem p = Filename.remove_extension (Filename.basename p) in
+  if stem p = "__init__" then Filename.basename (Filename.dirname p) else stem p
+(* a class with a hook of its own: whether that stores an attribute of the class it is given, and the class above *)
+let hook_facts : (string * string, bool * (string * string) option) Hashtbl.t = Hashtbl.create 4
 let hook_prefix = "_snk_init_subclass_"
 let hook_name (m, c) = hook_prefix ^ word m ^ "_of_" ^ word c
 let subclass_hooks ~std (body : A.stmt list) =
   let last m = match String.rindex_opt m '.' with Some i -> String.sub m (i + 1) (String.length m - i - 1) | None -> m in
-  let here =
-    let stem p = Filename.remove_extension (Filename.basename p) in
-    if stem !path = "__init__" then Filename.basename (Filename.dirname !path) else stem !path in
+  let here = module_stem !path in
   (* what the module's imports name, its star imports and its own classes *)
   let imported = Hashtbl.create 8 and modules = Hashtbl.create 4 and stars = ref [] and local = Hashtbl.create 8 in
   let rec names (s : A.stmt) = match s.s with
@@ -1132,7 +1135,27 @@ let subclass_hooks ~std (body : A.stmt list) =
     if v <> Some k && not (Hashtbl.mem hooked k) then (Hashtbl.replace hooked k v; found_more := true; hooks_found := true) in
   let rec find (s : A.stmt) = match s.s with
     | A.ClassDef c ->
-      if List.exists is_hook c.cbody then note c.cname None
+      if List.exists is_hook c.cbody then begin
+        note c.cname None;
+        let stores (b : A.stmt) = match b.s with
+          | A.FunctionDef { fname = "__init_subclass__"; fargs; body; _ } ->
+            let cls = match fargs.posonlyargs @ fargs.args with a :: _ -> a.name | [] -> "" in
+            let rec target (t : A.expr) = match t.desc with
+              | A.Attribute ({ desc = A.Name n; _ }, _) -> n = cls
+              | A.Tuple xs | A.List xs -> List.exists target xs
+              | A.Starred x -> target x
+              | _ -> false in
+            let sets (e : A.expr) = match e.desc with A.Call ({ desc = A.Name ("setattr" | "delattr"); _ }, { desc = A.Name n; _ } :: _, _) -> n = cls | _ -> false in
+            let rec stmt (s : A.stmt) =
+              (match s.s with
+               | A.Assign (ts, _) | A.Delete ts -> List.exists target ts
+               | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> target t
+               | _ -> false)
+              || List.exists (Ast_walk.exists_expr sets) (Ast_walk.own_exprs s) || List.exists (List.exists stmt) (Ast_walk.blocks s) in
+            List.exists stmt body
+          | _ -> false in
+        Hashtbl.replace hook_facts (here, c.cname) (List.exists stores c.cbody, List.find_map (base_name c.cname) c.bases)
+      end
       else Option.iter (fun b -> note c.cname (Some b)) (List.find_opt (fun b -> hook b <> None) (List.filter_map (base_name c.cname) c.bases));
       List.iter find c.cbody
     (* (what another module may import from this one) *)
@@ -1146,8 +1169,14 @@ let subclass_hooks ~std (body : A.stmt list) =
                 (List.of_seq (Hashtbl.to_seq_keys hooked))) als
     | _ -> List.iter (List.iter find) (Ast_walk.blocks s) in
   if not std then List.iter find body;
-  if std || Hashtbl.length hooked = 0 then body
+  if std then body
+  else if Hashtbl.length hooked = 0 then (Syntax.Local_classes.without_hooks { A.body = body }).body
   else
+    let classes = Hashtbl.create 8 in
+    let rec see (s : A.stmt) = match s.s with
+      | A.ClassDef c -> Hashtbl.replace classes c.cname c; List.iter see c.cbody
+      | _ -> List.iter (List.iter see) (Ast_walk.blocks s) in
+    List.iter see body;
     let above (c : A.classdef) = List.find_map hook (List.filter_map (base_name c.cname) c.bases) in
     let super_call up (s : A.stmt) = match s.s with
       | A.Expr ({ desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init_subclass__"); _ }, args, kws); _ } as e) ->
@@ -1163,9 +1192,13 @@ let subclass_hooks ~std (body : A.stmt list) =
     let rec stmt (s : A.stmt) = match s.s with
       | A.ClassDef c ->
         let up = above c in
-        (* (it is one class of the module: the call would be made once, and not where the statement runs) *)
-        if up <> None && Syntax.Nested.in_function c.cname <> c.cname then
-          Syntax.Diag.error s.sloc "class %s, defined in a function, below a class with an __init_subclass__ is not supported yet (define it in the module)" (Syntax.Nested.own_name c.cname);
+        (* (it is one class of the module, whose attributes each call of the function would set; the hook is called where the statement was: Local_classes.hook) *)
+        let in_function = Syntax.Nested.in_function c.cname <> c.cname in
+        let rec stores k = match Hashtbl.find_opt hook_facts k with
+          | Some (own, above) -> own || (match Option.bind above hook with Some k -> stores k | None -> false)
+          | None -> false in
+        if in_function && Option.fold ~none:false ~some:stores up then
+          Syntax.Diag.error s.sloc "class %s, defined in a function, below a class whose __init_subclass__ gives it an attribute is not supported yet (define it in the module)" (Syntax.Nested.own_name c.cname);
         let method_ (b : A.stmt) = match b.s with
           | A.FunctionDef f when is_hook b ->
             let ds = List.filter (fun (d : A.expr) -> d.desc <> A.Name "classmethod") f.decorators in
@@ -1178,10 +1211,14 @@ let subclass_hooks ~std (body : A.stmt list) =
         let e desc = A.mk desc after in
         { s with s = A.ClassDef { c with keywords; cbody = List.concat_map stmt (List.map method_ c.cbody) } }
         :: (match up with
-            | Some b -> [ { A.sloc = after; s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name c.cname), hook_name b)), [], c.keywords))) } ]
-            | None -> [])
+            | Some b when not in_function -> [ { A.sloc = after; s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name c.cname), hook_name b)), [], c.keywords))) } ]
+            | _ -> [])
       | _ -> [ Ast_walk.map_blocks (List.concat_map stmt) s ] in
-    List.concat_map stmt body
+    Syntax.Local_classes.replace_hooks (fun s n kws -> match Option.bind (Hashtbl.find_opt classes n) above with
+        | Some b ->
+          let e desc = A.mk desc s.A.sloc in
+          [ { s with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name n), hook_name b)), [], kws))) } ]
+        | None -> []) (List.concat_map stmt body)
 
 (* A method under a decorator of the program's, or of a module: an attribute of the class, the decorator's result, and the method under
    a name of its own that the function given to the decorator calls, of that class (one below it may decorate its go too):

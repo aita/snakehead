@@ -99,7 +99,7 @@ struct BuiltinRule {
 };
 constexpr std::uint8_t many = 255;
 constexpr BuiltinRule builtin_rules[] = {
-    {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
+    {"abstract", 2, 2, 'a'}, {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
     {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'},
     {"dataclass_fields", 1, 1, 'a'}, {"declined", 0, 0, 'b'}, {"defined", 2, 2, 'a'}, {"delegates", 1, 1, 'b'}, {"delslice", 5, 5, 'a'},
     {"dict", 0, many, 'a'}, {"dict_of", 0, many, 'a'}, {"digits_of", 1, 1, 'a'}, {"divmod", 0, many, 'a'}, {"enumerate", 0, many, 'a'},
@@ -1565,6 +1565,8 @@ struct Verifier {
                 if (f == "bound" || f == "defined" || f == "free" || f == "method_held" || f == "method_there" || f == "seq_index" || f == "typeis" || f == "isinstance_builtin")
                     letter(b + 1, 's');
                 if (f == "vars" && n == 2)
+                    letter(b + 1, 's');
+                if (f == "abstract")   // (the engine looks whether the first is a class)
                     letter(b + 1, 's');
                 if (f == "protocol") {   // (the engine looks whether the first is a class)
                     letter(b + 1, 's');

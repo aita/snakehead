@@ -955,6 +955,7 @@ and load_unit ?(again = false) st (u : unit_) =
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
         (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
+        Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path);
         let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
         if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then begin
           (try Pools.check ~dynamic:true ast.body with Syntax.Diag.Error (l, why) -> Hashtbl.replace pool_errors u.path (l, why));
@@ -1040,6 +1041,7 @@ and load_unit ?(again = false) st (u : unit_) =
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
         end
         else
+          let ast = if Stdmods.in_dir u.path then ast else Syntax.Local_classes.without_hooks ast in
           (* the built-in slice as a name (a parameter's type, isinstance(k, slice), slice(1, 2)): stdlib/'s class *)
           let ast = if u.pyname <> "snakehead_slice" && Syntax.Implicit_import.(reads "slice" ast.body || annotates "slice" ast.body) && not (Syntax.Implicit_import.binds "slice" ast.body) then
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_slice" "slice" ast.body } else ast in
@@ -3264,7 +3266,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Hashtbl.reset Dynamic.hooked; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
+  Hashtbl.reset Dynamic.gives_more; Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
