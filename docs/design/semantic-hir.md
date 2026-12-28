@@ -100,7 +100,7 @@ above and C++ is not.
 | 5 | `py` from the JSON, for a part of the HIR | the pass of 4 gives what the compiler's own does, on the test programs |
 | 6 | whether Snakehead's HIR moves | decided on what 5 showed |
 
-**The checker is another matter.** How a language could use Snakehead's type checker, and what can be had today without any of this, is in [untyped-hir.md](untyped-hir.md), section 6.
+**The checker is another matter.** How a language could use Snakehead's type checker, and what can be had today without any of this, is in [untyped-hir.md](untyped-hir.md), section 8.
 
 ## Open
 

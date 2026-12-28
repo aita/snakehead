@@ -16,7 +16,8 @@ proposed:  syntax tree ── passes, names ──> HIR without types ── che
 - **The typed HIR stays as it is.** Nothing after the checker changes, and every step is held to it: the same HIR for every program.
 - **Half of it is there.** Some fifteen passes already rewrite the tree before the checker; what they leave has only no type of its own.
 - **What names alone decide is said there:** a loop over `range`, a function that is a generator. **The checker keeps what needs a type:** a `for` over any other value is one *iteration*, which it makes a loop over a list or an iterator.
-- **Another language can come in before the checker**, not only after it. It needs rules of its own there; what it shares is the machinery.
+- **The rules of a language can be exchanged, and passes added** (decided, 2026-12-28), without a change of the checker's machinery or of the other passes: sections 4 and 5.
+- **Another language can come in before the checker**, not only after it: with rules of its own.
 
 ## 1. What is wrong today
 
@@ -60,38 +61,94 @@ It is a type of its own, closed like the typed one: a missing case is still the 
 
 | | step | size | needs |
 |---|---|---|---|
-| 1 | **the type:** what the last pass leaves becomes the untyped HIR, by one conversion at the end; the checker reads that. No pass moves | most of the checker's `match`es change their constructors, not what they do | section 5 |
+| 1 | **the type:** what the last pass leaves becomes the untyped HIR, by one conversion at the end; the checker reads that. No pass moves | most of the checker's `match`es change their constructors, not what they do | section 7 |
 | 2 | **names:** resolved in the conversion; the checker's own scopes read the answer | middle | 1 |
 | 3 | **unfolding:** what `check.ml` rewrites without asking a type moves before it, one form at a time | small each | 1; 2 where names are made |
-| 4 | **rules of the language** gathered behind one interface: what an operator gives, what may be assigned to what, how an attribute is found, which test narrows | large | a second language that wants it |
+| 4 | **passes** declared and ordered by one runner (section 5); those that need names move from the tree to the untyped HIR | middle | 1; 2 for those that move |
+| 5 | **rules of the language** behind one interface (section 4), one group at a time: operators, then assignment, then attributes and calls, then what narrows | large | 3, as what is unfolded before needs no rule |
 
-Each can be the last one. After 1 the cases that cannot come are gone from the checker; after 3 it holds only what needs types.
+Each can be the last one. After 1 the cases that cannot come are gone from the checker; after 3 it holds only what needs types; after 5 only what every language with types needs.
 
-## 4. What holds them
+## 4. Rules that can be exchanged
+
+The checker is two things today, in one text: **machinery** (scopes, the order functions are inferred in, joining what several paths give, narrowing kept over statements, generics made
+into instances, messages) and **Python's rules**. The rules become an object that the machinery asks:
+
+| it asks | Python's answer |
+|---|---|
+| `binary(op, a, b)`, `unary`, `compare` | by the numbers' table, else `__add__`, `__radd__`; an operation of the typed HIR |
+| `assign(value, to)` | whether, and with what conversion: an int to a `float` |
+| `attribute(value, name)`, `call(f, args)`, `item(value, key)` | the class's order of bases, properties, bound methods; how arguments meet parameters |
+| `truth(value)`, `iterate(value)` | `__bool__`, `__len__`; a loop over a list, or over an iterator |
+| `join(a, b)`, `literal(c)` | a union only where one is written; `1` is an `int` |
+| `narrows(test)` | `isinstance`, `is None`, a `match`'s patterns |
+| `own(op, operands)` | none: for a language's own forms, below |
+
+- **An answer is typed HIR and a type, or a fault.** It is not a type alone: `a + b` on two ints and on two objects are different operations, and only the rule knows which.
+- **A rule asks back** through the machinery (check this operand as a `float`; join these two), and keeps no state of its own. So the machinery may ask twice, as it does when a function is inferred again.
+- **One set for each language, chosen by the module,** and complete: a language that lacks an answer does not compile, rather than getting Python's. A set can begin from another's and replace some.
+- **It is no switch for a program.** Python's rules are CPython's (SPEC.md 3.1); a project cannot turn one off or add an operator.
+- **Forms a language has and Python has not** (`===`, `switch` that falls through) come as one kind of node, *own*: a name, operands and blocks, which the language declares, and which its `own` rule turns into typed HIR. All other kinds stay
+  closed, and the compiler still finds the case that a rule or a pass forgot.
+
+What cannot be said in typed HIR at all cannot be said by a rule: `undefined`, or an object that grows fields, need values that the runtime has. That is [semantic-hir.md](semantic-hir.md)'s question.
+
+## 5. Passes that can be added
+
+One runner for the passes over the untyped HIR and for the rewrites of the typed one ([hir-opt.md](hir-opt.md)), as MIR has one ([mir.md](mir.md)). A pass says of itself:
+
+```python
+@hir_pass(
+    level="untyped",
+    requires=["names"],                 # what must hold before
+    provides=["no-await-inside"],       # what holds after, and until a pass says otherwise
+    breaks=[],                          # what it may undo
+    when=lambda m: m.has("await"),      # else the module is not walked
+)
+def suspend(m: Module) -> Module: ...
+```
+
+(Until the compiler is in Python, the same record in OCaml.)
+
+- **The order follows from what they require and provide.** Two that do not say how they stand to each other run in the order they are listed; a circle, or a requirement nobody provides, is an error when the compiler is built.
+- **A property is tested, not believed:** each has a check that looks for what it forbids (`no-await-inside` looks for one). A debug build of the compiler runs them after every pass; so a pass at the wrong place is named by the first run, not by a wrong program.
+- **What a pass makes has a place in the source**: the node's it was made from, unless it says another. The runner refuses nodes without one.
+- **`snakehead hir --after=suspend`** writes the module after a pass, and `--print-passes` the order. The untyped HIR has a text for this, and JSON beside, as the typed one.
+- **A pass over the typed HIR** keeps the rules of hir-opt.md besides: the program is judged before, and the analyses run again after.
+
+| who may add one | |
+|---|---|
+| the compiler | in its list |
+| a front end | in its own list, for its language; it may name properties of its own |
+| a tool outside | on the JSON, between two runs of the compiler, as with the typed HIR today (`--from-hir`) |
+| a program or a library | no (proposed): what it may change is said in the language, by decorators and comptime ([comptime.md](comptime.md)), which the REPL, CPython and an editor see too |
+
+## 6. What holds them
 
 - **The same typed HIR, byte for byte,** as `snakehead hir` writes it, for every `.py` of the repository (some 3,700 that check), node ids and places included. It takes minutes, and was used so for a fix of the checker.
 - **The same errors:** the text and the place, for the programs the tests expect to be refused. This is the part most easily broken, as a form unfolded earlier is no more what the user wrote.
 - **The time:** a second tree is made for each module. `snakehead check` of the port of the compiler takes 0.15 s; a step that makes that a tenth slower is looked at again.
 
-## 5. When
+## 7. When
 
-**In 0.5: steps 1 to 3** (decided, 2026-12-28). Step 4 waits for a second language and has no version.
+**In 0.5: all five steps** (decided, 2026-12-28), in their order. Step 5 is held by Python alone at first: the same typed HIR through the interface as before it. Whether the interface is right for another language is seen
+with a second set of rules, for a small typed subset (section 8), and that may come later.
 
 The port of `check` is made by a translator ([self-hosting.md](self-hosting.md)), so neither has to wait for the other: whatever `check.ml` is, it is translated again. Better is the translated checker first, for then a step is held
 by two programs. If it does not run yet when 0.5 begins, the steps are taken in the OCaml all the same.
 
-## 6. What another language gets
+## 8. What another language gets
 
 A front end for JavaScript, say, that gives this HIR would have the driver, the text, the messages, the inference's order of work, narrowing and generics, and after the checker everything there is. It would not have the *rules*: `1 + "2"` is a string
-there and an error here, an empty array is true, `number` is a float. Those are step 4, one set for each language.
+there and an error here, an empty array is true, `number` is a float. Those are its set of section 4.
 
 | where it comes in | what it can use | what it must bring |
 |---|---|---|
 | as Snakehead's Python, written out | everything, today | functions for what Python means otherwise; places and messages say Python |
-| here, before the checker | the checker's machinery and all after it | its rules (step 4) |
+| here, before the checker | the checker's machinery and all after it | its rules (section 4) |
 | at the typed HIR's JSON ([hir-json.md](hir-json.md)) | all after the checker, today | its own checker |
 
-**The first is the way to begin,** with a small typed subset of the language: what it cannot say well is the list of what steps 4 and [semantic-hir.md](semantic-hir.md) are for.
+**The first is the way to begin,** with a small typed subset of the language: what it cannot say well is the list of what section 4 and [semantic-hir.md](semantic-hir.md) are for.
 
 This is another question than that note's. There the typed HIR opens to several languages, for optimisation; here the checker does.
 
@@ -100,3 +157,5 @@ This is another question than that note's. There the typed HIR opens to several 
 - **U1. The name.** "Untyped HIR" beside "typed HIR", or a name of its own.
 - **U2. Hints:** resolved to types with the names (step 2), or kept as expressions until the checker, as today.
 - **U3. The REPL and `Syntax.Made`:** both read from a name what the compiler made it of. With identities (step 2) that could be a field.
+- **U4. Rules asked often:** a call through an object for each operator, in the hottest part of the checker. To be measured on the largest programs before the second group is moved.
+- **U5. Messages:** a rule's fault says what Python says. Whether the machinery's own messages name Python's things (`Optional`, `None`), and how a language replaces those.
