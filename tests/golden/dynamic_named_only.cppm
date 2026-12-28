@@ -87,6 +87,7 @@ struct Sub : Tool {
 };
 
 inline Any count{};
+inline Any snk_u_Zudyncls_ToolZd_shared{};
 inline list<Int> rest = list<Int>::of_object(nullptr);
 inline Tool* t{};
 inline Any table{};
@@ -106,6 +107,7 @@ SNK_SMALL Int last(list<Int> xs);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, count);
+    py::trace(tracer, snk_u_Zudyncls_ToolZd_shared);
     py::trace(tracer, rest);
     py::trace(tracer, t);
     py::trace(tracer, table);

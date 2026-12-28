@@ -193,6 +193,7 @@ void snk_h_top()
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     static constinit const py::dyn::Site site_hook_1{"hook"};
     dynamic_named_only::count = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_named_only::snk_u_Zudyncls_ToolZd_shared = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_named_only::count = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
     dynamic_named_only::rest = py::stored_global<list<Int>>(list<Int>{1, 2, 3});
@@ -396,10 +397,14 @@ static const py::dyn::Field snk_dyn_Tool_attrs_[] = {
     {"size", [](Object* o) -> Any { return static_cast<Tool*>(o)->size(); }, &py::dyn::property_set,
         false, nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
         if (!py::raised()) static_cast<Tool*>(o)->snk_h_set_size(x_); }},
+    {"shared", [](Object* ) -> Any { return dynamic_named_only::snk_u_Zudyncls_ToolZd_shared; },
+        [](Object* , const Any& v) { dynamic_named_only::snk_u_Zudyncls_ToolZd_shared =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_named_only::snk_u_Zudyncls_ToolZd_shared},
 };
 static const py::dyn::Param snk_dyn_Tool_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Tool_{&Tool::descriptor, snk_dyn_Tool_fields_, 2,
-        snk_dyn_Tool_methods_, 11, snk_dyn_Tool_attrs_, 1,
+        snk_dyn_Tool_methods_, 11, snk_dyn_Tool_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<Tool*>(o)->dyn_attrs_; }, snk_dyn_Tool_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tool>(), a[0]))); },

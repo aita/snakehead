@@ -1051,8 +1051,13 @@ class Matching:
                     pass
         for k in keys:
             out = out + [Test(compare_at(k, "In", path, l))]
+        # (CPython asks get(), which a class below dict may have beside a __getitem__ of its own)
+        below_dict = self.body.dynamic and value == TAny() and any(m.name == "_dyn_bases" for m in self.p.modules)
         for k, q in zip(keys, ps):
-            out = out + self.part(Expr(Subscript(path, k), q.loc), value, q, "value")
+            read = Expr(Subscript(path, k), q.loc)
+            if below_dict:
+                read = Expr(Call(Expr(Attribute(path, "get"), q.loc), [k], []), q.loc)
+            out = out + self.part(read, value, q, "value")
         if rest is not None:
             # **rest: the other items, in order
             key = name_at(hidden.REST_KEY, l)

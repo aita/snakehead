@@ -1,0 +1,20 @@
+snakehead-interface 1
+module dynamic_below_dict_raw (dynamic_below_dict_raw.py)
+imports _dyn_bases
+class D(_dyn_bases.DictObject): heap
+  def __getitem__(k: Any) -> Any: may raise RecursionError; noalloc
+  def $new_1_DictObject_0() -> DictObject: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in dynamic_below_dict_raw.Low
+class Ks(_dyn_bases.DictObject): heap
+  def __getitem__(k: Any) -> Any: may raise RecursionError; noalloc
+  def keys() -> Any: may raise RecursionError; may allocate
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class G(_dyn_bases.DictObject): heap
+  def get(k: Any, default: Any) -> Any: may raise RecursionError; noalloc
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def f(_dyn_kw: dict[str, Any]) -> Any: may raise RecursionError; noalloc; escapes _dyn_kw
+def m(v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes v
+class Low(D): heap
+  def $new_1_DictObject_0() -> DictObject: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 323405658e6af19b098dd1f7fc0220bd
