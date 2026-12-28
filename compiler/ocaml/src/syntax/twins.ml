@@ -26,7 +26,7 @@ let names = [
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
-  ("contextlib", [ "contextmanager"; "GeneratorContextManager" ]);
+  ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager" ]);
   ("math", [ "prod" ]);
   ("string", [ "Template" ]);
   ("random", [ "choice"; "choices"; "sample" ]);

@@ -14,7 +14,7 @@ Narrower than typeshed: closing takes a _SupportsClose (a Protocol whose close()
 where typeshed's returns object: `object` is not a type annotations may name yet, and a
 Protocol method's result must be the same as the implementation's) and keeps its argument's
 type. Not yet (SPEC.md 3.4): ExitStack,
-the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
+the async forms (with async with), chdir,
 AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 suppress of an ExceptionGroup's members.
 
@@ -36,7 +36,7 @@ from typing import Protocol
 # CPython at all): here the rewritten @contextmanager functions and nullcontext() calls of other
 # modules import them, and closing's signature names _SupportsClose, which only names in
 # __all__ allow (a C++ module exports those alone), so `from contextlib import *` binds them too
-__all__ = ["contextmanager", "closing", "nullcontext", "suppress",
+__all__ = ["contextmanager", "closing", "nullcontext", "suppress", "redirect_stdout", "redirect_stderr", "_Redirectable",
            "_GeneratorContextManager", "_GeneratorContextManagerNone", "_NullContext", "_SupportsClose"]
 
 
@@ -303,3 +303,51 @@ class suppress:
             if issubclass(exctype, e):
                 return True
         return False
+
+
+class _Redirectable(Protocol):
+    """What the standard output may go to: an io.StringIO, an open file, sys.stdout or sys.stderr."""
+
+    def _snk_redirect(self, which: int, on: bool, /) -> None: ...
+
+
+class redirect_stdout[T: _Redirectable]:
+    """Context manager for temporarily redirecting stdout to another file.
+
+        # How to send help() to stderr
+        with redirect_stdout(sys.stderr):
+            help(dir)
+
+        # How to write help() to a file
+        with open('help.txt', 'w') as f:
+            with redirect_stdout(f):
+                help(pow)
+    """
+
+    # (sys.stdout stays the same object, whose text goes there as print()'s does)
+
+    def __init__(self, new_target: T) -> None:
+        self._new_target = new_target
+
+    def __enter__(self) -> T:
+        self._new_target._snk_redirect(1, True)
+        return self._new_target
+
+    def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+                 exctb: TracebackType | None) -> None:
+        self._new_target._snk_redirect(1, False)
+
+
+class redirect_stderr[T: _Redirectable]:
+    """Context manager for temporarily redirecting stderr to another file."""
+
+    def __init__(self, new_target: T) -> None:
+        self._new_target = new_target
+
+    def __enter__(self) -> T:
+        self._new_target._snk_redirect(2, True)
+        return self._new_target
+
+    def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+                 exctb: TracebackType | None) -> None:
+        self._new_target._snk_redirect(2, False)
