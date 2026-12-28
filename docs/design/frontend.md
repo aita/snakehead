@@ -67,8 +67,8 @@ def stmt(f: Fn, s: Stmt) -> None:
 
 - **There is no type inference in it.** Languages differ most there. A language with static types picks the case itself and never
   calls `specialize`.
-- **An operation of the language's own** (a table lookup, a message send) is an instruction of a dialect of its own, by the extensions E1 to E5
-  of [mir.md](mir.md), lowered later.
+- **An operation of the language's own** (a table lookup, a message send) is an `op` of its own, a hygienic macro written in MIR
+  ([mir-ops.md](mir-ops.md)), expanded as late as it likes.
 - Without help from the framework the experiment's `Builder` leaves all of the left column to the author.
 
 ## 3. One general form, several ways to run

@@ -33,8 +33,8 @@ an operation is still Python's. Four things are asked of it:
 | dialect | what is in it | who makes it | gone after |
 |---|---|---|---|
 | core | the experiment's 65 instructions: machine integers, floats, memory, branches, calls | anyone | the back end |
-| `py` | Python's operations: `py.int.add`, `py.list.get`, `py.box`, `py.any.add`, `py.call_method` | from the bytecode; from the HIR | lowering to the runtime |
-| `spec` | what a compiler assumes: `spec.choose`, `spec.state`, `spec.guard`, `spec.exit` | a front end (`choose`), a JIT | lowering of choices and exits |
+| `py` | Python's operations: `py.int.add`, `py.list.get`, `py.box`. None is dynamic: those are calls of the runtime | from the bytecode; from the HIR | lowering to the runtime |
+| `spec` | what a compiler assumes: `spec.choose`, `spec.cached`, `spec.state`, `spec.guard`, `spec.exit` | a front end (`choose`), a JIT | lowering of choices and exits |
 | `rt` | the runtime's contract: `rt.poll`, `rt.barrier`, `rt.alloc` | lowering of `py` | the back end, or its library functions |
 
 A level is not a kind of module but a **property** the pass manager already knows how to hold: "no `py`", "no
@@ -61,7 +61,8 @@ and `sat.add`. It is not enough here:
 | **E5** what passes ask | nothing | optional functions of an entry: fold constants, the fact of a result from the operands' |
 
 A pass never tests for an instruction by name if the entry can answer. The test of the design is then: **a new
-operation is one entry, its meaning, and one lowering, and no pass is edited.** The table is put together when the
+operation is one definition, and no pass is edited.** [mir-ops.md](mir-ops.md) says how it is written: as an `op` with a body in MIR, a
+hygienic macro that may be expanded late. The body is both the meaning and the lowering, so E4 and the meaning in Python become one thing. The table is put together when the
 compiler starts; nothing is loaded while it runs, so it stays in Snakehead's subset.
 
 An instruction with a meaning only the runtime has (a dict lookup) is a call to the interpreter's host, as `gc.shade` is.
@@ -79,8 +80,8 @@ has to catch, so they are types, and the verifier refuses one for another:
 | `word` | **not known**: it can be moved, kept in a frame and passed on, nothing else | `i64` |
 | `i64`, `f64`, `i8` | the core's: an unboxed integer, a float, a bool | themselves |
 
-The layouts are the VM's. The C++ path holds an `Any` in 16 bytes, so `py`'s types are given their layout by the target, as
-a pointer is given its size.
+The layouts are the VM's. The C++ path holds an `Any` in 16 bytes, and other languages have other ways, so a type is given with its
+size and its ops for testing, boxing and unboxing ([mir-ops.md](mir-ops.md), section 6).
 
 **Facts.** A value may have a language type beside its own: `%xs: ref !list[int]`. Rules:
 
@@ -108,7 +109,7 @@ The rows are handled in two places only.
 **A place whose types vary** is one instruction, for the VM's `DYN` and for any language's ([frontend.md](frontend.md)):
 
 ```
-%r = spec.choose #12 (%a, %b) [ (is_int, is_int): $int_add, (is_float, is_float): $float_add ] else $dyn_add
+%r = spec.choose #12 (%a, %b), %st [ (is_int, is_int): $int_add, (is_float, is_float): $float_add ] else $dyn_add
 ```
 
 `#12` names the place in the record of types. A case is an ordinary MIR function, whose operands have the types its tests proved. The
@@ -119,6 +120,9 @@ The rows are handled in two places only.
 | ahead of time | the tests in order, then `else`; with a recorded run, the cases it saw first |
 | a JIT's general form | the same, and the record of what came |
 | optimised code | the cases that were seen, inlined behind a guard |
+
+For answers that cannot be listed before, as the place of a field in each class, there is `spec.cached`. Both are ops of the library
+([mir-ops.md](mir-ops.md), section 6), not built in.
 
 **The environment** is an interface the compiler is given: address or relocation of a symbol, profile of a place, "may I assume
 this". The IR has names. An object's address is never in it, as compiled code holds none today: the collector moves
@@ -436,7 +440,7 @@ A trace of it has a guard on `%more` in place of the `brif`, and is otherwise th
     %s2 = py.box %t                             ; gone where the next turn unboxes it
 ```
 
-With nothing seen at the place the `else` is left: `py.any.add %s, %x`, a call of the runtime.
+With nothing seen at the place the `else` is left: `call $dyn_add(%s, %x)`, of the runtime.
 
 ## 7. From the HIR
 
@@ -482,7 +486,7 @@ Each step is useful if the next is never taken; 1 to 4 make no machine code.
 
 | | step | done when |
 |---|---|---|
-| 1 | Extensions E1 to E5 in `backend/` | `sat.add` and `gc.shade` are written with them, and a type and an expansion are added with no edit to the core or a pass |
+| 1 | Extensions E1 to E5 in `backend/` | `sat.add` and `gc.shade` are ops with a body ([mir-ops.md](mir-ops.md), section 7), and a type and an expansion are added with no edit to the core or a pass |
 | 2 | Signatures and effects in `natives.def`; the constants' tag | the count of section 6 is run again, by a script in the tree |
 | 3 | `py` for ints, floats, lists and calls; the translator and the method driver | `bench/vm_jit/typed.py`'s functions run on MIR's interpreter and give shvm's results |
 | 4 | `spec`: choices, states, guards, exits | **every guard made to fail in turn**, the VM going on from its state, gives the same output |
