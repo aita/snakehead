@@ -34,10 +34,11 @@ let rec still (x : expr) = match x.e with
 let unread (c : C.expr) =
   let whole = [ C.s (C.ExprS c) ] in
   let rec go (c : C.expr) = match c with
-    | C.Id text when String.contains text '(' -> whole   (* (code written as text) *)
+    | C.Id text when String.contains text '(' && not (String.starts_with ~prefix:"std::get<" text) -> whole   (* (code written as text) *)
     | C.Lined (_, c) -> go c
     | _ when rereadable c -> []
-    | C.Call (C.Id f, _) when String.starts_with ~prefix:"static_cast<" f -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ c ]))) ]
+    (* (std::get(): MSVC's library wants its result used) *)
+    | C.Call (C.Id f, _) when String.starts_with ~prefix:"static_cast<" f || String.starts_with ~prefix:"std::get<" f -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ c ]))) ]
     | C.Call _ | C.Bin ("=", _, _) -> whole
     | _ -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ c ]))) ] in
   go c

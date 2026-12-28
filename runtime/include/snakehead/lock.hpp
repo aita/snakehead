@@ -333,13 +333,14 @@ using LockedPairWrite = LockedPair;
 // How the program is built with threads, for the linker: names that say it, as of the int's size (int.hpp), which
 // the runtime defines (core.cpp) and each object of the header form refers to. A host's library
 // compiled another way would lay out a list, or take an object's lock, as the rest of the program does not.
+// (the texts hold no comma: a linker option's value on Windows, which link.exe refuses with one)
 #if defined(SNAKEHEAD_NO_MODULES) && !defined(SNAKEHEAD_MCU)
 #if !defined(SNAKEHEAD_THREADS)
 #define SNAKEHEAD_THREADS_NAME snakehead_program_does_not_import_threading
-#define SNAKEHEAD_THREADS_TEXT "none: the program does not import threading"
+#define SNAKEHEAD_THREADS_TEXT "threading is not imported"
 #elif defined(SNAKEHEAD_THREADS_ALONE)
 #define SNAKEHEAD_THREADS_NAME snakehead_program_imports_threading_and_starts_no_thread
-#define SNAKEHEAD_THREADS_TEXT "threading is imported, and no thread started"
+#define SNAKEHEAD_THREADS_TEXT "threading is imported but no thread started"
 #elif defined(SNAKEHEAD_THREADS_RACY)
 #define SNAKEHEAD_THREADS_NAME snakehead_option_threads_racy
 #define SNAKEHEAD_THREADS_TEXT "--threads=racy"
