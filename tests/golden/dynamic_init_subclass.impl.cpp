@@ -229,6 +229,7 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_init_subclass::snk_u_Zudyncls_SqZd_kind = py::stored_global<Any>(py::dyn::unbound());
     dynamic_init_subclass::snk_u_Zudyncls_CiZd_kind = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_init_subclass::snk_h_set_Zudyncls_CiZd_kind = false;
     dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(py::dyn::unbound());

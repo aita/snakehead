@@ -282,6 +282,7 @@ void snk_h_top()
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_functools_wraps::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_functools_wraps::snk_u_Zudyncls_MZd_go = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_functools_wraps::snk_h_set_Zudyncls_MZd_go = false;
     dynamic_functools_wraps::t = py::stored_global<Any>(py::dyn::unbound());
     // L8: log
     Any tmp_1 =

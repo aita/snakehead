@@ -356,13 +356,13 @@ inline constexpr py::TypeTable More_table_{reflect_pool_, More_members_, More_by
 
 inline Any snk_u_Zudyncls_LazyZd_x{};
 inline Any m{};
+inline bool snk_h_set_m{};
 inline Any o{};
 inline bool snk_h_set_o{};
 inline Int k{};
 inline bool snk_h_set_k{};
 inline D2* d{};
 inline bool snk_h_set_d{};
-inline bool snk_h_set_m{};
 
 // L23: def show(o):
 void show(Any o);

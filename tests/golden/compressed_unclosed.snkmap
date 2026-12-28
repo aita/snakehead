@@ -3990,20 +3990,20 @@ l 781 787
 819 408 def is_check_supported(check_id: int, /) -> bool:
 824 413 return _is_check_supported(_c_int(check_id))
 829 0 
-837 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-842 165 _DELTA_OPTIONS = ("dist",)
-843 166 _BCJ_OPTIONS = ("start_offset",)
-845 167 _WRONG = 1 << 9
-847 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-849 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-852 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-854 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-859 0 
-g 937
-g 951
-g 955
-g 1010
-g 1022
+838 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+843 165 _DELTA_OPTIONS = ("dist",)
+844 166 _BCJ_OPTIONS = ("start_offset",)
+846 167 _WRONG = 1 << 9
+848 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+850 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+853 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+855 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+860 0 
+g 938
+g 952
+g 956
+g 1011
+g 1023
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
@@ -4070,29 +4070,29 @@ l 220 223
 339 25 from _lzma import (
 340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 341 0 
-346 21 import io
-g 427
-428 21 import io
-g 433
-434 21 import io
-g 438
-439 21 import io
-g 441
-442 21 import io
-g 444
-445 21 import io
-g 447
-448 21 import io
-g 450
-451 21 import io
-g 484
-485 21 import io
-g 502
-503 21 import io
-g 505
-506 21 import io
-g 509
-510 21 import io
+347 21 import io
+g 428
+429 21 import io
+g 434
+435 21 import io
+g 439
+440 21 import io
+g 442
+443 21 import io
+g 445
+446 21 import io
+g 448
+449 21 import io
+g 451
+452 21 import io
+g 485
+486 21 import io
+g 503
+504 21 import io
+g 506
+507 21 import io
+g 510
+511 21 import io
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 32 14 ANY = 0       # ?

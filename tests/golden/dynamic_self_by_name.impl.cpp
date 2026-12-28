@@ -209,6 +209,7 @@ void snk_h_top()
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     dynamic_self_by_name::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_self_by_name::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_self_by_name::snk_h_set_f = false;
 
     dynamic_self_by_name::says(py::box(&B::descriptor), dict<str, Any>{{"self", py::box(Int(1))}});
             SNK_CHECK_GC(48);

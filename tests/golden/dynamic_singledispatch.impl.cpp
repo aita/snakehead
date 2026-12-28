@@ -287,10 +287,13 @@ void snk_h_top()
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_2 =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_2 = false;
     dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_3 =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_3 = false;
     dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_4 =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_4 = false;
     // L5: singledispatch
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::_decorated_show>,

@@ -165,8 +165,8 @@ l 922 926
 1166 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1172 294 return func(**changes)
 1180 0 
-1184 68 error = Error   # backward compatibility
-1189 0 
+1185 68 error = Error   # backward compatibility
+1190 0 
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 46 16 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py

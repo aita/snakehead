@@ -602,12 +602,19 @@ void snk_h_top()
     ::snk::struct_::snk_h_init();
     dynamic_struct_unset::D = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_unset::LATE = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_unset::snk_h_set_LATE = false;
     dynamic_struct_unset::LATER = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_unset::snk_h_set_LATER = false;
     dynamic_struct_unset::LAST = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_unset::snk_h_set_LAST = false;
     dynamic_struct_unset::snk_u_Zudyndef_fZd_t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_unset::snk_h_set_Zudyndef_fZd_t = false;
     dynamic_struct_unset::snk_u_Zudyndef_Zdov200_fZd_t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_unset::snk_h_set_Zudyndef_Zdov200_fZd_t = false;
     dynamic_struct_unset::snk_u_Zudyndef_Zdov250_fZd_t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_unset::snk_h_set_Zudyndef_Zdov250_fZd_t = false;
     dynamic_struct_unset::snk_u_Zudyndef_Zdov300_fZd_t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_unset::snk_h_set_Zudyndef_Zdov300_fZd_t = false;
     dynamic_struct_unset::D = py::stored_global<Any>(
             py::box(py::bytes_literal<"\001\000\376\377">()));  SNK_GC();
     SNK_TRY {

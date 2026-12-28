@@ -338,6 +338,10 @@ and stmt (st : state) (s : stmt) : state =
     | Pass | SuperInit -> st
     | Raise (x, _) -> Option.iter (fun x -> ignore (e x)) x; []
     | Try (b, hs, o, f) ->
+      (* (what the finally unbinds, the name of an except clause that Dynamic.except_names wrote so, is so on every way out) *)
+      let unbound = List.filter_map (fun (s : stmt) -> match s.s with Assign (v, x) when is_unbound_value x -> Some (v, s.sloc) | _ -> None) f in
+      let breaks_before = !at_breaks in
+      if unbound <> [] then at_breaks := [];
       let normal = block (block st b) o in
       (* a handler may start anywhere in the body *)
       let caught = forget (unbinds ~leaving:true b) st in
@@ -360,10 +364,11 @@ and stmt (st : state) (s : stmt) : state =
           join acc after) normal hs in
       (* the finally runs on every path; it may assume only what held before the try, less the
          locals a clause's end unbinds *)
+      if unbound <> [] then at_breaks := join breaks_before (forget unbound !at_breaks);
       let fin = block (forget (unbinds ~leaving:true [ s ]) st) f in
       (match (ends, fin) with
        | [], _ | _, [] -> []
-       | _ -> let extra = assigned fin in List.map (fun (s, k) -> (S.union s extra, k)) ends)
+       | _ -> let extra = assigned fin in forget unbound (List.map (fun (s, k) -> (S.union s extra, k)) ends))
     | With (m, v, _, exit, body) ->
       let st = e m in
       let start = match v with Some v -> add v st | None -> st in

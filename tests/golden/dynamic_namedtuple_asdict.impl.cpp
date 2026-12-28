@@ -158,6 +158,7 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_namedtuple_asdict::snk_u_Zudyncls_QZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_namedtuple_asdict::snk_h_set_Zudyncls_QZd_Zufields = false;
     dynamic_namedtuple_asdict::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();

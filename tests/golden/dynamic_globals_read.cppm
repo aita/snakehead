@@ -42,11 +42,11 @@ inline Any SMALL{};
 inline Any CASES{};
 inline Any snk_u_Zudyncls_ShapeZd_sides{};
 inline Any later{};
-inline Any name{};
 inline bool snk_h_set_later{};
+inline Any name{};
+inline bool snk_h_set_name{};
 inline Any _dyn_name_38_0{};
 inline bool snk_h_set_Zudyn_name_38_0{};
-inline bool snk_h_set_name{};
 
 }  // namespace snk::dynamic_globals_read
 

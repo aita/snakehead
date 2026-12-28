@@ -222,7 +222,9 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_functions::xs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_functions::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_functions::snk_h_set_c = false;
     dynamic_class_functions::o = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_functions::snk_h_set_o = false;
 
     dynamic_class_functions::snk_u_Zudyncls_IZd_Zufields =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("a"))}));  SNK_GC();

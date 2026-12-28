@@ -4288,20 +4288,20 @@ l 779 785
 817 408 def is_check_supported(check_id: int, /) -> bool:
 822 413 return _is_check_supported(_c_int(check_id))
 827 0 
-835 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-840 165 _DELTA_OPTIONS = ("dist",)
-841 166 _BCJ_OPTIONS = ("start_offset",)
-843 167 _WRONG = 1 << 9
-845 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-847 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-850 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-852 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-857 0 
-g 935
-g 949
-g 953
-g 1008
-g 1020
+836 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+841 165 _DELTA_OPTIONS = ("dist",)
+842 166 _BCJ_OPTIONS = ("start_offset",)
+844 167 _WRONG = 1 << 9
+846 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+848 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+851 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+853 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+858 0 
+g 936
+g 950
+g 954
+g 1009
+g 1021
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
@@ -4368,29 +4368,29 @@ l 220 223
 339 25 from _lzma import (
 340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 341 0 
-346 21 import io
-g 427
-428 21 import io
-g 433
-434 21 import io
-g 438
-439 21 import io
-g 441
-442 21 import io
-g 444
-445 21 import io
-g 447
-448 21 import io
-g 450
-451 21 import io
-g 484
-485 21 import io
-g 502
-503 21 import io
-g 505
-506 21 import io
-g 509
-510 21 import io
+347 21 import io
+g 428
+429 21 import io
+g 434
+435 21 import io
+g 439
+440 21 import io
+g 442
+443 21 import io
+g 445
+446 21 import io
+g 448
+449 21 import io
+g 451
+452 21 import io
+g 485
+486 21 import io
+g 503
+504 21 import io
+g 506
+507 21 import io
+g 510
+511 21 import io
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 37 22 class Piece:
 57 88 class Pattern:
@@ -5834,31 +5834,31 @@ l 175 178
 390 18 from _zstd import (
 391 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 392 0 
-397 14 import io
-g 480
-481 14 import io
-g 489
-490 14 import io
-g 494
-495 14 import io
-g 497
-498 14 import io
-g 500
-501 14 import io
-g 503
-504 14 import io
-g 542
-543 14 import io
-g 561
-562 14 import io
-g 564
-565 14 import io
-g 568
-569 14 import io
-g 571
-572 14 import io
-g 577
-578 14 import io
+398 14 import io
+g 481
+482 14 import io
+g 490
+491 14 import io
+g 495
+496 14 import io
+g 498
+499 14 import io
+g 501
+502 14 import io
+g 504
+505 14 import io
+g 543
+544 14 import io
+g 562
+563 14 import io
+g 565
+566 14 import io
+g 569
+570 14 import io
+g 572
+573 14 import io
+g 578
+579 14 import io
 file std_compressed_files.cppm std_compressed_files.py
 61 43 print(shown(lambda: str(f.write(b"x"))) != "", shown(lambda: str(f.seek(0, 5))), shown(lambda: str(f.read(-2))))
 85 46 print(f.closed, shown(lambda: str(f.read(1))), shown(lambda: str(f.tell())))

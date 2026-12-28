@@ -17733,7 +17733,8 @@ let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
           { s with s = Try (set_flags body, List.map (fun (h : handler) -> { h with hbody = set (Option.to_list h.hvar) @ unset h (set_flags h.hbody) }) hs,
                             set_flags o, set_flags f) }
         | _ -> s in
-      s' :: (match s.s with Assign (_, x) when Defassign.is_unbound_value x -> [] | Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
+      s' :: (match s.s with Assign (v, x) when Defassign.is_unbound_value x -> if want v then [ mk_stmt (Assign (flag_var v, mk (Bool false) TBool s.sloc)) s.sloc ] else []
+                                 | Assign (v, _) -> set [ v ] | Unpack (vs, _) -> set vs | _ -> [])) b
 
 (* What the top's definitions run where they are, which the initialisation does not: a def's
    decorators and defaults, a class's bases, decorators and body (its fields' defaults, its

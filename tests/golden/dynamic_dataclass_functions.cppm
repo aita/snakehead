@@ -132,10 +132,10 @@ inline Any snk_u_Zudyncls_PZd_Zufields{};
 inline Any b{};
 inline Any d{};
 inline Any o{};
+inline bool snk_h_set_o{};
 inline list<Any> l = list<Any>::of_object(nullptr);
 inline Any _dyn_o_34_0{};
 inline bool snk_h_set_Zudyn_o_34_0{};
-inline bool snk_h_set_o{};
 inline Any _dyn_o_35_0{};
 inline bool snk_h_set_Zudyn_o_35_0{};
 

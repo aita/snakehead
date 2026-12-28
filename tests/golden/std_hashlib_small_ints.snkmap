@@ -2417,31 +2417,31 @@ l 175 178
 394 18 from _zstd import (
 395 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 396 0 
-401 14 import io
-g 484
-485 14 import io
-g 493
-494 14 import io
-g 498
-499 14 import io
-g 501
-502 14 import io
-g 504
-505 14 import io
-g 507
-508 14 import io
-g 546
-547 14 import io
-g 565
-566 14 import io
-g 568
-569 14 import io
-g 572
-573 14 import io
-g 575
-576 14 import io
-g 581
-582 14 import io
+402 14 import io
+g 485
+486 14 import io
+g 494
+495 14 import io
+g 499
+500 14 import io
+g 502
+503 14 import io
+g 505
+506 14 import io
+g 508
+509 14 import io
+g 547
+548 14 import io
+g 566
+567 14 import io
+g 569
+570 14 import io
+g 573
+574 14 import io
+g 576
+577 14 import io
+g 582
+583 14 import io
 file std_hashlib_small_ints.cppm std_hashlib_small_ints.py
 file std_hashlib_small_ints.impl.cpp std_hashlib_small_ints.py
 33 7 def main() -> None:

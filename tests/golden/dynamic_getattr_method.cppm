@@ -541,15 +541,17 @@ inline constexpr py::TypeTable Sub_table_{reflect_pool_, Sub_members_, Sub_by_na
 
 inline Any p{};
 inline Any r{};
-inline Any snk_u_Zudyncls_SubCfgZd_depth{};
-inline Any s{};
-inline Any a{};
-inline Any b{};
 inline bool snk_h_set_r{};
+inline Any snk_u_Zudyncls_SubCfgZd_depth{};
+inline bool snk_h_set_Zudyncls_SubCfgZd_depth{};
+inline Any s{};
+inline bool snk_h_set_s{};
+inline Any a{};
+inline bool snk_h_set_a{};
+inline Any b{};
+inline bool snk_h_set_b{};
 inline Cfg* c{};
 inline bool snk_h_set_c{};
-inline bool snk_h_set_Zudyncls_SubCfgZd_depth{};
-inline bool snk_h_set_s{};
 inline Any o{};
 inline bool snk_h_set_o{};
 inline Any f{};
@@ -566,8 +568,6 @@ inline W* w2{};
 inline bool snk_h_set_w2{};
 inline list<Any> fs = list<Any>::of_object(nullptr);
 inline bool snk_h_set_fs{};
-inline bool snk_h_set_a{};
-inline bool snk_h_set_b{};
 
 // L122: def attrs(o, names):
 list<Any> attrs(Any o, list<str> names);

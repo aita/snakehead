@@ -454,7 +454,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_go_7{"go"};
     dynamic_replaced_methods::f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_replaced_methods::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_replaced_methods::snk_h_set_Zudyncls_BZd_run = false;
     dynamic_replaced_methods::snk_u_Zudyncls_K3Zd_take = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_replaced_methods::snk_h_set_Zudyncls_K3Zd_take = false;
 
     // L19: a, b = Task(3), Task(4)
     Task* task_1 = py::init(py::make<Task>(), 3);  SNK_CHECK(19);

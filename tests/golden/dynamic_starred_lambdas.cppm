@@ -50,15 +50,15 @@ inline Any f{};
 inline Any g{};
 inline Any fs{};
 inline Any i{};
+inline bool snk_h_set_i{};
 inline Any d{};
 inline Any snk_u_Zudyncls_CZd_n{};
+inline bool snk_h_set_Zudyncls_CZd_n{};
 inline Any snk_u_Zudyndef_dfltZd_cb{};
 inline Int _dyn_i_12_0{};
 inline bool snk_h_set_Zudyn_i_12_0{};
-inline bool snk_h_set_i{};
 inline fn<Any(tuple_of<Any>)> _snk_lambda_12_29{};
 inline bool snk_h_set_Zusnk_lambda_12_29{};
-inline bool snk_h_set_Zudyncls_CZd_n{};
 
 }  // namespace snk::dynamic_starred_lambdas
 

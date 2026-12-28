@@ -333,9 +333,12 @@ void snk_h_top()
     dyn_identity_keys::snk_u_Zudyncls_LooseZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_keys::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
     dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_h_set_Zudyncls_ColorZd_RED = false;
     dyn_identity_keys::c = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_keys::d = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_keys::snk_h_set_d = false;
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Color*) self_1, (Any) _dyncls_Color_members_1,
                     (Color*) color_1, (Any) tmp_2, (Any) _add_1, (Any) tmp_3,
                     (std::tuple<Any, Any, Any>) values_1, (Any) a_1, (Any) b_1, (Any) a_2,

@@ -446,55 +446,55 @@ f 546 613 31 counts
 f 617 637 39 again
 640 5 import struct
 665 0 
-674 7 E1 = "<"
-675 8 SIZE = 3
-676 47 F = "<hhi"
-680 53 d = bytes(range(8))
-696 55 local(d),
-698 56 choice(d, True),
-700 57 choice(d, False),
-702 58 mixed(d, True),
-704 59 mixed(d, False),
-706 60 named(d),
-708 61 counts(d, 3),
-710 62 again(d, 0),
-712 63 again(d, 1),
-714 64 R().go(d),
-715 54 print(
-720 69 HEAD = struct.Struct("<hh")
-729 91 long = bytes(range(16))
-737 92 r = Reader(False)
-743 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
-775 94 try:
-777 95 r.next(long)
-l 776 784
-786 97 print(e)
-l 785 788
-789 101 FMT = "<hhi"
-794 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
-811 124 print(K().f2(d), K().named("FMT"))
-816 125 m = H().named
-821 126 n = H.h
-826 127 print(m("FMT"), n(d, "<bbhi"))
-f 641 833 1 <module>
-837 5 import struct
-g 903
-904 5 import struct
-g 943
-944 5 import struct
-g 946
-947 5 import struct
+680 7 E1 = "<"
+681 8 SIZE = 3
+682 47 F = "<hhi"
+686 53 d = bytes(range(8))
+702 55 local(d),
+704 56 choice(d, True),
+706 57 choice(d, False),
+708 58 mixed(d, True),
+710 59 mixed(d, False),
+712 60 named(d),
+714 61 counts(d, 3),
+716 62 again(d, 0),
+718 63 again(d, 1),
+720 64 R().go(d),
+721 54 print(
+726 69 HEAD = struct.Struct("<hh")
+735 91 long = bytes(range(16))
+743 92 r = Reader(False)
+749 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
+781 94 try:
+783 95 r.next(long)
+l 782 790
+792 97 print(e)
+l 791 794
+795 101 FMT = "<hhi"
+800 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
+817 124 print(K().f2(d), K().named("FMT"))
+822 125 m = H().named
+827 126 n = H.h
+832 127 print(m("FMT"), n(d, "<bbhi"))
+f 641 839 1 <module>
+843 5 import struct
+g 909
+910 5 import struct
 g 949
 950 5 import struct
 g 952
 953 5 import struct
-g 977
-978 5 import struct
-g 980
-981 5 import struct
+g 955
+956 5 import struct
+g 958
+959 5 import struct
 g 983
 984 5 import struct
-g 987
-988 5 import struct
-g 1007
-1008 5 import struct
+g 986
+987 5 import struct
+g 989
+990 5 import struct
+g 993
+994 5 import struct
+g 1013
+1014 5 import struct

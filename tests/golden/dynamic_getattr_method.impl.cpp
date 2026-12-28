@@ -594,11 +594,16 @@ void snk_h_top()
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_getattr_method::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_method::r = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_getattr_method::snk_h_set_r = false;
     dynamic_getattr_method::snk_u_Zudyncls_SubCfgZd_depth =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_getattr_method::snk_h_set_Zudyncls_SubCfgZd_depth = false;
     dynamic_getattr_method::s = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_getattr_method::snk_h_set_s = false;
     dynamic_getattr_method::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_getattr_method::snk_h_set_a = false;
     dynamic_getattr_method::b = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_getattr_method::snk_h_set_b = false;
     // L9: p = Proxy(Real())
     Real* real_1 = py::init(py::make<Real>());  SNK_KEEP(real_1); SNK_CHECK(9);
     dynamic_getattr_method::p = py::stored_global<Any>(

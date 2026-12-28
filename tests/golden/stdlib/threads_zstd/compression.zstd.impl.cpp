@@ -388,6 +388,7 @@ void snk_h_top()
     ::snk::_zstd::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
     py::store_global(zstd::snk_u_ZuZuall_Zu, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(zstd::snk_h_set_ZuZuall_Zu, false);
 }
 
 // The module's initialisation (../../stdlib/compression/zstd.py's top): it runs once, at the first

@@ -377,9 +377,9 @@ inline constexpr py::TypeTable snk_u_walkZpZflocalsZgZpNode_table_{reflect_pool_
 
 inline Any snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind{};
 inline Any c{};
+inline bool snk_h_set_c{};
 inline Any rest{};
 inline Any snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu{};
-inline bool snk_h_set_c{};
 inline bool snk_h_set_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu{};
 inline Any items{};
 inline Any zero{};

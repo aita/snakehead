@@ -53,23 +53,23 @@ f 116 172 51 reads
 f 175 183 71 <lambda>
 f 186 194 71 <lambda>
 197 0 
-227 39 class I(NamedTuple):
-230 46 xs = [A(3), A(1), B(2)]
-235 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
-259 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
-275 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
-310 70 print(reads(c, o))
-317 71 table = {"m": B.m, "v": lambda o: o.v}
-g 323
-324 71 table = {"m": B.m, "v": lambda o: o.v}
-333 72 print([f(C(7)) for f in table.values()])
-f 198 345 1 <module>
-349 0 
-g 431
-g 434
+229 39 class I(NamedTuple):
+232 46 xs = [A(3), A(1), B(2)]
+237 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
+261 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
+277 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
+312 70 print(reads(c, o))
+319 71 table = {"m": B.m, "v": lambda o: o.v}
+g 325
+326 71 table = {"m": B.m, "v": lambda o: o.v}
+335 72 print([f(C(7)) for f in table.values()])
+f 198 347 1 <module>
+351 0 
+g 433
 g 436
-g 440
-g 443
-g 462
-g 488
-g 491
+g 438
+g 442
+g 445
+g 464
+g 490
+g 493

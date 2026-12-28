@@ -575,11 +575,11 @@ f 44 48 15 f
 51 8 def f(x): return x.t
 57 3 import dataclasses, enum, typing, abc
 70 0 
-78 9 class E(enum.Enum): A = 1
-93 10 class I(enum.IntEnum): B = 2
-110 16 x = 1; x = "a"
-113 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
-f 58 127 1 <module>
-131 3 import dataclasses, enum, typing, abc
-g 291
-292 3 import dataclasses, enum, typing, abc
+82 9 class E(enum.Enum): A = 1
+97 10 class I(enum.IntEnum): B = 2
+114 16 x = 1; x = "a"
+117 17 print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
+f 58 131 1 <module>
+135 3 import dataclasses, enum, typing, abc
+g 295
+296 3 import dataclasses, enum, typing, abc

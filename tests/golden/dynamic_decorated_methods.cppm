@@ -65,18 +65,18 @@ struct N : M {
 };
 
 inline Any snk_u_Zudyncls_MZd_go{};
-inline Any snk_u_Zudyncls_MZd_twice{};
-inline Any snk_u_Zudyncls_MZd_gen{};
-inline Any snk_u_Zudyncls_MZd_ZuZuadd_Zu{};
-inline Any snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
-inline Any snk_u_Zudyncls_NZd_go{};
-inline Any m{};
 inline bool snk_h_set_Zudyncls_MZd_go{};
+inline Any snk_u_Zudyncls_MZd_twice{};
 inline bool snk_h_set_Zudyncls_MZd_twice{};
+inline Any snk_u_Zudyncls_MZd_gen{};
 inline bool snk_h_set_Zudyncls_MZd_gen{};
+inline Any snk_u_Zudyncls_MZd_ZuZuadd_Zu{};
 inline bool snk_h_set_Zudyncls_MZd_ZuZuadd_Zu{};
+inline Any snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline bool snk_h_set_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
+inline Any snk_u_Zudyncls_NZd_go{};
 inline bool snk_h_set_Zudyncls_NZd_go{};
+inline Any m{};
 inline Any g{};
 inline Any a{};
 inline bool snk_h_set_a{};

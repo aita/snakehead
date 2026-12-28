@@ -211,6 +211,7 @@ struct Logger : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any BASIC_FORMAT{};
 inline Any _names{};
 inline Any _levels{};
@@ -218,6 +219,7 @@ inline Any _fields{};
 inline Any _defaultFormatter{};
 inline Any _disable{};
 inline Any root{};
+inline bool snk_h_set_root{};
 inline Int CRITICAL{};
 inline Int FATAL{};
 inline Int ERROR_{};
@@ -228,7 +230,6 @@ inline Int DEBUG{};
 inline Int NOTSET{};
 inline Any snk_h_default_HandlerZd_ZuZuinit_ZuZd_level{};
 inline Any snk_h_default_LoggerZd_ZuZuinit_ZuZd_level{};
-inline bool snk_h_set_root{};
 inline dict<str, Any> _loggers = dict<str, Any>::of_object(nullptr);
 inline bool snk_h_set_Zuloggers{};
 inline Int snk_h_default_disableZd_level{};

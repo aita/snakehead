@@ -416,8 +416,25 @@ class Unbound:
                 return []
             case Simple():
                 return st
-            case Try(body, _, orelse):
-                return self.try_(st, s, self.block(self.block(st, body), orelse))
+            case Try(body, _, orelse, final):
+                # (what the finally unbinds, an except clause's name of dynamic code, is so on every way out)
+                gone: list[Var] = []
+                for t in final:
+                    match t.s:
+                        case Assign(v, x) if is_unbound_value(x):
+                            gone.append(v)
+                        case _:
+                            pass
+                if len(gone) == 0:
+                    return self.try_(st, s, self.block(self.block(st, body), orelse))
+                bits = 0
+                for v in gone:
+                    bits |= self.bit(v)
+                before = self.at_breaks
+                self.at_breaks = []
+                out = self.try_(st, s, self.block(self.block(st, body), orelse))
+                self.at_breaks = normalise(before + without(self.at_breaks, bits))
+                return without(out, bits)
             case With(manager, to, _, leave, body):
                 start = self.add(self.after(st, [manager]), to)
                 end = self.block(start, body)

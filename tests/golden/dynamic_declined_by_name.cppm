@@ -93,13 +93,13 @@ struct M : Object {
 };
 
 inline Any f{};
+inline bool snk_h_set_f{};
 inline A* a{};
 inline bool snk_h_set_a{};
 inline Any x{};
 inline bool snk_h_set_x{};
 inline M* o{};
 inline bool snk_h_set_o{};
-inline bool snk_h_set_f{};
 
 template <class U> SNK_SMALL Int div(A* a, U b);
 

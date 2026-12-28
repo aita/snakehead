@@ -1591,6 +1591,7 @@ void snk_h_top()
     ::snk::json::snk_h_init();  SNK_CHECK(6);
     ::snk::_dyn_vars::snk_h_init();
     dynamic_array_ops::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_array_ops::snk_h_set_a = false;
 
     {
         auto&& held = str("bBhHiIlLqQfd").chars();  SNK_KEEP(held); SNK_GC();

@@ -727,6 +727,7 @@ void snk_h_top()
     ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_any_at_one_place::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_any_at_one_place::k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_any_at_one_place::snk_h_set_k = false;
 
     // L72: d = json.loads('{"i": 1, "v": 7, "f": 1.5, "n": null, "t": true, "s": "a", "big":
     //         1180591620717411303424, "m": -1, "o": 99, "x": 300}')

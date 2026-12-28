@@ -2556,6 +2556,7 @@ void snk_h_top()
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(22);
     calendar::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    calendar::snk_h_set_ZuZuall_Zu = false;
     calendar::error = py::stored_global<Any>(py::dyn::unbound());
     calendar::mdays = py::stored_global<Any>(py::dyn::unbound());
     calendar::day_name = py::stored_global<Any>(py::dyn::unbound());

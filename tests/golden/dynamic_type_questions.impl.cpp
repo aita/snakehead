@@ -931,11 +931,15 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = false;
     dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_RED = false;
     dynamic_type_questions::snk_u_Zudyncls_WordZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_type_questions::snk_h_set_Zudyncls_WordZd_ZuZumembers_Zu = false;
     dynamic_type_questions::snk_u_Zudyncls_WordZd_YES = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_type_questions::snk_h_set_Zudyncls_WordZd_YES = false;
     dynamic_type_questions::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
 

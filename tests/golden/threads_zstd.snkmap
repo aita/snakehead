@@ -1971,22 +1971,22 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1080 380 def bounds(self) -> tuple[int, int]:
 1085 385 return _bounds(self.value, False)
 1090 0 
-1095 150 zstd_version: str = _version()
-1099 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1107 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1113 0 
-g 1224
-g 1229
-g 1270
-g 1276
-g 1279
-g 1324
-g 1339
-g 1344
-g 1350
-g 1355
-g 1423
-g 1435
+1096 150 zstd_version: str = _version()
+1100 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1108 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1114 0 
+g 1225
+g 1230
+g 1271
+g 1277
+g 1280
+g 1325
+g 1340
+g 1345
+g 1351
+g 1356
+g 1424
+g 1436
 file compression._streams.cppm ../../stdlib/compression/_streams.py
 47 56 class Decoder:
 76 80 class DecompressReader:
@@ -2403,31 +2403,31 @@ l 175 178
 388 18 from _zstd import (
 389 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 390 0 
-395 14 import io
-g 475
-476 14 import io
-g 484
-485 14 import io
-g 489
-490 14 import io
-g 492
-493 14 import io
-g 495
-496 14 import io
-g 498
-499 14 import io
-g 538
-539 14 import io
-g 557
-558 14 import io
-g 560
-561 14 import io
-g 564
-565 14 import io
-g 567
-568 14 import io
-g 573
-574 14 import io
+396 14 import io
+g 476
+477 14 import io
+g 485
+486 14 import io
+g 490
+491 14 import io
+g 493
+494 14 import io
+g 496
+497 14 import io
+g 499
+500 14 import io
+g 539
+540 14 import io
+g 558
+559 14 import io
+g 561
+562 14 import io
+g 565
+566 14 import io
+g 568
+569 14 import io
+g 574
+575 14 import io
 file threads_zstd.cppm threads_zstd.py
 file threads_zstd.impl.cpp threads_zstd.py
 30 12 def work(i: int, dictionary: zstd.ZstdDict, shared: zstd.ZstdCompressor, frames: list[bytes]) -> None:

@@ -536,9 +536,11 @@ void snk_h_top()
     dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_local_classes::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_local_classes::snk_h_set_c = false;
     dynamic_local_classes::rest = py::stored_global<Any>(py::dyn::unbound());
     dynamic_local_classes::snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_local_classes::snk_h_set_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu = false;
 
     dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind =
             py::stored_global<Any>(py::box(str("c")));  SNK_GC();

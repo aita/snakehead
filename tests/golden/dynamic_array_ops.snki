@@ -19,4 +19,4 @@ def _genexpr_188_24_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise T
 def g_gen() -> Generator[Any, Any, Any]: generator; may raise KeyError, RecursionError; noalloc
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
-cpp-interface 9ff9ed7fa33bec5e52c169ee73eff0be
+cpp-interface 3752830f01b93b0bb36f6d494263d4cb

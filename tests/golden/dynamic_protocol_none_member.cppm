@@ -75,10 +75,10 @@ struct Below : Yes {
 };
 
 inline Any snk_u_Zudyncls_NoZd_go{};
-inline Any snk_u_Zudyncls_YesZd_size{};
-inline Any snk_u_Zudyncls_BelowZd_go{};
 inline bool snk_h_set_Zudyncls_NoZd_go{};
+inline Any snk_u_Zudyncls_YesZd_size{};
 inline bool snk_h_set_Zudyncls_YesZd_size{};
+inline Any snk_u_Zudyncls_BelowZd_go{};
 inline bool snk_h_set_Zudyncls_BelowZd_go{};
 inline No* n{};
 inline Yes* y{};

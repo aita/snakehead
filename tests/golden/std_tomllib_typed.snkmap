@@ -7993,53 +7993,53 @@ g 2549
 2555 8 import re
 2564 11 from ._re import (
 2565 0 
-2580 20 TYPE_CHECKING = False
-2584 21 if TYPE_CHECKING:
-2588 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2591 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2594 2598
-l 2599 2602
-2614 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2619 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2624 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2625 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2628 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2631 45 TOML_WS = frozenset(" \t")
-2635 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2642 47 BARE_KEY_CHARS = frozenset(
-2647 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2652 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2656 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2662 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2667 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2673 183 FROZEN = 0
-2676 186 EXPLICIT_NEST = 1
-2682 8 import re
-g 2842
-2843 8 import re
-g 2845
-2846 8 import re
-g 2848
-2849 8 import re
-g 2851
-2852 8 import re
-g 2854
-2855 8 import re
-g 2857
-2858 8 import re
-g 2888
-2889 8 import re
-g 2891
-2892 8 import re
-g 2896
-2897 8 import re
-g 2913
-2914 8 import re
+2582 20 TYPE_CHECKING = False
+2586 21 if TYPE_CHECKING:
+2590 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
+2593 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+l 2596 2600
+l 2601 2604
+2616 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+2621 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+2626 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+2627 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2630 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+2633 45 TOML_WS = frozenset(" \t")
+2637 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+2644 47 BARE_KEY_CHARS = frozenset(
+2649 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+2654 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
+2658 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
+2664 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+2669 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+2675 183 FROZEN = 0
+2678 186 EXPLICIT_NEST = 1
+2684 8 import re
+g 2844
+2845 8 import re
+g 2847
+2848 8 import re
+g 2850
+2851 8 import re
+g 2853
+2854 8 import re
+g 2856
+2857 8 import re
+g 2859
+2860 8 import re
+g 2890
+2891 8 import re
+g 2893
+2894 8 import re
+g 2898
+2899 8 import re
+g 2915
+2916 8 import re
 file tomllib.cppm ../../stdlib/tomllib/__init__.py
 file tomllib.impl.cpp ../../stdlib/tomllib/__init__.py
 22 0 
-28 8 from ._parser import TOMLDecodeError, load, loads
-33 0 
+29 8 from ._parser import TOMLDecodeError, load, loads
+34 0 
 file std_tomllib_typed.cppm std_tomllib_typed.py
 file std_tomllib_typed.impl.cpp std_tomllib_typed.py
 31 7 def main() -> None:

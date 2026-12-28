@@ -61,18 +61,18 @@ f 309 313 20 __iter__
 316 23 def run(self):
 f 317 321 23 run
 324 0 
-336 28 g = W(gen()).run()
-344 29 print(next(g), g.send(5))
-352 30 g.close()
-354 31 print("after")
-357 32 for x in W([1, 2]):
-364 33 print(x)
-370 34 for x in W("ab").run():
-377 35 print(x)
-l 374 381
-l 382 383
-f 325 384 1 <module>
-388 0 
-g 480
-g 483
-g 486
+337 28 g = W(gen()).run()
+345 29 print(next(g), g.send(5))
+353 30 g.close()
+355 31 print("after")
+358 32 for x in W([1, 2]):
+365 33 print(x)
+371 34 for x in W("ab").run():
+378 35 print(x)
+l 375 382
+l 383 384
+f 325 385 1 <module>
+389 0 
+g 481
+g 484
+g 487

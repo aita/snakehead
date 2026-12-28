@@ -242,8 +242,10 @@ void snk_h_top()
     dynamic_starred_lambdas::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_starred_lambdas::fs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_starred_lambdas::i = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_starred_lambdas::snk_h_set_i = false;
     dynamic_starred_lambdas::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_starred_lambdas::snk_u_Zudyncls_CZd_n = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_starred_lambdas::snk_h_set_Zudyncls_CZd_n = false;
     dynamic_starred_lambdas::snk_u_Zudyndef_dfltZd_cb = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held5, (Any) held5_2, (Any) held5_3,
                     (Any) held5_4, (Any) held5_5, (Any) mk_1, (Any) held10, (Any) snk_u,

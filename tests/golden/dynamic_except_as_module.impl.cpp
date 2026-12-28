@@ -36,24 +36,28 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_except_as_module::s = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((str) tmp_1, (Any) rd_1, (str) tmp_2, (str) tmp_3);
+    dynamic_except_as_module::snk_h_set_s = false;
+            SNK_ROOTS((Any) s_1, (str) tmp_1, (Any) rd_1, (str) tmp_2, (str) tmp_3);
     dynamic_except_as_module::s = py::stored_global<Any>(py::box(Int(5)));  SNK_GC();
     dynamic_except_as_module::snk_h_set_s = true;
 
     SNK_TRY {
         // L10: raise ValueError("v")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("v"))), 10);
-    } SNK_EXCEPT(ValueError, s) {
+    } SNK_EXCEPT(ValueError, _snk_except_11_0) {
+        dynamic_except_as_module::s = py::stored_global<Any>(py::box(_snk_except_11_0));  SNK_GC();
+        dynamic_except_as_module::snk_h_set_s = true;
         SNK_TRY {
-            dynamic_except_as_module::s = py::stored_global<Any>(py::box(s));  SNK_GC();
-            dynamic_except_as_module::snk_h_set_s = true;
             // L12: print(repr(s), repr(rd()))
-            str tmp_1 = py::exception_repr(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+            Any s_1 = dynamic_except_as_module::s;  SNK_KEEP(s_1);
+            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {s_1}));
+                    SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
             Any rd_1 = dynamic_except_as_module::rd();  SNK_KEEP(rd_1); SNK_CHECK(12);
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {rd_1}));
-                    SNK_KEEP(tmp_2); SNK_DROP(rd_1); SNK_CHECK_GC(12);
+                    SNK_KEEP(tmp_2); SNK_DROP(rd_1, s_1); SNK_CHECK_GC(12);
             py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(12);
         } SNK_FINALLY {
+            dynamic_except_as_module::s = py::stored_global<Any>(py::dyn::unbound());
             dynamic_except_as_module::snk_h_set_s = false;
         } SNK_END_TRY
     } SNK_END_TRY

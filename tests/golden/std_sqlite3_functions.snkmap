@@ -21,8 +21,8 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 314 491 class Row:
 344 531 class Cursor:
 405 813 class Connection:
-547 504 def __iter__(self) -> Iterator[Any]:
-584 775 def __iter__(self) -> Iterator[Any]:
+548 504 def __iter__(self) -> Iterator[Any]:
+585 775 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 390 def __init__(self, message: str = "") -> None:
 62 391 super().__init__(message)
@@ -570,63 +570,63 @@ l 1720 1724
 2581 1090 def complete_statement(statement: str) -> bool:
 2583 1092 return _complete(statement)
 2587 0 
-2593 346 sqlite_version: str = _version()
-2596 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2607 349 _ERROR_NAMES: dict[int, str] = {
-2718 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2721 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2727 0 
-g 3122
-g 3158
-g 3163
-g 3166
-g 3169
-g 3172
-g 3175
-g 3178
-g 3248
-g 3252
-g 3255
-g 3258
-g 3261
-g 3266
-g 3271
-g 3276
-g 3281
-g 3288
-g 3292
-g 3296
-g 3299
-g 3303
-g 3306
-g 3312
-g 3315
-g 3318
-g 3321
-g 3324
-g 3327
-g 3417
-g 3430
-g 3433
-g 3436
-g 3440
-g 3445
-g 3448
-g 3455
-g 3459
-g 3463
-g 3469
-g 3474
-g 3480
-g 3485
-g 3488
-g 3491
-g 3494
-g 3497
-g 3500
-g 3504
-g 3509
-g 3512
+2594 346 sqlite_version: str = _version()
+2597 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2608 349 _ERROR_NAMES: dict[int, str] = {
+2719 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2722 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2728 0 
+g 3123
+g 3159
+g 3164
+g 3167
+g 3170
+g 3173
+g 3176
+g 3179
+g 3249
+g 3253
+g 3256
+g 3259
+g 3262
+g 3267
+g 3272
+g 3277
+g 3282
+g 3289
+g 3293
+g 3297
+g 3300
+g 3304
+g 3307
+g 3313
+g 3316
+g 3319
+g 3322
+g 3325
+g 3328
+g 3418
+g 3431
+g 3434
+g 3437
+g 3441
+g 3446
+g 3449
+g 3456
+g 3460
+g 3464
+g 3470
+g 3475
+g 3481
+g 3486
+g 3489
+g 3492
+g 3495
+g 3498
+g 3501
+g 3505
+g 3510
+g 3513
 file std_sqlite3_functions.cppm std_sqlite3_functions.py
 34 38 class S:
 53 43 class I:
@@ -735,112 +735,112 @@ f 478 501 121 <lambda>
 504 5 import gc
 575 6 import sqlite3
 576 0 
-580 8 con = sqlite3.connect(":memory:")
-584 9 con.execute("create table t (a, b)")
-586 10 con.executemany("insert into t values (?, ?)", [(1, "x"), (2, "yy"), (None, b"zzz"), (4.5, None)])
-608 17 con.create_function("typ", 1, lambda x: type(x).__name__)
-g 612
-613 17 con.create_function("typ", 1, lambda x: type(x).__name__)
-616 18 q("select typ(a), typ(b) from t")
-618 20 con.create_function("many", -1, many)
-g 624
-625 20 con.create_function("many", -1, many)
-629 21 q("select many(), many(1), many(1,2,3)")
-631 22 q("select typ()"); q("select typ(1,2)")
-634 24 con.create_function("bad", 1, bad); q("select bad(a) from t")
-g 640
-641 24 con.create_function("bad", 1, bad); q("select bad(a) from t")
-646 26 con.create_function("over", 1, over); q("select over(1)")
-g 652
-653 26 con.create_function("over", 1, over); q("select over(1)")
-658 28 con.create_function("memo", 1, memo); q("select memo(1)")
-g 664
-665 28 con.create_function("memo", 1, memo); q("select memo(1)")
-670 30 con.create_function("ki", 1, ki); q("select ki(1)")
-g 676
-677 30 con.create_function("ki", 1, ki); q("select ki(1)")
-684 33 for v in (True, 2**63, 2**63-1, "é", "\ud800", b"\x00\x01", bytearray(b"ab"), 1.5, float("nan"), None, [1], "a\0b"):
-713 34 con.create_function("val", 0, giver(v)); q("select val(), typeof(val())")
-723 35 con.create_function("val", 0, None); q("select val()")
-727 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
-g 731
-732 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
-737 37 show(lambda: con.create_function("n" * 300, 1, bad))
-738 42 con.create_aggregate("tot", 1, S); q("select tot(a) from t"); q("select tot(a) from t where 0"); q("select tot(a), tot(a+1) from t group by a is null")
-749 47 con.create_aggregate("ini", 1, I); q("select ini(a) from t")
-757 49 con.create_aggregate("non", 1, N); q("select non(a) from t")
-765 52 con.create_aggregate("nof", 1, NF); q("select nof(a) from t")
-773 55 con.create_aggregate("ste", 1, St); q("select ste(a) from t")
-781 58 con.create_aggregate("fin", 1, F); q("select fin(a) from t")
-789 59 con.create_aggregate("fin", 1, None); q("select fin(a) from t")
-798 61 con.create_function("nested", 1, nested); q("select nested(a) from t where a = 1 or a = 2")
-g 804
-805 61 con.create_function("nested", 1, nested); q("select nested(a) from t where a = 1 or a = 2")
-811 62 cur = con.cursor()
-819 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
-g 823
-824 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
-844 68 con.execute("insert into t values (10, 10)")
-847 69 c = con.execute("select tot(a) from t group by a"); print(c.fetchone());
-857 73 con.create_function("redefine", 1, redefine); q("select redefine(1)"); c.close()
-g 863
-864 73 con.create_function("redefine", 1, redefine); q("select redefine(1)"); c.close()
-875 74 con.close(); show(lambda: con.create_function("x", 1, bad)); show(lambda: con.create_aggregate("x", 1, S))
-886 76 con = sqlite3.connect(":memory:")
-890 77 con.execute("create table t (a)")
-893 78 con.executemany("insert into t values (?)", [(i,) for i in range(20)])
-907 79 kept = []
-910 90 con.create_function("busy", 1, busy)
-g 916
-917 90 con.create_function("busy", 1, busy)
-921 91 rows = con.execute("select busy(a) || busy(a + 1) from t").fetchall()
-929 92 print(rows[0], rows[-1], len(kept))
-936 100 con.execute("create table u (b)")
-939 101 con.create_function("adds", 1, adds)
-g 945
-946 101 con.create_function("adds", 1, adds)
-950 102 print(con.execute("select adds(a) from t where a < 4").fetchall())
-959 103 print(con.execute("select count(*) from u").fetchone(), con.total_changes)
-968 118 con.create_aggregate("joined", 1, Joined)
-977 119 print(con.execute("select a % 3, joined(a) from t group by a % 3").fetchall())
-986 120 other = sqlite3.connect(":memory:")
-993 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
-g 997
-998 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
-1001 122 print(other.execute("select deep(7)").fetchone())
-1007 123 other.close()
-1008 124 with con:
-1013 125 con.execute("update t set a = busy(a) where a = 3")
-l 1013 1015
-1016 124 with con:
-l 1016 1030
-l 1012 1031
-l 1032 1036
-1038 126 print(con.execute("select a from t where a = 'v3'").fetchall())
-1045 127 con.close()
-f 505 1056 1 <module>
-1060 5 import gc
-g 1183
-1184 5 import gc
-g 1186
-1187 5 import gc
-g 1190
-1191 5 import gc
-g 1204
-1205 5 import gc
-g 1207
-1208 5 import gc
-g 1210
-1211 5 import gc
-g 1230
-1231 5 import gc
-g 1243
-1244 5 import gc
-g 1255
-1256 5 import gc
-g 1279
-1280 5 import gc
-g 1282
-1283 5 import gc
-g 1285
-1286 5 import gc
+581 8 con = sqlite3.connect(":memory:")
+585 9 con.execute("create table t (a, b)")
+587 10 con.executemany("insert into t values (?, ?)", [(1, "x"), (2, "yy"), (None, b"zzz"), (4.5, None)])
+609 17 con.create_function("typ", 1, lambda x: type(x).__name__)
+g 613
+614 17 con.create_function("typ", 1, lambda x: type(x).__name__)
+617 18 q("select typ(a), typ(b) from t")
+619 20 con.create_function("many", -1, many)
+g 625
+626 20 con.create_function("many", -1, many)
+630 21 q("select many(), many(1), many(1,2,3)")
+632 22 q("select typ()"); q("select typ(1,2)")
+635 24 con.create_function("bad", 1, bad); q("select bad(a) from t")
+g 641
+642 24 con.create_function("bad", 1, bad); q("select bad(a) from t")
+647 26 con.create_function("over", 1, over); q("select over(1)")
+g 653
+654 26 con.create_function("over", 1, over); q("select over(1)")
+659 28 con.create_function("memo", 1, memo); q("select memo(1)")
+g 665
+666 28 con.create_function("memo", 1, memo); q("select memo(1)")
+671 30 con.create_function("ki", 1, ki); q("select ki(1)")
+g 677
+678 30 con.create_function("ki", 1, ki); q("select ki(1)")
+685 33 for v in (True, 2**63, 2**63-1, "é", "\ud800", b"\x00\x01", bytearray(b"ab"), 1.5, float("nan"), None, [1], "a\0b"):
+714 34 con.create_function("val", 0, giver(v)); q("select val(), typeof(val())")
+724 35 con.create_function("val", 0, None); q("select val()")
+728 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
+g 732
+733 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
+738 37 show(lambda: con.create_function("n" * 300, 1, bad))
+739 42 con.create_aggregate("tot", 1, S); q("select tot(a) from t"); q("select tot(a) from t where 0"); q("select tot(a), tot(a+1) from t group by a is null")
+750 47 con.create_aggregate("ini", 1, I); q("select ini(a) from t")
+758 49 con.create_aggregate("non", 1, N); q("select non(a) from t")
+766 52 con.create_aggregate("nof", 1, NF); q("select nof(a) from t")
+774 55 con.create_aggregate("ste", 1, St); q("select ste(a) from t")
+782 58 con.create_aggregate("fin", 1, F); q("select fin(a) from t")
+790 59 con.create_aggregate("fin", 1, None); q("select fin(a) from t")
+799 61 con.create_function("nested", 1, nested); q("select nested(a) from t where a = 1 or a = 2")
+g 805
+806 61 con.create_function("nested", 1, nested); q("select nested(a) from t where a = 1 or a = 2")
+812 62 cur = con.cursor()
+820 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
+g 824
+825 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
+845 68 con.execute("insert into t values (10, 10)")
+848 69 c = con.execute("select tot(a) from t group by a"); print(c.fetchone());
+858 73 con.create_function("redefine", 1, redefine); q("select redefine(1)"); c.close()
+g 864
+865 73 con.create_function("redefine", 1, redefine); q("select redefine(1)"); c.close()
+876 74 con.close(); show(lambda: con.create_function("x", 1, bad)); show(lambda: con.create_aggregate("x", 1, S))
+887 76 con = sqlite3.connect(":memory:")
+891 77 con.execute("create table t (a)")
+894 78 con.executemany("insert into t values (?)", [(i,) for i in range(20)])
+908 79 kept = []
+911 90 con.create_function("busy", 1, busy)
+g 917
+918 90 con.create_function("busy", 1, busy)
+922 91 rows = con.execute("select busy(a) || busy(a + 1) from t").fetchall()
+930 92 print(rows[0], rows[-1], len(kept))
+937 100 con.execute("create table u (b)")
+940 101 con.create_function("adds", 1, adds)
+g 946
+947 101 con.create_function("adds", 1, adds)
+951 102 print(con.execute("select adds(a) from t where a < 4").fetchall())
+960 103 print(con.execute("select count(*) from u").fetchone(), con.total_changes)
+969 118 con.create_aggregate("joined", 1, Joined)
+978 119 print(con.execute("select a % 3, joined(a) from t group by a % 3").fetchall())
+987 120 other = sqlite3.connect(":memory:")
+994 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
+g 998
+999 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
+1002 122 print(other.execute("select deep(7)").fetchone())
+1008 123 other.close()
+1009 124 with con:
+1014 125 con.execute("update t set a = busy(a) where a = 3")
+l 1014 1016
+1017 124 with con:
+l 1017 1031
+l 1013 1032
+l 1033 1037
+1039 126 print(con.execute("select a from t where a = 'v3'").fetchall())
+1046 127 con.close()
+f 505 1057 1 <module>
+1061 5 import gc
+g 1184
+1185 5 import gc
+g 1187
+1188 5 import gc
+g 1191
+1192 5 import gc
+g 1205
+1206 5 import gc
+g 1208
+1209 5 import gc
+g 1211
+1212 5 import gc
+g 1231
+1232 5 import gc
+g 1244
+1245 5 import gc
+g 1256
+1257 5 import gc
+g 1280
+1281 5 import gc
+g 1283
+1284 5 import gc
+g 1286
+1287 5 import gc

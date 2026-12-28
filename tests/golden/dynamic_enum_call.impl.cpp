@@ -43,42 +43,70 @@ void snk_h_top()
     static constinit const py::dyn::Site site_value_2{"value"};
     dynamic_enum_call::snk_u_Zudyncls_ThingZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_ThingZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_RED = false;
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_GREEN = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_GREEN = false;
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_BLUE = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_BLUE = false;
     dynamic_enum_call::snk_u_Zudyncls_SizeZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_SizeZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_SizeZd_small = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_SizeZd_small = false;
     dynamic_enum_call::snk_u_Zudyncls_SizeZd_large = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_SizeZd_large = false;
     dynamic_enum_call::snk_u_Zudyncls_WordZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_WordZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_WordZd_Yes = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_WordZd_Yes = false;
     dynamic_enum_call::snk_u_Zudyncls_WordZd_No = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_WordZd_No = false;
     dynamic_enum_call::snk_u_Zudyncls_PairZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_PairZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_PairZd_a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_PairZd_a = false;
     dynamic_enum_call::snk_u_Zudyncls_PairZd_b = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_PairZd_b = false;
     dynamic_enum_call::snk_u_Zudyncls_PairZd_c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_PairZd_c = false;
     dynamic_enum_call::snk_u_Zudyncls_MappedZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_MappedZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_MappedZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_MappedZd_x = false;
     dynamic_enum_call::snk_u_Zudyncls_MappedZd_y = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_MappedZd_y = false;
     dynamic_enum_call::snk_u_Zudyncls_NamedZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_NamedZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_NamedZd_one = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_NamedZd_one = false;
     dynamic_enum_call::snk_u_Zudyncls_LoudZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_LoudZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_AnimalZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_AnimalZd_ant = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_AnimalZd_ant = false;
     dynamic_enum_call::snk_u_Zudyncls_AnimalZd_bee = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_AnimalZd_bee = false;
     dynamic_enum_call::snk_u_Zudyncls_TagZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_TagZd_ZuZumembers_Zu = false;
     dynamic_enum_call::snk_u_Zudyncls_TagZd_First = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_TagZd_First = false;
     dynamic_enum_call::snk_u_Zudyncls_TagZd_second = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_TagZd_second = false;
     dynamic_enum_call::snk_u_Zudyncls_TagZd_THIRD = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_call::snk_h_set_Zudyncls_TagZd_THIRD = false;
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Colour*) self_1,
                     (Any) _dyncls_Colour_members_1, (Any) member_name, (Colour*) self_2,
                     (Any) _dyncls_Colour_members_2, (Any) _auto_1, (Colour*) colour_1, (Any) tmp_3,

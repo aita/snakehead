@@ -190,10 +190,12 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED = false;
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpNumZd_ONE = false;
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color =

@@ -484,10 +484,14 @@ void snk_h_top()
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu = false;
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_A = false;
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = false;
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A = false;
 
     // L9: class IE(IntEnum):
     //         A = 1

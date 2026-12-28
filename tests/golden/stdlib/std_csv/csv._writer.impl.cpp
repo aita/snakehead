@@ -254,6 +254,7 @@ void snk_h_top()
 {
     ::snk::csv::_core::snk_h_init();
     _writer::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    _writer::snk_h_set_ZuZuall_Zu = false;
 }
 
 // The module's initialisation (../../stdlib/csv/_writer.py's top): it runs once, at the first

@@ -35,28 +35,28 @@ struct A : Object {
 };
 
 inline Any late{};
+inline bool snk_h_set_late{};
 inline Any cfg{};
+inline bool snk_h_set_cfg{};
 inline Any item{};
+inline bool snk_h_set_item{};
 inline Any text{};
+inline bool snk_h_set_text{};
 inline Any unicode2{};
+inline bool snk_h_set_unicode2{};
 inline Any w{};
+inline bool snk_h_set_w{};
 inline Any count{};
+inline bool snk_h_set_count{};
 inline Any n{};
 inline Any zz{};
 inline Any a{};
 inline Any tag{};
+inline bool snk_h_set_tag{};
 inline Any sign{};
-inline bool snk_h_set_late{};
-inline bool snk_h_set_cfg{};
+inline bool snk_h_set_sign{};
 inline Any _dyn_item_33_0{};
 inline bool snk_h_set_Zudyn_item_33_0{};
-inline bool snk_h_set_item{};
-inline bool snk_h_set_text{};
-inline bool snk_h_set_unicode2{};
-inline bool snk_h_set_w{};
-inline bool snk_h_set_count{};
-inline bool snk_h_set_tag{};
-inline bool snk_h_set_sign{};
 
 // L7: def early():
 SNK_SMALL Any early();

@@ -5135,13 +5135,13 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 246 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
 253 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 256 0 
-261 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-g 305
-306 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-g 309
-310 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-g 312
-313 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+262 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+g 306
+307 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+g 310
+311 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+g 313
+314 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 160 45 class _Parser:
 188 210 class Reader:

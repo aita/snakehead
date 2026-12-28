@@ -600,14 +600,14 @@ l 174 179
 f 100 180 41 main
 183 6 from enum import Enum, IntEnum
 187 0 
-208 17 self.v = v
-213 19 class Color(Enum):
-217 20 RED = 1
-232 22 class Num(IntEnum):
-238 23 ONE = 1
-248 26 pass
-257 55 main()
-f 184 258 1 <module>
-262 6 from enum import Enum, IntEnum
-g 386
-387 6 from enum import Enum, IntEnum
+210 17 self.v = v
+215 19 class Color(Enum):
+219 20 RED = 1
+234 22 class Num(IntEnum):
+240 23 ONE = 1
+250 26 pass
+259 55 main()
+f 184 260 1 <module>
+264 6 from enum import Enum, IntEnum
+g 388
+389 6 from enum import Enum, IntEnum

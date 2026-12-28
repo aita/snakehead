@@ -336,11 +336,15 @@ void snk_h_top()
     dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_level =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_attributes::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_h_set_c = false;
     dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_kind = false;
     dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_level =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_level = false;
     dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_h_set_Zudyncls_FZd_k = false;
     dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind =
             py::stored_global<Any>(py::box(str("k")));  SNK_GC();
     dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level =

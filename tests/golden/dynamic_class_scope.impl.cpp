@@ -82,9 +82,13 @@ void snk_h_top()
     dynamic_class_scope::snk_u_Zudyncls_CZd_p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_scope::snk_u_Zudyncls_EZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_scope::snk_h_set_Zudyncls_EZd_ZuZumembers_Zu = false;
     dynamic_class_scope::snk_u_Zudyncls_EZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_scope::snk_h_set_Zudyncls_EZd_A = false;
     dynamic_class_scope::snk_u_Zudyncls_EZd_B = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_scope::snk_h_set_Zudyncls_EZd_B = false;
     dynamic_class_scope::snk_u_Zudyncls_EZd_D = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_scope::snk_h_set_Zudyncls_EZd_D = false;
     dynamic_class_scope::x = py::stored_global<str>("g");
             SNK_ROOTS((list<Any>) comp, (list<Any>) comp_2, (Int) i_from_1, (Any) tmp_1,
                     (Int) tmp_2, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,

@@ -575,6 +575,7 @@ void snk_h_top()
     ::snk::sqlite3::snk_h_init();  SNK_CHECK_GC(6);
     std_sqlite3_functions::con = py::stored_global<Any>(py::dyn::unbound());
     std_sqlite3_functions::v = py::stored_global<Any>(py::dyn::unbound());
+    std_sqlite3_functions::snk_h_set_v = false;
 
     // L8: con = sqlite3.connect(":memory:")
     ::snk::sqlite3::Connection* connect_1 =

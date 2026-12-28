@@ -637,14 +637,20 @@ void snk_h_top()
                     (Any) held88, (Any) held88_2, (std::pair<Any, Any>) values_2, (str) tmp_6);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_decorated_methods::snk_u_Zudyncls_MZd_go = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_go = false;
     dynamic_decorated_methods::snk_u_Zudyncls_MZd_twice =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_twice = false;
     dynamic_decorated_methods::snk_u_Zudyncls_MZd_gen = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_gen = false;
     dynamic_decorated_methods::snk_u_Zudyncls_MZd_ZuZuadd_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_ZuZuadd_Zu = false;
     dynamic_decorated_methods::snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu = false;
     dynamic_decorated_methods::snk_u_Zudyncls_NZd_go = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_methods::snk_h_set_Zudyncls_NZd_go = false;
     dynamic_decorated_methods::m = py::stored_global<Any>(py::dyn::unbound());
 
     // L30:

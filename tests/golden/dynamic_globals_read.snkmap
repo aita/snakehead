@@ -31,17 +31,17 @@ l 300 307
 308 28 try:
 f 287 311 27 ask
 314 0 
-332 6 EMPTY = ({}, 20)
-336 7 SMALL = ({"a": 1}, 10)
-340 8 CASES = ["EMPTY", "SMALL"]
-342 16 sides = 4
-346 34 print(run(CASES), run("EMPTY SMALL".split()))
-355 35 print(ask("double")(4), ask("Shape").sides, ask("nothing"), ask("later"))
-369 36 later = 5
-373 37 print(ask("later"), globals().get("later"), globals().get("missing"), globals().get("missing", 3))
-383 38 for name in ["later", "missing", "EMPTY"]:
-394 39 print(name in globals(), name not in globals())
-405 40 SMALL = 3
-407 41 print(ask("SMALL"), sys.maxsize > 0)
-f 315 410 1 <module>
-414 0 
+334 6 EMPTY = ({}, 20)
+338 7 SMALL = ({"a": 1}, 10)
+342 8 CASES = ["EMPTY", "SMALL"]
+344 16 sides = 4
+348 34 print(run(CASES), run("EMPTY SMALL".split()))
+357 35 print(ask("double")(4), ask("Shape").sides, ask("nothing"), ask("later"))
+371 36 later = 5
+375 37 print(ask("later"), globals().get("later"), globals().get("missing"), globals().get("missing", 3))
+385 38 for name in ["later", "missing", "EMPTY"]:
+396 39 print(name in globals(), name not in globals())
+407 40 SMALL = 3
+409 41 print(ask("SMALL"), sys.maxsize > 0)
+f 315 412 1 <module>
+416 0 

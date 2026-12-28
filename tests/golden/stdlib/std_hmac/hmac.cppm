@@ -71,6 +71,7 @@ struct HMAC : Object {
 };
 
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline bytes snk_h_default_ZuhashZd_data{};
 
 }  // namespace snk::hmac

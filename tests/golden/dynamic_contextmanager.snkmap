@@ -122,52 +122,52 @@ f 308 312 18 _contextmanager_hold
 f 316 332 19 hold
 335 2 """@contextmanager functions and methods without hints."""
 372 0 
-377 4 @contextlib.contextmanager
-g 387
-388 4 @contextlib.contextmanager
-392 9 l = []
-393 10 with cd(3, l) as y: print(y)
-l 401 406
-l 407 419
-l 400 420
-l 421 425
-426 11 with cd("a", l) as y: print(y)
-l 434 439
-l 440 452
-l 433 453
-l 454 458
-459 12 try:
-460 13 with cd([1], l): raise KeyError("k")
-l 467 469
-l 470 482
-l 466 483
-l 484 488
-l 460 489
-490 14 except KeyError as e: print("caught", e)
-l 490 491
-492 15 print(l)
-494 20 r = R()
-496 21 with r.hold() as q: print(q.n, r is q)
-l 503 513
-l 514 526
-l 502 527
-l 528 532
-534 22 print(r.n)
-540 23 @contextlib.contextmanager
-g 547
-548 23 @contextlib.contextmanager
-552 27 with sup(): raise ValueError
-l 558 560
-l 561 573
-l 557 574
-l 575 579
-580 28 with contextlib.suppress(KeyError): {}["a"]
-l 583 588
-f 336 591 1 <module>
-595 2 """@contextmanager functions and methods without hints."""
-g 678
-679 2 """@contextmanager functions and methods without hints."""
-g 681
-682 2 """@contextmanager functions and methods without hints."""
-g 684
-685 2 """@contextmanager functions and methods without hints."""
+379 4 @contextlib.contextmanager
+g 389
+390 4 @contextlib.contextmanager
+394 9 l = []
+395 10 with cd(3, l) as y: print(y)
+l 403 408
+l 409 421
+l 402 422
+l 423 427
+428 11 with cd("a", l) as y: print(y)
+l 436 441
+l 442 454
+l 435 455
+l 456 460
+461 12 try:
+462 13 with cd([1], l): raise KeyError("k")
+l 469 471
+l 472 484
+l 468 485
+l 486 490
+l 462 491
+492 14 except KeyError as e: print("caught", e)
+l 492 493
+494 15 print(l)
+496 20 r = R()
+498 21 with r.hold() as q: print(q.n, r is q)
+l 505 515
+l 516 528
+l 504 529
+l 530 534
+536 22 print(r.n)
+542 23 @contextlib.contextmanager
+g 549
+550 23 @contextlib.contextmanager
+554 27 with sup(): raise ValueError
+l 560 562
+l 563 575
+l 559 576
+l 577 581
+582 28 with contextlib.suppress(KeyError): {}["a"]
+l 585 590
+f 336 593 1 <module>
+597 2 """@contextmanager functions and methods without hints."""
+g 680
+681 2 """@contextmanager functions and methods without hints."""
+g 683
+684 2 """@contextmanager functions and methods without hints."""
+g 686
+687 2 """@contextmanager functions and methods without hints."""

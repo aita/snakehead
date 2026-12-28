@@ -1696,14 +1696,14 @@ file calendar.cppm ../../stdlib/calendar.py
 347 439 headers = (header for k in months)
 363 341 class TextCalendar(Calendar):
 392 461 class HTMLCalendar(Calendar):
-460 216 def iterweekdays(self) -> Iterator[int]:
-493 259 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
-563 224 def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
-603 237 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
-660 251 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
-707 277 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
-757 435 names = (self.formatmonthname(theyear, k, colwidth, False)
-801 439 headers = (header for k in months)
+461 216 def iterweekdays(self) -> Iterator[int]:
+494 259 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
+564 224 def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
+604 237 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
+661 251 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
+708 277 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
+758 435 names = (self.formatmonthname(theyear, k, colwidth, False)
+802 439 headers = (header for k in months)
 file calendar.impl.cpp ../../stdlib/calendar.py
 50 43 def __init__(self, month: int) -> None:
 54 44 super().__init__(month)
@@ -2058,124 +2058,124 @@ l 2490 2496
 2548 674 return seconds
 2553 22 import datetime
 2558 0 
-2581 40 error = ValueError
-2583 74 JANUARY: int = 1
-2584 75 FEBRUARY: int = 2
-2585 76 MARCH: int = 3
-2586 77 APRIL: int = 4
-2587 78 MAY: int = 5
-2588 79 JUNE: int = 6
-2589 80 JULY: int = 7
-2590 81 AUGUST: int = 8
-2591 82 SEPTEMBER: int = 9
-2592 83 OCTOBER: int = 10
-2593 84 NOVEMBER: int = 11
-2594 85 DECEMBER: int = 12
-2596 99 MONDAY: int = 0
-2597 100 TUESDAY: int = 1
-2598 101 WEDNESDAY: int = 2
-2599 102 THURSDAY: int = 3
-2600 103 FRIDAY: int = 4
-2601 104 SATURDAY: int = 5
-2602 105 SUNDAY: int = 6
-2604 109 mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-2610 128 day_name = _Names(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
-2615 129 day_abbr = _Names(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
-2620 132 month_name = _Names(['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
-2626 134 month_abbr = _Names(['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
-2633 467 cssclasses = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-2638 470 cssclasses_weekday_head = cssclasses
-2641 473 cssclass_noday = "noday"
-2644 476 cssclass_month_head = "month"
-2647 479 cssclass_month = "month"
-2650 482 cssclass_year_head = "year"
-2653 485 cssclass_year = "year"
-2656 599 c = TextCalendar()
-2658 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
-2662 658 def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
-2666 663 EPOCH: int = 1970
-2667 664 _EPOCH_ORD = 719163   # January 1, 1970
-2672 22 import datetime
-g 3030
-3031 22 import datetime
-g 3054
-3055 22 import datetime
-g 3078
-3079 22 import datetime
-g 3081
-3082 22 import datetime
-g 3084
-3085 22 import datetime
-g 3087
-3088 22 import datetime
-g 3125
-3126 22 import datetime
-g 3129
-3130 22 import datetime
-g 3132
-3133 22 import datetime
-g 3136
-3137 22 import datetime
-g 3139
-3140 22 import datetime
-g 3144
-3145 22 import datetime
-g 3147
-3148 22 import datetime
-g 3152
-3153 22 import datetime
-g 3157
-3158 22 import datetime
-g 3162
-3163 22 import datetime
-g 3167
-3168 22 import datetime
-g 3172
-3173 22 import datetime
-g 3177
-3178 22 import datetime
-g 3182
-3183 22 import datetime
-g 3188
-3189 22 import datetime
-g 3194
-3195 22 import datetime
-g 3233
-3234 22 import datetime
-g 3237
-3238 22 import datetime
-g 3242
-3243 22 import datetime
-g 3246
-3247 22 import datetime
-g 3251
-3252 22 import datetime
-g 3255
-3256 22 import datetime
-g 3262
-3263 22 import datetime
-g 3269
-3270 22 import datetime
-g 3276
-3277 22 import datetime
-g 3285
-3286 22 import datetime
-g 3319
-3320 22 import datetime
-g 3324
-3325 22 import datetime
-g 3327
-3328 22 import datetime
-g 3331
-3332 22 import datetime
-g 3334
-3335 22 import datetime
-g 3340
-3341 22 import datetime
-g 3346
-3347 22 import datetime
-g 3352
-3353 22 import datetime
+2582 40 error = ValueError
+2584 74 JANUARY: int = 1
+2585 75 FEBRUARY: int = 2
+2586 76 MARCH: int = 3
+2587 77 APRIL: int = 4
+2588 78 MAY: int = 5
+2589 79 JUNE: int = 6
+2590 80 JULY: int = 7
+2591 81 AUGUST: int = 8
+2592 82 SEPTEMBER: int = 9
+2593 83 OCTOBER: int = 10
+2594 84 NOVEMBER: int = 11
+2595 85 DECEMBER: int = 12
+2597 99 MONDAY: int = 0
+2598 100 TUESDAY: int = 1
+2599 101 WEDNESDAY: int = 2
+2600 102 THURSDAY: int = 3
+2601 103 FRIDAY: int = 4
+2602 104 SATURDAY: int = 5
+2603 105 SUNDAY: int = 6
+2605 109 mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+2611 128 day_name = _Names(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
+2616 129 day_abbr = _Names(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+2621 132 month_name = _Names(['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+2627 134 month_abbr = _Names(['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
+2634 467 cssclasses = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+2639 470 cssclasses_weekday_head = cssclasses
+2642 473 cssclass_noday = "noday"
+2645 476 cssclass_month_head = "month"
+2648 479 cssclass_month = "month"
+2651 482 cssclass_year_head = "year"
+2654 485 cssclass_year = "year"
+2657 599 c = TextCalendar()
+2659 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
+2663 658 def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
+2667 663 EPOCH: int = 1970
+2668 664 _EPOCH_ORD = 719163   # January 1, 1970
+2673 22 import datetime
+g 3031
+3032 22 import datetime
+g 3055
+3056 22 import datetime
+g 3079
+3080 22 import datetime
+g 3082
+3083 22 import datetime
+g 3085
+3086 22 import datetime
+g 3088
+3089 22 import datetime
+g 3126
+3127 22 import datetime
+g 3130
+3131 22 import datetime
+g 3133
+3134 22 import datetime
+g 3137
+3138 22 import datetime
+g 3140
+3141 22 import datetime
+g 3145
+3146 22 import datetime
+g 3148
+3149 22 import datetime
+g 3153
+3154 22 import datetime
+g 3158
+3159 22 import datetime
+g 3163
+3164 22 import datetime
+g 3168
+3169 22 import datetime
+g 3173
+3174 22 import datetime
+g 3178
+3179 22 import datetime
+g 3183
+3184 22 import datetime
+g 3189
+3190 22 import datetime
+g 3195
+3196 22 import datetime
+g 3234
+3235 22 import datetime
+g 3238
+3239 22 import datetime
+g 3243
+3244 22 import datetime
+g 3247
+3248 22 import datetime
+g 3252
+3253 22 import datetime
+g 3256
+3257 22 import datetime
+g 3263
+3264 22 import datetime
+g 3270
+3271 22 import datetime
+g 3277
+3278 22 import datetime
+g 3286
+3287 22 import datetime
+g 3320
+3321 22 import datetime
+g 3325
+3326 22 import datetime
+g 3328
+3329 22 import datetime
+g 3332
+3333 22 import datetime
+g 3335
+3336 22 import datetime
+g 3341
+3342 22 import datetime
+g 3347
+3348 22 import datetime
+g 3353
+3354 22 import datetime
 file std_calendar_dates.cppm std_calendar_dates.py
 file std_calendar_dates.impl.cpp std_calendar_dates.py
 26 2 import calendar

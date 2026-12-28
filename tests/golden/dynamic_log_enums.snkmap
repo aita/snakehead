@@ -775,19 +775,19 @@ f 46 134 37 main
 137 5 from enum import Enum, IntEnum, StrEnum
 147 7 from snakehead import log
 148 0 
-165 10 class Color(Enum):
-171 11 RED = 1
-181 12 BLUE = "b"
-193 15 class Level(IntEnum):
-199 16 LOW = 1
-211 19 class Kind(StrEnum):
-217 20 A = "a:b"
-235 23 class Own(Enum):
-245 24 X = 1
-256 44 main()
-f 138 257 1 <module>
-261 5 from enum import Enum, IntEnum, StrEnum
-g 408
-409 5 from enum import Enum, IntEnum, StrEnum
-g 411
-412 5 from enum import Enum, IntEnum, StrEnum
+174 10 class Color(Enum):
+180 11 RED = 1
+190 12 BLUE = "b"
+202 15 class Level(IntEnum):
+208 16 LOW = 1
+220 19 class Kind(StrEnum):
+226 20 A = "a:b"
+244 23 class Own(Enum):
+254 24 X = 1
+265 44 main()
+f 138 266 1 <module>
+270 5 from enum import Enum, IntEnum, StrEnum
+g 417
+418 5 from enum import Enum, IntEnum, StrEnum
+g 420
+421 5 from enum import Enum, IntEnum, StrEnum

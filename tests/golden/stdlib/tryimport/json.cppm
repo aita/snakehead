@@ -133,6 +133,7 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
 
 inline Any snk_u_ZuZuversion_Zu{};
 inline Any snk_u_ZuZuall_Zu{};
+inline bool snk_h_set_ZuZuall_Zu{};
 inline Any snk_u_ZuZuauthor_Zu{};
 inline Any _default_encoder{};
 inline Any _default_decoder{};

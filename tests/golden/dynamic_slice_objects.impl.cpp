@@ -481,6 +481,7 @@ void snk_h_top()
     ::snk::_dyn_slice::snk_h_init();  SNK_GC();
     dynamic_slice_objects::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_slice_objects::xs = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slice_objects::snk_h_set_xs = false;
     dynamic_slice_objects::sl = py::stored_global<Any>(py::dyn::unbound());
     dynamic_slice_objects::t = py::stored_global<Any>(py::dyn::unbound());
     dynamic_slice_objects::b = py::stored_global<Any>(py::dyn::unbound());

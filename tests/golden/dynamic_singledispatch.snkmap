@@ -94,52 +94,52 @@ f 235 242 35 _
 f 249 253 25 <lambda>
 256 3 import functools
 288 0 
-295 5 @singledispatch
-g 301
-302 5 @singledispatch
-310 9 @show.register(int)
-g 320
-321 9 @show.register(int)
-327 11 @show.register
-g 337
-338 11 @show.register
-345 13 @show.register(list)
-353 14 @show.register(tuple)
-g 369
-370 14 @show.register(tuple)
-378 13 @show.register(list)
-386 19 @show.register(A)
-g 394
-395 19 @show.register(A)
-402 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
-419 22 @show.register(C)
-g 427
-428 22 @show.register(C)
-435 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
-473 25 show.register(type(None), lambda x, sep=",": "none")
-g 480
-481 25 show.register(type(None), lambda x, sep=",": "none")
-489 26 print(show(None))
-492 27 try: show()
-l 493 494
-496 28 except TypeError as e: print(e)
-l 495 498
-499 29 try: show.register(3)
-l 500 502
-504 30 except TypeError as e: print(e)
-l 503 506
-508 31 @functools.singledispatch
-g 514
-515 31 @functools.singledispatch
-521 35 @area.register
-g 529
-530 35 @area.register
-543 37 print(area(Sq(3)))
-547 38 try: area(1.5)
-l 548 549
-550 39 except NotImplementedError as e: print("no", e)
-l 550 551
-f 257 552 1 <module>
-556 3 import functools
-g 672
-673 3 import functools
+298 5 @singledispatch
+g 304
+305 5 @singledispatch
+313 9 @show.register(int)
+g 323
+324 9 @show.register(int)
+330 11 @show.register
+g 340
+341 11 @show.register
+348 13 @show.register(list)
+356 14 @show.register(tuple)
+g 372
+373 14 @show.register(tuple)
+381 13 @show.register(list)
+389 19 @show.register(A)
+g 397
+398 19 @show.register(A)
+405 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
+422 22 @show.register(C)
+g 430
+431 22 @show.register(C)
+438 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
+476 25 show.register(type(None), lambda x, sep=",": "none")
+g 483
+484 25 show.register(type(None), lambda x, sep=",": "none")
+492 26 print(show(None))
+495 27 try: show()
+l 496 497
+499 28 except TypeError as e: print(e)
+l 498 501
+502 29 try: show.register(3)
+l 503 505
+507 30 except TypeError as e: print(e)
+l 506 509
+511 31 @functools.singledispatch
+g 517
+518 31 @functools.singledispatch
+524 35 @area.register
+g 532
+533 35 @area.register
+546 37 print(area(Sq(3)))
+550 38 try: area(1.5)
+l 551 552
+553 39 except NotImplementedError as e: print("no", e)
+l 553 554
+f 257 555 1 <module>
+559 3 import functools
+g 675
+676 3 import functools

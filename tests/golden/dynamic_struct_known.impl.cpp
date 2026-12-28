@@ -665,11 +665,17 @@ void snk_h_top()
     dynamic_struct_known::snk_u_Zudyncls_RZd_F = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_known::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_known::snk_u_Zudyncls_ReaderZd_HEAD = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_Zudyncls_ReaderZd_HEAD = false;
     dynamic_struct_known::long_ = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_long = false;
     dynamic_struct_known::r = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_r = false;
     dynamic_struct_known::snk_u_Zudyncls_HZd_FMT = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_Zudyncls_HZd_FMT = false;
     dynamic_struct_known::m = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_m = false;
     dynamic_struct_known::n = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_struct_known::snk_h_set_n = false;
 
     dynamic_struct_known::E1 = py::stored_global<str>("<");
     dynamic_struct_known::SIZE = 3;

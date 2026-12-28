@@ -39,9 +39,9 @@ struct Yes : Object {
 };
 
 inline Any sizes{};
+inline bool snk_h_set_sizes{};
 inline Any _dyn_sizes_43_0{};
 inline bool snk_h_set_Zudyn_sizes_43_0{};
-inline bool snk_h_set_sizes{};
 inline Any z{};
 inline Any first{};
 inline Any a{};

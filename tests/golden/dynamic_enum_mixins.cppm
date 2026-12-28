@@ -170,24 +170,24 @@ struct Color : ::snk::_enum::Enum {
 };
 
 inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SZd_OK{};
-inline Any snk_u_Zudyncls_SZd_BAD{};
-inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_NZd_ONE{};
-inline Any snk_u_Zudyncls_NZd_TWO{};
-inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_ColorZd_RED{};
-inline Any snk_u_Zudyncls_ColorZd_GREEN{};
-inline Any snk_u_Zudyncls_ColorZd_BLUE{};
 inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_SZd_OK{};
 inline bool snk_h_set_Zudyncls_SZd_OK{};
+inline Any snk_u_Zudyncls_SZd_BAD{};
 inline bool snk_h_set_Zudyncls_SZd_BAD{};
+inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_NZd_ONE{};
 inline bool snk_h_set_Zudyncls_NZd_ONE{};
+inline Any snk_u_Zudyncls_NZd_TWO{};
 inline bool snk_h_set_Zudyncls_NZd_TWO{};
+inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_ColorZd_RED{};
 inline bool snk_h_set_Zudyncls_ColorZd_RED{};
+inline Any snk_u_Zudyncls_ColorZd_GREEN{};
 inline bool snk_h_set_Zudyncls_ColorZd_GREEN{};
+inline Any snk_u_Zudyncls_ColorZd_BLUE{};
 inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
 
 // The module variables that hold references: roots of the collector.

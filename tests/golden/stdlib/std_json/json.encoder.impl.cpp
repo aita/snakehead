@@ -1010,6 +1010,7 @@ void snk_h_top()
 {
     ::snk::json::_encode::snk_h_init();
     encoder::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    encoder::snk_h_set_ZuZuall_Zu = false;
 }
 
 // The module's initialisation (../../stdlib/json/encoder.py's top): it runs once, at the first

@@ -178,10 +178,10 @@ struct NominalX : HasX {
 };
 
 inline Any snk_u_Zudyncls_ClassXZd_x{};
-inline Any snk_u_Zudyncls_RunnerYZd_y{};
-inline Any snk_u_Zudyncls_NoStopZd_stop{};
 inline bool snk_h_set_Zudyncls_ClassXZd_x{};
+inline Any snk_u_Zudyncls_RunnerYZd_y{};
 inline bool snk_h_set_Zudyncls_RunnerYZd_y{};
+inline Any snk_u_Zudyncls_NoStopZd_stop{};
 inline list<Any> protocols = list<Any>::of_object(nullptr);
 inline list<Any> values = list<Any>::of_object(nullptr);
 inline bool snk_h_set_values{};

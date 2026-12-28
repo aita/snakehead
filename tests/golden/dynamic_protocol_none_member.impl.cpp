@@ -39,10 +39,13 @@ void snk_h_top()
 
     dynamic_protocol_none_member::snk_u_Zudyncls_NoZd_go =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocol_none_member::snk_h_set_Zudyncls_NoZd_go = false;
     dynamic_protocol_none_member::snk_u_Zudyncls_YesZd_size =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocol_none_member::snk_h_set_Zudyncls_YesZd_size = false;
     dynamic_protocol_none_member::snk_u_Zudyncls_BelowZd_go =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocol_none_member::snk_h_set_Zudyncls_BelowZd_go = false;
             SNK_ROOTS((std::tuple<No*, Yes*, Below*>) values_1, (Any) tmp_2, (Any) tmp_4,
                     (Any) tmp_6, (Any) boolop, (Any) tmp_9, (Any) boolop_2, (Any) held34,
                     (Any) boolop_3, (Any) tmp_13, (Any) boolop_4, (Any) held34_2, (Any) boolop_5,
