@@ -4318,9 +4318,15 @@ and object_order_of fs loc op (x : expr) (c : cls) (y : expr) =
     | TClass d when script c && script d && Dunders.find y.ty other <> None
                     && (let c = generic_of c and d = generic_of d in subclass c d || subclass d c) -> Some d
     | _ -> None in
-  if script c then
-    Closed_world.check (Printf.sprintf "%s:%s:%s:%s" name c.cmod (ty_name x.ty) (ty_name y.ty)) (fun () ->
-        Dunders.check_order loc c y.ty op ~swapped:(swapped <> None));
+  let asked () =
+    if script c then
+      Closed_world.check (Printf.sprintf "%s:%s:%s:%s" name c.cmod (ty_name x.ty) (ty_name y.ty)) (fun () ->
+          Dunders.check_order loc c y.ty op ~swapped:(swapped <> None)) in
+  (* (dynamic code's asks as it runs where more than one method may answer) *)
+  if dynamic_now () && dyn_boxable [ x; y ] && (match asked () with () -> false | exception Syntax.Diag.Error _ -> Anys.suspect := None; true) then
+    dyn (dyn_cmpop op) TBool loc [ to_any x.loc x; to_any y.loc y ]
+  else
+  let () = asked () in
   match swapped with
   | None -> call x c name y
   | Some d ->
