@@ -9,5 +9,5 @@ class Node: heap
 def walk(node: Node, depth: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes depth
 def countdown(n: int) -> int: may raise walker.Bad, RecursionError, KeyboardInterrupt; may allocate
 def leaf(n: int) -> int: may allocate
-def twice(n: int) -> int: may raise RecursionError; may allocate
+def twice(n: int) -> int: may allocate
 cpp-interface f538c71011376ddd5c7c08ab188aa72a

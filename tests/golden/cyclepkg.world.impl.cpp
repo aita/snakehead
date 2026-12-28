@@ -43,7 +43,7 @@ SNK_SMALL ::snk::cyclepkg::units::Unit* World::spawn(str name)
 
     ::snk::cyclepkg::units::Unit* u = py::init(py::make<::snk::cyclepkg::units::Unit>(), name);
             SNK_ROOTS(u);
-    u->place(this);  SNK_CHECK_GC(15);
+    u->place(this);  SNK_GC();
     return u;
 }
 

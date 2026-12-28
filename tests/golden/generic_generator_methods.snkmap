@@ -11,87 +11,86 @@ file generic_generator_methods.cppm generic_generator_methods.py
 166 84 self.seen: list[T | None] = []
 f 162 167 82 __init__
 170 86 def offer(self, x: T) -> T | None:
-174 87 old = self.best
-175 88 if old is None or x.size() > old.size():
-176 89 self.best = x
-178 90 self.seen.append(x)
-179 91 return old
-f 171 180 86 offer
-196 27 def walk(self) -> Iterator[T]:
-238 28 for x in self.items:
-244 29 yield x
-c 229 253 27 Box_walk
-295 31 def every(self, step: int, first: int = 0) -> Iterator[T]:
-343 32 i = first
-344 33 while i < len(self.items):
-346 34 yield self.items[i]
-352 35 i += step
-c 334 357 31 Box_every
-400 37 def guarded(self) -> Iterator[T]:
-449 39 for x in self.items:
-459 40 yield x
-c 444 472 37 Box_guarded
-487 38 try:
-495 42 print("closed")
-496 38 try:
-c 476 505 37 Box_guarded
-562 44 def twice(self) -> Iterator[T]:
-604 45 for x in self.walk():
-607 46 yield x
-613 45 for x in self.walk():
-619 47 yield from self.walk()
-c 595 634 44 Box_twice
-676 56 def repeat(x: T, n: int) -> Iterator[T]:
-720 57 for _ in range(n):
-725 58 yield x
-c 711 734 56 Box_repeat
-779 62 def shout(self) -> Iterator[str]:
-805 71 def walk(self) -> Iterator[T]:
-845 72 yield self.x
-c 835 857 71 Base_walk
-896 76 def walk(self) -> Iterator[T]:
-936 77 yield self.x
-946 78 yield self.x
-c 926 958 76 Below_walk
-997 15 def __init__(self) -> None:
-1001 16 self.items: list[T] = []
-f 998 1002 15 __init__
-1005 18 def add(self, x: T) -> "Box[T]":
-1007 19 self.items.append(x)
-1008 20 return self
-1012 22 def swap(self, i: int, j: int) -> None:
-1017 23 a = self.items[i]
-1021 24 self.items[i] = self.items[j]
-1024 25 self.items[j] = a
-f 1013 1025 22 swap
-1028 27 def walk(self) -> Iterator[T]:
-f 1029 1033 27 walk
-1036 31 def every(self, step: int, first: int = 0) -> Iterator[T]:
-f 1037 1041 31 every
-1044 37 def guarded(self) -> Iterator[T]:
-f 1045 1049 37 guarded
-1052 44 def twice(self) -> Iterator[T]:
-f 1053 1057 44 twice
-1060 49 def count(self) -> int:
-1064 50 n = 0
-1066 51 for _ in self.every(2):
-1070 52 n += 1
-1073 53 return n
-f 1061 1074 49 count
-1077 56 def repeat(x: T, n: int) -> Iterator[T]:
-f 1078 1082 56 repeat
-1085 68 def __init__(self, x: T) -> None:
-1087 69 self.x = x
-1091 71 def walk(self) -> Iterator[T]:
-f 1092 1096 71 walk
-1099 76 def walk(self) -> Iterator[T]:
-f 1100 1104 76 walk
-1110 102 def lengths[T](b: Box[T]) -> int:
-1114 103 n = 0
-1116 104 for _ in b.twice():
-1119 105 n += 1
-1122 106 return n
-f 1111 1123 102 lengths
+172 87 old = self.best
+173 88 if old is None or x.size() > old.size():
+174 89 self.best = x
+176 90 self.seen.append(x)
+177 91 return old
+194 27 def walk(self) -> Iterator[T]:
+236 28 for x in self.items:
+242 29 yield x
+c 227 251 27 Box_walk
+293 31 def every(self, step: int, first: int = 0) -> Iterator[T]:
+341 32 i = first
+342 33 while i < len(self.items):
+344 34 yield self.items[i]
+350 35 i += step
+c 332 355 31 Box_every
+398 37 def guarded(self) -> Iterator[T]:
+447 39 for x in self.items:
+457 40 yield x
+c 442 470 37 Box_guarded
+485 38 try:
+493 42 print("closed")
+494 38 try:
+c 474 503 37 Box_guarded
+560 44 def twice(self) -> Iterator[T]:
+602 45 for x in self.walk():
+605 46 yield x
+611 45 for x in self.walk():
+617 47 yield from self.walk()
+c 593 632 44 Box_twice
+674 56 def repeat(x: T, n: int) -> Iterator[T]:
+718 57 for _ in range(n):
+723 58 yield x
+c 709 732 56 Box_repeat
+777 62 def shout(self) -> Iterator[str]:
+803 71 def walk(self) -> Iterator[T]:
+843 72 yield self.x
+c 833 855 71 Base_walk
+894 76 def walk(self) -> Iterator[T]:
+934 77 yield self.x
+944 78 yield self.x
+c 924 956 76 Below_walk
+995 15 def __init__(self) -> None:
+999 16 self.items: list[T] = []
+f 996 1000 15 __init__
+1003 18 def add(self, x: T) -> "Box[T]":
+1005 19 self.items.append(x)
+1006 20 return self
+1010 22 def swap(self, i: int, j: int) -> None:
+1015 23 a = self.items[i]
+1019 24 self.items[i] = self.items[j]
+1022 25 self.items[j] = a
+f 1011 1023 22 swap
+1026 27 def walk(self) -> Iterator[T]:
+f 1027 1031 27 walk
+1034 31 def every(self, step: int, first: int = 0) -> Iterator[T]:
+f 1035 1039 31 every
+1042 37 def guarded(self) -> Iterator[T]:
+f 1043 1047 37 guarded
+1050 44 def twice(self) -> Iterator[T]:
+f 1051 1055 44 twice
+1058 49 def count(self) -> int:
+1062 50 n = 0
+1064 51 for _ in self.every(2):
+1068 52 n += 1
+1071 53 return n
+f 1059 1072 49 count
+1075 56 def repeat(x: T, n: int) -> Iterator[T]:
+f 1076 1080 56 repeat
+1083 68 def __init__(self, x: T) -> None:
+1085 69 self.x = x
+1089 71 def walk(self) -> Iterator[T]:
+f 1090 1094 71 walk
+1097 76 def walk(self) -> Iterator[T]:
+f 1098 1102 76 walk
+1108 102 def lengths[T](b: Box[T]) -> int:
+1112 103 n = 0
+1114 104 for _ in b.twice():
+1117 105 n += 1
+1120 106 return n
+f 1109 1121 102 lengths
 file generic_generator_methods.impl.cpp generic_generator_methods.py
 22 7 def __init__(self, n: int) -> None:
 24 8 self.n = n

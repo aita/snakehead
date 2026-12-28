@@ -31,8 +31,6 @@ SNK_SMALL void P::init_()
 // L14: def get(self) -> int:
 SNK_SMALL Int P::get()
 {
-    SNK_DEF("get", 14, Int);
-
     return py::small(this->snk_u_ZuP_Zupriv) + snk_u_ZuP_Zuhelper();
 }
 
@@ -138,8 +136,8 @@ void run()
 {
     SNK_DEF("run", 60, void);
     SNK_ROOTS((py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (py::stack<Under_>) _under_obj,
-            (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Q*) q, (Int) get_1,
-            (Int) snk_u, (Q*) q_1, (str) tmp_1, (D*) d, (Int) print_arg0);
+            (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Q*) q, (Int) snk_u,
+            (Int) snk_u_1, (Q*) q_1, (str) tmp_1, (D*) d, (Int) print_arg0);
 
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
     py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
@@ -148,15 +146,15 @@ void run()
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     Q* q = py::init(q_obj.make());  SNK_KEEP(q); SNK_CHECK_GC(61);
     // L62: print(q.get(), q.get2(), q.peek(Q()), q.count())
-    Int get_1 = q->get();  SNK_KEEP(get_1); SNK_CHECK(62);
-    Int snk_u = q->get2();  SNK_KEEP(snk_u);
+    Int snk_u = q->get();  SNK_KEEP(snk_u);
+    Int snk_u_1 = q->get2();  SNK_KEEP(snk_u_1);
     Q* q_1 = py::init(q_obj_1.make());  SNK_KEEP(q_1); SNK_CHECK_GC(62);
-    py::print(get_1, snk_u, q->peek(q_1), q->count());  SNK_DROP(q_1); SNK_CHECK_GC(62);
+    py::print(snk_u, snk_u_1, q->peek(q_1), q->count());  SNK_DROP(q_1); SNK_CHECK_GC(62);
     // L63: print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
-    std::int64_t snk_u_1 = q->snk_u_ZuP_Zupriv;
-    std::int64_t snk_u_2 = q->snk_u_ZuQ_Zupriv;
+    std::int64_t snk_u_2 = q->snk_u_ZuP_Zupriv;
+    std::int64_t snk_u_3 = q->snk_u_ZuQ_Zupriv;
     str tmp_1 = str(repr_text(q));  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
-    py::print(snk_u_1, snk_u_2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(63);
+    py::print(snk_u_2, snk_u_3, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(63);
     py::print(py::init(_under_obj.make())->x(), py::init(_under_obj_1.make())->snk_u_ZuUnder_Zux);
             SNK_CHECK_GC(64);
     D* d = py::init_rooted(d_obj.make(), 5, 2);  SNK_KEEP(d); SNK_GC();

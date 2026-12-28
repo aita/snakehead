@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "dyn_none_values.py";
 // L5: def bench(self):
 void B::bench()
 {
-    SNK_DEF("bench", 5, void);
+    SNK_DEF_LEAF("bench", 5, void);
 
     // L6: raise NotImplementedError
     SNK_RAISE(py::exception_with<NotImplementedError>(), 6);
@@ -33,7 +33,7 @@ void B::bench()
 // L8: def verify(self, r):
 void B::verify(Any r)
 {
-    SNK_DEF("verify", 8, void);
+    SNK_DEF_LEAF("verify", 8, void);
 
     // L9: raise NotImplementedError
     SNK_RAISE(py::exception_with<NotImplementedError>(), 9);

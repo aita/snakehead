@@ -6,7 +6,6 @@ file cyclepkg.units.impl.cpp cyclepkg/units.py
 28 8 self.name = name
 32 10 def place(self, w: world.World) -> None:
 36 11 w.add(self)
-f 33 37 10 place
 40 3 from . import world
 f 41 45 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py

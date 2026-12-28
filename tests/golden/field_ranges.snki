@@ -75,9 +75,9 @@ class Late: heap
 def steps(b: Base) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
 def adder(b: Pair) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes b
 def attempt(h: Halfway, what: int) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
-def swapped(e: Edges) -> None: may raise RecursionError; noalloc
+def swapped(e: Edges) -> None: noalloc
 def local(balls: list[Ball]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
+def main() -> None: may raise OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
 cpp-interface 3458996f74b03fcda0b91024859f5b20

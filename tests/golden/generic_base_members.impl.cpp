@@ -25,8 +25,6 @@ using py::Int, py::list, py::none, py::str;
 // L30: def set(self, item: int) -> int:
 SNK_SMALL Int IntBox::set(Int item)
 {
-    SNK_DEF("set", 30, Int);
-
     this->item = py::stored<Int>(this, item);
     Int size = this->size();
     return size;
@@ -65,7 +63,7 @@ Int held()
         IntBox* ib = py::narrow_object<IntBox, Box<Int>>(self_result);
                 SNK_KEEP(ib); SNK_CHECK_GC(103);
         // L104: return ib.set(9) + ib.item
-        Int set_1 = ib->set(9);  SNK_CHECK(104);
+        Int set_1 = ib->set(9);
         result = set_1 + ib->item;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
@@ -96,7 +94,7 @@ void snk_h_top()
     generic_base_members::b = py::stored_global<IntBox*>(intbox_1);
             SNK_DROP(intbox_1); SNK_CHECK(83);
     // L84: print(b.set(5), b.item, b.add(3), b.items)
-    Int set_1 = generic_base_members::b->set(5);  SNK_KEEP(set_1); SNK_CHECK(84);
+    Int set_1 = generic_base_members::b->set(5);  SNK_KEEP(set_1);
     Int snk_u = generic_base_members::b->item;  SNK_KEEP(snk_u);
     Int add_1 = generic_base_members::b->add(3);
     py::print(set_1, snk_u, add_1, generic_base_members::b->items);  SNK_CHECK_GC(84);

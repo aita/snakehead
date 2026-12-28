@@ -122,7 +122,7 @@ SNK_SMALL std::variant<Int, str, std::monostate> Square::find(Int k)
 
     // L46: def find(self, k: int) -> int:
     //          return k * 10
-    Int own_4_find_Square_1 = snk_h_own_4_find_Square(k);  SNK_CHECK(46);
+    Int own_4_find_Square_1 = snk_h_own_4_find_Square(k);
     return std::variant<Int, str, std::monostate>{std::in_place_index<0>, own_4_find_Square_1};
 }
 
@@ -209,8 +209,6 @@ Square* Tile::snk_h_own_5_grown_Square(Int k, bool twice)
 // L61: def find(self, k: int, more: int = 5) -> int:
 SNK_SMALL Int Tile::snk_h_own_4_find_Square(Int k)
 {
-    SNK_LIB_DEF(Int);
-
     return snk_h_own_4_find_Tile(k, 5);
 }
 
@@ -331,7 +329,7 @@ void Shape::init_(Int n)
 // L13: def grown(self, k: int) -> "Shape":
 Shape* Shape::grown(Int k)
 {
-    SNK_DEF("grown", 13, Shape*);
+    SNK_DEF_LEAF("grown", 13, Shape*);
 
     // L13: def grown(self, k: int) -> "Shape": ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 13);
@@ -468,8 +466,7 @@ void through_square(Square* s)
             py::line_arg(dflt_own_5_label_Square_2));
             SNK_DROP(dflt_own_5_label_Square_1, dflt_own_5_label_Square_2); SNK_CHECK_GC(90);
     // L92: print(s.find(3) + 1, s.parent.side())
-    Int own_4_find_Square_1 = s->snk_h_own_4_find_Square(3);
-            SNK_KEEP(own_4_find_Square_1); SNK_CHECK(92);
+    Int own_4_find_Square_1 = s->snk_h_own_4_find_Square(3);  SNK_KEEP(own_4_find_Square_1);
     Square* own_6_parent_Square_1 = s->snk_h_own_6_parent_Square();
             SNK_KEEP(own_6_parent_Square_1); SNK_CHECK(92);
     py::print(own_4_find_Square_1 + 1, own_6_parent_Square_1->side());

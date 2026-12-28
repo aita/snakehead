@@ -527,7 +527,7 @@ struct ScandirIterator : Object {
 
     SNK_SMALL ScandirIterator* snk_u_ZuZuiter_Zu();
 
-    DirEntry* snk_u_ZuZunext_Zu();
+    SNK_SMALL DirEntry* snk_u_ZuZunext_Zu();
 
     SNK_SMALL void close();
 

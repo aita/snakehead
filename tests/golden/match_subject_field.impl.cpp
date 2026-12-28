@@ -90,7 +90,7 @@ SNK_SMALL Int h(A* a)
 // L29: def f(x: X) -> int:
 SNK_SMALL Int f(X* x)
 {
-    SNK_DEF("f", 29, Int);
+    SNK_DEF_LEAF("f", 29, Int);
 
     std::variant<A*, B*> subject = x->e;
     if (subject.index() == 0) {
@@ -172,7 +172,7 @@ Int r(X* x, bool c)
 // L70: def pair(x: X, y: X) -> int:
 Int pair(X* x, X* y)
 {
-    SNK_DEF("pair", 70, Int);
+    SNK_DEF_LEAF("pair", 70, Int);
 
     std::variant<A*, B*> subject0 = x->e;
     std::variant<Int, str> subject1 = y->v;

@@ -160,8 +160,6 @@ SNK_SMALL Int Top::speed()
 // L85: def deep_speed(self) -> int:
 SNK_SMALL Int Top::deep_speed()
 {
-    SNK_DEF("deep_speed", 85, Int);
-
     if (this->cfg->mode == "walk" || this->cfg->mode == "run") {
         return attr_narrowing::on_land(this->cfg->mode);
     }
@@ -344,8 +342,6 @@ str survives_plain_code(Top* t, list<Int> xs)
 // L179: def one_constant(t: Top) -> int:
 SNK_SMALL Int one_constant(Top* t)
 {
-    SNK_DEF("one_constant", 179, Int);
-
     if (t->mode == "walk") {
         return attr_narrowing::walk_speed(t->mode);
     }
@@ -372,7 +368,7 @@ SNK_SMALL str leaving_branch_runs_code(Top* t)
 // L193: def elif_after_call(t: Top) -> int:
 SNK_SMALL Int elif_after_call(Top* t)
 {
-    SNK_DEF("elif_after_call", 193, Int);
+    SNK_DEF_LEAF("elif_after_call", 193, Int);
 
     if (t->mode == "swim") {
         t->mid->leaf = nullptr;
@@ -396,17 +392,16 @@ void show(Top* t)
     Int leaf_or_zero_1 = t->leaf_or_zero();  SNK_CHECK(205);
     double radius_1 = t->radius();  SNK_CHECK(205);
     Int tag_length_1 = t->tag_length();  SNK_CHECK(205);
-            SNK_ROOTS(t, (Int) speed_1, (Int) deep_speed_1, (str) gear_name_1,
-                    (str) not_swimming_1);
+            SNK_ROOTS(t, (Int) speed_1, (Int) snk_u, (str) gear_name_1, (str) not_swimming_1);
     py::print(leaf_value_1, leaf_or_zero_1, radius_1, tag_length_1);  SNK_CHECK_GC(205);
     // L206: print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
     Int speed_1 = t->speed();  SNK_KEEP(speed_1); SNK_CHECK(206);
-    Int deep_speed_1 = t->deep_speed();  SNK_KEEP(deep_speed_1); SNK_CHECK(206);
+    Int snk_u = t->deep_speed();  SNK_KEEP(snk_u);
     str gear_name_1 = t->gear_name();  SNK_KEEP(gear_name_1); SNK_CHECK(206);
     str not_swimming_1 = t->not_swimming();  SNK_KEEP(not_swimming_1); SNK_CHECK(206);
     str early_1 = attr_narrowing::early(t);  SNK_CHECK(206);
     Int chained_1 = attr_narrowing::chained(t);  SNK_CHECK(206);
-    py::print(speed_1, deep_speed_1, gear_name_1, not_swimming_1, early_1, chained_1);
+    py::print(speed_1, snk_u, gear_name_1, not_swimming_1, early_1, chained_1);
             SNK_DROP(gear_name_1, not_swimming_1); SNK_CHECK_GC(206);
     if (t->mid->leaf != none) {
         // L208: print("leaf", t.mid.leaf.v + 1)
@@ -434,8 +429,7 @@ void more(Top* t)
                     (Int) elif_after_call_1);
     str survives_plain_code_1 = attr_narrowing::survives_plain_code(t, list<Int>{1, 2});
             SNK_KEEP(survives_plain_code_1); SNK_CHECK_GC(214);
-    Int one_constant_1 = attr_narrowing::one_constant(t);  SNK_CHECK(214);
-    py::print(leaf_else_1, survives_plain_code_1, one_constant_1);
+    py::print(leaf_else_1, survives_plain_code_1, attr_narrowing::one_constant(t));
             SNK_DROP(survives_plain_code_1); SNK_CHECK_GC(214);
     // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
     str leaving_branch_runs_code_1 = attr_narrowing::leaving_branch_runs_code(t);

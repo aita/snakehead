@@ -56,7 +56,6 @@ g 180
 f 187 204 126 total
 207 134 def copy(self) -> Self:
 211 135 return type(self)(self.value, self.left, self.right)
-f 208 212 134 copy
 215 134 def copy(self) -> Self:
 235 46 node: Self | None = self
 236 47 while node is not None:

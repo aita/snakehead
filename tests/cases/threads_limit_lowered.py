@@ -14,7 +14,10 @@ def leaf(n: int) -> int:
 
 
 def step(n: int) -> int:
-    return leaf(n) + 1
+    # (a loop: a function without one that calls only leaf() would count no depth)
+    for _ in range(2):
+        n = leaf(n)
+    return n
 
 
 def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:

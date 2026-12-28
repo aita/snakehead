@@ -72,7 +72,7 @@ void Sys::adv(double dt)
 // L25: def loop(self, n):
 bool Base::loop(Int n)
 {
-    SNK_DEF("loop", 25, bool);
+    SNK_DEF_LEAF("loop", 25, bool);
 
     // L26: raise NotImplementedError
     SNK_RAISE(py::exception_with<NotImplementedError>(), 26);

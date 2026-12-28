@@ -2540,7 +2540,7 @@ void FileIO::_end(bool drain)
 }
 
 // L770: def _start_buffer(self, size: int) -> None:
-void FileIO::_start_buffer(Int size)
+SNK_SMALL void FileIO::_start_buffer(Int size)
 {
     SNK_LIB_FRAME(void);
 

@@ -1493,6 +1493,26 @@ let base_ctor (b : cls) =
    its init_ on self, where it is. Where the base's __init__ may not run, the base and the
    classes above it are init_skipped: their fields are default-initialised and a read of one
    not set yet is CPython's AttributeError. *)
+
+(* The fields that an __init__ surely assigns before it lets `self` be seen: by the plain assignments it starts with, whose values
+   read of `self` those fields alone. [has]: whether the class gives a name another meaning (a property, a method) *)
+let assigned_first ~has (body : A.stmt list) =
+  let done_ = Hashtbl.create 8 in
+  let rec sees_self (e : A.expr) = match e.desc with
+    | A.Attribute ({ desc = A.Name "self"; _ }, f) -> not (Hashtbl.mem done_ f)
+    | A.Name ("self" | "super" | "__class__" | "locals" | "vars") -> true
+    | A.Yield _ | A.YieldFrom _ | A.Await _ -> true
+    | _ -> List.exists sees_self (W.children e) in
+  let rec go = function
+    | { A.s = A.Assign ([ t ], v) | A.AnnAssign (t, _, Some v, _); _ } :: rest when not (sees_self v) ->
+      (match t.desc with
+       | A.Attribute ({ desc = A.Name "self"; _ }, f) when not (has f) -> Hashtbl.replace done_ f (); go rest
+       | A.Name n when n <> "self" -> go rest
+       | _ -> ())
+    | _ -> () in
+  go body;
+  done_
+
 let base_init_shape cls =
   match cls.base with
   | Some b when b.chost = None && not b.cbuiltin -> (
@@ -1514,9 +1534,15 @@ let base_init_shape cls =
         (* the flag is the generic class's, which Hir.checked_field reads (a base given as
            Base[int]); a dataclass's generated methods read its fields through their bits too
            *)
+        let rec method_of (k : cls) f = List.exists (fun m -> m.mname = f) k.methods || (match k.base with Some b -> method_of b f | None -> false) in
+        let first = if method_of cls "__setattr__" then Hashtbl.create 1 else assigned_first ~has:(method_of cls) body in
+        (* (what its own __init__ assigns, as written: dynamic code's fields are found later; another field is a late one as it is) *)
+        let covered (k : cls) = Hashtbl.mem Types.dynamic_mods k.cmod && not k.dataclass && k.ckind = CKPlain && k.tparams = []
+                                && List.for_all (fun (f : field) -> Hashtbl.mem first f.fname) k.fields
+                                && List.for_all (fun m -> m.mname <> "__init__" || List.for_all (Hashtbl.mem first) (W.assigned_fields m.mast.body)) k.methods in
         let rec skip (k : cls) =
           let k = generic_of k in
-          k.init_skipped <- true;
+          if not (covered k) then k.init_skipped <- true;
           match k.base with Some kb when kb.chost = None && not kb.cbuiltin -> skip kb | _ -> () in
         skip b
       end

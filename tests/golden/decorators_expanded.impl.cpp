@@ -119,8 +119,6 @@ namespace snk::decorators_expanded {
 // L54: twice def inc(x: int) -> int:
 SNK_SMALL Int inc(Int x)
 {
-    SNK_DEF("wrapper", 54, Int);
-
     return decorators_expanded::_decorated_inc(decorators_expanded::_decorated_inc(x));
 }
 
@@ -321,13 +319,13 @@ void main()
     SNK_DEF("main", 86, void);
 
     // L87: print(inc(1), dec(5), down(3))
-    Int inc_1 = decorators_expanded::inc(1);  SNK_CHECK(87);
-            SNK_ROOTS(inc_1, (Int) dec_1, (str) area_1, (str) area_2, (str) area_3, (str) greet_1,
+    Int snk_u = decorators_expanded::inc(1);
+            SNK_ROOTS(snk_u, (Int) dec_1, (str) area_1, (str) area_2, (str) area_3, (str) greet_1,
                     (fn<Int(Int)>) g, (list<Int>) comp, (list<Int>) comp_2, (Int) elt,
                     (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
     Int dec_1 = decorators_expanded::dec(5);  SNK_KEEP(dec_1); SNK_CHECK_GC(87);
     Int down_1 = decorators_expanded::down(3);  SNK_CHECK(87);
-    py::print(inc_1, dec_1, down_1);  SNK_CHECK_GC(87);
+    py::print(snk_u, dec_1, down_1);  SNK_CHECK_GC(87);
     // L88: print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
     str area_1 = decorators_expanded::area(3, 2, tuple_of<Int>(), "cm");
             SNK_KEEP(area_1); SNK_CHECK_GC(88);

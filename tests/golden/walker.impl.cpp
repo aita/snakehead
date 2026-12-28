@@ -77,8 +77,6 @@ SNK_SMALL Int leaf(Int n)
 // L36: def twice(n: int) -> int:
 SNK_SMALL Int twice(Int n)
 {
-    SNK_DEF("twice", 36, Int);
-
     return walker::leaf(walker::leaf(n));
 }
 

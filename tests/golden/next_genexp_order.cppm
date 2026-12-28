@@ -121,10 +121,10 @@ struct fail_gen final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL list<Int> items();
 
 // L28: def fail(x: int) -> int:
-Int fail(Int x);
+SNK_SMALL Int fail(Int x);
 
 // L34: def fail_list(n: int) -> list[int]:
-list<Int> fail_list(Int n);
+SNK_SMALL list<Int> fail_list(Int n);
 
 // L44: def say(n: int) -> int:
 SNK_SMALL Int say(Int n);

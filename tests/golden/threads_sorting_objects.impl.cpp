@@ -38,22 +38,16 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(V* o)
 
 bool lambda_closure_2::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 21, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_3::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 22, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_4::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 22, bool);
-
     return right->snk_u_ZuZult_Zu(left);
 }
 
@@ -81,8 +75,6 @@ void work(Int k)
 
 bool lambda_closure_5::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 40, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
@@ -96,21 +88,17 @@ void sorts(Int k)
             py::load_global(threads_sorting_objects::changing).sort_less(lambda_closure_5{},
                     k == 1);  SNK_CHECK(40);
         } SNK_EXCEPT(ValueError) {
-        } SNK_END_TRY
+        } SNK_END_GUARD  py::expect_none_left();
     }
 }
 
 bool lambda_closure_0::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 30, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_1::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 50, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 

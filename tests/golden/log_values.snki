@@ -18,7 +18,7 @@ class Named: heap
 class Broken: heap
   def __repr__() -> str: may raise ValueError, RecursionError; noalloc
 class Quiet: heap
-  def __repr__() -> str: may raise KeyError, RecursionError; noalloc
+  def __repr__() -> str: may raise KeyError; noalloc
 def optional(n: int) -> int | None: noalloc; escapes n
 def either(n: int) -> int | str: noalloc; escapes n
 def fail(depth: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
@@ -33,4 +33,4 @@ def linked(e: ValueError, cause: ValueError) -> None: may raise RecursionError; 
 def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
-cpp-interface 9ec84c8b35a8ef37ada11c6a56e93f01
+cpp-interface b4415a4ecd2391e34ea75d04f19cc077

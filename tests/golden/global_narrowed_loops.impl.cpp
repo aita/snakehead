@@ -33,8 +33,6 @@ SNK_SMALL void N::init_(Int n)
 // L10: def p(self) -> int:
 SNK_SMALL Int N::p()
 {
-    SNK_DEF("p", 10, Int);
-
     global_narrowed_loops::clear();
     return 1;
 }
@@ -56,8 +54,6 @@ SNK_SMALL void Loud::init_()
 // L103: def __iadd__(self, o: int) -> "Loud":
 SNK_SMALL Loud* Loud::snk_u_ZuZuiadd_Zu(Int o)
 {
-    SNK_DEF("__iadd__", 103, Loud*);
-
     global_narrowed_loops::clear();
     return this;
 }
@@ -65,8 +61,6 @@ SNK_SMALL Loud* Loud::snk_u_ZuZuiadd_Zu(Int o)
 // L107: def __str__(self) -> str:
 SNK_SMALL str Loud::str_()
 {
-    SNK_DEF("__str__", 107, str);
-
     global_narrowed_loops::clear();
     return "x";
 }
@@ -119,7 +113,7 @@ Int c(Int w)
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 43);
                 t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
                 // L44: t += o.p
-                Int p_1 = o->p();  SNK_CHECK(44);
+                Int p_1 = o->p();
                 t = py::own::add<1>(t, p_1);  SNK_KEEP(t);
             }
         }
@@ -220,7 +214,7 @@ Int g(Int w)
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 119);
             t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
             // L120: print(i)
-            str _str_1 = i->str_();  SNK_CHECK(120);
+            str _str_1 = i->str_();
             py::print(_str_1);  SNK_CHECK(120);
         }
     }
@@ -243,7 +237,7 @@ Int h(Int w)
                 // L131: t += cur.n
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 131);
                 t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
-                x = x->snk_u_ZuZuiadd_Zu(py::small(i));  SNK_KEEP(x); SNK_CHECK(132);
+                x = x->snk_u_ZuZuiadd_Zu(py::small(i));  SNK_KEEP(x);
             }
         }
     }
@@ -267,7 +261,7 @@ Int k(Int w)
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 143);
             t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
             // L144: s = f"{xs[0]}"
-            str _format_1 = xs.unchecked(0)->format_("");  SNK_CHECK(144);
+            str _format_1 = xs.unchecked(0)->format_("");
             str s = py::format(_format_1);
             t = py::own::add<1>(t, py::len(s));  SNK_KEEP(t);
         }

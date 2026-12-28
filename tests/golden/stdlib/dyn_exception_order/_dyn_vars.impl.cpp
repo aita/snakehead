@@ -30,13 +30,10 @@ SNK_SMALL void ObjectDict::init_(Any of)
 {
     SNK_LIB_FRAME(void);
 
-    py::stamp_field(this->_snk_of, this->fields_order_, 1) = py::stored<Any>(this, of);
-            SNK_ROOTS_IN(py::ctx(), this, of);
+    this->_snk_of = py::stored<Any>(this, of);  SNK_ROOTS_IN(py::ctx(), this, of);
     // L13: self._snk_d = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(13);
-    py::set_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
-            &::snk::_dyn_collections::DictBase::fields_set_, 0,
-            &::snk::_dyn_collections::DictBase::fields_order_, 0) = py::stored<Any>(this, tmp_1);
+    this->_snk_d = py::stored<Any>(this, tmp_1);
 }
 
 // L15: def _snk_held(self):

@@ -30,7 +30,7 @@ SNK_SMALL void State::init_()
 // L9: def is_pending(self):
 SNK_SMALL bool State::is_pending()
 {
-    SNK_DEF("is_pending", 9, bool);
+    SNK_DEF_LEAF("is_pending", 9, bool);
 
     // L10: return self.pending
     bool tmp_1 = py::unbox_bool(this->pending, "field 'pending' of 'State'");  SNK_CHECK(10);

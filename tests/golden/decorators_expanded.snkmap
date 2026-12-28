@@ -30,64 +30,63 @@ f 97 103 20 add
 110 54 @twice
 112 56 return x + 1
 120 54 @twice
-124 15 return f(f(x))
-f 121 125 54 wrapper
-132 59 @twice
-134 62 return x - 1
-138 60 @add(10, m=2)
-142 23 total = f(x)
-145 24 for _ in range(m):
-156 25 total += n
-168 26 return total
-f 139 169 60 inner
-176 59 @twice
-181 15 return f(f(x))
-f 177 186 59 wrapper
-193 65 @log
-198 67 return f"{w * h + sum(more)}{unit}"
-f 194 201 65 area
-208 65 @log
-212 36 print("call", f.__name__)
-213 37 r: R = f(*args, **kwargs)
-215 38 print("done")
-216 39 return r
-f 209 217 65 wrapper
-224 70 @log
-226 73 return "hi " + name
-230 71 @shout("!")
-234 47 return f(*args, **kwargs).upper() + mark
-f 231 236 71 wrapper
-243 70 @log
-247 36 print("call", f.__name__)
-248 37 r: R = f(*args, **kwargs)
-250 38 print("done")
-251 39 return r
-f 244 252 70 wrapper
-259 76 @log
-263 78 print("nothing")
-f 260 264 76 nothing
-271 76 @log
-275 36 print("call", f.__name__)
-276 37 r: R = f(*args, **kwargs)
-278 38 print("done")
-f 272 280 76 wrapper
-287 81 @twice
-292 83 return 0 if n <= 0 else down(n - 1)
-f 288 300 81 down
-307 81 @twice
-312 15 return f(f(x))
-f 308 316 81 wrapper
-319 86 def main() -> None:
-324 87 print(inc(1), dec(5), down(3))
-332 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
-340 89 print(greet("bob"), greet(name="al"))
-343 90 nothing()
-344 91 g = inc
-346 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-f 320 365 86 main
-368 5 import functools
-372 60 @add(10, m=2)
-374 71 @shout("!")
-376 95 main()
-f 369 377 1 <module>
-381 5 import functools
+122 15 return f(f(x))
+130 59 @twice
+132 62 return x - 1
+136 60 @add(10, m=2)
+140 23 total = f(x)
+143 24 for _ in range(m):
+154 25 total += n
+166 26 return total
+f 137 167 60 inner
+174 59 @twice
+179 15 return f(f(x))
+f 175 184 59 wrapper
+191 65 @log
+196 67 return f"{w * h + sum(more)}{unit}"
+f 192 199 65 area
+206 65 @log
+210 36 print("call", f.__name__)
+211 37 r: R = f(*args, **kwargs)
+213 38 print("done")
+214 39 return r
+f 207 215 65 wrapper
+222 70 @log
+224 73 return "hi " + name
+228 71 @shout("!")
+232 47 return f(*args, **kwargs).upper() + mark
+f 229 234 71 wrapper
+241 70 @log
+245 36 print("call", f.__name__)
+246 37 r: R = f(*args, **kwargs)
+248 38 print("done")
+249 39 return r
+f 242 250 70 wrapper
+257 76 @log
+261 78 print("nothing")
+f 258 262 76 nothing
+269 76 @log
+273 36 print("call", f.__name__)
+274 37 r: R = f(*args, **kwargs)
+276 38 print("done")
+f 270 278 76 wrapper
+285 81 @twice
+290 83 return 0 if n <= 0 else down(n - 1)
+f 286 298 81 down
+305 81 @twice
+310 15 return f(f(x))
+f 306 314 81 wrapper
+317 86 def main() -> None:
+322 87 print(inc(1), dec(5), down(3))
+330 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
+338 89 print(greet("bob"), greet(name="al"))
+341 90 nothing()
+342 91 g = inc
+344 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
+f 318 363 86 main
+366 5 import functools
+370 60 @add(10, m=2)
+372 71 @shout("!")
+374 95 main()
+f 367 375 1 <module>
+379 5 import functools

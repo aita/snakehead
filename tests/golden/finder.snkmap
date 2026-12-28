@@ -46,6 +46,5 @@ f 28 188 9 load
 202 30 print(get_type_hints(Settings))
 f 192 203 27 main
 206 5 from addons import Plugin, Settings
-f 207 211 1 <module>
-229 27 def main() -> None:
-234 34 main()
+227 27 def main() -> None:
+232 34 main()

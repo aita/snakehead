@@ -2,11 +2,10 @@ dynamic_array_types.py:15: def Row.__init__(self: Row, n: int) -> None
 dynamic_array_types.py:16: self.items: array[float]
 dynamic_array_types.py:19: def Row.fill(self: Row, n: int) -> None
 dynamic_array_types.py:23: def Row.total(self: Row) -> float
-dynamic_array_types.py:49: def mixed(k: bool) -> Any
 dynamic_array_types.py:50: a: array[float]
 dynamic_array_types.py:51: b: array[int]
 dynamic_array_types.py:59: def later(code: str) -> Any
 dynamic_array_types.py:63: def shadowed() -> str
 dynamic_array_types.py:64: array: Callable[[Any, Any], Any]
 dynamic_array_types.py:68: row: Row
-dynamic_array_types.py: 33 names without hints: 18 are Any (parameters 5 of 9, results 5 of 8, locals 8 of 13, fields 0 of 2, module variables 0 of 1), 1 hold Any items
+dynamic_array_types.py: 33 names without hints: 18 are Any (parameters 6 of 9, results 5 of 8, locals 7 of 13, fields 0 of 2, module variables 0 of 1), 1 hold Any items

@@ -34,14 +34,14 @@ SNK_SMALL Int total(Int a, Int b)
 // L15: def pick(xs: list[str], i: int) -> str:
 SNK_SMALL str pick(list<str> xs, Int i)
 {
-    SNK_DEF("pick", 15, str);
+    SNK_DEF_LEAF("pick", 15, str);
 
     // L16: return join(xs[0],
     //                  xs[i])
     str item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 16);
     str item_2{};
-    SNK_REQUIRE(xs.item(i, item_2), 17);  SNK_ROOTS(item_2);
+    SNK_REQUIRE(xs.item(i, item_2), 17);  SNK_ROOTS_IN(py::ctx(), item_2);
     return fault_continuation_arg::join(item_1,
             py::line_arg(item_2));
 }

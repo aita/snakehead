@@ -209,9 +209,9 @@ void inside::snk_h_release()
 }
 
 // L6: def f(x: int) -> int:
-Int f(Int x)
+SNK_SMALL Int f(Int x)
 {
-    SNK_DEF("f", 6, Int);
+    SNK_DEF_LEAF("f", 6, Int);
 
     if (x == 2) {
         // L8: raise StopIteration
@@ -234,7 +234,7 @@ bool p(Int x)
 
 Int lambda_closure_0::operator()(Int a, Int b)
 {
-    SNK_DEF("<lambda>", 30, Int);
+    SNK_DEF_LEAF("<lambda>", 30, Int);
 
     // L30: f(a + b)
     Int f_1 = map_stop_iteration::f(a + b);  SNK_CHECK(30);

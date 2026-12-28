@@ -1,0 +1,116 @@
+snakehead-sourcemap 1
+file dynamic_base_init_unused.cppm dynamic_base_init_unused.py
+27 7 class Grid(object):
+55 30 class Rows(Grid):
+73 57 class Shape(object):
+91 66 class Half(Shape):
+102 71 class Early(Shape):
+118 84 class Some(Shape):
+file dynamic_base_init_unused.impl.cpp dynamic_base_init_unused.py
+25 8 def __init__(self, w, h):
+29 9 self.w = w
+30 10 self.h = h
+33 11 self.data = array("d", [0]) * (w * h)
+f 26 39 8 __init__
+42 13 def at(self, x, y):
+48 14 if 0 <= x < self.w and 0 <= y < self.h:
+63 15 return y * self.w + x
+69 16 raise IndexError
+f 43 70 13 at
+73 18 def __getitem__(self, xy):
+79 19 (x, y) = xy
+82 20 return self.data[self.at(x, y)]
+f 74 91 18 __getitem__
+94 22 def __setitem__(self, xy, v):
+98 23 (x, y) = xy
+100 24 self.data[self.at(x, y)] = v
+f 95 105 22 __setitem__
+108 26 def size(self):
+113 27 return self.w * self.h
+f 109 117 26 size
+120 31 def __init__(self, w, h):
+124 32 self.w = w
+125 33 self.h = h
+126 34 self.data = [array("d", [0]) * w for _ in range(h)]
+166 35 self.fill(0.25)
+f 121 167 31 __init__
+170 37 def fill(self, v):
+174 38 for r in self.data:
+177 39 for i in range(self.w):
+188 40 r[i] = v
+f 171 199 37 fill
+202 42 def __getitem__(self, y):
+207 43 return self.data[y]
+f 203 222 42 __getitem__
+225 58 def __init__(self, n):
+227 59 self.n = n
+228 60 self.name = "shape"
+232 62 def show(self):
+237 63 return "%s %s" % (self.name, self.n)
+f 233 245 62 show
+248 67 def __init__(self, n):
+250 68 self.n = n
+254 72 def __init__(self, n):
+258 73 self.n = n
+261 74 self.seen = self.look()
+263 75 self.name = "early"
+f 255 264 72 __init__
+267 77 def look(self):
+272 78 try:
+274 79 return self.show()
+l 273 276
+278 81 return str(e)
+l 277 280
+281 78 try:
+f 268 282 77 look
+285 85 def __init__(self, n):
+287 86 self.n = n
+288 87 if n:
+289 88 self.name = "some"
+294 46 g = Grid(3, 2)
+319 47 g[2, 1] = 1.5
+321 48 g[0, 0] = 2
+324 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
+343 50 for xy in ((3, 0), (0, 2), (-1, 0)):
+349 51 try:
+351 52 g[xy]
+l 350 354
+356 54 print("IndexError", repr(e))
+l 355 358
+363 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
+373 92 for s in (Half(3), Some(0)):
+379 93 try:
+381 94 print(s.show())
+l 380 387
+388 96 print("AttributeError", e)
+l 388 389
+f 295 392 1 <module>
+396 46 g = Grid(3, 2)
+g 516
+517 46 g = Grid(3, 2)
+g 520
+521 46 g = Grid(3, 2)
+g 524
+525 46 g = Grid(3, 2)
+g 527
+528 46 g = Grid(3, 2)
+g 534
+535 46 g = Grid(3, 2)
+g 565
+566 46 g = Grid(3, 2)
+g 569
+570 46 g = Grid(3, 2)
+g 573
+574 46 g = Grid(3, 2)
+g 602
+603 46 g = Grid(3, 2)
+g 606
+607 46 g = Grid(3, 2)
+g 622
+623 46 g = Grid(3, 2)
+g 646
+647 46 g = Grid(3, 2)
+g 650
+651 46 g = Grid(3, 2)
+g 665
+666 46 g = Grid(3, 2)

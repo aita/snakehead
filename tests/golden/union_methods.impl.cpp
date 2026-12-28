@@ -383,8 +383,6 @@ SNK_SMALL str last(std::variant<dict<Int, str>, list<str>> x)
 // L90: def one(x: A | B | None) -> int:
 Int one(std::variant<A*, B*, std::monostate> x)
 {
-    SNK_DEF("one", 90, Int);
-
     if (x == none) {
         return 0;
     }
@@ -532,13 +530,13 @@ void snk_h_top()
     py::print(last_1, last_2);  SNK_CHECK_GC(106);
     // L107: print(one(None), one(A()), one(B()))
     Int one_1 = union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(one_1); SNK_CHECK(107);
+            SNK_KEEP(one_1);
     Int one_2 =
             union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<0>,
-            py::init(py::make<A>())});  SNK_KEEP(one_2); SNK_CHECK(107);
+            py::init(py::make<A>())});  SNK_KEEP(one_2);
     Int one_3 =
             union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<1>,
-            py::init(b_obj_1.make())});  SNK_KEEP(one_3); SNK_CHECK_GC(107);
+            py::init(b_obj_1.make())});  SNK_KEEP(one_3); SNK_GC();
     py::print(one_1, one_2, one_3);  SNK_CHECK_GC(107);
 
     // L120: print(Pair(A()).step(), Pair(B()).step())

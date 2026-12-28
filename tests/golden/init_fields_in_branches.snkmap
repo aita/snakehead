@@ -107,40 +107,39 @@ l 237 242
 267 121 self.found = False
 f 230 269 109 __init__
 272 133 def __init__(self, p: tuple[int, int] | None) -> None:
-276 134 if p is not None:
-277 135 self.a, self.b = p
-281 137 self.a = self.b = 0
-284 138 self.a += 1
-f 273 285 133 __init__
-288 56 def attrs(o: Swapped) -> str:
-293 57 return ",".join([k for k in vars(o)])
-f 289 300 56 attrs
-303 141 print(Tag(None).label, Tag("x").label)
-332 142 for t in ("7", "50", "zz"):
-338 143 p = Parsed(t)
-344 144 print(p.value, p.size)
-351 145 try:
-352 146 Parsed("500")
-l 352 353
-355 148 print(e)
-l 354 357
-359 149 print(attrs(Swapped(True)))
-363 150 print(attrs(Swapped(False)))
-367 151 print(Early(0).rest, Early(3).n)
-375 152 try:
-377 153 print(Early(3).rest)
-l 376 381
-383 155 print(e)
-l 382 385
-387 156 print(Child(1, "x").n, Child(1, None).n)
-397 157 values: list[int | str | None] = [1, "s", None]
-403 158 for v in values:
-410 159 m = Kind(v)
-415 160 print(m.kind, m.v, m.tail)
-424 161 w = Scan([1, 3, 5, 50])
-429 162 print(w.first, w.last, w.found)
-436 163 print(Either(None, 3).v, Either("a", "b").v)
-440 164 pair = Pair((3, 4))
-444 165 print(pair.a, pair.b, Pair(None).a)
-f 304 450 1 <module>
-454 141 print(Tag(None).label, Tag("x").label)
+274 134 if p is not None:
+275 135 self.a, self.b = p
+279 137 self.a = self.b = 0
+282 138 self.a += 1
+286 56 def attrs(o: Swapped) -> str:
+291 57 return ",".join([k for k in vars(o)])
+f 287 298 56 attrs
+301 141 print(Tag(None).label, Tag("x").label)
+330 142 for t in ("7", "50", "zz"):
+336 143 p = Parsed(t)
+342 144 print(p.value, p.size)
+349 145 try:
+350 146 Parsed("500")
+l 350 351
+353 148 print(e)
+l 352 355
+357 149 print(attrs(Swapped(True)))
+361 150 print(attrs(Swapped(False)))
+365 151 print(Early(0).rest, Early(3).n)
+373 152 try:
+375 153 print(Early(3).rest)
+l 374 379
+381 155 print(e)
+l 380 383
+385 156 print(Child(1, "x").n, Child(1, None).n)
+395 157 values: list[int | str | None] = [1, "s", None]
+401 158 for v in values:
+408 159 m = Kind(v)
+413 160 print(m.kind, m.v, m.tail)
+422 161 w = Scan([1, 3, 5, 50])
+427 162 print(w.first, w.last, w.found)
+434 163 print(Either(None, 3).v, Either("a", "b").v)
+437 164 pair = Pair((3, 4))
+441 165 print(pair.a, pair.b, Pair(None).a)
+f 302 446 1 <module>
+450 141 print(Tag(None).label, Tag("x").label)

@@ -109,8 +109,6 @@ SNK_SMALL P* P::add(P* o)
 // L160: def swap(self) -> "P":
 SNK_SMALL P* P::swap()
 {
-    SNK_DEF("swap", 160, P*);
-
     auto [unpacked161, unpacked161_2] = std::pair<Int, Int>{this->y, this->x};
     this->x = py::stored<Int>(this, unpacked161);
     this->y = py::stored<Int>(this, unpacked161_2);
@@ -132,8 +130,6 @@ SNK_SMALL Node* Ctx::enter_()
 // L252: def __exit__(self, a: object, b: object, c: object) -> bool:
 SNK_SMALL bool Ctx::exit_(BaseException*)
 {
-    SNK_DEF("__exit__", 252, bool);
-
     this->n->bump();
     return true;
 }
@@ -509,8 +505,6 @@ list<Int> f5(Int k)
 
 Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 108, Int);
-
     return c->bump();
 }
 
@@ -551,7 +545,7 @@ list<Int> f6(Int k)
             Node* c = py::init_rooted(py::make<Node>(), i_big_1, nullptr);  SNK_CHECK(114);
             // L115: fs.append(bumper(c))
             fn<Int()> bumper_1 = frame_objects_in_loops::bumper(c);  SNK_CHECK(115);
-            fs.append(bumper_1);  SNK_CHECK(115);
+            fs.append(bumper_1);
         }
                 SNK_GC();
     } else {
@@ -561,7 +555,7 @@ list<Int> f6(Int k)
                 Node* c = py::init_rooted(py::make<Node>(), i, nullptr);  SNK_CHECK(114);
                 // L115: fs.append(bumper(c))
                 fn<Int()> bumper_2 = frame_objects_in_loops::bumper(c);  SNK_CHECK(115);
-                fs.append(bumper_2);  SNK_CHECK(115);
+                fs.append(bumper_2);
             }
         }
     }
@@ -585,7 +579,7 @@ list<Int> f6(Int k)
             Node* d = py::init_rooted(py::make<Node>(), i_big_2 + 50, nullptr);
                     SNK_KEEP(d); SNK_CHECK(117);
 
-            fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d); SNK_CHECK(119);
+            fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d);
         }
                 SNK_GC();
     } else {
@@ -595,20 +589,18 @@ list<Int> f6(Int k)
                 Node* d = py::init_rooted(py::make<Node>(), Int(i) + 50, nullptr);
                         SNK_KEEP(d); SNK_CHECK(117);
 
-                fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d); SNK_CHECK(119);
+                fs.append(py::bind_method(d, &Node::bump));  SNK_DROP(d);
             }
         }
     }
     // L120: return [f() for f in fs] + [f() for f in fs]
     list<Int> comp;  SNK_KEEP(comp);
     for (fn<Int()> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(120);
-        Int result_1 = f();  SNK_CHECK(120);
-        comp.append(result_1);
+        comp.append(f());
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (fn<Int()> f_2 : fs) {  SNK_KEEP(f_2); SNK_GC_POLL(120);
-        Int result_2 = f_2();  SNK_CHECK(120);
-        comp_2.append(result_2);
+        comp_2.append(f_2());
     }
             SNK_DROP(fs);
     return comp + comp_2;
@@ -740,7 +732,7 @@ str f10(Int k)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(167);
             P* q = py::init_rooted(py::make<P>(), i_big_1, i_big_1 + 1);  SNK_KEEP(q);
             p = p->add(q);  SNK_KEEP(p);
-            P* r = q->swap();  SNK_KEEP(r); SNK_CHECK(170);
+            P* r = q->swap();  SNK_KEEP(r);
             p = p->add(r);  SNK_KEEP(p);
             q = py::init_rooted(py::make<P>(), q->y, r->x);  SNK_KEEP(q); SNK_DROP(r);
             p = i_big_1 == 2 ? q : p;  SNK_KEEP(p); SNK_DROP(q);
@@ -752,7 +744,7 @@ str f10(Int k)
             for (; i < i_end_1; i++) {  SNK_GC();
                 P* q = py::init_rooted(py::make<P>(), i, Int(i) + 1);  SNK_KEEP(q);
                 p = p->add(q);  SNK_KEEP(p);
-                P* r = q->swap();  SNK_KEEP(r); SNK_CHECK(170);
+                P* r = q->swap();  SNK_KEEP(r);
                 p = p->add(r);  SNK_KEEP(p);
                 q = py::init_rooted(py::make<P>(), q->y, r->x);  SNK_KEEP(q); SNK_DROP(r);
                 p = i == 2 ? q : p;  SNK_KEEP(p); SNK_DROP(q);

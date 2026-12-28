@@ -5862,13 +5862,9 @@ str HtmlDiff::make_file(Any fromlines, Any tolines, str fromdesc, str todesc, bo
         Int numlines, str charset)
 {
     SNK_LIB_FRAME(str);
+    SNK_ROOTS_IN(py::ctx(), this, fromlines, tolines, fromdesc, todesc, numlines, charset,
+            (str) make_table_1, (Any) snk_u, (Any) tmp_2);
 
-    static constinit const py::dyn::Site site_file_template_1{"_file_template"};
-    static constinit const py::dyn::Site site_styles_1{"_styles"};
-    static constinit const py::dyn::Site site_legend_1{"_legend"};
-            SNK_ROOTS_IN(py::ctx(), this, fromlines, tolines, fromdesc, todesc, numlines, charset,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) make_table_1, (Any) snk_u,
-                    (Any) tmp_5);
     // L1786: return _charrefs((self._file_template % dict(
     //            styles=self._styles,
     //            legend=self._legend,
@@ -5876,24 +5872,21 @@ str HtmlDiff::make_file(Any fromlines, Any tolines, str fromdesc, str todesc, bo
     //                                  context=context, numlines=numlines),
     //            charset=charset
     //        )), charset)
-
-    Any tmp_1 = py::dyn::getattr(site_file_template_1, py::box(this));
-            SNK_KEEP(tmp_1); SNK_CHECK(1786);
-    Any tmp_2 = py::dyn::getattr(site_styles_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(1787);
-    Any tmp_3 = py::dyn::getattr(site_legend_1, py::box(this));  SNK_KEEP(tmp_3); SNK_CHECK(1788);
     str make_table_1 = make_table(fromlines, tolines, fromdesc, todesc, context, numlines);
             SNK_KEEP(make_table_1); SNK_CHECK(1789);
+
     Any snk_u = py::box(
             py::line_arg(make_table_1));  SNK_KEEP(snk_u);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict/styles,legend,table,charset", {
-            tmp_2,
-            tmp_3, snk_u, py::box(charset)});
-            SNK_DROP(fromdesc, fromlines, make_table_1, numlines, snk_u, tmp_2, tmp_3, todesc);
-            SNK_DROP(tolines); SNK_CHECK(1789);
-    Any tmp_5 = py::dyn::mod(tmp_1, tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_1); SNK_CHECK(1789);
-    Any _charrefs_1 = difflib::_charrefs(tmp_5, py::box(charset));  SNK_CHECK(1789);
-    str tmp_6 = py::dyn::to_str(_charrefs_1);  SNK_CHECK(1789);
-    return tmp_6;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict/styles,legend,table,charset",
+            {difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles,
+            difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend, snk_u, py::box(charset)});
+            SNK_DROP(fromdesc, fromlines, make_table_1, numlines, snk_u, todesc, tolines);
+            SNK_CHECK(1789);
+    Any tmp_2 = py::dyn::mod(difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template, tmp_1);
+            SNK_KEEP(tmp_2); SNK_CHECK(1789);
+    Any _charrefs_1 = difflib::_charrefs(tmp_2, py::box(charset));  SNK_CHECK(1789);
+    str tmp_3 = py::dyn::to_str(_charrefs_1);  SNK_CHECK(1789);
+    return tmp_3;
 }
 
 // L1794: def _tab_newline_replace(self,fromlines,tolines):
@@ -6494,7 +6487,6 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
-    static constinit const py::dyn::Site site_table_template_1{"_table_template"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_prefix_1{"_prefix"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
@@ -6523,8 +6515,8 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
                     (py::RangeLoop<true>) _dyn_i_2050_8_range_1, (Int) _dyn_i_2050_8_big_1,
                     (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_12, (str) tmp_13, (Any) tmp_14, (str) tmp_15,
-                    (Any) tmp_16, (str) tmp_17, (Any) snk_u, (Any) tmp_18, (Any) tmp_19,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24);
+                    (str) tmp_16, (Any) snk_u, (Any) tmp_17, (Any) tmp_18, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23);
 
     _make_prefix();  SNK_CHECK(2022);
 
@@ -6666,52 +6658,51 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
     } else {
         header_row = py::box(str(""));  SNK_KEEP(header_row);
     }
-
     // L2068: table = self._table_template % dict(
     //            data_rows=''.join(s),
     //            header_row=header_row,
     //            prefix=self._prefix[1])
-    Any tmp_16 = py::dyn::getattr(site_table_template_1, py::box(this));
-            SNK_KEEP(tmp_16); SNK_CHECK(2068);
-    str tmp_17 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {s}));
-            SNK_KEEP(tmp_17); SNK_CHECK(2069);
+    str tmp_16 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {s}));
+            SNK_KEEP(tmp_16); SNK_CHECK(2069);
+
     Any snk_u = py::box(
-            py::line_arg(tmp_17));  SNK_KEEP(snk_u);
-    Any tmp_18 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_KEEP(tmp_18); SNK_CHECK(2071);
-    Any tmp_19 = py::dyn::getitem(tmp_18, py::box(Int(1)));  SNK_KEEP(tmp_19); SNK_CHECK(2071);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict/data_rows,header_row,prefix",
+            py::line_arg(tmp_16));  SNK_KEEP(snk_u);
+    Any tmp_17 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_KEEP(tmp_17); SNK_CHECK(2071);
+    Any tmp_18 = py::dyn::getitem(tmp_17, py::box(Int(1)));  SNK_KEEP(tmp_18); SNK_CHECK(2071);
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict/data_rows,header_row,prefix",
             {snk_u, header_row,
-            tmp_19});
+            tmp_18});
             SNK_DROP(_collect_lines_1, _convert_flags_1, _tab_newline_replace_1, context_lines);
             SNK_DROP(diffs, flaglist, fmt, fromdesc, fromlines, fromlist, header_row, i);
-            SNK_DROP(next_href, next_id, numlines, s, snk_u, tmp_17, tmp_18, tmp_19);
+            SNK_DROP(next_href, next_id, numlines, s, snk_u, tmp_16, tmp_17, tmp_18);
             SNK_DROP(todesc, tolines, tolist, values_1, values_2, values_3); SNK_CHECK(2071);
-    table = py::dyn::mod(tmp_16, tmp_20);  SNK_KEEP(table); SNK_DROP(tmp_16); SNK_CHECK(2071);
+    table = py::dyn::mod(difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template, tmp_19);
+            SNK_KEEP(table); SNK_CHECK(2071);
 
     // L2073: return table.replace('\0+','<span class="diff_add">'). \ (end of line)
     //                     replace('\0-','<span class="diff_sub">'). \ (end of line)
     //                     replace('\0^','<span class="diff_chg">'). \ (end of line)
     //                     replace('\1','</span>'). \ (end of line)
     //                     replace('\t','&nbsp;')
-    Any tmp_21 = py::dyn::callmethod(site_replace_1, table,
+    Any tmp_20 = py::dyn::callmethod(site_replace_1, table,
             {py::box(str(std::string_view("\000+", 2))),
             py::box(str("<span class=\"diff_add\">"))});
-            SNK_KEEP(tmp_21); SNK_DROP(table); SNK_CHECK(2073);
-    Any tmp_22 = py::dyn::callmethod(site_replace_2, tmp_21,
+            SNK_KEEP(tmp_20); SNK_DROP(table); SNK_CHECK(2073);
+    Any tmp_21 = py::dyn::callmethod(site_replace_2, tmp_20,
             {py::box(str(std::string_view("\000-", 2))),
             py::box(str("<span class=\"diff_sub\">"))});
-            SNK_KEEP(tmp_22); SNK_DROP(tmp_21); SNK_CHECK(2073);
-    Any tmp_23 = py::dyn::callmethod(site_replace_3, tmp_22,
+            SNK_KEEP(tmp_21); SNK_DROP(tmp_20); SNK_CHECK(2073);
+    Any tmp_22 = py::dyn::callmethod(site_replace_3, tmp_21,
             {py::box(str(std::string_view("\000^", 2))),
             py::box(str("<span class=\"diff_chg\">"))});
-            SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(2073);
-    Any tmp_24 = py::dyn::callmethod(site_replace_4, tmp_23,
+            SNK_KEEP(tmp_22); SNK_DROP(tmp_21); SNK_CHECK(2073);
+    Any tmp_23 = py::dyn::callmethod(site_replace_4, tmp_22,
             {py::box(str("\001")), py::box(str("</span>"))});
-            SNK_KEEP(tmp_24); SNK_DROP(tmp_23); SNK_CHECK(2073);
-    Any tmp_25 = py::dyn::callmethod(site_replace_5, tmp_24,
+            SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(2073);
+    Any tmp_24 = py::dyn::callmethod(site_replace_5, tmp_23,
             {py::box(str("\t")), py::box(str("&nbsp;"))});  SNK_CHECK(2073);
-    str tmp_26 = py::dyn::to_str(tmp_25);  SNK_CHECK(2073);
-    return tmp_26;
+    str tmp_25 = py::dyn::to_str(tmp_24);  SNK_CHECK(2073);
+    return tmp_25;
 }
 
 // L1804: def expand_tabs(line):

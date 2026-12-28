@@ -77,8 +77,6 @@ SNK_SMALL A* loud(A* a)
 // L30: def opt(d: deque[int] | None) -> str:
 SNK_SMALL str opt(::snk::collections::deque<Int>* d)
 {
-    SNK_DEF("opt", 30, str);
-
     return d != none && d->snk_u_ZuZulen_Zu() != 0 ? str("yes") : str("no");
 }
 
@@ -103,8 +101,8 @@ void main()
             (py::stack<::snk::collections::defaultdict<str, double>>) defaultdict_obj_1,
             (py::stack<::snk::collections::Counter<Int>>) counter_obj, (list<A*>) xs,
             (list<Int>) comp, (A*) x_2, (list<Int>) comp_2, (A*) x_3, (Int) tmp_2, (Int) snk_u,
-            (Int) tmp_3, (A*) x, (Int) tmp_4, (Int) tmp_5, (str) opt_1,
-            (::snk::collections::deque<Int>*) deque_1, (str) opt_2,
+            (Int) tmp_3, (A*) x, (Int) tmp_4, (Int) tmp_5, (str) snk_u_1,
+            (::snk::collections::deque<Int>*) deque_1, (str) snk_u_2,
             (::snk::collections::deque<Int>*) deque_2, (::snk::collections::deque<Int>*) d,
             (::snk::collections::defaultdict<std::pair<Int, Int>, Int>*) grid,
             (std::pair<Int, Int>) key50_9, (std::pair<Int, Int>) key51_9, (Int) _getitem_1,
@@ -168,17 +166,16 @@ void main()
     }
             SNK_DROP(x);
     // L43: print(opt(None), opt(deque()), opt(deque([1])))
-    str opt_1 = special_methods_truth::opt(nullptr);  SNK_KEEP(opt_1); SNK_CHECK(43);
+    str snk_u_1 = special_methods_truth::opt(nullptr);  SNK_KEEP(snk_u_1);
     ::snk::collections::deque<Int>* deque_1 =
             py::init_rooted(deque_obj.make(), nullptr, Optional<Int>{py::nothing});
             SNK_KEEP(deque_1); SNK_CHECK_GC(43);
-    str opt_2 = special_methods_truth::opt(deque_1);
-            SNK_KEEP(opt_2); SNK_DROP(deque_1); SNK_CHECK(43);
+    str snk_u_2 = special_methods_truth::opt(deque_1);  SNK_KEEP(snk_u_2); SNK_DROP(deque_1);
     ::snk::collections::deque<Int>* deque_2 =
             py::init_rooted(deque_obj_1.make(), py::iter_list(list<Int>{1}),
             Optional<Int>{py::nothing});  SNK_KEEP(deque_2); SNK_CHECK_GC(43);
-    str opt_3 = special_methods_truth::opt(deque_2);  SNK_DROP(deque_2); SNK_CHECK(43);
-    py::print(opt_1, opt_2, opt_3);  SNK_DROP(opt_1, opt_2); SNK_CHECK_GC(43);
+    str snk_u_3 = special_methods_truth::opt(deque_2);  SNK_DROP(deque_2);
+    py::print(snk_u_1, snk_u_2, snk_u_3);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(43);
     ::snk::collections::deque<Int>* d =
             py::init_rooted(deque_obj_2.make(), nullptr, Optional<Int>{py::some, 2});
             SNK_KEEP(d); SNK_CHECK_GC(44);

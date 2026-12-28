@@ -159,7 +159,7 @@ struct shlex : Object {
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
     // L337: def __next__(self) -> str:
-    str snk_u_ZuZunext_Zu();
+    SNK_SMALL str snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };

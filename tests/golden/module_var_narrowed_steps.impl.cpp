@@ -33,8 +33,6 @@ SNK_SMALL void Putting::enter_() {}
 // L58: def __exit__(self, kind: object, error: object, trace: object) -> None:
 SNK_SMALL bool Putting::exit_(BaseException*)
 {
-    SNK_DEF("__exit__", 58, bool);
-
     module_var_narrowed_steps::put();
     return false;
 }

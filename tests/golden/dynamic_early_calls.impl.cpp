@@ -39,7 +39,7 @@ SNK_SMALL Int Base::go()
 // L17: def step(self):
 SNK_SMALL Int Deep::step()
 {
-    SNK_DEF("step", 17, Int);
+    SNK_DEF_LEAF("step", 17, Int);
 
     // L18: return helper(1)
     Int helper_1 = dynamic_early_calls::helper(1);  SNK_CHECK(18);

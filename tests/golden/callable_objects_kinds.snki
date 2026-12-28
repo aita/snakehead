@@ -2,7 +2,7 @@ snakehead-interface 1
 module callable_objects_kinds (callable_objects_kinds.py)
 imports abc
 class Op(abc.ABC): heap
-  def __call__(a: int, b: int) -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in callable_objects_kinds.Plus, callable_objects_kinds.Times
+  def __call__(a: int, b: int) -> int: virtual; may raise NotImplementedError; noalloc; overridden in callable_objects_kinds.Plus, callable_objects_kinds.Times
 class Plus(Op): heap
   def __call__(a: int, b: int) -> int: may allocate
 class Times(Op): heap
@@ -26,10 +26,10 @@ class Prop: heap
   def w() -> int: noalloc
   def items() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 def g(x: Dbl | Prop) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes x
-def main() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
+def main() -> None: may raise RuntimeError, NotImplementedError, KeyError, KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError; may allocate
 def Gen___call__(self: Gen, n: int) -> Iterator[int]: generator; may raise RecursionError; may allocate; escapes self, n
 def Dbl_items(self: Dbl) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
 def Prop_items(self: Prop) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
-def $init() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise RuntimeError, NotImplementedError, RecursionError, KeyError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RuntimeError, NotImplementedError, KeyError, KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RuntimeError, NotImplementedError, KeyError, KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError; may allocate
 cpp-interface b10b4a3a9fa620a1b25559f7339cb19f

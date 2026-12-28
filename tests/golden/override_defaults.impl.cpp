@@ -155,8 +155,6 @@ str B::snk_h_dflt_f(Int mask, Int x, str y)
 // L22: def g(self, x: float = 2.5) -> float:
 SNK_SMALL double B::snk_h_dflt_g(Int mask, double x)
 {
-    SNK_LIB_DEF(double);
-
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 2.5;
     }
@@ -167,8 +165,6 @@ SNK_SMALL double B::snk_h_dflt_g(Int mask, double x)
 // L25: def h(self, *, k: int = 3) -> int:
 SNK_SMALL Int B::snk_h_dflt_h(Int mask, Int k)
 {
-    SNK_LIB_DEF(Int);
-
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         k = 3;
     }

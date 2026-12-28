@@ -362,8 +362,6 @@ namespace snk::decorators_wrappers {
 // L58: positive def even(x: int) -> bool:
 SNK_SMALL bool even(Int x)
 {
-    SNK_DEF("check", 58, bool);
-
     return x > 0 && decorators_wrappers::_decorated_even(x);
 }
 
@@ -440,8 +438,7 @@ void snk_h_top()
     {
         auto&& held = list<Int>{-2, 1, 2};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(64);
-            bool even_1 = decorators_wrappers::even(x);  SNK_CHECK(64);
-            if (even_1) {
+            if (decorators_wrappers::even(x)) {
                 comp.append(x);
             }
         }

@@ -8,42 +8,41 @@ file private_names.impl.cpp private_names.py
 26 10 def __init__(self) -> None:
 28 11 self.__priv = 3
 32 14 def get(self) -> int:
-36 15 return self.__priv + self.__helper()
-f 33 37 14 get
-40 17 def __helper(self) -> int:
-42 18 return 100
-46 20 def __repr__(self) -> str:
-52 21 return f"P({self.__priv})"
-f 47 55 20 __repr__
-58 23 def count(self) -> int:
-60 24 return P.__count
-64 28 def __init__(self) -> None:
-68 29 super().__init__()
-69 30 self.__priv = 4
-f 65 70 28 __init__
-73 32 def get2(self) -> int:
-75 33 return self.__priv
-79 35 def __helper(self) -> int:
-81 36 return 200
-85 38 def peek(self, other: "Q") -> int:
-87 39 base: int = getattr(other, "_P__priv")   # (mypy does not mangle: getattr reads it)
-88 40 return other.__priv + base
-96 44 def __init__(self) -> None:
-98 45 self.__x = 7
-102 47 def x(self) -> int:
-104 48 return self.__x
-g 119
-g 125
-131 56 def total(self) -> int:
-133 57 return self.__a + self.b
-137 60 def run() -> None:
-149 61 q = Q()
-151 62 print(q.get(), q.get2(), q.peek(Q()), q.count())
-156 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
-160 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
-162 65 d = D(5)
-164 66 print(d.total(), d)
-166 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
-f 138 167 60 run
-170 70 run()
-f 171 175 1 <module>
+34 15 return self.__priv + self.__helper()
+38 17 def __helper(self) -> int:
+40 18 return 100
+44 20 def __repr__(self) -> str:
+50 21 return f"P({self.__priv})"
+f 45 53 20 __repr__
+56 23 def count(self) -> int:
+58 24 return P.__count
+62 28 def __init__(self) -> None:
+66 29 super().__init__()
+67 30 self.__priv = 4
+f 63 68 28 __init__
+71 32 def get2(self) -> int:
+73 33 return self.__priv
+77 35 def __helper(self) -> int:
+79 36 return 200
+83 38 def peek(self, other: "Q") -> int:
+85 39 base: int = getattr(other, "_P__priv")   # (mypy does not mangle: getattr reads it)
+86 40 return other.__priv + base
+94 44 def __init__(self) -> None:
+96 45 self.__x = 7
+100 47 def x(self) -> int:
+102 48 return self.__x
+g 117
+g 123
+129 56 def total(self) -> int:
+131 57 return self.__a + self.b
+135 60 def run() -> None:
+147 61 q = Q()
+149 62 print(q.get(), q.get2(), q.peek(Q()), q.count())
+154 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
+158 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
+160 65 d = D(5)
+162 66 print(d.total(), d)
+164 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
+f 136 165 60 run
+168 70 run()
+f 169 173 1 <module>

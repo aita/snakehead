@@ -51,8 +51,6 @@ SNK_SMALL void Body::init_(const Vec& pos, const Vec& vel)
 // L33: def step(self, dt: float) -> None:
 void Body::step(double dt)
 {
-    SNK_DEF("step", 33, void);
-
     this->pos = this->pos.operator+(this->vel.scaled(dt));
     std::int64_t n = this->steps;
     if (0 <= n && n < 1000000) {
@@ -216,7 +214,7 @@ void main()
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_POLL(110);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
-            b->step(0.25);  SNK_CHECK(111);
+            b->step(0.25);
         }
     }
     py::print(b->pos.x, b->pos.y, b->steps);  SNK_CHECK_GC(112);

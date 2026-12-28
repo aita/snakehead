@@ -168,21 +168,18 @@ f 467 473 32 note
 514 118 print(C(1).add(y=1, x=2))
 f 477 516 110 main
 518 52 @times(3)
-f 519 523 52 <lambda>
-525 58 @times(2)
-f 526 530 58 <lambda>
-532 63 @note("ab")
-f 533 540 63 <lambda>
-542 67 @times(1)
-f 543 547 67 <lambda>
-549 71 @note(None)
-f 550 554 71 <lambda>
-557 3 from abc import ABC, abstractmethod
-561 52 @times(3)
-562 58 @times(2)
-563 63 @note("ab")
-566 67 @times(1)
-568 71 @note(None)
-571 121 main()
-f 558 572 1 <module>
-576 3 from abc import ABC, abstractmethod
+523 58 @times(2)
+528 63 @note("ab")
+f 529 536 63 <lambda>
+538 67 @times(1)
+f 539 543 67 <lambda>
+545 71 @note(None)
+551 3 from abc import ABC, abstractmethod
+555 52 @times(3)
+556 58 @times(2)
+557 63 @note("ab")
+560 67 @times(1)
+562 71 @note(None)
+565 121 main()
+f 552 566 1 <module>
+570 3 from abc import ABC, abstractmethod

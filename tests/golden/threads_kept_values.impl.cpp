@@ -80,8 +80,6 @@ SNK_SMALL Int set_n(Node* a, Int n)
 // L50: def through_calls(a: Node) -> int:
 SNK_SMALL Int through_calls(Node* a)
 {
-    SNK_DEF("through_calls", 50, Int);
-
     py::kept_t<decltype(a->n)> snk_kept_1 = 5;
     py::store(a, a->n, snk_kept_1);
     Int total = snk_kept_1;
@@ -320,8 +318,8 @@ void main()
 {
     SNK_DEF("main", 155, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Node*) a,
-            (Int) two_names_1, (Int) two_names_2, (Int) through_calls_1, (list<Int>) comp,
-            (Shared*) s, (fn<void()>) _call1_1, (::snk::threading::Thread*) t,
+            (Int) two_names_1, (Int) two_names_2, (Int) through_calls_1, (Int) chain_1,
+            (list<Int>) comp, (Shared*) s, (fn<void()>) _call1_1, (::snk::threading::Thread*) t,
             (fn<void()>) _call1_2, (fn<void()>) _call1_3, (list<::snk::threading::Thread*>) comp_2,
             (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
@@ -335,12 +333,11 @@ void main()
     Int two_names_1 = threads_kept_values::two_names(a, a);  SNK_KEEP(two_names_1);
     Int two_names_2 = threads_kept_values::two_names(a, py::init(node_obj.make(), 4, 0.0));
             SNK_KEEP(two_names_2); SNK_GC();
-    Int through_calls_1 = threads_kept_values::through_calls(a);
-            SNK_KEEP(through_calls_1); SNK_CHECK(158);
+    Int through_calls_1 = threads_kept_values::through_calls(a);  SNK_KEEP(through_calls_1);
     bool big_1 = threads_kept_values::big(a);
-    Int chain_1 = threads_kept_values::chain(a);  SNK_DROP(a); SNK_CHECK(158);
-    py::print(two_names_1, two_names_2,
-            py::line_arg(through_calls_1), big_1, chain_1);  SNK_CHECK_GC(158);
+    Int chain_1 = threads_kept_values::chain(a);  SNK_KEEP(chain_1); SNK_DROP(a); SNK_CHECK(158);
+    py::print(two_names_1, two_names_2, through_calls_1, big_1,
+            py::line_arg(chain_1));  SNK_CHECK_GC(158);
     // L160: print([branches(Node(0, 0.0), k) for k in range(5)])
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);

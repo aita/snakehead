@@ -42,43 +42,31 @@ SNK_SMALL void B::init_(Int n, str name)
 
 bool lambda_closure_0::operator()(A* left, A* right)
 {
-    SNK_DEF("<lambda>", 23, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_1::operator()(A* left, A* right)
 {
-    SNK_DEF("<lambda>", 23, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_2::operator()(A* left, A* right)
 {
-    SNK_DEF("<lambda>", 23, bool);
-
     return right->snk_u_ZuZult_Zu(left);
 }
 
 bool lambda_closure_3::operator()(A* left, A* right)
 {
-    SNK_DEF("<lambda>", 24, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_4::operator()(B* left, B* right)
 {
-    SNK_DEF("<lambda>", 26, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_5::operator()(Base* left, Base* right)
 {
-    SNK_DEF("<lambda>", 28, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
