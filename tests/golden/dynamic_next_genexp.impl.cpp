@@ -1108,22 +1108,19 @@ Optional<Int> f(Any xs, Int k)
     // L17: it = (x for x in xs if x > k)
     fn<Iterator<Any>*(Any, Any)> _genexpr_17_9 = _genexpr_17_9_closure_5{};
             SNK_ROOTS(xs, k, _genexpr_17_9, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_17_9, (Any) it, (Any) tmp_2, (Any) tmp_3, (Optional<Int>) tmp_4);
+                    (Any) genexpr_17_9, (Any) it, (Any) tmp_2, (Optional<Int>) tmp_3);
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     Iterator<Any>* result_1 = _genexpr_17_9(tmp_1, py::box(k));
             SNK_KEEP(result_1); SNK_CHECK_GC(17);
     Any genexpr_17_9 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_17_9); SNK_GC();
     Any it = genexpr_17_9;  SNK_KEEP(it);
     // L18: return next(it, None)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, Any()});  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_2, py::box(str("int | None")), py::box(&py::int_type), py::box(&py::none_type)});
-            SNK_KEEP(tmp_3);
-            SNK_DROP(_genexpr_17_9, genexpr_17_9, it, k, result_1, tmp_1, tmp_2, xs);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, Any()});
+            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_17_9, genexpr_17_9, it, k, result_1, tmp_1, xs);
             SNK_CHECK_GC(18);
-    Optional<Int> tmp_4 = py::dyn::to_union<Optional<Int>>(tmp_3, "int | None");
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(18);
-    return tmp_4;
+    Optional<Int> tmp_3 = py::dyn::to_union<Optional<Int>>(tmp_2, "int | None");
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(18);
+    return tmp_3;
 }
 
 Iterator<Any>* _genexpr_8_63_closure_0::operator()(Any _gen_iter)

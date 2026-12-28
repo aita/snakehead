@@ -191,9 +191,8 @@ void snk_h_top()
     // L17: print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
     Any held17 = dynamic_class_scope::snk_u_Zudyncls_CZd_y;  SNK_KEEP(held17);
     Any held17_2 = dynamic_class_scope::snk_u_Zudyncls_CZd_w;  SNK_KEEP(held17_2);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "exact",
-            {dynamic_class_scope::snk_u_Zudyncls_CZd_v, py::box(str("int"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
+    Any tmp_4 = py::dyn::exact_int(dynamic_class_scope::snk_u_Zudyncls_CZd_v);
+            SNK_KEEP(tmp_4); SNK_CHECK(17);
     Int held17_3 = py::dyn::to_int(tmp_4);  SNK_KEEP(held17_3); SNK_CHECK(17);
     Any held17_4 = dynamic_class_scope::snk_u_Zudyncls_CZd_u;  SNK_KEEP(held17_4);
     Any held17_5 = dynamic_class_scope::snk_u_Zudyncls_CZd_t;  SNK_KEEP(held17_5);
@@ -201,9 +200,8 @@ void snk_h_top()
     Any held17_7 = dynamic_class_scope::snk_u_Zudyncls_CZd_r;  SNK_KEEP(held17_7);
     Any held17_8 = py::dyn::callmethod(site_q_1, py::box(&C::descriptor), {});
             SNK_KEEP(held17_8); SNK_CHECK_GC(17);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "exact",
-            {dynamic_class_scope::snk_u_Zudyncls_CZd_x, py::box(str("int"))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(17);
+    Any tmp_5 = py::dyn::exact_int(dynamic_class_scope::snk_u_Zudyncls_CZd_x);
+            SNK_KEEP(tmp_5); SNK_CHECK(17);
     Int held17_9 = py::dyn::to_int(tmp_5);  SNK_KEEP(held17_9); SNK_CHECK(17);
     Any held17_10 = dynamic_class_scope::snk_u_Zudyncls_CZd_p;  SNK_KEEP(held17_10);
     py::print_in_turn(held17, held17_2, held17_3, held17_4, held17_5, held17_6, held17_7, held17_8,

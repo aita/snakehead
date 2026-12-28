@@ -123,24 +123,17 @@ list<Optional<Int>> outer(Int n)
     SNK_DEF("outer", 34, list<Optional<Int>>);
 
     fn<Any(Int)> inner = inner_closure_0{n};
-            SNK_ROOTS(n, inner, (Any) result_1, (Any) tmp_1, (Optional<Int>) tmp_2, (Any) result_2,
-                    (Any) tmp_3, (Optional<Int>) tmp_4);
+            SNK_ROOTS(inner, (Any) result_1, (Optional<Int>) tmp_1, (Any) result_2,
+                    (Optional<Int>) tmp_2);
     // L39: return [inner(0), inner(1)]
 
     Any result_1 = inner(Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(39);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {result_1, py::box(str("int | None")), py::box(&py::int_type),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-    Any result_2 = inner(Int(1));  SNK_KEEP(result_2); SNK_CHECK_GC(39);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {result_2, py::box(str("int | None")), py::box(&py::int_type),
-            py::box(&py::none_type)});
-            SNK_KEEP(tmp_3); SNK_DROP(inner, n, result_1, result_2, tmp_1); SNK_CHECK_GC(39);
-    Optional<Int> tmp_4 = py::dyn::to_union<Optional<Int>>(tmp_3, "int | None");
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(39);
-    return list<Optional<Int>>{tmp_2, tmp_4};
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(result_1, "int | None");
+            SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(39);
+    Any result_2 = inner(Int(1));  SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(39);
+    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(result_2, "int | None");
+            SNK_KEEP(tmp_2); SNK_DROP(result_2); SNK_CHECK_GC(39);
+    return list<Optional<Int>>{tmp_1, tmp_2};
 }
 
 // dynamic_fall_off.py's top, which the initialisation runs.

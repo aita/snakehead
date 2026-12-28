@@ -102,16 +102,15 @@ SNK_SMALL str N::format_(str spec)
 // L18: def hex(self):
 str Color::hex()
 {
-    SNK_DEF("hex", 18, str);  SNK_ROOTS(this, (Any) tmp_1, (Any) value_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("hex", 18, str);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L18: return {1: "f00", 2: "0f0", 3: "00f"}[self.value]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("f00")), py::box(Int(2)), py::box(str("0f0")),
             py::box(Int(3)), py::box(str("00f"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    Any value_1 = value();  SNK_KEEP(value_1); SNK_CHECK(18);
-    Any tmp_2 = py::dyn::getitem(tmp_1, value_1);  SNK_KEEP(tmp_2); SNK_CHECK(18);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "exact", {tmp_2, py::box(str("str"))});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2, value_1); SNK_CHECK_GC(18);
+    Any value_1 = value();  SNK_CHECK(18);
+    Any tmp_2 = py::dyn::getitem(tmp_1, value_1);  SNK_DROP(tmp_1); SNK_CHECK(18);
+    Any tmp_3 = py::dyn::exact_str(tmp_2);  SNK_CHECK(18);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(18);
     return tmp_4;
 }

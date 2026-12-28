@@ -389,66 +389,66 @@ f 33 53 11 head
 97 21 return out
 f 57 98 16 pairs
 101 24 def many(data, n):
-111 25 xs = struct.unpack("<%dH" % n, data[: 2 * n])
-132 26 ys = struct.unpack(f"<{n}H", data[: 2 * n])
-146 27 return xs, sum(ys)
-f 102 147 24 many
-150 30 def each(data):
-154 31 return [a * b for a, b in struct.iter_unpack("<BB", data)]
-f 151 215 30 each
-218 43 def loose(data, off):
-225 44 f, flag = struct.unpack_from("<f?", data, off)
-240 45 return f, flag
-f 219 241 43 loose
-244 72 def packed(xs):
-251 73 return struct.pack("<%dh" % len(xs), *xs)
-f 245 267 72 packed
-269 55 lambda: struct.unpack("<HH", b"abc"),
-f 270 282 55 <lambda>
-284 56 lambda: struct.unpack_from("<H", data, 100),
-f 285 301 56 <lambda>
-303 57 lambda: struct.unpack("<%dH" % 3, data),
-f 304 335 57 <lambda>
-337 58 lambda: struct.unpack("<Hy", data),
-f 338 347 58 <lambda>
-350 5 import struct
-369 7 HEAD = struct.Struct("<4sHH")
-375 8 FMT = "<hh"
-378 34 data = struct.pack("<4sHHhhhh", b"abcd", 1, 2, -3, 4, 5, -6)
-385 35 print(head(data), pairs(data, 2), many(data, 3), each(data))
-396 36 for n in (3, -1):
-401 37 try:
-403 38 print(many(data, n))
-l 402 408
-410 40 print(e)
-l 409 412
-416 48 for d in (data, bytearray(data)):
-431 50 loose(d, 3),
-434 51 struct.unpack_from("<H", d, offset=4),
-450 52 struct.unpack_from("<H", buffer=d),
-468 49 print(
-469 50 loose(d, 3),
-470 51 struct.unpack_from("<H", d, offset=4),
-471 52 struct.unpack_from("<H", buffer=d),
-484 54 for bad in (
-g 487
-488 54 for bad in (
-g 492
-493 54 for bad in (
-g 497
-498 54 for bad in (
-g 502
-503 54 for bad in (
-510 60 try:
-512 61 print(bad())
-l 511 515
-517 63 print(type(e).__name__, e)
-l 516 520
-525 76 print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
-535 77 try:
-537 78 print(join([(1, 2, 3)], []))
-l 536 541
-543 80 print(e)
-l 542 545
-f 351 546 1 <module>
-550 5 import struct
+110 25 xs = struct.unpack("<%dH" % n, data[: 2 * n])
+127 26 ys = struct.unpack(f"<{n}H", data[: 2 * n])
+141 27 return xs, sum(ys)
+f 102 142 24 many
+145 30 def each(data):
+149 31 return [a * b for a, b in struct.iter_unpack("<BB", data)]
+f 146 210 30 each
+213 43 def loose(data, off):
+220 44 f, flag = struct.unpack_from("<f?", data, off)
+235 45 return f, flag
+f 214 236 43 loose
+239 72 def packed(xs):
+246 73 return struct.pack("<%dh" % len(xs), *xs)
+f 240 259 72 packed
+261 55 lambda: struct.unpack("<HH", b"abc"),
+f 262 274 55 <lambda>
+276 56 lambda: struct.unpack_from("<H", data, 100),
+f 277 293 56 <lambda>
+295 57 lambda: struct.unpack("<%dH" % 3, data),
+f 296 322 57 <lambda>
+324 58 lambda: struct.unpack("<Hy", data),
+f 325 334 58 <lambda>
+337 5 import struct
+356 7 HEAD = struct.Struct("<4sHH")
+362 8 FMT = "<hh"
+365 34 data = struct.pack("<4sHHhhhh", b"abcd", 1, 2, -3, 4, 5, -6)
+372 35 print(head(data), pairs(data, 2), many(data, 3), each(data))
+383 36 for n in (3, -1):
+388 37 try:
+390 38 print(many(data, n))
+l 389 395
+397 40 print(e)
+l 396 399
+403 48 for d in (data, bytearray(data)):
+418 50 loose(d, 3),
+421 51 struct.unpack_from("<H", d, offset=4),
+437 52 struct.unpack_from("<H", buffer=d),
+455 49 print(
+456 50 loose(d, 3),
+457 51 struct.unpack_from("<H", d, offset=4),
+458 52 struct.unpack_from("<H", buffer=d),
+471 54 for bad in (
+g 474
+475 54 for bad in (
+g 479
+480 54 for bad in (
+g 484
+485 54 for bad in (
+g 489
+490 54 for bad in (
+497 60 try:
+499 61 print(bad())
+l 498 502
+504 63 print(type(e).__name__, e)
+l 503 507
+512 76 print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
+522 77 try:
+524 78 print(join([(1, 2, 3)], []))
+l 523 528
+530 80 print(e)
+l 529 532
+f 338 533 1 <module>
+537 5 import struct

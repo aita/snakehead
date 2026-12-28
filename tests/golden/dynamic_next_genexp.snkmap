@@ -52,27 +52,27 @@ f 1097 1101 17 _genexpr_17_9
 1104 16 def f(xs, k):
 1109 17 it = (x for x in xs if x > k)
 1118 18 return next(it, None)
-f 1105 1127 16 f
-1129 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-f 1130 1134 8 _genexpr_8_63
-1136 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-f 1137 1141 11 _genexpr_11_12
-1143 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-f 1144 1148 13 _genexpr_13_11
-f 1151 1155 13 _genexpr_13_62
-f 1158 1162 13 _genexpr_13_114
-1165 0 
-1185 7 t = T([3, "a", 2.5])
-1190 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-1206 9 try: T([]).first()
-l 1207 1208
-1210 10 except StopIteration as e: print("stop", repr(e))
-l 1209 1212
-1215 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-1233 12 d = {"a": 1, "b": 2}
-1240 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-1274 19 print(f([1, 2, 3], 1), f([], 1))
-f 1166 1281 1 <module>
-1285 0 
-g 1531
-g 1535
+f 1105 1124 16 f
+1126 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+f 1127 1131 8 _genexpr_8_63
+1133 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+f 1134 1138 11 _genexpr_11_12
+1140 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+f 1141 1145 13 _genexpr_13_11
+f 1148 1152 13 _genexpr_13_62
+f 1155 1159 13 _genexpr_13_114
+1162 0 
+1182 7 t = T([3, "a", 2.5])
+1187 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+1203 9 try: T([]).first()
+l 1204 1205
+1207 10 except StopIteration as e: print("stop", repr(e))
+l 1206 1209
+1212 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+1230 12 d = {"a": 1, "b": 2}
+1237 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+1271 19 print(f([1, 2, 3], 1), f([], 1))
+f 1163 1278 1 <module>
+1282 0 
+g 1528
+g 1532

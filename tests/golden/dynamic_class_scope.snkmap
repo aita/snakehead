@@ -583,10 +583,10 @@ f 50 64 15 <lambda>
 176 15 q = lambda x=x: x
 179 16 p = [(x, i) for i in (x, 2) if x]
 192 17 print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
-215 18 class E(Enum):
-220 19 A = 1
-230 20 B = A + 1
-243 21 D = sum([A for A in (3, 4)])
-262 22 print(list(E))
-f 68 270 1 <module>
-274 4 from enum import Enum
+213 18 class E(Enum):
+218 19 A = 1
+228 20 B = A + 1
+241 21 D = sum([A for A in (3, 4)])
+260 22 print(list(E))
+f 68 268 1 <module>
+272 4 from enum import Enum

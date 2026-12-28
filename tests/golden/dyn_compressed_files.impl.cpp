@@ -698,9 +698,9 @@ Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any
     SNK_ROOTS_IN(py::ctx(), filename, mode, format, check, preset, filters, encoding, errors,
             newline, (Any) tmp_1, (std::variant<::snk::io::BinaryBase_*, str>) tmp_2,
             (std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>) arg33,
-            (str) arg33_2, (Any) tmp_3, (Optional<Int>) arg33_3, (Int) arg33_4, (Any) tmp_4,
-            (Optional<Int>) arg33_5, (Any) from33, (Optional<str>) arg33_6, (Optional<str>) arg33_7,
-            (Optional<str>) arg33_8, (Optional<list<Any>>) list33,
+            (str) arg33_2, (Optional<Int>) arg33_3, (Int) arg33_4, (Optional<Int>) arg33_5,
+            (Any) from33, (Optional<str>) arg33_6, (Optional<str>) arg33_7, (Optional<str>) arg33_8,
+            (Optional<list<Any>>) list33,
             (std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>) gives33,
             (std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>) gave33);
 
@@ -716,18 +716,10 @@ Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any
              return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2);  SNK_KEEP(arg33);
     str arg33_2 = py::dyn::to_str(mode);  SNK_KEEP(arg33_2); SNK_CHECK(33);
-    // L33: lzma.open
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {format, py::box(str("int | None")), py::box(&py::int_type), py::box(&py::none_type)});
-            SNK_KEEP(tmp_3); SNK_CHECK(33);
-    Optional<Int> arg33_3 = py::dyn::to_union<Optional<Int>>(tmp_3, "int | None");
+    Optional<Int> arg33_3 = py::dyn::to_union<Optional<Int>>(format, "int | None");
             SNK_KEEP(arg33_3); SNK_CHECK(33);
     Int arg33_4 = py::dyn::to_int(check);  SNK_KEEP(arg33_4); SNK_CHECK(33);
-    // L33: lzma.open
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-            {preset, py::box(str("int | None")), py::box(&py::int_type), py::box(&py::none_type)});
-            SNK_KEEP(tmp_4); SNK_CHECK(33);
-    Optional<Int> arg33_5 = py::dyn::to_union<Optional<Int>>(tmp_4, "int | None");
+    Optional<Int> arg33_5 = py::dyn::to_union<Optional<Int>>(preset, "int | None");
             SNK_KEEP(arg33_5); SNK_CHECK(33);
     Any from33 = py::dyn::run(py::dyn::Op(49), "union",
             {filters, py::box(str("list[Any] | None")), py::box(&py::list_type),

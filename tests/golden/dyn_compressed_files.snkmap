@@ -4428,13 +4428,13 @@ l 591 600
 l 266 612
 f 110 613 20 main
 620 33 for open_ in (gzip.open, bz2.open, lzma.open):
-756 4 import bz2
-761 5 import gzip
-762 6 import io
-763 7 import lzma
-764 8 import os
-765 9 import tempfile
-766 10 from compression import zstd
-768 58 main()
-f 757 769 1 <module>
-773 4 import bz2
+748 4 import bz2
+753 5 import gzip
+754 6 import io
+755 7 import lzma
+756 8 import os
+757 9 import tempfile
+758 10 from compression import zstd
+760 58 main()
+f 749 761 1 <module>
+765 4 import bz2

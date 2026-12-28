@@ -3892,18 +3892,18 @@ f 132 139 4 f
 file dynamic_paths.impl.cpp dynamic_paths.py
 34 11 def __fspath__(self): return "/tmp/zz"
 40 7 def f1(a, b): return os.path.join(a, b), os.path.exists(a), pathlib.Path(a), pathlib.Path(a, b), os.path.basename(a), os.fspath(a)
-f 41 107 7 f1
-110 12 def f3(a): return os.path.basename(a), os.path.join(a, "q"), pathlib.Path("b") / a
-f 111 139 12 f3
-142 3 import pathlib
-152 0 
-155 5 print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z", pathlib.Path("q")))
-180 6 import os, pathlib
-182 8 for x in ["/tmp", pathlib.Path("/tmp")]: print(f1(x, "b"))
-200 9 import shutil, os, pathlib, glob, fnmatch
-203 13 x = 1; x = P()
-206 14 print(f3(x), f3("a"))
-f 143 209 1 <module>
-213 3 import pathlib
-g 250
-251 3 import pathlib
+f 41 104 7 f1
+107 12 def f3(a): return os.path.basename(a), os.path.join(a, "q"), pathlib.Path("b") / a
+f 108 136 12 f3
+139 3 import pathlib
+149 0 
+152 5 print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z", pathlib.Path("q")))
+177 6 import os, pathlib
+179 8 for x in ["/tmp", pathlib.Path("/tmp")]: print(f1(x, "b"))
+197 9 import shutil, os, pathlib, glob, fnmatch
+200 13 x = 1; x = P()
+203 14 print(f3(x), f3("a"))
+f 140 206 1 <module>
+210 3 import pathlib
+g 247
+248 3 import pathlib

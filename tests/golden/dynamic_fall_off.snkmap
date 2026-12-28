@@ -41,14 +41,14 @@ f 111 118 35 inner
 121 34 def outer(n):
 125 35 def inner(m):
 130 39 return [inner(0), inner(1)]
-f 122 144 34 outer
-147 42 print(sign(2), sign(-1), sign(0))
-162 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-166 44 print(tried("12"), tried("x"))
-170 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 148 174 1 <module>
-178 42 print(sign(2), sign(-1), sign(0))
-g 225
-226 42 print(sign(2), sign(-1), sign(0))
-g 229
-230 42 print(sign(2), sign(-1), sign(0))
+f 122 137 34 outer
+140 42 print(sign(2), sign(-1), sign(0))
+155 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+159 44 print(tried("12"), tried("x"))
+163 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 141 167 1 <module>
+171 42 print(sign(2), sign(-1), sign(0))
+g 218
+219 42 print(sign(2), sign(-1), sign(0))
+g 222
+223 42 print(sign(2), sign(-1), sign(0))
