@@ -232,8 +232,8 @@ void relax(double omega, Grid* g, Int x0, Int x1, Int y0, Int y1)
                     if (!py::field_is_set(g, &Grid::fields_set_, 2))
                         break;
                     double* data_1 = nullptr;
-                    std::int64_t data_1_len = 0;
-                    if (!py::quick_items(g->data, data_1, data_1_len) ||
+                    std::int64_t data_len_1 = 0;
+                    if (!py::quick_items(g->data, data_1, data_len_1) ||
                             !py::field_is_set(g, &Grid::fields_set_, 0))
                         break;
                     std::int64_t width_1 = 0;
@@ -256,48 +256,48 @@ void relax(double omega, Grid* g, Int x0, Int x1, Int y0, Int y1)
                     if (!py::quick_mul(y_1, width_1, n_8))
                         break;
                     double last_1 = 0.0;
-                    std::int64_t last_1_at = -1;
+                    std::int64_t last_at_1 = -1;
                     const std::int64_t x_end_1 = py::range_block_end(x_quick_1, x_stop_1, 1);
                     for (; x_quick_1 < x_end_1; x_quick_1++) {
                         if (0 > x_quick_1 || x_quick_1 >= width_1)
                             break;
                         std::int64_t n_3 = 0;
                         if (!py::quick_add(n_2, x_quick_1, n_3) ||
-                                !py::quick_inside(n_3, data_1_len))
+                                !py::quick_inside(n_3, data_len_1))
                             break;
                         const double item_1 = data_1[n_3];
                         std::int64_t n_6 = 0;
                         if (!py::quick_add(n_5, x_quick_1, n_6) ||
-                                !py::quick_inside(n_6, data_1_len))
+                                !py::quick_inside(n_6, data_len_1))
                             break;
                         const double item_2 = data_1[n_6];
                         const std::int64_t n_7 = x_quick_1 - 1;
                         if (0 > n_7 || n_7 >= width_1)
                             break;
                         std::int64_t n_9 = 0;
-                        if (!py::quick_add(n_8, n_7, n_9) || !py::quick_inside(n_9, data_1_len))
+                        if (!py::quick_add(n_8, n_7, n_9) || !py::quick_inside(n_9, data_len_1))
                             break;
                         double item_3 = last_1;
-                        if (n_9 != last_1_at) {
+                        if (n_9 != last_at_1) {
                             item_3 = data_1[n_9];
                         }
                         const std::int64_t n_10 = x_quick_1 + 1;
                         if (0 > n_10 || n_10 >= width_1)
                             break;
                         std::int64_t n_11 = 0;
-                        if (!py::quick_add(n_8, n_10, n_11) || !py::quick_inside(n_11, data_1_len))
+                        if (!py::quick_add(n_8, n_10, n_11) || !py::quick_inside(n_11, data_len_1))
                             break;
                         const double item_4 = data_1[n_11];
                         std::int64_t n_12 = 0;
                         if (!py::quick_add(n_8, x_quick_1, n_12) ||
-                                !py::quick_inside(n_12, data_1_len))
+                                !py::quick_inside(n_12, data_len_1))
                             break;
                         const double item_5 = data_1[n_12];
                         const double val_1 = omega * 0.25 * (item_1 + item_2 + item_3 + item_4) +
                                 (1.0 - omega) * item_5;
                         data_1[n_12] = val_1;
                         last_1 = val_1;
-                        last_1_at = n_12;
+                        last_at_1 = n_12;
                     }
                     if (x_quick_1 < x_end_1)
                         break;
@@ -414,19 +414,19 @@ void along(py::array<double> xs, py::array<double> ys, double k, Int n)
     if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(120);
             double* items_1 = nullptr;
-            std::int64_t items_1_len = 0;
-            if (!py::quick_items(xs, items_1, items_1_len))
+            std::int64_t items_len_1 = 0;
+            if (!py::quick_items(xs, items_1, items_len_1))
                 break;
             double* items_2 = nullptr;
-            std::int64_t items_2_len = 0;
-            if (!py::quick_items(ys, items_2, items_2_len))
+            std::int64_t items_len_2 = 0;
+            if (!py::quick_items(ys, items_2, items_len_2))
                 break;
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
             for (; i_quick_1 < i_end_1; i_quick_1++) {
-                if (!py::quick_inside(i_quick_1, items_1_len))
+                if (!py::quick_inside(i_quick_1, items_len_1))
                     break;
                 const double item_3 = items_1[i_quick_1];
-                if (!py::quick_inside(i_quick_1, items_2_len))
+                if (!py::quick_inside(i_quick_1, items_len_2))
                     break;
                 const double item_4 = items_2[i_quick_1];
                 const double value_1 = item_3 * k + item_4;
@@ -482,27 +482,27 @@ void carried(py::array<double> xs, double k, Int a, Int b)
     if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(125);
             double* items_1 = nullptr;
-            std::int64_t items_1_len = 0;
-            if (!py::quick_items(xs, items_1, items_1_len))
+            std::int64_t items_len_1 = 0;
+            if (!py::quick_items(xs, items_1, items_len_1))
                 break;
             double last_1 = 0.0;
-            std::int64_t last_1_at = -1;
+            std::int64_t last_at_1 = -1;
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
             for (; i_quick_1 < i_end_1; i_quick_1++) {
                 const std::int64_t n_1 = i_quick_1 - 1;
-                if (!py::quick_inside(n_1, items_1_len))
+                if (!py::quick_inside(n_1, items_len_1))
                     break;
                 double item_3 = last_1;
-                if (n_1 != last_1_at) {
+                if (n_1 != last_at_1) {
                     item_3 = items_1[n_1];
                 }
-                if (!py::quick_inside(i_quick_1, items_1_len))
+                if (!py::quick_inside(i_quick_1, items_len_1))
                     break;
                 const double item_4 = items_1[i_quick_1];
                 const double value_1 = item_3 * k + item_4;
                 items_1[i_quick_1] = value_1;
                 last_1 = value_1;
-                last_1_at = i_quick_1;
+                last_at_1 = i_quick_1;
             }
             if (i_quick_1 < i_end_1)
                 break;
@@ -541,33 +541,33 @@ void beside(py::array<double> xs, py::array<double> ys, Int b)
     if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(130);
             double* items_1 = nullptr;
-            std::int64_t items_1_len = 0;
-            if (!py::quick_items(ys, items_1, items_1_len))
+            std::int64_t items_len_1 = 0;
+            if (!py::quick_items(ys, items_1, items_len_1))
                 break;
             double* items_2 = nullptr;
-            std::int64_t items_2_len = 0;
-            if (!py::quick_items(xs, items_2, items_2_len))
+            std::int64_t items_len_2 = 0;
+            if (!py::quick_items(xs, items_2, items_len_2))
                 break;
             double last_1 = 0.0;
-            std::int64_t last_1_at = -1;
+            std::int64_t last_at_1 = -1;
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
             for (; i_quick_1 < i_end_1; i_quick_1++) {
                 const std::int64_t n_1 = i_quick_1 - 1;
-                if (!py::quick_inside(n_1, items_1_len))
+                if (!py::quick_inside(n_1, items_len_1))
                     break;
                 const double item_3 = items_1[n_1];
-                if (!py::quick_inside(n_1, items_2_len))
+                if (!py::quick_inside(n_1, items_len_2))
                     break;
                 double item_4 = last_1;
-                if (n_1 != last_1_at) {
+                if (n_1 != last_at_1) {
                     item_4 = items_2[n_1];
                 }
-                if (!py::quick_inside(i_quick_1, items_2_len))
+                if (!py::quick_inside(i_quick_1, items_len_2))
                     break;
                 const double value_1 = item_3 + item_4;
                 items_2[i_quick_1] = value_1;
                 last_1 = value_1;
-                last_1_at = i_quick_1;
+                last_at_1 = i_quick_1;
             }
             if (i_quick_1 < i_end_1)
                 break;
@@ -621,31 +621,31 @@ void onto_one(py::array<double> xs, py::array<double> ys, Int j, Int b)
     if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(135);
             double* items_1 = nullptr;
-            std::int64_t items_1_len = 0;
-            if (!py::quick_items(xs, items_1, items_1_len))
+            std::int64_t items_len_1 = 0;
+            if (!py::quick_items(xs, items_1, items_len_1))
                 break;
             std::int64_t j_1 = 0;
-            if (!py::quick_int(j, j_1) || !py::quick_inside(j_1, items_1_len))
+            if (!py::quick_int(j, j_1) || !py::quick_inside(j_1, items_len_1))
                 break;
             double* items_2 = nullptr;
-            std::int64_t items_2_len = 0;
-            if (!py::quick_items(ys, items_2, items_2_len))
+            std::int64_t items_len_2 = 0;
+            if (!py::quick_items(ys, items_2, items_len_2))
                 break;
             double last_1 = 0.0;
-            std::int64_t last_1_at = -1;
+            std::int64_t last_at_1 = -1;
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
             for (; i_quick_1 < i_end_1; i_quick_1++) {
                 double item_3 = last_1;
-                if (j_1 != last_1_at) {
+                if (j_1 != last_at_1) {
                     item_3 = items_1[j_1];
                 }
-                if (!py::quick_inside(i_quick_1, items_2_len))
+                if (!py::quick_inside(i_quick_1, items_len_2))
                     break;
                 const double item_4 = items_2[i_quick_1];
                 const double value_1 = item_3 + item_4;
                 items_1[j_1] = value_1;
                 last_1 = value_1;
-                last_1_at = j_1;
+                last_at_1 = j_1;
             }
             if (i_quick_1 < i_end_1)
                 break;
@@ -696,8 +696,8 @@ void puts(Checked* c, Int a, Int b)
             py::quick_room(1)) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(140);
             double* items_1 = nullptr;
-            std::int64_t items_1_len = 0;
-            if (!py::quick_items(c->items, items_1, items_1_len))
+            std::int64_t items_len_1 = 0;
+            if (!py::quick_items(c->items, items_1, items_len_1))
                 break;
             std::int64_t n_1 = 0;
             if (!py::quick_int(c->n, n_1))
@@ -706,7 +706,7 @@ void puts(Checked* c, Int a, Int b)
             const double scale_1 = c->scale;
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
             for (; i_quick_1 < i_end_1; i_quick_1++) {
-                if (!py::quick_inside(i_quick_1, items_1_len))
+                if (!py::quick_inside(i_quick_1, items_len_1))
                     break;
                 const double item_2 = items_1[i_quick_1];
                 const double v_1 = item_2 * 3.0;

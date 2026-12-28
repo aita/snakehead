@@ -184,12 +184,12 @@ void Rows::fill(double v)
         if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
             for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(39);
                 double* items_1 = nullptr;
-                std::int64_t items_1_len = 0;
-                if (!py::quick_items(r, items_1, items_1_len))
+                std::int64_t items_len_1 = 0;
+                if (!py::quick_items(r, items_1, items_len_1))
                     break;
                 const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
                 for (; i_quick_1 < i_end_1; i_quick_1++) {
-                    if (!py::quick_inside(i_quick_1, items_1_len))
+                    if (!py::quick_inside(i_quick_1, items_len_1))
                         break;
                     items_1[i_quick_1] = v;
                 }

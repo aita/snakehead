@@ -36,7 +36,7 @@ type value =
   | Num of int_
   | Flo of C.expr
   | Obj of C.expr * cls
-  | Arr of string   (* an array of floats, by the stem of its names *)
+  | Arr of { items : string; len : string }   (* an array of floats, by the names of its items' place and of its length *)
   | Tup of value list
   | Boxed of value   (* an Any that holds it *)
 
@@ -133,10 +133,11 @@ let array_items st stem (c : C.expr) =
   | Some v -> v
   | None ->
     let t = fresh st.fx stem in
+    let len = fresh st.fx (stem ^ "_len") in
     add st ~once:true (C.s (C.Decl ("double*", t, C.Eq (id "nullptr"))));
-    add st ~once:true (C.s (C.Decl ("std::int64_t", t ^ "_len", C.Eq (id "0"))));
-    stop_if st ~once:true (C.Un ("!", call "quick_items" [ c; id t; id (t ^ "_len") ]));
-    let v = Arr t in
+    add st ~once:true (C.s (C.Decl ("std::int64_t", len, C.Eq (id "0"))));
+    stop_if st ~once:true (C.Un ("!", call "quick_items" [ c; id t; id len ]));
+    let v = Arr { items = t; len } in
     Hashtbl.replace st.known c v;
     v
 
@@ -173,10 +174,10 @@ let field st (o : C.expr) (k : cls) (f : field) =
   | TArray TFloat -> array_items st n c
   | _ -> raise No
 
-let load st arr index =
+let load st ~arr ~len index =
   let once = fixed index in
   let at = int_cpp st index in
-  stop_if st ~once (C.Un ("!", call "quick_inside" [ at; id (arr ^ "_len") ]));
+  stop_if st ~once (C.Un ("!", call "quick_inside" [ at; id len ]));
   count st;
   let into = fresh st.fx "item" in
   st.round <- Load { into; arr; index; at } :: st.round;
@@ -218,7 +219,7 @@ let rec eval st env (x : expr) : value =
   | Index (l, i) when l.ty = TArray TFloat && i.ty = TInt ->
     let l = eval st env l in
     let i = eval st env i in
-    (match (l, i) with Arr a, Num i -> load st a i | _ -> raise No)
+    (match (l, i) with Arr { items; len }, Num i -> load st ~arr:items ~len i | _ -> raise No)
   | Call (Builtin { bk = AnyBox; _ }, [ a ], _) -> (match eval st env a with Flo _ as v -> Boxed v | _ -> raise No)
   | Call (Builtin { bk = AnyGet TFloat | DynTo (TFloat, _); _ }, [ a ], _) -> (match eval st env a with Boxed (Flo _ as v) -> v | _ -> raise No)
   | Call (Method m, o :: xs, _) -> (match method_call st env m o xs with Some v -> v | None -> raise No)
@@ -282,9 +283,9 @@ and run st env (body : stmt list) : value option =
       let l = eval st env l in
       let i = eval st env i in
       (match (l, i) with
-       | Arr a, Num i ->
+       | Arr { items = a; len }, Num i ->
          let at = int_cpp st i in
-         stop_if st ~once:(fixed i) (C.Un ("!", call "quick_inside" [ at; id (a ^ "_len") ]));
+         stop_if st ~once:(fixed i) (C.Un ("!", call "quick_inside" [ at; id len ]));
          count st;
          st.stored <- Some (a, i, at, value)
        | _ -> raise No);
@@ -349,7 +350,7 @@ let copy fx ~(outer : expr -> C.expr * bool) (s : stmt) (v : var) ~from ~upto (b
         let again = before index in
         let kept = List.exists (function Load l -> l.arr = arr && l.index = again | Do _ -> false) st.round in
         let last = fresh fx "last" in
-        let last_at = last ^ "_at" in
+        let last_at = fresh fx "last_at" in
         let step = function
           | Do s -> [ s ]
           | Load l when kept && l.arr = arr && l.index = again ->

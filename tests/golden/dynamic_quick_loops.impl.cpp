@@ -234,8 +234,8 @@ void relax(double omega, Grid* g, Int cycles)
                                 break;
                             const std::int64_t n_1 = y_1 - 1;
                             double* data_1 = nullptr;
-                            std::int64_t data_1_len = 0;
-                            if (!py::quick_items(g->data, data_1, data_1_len))
+                            std::int64_t data_len_1 = 0;
+                            if (!py::quick_items(g->data, data_1, data_len_1))
                                 break;
                             std::int64_t width_1 = 0;
                             if (!py::quick_int(g->width, width_1) || 0 > n_1)
@@ -256,7 +256,7 @@ void relax(double omega, Grid* g, Int cycles)
                             if (!py::quick_mul(y_1, width_1, n_8))
                                 break;
                             double last_1 = 0.0;
-                            std::int64_t last_1_at = -1;
+                            std::int64_t last_at_1 = -1;
                             const std::int64_t x_end_1 =
                                     py::range_block_end(x_quick_1, x_stop_1, 1);
                             for (; x_quick_1 < x_end_1; x_quick_1++) {
@@ -264,12 +264,12 @@ void relax(double omega, Grid* g, Int cycles)
                                     break;
                                 std::int64_t n_3 = 0;
                                 if (!py::quick_add(n_2, x_quick_1, n_3) ||
-                                        !py::quick_inside(n_3, data_1_len))
+                                        !py::quick_inside(n_3, data_len_1))
                                     break;
                                 const double item_1 = data_1[n_3];
                                 std::int64_t n_6 = 0;
                                 if (!py::quick_add(n_5, x_quick_1, n_6) ||
-                                        !py::quick_inside(n_6, data_1_len))
+                                        !py::quick_inside(n_6, data_len_1))
                                     break;
                                 const double item_2 = data_1[n_6];
                                 const std::int64_t n_7 = x_quick_1 - 1;
@@ -277,10 +277,10 @@ void relax(double omega, Grid* g, Int cycles)
                                     break;
                                 std::int64_t n_9 = 0;
                                 if (!py::quick_add(n_8, n_7, n_9) ||
-                                        !py::quick_inside(n_9, data_1_len))
+                                        !py::quick_inside(n_9, data_len_1))
                                     break;
                                 double item_3 = last_1;
-                                if (n_9 != last_1_at) {
+                                if (n_9 != last_at_1) {
                                     item_3 = data_1[n_9];
                                 }
                                 const std::int64_t n_10 = x_quick_1 + 1;
@@ -288,12 +288,12 @@ void relax(double omega, Grid* g, Int cycles)
                                     break;
                                 std::int64_t n_11 = 0;
                                 if (!py::quick_add(n_8, n_10, n_11) ||
-                                        !py::quick_inside(n_11, data_1_len))
+                                        !py::quick_inside(n_11, data_len_1))
                                     break;
                                 const double item_4 = data_1[n_11];
                                 std::int64_t n_12 = 0;
                                 if (!py::quick_add(n_8, x_quick_1, n_12) ||
-                                        !py::quick_inside(n_12, data_1_len))
+                                        !py::quick_inside(n_12, data_len_1))
                                     break;
                                 const double item_5 = data_1[n_12];
                                 const double val_1 = omega * 0.25 *
@@ -301,7 +301,7 @@ void relax(double omega, Grid* g, Int cycles)
                                         item_5;
                                 data_1[n_12] = val_1;
                                 last_1 = val_1;
-                                last_1_at = n_12;
+                                last_at_1 = n_12;
                             }
                             if (x_quick_1 < x_end_1)
                                 break;
@@ -364,8 +364,8 @@ void past(Grid* g, double k)
             if (py::type_of(g) != &Grid::descriptor)
                 break;
             double* data_1 = nullptr;
-            std::int64_t data_1_len = 0;
-            if (!py::quick_items(g->data, data_1, data_1_len))
+            std::int64_t data_len_1 = 0;
+            if (!py::quick_items(g->data, data_1, data_len_1))
                 break;
             std::int64_t width_1 = 0;
             if (!py::quick_int(g->width, width_1) || 0 > 1)
@@ -377,28 +377,28 @@ void past(Grid* g, double k)
             if (!py::quick_mul(1, width_1, n_2))
                 break;
             double last_1 = 0.0;
-            std::int64_t last_1_at = -1;
+            std::int64_t last_at_1 = -1;
             const std::int64_t x_end_1 = py::range_block_end(x_quick_1, x_stop_1, 1);
             for (; x_quick_1 < x_end_1; x_quick_1++) {
                 const std::int64_t n_1 = x_quick_1 - 1;
                 if (0 > n_1 || n_1 >= width_1)
                     break;
                 std::int64_t n_3 = 0;
-                if (!py::quick_add(n_2, n_1, n_3) || !py::quick_inside(n_3, data_1_len))
+                if (!py::quick_add(n_2, n_1, n_3) || !py::quick_inside(n_3, data_len_1))
                     break;
                 double item_1 = last_1;
-                if (n_3 != last_1_at) {
+                if (n_3 != last_at_1) {
                     item_1 = data_1[n_3];
                 }
                 const double val_1 = item_1 * k;
                 if (0 > x_quick_1 || x_quick_1 >= width_1)
                     break;
                 std::int64_t n_4 = 0;
-                if (!py::quick_add(n_2, x_quick_1, n_4) || !py::quick_inside(n_4, data_1_len))
+                if (!py::quick_add(n_2, x_quick_1, n_4) || !py::quick_inside(n_4, data_len_1))
                     break;
                 data_1[n_4] = val_1;
                 last_1 = val_1;
-                last_1_at = n_4;
+                last_at_1 = n_4;
             }
             if (x_quick_1 < x_end_1)
                 break;
