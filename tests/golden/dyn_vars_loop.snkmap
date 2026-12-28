@@ -61,7 +61,7 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 426 98 d.update(other._snk_held())
 434 100 d.update(other)
 443 0 
-448 797 def update(self, other=(), /, **kwds):
+448 800 def update(self, other=(), /, **kwds):
 454 0 
 g 513
 g 516

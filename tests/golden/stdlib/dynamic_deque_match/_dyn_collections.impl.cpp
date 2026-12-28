@@ -48,36 +48,36 @@ bool _deque_items::snk_h_step(Any& out)
         i = py::dyn::unbound();
         i = py::box(Int(0));
         while (true) {
-            // L850: if d._snk_state != state:
+            // L853: if d._snk_state != state:
             //           raise RuntimeError("deque mutated during iteration")
             tmp_1 = py::dyn::is_exactly<deque>(d) ? py::box(py::dyn::as_a<deque>(d)->_snk_state)
                     : py::dyn::getattr(site_snk_state_1, d);  SNK_LEAVE_PASS();
             tmp_2 = py::dyn::ne(tmp_1, state_);  SNK_LEAVE_PASS();
             if (tmp_2) {
-                // L851: raise RuntimeError("deque mutated during iteration")
+                // L854: raise RuntimeError("deque mutated during iteration")
                 py::raise(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))));
                 state = -1;
                 return py::raised_out(this);
             }
-            // L852: if i >= len(d):
+            // L855: if i >= len(d):
             //           return
             tmp_3 = py::dyn::len(d);  SNK_LEAVE_PASS();
             tmp_4 = py::dyn::ge(i, py::box(tmp_3));  SNK_LEAVE_PASS();
             if (tmp_4) {
-                // L853: return
+                // L856: return
                 returned = Any();
                 state = -1;
                 return false;
             }
-            // L854: yield d[i]
+            // L857: yield d[i]
             tmp_5 = py::dyn::getitem(d, i);  SNK_LEAVE_PASS();
             out = tmp_5;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
             sent = py::none_value<decltype(sent)>();
-            // L855: i += 1
+            // L858: i += 1
             tmp_6 = py::dyn::iadd(i, py::box(Int(1)));  SNK_LEAVE_PASS();
             i = tmp_6;
         }
@@ -116,35 +116,35 @@ bool _deque_items_reversed::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         i = py::dyn::unbound();
-        // L859: i = len(d)
+        // L862: i = len(d)
         tmp_1 = py::dyn::len(d);  SNK_LEAVE_PASS();
         i = py::box(tmp_1);
         while (true) {
-            // L861: if d._snk_state != state:
+            // L864: if d._snk_state != state:
             //           raise RuntimeError("deque mutated during iteration")
             tmp_2 = py::dyn::is_exactly<deque>(d) ? py::box(py::dyn::as_a<deque>(d)->_snk_state)
                     : py::dyn::getattr(site_snk_state_1, d);  SNK_LEAVE_PASS();
             tmp_3 = py::dyn::ne(tmp_2, state_);  SNK_LEAVE_PASS();
             if (tmp_3) {
-                // L862: raise RuntimeError("deque mutated during iteration")
+                // L865: raise RuntimeError("deque mutated during iteration")
                 py::raise(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))));
                 state = -1;
                 return py::raised_out(this);
             }
-            // L863: if i == 0:
+            // L866: if i == 0:
             //           return
             tmp_4 = py::dyn::eq(i, py::box(Int(0)));  SNK_LEAVE_PASS();
             if (tmp_4) {
-                // L864: return
+                // L867: return
                 returned = Any();
                 state = -1;
                 return false;
             }
-            // L865: i -= 1
+            // L868: i -= 1
             tmp_5 = py::dyn::isub(i, py::box(Int(1)));  SNK_LEAVE_PASS();
             i = tmp_5;
-            // L866: yield d[i]
+            // L869: yield d[i]
             tmp_6 = py::dyn::getitem(d, i);  SNK_LEAVE_PASS();
             out = tmp_6;  SNK_KEEP(out);
             state = 1;
@@ -179,47 +179,47 @@ bool _deque_items_reversed::next(Any& out)
 
 namespace snk::_dyn_collections {
 
-// L884: def __init__(self, iterable=None, maxlen=None):
+// L887: def __init__(self, iterable=None, maxlen=None):
 void deque::init_(Any iterable, Any maxlen)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, iterable, maxlen, (Any) _size_1);
 
     if (!maxlen.is_none()) {
         if (!py::any_is_int(maxlen)) {
-            // L887: raise TypeError("an integer is required")
-            SNK_RAISE(py::exception_with<TypeError>(py::box(str("an integer is required"))), 887);
+            // L890: raise TypeError("an integer is required")
+            SNK_RAISE(py::exception_with<TypeError>(py::box(str("an integer is required"))), 890);
         }
-        // L888: if _size(maxlen) < 0:
+        // L891: if _size(maxlen) < 0:
         //           raise ValueError("maxlen must be non-negative")
-        Any _size_1 = _dyn_collections::_size(maxlen);  SNK_KEEP(_size_1); SNK_CHECK(888);
-        bool tmp_1 = py::dyn::lt(_size_1, py::box(Int(0)));  SNK_DROP(_size_1); SNK_CHECK(888);
+        Any _size_1 = _dyn_collections::_size(maxlen);  SNK_KEEP(_size_1); SNK_CHECK(891);
+        bool tmp_1 = py::dyn::lt(_size_1, py::box(Int(0)));  SNK_DROP(_size_1); SNK_CHECK(891);
         if (tmp_1) {
-            // L889: raise ValueError("maxlen must be non-negative")
+            // L892: raise ValueError("maxlen must be non-negative")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("maxlen must be non-negative"))),
-                    889);
+                    892);
         }
     }
     this->_snk_left = py::stored<Any>(this, py::box(list<Any>()));
     this->_snk_right = py::stored<Any>(this, py::box(list<Any>()));
-    // L892: self._snk_limit: int = -1 if maxlen is None else maxlen
+    // L895: self._snk_limit: int = -1 if maxlen is None else maxlen
     Int tmp_2 = py::dyn::to_int(maxlen.is_none() ? py::box(Int(-1)) : maxlen);
-            SNK_DROP(maxlen); SNK_CHECK(892);
+            SNK_DROP(maxlen); SNK_CHECK(895);
     this->_snk_limit = py::stored<Int>(this, tmp_2);
     this->_snk_state = 0;
     this->_snk_in_repr = py::stored<Any>(this, py::box(false));
     if (!iterable.is_none()) {
-        extend(iterable);  SNK_CHECK(896);
+        extend(iterable);  SNK_CHECK(899);
     }
 }
 
-// L899: def maxlen(self):
+// L902: def maxlen(self):
 // maximum size of a deque or None if unbounded
 Any deque::maxlen()
 {
     return this->_snk_limit < 0 ? Any() : py::box(this->_snk_limit);
 }
 
-// L903: def _snk_fill_left(self):
+// L906: def _snk_fill_left(self):
 void deque::_snk_fill_left()
 {
     SNK_LIB_FRAME(void);
@@ -229,39 +229,39 @@ void deque::_snk_fill_left()
     Any n = py::dyn::unbound();
     Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, n, i, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3, (Int) tmp_4,
-                    (Int) _dyn_i_906_8_from_1, (Int) _dyn_i_906_8_to_1,
-                    (py::RangeLoop<false>) _dyn_i_906_8_range_1, (Int) _dyn_i_906_8, (Any) tmp_5,
+                    (Int) _dyn_i_909_8_from_1, (Int) _dyn_i_909_8_to_1,
+                    (py::RangeLoop<false>) _dyn_i_909_8_range_1, (Int) _dyn_i_909_8, (Any) tmp_5,
                     (Any) tmp_6);
-    // L905: n = (len(self._snk_right) + 1) // 2
-    Int tmp_1 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_1); SNK_CHECK(905);
+    // L908: n = (len(self._snk_right) + 1) // 2
+    Int tmp_1 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_1); SNK_CHECK(908);
     n = py::box(py::own::floordiv<1>(tmp_1 + 1, Int(2)));  SNK_KEEP(n);
-    Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK(906);
-    Any tmp_3 = py::box(py::dyn::index_value(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(906);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(906);
-    Int _dyn_i_906_8_from_1 = tmp_4;  SNK_KEEP(_dyn_i_906_8_from_1);
-    Int _dyn_i_906_8_to_1 = Int(-1);  SNK_KEEP(_dyn_i_906_8_to_1);
-    py::RangeLoop<false> _dyn_i_906_8_range_1 =
-            py::RangeLoop<false>(_dyn_i_906_8_from_1, _dyn_i_906_8_to_1, -1);
-            SNK_KEEP(_dyn_i_906_8_range_1);
+    Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK(909);
+    Any tmp_3 = py::box(py::dyn::index_value(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(909);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(909);
+    Int _dyn_i_909_8_from_1 = tmp_4;  SNK_KEEP(_dyn_i_909_8_from_1);
+    Int _dyn_i_909_8_to_1 = Int(-1);  SNK_KEEP(_dyn_i_909_8_to_1);
+    py::RangeLoop<false> _dyn_i_909_8_range_1 =
+            py::RangeLoop<false>(_dyn_i_909_8_from_1, _dyn_i_909_8_to_1, -1);
+            SNK_KEEP(_dyn_i_909_8_range_1);
     {
-        Int _dyn_i_906_8;  SNK_KEEP(_dyn_i_906_8);
-        for (; _dyn_i_906_8_range_1.next(_dyn_i_906_8); ) {
-                    SNK_KEEP(_dyn_i_906_8); SNK_KEEP_MOVED(_dyn_i_906_8_range_1);
-            i = py::box(_dyn_i_906_8);  SNK_KEEP(i);
-            // L907: self._snk_left.append(self._snk_right[i])
+        Int _dyn_i_909_8;  SNK_KEEP(_dyn_i_909_8);
+        for (; _dyn_i_909_8_range_1.next(_dyn_i_909_8); ) {
+                    SNK_KEEP(_dyn_i_909_8); SNK_KEEP_MOVED(_dyn_i_909_8_range_1);
+            i = py::box(_dyn_i_909_8);  SNK_KEEP(i);
+            // L910: self._snk_left.append(self._snk_right[i])
             Any tmp_5 = py::dyn::method_there(site_append_1, this->_snk_left);
-                    SNK_KEEP(tmp_5); SNK_CHECK(907);
-            Any tmp_6 = py::dyn::getitem(this->_snk_right, i);  SNK_KEEP(tmp_6); SNK_CHECK(907);
+                    SNK_KEEP(tmp_5); SNK_CHECK(910);
+            Any tmp_6 = py::dyn::getitem(this->_snk_right, i);  SNK_KEEP(tmp_6); SNK_CHECK(910);
             static_cast<void>(py::dyn::is_exactly_plainly<deque>(tmp_5)
                     ? (py::dyn::as_a<deque>(tmp_5)->append(tmp_6) , Any())
                     : py::dyn::callmethod(site_append_2, tmp_5, {tmp_6}));
-                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(907);
+                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(910);
         }
     }
-    py::dyn::run(py::dyn::Op(47), "", {this->_snk_right, Any(), n, Any()});  SNK_CHECK(908);
+    py::dyn::run(py::dyn::Op(47), "", {this->_snk_right, Any(), n, Any()});  SNK_CHECK(911);
 }
 
-// L910: def _snk_fill_right(self):
+// L913: def _snk_fill_right(self):
 void deque::_snk_fill_right()
 {
     SNK_LIB_FRAME(void);
@@ -271,39 +271,39 @@ void deque::_snk_fill_right()
     Any n = py::dyn::unbound();
     Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, n, i, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3, (Int) tmp_4,
-                    (Int) _dyn_i_913_8_from_1, (Int) _dyn_i_913_8_to_1,
-                    (py::RangeLoop<false>) _dyn_i_913_8_range_1, (Int) _dyn_i_913_8, (Any) tmp_5,
+                    (Int) _dyn_i_916_8_from_1, (Int) _dyn_i_916_8_to_1,
+                    (py::RangeLoop<false>) _dyn_i_916_8_range_1, (Int) _dyn_i_916_8, (Any) tmp_5,
                     (Any) tmp_6);
-    // L912: n = (len(self._snk_left) + 1) // 2
-    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(912);
+    // L915: n = (len(self._snk_left) + 1) // 2
+    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(915);
     n = py::box(py::own::floordiv<1>(tmp_1 + 1, Int(2)));  SNK_KEEP(n);
-    Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK(913);
-    Any tmp_3 = py::box(py::dyn::index_value(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(913);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(913);
-    Int _dyn_i_913_8_from_1 = tmp_4;  SNK_KEEP(_dyn_i_913_8_from_1);
-    Int _dyn_i_913_8_to_1 = Int(-1);  SNK_KEEP(_dyn_i_913_8_to_1);
-    py::RangeLoop<false> _dyn_i_913_8_range_1 =
-            py::RangeLoop<false>(_dyn_i_913_8_from_1, _dyn_i_913_8_to_1, -1);
-            SNK_KEEP(_dyn_i_913_8_range_1);
+    Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK(916);
+    Any tmp_3 = py::box(py::dyn::index_value(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(916);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(916);
+    Int _dyn_i_916_8_from_1 = tmp_4;  SNK_KEEP(_dyn_i_916_8_from_1);
+    Int _dyn_i_916_8_to_1 = Int(-1);  SNK_KEEP(_dyn_i_916_8_to_1);
+    py::RangeLoop<false> _dyn_i_916_8_range_1 =
+            py::RangeLoop<false>(_dyn_i_916_8_from_1, _dyn_i_916_8_to_1, -1);
+            SNK_KEEP(_dyn_i_916_8_range_1);
     {
-        Int _dyn_i_913_8;  SNK_KEEP(_dyn_i_913_8);
-        for (; _dyn_i_913_8_range_1.next(_dyn_i_913_8); ) {
-                    SNK_KEEP(_dyn_i_913_8); SNK_KEEP_MOVED(_dyn_i_913_8_range_1);
-            i = py::box(_dyn_i_913_8);  SNK_KEEP(i);
-            // L914: self._snk_right.append(self._snk_left[i])
+        Int _dyn_i_916_8;  SNK_KEEP(_dyn_i_916_8);
+        for (; _dyn_i_916_8_range_1.next(_dyn_i_916_8); ) {
+                    SNK_KEEP(_dyn_i_916_8); SNK_KEEP_MOVED(_dyn_i_916_8_range_1);
+            i = py::box(_dyn_i_916_8);  SNK_KEEP(i);
+            // L917: self._snk_right.append(self._snk_left[i])
             Any tmp_5 = py::dyn::method_there(site_append_1, this->_snk_right);
-                    SNK_KEEP(tmp_5); SNK_CHECK(914);
-            Any tmp_6 = py::dyn::getitem(this->_snk_left, i);  SNK_KEEP(tmp_6); SNK_CHECK(914);
+                    SNK_KEEP(tmp_5); SNK_CHECK(917);
+            Any tmp_6 = py::dyn::getitem(this->_snk_left, i);  SNK_KEEP(tmp_6); SNK_CHECK(917);
             static_cast<void>(py::dyn::is_exactly_plainly<deque>(tmp_5)
                     ? (py::dyn::as_a<deque>(tmp_5)->append(tmp_6) , Any())
                     : py::dyn::callmethod(site_append_2, tmp_5, {tmp_6}));
-                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(914);
+                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(917);
         }
     }
-    py::dyn::run(py::dyn::Op(47), "", {this->_snk_left, Any(), n, Any()});  SNK_CHECK(915);
+    py::dyn::run(py::dyn::Op(47), "", {this->_snk_left, Any(), n, Any()});  SNK_CHECK(918);
 }
 
-// L917: def append(self, x, /):
+// L920: def append(self, x, /):
 // Add an element to the right side of the deque.
 void deque::append(Any x)
 {
@@ -314,20 +314,20 @@ void deque::append(Any x)
     static_cast<void>(py::dyn::is_exactly_plainly<deque>(this->_snk_right)
             ? (py::dyn::as_a<deque>(this->_snk_right)->append(x) , Any())
             : py::dyn::callmethod(site_append_1, this->_snk_right, {x}));
-            SNK_DROP(x); SNK_CHECK(919);
+            SNK_DROP(x); SNK_CHECK(922);
     this->_snk_state += 1;
-    // L921: if self._snk_limit >= 0 and len(self) > self._snk_limit:
+    // L924: if self._snk_limit >= 0 and len(self) > self._snk_limit:
     //           self.popleft()
     if (this->_snk_limit >= 0) {
-        Any tmp_1 = py::box(this);  SNK_CHECK(921);
-        Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(921);
+        Any tmp_1 = py::box(this);  SNK_CHECK(924);
+        Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(924);
         if (tmp_2 > this->_snk_limit) {
-            popleft();  SNK_CHECK(922);
+            popleft();  SNK_CHECK(925);
         }
     }
 }
 
-// L924: def appendleft(self, x, /):
+// L927: def appendleft(self, x, /):
 // Add an element to the left side of the deque.
 void deque::appendleft(Any x)
 {
@@ -338,138 +338,138 @@ void deque::appendleft(Any x)
     static_cast<void>(py::dyn::is_exactly_plainly<deque>(this->_snk_left)
             ? (py::dyn::as_a<deque>(this->_snk_left)->append(x) , Any())
             : py::dyn::callmethod(site_append_1, this->_snk_left, {x}));
-            SNK_DROP(x); SNK_CHECK(926);
+            SNK_DROP(x); SNK_CHECK(929);
     this->_snk_state += 1;
-    // L928: if self._snk_limit >= 0 and len(self) > self._snk_limit:
+    // L931: if self._snk_limit >= 0 and len(self) > self._snk_limit:
     //           self.pop()
     if (this->_snk_limit >= 0) {
-        Any tmp_1 = py::box(this);  SNK_CHECK(928);
-        Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(928);
+        Any tmp_1 = py::box(this);  SNK_CHECK(931);
+        Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(931);
         if (tmp_2 > this->_snk_limit) {
-            pop();  SNK_CHECK(929);
+            pop();  SNK_CHECK(932);
         }
     }
 }
 
-// L931: def pop(self):
+// L934: def pop(self):
 // Remove and return the rightmost element.
 Any deque::pop()
 {
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS_IN(py::ctx(), this);
-    // L933: if not self._snk_right:
+    // L936: if not self._snk_right:
     //           if not self._snk_left:
     //               raise IndexError("pop from an empty deque")
     //           self._snk_fill_right()
-    bool tmp_1 = py::dyn::truth(this->_snk_right);  SNK_CHECK(933);
+    bool tmp_1 = py::dyn::truth(this->_snk_right);  SNK_CHECK(936);
     if (!tmp_1) {
-        // L934: if not self._snk_left:
+        // L937: if not self._snk_left:
         //           raise IndexError("pop from an empty deque")
-        bool tmp_2 = py::dyn::truth(this->_snk_left);  SNK_CHECK(934);
+        bool tmp_2 = py::dyn::truth(this->_snk_left);  SNK_CHECK(937);
         if (!tmp_2) {
-            // L935: raise IndexError("pop from an empty deque")
-            SNK_RAISE(py::exception_with<IndexError>(py::box(str("pop from an empty deque"))), 935);
+            // L938: raise IndexError("pop from an empty deque")
+            SNK_RAISE(py::exception_with<IndexError>(py::box(str("pop from an empty deque"))), 938);
         }
-        _snk_fill_right();  SNK_CHECK(936);
+        _snk_fill_right();  SNK_CHECK(939);
     }
     this->_snk_state += 1;
-    // L938: return self._snk_right.pop()
+    // L941: return self._snk_right.pop()
     Any tmp_3 = py::dyn::is_exactly_plainly<deque>(this->_snk_right)
             ? py::dyn::as_a<deque>(this->_snk_right)->pop()
-            : py::dyn::callmethod(site_pop_1, this->_snk_right, {});  SNK_CHECK(938);
+            : py::dyn::callmethod(site_pop_1, this->_snk_right, {});  SNK_CHECK(941);
     return tmp_3;
 }
 
-// L940: def popleft(self):
+// L943: def popleft(self):
 // Remove and return the leftmost element.
 Any deque::popleft()
 {
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS_IN(py::ctx(), this);
-    // L942: if not self._snk_left:
+    // L945: if not self._snk_left:
     //           if not self._snk_right:
     //               raise IndexError("pop from an empty deque")
     //           self._snk_fill_left()
-    bool tmp_1 = py::dyn::truth(this->_snk_left);  SNK_CHECK(942);
+    bool tmp_1 = py::dyn::truth(this->_snk_left);  SNK_CHECK(945);
     if (!tmp_1) {
-        // L943: if not self._snk_right:
+        // L946: if not self._snk_right:
         //           raise IndexError("pop from an empty deque")
-        bool tmp_2 = py::dyn::truth(this->_snk_right);  SNK_CHECK(943);
+        bool tmp_2 = py::dyn::truth(this->_snk_right);  SNK_CHECK(946);
         if (!tmp_2) {
-            // L944: raise IndexError("pop from an empty deque")
-            SNK_RAISE(py::exception_with<IndexError>(py::box(str("pop from an empty deque"))), 944);
+            // L947: raise IndexError("pop from an empty deque")
+            SNK_RAISE(py::exception_with<IndexError>(py::box(str("pop from an empty deque"))), 947);
         }
-        _snk_fill_left();  SNK_CHECK(945);
+        _snk_fill_left();  SNK_CHECK(948);
     }
     this->_snk_state += 1;
-    // L947: return self._snk_left.pop()
+    // L950: return self._snk_left.pop()
     Any tmp_3 = py::dyn::is_exactly_plainly<deque>(this->_snk_left)
             ? py::dyn::as_a<deque>(this->_snk_left)->pop()
-            : py::dyn::callmethod(site_pop_1, this->_snk_left, {});  SNK_CHECK(947);
+            : py::dyn::callmethod(site_pop_1, this->_snk_left, {});  SNK_CHECK(950);
     return tmp_3;
 }
 
-// L949: def extend(self, iterable, /):
+// L952: def extend(self, iterable, /):
 void deque::extend(Any iterable)
 {
     SNK_LIB_FRAME(void);
 
     Any x = py::dyn::unbound();
-    Any _dyn_x_951_8;
-            SNK_ROOTS_IN(py::ctx(), this, iterable, x, _dyn_x_951_8, (Any) tmp_1, (Any) value_1,
+    Any _dyn_x_954_8;
+            SNK_ROOTS_IN(py::ctx(), this, iterable, x, _dyn_x_954_8, (Any) tmp_1, (Any) value_1,
                     (py::dyn::Loop) loop_1);
-    // L951: for x in self._snk_items() if iterable is self else iterable:
+    // L954: for x in self._snk_items() if iterable is self else iterable:
     //           self.append(x)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(951);
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(954);
     Any value_1;  SNK_KEEP(value_1);
     if (py::any_is(iterable, tmp_1)) {
-        Any _snk_items_1 = _snk_items();  SNK_CHECK(951);
+        Any _snk_items_1 = _snk_items();  SNK_CHECK(954);
         value_1 = _snk_items_1;  SNK_KEEP(value_1);
     } else {
         value_1 = iterable;  SNK_KEEP(value_1);
     }
             SNK_DROP(iterable, tmp_1);
     py::dyn::Loop loop_1 = py::dyn::loop(value_1);
-            SNK_KEEP(loop_1); SNK_DROP(value_1); SNK_CHECK(951);
-    while (loop_1.next(_dyn_x_951_8)) {  SNK_KEEP(_dyn_x_951_8);
-        x = _dyn_x_951_8;  SNK_KEEP(x);
-        append(x);  SNK_CHECK(952);
+            SNK_KEEP(loop_1); SNK_DROP(value_1); SNK_CHECK(954);
+    while (loop_1.next(_dyn_x_954_8)) {  SNK_KEEP(_dyn_x_954_8);
+        x = _dyn_x_954_8;  SNK_KEEP(x);
+        append(x);  SNK_CHECK(955);
     }
-            SNK_KEEP(_dyn_x_951_8); SNK_CHECK(951);
+            SNK_KEEP(_dyn_x_954_8); SNK_CHECK(954);
 }
 
-// L954: def extendleft(self, iterable, /):
+// L957: def extendleft(self, iterable, /):
 void deque::extendleft(Any iterable)
 {
     SNK_LIB_FRAME(void);
 
     Any x = py::dyn::unbound();
-    Any _dyn_x_956_8;
-            SNK_ROOTS_IN(py::ctx(), this, iterable, x, _dyn_x_956_8, (Any) tmp_1, (Any) value_1,
+    Any _dyn_x_959_8;
+            SNK_ROOTS_IN(py::ctx(), this, iterable, x, _dyn_x_959_8, (Any) tmp_1, (Any) value_1,
                     (py::dyn::Loop) loop_1);
-    // L956: for x in self._snk_items() if iterable is self else iterable:
+    // L959: for x in self._snk_items() if iterable is self else iterable:
     //           self.appendleft(x)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(956);
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(959);
     Any value_1;  SNK_KEEP(value_1);
     if (py::any_is(iterable, tmp_1)) {
-        Any _snk_items_1 = _snk_items();  SNK_CHECK(956);
+        Any _snk_items_1 = _snk_items();  SNK_CHECK(959);
         value_1 = _snk_items_1;  SNK_KEEP(value_1);
     } else {
         value_1 = iterable;  SNK_KEEP(value_1);
     }
             SNK_DROP(iterable, tmp_1);
     py::dyn::Loop loop_1 = py::dyn::loop(value_1);
-            SNK_KEEP(loop_1); SNK_DROP(value_1); SNK_CHECK(956);
-    while (loop_1.next(_dyn_x_956_8)) {  SNK_KEEP(_dyn_x_956_8);
-        x = _dyn_x_956_8;  SNK_KEEP(x);
-        appendleft(x);  SNK_CHECK(957);
+            SNK_KEEP(loop_1); SNK_DROP(value_1); SNK_CHECK(959);
+    while (loop_1.next(_dyn_x_959_8)) {  SNK_KEEP(_dyn_x_959_8);
+        x = _dyn_x_959_8;  SNK_KEEP(x);
+        appendleft(x);  SNK_CHECK(960);
     }
-            SNK_KEEP(_dyn_x_956_8); SNK_CHECK(956);
+            SNK_KEEP(_dyn_x_959_8); SNK_CHECK(959);
 }
 
-// L959: def _snk_items(self):
+// L962: def _snk_items(self):
 Any deque::_snk_items()
 {
     SNK_LIB_FRAME(Any);
@@ -478,50 +478,50 @@ Any deque::_snk_items()
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, items, (Any) tmp_1);
     items = py::dyn::getslice(this->_snk_left, Any(), Any(), py::box(Int(-1)));
-            SNK_KEEP(items); SNK_CHECK(960);
-    // L961: items.extend(self._snk_right)
-    Any tmp_1 = py::dyn::method_there(site_extend_1, items);  SNK_KEEP(tmp_1); SNK_CHECK(961);
+            SNK_KEEP(items); SNK_CHECK(963);
+    // L964: items.extend(self._snk_right)
+    Any tmp_1 = py::dyn::method_there(site_extend_1, items);  SNK_KEEP(tmp_1); SNK_CHECK(964);
     static_cast<void>(py::dyn::is_exactly_plainly<deque>(tmp_1)
             ? (py::dyn::as_a<deque>(tmp_1)->extend(this->_snk_right) , Any())
-            : py::dyn::callmethod(site_extend_2, tmp_1, {this->_snk_right}));  SNK_CHECK(961);
+            : py::dyn::callmethod(site_extend_2, tmp_1, {this->_snk_right}));  SNK_CHECK(964);
     return items;
 }
 
-// L964: def __len__(self):
+// L967: def __len__(self):
 Int deque::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, (Int) tmp_1);
 
-    // L965: return len(self._snk_left) + len(self._snk_right)
-    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(965);
-    Int tmp_2 = py::dyn::len(this->_snk_right);  SNK_CHECK(965);
+    // L968: return len(self._snk_left) + len(self._snk_right)
+    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(968);
+    Int tmp_2 = py::dyn::len(this->_snk_right);  SNK_CHECK(968);
     return tmp_1 + tmp_2;
 }
 
-// L967: def __iter__(self):
+// L970: def __iter__(self):
 Any deque::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
 
-    // L968: return _deque_items(self, self._snk_state)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(968);
+    // L971: return _deque_items(self, self._snk_state)
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(971);
     return py::dyn::from_generator(py::make<_dyn_collections::_deque_items>(tmp_1,
             py::box(this->_snk_state)));
 }
 
-// L970: def __reversed__(self):
+// L973: def __reversed__(self):
 // Return a reverse iterator over the deque.
 Any deque::snk_u_ZuZureversed_Zu()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
 
-    // L972: return _deque_items_reversed(self, self._snk_state)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(972);
+    // L975: return _deque_items_reversed(self, self._snk_state)
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(975);
     return py::dyn::from_generator(py::make<_dyn_collections::_deque_items_reversed>(tmp_1,
             py::box(this->_snk_state)));
 }
 
-// L974: def __getitem__(self, i, /):
+// L977: def __getitem__(self, i, /):
 Any deque::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_LIB_FRAME(Any);
@@ -529,56 +529,56 @@ Any deque::snk_u_ZuZugetitem_Zu(Any i)
     Any n = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, i, n, (Int) tmp_1, (Int) tmp_3, (Int) tmp_6,
                     (Any) _bad_index_1, (Any) snk_u, (Any) snk_u_1);
-    // L975: n = len(self._snk_left)
-    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(975);
+    // L978: n = len(self._snk_left)
+    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(978);
     n = py::box(tmp_1);  SNK_KEEP(n);
-    i = _dyn_collections::_place(i);  SNK_KEEP(i); SNK_CHECK(976);
-    // L977: if i < 0:
+    i = _dyn_collections::_place(i);  SNK_KEEP(i); SNK_CHECK(979);
+    // L980: if i < 0:
     //           i += n + len(self._snk_right)
-    bool tmp_2 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(977);
+    bool tmp_2 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(980);
     if (tmp_2) {
-        // L978: i += n + len(self._snk_right)
-        Int tmp_3 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_3); SNK_CHECK(978);
-        Any tmp_4 = py::dyn::add(n, py::box(tmp_3));  SNK_CHECK(978);
-        i = py::dyn::iadd(i, tmp_4);  SNK_KEEP(i); SNK_CHECK(978);
+        // L981: i += n + len(self._snk_right)
+        Int tmp_3 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_3); SNK_CHECK(981);
+        Any tmp_4 = py::dyn::add(n, py::box(tmp_3));  SNK_CHECK(981);
+        i = py::dyn::iadd(i, tmp_4);  SNK_KEEP(i); SNK_CHECK(981);
     }
-    // L979: if i < 0 or i >= n + len(self._snk_right):
+    // L982: if i < 0 or i >= n + len(self._snk_right):
     //           raise _bad_index(i)
-    bool tmp_5 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(979);
+    bool tmp_5 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(982);
     bool or_1 = tmp_5;
     if (!or_1) {
-        Int tmp_6 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_6); SNK_CHECK(979);
-        Any tmp_7 = py::dyn::add(n, py::box(tmp_6));  SNK_CHECK(979);
-        bool tmp_8 = py::dyn::ge(i, tmp_7);  SNK_CHECK(979);
+        Int tmp_6 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_6); SNK_CHECK(982);
+        Any tmp_7 = py::dyn::add(n, py::box(tmp_6));  SNK_CHECK(982);
+        bool tmp_8 = py::dyn::ge(i, tmp_7);  SNK_CHECK(982);
         or_1 = tmp_8;
     }
     if (or_1) {
-        // L980: raise _bad_index(i)
-        Any _bad_index_1 = _dyn_collections::_bad_index(i);  SNK_KEEP(_bad_index_1); SNK_CHECK(980);
+        // L983: raise _bad_index(i)
+        Any _bad_index_1 = _dyn_collections::_bad_index(i);  SNK_KEEP(_bad_index_1); SNK_CHECK(983);
         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "to_raise", {_bad_index_1});
-                SNK_DROP(_bad_index_1); SNK_CHECK(980);
-        BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);  SNK_CHECK(980);
-        SNK_RAISE(tmp_10, 980);
+                SNK_DROP(_bad_index_1); SNK_CHECK(983);
+        BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);  SNK_CHECK(983);
+        SNK_RAISE(tmp_10, 983);
     }
-    // L981: if i < n:
+    // L984: if i < n:
     //           return self._snk_left[n - 1 - i]
-    bool tmp_11 = py::dyn::lt(i, n);  SNK_CHECK(981);
+    bool tmp_11 = py::dyn::lt(i, n);  SNK_CHECK(984);
     if (tmp_11) {
-        // L982: return self._snk_left[n - 1 - i]
+        // L985: return self._snk_left[n - 1 - i]
         Any snk_u = this->_snk_left;  SNK_KEEP(snk_u);
-        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(982);
-        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_CHECK(982);
-        Any tmp_14 = py::dyn::getitem(snk_u, tmp_13);  SNK_DROP(snk_u); SNK_CHECK(982);
+        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(985);
+        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_CHECK(985);
+        Any tmp_14 = py::dyn::getitem(snk_u, tmp_13);  SNK_DROP(snk_u); SNK_CHECK(985);
         return tmp_14;
     }
-    // L983: return self._snk_right[i - n]
+    // L986: return self._snk_right[i - n]
     Any snk_u_1 = this->_snk_right;  SNK_KEEP(snk_u_1);
-    Any tmp_15 = py::dyn::sub(i, n);  SNK_DROP(i, n); SNK_CHECK(983);
-    Any tmp_16 = py::dyn::getitem(snk_u_1, tmp_15);  SNK_CHECK(983);
+    Any tmp_15 = py::dyn::sub(i, n);  SNK_DROP(i, n); SNK_CHECK(986);
+    Any tmp_16 = py::dyn::getitem(snk_u_1, tmp_15);  SNK_CHECK(986);
     return tmp_16;
 }
 
-// L985: def __setitem__(self, i, x, /):
+// L988: def __setitem__(self, i, x, /):
 void deque::snk_u_ZuZusetitem_Zu(Any i, Any x)
 {
     SNK_LIB_FRAME(void);
@@ -586,57 +586,57 @@ void deque::snk_u_ZuZusetitem_Zu(Any i, Any x)
     Any n = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, i, x, n, (Int) tmp_1, (Int) tmp_3, (Int) tmp_6,
                     (Any) _bad_index_1, (Any) snk_u, (Any) snk_u_1);
-    // L986: n = len(self._snk_left)
-    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(986);
+    // L989: n = len(self._snk_left)
+    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(989);
     n = py::box(tmp_1);  SNK_KEEP(n);
-    i = _dyn_collections::_place(i);  SNK_KEEP(i); SNK_CHECK(987);
-    // L988: if i < 0:
+    i = _dyn_collections::_place(i);  SNK_KEEP(i); SNK_CHECK(990);
+    // L991: if i < 0:
     //           i += n + len(self._snk_right)
-    bool tmp_2 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(988);
+    bool tmp_2 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(991);
     if (tmp_2) {
-        // L989: i += n + len(self._snk_right)
-        Int tmp_3 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_3); SNK_CHECK(989);
-        Any tmp_4 = py::dyn::add(n, py::box(tmp_3));  SNK_CHECK(989);
-        i = py::dyn::iadd(i, tmp_4);  SNK_KEEP(i); SNK_CHECK(989);
+        // L992: i += n + len(self._snk_right)
+        Int tmp_3 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_3); SNK_CHECK(992);
+        Any tmp_4 = py::dyn::add(n, py::box(tmp_3));  SNK_CHECK(992);
+        i = py::dyn::iadd(i, tmp_4);  SNK_KEEP(i); SNK_CHECK(992);
     }
-    // L990: if i < 0 or i >= n + len(self._snk_right):
+    // L993: if i < 0 or i >= n + len(self._snk_right):
     //           raise _bad_index(i)
-    bool tmp_5 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(990);
+    bool tmp_5 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(993);
     bool or_1 = tmp_5;
     if (!or_1) {
-        Int tmp_6 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_6); SNK_CHECK(990);
-        Any tmp_7 = py::dyn::add(n, py::box(tmp_6));  SNK_CHECK(990);
-        bool tmp_8 = py::dyn::ge(i, tmp_7);  SNK_CHECK(990);
+        Int tmp_6 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_6); SNK_CHECK(993);
+        Any tmp_7 = py::dyn::add(n, py::box(tmp_6));  SNK_CHECK(993);
+        bool tmp_8 = py::dyn::ge(i, tmp_7);  SNK_CHECK(993);
         or_1 = tmp_8;
     }
     if (or_1) {
-        // L991: raise _bad_index(i)
-        Any _bad_index_1 = _dyn_collections::_bad_index(i);  SNK_KEEP(_bad_index_1); SNK_CHECK(991);
+        // L994: raise _bad_index(i)
+        Any _bad_index_1 = _dyn_collections::_bad_index(i);  SNK_KEEP(_bad_index_1); SNK_CHECK(994);
         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "to_raise", {_bad_index_1});
-                SNK_DROP(_bad_index_1); SNK_CHECK(991);
-        BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);  SNK_CHECK(991);
-        SNK_RAISE(tmp_10, 991);
+                SNK_DROP(_bad_index_1); SNK_CHECK(994);
+        BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);  SNK_CHECK(994);
+        SNK_RAISE(tmp_10, 994);
     }
-    // L992: if i < n:
+    // L995: if i < n:
     //           self._snk_left[n - 1 - i] = x
     //       else:
     //           self._snk_right[i - n] = x
-    bool tmp_11 = py::dyn::lt(i, n);  SNK_CHECK(992);
+    bool tmp_11 = py::dyn::lt(i, n);  SNK_CHECK(995);
     if (tmp_11) {
-        // L993: self._snk_left[n - 1 - i] = x
+        // L996: self._snk_left[n - 1 - i] = x
         Any snk_u = this->_snk_left;  SNK_KEEP(snk_u);
-        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(993);
-        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_CHECK(993);
-        py::dyn::setitem(snk_u, tmp_13, x);  SNK_CHECK(993);
+        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(996);
+        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_CHECK(996);
+        py::dyn::setitem(snk_u, tmp_13, x);  SNK_CHECK(996);
     } else {
-        // L995: self._snk_right[i - n] = x
+        // L998: self._snk_right[i - n] = x
         Any snk_u_1 = this->_snk_right;  SNK_KEEP(snk_u_1);
-        Any tmp_14 = py::dyn::sub(i, n);  SNK_CHECK(995);
-        py::dyn::setitem(snk_u_1, tmp_14, x);  SNK_CHECK(995);
+        Any tmp_14 = py::dyn::sub(i, n);  SNK_CHECK(998);
+        py::dyn::setitem(snk_u_1, tmp_14, x);  SNK_CHECK(998);
     }
 }
 
-// L997: def __delitem__(self, i, /):
+// L1000: def __delitem__(self, i, /):
 void deque::snk_u_ZuZudelitem_Zu(Any i)
 {
     SNK_LIB_FRAME(void);
@@ -645,59 +645,59 @@ void deque::snk_u_ZuZudelitem_Zu(Any i)
             SNK_ROOTS_IN(py::ctx(), this, i, n, (Int) tmp_1, (Int) tmp_3, (Int) tmp_6,
                     (Any) _bad_index_1, (Any) snk_u, (Any) tmp_12, (Any) tmp_13, (Any) snk_u_1,
                     (Any) tmp_14);
-    // L998: n = len(self._snk_left)
-    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(998);
+    // L1001: n = len(self._snk_left)
+    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(1001);
     n = py::box(tmp_1);  SNK_KEEP(n);
-    i = _dyn_collections::_place(i);  SNK_KEEP(i); SNK_CHECK(999);
-    // L1000: if i < 0:
+    i = _dyn_collections::_place(i);  SNK_KEEP(i); SNK_CHECK(1002);
+    // L1003: if i < 0:
     //            i += n + len(self._snk_right)
-    bool tmp_2 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(1000);
+    bool tmp_2 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(1003);
     if (tmp_2) {
-        // L1001: i += n + len(self._snk_right)
-        Int tmp_3 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_3); SNK_CHECK(1001);
-        Any tmp_4 = py::dyn::add(n, py::box(tmp_3));  SNK_CHECK(1001);
-        i = py::dyn::iadd(i, tmp_4);  SNK_KEEP(i); SNK_CHECK(1001);
+        // L1004: i += n + len(self._snk_right)
+        Int tmp_3 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_3); SNK_CHECK(1004);
+        Any tmp_4 = py::dyn::add(n, py::box(tmp_3));  SNK_CHECK(1004);
+        i = py::dyn::iadd(i, tmp_4);  SNK_KEEP(i); SNK_CHECK(1004);
     }
-    // L1002: if i < 0 or i >= n + len(self._snk_right):
+    // L1005: if i < 0 or i >= n + len(self._snk_right):
     //            raise _bad_index(i)
-    bool tmp_5 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(1002);
+    bool tmp_5 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(1005);
     bool or_1 = tmp_5;
     if (!or_1) {
-        Int tmp_6 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_6); SNK_CHECK(1002);
-        Any tmp_7 = py::dyn::add(n, py::box(tmp_6));  SNK_CHECK(1002);
-        bool tmp_8 = py::dyn::ge(i, tmp_7);  SNK_CHECK(1002);
+        Int tmp_6 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_6); SNK_CHECK(1005);
+        Any tmp_7 = py::dyn::add(n, py::box(tmp_6));  SNK_CHECK(1005);
+        bool tmp_8 = py::dyn::ge(i, tmp_7);  SNK_CHECK(1005);
         or_1 = tmp_8;
     }
     if (or_1) {
-        // L1003: raise _bad_index(i)
+        // L1006: raise _bad_index(i)
         Any _bad_index_1 = _dyn_collections::_bad_index(i);
-                SNK_KEEP(_bad_index_1); SNK_CHECK(1003);
+                SNK_KEEP(_bad_index_1); SNK_CHECK(1006);
         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "to_raise", {_bad_index_1});
-                SNK_DROP(_bad_index_1); SNK_CHECK(1003);
-        BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);  SNK_CHECK(1003);
-        SNK_RAISE(tmp_10, 1003);
+                SNK_DROP(_bad_index_1); SNK_CHECK(1006);
+        BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);  SNK_CHECK(1006);
+        SNK_RAISE(tmp_10, 1006);
     }
-    // L1004: if i < n:
+    // L1007: if i < n:
     //            del self._snk_left[n - 1 - i]
     //        else:
     //            del self._snk_right[i - n]
-    bool tmp_11 = py::dyn::lt(i, n);  SNK_CHECK(1004);
+    bool tmp_11 = py::dyn::lt(i, n);  SNK_CHECK(1007);
     if (tmp_11) {
-        // L1005: del self._snk_left[n - 1 - i]
+        // L1008: del self._snk_left[n - 1 - i]
         Any snk_u = this->_snk_left;  SNK_KEEP(snk_u);
-        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK(1005);
-        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_KEEP(tmp_13); SNK_CHECK(1005);
-        py::dyn::run(py::dyn::Op(46), "", {snk_u, tmp_13});  SNK_CHECK(1005);
+        Any tmp_12 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK(1008);
+        Any tmp_13 = py::dyn::sub(tmp_12, i);  SNK_KEEP(tmp_13); SNK_CHECK(1008);
+        py::dyn::run(py::dyn::Op(46), "", {snk_u, tmp_13});  SNK_CHECK(1008);
     } else {
-        // L1007: del self._snk_right[i - n]
+        // L1010: del self._snk_right[i - n]
         Any snk_u_1 = this->_snk_right;  SNK_KEEP(snk_u_1);
-        Any tmp_14 = py::dyn::sub(i, n);  SNK_KEEP(tmp_14); SNK_CHECK(1007);
-        py::dyn::run(py::dyn::Op(46), "", {snk_u_1, tmp_14});  SNK_CHECK(1007);
+        Any tmp_14 = py::dyn::sub(i, n);  SNK_KEEP(tmp_14); SNK_CHECK(1010);
+        py::dyn::run(py::dyn::Op(46), "", {snk_u_1, tmp_14});  SNK_CHECK(1010);
     }
     this->_snk_state += 1;
 }
 
-// L1010: def __contains__(self, x, /):
+// L1013: def __contains__(self, x, /):
 bool deque::snk_u_ZuZucontains_Zu(Any x)
 {
     SNK_LIB_FRAME(bool);
@@ -706,80 +706,80 @@ bool deque::snk_u_ZuZucontains_Zu(Any x)
     Any i = py::dyn::unbound();
     Any item = py::dyn::unbound();
     Any found = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, x, state_, i, item, found, (Int) _dyn_i_1012_8_from_1,
-                    (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_1012_8_to_1,
-                    (py::RangeLoop<true>) _dyn_i_1012_8_range_1, (Int) _dyn_i_1012_8_big_1,
+            SNK_ROOTS_IN(py::ctx(), this, x, state_, i, item, found, (Int) _dyn_i_1015_8_from_1,
+                    (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_1015_8_to_1,
+                    (py::RangeLoop<true>) _dyn_i_1015_8_range_1, (Int) _dyn_i_1015_8_big_1,
                     (Any) _getitem_1, (Any) _getitem_2);
     state_ = py::box(this->_snk_state);  SNK_KEEP(state_);
-    // L1012: for i in range(len(self)):
+    // L1015: for i in range(len(self)):
     //            item = (self[i],)
     //            found = x in item
     //            if self._snk_state != state:
     //                raise RuntimeError("deque mutated during iteration")
     //            if found:
     //                return True
-    Int _dyn_i_1012_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1012_8_from_1);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1012);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1012);
-    Int _dyn_i_1012_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1012_8_to_1);
-    std::int64_t _dyn_i_1012_8_a_1 = 0;
-    std::int64_t _dyn_i_1012_8_b_1 = 0;
-    bool _dyn_i_1012_8_cut_1 = false;
-    py::range_bounds(_dyn_i_1012_8_from_1, _dyn_i_1012_8_to_1, 1, _dyn_i_1012_8_a_1,
-            _dyn_i_1012_8_b_1, nullptr, &_dyn_i_1012_8_cut_1);
-            SNK_KEEP(_dyn_i_1012_8_from_1, _dyn_i_1012_8_to_1);
-    if (_dyn_i_1012_8_cut_1) {
-        py::RangeLoop<true> _dyn_i_1012_8_range_1 =
-                py::RangeLoop<true>(_dyn_i_1012_8_from_1, _dyn_i_1012_8_to_1, 1);
-                SNK_KEEP(_dyn_i_1012_8_range_1);
-        Int _dyn_i_1012_8_big_1;  SNK_KEEP(_dyn_i_1012_8_big_1);
-        for (; _dyn_i_1012_8_range_1.next(_dyn_i_1012_8_big_1); ) {
-                    SNK_KEEP(_dyn_i_1012_8_big_1); SNK_KEEP_MOVED(_dyn_i_1012_8_range_1);
-            i = py::box(_dyn_i_1012_8_big_1);  SNK_KEEP(i);
-            // L1013: item = (self[i],)
-            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1013);
+    Int _dyn_i_1015_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1015_8_from_1);
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1015);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1015);
+    Int _dyn_i_1015_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1015_8_to_1);
+    std::int64_t _dyn_i_1015_8_a_1 = 0;
+    std::int64_t _dyn_i_1015_8_b_1 = 0;
+    bool _dyn_i_1015_8_cut_1 = false;
+    py::range_bounds(_dyn_i_1015_8_from_1, _dyn_i_1015_8_to_1, 1, _dyn_i_1015_8_a_1,
+            _dyn_i_1015_8_b_1, nullptr, &_dyn_i_1015_8_cut_1);
+            SNK_KEEP(_dyn_i_1015_8_from_1, _dyn_i_1015_8_to_1);
+    if (_dyn_i_1015_8_cut_1) {
+        py::RangeLoop<true> _dyn_i_1015_8_range_1 =
+                py::RangeLoop<true>(_dyn_i_1015_8_from_1, _dyn_i_1015_8_to_1, 1);
+                SNK_KEEP(_dyn_i_1015_8_range_1);
+        Int _dyn_i_1015_8_big_1;  SNK_KEEP(_dyn_i_1015_8_big_1);
+        for (; _dyn_i_1015_8_range_1.next(_dyn_i_1015_8_big_1); ) {
+                    SNK_KEEP(_dyn_i_1015_8_big_1); SNK_KEEP_MOVED(_dyn_i_1015_8_range_1);
+            i = py::box(_dyn_i_1015_8_big_1);  SNK_KEEP(i);
+            // L1016: item = (self[i],)
+            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1016);
             item = py::box(std::tuple<Any>{_getitem_1});  SNK_KEEP(item);
-            // L1014: found = x in item
+            // L1017: found = x in item
             bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, item}));
-                    SNK_DROP(_getitem_1); SNK_CHECK(1014);
+                    SNK_DROP(_getitem_1); SNK_CHECK(1017);
             found = py::box(tmp_3);  SNK_KEEP(found);
-            // L1015: if self._snk_state != state:
+            // L1018: if self._snk_state != state:
             //            raise RuntimeError("deque mutated during iteration")
-            bool tmp_4 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1015);
+            bool tmp_4 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1018);
             if (tmp_4) {
-                // L1016: raise RuntimeError("deque mutated during iteration")
+                // L1019: raise RuntimeError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(
-                        py::box(str("deque mutated during iteration"))), 1016);
+                        py::box(str("deque mutated during iteration"))), 1019);
             }
-            // L1017: if found:
+            // L1020: if found:
             //            return True
-            bool tmp_5 = py::dyn::truth(found);  SNK_CHECK(1017);
+            bool tmp_5 = py::dyn::truth(found);  SNK_CHECK(1020);
             if (tmp_5) {
                 return true;
             }
         }
     } else {
-        for (std::int64_t _dyn_i_1012_8 = _dyn_i_1012_8_a_1; _dyn_i_1012_8 < _dyn_i_1012_8_b_1;
-                _dyn_i_1012_8++) {
-            i = py::box(Int(_dyn_i_1012_8));  SNK_KEEP(i);
-            // L1013: item = (self[i],)
-            Any _getitem_2 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_2); SNK_CHECK(1013);
+        for (std::int64_t _dyn_i_1015_8 = _dyn_i_1015_8_a_1; _dyn_i_1015_8 < _dyn_i_1015_8_b_1;
+                _dyn_i_1015_8++) {
+            i = py::box(Int(_dyn_i_1015_8));  SNK_KEEP(i);
+            // L1016: item = (self[i],)
+            Any _getitem_2 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_2); SNK_CHECK(1016);
             item = py::box(std::tuple<Any>{_getitem_2});  SNK_KEEP(item);
-            // L1014: found = x in item
+            // L1017: found = x in item
             bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, item}));
-                    SNK_DROP(_getitem_2); SNK_CHECK(1014);
+                    SNK_DROP(_getitem_2); SNK_CHECK(1017);
             found = py::box(tmp_6);  SNK_KEEP(found);
-            // L1015: if self._snk_state != state:
+            // L1018: if self._snk_state != state:
             //            raise RuntimeError("deque mutated during iteration")
-            bool tmp_7 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1015);
+            bool tmp_7 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1018);
             if (tmp_7) {
-                // L1016: raise RuntimeError("deque mutated during iteration")
+                // L1019: raise RuntimeError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(
-                        py::box(str("deque mutated during iteration"))), 1016);
+                        py::box(str("deque mutated during iteration"))), 1019);
             }
-            // L1017: if found:
+            // L1020: if found:
             //            return True
-            bool tmp_8 = py::dyn::truth(found);  SNK_CHECK(1017);
+            bool tmp_8 = py::dyn::truth(found);  SNK_CHECK(1020);
             if (tmp_8) {
                 return true;
             }
@@ -788,7 +788,7 @@ bool deque::snk_u_ZuZucontains_Zu(Any x)
     return false;
 }
 
-// L1021: def __repr__(self):
+// L1024: def __repr__(self):
 str deque::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -797,31 +797,31 @@ str deque::repr_()
     str result = {};
             SNK_ROOTS_IN(py::ctx(), this, result, (str) tmp_2, (Any) _snk_items_1, (str) tmp_3,
                     (str) tmp_4, (Any) _snk_items_2, (str) tmp_5);
-    // L1022: if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
+    // L1025: if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
     //            return "[...]"
-    bool tmp_1 = py::dyn::truth(this->_snk_in_repr);  SNK_CHECK(1022);
+    bool tmp_1 = py::dyn::truth(this->_snk_in_repr);  SNK_CHECK(1025);
     if (tmp_1) {
         return "[...]";
     }
     this->_snk_in_repr = py::stored<Any>(this, py::box(true));
     SNK_TRY {
         if (this->_snk_limit < 0) {
-            // L1027: return f"{type(self).__name__}({self._snk_items()!r})"
+            // L1030: return f"{type(self).__name__}({self._snk_items()!r})"
             str tmp_2 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_2);
-            Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1027);
+            Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1030);
             str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {_snk_items_1}));
-                    SNK_KEEP(tmp_3); SNK_CHECK(1027);
+                    SNK_KEEP(tmp_3); SNK_CHECK(1030);
             result = py::format(tmp_2, "(", tmp_3, ")");
                     SNK_KEEP(result); SNK_DROP(_snk_items_1, tmp_2, tmp_3);
             return;
         }
-        // L1028: return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
+        // L1031: return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
         str tmp_4 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_4);
-        Any _snk_items_2 = _snk_items();  SNK_KEEP(_snk_items_2); SNK_CHECK(1028);
+        Any _snk_items_2 = _snk_items();  SNK_KEEP(_snk_items_2); SNK_CHECK(1031);
         str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {_snk_items_2}));
-                SNK_KEEP(tmp_5); SNK_CHECK(1028);
+                SNK_KEEP(tmp_5); SNK_CHECK(1031);
         str value_1 = py::format(tmp_4, "(", tmp_5, ", maxlen=", this->_snk_limit, ")");
-                SNK_CHECK(1028);
+                SNK_CHECK(1031);
         result = value_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         this->_snk_in_repr = py::stored<Any>(this, py::box(false));
@@ -829,7 +829,7 @@ str deque::repr_()
     return result;
 }
 
-// L1032: def clear(self):
+// L1035: def clear(self):
 // Remove all elements from the deque.
 void deque::clear()
 {
@@ -838,57 +838,57 @@ void deque::clear()
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_clear_2{"clear"};
             SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1, (Int) tmp_2);
-    // L1034: if len(self) == 0:
+    // L1037: if len(self) == 0:
     //            return
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1034);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1034);
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1037);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1037);
     if (tmp_2 == 0) {
         return;
     }
     static_cast<void>(py::dyn::is_exactly_plainly<deque>(this->_snk_left)
             ? (py::dyn::as_a<deque>(this->_snk_left)->clear() , Any())
-            : py::dyn::callmethod(site_clear_1, this->_snk_left, {}));  SNK_CHECK(1036);
+            : py::dyn::callmethod(site_clear_1, this->_snk_left, {}));  SNK_CHECK(1039);
     static_cast<void>(py::dyn::is_exactly_plainly<deque>(this->_snk_right)
             ? (py::dyn::as_a<deque>(this->_snk_right)->clear() , Any())
-            : py::dyn::callmethod(site_clear_2, this->_snk_right, {}));  SNK_CHECK(1037);
+            : py::dyn::callmethod(site_clear_2, this->_snk_right, {}));  SNK_CHECK(1040);
     this->_snk_state += 1;
 }
 
-// L1040: def copy(self):
+// L1043: def copy(self):
 // Return a shallow copy of a deque.
 Any deque::copy()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) cls);
 
-    // L1042: return _new(type(self), self._snk_items(), self.maxlen)
+    // L1045: return _new(type(self), self._snk_items(), self.maxlen)
     Any cls = py::box(py::type_of(this));  SNK_KEEP(cls);
-    Any _snk_items_1 = _snk_items();  SNK_CHECK(1042);
+    Any _snk_items_1 = _snk_items();  SNK_CHECK(1045);
     tuple_of<Any> _dyn_args = tuple_of<Any>{_snk_items_1, maxlen()};
-    Any _new_1 = _dyn_collections::_new(cls, _dyn_args);  SNK_CHECK(1042);
+    Any _new_1 = _dyn_collections::_new(cls, _dyn_args);  SNK_CHECK(1045);
     return _new_1;
 }
 
-// L1044: def __copy__(self):
+// L1047: def __copy__(self):
 // Return a shallow copy of a deque.
 Any deque::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1046: return self.copy()
-    Any copy_1 = copy();  SNK_CHECK(1046);
+    // L1049: return self.copy()
+    Any copy_1 = copy();  SNK_CHECK(1049);
     return copy_1;
 }
 
-// L1048: def reverse(self):
+// L1051: def reverse(self):
 // Reverse *IN PLACE*.
 void deque::reverse()
 {
-    auto [unpacked1050, unpacked1050_2] = std::pair<Any, Any>{this->_snk_right, this->_snk_left};
-    this->_snk_left = py::stored<Any>(this, unpacked1050);
-    this->_snk_right = py::stored<Any>(this, unpacked1050_2);
+    auto [unpacked1053, unpacked1053_2] = std::pair<Any, Any>{this->_snk_right, this->_snk_left};
+    this->_snk_left = py::stored<Any>(this, unpacked1053);
+    this->_snk_right = py::stored<Any>(this, unpacked1053_2);
 }
 
-// L1052: def rotate(self, n=1, /):
+// L1055: def rotate(self, n=1, /):
 void deque::rotate(Any n)
 {
     SNK_LIB_FRAME(void);
@@ -898,30 +898,30 @@ void deque::rotate(Any n)
     Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, n, size, right, k, (Any) tmp_1, (Int) tmp_2, (Int) tmp_10,
                     (Int) tmp_12);
-    // L1054: size = len(self)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1054);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1054);
+    // L1057: size = len(self)
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1057);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1057);
     size = py::box(tmp_2);  SNK_KEEP(size);
-    _dyn_collections::_size(n);  SNK_CHECK(1055);
-    // L1056: if size <= 1:
+    _dyn_collections::_size(n);  SNK_CHECK(1058);
+    // L1059: if size <= 1:
     //            return
-    bool tmp_3 = py::dyn::le(size, py::box(Int(1)));  SNK_CHECK(1056);
+    bool tmp_3 = py::dyn::le(size, py::box(Int(1)));  SNK_CHECK(1059);
     if (tmp_3) {
         return;
     }
-    n = py::dyn::arith(py::dyn::Op(56), n, size);  SNK_KEEP(n); SNK_DROP(tmp_1); SNK_CHECK(1058);
-    // L1059: right = n <= size // 2
-    Any tmp_4 = py::dyn::floordiv(size, py::box(Int(2)));  SNK_CHECK(1059);
-    bool tmp_5 = py::dyn::le(n, tmp_4);  SNK_CHECK(1059);
+    n = py::dyn::arith(py::dyn::Op(56), n, size);  SNK_KEEP(n); SNK_DROP(tmp_1); SNK_CHECK(1061);
+    // L1062: right = n <= size // 2
+    Any tmp_4 = py::dyn::floordiv(size, py::box(Int(2)));  SNK_CHECK(1062);
+    bool tmp_5 = py::dyn::le(n, tmp_4);  SNK_CHECK(1062);
     right = py::box(tmp_5);  SNK_KEEP(right);
-    // L1060: if not right:
+    // L1063: if not right:
     //            n = size - n
-    bool tmp_6 = py::dyn::truth(right);  SNK_CHECK(1060);
+    bool tmp_6 = py::dyn::truth(right);  SNK_CHECK(1063);
     if (!tmp_6) {
-        n = py::dyn::sub(size, n);  SNK_KEEP(n); SNK_CHECK(1061);
+        n = py::dyn::sub(size, n);  SNK_KEEP(n); SNK_CHECK(1064);
     }
             SNK_DROP(size);
-    // L1062: while n > 0:   # as many items at a time as one end's list has
+    // L1065: while n > 0:   # as many items at a time as one end's list has
     //            if right:
     //                if not self._snk_right:
     //                    self._snk_fill_right()
@@ -934,10 +934,10 @@ void deque::rotate(Any n)
     //                _move(self._snk_left, self._snk_right, k)
     //            n -= k
     while (true) {
-        bool tmp_7 = py::dyn::gt(n, py::box(Int(0)));  SNK_CHECK(1062);
+        bool tmp_7 = py::dyn::gt(n, py::box(Int(0)));  SNK_CHECK(1065);
         if (!tmp_7)
             break;
-        // L1063: if right:
+        // L1066: if right:
         //            if not self._snk_right:
         //                self._snk_fill_right()
         //            k = min(n, len(self._snk_right))
@@ -947,36 +947,36 @@ void deque::rotate(Any n)
         //                self._snk_fill_left()
         //            k = min(n, len(self._snk_left))
         //            _move(self._snk_left, self._snk_right, k)
-        bool tmp_8 = py::dyn::truth(right);  SNK_CHECK(1063);
+        bool tmp_8 = py::dyn::truth(right);  SNK_CHECK(1066);
         if (tmp_8) {
-            // L1064: if not self._snk_right:
+            // L1067: if not self._snk_right:
             //            self._snk_fill_right()
-            bool tmp_9 = py::dyn::truth(this->_snk_right);  SNK_CHECK(1064);
+            bool tmp_9 = py::dyn::truth(this->_snk_right);  SNK_CHECK(1067);
             if (!tmp_9) {
-                _snk_fill_right();  SNK_CHECK(1065);
+                _snk_fill_right();  SNK_CHECK(1068);
             }
-            // L1066: k = min(n, len(self._snk_right))
-            Int tmp_10 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_10); SNK_CHECK(1066);
-            k = py::dyn::lesser(n, py::box(tmp_10));  SNK_KEEP(k); SNK_CHECK(1066);
-            _dyn_collections::_move(this->_snk_right, this->_snk_left, k);  SNK_CHECK(1067);
+            // L1069: k = min(n, len(self._snk_right))
+            Int tmp_10 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_10); SNK_CHECK(1069);
+            k = py::dyn::lesser(n, py::box(tmp_10));  SNK_KEEP(k); SNK_CHECK(1069);
+            _dyn_collections::_move(this->_snk_right, this->_snk_left, k);  SNK_CHECK(1070);
         } else {
-            // L1069: if not self._snk_left:
+            // L1072: if not self._snk_left:
             //            self._snk_fill_left()
-            bool tmp_11 = py::dyn::truth(this->_snk_left);  SNK_CHECK(1069);
+            bool tmp_11 = py::dyn::truth(this->_snk_left);  SNK_CHECK(1072);
             if (!tmp_11) {
-                _snk_fill_left();  SNK_CHECK(1070);
+                _snk_fill_left();  SNK_CHECK(1073);
             }
-            // L1071: k = min(n, len(self._snk_left))
-            Int tmp_12 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_12); SNK_CHECK(1071);
-            k = py::dyn::lesser(n, py::box(tmp_12));  SNK_KEEP(k); SNK_CHECK(1071);
-            _dyn_collections::_move(this->_snk_left, this->_snk_right, k);  SNK_CHECK(1072);
+            // L1074: k = min(n, len(self._snk_left))
+            Int tmp_12 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_12); SNK_CHECK(1074);
+            k = py::dyn::lesser(n, py::box(tmp_12));  SNK_KEEP(k); SNK_CHECK(1074);
+            _dyn_collections::_move(this->_snk_left, this->_snk_right, k);  SNK_CHECK(1075);
         }
-        n = py::dyn::isub(n, k);  SNK_KEEP(n); SNK_CHECK(1073);
+        n = py::dyn::isub(n, k);  SNK_KEEP(n); SNK_CHECK(1076);
     }
     this->_snk_state += 1;
 }
 
-// L1076: def insert(self, i, x, /):
+// L1079: def insert(self, i, x, /):
 void deque::insert(Any i, Any x)
 {
     SNK_LIB_FRAME(void);
@@ -989,67 +989,67 @@ void deque::insert(Any i, Any x)
     Any size = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, i, x, n, size, (Int) tmp_1, (Int) tmp_2, (Any) tmp_5,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
-    _dyn_collections::_size(i);  SNK_CHECK(1078);
-    // L1079: n = len(self._snk_left)
-    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(1079);
+    _dyn_collections::_size(i);  SNK_CHECK(1081);
+    // L1082: n = len(self._snk_left)
+    Int tmp_1 = py::dyn::len(this->_snk_left);  SNK_KEEP(tmp_1); SNK_CHECK(1082);
     n = py::box(tmp_1);  SNK_KEEP(n);
-    // L1080: size = n + len(self._snk_right)
-    Int tmp_2 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_2); SNK_CHECK(1080);
-    size = py::dyn::add(n, py::box(tmp_2));  SNK_KEEP(size); SNK_CHECK(1080);
-    // L1081: if size == self._snk_limit:
+    // L1083: size = n + len(self._snk_right)
+    Int tmp_2 = py::dyn::len(this->_snk_right);  SNK_KEEP(tmp_2); SNK_CHECK(1083);
+    size = py::dyn::add(n, py::box(tmp_2));  SNK_KEEP(size); SNK_CHECK(1083);
+    // L1084: if size == self._snk_limit:
     //            raise IndexError("deque already at its maximum size")
-    bool tmp_3 = py::dyn::eq(size, py::box(this->_snk_limit));  SNK_CHECK(1081);
+    bool tmp_3 = py::dyn::eq(size, py::box(this->_snk_limit));  SNK_CHECK(1084);
     if (tmp_3) {
-        // L1082: raise IndexError("deque already at its maximum size")
+        // L1085: raise IndexError("deque already at its maximum size")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("deque already at its maximum size"))),
-                1082);
+                1085);
     }
-    // L1083: if i < 0:
+    // L1086: if i < 0:
     //            i = max(i + size, 0)
     //        elif i > size:
     //            i = size
-    bool tmp_4 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(1083);
+    bool tmp_4 = py::dyn::lt(i, py::box(Int(0)));  SNK_CHECK(1086);
     if (tmp_4) {
-        // L1084: i = max(i + size, 0)
-        Any tmp_5 = py::dyn::add(i, size);  SNK_KEEP(tmp_5); SNK_CHECK(1084);
+        // L1087: i = max(i + size, 0)
+        Any tmp_5 = py::dyn::add(i, size);  SNK_KEEP(tmp_5); SNK_CHECK(1087);
         i = py::dyn::greater(tmp_5, py::box(Int(0)));
-                SNK_KEEP(i); SNK_DROP(tmp_5); SNK_CHECK(1084);
+                SNK_KEEP(i); SNK_DROP(tmp_5); SNK_CHECK(1087);
     } else {
-        // L1085: elif i > size:
+        // L1088: elif i > size:
         //            i = size
-        bool tmp_6 = py::dyn::gt(i, size);  SNK_CHECK(1085);
+        bool tmp_6 = py::dyn::gt(i, size);  SNK_CHECK(1088);
         if (tmp_6) {
             i = size;  SNK_KEEP(i);
         }
     }
-    // L1087: if i <= n:
+    // L1090: if i <= n:
     //            self._snk_left.insert(n - i, x)
     //        else:
     //            self._snk_right.insert(i - n, x)
-    bool tmp_7 = py::dyn::le(i, n);  SNK_CHECK(1087);
+    bool tmp_7 = py::dyn::le(i, n);  SNK_CHECK(1090);
     if (tmp_7) {
-        // L1088: self._snk_left.insert(n - i, x)
+        // L1091: self._snk_left.insert(n - i, x)
         Any tmp_8 = py::dyn::method_there(site_insert_1, this->_snk_left);
-                SNK_KEEP(tmp_8); SNK_CHECK(1088);
-        Any tmp_9 = py::dyn::sub(n, i);  SNK_KEEP(tmp_9); SNK_CHECK(1088);
+                SNK_KEEP(tmp_8); SNK_CHECK(1091);
+        Any tmp_9 = py::dyn::sub(n, i);  SNK_KEEP(tmp_9); SNK_CHECK(1091);
         static_cast<void>(py::dyn::is_exactly_plainly<deque>(tmp_8)
                 ? (py::dyn::as_a<deque>(tmp_8)->insert(tmp_9, x) , Any())
                 : py::dyn::callmethod(site_insert_2, tmp_8, {tmp_9, x}));
-                SNK_KEEP(tmp_9, x); SNK_CHECK(1088);
+                SNK_KEEP(tmp_9, x); SNK_CHECK(1091);
     } else {
-        // L1090: self._snk_right.insert(i - n, x)
+        // L1093: self._snk_right.insert(i - n, x)
         Any tmp_10 = py::dyn::method_there(site_insert_3, this->_snk_right);
-                SNK_KEEP(tmp_10); SNK_CHECK(1090);
-        Any tmp_11 = py::dyn::sub(i, n);  SNK_KEEP(tmp_11); SNK_CHECK(1090);
+                SNK_KEEP(tmp_10); SNK_CHECK(1093);
+        Any tmp_11 = py::dyn::sub(i, n);  SNK_KEEP(tmp_11); SNK_CHECK(1093);
         static_cast<void>(py::dyn::is_exactly_plainly<deque>(tmp_10)
                 ? (py::dyn::as_a<deque>(tmp_10)->insert(tmp_11, x) , Any())
                 : py::dyn::callmethod(site_insert_4, tmp_10, {tmp_11, x}));
-                SNK_KEEP(tmp_11, x); SNK_CHECK(1090);
+                SNK_KEEP(tmp_11, x); SNK_CHECK(1093);
     }
     this->_snk_state += 1;
 }
 
-// L1093: def count(self, x, /):
+// L1096: def count(self, x, /):
 Any deque::count(Any x)
 {
     SNK_LIB_FRAME(Any);
@@ -1058,83 +1058,83 @@ Any deque::count(Any x)
     Any n = py::dyn::unbound();
     Any i = py::dyn::unbound();
     Any item = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, x, state_, n, i, item, (Int) _dyn_i_1097_8_from_1,
-                    (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_1097_8_to_1,
-                    (py::RangeLoop<true>) _dyn_i_1097_8_range_1, (Int) _dyn_i_1097_8_big_1,
+            SNK_ROOTS_IN(py::ctx(), this, x, state_, n, i, item, (Int) _dyn_i_1100_8_from_1,
+                    (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_1100_8_to_1,
+                    (py::RangeLoop<true>) _dyn_i_1100_8_range_1, (Int) _dyn_i_1100_8_big_1,
                     (Any) _getitem_1, (Any) _getitem_2);
     state_ = py::box(this->_snk_state);  SNK_KEEP(state_);
     n = py::box(Int(0));  SNK_KEEP(n);
-    // L1097: for i in range(len(self)):
+    // L1100: for i in range(len(self)):
     //            item = (self[i],)
     //            if x in item:
     //                n += 1
     //            if self._snk_state != state:
     //                raise RuntimeError("deque mutated during iteration")
-    Int _dyn_i_1097_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1097_8_from_1);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1097);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1097);
-    Int _dyn_i_1097_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1097_8_to_1);
-    std::int64_t _dyn_i_1097_8_a_1 = 0;
-    std::int64_t _dyn_i_1097_8_b_1 = 0;
-    bool _dyn_i_1097_8_cut_1 = false;
-    py::range_bounds(_dyn_i_1097_8_from_1, _dyn_i_1097_8_to_1, 1, _dyn_i_1097_8_a_1,
-            _dyn_i_1097_8_b_1, nullptr, &_dyn_i_1097_8_cut_1);
-            SNK_KEEP(_dyn_i_1097_8_from_1, _dyn_i_1097_8_to_1);
-    if (_dyn_i_1097_8_cut_1) {
-        py::RangeLoop<true> _dyn_i_1097_8_range_1 =
-                py::RangeLoop<true>(_dyn_i_1097_8_from_1, _dyn_i_1097_8_to_1, 1);
-                SNK_KEEP(_dyn_i_1097_8_range_1);
-        Int _dyn_i_1097_8_big_1;  SNK_KEEP(_dyn_i_1097_8_big_1);
-        for (; _dyn_i_1097_8_range_1.next(_dyn_i_1097_8_big_1); ) {
-                    SNK_KEEP(_dyn_i_1097_8_big_1); SNK_KEEP_MOVED(_dyn_i_1097_8_range_1);
-            i = py::box(_dyn_i_1097_8_big_1);  SNK_KEEP(i);
-            // L1098: item = (self[i],)
-            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1098);
+    Int _dyn_i_1100_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1100_8_from_1);
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1100);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1100);
+    Int _dyn_i_1100_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1100_8_to_1);
+    std::int64_t _dyn_i_1100_8_a_1 = 0;
+    std::int64_t _dyn_i_1100_8_b_1 = 0;
+    bool _dyn_i_1100_8_cut_1 = false;
+    py::range_bounds(_dyn_i_1100_8_from_1, _dyn_i_1100_8_to_1, 1, _dyn_i_1100_8_a_1,
+            _dyn_i_1100_8_b_1, nullptr, &_dyn_i_1100_8_cut_1);
+            SNK_KEEP(_dyn_i_1100_8_from_1, _dyn_i_1100_8_to_1);
+    if (_dyn_i_1100_8_cut_1) {
+        py::RangeLoop<true> _dyn_i_1100_8_range_1 =
+                py::RangeLoop<true>(_dyn_i_1100_8_from_1, _dyn_i_1100_8_to_1, 1);
+                SNK_KEEP(_dyn_i_1100_8_range_1);
+        Int _dyn_i_1100_8_big_1;  SNK_KEEP(_dyn_i_1100_8_big_1);
+        for (; _dyn_i_1100_8_range_1.next(_dyn_i_1100_8_big_1); ) {
+                    SNK_KEEP(_dyn_i_1100_8_big_1); SNK_KEEP_MOVED(_dyn_i_1100_8_range_1);
+            i = py::box(_dyn_i_1100_8_big_1);  SNK_KEEP(i);
+            // L1101: item = (self[i],)
+            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1101);
             item = py::box(std::tuple<Any>{_getitem_1});  SNK_KEEP(item);
-            // L1099: if x in item:
+            // L1102: if x in item:
             //            n += 1
             bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, item}));
-                    SNK_DROP(_getitem_1); SNK_CHECK(1099);
+                    SNK_DROP(_getitem_1); SNK_CHECK(1102);
             if (tmp_3) {
-                n = py::dyn::iadd(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(1100);
+                n = py::dyn::iadd(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(1103);
             }
-            // L1101: if self._snk_state != state:
+            // L1104: if self._snk_state != state:
             //            raise RuntimeError("deque mutated during iteration")
-            bool tmp_4 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1101);
+            bool tmp_4 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1104);
             if (tmp_4) {
-                // L1102: raise RuntimeError("deque mutated during iteration")
+                // L1105: raise RuntimeError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(
-                        py::box(str("deque mutated during iteration"))), 1102);
+                        py::box(str("deque mutated during iteration"))), 1105);
             }
         }
     } else {
-        for (std::int64_t _dyn_i_1097_8 = _dyn_i_1097_8_a_1; _dyn_i_1097_8 < _dyn_i_1097_8_b_1;
-                _dyn_i_1097_8++) {
-            i = py::box(Int(_dyn_i_1097_8));  SNK_KEEP(i);
-            // L1098: item = (self[i],)
-            Any _getitem_2 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_2); SNK_CHECK(1098);
+        for (std::int64_t _dyn_i_1100_8 = _dyn_i_1100_8_a_1; _dyn_i_1100_8 < _dyn_i_1100_8_b_1;
+                _dyn_i_1100_8++) {
+            i = py::box(Int(_dyn_i_1100_8));  SNK_KEEP(i);
+            // L1101: item = (self[i],)
+            Any _getitem_2 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_2); SNK_CHECK(1101);
             item = py::box(std::tuple<Any>{_getitem_2});  SNK_KEEP(item);
-            // L1099: if x in item:
+            // L1102: if x in item:
             //            n += 1
             bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, item}));
-                    SNK_DROP(_getitem_2); SNK_CHECK(1099);
+                    SNK_DROP(_getitem_2); SNK_CHECK(1102);
             if (tmp_5) {
-                n = py::dyn::iadd(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(1100);
+                n = py::dyn::iadd(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(1103);
             }
-            // L1101: if self._snk_state != state:
+            // L1104: if self._snk_state != state:
             //            raise RuntimeError("deque mutated during iteration")
-            bool tmp_6 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1101);
+            bool tmp_6 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1104);
             if (tmp_6) {
-                // L1102: raise RuntimeError("deque mutated during iteration")
+                // L1105: raise RuntimeError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(
-                        py::box(str("deque mutated during iteration"))), 1102);
+                        py::box(str("deque mutated during iteration"))), 1105);
             }
         }
     }
     return n;
 }
 
-// L1105: def index(self, x, start=0, stop=None, /):
+// L1108: def index(self, x, start=0, stop=None, /):
 Any deque::index(Any x, Any start, Any stop)
 {
     SNK_LIB_FRAME(Any);
@@ -1147,74 +1147,74 @@ Any deque::index(Any x, Any start, Any stop)
     Any found = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, x, start, stop, size, end, state_, i, item, found,
                     (Any) tmp_1, (Int) tmp_2, (Any) tmp_4, (Any) part_range0, (Any) part_range1,
-                    (Any) tmp_6, (Int) tmp_7, (Int) _dyn_i_1117_8_from_1, (Any) tmp_8, (Int) tmp_9,
-                    (Int) _dyn_i_1117_8_to_1, (py::RangeLoop<true>) _dyn_i_1117_8_range_1,
-                    (Int) _dyn_i_1117_8, (Any) _getitem_1);
-    // L1110: size = len(self)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1110);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1110);
+                    (Any) tmp_6, (Int) tmp_7, (Int) _dyn_i_1120_8_from_1, (Any) tmp_8, (Int) tmp_9,
+                    (Int) _dyn_i_1120_8_to_1, (py::RangeLoop<true>) _dyn_i_1120_8_range_1,
+                    (Int) _dyn_i_1120_8, (Any) _getitem_1);
+    // L1113: size = len(self)
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1113);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1113);
     size = py::box(tmp_2);  SNK_KEEP(size);
-    // L1111: if start < 0:
+    // L1114: if start < 0:
     //            start = max(start + size, 0)
-    bool tmp_3 = py::dyn::lt(start, py::box(Int(0)));  SNK_CHECK(1111);
+    bool tmp_3 = py::dyn::lt(start, py::box(Int(0)));  SNK_CHECK(1114);
     if (tmp_3) {
-        // L1112: start = max(start + size, 0)
-        Any tmp_4 = py::dyn::add(start, size);  SNK_KEEP(tmp_4); SNK_CHECK(1112);
+        // L1115: start = max(start + size, 0)
+        Any tmp_4 = py::dyn::add(start, size);  SNK_KEEP(tmp_4); SNK_CHECK(1115);
         start = py::dyn::greater(tmp_4, py::box(Int(0)));
-                SNK_KEEP(start); SNK_DROP(tmp_4); SNK_CHECK(1112);
+                SNK_KEEP(start); SNK_DROP(tmp_4); SNK_CHECK(1115);
     }
     end = stop.is_none() ? size : stop;  SNK_KEEP(end);
-    // L1114: if end < 0:
+    // L1117: if end < 0:
     //            end += size
-    bool tmp_5 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(1114);
+    bool tmp_5 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(1117);
     if (tmp_5) {
-        end = py::dyn::iadd(end, size);  SNK_KEEP(end); SNK_CHECK(1115);
+        end = py::dyn::iadd(end, size);  SNK_KEEP(end); SNK_CHECK(1118);
     }
     state_ = py::box(this->_snk_state);  SNK_KEEP(state_);
     Any part_range0 = start;  SNK_KEEP(part_range0);
-    Any part_range1 = py::dyn::lesser(end, size);  SNK_KEEP(part_range1); SNK_CHECK(1117);
-    Any tmp_6 = py::box(py::dyn::index_value(part_range0));  SNK_KEEP(tmp_6); SNK_CHECK(1117);
-    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(1117);
-    Int _dyn_i_1117_8_from_1 = tmp_7;  SNK_KEEP(_dyn_i_1117_8_from_1);
-    Any tmp_8 = py::box(py::dyn::index_value(part_range1));  SNK_KEEP(tmp_8); SNK_CHECK(1117);
-    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(1117);
-    Int _dyn_i_1117_8_to_1 = tmp_9;  SNK_KEEP(_dyn_i_1117_8_to_1);
-    py::RangeLoop<true> _dyn_i_1117_8_range_1 =
-            py::RangeLoop<true>(_dyn_i_1117_8_from_1, _dyn_i_1117_8_to_1, 1);
-            SNK_KEEP(_dyn_i_1117_8_range_1);
+    Any part_range1 = py::dyn::lesser(end, size);  SNK_KEEP(part_range1); SNK_CHECK(1120);
+    Any tmp_6 = py::box(py::dyn::index_value(part_range0));  SNK_KEEP(tmp_6); SNK_CHECK(1120);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(1120);
+    Int _dyn_i_1120_8_from_1 = tmp_7;  SNK_KEEP(_dyn_i_1120_8_from_1);
+    Any tmp_8 = py::box(py::dyn::index_value(part_range1));  SNK_KEEP(tmp_8); SNK_CHECK(1120);
+    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(1120);
+    Int _dyn_i_1120_8_to_1 = tmp_9;  SNK_KEEP(_dyn_i_1120_8_to_1);
+    py::RangeLoop<true> _dyn_i_1120_8_range_1 =
+            py::RangeLoop<true>(_dyn_i_1120_8_from_1, _dyn_i_1120_8_to_1, 1);
+            SNK_KEEP(_dyn_i_1120_8_range_1);
     {
-        Int _dyn_i_1117_8;  SNK_KEEP(_dyn_i_1117_8);
-        for (; _dyn_i_1117_8_range_1.next(_dyn_i_1117_8); ) {
-                    SNK_KEEP(_dyn_i_1117_8); SNK_KEEP_MOVED(_dyn_i_1117_8_range_1);
-            i = py::box(_dyn_i_1117_8);  SNK_KEEP(i);
-            // L1118: item = (self[i],)
-            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1118);
+        Int _dyn_i_1120_8;  SNK_KEEP(_dyn_i_1120_8);
+        for (; _dyn_i_1120_8_range_1.next(_dyn_i_1120_8); ) {
+                    SNK_KEEP(_dyn_i_1120_8); SNK_KEEP_MOVED(_dyn_i_1120_8_range_1);
+            i = py::box(_dyn_i_1120_8);  SNK_KEEP(i);
+            // L1121: item = (self[i],)
+            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1121);
             item = py::box(std::tuple<Any>{_getitem_1});  SNK_KEEP(item);
-            // L1119: found = x in item
+            // L1122: found = x in item
             bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, item}));
-                    SNK_DROP(_getitem_1); SNK_CHECK(1119);
+                    SNK_DROP(_getitem_1); SNK_CHECK(1122);
             found = py::box(tmp_10);  SNK_KEEP(found);
-            // L1120: if self._snk_state != state:
+            // L1123: if self._snk_state != state:
             //            raise RuntimeError("deque mutated during iteration")
-            bool tmp_11 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1120);
+            bool tmp_11 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1123);
             if (tmp_11) {
-                // L1121: raise RuntimeError("deque mutated during iteration")
+                // L1124: raise RuntimeError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(
-                        py::box(str("deque mutated during iteration"))), 1121);
+                        py::box(str("deque mutated during iteration"))), 1124);
             }
-            // L1122: if found:
+            // L1125: if found:
             //            return i
-            bool tmp_12 = py::dyn::truth(found);  SNK_CHECK(1122);
+            bool tmp_12 = py::dyn::truth(found);  SNK_CHECK(1125);
             if (tmp_12) {
                 return i;
             }
         }
     }
-    // L1124: raise ValueError("deque.index(x): x not in deque")
-    SNK_RAISE(py::exception_with<ValueError>(py::box(str("deque.index(x): x not in deque"))), 1124);
+    // L1127: raise ValueError("deque.index(x): x not in deque")
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("deque.index(x): x not in deque"))), 1127);
 }
 
-// L1126: def remove(self, value, /):
+// L1129: def remove(self, value, /):
 void deque::remove(Any value)
 {
     SNK_LIB_FRAME(void);
@@ -1223,12 +1223,12 @@ void deque::remove(Any value)
     Any i = py::dyn::unbound();
     Any item = py::dyn::unbound();
     Any found = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, value, state_, i, item, found, (Int) _dyn_i_1129_8_from_1,
-                    (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_1129_8_to_1,
-                    (py::RangeLoop<true>) _dyn_i_1129_8_range_1, (Int) _dyn_i_1129_8_big_1,
+            SNK_ROOTS_IN(py::ctx(), this, value, state_, i, item, found, (Int) _dyn_i_1132_8_from_1,
+                    (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_1132_8_to_1,
+                    (py::RangeLoop<true>) _dyn_i_1132_8_range_1, (Int) _dyn_i_1132_8_big_1,
                     (Any) _getitem_1, (Any) _getitem_2);
     state_ = py::box(this->_snk_state);  SNK_KEEP(state_);
-    // L1129: for i in range(len(self)):
+    // L1132: for i in range(len(self)):
     //            item = (self[i],)
     //            found = value in item
     //            if self._snk_state != state:
@@ -1236,94 +1236,94 @@ void deque::remove(Any value)
     //            if found:
     //                del self[i]
     //                return
-    Int _dyn_i_1129_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1129_8_from_1);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1129);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1129);
-    Int _dyn_i_1129_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1129_8_to_1);
-    std::int64_t _dyn_i_1129_8_a_1 = 0;
-    std::int64_t _dyn_i_1129_8_b_1 = 0;
-    bool _dyn_i_1129_8_cut_1 = false;
-    py::range_bounds(_dyn_i_1129_8_from_1, _dyn_i_1129_8_to_1, 1, _dyn_i_1129_8_a_1,
-            _dyn_i_1129_8_b_1, nullptr, &_dyn_i_1129_8_cut_1);
-            SNK_KEEP(_dyn_i_1129_8_from_1, _dyn_i_1129_8_to_1);
-    if (_dyn_i_1129_8_cut_1) {
-        py::RangeLoop<true> _dyn_i_1129_8_range_1 =
-                py::RangeLoop<true>(_dyn_i_1129_8_from_1, _dyn_i_1129_8_to_1, 1);
-                SNK_KEEP(_dyn_i_1129_8_range_1);
-        Int _dyn_i_1129_8_big_1;  SNK_KEEP(_dyn_i_1129_8_big_1);
-        for (; _dyn_i_1129_8_range_1.next(_dyn_i_1129_8_big_1); ) {
-                    SNK_KEEP(_dyn_i_1129_8_big_1); SNK_KEEP_MOVED(_dyn_i_1129_8_range_1);
-            i = py::box(_dyn_i_1129_8_big_1);  SNK_KEEP(i);
-            // L1130: item = (self[i],)
-            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1130);
+    Int _dyn_i_1132_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1132_8_from_1);
+    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(1132);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1132);
+    Int _dyn_i_1132_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1132_8_to_1);
+    std::int64_t _dyn_i_1132_8_a_1 = 0;
+    std::int64_t _dyn_i_1132_8_b_1 = 0;
+    bool _dyn_i_1132_8_cut_1 = false;
+    py::range_bounds(_dyn_i_1132_8_from_1, _dyn_i_1132_8_to_1, 1, _dyn_i_1132_8_a_1,
+            _dyn_i_1132_8_b_1, nullptr, &_dyn_i_1132_8_cut_1);
+            SNK_KEEP(_dyn_i_1132_8_from_1, _dyn_i_1132_8_to_1);
+    if (_dyn_i_1132_8_cut_1) {
+        py::RangeLoop<true> _dyn_i_1132_8_range_1 =
+                py::RangeLoop<true>(_dyn_i_1132_8_from_1, _dyn_i_1132_8_to_1, 1);
+                SNK_KEEP(_dyn_i_1132_8_range_1);
+        Int _dyn_i_1132_8_big_1;  SNK_KEEP(_dyn_i_1132_8_big_1);
+        for (; _dyn_i_1132_8_range_1.next(_dyn_i_1132_8_big_1); ) {
+                    SNK_KEEP(_dyn_i_1132_8_big_1); SNK_KEEP_MOVED(_dyn_i_1132_8_range_1);
+            i = py::box(_dyn_i_1132_8_big_1);  SNK_KEEP(i);
+            // L1133: item = (self[i],)
+            Any _getitem_1 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_1); SNK_CHECK(1133);
             item = py::box(std::tuple<Any>{_getitem_1});  SNK_KEEP(item);
-            // L1131: found = value in item
+            // L1134: found = value in item
             bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {value, item}));
-                    SNK_DROP(_getitem_1); SNK_CHECK(1131);
+                    SNK_DROP(_getitem_1); SNK_CHECK(1134);
             found = py::box(tmp_3);  SNK_KEEP(found);
-            // L1132: if self._snk_state != state:
+            // L1135: if self._snk_state != state:
             //            raise IndexError("deque mutated during iteration")
-            bool tmp_4 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1132);
+            bool tmp_4 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1135);
             if (tmp_4) {
-                // L1133: raise IndexError("deque mutated during iteration")
+                // L1136: raise IndexError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<IndexError>(
-                        py::box(str("deque mutated during iteration"))), 1133);
+                        py::box(str("deque mutated during iteration"))), 1136);
             }
-            // L1134: if found:
+            // L1137: if found:
             //            del self[i]
             //            return
-            bool tmp_5 = py::dyn::truth(found);  SNK_CHECK(1134);
+            bool tmp_5 = py::dyn::truth(found);  SNK_CHECK(1137);
             if (tmp_5) {
-                snk_u_ZuZudelitem_Zu(i);  SNK_CHECK(1135);
+                snk_u_ZuZudelitem_Zu(i);  SNK_CHECK(1138);
                 return;
             }
         }
     } else {
-        for (std::int64_t _dyn_i_1129_8 = _dyn_i_1129_8_a_1; _dyn_i_1129_8 < _dyn_i_1129_8_b_1;
-                _dyn_i_1129_8++) {
-            i = py::box(Int(_dyn_i_1129_8));  SNK_KEEP(i);
-            // L1130: item = (self[i],)
-            Any _getitem_2 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_2); SNK_CHECK(1130);
+        for (std::int64_t _dyn_i_1132_8 = _dyn_i_1132_8_a_1; _dyn_i_1132_8 < _dyn_i_1132_8_b_1;
+                _dyn_i_1132_8++) {
+            i = py::box(Int(_dyn_i_1132_8));  SNK_KEEP(i);
+            // L1133: item = (self[i],)
+            Any _getitem_2 = snk_u_ZuZugetitem_Zu(i);  SNK_KEEP(_getitem_2); SNK_CHECK(1133);
             item = py::box(std::tuple<Any>{_getitem_2});  SNK_KEEP(item);
-            // L1131: found = value in item
+            // L1134: found = value in item
             bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {value, item}));
-                    SNK_DROP(_getitem_2); SNK_CHECK(1131);
+                    SNK_DROP(_getitem_2); SNK_CHECK(1134);
             found = py::box(tmp_6);  SNK_KEEP(found);
-            // L1132: if self._snk_state != state:
+            // L1135: if self._snk_state != state:
             //            raise IndexError("deque mutated during iteration")
-            bool tmp_7 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1132);
+            bool tmp_7 = py::dyn::ne(py::box(this->_snk_state), state_);  SNK_CHECK(1135);
             if (tmp_7) {
-                // L1133: raise IndexError("deque mutated during iteration")
+                // L1136: raise IndexError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<IndexError>(
-                        py::box(str("deque mutated during iteration"))), 1133);
+                        py::box(str("deque mutated during iteration"))), 1136);
             }
-            // L1134: if found:
+            // L1137: if found:
             //            del self[i]
             //            return
-            bool tmp_8 = py::dyn::truth(found);  SNK_CHECK(1134);
+            bool tmp_8 = py::dyn::truth(found);  SNK_CHECK(1137);
             if (tmp_8) {
-                snk_u_ZuZudelitem_Zu(i);  SNK_CHECK(1135);
+                snk_u_ZuZudelitem_Zu(i);  SNK_CHECK(1138);
                 return;
             }
         }
     }
-    // L1137: raise ValueError("deque.remove(x): x not in deque")
+    // L1140: raise ValueError("deque.remove(x): x not in deque")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("deque.remove(x): x not in deque"))),
-            1137);
+            1140);
 }
 
-// L1139: def __iadd__(self, value, /):
+// L1142: def __iadd__(self, value, /):
 Any deque::snk_u_ZuZuiadd_Zu(Any value)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
-    extend(value);  SNK_CHECK(1140);
-    // L1141: return self
-    Any tmp_1 = py::box(this);  SNK_CHECK(1141);
+    extend(value);  SNK_CHECK(1143);
+    // L1144: return self
+    Any tmp_1 = py::box(this);  SNK_CHECK(1144);
     return tmp_1;
 }
 
-// L1143: def __add__(self, value, /):
+// L1146: def __add__(self, value, /):
 Any deque::operator+(Any value)
 {
     SNK_LIB_FRAME(Any);
@@ -1332,58 +1332,58 @@ Any deque::operator+(Any value)
     static constinit const py::dyn::Site site_append_1{"append"};
     Any d = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, value, d, x, (str) tmp_1, (Any) _dyn_x_1147_8,
+            SNK_ROOTS_IN(py::ctx(), this, value, d, x, (str) tmp_1, (Any) _dyn_x_1150_8,
                     (deque*) tmp_2, (Any) _snk_items_1, (py::dyn::Loop) loop_1);
     if (!py::any_is_object<deque>(value)) {
-        // L1145: raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to
+        // L1148: raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to
         //         deque')
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {value}));
-                SNK_KEEP(tmp_1); SNK_CHECK(1145);
+                SNK_KEEP(tmp_1); SNK_CHECK(1148);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("can only concatenate deque (not \"", tmp_1, "\") to deque"))),
-                1145);
+                1148);
     }
-    d = copy();  SNK_KEEP(d); SNK_CHECK(1146);
-    Any _dyn_x_1147_8;  SNK_KEEP(_dyn_x_1147_8);
-    // L1147: for x in value._snk_items():
+    d = copy();  SNK_KEEP(d); SNK_CHECK(1149);
+    Any _dyn_x_1150_8;  SNK_KEEP(_dyn_x_1150_8);
+    // L1150: for x in value._snk_items():
     //            d.append(x)
-    deque* tmp_2 = py::unbox_object<deque>(value, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(1147);
-    Any _snk_items_1 = tmp_2->_snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1147);
-    py::dyn::Loop loop_1 = py::dyn::loop(_snk_items_1);  SNK_KEEP(loop_1); SNK_CHECK(1147);
-    while (loop_1.next(_dyn_x_1147_8)) {  SNK_KEEP(_dyn_x_1147_8);
-        x = _dyn_x_1147_8;  SNK_KEEP(x);
+    deque* tmp_2 = py::unbox_object<deque>(value, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(1150);
+    Any _snk_items_1 = tmp_2->_snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1150);
+    py::dyn::Loop loop_1 = py::dyn::loop(_snk_items_1);  SNK_KEEP(loop_1); SNK_CHECK(1150);
+    while (loop_1.next(_dyn_x_1150_8)) {  SNK_KEEP(_dyn_x_1150_8);
+        x = _dyn_x_1150_8;  SNK_KEEP(x);
         static_cast<void>(py::dyn::is_exactly_plainly<deque>(d)
                 ? (py::dyn::as_a<deque>(d)->append(x) , Any())
-                : py::dyn::callmethod(site_append_1, d, {x}));  SNK_KEEP(x); SNK_CHECK(1148);
+                : py::dyn::callmethod(site_append_1, d, {x}));  SNK_KEEP(x); SNK_CHECK(1151);
     }
-            SNK_KEEP(_dyn_x_1147_8); SNK_CHECK(1147);
+            SNK_KEEP(_dyn_x_1150_8); SNK_CHECK(1150);
     return d;
 }
 
-// L1151: def __mul__(self, value, /):
+// L1154: def __mul__(self, value, /):
 Any deque::operator*(Any value)
 {
     SNK_LIB_FRAME(Any);
 
     py::Unrooted unrooted_;
     Any d = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value, d);
-    d = copy();  SNK_KEEP(d); SNK_CHECK(1152);
-    d = py::dyn::arith(py::dyn::Op(52), d, value);  SNK_KEEP(d); SNK_CHECK(1153);
+    d = copy();  SNK_KEEP(d); SNK_CHECK(1155);
+    d = py::dyn::arith(py::dyn::Op(52), d, value);  SNK_KEEP(d); SNK_CHECK(1156);
     return d;
 }
 
-// L1156: def __rmul__(self, value, /):
+// L1159: def __rmul__(self, value, /):
 Any deque::snk_u_ZuZurmul_Zu(Any value)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), value);
 
-    // L1157: return self * value
-    Any tmp_1 = py::box(this);  SNK_CHECK(1157);
-    Any tmp_2 = py::dyn::mul(tmp_1, value);  SNK_CHECK(1157);
+    // L1160: return self * value
+    Any tmp_1 = py::box(this);  SNK_CHECK(1160);
+    Any tmp_2 = py::dyn::mul(tmp_1, value);  SNK_CHECK(1160);
     return tmp_2;
 }
 
-// L1159: def __imul__(self, value, /):
+// L1162: def __imul__(self, value, /):
 Any deque::snk_u_ZuZuimul_Zu(Any value)
 {
     SNK_LIB_FRAME(Any);
@@ -1391,65 +1391,65 @@ Any deque::snk_u_ZuZuimul_Zu(Any value)
     Any items = py::dyn::unbound();
     Any _ = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, value, items, _, x, (Int) snk_u_Zudyn_ZuZu1164_8_from_1,
-                    (Any) tmp_3, (Int) snk_u_Zudyn_ZuZu1164_8_to_1,
-                    (py::RangeLoop<true>) snk_u_Zudyn_ZuZu1164_8_range_1,
-                    (Int) snk_u_Zudyn_ZuZu1164_8_big_1, (Any) _dyn_x_1165_12,
+            SNK_ROOTS_IN(py::ctx(), this, value, items, _, x, (Int) snk_u_Zudyn_ZuZu1167_8_from_1,
+                    (Any) tmp_3, (Int) snk_u_Zudyn_ZuZu1167_8_to_1,
+                    (py::RangeLoop<true>) snk_u_Zudyn_ZuZu1167_8_range_1,
+                    (Int) snk_u_Zudyn_ZuZu1167_8_big_1, (Any) _dyn_x_1168_12,
                     (py::dyn::Loop) loop_1);
-    // L1160: if value <= 0:
+    // L1163: if value <= 0:
     //            self.clear()
     //            return self
-    bool tmp_1 = py::dyn::le(value, py::box(Int(0)));  SNK_CHECK(1160);
+    bool tmp_1 = py::dyn::le(value, py::box(Int(0)));  SNK_CHECK(1163);
     if (tmp_1) {
-        clear();  SNK_CHECK(1161);
-        // L1162: return self
-        Any tmp_2 = py::box(this);  SNK_CHECK(1162);
+        clear();  SNK_CHECK(1164);
+        // L1165: return self
+        Any tmp_2 = py::box(this);  SNK_CHECK(1165);
         return tmp_2;
     }
-    items = _snk_items();  SNK_KEEP(items); SNK_CHECK(1163);
-    // L1164: for _ in range(value - 1):
+    items = _snk_items();  SNK_KEEP(items); SNK_CHECK(1166);
+    // L1167: for _ in range(value - 1):
     //            for x in items:
     //                self.append(x)
-    Int snk_u_Zudyn_ZuZu1164_8_from_1 = Int(0);  SNK_KEEP(snk_u_Zudyn_ZuZu1164_8_from_1);
+    Int snk_u_Zudyn_ZuZu1167_8_from_1 = Int(0);  SNK_KEEP(snk_u_Zudyn_ZuZu1167_8_from_1);
     Any tmp_3 = py::dyn::sub(value, py::box(Int(1)));
-            SNK_KEEP(tmp_3); SNK_DROP(value); SNK_CHECK(1164);
-    Any tmp_4 = py::box(py::dyn::index_value(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(1164);
-    Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_CHECK(1164);
-    Int snk_u_Zudyn_ZuZu1164_8_to_1 = tmp_5;  SNK_KEEP(snk_u_Zudyn_ZuZu1164_8_to_1);
-    std::int64_t snk_u_Zudyn_ZuZu1164_8_a_1 = 0;
-    std::int64_t snk_u_Zudyn_ZuZu1164_8_b_1 = 0;
-    bool snk_u_Zudyn_ZuZu1164_8_cut_1 = false;
-    py::range_bounds(snk_u_Zudyn_ZuZu1164_8_from_1, snk_u_Zudyn_ZuZu1164_8_to_1, 1,
-            snk_u_Zudyn_ZuZu1164_8_a_1, snk_u_Zudyn_ZuZu1164_8_b_1, nullptr,
-            &snk_u_Zudyn_ZuZu1164_8_cut_1);
-            SNK_KEEP(snk_u_Zudyn_ZuZu1164_8_from_1, snk_u_Zudyn_ZuZu1164_8_to_1);
+            SNK_KEEP(tmp_3); SNK_DROP(value); SNK_CHECK(1167);
+    Any tmp_4 = py::box(py::dyn::index_value(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(1167);
+    Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_CHECK(1167);
+    Int snk_u_Zudyn_ZuZu1167_8_to_1 = tmp_5;  SNK_KEEP(snk_u_Zudyn_ZuZu1167_8_to_1);
+    std::int64_t snk_u_Zudyn_ZuZu1167_8_a_1 = 0;
+    std::int64_t snk_u_Zudyn_ZuZu1167_8_b_1 = 0;
+    bool snk_u_Zudyn_ZuZu1167_8_cut_1 = false;
+    py::range_bounds(snk_u_Zudyn_ZuZu1167_8_from_1, snk_u_Zudyn_ZuZu1167_8_to_1, 1,
+            snk_u_Zudyn_ZuZu1167_8_a_1, snk_u_Zudyn_ZuZu1167_8_b_1, nullptr,
+            &snk_u_Zudyn_ZuZu1167_8_cut_1);
+            SNK_KEEP(snk_u_Zudyn_ZuZu1167_8_from_1, snk_u_Zudyn_ZuZu1167_8_to_1);
     {
-        py::RangeLoop<true> snk_u_Zudyn_ZuZu1164_8_range_1 =
-                py::RangeLoop<true>(snk_u_Zudyn_ZuZu1164_8_from_1, snk_u_Zudyn_ZuZu1164_8_to_1, 1);
-                SNK_KEEP(snk_u_Zudyn_ZuZu1164_8_range_1);
-        Int snk_u_Zudyn_ZuZu1164_8_big_1;  SNK_KEEP(snk_u_Zudyn_ZuZu1164_8_big_1);
-        for (; snk_u_Zudyn_ZuZu1164_8_range_1.next(snk_u_Zudyn_ZuZu1164_8_big_1); ) {
-                    SNK_KEEP(snk_u_Zudyn_ZuZu1164_8_big_1);
-                    SNK_KEEP_MOVED(snk_u_Zudyn_ZuZu1164_8_range_1);
-            _ = py::box(snk_u_Zudyn_ZuZu1164_8_big_1);  SNK_KEEP(_);
-            Any _dyn_x_1165_12;  SNK_KEEP(_dyn_x_1165_12);
-            // L1165: for x in items:
+        py::RangeLoop<true> snk_u_Zudyn_ZuZu1167_8_range_1 =
+                py::RangeLoop<true>(snk_u_Zudyn_ZuZu1167_8_from_1, snk_u_Zudyn_ZuZu1167_8_to_1, 1);
+                SNK_KEEP(snk_u_Zudyn_ZuZu1167_8_range_1);
+        Int snk_u_Zudyn_ZuZu1167_8_big_1;  SNK_KEEP(snk_u_Zudyn_ZuZu1167_8_big_1);
+        for (; snk_u_Zudyn_ZuZu1167_8_range_1.next(snk_u_Zudyn_ZuZu1167_8_big_1); ) {
+                    SNK_KEEP(snk_u_Zudyn_ZuZu1167_8_big_1);
+                    SNK_KEEP_MOVED(snk_u_Zudyn_ZuZu1167_8_range_1);
+            _ = py::box(snk_u_Zudyn_ZuZu1167_8_big_1);  SNK_KEEP(_);
+            Any _dyn_x_1168_12;  SNK_KEEP(_dyn_x_1168_12);
+            // L1168: for x in items:
             //            self.append(x)
-            py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK(1165);
-            while (loop_1.next(_dyn_x_1165_12)) {  SNK_KEEP(_dyn_x_1165_12);
-                x = _dyn_x_1165_12;  SNK_KEEP(x);
-                append(x);  SNK_CHECK(1166);
+            py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK(1168);
+            while (loop_1.next(_dyn_x_1168_12)) {  SNK_KEEP(_dyn_x_1168_12);
+                x = _dyn_x_1168_12;  SNK_KEEP(x);
+                append(x);  SNK_CHECK(1169);
             }
-                    SNK_DROP(_dyn_x_1165_12, loop_1); SNK_CHECK(1165);
+                    SNK_DROP(_dyn_x_1168_12, loop_1); SNK_CHECK(1168);
         }
     }
             SNK_DROP(_, items, x);
-    // L1167: return self
-    Any tmp_6 = py::box(this);  SNK_CHECK(1167);
+    // L1170: return self
+    Any tmp_6 = py::box(this);  SNK_CHECK(1170);
     return tmp_6;
 }
 
-// L1169: def __eq__(self, other):
+// L1172: def __eq__(self, other):
 bool deque::eq_(Any other)
 {
     SNK_LIB_FRAME(bool);
@@ -1457,56 +1457,34 @@ bool deque::eq_(Any other)
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_items_1, (deque*) tmp_2);
     if (!py::any_is_object<deque>(other)) {
-        // L1171: return NotImplemented
+        // L1174: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(1171);
+                SNK_CHECK(1174);
         return tmp_1;
     }
-    // L1172: return self._snk_items() == other._snk_items()
-    Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1172);
+    // L1175: return self._snk_items() == other._snk_items()
+    Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1175);
     deque* tmp_2 = py::unbox_object<deque>(other, nullptr);
-            SNK_KEEP(tmp_2); SNK_DROP(other); SNK_CHECK(1172);
-    Any _snk_items_2 = tmp_2->_snk_items();  SNK_DROP(tmp_2); SNK_CHECK(1172);
-    bool tmp_3 = py::dyn::eq(_snk_items_1, _snk_items_2);  SNK_CHECK(1172);
+            SNK_KEEP(tmp_2); SNK_DROP(other); SNK_CHECK(1175);
+    Any _snk_items_2 = tmp_2->_snk_items();  SNK_DROP(tmp_2); SNK_CHECK(1175);
+    bool tmp_3 = py::dyn::eq(_snk_items_1, _snk_items_2);  SNK_CHECK(1175);
     return tmp_3;
 }
 
-// L1174: def __lt__(self, other):
+// L1177: def __lt__(self, other):
 bool deque::snk_u_ZuZult_Zu(Any other)
 {
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;
-    // L1175: return self._snk_items() < other._snk_items() if isinstance(other, deque) else
-    //         NotImplemented
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_items_1, (deque*) tmp_1);
-    if (py::any_is_object<deque>(other)) {
-        Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1175);
-        deque* tmp_1 = py::unbox_object<deque>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(1175);
-        Any _snk_items_2 = tmp_1->_snk_items();  SNK_DROP(tmp_1); SNK_CHECK(1175);
-        bool tmp_2 = py::dyn::lt(_snk_items_1, _snk_items_2);  SNK_CHECK(1175);
-        value_1 = tmp_2;
-    } else {
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
-                SNK_CHECK(1175);
-        value_1 = tmp_3;
-    }
-    return value_1;
-}
-
-// L1177: def __le__(self, other):
-bool deque::snk_u_ZuZule_Zu(Any other)
-{
-    SNK_LIB_FRAME(bool);
-
-    // L1178: return self._snk_items() <= other._snk_items() if isinstance(other, deque) else
+    // L1178: return self._snk_items() < other._snk_items() if isinstance(other, deque) else
     //         NotImplemented
     bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_items_1, (deque*) tmp_1);
     if (py::any_is_object<deque>(other)) {
         Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1178);
         deque* tmp_1 = py::unbox_object<deque>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(1178);
         Any _snk_items_2 = tmp_1->_snk_items();  SNK_DROP(tmp_1); SNK_CHECK(1178);
-        bool tmp_2 = py::dyn::le(_snk_items_1, _snk_items_2);  SNK_CHECK(1178);
+        bool tmp_2 = py::dyn::lt(_snk_items_1, _snk_items_2);  SNK_CHECK(1178);
         value_1 = tmp_2;
     } else {
         bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -1516,19 +1494,19 @@ bool deque::snk_u_ZuZule_Zu(Any other)
     return value_1;
 }
 
-// L1180: def __gt__(self, other):
-bool deque::snk_u_ZuZugt_Zu(Any other)
+// L1180: def __le__(self, other):
+bool deque::snk_u_ZuZule_Zu(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L1181: return self._snk_items() > other._snk_items() if isinstance(other, deque) else
+    // L1181: return self._snk_items() <= other._snk_items() if isinstance(other, deque) else
     //         NotImplemented
     bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_items_1, (deque*) tmp_1);
     if (py::any_is_object<deque>(other)) {
         Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1181);
         deque* tmp_1 = py::unbox_object<deque>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(1181);
         Any _snk_items_2 = tmp_1->_snk_items();  SNK_DROP(tmp_1); SNK_CHECK(1181);
-        bool tmp_2 = py::dyn::gt(_snk_items_1, _snk_items_2);  SNK_CHECK(1181);
+        bool tmp_2 = py::dyn::le(_snk_items_1, _snk_items_2);  SNK_CHECK(1181);
         value_1 = tmp_2;
     } else {
         bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -1538,23 +1516,45 @@ bool deque::snk_u_ZuZugt_Zu(Any other)
     return value_1;
 }
 
-// L1183: def __ge__(self, other):
-bool deque::snk_u_ZuZuge_Zu(Any other)
+// L1183: def __gt__(self, other):
+bool deque::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L1184: return self._snk_items() >= other._snk_items() if isinstance(other, deque) else
+    // L1184: return self._snk_items() > other._snk_items() if isinstance(other, deque) else
     //         NotImplemented
     bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_items_1, (deque*) tmp_1);
     if (py::any_is_object<deque>(other)) {
         Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1184);
         deque* tmp_1 = py::unbox_object<deque>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(1184);
         Any _snk_items_2 = tmp_1->_snk_items();  SNK_DROP(tmp_1); SNK_CHECK(1184);
-        bool tmp_2 = py::dyn::ge(_snk_items_1, _snk_items_2);  SNK_CHECK(1184);
+        bool tmp_2 = py::dyn::gt(_snk_items_1, _snk_items_2);  SNK_CHECK(1184);
         value_1 = tmp_2;
     } else {
         bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(1184);
+        value_1 = tmp_3;
+    }
+    return value_1;
+}
+
+// L1186: def __ge__(self, other):
+bool deque::snk_u_ZuZuge_Zu(Any other)
+{
+    SNK_LIB_FRAME(bool);
+
+    // L1187: return self._snk_items() >= other._snk_items() if isinstance(other, deque) else
+    //         NotImplemented
+    bool value_1;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_items_1, (deque*) tmp_1);
+    if (py::any_is_object<deque>(other)) {
+        Any _snk_items_1 = _snk_items();  SNK_KEEP(_snk_items_1); SNK_CHECK(1187);
+        deque* tmp_1 = py::unbox_object<deque>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(1187);
+        Any _snk_items_2 = tmp_1->_snk_items();  SNK_DROP(tmp_1); SNK_CHECK(1187);
+        bool tmp_2 = py::dyn::ge(_snk_items_1, _snk_items_2);  SNK_CHECK(1187);
+        value_1 = tmp_2;
+    } else {
+        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+                SNK_CHECK(1187);
         value_1 = tmp_3;
     }
     return value_1;
@@ -1578,74 +1578,74 @@ SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args)
     return tmp_3;
 }
 
-// L828: def _size(n):
+// L831: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), n);
 
-    // L830: if not -sys.maxsize - 1 <= n <= sys.maxsize:
+    // L833: if not -sys.maxsize - 1 <= n <= sys.maxsize:
     //           raise OverflowError("Python int too large to convert to C ssize_t")
     Any part_chained_0 = py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
-    bool tmp_1 = py::dyn::le(part_chained_0, n);  SNK_CHECK(830);
+    bool tmp_1 = py::dyn::le(part_chained_0, n);  SNK_CHECK(833);
     bool and_1 = tmp_1;
     if (and_1) {
         bool tmp_2 = py::dyn::le(n, py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
-                SNK_CHECK(830);
+                SNK_CHECK(833);
         and_1 = tmp_2;
     }
     bool part_chained_0_result = and_1;
     if (!part_chained_0_result) {
-        // L831: raise OverflowError("Python int too large to convert to C ssize_t")
+        // L834: raise OverflowError("Python int too large to convert to C ssize_t")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("Python int too large to convert to C ssize_t"))), 831);
+                py::box(str("Python int too large to convert to C ssize_t"))), 834);
     }
     return n;
 }
 
-// L835: def _place(i):
+// L838: def _place(i):
 // i, an index of a deque
 Any _place(Any i)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), i, (str) tmp_1);
 
     if (!py::any_is_int(i)) {
-        // L838: raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
+        // L841: raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {i}));
-                SNK_KEEP(tmp_1); SNK_CHECK(838);
+                SNK_KEEP(tmp_1); SNK_CHECK(841);
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("sequence index must be integer, not '", tmp_1, "'"))), 838);
+                py::box(py::format("sequence index must be integer, not '", tmp_1, "'"))), 841);
     }
     return i;
 }
 
-// L842: def _bad_index(i):
+// L845: def _bad_index(i):
 Any _bad_index(Any i)
 {
     SNK_LIB_FRAME(Any);
 
     Any fits = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), i, fits);
-    // L843: fits = -sys.maxsize - 1 <= i <= sys.maxsize
+    // L846: fits = -sys.maxsize - 1 <= i <= sys.maxsize
     Any part_chained_0 = py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
-    bool tmp_1 = py::dyn::le(part_chained_0, i);  SNK_CHECK(843);
+    bool tmp_1 = py::dyn::le(part_chained_0, i);  SNK_CHECK(846);
     bool and_1 = tmp_1;
     if (and_1) {
         bool tmp_2 = py::dyn::le(i, py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
-                SNK_CHECK(843);
+                SNK_CHECK(846);
         and_1 = tmp_2;
     }
             SNK_DROP(i);
     bool part_chained_0_result = and_1;
     fits = py::box(part_chained_0_result);  SNK_KEEP(fits);
-    // L844: return IndexError("deque index out of range" if fits else "cannot fit 'int' into an
+    // L847: return IndexError("deque index out of range" if fits else "cannot fit 'int' into an
     //         index-sized integer")
-    bool tmp_3 = py::dyn::truth(fits);  SNK_DROP(fits); SNK_CHECK(844);
+    bool tmp_3 = py::dyn::truth(fits);  SNK_DROP(fits); SNK_CHECK(847);
     return py::box(py::exception_with<IndexError>(
             py::box(tmp_3 ? str("deque index out of range")
             : str("cannot fit 'int' into an index-sized integer"))));
 }
 
-// L869: def _move(a, b, n):
+// L872: def _move(a, b, n):
 void _move(Any a, Any b, Any n)
 {
     SNK_LIB_FRAME(void);
@@ -1657,54 +1657,54 @@ void _move(Any a, Any b, Any n)
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_append_4{"append"};
     Any _ = py::dyn::unbound();
-    // L871: for _ in range(n):
+    // L874: for _ in range(n):
     //           b.append(a.pop())
-    Int snk_u_Zudyn_ZuZu871_4_from_1 = Int(0);
-            SNK_ROOTS_IN(py::ctx(), a, b, n, _, snk_u_Zudyn_ZuZu871_4_from_1, (Any) tmp_1,
-                    (Int) tmp_2, (Int) snk_u_Zudyn_ZuZu871_4_to_1,
-                    (py::RangeLoop<true>) snk_u_Zudyn_ZuZu871_4_range_1,
-                    (Int) snk_u_Zudyn_ZuZu871_4_big_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+    Int snk_u_Zudyn_ZuZu874_4_from_1 = Int(0);
+            SNK_ROOTS_IN(py::ctx(), a, b, n, _, snk_u_Zudyn_ZuZu874_4_from_1, (Any) tmp_1,
+                    (Int) tmp_2, (Int) snk_u_Zudyn_ZuZu874_4_to_1,
+                    (py::RangeLoop<true>) snk_u_Zudyn_ZuZu874_4_range_1,
+                    (Int) snk_u_Zudyn_ZuZu874_4_big_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK(871);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(871);
-    Int snk_u_Zudyn_ZuZu871_4_to_1 = tmp_2;  SNK_KEEP(snk_u_Zudyn_ZuZu871_4_to_1);
-    std::int64_t snk_u_Zudyn_ZuZu871_4_a_1 = 0;
-    std::int64_t snk_u_Zudyn_ZuZu871_4_b_1 = 0;
-    bool snk_u_Zudyn_ZuZu871_4_cut_1 = false;
-    py::range_bounds(snk_u_Zudyn_ZuZu871_4_from_1, snk_u_Zudyn_ZuZu871_4_to_1, 1,
-            snk_u_Zudyn_ZuZu871_4_a_1, snk_u_Zudyn_ZuZu871_4_b_1, nullptr,
-            &snk_u_Zudyn_ZuZu871_4_cut_1);
-            SNK_KEEP(snk_u_Zudyn_ZuZu871_4_from_1, snk_u_Zudyn_ZuZu871_4_to_1);
-    if (snk_u_Zudyn_ZuZu871_4_cut_1) {
-        py::RangeLoop<true> snk_u_Zudyn_ZuZu871_4_range_1 =
-                py::RangeLoop<true>(snk_u_Zudyn_ZuZu871_4_from_1, snk_u_Zudyn_ZuZu871_4_to_1, 1);
-                SNK_KEEP(snk_u_Zudyn_ZuZu871_4_range_1);
-        Int snk_u_Zudyn_ZuZu871_4_big_1;  SNK_KEEP(snk_u_Zudyn_ZuZu871_4_big_1);
-        for (; snk_u_Zudyn_ZuZu871_4_range_1.next(snk_u_Zudyn_ZuZu871_4_big_1); ) {
-                    SNK_KEEP(snk_u_Zudyn_ZuZu871_4_big_1);
-                    SNK_KEEP_MOVED(snk_u_Zudyn_ZuZu871_4_range_1);
-            _ = py::box(snk_u_Zudyn_ZuZu871_4_big_1);  SNK_KEEP(_);
-            // L872: b.append(a.pop())
-            Any tmp_3 = py::dyn::method_there(site_append_3, b);  SNK_KEEP(tmp_3); SNK_CHECK(872);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK(874);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(874);
+    Int snk_u_Zudyn_ZuZu874_4_to_1 = tmp_2;  SNK_KEEP(snk_u_Zudyn_ZuZu874_4_to_1);
+    std::int64_t snk_u_Zudyn_ZuZu874_4_a_1 = 0;
+    std::int64_t snk_u_Zudyn_ZuZu874_4_b_1 = 0;
+    bool snk_u_Zudyn_ZuZu874_4_cut_1 = false;
+    py::range_bounds(snk_u_Zudyn_ZuZu874_4_from_1, snk_u_Zudyn_ZuZu874_4_to_1, 1,
+            snk_u_Zudyn_ZuZu874_4_a_1, snk_u_Zudyn_ZuZu874_4_b_1, nullptr,
+            &snk_u_Zudyn_ZuZu874_4_cut_1);
+            SNK_KEEP(snk_u_Zudyn_ZuZu874_4_from_1, snk_u_Zudyn_ZuZu874_4_to_1);
+    if (snk_u_Zudyn_ZuZu874_4_cut_1) {
+        py::RangeLoop<true> snk_u_Zudyn_ZuZu874_4_range_1 =
+                py::RangeLoop<true>(snk_u_Zudyn_ZuZu874_4_from_1, snk_u_Zudyn_ZuZu874_4_to_1, 1);
+                SNK_KEEP(snk_u_Zudyn_ZuZu874_4_range_1);
+        Int snk_u_Zudyn_ZuZu874_4_big_1;  SNK_KEEP(snk_u_Zudyn_ZuZu874_4_big_1);
+        for (; snk_u_Zudyn_ZuZu874_4_range_1.next(snk_u_Zudyn_ZuZu874_4_big_1); ) {
+                    SNK_KEEP(snk_u_Zudyn_ZuZu874_4_big_1);
+                    SNK_KEEP_MOVED(snk_u_Zudyn_ZuZu874_4_range_1);
+            _ = py::box(snk_u_Zudyn_ZuZu874_4_big_1);  SNK_KEEP(_);
+            // L875: b.append(a.pop())
+            Any tmp_3 = py::dyn::method_there(site_append_3, b);  SNK_KEEP(tmp_3); SNK_CHECK(875);
             Any tmp_4 = py::dyn::is_exactly_plainly<deque>(a) ? py::dyn::as_a<deque>(a)->pop()
-                    : py::dyn::callmethod(site_pop_2, a, {});  SNK_KEEP(tmp_4); SNK_CHECK(872);
+                    : py::dyn::callmethod(site_pop_2, a, {});  SNK_KEEP(tmp_4); SNK_CHECK(875);
             static_cast<void>(py::dyn::is_exactly_plainly<deque>(tmp_3)
                     ? (py::dyn::as_a<deque>(tmp_3)->append(tmp_4) , Any())
                     : py::dyn::callmethod(site_append_4, tmp_3, {tmp_4}));
-                    SNK_DROP(tmp_3, tmp_4); SNK_CHECK(872);
+                    SNK_DROP(tmp_3, tmp_4); SNK_CHECK(875);
         }
     } else {
-        for (std::int64_t snk_u_Zudyn_ZuZu871_4 = snk_u_Zudyn_ZuZu871_4_a_1;
-                snk_u_Zudyn_ZuZu871_4 < snk_u_Zudyn_ZuZu871_4_b_1; snk_u_Zudyn_ZuZu871_4++) {
-            _ = py::box(Int(snk_u_Zudyn_ZuZu871_4));  SNK_KEEP(_);
-            // L872: b.append(a.pop())
-            Any tmp_5 = py::dyn::method_there(site_append_1, b);  SNK_KEEP(tmp_5); SNK_CHECK(872);
+        for (std::int64_t snk_u_Zudyn_ZuZu874_4 = snk_u_Zudyn_ZuZu874_4_a_1;
+                snk_u_Zudyn_ZuZu874_4 < snk_u_Zudyn_ZuZu874_4_b_1; snk_u_Zudyn_ZuZu874_4++) {
+            _ = py::box(Int(snk_u_Zudyn_ZuZu874_4));  SNK_KEEP(_);
+            // L875: b.append(a.pop())
+            Any tmp_5 = py::dyn::method_there(site_append_1, b);  SNK_KEEP(tmp_5); SNK_CHECK(875);
             Any tmp_6 = py::dyn::is_exactly_plainly<deque>(a) ? py::dyn::as_a<deque>(a)->pop()
-                    : py::dyn::callmethod(site_pop_1, a, {});  SNK_KEEP(tmp_6); SNK_CHECK(872);
+                    : py::dyn::callmethod(site_pop_1, a, {});  SNK_KEEP(tmp_6); SNK_CHECK(875);
             static_cast<void>(py::dyn::is_exactly_plainly<deque>(tmp_5)
                     ? (py::dyn::as_a<deque>(tmp_5)->append(tmp_6) , Any())
                     : py::dyn::callmethod(site_append_2, tmp_5, {tmp_6}));
-                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(872);
+                    SNK_DROP(tmp_5, tmp_6); SNK_CHECK(875);
         }
     }
 }
