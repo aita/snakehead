@@ -561,3 +561,32 @@ what was put apart. A traceback, an error and `--show-inferred` have the names a
 | fft | 17.5 | 16.9 | 16.8 |
 
 `tests/index_apart_random_test.py` runs random families of such classes against CPython.
+
+## 13. A name that holds an int or a float
+
+Where the solver's set is an int and a float and nothing else, the hint is `int | float`, the union of SPEC.md 3.2, in place of
+none. This is inside code without hints alone: arithmetic on a union that a hint writes in typed code is an error as before (SPEC.md 8.1, item 23).
+`SNAKEHEAD_NUMBERS=0` is without it.
+
+- **An int stays an int.** With a float beside it the result of `+ - * // %` is a float; of two that may be ints it is an
+  `int | float`; `/` gives a float; `**` an `int | float` where the exponent is a constant that is not negative, and is dynamic
+  code's operation otherwise.
+- **In the tree** an operation is dynamic code's on the two boxed, read as the type it is known to have (`Types.known_as`), so the VM
+  runs what it ran. The lowering to C++ puts `snakehead::num`'s in its place (`Lexpr.number_operation`, dynamic.hpp): two
+  floats first, inline; then a float beside what the compiler knows for an int (`1 - x`); the rest, big ints and errors, out of line.
+- **An `Any` read as one** is tested for the two types; another value is a TypeError.
+
+What had to be followed before a set was one of numbers, since one open parameter opens the fields it reaches:
+
+- `__call__` of an object, where the object is called; it was open to anything once an object of the class was made.
+- `**kwargs`: one dict for each function, with what each name is given (`kw.get("size", 1)`), and `f(**kwargs)` that passes it on.
+- `f(*t)` of a tuple, by its items; `math.pi` and other constants of a standard module.
+- A default that no call takes and whose type the parameter has not (`x=0` of a float) is left out of the def; a call that would take it
+  is an error where it is checked, and the name an `Any` again.
+- What a function that nothing reaches gives is read as the type that is wanted, with the test when it runs.
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call): pyperformance's chaos 4.73 to 2.72, of which the solver's part alone gives
+3.37 (PyPy 3.11: 6.5). Its raytrace does not gain yet (31 and 32; PyPy 11): its tuples of three ints meet tuples of three floats, and
+`Sphere` meets `Halfspace`, which have no type together, and those `Any`s reach the coordinates.
+
+Tests: `tests/cases/dynamic_int_or_float.py`, `tests/flow/shape_keywords.py`.
