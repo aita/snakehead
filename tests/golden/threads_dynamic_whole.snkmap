@@ -320,10 +320,10 @@ g 1115
 1116 30 TIMEOUT_MAX: float = 9223372036.0
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 104 def repr_(obj, /):
-32 105 return repr(obj)
-38 116 def sorted_(iterable, /, *, key=None, reverse=False):
-43 117 return sorted(iterable, key=key, reverse=reverse)
+27 111 def repr_(obj, /):
+32 112 return repr(obj)
+38 123 def sorted_(iterable, /, *, key=None, reverse=False):
+43 124 return sorted(iterable, key=key, reverse=reverse)
 file threads_dynamic_whole.cppm threads_dynamic_whole.py
 45 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
 file threads_dynamic_whole.impl.cpp threads_dynamic_whole.py

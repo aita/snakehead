@@ -3,4 +3,4 @@ module _dyn_builtins (../../stdlib/_dyn_builtins.py)
 imports 
 def delegate_(it: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes it
 def bind_(name: Any, names: Any, kinds: Any, given: Any, defaults: Any, args: Any, keywords: Any, module: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes name, names, kinds, given, defaults, args, keywords, module
-cpp-interface a41676875c8483f70b56ed66c5af0f3b
+cpp-interface 384f4633511ce94e32d89b7d873a2d8c

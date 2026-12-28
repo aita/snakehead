@@ -1160,6 +1160,42 @@ let slots_of (c : A.classdef) =
               | _ -> None) names
       | _ -> []) c.cbody
 
+(* A lambda with *args, **kwargs or parameters by keyword alone: a def before the statement it is in,
+
+       bus.on("x", lambda who, **k: who)   -->   def _snk_lambda_3_12(who, **k): return who
+                                                 bus.on("x", _snk_lambda_3_12)
+
+   but in a comprehension or another lambda, whose names it may read, and in a class body: those stay errors. *)
+let starred_lambdas (body : A.stmt list) =
+  let starred (a : A.arguments) = a.vararg <> None || a.kwarg <> None || a.kwonlyargs <> [] in
+  let kept = Hashtbl.create 2 in   (* (those in a comprehension, a lambda or a class body, by their places) *)
+  let rec look within (e : A.expr) =
+    let within = within || (match e.desc with A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> true | _ -> false) in
+    (match e.desc with A.Lambda _ when within -> Hashtbl.replace kept e.loc () | _ -> ());
+    List.iter (look (within || (match e.desc with A.Lambda _ -> true | _ -> false))) (Ast_walk.children e) in
+  let rec stmt ~in_class (s : A.stmt) : A.stmt list =
+    let made = ref [] in
+    let expr (e : A.expr) : A.expr = match e.desc with
+      | A.Lambda (fargs, value) when starred fargs && not (Hashtbl.mem kept e.loc) ->
+        let fname = Printf.sprintf "_snk_lambda_%d_%d" e.loc.line e.loc.col in
+        let at = { s.sloc with A.col = s.sloc.col + 3 + List.length !made } in
+        Ctxmgr.name_source fname at.line "<lambda>";
+        made := { A.sloc = at; s = A.FunctionDef { A.fname; fargs; body = [ { A.sloc = value.loc; s = A.Return (Some value) } ]; decorators = []; returns = None;
+                                                   type_params = []; is_async = false } } :: !made;
+        { e with desc = A.Name fname }
+      | _ -> e in
+    (* the statements in it first: what is left of theirs is kept *)
+    let s, own = match s.s with
+      | A.FunctionDef f ->
+        ({ s with s = A.FunctionDef { f with body = List.concat_map (stmt ~in_class:false) f.body } },
+         f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
+      | A.ClassDef c -> ({ s with s = A.ClassDef { c with cbody = List.concat_map (stmt ~in_class:true) c.cbody } }, c.cdecorators)
+      | _ -> (Ast_walk.map_blocks (List.concat_map (stmt ~in_class)) s, Ast_walk.own_exprs s) in
+    List.iter (look in_class) own;
+    let s = if in_class then s else Ctxmgr.map_stmt expr s in
+    List.rev !made @ [ s ] in
+  List.concat_map (stmt ~in_class:false) body
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -1767,6 +1803,8 @@ let built_in_values ~std ~known (body : A.stmt list) =
   let one (e : A.expr) = match e.desc with
     | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
     (* (an expression's parts come first: a callee goes back to what it was) *)
+    | A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "print_"); _ }, _, k) when m = built_ins_module && List.exists (fun (k : A.keyword) -> k.arg = None) k ->
+      e   (* (print( *a, **k): the function) *)
     | A.Call (({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as f), a, k) when m = built_ins_module ->
       decr used;
       let a = match n, a, k with
@@ -1804,7 +1842,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) body))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else (starred_lambdas body))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

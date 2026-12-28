@@ -39,7 +39,7 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 // L75: def min_(*args, **kwds):
 SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-// L120: def sum_(iterable, /, start=0):
+// L127: def sum_(iterable, /, start=0):
 SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)));
 
 }  // namespace snk::_dyn_builtins

@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_builtins.py]
-delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 124 is a generator, whose call allocates its frame
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 131 is a generator, whose call allocates its frame
 [dynamic_yield_from_mixed.py]
 gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 is a generator, whose call allocates its frame
 W.__init__: noraise; noalloc

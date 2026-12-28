@@ -63,14 +63,14 @@ SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     return tmp_2;
 }
 
-// L116: def sorted_(iterable, /, *, key=None, reverse=False):
+// L123: def sorted_(iterable, /, *, key=None, reverse=False):
 SNK_SMALL Any sorted_(Any iterable, Any key, Any reverse)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, key, reverse);
 
-    // L117: return sorted(iterable, key=key, reverse=reverse)
+    // L124: return sorted(iterable, key=key, reverse=reverse)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {iterable, key, reverse});
-            SNK_CHECK(117);
+            SNK_CHECK(124);
     return tmp_1;
 }
 

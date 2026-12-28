@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_builtins.py]
-bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 161 runs a dynamic operation, which may do anything
+bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 168 runs a dynamic operation, which may do anything
 [dynamic_class_value_methods.py]
 Shape.__init__: noraise; noalloc
 Shape.register: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything

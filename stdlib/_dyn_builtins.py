@@ -96,9 +96,16 @@ def pow_(base, exp, mod=None):
     return pow(base, exp) if mod is None else pow(base, exp, mod)
 
 
-def print_(*args, sep=" ", end="\n"):
-    text = (" " if sep is None else sep).join([str(a) for a in args])
-    print(text + ("\n" if end is None else end), end="")
+def print_(*args, sep=" ", end="\n", file=None, flush=False):
+    text = (" " if sep is None else sep).join([str(a) for a in args]) + ("\n" if end is None else end)
+    if file is not None:
+        file.write(text)
+        if flush:
+            file.flush()
+    elif flush:
+        print(text, end="", flush=True)
+    else:
+        print(text, end="")
 
 
 def repr_(obj, /):

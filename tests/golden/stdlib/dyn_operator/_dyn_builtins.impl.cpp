@@ -73,13 +73,13 @@ SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     return tmp_2;
 }
 
-// L120: def sum_(iterable, /, start=0):
+// L127: def sum_(iterable, /, start=0):
 SNK_SMALL Any sum_(Any iterable, Any start)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, start);
 
-    // L121: return sum(iterable, start)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(121);
+    // L128: return sum(iterable, start)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(128);
     return tmp_1;
 }
 
