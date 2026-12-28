@@ -8,6 +8,7 @@ import math
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(slots=True, frozen=True)
@@ -397,11 +398,11 @@ def option_to_list[A](o: Some[A] | None) -> Cons[A] | Nil:
     return Cons(o.v, NIL) if o is not None else NIL
 
 
-def option_is_some[A](o: Some[A] | None) -> bool:
+def option_is_some(o: Some[Any] | None) -> bool:
     return o is not None
 
 
-def option_is_none[A](o: Some[A] | None) -> bool:
+def option_is_none(o: Some[Any] | None) -> bool:
     return o is None
 
 
@@ -900,6 +901,704 @@ def hashtbl_fold[K, V, A](t: Hashtbl[K, V], a: A, f: Callable[[K, V, A], A]) -> 
     for k in list(t.now.keys()):
         a = f(k, t.now[k], a)
     return a
+
+
+# -- Set.Make, Map.Make and Hashtbl.Make ----------------------------------------
+#
+# A set and a map are sorted Python lists, ordered by the comparison their element or key type gives; a functor's
+# hash table keeps the hash and the equality its argument module gave. Iteration of a table is in the order its
+# buckets were first made, which is not OCaml's order (README.md).
+
+
+def _sequence[A](l: Cons[A] | Nil) -> list[A]:
+    out: list[A] = []
+    while isinstance(l, Cons):
+        out.append(l.head)
+        l = l.tail
+    return out
+
+
+def _set_index[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> tuple[int, bool]:
+    lo, hi = 0, len(s)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        c = cmp(s[mid], x)
+        if c == 0:
+            return mid, True
+        if c < 0:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo, False
+
+
+def set_singleton[A](x: A) -> list[A]:
+    return [x]
+
+
+def set_add[A](x: A, s: list[A], cmp: Callable[[A, A], int]) -> list[A]:
+    i, found = _set_index(s, x, cmp)
+    return s if found else s[:i] + [x] + s[i:]
+
+
+def set_remove[A](x: A, s: list[A], cmp: Callable[[A, A], int]) -> list[A]:
+    i, found = _set_index(s, x, cmp)
+    return s[:i] + s[i + 1:] if found else s
+
+
+def set_mem[A](x: A, s: list[A], cmp: Callable[[A, A], int]) -> bool:
+    return _set_index(s, x, cmp)[1]
+
+
+def set_is_empty[A](s: list[A]) -> bool:
+    return len(s) == 0
+
+
+def set_cardinal[A](s: list[A]) -> int:
+    return len(s)
+
+
+def set_of_list[A](l: Cons[A] | Nil, cmp: Callable[[A, A], int]) -> list[A]:
+    a = _sorted(_sequence(l), cmp)
+    out = []
+    for x in a:
+        if not out or cmp(out[-1], x) != 0:
+            out.append(x)
+    return out
+
+
+def set_elements[A](s: list[A]) -> Cons[A] | Nil:
+    return of_array(s)
+
+
+def set_union[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> list[A]:
+    out = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        c = cmp(a[i], b[j])
+        if c < 0:
+            out.append(a[i]); i += 1
+        elif c > 0:
+            out.append(b[j]); j += 1
+        else:
+            out.append(a[i]); i += 1; j += 1
+    out.extend(a[i:])
+    out.extend(b[j:])
+    return out
+
+
+def set_inter[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> list[A]:
+    out = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        c = cmp(a[i], b[j])
+        if c < 0:
+            i += 1
+        elif c > 0:
+            j += 1
+        else:
+            out.append(a[i]); i += 1; j += 1
+    return out
+
+
+def set_diff[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> list[A]:
+    out = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        c = cmp(a[i], b[j])
+        if c < 0:
+            out.append(a[i]); i += 1
+        elif c > 0:
+            j += 1
+        else:
+            i += 1; j += 1
+    out.extend(a[i:])
+    return out
+
+
+def set_equal[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> bool:
+    return len(a) == len(b) and all(cmp(x, y) == 0 for x, y in zip(a, b))
+
+
+def set_compare[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> int:
+    for x, y in zip(a, b):
+        c = cmp(x, y)
+        if c != 0:
+            return c
+    return compare_int(len(a), len(b))
+
+
+def set_subset[A](a: list[A], b: list[A], cmp: Callable[[A, A], int]) -> bool:
+    i = j = 0
+    while i < len(a):
+        if j >= len(b) or cmp(a[i], b[j]) < 0:
+            return False
+        if cmp(a[i], b[j]) == 0:
+            i += 1
+        j += 1
+    return True
+
+
+def set_min_elt[A](s: list[A]) -> A:
+    if not s:
+        raise NotFound()
+    return s[0]
+
+
+def set_min_elt_opt[A](s: list[A]) -> Some[A] | None:
+    return Some(s[0]) if s else None
+
+
+def set_max_elt[A](s: list[A]) -> A:
+    if not s:
+        raise NotFound()
+    return s[-1]
+
+
+def set_max_elt_opt[A](s: list[A]) -> Some[A] | None:
+    return Some(s[-1]) if s else None
+
+
+def set_choose[A](s: list[A]) -> A:
+    if not s:
+        raise NotFound()
+    return s[0]
+
+
+def set_fold[A, B](s: list[A], a: B, f: Callable[[A, B], B], cmp: Callable[[A, A], int]) -> B:
+    for x in s:
+        a = f(x, a)
+    return a
+
+
+def set_iter[A](s: list[A], f: Callable[[A], None], cmp: Callable[[A, A], int]) -> None:
+    for x in s:
+        f(x)
+
+
+def set_filter[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> list[A]:
+    return [x for x in s if f(x)]
+
+
+def set_for_all[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> bool:
+    return all(f(x) for x in s)
+
+
+def set_exists[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> bool:
+    return any(f(x) for x in s)
+
+
+def set_partition[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> tuple[list[A], list[A]]:
+    yes: list[A] = []
+    no: list[A] = []
+    for x in s:
+        (yes if f(x) else no).append(x)
+    return (yes, no)
+
+
+def set_find_first[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> A:
+    for x in s:
+        if f(x):
+            return x
+    raise NotFound()
+
+
+def set_find_first_opt[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> Some[A] | None:
+    for x in s:
+        if f(x):
+            return Some(x)
+    return None
+
+
+def set_find_last[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> A:
+    for x in reversed(s):
+        if f(x):
+            return x
+    raise NotFound()
+
+
+def set_find_last_opt[A](s: list[A], f: Callable[[A], bool], cmp: Callable[[A, A], int]) -> Some[A] | None:
+    for x in reversed(s):
+        if f(x):
+            return Some(x)
+    return None
+
+
+def set_split[A](x: A, s: list[A], cmp: Callable[[A, A], int]) -> tuple[list[A], bool, list[A]]:
+    i, found = _set_index(s, x, cmp)
+    return (s[:i], found, s[i + 1:] if found else s[i:])
+
+
+def set_map[A](s: list[A], f: Callable[[A], A], cmp: Callable[[A, A], int]) -> list[A]:
+    return set_of_list(of_array([f(x) for x in s]), cmp)
+
+
+def set_mapi[A](s: list[A], f: Callable[[int, A], A], cmp: Callable[[A, A], int]) -> list[A]:
+    return set_of_list(of_array([f(i, x) for i, x in enumerate(s)]), cmp)
+
+
+def set_filter_map[A](s: list[A], f: Callable[[A], Some[A] | None], cmp: Callable[[A, A], int]) -> list[A]:
+    out = []
+    for x in s:
+        r = f(x)
+        if isinstance(r, Some):
+            out.append(r.v)
+    return set_of_list(of_array(out), cmp)
+
+
+def set_concat[A](ll: Cons[Cons[A] | Nil] | Nil, cmp: Callable[[A, A], int]) -> list[A]:
+    a: list[A] = []
+    for s in _sequence(ll):
+        a.extend(s)
+    return set_of_list(of_array(a), cmp)
+
+
+def _map_index[K, V](m: list[tuple[K, V]], k: K, cmp: Callable[[K, K], int]) -> tuple[int, bool]:
+    lo, hi = 0, len(m)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        c = cmp(m[mid][0], k)
+        if c == 0:
+            return mid, True
+        if c < 0:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo, False
+
+
+def map_singleton[K, V](k: K, v: V) -> list[tuple[K, V]]:
+    return [(k, v)]
+
+
+def map_add[K, V](k: K, v: V, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
+    i, found = _map_index(m, k, cmp)
+    return m[:i] + [(k, v)] + m[i + 1:] if found else m[:i] + [(k, v)] + m[i:]
+
+
+def map_remove[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
+    i, found = _map_index(m, k, cmp)
+    return m[:i] + m[i + 1:] if found else m
+
+
+def map_mem[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> bool:
+    return _map_index(m, k, cmp)[1]
+
+
+def map_find[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> V:
+    i, found = _map_index(m, k, cmp)
+    if not found:
+        raise NotFound()
+    return m[i][1]
+
+
+def map_find_opt[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> Some[V] | None:
+    i, found = _map_index(m, k, cmp)
+    return Some(m[i][1]) if found else None
+
+
+def map_is_empty[K, V](m: list[tuple[K, V]]) -> bool:
+    return len(m) == 0
+
+
+def map_cardinal[K, V](m: list[tuple[K, V]]) -> int:
+    return len(m)
+
+
+def map_bindings[K, V](m: list[tuple[K, V]]) -> Cons[tuple[K, V]] | Nil:
+    return of_array(list(m))
+
+
+def map_to_list[K, V](m: list[tuple[K, V]]) -> Cons[tuple[K, V]] | Nil:
+    return of_array(list(m))
+
+
+def map_keys[K, V](m: list[tuple[K, V]]) -> Cons[K] | Nil:
+    return of_array([k for k, _ in m])
+
+
+def map_values[K, V](m: list[tuple[K, V]]) -> Cons[V] | Nil:
+    return of_array([v for _, v in m])
+
+
+def map_min_binding[K, V](m: list[tuple[K, V]]) -> tuple[K, V]:
+    if not m:
+        raise NotFound()
+    return m[0]
+
+
+def map_min_binding_opt[K, V](m: list[tuple[K, V]]) -> Some[tuple[K, V]] | None:
+    return Some(m[0]) if m else None
+
+
+def map_max_binding[K, V](m: list[tuple[K, V]]) -> tuple[K, V]:
+    if not m:
+        raise NotFound()
+    return m[-1]
+
+
+def map_max_binding_opt[K, V](m: list[tuple[K, V]]) -> Some[tuple[K, V]] | None:
+    return Some(m[-1]) if m else None
+
+
+def map_choose[K, V](m: list[tuple[K, V]]) -> tuple[K, V]:
+    if not m:
+        raise NotFound()
+    return m[0]
+
+
+def map_choose_opt[K, V](m: list[tuple[K, V]]) -> Some[tuple[K, V]] | None:
+    return Some(m[0]) if m else None
+
+
+def map_of_list[K, V](l: Cons[tuple[K, V]] | Nil, cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
+    a = _sorted(_sequence(l), lambda p, q: cmp(p[0], q[0]))
+    out: list[tuple[K, V]] = []
+    for p in a:
+        if out and cmp(out[-1][0], p[0]) == 0:
+            out[-1] = p
+        else:
+            out.append(p)
+    return out
+
+
+def map_iter[K, V](m: list[tuple[K, V]], f: Callable[[K, V], None], cmp: Callable[[K, K], int]) -> None:
+    for k, v in m:
+        f(k, v)
+
+
+def map_fold[K, V, A](a: A, m: list[tuple[K, V]], f: Callable[[K, V, A], A], cmp: Callable[[K, K], int]) -> A:
+    for k, v in m:
+        a = f(k, v, a)
+    return a
+
+
+def map_filter[K, V](m: list[tuple[K, V]], f: Callable[[K, V], bool], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
+    return [(k, v) for k, v in m if f(k, v)]
+
+
+def map_filter_map[K, V, W](m: list[tuple[K, V]], f: Callable[[K, V], Some[W] | None], cmp: Callable[[K, K], int]) -> list[tuple[K, W]]:
+    out = []
+    for k, v in m:
+        r = f(k, v)
+        if isinstance(r, Some):
+            out.append((k, r.v))
+    return out
+
+
+def map_map[K, V, W](m: list[tuple[K, V]], f: Callable[[V], W], cmp: Callable[[K, K], int]) -> list[tuple[K, W]]:
+    return [(k, f(v)) for k, v in m]
+
+
+def map_mapi[K, V, W](m: list[tuple[K, V]], f: Callable[[K, V], W], cmp: Callable[[K, K], int]) -> list[tuple[K, W]]:
+    return [(k, f(k, v)) for k, v in m]
+
+
+def map_for_all[K, V](m: list[tuple[K, V]], f: Callable[[K, V], bool], cmp: Callable[[K, K], int]) -> bool:
+    return all(f(k, v) for k, v in m)
+
+
+def map_exists[K, V](m: list[tuple[K, V]], f: Callable[[K, V], bool], cmp: Callable[[K, K], int]) -> bool:
+    return any(f(k, v) for k, v in m)
+
+
+def map_find_first[K, V](m: list[tuple[K, V]], f: Callable[[K], bool], cmp: Callable[[K, K], int]) -> tuple[K, V]:
+    for k, v in m:
+        if f(k):
+            return (k, v)
+    raise NotFound()
+
+
+def map_find_first_opt[K, V](m: list[tuple[K, V]], f: Callable[[K], bool], cmp: Callable[[K, K], int]) -> Some[tuple[K, V]] | None:
+    for k, v in m:
+        if f(k):
+            return Some((k, v))
+    return None
+
+
+def map_find_last[K, V](m: list[tuple[K, V]], f: Callable[[K], bool], cmp: Callable[[K, K], int]) -> tuple[K, V]:
+    for k, v in reversed(m):
+        if f(k):
+            return (k, v)
+    raise NotFound()
+
+
+def map_find_last_opt[K, V](m: list[tuple[K, V]], f: Callable[[K], bool], cmp: Callable[[K, K], int]) -> Some[tuple[K, V]] | None:
+    for k, v in reversed(m):
+        if f(k):
+            return Some((k, v))
+    return None
+
+
+def map_partition[K, V](m: list[tuple[K, V]], f: Callable[[K, V], bool], cmp: Callable[[K, K], int]) -> tuple[list[tuple[K, V]], list[tuple[K, V]]]:
+    yes: list[tuple[K, V]] = []
+    no: list[tuple[K, V]] = []
+    for k, v in m:
+        (yes if f(k, v) else no).append((k, v))
+    return (yes, no)
+
+
+def map_split[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> tuple[list[tuple[K, V]], Some[V] | None, list[tuple[K, V]]]:
+    i, found = _map_index(m, k, cmp)
+    return (m[:i], Some(m[i][1]) if found else None, m[i + 1:] if found else m[i:])
+
+
+def map_merge[K, V1, V2, V3](m1: list[tuple[K, V1]], m2: list[tuple[K, V2]], f: Callable[[K, Some[V1] | None, Some[V2] | None], Some[V3] | None], cmp: Callable[[K, K], int]) -> list[tuple[K, V3]]:
+    out: list[tuple[K, V3]] = []
+    i = j = 0
+    while i < len(m1) and j < len(m2):
+        c = cmp(m1[i][0], m2[j][0])
+        if c < 0:
+            k = m1[i][0]
+            r = f(k, Some(m1[i][1]), None)
+            i += 1
+        elif c > 0:
+            k = m2[j][0]
+            r = f(k, None, Some(m2[j][1]))
+            j += 1
+        else:
+            k = m1[i][0]
+            r = f(k, Some(m1[i][1]), Some(m2[j][1]))
+            i += 1
+            j += 1
+        if isinstance(r, Some):
+            out.append((k, r.v))
+    while i < len(m1):
+        r = f(m1[i][0], Some(m1[i][1]), None)
+        if isinstance(r, Some):
+            out.append((m1[i][0], r.v))
+        i += 1
+    while j < len(m2):
+        r = f(m2[j][0], None, Some(m2[j][1]))
+        if isinstance(r, Some):
+            out.append((m2[j][0], r.v))
+        j += 1
+    return out
+
+
+def map_union[K, V](m1: list[tuple[K, V]], m2: list[tuple[K, V]], f: Callable[[K, V, V], Some[V] | None], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
+    """f, for a key in both maps, gives the binding or None; the others are kept as they are"""
+    out = []
+    i = j = 0
+    while i < len(m1) and j < len(m2):
+        c = cmp(m1[i][0], m2[j][0])
+        if c < 0:
+            out.append(m1[i]); i += 1
+        elif c > 0:
+            out.append(m2[j]); j += 1
+        else:
+            r = f(m1[i][0], m1[i][1], m2[j][1])
+            if isinstance(r, Some):
+                out.append((m1[i][0], r.v))
+            i += 1
+            j += 1
+    out.extend(m1[i:])
+    out.extend(m2[j:])
+    return out
+
+
+def map_update[K, V](k: K, m: list[tuple[K, V]], f: Callable[[Some[V] | None], Some[V] | None], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
+    i, found = _map_index(m, k, cmp)
+    r = f(Some(m[i][1]) if found else None)
+    if isinstance(r, Some):
+        return m[:i] + [(k, r.v)] + (m[i + 1:] if found else m[i:])
+    return m[:i] + m[i + 1:] if found else m
+
+
+def map_equal[K, V](m1: list[tuple[K, V]], m2: list[tuple[K, V]], eq: Callable[[V, V], bool], cmp: Callable[[K, K], int]) -> bool:
+    return len(m1) == len(m2) and all(cmp(k1, k2) == 0 and eq(v1, v2) for (k1, v1), (k2, v2) in zip(m1, m2))
+
+
+def map_compare[K, V](m1: list[tuple[K, V]], m2: list[tuple[K, V]], cmp_value: Callable[[V, V], int], cmp_key: Callable[[K, K], int]) -> int:
+    for (k1, v1), (k2, v2) in zip(m1, m2):
+        c = cmp_key(k1, k2)
+        if c != 0:
+            return c
+        c = cmp_value(v1, v2)
+        if c != 0:
+            return c
+    return compare_int(len(m1), len(m2))
+
+
+class Ht[K, V]:
+    """A hash table of Hashtbl.Make: the hash and the equality its argument module gave"""
+
+    __slots__ = ("hash", "equal", "buckets", "count")
+
+    def __init__(self, hash: Callable[[K], int], equal: Callable[[K, K], bool]) -> None:
+        self.hash = hash
+        self.equal = equal
+        self.buckets: dict[int, list[tuple[K, V]]] = {}
+        self.count = 0
+
+
+def _ht_bucket[K, V](t: Ht[K, V], k: K) -> list[tuple[K, V]]:
+    h = t.hash(k)
+    b = t.buckets.get(h)
+    if b is None:
+        b = []
+        t.buckets[h] = b
+    return b
+
+
+def _ht_index[K, V](b: list[tuple[K, V]], k: K, equal: Callable[[K, K], bool]) -> int:
+    for i in range(len(b)):
+        if equal(b[i][0], k):
+            return i
+    return -1
+
+
+def ht_add[K, V](t: Ht[K, V], k: K, v: V) -> None:
+    b = _ht_bucket(t, k)
+    if _ht_index(b, k, t.equal) < 0:
+        b.append((k, v))
+        t.count += 1
+
+
+def ht_replace[K, V](t: Ht[K, V], k: K, v: V) -> None:
+    b = _ht_bucket(t, k)
+    i = _ht_index(b, k, t.equal)
+    if i < 0:
+        b.append((k, v))
+        t.count += 1
+    else:
+        b[i] = (k, v)
+
+
+def ht_remove[K, V](t: Ht[K, V], k: K) -> None:
+    b = _ht_bucket(t, k)
+    i = _ht_index(b, k, t.equal)
+    if i >= 0:
+        del b[i]
+        t.count -= 1
+
+
+def ht_mem[K, V](t: Ht[K, V], k: K) -> bool:
+    return _ht_index(_ht_bucket(t, k), k, t.equal) >= 0
+
+
+def ht_find[K, V](t: Ht[K, V], k: K) -> V:
+    b = _ht_bucket(t, k)
+    i = _ht_index(b, k, t.equal)
+    if i < 0:
+        raise NotFound()
+    return b[i][1]
+
+
+def ht_find_opt[K, V](t: Ht[K, V], k: K) -> Some[V] | None:
+    b = _ht_bucket(t, k)
+    i = _ht_index(b, k, t.equal)
+    return Some(b[i][1]) if i >= 0 else None
+
+
+def ht_length[K, V](t: Ht[K, V]) -> int:
+    return t.count
+
+
+def ht_clear[K, V](t: Ht[K, V]) -> None:
+    t.buckets.clear()
+    t.count = 0
+
+
+def ht_reset[K, V](t: Ht[K, V]) -> None:
+    t.buckets.clear()
+    t.count = 0
+
+
+def ht_copy[K, V](t: Ht[K, V]) -> Ht[K, V]:
+    r: Ht[K, V] = Ht[K, V](t.hash, t.equal)
+    r.buckets = { h: list(b) for h, b in t.buckets.items() }
+    r.count = t.count
+    return r
+
+
+def ht_iter[K, V](t: Ht[K, V], f: Callable[[K, V], None]) -> None:
+    for b in t.buckets.values():
+        for k, v in b:
+            f(k, v)
+
+
+def ht_fold[K, V, A](t: Ht[K, V], a: A, f: Callable[[K, V, A], A]) -> A:
+    for b in t.buckets.values():
+        for k, v in b:
+            a = f(k, v, a)
+    return a
+
+
+def ht_replace_seq[K, V](t: Ht[K, V], seq: Cons[tuple[K, V]] | Nil) -> None:
+    while isinstance(seq, Cons):
+        k, v = seq.head
+        ht_replace(t, k, v)
+        seq = seq.tail
+
+
+def ht_add_seq[K, V](t: Ht[K, V], seq: Cons[tuple[K, V]] | Nil) -> None:
+    while isinstance(seq, Cons):
+        k, v = seq.head
+        ht_add(t, k, v)
+        seq = seq.tail
+
+
+# -- physical equality and the hash of any value -------------------------------
+
+
+def physical_equal(a, b) -> bool:
+    """OCaml's ( == ): immediates by their value, the others by their identity"""
+    if a is b:
+        return True
+    if isinstance(a, bool) and isinstance(b, bool):
+        return a == b
+    if isinstance(a, int) and isinstance(b, int) and not isinstance(a, bool) and not isinstance(b, bool):
+        return a == b
+    return False
+
+
+def _hash_any(x, depth: int, seen: set) -> int:
+    if x is None:
+        return 0
+    if isinstance(x, bool):
+        return 1 if x else 0
+    if isinstance(x, int):
+        return hash_int(x)
+    if isinstance(x, float):
+        return _hash_final(hash(repr(x)) & 0xFFFFFFFF)
+    if isinstance(x, (bytes, bytearray)):
+        return hash_bytes(bytes(x))
+    if depth <= 0:
+        return 0
+    i = id(x)
+    if i in seen:
+        return 0
+    seen.add(i)
+    try:
+        if isinstance(x, Cons):
+            h = 0
+            n = 0
+            while isinstance(x, Cons) and depth > 0:
+                h = _hash_mix(h, _hash_any(x.head, depth - 1, seen))
+                x = x.tail
+                n += 1
+                depth -= 1
+            return _hash_final(h ^ n & 0xFFFFFFFF)
+        if isinstance(x, Some):
+            return _hash_final(_hash_mix(0, _hash_any(x.v, depth - 1, seen)))
+        if isinstance(x, (tuple, list)):
+            h = 0
+            for e in x:
+                h = _hash_mix(h, _hash_any(e, depth - 1, seen))
+            return _hash_final(h ^ len(x) & 0xFFFFFFFF)
+        if hasattr(x, "__dataclass_fields__"):
+            h = 0
+            for name in x.__dataclass_fields__:
+                h = _hash_mix(h, _hash_any(getattr(x, name), depth - 1, seen))
+            return _hash_final(h)
+        return _hash_final(hash(i) & 0xFFFFFFFF)
+    finally:
+        seen.discard(i)
+
+
+def hash_any(x) -> int:
+    return _hash_any(x, 10, set())
 
 
 # -- suspensions ---------------------------------------------------------------

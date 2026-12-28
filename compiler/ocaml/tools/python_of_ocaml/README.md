@@ -31,6 +31,8 @@ or `all`; it lists what it could not translate (`# not translated` in the Python
 | `match` | `match`, with a last `case _` that raises where Python's checkers do not see that nothing is left |
 | a format | bytes joined where the format is written; `msg: bytes` for a function that takes one |
 | `=`, `compare`, a key of a `Hashtbl` | `==`; a function made for the type |
+| `Set.Make (M)`, `Map.Make (M)` | sorted lists, ordered by the comparison of the element or key type (`M.compare` is not translated: the type's order is its own) |
+| `Hashtbl.Make (M)` | `Ht`, a table of `M.hash` and `M.equal` |
 
 `names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one type, `inline.ml` writes small
 local functions where they are called, `trans.ml` translates,
@@ -46,15 +48,22 @@ calls too. Else it stays a function of Python, whose object and shared variables
 
 ## What it does not do
 
-- Functors (`Set.Make`, `Map.Make`), GADTs, first-class modules, `Format`, and some of the library; Menhir's parser (the
-  harness has a `parse.py` in its place).
+- Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; GADTs, first-class modules, `Format`, and some of the
+  library; Menhir's parser (the harness has a `parse.py` in its place).
 - `int` does not wrap at 63 bits (`lsl`, `+`), and an index of -1 reads from the end where OCaml raises.
-- A `Hashtbl` is walked in the order of its keys' first insertion, not in that of OCaml's buckets.
+- A `Hashtbl` is walked in the order of its keys' first insertion, not in that of OCaml's buckets; a table of
+  `Hashtbl.Make` in the order its buckets were first made.
 - A key of a `Hashtbl` that is no string, number or `Enum` is given as bytes that say it, so such a table is not walked.
+- A set or map orders its elements by the comparison of their type, not by `M.compare`: an argument module's comparison
+  that is not the type's own order (a reversed one, say) would be lost.
 
 ## Where the trial stands
 
 `format_parse.ml`, `bigint.ml`, `lexer.ml` and what they use give the OCaml's answers, under CPython and compiled.
+`questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Printf`, `Int64`, `Hashtbl`, and
+the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under CPython and
+compiled too; its translation names nothing that is not translated.
+
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:
 
@@ -65,8 +74,9 @@ was 1.5 times the port:
 | `bigint` | 2.1 | (none: Python's `int`) |
 
 The lexer misses the aim: it keeps the OCaml's algorithm (operators and keywords looked for along a list, a list turned
-round at the end), which the port does not. Of all of `syntax`, `hir` and `semantic`, 361 places are not translated yet,
-and the rest of it has not been checked or run.
+round at the end), which the port does not. Of all of `syntax`, `hir` and `semantic`, 263 places are not translated yet
+(the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` make are no longer among them), and the rest of it has not been
+checked or run.
 
 The table is from before small local functions were written where they are called. On another machine that took specs
 from 1.67 to 0.95 to the OCaml and `bigint` from 1.97 to 1.79; templates, percent formats and the lexer are no slower.

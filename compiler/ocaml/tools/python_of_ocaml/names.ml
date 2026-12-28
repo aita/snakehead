@@ -38,6 +38,9 @@ type kind =
 (* [name]: of the Python's [type name = ..], for a union or an abbreviation without parameters *)
 type tyinfo = { name : string option; params : T.type_expr list; kind : kind; decl : T.type_declaration }
 
+(* A module made by a functor of the standard library: Set.Make, Map.Make, Hashtbl.Make *)
+type fkind = FSet | FMap | FHt
+
 type modinfo = {
   mname : string;                                    (* Format_parse *)
   package : string;                                  (* semantic *)
@@ -47,9 +50,12 @@ type modinfo = {
   stamps : (string, string) Hashtbl.t;               (* Ident.unique_name -> the Python's *)
   valiases : (string, Path.t) Hashtbl.t;             (* let f = M.g: only another name *)
   aliases : (string, Path.t) Hashtbl.t;              (* module A = Ast, by the ident's unique name and by its name *)
+  functors : (string, functor_app) Hashtbl.t;        (* module S = Set.Make (M), by the ident's unique name and by its name *)
+  locals : (string, T.type_declaration) Hashtbl.t;   (* type t of a functor's argument, by the ident's unique name *)
   str : structure;
   source : string;
 }
+and functor_app = { fkind : fkind; farg : module_expr }
 
 let py_module m = String.lowercase_ascii m.mname
 
@@ -64,6 +70,37 @@ let after_wrapper s =
   let n = String.length s in
   let rec go i = if i + 2 >= n then None else if s.[i] = '_' && s.[i + 1] = '_' then Some i else go (i + 1) in
   go 0
+
+(* The name of a module, without the stdlib's wrapping: Stdlib__Map -> Map *)
+let unwrapped s = match after_wrapper s with Some i -> String.sub s (i + 2) (String.length s - i - 2) | None -> s
+
+let rec unconstraint (e : module_expr) = match e.mod_desc with Tmod_constraint (a, _, _, _) -> unconstraint a | _ -> e
+
+let rec path_names (p : Path.t) = match p with
+  | Path.Pident id -> [ Ident.name id ]
+  | Pdot (q, s) -> path_names q @ [ s ]
+  | Papply (a, b) -> path_names a @ path_names b
+  | Pextra_ty (q, _) -> path_names q
+
+(* Set.Make (M): which functor, and its argument *)
+let fkind_of (e : module_expr) : fkind option =
+  match (unconstraint e).mod_desc with
+  | Tmod_apply (f, _, _) ->
+    (match List.rev (match (unconstraint f).mod_desc with Tmod_ident (p, _) -> path_names p | _ -> []) with
+     | "Make" :: k :: _ ->
+       (match String.capitalize_ascii (unwrapped k) with
+        | "Set" -> Some FSet | "Map" -> Some FMap | "Hashtbl" -> Some FHt | _ -> None)
+     | _ -> None)
+  | _ -> None
+
+let functor_arg (e : module_expr) : module_expr option =
+  match (unconstraint e).mod_desc with Tmod_apply (_, a, _) -> Some a | _ -> None
+
+(* the types a functor's argument declares, with their idents (type t = ..) *)
+let argument_types (e : module_expr) : Typedtree.type_declaration list =
+  match (unconstraint e).mod_desc with
+  | Tmod_structure s -> List.concat_map (fun it -> match it.str_desc with Tstr_type (_, ds) -> ds | _ -> []) s.str_items
+  | _ -> []
 
 let scan () =
   List.iter (fun (lib, dir) ->
@@ -106,7 +143,8 @@ let load mname : modinfo =
               | _ -> None) s.sig_items }
       | _ -> failwith (path ^ ": not an implementation") in
     let m = { mname; package; types = Hashtbl.create 16; exns = Hashtbl.create 4; values = Hashtbl.create 64; stamps = Hashtbl.create 64;
-              aliases = Hashtbl.create 8; valiases = Hashtbl.create 8; str; source = Option.value cmt.cmt_sourcefile ~default:"" } in
+              aliases = Hashtbl.create 8; valiases = Hashtbl.create 8; functors = Hashtbl.create 8; locals = Hashtbl.create 16;
+              str; source = Option.value cmt.cmt_sourcefile ~default:"" } in
     let used = Hashtbl.create 64 in
     let fresh s =
       let rec go i = let c = if i = 1 then s else strf "%s_%d" s i in if Hashtbl.mem used c then go (i + 1) else (Hashtbl.replace used c (); c) in
@@ -144,7 +182,15 @@ let load mname : modinfo =
           (match inside mb_expr with
            | `Alias p -> Hashtbl.replace m.aliases (Ident.unique_name id) p; Hashtbl.replace m.aliases (Ident.name id) p
            | `Items l -> types (prefix ^ Ident.name id ^ ".") l
-           | `Other -> ())
+           | `Other ->
+             (match fkind_of mb_expr, functor_arg mb_expr with
+              | Some fk, Some farg ->
+                let f = { fkind = fk; farg } in
+                Hashtbl.replace m.functors (Ident.unique_name id) f;
+                Hashtbl.replace m.functors (prefix ^ Ident.name id) f;
+                List.iter (fun (d : Typedtree.type_declaration) ->
+                    Hashtbl.replace m.locals (Ident.unique_name d.typ_id) d.typ_type) (argument_types farg)
+              | _ -> ()))
         | _ -> ()) items in
     types "" str.str_items;
     (* the names of unions and abbreviations, after all the classes' *)
@@ -192,8 +238,28 @@ let rec flat = function
   | Papply (a, b) -> flat a @ flat b
   | Pextra_ty (p, _) -> flat p
 
+(* The module a path's names make with a functor: S, or Worklist.S of this module, or of another *)
+let functor_of_names (names : string list) : (modinfo * functor_app) option =
+  let local () = match !current with
+    | Some c -> Option.map (fun f -> (c, f)) (Hashtbl.find_opt c.functors (String.concat "." names))
+    | None -> None in
+  match names with
+  | u :: (_ :: _ as rest) when Hashtbl.mem units u ->
+    let i = load u in
+    (match Hashtbl.find_opt i.functors (String.concat "." rest) with Some f -> Some (i, f) | None -> local ())
+  | _ -> local ()
+
+let split_last = function
+  | [] -> ([], "")
+  | l -> let rev = List.rev l in (List.rev (List.tl rev), List.hd rev)
+
+(* S.add, of a module the standard library's functor made: the instance and the operation *)
+let functor_of_path (p : Path.t) : (modinfo * functor_app * string) option =
+  let names, op = split_last (flat p) in
+  match functor_of_names names with Some (m, f) -> Some (m, f, op) | None -> None
+
 (* What a type's path names: one of a module of the program, or another's (its flat path) *)
-type tyref = User of modinfo * string * tyinfo | Other of string
+type tyref = User of modinfo * string * tyinfo | Fun of modinfo * functor_app * string | Other of string
 
 let type_of_path p =
   match flat p with
@@ -201,14 +267,56 @@ let type_of_path p =
     (match !current with
      | Some m when Hashtbl.mem m.types n && not (Ident.is_predef (Path.head p)) -> User (m, n, Hashtbl.find m.types n)
      | _ -> Other n)
-  | m :: (_ :: _ as l) when m <> "Stdlib" && not (Hashtbl.mem units m) && (match !current with Some c -> Hashtbl.mem c.types (String.concat "." (m :: l)) | None -> false) ->
-    let c = Option.get !current and n = String.concat "." (m :: l) in
-    User (c, n, Hashtbl.find c.types n)
-  | m :: (_ :: _ as l) when Hashtbl.mem units m && m <> "Stdlib" ->
-    let n = String.concat "." l in
-    let i = load m in
-    (match Hashtbl.find_opt i.types n with Some t -> User (i, n, t) | None -> Other (m ^ "." ^ n))
-  | l -> Other (String.concat "." l)
+  | l ->
+    let names, k = split_last l in
+    (* S.t and S.elt (M.key too), of a module the standard library's functor made *)
+    match if List.mem k [ "t"; "elt"; "key" ] then functor_of_names names else None with
+    | Some (m, f) -> Fun (m, f, k)
+    | None ->
+      (match l with
+       | m :: (_ :: _ as rest) when m <> "Stdlib" && not (Hashtbl.mem units m) && (match !current with Some c -> Hashtbl.mem c.types (String.concat "." (m :: rest)) | None -> false) ->
+         let c = Option.get !current and n = String.concat "." (m :: rest) in
+         User (c, n, Hashtbl.find c.types n)
+       | m :: (_ :: _ as rest) when Hashtbl.mem units m && m <> "Stdlib" ->
+         let n = String.concat "." rest in
+         let i = load m in
+         (match Hashtbl.find_opt i.types n with Some t -> User (i, n, t) | None -> Other (m ^ "." ^ n))
+       | l -> Other (String.concat "." l))
+
+(* The type of a functor's argument module (its type t), and the module whose names it uses *)
+let rec resolve_alias (m : modinfo) (p : Path.t) : Path.t = match p with
+  | Path.Pident id -> (match Hashtbl.find_opt m.aliases (Ident.unique_name id) with Some q -> resolve_alias m q | None -> p)
+  | _ -> p
+
+let find_type_t (items : structure_item list) : T.type_declaration option =
+  List.find_map (fun it -> match it.str_desc with
+      | Tstr_type (_, ds) -> List.find_map (fun d -> if d.typ_name.txt = "t" then Some d.typ_type else None) ds
+      | _ -> None) items
+
+let functor_elt (m : modinfo) (f : functor_app) : (T.type_expr * modinfo) option =
+  let rec go (e : module_expr) : (T.type_expr * modinfo) option =
+    match (unconstraint e).mod_desc with
+    | Tmod_structure s ->
+      Option.bind (find_type_t s.str_items) (fun (d : T.type_declaration) ->
+          Option.map (fun t -> (t, m)) d.type_manifest)
+    | Tmod_ident (p, _) ->
+      let p = resolve_alias m p in
+      (match path_names p with
+       | [ n ] when String.capitalize_ascii (unwrapped n) = "Int" -> Some (Predef.type_int, m)
+       | [ n ] when String.capitalize_ascii (unwrapped n) = "String" -> Some (Predef.type_string, m)
+       | [ "Stdlib"; n ] when String.capitalize_ascii (unwrapped n) = "Int" -> Some (Predef.type_int, m)
+       | [ "Stdlib"; n ] when String.capitalize_ascii (unwrapped n) = "String" -> Some (Predef.type_string, m)
+       | [ n ] when Hashtbl.mem units n ->
+         let i = load n in
+         Option.bind (Hashtbl.find_opt i.types "t") (fun ti -> Option.map (fun t -> (t, i)) ti.decl.type_manifest)
+       | [ n ] ->
+         Option.bind (Hashtbl.find_opt m.types (n ^ ".t")) (fun ti -> Option.map (fun t -> (t, m)) ti.decl.type_manifest)
+       | [ u; n ] when Hashtbl.mem units u ->
+         let i = load u in
+         Option.bind (Hashtbl.find_opt i.types n) (fun ti -> Option.map (fun t -> (t, i)) ti.decl.type_manifest)
+       | _ -> None)
+    | _ -> None in
+  go f.farg
 
 (* A value's path, by the first of its names *)
 let rec vflat p =

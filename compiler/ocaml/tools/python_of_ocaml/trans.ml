@@ -30,14 +30,24 @@ let tv : (int, string) Hashtbl.t = Hashtbl.create 16
 
 let within m f = let c = !current in current := Some m; Fun.protect ~finally:(fun () -> current := c) f
 
+(* type t of a functor's argument, whose manifest its expressions name by that ident *)
+let local_manifest (p : Path.t) = match p with
+  | Path.Pident id ->
+    (match !current with
+     | Some m -> Option.bind (Hashtbl.find_opt m.locals (Ident.unique_name id)) (fun (d : T.type_declaration) -> d.type_manifest)
+     | None -> None)
+  | _ -> None
+
 (* the type with the program's abbreviations of its head undone *)
 let rec desc t = match T.get_desc t with
   | T.Tconstr (p, _, _) as d ->
-    (match type_of_path p with User (m, _, { kind = Alias a; params = []; _ }) -> within m (fun () -> desc a) | _ -> d)
+    (match local_manifest p with
+     | Some a -> desc a
+     | None -> (match type_of_path p with User (m, _, { kind = Alias a; params = []; _ }) -> within m (fun () -> desc a) | _ -> d))
   | Tpoly (t, _) -> desc t
   | d -> d
 
-let head t = match desc t with T.Tconstr (p, args, _) -> (match type_of_path p with Other n -> (n, args) | User (m, n, _) -> (m.mname ^ "." ^ n, args)) | _ -> ("", [])
+let head t = match desc t with T.Tconstr (p, args, _) -> (match type_of_path p with Other n -> (n, args) | User (m, n, _) -> (m.mname ^ "." ^ n, args) | Fun _ -> ("", [])) | _ -> ("", [])
 let is_unit t = fst (head t) = "unit"
 let is_format t = List.mem (fst (head t)) [ "CamlinternalFormatBasics.format6"; "Stdlib.format4"; "Stdlib.format6"; "Stdlib.format"; "format6"; "format4" ]
 let is_arrow t = match desc t with T.Tarrow _ -> true | _ -> false
@@ -95,6 +105,7 @@ let rec ty t : string = match T.get_desc t with
       | Rpresent None | Reither (true, _, _) -> Some (poly_class tag false)
       | _ -> None in
     String.concat " | " (List.filter_map one (List.rev (T.row_fields row)))
+  | Tconstr (p, _, _) when local_manifest p <> None -> ty (Option.get (local_manifest p))
   | Tconstr (p, args, _) ->
     (match type_of_path p with
      | User (_, _, { kind = Record (c, _); _ }) when false -> c
@@ -111,6 +122,15 @@ let rec ty t : string = match T.get_desc t with
        Hashtbl.reset tv;
        Hashtbl.iter (Hashtbl.replace tv) saved;
        s
+     | Fun (m, f, k) ->
+       let elt () = match functor_elt m f with
+         | Some (t, home) -> within home (fun () -> ty_arg t)
+         | None -> todos := (Location.none, "the type of a functor's argument") :: !todos; "object" in
+       (match k, f.fkind with
+        | ("elt" | "key"), _ -> elt ()
+        | _, FSet -> generic "list" [ elt () ]
+        | _, FMap -> (match args with [ v ] -> generic "list" [ generic "tuple" [ elt (); ty_arg v ] ] | _ -> "list")
+        | _, FHt -> (match args with _ :: [ v ] -> generic (rt "Ht") [ elt (); ty_arg v ] | _ -> generic (rt "Ht") [ elt (); "object" ]))
      | User (_, n, _) -> n
      | Other n -> builtin n args)
   | _ -> "object"
@@ -129,7 +149,7 @@ and ty_res t res = if never t then std "NoReturn" else ty res
 and plain_key t = match desc t with
   | T.Tvar _ | Tunivar _ -> true
   | T.Tconstr (p, _, _) ->
-    List.mem (fst (head t)) [ "int"; "char"; "int64"; "Stdlib.Int64.t"; "string"; "bool"; "String.t" ]
+    List.mem (fst (head t)) [ "int"; "char"; "int64"; "Stdlib.Int64.t"; "string"; "bool"; "String.t"; "Stdlib.String.t" ]
     || (match type_of_path p with User (_, _, { kind = Enum _; _ }) -> true | _ -> false)
   | _ -> false
 
@@ -153,12 +173,15 @@ and builtin n args = match n, args with
   | n, _ -> "object" ^ (todos := (Location.none, "the type " ^ n) :: !todos; "")
 
 type class_ = Number | Bytes | Bool | Pointer | Unknown
-let class_of t = match desc t with
-  | T.Tconstr _ ->
-    (match fst (head t) with
-     | "int" | "char" | "int64" | "Stdlib.Int64.t" | "float" -> Number
-     | "string" -> Bytes | "bool" -> Bool
-     | _ -> Pointer)
+let rec class_of t = match desc t with
+  | T.Tconstr (p, _, _) ->
+    (match type_of_path p with
+     | Fun (m, f, _) -> (match functor_elt m f with Some (t, home) -> within home (fun () -> class_of t) | None -> Unknown)
+     | _ ->
+       (match fst (head t) with
+        | "int" | "char" | "int64" | "Stdlib.Int64.t" | "float" | "Stdlib.Uchar.t" -> Number
+        | "string" | "String.t" | "Stdlib.String.t" -> Bytes | "bool" -> Bool
+        | _ -> Pointer))
   | Tvar _ -> Unknown
   | _ -> Pointer
 
@@ -604,6 +627,12 @@ let eta e = match std_ident e with
         { e with exp_desc = Texp_apply (e, List.map2 (fun p a -> (p.lbl, Some a)) ps l) })
   | _ -> e
 
+(* A function of a module a functor made (S.add, M.find), where a value is wanted *)
+let eta_functor e =
+  let ps, res = signature e.exp_type in
+  make_function e.exp_loc e.exp_env (List.map (fun p -> (p.lbl, p.pty)) ps) res (fun l ->
+      { e with exp_desc = Texp_apply (e, List.map2 (fun p a -> (p.lbl, Some a)) ps l) })
+
 (* [f @@ x] and [x |> f] as plain calls *)
 let rec plain_call e = match e.exp_desc with
   | Texp_apply (op, [ (_, Some a); (_, Some b) ]) when List.mem (std_ident op) [ Some "@@"; Some "|>" ] ->
@@ -959,7 +988,9 @@ and closure env ~lam hint e t : block * pe =
     else
       let inner = { f = new_scope (Some env.f); scope = env.scope; tail = None } in
       match peel e with
-      | fps, Expr b when simple b && List.length fps = List.length ps && List.for_all (fun f -> f.default = None && match f.pat with
+      (* (a lambda whose result is a union, an option, is a def: only a type written there makes the port's
+         checker see what the function it is given to expects) *)
+      | fps, Expr b when simple b && not (String.contains (ty res) '|') && List.length fps = List.length ps && List.for_all (fun f -> f.default = None && match f.pat with
           | Some { pat_desc = Tpat_any | Tpat_construct (_, { cstr_name = "()"; _ }, _, _); _ } -> true | Some p -> var_of p <> None | None -> false) fps && not (is_never b) ->
         let texts, _, _, inner = (match fn_body inner "" None { e with exp_desc = e.exp_desc } t ps res with x -> x) in
         let pre, v = value inner b in
@@ -984,17 +1015,28 @@ and arguments ?perm env (es : (expression * bool) list) : block * pe list =
         | Texp_function _ -> closure !env ~lam "fn" e e.exp_type
         | _ -> value !env e in
       List.iter (function
-          | L s when String.contains s '=' -> let s = List.hd (String.split_on_char '=' s) |> String.split_on_char ':' |> List.hd |> String.trim in env := enter !env s
+          | L s when String.contains s '=' ->
+            (* the names this line gives, which a value computed before it must not write again *)
+            let left = List.hd (String.split_on_char '=' s) in
+            List.iter (fun part ->
+                let n = List.hd (String.split_on_char ':' part) |> String.trim in
+                if n <> "" && not (String.contains n ' ') && not (String.contains n '.') then env := enter !env n)
+              (String.split_on_char ',' left)
           | B (h, _) when String.starts_with ~prefix:"def " h -> env := enter !env (List.hd (String.split_on_char '(' (String.sub h 4 (String.length h - 4))))
           | _ -> ()) pre;
       (place i, pre, v, e.exp_type)) in
   ignore n;
   arrange !env items
 
-and apply env f args : block * pe =
+and apply ?result env f args : block * pe =
   let args = keep_units (scheme f) args in
   match std_ident f with
   | Some n when full args -> stdcall env n f (the args)
+  | _ when full args && (match f.exp_desc with Texp_ident (p, _, _) -> functor_of_path p <> None | _ -> false) ->
+    (match f.exp_desc with
+     | Texp_ident (p, _, _) ->
+       (match functor_of_path p with Some (m, fa, op) -> functor_call ?result env m fa op f (the args) | None -> assert false)
+     | _ -> assert false)
   | _ ->
     let sch = scheme f in
     let ps, _ = signature sch in
@@ -1058,6 +1100,112 @@ and partial env f args ps =
   let pre', v = closure env ~lam:true "fn" e e.exp_type in
   (pre @ pre', v)
 
+(* -- the standard library's functors ------------------------------------------------------------ *)
+
+(* The argument module's hash or equal, when a Hashtbl.Make needs it as a function *)
+and functor_fun env (fa : functor_app) name ~params ~res : block * pe =
+  let items = match (unconstraint fa.farg).mod_desc with Tmod_structure s -> s.str_items | _ -> [] in
+  let binding = List.find_map (fun it -> match it.str_desc with
+      | Tstr_value (_, vbs) -> List.find_map (fun vb -> match vb.vb_pat.pat_desc with
+            | Tpat_var (id, _, _) when Ident.name id = name -> Some vb | _ -> None) vbs
+      | _ -> None) items in
+  match binding with
+  | Some vb ->
+    (* what the signature of the functor gave the type (Hashtbl.hash, ( == )): the types are those here *)
+    (match vb.vb_expr.exp_desc with
+     | Texp_ident _ when tvars vb.vb_expr.exp_type [] <> [] ->
+       let e = vb.vb_expr in
+       let f = make_function e.exp_loc e.exp_env (List.map (fun t -> (Asttypes.Nolabel, t)) params) res (fun l ->
+           { e with exp_desc = Texp_apply (e, List.map2 (fun t a -> (Asttypes.Nolabel, Some a)) params l) }) in
+       value env f
+     | _ -> value env (plain_call vb.vb_expr))
+  | None ->
+    (match (unconstraint fa.farg).mod_desc with
+     | Tmod_ident (p, _) ->
+       (match flat p with
+        | [ u ] when Hashtbl.mem units u ->
+          let i = load u in
+          (match Hashtbl.find_opt i.values name with Some py -> ([], atom (qualify i py)) | None -> unsupported Location.none "the functor's %s" name)
+        | _ -> unsupported Location.none "the functor's %s" name)
+     | _ -> unsupported Location.none "the functor's %s" name)
+
+and functor_call ?result env (m : modinfo) (fa : functor_app) op f args : block * pe =
+  let loc = f.exp_loc in
+  let fail () = unsupported loc "%s.%s with these arguments" (String.capitalize_ascii m.mname) op in
+  let simple k g = let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in let v = g vs in (pre, { v with k = worse k v.k }) in
+  let one g = simple Const (function [ a ] -> g a | _ -> fail ()) in
+  let two g = simple Const (function [ a; b ] -> g a b | _ -> fail ()) in
+  let three g = simple Const (function [ a; b; c ] -> g a b c | _ -> fail ()) in
+  let act g = let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in (pre @ [ L (g vs) ], none) in
+  let cmp () = match functor_elt m fa with
+    | Some (t, home) -> within home (fun () -> comparer loc t)
+    | None -> unsupported loc "the type of a functor's argument" in
+  match fa.fkind with
+  | FSet -> (match op with
+      | "empty" -> ([], atom "[]")
+      | "singleton" -> one (fun x -> call ~k:Const (rt "set_singleton") [ x ])
+      | ("add" | "remove" | "mem") -> two (fun x s -> call ~k:Const (rt ("set_" ^ op)) [ x; s; atom (cmp ()) ])
+      | ("union" | "inter" | "diff" | "equal" | "compare" | "subset") ->
+        two (fun a b -> call ~k:Const (rt ("set_" ^ op)) [ a; b; atom (cmp ()) ])
+      | ("is_empty" | "cardinal" | "min_elt" | "min_elt_opt" | "max_elt" | "max_elt_opt" | "choose") ->
+        one (fun s -> call ~k:Const (rt ("set_" ^ op)) [ s ])
+      | ("elements" | "to_list") -> one (fun s -> call ~k:Const (rt "set_elements") [ s ])
+      | ("of_list" | "of_seq") -> one (fun l -> call ~k:Const (rt "set_of_list") [ l; atom (cmp ()) ])
+      | "iter" -> act (function [ fn; s ] -> strf "%s(%s, %s, %s)" (rt "set_iter") s.t fn.t (cmp ()) | _ -> fail ())
+      | "fold" -> simple Eff (function [ fn; s; a ] -> call ~k:Eff (rt "set_fold") [ s; a; fn; atom (cmp ()) ] | _ -> fail ())
+      | ("filter" | "for_all" | "exists" | "find_first" | "find_first_opt" | "find_last" | "find_last_opt") ->
+        simple Eff (function [ fn; s ] -> call ~k:Eff (rt ("set_" ^ op)) [ s; fn; atom (cmp ()) ] | _ -> fail ())
+      | "partition" -> simple Eff (function [ fn; s ] -> call ~k:Eff (rt "set_partition") [ s; fn; atom (cmp ()) ] | _ -> fail ())
+      | "split" -> two (fun x s -> call ~k:Const (rt "set_split") [ x; s; atom (cmp ()) ])
+      | ("map" | "mapi" | "filter_map") -> simple Eff (function [ fn; s ] -> call ~k:Eff (rt ("set_" ^ op)) [ s; fn; atom (cmp ()) ] | _ -> fail ())
+      | "concat" -> one (fun l -> call ~k:Const (rt "set_concat") [ l; atom (cmp ()) ])
+      | _ -> unsupported loc "Set.%s" op)
+  | FMap -> (match op with
+      | "empty" -> ([], atom "[]")
+      | "singleton" -> two (fun k v -> call ~k:Const (rt "map_singleton") [ k; v ])
+      | "add" -> three (fun k v mm -> call ~k:Const (rt "map_add") [ k; v; mm; atom (cmp ()) ])
+      | ("find" | "find_opt" | "mem" | "remove") -> two (fun k mm -> call ~k:Const (rt ("map_" ^ op)) [ k; mm; atom (cmp ()) ])
+      | ("is_empty" | "cardinal" | "bindings" | "to_list" | "keys" | "values"
+        | "min_binding" | "min_binding_opt" | "max_binding" | "max_binding_opt" | "choose" | "choose_opt") ->
+        one (fun mm -> call ~k:Const (rt ("map_" ^ op)) [ mm ])
+      | "of_list" -> one (fun l -> call ~k:Const (rt "map_of_list") [ l; atom (cmp ()) ])
+      | "iter" -> act (function [ fn; mm ] -> strf "%s(%s, %s, %s)" (rt "map_iter") mm.t fn.t (cmp ()) | _ -> fail ())
+      | "fold" -> simple Eff (function [ fn; mm; a ] -> call ~k:Eff (rt "map_fold") [ a; mm; fn; atom (cmp ()) ] | _ -> fail ())
+      | ("filter" | "filter_map" | "map" | "mapi" | "for_all" | "exists"
+        | "find_first" | "find_first_opt" | "find_last" | "find_last_opt" | "partition") ->
+        simple Eff (function [ fn; mm ] -> call ~k:Eff (rt ("map_" ^ op)) [ mm; fn; atom (cmp ()) ] | _ -> fail ())
+      | ("merge" | "union") -> simple Eff (function [ fn; a; b ] -> call ~k:Eff (rt ("map_" ^ op)) [ a; b; fn; atom (cmp ()) ] | _ -> fail ())
+      | "update" -> simple Eff (function [ k; fn; mm ] -> call ~k:Eff (rt "map_update") [ k; mm; fn; atom (cmp ()) ] | _ -> fail ())
+      | "split" -> two (fun k mm -> call ~k:Const (rt "map_split") [ k; mm; atom (cmp ()) ])
+      | "equal" -> simple Eff (function [ eq; a; b ] -> call ~k:Eff (rt "map_equal") [ a; b; eq; atom (cmp ()) ] | _ -> fail ())
+      | "compare" -> simple Eff (function [ c; a; b ] -> call ~k:Eff (rt "map_compare") [ a; b; c; atom (cmp ()) ] | _ -> fail ())
+      | _ -> unsupported loc "Map.%s" op)
+  | FHt -> (match op with
+      | "create" ->
+        let t, home = match functor_elt m fa with Some x -> x | None -> unsupported loc "the type of a functor's argument" in
+        let ph, h = functor_fun env fa "hash" ~params:[ t ] ~res:Predef.type_int in
+        let pe, e = functor_fun env fa "equal" ~params:[ t; t ] ~res:Predef.type_bool in
+        let pre, _ = arguments env (List.map (fun a -> (a, false)) args) in
+        (* (the table names the types of its keys and values: only a type written here tells the port's checker) *)
+        let key = within home (fun () -> ty_arg t) in
+        let value = match result with
+          | Some r -> (match desc r with
+              | T.Tconstr (p, l, _) when (match type_of_path p with Fun (_, g, "t") -> g == fa | _ -> false) ->
+                (match List.rev l with v :: _ -> ty_arg v | [] -> "object")
+              | _ -> "object")
+          | None -> "object" in
+        (pre @ ph @ pe, call ~k:Eff (generic (rt "Ht") [ key; value ]) [ h; e ])
+      | ("add" | "replace") -> three (fun t k v -> call ~k:Eff (rt ("ht_" ^ op)) [ t; k; v ])
+      | "remove" -> simple Eff (function [ t; k ] -> call ~k:Eff (rt "ht_remove") [ t; k ] | _ -> fail ())
+      | ("find" | "find_opt" | "mem") -> two (fun t k -> call ~k:Const (rt ("ht_" ^ op)) [ t; k ])
+      | "length" -> one (fun t -> call ~k:Const (rt "ht_length") [ t ])
+      | "clear" | "reset" -> act (function [ t ] -> strf "%s(%s)" (rt ("ht_" ^ op)) t.t | _ -> fail ())
+      | "copy" -> one (fun t -> call ~k:Eff (rt "ht_copy") [ t ])
+      | "iter" -> act (function [ fn; t ] -> strf "%s(%s, %s)" (rt "ht_iter") t.t fn.t | _ -> fail ())
+      | "fold" -> simple Eff (function [ fn; t; a ] -> call ~k:Eff (rt "ht_fold") [ t; a; fn ] | _ -> fail ())
+      | ("replace_seq" | "add_seq") -> two (fun t seq -> call ~k:Eff (rt ("ht_" ^ op)) [ t; seq ])
+      | _ -> unsupported loc "Hashtbl.%s" op)
+
 and message env fmt vals : pe = match format_text fmt with
   | Some s -> formatted fmt.exp_loc s vals
   | None -> (match fmt.exp_desc with
@@ -1065,13 +1213,15 @@ and message env fmt vals : pe = match format_text fmt with
       | _ -> unsupported fmt.exp_loc "a format that is not written out")
 
 and std_function loc n =
-  let n = match n with "@" -> "append" | "Int.compare" | "Char.compare" -> "compare_int" | "String.compare" -> "compare_bytes" | "**" -> "power" | n -> n in
+  let n = match n with "@" | "List.append" -> "append" | "Int.compare" | "Char.compare" -> "compare_int" | "String.compare" -> "compare_bytes" | "**" -> "power" | n -> n in
   let py = String.lowercase_ascii (String.map (fun c -> if c = '.' then '_' else c) n) in
   match n with
   | "max_int" | "Int.max_int" -> "0x3FFFFFFFFFFFFFFF" | "min_int" | "Int.min_int" -> "-0x4000000000000000"
   | "Int64.min_int" -> "-0x8000000000000000" | "Int64.max_int" -> "0x7FFFFFFFFFFFFFFF"
   | "Int64.zero" -> "0" | "Int64.one" -> "1" | "Sys.int_size" -> "63" | "Sys.win32" -> "False"
   | "infinity" | "Float.infinity" -> "float(\"inf\")" | "neg_infinity" | "Float.neg_infinity" -> "float(\"-inf\")" | "nan" | "Float.nan" -> "float(\"nan\")"
+  | "==" -> rt "physical_equal"
+  | "Hashtbl.hash" -> rt "hash_any"
   | _ ->
   if Hashtbl.mem rt_defs py then rt py else unsupported loc "the library's %s" n
 
@@ -1260,7 +1410,18 @@ and value env e : block * pe =
     (match Hashtbl.find_opt !out_mod.stamps (Ident.unique_name i) with
      | Some n -> ([], atom n)
      | None -> if Hashtbl.mem !out_mod.valiases (Ident.unique_name i) then named env loc e (vflat (Path.Pident i)) else unsupported loc "the name %s" (Ident.name i))
-  | Texp_ident (p, _, _) -> named env loc e (vflat p)
+  | Texp_ident (p, _, _) ->
+    (match functor_of_path p with
+     | Some (_, fa, "empty") when fa.fkind <> FHt ->
+       (* (an empty list written out, with its type: the port's checker has nothing else to infer it from) *)
+       let tt = ty e.exp_type in
+       if String.contains tt '[' then
+         let n = fresh_temp env "empty" tt in
+         ([ L (strf "%s: %s = []" n tt) ], atom n)
+       else ([], atom "[]")
+     | Some _ when is_arrow e.exp_type -> value env (eta_functor e)
+     | Some (_, _, op) -> unsupported loc "the functor's %s" op
+     | None -> named env loc e (vflat p))
   | Texp_constant c -> ([], const_expr loc c)
   | Texp_construct (_, c, args) ->
     (match c.cstr_name, args with
@@ -1314,7 +1475,7 @@ and value env e : block * pe =
     if nothing pa && nothing pb && not (is_unit e.exp_type) then (pc, { t = strf "%s if %s else %s" (paren 2 a') (paren 2 c') (paren 1 b'); p = 1; k = kinds [ c'; a'; b' ] })
     else through "t"
   | Texp_function _ -> closure env ~lam:false "fn" e e.exp_type
-  | Texp_apply (f, args) when not (std_ident f = Some "Fun.protect" && List.length args = 2) -> apply env f args
+  | Texp_apply (f, args) when not (std_ident f = Some "Fun.protect" && List.length args = 2) -> apply ~result:e.exp_type env f args
   | Texp_let (r, vbs, b) -> let env, pre = bindings env r vbs b in let pre', v = value env b in (pre @ pre', v)
   | Texp_open (_, b) -> value env b
   | Texp_sequence (a, b) -> let pre = stmt env Drop a in let pre', v = value env b in (pre @ pre', v)

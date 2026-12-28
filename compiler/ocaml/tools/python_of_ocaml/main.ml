@@ -75,12 +75,15 @@ let rec module_ ?names m : string =
           | _ -> unsupported vb.vb_loc "a pattern at the module's level")) vbs
     | Tstr_open _ | Tstr_attribute _ -> []
     | Tstr_module { mb_id = Some id; _ } when Hashtbl.mem m.aliases (Ident.unique_name id) -> []
+    (* a module that Set.Make, Map.Make or Hashtbl.Make made: its values are the runtime's *)
+    | Tstr_module { mb_expr; _ } when fkind_of mb_expr <> None -> []
     | Tstr_module { mb_expr; _ } when (match inside mb_expr with `Items _ -> true | _ -> false) ->
       (match inside mb_expr with `Items l -> L "" :: L "" :: At (line_of it.str_loc) :: List.concat_map item l | _ -> [])
     | Tstr_eval (e, _) -> guard it.str_loc (fun () -> At (line_of it.str_loc) :: stmt env Drop e)
     | _ -> guard it.str_loc (fun () -> unsupported it.str_loc "this item") in
   let body = List.concat_map item str.str_items in
-  let body = body @ List.concat_map (fun t -> L "" :: L "" :: snd (Hashtbl.find comparers t)) (List.rev !comparer_list) in
+  (* (the comparisons and keys made for a type are written before the module's code, which may use one) *)
+  let body = List.concat_map (fun t -> L "" :: L "" :: snd (Hashtbl.find comparers t)) (List.rev !comparer_list) @ body in
   match names with
   | None ->
     (* again, now that the modules it uses are known: their names are taken *)
