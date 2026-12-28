@@ -1534,7 +1534,7 @@ let note_reach op (args : expr list) =
         let n = String.sub op (String.length p) (String.length op - String.length p) in
         Some (List.hd (String.split_on_char '/' n))
       else None in
-    let note r = Anys.reach r in
+    let note r = Anys.reach r; Anys.reach (Called "__getattr__") in   (* (asked where the object has no such attribute) *)
     match (after "getattr:", after "setattr:", after "callmethod:") with
     | Some n, _, _ -> note (Read n)
     | _, Some n, _ -> note (Set n)
