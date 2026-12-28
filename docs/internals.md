@@ -69,6 +69,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/lower/lexpr.ml` | expressions and calls: operands in Python's order, host calls, the built-ins in C++, the check after a call that can raise |
 | `compiler/ocaml/src/lower/genregions.ml` | generators: what their lowering depends on, regions (try, with, for) as state machines of their own |
 | `compiler/ocaml/src/lower/lstmt.ml` | statements: assignments, loops, returns, guards for try and with, suspending a generator |
+| `compiler/ocaml/src/lower/quick.ml` | the copy of an innermost `range()` loop that does its rounds while every int is small and every index in range ([design/quick-loops.md](design/quick-loops.md)) |
 | `compiler/ocaml/src/lower/enum_cpp.ml` | Enums and Flags as C++ text |
 | `compiler/ocaml/src/lower/shadow.ml`, `fuse.ml` | the shadow stack's frames and the safe points ([memory.md](memory.md)); a field counted and then tested, made one operation after them |
 | `compiler/ocaml/src/lower/eager.ml`, `keep.ml` | which big integers are given back at once; the fields of numbers not read twice in a program with threads |
@@ -289,6 +290,7 @@ python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type
                                                     # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
                                                     # (design/flow-types.md)
 python tests/index_apart_random_test.py [--seeds A:B] [--cpp]  # random classes whose index or field is of two kinds (Apart) against CPython
+python tests/quick_loops_random_test.py [--seeds A:B] [--release]  # random loops over arrays of floats, compiled (design/quick-loops.md), against CPython
 python tests/flow_random_test.py [--count N --seed S] [--cc] [--off]  # random built-in calls and operators whose values go through a field of several
                                                     # types to names of one, against CPython: what the flow of types proves of them
 python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against

@@ -501,6 +501,20 @@ SNAKEHEAD_INLINE constexpr bool within(std::int64_t v)
 template <int Bits>
 SNAKEHEAD_INLINE constexpr bool within(Int v) { return v.is_small() && within<Bits + 1>(static_cast<std::int64_t>(v.word())); }
 
+// What the quick copy of a loop computes with (compiler/ocaml/src/lower/quick.ml): the value of a small int, an operation of machine
+// integers, whether an index counted from the start is inside. Each is false where the copy has to stop, and then has done nothing.
+SNAKEHEAD_INLINE bool quick_int(Int v, std::int64_t& out)
+{
+    if (!v.is_small()) [[unlikely]]
+        return false;
+    out = v.value();
+    return true;
+}
+SNAKEHEAD_INLINE bool quick_inside(std::int64_t i, std::int64_t n) { return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n); }
+SNAKEHEAD_INLINE bool quick_add(std::int64_t a, std::int64_t b, std::int64_t& out) { return detail::word_add(a, b, out); }
+SNAKEHEAD_INLINE bool quick_sub(std::int64_t a, std::int64_t b, std::int64_t& out) { return detail::word_sub(a, b, out); }
+SNAKEHEAD_INLINE bool quick_mul(std::int64_t a, std::int64_t b, std::int64_t& out) { return detail::word_mul(a, b, out); }
+
 // Eager freeing (docs/design/integers.md section 7): the compiler gives back at once a big
 // integer that nothing holds any more. A small word or a constant (outside the heap) is left
 // alone, and so is the word of the value that replaced it (an operation that returned its

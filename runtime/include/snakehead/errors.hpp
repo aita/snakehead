@@ -663,6 +663,13 @@ constexpr std::size_t frame_room(std::size_t bytes)
     return true;
 }
 
+// Whether `n` more activations may begin here, one inside another (the quick copy of a loop, which counts none)
+[[nodiscard]] SNAKEHEAD_INLINE bool quick_room(int n)
+{
+    const Context& c = ctx();
+    return c.depth_left >= n && !below_stack_low(c);
+}
+
 class activation {
 public:
     // the context kept, as recursion_guard keeps it: the destructor looks up no thread-local

@@ -1,0 +1,91 @@
+snakehead-sourcemap 1
+file dynamic_quick_loops.cppm dynamic_quick_loops.py
+28 8 class Grid(object):
+56 36 class Rows(Grid):
+file dynamic_quick_loops.impl.cpp dynamic_quick_loops.py
+28 9 def __init__(self, w, h, data=None):
+32 10 self.width = w
+33 11 self.height = h
+36 12 self.data = array("d", [0]) * (w * h)
+41 13 if data is not None:
+42 14 self.setup(data)
+f 29 44 9 __init__
+47 16 def _idx(self, x, y):
+51 17 if 0 <= x < self.width and 0 <= y < self.height:
+52 18 return y * self.width + x
+55 19 raise IndexError
+f 48 56 16 _idx
+59 21 def __getitem__(self, x_y):
+63 22 (x, y) = x_y
+65 23 return self.data[self._idx(x, y)]
+f 60 70 21 __getitem__
+73 25 def __setitem__(self, x_y, val):
+77 26 (x, y) = x_y
+79 27 self.data[self._idx(x, y)] = val
+f 74 83 25 __setitem__
+86 29 def setup(self, data):
+93 30 for y in range(self.height):
+107 31 for x in range(self.width):
+120 32 self[x, y] = data[y][x]
+145 33 return self
+f 87 146 29 setup
+149 37 def __init__(self, w, h, data=None):
+153 38 self.width = w
+154 39 self.height = h
+157 40 self.data = array("d", [0]) * (w * h)
+162 41 self.stores = 0
+163 42 if data is not None:
+164 43 self.setup(data)
+f 150 166 37 __init__
+169 45 def __setitem__(self, x_y, val):
+173 46 (x, y) = x_y
+174 47 self.stores += 1
+176 48 self.data[self._idx(x, y)] = val
+f 170 180 45 __setitem__
+183 51 def relax(omega, g, cycles):
+192 52 for p in range(cycles):
+207 53 for y in range(1, g.height - 1):
+221 54 for x in range(1, g.width - 1):
+324 55 g[x, y] = (omega * 0.25 * (g[x, y - 1] + g[x, y + 1] + g[x - 1, y] + g[x + 1, y]) + (1.0 - omega) * g[x, y])
+f 184 347 51 relax
+350 58 def past(g, k):
+356 59 for x in range(1, g.width + 1):
+418 60 g[x, 1] = g[x - 1, 1] * k
+f 351 436 58 past
+439 63 def shown(g):
+443 64 return [round(v, 6) for v in g.data]
+f 440 453 63 shown
+456 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+469 69 g = Grid(4, 4, rows)
+473 70 relax(1.25, g, 3)
+475 71 print(shown(g))
+478 72 r = Rows(4, 4, rows)
+482 73 relax(1.25, r, 3)
+484 74 print(shown(r), r.stores)
+486 75 for o in (g, r):
+491 76 try:
+493 77 past(o, 0.5)
+l 492 495
+497 79 print("IndexError", e, shown(o))
+l 496 502
+505 80 try:
+506 81 Grid(2, 2, [[1.0, "a"], [0, 0]])
+l 506 510
+511 83 print("TypeError")
+l 511 512
+f 457 513 1 <module>
+517 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 589
+590 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 600
+601 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 604
+605 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 611
+612 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 618
+619 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 651
+652 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 662
+663 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]

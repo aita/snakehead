@@ -1,0 +1,38 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[quick_loops.py]
+Grid.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 14 allocates a list
+Grid._idx: may raise AttributeError, IndexError; may allocate: line 18 makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates
+Grid.__getitem__: may raise IndexError, AttributeError; may allocate: line 23 calls Grid._idx, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 18)
+Grid.__setitem__: may raise IndexError, OverflowError, AttributeError; may allocate: line 27 calls Grid._idx, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 18)
+Loud.__setitem__: may raise IndexError, OverflowError, AttributeError; may allocate: line 35 calls Grid._idx, which makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates (line 18)
+Late.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 41 allocates a list
+Checked.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 50 allocates a list
+Checked.put: may raise ValueError, KeyError, IndexError, OverflowError; may allocate: line 53 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+fill: may raise AttributeError, IndexError, OverflowError; may allocate: line 63 may make an int outside the small range ([0, 79228162514263774643590529025]), a big int, which allocates
+relax: may raise IndexError, AttributeError, OverflowError; may allocate: line 70 makes an int that has no range (`y0` is a parameter of plain int), which may be a big int, which allocates
+shown: may raise OverflowError; may allocate: line 74 allocates a list
+raised: may raise ValueError; may allocate: line 79 calls a function value, which may do anything
+relaxed: may raise ValueError, AttributeError, OverflowError; may allocate: line 85 makes a function value, which allocates
+along: may raise IndexError, OverflowError; noalloc
+carried: may raise IndexError, OverflowError; may allocate: line 126 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+beside: may raise IndexError, OverflowError; may allocate: line 131 makes an int that has no range (`b` is a parameter of plain int), which may be a big int, which allocates
+onto_one: may raise IndexError, OverflowError; noalloc
+puts: may raise IndexError, ValueError, KeyError, OverflowError; may allocate: line 141 calls Checked.put, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 53)
+put_all: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 145 allocates a Checked object (it escapes: captured by a closure at line 146)
+deep: may raise IndexError, AttributeError, OverflowError; may allocate: line 187 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+deepest: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, AttributeError; may allocate: line 196 allocates a Grid object (it escapes: passed to fill, which keeps it at line 196)
+$init: may raise AttributeError, IndexError, OverflowError, NameError, ValueError, TypeError, MemoryError; may allocate: line 89 allocates a Grid object (it escapes: passed to fill, which keeps it at line 89)
+$start: may raise AttributeError, IndexError, OverflowError, NameError, ValueError, TypeError, MemoryError; may allocate: line 5 calls $init, which allocates a Grid object (it escapes: passed to fill, which keeps it at line 89) (line 89)
+lambda (line 157): may raise IndexError, OverflowError, ValueError, TypeError, MemoryError; may allocate: line 157 allocates a list
+lambda (line 160): may raise IndexError, OverflowError; may allocate: line 160 calls carried, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 126)
+lambda (line 169): may raise IndexError, OverflowError; noalloc
+lambda (line 85): may raise IndexError, AttributeError, OverflowError; may allocate: line 85 calls relax, which makes an int that has no range (`y0` is a parameter of plain int), which may be a big int, which allocates (line 70)
+lambda (line 146): may raise IndexError, ValueError, KeyError, OverflowError; may allocate: line 146 calls puts, which calls Checked.put, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 53)

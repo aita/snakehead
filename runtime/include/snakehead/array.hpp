@@ -499,6 +499,19 @@ public:
     inline void trace_fields(Tracer& t) const { t.edge(o_); }
     inline ArrayObject* object() const { return o_; }
 
+#if !defined(SNAKEHEAD_THREADS)
+    // The items as they lie, for the quick copy of a loop (quick_items)
+    SNAKEHEAD_INLINE bool quick(double*& items, std::int64_t& n) const
+        requires std::is_same_v<T, double>
+    {
+        if (o_->code != 'd') [[unlikely]]
+            return false;
+        items = reinterpret_cast<double*>(o_->items.begin());
+        n = static_cast<std::int64_t>(o_->items.size() >> 3);
+        return true;
+    }
+#endif
+
 private:
     inline array(ArrayObject* o, int) : o_(o) {}
     template <class U>
@@ -582,6 +595,11 @@ private:
 
 template <class T>
 SNAKEHEAD_INLINE Int len(const array<T>& a) { return a.size(); }
+#if !defined(SNAKEHEAD_THREADS)
+// For the quick copy of a loop (compiler/ocaml/src/lower/quick.ml): the items of an array('d') and how many there are, good until
+// the next safe point; false for an array('f')
+SNAKEHEAD_INLINE bool quick_items(const array<double>& a, double*& items, std::int64_t& n) { return a.quick(items, n); }
+#endif
 template <class T>
 inline str repr(const array<T>& a) { return str(detail::array_text(a.object())); }
 template <class T>
