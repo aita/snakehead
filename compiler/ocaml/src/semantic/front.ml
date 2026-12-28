@@ -3325,6 +3325,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | exception Class_consts.Load_again ->
       (* (with fewer copies other functions are called: what was reached is asked again) *)
       if !Const_params.forgotten then (Const_params.forgotten := false; Anys.trial := false; last_reach := None; last_unreached := None);
+      (* (what makes slice objects is reached from now on) *)
+      if Class_consts.slices_asked () then (last_reach := None; last_unreached := None);
       go true
     (* (every copy with an error goes at once) *)
     | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> (Typed_loops.refuse l && (loop_refused l m; true)) || any) false !Anys.failures -> go again
@@ -3464,7 +3466,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         | exception Anys.Widened when n < 4 && !Anys.imports_asked && !Anys.failures = [] && not !Anys.flow_failed && !Anys.flow_blamed = [] ->
           Anys.imports_asked := false; load false (n + 1)
         | exception Class_consts.Load_again when n < 4 ->
-          if !Const_params.forgotten then (Const_params.forgotten := false; last_reach := None; last_unreached := None);
+          if !Const_params.forgotten || Class_consts.slices_asked () then (Const_params.forgotten := false; last_reach := None; last_unreached := None);
           load true (n + 1)
         | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened | Class_consts.Load_again | Pools.Load_again | Anys.Another_form | Not_found | Invalid_argument _) as e) ->
           if !Dynamic.why then prerr_endline ("flow: the try ended with: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m | e -> Printexc.to_string e));

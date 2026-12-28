@@ -77,6 +77,12 @@ let plain_texts ~md (m : A.module_) : A.module_ =
   let own (s : A.stmt) = match s.s with A.FunctionDef f -> f.fname = "__repr__" | _ -> false in
   let plain (c : A.classdef) =
     Hashtbl.mem printed_plain (md, c.cname) || (!all_plain && c.bases = [] && c.cdecorators = [] && not (List.exists own c.cbody)) in
+  (* (by an import too, and any of them where one is of a module's every name) *)
+  let rec imports n (s : A.stmt) = (match s.s with
+      | A.Import als | A.ImportFrom (_, als, _) ->
+        List.exists (fun (a : A.alias) -> a.aname = "*" || Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname)) = n) als
+      | _ -> false) || List.exists (List.exists (imports n)) (Syntax.Ast_walk.blocks s) in
+  let defined n = Syntax.Ast_walk.binding_sites m.body n > 0 || List.exists (imports n) m.body in
   if Hashtbl.length printed_plain = 0 && not !all_plain then m
   else { A.body = List.map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c when plain c ->
@@ -84,7 +90,7 @@ let plain_texts ~md (m : A.module_) : A.module_ =
         let value = Syntax.Parse.expr_of_string text 0 (String.length text) s.sloc.line (- s.sloc.col) in
         (* (the built-in ones, whatever the module defines by those names) *)
         let value = Syntax.Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
-            | A.Name ("type" | "hex" | "id" as n) when Syntax.Ast_walk.binding_sites m.body n > 0 -> { e with desc = A.Name (Context.Hidden.builtin n) }
+            | A.Name ("type" | "hex" | "id" as n) when defined n -> { e with desc = A.Name (Context.Hidden.builtin n) }
             | _ -> e) value in
         let arg = { A.name = "self"; annotation = None; aloc = s.sloc } in
         let fargs = { A.posonlyargs = []; args = [ arg ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
@@ -97,6 +103,7 @@ let plain_texts ~md (m : A.module_) : A.module_ =
    imports the class (stdlib/_dyn_slice.py) when the program is loaded again. Lifetime: one program. *)
 let slices = ref false
 let slices_at_load = ref false   (* its value as this load began *)
+let slices_asked () = !slices && not !slices_at_load   (* whether this load found that the next is with them *)
 let slice_name = "_snk_slice"
 let need_slices () = slices := true; if not !slices_at_load then raise Load_again
 let slice_objects (m : A.module_) : A.module_ =

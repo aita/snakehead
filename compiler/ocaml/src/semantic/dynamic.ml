@@ -1163,6 +1163,9 @@ let subclass_hooks ~std (body : A.stmt list) =
     let rec stmt (s : A.stmt) = match s.s with
       | A.ClassDef c ->
         let up = above c in
+        (* (it is one class of the module: the call would be made once, and not where the statement runs) *)
+        if up <> None && Syntax.Nested.in_function c.cname <> c.cname then
+          Syntax.Diag.error s.sloc "class %s, defined in a function, below a class with an __init_subclass__ is not supported yet (define it in the module)" (Syntax.Nested.own_name c.cname);
         let method_ (b : A.stmt) = match b.s with
           | A.FunctionDef f when is_hook b ->
             let ds = List.filter (fun (d : A.expr) -> d.desc <> A.Name "classmethod") f.decorators in
@@ -1517,21 +1520,25 @@ let starred_lambdas (body : A.stmt list) =
 (* field(default_factory=lambda: e) in a class of dynamic code: a function of the module before the class, which a call of the class
    that is known as it runs, T( **d), calls too *)
 let named_factories (body : A.stmt list) =
+  (* (a list, a dict or a set written out is one of the field's items, not of those that it has) *)
+  let of_field (hint : A.expr) (e : A.expr) = match e.desc, (match hint.desc with A.Subscript (b, _) -> b | _ -> hint).desc with
+    | (A.List _ | A.ListComp _), A.Name "list" | (A.Dict _ | A.DictComp _), A.Name "dict" | (A.Set _ | A.SetComp _), A.Name "set" -> Some hint
+    | _ -> None in
   List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c ->
         let made = ref [] in
-        let factory n (k : A.keyword) = match k.arg, k.value.desc with
+        let factory n hint (k : A.keyword) = match k.arg, k.value.desc with
           | Some "default_factory", A.Lambda ({ posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kwarg = None; _ } as fargs, e) ->
             let fname = Printf.sprintf "_snk_factory_%s_%s" (word c.cname) n in
             let at = { s.sloc with A.col = s.sloc.col + 2 + List.length !made } in   (* (before the class for who asks by line) *)
-            made := { A.sloc = at; s = A.FunctionDef { A.fname; fargs; body = [ { A.sloc = e.loc; s = A.Return (Some e) } ]; decorators = []; returns = None;
+            made := { A.sloc = at; s = A.FunctionDef { A.fname; fargs; body = [ { A.sloc = e.loc; s = A.Return (Some e) } ]; decorators = []; returns = of_field hint e;
                                                                 type_params = []; is_async = false } } :: !made;
             Ctxmgr.name_source fname at.line "<lambda>";
             { k with value = { k.value with desc = A.Name fname } }
           | _ -> k in
         let cbody = List.map (fun (b : A.stmt) -> match b.s with
             | A.AnnAssign (({ desc = A.Name n; _ } as t), a, Some ({ desc = A.Call (f, args, kws); _ } as v), simple) ->
-              { b with s = A.AnnAssign (t, a, Some { v with desc = A.Call (f, args, List.map (factory n) kws) }, simple) }
+              { b with s = A.AnnAssign (t, a, Some { v with desc = A.Call (f, args, List.map (factory n a) kws) }, simple) }
             | _ -> b) c.cbody in
         List.rev !made @ [ { s with s = A.ClassDef { c with cbody } } ]
       | _ -> [ s ]) body
