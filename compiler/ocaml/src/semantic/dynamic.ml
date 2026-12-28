@@ -1329,6 +1329,28 @@ let starred_lambdas (body : A.stmt list) =
     List.rev !made @ [ s ] in
   List.concat_map (stmt ~in_class:false) body
 
+(* field(default_factory=lambda: e) in a class of dynamic code: a function of the module before the class, which a call of the class
+   that is known as it runs, T( **d), calls too *)
+let named_factories (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c ->
+        let made = ref [] in
+        let factory n (k : A.keyword) = match k.arg, k.value.desc with
+          | Some "default_factory", A.Lambda ({ posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kwarg = None; _ } as fargs, e) ->
+            let fname = Printf.sprintf "_snk_factory_%s_%s" c.cname n in
+            let at = { s.sloc with A.col = s.sloc.col + 2 + List.length !made } in   (* (before the class for who asks by line) *)
+            made := { A.sloc = at; s = A.FunctionDef { A.fname; fargs; body = [ { A.sloc = e.loc; s = A.Return (Some e) } ]; decorators = []; returns = None;
+                                                                type_params = []; is_async = false } } :: !made;
+            Ctxmgr.name_source fname at.line "<lambda>";
+            { k with value = { k.value with desc = A.Name fname } }
+          | _ -> k in
+        let cbody = List.map (fun (b : A.stmt) -> match b.s with
+            | A.AnnAssign (({ desc = A.Name n; _ } as t), a, Some ({ desc = A.Call (f, args, kws); _ } as v), simple) ->
+              { b with s = A.AnnAssign (t, a, Some { v with desc = A.Call (f, args, List.map (factory n) kws) }, simple) }
+            | _ -> b) c.cbody in
+        List.rev !made @ [ { s with s = A.ClassDef { c with cbody } } ]
+      | _ -> [ s ]) body
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -1975,7 +1997,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else (starred_lambdas (except_names (computed_handlers (own_match_args body)))))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else (starred_lambdas (named_factories (except_names (computed_handlers (own_match_args body))))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

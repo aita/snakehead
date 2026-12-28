@@ -1,8 +1,9 @@
-25 programs lose every type
+26 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
 dynamic_decorated_names: write Callable[[A, B], R] (from collections.abc)
+dynamic_default_factories: a T made into an Any would be copied
 dynamic_except_as_nested: e is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause
 dynamic_except_computed: a T made into an Any would be another object
 dynamic_except_name_bound: a T is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is)
