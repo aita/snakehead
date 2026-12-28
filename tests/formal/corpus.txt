@@ -8,7 +8,7 @@
 # frame placements verified: 64260
 # frame placements given the compiler's: 16056
 # frame placements not verified: 0
-# reuses in a loop verified: 56
+# reuses in a loop verified: 55
 # reuses in a loop not verified: 0
 # side-effect levels verified: 9728
 # side-effect levels given the compiler's: 15895
@@ -705,7 +705,7 @@ tests/cases/dynamic_stdout_assigned.py: accepted 223, outside 10, raise sets 67/
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_string_template.py: accepted 50, outside 1, raise sets 0/50, frames 26/24, levels 0/2, no allocation 1/2, ranges 6/0
 tests/cases/dynamic_struct_formats.py: accepted 57, outside 8, raise sets 1/56, frames 42/15, levels 0/21, no allocation 2/10, ranges 44/7
-tests/cases/dynamic_struct_known.py: accepted 68, outside 6, raise sets 1/67, frames 53/15, levels 0/22, no allocation 2/11, ranges 47/3
+tests/cases/dynamic_struct_known.py: accepted 68, outside 6, raise sets 1/67, frames 53/15, levels 0/21, no allocation 2/10, ranges 47/3
 tests/cases/dynamic_struct_parameters.py: accepted 37, outside 2, raise sets 6/31, frames 36/1, levels 1/15, no allocation 1/4, ranges 27/1
 tests/cases/dynamic_struct_scopes.py: accepted 72, outside 4, raise sets 6/66, frames 57/15, levels 2/21, no allocation 4/10, ranges 46/1
 tests/cases/dynamic_struct_unset.py: accepted 74, outside 5, raise sets 3/71, frames 58/16, levels 0/21, no allocation 2/11, ranges 57/0
