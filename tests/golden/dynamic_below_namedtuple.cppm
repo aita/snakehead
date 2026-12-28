@@ -141,7 +141,7 @@ struct Point_3 : Object {
 };
 inline std::pair<Any, Any> as_tuple_(const Point_3* o) { return {o->x, o->y}; }
 
-// L36: class Named_3(collections.namedtuple("Named_3", "name")):
+// L38: class Named_3(collections.namedtuple("Named_3", "name")):
 struct Named_3 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -150,23 +150,23 @@ struct Named_3 : Object {
     // (the __init__ @dataclass generates)
     void init_(Any name);
 
-    // L36: collections.namedtuple("Named_3", "name")
+    // L38: collections.namedtuple("Named_3", "name")
     SNK_SMALL Any _make(Any iterable);
 
-    // L36: collections.namedtuple("Named_3", "name")
+    // L38: collections.namedtuple("Named_3", "name")
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 inline std::tuple<Any> as_tuple_(const Named_3* o) { return {o->name}; }
 
-// L38: class Q_3(Point_3):
+// L40: class Q_3(Point_3):
 struct Q_3 : Point_3 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L39: def __repr__(self):
+    // L41: def __repr__(self):
     SNK_SMALL str repr_() override;
 
     void trace_fields(py::Tracer& t) const;

@@ -221,42 +221,25 @@ Any through(Any xs)
 }
 
 // L49: def mixed(k):
-Any mixed(Any k)
+Any mixed(bool k)
 {
     SNK_DEF("mixed", 49, Any);
-    SNK_ROOTS(k, (py::array<double>) a, (py::array<Int>) b, (Any) c, (list<Any>) tmp_2,
-            (Int) value_1, (Any) tmp_4, (Any) item_1, (Any) d, (Any) tmp_6, (Any) tmp_7);
+    SNK_ROOTS((py::array<double>) a, (py::array<Int>) b, (Any) c, (Any) d, (Any) tmp_1,
+            (Any) tmp_2);
 
     py::array<double> a = py::array_of_list<double, 'd'>(list<double>{1.0, 2.0});
             SNK_KEEP(a); SNK_CHECK_GC(50);
     py::array<Int> b = py::array_of_list<Int, 'i'>(list<Int>{1, 2});  SNK_KEEP(b); SNK_CHECK_GC(51);
-    // L52: c = a if k else b
-    bool tmp_1 = py::dyn::truth(k);  SNK_CHECK(52);
-    Any c = tmp_1 ? py::box(a) : py::box(b);  SNK_KEEP(c); SNK_GC();
-    // L53: d = [a, b][k]
-    list<Any> tmp_2 = list<Any>{py::box(a), py::box(b)};  SNK_KEEP(tmp_2); SNK_GC();
-    Int value_1;  SNK_KEEP(value_1);
-    if (py::any_is_int(k)) {
-        Int tmp_3 = py::dyn::to_int(k);  SNK_CHECK(53);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
-    } else {
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "seq_index", {k, py::box(str("list"))});
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
-        Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(53);
-        value_1 = tmp_5;  SNK_KEEP(value_1);
-    }
-            SNK_GC();
-    Any item_1{};
-    SNK_REQUIRE(tmp_2.item(value_1, item_1), 53);  SNK_KEEP(item_1);
-    Any d = item_1;  SNK_KEEP(d);
+    Any c = k ? py::box(a) : py::box(b);  SNK_KEEP(c); SNK_GC();
+    Any d = list<Any>{py::box(a), py::box(b)}.unchecked(Int(k).value());  SNK_KEEP(d); SNK_GC();
     py::dyn::setitem(c, py::box(Int(0)), py::box(Int(5)));  SNK_CHECK_GC(54);
     c = py::dyn::arith(py::dyn::Op(52), c, py::box(Int(2)));
-            SNK_KEEP(c); SNK_DROP(a, b, item_1, k, tmp_2); SNK_CHECK_GC(55);
+            SNK_KEEP(c); SNK_DROP(a, b); SNK_CHECK_GC(55);
     // L56: return c, d, c[0], d[0], c == d
-    Any tmp_6 = py::dyn::getitem(c, py::box(Int(0)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(56);
-    Any tmp_7 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(56);
-    bool tmp_8 = py::dyn::eq(c, d);  SNK_CHECK(56);
-    return py::box(std::tuple<Any, Any, Any, Any, Any>{c, d, tmp_6, tmp_7, py::box(tmp_8)});
+    Any tmp_1 = py::dyn::getitem(c, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    Any tmp_2 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+    bool tmp_3 = py::dyn::eq(c, d);  SNK_CHECK(56);
+    return py::box(std::tuple<Any, Any, Any, Any, Any>{c, d, tmp_1, tmp_2, py::box(tmp_3)});
 }
 
 // L59: def later(code):
@@ -363,9 +346,8 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(72);
     Any held72_2 = dynamic_array_types::through(py::box(tmp_5));
             SNK_KEEP(held72_2); SNK_DROP(tmp_5); SNK_CHECK_GC(72);
-    Any held72_3 = dynamic_array_types::mixed(py::box(true));  SNK_KEEP(held72_3); SNK_CHECK_GC(72);
-    Any held72_4 = dynamic_array_types::mixed(py::box(false));
-            SNK_KEEP(held72_4); SNK_CHECK_GC(72);
+    Any held72_3 = dynamic_array_types::mixed(true);  SNK_KEEP(held72_3); SNK_CHECK(72);
+    Any held72_4 = dynamic_array_types::mixed(false);  SNK_KEEP(held72_4); SNK_CHECK(72);
     py::print_in_turn(held72, held72_2, held72_3, held72_4);
             SNK_DROP(held72_2, held72, held72_3, held72_4); SNK_CHECK_GC(72);
     // L73: print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d",

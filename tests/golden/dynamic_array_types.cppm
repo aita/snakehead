@@ -62,7 +62,7 @@ Any grow(Any a, Any x);
 Any through(Any xs);
 
 // L49: def mixed(k):
-Any mixed(Any k);
+Any mixed(bool k);
 
 // L59: def later(code):
 SNK_SMALL Any later(str code);

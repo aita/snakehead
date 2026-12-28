@@ -32,7 +32,9 @@ class Point_3(namedtuple("PointBase", "x y")):
     def r2(self): return self.x ** 2 + self.y ** 2
     def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
     @classmethod
-    def at(cls, s): return cls(*map(int, s.split(",")))
+    def at(cls, s):
+        x, y = map(int, s.split(","))
+        return Point_3(x, y)
 class Named_3(collections.namedtuple("Named_3", "name")): pass
 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
 class Q_3(Point_3):

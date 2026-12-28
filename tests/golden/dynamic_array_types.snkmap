@@ -37,34 +37,34 @@ f 172 221 41 through
 224 49 def mixed(k):
 230 50 a = array("d", [1, 2])
 232 51 b = array("i", [1, 2])
-234 52 c = a if k else b
-237 53 d = [a, b][k]
-252 54 c[0] = 5
-253 55 c *= 2
-256 56 return c, d, c[0], d[0], c == d
-f 225 260 49 mixed
-263 59 def later(code):
-268 60 return array(code, [1, 2])[0]
-f 264 275 59 later
-277 64 array = lambda code, xs: ["not", "one"]
-f 278 282 64 <lambda>
-285 63 def shadowed():
-289 64 array = lambda code, xs: ["not", "one"]
-292 65 return array("d", [1])[0]
-f 286 298 63 shadowed
-301 0 
-315 10 KIND = "d"
-317 11 WIDE = 4
-320 12 HALF = WIDE // 2
-325 13 PART = 1.0 / float(WIDE)
-333 68 row = Row(3)
-335 69 row.items[1] = 2
-337 70 row.items[0] += 1
-343 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
-358 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
-373 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
-f 302 387 1 <module>
-391 0 
-g 449
-g 453
-g 457
+233 52 c = a if k else b
+234 53 d = [a, b][k]
+235 54 c[0] = 5
+236 55 c *= 2
+239 56 return c, d, c[0], d[0], c == d
+f 225 243 49 mixed
+246 59 def later(code):
+251 60 return array(code, [1, 2])[0]
+f 247 258 59 later
+260 64 array = lambda code, xs: ["not", "one"]
+f 261 265 64 <lambda>
+268 63 def shadowed():
+272 64 array = lambda code, xs: ["not", "one"]
+275 65 return array("d", [1])[0]
+f 269 281 63 shadowed
+284 0 
+298 10 KIND = "d"
+300 11 WIDE = 4
+303 12 HALF = WIDE // 2
+308 13 PART = 1.0 / float(WIDE)
+316 68 row = Row(3)
+318 69 row.items[1] = 2
+320 70 row.items[0] += 1
+326 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
+341 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
+355 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
+f 285 369 1 <module>
+373 0 
+g 431
+g 435
+g 439
