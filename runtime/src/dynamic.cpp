@@ -14,6 +14,7 @@
 #include <mutex>
 #include <algorithm>
 #include <atomic>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -9803,10 +9804,61 @@ Any floordiv(Any a, Any b)
         return Any::of_int(snakehead::floordiv(a.int_value(), b.int_value()));
     return arith(Op::FloorDiv, a, b);
 }
+// format % args of %s, %d and %% alone, with strs and small ints: false for any other (percent() then says what is wrong)
+bool plain_percent(const Any& a, const Any& b, Any& out)
+{
+    const std::string_view format = str_of(a).view();
+    const Any* args = &b;
+    std::size_t n = 1, at = 0, size = 0;
+    if (b.type() == &tuple_type) {
+        const auto& items = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
+        args = items.begin();
+        n = items.size();
+    }
+    char room[512];
+    const auto put = [&](std::string_view t) {
+        if (t.size() > sizeof room - size)
+            return false;
+        std::memcpy(room + size, t.data(), t.size());
+        size += t.size();
+        return true;
+    };
+    for (std::size_t i = 0; i < format.size();) {
+        const std::size_t mark = std::min(format.find('%', i), format.size());
+        if (!put(format.substr(i, mark - i)))
+            return false;
+        if (mark == format.size())
+            break;
+        const char what = mark + 1 < format.size() ? format[mark + 1] : ' ';
+        i = mark + 2;
+        if (what == '%') {
+            if (!put("%"))
+                return false;
+            continue;
+        }
+        if ((what != 's' && what != 'd') || at == n)
+            return false;
+        const Any& x = args[at++];
+        if (is_index(x)) {
+            char digits[24];
+            const auto end = std::to_chars(digits, digits + sizeof digits, x.int_value().value()).ptr;
+            if (!put(std::string_view(digits, static_cast<std::size_t>(end - digits))))
+                return false;
+        } else if (what == 'd' || x.type() != &StrObject::descriptor || !put(str_of(x).view())) {
+            return false;
+        }
+    }
+    if (at != n)
+        return false;
+    out = of_str(str(std::string_view(room, size)));
+    return true;
+}
 Any mod(Any a, Any b)
 {
     if (two_small(a, b) && b.int_value() != Int(0))
         return Any::of_int(a.int_value() % b.int_value());
+    if (Any r; a.type() == &StrObject::descriptor && plain_percent(a, b, r))
+        return settled(r);
     return arith(Op::Mod, a, b);
 }
 Any lshift(Any a, Any b)

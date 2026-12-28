@@ -412,6 +412,7 @@ KNOWN = {
     "re.text_of_bytes": True,
     "re.text_of_str": True,
     "re.upper_char": True,
+    "re.xml_plain": True,
     "reflect.fields": True,
     "reflect.get": True,
     "reflect.get_dict": True,

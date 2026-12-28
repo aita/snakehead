@@ -113,6 +113,8 @@ from _dyn_xml import Events, IterParseIterator
 from _snakehead_xml import (COMMENT, DATA, END, END_NS, NEED_MORE, PI as PI_EVENT, SKIPPED, START, START_NS, UNDEFINED_ENTITY,
                             UNKNOWN_ENCODING, DOCTYPE, XMLError, XMLScanner, encoded)
 
+from snakehead.pragma import cpp
+
 from . import ElementPath
 
 
@@ -182,7 +184,7 @@ class Element:
             raise TypeError("Element() argument 2 must be dict, not %s" % (
                 _type_name(attrib),))
         self.tag = tag
-        self.attrib = {**attrib, **extra}
+        self.attrib = {**attrib, **extra} if extra else {**attrib} if attrib else {}
         self.text = None
         self.tail = None
         self._snk_children = []
@@ -471,7 +473,8 @@ def SubElement(parent, tag, attrib={}, **extra):
         raise TypeError("SubElement() argument 1 must be xml.etree.ElementTree.Element, not %s" % _type_name(parent))
     if not isinstance(attrib, dict):
         raise TypeError("SubElement() argument 3 must be dict, not %s" % _type_name(attrib))
-    attrib = {**attrib, **extra}
+    if extra:
+        attrib = {**attrib, **extra}
     element = parent.makeelement(tag, attrib)
     parent.append(element)
     return element
@@ -769,8 +772,13 @@ class ElementTree:
         else:
             qnames, namespaces = _namespaces(self._snk_root, default_namespace)
             serialize = _serialize[method]
-            serialize(write, self._snk_root, qnames, namespaces,
-                      short_empty_elements=short_empty_elements)
+            if serialize is _serialize_xml:
+                parts: list[str] = []
+                _snk_write(parts, self._snk_root, qnames, namespaces, short_empty_elements)
+                write("".join(parts))
+            else:
+                serialize(write, self._snk_root, qnames, namespaces,
+                          short_empty_elements=short_empty_elements)
         text = "".join(out)
         if target is None:
             with open(file_or_filename, "wb") as file:
@@ -847,6 +855,64 @@ def _namespaces(elem, default_namespace=None):
         if isinstance(text, QName) and text.text not in qnames:
             add_qname(text.text)
     return qnames, namespaces
+
+# whether s holds none of & < > (and with `attribute`, none of " and the white space that is not a blank)
+@cpp("snakehead::re::xml_plain", raises=False, allocates=None)
+def _snk_plain(s: str, attribute: bool, /) -> bool: ...
+
+
+def _snk_text(text: Any) -> str:
+    "_escape_cdata(), of a str that needs no escape at once"
+    if isinstance(text, str) and _snk_plain(text, False):
+        return text
+    return _escape_cdata(text)
+
+
+def _snk_write(out: list[str], elem: Any, qnames: Any, namespaces: Any, short_empty_elements: Any) -> None:
+    "_serialize_xml() into the list that ElementTree.write() joins"
+    tag = elem.tag
+    text = elem.text
+    if tag is Comment:
+        out.append("<!--%s-->" % text)
+    elif tag is ProcessingInstruction:
+        out.append("<?%s?>" % text)
+    else:
+        name = qnames[tag]
+        if name is None:
+            if text:
+                out.append(_snk_text(text))
+            for e in elem:
+                _snk_write(out, e, qnames, None, short_empty_elements)
+        else:
+            out.append("<" + name)
+            items = elem.items()
+            if items or namespaces:
+                if namespaces:
+                    for v, k in sorted(namespaces.items(),
+                                       key=lambda x: x[1]):  # sort on prefix
+                        if k:
+                            k = ":" + k
+                        out.append(" xmlns%s=\"%s\"" % (k, _escape_attrib(v)))
+                for k, v in items:
+                    if isinstance(k, QName):
+                        k = k.text
+                    if isinstance(v, QName):
+                        v = qnames[v.text]
+                    elif not (isinstance(v, str) and _snk_plain(v, True)):
+                        v = _escape_attrib(v)
+                    out.append(f" {qnames[k]}=\"{v}\"")
+            if text or len(elem) or not short_empty_elements:
+                out.append(">")
+                if text:
+                    out.append(_snk_text(text))
+                for e in elem:
+                    _snk_write(out, e, qnames, None, short_empty_elements)
+                out.append(f"</{name}>")
+            else:
+                out.append(" />")
+    if elem.tail:
+        out.append(_snk_text(elem.tail))
+
 
 def _serialize_xml(write, elem, qnames, namespaces,
                    short_empty_elements, **kwargs):
