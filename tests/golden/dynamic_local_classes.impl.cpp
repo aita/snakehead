@@ -1087,7 +1087,7 @@ static const py::dyn::ClassTable snk_dyn_Outer_{&Outer::descriptor, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Outer*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Outer>())); }, "Outer", 0, nullptr, 0,
-        &py::dyn::clone_object<Outer>};
+        &py::dyn::clone_object<Outer>, false, &py::dyn::class_itself<Outer>};
 static const bool snk_dyn_Outer_registered_ = py::dyn::register_class(&snk_dyn_Outer_);
 // the names of class outer.<locals>.inner.<locals>.Deep for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_params0_[] =

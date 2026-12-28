@@ -351,7 +351,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     (* (its static and class methods called on the class, by the modules that the program loads) *)
     let rec class_level (k : cls) = List.exists Hir.is_class_level k.methods || (match k.base with Some b when not b.cbuiltin -> class_level (generic_of b) | _ -> false) in
-    let itself = if purpose = Dynamic_code && !Dyn_conv.callables && clone <> "nullptr" && class_level c then Printf.sprintf ", false, &snakehead::dyn::class_itself<%s>" cn else "" in
+    let itself = if purpose = Dynamic_code && clone <> "nullptr" && class_level c then Printf.sprintf ", false, &snakehead::dyn::class_itself<%s>" cn else "" in
     let lines =
       [ Printf.sprintf "// the names of class %s for %s (snakehead::dyn::ClassTable)" c.cname (if purpose = Dynamic_code then "dynamic code" else "a host") ]
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl

@@ -697,7 +697,8 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_list(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },
-        "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
+        "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
+        &py::dyn::class_itself<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Shape_attrs_[] = {

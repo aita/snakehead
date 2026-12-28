@@ -1224,7 +1224,8 @@ static const py::dyn::ClassTable snk_dyn_Two_{&Two::descriptor, snk_dyn_Two_fiel
         snk_dyn_Two_methods_, 2, snk_dyn_Two_attrs_, 1, nullptr, snk_dyn_Two_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Two>(), a[0], a[1])));
-        }, "Two.__new__", 51, snk_dyn_Two_data_, 2, &py::dyn::clone_object<Two>};
+        }, "Two.__new__", 51, snk_dyn_Two_data_, 2, &py::dyn::clone_object<Two>, false,
+        &py::dyn::class_itself<Two>};
 static const bool snk_dyn_Two_registered_ = py::dyn::register_class(&snk_dyn_Two_);
 // the names of class Pair for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Pair_init_[] = {{"a", 0, false}, {"b", 0, false}};
@@ -1233,7 +1234,8 @@ static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, nullptr, 0, nu
         2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
-        }, "Two.__new__", 0, nullptr, 0, &py::dyn::clone_object<Pair>};
+        }, "Two.__new__", 0, nullptr, 0, &py::dyn::clone_object<Pair>, false,
+        &py::dyn::class_itself<Pair>};
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Below for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Below_init_[] = {{"a", 0, false}, {"b", 0, false}};
@@ -1241,7 +1243,8 @@ static const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, 
         0, nullptr, snk_dyn_Below_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a[0], a[1])));
-        }, "Two.__new__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
+        }, "Two.__new__", 0, nullptr, 0, &py::dyn::clone_object<Below>, false,
+        &py::dyn::class_itself<Below>};
 static const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 // the names of class Colour for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Colour_attrs_[] = {
@@ -1264,7 +1267,7 @@ static const py::dyn::ClassTable snk_dyn_Colour_{&Colour::descriptor, nullptr, 0
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Colour>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Colour>};
+        &py::dyn::clone_object<Colour>, false, &py::dyn::class_itself<Colour>};
 static const bool snk_dyn_Colour_registered_ = py::dyn::register_class(&snk_dyn_Colour_);
 // the names of class Word for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Word_attrs_[] = {
@@ -1285,7 +1288,8 @@ static const py::dyn::ClassTable snk_dyn_Word_{&Word::descriptor, nullptr, 0, nu
         snk_dyn_Word_attrs_, 2, nullptr, snk_dyn_Word_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Word>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Word>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Word>, false,
+        &py::dyn::class_itself<Word>};
 static const bool snk_dyn_Word_registered_ = py::dyn::register_class(&snk_dyn_Word_);
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Point_fields_[] = {
@@ -1317,7 +1321,8 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         snk_dyn_Point_methods_, 2, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
-        }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
+        }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
+        &py::dyn::class_itself<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 }  // namespace snk::dynamic_type_questions

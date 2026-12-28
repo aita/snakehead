@@ -76,6 +76,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TGen (TAny, TAny, _) when not field -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
   | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
+  | TType _ when not field -> Some ("snakehead::Any::of_type(" ^ c ^ ")")
   | TEnum en when Semantic.Enum_twins.has_twin en -> Some ("snakehead::box(" ^ c ^ ")")
   | TMaybe t -> box_text ~field (or_none t) c
   | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->

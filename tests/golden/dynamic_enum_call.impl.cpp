@@ -740,7 +740,8 @@ static const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, 
         snk_dyn_Thing_attrs_, 1, nullptr, snk_dyn_Thing_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Thing>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Thing>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Thing>, false,
+        &py::dyn::class_itself<Thing>};
 static const bool snk_dyn_Thing_registered_ = py::dyn::register_class(&snk_dyn_Thing_);
 // the names of class Colour for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Colour_attrs_[] = {
@@ -769,7 +770,7 @@ static const py::dyn::ClassTable snk_dyn_Colour_{&Colour::descriptor, nullptr, 0
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Colour>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Colour>};
+        &py::dyn::clone_object<Colour>, false, &py::dyn::class_itself<Colour>};
 static const bool snk_dyn_Colour_registered_ = py::dyn::register_class(&snk_dyn_Colour_);
 // the names of class Size for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Size_attrs_[] = {
@@ -793,7 +794,8 @@ static const py::dyn::ClassTable snk_dyn_Size_{&Size::descriptor, nullptr, 0, nu
         snk_dyn_Size_attrs_, 3, nullptr, snk_dyn_Size_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Size>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Size>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Size>, false,
+        &py::dyn::class_itself<Size>};
 static const bool snk_dyn_Size_registered_ = py::dyn::register_class(&snk_dyn_Size_);
 // the names of class Word for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Word_attrs_[] = {
@@ -817,7 +819,8 @@ static const py::dyn::ClassTable snk_dyn_Word_{&Word::descriptor, nullptr, 0, nu
         snk_dyn_Word_attrs_, 3, nullptr, snk_dyn_Word_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Word>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Word>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Word>, false,
+        &py::dyn::class_itself<Word>};
 static const bool snk_dyn_Word_registered_ = py::dyn::register_class(&snk_dyn_Word_);
 // the names of class Pair for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Pair_attrs_[] = {
@@ -845,7 +848,8 @@ static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, nullptr, 0, nu
         snk_dyn_Pair_attrs_, 4, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pair>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pair>, false,
+        &py::dyn::class_itself<Pair>};
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Mapped for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Mapped_attrs_[] = {
@@ -870,7 +874,7 @@ static const py::dyn::ClassTable snk_dyn_Mapped_{&Mapped::descriptor, nullptr, 0
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Mapped>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Mapped>};
+        &py::dyn::clone_object<Mapped>, false, &py::dyn::class_itself<Mapped>};
 static const bool snk_dyn_Mapped_registered_ = py::dyn::register_class(&snk_dyn_Mapped_);
 // the names of class Named for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Named_attrs_[] = {
@@ -890,7 +894,8 @@ static const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, nullptr, 0, 
         snk_dyn_Named_attrs_, 2, nullptr, snk_dyn_Named_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>, false,
+        &py::dyn::class_itself<Named>};
 static const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
 // the names of class Loud for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Loud_methods_[] = {
@@ -911,7 +916,8 @@ static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, sn
         1, snk_dyn_Loud_attrs_, 1, nullptr, snk_dyn_Loud_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Loud>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Loud>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Loud>, false,
+        &py::dyn::class_itself<Loud>};
 static const bool snk_dyn_Loud_registered_ = py::dyn::register_class(&snk_dyn_Loud_);
 // the names of class Animal for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Animal_attrs_[] = {
@@ -936,7 +942,7 @@ static const py::dyn::ClassTable snk_dyn_Animal_{&Animal::descriptor, nullptr, 0
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Animal>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Animal>};
+        &py::dyn::clone_object<Animal>, false, &py::dyn::class_itself<Animal>};
 static const bool snk_dyn_Animal_registered_ = py::dyn::register_class(&snk_dyn_Animal_);
 // the names of class Tag for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Tag_attrs_[] = {
@@ -964,7 +970,8 @@ static const py::dyn::ClassTable snk_dyn_Tag_{&Tag::descriptor, nullptr, 0, null
         snk_dyn_Tag_attrs_, 4, nullptr, snk_dyn_Tag_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tag>(), a[0], a[1])));
-        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tag>};
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tag>, false,
+        &py::dyn::class_itself<Tag>};
 static const bool snk_dyn_Tag_registered_ = py::dyn::register_class(&snk_dyn_Tag_);
 
 }  // namespace snk::dynamic_enum_call

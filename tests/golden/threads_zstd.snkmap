@@ -1985,8 +1985,8 @@ g 1339
 g 1344
 g 1350
 g 1355
-g 1422
-g 1434
+g 1423
+g 1435
 file compression._streams.cppm ../../stdlib/compression/_streams.py
 47 56 class Decoder:
 76 80 class DecompressReader:
