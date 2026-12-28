@@ -618,6 +618,29 @@ let rec plain_call e = match e.exp_desc with
     make_function e.exp_loc e.exp_env (List.map (fun p -> (p.lbl, p.pty)) ps) res (fun l -> { e with exp_desc = Texp_apply (f, args @ List.map (fun a -> (Asttypes.Nolabel, Some a)) l) })
   | _ -> e
 
+(* A function given where the callee's type has a variable that is unit here (Hashtbl.iter (fun k () -> ..)):
+   the callee does not know it for a unit and gives a value, so the parameter stays, as a bool *)
+let keep_units callee args =
+  let rec held declared t = match desc declared, desc t with
+    | T.Tarrow (_, a, r, _), T.Tarrow (l, b, r', c) ->
+      let here = is_unit b && (match desc a with T.Tvar _ | Tunivar _ -> true | _ -> false) in
+      let more, rest = held r r' in
+      (here :: more, if here || List.mem true more then Btype.newgenty (T.Tarrow (l, (if here then Predef.type_bool else b), rest, c)) else t)
+    | _ -> ([], t) in
+  let params, _ = signature callee in
+  List.mapi (fun i (l, a) -> match a, List.nth_opt params i with
+      | Some a, Some p when is_arrow p.pty && is_arrow a.exp_type ->
+        let marks, t = held p.pty a.exp_type in
+        if not (List.mem true marks) then (l, Some a)
+        else (match a.exp_desc with
+            | Texp_function (fps, body) when List.length fps >= List.length marks ->
+              let fps = List.mapi (fun k f -> match List.nth_opt marks k, f.fp_kind with
+                  | Some true, Tparam_pat q -> { f with fp_kind = Tparam_pat { q with pat_desc = Tpat_any; pat_type = Predef.type_bool } }
+                  | _ -> f) fps in
+              (l, Some { a with exp_desc = Texp_function (fps, body); exp_type = t })
+            | _ -> unsupported a.exp_loc "a function of a unit, given where any type may be")
+      | _ -> (l, a)) args
+
 let scheme f = match f.exp_desc with Texp_ident (_, _, vd) -> vd.val_type | _ -> f.exp_type
 
 let is_never e = match (plain_call e).exp_desc with
@@ -969,6 +992,7 @@ and arguments ?perm env (es : (expression * bool) list) : block * pe list =
   arrange !env items
 
 and apply env f args : block * pe =
+  let args = keep_units (scheme f) args in
   match std_ident f with
   | Some n when full args -> stdcall env n f (the args)
   | _ ->
