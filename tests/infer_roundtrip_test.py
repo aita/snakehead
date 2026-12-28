@@ -2133,7 +2133,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dynamic_generic_class.py::Box.__init__": DYNAMIC_MODULE,
     "tests/cases/dynamic_generic_class.py::Box.get": DYNAMIC_MODULE,
     "tests/cases/dynamic_generic_class.py::second": DYNAMIC_MODULE,
-    "tests/cases/dynamic_generic_class.py::inside": DYNAMIC_MODULE,
     "tests/cases/dynamic_hint_fits.py::P.add": DYNAMIC_MODULE,
     "tests/cases/dynamic_hint_fits.py::f": DYNAMIC_MODULE,
     "tests/cases/dynamic_hint_fits.py::of": DYNAMIC_MODULE,
@@ -2293,6 +2292,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_none_is_none.py::read_back": 'None cannot tell the type of T',
     "tests/cases/none_values.py::Seen.__init__:self.names": 'an empty dict needs a type: annotate the variable (d: dict[str, int] = {})',
     "tests/cases/none_values.py::Seen.__init__:self.last": 'the type of self.last is unknown: annotate it (self.last: T | None = None)',
+    "tests/cases/dyn_typed_none.py::Zoo.__init__:self.many": DYNAMIC_MODULE,
+    "tests/cases/dyn_typed_none.py::Zoo.__init__:self.ints": DYNAMIC_MODULE,
+    "tests/cases/dynamic_import_names.py::_": DYNAMIC_MODULE,
+    "tests/cases/dynamic_singledispatch.py::_": DYNAMIC_MODULE,
+    "tests/cases/print_starred.py::shown": "the types of the arguments in *values are not inferred",
+    "tests/cases/super_two_arguments.py::A.m": "super().m() of a method without hints is not supported yet",
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

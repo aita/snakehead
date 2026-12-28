@@ -25,7 +25,7 @@ along: may raise IndexError, OverflowError; noalloc
 carried: may raise IndexError, OverflowError; may allocate: line 126 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 beside: may raise IndexError, OverflowError; may allocate: line 131 makes an int that has no range (`b` is a parameter of plain int), which may be a big int, which allocates
 onto_one: may raise IndexError, OverflowError; noalloc
-puts: may raise IndexError, ValueError, KeyError, OverflowError; may allocate: line 141 calls Checked.put, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 53)
+put_two: may raise IndexError, ValueError, KeyError, OverflowError; may allocate: line 141 calls Checked.put, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 53)
 put_all: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 145 allocates a Checked object (it escapes: captured by a closure at line 146)
 deep: may raise IndexError, AttributeError, OverflowError; may allocate: line 187 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 deepest: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, AttributeError; may allocate: line 196 allocates a Grid object (it escapes: passed to fill, which keeps it at line 196)
@@ -35,4 +35,4 @@ lambda (line 157): may raise IndexError, OverflowError, ValueError, TypeError, M
 lambda (line 160): may raise IndexError, OverflowError; may allocate: line 160 calls carried, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 126)
 lambda (line 169): may raise IndexError, OverflowError; noalloc
 lambda (line 85): may raise IndexError, AttributeError, OverflowError; may allocate: line 85 calls relax, which makes an int that has no range (`y0` is a parameter of plain int), which may be a big int, which allocates (line 70)
-lambda (line 146): may raise IndexError, ValueError, KeyError, OverflowError; may allocate: line 146 calls puts, which calls Checked.put, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 53)
+lambda (line 146): may raise IndexError, ValueError, KeyError, OverflowError; may allocate: line 146 calls put_two, which calls Checked.put, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 53)

@@ -136,14 +136,14 @@ def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
         xs[j] = xs[j] + ys[i]
 
 
-def puts(c: Checked, a: int, b: int) -> None:
+def put_two(c: Checked, a: int, b: int) -> None:
     for i in range(a, b):
         c.put(i, c.items[i] * 3.0)
 
 
 def put_all(a: int, b: int) -> None:
     kept = Checked(8)
-    raised(lambda: puts(kept, a, b))
+    raised(lambda: put_two(kept, a, b))
     print(list(kept.items))
 
 

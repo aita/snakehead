@@ -682,10 +682,10 @@ void onto_one(py::array<double> xs, py::array<double> ys, Int j, Int b)
     }
 }
 
-// L139: def puts(c: Checked, a: int, b: int) -> None:
-void puts(Checked* c, Int a, Int b)
+// L139: def put_two(c: Checked, a: int, b: int) -> None:
+void put_two(Checked* c, Int a, Int b)
 {
-    SNK_DEF("puts", 139, void);
+    SNK_DEF("put_two", 139, void);
 
     Int i_from_1 = a;
     Int i_to_1 = b;
@@ -741,7 +741,7 @@ void lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 146, void);
 
-    quick_loops::puts(kept, a, b);  SNK_CHECK_GC(146);
+    quick_loops::put_two(kept, a, b);  SNK_CHECK_GC(146);
 }
 
 // L144: def put_all(a: int, b: int) -> None:

@@ -143,8 +143,8 @@ void beside(py::array<double> xs, py::array<double> ys, Int b);
 // L134: def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
 void onto_one(py::array<double> xs, py::array<double> ys, Int j, Int b);
 
-// L139: def puts(c: Checked, a: int, b: int) -> None:
-void puts(Checked* c, Int a, Int b);
+// L139: def put_two(c: Checked, a: int, b: int) -> None:
+void put_two(Checked* c, Int a, Int b);
 
 // L146: lambda:
 struct lambda_closure_4 {

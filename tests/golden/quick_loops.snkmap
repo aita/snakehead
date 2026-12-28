@@ -37,7 +37,7 @@ file quick_loops.cppm quick_loops.py
 63 38 class Late(Grid):
 75 44 class Checked:
 119 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
-150 146 raised(lambda: puts(kept, a, b))
+150 146 raised(lambda: put_two(kept, a, b))
 169 157 raised(lambda: along(xs, array("d", [1.0, 1.0]), 2.0, 4))
 176 160 raised(lambda: carried(xs, 0.5, -3, 6))
 183 169 raised(lambda: onto_one(xs, ys, 4, 4))
@@ -125,15 +125,15 @@ f 531 607 129 beside
 616 135 for i in range(b):
 664 136 xs[j] = xs[j] + ys[i]
 f 611 683 134 onto_one
-686 139 def puts(c: Checked, a: int, b: int) -> None:
+686 139 def put_two(c: Checked, a: int, b: int) -> None:
 690 140 for i in range(a, b):
 732 141 c.put(i, c.items[i] * 3.0)
-f 687 738 139 puts
-740 146 raised(lambda: puts(kept, a, b))
+f 687 738 139 put_two
+740 146 raised(lambda: put_two(kept, a, b))
 f 741 745 146 <lambda>
 748 144 def put_all(a: int, b: int) -> None:
 752 145 kept = Checked(8)
-753 146 raised(lambda: puts(kept, a, b))
+753 146 raised(lambda: put_two(kept, a, b))
 754 147 print(list(kept.items))
 f 749 755 144 put_all
 758 185 def deep(n: int, g: Grid) -> int:
