@@ -8854,6 +8854,32 @@ and unread_number attr (t : expr) = match t.e with
     (match x.e with Call (Builtin { bk = Dyn read; _ }, _, _) when read = "getattr:" ^ attr -> x | _ -> t)
   | _ -> t
 
+(* The number that a class's body gives the attribute of the variable [var], which one statement of the program binds (Dynamic.bound_once),
+   as a constant: of constants, of such attributes before it and of float() of them. None for any other value *)
+and class_number fs var loc : A.expr option =
+  let rec value var = match Syntax.Made.parts var with
+    | Some (kind, [ cls; n ]) when kind = Syntax.Made.class_attr && Dynamic.bound_once n ->
+      Option.bind (Hashtbl.find_opt Dynamic.attr_values (!Syntax.Diag.file, cls, n)) (fun v -> W.const_value (constants v))
+    | _ -> None
+  and constants (e : A.expr) = match e.desc with
+    | A.Name n -> (match Option.bind (value n) (literal e.loc) with Some k -> k | None -> e)
+    | A.BinOp (a, op, b) -> { e with desc = A.BinOp (constants a, op, constants b) }
+    | A.UnaryOp (op, a) -> { e with desc = A.UnaryOp (op, constants a) }
+    | A.Call ({ desc = A.Name "float"; _ }, [ x ], []) when builtin_name fs "float" ->
+      let float f = Option.value (literal e.loc (W.CFloat f)) ~default:e in
+      (match W.const_value (constants x) with Some (W.CInt n) -> float (Int64.to_float n) | Some (W.CFloat f) -> float f | _ -> e)
+    | _ -> e
+  and literal loc (k : W.const) : A.expr option =
+    let signed minus x = Some (if minus then A.mk (A.UnaryOp (A.USub, x)) loc else x) in
+    match k with
+    | W.CInt n when n <> Int64.min_int -> signed (n < 0L) (A.mk (A.Constant (A.Int (Int64.to_string (Int64.abs n)))) loc)
+    | W.CFloat f when Float.is_finite f ->
+      let text = Printf.sprintf "%.17g" (Float.abs f) in
+      let text = if String.exists (fun c -> c = '.' || c = 'e') text then text else text ^ ".0" in
+      signed (Float.sign_bit f) (A.mk (A.Constant (A.Float (Float.abs f, text))) loc)
+    | _ -> None in
+  if not !Syntax.Int_mode.bigint then None else Option.bind (value var) (literal loc)
+
 (* b.attr of an Any, or of an object whose class has no such field. What the body of its class alone binds is that class's
    module variable: no object, no class below it and no other statement of the program has another value for the name *)
 and read_by_name fs loc (b : expr) attr =
@@ -8869,7 +8895,7 @@ and read_by_name fs loc (b : expr) attr =
           (* (not where it may be a function, or an object with a __get__: self.f binds those) *)
           let unbound (t : ty) = match t with TInt | TFloat | TBool | TStr | TBytes | TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TArray _ | TEnum _ -> true | _ -> false in
           let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
-              let read = check_expr fs (A.mk (A.Name var) loc) in
+              let read = check_expr fs (match class_number fs var loc with Some n -> n | None -> A.mk (A.Name var) loc) in
               if unbound read.ty then read
               else match List.find_map (fun target -> read_as_proved ~target read) [ TInt; TFloat ] with Some y -> y | None -> x
             end else x in

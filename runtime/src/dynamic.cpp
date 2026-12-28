@@ -10187,7 +10187,12 @@ Any run(Op op, std::string_view name, std::initializer_list<Any> args)
         return settled(r);
     return settled(eval(op, name, args));
 }
-Any type_of_other(Any a) { return is_iter(a) ? run(Op::Builtin, "type", {a}) : Any::of_type(type_of_value(a)); }
+Any type_of_other(Any a)
+{
+    if (is_dict(a))
+        return Any::of_type(&dict_type);
+    return is_iter(a) ? run(Op::Builtin, "type", {a}) : Any::of_type(type_of_value(a));
+}
 Any id_of(Any a) { return a.object() == nullptr || is_iter(a) ? run(Op::Builtin, "id", {a}) : Any::of_int(id_number(identity(a))); }
 Any getslice(Any o, Any from, Any to, Any step)
 {

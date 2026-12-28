@@ -51,6 +51,7 @@ struct A : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
+    // L19: def go(self):
     Any go();
 
     void trace_fields(py::Tracer& t) const;

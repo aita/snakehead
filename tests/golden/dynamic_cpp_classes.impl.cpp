@@ -21,6 +21,183 @@ using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::dict,
 
 constexpr const char* snk_file_ = "dynamic_cpp_classes.py";
 
+// L11: def __init__(self, cents, cur="EUR"):
+SNK_SMALL void Money::init_(Any cents, str cur)
+{
+    this->cents = py::stored<Any>(this, cents);
+    this->cur = py::stored<str>(this, cur);
+}
+
+// L15: def __add__(self, other):
+SNK_SMALL Money* Money::operator+(Any other)
+{
+    SNK_DEF("__add__", 15, Money*);
+
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_cents_1{"cents"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
+    if (py::any_is_int(other)) {
+        // L17: return Money(self.cents + other, self.cur)
+        Any tmp_1 = py::dyn::add(this->cents, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+        return py::init(py::make<Money>(), tmp_1, this->cur);
+    }
+            SNK_GC();
+    // L18: return Money(self.cents + other.cents, self.cur)
+    Any snk_u = this->cents;  SNK_KEEP(snk_u);
+    Any tmp_2 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
+            : py::dyn::getattr(site_cents_1, other);  SNK_DROP(other); SNK_CHECK(18);
+    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(18);
+    return py::init(py::make<Money>(), tmp_3, this->cur);
+}
+
+// L20: def __radd__(self, other):
+SNK_SMALL Money* Money::snk_u_ZuZuradd_Zu(Any other)
+{
+    SNK_DEF("__radd__", 20, Money*);  SNK_ROOTS(this, (Any) tmp_1);
+
+    // L21: return Money(self.cents + other, self.cur)
+    Any tmp_1 = py::dyn::add(this->cents, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    return py::init(py::make<Money>(), tmp_1, this->cur);
+}
+
+// L23: def __sub__(self, other):
+SNK_SMALL Money* Money::operator-(Any other)
+{
+    SNK_DEF("__sub__", 23, Money*);
+
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_cents_1{"cents"};
+    // L24: return Money(self.cents - other.cents, self.cur)
+    Any snk_u = this->cents;  SNK_ROOTS(this, other, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
+            : py::dyn::getattr(site_cents_1, other);
+            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(24);
+    Any tmp_2 = py::dyn::sub(snk_u, tmp_1);  SNK_CHECK(24);
+    return py::init(py::make<Money>(), tmp_2, this->cur);
+}
+
+// L26: def __neg__(self):
+SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
+{
+    SNK_DEF("__neg__", 26, Money*);  SNK_ROOTS(this, (Any) tmp_1);
+
+    // L27: return Money(-self.cents, self.cur)
+    Any tmp_1 = py::dyn::neg(this->cents);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    return py::init(py::make<Money>(), tmp_1, this->cur);
+}
+
+// L29: def __eq__(self, other):
+SNK_SMALL bool Money::eq_(Any other)
+{
+    SNK_DEF("__eq__", 29, bool);
+
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_cents_1{"cents"};
+    static constinit const py::dyn::Site site_cur_1{"cur"};
+            SNK_ROOTS(this, other, (Any) snk_u, (str) tmp_3);
+    // L30: return isinstance(other, Money) and self.cents == other.cents and self.cur == other.cur
+    bool and_1 = py::any_is_object<Money>(other);  SNK_GC();
+    if (and_1) {
+        Any snk_u = this->cents;  SNK_KEEP(snk_u);
+        Any tmp_1 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
+                : py::dyn::getattr(site_cents_1, other);  SNK_CHECK(30);
+        bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(30);
+        and_1 = tmp_2;
+    }
+    if (and_1) {
+        str tmp_3 = this->cur;  SNK_KEEP(tmp_3);
+        str tmp_4 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cur
+                : py::dyn::attr_as<str>(site_cur_1, other);  SNK_CHECK(30);
+        and_1 = tmp_3 == tmp_4;
+    }
+    return and_1;
+}
+
+// L32: def __lt__(self, other):
+SNK_SMALL bool Money::snk_u_ZuZult_Zu(Any other)
+{
+    SNK_DEF("__lt__", 32, bool);
+
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_cents_1{"cents"};
+    // L33: return self.cents < other.cents
+    Any snk_u = this->cents;  SNK_ROOTS(other, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
+            : py::dyn::getattr(site_cents_1, other);
+            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(33);
+    bool tmp_2 = py::dyn::lt(snk_u, tmp_1);  SNK_CHECK(33);
+    return tmp_2;
+}
+
+// L35: def __hash__(self):
+SNK_SMALL Int Money::hash_()
+{
+    SNK_DEF("__hash__", 35, Int);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    // L36: return hash((self.cents, self.cur))
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
+            {py::box(std::pair<Any, Any>{this->cents, py::box(this->cur)})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(36);
+    return tmp_2;
+}
+
+// L38: def __repr__(self):
+SNK_SMALL str Money::repr_()
+{
+    SNK_DEF("__repr__", 38, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
+    // L39: return "Money(" + str(self.cents) + ", " + repr(self.cur) + ")"
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->cents}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    return py::format("Money(", tmp_1, ", ", py::repr(this->cur), ")");
+}
+
+// L41: def __str__(self):
+SNK_SMALL str Money::str_()
+{
+    SNK_DEF("__str__", 41, str);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (str) tmp_5);
+    // L42: return str(self.cents // 100) + "." + str(self.cents % 100).zfill(2) + " " + self.cur
+    Any tmp_1 = py::dyn::floordiv(this->cents, py::box(Int(100)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
+    Any tmp_3 = py::dyn::mod(this->cents, py::box(Int(100)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
+    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(42);
+    str tmp_5 = tmp_4.zfill(2);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_GC();
+    return py::format(tmp_2, ".", tmp_5, " ", this->cur);
+}
+
+// L44: def scaled(self, k, *, rounding="down"):
+Money* Money::scaled(Any k, str rounding)
+{
+    SNK_DEF("scaled", 44, Money*);
+    SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) v, (Int) value_1, (Any) tmp_3, (Any) cents_1);
+
+    // L45: v = self.cents * k * self.rate
+    Any tmp_1 = py::dyn::mul(this->cents, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    Any v = py::dyn::mul(tmp_1, py::box(Int(1)));  SNK_KEEP(v); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+    // L46: return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
+    Int value_1;  SNK_KEEP(value_1);
+    if (rounding == "down") {
+        Int tmp_2 = py::dyn::whole_of(v);  SNK_CHECK(46);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
+    } else {
+        Any tmp_3 = py::dyn::add(v, py::box(0.5));  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
+        Int tmp_4 = py::dyn::whole_of(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(46);
+        value_1 = tmp_4;  SNK_KEEP(value_1);
+    }
+            SNK_DROP(rounding, v);
+    Any cents_1 = py::box(value_1);  SNK_KEEP(cents_1); SNK_GC();
+    return py::init(py::make<Money>(), cents_1, this->cur);
+}
+
 // L50: def __init__(self):
 SNK_SMALL void Bag::init_()
 {
@@ -170,184 +347,6 @@ SNK_SMALL Int Square::area()
     Any tmp_1 = py::dyn::mul(this->size, this->size);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
     Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(105);
     return tmp_2;
-}
-
-// L11: def __init__(self, cents, cur="EUR"):
-void Money::init_(Any cents, str cur)
-{
-    this->cents = py::stored<Any>(this, cents);
-    this->cur = py::stored<str>(this, cur);
-}
-
-// L15: def __add__(self, other):
-Money* Money::operator+(Any other)
-{
-    SNK_DEF("__add__", 15, Money*);
-
-    py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_cents_1{"cents"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
-    if (py::any_is_int(other)) {
-        // L17: return Money(self.cents + other, self.cur)
-        Any tmp_1 = py::dyn::add(this->cents, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-        return py::init(py::make<Money>(), tmp_1, this->cur);
-    }
-            SNK_GC();
-    // L18: return Money(self.cents + other.cents, self.cur)
-    Any snk_u = this->cents;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
-            : py::dyn::getattr(site_cents_1, other);  SNK_DROP(other); SNK_CHECK(18);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(18);
-    return py::init(py::make<Money>(), tmp_3, this->cur);
-}
-
-// L20: def __radd__(self, other):
-Money* Money::snk_u_ZuZuradd_Zu(Any other)
-{
-    SNK_DEF("__radd__", 20, Money*);  SNK_ROOTS(this, (Any) tmp_1);
-
-    // L21: return Money(self.cents + other, self.cur)
-    Any tmp_1 = py::dyn::add(this->cents, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    return py::init(py::make<Money>(), tmp_1, this->cur);
-}
-
-// L23: def __sub__(self, other):
-Money* Money::operator-(Any other)
-{
-    SNK_DEF("__sub__", 23, Money*);
-
-    py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_cents_1{"cents"};
-    // L24: return Money(self.cents - other.cents, self.cur)
-    Any snk_u = this->cents;  SNK_ROOTS(this, other, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
-            : py::dyn::getattr(site_cents_1, other);
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::sub(snk_u, tmp_1);  SNK_CHECK(24);
-    return py::init(py::make<Money>(), tmp_2, this->cur);
-}
-
-// L26: def __neg__(self):
-Money* Money::snk_u_ZuZuneg_Zu()
-{
-    SNK_DEF("__neg__", 26, Money*);  SNK_ROOTS(this, (Any) tmp_1);
-
-    // L27: return Money(-self.cents, self.cur)
-    Any tmp_1 = py::dyn::neg(this->cents);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    return py::init(py::make<Money>(), tmp_1, this->cur);
-}
-
-// L29: def __eq__(self, other):
-bool Money::eq_(Any other)
-{
-    SNK_DEF("__eq__", 29, bool);
-
-    py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_cents_1{"cents"};
-    static constinit const py::dyn::Site site_cur_1{"cur"};
-            SNK_ROOTS(this, other, (Any) snk_u, (str) tmp_3);
-    // L30: return isinstance(other, Money) and self.cents == other.cents and self.cur == other.cur
-    bool and_1 = py::any_is_object<Money>(other);  SNK_GC();
-    if (and_1) {
-        Any snk_u = this->cents;  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
-                : py::dyn::getattr(site_cents_1, other);  SNK_CHECK(30);
-        bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(30);
-        and_1 = tmp_2;
-    }
-    if (and_1) {
-        str tmp_3 = this->cur;  SNK_KEEP(tmp_3);
-        str tmp_4 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cur
-                : py::dyn::attr_as<str>(site_cur_1, other);  SNK_CHECK(30);
-        and_1 = tmp_3 == tmp_4;
-    }
-    return and_1;
-}
-
-// L32: def __lt__(self, other):
-bool Money::snk_u_ZuZult_Zu(Any other)
-{
-    SNK_DEF("__lt__", 32, bool);
-
-    py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_cents_1{"cents"};
-    // L33: return self.cents < other.cents
-    Any snk_u = this->cents;  SNK_ROOTS(other, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
-            : py::dyn::getattr(site_cents_1, other);
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(33);
-    bool tmp_2 = py::dyn::lt(snk_u, tmp_1);  SNK_CHECK(33);
-    return tmp_2;
-}
-
-// L35: def __hash__(self):
-Int Money::hash_()
-{
-    SNK_DEF("__hash__", 35, Int);
-
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
-    // L36: return hash((self.cents, self.cur))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{this->cents, py::box(this->cur)})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(36);
-    return tmp_2;
-}
-
-// L38: def __repr__(self):
-str Money::repr_()
-{
-    SNK_DEF("__repr__", 38, str);
-
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
-    // L39: return "Money(" + str(self.cents) + ", " + repr(self.cur) + ")"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->cents}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    return py::format("Money(", tmp_1, ", ", py::repr(this->cur), ")");
-}
-
-// L41: def __str__(self):
-str Money::str_()
-{
-    SNK_DEF("__str__", 41, str);
-
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (str) tmp_5);
-    // L42: return str(self.cents // 100) + "." + str(self.cents % 100).zfill(2) + " " + self.cur
-    Any tmp_1 = py::dyn::floordiv(this->cents, py::box(Int(100)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-    Any tmp_3 = py::dyn::mod(this->cents, py::box(Int(100)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(42);
-    str tmp_5 = tmp_4.zfill(2);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_GC();
-    return py::format(tmp_2, ".", tmp_5, " ", this->cur);
-}
-
-// L44: def scaled(self, k, *, rounding="down"):
-Money* Money::scaled(Any k, str rounding)
-{
-    SNK_DEF("scaled", 44, Money*);
-    SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) v, (Int) value_1, (Any) tmp_3, (Any) cents_1);
-
-    // L45: v = self.cents * k * self.rate
-    Any tmp_1 = py::dyn::mul(this->cents, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-    Any v = py::dyn::mul(tmp_1, dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate);
-            SNK_KEEP(v); SNK_DROP(tmp_1); SNK_CHECK(45);
-    // L46: return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
-    Int value_1;  SNK_KEEP(value_1);
-    if (rounding == "down") {
-        Int tmp_2 = py::dyn::whole_of(v);  SNK_CHECK(46);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
-    } else {
-        Any tmp_3 = py::dyn::add(v, py::box(0.5));  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
-        Int tmp_4 = py::dyn::whole_of(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(46);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
-    }
-            SNK_DROP(rounding, v);
-    Any cents_1 = py::box(value_1);  SNK_KEEP(cents_1); SNK_GC();
-    return py::init(py::make<Money>(), cents_1, this->cur);
 }
 
 // L108: def money():
