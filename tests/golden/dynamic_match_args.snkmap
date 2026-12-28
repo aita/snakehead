@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file dynamic_match_args.cppm dynamic_match_args.py
+27 3 class Node:
+41 6 class Sub(Node): pass
+49 7 class Other(Node):
+57 9 class Empty:
+66 25 class Expr:
+file dynamic_match_args.impl.cpp dynamic_match_args.py
+26 5 def __init__(self, op, *args): self.op, self.args = op, args
+f 27 36 5 __init__
+39 27 def __init__(self, op, *args): self.op, self.args = op, args
+f 40 49 27 __init__
+52 11 def f(n):
+69 12 match n:
+82 13 case Other((x, *_)): return "other", x
+121 14 case Sub("s", (1, y)) | Sub("t", (y,)): return "sub", y
+251 15 case Node("neg", args=(Node(op),)): return "neg", op
+330 16 case Node(op, ()) if op != "z": return "leaf", op
+390 17 case Node(str() as s): return "node", s
+417 18 case Empty(_): return "no"
+432 19 case [Node("a"), Node(b)]: return "pair", b
+507 20 case _: return "none"
+518 12 match n:
+f 53 520 11 f
+523 28 def ev(n, env={}):
+550 29 match n:
+551 30 case int() | float(): return n
+555 31 case str() if n in env: return env[n]
+566 32 case str(): raise NameError(n)
+571 33 case Expr("neg", (x,)): return -ev(x, env)
+635 34 case Expr("+" | "add", [a, *rest]): return sum((ev(r, env) for r in rest), ev(a, env))
+l 712 723
+l 724 732
+752 35 case Expr(op="let", args=(str(name), v, body)): return ev(body, {**env, name: ev(v, env)})
+844 36 case {"op": op, **rest}: return (op, rest)
+887 37 case [x, y]: return [ev(x, env), ev(y, env)]
+914 38 case None: return "none"
+918 39 case _: return f"? {n!r:.10}"
+934 29 match n:
+f 524 936 28 ev
+939 0 
+961 4 __match_args__ = ("op", "args")
+964 8 __match_args__ = ("args",)
+966 10 __match_args__ = ("nope",)
+971 21 for n in [Other(1, 2, 3), Sub("s", 1, 2), Sub("t", 5), Node("neg", Node("q")), Node("k"), Node("z"), Empty(), [Node("a"), Node(7, 1)], 3, Node(3, 4)]: print(f(n), end=" ")
+1013 22 print()
+1014 26 __match_args__ = ("op", "args")
+1018 28 def ev(n, env={}):
+1022 40 print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x", "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))
+1059 41 try: ev("q")
+l 1060 1061
+1062 42 except NameError as e: print("name", e)
+l 1062 1063
+f 940 1064 1 <module>
+1068 0 
+g 1150
+g 1220
