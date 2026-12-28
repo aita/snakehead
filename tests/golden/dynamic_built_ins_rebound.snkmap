@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 67 def len_(obj, /):
+32 68 return len(obj)
+37 71 def max_(*args, **kwds):
+46 72 return max(*args, **kwds)
+52 75 def min_(*args, **kwds):
+61 76 return min(*args, **kwds)
+67 104 def repr_(obj, /):
+72 105 return repr(obj)
+78 116 def sorted_(iterable, /, *, key=None, reverse=False):
+83 117 return sorted(iterable, key=key, reverse=reverse)
+89 120 def sum_(iterable, /, start=0):
+94 121 return sum(iterable, start)
+file dynamic_built_ins_rebound.cppm dynamic_built_ins_rebound.py
+file dynamic_built_ins_rebound.impl.cpp dynamic_built_ins_rebound.py
+26 9 def kinds(x):
+35 10 return isinstance(x, int), isinstance(x, str), [int(y) for y in "12"], str(x), list("ab"), max(1, 2), float("1.5")
+f 27 70 9 kinds
+73 13 def conv(x):
+80 14 return bool(x), dict(a=1), len("abc"), sorted([2, 1]), min([3, 2])
+f 74 101 13 conv
+104 33 def total(xs):
+109 34 return isinstance(xs, tuple), sum(xs), str(xs)
+f 105 124 33 total
+127 0 
+g 147
+g 171
+g 187
+g 201
+212 5 sys.setrecursionlimit(5000)
+213 6 input = "not read"
+216 17 print(kinds(1), conv(0), input)
+224 18 max = min
+g 233
+234 18 max = min
+239 19 int = float
+243 20 print(kinds(1))
+246 21 list = tuple
+249 22 dict = sorted = bool = None
+256 23 print(list("ab"))
+260 24 try:
+262 25 print(conv(1))
+l 261 264
+266 27 print(e)
+l 265 268
+270 28 print(len("ab"))
+275 29 len = sum
+279 30 print(len([4, 5]))
+285 37 print(total([1, 2]))
+291 38 if total([1])[0] is False:
+297 39 str = repr
+g 303
+304 39 str = repr
+313 40 sum = max
+316 41 tuple = list
+320 42 print(total([1, 2]), total((1, 2)), str("a"))
+f 128 331 1 <module>
+335 0 

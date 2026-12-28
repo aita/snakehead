@@ -1,0 +1,11 @@
+read_number: may raise NameError; noalloc
+read_names: may raise NameError; noalloc
+read_either: may raise NameError; noalloc
+read_item: may raise NameError; noalloc
+read_after: may raise NameError; noalloc
+read_chosen: noraise; noalloc
+add: may raise NameError; may allocate: line 62 makes an int that has no range (`number` is a module variable), which may be a big int, which allocates
+put: noraise; noalloc
+attempt: noraise; may allocate: line 73 calls a function value, which may do anything
+$init: may raise NameError; may allocate: line 11 allocates a list
+$start: may raise NameError; may allocate: line 5 calls $init, which allocates a list (line 11)

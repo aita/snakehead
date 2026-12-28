@@ -19,6 +19,8 @@ let is_overload (d : A.expr) = match d.desc with
 (* by module and the place of the implementation: the overloads, in order *)
 let of_methods : (string * A.loc, A.stmt list) Hashtbl.t = Hashtbl.create 8
 
+let single (s : A.stmt) n = Diag.error s.sloc "Single overload definition, multiple required: write %s without @overload, or another one" n
+
 let class_body ~md (body : A.stmt list) =
   let stub (s : A.stmt) = match s.s with A.FunctionDef f when List.exists is_overload f.decorators -> Some f.fname | _ -> None in
   if not (List.exists (fun s -> stub s <> None) body) then body
@@ -212,6 +214,9 @@ let variants (body : A.stmt list) =
         | s :: rest when (match stub s with Some f -> f.fname = name | None -> false) -> take ((s, Option.get (stub s)) :: acc) rest
         | rest -> (List.rev acc, rest) in
       let stubs, rest = take [] all in
+      (match stubs, rest with
+       | [ (only, _) ], { s = A.FunctionDef g; _ } :: _ when g.fname = name -> single only name
+       | _ -> ());
       match rest with
       | ({ A.s = A.FunctionDef g; _ } as impl) :: after when g.fname = name && (is_generic g || List.exists (fun (_, f) -> is_generic f) stubs) -> (
         match make impl g stubs with

@@ -21,21 +21,21 @@ f 68 76 43 missing
 87 11 cls.total += by
 92 12 cls.label = cls.label + "+"
 99 13 return cls.total
-f 80 102 10 add
-105 16 def reset(cls):
-109 17 cls.total, cls.label = 0, "again"
-f 106 114 16 reset
-117 24 def get(cls):
-126 25 if cls._one is None:
-129 26 cls._one = cls()
-134 27 return cls._one
-f 118 137 24 get
-140 24 def get(cls):
-146 55 def main():
-155 56 print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
-161 57 Counter.reset()
-162 58 print(Counter.total, Counter.label)
-165 59 print(Single.get() is Single.get(), type(Single._one).__name__)
+f 80 103 10 add
+106 16 def reset(cls):
+110 17 cls.total, cls.label = 0, "again"
+f 107 115 16 reset
+118 24 def get(cls):
+127 25 if cls._one is None:
+130 26 cls._one = cls()
+135 27 return cls._one
+f 119 138 24 get
+141 24 def get(cls):
+147 55 def main():
+156 56 print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
+162 57 Counter.reset()
+163 58 print(Counter.total, Counter.label)
+166 59 print(Single.get() is Single.get(), type(Single._one).__name__)
 174 60 Registry.add(1)
 175 61 Shares.add(2)
 176 62 Own.add(3)
@@ -45,7 +45,7 @@ f 118 137 24 get
 l 186 187
 189 67 print(e)
 l 188 191
-f 147 192 55 main
+f 148 192 55 main
 195 0 
 213 6 total = 0
 215 7 label = "c"
@@ -60,13 +60,13 @@ f 196 233 1 <module>
 261 71 main()
 g 312
 313 71 main()
-g 316
-317 71 main()
-g 341
-342 71 main()
-g 361
-362 71 main()
-g 365
-366 71 main()
-g 368
-369 71 main()
+g 317
+318 71 main()
+g 342
+343 71 main()
+g 362
+363 71 main()
+g 366
+367 71 main()
+g 369
+370 71 main()

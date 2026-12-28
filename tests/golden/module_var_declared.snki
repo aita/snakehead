@@ -1,0 +1,12 @@
+snakehead-interface 1
+module module_var_declared (module_var_declared.py)
+imports contextlib
+class Node: heap
+  field name: str
+  def __init__(name: str) -> None: noalloc; escapes name
+def label() -> str: noalloc
+def add(key: str, n: int) -> None: may raise RecursionError; may allocate; escapes key, n
+def grow() -> None: may allocate
+def $init() -> None: may raise ValueError, NameError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, NameError, RecursionError; may allocate
+cpp-interface 87765e0717666f14338f921e2a22ff10

@@ -60,6 +60,8 @@ let object_targets : (string, unit) Hashtbl.t = Hashtbl.create 8
 (* A class's attribute has to be a field of its objects too (Hir.instance_attributes, set before it
    is raised): the program is loaded again. *)
 exception Load_again
+(* Another: that what was put apart (Apart) cannot stay so. The program is loaded from the start, without *)
+exception Together
 
 (* The fields that ordinary classes declare in their bodies, `x: T` alone (Decl.class_members). Lifetime:
    one program. *)
@@ -178,7 +180,9 @@ let rec through_class c bound (e : A.expr) : A.expr =
   let mk d = { e with desc = d } in
   match e.desc with
   | A.Name n when List.mem n bound -> mk (A.Attribute (A.mk (A.Name c) e.loc, n))
-  | A.Name _ | A.Constant _ | A.Lambda _ -> e
+  | A.Name _ | A.Constant _ -> e
+  (* (a lambda's defaults are evaluated in the class body, what it reads when it is called is not the class's) *)
+  | A.Lambda (a, b) -> mk (A.Lambda ({ a with defaults = List.map go a.defaults; kw_defaults = List.map (Option.map go) a.kw_defaults }, b))
   | A.BoolOp (o, xs) -> mk (A.BoolOp (o, List.map go xs))
   | A.List xs -> mk (A.List (List.map go xs))
   | A.Tuple xs -> mk (A.Tuple (List.map go xs))

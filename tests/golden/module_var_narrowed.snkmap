@@ -1,0 +1,58 @@
+snakehead-sourcemap 1
+file module_var_narrowed.cppm module_var_narrowed.py
+31 7 class Node:
+49 55 def steps() -> Iterator[str]:
+file module_var_narrowed.impl.cpp module_var_narrowed.py
+31 8 def __init__(self, name: str) -> None:
+33 9 self.name = name
+49 56 if limit is None:
+51 57 yield "no limit"
+60 58 return
+64 59 yield f"limit {limit}"
+85 60 yield "changed" if limit is None else f"still {limit + 1}"
+c 40 113 55 steps
+140 17 def label() -> str:
+142 18 if current is None:
+143 19 return "nobody"
+145 20 return current.name
+149 23 def short() -> str:
+151 24 return current.name if current is not None else "-"
+155 27 def size(n: int) -> int:
+161 28 if limit is not None and n > limit:
+166 29 return limit
+171 30 return n
+f 156 172 27 size
+175 33 def kind() -> str:
+179 34 if isinstance(value, int):
+181 35 return f"int {value + 1}"
+185 36 return "str " + value
+f 176 186 33 kind
+189 39 def put(node: Node | None) -> None:
+191 41 current = node
+195 44 def after_call() -> str:
+200 45 if current is None:
+201 46 return "nobody"
+203 47 before = current.name
+204 48 put(None)
+205 49 try:
+207 50 return before + current.name
+l 206 210
+212 52 return f"{before}, then {e}"
+l 211 214
+215 49 try:
+f 196 216 44 after_call
+219 12 current: Node | None = None
+224 13 limit: int | None = None
+225 14 value: int | str = 1
+229 63 print(label(), short(), size(9), kind(), list(steps()))
+250 64 current = Node("kim")
+251 65 limit = 5
+252 66 value = "v"
+255 67 print(label(), short(), size(9), size(2), kind())
+262 68 walk = steps()
+265 69 print(next(walk))
+267 70 limit = None
+269 71 print(next(walk))
+272 72 print(after_call(), label())
+f 220 275 1 <module>
+279 12 current: Node | None = None

@@ -50,7 +50,34 @@ let bindings (body : A.stmt list) =
   List.iter stmt body;
   names
 
+(* super(C, self) in a method of C is super(): the two names of the class and of the method's first parameter, which neither the
+   module nor the method binds again *)
+let two_argument_super (m : A.module_) : A.module_ =
+  let used = ref false in
+  let rec look (s : A.stmt) = ignore (Ctxmgr.map_stmt (fun (e : A.expr) ->
+      (match e.desc with A.Call ({ desc = A.Name "super"; _ }, [ _; _ ], []) -> used := true | _ -> ()); e) s) in
+  List.iter look m.body;
+  if not !used then m
+  else
+    let assigned = W.assigned_names m.body in
+    let count n = List.length (List.filter (fun (s : A.stmt) -> W.def_name s = Some n) m.body) + (if Hashtbl.mem assigned n then 1 else 0) in
+    let rec stmt (s : A.stmt) = match s.s with
+      | A.ClassDef c when count c.cname <= 1 ->
+        let cbody = List.map (fun (b : A.stmt) -> match b.s with
+            | A.FunctionDef ({ fargs = { posonlyargs = self :: _; _ } | { posonlyargs = []; args = self :: _; _ }; _ } as f) ->
+              let bound = W.assigned_names f.body in
+              if Hashtbl.mem bound self.name || Hashtbl.mem bound c.cname then b
+              else Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
+                  | A.Call (({ desc = A.Name "super"; _ } as f), [ { desc = A.Name k; _ }; { desc = A.Name o; _ } ], []) when k = c.cname && o = self.name ->
+                    { e with desc = A.Call (f, [], []) }
+                  | _ -> e) b
+            | _ -> stmt b) c.cbody in
+        { s with s = A.ClassDef { c with cbody } }
+      | _ -> s in
+    { A.body = List.map stmt m.body }
+
 let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
+  let m = two_argument_super m in
   let tops = top m.body in
   let named = List.filter (fun (_, md) -> not dynamic || List.mem md [ "typing"; "dataclasses"; "types" ]) (List.concat_map bound_by tops) in
   if List.for_all (fun (_, md) -> md = "collections") named

@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_sort_changed {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int;
 
 }  // namespace snk::dynamic_sort_changed
 
@@ -44,7 +44,7 @@ struct key_closure_1 {
 Any clear(Any xs);
 
 // L18: def bad(x):
-Any bad(Any x);
+Int bad(Int x);
 
 // L24: def main():
 void main();

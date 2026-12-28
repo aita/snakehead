@@ -126,7 +126,7 @@ struct Shape : Object {
     SNK_SMALL void init_(Int size);
 
     // L90: def describe(self):
-    Any describe();
+    str describe();
 
     // L93: def area(self):
     virtual Int area();

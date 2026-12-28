@@ -8,4 +8,4 @@ def f() -> None: may raise TypeError, AttributeError, ValueError, IndexError, Ke
 def _genexpr_104_13_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _gen_iter
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnboundLocalError, UnicodeEncodeError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnboundLocalError, UnicodeEncodeError, BaseException; may allocate
-cpp-interface c4a7b82d536f905b48d8b84a7126d593
+cpp-interface 1bd6d41a42d085a453280b4ec27a88c7

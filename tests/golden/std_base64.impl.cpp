@@ -34,15 +34,15 @@ void snk_h_top()
             (bytes) urlsafe_b64encode_1, (bytes) data_4, (bytes) b64encode_2, (bytes) data_5,
             (bytes) b64encode_3, (bytes) b64decode_1, (bytes) data_6, (bytes) data_7,
             (bytes) urlsafe_b64encode_2, (bytes) urlsafe_b64decode_1, (bytes) data_8,
-            (bytes) data_9, (std::variant<bytearray, bytes, str>) s, (bytes) b64decode_2,
-            (bytes) data_10, (bytes) data_11, (bytes) b32encode_1, (bytes) data_12,
-            (bytes) b32hexencode_1, (bytes) data_13, (bytes) data_14, (bytes) b32encode_2,
-            (bytes) b32decode_1, (bytes) data_15, (bytes) data_16, (bytes) b32hexencode_2,
-            (bytes) b32hexdecode_1, (bytes) data_17, (bytes) data_18, (bytes) b16encode_2,
-            (bytes) b16decode_1, (bytes) data_19, (bytes) data_20, (bytes) b85encode_1,
-            (bytes) data_21, (bytes) b85encode_2, (bytes) data_22, (bytes) b85encode_3,
-            (bytes) b85decode_1, (bytes) data_23, (bytes) data_24, (bytes) encodebytes_1,
-            (bytes) data_25, (bytes) encodebytes_2, (bytes) decodebytes_1, (bytes) data_26,
+            (bytes) data_9, (bytes) b64encode_4, (bytes) b64decode_2, (bytes) data_10,
+            (bytes) data_11, (bytes) b32encode_1, (bytes) data_12, (bytes) b32hexencode_1,
+            (bytes) data_13, (bytes) data_14, (bytes) b32encode_2, (bytes) b32decode_1,
+            (bytes) data_15, (bytes) data_16, (bytes) b32hexencode_2, (bytes) b32hexdecode_1,
+            (bytes) data_17, (bytes) data_18, (bytes) b16encode_2, (bytes) b16decode_1,
+            (bytes) data_19, (bytes) data_20, (bytes) b85encode_1, (bytes) data_21,
+            (bytes) b85encode_2, (bytes) data_22, (bytes) b85encode_3, (bytes) b85decode_1,
+            (bytes) data_23, (bytes) data_24, (bytes) encodebytes_1, (bytes) data_25,
+            (bytes) encodebytes_2, (bytes) decodebytes_1, (bytes) data_26,
             (py::shadow::ErasedWide) held_2, (bytes) text_item_1),
             ((py::shadow::ErasedWide) held_3, (std::pair<bool, bytes>) item17_8, (bytes) text_1,
             (bytes) text_2, (bytes) mapped_1, (bytes) text_3, (py::shadow::ErasedWide) held_4,
@@ -124,14 +124,13 @@ void snk_h_top()
             bytes b64encode_4 = ::snk::base64::b64encode(
                     std::variant<bytearray, bytes>{std::in_place_index<1>, data_9},
                     std::variant<bytearray, bytes, std::monostate>{std::in_place_index<1>,
-                    py::bytes_literal<"*&">()});  SNK_DROP(data_9); SNK_CHECK(10);
-            std::variant<bytearray, bytes, str> s =
-                    std::variant<bytearray, bytes, str>{std::in_place_index<1>, b64encode_4};
-                    SNK_KEEP(s);
-            bytes b64decode_2 = ::snk::base64::b64decode(s,
+                    py::bytes_literal<"*&">()});
+                    SNK_KEEP(b64encode_4); SNK_DROP(data_9); SNK_CHECK(10);
+            bytes b64decode_2 = ::snk::base64::b64decode(
+                    std::variant<bytearray, bytes, str>{std::in_place_index<1>, b64encode_4},
                     std::variant<bytearray, bytes, str, std::monostate>{std::in_place_index<1>,
                     py::bytes_literal<"*&">()}, true);
-                    SNK_KEEP(b64decode_2); SNK_DROP(s); SNK_CHECK(10);
+                    SNK_KEEP(b64decode_2); SNK_DROP(b64encode_4); SNK_CHECK(10);
             bytes data_10 = std_base64::data;  SNK_KEEP(data_10);
             py::print(b64decode_1 == data_6, urlsafe_b64decode_1 == data_8,
                     b64decode_2 == data_10);
@@ -209,11 +208,11 @@ void snk_h_top()
             bytes data_24 = std_base64::data;  SNK_KEEP(data_24);
             bytes encodebytes_1 = ::snk::base64::encodebytes(
                     std::variant<bytearray, bytes>{std::in_place_index<1>, data_24});
-                    SNK_KEEP(encodebytes_1); SNK_DROP(data_24); SNK_CHECK(15);
+                    SNK_KEEP(encodebytes_1); SNK_DROP(data_24);
             bytes data_25 = std_base64::data;  SNK_KEEP(data_25);
             bytes encodebytes_2 = ::snk::base64::encodebytes(
                     std::variant<bytearray, bytes>{std::in_place_index<1>, data_25});
-                    SNK_KEEP(encodebytes_2); SNK_DROP(data_25); SNK_CHECK(15);
+                    SNK_KEEP(encodebytes_2); SNK_DROP(data_25);
             bytes decodebytes_1 = ::snk::base64::decodebytes(
                     std::variant<bytearray, bytes>{std::in_place_index<1>, encodebytes_2});
                     SNK_KEEP(decodebytes_1); SNK_DROP(encodebytes_2); SNK_CHECK(15);

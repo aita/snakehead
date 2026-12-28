@@ -1,0 +1,44 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[dynamic_index_apart.py]
+Flat.__init__: may raise MemoryError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 allocates a list
+Flat.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
+Flat.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
+Flat.size: may raise AttributeError; may allocate: line 24 makes an int that has no range (`self.width` is a field of plain int), which may be a big int, which allocates
+Rows.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 31 runs a dynamic operation, which may do anything
+Rows.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
+Rows.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
+Early.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 50 allocates a list
+Early.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 54 appends to a list, which can allocate
+Early.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 63 appends to a list, which can allocate
+Gone.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 82 runs a dynamic operation, which may do anything
+Unsure.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 93 runs a dynamic operation, which may do anything
+Named.__init__: noraise; may allocate: line 102 allocates a dict
+Named.__getitem__: noraise; noalloc
+Named.$ov240___getitem__: noraise; may allocate: line 107 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Named.__setitem__: noraise; may allocate: line 111 stores into a dict, which can allocate
+Named.$ov240___setitem__: noraise; may allocate: line 113 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Late.__init__: noraise; noalloc
+Late.fill: noraise; noalloc
+Late.read: may raise AttributeError; noalloc
+say: noraise; may allocate: line 133 appends to a list, which can allocate
+swap: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 calls Rows.__getitem__, which runs a dynamic operation, which may do anything (line 34)
+order: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 142 calls Rows.__getitem__, which runs a dynamic operation, which may do anything (line 34)
+total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 151 runs a dynamic operation, which may do anything
+rows: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 156 allocates a list
+change: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 160 calls Rows.__getitem__, which runs a dynamic operation, which may do anything (line 34)
+either: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 168 makes an object of what it stores as Any, which allocates
+maybe: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 175 calls Early.__getitem__, which appends to a list, which can allocate (line 54)
+fails: may raise ValueError; may allocate: line 182 runs a dynamic operation, which may do anything
+bad_get: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 188 runs a dynamic operation, which may do anything
+bad_set: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 192 makes an object of what it stores as Any, which allocates
+bad_seven: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 196 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 129 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 5 calls $init, which allocates a list (line 129)

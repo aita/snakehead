@@ -7,6 +7,7 @@ Every call and return of a function of the program's directory is looked at for 
 the parameters at the call; the result, the locals and the fields of `self` at the return. At the end the variables of
 the program's modules.
 """
+import array
 import dis
 import os
 import sys
@@ -26,7 +27,7 @@ def own(c):
     return c.__module__ == "__main__" or path is not None and os.path.realpath(path).startswith(root)
 
 
-BUILT_IN = (int, float, bool, str, bytes, type(None), list, dict, set, frozenset, tuple, range, types.FunctionType, types.MethodType, types.BuiltinFunctionType)
+BUILT_IN = (array.array, int, float, bool, str, bytes, type(None), list, dict, set, frozenset, tuple, range, types.FunctionType, types.MethodType, types.BuiltinFunctionType)
 
 
 def note(key, value):

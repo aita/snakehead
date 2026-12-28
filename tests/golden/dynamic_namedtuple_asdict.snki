@@ -1,0 +1,19 @@
+snakehead-interface 1
+module dynamic_namedtuple_asdict (dynamic_namedtuple_asdict.py)
+imports collections
+class P: heap dataclass frozen
+  field x: Any
+  field y: Any
+  dataclass eq repr; init(x: Any, y: Any = call(0))
+  def _make(iterable: tuple[int, int]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def f(p: P) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes p
+class Q: heap dataclass frozen
+  field a: int
+  field b: str
+  dataclass eq repr; init(a: int, b: str = "z")
+  def both() -> tuple[int, str]: noalloc
+  def _make(iterable: tuple[int, str]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 212ed91b33293ea9f4eb35c1484b6e29

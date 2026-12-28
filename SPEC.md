@@ -378,7 +378,7 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
     | Row | Exception and message |
     |---|---|
     | 10 | `TypeError: expected T, got U`, with the narrowed type's name and the name of the type found (the text `snakehead.types.narrow` uses, 3.4); for a field, `TypeError: field 'n' of 'C': expected T, got U` |
-    | 10a | `AssertionError: a value changed between the tests of its type: none of them holds` |
+    | 10a | `AssertionError: no branch matched: self.v changed between the tests of it` |
     | 11 (passed on or stored) | the same text as row 10, with `NoneType` as the type found: `TypeError: field 'n' of 'C': expected T, got NoneType` |
     | 12 | `TypeError: f() returned U, but the overload chosen for this call gives T`, with the function's name and the two types' names |
     | 14, 15 (`getattr`, `hasattr`) | `TypeError: cannot answer for 'n': 'C' is not a closed class (SPEC.md 4.3)`; for a dunder name `TypeError: cannot answer for '__n__': a dunder name is not looked up by name (SPEC.md 4.3)` (`hasattr` and a three-argument `getattr` never raise `AttributeError`, a two-argument one only where CPython does) |

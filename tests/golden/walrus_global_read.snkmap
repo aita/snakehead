@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file walrus_global_read.cppm walrus_global_read.py
+file walrus_global_read.impl.cpp walrus_global_read.py
+24 6 def get() -> int:
+29 7 return k
+f 25 32 6 get
+35 10 def two() -> int:
+40 11 return last
+f 36 43 10 two
+46 23 def three() -> int:
+51 24 return late
+f 47 54 23 three
+57 14 print([(k := v) for v in range(3)])
+84 15 print(get())
+88 16 if len(sys.argv) > 9 or (last := 4) > 3:
+97 17 print(1)
+100 18 print(two())
+104 19 if len(sys.argv) > 9 and (late := 4) > 3:
+110 20 print(1)
+114 27 try:
+116 28 print(three())
+l 115 118
+120 30 print(e)
+l 119 122
+124 31 print([[(late := a + b) for a in range(2)] for b in range(2)], three())
+f 58 144 1 <module>
+148 14 print([(k := v) for v in range(3)])

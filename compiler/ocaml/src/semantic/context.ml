@@ -351,6 +351,7 @@ type fscope = {
   in_init : bool;
   gen_elt : ty option;
   local_names : (string, unit) Hashtbl.t;  (** every name assigned in the body *)
+  function_scope : bool;   (** a function's, not a module's top *)
   cells : (string, unit) Hashtbl.t;
       (** the locals a nested function writes with `nonlocal`, found before the body is checked
           so that every read (even one before the nested def in source order) knows the cell *)
@@ -548,10 +549,19 @@ let rec lookup_local fs name =
           Some v
         | None -> None)))
 
+(* Whether a name that has no variable yet is this function's own, or that of a function around it (which assigns it below the
+   closure that reads it), and so not the module's of that name. The module's top is no such function. *)
+let hidden_global fs n =
+  Hashtbl.mem fs.local_names n
+  || (let rec around s = match s.outer with
+      | Some o -> o.function_scope && Hashtbl.mem o.local_names n || around o
+      | None -> false in
+      around fs)
+
 (* What a name stands for where no local of the function (or of one around it) hides it: the
    module's global of that name. *)
 let global_of fs n =
-  if lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) then Hashtbl.find_opt fs.menv.globals n else None
+  if lookup_local fs n = None && not (hidden_global fs n) then Hashtbl.find_opt fs.menv.globals n else None
 
 (* A name that is neither a local nor a global: a builtin's (print, len...) or an unknown one. *)
-let builtin_name fs n = lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) && not (Hashtbl.mem fs.menv.globals n)
+let builtin_name fs n = lookup_local fs n = None && not (hidden_global fs n) && not (Hashtbl.mem fs.menv.globals n)

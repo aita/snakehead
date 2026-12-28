@@ -20,13 +20,9 @@ using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_type_values.py";
 
 // L3: def __init__(self, x):
-SNK_SMALL void P::init_(Any x)
+SNK_SMALL void P::init_(Int x)
 {
-    SNK_DEF("__init__", 3, void);
-
-    // L4: self.x = x
-    Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(4);
-    this->x = py::stored<Int>(this, tmp_1);
+    this->x = py::stored<Int>(this, x);
 }
 
 // L11: def make(t, v):
@@ -40,11 +36,9 @@ P* make(const py::Descriptor* t, Int v)
     const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
     Int tcall_arg0 = v;  SNK_KEEP(tcall_arg0);
     if (tcall_type == &Q::descriptor) {
-        tcall_value = py::init(py::make<Q>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_CHECK_GC(12);
+        tcall_value = py::init(py::make<Q>(), tcall_arg0);  SNK_KEEP(tcall_value);
     } else if (tcall_type == &P::descriptor) {
-        tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_CHECK_GC(12);
+        tcall_value = py::init(py::make<P>(), tcall_arg0);  SNK_KEEP(tcall_value);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -61,8 +55,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (Q*) q_1, (P*) make_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (P*) make_1, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
     dynamic_type_values::t = py::stored_global<Any>(py::dyn::unbound());
 
@@ -73,9 +67,8 @@ void snk_h_top()
     Any held16_2 = dynamic_type_values::t;  SNK_KEEP(held16_2);
     py::print(held16, held16_2);  SNK_CHECK_GC(16);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
-    Q* q_1 = py::init(q_obj.make(), py::box(Int(1)));  SNK_KEEP(q_1); SNK_CHECK_GC(17);
-    bool tmp_1 = py::dyn::is_same(py::box(py::type_of(q_1)), dynamic_type_values::t);
-            SNK_CHECK_GC(17);
+    bool tmp_1 = py::dyn::is_same(py::box(py::type_of(py::init(q_obj.make(), 1))),
+            dynamic_type_values::t);  SNK_CHECK_GC(17);
     bool tmp_2 = py::dyn::eq(dynamic_type_values::t, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
     py::print(tmp_1, tmp_2, py::any_is(dynamic_type_values::t, py::box(&P::descriptor)));  SNK_GC();
     // L18: print(make(P, 3).x)
@@ -95,8 +88,7 @@ void snk_h_top()
     // L22: print(hasattr(t, "nothing"))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {dynamic_type_values::t, py::box(str("nothing"))});
-            SNK_KEEP(tmp_5); SNK_DROP(make_1, q_1, held16_2, held16, tmp_3, tmp_4);
-            SNK_CHECK_GC(22);
+            SNK_KEEP(tmp_5); SNK_DROP(make_1, held16_2, held16, tmp_3, tmp_4); SNK_CHECK_GC(22);
     py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(22);
 }
 
@@ -157,23 +149,26 @@ static const py::dyn::Field snk_dyn_P_fields_[] = {
 static const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
     {"__init__", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<P*>(o)->init_(a0_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
         snk_dyn_P_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
         "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
         nullptr, snk_dyn_Q_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_))); },
         "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<Q>};
 static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 

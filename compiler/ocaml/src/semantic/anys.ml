@@ -319,15 +319,15 @@ let rec add ks =
        (* (an error: the names of the step that have no hint of the solver's are Anys, as ever; a step of none but
           names with one is theirs, and they lose it) *)
        | Stopped _ -> (others <> [] && add_ others) || (mine <> [] && (others = [] || !hints_too) && (flow_postponed := mine @ !flow_postponed; true))
-       | No_call_seen | By (Read _ | Called _) -> flow_postponed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_postponed; add_ others
+       | No_call_seen | By (Read _ | Called _ | Value _) -> flow_postponed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_postponed; add_ others
        | _ -> flow_postponed := mine @ !flow_postponed; add_ others)
     | c ->
       let mine, others = List.partition (fun k -> !flow_live k) (List.filter (fun k -> not (Hashtbl.mem names k)) ks) in
       (match c with
        (* (no call seen, a dynamic operation that reaches a method by its name: the solver saw those calls, and
-          the call converts its arguments, where the type is one that it converts to exactly. A function that is a
-          value in an Any is called with Anys) *)
-       | No_call_seen | By (Read _ | Called _) -> flow_blamed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_blamed
+          the call converts its arguments, where the type is one that it converts to exactly. So with a function that is a
+          value in an Any: what calls it there is among them, or its parameters would hold anything) *)
+       | No_call_seen | By (Read _ | Called _ | Value _) -> flow_blamed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_blamed
        | _ -> flow_blamed := mine @ !flow_blamed);
       if others <> [] then flow_failed := true;
       if why && (mine <> [] || others <> []) then
@@ -668,7 +668,12 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         let named = List.filter (function Local (_, _, n) -> has ("for parameter " ^ n ^ " of") | _ -> false) (params fn) in
         named ::
         if has "without returning" || has "result" then [ result fn; result fn @ params fn; function_names fn ]
-        else [ params fn @ result fn; function_names fn ]
+        else
+          (* "m overrides C.m with a different signature": then C's own *)
+          let overridden = List.filter (fun g -> match g.cls with
+              | Some c -> g.f.fname = fn.f.fname && has (" overrides " ^ c ^ "." ^ g.f.fname ^ " with a different signature")
+              | None -> false) all in
+          [ params fn @ result fn; List.concat_map (fun g -> params g @ result g) overridden; function_names fn ]
       | Some ({ s = A.ClassDef _; _ }, _) -> []
       | Some (s, fns) ->
         let es = W.own_exprs s in
@@ -752,6 +757,7 @@ let unseen file (l : A.loc) =
 (* The names a scope may leave unbound where its functions read them, or an except clause unbinds although
    they are assigned elsewhere too: only an Any is held unbound, and the checker takes the clause's name
    for a variable of its own. In the set from the start. *)
+let first_values : (string -> bool) ref = ref (fun _ -> false)   (* (Dynamic.has_first_value) *)
 let start path =
   let rec nested (s : A.stmt) = match s.s with
     | A.FunctionDef f -> free f
@@ -800,7 +806,9 @@ let start path =
     let fns = List.filter (fun fn -> fn.path = path) (functions ()) in
     cause := Unbound;
     add (scope (fun n -> Global (path, n)) ~captured_too:false m.body
-         @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body) fns)
+         @ List.map (fun n -> Global (path, n)) (Syntax.Early_names.built_ins_first ~known:!first_values m.body)
+         @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body
+                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function fn.f))) fns)
 
 (* An error that others may be the cause of: no call was seen, since the statement with it failed *)
 let caused m = List.exists (fun p -> String.starts_with ~prefix:p m) [ "the type of "; "is never called"; "local variable "; cascade ]

@@ -1,0 +1,10 @@
+[../../stdlib/_dyn_builtins.py]
+id_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 54 runs a dynamic operation, which may do anything
+[dynamic_ids.py]
+function: noraise; noalloc
+objects: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 allocates a Plain object (it escapes: stored in a literal at line 16)
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 calls objects, which allocates a Plain object (it escapes: stored in a literal at line 16) (line 15)
+_genexpr_17_77_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 calls main, which calls objects, which allocates a Plain object (it escapes: stored in a literal at line 16) (line 15)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls main, which calls objects, which allocates a Plain object (it escapes: stored in a literal at line 16) (line 15)
+_genexpr_17_77 (line 17): noraise; may allocate: line 17 creates a generator, which allocates its frame

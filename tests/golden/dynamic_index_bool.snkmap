@@ -1,0 +1,11 @@
+snakehead-sourcemap 1
+file dynamic_index_bool.cppm dynamic_index_bool.py
+file dynamic_index_bool.impl.cpp dynamic_index_bool.py
+26 4 def f(c): return "no yes".split()[c], ".#"[c], ("f", "t")[c]
+f 27 38 4 f
+41 3 print("ab"[True], [1, 2][1 > 0], (3, 4)["x" == "y"], b"ab"[True])
+57 5 print(f(True), f(1 == 2))
+60 6 xs = [5, 6]; xs[3 > 2] = 9; print(xs); del xs[False]; print(xs)
+65 7 print([10, 20, 30][True + True], "%s" % (["x", "y"][len(xs) > 0],))
+f 42 68 1 <module>
+72 3 print("ab"[True], [1, 2][1 > 0], (3, 4)["x" == "y"], b"ab"[True])

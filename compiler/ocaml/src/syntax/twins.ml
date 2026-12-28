@@ -35,7 +35,7 @@ let names = [
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
-  ("itertools", [ "accumulate"; "chain"; "groupby"; "starmap"; "zip_longest" ]);
+  ("itertools", [ "accumulate"; "chain"; "count"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
 ]
 
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)

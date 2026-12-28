@@ -74,7 +74,7 @@ Where the solver stops following, it must take everything as possible:
 | a class that has left, or an object of it and the program calls what may be anything | its `__init__` may be called with anything |
 | a container that has left | its items hold anything, and what it holds, now or later, has left with it. One that is only in a place that holds anything, among the program's own code: its items hold anything |
 | `x.name`, `x.name(...)`, `x.name = v` of an `x` that may be anything | every field and class attribute of that name leaves, every method of that name may be called with anything, `v` is in every field of the name |
-| the methods that the runtime calls of itself (`__eq__`, `__getitem__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
+| the methods that the runtime calls of itself (`__eq__`, `__contains__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
 | an operator's own method (`__add__`, `__radd__`, `__iadd__` ...) | it gets what the operand is, at each operator that meets an object of its class. Where an operand may be anything, every method of the operator's name may be called with anything; so may those of an object that has left |
 | `__iter__` and `__next__` | they run; what they give goes to what iterates the object, and leaves where the object has left or anything is iterated |
 | an object that is in a place that holds anything, and goes no further than the program's own code | what that code does by a name is done to it (the row on `x.name`). It has left once anything but numbers, strs and the like, or a container that holds only those, is given to code that is not followed: an iterator, a function's result, an object's attribute may lead to it (`Flow.goes`) |
@@ -144,7 +144,8 @@ it did not accept. A try is taken when its load has no error and no name would b
 - In a try a name is not made an `Any` because no call of its function is seen, or because a dynamic operation may
   reach its method by name, where its type is a built-in type, a class or None: the solver saw those calls, and
   such a call converts its arguments to exactly those. Any other type there (a list, a `Callable`) stays an `Any`,
-  and so does a function that is itself a value in an `Any`, and a list or tuple that an `Any` would have to copy.
+  and so does a list or tuple that an `Any` would have to copy. (A function that is itself a value in an `Any` keeps its types: what calls it
+  there is among the calls that the solver saw, or its parameters would hold anything.)
 
 **The cost** is one load more where every name tried is taken, some more where names go back, and the load before
 the tries again where none is taken. The solver itself takes 1 to 10 ms on the programs below.
@@ -198,6 +199,11 @@ conditional expressions, `and`/`or`; arithmetic of built-in types; list, set, di
 comprehensions; indexing and slicing; `for` over lists, sets, dicts, tuples, strs and ranges; the methods of lists,
 dicts, sets and strs; `len`, `min`, `max`, `sum`, `sorted`, `list`, `set`, `enumerate`, `zip`, `map`, `filter`,
 `iter`, `next`, `reversed`, `type`, generators with `yield` and `yield from`, iteration by `__iter__` and `__next__` or by `__getitem__`;
+`__getitem__` and `__setitem__` of a class where an index is, with what the index and the value hold there; with ints where something goes through
+an object without an `__iter__` (a loop, `in`, `any`, `str.join` ...); with anything once an object of the class has left, or is in a place that
+holds anything while such a place is indexed or gone through; with anything too where a text asks for a key (`"%(key)s" % o`), and for every
+class of the program where a text that is not known, or says `[`, is formatted (`"{0.x[key]}".format(o)`);
+`array.array`, whose typecode says for good whether its items are ints or floats, so that nothing put into one has to be followed;
 operators and comparisons of objects by their methods, where `NotImplemented` hands on to the other operand's; the methods of
 `bytes` and `bytearray`; `copy.copy` and `copy.deepcopy`, which give what they are given where no class of the program says how it is copied;
 the object that an `except` clause names (one of the program's classes below the ones it lists, and `!E` for a built-in
@@ -520,3 +526,38 @@ only now, takes 19 loads (29 without this rule, 14 while it was not solved).
 
 The measured suites use few of these constructs, so they gain little. The library's functions that call back and closed sets of two
 to four types stay the larger part (section 8).
+
+## 12. Two kinds of one name, apart
+
+An operation that is written once for two kinds of value has one type for both, which is an `Any`. Where the solver sees which
+kind each place has, the program is written with two names instead, and loaded again (`Semantic.Apart`; the solver then runs
+on the program so written):
+
+- **`__getitem__` and `__setitem__` that ask `isinstance(i, tuple)`** (`m[x, y]` an item, `m[i]` a row): the method is for one of the
+  two, the one that the related classes' methods without the test take, and a copy for the other, each without the test. An index whose
+  kind is known calls the one for it. `m[i], m[j] = m[j], m[i]` puts its values into names of its own first, then stores in order.
+- **A field that a class and one below it fill with values of two types** (an array, a list of arrays), each read and set by
+  code whose objects are of one of the two: two fields. Objects of two classes are one type here, as they meet in a class above both.
+
+A set is an upper bound, so this is what every run does. All of a name stays as it is written where one place of it is not sure: an index
+or an object of either kind or of any; an object without an `__iter__` that something goes through (by ints, which no place writes),
+where the ints' method would be the copy; the method called by its name; `m[i] += x` of the copy's kind; an attribute that the program or a
+standard module names in another way (a class pattern's `B(data=x)`, a text such as `"{0.data}"`, a class's hint, `__match_args__`), or that an
+object may be without, whose error would say another name. A branch is not taken out of a method where the text of a function says more than what it does:
+a name that this branch alone makes the function's own and the rest reads, a `global`, a yield; nor where `tuple` or `isinstance` is not the built-in all
+through the module. A place in code that runs for which the solver has no set counts as not sure. The rewriting counts what it changes: with a place that was decided on
+and not met again, the program is loaded with nothing apart. Where the inference then has an `Any` for an object that the solver knew
+(`Class_consts.Together`), or the solver's hints are given up for the program so written, it is loaded from the start with nothing apart. `SNAKEHEAD_APART=0` is without it, `SNAKEHEAD_DYNAMIC_WHY=1` says
+what was put apart. A traceback, an error and `--show-inferred` have the names as they are written, but for a field's in the last.
+
+**What it gives** (pyperformance's scimark, a Xeon at 2.3 GHz, clang, ms a call; the first column has the shortest ways of dynamic code for them, but none of these types):
+
+| | before | with arrays and what an index calls | with the two apart too |
+|---|---:|---:|---:|
+| lu | 8.2 | 8.2 | 2.5 |
+| sor | 21 | 20 | 3.1 |
+| monte_carlo | 14.4 | 4.9 | 4.8 |
+| sparse_mat_mult | 0.51 | 0.24 | 0.24 |
+| fft | 17.5 | 16.9 | 16.8 |
+
+`tests/index_apart_random_test.py` runs random families of such classes against CPython.

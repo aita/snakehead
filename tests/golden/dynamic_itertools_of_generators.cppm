@@ -130,21 +130,21 @@ void show(Any name, Any h, Any got);
 
 // L34: lambda x:
 struct lambda_closure_0 {
-    bool operator()(Any x);
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L36: lambda x:
 struct lambda_closure_1 {
-    bool operator()(Any x);
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L48: lambda x:
 struct lambda_closure_2 {
-    bool operator()(Any x);
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -172,14 +172,14 @@ struct lambda_closure_5 {
 
 // L123: lambda x:
 struct lambda_closure_6 {
-    bool operator()(Any x);
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L126: lambda x:
 struct lambda_closure_7 {
-    bool operator()(Any x);
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };

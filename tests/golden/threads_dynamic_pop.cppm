@@ -5,9 +5,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A list that threads share in dynamic code: pop(), pop(i), insert(), reverse() and extend() each
-//         at one moment, so that
-// nothing is lost or there twice.
+// A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and
+//         remove() each at one moment, so
+// that nothing is lost or there twice.
 module;
 
 #include <variant>
@@ -20,14 +20,31 @@ import snakehead;
 namespace snk::threads_dynamic_pop {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::threads_dynamic_pop
 
 export namespace snk::threads_dynamic_pop {
 
+// L39: class Same:
+struct Same : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    Any dyn_attrs_{};
+
+    // L40: def __init__(self, n):
+    SNK_SMALL void init_(Int n);
+
+    // L43: def __eq__(self, other):
+    SNK_SMALL bool eq_(Any other);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline list<Any> ALL = list<Any>::of_object(nullptr);
 inline Any ITEMS{};
+inline list<Any> EQUAL = list<Any>::of_object(nullptr);
 
 // L12: def taken_at(n):
 void taken_at(Int n);
@@ -41,17 +58,20 @@ void turned(Int n);
 // L33: def held(n):
 void held(Int n);
 
-// L39: def work(k):
+// L50: def removed(n):
+void removed(Any n);
+
+// L55: def work(k):
 void work(Any k);
 
-// L57: lambda x:
+// L73: lambda x:
 struct lambda_closure_0 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L50: def main():
+// L66: def main():
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -59,6 +79,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, ALL);
     py::trace(tracer, ITEMS);
+    py::trace(tracer, EQUAL);
 }
 
 // threads_dynamic_pop.py's top, which the initialisation runs.
@@ -68,10 +89,10 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L3: """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse() and extend()
-//         each at one moment, so that nothing is lost or there twice.""" from threading import
-//         Thread ALL = [i if i % 2 else str(i) for i in range(600)] ITEMS = list(ALL) def
-//         taken_at(n):
+// L3: """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend()
+//         and remove() each at one moment, so that nothing is lost or there twice.""" from
+//         threading import Thread ALL = [i if i % 2 else str(i) for i in range(600)] ITEMS =
+//         list(ALL) def taken_at(n):
 void snk_h_start();
 
 }  // namespace snk::threads_dynamic_pop

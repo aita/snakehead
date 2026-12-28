@@ -31,12 +31,12 @@ namespace snk::binascii {
 namespace py = snakehead;
 using py::Int, py::bytearray, py::bytes, py::list;
 
-// L34: def _values(alphabet: bytes) -> list[int]:
+// L56: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet)
 {
     list<Int> table = list<Int>::filled(256, 64);
-    // L37: for i in range(len(alphabet)):
+    // L59: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
     Int i_from_1 = Int(0);
     Int i_to_1 = py::len(alphabet);
@@ -58,7 +58,7 @@ list<Int> _values(bytes alphabet)
     return table;
 }
 
-// L173: def _crc_table() -> list[int]:
+// L170: def _crc_table() -> list[int]:
 list<Int> _crc_table()
 {
     list<Int> table;
@@ -78,7 +78,7 @@ list<Int> _crc_table()
 
 namespace snk::binascii {
 
-// L194: def a2b_qp(data: bytes, header: bool = False) -> bytes:
+// L191: def a2b_qp(data: bytes, header: bool = False) -> bytes:
 // Decode a string of qp-encoded data.
 bytes a2b_qp(bytes data, bool header)
 {
@@ -105,21 +105,21 @@ bytes a2b_qp(bytes data, bool header)
                     at += 1;
                 }
             } else if (c == 61) {
-                out_.append(61);  SNK_CHECK(213);
+                out_.append(61);  SNK_CHECK(210);
                 at += 1;
             } else if (at + 1 < n && binascii::_hex_value(c) >= 0 &&
                     binascii::_hex_value(data.unchecked(at + 1)) >= 0) {
                 out_.append(py::own::or_<1>(py::lshift(binascii::_hex_value(c), Int(4)),
-                        binascii::_hex_value(data.unchecked(at + 1))));  SNK_CHECK(216);
+                        binascii::_hex_value(data.unchecked(at + 1))));  SNK_CHECK(213);
                 at += 2;
             } else {
-                out_.append(61);  SNK_CHECK(219);
+                out_.append(61);  SNK_CHECK(216);
             }
         } else if (header && c == 95) {
-            out_.append(32);  SNK_CHECK(221);
+            out_.append(32);  SNK_CHECK(218);
             at += 1;
         } else {
-            out_.append(c);  SNK_CHECK(224);
+            out_.append(c);  SNK_CHECK(221);
             at += 1;
         }
     }
@@ -131,7 +131,7 @@ bytes a2b_qp(bytes data, bool header)
 
 namespace snk::binascii {
 
-// L229: def _hex_value(c: int) -> int:
+// L226: def _hex_value(c: int) -> int:
 SNK_SMALL Int _hex_value(Int c)
 {
     if (48 <= c && c <= 57) {
@@ -146,15 +146,15 @@ SNK_SMALL Int _hex_value(Int c)
     return -1;
 }
 
-// L242: def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header:
+// L239: def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header:
 //         bool) -> bool:
 bool _must_quote(bytes data, Int at, Int linelen, bool quotetabs, bool istext, bool header)
 {
     SNK_LIB_FRAME(bool);
 
-    // L243: c = data[at]
+    // L240: c = data[at]
     Int item_1{};
-    SNK_REQUIRE(data.item(at, item_1), 243);
+    SNK_REQUIRE(data.item(at, item_1), 240);
     Int c = item_1;
     std::int64_t n = py::len(data).value();
     return c > 126 || c == 61 || header && c == 95 || c == 46 && linelen == 0 &&
@@ -165,40 +165,40 @@ bool _must_quote(bytes data, Int at, Int linelen, bool quotetabs, bool istext, b
                     (quotetabs || c != 9 && c != 32);
 }
 
-// L252: def _quoted(out: bytearray, c: int) -> None:
+// L249: def _quoted(out: bytearray, c: int) -> None:
 SNK_SMALL void _quoted(bytearray out_, Int c)
 {
     SNK_LIB_FRAME(void);
 
-    out_.append(61);  SNK_CHECK(253);
-    // L254: out.append(_HEX_UPPER[c >> 4])
+    out_.append(61);  SNK_CHECK(250);
+    // L251: out.append(_HEX_UPPER[c >> 4])
     Int item_1{};
-    SNK_REQUIRE(binascii::HEX_UPPER_.item(py::rshift(c, Int(4)), item_1), 254);
-    out_.append(item_1);  SNK_CHECK(254);
-    // L255: out.append(_HEX_UPPER[c & 15])
+    SNK_REQUIRE(binascii::HEX_UPPER_.item(py::rshift(c, Int(4)), item_1), 251);
+    out_.append(item_1);  SNK_CHECK(251);
+    // L252: out.append(_HEX_UPPER[c & 15])
     Int item_2{};
     SNK_REQUIRE(binascii::HEX_UPPER_.item(static_cast<std::int64_t>(c.low_bits() & 15ULL), item_2),
-            255);
-    out_.append(item_2);  SNK_CHECK(255);
+            252);
+    out_.append(item_2);  SNK_CHECK(252);
 }
 
-// L258: def _soft_break(out: bytearray, crlf: bool) -> None:
+// L255: def _soft_break(out: bytearray, crlf: bool) -> None:
 SNK_SMALL void _soft_break(bytearray out_, bool crlf)
 {
     SNK_LIB_FRAME(void);
 
-    out_.append(61);  SNK_CHECK(259);
+    out_.append(61);  SNK_CHECK(256);
     if (crlf) {
-        out_.append(13);  SNK_CHECK(261);
+        out_.append(13);  SNK_CHECK(258);
     }
-    out_.append(10);  SNK_CHECK(262);
+    out_.append(10);  SNK_CHECK(259);
 }
 
 }  // namespace snk::binascii
 
 namespace snk::binascii {
 
-// L265: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
+// L262: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
 //         -> bytes:
 // Encode a string using quoted-printable encoding.
 bytes b2a_qp(bytes data, bool quotetabs, bool istext, bool header)
@@ -208,11 +208,11 @@ bytes b2a_qp(bytes data, bool quotetabs, bool istext, bool header)
     std::int64_t n = py::len(data).value();
             SNK_ROOTS_IN(py::ctx(), data, (bytearray) out_, (Int) linelen, (Int) c);
     Int first = data.find(py::bytes_literal<"\012">());
-    // L270: crlf = first > 0 and data[first - 1] == 13
+    // L267: crlf = first > 0 and data[first - 1] == 13
     bool and_1 = first > 0;
     if (and_1) {
         Int item_1{};
-        SNK_REQUIRE(data.item(first.value() - 1, item_1), 270);
+        SNK_REQUIRE(data.item(first.value() - 1, item_1), 267);
         and_1 = item_1 == 13;
     }
     bool crlf = and_1;
@@ -221,7 +221,7 @@ bytes b2a_qp(bytes data, bool quotetabs, bool istext, bool header)
     Int linelen = 0;  SNK_KEEP(linelen);
     while (at < n) {
         Int c = data.unchecked(at);  SNK_KEEP(c);
-        // L276: if _must_quote(data, at, linelen, quotetabs, istext, header):
+        // L273: if _must_quote(data, at, linelen, quotetabs, istext, header):
         //           if linelen + 3 >= _MAXLINE:
         //               _soft_break(out, crlf)
         //               linelen = 0
@@ -246,33 +246,33 @@ bytes b2a_qp(bytes data, bool quotetabs, bool istext, bool header)
         //           out.append(95 if header and c == 32 else c)
         //           at += 1
         bool _must_quote_1 = binascii::_must_quote(data, py::small(at), linelen, quotetabs, istext,
-                header);  SNK_CHECK(276);
+                header);  SNK_CHECK(273);
         if (_must_quote_1) {
             if (linelen + 3 >= MAXLINE_) {
-                binascii::_soft_break(out_, crlf);  SNK_CHECK(278);
+                binascii::_soft_break(out_, crlf);  SNK_CHECK(275);
                 linelen = 0;  SNK_KEEP(linelen);
             }
-            binascii::_quoted(out_, c);  SNK_CHECK(280);
+            binascii::_quoted(out_, c);  SNK_CHECK(277);
             at += 1;
             linelen += 3;  SNK_KEEP(linelen);
         } else if (istext && (c == 10 || at + 1 < n && c == 13 && data.unchecked(at + 1) == 10)) {
             linelen = 0;  SNK_KEEP(linelen);
             if (py::len(out_) != 0 && (out_[-1] == 32 || out_[-1] == 9)) {
                 Int last = out_.pop();
-                binascii::_quoted(out_, last);  SNK_CHECK(288);
+                binascii::_quoted(out_, last);  SNK_CHECK(285);
             }
             if (crlf) {
-                out_.append(13);  SNK_CHECK(290);
+                out_.append(13);  SNK_CHECK(287);
             }
-            out_.append(10);  SNK_CHECK(291);
+            out_.append(10);  SNK_CHECK(288);
             at += (c == 13 ? Int(2) : Int(1)).value();
         } else {
             if (at + 1 != n && data.unchecked(at + 1) != 10 && linelen + 1 >= MAXLINE_) {
-                binascii::_soft_break(out_, crlf);  SNK_CHECK(295);
+                binascii::_soft_break(out_, crlf);  SNK_CHECK(292);
                 linelen = 0;  SNK_KEEP(linelen);
             }
             linelen += 1;  SNK_KEEP(linelen);
-            out_.append(header && c == 32 ? Int(95) : c);  SNK_CHECK(298);
+            out_.append(header && c == 32 ? Int(95) : c);  SNK_CHECK(295);
             at += 1;
         }
     }
@@ -285,15 +285,16 @@ void snk_h_top()
 {
     binascii::HEX_ = py::stored_global<bytes>(py::bytes_literal<"0123456789abcdef">());
     binascii::HEX_UPPER_ = py::stored_global<bytes>(py::bytes_literal<"0123456789ABCDEF">());
+
     binascii::BASE64_ = py::stored_global<bytes>(
             py::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">(
             ));
 
-    // L42: _BASE64_VALUES = _values(_BASE64)
+    // L64: _BASE64_VALUES = _values(_BASE64)
     list<Int> _values_1 = binascii::_values(binascii::BASE64_);
     binascii::BASE64_VALUES_ = py::stored_global<list<Int>>(_values_1);
 
-    // L183: _CRC = _crc_table()
+    // L180: _CRC = _crc_table()
     list<Int> _crc_table_1 = binascii::_crc_table();
     binascii::CRC_ = py::stored_global<list<Int>>(_crc_table_1);
 }

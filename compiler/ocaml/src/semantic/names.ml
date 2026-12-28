@@ -228,3 +228,7 @@ let hidden_types : (string, unit) Hashtbl.t = Hashtbl.create 4
 let type_cpp name =
   let n = cpp name in
   if Hashtbl.mem hidden_types n then hidden_prefix ^ "type_" ^ spell name else n
+
+(* The flag of a local that may be read before it is set (Unset_locals) *)
+let set_flag name = hidden ("is_set_" ^ name)
+let is_set_flag name = String.starts_with ~prefix:(hidden "is_set_") name

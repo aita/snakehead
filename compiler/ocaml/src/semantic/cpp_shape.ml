@@ -391,6 +391,14 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         List.iteri (walk p) (blocks_of s)) b
   in
   walk [] 0 body;
+  (* a variable with a flag that says whether it is set (Unset_locals) is one all through the function, as the flag is: declared
+     where that is first given a value, or a loop's body would have a new one each pass that the flag took for the last pass's *)
+  let flagged = List.filter_map (fun (s : stmt) -> match s.s with
+      | Assign (f, { e = Bool false; _ }) when Names.is_set_flag f.vname -> Some (f.vname, s.id)
+      | _ -> None) body in
+  if flagged <> [] then
+    Hashtbl.iter (fun vid (v : var) ->
+        Option.iter (fun id -> Hashtbl.replace occ vid ((v, [ (id, 0) ]) :: Hashtbl.find occ vid)) (List.assoc_opt (Names.set_flag v.vname) flagged)) vars;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
   let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~params body else Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->
@@ -419,6 +427,16 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         | With (_, Some v', _, _, _) when v'.vid = vid && not parted -> Param d
         | _ -> Before d
       in
+      (* what goes with such a variable too, a def's defaults in locals of their own: in a function with a flag, whatever a
+         loop's body has set on some paths alone where it is read *)
+      let decision = match decision, flagged with
+        | Before _, (_, first) :: _ ->
+          let rec in_loop = function
+            | (id, _) :: _ when id = d -> false
+            | (id, _) :: rest -> (match (Hashtbl.find stmts id).s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> in_loop rest)
+            | [] -> false in
+          if in_loop (List.hd paths) then Before first else decision
+        | _ -> decision in
       Hashtbl.replace decisions vid decision;
       (* a range() counter: only ever the target of range() loops, used only inside them *)
       let in_own_loop p =

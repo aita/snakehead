@@ -59,6 +59,7 @@ COMPILED = {
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
+    "cases/protocol_generic_forms": "a Protocol below an instance of a generic one is not compiled to C++ in dynamic code yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
 }
@@ -120,14 +121,13 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
-        "cases/features_generics_unions", "cases/literals", "cases/nested_classes", "cases/type_aliases",
-        "cases/typevar_generics"), TYPING_VALUE),
+        "cases/empty_constructors", "cases/features_generics_unions", "cases/literals", "cases/nested_classes",
+        "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
     "corpus/dunder_raises": "functools.total_ordering",
     "cases/functools_reduce_initial": "reduce(initial=...)",
     "cases/module_forms": "collections.abc as an attribute of collections",
-    "cases/next_genexp_order": "next() of a generator expression",
     "cases/slice_annotation": "xs[*k]",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
@@ -135,7 +135,6 @@ REFUSED: dict[str, str] = {
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
     "cases/empty_constructors": "`...` as a value",
-    "cases/generator_kept_elsewhere": "next() of a generator expression",
     **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/generic_optional_generators", "cases/generic_optional_none",
                      "cases/protocol_generic", "cases/protocol_left_out", "vm/cases/generic_optional_none",
                      "cases/generic_none_is_none"), GENERIC),

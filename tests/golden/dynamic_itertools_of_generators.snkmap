@@ -166,151 +166,134 @@ g 410
 793 331 _done = object()
 799 0 
 file itertools.cppm ../../stdlib/itertools.py
-61 430 class _TeeData[T]:
-107 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-134 76 def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
-183 80 yield element
-191 81 saved.append(element)
-211 78 saved: list[T] = []
-213 79 for element in iterable:
-220 82 while saved:
-221 83 for element in saved:
-227 84 yield element
-288 143 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
-341 146 batch.append(element)
-342 147 if len(batch) == n:
-344 148 yield _as_tuple(*batch)
-352 149 batch = []
-373 144 batch: list[T] = []
-375 145 for element in it:
-382 150 if batch:
-383 151 if strict:
-385 152 raise ValueError("batched(): incomplete batch")
-391 153 yield _as_tuple(*batch)
-454 181 def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-515 188 if not predicate(x):
-522 189 yield x
-530 190 break
-549 192 yield x
-576 186 it = iter(iterable)
-578 187 for x in it:
-586 191 for x in it:
-654 195 def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-707 203 if not predicate(x):
-714 204 yield x
-743 202 for x in iterable:
-805 347 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-858 349 taken = 0
-859 350 at = start
-860 351 while True:
-861 352 while taken < at:
-863 353 skipped = _advance(it)
-865 354 if not skipped:
-866 355 return
-869 356 taken += 1
-871 357 if stop != -1 and taken >= stop:
-872 358 return
-876 359 found = _take(it)
-878 360 if len(found) == 0:
-879 361 return
-882 362 taken += 1
-883 363 old = at
-884 364 at += step
-885 365 if at < old or (stop != -1 and at > stop):
-886 366 at = stop
-889 367 yield found[0]
-947 382 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
-997 393 yield (a, b)
-1005 394 a = b
-1025 387 it = iter(iterable)
-1027 388 first = _take(it)
-1029 389 if len(first) == 0:
-1030 390 return
-1033 391 a = first[0]
-1035 392 for b in it:
-1096 397 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
-1151 400 if predicate(x):
-1158 401 yield x
-1167 403 break
-1189 399 for x in iterable:
-1246 455 def reader(self) -> Iterator[T]:
-1286 456 i = 0
-1290 457 while self.fill(i):
-1295 458 yield self.values[i]
-1304 459 i += 1
-1349 434 def __init__(self, it: Iterator[T]) -> None:
-1351 435 self.it = it
-1352 436 self.values: list[T] = []
-1353 437 self.done = False
-1354 438 self.running = False
-1358 440 def fill(self, i: int) -> bool:
-1362 441 while len(self.values) <= i and not self.done:
-1363 442 if self.running:
-1365 443 raise RuntimeError("cannot re-enter the tee iterator")
-1368 444 self.running = True
-1370 445 try:
-1372 446 got = _take(self.it)
-l 1371 1374
-1375 448 self.running = False
-l 1375 1376
-1377 449 if len(got) == 0:
-1378 450 self.done = True
-1380 452 self.values.append(got[0])
-1384 453 return i < len(self.values)
-1388 455 def reader(self) -> Iterator[T]:
-1394 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-1396 43 return items
-1428 120 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
-1434 138 if _size(n) < 1:
-1437 139 raise ValueError("n must be at least one")
-1439 140 return _batched(iter(iterable), n, strict)
-1452 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-1456 325 count = len(args)
-1459 326 if count < 1:
-1461 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-1464 328 if count > 3:
-1466 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-1469 330 start: int | None = None if count == 1 else args[0]
-1470 331 stop: int | None = args[0] if count == 1 else args[1]
-1471 332 step: int | None = None if count < 3 else args[2]
-1472 333 if stop is not None and (stop < 0 or not _fits(stop)):
-1473 335 if stop == -1 or not _fits(stop):
-1476 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1484 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1489 338 first = 0 if start is None else start
-1490 339 by = 1 if step is None else step
-1491 340 if first < 0 or not _fits(first):
-1494 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1499 342 if by < 1 or not _fits(by):
-1501 343 raise ValueError("Step for islice() must be a positive integer or None.")
-1505 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1513 370 def _advance[T](it: Iterator[T]) -> bool:
-1520 371 for _ in it:
-1522 372 return True
-1525 373 return False
-1529 376 def _take[T](it: Iterator[T]) -> list[T]:
-1536 377 for x in it:
-1538 378 return [x]
-1541 379 return []
-1550 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-1557 408 if n < 0:
-1559 409 raise ValueError("n must be >= 0")
-1561 410 its: list[Iterator[T]] = []
-1562 411 if n > 0:
-1563 412 it = iter(iterable)
-1564 413 reader = _TeeData(it).reader()
-1566 415 copy = _copied(it, reader)
-1567 416 its.append(reader if copy is None else copy)
-1572 417 for _ in range(n - 1):
-1585 418 more = _copied(its[0], reader)
-1588 419 if more is not None:
-1589 420 its.append(more)
-1595 418 more = _copied(its[0], reader)
-1598 419 if more is not None:
-1599 420 its.append(more)
-1606 421 return _as_tuple(*its)
-1616 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-1618 427 return None
+60 430 class _TeeData[T]:
+106 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+133 76 def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
+182 80 yield element
+190 81 saved.append(element)
+210 78 saved: list[T] = []
+212 79 for element in iterable:
+219 82 while saved:
+220 83 for element in saved:
+226 84 yield element
+287 143 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
+340 146 batch.append(element)
+341 147 if len(batch) == n:
+343 148 yield _as_tuple(*batch)
+351 149 batch = []
+372 144 batch: list[T] = []
+374 145 for element in it:
+381 150 if batch:
+382 151 if strict:
+384 152 raise ValueError("batched(): incomplete batch")
+390 153 yield _as_tuple(*batch)
+446 347 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+499 349 taken = 0
+500 350 at = start
+501 351 while True:
+502 352 while taken < at:
+504 353 skipped = _advance(it)
+506 354 if not skipped:
+507 355 return
+510 356 taken += 1
+512 357 if stop != -1 and taken >= stop:
+513 358 return
+517 359 found = _take(it)
+519 360 if len(found) == 0:
+520 361 return
+523 362 taken += 1
+524 363 old = at
+525 364 at += step
+526 365 if at < old or (stop != -1 and at > stop):
+527 366 at = stop
+530 367 yield found[0]
+588 382 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+638 393 yield (a, b)
+646 394 a = b
+666 387 it = iter(iterable)
+668 388 first = _take(it)
+670 389 if len(first) == 0:
+671 390 return
+674 391 a = first[0]
+676 392 for b in it:
+735 455 def reader(self) -> Iterator[T]:
+775 456 i = 0
+779 457 while self.fill(i):
+784 458 yield self.values[i]
+793 459 i += 1
+838 434 def __init__(self, it: Iterator[T]) -> None:
+840 435 self.it = it
+841 436 self.values: list[T] = []
+842 437 self.done = False
+843 438 self.running = False
+847 440 def fill(self, i: int) -> bool:
+851 441 while len(self.values) <= i and not self.done:
+852 442 if self.running:
+854 443 raise RuntimeError("cannot re-enter the tee iterator")
+857 444 self.running = True
+859 445 try:
+861 446 got = _take(self.it)
+l 860 863
+864 448 self.running = False
+l 864 865
+866 449 if len(got) == 0:
+867 450 self.done = True
+869 452 self.values.append(got[0])
+873 453 return i < len(self.values)
+877 455 def reader(self) -> Iterator[T]:
+883 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+885 43 return items
+917 120 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+923 138 if _size(n) < 1:
+926 139 raise ValueError("n must be at least one")
+928 140 return _batched(iter(iterable), n, strict)
+941 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+945 325 count = len(args)
+948 326 if count < 1:
+950 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+953 328 if count > 3:
+955 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+958 330 start: int | None = None if count == 1 else args[0]
+959 331 stop: int | None = args[0] if count == 1 else args[1]
+960 332 step: int | None = None if count < 3 else args[2]
+961 333 if stop is not None and (stop < 0 or not _fits(stop)):
+962 335 if stop == -1 or not _fits(stop):
+965 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+973 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+978 338 first = 0 if start is None else start
+979 339 by = 1 if step is None else step
+980 340 if first < 0 or not _fits(first):
+983 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+988 342 if by < 1 or not _fits(by):
+990 343 raise ValueError("Step for islice() must be a positive integer or None.")
+994 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1002 370 def _advance[T](it: Iterator[T]) -> bool:
+1009 371 for _ in it:
+1011 372 return True
+1014 373 return False
+1018 376 def _take[T](it: Iterator[T]) -> list[T]:
+1025 377 for x in it:
+1027 378 return [x]
+1030 379 return []
+1039 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+1046 408 if n < 0:
+1048 409 raise ValueError("n must be >= 0")
+1050 410 its: list[Iterator[T]] = []
+1051 411 if n > 0:
+1052 412 it = iter(iterable)
+1053 413 reader = _TeeData(it).reader()
+1055 415 copy = _copied(it, reader)
+1056 416 its.append(reader if copy is None else copy)
+1061 417 for _ in range(n - 1):
+1074 418 more = _copied(its[0], reader)
+1077 419 if more is not None:
+1078 420 its.append(more)
+1084 418 more = _copied(its[0], reader)
+1087 419 if more is not None:
+1088 420 its.append(more)
+1095 421 return _as_tuple(*its)
+1105 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+1107 427 return None
 file itertools.impl.cpp ../../stdlib/itertools.py
 61 70 n = start
 62 71 while True:
@@ -323,105 +306,129 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 111 53 raise OverflowError("Python int too large to convert to C ssize_t")
 114 54 return n
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-41 28 class chain:
-63 57 class _Groups:
-93 14 def accumulate(iterable, func=None, *, initial=None):
-144 51 def _chained(iterables):
-190 82 def _grouper(g, id):
-229 88 def groupby(iterable, key=None):
-277 109 def starmap(function, iterable, /):
-318 115 def zip_longest(*iterables, fillvalue=None):
+42 29 class chain:
+64 101 class _Groups:
+94 15 def accumulate(iterable, func=None, *, initial=None):
+145 52 def _chained(iterables):
+195 73 def takewhile(predicate, iterable, /):
+235 81 def dropwhile(predicate, iterable, /):
+285 93 def filterfalse(function, iterable, /):
+330 126 def _grouper(g, id):
+369 132 def groupby(iterable, key=None):
+417 153 def starmap(function, iterable, /):
+458 159 def zip_longest(*iterables, fillvalue=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-46 23 for element in it:
-48 24 total = total + element if func is None else func(total, element)
-65 25 yield total
-93 15 """Return series of accumulated sums (or other binary function results)."""
-97 16 it = iter(iterable)
-99 17 total = initial
-100 18 if initial is None:
-102 19 total = next(it, _missing)
-107 20 if total is _missing:
-110 21 return
-116 22 yield total
-122 23 for element in it:
-172 52 for it in iterables:
-174 53 for element in it:
-207 54 yield element
-235 52 for it in iterables:
-291 83 while g.id == id and g.in_group():
-306 84 yield g.value
-313 85 g.advance()
-355 89 """make an iterator that returns consecutive keys and groups from the iterable
-357 98 g = _Groups(iter(iterable), key)
-359 99 g.advance()
-369 100 while g.more:
-376 101 g.id += 1
-387 102 g.target = g.now
-393 103 g.same = True
-398 104 yield (g.target, _grouper(g, g.id))
-412 105 while g.in_group():
-419 106 g.advance()
-455 111 for args in iterable:
-457 112 yield function(*args)
-500 110 """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
-502 111 for args in iterable:
-556 115 def zip_longest(*iterables, fillvalue=None):
-557 116 """Return a zip_longest object whose .__next__() method returns a tuple where
-563 119 its = [iter(it) for it in iterables]
-574 120 live = len(its)
-577 121 over = [False] * live
-592 122 while live:
-596 123 values = []
-597 124 for i in range(len(its)):
-603 125 value = fillvalue
-610 126 if not over[i]:
-614 127 value = next(its[i], _missing)
-622 128 if value is _missing:
-624 129 over[i] = True
-626 130 live -= 1
-628 131 value = fillvalue
-631 132 values.append(value)
-635 133 if live:
-638 134 yield tuple(values)
-670 34 def __init__(self, *iterables):
-675 35 self._snk_items = _chained(iterables)
-680 38 def from_iterable(iterable):
-685 39 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-686 40 c = chain()
-687 41 c._snk_items = _chained(iterable)
-693 42 return c
-697 44 def __iter__(self):
-699 45 return self
-703 47 def __next__(self):
-708 48 return next(self._snk_items)
-717 58 def __init__(self, it, key):
-719 59 self.it = it
-720 60 self.key = key
-721 61 self.value = None
-722 62 self.now = None
-723 63 self.target = None
-724 65 self.same = False
-725 66 self.id = 0
-726 67 self.more = True
-730 69 def advance(self):
-734 70 value = next(self.it, _missing)
-743 71 if value is _missing:
-745 72 self.more = False
-747 74 self.value = value
-749 75 self.now = value if self.key is None else self.key(value)
-757 76 self.same = False
-762 78 def in_group(self):
-768 79 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
-789 0 
-796 11 _missing = object()
-802 0 
-g 1004
-g 1008
-g 1011
-g 1014
-g 1041
-g 1044
-g 1047
+47 24 for element in it:
+49 25 total = total + element if func is None else func(total, element)
+66 26 yield total
+94 16 """Return series of accumulated sums (or other binary function results)."""
+98 17 it = iter(iterable)
+100 18 total = initial
+101 19 if initial is None:
+103 20 total = next(it, _missing)
+108 21 if total is _missing:
+111 22 return
+117 23 yield total
+123 24 for element in it:
+173 53 for it in iterables:
+175 54 for element in it:
+208 55 yield element
+236 53 for it in iterables:
+290 75 for element in iterable:
+293 76 if not predicate(element):
+304 77 break
+307 78 yield element
+335 74 """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
+337 75 for element in iterable:
+383 85 for element in it:
+387 86 if not predicate(element):
+399 87 yield element
+408 88 break
+426 89 for element in it:
+428 90 yield element
+456 82 """Drop items from the iterable while predicate(item) is true, afterwards return every element until the iterable
+459 84 it = iter(iterable)
+462 85 for element in it:
+471 89 for element in it:
+518 96 for element in iterable:
+521 97 if not (element if function is None else function(element)):
+538 98 yield element
+567 94 """Return those items of iterable for which function(item) is false. If function is None, return the items that
+569 96 for element in iterable:
+625 127 while g.id == id and g.in_group():
+640 128 yield g.value
+647 129 g.advance()
+689 133 """make an iterator that returns consecutive keys and groups from the iterable
+691 142 g = _Groups(iter(iterable), key)
+693 143 g.advance()
+703 144 while g.more:
+710 145 g.id += 1
+721 146 g.target = g.now
+727 147 g.same = True
+732 148 yield (g.target, _grouper(g, g.id))
+746 149 while g.in_group():
+753 150 g.advance()
+789 155 for args in iterable:
+791 156 yield function(*args)
+834 154 """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
+836 155 for args in iterable:
+890 159 def zip_longest(*iterables, fillvalue=None):
+891 160 """Return a zip_longest object whose .__next__() method returns a tuple where
+897 163 its = [iter(it) for it in iterables]
+908 164 live = len(its)
+911 165 over = [False] * live
+926 166 while live:
+930 167 values = []
+931 168 for i in range(len(its)):
+937 169 value = fillvalue
+944 170 if not over[i]:
+948 171 value = next(its[i], _missing)
+956 172 if value is _missing:
+958 173 over[i] = True
+960 174 live -= 1
+962 175 value = fillvalue
+965 176 values.append(value)
+969 177 if live:
+972 178 yield tuple(values)
+1004 35 def __init__(self, *iterables):
+1009 36 self._snk_items = _chained(iterables)
+1014 39 def from_iterable(iterable):
+1019 40 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+1020 41 c = chain()
+1021 42 c._snk_items = _chained(iterable)
+1027 43 return c
+1031 45 def __iter__(self):
+1033 46 return self
+1037 48 def __next__(self):
+1042 49 return next(self._snk_items)
+1051 102 def __init__(self, it, key):
+1053 103 self.it = it
+1054 104 self.key = key
+1055 105 self.value = None
+1056 106 self.now = None
+1057 107 self.target = None
+1058 109 self.same = False
+1059 110 self.id = 0
+1060 111 self.more = True
+1064 113 def advance(self):
+1068 114 value = next(self.it, _missing)
+1077 115 if value is _missing:
+1079 116 self.more = False
+1081 118 self.value = value
+1083 119 self.now = value if self.key is None else self.key(value)
+1091 120 self.same = False
+1096 122 def in_group(self):
+1102 123 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
+1123 0 
+1130 12 _missing = object()
+1136 0 
+g 1407
+g 1411
+g 1414
+g 1417
+g 1444
+g 1447
+g 1450
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
@@ -475,138 +482,148 @@ f 344 350 123 <lambda>
 f 353 359 126 <lambda>
 362 24 def f():
 366 25 h = gen()
-423 26 for x in itertools.islice(h, 3):
-432 27 break
-l 430 435
-l 436 437
-439 28 show("islice break", h, x)
-442 29 h = gen()
-445 30 show("islice", h, list(itertools.islice(h, 3)))
-454 31 h = gen()
-457 32 show("islice step", h, list(itertools.islice(h, 0, 4, 2)))
-466 33 h = gen()
-469 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-477 35 h = gen()
-482 36 for x in itertools.dropwhile(lambda x: x < 2, h):
-490 37 break
-l 488 493
-l 494 495
-497 38 show("dropwhile", h, x)
-500 39 h = gen()
-505 40 for x in itertools.pairwise(h):
-512 41 break
-l 510 515
-l 516 517
-519 42 show("pairwise", h, x)
-522 43 h = gen()
-527 44 for x in itertools.batched(h, 2):
-535 45 break
-l 533 538
-l 539 540
-542 46 show("batched", h, x)
-545 47 h = gen()
-550 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-559 49 break
-l 557 562
-l 563 564
-566 50 show("filterfalse", h, x)
-569 51 h = gen()
-574 52 for x in itertools.cycle(h):
-581 53 break
-l 579 584
-l 585 586
-588 54 show("cycle", h, x)
-591 55 h = gen()
-596 56 for x in itertools.chain(h, [9]):
-602 57 break
-606 58 show("chain", h, x)
-609 59 h = gen()
-614 60 for x in itertools.chain.from_iterable([h, [9]]):
-620 61 break
-624 62 show("from_iterable", h, x)
-627 63 h = gen()
-630 64 for x in itertools.accumulate(h):
-638 65 if x == 1:
-640 66 break
-l 634 644
-l 645 646
-648 67 show("accumulate", h, x)
-651 68 h = gen()
-654 69 for x in itertools.zip_longest(h, [1]):
-660 70 break
-664 71 show("zip_longest", h, x)
-667 72 h = gen()
-672 73 for x in itertools.starmap(operator.add, zip(h, h)):
-g 678
-679 73 for x in itertools.starmap(operator.add, zip(h, h)):
-686 74 break
-l 684 689
-l 690 691
-693 75 show("starmap", h, x)
-696 76 h = gen()
-699 77 a, b = itertools.tee(h)
-718 78 show("tee", h, (next(a), next(a), next(b)))
-724 79 h = gen()
-729 80 for k, g in itertools.groupby(h, lambda x: x // 2):
-g 733
-734 80 for k, g in itertools.groupby(h, lambda x: x // 2):
-742 81 break
-746 82 show("groupby", h, (k, list(g)))
-753 83 h = gen()
-756 84 for x in heapq.merge(h, [3]):
-762 85 break
-766 86 show("merge", h, x)
-769 87 h = gen()
-774 88 for x in zip(h, [1, 2]):
-783 90 show("zip", h, x)
-786 91 h = gen()
-791 92 for x in map(str, h):
-798 93 break
-802 94 show("map", h, x)
-805 95 h = gen()
-810 96 for x in filter(None, h):
-815 97 break
-819 98 show("filter", h, x)
-822 99 h = gen()
-824 100 for x in enumerate(h):
-833 101 break
-837 102 show("enumerate", h, x)
-840 103 h = gen()
-845 104 for x in (y + 1 for y in h):
-853 105 break
-857 106 show("genexp", h, x)
-860 107 h = gen()
-863 108 show("any", h, any(x == 2 for x in h))
-l 867 878
-l 879 885
-888 109 h = gen()
-891 110 show("all", h, all(x < 2 for x in h))
-l 895 906
-l 907 913
-916 111 h = gen()
-919 112 show("in", h, 2 in h)
-924 113 h = gen()
-926 114 try:
-928 115 functools.reduce(lambda a, b: a // (2 - b), h)
-g 933
-934 115 functools.reduce(lambda a, b: a // (2 - b), h)
-l 927 937
-938 117 show("reduce", h, None)
-l 938 939
-940 118 h = gen()
-942 119 try:
-944 120 a, b = h
-l 943 948
-949 122 show("unpack", h, None)
-l 949 950
-953 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
-974 124 h = endless()
-977 125 show("endless", h, list(itertools.islice(h, 3)))
-987 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
-f 363 1017 24 f
-1020 2 import functools
-1025 3 import heapq
-1026 4 import itertools
-1028 129 f()
-f 1021 1029 1 <module>
-1033 2 import functools
+419 26 for x in itertools.islice(h, 3):
+428 27 break
+l 426 431
+l 432 433
+435 28 show("islice break", h, x)
+438 29 h = gen()
+441 30 show("islice", h, list(itertools.islice(h, 3)))
+450 31 h = gen()
+453 32 show("islice step", h, list(itertools.islice(h, 0, 4, 2)))
+462 33 h = gen()
+465 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
+g 470
+471 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
+476 35 h = gen()
+481 36 for x in itertools.dropwhile(lambda x: x < 2, h):
+g 485
+486 36 for x in itertools.dropwhile(lambda x: x < 2, h):
+492 37 break
+l 490 495
+l 496 497
+499 38 show("dropwhile", h, x)
+502 39 h = gen()
+507 40 for x in itertools.pairwise(h):
+514 41 break
+l 512 517
+l 518 519
+521 42 show("pairwise", h, x)
+524 43 h = gen()
+529 44 for x in itertools.batched(h, 2):
+537 45 break
+l 535 540
+l 541 542
+544 46 show("batched", h, x)
+547 47 h = gen()
+552 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+g 556
+557 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+563 49 break
+l 561 566
+l 567 568
+570 50 show("filterfalse", h, x)
+573 51 h = gen()
+578 52 for x in itertools.cycle(h):
+585 53 break
+l 583 588
+l 589 590
+592 54 show("cycle", h, x)
+595 55 h = gen()
+600 56 for x in itertools.chain(h, [9]):
+606 57 break
+610 58 show("chain", h, x)
+613 59 h = gen()
+618 60 for x in itertools.chain.from_iterable([h, [9]]):
+624 61 break
+628 62 show("from_iterable", h, x)
+631 63 h = gen()
+634 64 for x in itertools.accumulate(h):
+642 65 if x == 1:
+644 66 break
+l 638 648
+l 649 650
+652 67 show("accumulate", h, x)
+655 68 h = gen()
+658 69 for x in itertools.zip_longest(h, [1]):
+664 70 break
+668 71 show("zip_longest", h, x)
+671 72 h = gen()
+676 73 for x in itertools.starmap(operator.add, zip(h, h)):
+g 682
+683 73 for x in itertools.starmap(operator.add, zip(h, h)):
+690 74 break
+l 688 693
+l 694 695
+697 75 show("starmap", h, x)
+700 76 h = gen()
+703 77 a, b = itertools.tee(h)
+722 78 show("tee", h, (next(a), next(a), next(b)))
+728 79 h = gen()
+733 80 for k, g in itertools.groupby(h, lambda x: x // 2):
+g 737
+738 80 for k, g in itertools.groupby(h, lambda x: x // 2):
+746 81 break
+750 82 show("groupby", h, (k, list(g)))
+757 83 h = gen()
+760 84 for x in heapq.merge(h, [3]):
+766 85 break
+770 86 show("merge", h, x)
+773 87 h = gen()
+778 88 for x in zip(h, [1, 2]):
+787 90 show("zip", h, x)
+790 91 h = gen()
+795 92 for x in map(str, h):
+802 93 break
+806 94 show("map", h, x)
+809 95 h = gen()
+814 96 for x in filter(None, h):
+819 97 break
+823 98 show("filter", h, x)
+826 99 h = gen()
+828 100 for x in enumerate(h):
+837 101 break
+841 102 show("enumerate", h, x)
+844 103 h = gen()
+849 104 for x in (y + 1 for y in h):
+857 105 break
+861 106 show("genexp", h, x)
+864 107 h = gen()
+867 108 show("any", h, any(x == 2 for x in h))
+l 871 882
+l 883 889
+892 109 h = gen()
+895 110 show("all", h, all(x < 2 for x in h))
+l 899 910
+l 911 917
+920 111 h = gen()
+923 112 show("in", h, 2 in h)
+928 113 h = gen()
+930 114 try:
+932 115 functools.reduce(lambda a, b: a // (2 - b), h)
+g 937
+938 115 functools.reduce(lambda a, b: a // (2 - b), h)
+l 931 941
+942 117 show("reduce", h, None)
+l 942 943
+944 118 h = gen()
+946 119 try:
+948 120 a, b = h
+l 947 952
+953 122 show("unpack", h, None)
+l 953 954
+957 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
+g 968
+969 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
+982 124 h = endless()
+985 125 show("endless", h, list(itertools.islice(h, 3)))
+995 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+g 1000
+1001 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+f 363 1025 24 f
+1028 2 import functools
+1033 3 import heapq
+1034 4 import itertools
+1036 129 f()
+f 1029 1037 1 <module>
+1041 2 import functools

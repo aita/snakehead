@@ -279,6 +279,9 @@ let init_shape (c : cls) (body : A.stmt list) =
    its block (Check.is_sys_exit) *)
 let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
+(* The generators whose result is written Iterable[T], each by its place, as above *)
+let iterable_results : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 (* The functions and methods whose result is a TypeIs[T], each by its place, as above: the types T is one of, and whether the body is that
    test of its first parameter and no more, so that a call is the test (Check.told) *)
 let type_is : (string * string * A.loc, ty list * bool) Hashtbl.t = Hashtbl.create 8
@@ -362,8 +365,13 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
    | Some _ when dynamic_now () -> ()   (* dynamic code: a dict[str, Any] (below) *)
    | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
    | None -> ());
-  (* by position: those before / only so; then *args, then the keyword-only ones *)
-  let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
+  (* by position: those before / only so; then *args, then the keyword-only ones. (The first parameters of a function
+     without a / that are named __x are so for a type checker, though CPython takes them by keyword.) *)
+  let rec by_name = function
+    | (x : A.arg) :: rest when a.posonlyargs = [] && not is_method && not (dynamic_now ())
+                               && String.starts_with ~prefix:"__" x.name && not (String.ends_with ~suffix:"__" x.name) -> (x, PosOnly) :: by_name rest
+    | rest -> List.map (fun x -> (x, Positional)) rest in
+  let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ by_name a.args in
   let bound k = is_method && List.exists (fun (d : A.expr) -> d.desc = A.Name k) f.decorators in
   let saved_ann = fctx.self_ann in
   if bound "staticmethod" then fctx.self_ann <- `Static;
@@ -467,7 +475,18 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   note_ret f;
   let ret =
     match f.returns with
-    | Some r when is_never menv r -> Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
+    | Some r when is_never menv r ->
+      let rec returns (s : A.stmt) = match s.s with
+        | A.Return _ -> error s.sloc "Return statement in function which does not return"
+        | A.FunctionDef _ | A.ClassDef _ -> ()
+        | _ -> List.iter (List.iter returns) (W.blocks s) in
+      if not (dynamic_now ()) then List.iter returns f.body;
+      Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
+    (* a generator's `-> Iterable[T]`: an Iterator[T], which next() does not take (Check.iterable_only) *)
+    | Some { desc = A.Subscript ({ desc = A.Name "Iterable"; _ }, t); _ }
+      when Hashtbl.find_opt menv.globals "Iterable" = Some (GTyping "Iterable") && (not (dynamic_now ())) && (not f.is_async) && W.contains_yield f.body ->
+      Hashtbl.replace iterable_results (!Hir.cur_mod, f.fname, loc) ();
+      TIter (ann_ty menv t)
     | Some r -> (match type_is_of menv r with Some t -> type_is_result menv ~is_method loc f t | None -> ann_ty menv r)
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
@@ -707,8 +726,13 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
       (* a module variable, computed by the module's initialisation; an import of one of the
          program's modules, which runs that one's *)
       | _ when W.is_module_var s || W.marker_module s <> None -> ()
+      (* `x: T` alone: the type of the variable that another statement of the top assigns *)
+      | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _)
+        when List.exists (fun (t : A.stmt) -> t != s && t.sloc.line < s.sloc.line && (match t.s with A.AnnAssign ({ desc = A.Name m; _ }, _, _, _) -> m = n | _ -> false)) body ->
+        error s.sloc "Name \"%s\" already defined: its type is written once" n
+      | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _) when Hashtbl.mem (W.assigned_names (List.filter (fun t -> t != s) body)) n -> ()
       | A.AnnAssign ({ desc = A.Name n; _ }, _, None, _) ->
-        error s.sloc "module variable %s has no value: give it one (%s: T = ...)" n n
+        error s.sloc "module variable %s has no value: give it one (%s: T = ...), here or in a later statement of the module's top" n n
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
         if not (pure v || W.float_special v <> None) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()
@@ -1870,7 +1894,17 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
           | A.Subscript ({ desc = A.Name ("Required" | "NotRequired" as w); _ }, t)
             when td && Hashtbl.find_opt menv.globals w = Some (GTyping w) -> (Some (w = "Required"), t)
           | _ -> (None, ann) in
+        let read_only (a : A.expr) = match a.desc with
+          | A.Subscript ({ desc = A.Name "ReadOnly"; _ }, _) -> Hashtbl.find_opt menv.globals "ReadOnly" = Some (GTyping "ReadOnly")
+          | _ -> false in
         let ty = ann_ty menv ann in
+        if td then begin
+          if read_only ann then Hashtbl.replace Types.read_only (cls.cmod, cls.cname, f) ();
+          match Hashtbl.find_opt Syntax.Typing_forms.declared_twice (!Syntax.Diag.file, cls.cname, loc) with
+          | Some other when not (read_only other) && not (equal_ty (ann_ty menv other) ty) ->
+            error (if loc.line < cls.cloc.line then cls.cloc else loc) "Definition of field \"%s\" of %s incompatible with a base's: %s and %s" f cls.cname (ty_name (ann_ty menv other)) (ty_name ty)
+          | _ -> ()
+        end;
         let fld = { fname = f; fty = ty; fdefault = None; floc = loc; fopts = plain_fopts () } in
         note_field cls.cmod fld;
         (* a TypedDict is a dataclass: dc_fields_of makes its fields of these *)
@@ -2005,7 +2039,9 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       List.iter (fun (f : field) ->
           let o = f.fopts in
           if o.finitvar || o.ffactory <> None || not o.finit || o.fkw_only || not o.frepr || not o.fcompare || o.fhash <> None then
-            error f.floc "a NamedTuple's field takes a plain default only (no field(), InitVar or KW_ONLY)") !own;
+            error f.floc "a NamedTuple's field takes a plain default only (no field(), InitVar or KW_ONLY)";
+          if String.starts_with ~prefix:"_" (Syntax.Own_member.unmarked f.fname) then
+            error f.floc "a NamedTuple's field cannot start with an underscore: %s (CPython raises ValueError)" (Syntax.Own_member.unmarked f.fname)) !own;
     dc_fields_of cls !own;
     (* a dataclass whose fields are declared has its __init__ generated, so nothing checks a
        body; with init=False the body is the class's own, which ensure_fields checks (its
@@ -2156,15 +2192,17 @@ let default_exprs (f : A.funcdef) =
 
 (* Whether a method of signature [m] may stand for one of signature [b] (what a class above gives
    it) through a bridge, as mypy takes it: the parameters of [b], each of a type [m]'s takes, then
-   others with defaults, and a result that is one of [b]'s (an object of a subclass, a member of its
+   others with defaults or a *args, and a result that is one of [b]'s (an object of a subclass, a member of its
    union). [dynamic]: [m] is a method of dynamic code, whose Any parameters take what can be boxed
-   and whose Any result is read as [b]'s when it comes back (Types.dyn_to) *)
-let widens ?(dynamic = false) (b : signature) (m : signature) =
+   and whose Any result is read as [b]'s when it comes back (Types.dyn_to); [stars]: [m]'s *args has a hint (one without
+   has no type while types are looked for, and a method that nothing gives one is made no function) *)
+let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
   let n = List.length b.params in
   let fits ~target ty =
     let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
     equal_ty target ty
-    || (dynamic && ((target = TAny && unboxable ty = None) || (ty = TAny && dyn_reads_as target)))
+    || (target = TAny && unboxable ty = None)   (* (boxed; object too) *)
+    || (dynamic && ty = TAny && dyn_reads_as target)
     || (not (target = TFloat || ty = TAny || target = TAny))
        && (try Syntax.Diag.quietly (fun () -> ignore (expect_ty A.no_loc ~target probe)); true with Syntax.Diag.Error _ -> false) in
   let plain (p : param) = p.pkind = Positional || p.pkind = PosOnly in
@@ -2173,7 +2211,7 @@ let widens ?(dynamic = false) (b : signature) (m : signature) =
   && List.for_all2 (fun (x : param) (y : param) ->
       plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
     b.params (List.filteri (fun i _ -> i < n) m.params)
-  && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
+  && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && stars && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
       else if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
       else if b.ret = TNone || m.ret = TNone then equal_ty b.ret m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
@@ -2361,7 +2399,11 @@ let overrides classes =
                 let m =
                   if fits then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
-                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod) seen m.msig then make_bridge cls seen m
+                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod)
+                                ~stars:(match m.mast.fargs.vararg with Some x -> x.annotation <> None | None -> true) seen m.msig then make_bridge cls seen m
+                  else if seen.ret = TFloat && m.msig.ret = TInt && overrides_signature { seen with ret = TInt } m.msig then
+                    error m.mloc "%s overrides %s.%s, which gives a float, with one that gives an int: not supported, as CPython keeps the int where the call through %s has a float here; write -> float, and float(...) of what it returns"
+                      (shown_own m.mname) bm.mcls.cname (shown_own m.mname) bm.mcls.cname
                   else error m.mloc "%s overrides %s.%s with a different signature" (shown_own m.mname) bm.mcls.cname (shown_own m.mname) in
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then

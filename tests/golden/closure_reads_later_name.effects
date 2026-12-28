@@ -1,0 +1,4 @@
+f: may raise NameError; may allocate: line 7 makes a function value, which allocates
+$init: may raise NameError; may allocate: line 13 calls f, which makes a function value, which allocates (line 7)
+$start: may raise NameError; may allocate: line 3 calls $init, which calls f, which makes a function value, which allocates (line 7)
+g (line 7): may raise NameError; noalloc

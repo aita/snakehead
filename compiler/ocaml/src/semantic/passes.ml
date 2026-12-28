@@ -29,13 +29,14 @@ let rec close_ifs (b : stmt list) : stmt list = List.concat_map (fun (s : stmt) 
     match s.s with
     | If (c, body, []) when Hashtbl.mem Defassign.closed s.id ->
       let body = close_ifs body in
-      let holds = match Hashtbl.find Defassign.covering s.id with
+      let tested, name = Hashtbl.find Defassign.covering s.id in
+      let holds = match tested with
         | Own v -> not (v.boxed || v.vglobal <> None) && test_only c
         | Still -> not !Syntax.Threads.on && (match c.e with Compare (_, a, b) -> test_only ~field:true a && test_only ~field:true b | _ -> false)
         | Shared -> (match c.e with Bool true -> true | _ -> false) in
       if holds then body
       else begin
-        let text = "a value changed between the tests of its type: none of them holds" in
+        let text = Printf.sprintf "no branch matched: %s changed between the tests of it" name in
         let stop = Builtins.call_builtin AssertFail TNone s.sloc [ { e = Str text; ty = TStr; loc = s.sloc } ] in
         [ { s with s = If (c, body, [ Guards.mk_stmt (ExprStmt stop) s.sloc ]) } ]
       end
@@ -60,10 +61,18 @@ let checked_closed check body set =
     Fun.protect ~finally:(fun () -> Defassign.close := false) check;
     set (close_ifs body)
 
+(* A function whose result is Never or NoReturn may not reach its end, as mypy has it *)
+let never_ends ~md ~name loc body =
+  if Hashtbl.mem Decl.never_returns (md, name, loc) && not (Hashtbl.mem Types.dynamic_mods md) && Defassign.completes body then
+    Syntax.Diag.error loc "Implicit return in function which does not return: %s can reach its end" name
+
 (* (a generic function's instances only: in its body, which has them one after the other, what follows one that always
    returns is not reached. The body is made of theirs again where one of them was written anew.) *)
 let rec check_func (f : func) =
-  if f.mono = [] then checked_closed (fun () -> Defassign.check_func f) f.body (fun b -> f.body <- b)
+  if f.mono = [] then begin
+    checked_closed (fun () -> Defassign.check_func f) f.body (fun b -> f.body <- b);
+    never_ends ~md:f.fmod ~name:f.name f.floc_ f.body
+  end
   else begin
     let before = List.map (fun (_, (g : func)) -> g.body) f.mono in
     List.iter (fun (_, g) -> check_func g) f.mono;
@@ -71,14 +80,19 @@ let rec check_func (f : func) =
   end
 
 let rec check_meth (m : meth) =
-  if m.mmono = [] then checked_closed (fun () -> Defassign.check_meth m) m.mbody (fun b -> m.mbody <- b)
+  if m.mmono = [] then begin
+    checked_closed (fun () -> Defassign.check_meth m) m.mbody (fun b -> m.mbody <- b);
+    if m.mcls.ckind <> CKProtocol && not (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls m.mname)) then
+      never_ends ~md:m.mcls.cmod ~name:m.mname m.mloc m.mbody
+  end
   else begin
     let before = List.map (fun (_, (g : meth)) -> g.mbody) m.mmono in
     List.iter (fun (_, g) -> check_meth g) m.mmono;
     if not (List.for_all2 (fun b (_, (g : meth)) -> b == g.mbody) before m.mmono) then m.mbody <- Numeric_args.meth_body m
   end
 
-let definite_assignment (p : program) =
+(* [again]: of a program that has been through it (analyse_again), whose flags are in it *)
+let definite_assignment ~again (p : program) =
   Hashtbl.reset Defassign.unbound_globals;
   List.iter (fun (m : module_) ->
       List.iter (function
@@ -98,7 +112,9 @@ let definite_assignment (p : program) =
     check ();
     let n = Hashtbl.length Defassign.maybe_free in
     if n > known then go n in
-  go 0
+  Hashtbl.reset Defassign.unset_reads;
+  go 0;
+  if not again then Unset_locals.program p
 
 (* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
    value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,
@@ -551,7 +567,7 @@ let given : program option ref = ref None
 (* What an error or a warning of the effects may rest on: a proof that was left out *)
 exception Unproven
 
-let analyse_once ~trial (p : program) =
+let analyse_once ~trial ~again (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
@@ -562,7 +578,7 @@ let analyse_once ~trial (p : program) =
   Any_args.program p;
   Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
-  definite_assignment p;
+  definite_assignment ~again p;
   if not trial then begin
   Jobs_check.program p;
   Unset.classes p;
@@ -598,13 +614,13 @@ let forget (p : program) =
 
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
-let analyse ?(trial = false) (p : program) =
+let analyse ?(trial = false) ?(again = false) (p : program) =
   let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
-  try analyse_once ~trial p with Unproven ->
+  try analyse_once ~trial ~again p with Unproven ->
     Relations.standard := true;
     Syntax.Diag.warnings := warnings; Syntax.Diag.file := file;
     forget p;
-    analyse_once ~trial p
+    analyse_once ~trial ~again p
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
@@ -614,5 +630,5 @@ let analyse ?(trial = false) (p : program) =
    checked. *)
 let analyse_again (p : program) =
   forget p;
-  analyse p;
+  analyse ~again:true p;
   Syntax.Diag.reset_warnings ()

@@ -6157,7 +6157,8 @@ Word dyn_unpack(Word v, std::string_view count)
     if (m < n)
         return throw_text<ValueError>("not enough values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"), Word();
     if (m > n)
-        return throw_text<ValueError>("too many values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"), Word();
+        return throw_text<ValueError>("too many values to unpack (expected " + std::to_string(n)
+                                      + (is_list_object(v.p) || is_tuple_object(v.p) || is_dict_s(v.p) || is_dict_a(v) ? ", got " + std::to_string(m) : "") + ")"), Word();   // (only these tell their size)
     for (std::int64_t i = 0; i < n; i++)
         shade_word(fields_of(o)[i] = any_of_element(l, i));
     return wp(o);
@@ -6762,6 +6763,14 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             if (name == "hasattr")
                 return box_bool(true);
             return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
+        }
+        if (name == "hasattr") {
+            const VClass* const of = is_typebox(x[0]) ? nullptr : script_class(x[0]);
+            const std::string type(any_type_name(x[0]));
+            const std::string class_name(is_typebox(x[0]) ? snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p)).view() : "");
+            const bool exception = any_kind(x[0]) == A_OBJ && is_instance(x[0].p, &BaseException::descriptor);
+            if (snakehead::dyn::special_attribute({type, class_name, of != nullptr, of != nullptr && !of->slots, exception}, attr))
+                return box_bool(true);
         }
         if (const VClass* const c = script_class(x[0]); c != nullptr && refused_slot(c, attr, false))
             return Word();

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="empty-body"
 """Conversion between binary data and ASCII.
 
 Snakehead: hexlify(), b2a_hex(), unhexlify(), a2b_hex(), b2a_base64(), a2b_base64() and crc32() of
@@ -14,6 +15,8 @@ Changes: written in the Snakehead subset.
 
 from typing import Final
 
+from snakehead.pragma import cpp
+
 __all__ = ["Error", "Incomplete", "a2b_base64", "a2b_hex", "a2b_qp", "b2a_base64", "b2a_hex", "b2a_qp", "crc32", "hexlify",
            "unhexlify"]
 
@@ -28,6 +31,25 @@ class Incomplete(Exception):
 
 _HEX = b"0123456789abcdef"
 _HEX_UPPER = b"0123456789ABCDEF"
+
+
+# the loops over whole strings, which the runtime has (snakehead/bytes.hpp says what each gives)
+@cpp("snakehead::binascii::hex_text", raises=False, allocates="allocates a bytes")
+def _hex_text(data: bytes, /) -> bytes: ...
+
+
+@cpp("snakehead::binascii::hex_data", raises=False, allocates="allocates a bytes")
+def _hex_data(text: bytes, /) -> bytes: ...
+
+
+@cpp("snakehead::binascii::base64_text", raises=False, allocates="allocates a bytes")
+def _base64_text(data: bytes, newline: bool, /) -> bytes: ...
+
+
+@cpp("snakehead::binascii::base64_data", raises=False, allocates="allocates a bytes")
+def _base64_data(text: bytes, /) -> bytes: ...
+
+
 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 
@@ -55,9 +77,11 @@ def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
         if mark > 127:
             raise ValueError("sep must be ASCII.")
         group = abs(bytes_per_sep)
+    if not group:
+        return _hex_text(data)
     for i in range(n):
         # a separator between groups counted from the right (positive) or the left
-        if group and i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
+        if i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
             out.append(mark)
         b = data[i]
         out.append(_HEX[b >> 4])
@@ -70,24 +94,14 @@ def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
     return b2a_hex(data, sep, bytes_per_sep)
 
 
-def _digit(c: int) -> int:
-    if 48 <= c <= 57:
-        return c - 48
-    if 97 <= c <= 102:
-        return c - 87
-    if 65 <= c <= 70:
-        return c - 55
-    raise Error("Non-hexadecimal digit found")
-
-
 def a2b_hex(hexstr: bytes, /) -> bytes:
     """Binary data of hexadecimal representation."""
     if len(hexstr) % 2:
         raise Error("Odd-length string")
-    out = bytearray()
-    for i in range(0, len(hexstr), 2):
-        out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
-    return bytes(out)
+    out = _hex_data(hexstr)
+    if len(out) * 2 < len(hexstr):
+        raise Error("Non-hexadecimal digit found")
+    return out
 
 
 def unhexlify(hexstr: bytes, /) -> bytes:
@@ -97,38 +111,21 @@ def unhexlify(hexstr: bytes, /) -> bytes:
 
 def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
     """Base64-code line of data."""
-    out = bytearray()
-    n = len(data)
-    whole = n - n % 3
-    for i in range(0, whole, 3):
-        v = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
-        out.append(_BASE64[v >> 18])
-        out.append(_BASE64[(v >> 12) & 63])
-        out.append(_BASE64[(v >> 6) & 63])
-        out.append(_BASE64[v & 63])
-    if n % 3 == 1:
-        v = data[whole]
-        out.append(_BASE64[v >> 2])
-        out.append(_BASE64[(v & 3) << 4])
-        out.extend(b"==")
-    elif n % 3 == 2:
-        v = data[whole] << 8 | data[whole + 1]
-        out.append(_BASE64[v >> 10])
-        out.append(_BASE64[(v >> 4) & 63])
-        out.append(_BASE64[(v & 15) << 2])
-        out.extend(b"=")
-    if newline:
-        out.extend(b"\n")
-    return bytes(out)
+    return _base64_text(data, newline)
 
 
 def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
     """Decode a line of base64 data."""
-    out = bytearray()
+    whole = _base64_data(data)
+    done = len(whole) // 3 * 4
+    if done == len(data):
+        return whole
+    # (the end, or what comes from the first group with another character on)
+    out = bytearray(whole)
     quad = 0  # the position in the group of four
     left = 0
     pads = 0
-    for i in range(len(data)):
+    for i in range(done, len(data)):
         c = data[i]
         if c == 61:  # =
             pads += 1

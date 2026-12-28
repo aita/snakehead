@@ -4,6 +4,8 @@
 code would call a method of it (docs/differences.md)"""
 from __future__ import annotations
 
+from enum import IntEnum
+
 
 class Animal:
     def __init__(self, n: str) -> None:
@@ -11,6 +13,10 @@ class Animal:
 
     def speak(self) -> str:
         return self.n
+
+
+class Level(IntEnum):
+    HIGH = 3
 
 
 class Zoo:
@@ -29,6 +35,10 @@ class Zoo:
         self.dd: dict[str, dict[str, Animal]] = {"k": {"k": Animal("dd")}}
         self.a: Animal = Animal("a")
         self.tu: tuple[Animal, int] = (Animal("tu"), 1)
+        self.many: dict[str, tuple[int, ...]] = {}
+        self.manys: list[tuple[int, ...]] = [(0,)]
+        self.ints: dict[str, int] = {}
+        self.li: list[int] = [0]
         self.di: dict[str, dict[str, int]] = {"k": {"k": 1}}
 
     def ro(self) -> str:
@@ -103,6 +113,13 @@ def ior(d, x):
 
 
 CASES = {
+    "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
+    "many of a list": lambda z: put(z.many, "k", [1]),
+    "many of another": lambda z: put(z.many, "k", ("s",)),
+    "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
+    "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
+    "member in a list": lambda z: put(z.li, 0, Level.HIGH),
+    "given with a bool": lambda z: put(z.di, "k", {"a": True}),
     "d": lambda z: (put(z.d, "k", nothing()), z.read()),
     "d update": lambda z: (z.d.update({"k": None}), z.read()),
     "d update kw": lambda z: (z.d.update(k=None), z.read()),

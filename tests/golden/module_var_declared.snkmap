@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file contextlib.cppm ../../stdlib/contextlib.py
+61 241 class nullcontext[T]:
+81 254 def __init__(self, enter_result: T) -> None:
+83 255 self.enter_result = enter_result
+87 257 def __enter__(self) -> T:
+89 258 return self.enter_result
+94 260 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+file contextlib.impl.cpp ../../stdlib/contextlib.py
+file module_var_declared.cppm module_var_declared.py
+29 6 class Node:
+file module_var_declared.impl.cpp module_var_declared.py
+29 7 def __init__(self, name: str) -> None:
+31 8 self.name = name
+35 38 def label() -> str:
+37 39 if current is None:
+38 40 return "nobody"
+40 41 return current.name
+44 44 def add(key: str, n: int) -> None:
+48 45 cache.setdefault(key, []).append(n)
+f 45 49 44 add
+52 48 def grow() -> None:
+54 50 size += 1
+59 3 from contextlib import nullcontext
+67 20 if len("abc") > 5:
+68 21 size = 1
+70 23 size = 2
+72 24 current = None
+73 25 ratio = 2.0
+74 26 try:
+76 27 cache = {"a": [int("7")]}
+l 75 79
+80 29 cache = {}
+l 80 82
+83 30 for i in range(2):
+87 31 mode = f"mode {i}"
+91 32 mode = "last"
+93 33 left, right = 1, "s"
+96 34 with nullcontext(3) as opened:
+101 35 print(opened)
+l 98 102
+104 34 with nullcontext(3) as opened:
+106 53 print(size, label(), ratio / 4, cache, mode, left, right, opened)
+110 54 current = Node("kim")
+111 55 add("a", 2)
+112 56 add("b", 3)
+113 57 grow()
+114 58 print(size, label(), cache)
+f 60 116 1 <module>
+120 3 from contextlib import nullcontext

@@ -27,46 +27,46 @@ f 49 55 81 send
 72 34 return len(xs)
 76 85 def twice(w):
 81 86 return w * 2
-f 77 84 85 twice
-87 89 def go(o, w):
-93 90 return o.send(w)
-f 88 96 89 go
-99 0 
-117 38 v = "a"
-118 39 v = 1
-120 40 print(f(v))
-122 41 for w in [1, "b", None, 2]:
-130 42 if isinstance(w, int):
-133 43 print(f(w))
-141 46 s = "a"
-142 47 if isinstance(s, int):
-144 48 print(f(s))
-150 51 a: Any = 3
-152 52 print(f(a))
-155 55 p = Near(5)
-156 56 print(of(p), of(None))
-159 57 p.x = v
-162 58 print(p.add(v), p.x)
-165 59 for o in [P(1), Near(2)]:
-172 60 print(o.add(3))
-178 62 print(size([]), size([1, 2]))
-181 77 send = str
-186 93 late = S()
-188 94 late.send = twice
-g 194
-195 94 late.send = twice
+f 77 83 85 twice
+86 89 def go(o, w):
+92 90 return o.send(w)
+f 87 95 89 go
+98 0 
+116 38 v = "a"
+117 39 v = 1
+119 40 print(f(v))
+121 41 for w in [1, "b", None, 2]:
+129 42 if isinstance(w, int):
+132 43 print(f(w))
+140 46 s = "a"
+141 47 if isinstance(s, int):
+143 48 print(f(s))
+149 51 a: Any = 3
+151 52 print(f(a))
+154 55 p = Near(5)
+155 56 print(of(p), of(None))
+158 57 p.x = v
+161 58 print(p.add(v), p.x)
+164 59 for o in [P(1), Near(2)]:
+171 60 print(o.add(3))
+177 62 print(size([]), size([1, 2]))
+180 77 send = str
+185 93 late = S()
+187 94 late.send = twice
+g 193
+194 94 late.send = twice
 197 95 named = S()
 199 96 setattr(named, "send", twice)
 g 207
 208 96 setattr(named, "send", twice)
-210 97 word = "a"
-213 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
-g 223
-224 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
-f 100 235 1 <module>
-239 0 
-g 336
-g 340
-g 366
-g 383
-g 410
+211 97 word = "a"
+214 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
+g 224
+225 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
+f 99 237 1 <module>
+241 0 
+g 338
+g 342
+g 368
+g 385
+g 412

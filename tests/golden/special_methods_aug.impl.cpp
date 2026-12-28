@@ -195,36 +195,25 @@ str truth()
     std::uint64_t a_room = 0;
     a_room = 0;
     // L94: a = "g" if g else "no g"
-    Bag* tested94_15 = special_methods_aug::g;
-    bool and_1 = tested94_15 != none;
-            SNK_ROOTS(tested94_15, (Int) tmp_1, (str) a, (Bag*) tested97_11, (Int) tmp_2);
+    bool and_1 = special_methods_aug::g != none;  SNK_ROOTS((Int) tmp_1, (str) a, (Int) tmp_2);
     if (and_1) {
-        Int tmp_1 = py::len_result(tested94_15->snk_u_ZuZulen_Zu());
+        Int tmp_1 = py::len_result(special_methods_aug::g->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
         and_1 = tmp_1 != 0;
     }
-            SNK_DROP(tested94_15);
-    bool test_answer94_15 = and_1;
-    str a = test_answer94_15 ? str("g") : str("no g");  SNK_KEEP(a); SNK_GC();
-    // L95: if q:
-    //          a += " q"
-    ::snk::collections::deque<Int>* tested95_7 = special_methods_aug::q;
-    bool test_answer95_7 = tested95_7 != none && tested95_7->snk_u_ZuZulen_Zu() != 0;
-    if (test_answer95_7) {
+    str a = and_1 ? str("g") : str("no g");  SNK_KEEP(a); SNK_GC();
+    if (special_methods_aug::q != none && special_methods_aug::q->snk_u_ZuZulen_Zu() != 0) {
         a = py::own::append(a, a_room, " q");  SNK_KEEP(a); SNK_GC();
     }
     // L97: if not g:
     //          a += " not g"
-    Bag* tested97_11 = special_methods_aug::g;  SNK_KEEP(tested97_11);
-    bool and_2 = tested97_11 != none;
+    bool and_2 = special_methods_aug::g != none;
     if (and_2) {
-        Int tmp_2 = py::len_result(tested97_11->snk_u_ZuZulen_Zu());
+        Int tmp_2 = py::len_result(special_methods_aug::g->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(97);
         and_2 = tmp_2 != 0;
     }
-            SNK_DROP(tested97_11);
-    bool test_answer97_11 = and_2;
-    if (!test_answer97_11) {
+    if (!and_2) {
         a = py::own::append(a, a_room, " not g");  SNK_KEEP(a); SNK_GC();
     }
     return py::own::share(a, a_room);

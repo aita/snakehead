@@ -1,0 +1,42 @@
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+_fits: noraise; noalloc
+_size: may raise OverflowError; noalloc
+count: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+cycle: may raise ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 76 is a generator, whose call allocates its frame
+repeat: may raise OverflowError; may allocate: line 87 is a generator, whose call allocates its frame
+batched: may raise OverflowError, ValueError; may allocate: line 140 creates a generator, which allocates its frame
+_batched: may raise ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 143 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
+_islice: may raise ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 347 is a generator, whose call allocates its frame
+_advance: may raise ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 371 resumes a generator, which may do anything
+_take: may raise ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 377 resumes a generator, which may do anything
+pairwise: may raise ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 382 is a generator, whose call allocates its frame
+tee: may raise ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 410 allocates a list
+_copied: noraise; noalloc
+_TeeData.__init__: noraise; may allocate: line 436 allocates a list
+_TeeData.fill: may raise RuntimeError, ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 446 calls _take, which resumes a generator, which may do anything (line 377)
+_TeeData.reader: noraise; may allocate: line 455 creates a generator, which allocates its frame
+product: may raise OverflowError, ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 482 allocates a list
+_product: noraise; may allocate: line 488 is a generator, whose call allocates its frame
+permutations: may raise OverflowError, ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 511 allocates a list
+_permutations: may raise IndexError; may allocate: line 519 is a generator, whose call allocates its frame
+_TeeData_reader: may raise RuntimeError, ValueError, OverflowError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 455 is a generator, whose call allocates its frame
+[../../stdlib/_dyn_itertools.py]
+count: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 58 is a generator, whose call allocates its frame
+compress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 66 is a generator, whose call allocates its frame
+takewhile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 73 is a generator, whose call allocates its frame
+dropwhile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 81 is a generator, whose call allocates its frame
+filterfalse: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 93 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+[../../stdlib/_dyn_builtins.py]
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 124 is a generator, whose call allocates its frame
+[dynamic_itertools_any.py]
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 6 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 3 calls $init, which runs a dynamic operation, which may do anything (line 12)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 3 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 12)
+lambda (line 4): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything
+lambda (line 4): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything
+lambda (line 4): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything
+lambda (line 4): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything
+lambda (line 4): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 runs a dynamic operation, which may do anything

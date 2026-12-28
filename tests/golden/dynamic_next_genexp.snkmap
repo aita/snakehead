@@ -1,0 +1,78 @@
+snakehead-sourcemap 1
+file dynamic_next_genexp.cppm dynamic_next_genexp.py
+32 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+45 6 def first(self): return next(x * 2 for x in self.xs)
+51 3 class T:
+73 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+f 74 90 5 find
+f 93 109 5 find
+117 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+157 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+197 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+311 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+388 6 def first(self): return next(x * 2 for x in self.xs)
+425 17 it = (x for x in xs if x > k)
+476 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+483 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+490 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+file dynamic_next_genexp.impl.cpp dynamic_next_genexp.py
+24 4 def __init__(self, xs): self.xs = xs
+30 6 def first(self): return next(x * 2 for x in self.xs)
+f 31 45 6 first
+48 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+f 49 53 5 _genexpr_5_43
+f 57 61 5 _genexpr_5_43
+65 6 def first(self): return next(x * 2 for x in self.xs)
+f 66 70 6 _genexpr_6_32
+86 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+c 80 125 8 _genexpr_8_63_gen
+c 129 160 8 _genexpr_8_63_gen
+203 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+c 197 247 11 _genexpr_11_12_gen
+c 251 282 11 _genexpr_11_12_gen
+325 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+c 319 365 13 _genexpr_13_11_gen
+c 369 400 13 _genexpr_13_11_gen
+c 437 475 13 _genexpr_13_62_gen
+c 479 510 13 _genexpr_13_62_gen
+c 547 585 13 _genexpr_13_114_gen
+c 589 620 13 _genexpr_13_114_gen
+663 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+c 657 695 5 _genexpr_5_43_gen
+c 699 730 5 _genexpr_5_43_gen
+c 767 805 5 _genexpr_5_43_gen2
+c 809 840 5 _genexpr_5_43_gen2
+883 6 def first(self): return next(x * 2 for x in self.xs)
+c 877 912 6 _genexpr_6_32_gen
+c 916 947 6 _genexpr_6_32_gen
+990 17 it = (x for x in xs if x > k)
+c 984 1022 17 _genexpr_17_9_gen
+c 1026 1057 17 _genexpr_17_9_gen
+f 1095 1099 17 _genexpr_17_9
+1102 16 def f(xs, k):
+1107 17 it = (x for x in xs if x > k)
+1116 18 return next(it, None)
+f 1103 1120 16 f
+1122 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+f 1123 1127 8 _genexpr_8_63
+1129 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+f 1130 1134 11 _genexpr_11_12
+1136 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+f 1137 1141 13 _genexpr_13_11
+f 1144 1148 13 _genexpr_13_62
+f 1151 1155 13 _genexpr_13_114
+1158 0 
+1177 7 t = T([3, "a", 2.5])
+1182 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+1198 9 try: T([]).first()
+l 1199 1200
+1202 10 except StopIteration as e: print("stop", repr(e))
+l 1201 1204
+1207 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+1225 12 d = {"a": 1, "b": 2}
+1232 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+1266 19 print(f([1, 2, 3], 1), f([], 1))
+f 1159 1272 1 <module>
+1276 0 
+g 1522
+g 1526

@@ -112,7 +112,7 @@ SNK_SMALL Int of(P* p);
 SNK_SMALL Int size(list<Int> xs);
 
 // L85: def twice(w):
-SNK_SMALL str twice(Any w);
+SNK_SMALL str twice(str w);
 
 // L89: def go(o, w):
 SNK_SMALL Any go(Own* o, str w);

@@ -333,6 +333,12 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             (* (nothing but the call holds the object while its __init__ runs: Lexpr.ctor_call) *)
             Printf.sprintf "%s(snakehead::make<%s>()%s)" (if Shadow.enabled () then "snakehead::init_rooted" else "snakehead::init") cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
+        (* (what one default_factory made is in no root while the next one runs) *)
+        let calls = List.exists (fun (p : param) -> Semantic.Decl.is_factory_default p.pdefault && (match ctor_default p with
+            | Some { e = Call ((Func _ | Method _), _, _); _ } | Some { e = CallValue _; _ } -> true
+            | Some { ty = TAny; _ } -> true
+            | _ -> false)) cparams in
+        let held = if calls then "const snakehead::Unrooted unrooted_; " ^ held else held in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %sreturn snakehead::box(%s); }" held (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in
     let clone =
       if (c.ckind = CKPlain || is_namedtuple c) && (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None

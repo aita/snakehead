@@ -1,6 +1,6 @@
 snakehead-interface 1
 module std_base64 (std_base64.py)
 imports base64 binascii
-def $init() -> None: may raise ValueError, NameError, IndexError, AssertionError, UnicodeEncodeError, binascii.Error, MemoryError, OverflowError, TypeError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise ValueError, NameError, IndexError, AssertionError, UnicodeEncodeError, binascii.Error, MemoryError, OverflowError, TypeError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise ValueError, NameError, AssertionError, UnicodeEncodeError, binascii.Error, IndexError, MemoryError, OverflowError, TypeError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, NameError, AssertionError, UnicodeEncodeError, binascii.Error, IndexError, MemoryError, OverflowError, TypeError, KeyError, KeyboardInterrupt, RecursionError; may allocate
 cpp-interface 82df136df8739b33186d5034f8f6ab02

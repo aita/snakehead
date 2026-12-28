@@ -35,5 +35,5 @@ constargs.py:11: DATA: bytes
 constargs.py:30: r: Reader
 constargs.py:34: o: Other
 constargs.py:85: def local(first: Callable[[Any, Any], Any]) -> Any
-recs.py: 26 names without hints: 8 are Any (parameters 0 of 8, results 3 of 4, locals 5 of 9, fields 0 of 4, module variables 0 of 1), 2 hold Any items
+recs.py: 26 names without hints: 4 are Any (parameters 0 of 8, results 3 of 4, locals 1 of 9, fields 0 of 4, module variables 0 of 1), 2 hold Any items
 constargs.py: 12 names without hints: 5 are Any (parameters 2 of 3, results 2 of 2, module variables 1 of 7), 1 hold Any items

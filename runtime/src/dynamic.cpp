@@ -1320,6 +1320,36 @@ std::string builtin_names(std::string_view type)
     return names;
 }
 
+bool special_attribute(const Whose& a, std::string_view name)
+{
+    if (!name.starts_with("__"))
+        return false;
+    const std::string word = " " + std::string(name) + " ";
+    const auto in = [&](std::string_view names) { return names.find(word) != std::string_view::npos; };
+    if (in(object_names) || (a.exception && in(" __cause__ __context__ __dict__ __setstate__ __suppress_context__ __traceback__ ")))
+        return true;
+    const std::string_view type = a.type;
+    if (a.of_program)
+        return in(" __firstlineno__ __module__ __static_attributes__ ") || (a.has_dict && in(" __dict__ __weakref__ "));
+    if (type == "type")
+        return in(" __annotate__ __annotations__ __base__ __bases__ __basicsize__ __call__ __dict__ __dictoffset__ __flags__ __instancecheck__ "
+                  "__itemsize__ __module__ __mro__ __name__ __or__ __prepare__ __qualname__ __ror__ __subclasscheck__ __subclasses__ "
+                  "__text_signature__ __type_params__ __weakrefoffset__ ")
+            || in(builtin_names(a.class_name));
+    if (type == "function")
+        return in(" __annotate__ __annotations__ __builtins__ __call__ __closure__ __code__ __defaults__ __dict__ __get__ __globals__ "
+                  "__kwdefaults__ __module__ __name__ __qualname__ __type_params__ ");
+    if (type == "method")
+        return in(" __call__ __func__ __get__ __module__ __name__ __qualname__ __self__ ");
+    if (type == "builtin_function_or_method")
+        return in(" __call__ __module__ __name__ __qualname__ __self__ __text_signature__ ");
+    if (type == "generator")
+        return in(" __class_getitem__ __del__ __iter__ __name__ __next__ __qualname__ ");
+    if (type == "iterator")
+        return in(" __iter__ __next__ ");
+    return false;
+}
+
 #if defined(SNAKEHEAD_VM_LOADING)
 #include "absent_names.inc"
 #endif
@@ -5143,7 +5173,7 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
     if (m < n)
         return raise_built(FaultKind::ValueError, [&] { return "not enough values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"; }), Any();
     if (m > n)
-        return raise_built(FaultKind::ValueError, [&] { return "too many values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"; }), Any();
+        return raise_built(FaultKind::ValueError, [&] { return "too many values to unpack (expected " + std::to_string(n) + (is_seq(v) || is_dict(v) ? ", got " + std::to_string(m) : "") + ")"; }), Any();   // (only these tell their size)
     return tuple_any(items);
 }
 
@@ -5620,10 +5650,10 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
                 return Any();
             } else if (found) {
                 if (name == "remove") {   // (an __eq__ may have shortened it)
-                    if (shared)
-                        (void)l.erase_same(i, x);
-                    else
+                    if (!shared)
                         l.erase_at(i);
+                    else if (!l.erase_same(i, x))
+                        return list_method(self, name, args, n);   // (another thread took it out meanwhile: looked for again)
                     return Any();
                 }
                 count++;
@@ -6156,7 +6186,8 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
         }
         if (unknown.size() != 0)
             return type_error("Got unexpected field names: " + text(list_any(unknown), false)), true;
-        const Any made = t->make(static_cast<ListObject<Any>*>(items.object())->items.begin());
+        const ClassTable* const own = table_of(n.type());   // (a class below the one with the fields)
+        const Any made = (own != nullptr && own->make != nullptr ? own : t)->make(static_cast<ListObject<Any>*>(items.object())->items.begin());
         out = made;
         return true;
     }
@@ -6556,13 +6587,15 @@ bool is_builtin_instance(const Any& x, std::string_view t)
            || (t == "type" && x.kind() == Kind::Type);
 }
 
-// The built-ins that ask for a type, which loops call: answered before the others are told apart by their names
+// The built-ins that ask for a type, and id() of an object, which loops call: answered before the others are told apart by their names
 bool type_question(std::string_view name, const Any* x, std::size_t n, Any& out)
 {
     if (n == 2 && name == "isinstance_builtin")
         out = Any::of_bool(is_builtin_instance(x[0], str_of(x[1]).view()));
     else if (n == 1 && name == "type")
         out = Any::of_type(type_of_value(x[0]));
+    else if (n == 1 && name == "id" && x[0].object() != nullptr)
+        out = Any::of_int(id_number(identity(x[0])));
     else if (n == 1 && name == "typeobj")
         out = Any::of_type(builtin_type(str_of(x[0]).view()));
     else
@@ -6716,6 +6749,18 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return attribute_error(x[0], attr), Any();
         }
         const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
+        if (is("hasattr")) {
+            const ClassTable* const of = type_object || x[0].object() == nullptr ? nullptr : table_of(x[0].type());
+            const Whose whose{type_name(x[0]), type_object ? type_attr_name(x[0].type_value()).view() : std::string_view(), of != nullptr,
+                                   of != nullptr && (of->generated & no_dict) == 0,
+                                   x[0].object() != nullptr && !known(x[0]) && is_instance(x[0].object(), &BaseException::descriptor)};
+            if (special_attribute(whose, attr))
+                return Any::of_bool(true);
+            if (attr.starts_with("__") && whose.known()) {
+                note_absent(x[0], attr);
+                return Any::of_bool(false);
+            }
+        }
         if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !listed_whole(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
             return not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'"), Any();
         note_absent(x[0], attr);

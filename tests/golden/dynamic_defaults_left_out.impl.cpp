@@ -27,14 +27,13 @@ using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_defaults_left_out.py";
 
 // L6: def __init__(self, size=0, fill=None):
-SNK_SMALL void Vec::init_(Any size, Any fill)
+SNK_SMALL void Vec::init_(Int size, Any fill)
 {
-    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this, size, fill, (Any) tmp_1);
+    SNK_DEF("__init__", 6, void);
 
     // L7: self.items = [fill] * size
-    Any tmp_1 = py::dyn::mul(py::box(list<Any>{fill}), size);
-            SNK_KEEP(tmp_1); SNK_DROP(fill, size); SNK_CHECK_GC(7);
-    this->items = py::stored<Any>(this, tmp_1);
+    list<Any> value_1 = list<Any>{fill} * size;  SNK_CHECK(7); SNK_GC_WITH(this, value_1);
+    this->items = py::stored<Any>(this, py::box(value_1));  SNK_GC_WITH(this);
 }
 
 // L9: def grow(self, by=2, fill=None):
@@ -88,14 +87,11 @@ void main()
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     Any fs = py::dyn::unbound();  SNK_KEEP(fs);
-    Vec* a = py::init_rooted(vec_obj.make(), py::box(Int(0)), Any());
-            SNK_KEEP(a); SNK_CHECK_GC(19);
-    Vec* b = py::init_rooted(vec_obj_1.make(), py::box(Int(2)), Any());
-            SNK_KEEP(b); SNK_CHECK_GC(20);
-    Vec* c = py::init_rooted(vec_obj_2.make(), py::box(Int(3)), py::box(str("x")));
+    Vec* a = py::init_rooted(vec_obj.make(), 0, Any());  SNK_KEEP(a); SNK_CHECK_GC(19);
+    Vec* b = py::init_rooted(vec_obj_1.make(), 2, Any());  SNK_KEEP(b); SNK_CHECK_GC(20);
+    Vec* c = py::init_rooted(vec_obj_2.make(), 3, py::box(str("x")));
             SNK_KEEP(c); SNK_CHECK_GC(21);
-    Vec* d = py::init_rooted(vec_obj_3.make(), py::box(Int(0)), py::box(Int(1)));
-            SNK_KEEP(d); SNK_CHECK_GC(22);
+    Vec* d = py::init_rooted(vec_obj_3.make(), 0, py::box(Int(1)));  SNK_KEEP(d); SNK_CHECK_GC(22);
     // L23: print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"),
     //         c.items)
     Int tmp_1 = py::dyn::len(a->items);  SNK_KEEP(tmp_1); SNK_CHECK(23);
@@ -227,7 +223,7 @@ static const py::dyn::Param snk_dyn_Vec_params1_[] = {{"by", 0, true}, {"fill", 
 static const py::dyn::Method snk_dyn_Vec_methods_[] = {
     {"__init__", snk_dyn_Vec_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a0_, a1_); return Any(); }},
     {"grow", snk_dyn_Vec_params1_, 2,
@@ -243,7 +239,7 @@ static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fiel
         snk_dyn_Vec_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },

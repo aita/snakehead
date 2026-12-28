@@ -1119,6 +1119,15 @@ void output_lines(Int which, bool on);
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder
 SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
+namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)
+bytes hex_text(const bytes& data);
+// the bytes of the pairs of hexadecimal digits before the first that is none
+bytes hex_data(const bytes& text);
+// data as Base64 text, "=" at its end and a line's end with [newline]
+bytes base64_text(const bytes& data, bool newline);
+// the bytes of the groups of four characters of the alphabet that text begins with, before the first group with any other
+bytes base64_data(const bytes& text);
+}  // namespace binascii
 // bytes.maketrans(from, to): the table of 256 bytes that translate() takes
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytes bytes_maketrans(ByteView from, ByteView to)
 {

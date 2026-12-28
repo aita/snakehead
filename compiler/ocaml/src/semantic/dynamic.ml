@@ -399,7 +399,7 @@ let note_module (m : A.module_) =
   speaks_of_bytes := !found
 
 let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
-  (* (a special method is called with whatever a dynamic operation meets; an operator's own keeps the type that the solver has for
+  (* (a special method is called with whatever a dynamic operation meets; an operator's own, and an index's, keeps the type that the solver has for
      what it meets, which such a call converts to) *)
   let any n = local at n || (is_method && is_dunder f.fname && not (!Anys.flow_operand (Anys.Local (!path, Anys.at at, n)) f.fname)) in
   let ann (x : A.arg) = match x.annotation with
@@ -447,7 +447,9 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
   let f = { f with body = Typed_loops.body ~path:!path ~any:(fun n -> local at n || !Anys.flow_untyped (Anys.Local (!path, Anys.at at, n))) ~module_binds:!module_binds ~bytes:!speaks_of_bytes ~params f.body } in
+  let early = List.filter (local at) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function f)) in
   let declared = List.filter (local at) (to_declare ~params f.body) in
+  let declared = declared @ List.filter (fun n -> not (List.mem n declared)) early in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
   let body = if is_method && f.fname = "__init__" then fields ~cname ~may_lack ~methods (class_fields @ typed_fields body) body else body in
   let decls = List.map (fun n ->
@@ -699,7 +701,22 @@ let named_tuples (body : A.stmt list) =
         { s with s = (if rest = [] then A.Pass else A.ImportFrom (Some "collections", rest, 0)) }
       | _ -> s) body in
   let body = List.map (fun s ->
-      let s = Option.value (made_tuple (is_namedtuple_call ~names:!makers) s) ~default:s in
+      let callee = is_namedtuple_call ~names:!makers in
+      let s = match s.A.s with
+        (* class P(namedtuple("P", "x y")): the fields and its own body in one class *)
+        | A.ClassDef ({ bases = [ { desc = A.Call (f, _ :: args, kws); loc } ]; _ } as c) when callee f ->
+          let call = A.mk (A.Call (f, A.mk (A.Constant (A.Str c.cname)) loc :: args, kws)) loc in
+          (match made_tuple callee { s with s = A.Assign ([ A.mk (A.Name c.cname) loc ], call) } with
+           | Some { s = A.ClassDef made; _ } ->
+             let no_slots (b : A.stmt) = match b.s with
+               | A.Assign ([ { desc = A.Name "__slots__"; _ } ], { desc = A.Tuple [] | A.List []; _ }) | A.Pass -> false | _ -> true in
+             let fields = List.mapi (fun i (b : A.stmt) -> { b with sloc = { b.sloc with col = b.sloc.col + i + 1 } }) (List.filter no_slots made.cbody) in
+             { s with s = A.ClassDef { c with bases = made.bases; cbody = (match List.filter no_slots c.cbody with
+                 | [] when fields = [] -> made.cbody
+                 | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: body -> doc :: fields @ body
+                 | body -> fields @ body) } }
+           | _ -> s)
+        | _ -> Option.value (made_tuple callee s) ~default:s in
       match s.A.s with
       | A.ClassDef ({ bases = [ ({ desc = A.Name n; loc } as b) ]; _ } as c) when n = made_base || List.mem n !bases ->
         if n = made_base then any := true;
@@ -1684,6 +1701,17 @@ let built_ins = [ "abs"; "all"; "any"; "bin"; "callable"; "chr"; "divmod"; "geta
 
 let built_ins_module = Hir.built_ins_module
 
+(* A built-in as a value, where the module's top has a variable of its name, which begins with it (Syntax.Early_names) *)
+let type_displays = [ ("tuple", A.Tuple []); ("list", A.List []); ("dict", A.Dict ([], [])); ("str", A.Constant (A.Str "")); ("int", A.Constant (A.Int "0"));
+                      ("float", A.Constant (A.Float (0.0, "0.0"))); ("bool", A.Constant (A.Bool false)) ]
+let has_first_value n = List.mem n built_ins || List.mem_assoc n type_displays
+let () = Anys.first_values := has_first_value
+let first_value loc n =
+  let mk d = A.mk d loc in
+  match List.assoc_opt n type_displays with
+  | Some d -> mk (A.Call (mk (A.Name "type"), [ mk d ], []))
+  | None -> mk (A.Attribute (mk (A.Name built_ins_module), n ^ "_"))
+
 let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it *)
 let bind_keyword = "<bind>"
 let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
@@ -1877,6 +1905,11 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
   let m = { A.body = class_attrs m.body } in
   let declared = List.filter global (to_declare ~params:[] m.body) in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in
+  let first = if !late_names || Stdmods.in_dir p then [] else List.filter (fun n -> List.mem n declared) (Syntax.Early_names.built_ins_first ~known:has_first_value m.body) in
+  let built_in = built_in
+                 @ (if List.exists (fun n -> List.mem n built_ins) first
+                       && not (List.exists (fun (s : A.stmt) -> match s.s with A.Import [ a ] -> a.aname = built_ins_module | _ -> false) built_in)
+                    then [ { A.s = A.Import [ { A.aname = built_ins_module; asname = None; alias_loc = A.no_loc } ]; sloc = { A.no_loc with line = 0 } } ] else []) in
   let body = loops declared (nested m.body) in
   (* the declarations after the docstring and the imports at the top *)
   let rec split acc = function
@@ -1893,7 +1926,9 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
                @ (if !needs_field then import "dataclasses" "field" else [])
                @ built_in
                @ (if tuples then import "typing" "NamedTuple" else []) in
-  { A.body = head @ import @ List.map ((if !late_names then declaration else local_declaration) loc) declared @ rest }
+  { A.body = head @ import @ List.map (fun n ->
+        if List.mem n first then { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (first_value loc n), true); sloc = loc }
+        else (if !late_names then declaration else local_declaration) loc n) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
    (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)
