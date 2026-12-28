@@ -58,6 +58,7 @@ COMPILED = {
     "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
+    "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
 }
