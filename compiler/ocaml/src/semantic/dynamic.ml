@@ -596,7 +596,49 @@ let rec is_value_enum (c : Hir.cls) =
 
 (* The names Enum has in a module, and the module with its imports of Enum made stdlib/_enum.py's;
    `import enum` and enum.Enum as well *)
+(* class P(enum.Flag): a class below the Flag that `from enum import Flag` gives, which is typed code's *)
+(* ... and class S(str, Enum), class N(int, Enum): StrEnum's and IntEnum's, whose text is Enum's *)
+let flags_by_name (body : A.stmt list) =
+  let enums = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some "enum", als, 0) -> List.filter_map (fun (a : A.alias) -> if a.aname = "Enum" then Some (Option.value a.asname ~default:"Enum") else None) als
+      | _ -> []) body in
+  let modules = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.Import als -> List.filter_map (fun (a : A.alias) -> if a.aname = "enum" then Some (Option.value a.asname ~default:"enum") else None) als
+      | _ -> []) body in
+  let used = ref [] in
+  let hidden k = if k = "Flag" || k = "IntFlag" then k else "_snk_" ^ k in   (* (those are known by their own names) *)
+  let class_ (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let base (b : A.expr) = match b.desc with
+        | A.Attribute ({ desc = A.Name m; _ }, ("Flag" | "IntFlag" as k)) when List.mem m modules ->
+          if not (List.mem k !used) then used := k :: !used;
+          { b with desc = A.Name (hidden k) }
+        | _ -> b in
+      let is_enum (b : A.expr) = match b.desc with
+        | A.Name n -> List.mem n enums
+        | A.Attribute ({ desc = A.Name m; _ }, "Enum") -> List.mem m modules
+        | _ -> false in
+      (match c.bases with
+       | [ { desc = A.Name ("str" | "int" as t); loc }; e ] when is_enum e ->
+         let k = if t = "str" then "StrEnum" else "IntEnum" in
+         if not (List.mem k !used) then used := k :: !used;
+         let at desc = A.mk desc s.sloc in
+         let has n = List.exists (fun (b : A.stmt) -> Ast_walk.def_name b = Some n) c.cbody in
+         let self = at (A.Name "self") in
+         let arg name = { A.name; annotation = None; aloc = s.sloc } in
+         let def fname args value = { s with s = A.FunctionDef { A.fname; body = [ { s with s = A.Return (Some value) } ]; decorators = []; returns = None; type_params = []; is_async = false;
+             fargs = { A.posonlyargs = []; args = List.map arg args; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } } } in
+         let text = at (A.BinOp (at (A.Constant (A.Str (c.cname ^ "."))), A.Add, at (A.Attribute (self, "_name_")))) in
+         let more = (if has "__str__" then [] else [ def "__str__" [ "self" ] text ])
+                    @ (if has "__format__" then [] else [ def "__format__" [ "self"; "spec" ] (at (A.Call (at (A.Name "format"), [ at (A.Call (at (A.Name "str"), [ self ], [])); at (A.Name "spec") ], []))) ]) in
+         { s with s = A.ClassDef { c with bases = [ A.mk (A.Name ("_snk_" ^ k)) loc ]; cbody = c.cbody @ more } }
+       | _ -> { s with s = A.ClassDef { c with bases = List.map base c.bases } })
+    | _ -> s in
+  let body = if modules = [] && enums = [] then body else List.map class_ body in
+  List.fold_left (fun body k -> Syntax.Implicit_import.add ~m:"enum" ~as_:(hidden k) k body) body !used
+
 let enum_imports (body : A.stmt list) =
+  let body = flags_by_name body in
   let names = ref [] and modules = ref [] in
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
@@ -817,8 +859,6 @@ let enums (body : A.stmt list) =
       | A.Name n when Hashtbl.mem known n -> Some (Hashtbl.find known n)
       | A.Name n when List.mem n names -> Some false
       | A.Attribute ({ desc = A.Name m; _ }, k) when List.mem m modules && List.mem k !own_kinds -> Some false
-      | A.Attribute ({ desc = A.Name m; _ }, ("Flag" | "IntFlag" as k)) when List.mem m modules ->
-        Syntax.Diag.error b.loc "%s.%s: write `from enum import %s`" m k k
       | _ -> None in
     let memberless (f : A.expr) = base f <> None && (match f.desc with A.Name n -> not (Hashtbl.mem has_members n) | _ -> true) in
     List.concat_map (fun (s : A.stmt) ->
