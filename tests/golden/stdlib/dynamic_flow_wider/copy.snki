@@ -15,4 +15,4 @@ def _keep_alive(x: Any, memo: Any) -> None: may raise TypeError, AttributeError,
 def _reconstruct(x: Any, memo: Any, func: Any, args: Any, state: Any, listiter: Any, dictiter: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, BaseException, KeyboardInterrupt; may allocate; escapes x, memo, func, args, state, listiter, dictiter
 def replace(obj: Any, changes: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low; may allocate; escapes obj, changes
 def $init() -> None: may allocate
-cpp-interface 4c149462dfddf73488aba6dce72b68c6
+cpp-interface 837b0a48fcfa5ec3f1cabbf3b40a2822

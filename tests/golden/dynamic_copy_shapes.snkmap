@@ -861,13 +861,13 @@ g 554
 1175 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1181 313 return func(**changes)
 1189 0 
-1194 68 error = Error   # backward compatibility
-1196 129 _nil = []
-1201 0 
+1195 68 error = Error   # backward compatibility
+1197 129 _nil = []
+1202 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 67 def len_(obj, /):
-32 68 return len(obj)
+27 69 def len_(obj, /):
+32 70 return len(obj)
 file dynamic_copy_shapes.cppm dynamic_copy_shapes.py
 33 10 class Data:
 49 17 class Plain:
@@ -877,7 +877,10 @@ file dynamic_copy_shapes.cppm dynamic_copy_shapes.py
 98 40 class Itself:
 110 45 class States:
 122 50 Point = collections.namedtuple("Point", "x y")
-150 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
+145 140 return lambda memo: "asked for " + name
+152 134 class Asked:
+168 144 class BelowAsked(Asked):
+183 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
 file dynamic_copy_shapes.impl.cpp dynamic_copy_shapes.py
 43 18 def __init__(self, x):
 45 19 self.x = x
@@ -898,112 +901,128 @@ f 97 103 46 __getstate__
 113 50 Point = collections.namedtuple("Point", "x y")
 f 114 128 50 _make
 f 132 144 50 __repr__
-160 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
-c 154 183 118 _genexpr_118_17_gen
-c 187 218 118 _genexpr_118_17_gen
-256 53 def refused(x):
-262 54 try:
-263 55 copy.deepcopy(x)
-l 263 264
-265 57 return type(e).__name__
-l 265 267
-268 54 try:
-270 58 return "copied"
-f 257 271 53 refused
-274 61 def shared():
-279 62 inner = [1, 2]
-289 63 pair = (inner, inner)
-290 64 whole = {"a": inner, "b": [inner, pair], ("k", 1): pair}
-294 65 made = copy.deepcopy(whole)
-297 66 print(made == whole, made["a"] is made["b"][0], made["a"] is made["b"][1][0], made["a"] is inner, made[("k", 1)] is made["b"][1])
-317 67 made["a"].append(3)
-323 68 print(made, whole)
-324 69 flat = (1, "a", None, 2.5, True)
-327 70 held = (1, [2], (3, 4))
-333 71 print(copy.deepcopy(flat) is flat, copy.deepcopy(held) is held, copy.deepcopy(held) == held, copy.deepcopy(held)[2] is held[2])
-f 275 346 61 shared
-349 74 def circles():
-355 75 a = [1]
-360 76 a.append(a)
-363 77 b = copy.deepcopy(a)
-365 78 print(b[0], b[1] is b, b is a, len(b))
-371 79 d = {}
-372 80 d["self"] = (d, [d])
-374 81 e = copy.deepcopy(d)
-376 82 print(e["self"][0] is e, e["self"][1][0] is e, e is d)
-388 83 p = Plain(None)
-389 84 p.x = [p]
-390 85 q = copy.deepcopy(p)
-392 86 print(q.x[0] is q, q is p)
-f 350 398 74 circles
-401 89 def objects():
-421 90 d = Data("n", [1, [2]], True, {"k": [3]})
-437 91 e = copy.deepcopy(d)
-440 92 print(e == d, e.items is d.items, e.items[1] is d.items[1], e.more["k"] is d.more["k"], type(e) is Data)
-460 93 print(copy.deepcopy(Deep(1)).x, copy.deepcopy(Below(2)).x, copy.deepcopy([Deep(3), Plain(4)])[1].x)
-476 94 r = copy.deepcopy(Reduced([1], [2]))
-481 95 print(r.a, r.b, copy.deepcopy([r, r])[0].a)
-491 96 i = Itself()
-493 97 print(copy.deepcopy(i) is i, copy.deepcopy([i])[0] is i)
-501 98 p = Plain([1])
-504 99 p.later = {"set": [2]}
-508 100 q = copy.deepcopy(p)
-510 101 print(q.x, q.later, q.later["set"] is p.later["set"], hasattr(q, "none"))
-523 102 p = Point([1], Point(2, 3))
-527 103 q = copy.deepcopy(p)
-529 104 print(q, q == p, q.x is p.x, type(q).__name__)
-f 402 543 89 objects
-546 107 def own_memo():
-550 108 memo = {}
-558 109 x = [1, [2]]
-559 110 y = copy.deepcopy(x, memo)
-562 111 print(memo[id(x)] is y, memo[id(x[1])] is y[1], copy.deepcopy(x, memo) is y, len(memo), [len(v) for v in [memo[id(memo)]]])
-588 112 print(copy.deepcopy(x, {id(x[1]): "given"}), copy.deepcopy(x, {id(x[1]): None}))
-f 547 607 107 own_memo
-609 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
-f 610 614 118 _genexpr_118_17
-617 115 def others():
-636 116 print(copy.deepcopy({1, 2}) == {1, 2}, copy.deepcopy(frozenset([1])), copy.deepcopy(range(3)), copy.deepcopy(bytearray(b"ab")))
-653 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
-g 659
-660 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
-g 668
-669 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
-g 680
-681 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
-g 688
-689 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
-702 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
-721 119 c = copy.deepcopy(collections.OrderedDict([("a", [1])]))
-731 120 print(c, copy.deepcopy(collections.defaultdict(list, {"a": [1]}))["a"], copy.deepcopy(collections.deque([[1], 2])))
-f 618 760 115 others
-763 123 def main():
-767 124 shared()
-768 125 circles()
-769 126 objects()
-770 127 own_memo()
-771 128 others()
-f 764 772 123 main
-775 4 import collections
-780 5 import copy
-781 0 
-784 50 Point = collections.namedtuple("Point", "x y")
-788 131 main()
-f 776 789 1 <module>
-793 4 import collections
-g 967
-968 4 import collections
-g 983
-984 4 import collections
-g 1009
-1010 4 import collections
-g 1014
-1015 4 import collections
-g 1032
-1033 4 import collections
-g 1045
-1046 4 import collections
-g 1063
-1064 4 import collections
-g 1066
-1067 4 import collections
+147 135 def __init__(self, x):
+149 136 self.x = x
+153 138 def __getattr__(self, name):
+159 139 if name == "__deepcopy__":
+162 140 return lambda memo: "asked for " + name
+g 167
+168 140 return lambda memo: "asked for " + name
+172 141 raise AttributeError(name)
+f 154 173 138 __getattr__
+176 140 return lambda memo: "asked for " + name
+f 177 183 140 <lambda>
+199 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
+c 193 222 118 _genexpr_118_17_gen
+c 226 257 118 _genexpr_118_17_gen
+295 53 def refused(x):
+301 54 try:
+302 55 copy.deepcopy(x)
+l 302 303
+304 57 return type(e).__name__
+l 304 306
+307 54 try:
+309 58 return "copied"
+f 296 310 53 refused
+313 61 def shared():
+318 62 inner = [1, 2]
+328 63 pair = (inner, inner)
+329 64 whole = {"a": inner, "b": [inner, pair], ("k", 1): pair}
+333 65 made = copy.deepcopy(whole)
+336 66 print(made == whole, made["a"] is made["b"][0], made["a"] is made["b"][1][0], made["a"] is inner, made[("k", 1)] is made["b"][1])
+356 67 made["a"].append(3)
+362 68 print(made, whole)
+363 69 flat = (1, "a", None, 2.5, True)
+366 70 held = (1, [2], (3, 4))
+372 71 print(copy.deepcopy(flat) is flat, copy.deepcopy(held) is held, copy.deepcopy(held) == held, copy.deepcopy(held)[2] is held[2])
+f 314 385 61 shared
+388 74 def circles():
+394 75 a = [1]
+399 76 a.append(a)
+402 77 b = copy.deepcopy(a)
+404 78 print(b[0], b[1] is b, b is a, len(b))
+410 79 d = {}
+411 80 d["self"] = (d, [d])
+413 81 e = copy.deepcopy(d)
+415 82 print(e["self"][0] is e, e["self"][1][0] is e, e is d)
+427 83 p = Plain(None)
+428 84 p.x = [p]
+429 85 q = copy.deepcopy(p)
+431 86 print(q.x[0] is q, q is p)
+f 389 438 74 circles
+441 89 def objects():
+461 90 d = Data("n", [1, [2]], True, {"k": [3]})
+477 91 e = copy.deepcopy(d)
+480 92 print(e == d, e.items is d.items, e.items[1] is d.items[1], e.more["k"] is d.more["k"], type(e) is Data)
+500 93 print(copy.deepcopy(Deep(1)).x, copy.deepcopy(Below(2)).x, copy.deepcopy([Deep(3), Plain(4)])[1].x)
+519 94 r = copy.deepcopy(Reduced([1], [2]))
+524 95 print(r.a, r.b, copy.deepcopy([r, r])[0].a)
+534 96 i = Itself()
+536 97 print(copy.deepcopy(i) is i, copy.deepcopy([i])[0] is i)
+544 98 p = Plain([1])
+547 99 p.later = {"set": [2]}
+551 100 q = copy.deepcopy(p)
+553 101 print(q.x, q.later, q.later["set"] is p.later["set"], hasattr(q, "none"))
+567 102 p = Point([1], Point(2, 3))
+571 103 q = copy.deepcopy(p)
+573 104 print(q, q == p, q.x is p.x, type(q).__name__)
+f 442 589 89 objects
+592 107 def own_memo():
+596 108 memo = {}
+604 109 x = [1, [2]]
+605 110 y = copy.deepcopy(x, memo)
+608 111 print(memo[id(x)] is y, memo[id(x[1])] is y[1], copy.deepcopy(x, memo) is y, len(memo), [len(v) for v in [memo[id(memo)]]])
+634 112 print(copy.deepcopy(x, {id(x[1]): "given"}), copy.deepcopy(x, {id(x[1]): None}))
+f 593 653 107 own_memo
+655 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
+f 656 660 118 _genexpr_118_17
+663 115 def others():
+682 116 print(copy.deepcopy({1, 2}) == {1, 2}, copy.deepcopy(frozenset([1])), copy.deepcopy(range(3)), copy.deepcopy(bytearray(b"ab")))
+699 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
+g 705
+706 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
+g 714
+715 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
+g 726
+727 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
+g 734
+735 117 print(copy.deepcopy(len) is len, copy.deepcopy(int) is int, copy.deepcopy(shared) is shared, copy.deepcopy(1 << 90), copy.deepcopy(b"x"))
+748 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
+768 119 c = copy.deepcopy(collections.OrderedDict([("a", [1])]))
+778 120 print(c, copy.deepcopy(collections.defaultdict(list, {"a": [1]}))["a"], copy.deepcopy(collections.deque([[1], 2])))
+f 664 807 115 others
+810 123 def main():
+814 124 shared()
+815 125 circles()
+816 126 objects()
+817 127 own_memo()
+818 128 others()
+f 811 819 123 main
+822 4 import collections
+835 5 import copy
+836 0 
+839 50 Point = collections.namedtuple("Point", "x y")
+843 131 main()
+847 148 print(copy.deepcopy(Asked(1)), copy.deepcopy([BelowAsked(1)]), hasattr(Asked(1), "__copy__"), hasattr(Asked(1), "__deepcopy__"), getattr(Asked(2), "__setstate__", 4))
+f 823 870 1 <module>
+874 4 import collections
+g 1072
+1073 4 import collections
+g 1088
+1089 4 import collections
+g 1114
+1115 4 import collections
+g 1119
+1120 4 import collections
+g 1137
+1138 4 import collections
+g 1150
+1151 4 import collections
+g 1168
+1169 4 import collections
+g 1171
+1172 4 import collections
+g 1201
+1202 4 import collections
+g 1204
+1205 4 import collections

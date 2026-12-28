@@ -9683,6 +9683,8 @@ bool surely_absent(const Site& s, const Any& o)
         return false;
     if (const Any* const own = extras_at(a, o); own != nullptr && !load(*own).is_none())
         return false;
+    if (has_method(o, "__getattr__"_site))   // (which is asked for what the class lacks)
+        return false;
     note_absent(o, std::string_view(s.name, s.size));
     return true;
 }

@@ -1193,6 +1193,7 @@ void snk_h_top()
 {
     copy::error = py::stored_global<Any>(py::dyn::unbound());
     copy::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    copy::snk_h_set_ZuZuall_Zu = false;
     copy::_nil = py::stored_global<Any>(py::dyn::unbound());
     copy::error = py::stored_global<Any>(py::box(&Error::descriptor));
 

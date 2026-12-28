@@ -792,46 +792,46 @@ g 1250
 1251 8 from _dyn_collections import DictBase
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 157 def bind_(name, names, kinds, given, defaults, args, keywords, module):
-37 158 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-78 161 kwds = {}
-86 162 for part in keywords:
-95 163 for key in part:
-101 164 if key in kwds:
-106 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-117 166 kwds[key] = part[key]
-123 167 values = list(defaults)
-124 168 have = [c == "1" for c in given]
-135 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-156 170 for i, value in zip(positional, args):
-164 171 values[i] = value
-165 172 have[i] = True
-176 173 if "*" in kinds:
-180 174 values[kinds.index("*")] = tuple(args[len(positional):])
-195 175 elif len(args) > len(positional):
-199 176 least = len([i for i in positional if given[i] == "0"]) + 1
-213 177 most = len(positional) + 1
-217 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-235 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-247 180 rest = {}
-260 181 for key in kwds:
-263 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-292 183 if at:
-296 184 if at[0] in positional[:len(args)]:
-306 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-316 186 values[at[0]] = kwds[key]
-320 187 have[at[0]] = True
-328 188 elif "K" in kinds:
-332 189 rest[key] = kwds[key]
-336 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-350 192 if "K" in kinds:
-354 193 values[kinds.index("K")] = rest
-358 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-367 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-403 196 if missing:
-407 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-439 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-458 199 return values
+28 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+37 198 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+78 201 kwds = {}
+86 202 for part in keywords:
+95 203 for key in part:
+101 204 if key in kwds:
+106 205 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+117 206 kwds[key] = part[key]
+123 207 values = list(defaults)
+124 208 have = [c == "1" for c in given]
+135 209 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+156 210 for i, value in zip(positional, args):
+164 211 values[i] = value
+165 212 have[i] = True
+176 213 if "*" in kinds:
+180 214 values[kinds.index("*")] = tuple(args[len(positional):])
+195 215 elif len(args) > len(positional):
+199 216 least = len([i for i in positional if given[i] == "0"]) + 1
+213 217 most = len(positional) + 1
+217 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+235 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+247 220 rest = {}
+260 221 for key in kwds:
+263 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+292 223 if at:
+296 224 if at[0] in positional[:len(args)]:
+306 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+316 226 values[at[0]] = kwds[key]
+320 227 have[at[0]] = True
+328 228 elif "K" in kinds:
+332 229 rest[key] = kwds[key]
+336 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+350 232 if "K" in kinds:
+354 233 values[kinds.index("K")] = rest
+358 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+367 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+403 236 if missing:
+407 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+439 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+458 239 return values
 file dynamic_below_builtin_names.cppm dynamic_below_builtin_names.py
 31 7 class D(dict):
 72 18 class L(list):
@@ -843,8 +843,8 @@ file dynamic_below_builtin_names.cppm dynamic_below_builtin_names.py
 153 66 class Q(dict): pass
 164 75 class U(dict):
 181 81 class K(dict):
-219 37 list.sort(l, key=lambda x: -x); list.insert(l, 0, 9); list.extend(l, [7]); list.remove(l, 3); list.reverse(l); list.append(l, 5); l.append(6)
-232 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+220 37 list.sort(l, key=lambda x: -x); list.insert(l, 0, 9); list.extend(l, [7]); list.remove(l, 3); list.reverse(l); list.append(l, 5); l.append(6)
+233 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
 file dynamic_below_builtin_names.impl.cpp dynamic_below_builtin_names.py
 31 8 def get(self, k, d=None): return "own"
 f 32 36 8 get
@@ -926,107 +926,107 @@ f 773 785 89 <lambda>
 788 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
 858 4 from collections import Counter, OrderedDict, defaultdict
 859 0 
-864 40 by_name()
-866 43 class M(list): pass
-869 45 M.append = doubled
-g 875
-876 45 M.append = doubled
-879 46 m = M(); m.append(4); print(m)
-889 48 c = Counter("aab"); dict.update(c, {"a": 10}); print(c, dict.get(c, "a"), dict.__len__(c))
-922 49 o = OrderedDict(a=1); print(dict.get(o, "a"), dict.__len__(o))
-940 50 dd = defaultdict(list); print(dict.get(dd, "a"), dict.__getitem__(dd, "a"), dd, dict.setdefault(dd, "b", 1))
-966 51 print(list.append([1], 2), dict.get({"a": 1}, "a"), list.__len__([1, 2]))
-983 52 try: print(dict.get([1], 1))
-l 984 993
-995 53 except TypeError as e: print(e)
-l 994 997
-1001 62 print(E([1]) == [2], E([1]) != [2], E([1]) != [1], E([1]) != E([1]), E2([1]) != [1], F(a=1) == {}, F(a=1) != {}, F(a=1) != {"a": 1}, E([1]) != 5, [2] != E([1]), {} != F())
-1055 67 a = P([1, 2]); a += a; a.extend(a); print(a, len(a))
-1075 68 b = P([1]); b.extend(P([2])); b += (3, 4); b.extend({5: 6}); b += "xy"; print(b)
-1107 69 b[0] = b; print(len(b), b[0] is b); b.append(b); print(len(b)); b = P(b); print(len(b))
-1132 70 a = P([1, 2]); a *= 2; print(a, a + a, [0] + a, a + [0])
-1153 71 x = [1]; x += P([2]); x.extend(P([3])); print(x)
-1174 72 d = Q(a=1); d.update(d); d |= d; print(d); d |= [("b", 2)]; d |= Q(c=3); print(d)
-1206 78 u = U(a=1); print(u); u |= {"b": 2}; print(u); u.update(c=3); print(u, u | {"z": 1}); u["d"] = 4; u.setdefault("e", 5); print(u, U(self=1))
-1239 87 print(type(K.plain("ab")).__name__, K.plain("ab"), type(K.plain("ab")) is dict, K().make(), type(K.of()).__name__, type(K.fromkeys("q")).__name__, K.fromkeys("q"))
-1267 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1270
-1271 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1275
-1276 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1280
-1281 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1285
-1286 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1290
-1291 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1295
-1296 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1300
-1301 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1305
-1306 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1310
-1311 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-g 1315
-1316 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
-1326 90 try: print("ok", f())
-l 1327 1330
-1331 91 except (TypeError, ValueError) as e: print(type(e).__name__, e)
-l 1331 1334
-1337 92 try: d |= None
-l 1338 1344
-1346 93 except TypeError as e: print(e)
-l 1345 1348
-f 789 1349 1 <module>
-1353 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1527
-1528 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1531
-1532 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1534
-1535 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+868 40 by_name()
+870 43 class M(list): pass
+875 45 M.append = doubled
+g 881
+882 45 M.append = doubled
+885 46 m = M(); m.append(4); print(m)
+895 48 c = Counter("aab"); dict.update(c, {"a": 10}); print(c, dict.get(c, "a"), dict.__len__(c))
+928 49 o = OrderedDict(a=1); print(dict.get(o, "a"), dict.__len__(o))
+946 50 dd = defaultdict(list); print(dict.get(dd, "a"), dict.__getitem__(dd, "a"), dd, dict.setdefault(dd, "b", 1))
+972 51 print(list.append([1], 2), dict.get({"a": 1}, "a"), list.__len__([1, 2]))
+989 52 try: print(dict.get([1], 1))
+l 990 999
+1001 53 except TypeError as e: print(e)
+l 1000 1003
+1007 62 print(E([1]) == [2], E([1]) != [2], E([1]) != [1], E([1]) != E([1]), E2([1]) != [1], F(a=1) == {}, F(a=1) != {}, F(a=1) != {"a": 1}, E([1]) != 5, [2] != E([1]), {} != F())
+1061 67 a = P([1, 2]); a += a; a.extend(a); print(a, len(a))
+1081 68 b = P([1]); b.extend(P([2])); b += (3, 4); b.extend({5: 6}); b += "xy"; print(b)
+1113 69 b[0] = b; print(len(b), b[0] is b); b.append(b); print(len(b)); b = P(b); print(len(b))
+1138 70 a = P([1, 2]); a *= 2; print(a, a + a, [0] + a, a + [0])
+1159 71 x = [1]; x += P([2]); x.extend(P([3])); print(x)
+1180 72 d = Q(a=1); d.update(d); d |= d; print(d); d |= [("b", 2)]; d |= Q(c=3); print(d)
+1212 78 u = U(a=1); print(u); u |= {"b": 2}; print(u); u.update(c=3); print(u, u | {"z": 1}); u["d"] = 4; u.setdefault("e", 5); print(u, U(self=1))
+1245 87 print(type(K.plain("ab")).__name__, K.plain("ab"), type(K.plain("ab")) is dict, K().make(), type(K.of()).__name__, type(K.fromkeys("q")).__name__, K.fromkeys("q"))
+1273 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1276
+1277 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1281
+1282 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1286
+1287 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1291
+1292 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1296
+1297 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1301
+1302 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1306
+1307 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1311
+1312 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1316
+1317 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+g 1321
+1322 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+1332 90 try: print("ok", f())
+l 1333 1336
+1337 91 except (TypeError, ValueError) as e: print(type(e).__name__, e)
+l 1337 1340
+1343 92 try: d |= None
+l 1344 1350
+1352 93 except TypeError as e: print(e)
+l 1351 1354
+f 789 1355 1 <module>
+1359 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1533
+1534 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
 g 1537
 1538 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
 g 1540
 1541 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1544
-1545 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1548
-1549 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1551
-1552 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1543
+1544 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1546
+1547 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1550
+1551 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
 g 1554
 1555 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
 g 1557
 1558 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1577
-1578 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1580
-1581 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1560
+1561 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1563
+1564 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
 g 1584
 1585 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1589
-1590 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1592
-1593 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1595
-1596 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1587
+1588 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1591
+1592 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1596
+1597 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
 g 1599
 1600 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1632
-1633 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1648
-1649 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1664
-1665 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1699
-1700 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1703
-1704 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1718
-1719 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1722
-1723 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
-g 1724
-1725 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1602
+1603 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1606
+1607 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1639
+1640 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1655
+1656 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1671
+1672 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1708
+1709 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1712
+1713 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1728
+1729 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1732
+1733 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""
+g 1734
+1735 3 """list's and dict's own methods of an object of a class below: dict.get(d, k), !=, dict(...) and |= call no method of the class's own."""

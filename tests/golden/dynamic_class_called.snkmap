@@ -179,9 +179,9 @@ g 554
 1175 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1181 313 return func(**changes)
 1189 0 
-1194 68 error = Error   # backward compatibility
-1196 129 _nil = []
-1201 0 
+1195 68 error = Error   # backward compatibility
+1197 129 _nil = []
+1202 0 
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -300,36 +300,36 @@ f 289 332 10 churn
 f 336 525 109 main
 528 5 import copy
 533 0 
-537 60 Pair = namedtuple("Pair", "a b")
-542 106 K0 = K(None)
-547 133 main()
-f 529 548 1 <module>
-552 5 import copy
-g 691
-692 5 import copy
-g 694
-695 5 import copy
-g 712
-713 5 import copy
-g 731
-732 5 import copy
-g 758
-759 5 import copy
-g 788
-789 5 import copy
-g 791
-792 5 import copy
-g 821
-822 5 import copy
-g 824
-825 5 import copy
-g 843
-844 5 import copy
-g 859
-860 5 import copy
-g 887
-888 5 import copy
-g 890
-891 5 import copy
-g 893
-894 5 import copy
+538 60 Pair = namedtuple("Pair", "a b")
+543 106 K0 = K(None)
+548 133 main()
+f 529 549 1 <module>
+553 5 import copy
+g 692
+693 5 import copy
+g 695
+696 5 import copy
+g 713
+714 5 import copy
+g 732
+733 5 import copy
+g 759
+760 5 import copy
+g 789
+790 5 import copy
+g 792
+793 5 import copy
+g 822
+823 5 import copy
+g 825
+826 5 import copy
+g 844
+845 5 import copy
+g 860
+861 5 import copy
+g 888
+889 5 import copy
+g 891
+892 5 import copy
+g 894
+895 5 import copy

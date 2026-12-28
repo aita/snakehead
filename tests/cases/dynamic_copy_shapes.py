@@ -129,3 +129,20 @@ def main():
 
 
 main()
+
+
+class Asked:
+    def __init__(self, x):
+        self.x = x
+
+    def __getattr__(self, name):
+        if name == "__deepcopy__":
+            return lambda memo: "asked for " + name
+        raise AttributeError(name)
+
+
+class BelowAsked(Asked):
+    pass
+
+
+print(copy.deepcopy(Asked(1)), copy.deepcopy([BelowAsked(1)]), hasattr(Asked(1), "__copy__"), hasattr(Asked(1), "__deepcopy__"), getattr(Asked(2), "__setstate__", 4))

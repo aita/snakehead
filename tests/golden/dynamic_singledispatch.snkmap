@@ -104,42 +104,42 @@ g 323
 g 340
 341 11 @show.register
 348 13 @show.register(list)
-356 14 @show.register(tuple)
-g 372
-373 14 @show.register(tuple)
-381 13 @show.register(list)
-389 19 @show.register(A)
-g 397
-398 19 @show.register(A)
-405 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
-422 22 @show.register(C)
-g 430
-431 22 @show.register(C)
-438 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
-476 25 show.register(type(None), lambda x, sep=",": "none")
-g 483
-484 25 show.register(type(None), lambda x, sep=",": "none")
-492 26 print(show(None))
-495 27 try: show()
-l 496 497
-499 28 except TypeError as e: print(e)
-l 498 501
-502 29 try: show.register(3)
-l 503 505
-507 30 except TypeError as e: print(e)
-l 506 509
-511 31 @functools.singledispatch
-g 517
-518 31 @functools.singledispatch
-524 35 @area.register
-g 532
-533 35 @area.register
-546 37 print(area(Sq(3)))
-550 38 try: area(1.5)
+355 14 @show.register(tuple)
+g 370
+371 14 @show.register(tuple)
+379 13 @show.register(list)
+387 19 @show.register(A)
+g 395
+396 19 @show.register(A)
+403 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
+420 22 @show.register(C)
+g 428
+429 22 @show.register(C)
+436 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
+474 25 show.register(type(None), lambda x, sep=",": "none")
+g 481
+482 25 show.register(type(None), lambda x, sep=",": "none")
+490 26 print(show(None))
+493 27 try: show()
+l 494 495
+497 28 except TypeError as e: print(e)
+l 496 499
+500 29 try: show.register(3)
+l 501 503
+505 30 except TypeError as e: print(e)
+l 504 507
+509 31 @functools.singledispatch
+g 515
+516 31 @functools.singledispatch
+522 35 @area.register
+g 530
+531 35 @area.register
+544 37 print(area(Sq(3)))
+548 38 try: area(1.5)
+l 549 550
+551 39 except NotImplementedError as e: print("no", e)
 l 551 552
-553 39 except NotImplementedError as e: print("no", e)
-l 553 554
-f 257 555 1 <module>
-559 3 import functools
-g 675
-676 3 import functools
+f 257 553 1 <module>
+557 3 import functools
+g 673
+674 3 import functools

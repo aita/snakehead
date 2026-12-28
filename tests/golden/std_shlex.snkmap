@@ -281,23 +281,23 @@ l 1910 1916
 1997 371 return s
 2000 375 return "'" + s.replace("'", "'\"'\"'") + "'"
 2004 0 
-g 2093
-g 2096
-g 2099
-g 2102
-g 2118
-g 2121
-g 2124
-g 2190
-g 2199
-g 2203
-g 2209
-g 2212
-g 2215
-g 2218
-g 2221
-g 2230
-g 2233
+g 2094
+g 2097
+g 2100
+g 2103
+g 2119
+g 2122
+g 2125
+g 2191
+g 2200
+g 2204
+g 2210
+g 2213
+g 2216
+g 2219
+g 2222
+g 2231
+g 2234
 file std_shlex.cppm std_shlex.py
 0 41 main()
 file std_shlex.impl.cpp std_shlex.py

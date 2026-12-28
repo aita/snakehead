@@ -139,6 +139,39 @@ struct Point : Object {
 };
 inline std::pair<Any, Any> as_tuple_(const Point* o) { return {o->x, o->y}; }
 
+struct Asked;
+
+// L140: lambda memo:
+struct lambda_closure_1 {
+    Any name;
+    Any operator()(Any memo);
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L134: class Asked:
+struct Asked : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any x{};
+    Any dyn_attrs_{};
+
+    // L135: def __init__(self, x):
+    SNK_SMALL void init_(Any x);
+
+    // L138: def __getattr__(self, name):
+    Any snk_u_ZuZugetattr_Zu(Any name);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L144: class BelowAsked(Asked):
+struct BelowAsked : Asked {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline Any snk_u_Zudyncls_PointZd_Zufields{};
 
 }  // namespace snk::dynamic_copy_shapes

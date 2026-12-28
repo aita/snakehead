@@ -179,9 +179,9 @@ g 554
 1175 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1181 313 return func(**changes)
 1189 0 
-1194 68 error = Error   # backward compatibility
-1196 129 _nil = []
-1201 0 
+1195 68 error = Error   # backward compatibility
+1197 129 _nil = []
+1202 0 
 file dyn_typed_sets.cppm dyn_typed_sets.py
 0 120 main()
 31 10 class Shop:

@@ -611,7 +611,7 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
         }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
-        nullptr, &py::dyn::hash_kept<Point>};
+        &py::dyn::class_itself<Point>, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 // the names of class Other for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Other_fields_[] = {
@@ -645,7 +645,7 @@ static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Othe
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Other>(), a[0], a[1])));
         }, "Other.__new__", 51, snk_dyn_Other_data_, 2, &py::dyn::clone_object<Other>, false,
-        nullptr, &py::dyn::hash_kept<Other>};
+        &py::dyn::class_itself<Other>, &py::dyn::hash_kept<Other>};
 static const bool snk_dyn_Other_registered_ = py::dyn::register_class(&snk_dyn_Other_);
 // the names of class Below for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Below_init_[] = {{"x", 0, false}, {"y", 0, false}};
@@ -654,7 +654,8 @@ static const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, 
         snk_dyn_Below_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a[0], a[1])));
-        }, "Point.__new__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
+        }, "Point.__new__", 0, nullptr, 0, &py::dyn::clone_object<Below>, false,
+        &py::dyn::class_itself<Below>};
 static const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 // the names of class Counted for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Counted_fields_[] = {

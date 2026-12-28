@@ -345,16 +345,14 @@ void snk_h_top()
     Any tmp_9 = py::dyn::call(tmp_7, {tmp_8});  SNK_KEEP(tmp_9); SNK_CHECK(11);
     dynamic_singledispatch::_ = py::stored_global<Any>(tmp_9);  SNK_CHECK(11);
     // L13: show.register(list)
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(13);
+    Any tmp_10 = py::box(&py::list_type);  SNK_KEEP(tmp_10); SNK_CHECK_GC(13);
     Any tmp_11 = py::dyn::callmethod(site_register_3, dynamic_singledispatch::show, {tmp_10});
             SNK_KEEP(tmp_11); SNK_CHECK(13);
     dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_2 = py::stored_global<Any>(tmp_11);
             SNK_CHECK(13);
     dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_2 = true;
     // L14: show.register(tuple)
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(14);
+    Any tmp_12 = py::box(&py::tuple_type);  SNK_KEEP(tmp_12); SNK_CHECK_GC(14);
     Any tmp_13 = py::dyn::callmethod(site_register_4, dynamic_singledispatch::show, {tmp_12});
             SNK_KEEP(tmp_13); SNK_CHECK(14);
     dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_3 = py::stored_global<Any>(tmp_13);

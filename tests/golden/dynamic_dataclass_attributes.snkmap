@@ -179,9 +179,9 @@ g 554
 1178 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1184 313 return func(**changes)
 1192 0 
-1197 68 error = Error   # backward compatibility
-1199 129 _nil = []
-1204 0 
+1198 68 error = Error   # backward compatibility
+1200 129 _nil = []
+1205 0 
 file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
 37 15 class Field:
 file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
@@ -283,23 +283,23 @@ f 285 307 88 refused
 310 5 import copy
 326 6 from dataclasses import dataclass, field, fields, replace
 327 0 
-343 12 kind = "k"
-345 13 level = 0
-347 19 kind = "m"
-349 23 kind = "p"
-351 24 level = 0
-354 35 for c in (L, M, P):
-370 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
-389 43 kind = "g"
-392 44 level = 0
-396 56 generated(G())
-399 57 print(M(5), M(5) == M(5))
-405 79 print(swap(A(3)))
-408 85 k = 2
-412 97 refused(F())
-f 311 413 1 <module>
-417 5 import copy
-g 643
-644 5 import copy
-g 646
-647 5 import copy
+347 12 kind = "k"
+349 13 level = 0
+351 19 kind = "m"
+353 23 kind = "p"
+355 24 level = 0
+358 35 for c in (L, M, P):
+374 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
+393 43 kind = "g"
+396 44 level = 0
+400 56 generated(G())
+403 57 print(M(5), M(5) == M(5))
+409 79 print(swap(A(3)))
+412 85 k = 2
+416 97 refused(F())
+f 311 417 1 <module>
+421 5 import copy
+g 647
+648 5 import copy
+g 650
+651 5 import copy

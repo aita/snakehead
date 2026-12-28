@@ -25,8 +25,8 @@ import copy;
 namespace snk::dynamic_copy_shapes {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::Object, py::bytearray,
-        py::dict, py::fn, py::list, py::str;
+using py::Any, py::AttributeError, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
+        py::bytearray, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_copy_shapes.py";
 
@@ -141,6 +141,45 @@ SNK_SMALL str Point::repr_()
     str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(50);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
+}
+
+// L135: def __init__(self, x):
+SNK_SMALL void Asked::init_(Any x)
+{
+    this->x = py::stored<Any>(this, x);
+}
+
+// L138: def __getattr__(self, name):
+Any Asked::snk_u_ZuZugetattr_Zu(Any name)
+{
+    SNK_DEF("__getattr__", 138, Any);  SNK_ROOTS(this, name, (Any) tmp_2);
+
+    // L139: if name == "__deepcopy__":
+    //           return lambda memo: "asked for " + name
+    bool tmp_1 = py::dyn::eq(name, py::box(str("__deepcopy__")));  SNK_CHECK_GC(139);
+    if (tmp_1) {
+        // L140: return lambda memo: "asked for " + name
+        Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{name}),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"memo", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"Asked.__getattr__.<locals>.<lambda>", ps,
+                1}; return &info; }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_KEEP(tmp_2); SNK_CHECK_GC(140);
+        return tmp_2;
+    }
+    // L141: raise AttributeError(name)
+    SNK_RAISE(py::exception_with<AttributeError>(name), 141);
+}
+
+// L140: lambda memo:
+Any lambda_closure_1::operator()(Any memo)
+{
+    SNK_DEF("<lambda>", 140, Any);  SNK_ROOTS((Any) tmp_1);
+
+    // L140: "asked for " + name
+    Any tmp_1 = py::dyn::add(py::box(str("asked for ")), name);  SNK_KEEP(tmp_1); SNK_CHECK_GC(140);
+    return tmp_1;
 }
 
 }  // namespace snk::dynamic_copy_shapes
@@ -389,8 +428,9 @@ void circles()
     p->x = py::stored<Any>(p, py::box(list<Any>{py::box(p)}));  SNK_GC();
     Any q = ::snk::copy::deepcopy(py::box(p), Any());  SNK_KEEP(q); SNK_CHECK_GC(85);
     // L86: print(q.x[0] is q, q is p)
-    Any tmp_14 = py::dyn::is_a<Plain>(q) ? py::dyn::as_a<Plain>(q)->x
-            : py::dyn::getattr(site_x_1, q);  SNK_KEEP(tmp_14); SNK_CHECK(86);
+    Any tmp_14 = py::dyn::is_a<Plain>(q) ? py::dyn::as_a<Plain>(q)->x : py::dyn::is_a<Asked>(q)
+            ? py::dyn::as_a<Asked>(q)->x : py::dyn::getattr(site_x_1, q);
+            SNK_KEEP(tmp_14); SNK_CHECK(86);
     Any tmp_15 = py::dyn::getitem(tmp_14, py::box(Int(0)));
             SNK_KEEP(tmp_15); SNK_DROP(tmp_14); SNK_CHECK_GC(86);
     bool tmp_16 = py::dyn::is_same(tmp_15, q);  SNK_DROP(tmp_15); SNK_CHECK_GC(86);
@@ -460,10 +500,12 @@ void objects()
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(py::init(py::make<Deep>(), py::box(Int(1)))),
             Any());  SNK_KEEP(deepcopy_1); SNK_CHECK_GC(93);
     Any held93 = py::dyn::is_a<Plain>(deepcopy_1) ? py::dyn::as_a<Plain>(deepcopy_1)->x
+            : py::dyn::is_a<Asked>(deepcopy_1) ? py::dyn::as_a<Asked>(deepcopy_1)->x
             : py::dyn::getattr(site_x_1, deepcopy_1);  SNK_KEEP(held93); SNK_CHECK(93);
     Any deepcopy_2 = ::snk::copy::deepcopy(py::box(py::init(py::make<Below>(), py::box(Int(2)))),
             Any());  SNK_KEEP(deepcopy_2); SNK_CHECK_GC(93);
     Any held93_2 = py::dyn::is_a<Plain>(deepcopy_2) ? py::dyn::as_a<Plain>(deepcopy_2)->x
+            : py::dyn::is_a<Asked>(deepcopy_2) ? py::dyn::as_a<Asked>(deepcopy_2)->x
             : py::dyn::getattr(site_x_2, deepcopy_2);  SNK_KEEP(held93_2); SNK_CHECK(93);
     Any deepcopy_3 = ::snk::copy::deepcopy(
             py::box(list<Any>{py::box(py::init(py::make<Deep>(), py::box(Int(3)))),
@@ -471,6 +513,7 @@ void objects()
             SNK_KEEP(deepcopy_3); SNK_CHECK_GC(93);
     Any tmp_14 = py::dyn::getitem(deepcopy_3, py::box(Int(1)));  SNK_KEEP(tmp_14); SNK_CHECK_GC(93);
     Any held93_3 = py::dyn::is_a<Plain>(tmp_14) ? py::dyn::as_a<Plain>(tmp_14)->x
+            : py::dyn::is_a<Asked>(tmp_14) ? py::dyn::as_a<Asked>(tmp_14)->x
             : py::dyn::getattr(site_x_3, tmp_14);  SNK_KEEP(held93_3); SNK_CHECK(93);
     py::print_in_turn(held93, held93_2, held93_3);  SNK_CHECK_GC(93);
     Any r =
@@ -507,8 +550,9 @@ void objects()
     py::dyn::setattr(site_later_1, p, tmp_17);  SNK_CHECK(99);
     Any q = ::snk::copy::deepcopy(p, Any());  SNK_KEEP(q); SNK_CHECK_GC(100);
     // L101: print(q.x, q.later, q.later["set"] is p.later["set"], hasattr(q, "none"))
-    Any held101 = py::dyn::is_a<Plain>(q) ? py::dyn::as_a<Plain>(q)->x
-            : py::dyn::getattr(site_x_4, q);  SNK_KEEP(held101); SNK_CHECK(101);
+    Any held101 = py::dyn::is_a<Plain>(q) ? py::dyn::as_a<Plain>(q)->x : py::dyn::is_a<Asked>(q)
+            ? py::dyn::as_a<Asked>(q)->x : py::dyn::getattr(site_x_4, q);
+            SNK_KEEP(held101); SNK_CHECK(101);
     Any held101_2 = py::dyn::getattr(site_later_2, q);  SNK_KEEP(held101_2); SNK_CHECK(101);
     Any tmp_18 = py::dyn::getattr(site_later_3, q);  SNK_KEEP(tmp_18); SNK_CHECK(101);
     Any tmp_19 = py::dyn::getitem(tmp_18, py::box(str("set")));
@@ -527,10 +571,12 @@ void objects()
     q = ::snk::copy::deepcopy(p, Any());  SNK_KEEP(q); SNK_CHECK_GC(103);
     // L104: print(q, q == p, q.x is p.x, type(q).__name__)
     bool tmp_22 = py::dyn::eq(q, p);  SNK_CHECK(104);
-    Any tmp_23 = py::dyn::is_a<Plain>(q) ? py::dyn::as_a<Plain>(q)->x
-            : py::dyn::getattr(site_x_5, q);  SNK_KEEP(tmp_23); SNK_CHECK(104);
-    Any tmp_24 = py::dyn::is_a<Plain>(p) ? py::dyn::as_a<Plain>(p)->x
-            : py::dyn::getattr(site_x_6, p);  SNK_KEEP(tmp_24); SNK_CHECK(104);
+    Any tmp_23 = py::dyn::is_a<Plain>(q) ? py::dyn::as_a<Plain>(q)->x : py::dyn::is_a<Asked>(q)
+            ? py::dyn::as_a<Asked>(q)->x : py::dyn::getattr(site_x_5, q);
+            SNK_KEEP(tmp_23); SNK_CHECK(104);
+    Any tmp_24 = py::dyn::is_a<Plain>(p) ? py::dyn::as_a<Plain>(p)->x : py::dyn::is_a<Asked>(p)
+            ? py::dyn::as_a<Asked>(p)->x : py::dyn::getattr(site_x_6, p);
+            SNK_KEEP(tmp_24); SNK_CHECK(104);
     bool tmp_25 = py::dyn::is_same(tmp_23, tmp_24);  SNK_CHECK_GC(104);
     str tmp_26 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {q}));
             SNK_KEEP(tmp_26);
@@ -709,6 +755,7 @@ void others()
     Any copy_1 = ::snk::copy::copy(py::box(py::init(py::make<Deep>(), py::box(Int(5)))));
             SNK_KEEP(copy_1); SNK_CHECK_GC(118);
     Any held118_2 = py::dyn::is_a<Plain>(copy_1) ? py::dyn::as_a<Plain>(copy_1)->x
+            : py::dyn::is_a<Asked>(copy_1) ? py::dyn::as_a<Asked>(copy_1)->x
             : py::dyn::getattr(site_x_1, copy_1);  SNK_KEEP(held118_2); SNK_CHECK(118);
     Any held118_3 = ::snk::copy::copy(
             py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})}));
@@ -776,6 +823,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    static constinit const py::dyn::Site site_copy_1{"__copy__"};
+    static constinit const py::dyn::Site site_copy_2{"__copy__"};
+    static constinit const py::dyn::Site site_deepcopy_1{"__deepcopy__"};
+    static constinit const py::dyn::Site site_deepcopy_2{"__deepcopy__"};
+    static constinit const py::dyn::Site site_setstate_1{"__setstate__"};
+    static constinit const py::dyn::Site site_setstate_2{"__setstate__"};
+            SNK_ROOTS((Any) held148, (Any) held148_2, (Any) held148_3, (Any) held148_4,
+                    (Any) held148_5);
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     ::snk::copy::snk_h_init();
     dynamic_copy_shapes::snk_u_Zudyncls_PointZd_Zufields =
@@ -786,6 +841,32 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
 
     dynamic_copy_shapes::main();  SNK_CHECK(131);
+
+    // L148: print(copy.deepcopy(Asked(1)), copy.deepcopy([BelowAsked(1)]), hasattr(Asked(1),
+    //         "__copy__"), hasattr(Asked(1), "__deepcopy__"), getattr(Asked(2), "__setstate__", 4))
+    Any held148 = ::snk::copy::deepcopy(py::box(py::init(py::make<Asked>(), py::box(Int(1)))),
+            Any());  SNK_KEEP(held148); SNK_CHECK_GC(148);
+
+    Any held148_2 = ::snk::copy::deepcopy(
+            py::box(list<Any>{py::box(py::init(py::make<BelowAsked>(), py::box(Int(1))))}), Any());
+            SNK_KEEP(held148_2); SNK_CHECK_GC(148);
+
+    Any held148_3 =
+            py::box(py::dyn::hasattr_of(site_copy_2,
+            py::box(py::init(py::make<Asked>(), py::box(Int(1))))));
+            SNK_KEEP(held148_3); SNK_CHECK_GC(148);
+
+    Any held148_4 =
+            py::box(py::dyn::hasattr_of(site_deepcopy_2,
+            py::box(py::init(py::make<Asked>(), py::box(Int(1))))));
+            SNK_KEEP(held148_4); SNK_CHECK_GC(148);
+
+    Any held148_5 = py::dyn::getattr_or(site_setstate_2,
+            py::box(py::init(py::make<Asked>(), py::box(Int(2)))), py::box(Int(4)));
+            SNK_KEEP(held148_5); SNK_CHECK_GC(148);
+
+    py::print_in_turn(held148, held148_2, held148_3, held148_4, held148_5);
+            SNK_DROP(held148_5, held148_2, held148_3, held148, held148_4); SNK_CHECK_GC(148);
 }
 
 // The module's initialisation (dynamic_copy_shapes.py's top): it runs once, at the first import of
@@ -899,6 +980,30 @@ const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__mai
 static const bool Point_repr_registered_ =
         py::register_object_repr(&Point::descriptor,
         [](Object* o) -> str { return static_cast<Point*>(o)->repr_(); });
+
+void lambda_closure_1::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+}
+
+void Asked::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(Asked, "Asked", "__main__");
+
+void BelowAsked::trace_fields(py::Tracer& t) const
+{
+    Asked::trace_fields(t);
+}
+
+const py::GcType BelowAsked::gc_type{sizeof(BelowAsked), &py::trace_object<BelowAsked>,
+        Asked::gc_type.finalize, false, 0, &BelowAsked::descriptor};
+const py::Descriptor BelowAsked::descriptor{"BelowAsked", &Asked::descriptor, &BelowAsked::gc_type,
+        "__main__", py::type_id("__main__", "BelowAsked"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BelowAsked>, 1, py::ancestors<Asked>};
 
 void _genexpr_118_17_gen::trace_fields(py::Tracer& t) const
 {
@@ -1083,7 +1188,38 @@ static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
         }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
-        nullptr, &py::dyn::hash_kept<Point>};
+        &py::dyn::class_itself<Point>, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
+// the names of class Asked for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Asked_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Asked*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_Asked_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Asked_params1_[] = {{"name", 0, false}};
+static const py::dyn::Method snk_dyn_Asked_methods_[] = {
+    {"__init__", snk_dyn_Asked_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Asked*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__getattr__", snk_dyn_Asked_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Asked*>(o)->snk_u_ZuZugetattr_Zu(a[0]); }},
+};
+static const py::dyn::Param snk_dyn_Asked_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Asked_{&Asked::descriptor, snk_dyn_Asked_fields_, 1,
+        snk_dyn_Asked_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Asked*>(o)->dyn_attrs_; }, snk_dyn_Asked_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Asked>(), a[0]))); },
+        "Asked.__init__", 0, nullptr, 0, &py::dyn::clone_object<Asked>};
+static const bool snk_dyn_Asked_registered_ = py::dyn::register_class(&snk_dyn_Asked_);
+// the names of class BelowAsked for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_BelowAsked_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_BelowAsked_{&BelowAsked::descriptor, nullptr, 0, nullptr,
+        0, nullptr, 0, nullptr, snk_dyn_BelowAsked_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<BelowAsked>(), a[0])));
+        }, "Asked.__init__", 0, nullptr, 0, &py::dyn::clone_object<BelowAsked>};
+static const bool snk_dyn_BelowAsked_registered_ = py::dyn::register_class(&snk_dyn_BelowAsked_);
 
 }  // namespace snk::dynamic_copy_shapes

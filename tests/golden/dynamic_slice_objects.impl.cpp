@@ -871,8 +871,8 @@ void snk_h_top()
     }
     // L70: print(type(s), slice, repr(slice), isinstance(s, slice), isinstance([], slice), {s:
     //         1}[slice(1, 3)])
-    Any print_arg0_3 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_slice_objects::s});
-            SNK_KEEP(print_arg0_3); SNK_CHECK_GC(70);
+    Any print_arg0_3 = py::dyn::type_of(dynamic_slice_objects::s);
+            SNK_KEEP(print_arg0_3); SNK_CHECK(70);
     const py::Descriptor* print_arg1_2 = &::snk::_dyn_slice::slice::descriptor;
             SNK_KEEP(print_arg1_2);
     str print_arg2 = py::type_repr(&::snk::_dyn_slice::slice::descriptor);

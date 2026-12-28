@@ -181,9 +181,9 @@ g 554
 1175 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1181 313 return func(**changes)
 1189 0 
-1194 68 error = Error   # backward compatibility
-1196 129 _nil = []
-1201 0 
+1195 68 error = Error   # backward compatibility
+1197 129 _nil = []
+1202 0 
 file dynamic_namedtuple_hash_kept.cppm dynamic_namedtuple_hash_kept.py
 32 7 Point = collections.namedtuple("Point", "x y")
 55 8 Other = collections.namedtuple("Other", "x y")
@@ -271,19 +271,19 @@ g 624
 625 4 import collections
 g 627
 628 4 import collections
-g 667
-668 4 import collections
-g 670
-671 4 import collections
-g 673
-674 4 import collections
-g 702
-703 4 import collections
-g 705
-706 4 import collections
-g 708
-709 4 import collections
-g 711
-712 4 import collections
-g 725
-726 4 import collections
+g 668
+669 4 import collections
+g 671
+672 4 import collections
+g 674
+675 4 import collections
+g 703
+704 4 import collections
+g 706
+707 4 import collections
+g 709
+710 4 import collections
+g 712
+713 4 import collections
+g 726
+727 4 import collections

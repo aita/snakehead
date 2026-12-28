@@ -147,8 +147,8 @@ SNK_SMALL Any own()
             )->snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
             SNK_CHECK_GC(29);
     // L30: return R().__class__.__name__
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type",
-            {py::box(py::make<snk_u_ownZpZflocalsZgZpR>())});  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    Any tmp_1 = py::dyn::type_of(py::box(py::make<snk_u_ownZpZflocalsZgZpR>()));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(30);
     return tmp_2;
 }

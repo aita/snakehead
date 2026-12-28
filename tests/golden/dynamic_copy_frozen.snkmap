@@ -179,9 +179,9 @@ g 554
 1178 312 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
 1184 313 return func(**changes)
 1192 0 
-1197 68 error = Error   # backward compatibility
-1199 129 _nil = []
-1204 0 
+1198 68 error = Error   # backward compatibility
+1200 129 _nil = []
+1205 0 
 file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 27 9 class P(NamedTuple):
 52 17 class F:
