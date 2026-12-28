@@ -34,16 +34,12 @@ struct Template : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L6: def __init__(self, src):
     SNK_SMALL void init_(Any src);
 
-    // L7: def parse(self, *ends):
     Any parse(tuple_of<Any> _dyn_ends);
 
-    // L23: def value(self, e, ctx):
     Any value(Any e, Any ctx);
 
-    // L30: def render(self, ctx, nodes=None):
     Any render(Any ctx, Any nodes = Any());
 
     void trace_fields(py::Tracer& t) const;

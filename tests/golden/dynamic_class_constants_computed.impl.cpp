@@ -68,6 +68,7 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constants_computed::snk_u_Zudyncls_PanelZd_depth =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_constants_computed::snk_h_set_Zudyncls_PanelZd_depth = false;
     dynamic_class_constants_computed::snk_u_Zudyncls_KnobsZd_gain =
             py::stored_global<Any>(py::box(Int(2)));  SNK_GC();
 

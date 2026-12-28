@@ -23,7 +23,7 @@ constexpr const char* snk_file_ = "dynamic_abstract_made.py";
 // L6: def area(self):
 double Shape::area()
 {
-    SNK_DEF("area", 6, double);
+    SNK_DEF_LEAF("area", 6, double);
 
     // L6: def area(self): ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 6);
@@ -32,7 +32,7 @@ double Shape::area()
 // L9: def name(self):
 str Shape::name()
 {
-    SNK_DEF("name", 9, str);
+    SNK_DEF_LEAF("name", 9, str);
 
     // L9: def name(self): ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 9);

@@ -4708,56 +4708,56 @@ file dynamic_program_template.cppm dynamic_program_template.py
 28 4 class Template:
 file dynamic_program_template.impl.cpp dynamic_program_template.py
 34 6 def __init__(self, src): self.tokens = self.TAG.split(src); self.pos = 0; self.root = self.parse()
-f 35 51 6 __init__
-54 7 def parse(self, *ends):
-76 8 out = []
-96 9 while self.pos < len(self.tokens):
-106 10 t = self.tokens[self.pos]; self.pos += 1
-129 11 if t.startswith("{{"): out.append(("expr", t[2:-2].strip()))
-152 12 elif t.startswith("{%"):
-157 13 w = t[2:-2].split()
-161 14 if w[0] in ends: return out, w[0]
-175 15 if w[0] == "for":
-180 16 body, _ = self.parse("endfor"); out.append(("for", w[1], w[3], body))
-202 17 elif w[0] == "if":
-208 18 body, e = self.parse("else", "endif"); other = []
-218 19 if e == "else": other, _ = self.parse("endif")
-229 20 out.append(("if", w[1], body, other))
-242 21 elif t: out.append(("text", t))
-253 22 return out
-f 55 254 7 parse
-257 23 def value(self, e, ctx):
-266 24 e, *filters = [p.strip() for p in e.split("|")]
-295 25 v = ctx
-299 26 for part in e.split("."):
-304 27 v = v[part] if isinstance(v, dict) else getattr(v, part)
-322 28 for f in filters: v = {"upper": str.upper, "len": len, "title": str.title}[f](v)
-g 336
-337 28 for f in filters: v = {"upper": str.upper, "len": len, "title": str.title}[f](v)
-349 29 return v
-f 258 350 23 value
-353 30 def render(self, ctx, nodes=None):
-365 31 res = []
-384 32 for n in self.root if nodes is None else nodes:
-395 34 case ("text", s): res.append(s)
-420 35 case ("expr", e): res.append(str(self.value(e, ctx)))
-452 36 case ("for", v, seq, body):
-479 37 for i, x in enumerate(self.value(seq, ctx)): res.append(self.render({**ctx, v: x, "loop": {"index": i + 1}}, body))
-508 38 case ("if", c, a, b): res.append(self.render(ctx, a if self.value(c, ctx) else b))
-551 39 return "".join(res)
-f 354 554 30 render
-557 3 import re, sys, collections, itertools, textwrap, string, json
-566 0 
-569 5 TAG = re.compile(r"(\{\{.*?\}\}|\{%.*?%\})", re.S)
-575 40 t = Template("Hi {{ name|title }}! {% for u in users %}{{ loop.index }}:{{ u.n|upper }}{% if u.ok %}+{% else %}-{% endif %} {% endfor %}({{ users|len }})")
-583 41 print(t.render({"name": "bob", "users": [{"n": "x", "ok": 1}, {"n": "y", "ok": 0}]}))
-f 558 601 1 <module>
-605 3 import re, sys, collections, itertools, textwrap, string, json
-g 665
-666 3 import re, sys, collections, itertools, textwrap, string, json
-g 668
-669 3 import re, sys, collections, itertools, textwrap, string, json
-g 672
-673 3 import re, sys, collections, itertools, textwrap, string, json
-g 675
-676 3 import re, sys, collections, itertools, textwrap, string, json
+f 35 50 6 __init__
+53 7 def parse(self, *ends):
+75 8 out = []
+95 9 while self.pos < len(self.tokens):
+105 10 t = self.tokens[self.pos]; self.pos += 1
+128 11 if t.startswith("{{"): out.append(("expr", t[2:-2].strip()))
+151 12 elif t.startswith("{%"):
+156 13 w = t[2:-2].split()
+160 14 if w[0] in ends: return out, w[0]
+174 15 if w[0] == "for":
+179 16 body, _ = self.parse("endfor"); out.append(("for", w[1], w[3], body))
+201 17 elif w[0] == "if":
+207 18 body, e = self.parse("else", "endif"); other = []
+217 19 if e == "else": other, _ = self.parse("endif")
+228 20 out.append(("if", w[1], body, other))
+241 21 elif t: out.append(("text", t))
+252 22 return out
+f 54 253 7 parse
+256 23 def value(self, e, ctx):
+265 24 e, *filters = [p.strip() for p in e.split("|")]
+294 25 v = ctx
+298 26 for part in e.split("."):
+303 27 v = v[part] if isinstance(v, dict) else getattr(v, part)
+321 28 for f in filters: v = {"upper": str.upper, "len": len, "title": str.title}[f](v)
+g 335
+336 28 for f in filters: v = {"upper": str.upper, "len": len, "title": str.title}[f](v)
+348 29 return v
+f 257 349 23 value
+352 30 def render(self, ctx, nodes=None):
+364 31 res = []
+383 32 for n in self.root if nodes is None else nodes:
+394 34 case ("text", s): res.append(s)
+419 35 case ("expr", e): res.append(str(self.value(e, ctx)))
+451 36 case ("for", v, seq, body):
+478 37 for i, x in enumerate(self.value(seq, ctx)): res.append(self.render({**ctx, v: x, "loop": {"index": i + 1}}, body))
+507 38 case ("if", c, a, b): res.append(self.render(ctx, a if self.value(c, ctx) else b))
+550 39 return "".join(res)
+f 353 553 30 render
+556 3 import re, sys, collections, itertools, textwrap, string, json
+565 0 
+568 5 TAG = re.compile(r"(\{\{.*?\}\}|\{%.*?%\})", re.S)
+574 40 t = Template("Hi {{ name|title }}! {% for u in users %}{{ loop.index }}:{{ u.n|upper }}{% if u.ok %}+{% else %}-{% endif %} {% endfor %}({{ users|len }})")
+582 41 print(t.render({"name": "bob", "users": [{"n": "x", "ok": 1}, {"n": "y", "ok": 0}]}))
+f 557 600 1 <module>
+604 3 import re, sys, collections, itertools, textwrap, string, json
+g 664
+665 3 import re, sys, collections, itertools, textwrap, string, json
+g 667
+668 3 import re, sys, collections, itertools, textwrap, string, json
+g 671
+672 3 import re, sys, collections, itertools, textwrap, string, json
+g 674
+675 3 import re, sys, collections, itertools, textwrap, string, json

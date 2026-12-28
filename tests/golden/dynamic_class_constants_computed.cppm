@@ -79,12 +79,12 @@ inline constexpr py::TypeTable Panel_table_{reflect_pool_, Panel_members_, Panel
 
 inline Any snk_u_Zudyncls_KnobsZd_gain{};
 inline Any snk_u_Zudyncls_PanelZd_depth{};
+inline bool snk_h_set_Zudyncls_PanelZd_depth{};
 inline Knobs* k{};
 inline str n{};
 inline Int v{};
 inline bool snk_h_set_n{};
 inline bool snk_h_set_v{};
-inline bool snk_h_set_Zudyncls_PanelZd_depth{};
 inline Panel* p{};
 inline bool snk_h_set_p{};
 
