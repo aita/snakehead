@@ -27,14 +27,22 @@ or `all`; it lists what it could not translate (`# not translated` in the Python
 | a polymorphic variant | a class of `poly.py` for each tag |
 | `ref` | a variable where it is only read and written, else `Ref` |
 | a function that calls itself last | a loop; any other recursion stays (`sys.setrecursionlimit` at the entry) |
+| a small local function that is only called | its body where it is called |
 | `match` | `match`, with a last `case _` that raises where Python's checkers do not see that nothing is left |
 | a format | bytes joined where the format is written; `msg: bytes` for a function that takes one |
 | `=`, `compare`, a key of a `Hashtbl` | `==`; a function made for the type |
 
-`names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one type, `trans.ml` translates,
+`names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one type, `inline.ml` writes small
+local functions where they are called, `trans.ml` translates,
 `out.ml` writes, and `ocaml_rt.py` is what is used of OCaml's library (functions come last among the arguments, so that
 a lambda's parameters have types). The arguments of a call are worked out from the last to the first, as OCaml does: a
 value that would come too late is kept in a variable first.
+
+A local function is written where it is called (`inline.ml`) where it is bound by a `let` of its own, is not recursive,
+is only called, with all its arguments (not in a `when`), has parameters that are plain names, `_` or `()`, writes no
+function inside it, and is small: 100 expressions of the typed tree at most, and at most 400 more of them in all the
+places it is written. A function written out as an argument of such a function, which calls it, is written at those
+calls too. Else it stays a function of Python, whose object and shared variables are made at every call.
 
 ## What it does not do
 
@@ -59,3 +67,6 @@ was 1.5 times the port:
 The lexer misses the aim: it keeps the OCaml's algorithm (operators and keywords looked for along a list, a list turned
 round at the end), which the port does not. Of all of `syntax`, `hir` and `semantic`, 361 places are not translated yet,
 and the rest of it has not been checked or run.
+
+The table is from before small local functions were written where they are called. On another machine that took specs
+from 1.67 to 0.95 to the OCaml and `bigint` from 1.97 to 1.79; templates, percent formats and the lexer are no slower.
