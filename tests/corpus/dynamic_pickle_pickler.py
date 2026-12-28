@@ -3,12 +3,13 @@
 import io
 import pickle
 
-xs = [1, "two", (3.0, None)]
+two = "two"   # (one object: MSVC keeps two literals of the same text apart)
+xs = [1, two, (3.0, None)]
 for protocol in range(6):
     f = io.BytesIO()
     p = pickle.Pickler(f, protocol)
     p.dump(xs)
-    p.dump([xs, "two"])
+    p.dump([xs, two])
     p.clear_memo()
     p.dump({"a": xs})
     pickle.dump(xs, f, protocol)
