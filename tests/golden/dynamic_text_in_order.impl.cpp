@@ -10,6 +10,9 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_text_in_order;
@@ -19,7 +22,10 @@ import snakehead;
 namespace snk::dynamic_text_in_order {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::TypeError, py::str;
+using py::Any, py::Exception, py::Int, py::KeyError, py::TypeError, py::ValueError, py::list,
+        py::str;
+
+constexpr const char* snk_file_ = "dynamic_text_in_order.py";
 
 // L6: def boom():
 void boom()
@@ -28,6 +34,74 @@ void boom()
 
     // L6: raise KeyError('boom')
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("boom"))), 6);
+}
+
+// L7: def g(m):
+void g(std::variant<double, Int> m)
+{
+    SNK_DEF("g", 7, void);
+    SNK_ROOTS(m, (str) tmp_1, (Any) shorter_value, (str) tmp_2, (str) tmp_3, (str) tmp_4,
+            (Any) shorter_value_2, (str) tmp_5, (str) tmp_6, (Any) shorter_value_3, (str) tmp_7,
+            (str) tmp_8, (Any) shorter_value_4, (str) tmp_9);
+
+    for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(8);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            SNK_TRY {
+                if (k == 0) {
+                    // L10: print(f'{m} {boom()}')
+                    str tmp_1 = str(dynamic_text_in_order::union_text_(m));
+                            SNK_KEEP(tmp_1); SNK_CHECK(10);
+                    dynamic_text_in_order::boom();  SNK_CHECK(10);
+                    Any shorter_value = Any();  SNK_KEEP(shorter_value);
+                    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {shorter_value}));
+                            SNK_KEEP(tmp_2); SNK_DROP(shorter_value); SNK_CHECK(10);
+                    py::print(py::format(tmp_1, " ", tmp_2));
+                            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(10);
+                } else if (k == 1) {
+                    // L11: print(f'{m!r}{m!s}{boom()}')
+                    str tmp_3 = str(dynamic_text_in_order::union_repr_(m));
+                            SNK_KEEP(tmp_3); SNK_CHECK(11);
+                    str tmp_4 = str(dynamic_text_in_order::union_text_(m));
+                            SNK_KEEP(tmp_4); SNK_CHECK(11);
+                    dynamic_text_in_order::boom();  SNK_CHECK(11);
+                    Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2);
+                    str tmp_5 = py::dyn::as_str(
+                            py::dyn::run(py::dyn::Op(33), "", {shorter_value_2}));
+                            SNK_KEEP(tmp_5); SNK_DROP(shorter_value_2); SNK_CHECK(11);
+                    py::print(py::format(tmp_3, tmp_4, tmp_5));
+                            SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK(11);
+                } else if (k == 2) {
+                    // L12: print(f'{[m]} {boom()}')
+                    str tmp_6 = py::dyn::as_str(
+                            py::dyn::run(py::dyn::Op(33), "",
+                            {
+                            py::box(
+                            list<Any>{std::visit([](const auto& v) { return py::box(v); }, m)})}));
+                            SNK_KEEP(tmp_6); SNK_CHECK(12);
+                    dynamic_text_in_order::boom();  SNK_CHECK(12);
+                    Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3);
+                    str tmp_7 = py::dyn::as_str(
+                            py::dyn::run(py::dyn::Op(33), "", {shorter_value_3}));
+                            SNK_KEEP(tmp_7); SNK_DROP(shorter_value_3); SNK_CHECK(12);
+                    py::print(py::format(tmp_6, " ", tmp_7));
+                            SNK_DROP(tmp_6, tmp_7); SNK_CHECK(12);
+                } else {
+                    // L13: print(str(m) + str(boom()))
+                    str tmp_8 = str(dynamic_text_in_order::union_text_(m));
+                            SNK_KEEP(tmp_8); SNK_CHECK(13);
+                    dynamic_text_in_order::boom();  SNK_CHECK(13);
+                    Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4);
+                    str tmp_9 = py::dyn::as_str(
+                            py::dyn::run(py::dyn::Op(29), "", {shorter_value_4}));
+                            SNK_KEEP(tmp_9); SNK_DROP(shorter_value_4); SNK_CHECK(13);
+                    py::print(tmp_8 + tmp_9);  SNK_DROP(tmp_8, tmp_9); SNK_CHECK(13);
+                }
+            } SNK_EXCEPT_OF(Exception, (KeyError, ValueError), e) {
+                py::print(k, py::type_attr_name(py::type_of(e)));  SNK_CHECK(15);
+            } SNK_END_TRY
+        }
+    }
 }
 
 // L19: def f(x, s="a red ball"):
@@ -50,7 +124,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_text_in_order::n = py::stored_global<Int>(
+    dynamic_text_in_order::n = py::stored_global<std::variant<double, Int>>(
+            std::variant<double, Int>{std::in_place_index<1>,
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -116,9 +191,10 @@ void snk_h_top()
             181248917u, 457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u,
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
-            817282u}}; return py::bigint::constant_int(k); }()));  SNK_ROOTS((str) tmp_1);
-    dynamic_text_in_order::g<Int>(dynamic_text_in_order::n);  SNK_CHECK_GC(16);
-    dynamic_text_in_order::g<double>(1.5);  SNK_CHECK(16);
+            817282u}}; return py::bigint::constant_int(k); }())});  SNK_ROOTS((str) tmp_1);
+    dynamic_text_in_order::g(dynamic_text_in_order::n);  SNK_CHECK_GC(16);
+    dynamic_text_in_order::g(std::variant<double, Int>{std::in_place_index<0>, 1.5});
+            SNK_CHECK(16);
     dynamic_text_in_order::f(py::box(str("red")), "a red ball");  SNK_CHECK_GC(21);
     dynamic_text_in_order::f(py::box(str("")), "a red ball");  SNK_CHECK_GC(22);
     SNK_TRY {

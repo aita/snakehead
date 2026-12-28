@@ -11,6 +11,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_range_steps;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_range_steps {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::RuntimeError,
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::Optional, py::RuntimeError,
         py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_range_steps.py";
@@ -625,7 +626,7 @@ list<Int> order(list<Int> log)
 }
 
 // L78: def anything(a, b, step):
-Any anything(Any a, Any b, Any step)
+Any anything(Any a, Optional<Int> b, Any step)
 {
     SNK_DEF("anything", 78, Any);
 
@@ -642,7 +643,9 @@ Any anything(Any a, Any b, Any step)
         //          out.append(i)
         //          if len(out) > 4:
         //              break
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {a, b, step});
+        SNK_REQUIRE(py::not_none_or(b, "'NoneType' object cannot be interpreted as an integer"),
+                81);  SNK_GC();
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {a, py::box(py::not_none(b)), step});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
                 SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
@@ -813,13 +816,17 @@ void main()
             // L103: print(anything(*args))
             Any tmp_4 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_range_steps::anything>,
-                    fn<Any(Any, Any, Any)>>(dynamic_range_steps::anything,
+                    fn<Any(Any, Optional<Int>, Any)>>(dynamic_range_steps::anything,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] =
                     {{"a", 0, false}, {"b", 0, false}, {"step", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"anything", ps, 3}; return &info; }(),
-                    [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_4); SNK_CHECK(103);
+                    [](
+                    const fn<Any(Any, Optional<Int>,
+                    Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
+                    if (py::raised()) return Any(); return f(a[0], a1_, a[2]); });
+                    SNK_KEEP(tmp_4); SNK_CHECK(103);
             Any tmp_5 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
                     SNK_KEEP(tmp_5); SNK_CHECK(103);
             Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});

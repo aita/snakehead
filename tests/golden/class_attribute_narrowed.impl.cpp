@@ -279,8 +279,8 @@ void snk_h_top()
                     (Node*) attribute_value_21, (Node*) attribute_value_22, (Int) snk_u,
                     (list<Node*>) comp, (std::pair<Node*, Node*>) item74_4,
                     (Iterator<std::pair<Node*, Node*>>*) generator_1, (Node*) item_1,
-                    (Temp*) print_arg0, (Temp*) print_arg1, (str) attribute_value_34,
-                    (str) attribute_value_35);
+                    (Temp*) print_arg0, (Temp*) print_arg1, (str) attribute_value_35,
+                    (str) attribute_value_36);
     class_attribute_narrowed::snk_h_class_NodeZd_items = py::stored_global<list<Int>>(list<Int>());
             SNK_GC();
 
@@ -510,43 +510,43 @@ void snk_h_top()
 
     class_attribute_narrowed::t = py::stored_global<Temp*>(py::make<Temp>());
     // L88: t.value += 1.0
-    double attribute_value_32;
+    double attribute_value_33;
     if (py::field_is_set(class_attribute_narrowed::t, &Temp::fields_set_, 1)) {
         SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::t, &Temp::fields_set_, 1, "value"),
                 88);
-        attribute_value_32 = py::get_field(class_attribute_narrowed::t, &Temp::value,
+        attribute_value_33 = py::get_field(class_attribute_narrowed::t, &Temp::value,
                 &Temp::fields_set_, 1, "value");
     } else {
-        attribute_value_32 = snk_h_class_TempZd_value;
+        attribute_value_33 = snk_h_class_TempZd_value;
     }
     py::set_field(class_attribute_narrowed::t, &Temp::value, &Temp::fields_set_, 1) =
-            attribute_value_32 + 1.0;
+            attribute_value_33 + 1.0;
     py::set_field(class_attribute_narrowed::t, &Temp::unit, &Temp::fields_set_, 0) =
             py::stored<str>(class_attribute_narrowed::t, "F");
     class_attribute_narrowed::u = py::stored_global<Temp*>(py::make<Temp>());
     // L91: print(t, u, t.unit == u.unit)
     Temp* print_arg0 = class_attribute_narrowed::t;  SNK_KEEP(print_arg0);
     Temp* print_arg1 = class_attribute_narrowed::u;  SNK_KEEP(print_arg1);
-    str attribute_value_34;  SNK_KEEP(attribute_value_34);
+    str attribute_value_35;  SNK_KEEP(attribute_value_35);
     if (py::field_is_set(class_attribute_narrowed::t, &Temp::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::t, &Temp::fields_set_, 0, "unit"),
                 91);
-        attribute_value_34 = py::get_field(class_attribute_narrowed::t, &Temp::unit,
-                &Temp::fields_set_, 0, "unit");  SNK_KEEP(attribute_value_34);
-    } else {
-        attribute_value_34 = "C";  SNK_KEEP(attribute_value_34);
-    }
-    str attribute_value_35;  SNK_KEEP(attribute_value_35);
-    if (py::field_is_set(class_attribute_narrowed::u, &Temp::fields_set_, 0)) {
-        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::u, &Temp::fields_set_, 0, "unit"),
-                91);
-        attribute_value_35 = py::get_field(class_attribute_narrowed::u, &Temp::unit,
+        attribute_value_35 = py::get_field(class_attribute_narrowed::t, &Temp::unit,
                 &Temp::fields_set_, 0, "unit");  SNK_KEEP(attribute_value_35);
     } else {
         attribute_value_35 = "C";  SNK_KEEP(attribute_value_35);
     }
-    bool print_arg2 = attribute_value_34 == attribute_value_35;
-            SNK_DROP(attribute_value_34, attribute_value_35);
+    str attribute_value_36;  SNK_KEEP(attribute_value_36);
+    if (py::field_is_set(class_attribute_narrowed::u, &Temp::fields_set_, 0)) {
+        SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::u, &Temp::fields_set_, 0, "unit"),
+                91);
+        attribute_value_36 = py::get_field(class_attribute_narrowed::u, &Temp::unit,
+                &Temp::fields_set_, 0, "unit");  SNK_KEEP(attribute_value_36);
+    } else {
+        attribute_value_36 = "C";  SNK_KEEP(attribute_value_36);
+    }
+    bool print_arg2 = attribute_value_35 == attribute_value_36;
+            SNK_DROP(attribute_value_35, attribute_value_36);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(91);
 }

@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_hash_of_large;
@@ -49,11 +50,11 @@ inline bool key_equal(U* a, U* b) { return py::py_eq(a, b); }
 struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int h{};
+    std::variant<double, Int> h{};
     Any dyn_attrs_{};
 
     // L16: def __init__(self, h):
-    SNK_SMALL void init_(Int h);
+    SNK_SMALL void init_(std::variant<double, Int> h);
 
     // L19: def __hash__(self):
     SNK_SMALL Int hash_();

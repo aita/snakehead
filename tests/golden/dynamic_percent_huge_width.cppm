@@ -7,6 +7,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_percent_huge_width;
@@ -27,16 +28,17 @@ inline constexpr const char* snk_file_ = "dynamic_percent_huge_width.py";
 inline Int w{};
 inline bool snk_h_set_w{};
 
-template <class T> SNK_SMALL str shown(Int w, T x, str conv);
+template <class T> SNK_SMALL str shown(std::variant<double, Int> w, T x, str conv);
 
-template <> inline str shown<Int>(Int w, Int x, str conv)
+template <> inline str shown<Int>(std::variant<double, Int> w, Int x, str conv)
 {
     SNK_DEF("shown", 4, str);
 
     str result = {};  SNK_ROOTS(w, x, conv, result, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L6: return repr(("%*" + conv) % (w, x))
-        Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, Int>{w, x}));
+        Any tmp_1 = py::dyn::mod(py::box("%*" + conv),
+                py::box(std::pair<std::variant<double, Int>, Int>{w, x}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(6);
@@ -47,14 +49,15 @@ template <> inline str shown<Int>(Int w, Int x, str conv)
     return result;
 }
 
-template <> inline str shown<str>(Int w, str x, str conv)
+template <> inline str shown<str>(std::variant<double, Int> w, str x, str conv)
 {
     SNK_DEF("shown", 4, str);
 
     str result = {};  SNK_ROOTS(w, x, conv, result, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L6: return repr(("%*" + conv) % (w, x))
-        Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, str>{w, x}));
+        Any tmp_1 = py::dyn::mod(py::box("%*" + conv),
+                py::box(std::pair<std::variant<double, Int>, str>{w, x}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(6);

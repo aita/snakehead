@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_cpp_classes;
@@ -326,13 +327,14 @@ str Money::str_()
 }
 
 // L44: def scaled(self, k, *, rounding="down"):
-Money* Money::scaled(Any k, str rounding)
+Money* Money::scaled(std::variant<double, Int> k, str rounding)
 {
     SNK_DEF("scaled", 44, Money*);
-    SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) v, (Int) value_1, (Any) tmp_3, (Any) cents_1);
+    SNK_ROOTS(this, k, rounding, (Any) tmp_1, (Any) v, (Int) value_1, (Any) tmp_3, (Any) cents_1);
 
     // L45: v = self.cents * k * self.rate
-    Any tmp_1 = py::dyn::mul(this->cents, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    Any tmp_1 = py::dyn::mul(this->cents, std::visit([](const auto& v) { return py::box(v); }, k));
+            SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(45);
     Any v = py::dyn::mul(tmp_1, dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate);
             SNK_KEEP(v); SNK_DROP(tmp_1); SNK_CHECK(45);
     // L46: return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
@@ -367,9 +369,8 @@ void money()
                     (Any) tmp_15, (Any) tmp_17, (Any) tmp_20, (Any) tmp_21, (Any) held114,
                     (Any) tmp_22, (Any) held114_2, (Any) tmp_23, (Any) held114_3, (Money*) tmp_24,
                     (dict<Money*, str>) seen, (str) item_1, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_28, (Int) tmp_29, (Any) tmp_30, (Money*) print_arg0, (Any) tmp_31,
-                    (Money*) print_arg1, (Any) tmp_32, (Money*) print_arg2, (Any) tmp_33,
-                    (Money*) print_arg3);
+                    (Any) tmp_28, (Int) tmp_29, (Any) held117, (Any) held117_2, (Any) held117_3,
+                    (Any) held117_4);
     a = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
             SNK_KEEP(a); SNK_CHECK_GC(109);
     Money* b = py::init(py::make<Money>(), py::box(Int(275)), "EUR");  SNK_KEEP(b); SNK_GC();
@@ -442,24 +443,15 @@ void money()
     Int tmp_29 = py::dyn::len(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(116);
     py::print(item_1, tmp_25, tmp_29);  SNK_CHECK_GC(116);
     // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    Any tmp_30 = py::dyn::callmethod(site_scaled_1, a, {py::box(Int(3))});
-            SNK_KEEP(tmp_30); SNK_CHECK_GC(117);
-    Money* print_arg0 = py::dyn::to_object<Money>(tmp_30, false);
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(117);
-    Any tmp_31 = py::dyn::callmethod(site_scaled_2, a, {py::box(1.5)});
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(117);
-    Money* print_arg1 = py::dyn::to_object<Money>(tmp_31, false);
-            SNK_KEEP(print_arg1); SNK_CHECK_GC(117);
-    Any tmp_32 = py::dyn::run(py::dyn::Op(36), "scaled/rounding",
-            {a, py::box(1.5), py::box(str("up"))});  SNK_KEEP(tmp_32); SNK_CHECK_GC(117);
-    Money* print_arg2 = py::dyn::to_object<Money>(tmp_32, false);
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(117);
-    Any tmp_33 = py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(2))});
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(117);
-    Money* print_arg3 = py::dyn::to_object<Money>(tmp_33, false);
-            SNK_KEEP(print_arg3); SNK_CHECK_GC(117);
-    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
-            py::text_of(print_arg3));  SNK_CHECK_GC(117);
+    Any held117 = py::dyn::callmethod(site_scaled_1, a, {py::box(Int(3))});
+            SNK_KEEP(held117); SNK_CHECK_GC(117);
+    Any held117_2 = py::dyn::callmethod(site_scaled_2, a, {py::box(1.5)});
+            SNK_KEEP(held117_2); SNK_CHECK_GC(117);
+    Any held117_3 = py::dyn::run(py::dyn::Op(36), "scaled/rounding",
+            {a, py::box(1.5), py::box(str("up"))});  SNK_KEEP(held117_3); SNK_CHECK_GC(117);
+    Any held117_4 = py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(2))});
+            SNK_KEEP(held117_4); SNK_CHECK_GC(117);
+    py::print_in_turn(held117, held117_2, held117_3, held117_4);  SNK_CHECK_GC(117);
     SNK_TRY {
         py::dyn::callmethod(site_scaled_3, a, {});  SNK_CHECK(119);
     } SNK_EXCEPT(TypeError, e) {
@@ -485,14 +477,13 @@ void money()
     } SNK_END_GUARD
             SNK_DROP(b, item_1, seen, held111, held111_2, held111_3, held111_4, held111_5);
             SNK_DROP(held112, held112_2, held112_3, held112_4, held114, held114_2, held114_3);
-            SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3, tmp_1, tmp_11, tmp_13, tmp_15);
+            SNK_DROP(held117, held117_2, held117_3, held117_4, tmp_1, tmp_11, tmp_13, tmp_15);
             SNK_DROP(tmp_17, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_26);
-            SNK_DROP(tmp_27, tmp_28, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_9); SNK_PASS();
+            SNK_DROP(tmp_27, tmp_28, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_9); SNK_PASS();
     SNK_TRY {
         // L135: print(a < 3)
-        bool tmp_34 = py::dyn::lt(a, py::box(Int(3)));  SNK_CHECK_GC(135);
-        py::print(tmp_34);  SNK_GC();
+        bool tmp_30 = py::dyn::lt(a, py::box(Int(3)));  SNK_CHECK_GC(135);
+        py::print(tmp_30);  SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
         py::print("AE", py::text_of_exception(e));  SNK_CHECK_GC(137);
     } SNK_END_TRY
@@ -825,9 +816,10 @@ static const py::dyn::Method snk_dyn_Money_methods_[] = {
          return py::box(static_cast<Money*>(o)->str_()); }},
     {"scaled", snk_dyn_Money_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("down")
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("down")
         : py::dyn::to_str(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<Money*>(o)->scaled(a[0], a1_)); }},
+        return py::box(static_cast<Money*>(o)->scaled(a0_, a1_)); }},
 };
 static const py::dyn::Field snk_dyn_Money_attrs_[] = {
     {"rate", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate; },

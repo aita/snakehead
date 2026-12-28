@@ -10,7 +10,10 @@
 // that nothing else makes dynamic code.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_when_run;
@@ -25,23 +28,26 @@ using py::Any, py::Int, py::SystemExit, py::fn, py::list;
 constexpr const char* snk_file_ = "dynamic_when_run.py";
 
 // L9: def p(a, b):
-SNK_SMALL Any p(Int a, Int b)
+SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 {
-    SNK_DEF("p", 9, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("p", 9, std::variant<double, Int>);  SNK_ROOTS(a, b, (Any) tmp_1);
 
     // L10: return a**b
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(10);
-    return tmp_1;
+    std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(10);
+    return tmp_2;
 }
 
 // L13: def ip(x, e):
-SNK_SMALL Any ip(Any x, Int e)
+SNK_SMALL std::variant<double, Int> ip(Any x, Int e)
 {
-    SNK_DEF("ip", 13, Any);  SNK_ROOTS(x, e);
+    SNK_DEF("ip", 13, std::variant<double, Int>);  SNK_ROOTS(x, e);
 
     x = py::dyn::arith(py::dyn::Op(57), x, py::box(e));  SNK_KEEP(x); SNK_DROP(e); SNK_CHECK_GC(14);
-    return x;
+    // L15: return x
+    std::variant<double, Int> tmp_1 = py::num::read(x);  SNK_CHECK(15);
+    return tmp_1;
 }
 
 // L18: def code(f):
@@ -106,19 +112,24 @@ SNK_SMALL void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held41, (Any) held41_2, (Any) held41_3, (Any) held41_4, (Any) snk_u,
+    SNK_ROOTS((std::variant<double, Int>) held41, (std::variant<double, Int>) held41_2,
+            (std::variant<double, Int>) held41_3, (std::variant<double, Int>) held41_4, (Any) snk_u,
             (Int) tmp_1, (Any) held41_5, (Any) snk_u_1, (Int) tmp_2, (Any) held41_6, (Any) held42,
             (Any) held42_2, (Any) held42_3, (Any) held42_4);
 
     // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
 
-    Any held41 = dynamic_when_run::p(2, -1);  SNK_KEEP(held41); SNK_CHECK_GC(41);
+    std::variant<double, Int> held41 = dynamic_when_run::p(2, -1);
+            SNK_KEEP(held41); SNK_CHECK_GC(41);
 
-    Any held41_2 = dynamic_when_run::p(2, 3);  SNK_KEEP(held41_2); SNK_CHECK(41);
+    std::variant<double, Int> held41_2 = dynamic_when_run::p(2, 3);
+            SNK_KEEP(held41_2); SNK_CHECK(41);
 
-    Any held41_3 = dynamic_when_run::ip(py::box(Int(2)), -2);  SNK_KEEP(held41_3); SNK_CHECK_GC(41);
+    std::variant<double, Int> held41_3 = dynamic_when_run::ip(py::box(Int(2)), -2);
+            SNK_KEEP(held41_3); SNK_CHECK_GC(41);
 
-    Any held41_4 = dynamic_when_run::ip(py::box(Int(3)), 2);  SNK_KEEP(held41_4); SNK_CHECK_GC(41);
+    std::variant<double, Int> held41_4 = dynamic_when_run::ip(py::box(Int(3)), 2);
+            SNK_KEEP(held41_4); SNK_CHECK_GC(41);
 
     Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_1 = py::parse_int("-3");  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
@@ -130,8 +141,12 @@ void snk_h_top()
     Any held41_6 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u_1, py::box(tmp_2)});
             SNK_KEEP(held41_6); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(41);
 
-    py::print_in_turn(held41, held41_2, held41_3, held41_4, held41_5, held41_6);
-            SNK_DROP(held41_2, held41_3, held41_4, held41_5, held41_6, held41); SNK_CHECK_GC(41);
+    py::print_with(" ", " ", dynamic_when_run::union_text_(held41),
+            dynamic_when_run::union_text_(held41_2), dynamic_when_run::union_text_(held41_3),
+            dynamic_when_run::union_text_(held41_4));
+            SNK_DROP(held41_2, held41_3, held41_4, held41); SNK_CHECK_GC(41);
+
+    py::print_in_turn(held41_5, held41_6);  SNK_DROP(held41_5, held41_6); SNK_CHECK_GC(41);
     // L42: print(code(a), code(b), code(c), code(d))
     Any held42 = dynamic_when_run::code(dynamic_when_run::a);  SNK_KEEP(held42); SNK_CHECK(42);
     Any held42_2 = dynamic_when_run::code(dynamic_when_run::b);  SNK_KEEP(held42_2); SNK_CHECK(42);

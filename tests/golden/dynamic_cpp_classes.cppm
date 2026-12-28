@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_cpp_classes;
@@ -51,7 +52,7 @@ struct Money : Object {
 
     SNK_SMALL str str_();
 
-    Money* scaled(Any k, str rounding = "down");
+    Money* scaled(std::variant<double, Int> k, str rounding = "down");
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_percent_huge_width;
@@ -23,8 +24,8 @@ using py::Int, py::list, py::str;
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1, (str) shown_1,
-            (str) shown_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1, (Int) w_2, (str) shown_1,
+            (Int) w_3, (str) shown_2, (Int) w_4);
 
     {
         auto&& held = list<Int>{5, -5, 0, std::int64_t{2305843009213693952},
@@ -39,14 +40,17 @@ void snk_h_top()
             dynamic_percent_huge_width::snk_h_set_w = true;
             // L12: print(w, shown(w, 7, "d"), shown(w, "é", "s"), shown(w, 7, "x"))
             Int w_1 = dynamic_percent_huge_width::w;  SNK_KEEP(w_1);
-            Int w_2 = dynamic_percent_huge_width::w;
-            str shown_1 = dynamic_percent_huge_width::shown<Int>(w_2, 7, "d");
+            Int w_2 = dynamic_percent_huge_width::w;  SNK_KEEP(w_2);
+            str shown_1 = dynamic_percent_huge_width::shown<Int>(
+                    std::variant<double, Int>{std::in_place_index<1>, w_2}, 7, "d");
                     SNK_KEEP(shown_1); SNK_CHECK(12);
-            Int w_3 = dynamic_percent_huge_width::w;
-            str shown_2 = dynamic_percent_huge_width::shown<str>(w_3, "é", "s");
+            Int w_3 = dynamic_percent_huge_width::w;  SNK_KEEP(w_3);
+            str shown_2 = dynamic_percent_huge_width::shown<str>(
+                    std::variant<double, Int>{std::in_place_index<1>, w_3}, "é", "s");
                     SNK_KEEP(shown_2); SNK_CHECK(12);
-            Int w_4 = dynamic_percent_huge_width::w;
-            str shown_3 = dynamic_percent_huge_width::shown<Int>(w_4, 7, "x");  SNK_CHECK(12);
+            Int w_4 = dynamic_percent_huge_width::w;  SNK_KEEP(w_4);
+            str shown_3 = dynamic_percent_huge_width::shown<Int>(
+                    std::variant<double, Int>{std::in_place_index<1>, w_4}, 7, "x");  SNK_CHECK(12);
             py::print(w_1, shown_1, shown_2, shown_3);  SNK_DROP(shown_1, shown_2); SNK_CHECK(12);
         }
     }

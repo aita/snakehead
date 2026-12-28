@@ -641,12 +641,12 @@ Any FileType::snk_u_ZuZucall_Zu(Any string)
             SNK_ROOTS_IN(py::ctx(), this, string, result, msg, args, message, (Any) value_1,
                     (::snk::io::TextIOWrapper*) _sys_stdin_1, (py::shadow::ErasedWide) held,
                     (str) c, (Any) value_2, (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) tmp_6,
-                    (str) tmp_7, (str) tmp_8, (Int) tmp_9, (Any) tmp_10, (Optional<str>) tmp_11,
-                    (Any) tmp_12, (Optional<str>) tmp_13,
+                    (str) tmp_7, (str) tmp_8, (Int) tmp_9, (Optional<str>) tmp_10,
+                    (Optional<str>) tmp_11,
                     (
                     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_dynamic_1, (Any) tmp_14);
+                    ::snk::io::TextIOWrapper*>) open_dynamic_1, (Any) tmp_12);
     // L1353: if string == '-':
     //            if 'r' in self._mode:
     //                return _sys.stdin.buffer if 'b' in self._mode else _sys.stdin
@@ -741,38 +741,31 @@ Any FileType::snk_u_ZuZucall_Zu(Any string)
         str tmp_7 = py::dyn::to_str(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(1364);
         str tmp_8 = py::dyn::to_str(this->_mode);  SNK_KEEP(tmp_8); SNK_CHECK(1364);
         Int tmp_9 = py::dyn::to_int(this->_bufsize);  SNK_KEEP(tmp_9); SNK_CHECK(1364);
-        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "union",
-                {this->_encoding, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                py::box(&py::none_type)});  SNK_KEEP(tmp_10); SNK_CHECK(1364);
-        Optional<str> tmp_11 = py::dyn::to_union<Optional<str>>(tmp_10, "str | None");
-                SNK_KEEP(tmp_11); SNK_CHECK(1364);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "union",
-                {this->_errors, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                py::box(&py::none_type)});  SNK_KEEP(tmp_12); SNK_CHECK(1365);
-        Optional<str> tmp_13 = py::dyn::to_union<Optional<str>>(tmp_12, "str | None");
-                SNK_KEEP(tmp_13); SNK_CHECK(1365);
+        Optional<str> tmp_10 = py::dyn::to_union<Optional<str>>(this->_encoding, "str | None");
+                SNK_KEEP(tmp_10); SNK_CHECK(1364);
+        Optional<str> tmp_11 = py::dyn::to_union<Optional<str>>(this->_errors, "str | None");
+                SNK_KEEP(tmp_11); SNK_CHECK(1365);
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                 ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                 ::snk::io::TextIOWrapper*> open_dynamic_1 =
-                ::snk::io::open_dynamic(tmp_7, tmp_8, tmp_9, tmp_11,
-                py::line_arg(tmp_13), Optional<str>{py::nothing});
+                ::snk::io::open_dynamic(tmp_7, tmp_8, tmp_9, tmp_10,
+                py::line_arg(tmp_11), Optional<str>{py::nothing});
                 SNK_KEEP(open_dynamic_1); SNK_CHECK(1365);
         result = std::visit([](const auto& v) { return py::box(v); }, open_dynamic_1);
-                SNK_KEEP(result);
-                SNK_DROP(open_dynamic_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_6, tmp_7, tmp_8);
+                SNK_KEEP(result); SNK_DROP(open_dynamic_1, tmp_10, tmp_11, tmp_6, tmp_7, tmp_8);
         returning = true;
     } SNK_EXCEPT(OSError, e) {
         returning = false;
         // L1367: args = {'filename': string, 'error': e}
-        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of",
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
                 {py::box(str("filename")), string, py::box(str("error")), py::box(e)});
-                SNK_KEEP(tmp_14); SNK_CHECK(1367);
-        args = tmp_14;  SNK_KEEP(args);
+                SNK_KEEP(tmp_12); SNK_CHECK(1367);
+        args = tmp_12;  SNK_KEEP(args);
         message = argparse::_(py::box(str("can't open '%(filename)s': %(error)s")));
-                SNK_KEEP(message); SNK_DROP(tmp_14);
+                SNK_KEEP(message); SNK_DROP(tmp_12);
         // L1369: raise ArgumentTypeError(message % args)
-        Any tmp_15 = py::dyn::mod(message, args);  SNK_CHECK(1369);
-        SNK_RAISE(py::exception_with<ArgumentTypeError>(tmp_15), 1369);
+        Any tmp_13 = py::dyn::mod(message, args);  SNK_CHECK(1369);
+        SNK_RAISE(py::exception_with<ArgumentTypeError>(tmp_13), 1369);
     } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);

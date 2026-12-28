@@ -331,61 +331,61 @@ file dynamic_sort_calls.impl.cpp dynamic_sort_calls.py
 f 42 52 14 randrange
 55 18 def choice(self, xs):
 60 19 return xs[self.randrange(len(xs))]
-f 56 65 18 choice
-68 23 def __init__(self, n):
-70 24 self.n = n
-74 26 def __lt__(self, other):
-82 27 print("lt", self.n, other.n)
-86 28 return self.n < other.n
-f 75 89 26 __lt__
-92 30 def __gt__(self, other):
-99 31 print("gt", self.n, other.n)
-103 32 return self.n > other.n
-f 93 106 30 __gt__
-109 36 def __lt__(self, other):
-116 37 return not isinstance(other, Dev) or self.n < other.n
-f 110 123 36 __lt__
-126 39 def __gt__(self, other):
-132 40 return isinstance(other, Dev) and self.n > other.n
-f 127 139 39 __gt__
-142 61 def __init__(self, name, pri):
-146 62 self.name = name
-147 63 self.pri = pri
-f 143 148 61 __init__
-151 65 def __lt__(self, other):
-161 66 if self.pri is None or other.pri is None:
-169 67 raise ValueError("no priority")
-172 68 return self.pri < other.pri
-f 152 177 65 __lt__
-180 85 def __init__(self, n):
-182 86 self.n = n
-186 88 def __lt__(self, other):
-196 89 if len(held) < 8:
-198 90 held.append(self)
-202 91 return self.n < other.n
-f 187 205 88 __lt__
-208 137 def __init__(self, n):
-210 138 self.n = n
-214 140 def __lt__(self, other):
-222 141 count[0] += 1
-228 142 if self.n == 77 and other.n > 990:
-232 143 raise ValueError("stop")
-236 144 return self.n < other.n
-f 215 240 140 __lt__
-243 43 def shown(vs):
-249 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
-l 252 263
-l 264 270
-f 244 272 43 shown
-275 120 def key(x):
-279 121 return x[1]
-f 276 280 120 key
-282 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-f 283 289 113 <lambda>
-291 157 ws.sort(reverse=True)
-f 292 298 157 <lambda>
-300 159 ws.sort(key=lambda w: w.n % 10)
-306 4 import bisect
+f 56 64 18 choice
+67 23 def __init__(self, n):
+69 24 self.n = n
+73 26 def __lt__(self, other):
+81 27 print("lt", self.n, other.n)
+85 28 return self.n < other.n
+f 74 88 26 __lt__
+91 30 def __gt__(self, other):
+98 31 print("gt", self.n, other.n)
+102 32 return self.n > other.n
+f 92 105 30 __gt__
+108 36 def __lt__(self, other):
+115 37 return not isinstance(other, Dev) or self.n < other.n
+f 109 122 36 __lt__
+125 39 def __gt__(self, other):
+131 40 return isinstance(other, Dev) and self.n > other.n
+f 126 138 39 __gt__
+141 61 def __init__(self, name, pri):
+145 62 self.name = name
+146 63 self.pri = pri
+f 142 147 61 __init__
+150 65 def __lt__(self, other):
+160 66 if self.pri is None or other.pri is None:
+168 67 raise ValueError("no priority")
+171 68 return self.pri < other.pri
+f 151 176 65 __lt__
+179 85 def __init__(self, n):
+181 86 self.n = n
+185 88 def __lt__(self, other):
+195 89 if len(held) < 8:
+197 90 held.append(self)
+201 91 return self.n < other.n
+f 186 204 88 __lt__
+207 137 def __init__(self, n):
+209 138 self.n = n
+213 140 def __lt__(self, other):
+221 141 count[0] += 1
+227 142 if self.n == 77 and other.n > 990:
+231 143 raise ValueError("stop")
+235 144 return self.n < other.n
+f 214 239 140 __lt__
+242 43 def shown(vs):
+248 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
+l 251 262
+l 263 269
+f 243 271 43 shown
+274 120 def key(x):
+278 121 return x[1]
+f 275 279 120 key
+281 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+f 282 288 113 <lambda>
+290 157 ws.sort(reverse=True)
+f 291 297 157 <lambda>
+299 159 ws.sort(key=lambda w: w.n % 10)
+305 4 import bisect
 346 5 import heapq
 347 0 
 355 47 vs = [Version(3), Dev(5), Version(1), Dev(2), Dev(4), Version(2)]
@@ -442,56 +442,56 @@ l 615 618
 621 124 nan = float("nan")
 623 125 rng = Rng(5)
 624 126 xs = [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
-638 127 print(sorted(xs))
-642 128 print(sorted(xs, reverse=True))
-645 129 ys = [(i, rng.randrange(9)) for i in range(150)]
-656 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
-665 131 zs = [rng.randrange(1000) for _ in range(500)]
-677 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-697 133 count = [0]
-700 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-729 148 try:
-730 149 sorted([C(77), C(995), C(3)])
-l 730 735
-737 151 print(e, count)
-l 736 739
-740 152 try:
-741 153 sorted([1, "a", 2])
-l 741 744
-746 155 print(e)
-l 745 748
-759 156 ws = [C(z) for z in zs[:80]]
-773 157 ws.sort(reverse=True)
-775 158 print([w.n for w in ws][:10], count)
-784 159 ws.sort(key=lambda w: w.n % 10)
-786 160 print([w.n for w in ws][:10], count)
-f 307 795 1 <module>
-799 4 import bisect
-g 896
-897 4 import bisect
-g 900
-901 4 import bisect
-g 904
-905 4 import bisect
-g 927
-928 4 import bisect
-g 931
-932 4 import bisect
-g 934
-935 4 import bisect
-g 952
-953 4 import bisect
-g 955
-956 4 import bisect
-g 977
-978 4 import bisect
-g 982
-983 4 import bisect
-g 1005
-1006 4 import bisect
-g 1009
-1010 4 import bisect
-g 1031
-1032 4 import bisect
-g 1035
-1036 4 import bisect
+645 127 print(sorted(xs))
+649 128 print(sorted(xs, reverse=True))
+652 129 ys = [(i, rng.randrange(9)) for i in range(150)]
+663 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
+672 131 zs = [rng.randrange(1000) for _ in range(500)]
+684 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
+704 133 count = [0]
+707 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+736 148 try:
+737 149 sorted([C(77), C(995), C(3)])
+l 737 742
+744 151 print(e, count)
+l 743 746
+747 152 try:
+748 153 sorted([1, "a", 2])
+l 748 751
+753 155 print(e)
+l 752 755
+766 156 ws = [C(z) for z in zs[:80]]
+780 157 ws.sort(reverse=True)
+782 158 print([w.n for w in ws][:10], count)
+791 159 ws.sort(key=lambda w: w.n % 10)
+793 160 print([w.n for w in ws][:10], count)
+f 306 802 1 <module>
+806 4 import bisect
+g 903
+904 4 import bisect
+g 907
+908 4 import bisect
+g 911
+912 4 import bisect
+g 938
+939 4 import bisect
+g 942
+943 4 import bisect
+g 945
+946 4 import bisect
+g 963
+964 4 import bisect
+g 966
+967 4 import bisect
+g 988
+989 4 import bisect
+g 993
+994 4 import bisect
+g 1016
+1017 4 import bisect
+g 1020
+1021 4 import bisect
+g 1042
+1043 4 import bisect
+g 1046
+1047 4 import bisect

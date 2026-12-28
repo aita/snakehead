@@ -7,6 +7,9 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module field_ranges_by_name;
@@ -30,14 +33,15 @@ SNK_SMALL void Box::init_()
 }
 
 // L12: def turn(self):
-SNK_SMALL Int Box::turn()
+SNK_SMALL std::variant<double, Int> Box::turn()
 {
     this->plain = this->plain * 31 + 7 & 65535;
     this->named =
             py::small(static_cast<std::int64_t>(this->named.low_bits() * 31ULL + 7ULL & 65535ULL));
     this->given =
             py::small(static_cast<std::int64_t>(this->given.low_bits() * 31ULL + 7ULL & 65535ULL));
-    return py::own::add<1>(py::small(this->plain) + this->named, this->given);
+    return std::variant<double, Int>{std::in_place_index<1>,
+            py::own::add<1>(py::small(this->plain) + this->named, this->given)};
 }
 
 // L20: def __init__(self):
@@ -49,17 +53,24 @@ SNK_SMALL void Other::init_()
 }
 
 // L24: def give(o, v):
-SNK_SMALL void give(Any o, Int v)
+SNK_SMALL void give(std::variant<Box*, Other*> o, std::variant<double, Int> v)
 {
     SNK_DEF("give", 24, void);
 
-    static constinit const py::dyn::Site site_given_1{"given"};  SNK_ROOTS(o, v);
-    static_cast<void>(py::dyn::is_exactly<Box>(o)
-            ? static_cast<void>(py::dyn::as_a<Box>(o)->given =
-            py::stored<Int>(py::dyn::as_a<Box>(o), v)) : py::dyn::is_exactly<Other>(o)
-            ? static_cast<void>(py::dyn::as_a<Other>(o)->given =
-            py::stored<Any>(py::dyn::as_a<Other>(o), py::box(v)))
-            : py::dyn::setattr(site_given_1, o, py::box(v)));  SNK_DROP(o, v); SNK_CHECK_GC(25);
+    std::variant<double, Int> held_value25_14 = v;
+    std::variant<Box*, Other*> part_union_object = o;
+    if (part_union_object.index() == 0) {
+        Box* part_union_member0 = *std::get_if<0>(&part_union_object);
+        // L25: o.given = v
+        Int tmp_1 =
+                py::dyn::to_int(std::visit([](const auto& v) { return py::box(v); },
+                held_value25_14));  SNK_CHECK(25);
+        part_union_member0->given = py::stored<Int>(part_union_member0, tmp_1);
+    } else {
+        Other* part_union_member1 = *std::get_if<1>(&part_union_object);
+        part_union_member1->given = py::stored<Any>(part_union_member1,
+                std::visit([](const auto& v) { return py::box(v); }, held_value25_14));
+    }
 }
 
 // field_ranges_by_name.py's top, which the initialisation runs.
@@ -73,10 +84,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_plain_2{"plain"};
             SNK_ROOTS((Any) tmp_1, (Other*) other_1, (py::shadow::ErasedWide) held, (Any) o_item_1,
                     (Any) item_1, (py::shadow::ErasedWide) held_2, (Any) o_item_2, (Any) o_2,
-                    (Any) o_3, (Box*) tmp_2, (Any) o_4, (Box*) tmp_3, (Int) held34_2, (Any) o_5,
-                    (Box*) tmp_4, (Int) held34_3, (Any) o_6, (Any) held34_4, (Int) held34_5,
-                    (Int) held34_6, (Any) o_9, (Box*) tmp_8, (Any) item_3, (Int) tmp_9,
-                    (Any) item_4, (Any) deepcopy_1);
+                    (Any) o_3, (Box*) tmp_3, (Any) o_4, (Box*) tmp_4, (Int) held34_2, (Any) o_5,
+                    (Box*) tmp_5, (Int) held34_3, (Any) o_6, (Any) held34_4,
+                    (std::variant<double, Int>) held34_5, (std::variant<double, Int>) held34_6,
+                    (Any) o_9, (Box*) tmp_9, (Any) item_3, (Int) tmp_10, (Any) item_4,
+                    (Any) deepcopy_1, (Int) tmp_11, (std::variant<double, Int>) turn_1);
     ::snk::copy::snk_h_init();  SNK_GC();
 
     // L28: boxes = [Box(), Other(), Box()]
@@ -91,11 +103,15 @@ void snk_h_top()
             field_ranges_by_name::snk_h_set_o = true;
             // L30: give(o, 2**70)
             Any o_1 = field_ranges_by_name::o;
-            field_ranges_by_name::give(o_1,
+            std::variant<Box*, Other*> tmp_2 =
+                    py::dyn::to_union<std::variant<Box*, Other*>>(o_1, "Box | Other");
+                    SNK_CHECK(30);
+            field_ranges_by_name::give(tmp_2,
+                    std::variant<double, Int>{std::in_place_index<1>,
                     (
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                    return py::bigint::constant_int(k); }()));  SNK_CHECK(30);
+                    return py::bigint::constant_int(k); }())});  SNK_CHECK(30);
         }
     }
     // L31: boxes[0].named = 2**80
@@ -125,34 +141,36 @@ void snk_h_top()
             if (py::any_is_object<Box>(o_2)) {
                 // L34: print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
                 Any o_3 = field_ranges_by_name::o;  SNK_KEEP(o_3);
-                Box* tmp_2 = py::unbox_object<Box>(o_3, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(34);
-                std::int64_t held34 = tmp_2->plain;
+                Box* tmp_3 = py::unbox_object<Box>(o_3, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(34);
+                std::int64_t held34 = tmp_3->plain;
                 Any o_4 = field_ranges_by_name::o;  SNK_KEEP(o_4);
-                Box* tmp_3 = py::unbox_object<Box>(o_4, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(34);
-                Int held34_2 = tmp_3->named;  SNK_KEEP(held34_2);
+                Box* tmp_4 = py::unbox_object<Box>(o_4, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK(34);
+                Int held34_2 = tmp_4->named;  SNK_KEEP(held34_2);
                 Any o_5 = field_ranges_by_name::o;  SNK_KEEP(o_5);
-                Box* tmp_4 = py::unbox_object<Box>(o_5, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK(34);
-                Int held34_3 = tmp_4->given;  SNK_KEEP(held34_3);
+                Box* tmp_5 = py::unbox_object<Box>(o_5, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK(34);
+                Int held34_3 = tmp_5->given;  SNK_KEEP(held34_3);
                 Any o_6 = field_ranges_by_name::o;  SNK_KEEP(o_6);
                 Any held34_4 = py::dyn::run(py::dyn::Op(49), "getattr",
                         {o_6, py::box(str("plain"))});
-                        SNK_KEEP(held34_4); SNK_DROP(o_3, o_4, o_5, o_6, tmp_2, tmp_3, tmp_4);
+                        SNK_KEEP(held34_4); SNK_DROP(o_3, o_4, o_5, o_6, tmp_3, tmp_4, tmp_5);
                         SNK_CHECK(34);
                 Any o_7 = field_ranges_by_name::o;
-                Box* tmp_5 = py::unbox_object<Box>(o_7, nullptr);  SNK_CHECK(34);
-                Int held34_5 = tmp_5->turn();  SNK_KEEP(held34_5);
+                Box* tmp_6 = py::unbox_object<Box>(o_7, nullptr);  SNK_CHECK(34);
+                std::variant<double, Int> held34_5 = tmp_6->turn();  SNK_KEEP(held34_5);
                 Any o_8 = field_ranges_by_name::o;
-                Box* tmp_6 = py::unbox_object<Box>(o_8, nullptr);  SNK_CHECK(34);
-                Int held34_6 = tmp_6->turn();  SNK_KEEP(held34_6);
-                py::print_in_turn(held34, held34_2, held34_3, held34_4, held34_5, held34_6);
-                        SNK_DROP(held34_4); SNK_CHECK(34);
+                Box* tmp_7 = py::unbox_object<Box>(o_8, nullptr);  SNK_CHECK(34);
+                std::variant<double, Int> held34_6 = tmp_7->turn();  SNK_KEEP(held34_6);
+                py::print_with(" ", " ", held34, held34_2, held34_3);  SNK_CHECK(34);
+                py::print_with(" ", "\n", held34_4, field_ranges_by_name::union_text_(held34_5),
+                        field_ranges_by_name::union_text_(held34_6));
+                        SNK_DROP(held34_4, held34_5, held34_6); SNK_CHECK(34);
             } else {
                 // L36: print(o.given)
                 Any o_9 = field_ranges_by_name::o;  SNK_KEEP(o_9);
-                Any tmp_7 = py::dyn::is_exactly<Box>(o_9) ? py::box(py::dyn::as_a<Box>(o_9)->given)
+                Any tmp_8 = py::dyn::is_exactly<Box>(o_9) ? py::box(py::dyn::as_a<Box>(o_9)->given)
                         : py::dyn::is_exactly<Other>(o_9) ? py::dyn::as_a<Other>(o_9)->given
                         : py::dyn::getattr(site_given_1, o_9);  SNK_DROP(o_9); SNK_CHECK(36);
-                py::print(tmp_7);  SNK_CHECK(36);
+                py::print(tmp_8);  SNK_CHECK(36);
             }
                     SNK_DROP(o_2);
         }
@@ -162,24 +180,26 @@ void snk_h_top()
     Any item_2{};
     SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_2), 37);
     Any copy_1 = ::snk::copy::copy(item_2);  SNK_CHECK(37);
-    Box* tmp_8 = py::dyn::to_object<Box>(copy_1, false);  SNK_KEEP(tmp_8); SNK_CHECK_GC(37);
-    field_ranges_by_name::c = py::stored_global<Box*>(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(37);
+    Box* tmp_9 = py::dyn::to_object<Box>(copy_1, false);  SNK_KEEP(tmp_9); SNK_CHECK_GC(37);
+    field_ranges_by_name::c = py::stored_global<Box*>(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(37);
     field_ranges_by_name::c->plain = 12;
     // L39: print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
     std::int64_t snk_u = field_ranges_by_name::c->plain;
     Any item_3{};
     SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_3), 39);  SNK_KEEP(item_3);
-    Int tmp_9 = py::dyn::is_exactly<Box>(item_3) ? Int(py::dyn::as_a<Box>(item_3)->plain)
+    Int tmp_10 = py::dyn::is_exactly<Box>(item_3) ? Int(py::dyn::as_a<Box>(item_3)->plain)
             : py::dyn::attr_as<Int>(site_plain_1, item_3);
-            SNK_KEEP(tmp_9); SNK_DROP(item_3); SNK_CHECK(39);
+            SNK_KEEP(tmp_10); SNK_DROP(item_3); SNK_CHECK(39);
     Any item_4{};
     SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_4), 39);  SNK_KEEP(item_4);
     Any deepcopy_1 = ::snk::copy::deepcopy(item_4, Any());
             SNK_KEEP(deepcopy_1); SNK_DROP(item_4); SNK_CHECK_GC(39);
-    Int tmp_10 = py::dyn::is_exactly<Box>(deepcopy_1) ? Int(py::dyn::as_a<Box>(deepcopy_1)->plain)
-            : py::dyn::attr_as<Int>(site_plain_2, deepcopy_1);  SNK_DROP(deepcopy_1); SNK_CHECK(39);
-    Int turn_1 = field_ranges_by_name::c->turn();
-    py::print(snk_u, tmp_9, tmp_10, turn_1);  SNK_CHECK_GC(39);
+    Int tmp_11 = py::dyn::is_exactly<Box>(deepcopy_1) ? Int(py::dyn::as_a<Box>(deepcopy_1)->plain)
+            : py::dyn::attr_as<Int>(site_plain_2, deepcopy_1);
+            SNK_KEEP(tmp_11); SNK_DROP(deepcopy_1); SNK_CHECK(39);
+    std::variant<double, Int> turn_1 = field_ranges_by_name::c->turn();  SNK_KEEP(turn_1);
+    py::print(snk_u, tmp_10, tmp_11, field_ranges_by_name::union_text_(turn_1));
+            SNK_DROP(turn_1); SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (field_ranges_by_name.py's top): it runs once, at the first import of
@@ -246,7 +266,7 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
         return Any(); }},
     {"turn", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Box*>(o)->turn()); }},
+         return py::dyn::boxed(static_cast<Box*>(o)->turn()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
         snk_dyn_Box_methods_, 2, nullptr, 0,

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_list_from_itself;
@@ -93,10 +94,10 @@ list<Node*> nodes(Int n);
 list<Int> ints(Int n);
 
 // L56: def numbers(n):
-Any numbers(Int n);
+list<std::variant<double, Int>> numbers(Int n);
 
 // L64: def halves(n):
-Any halves(Int n);
+list<std::variant<double, Int>> halves(Int n);
 
 // L73: def later(n):
 Any later(Int n);

@@ -8,7 +8,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module json_scanstring;
@@ -25,18 +28,21 @@ using py::Any, py::Exception, py::Int, py::OverflowError, py::ValueError, py::li
 constexpr const char* snk_file_ = "json_scanstring.py";
 
 // L8: def at(s, n):
-void at(str s, Int n)
+void at(str s, std::variant<double, Int> n)
 {
     SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) print_arg1);
 
     SNK_TRY {
-        Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), py::box(n)});
+        Any r = py::dyn::call(::snk::json::decoder::scanstring,
+                {py::box(s), std::visit([](const auto& v) { return py::box(v); }, n)});
                 SNK_KEEP(r); SNK_CHECK_GC(10);
-        py::print(n, r);  SNK_DROP(r); SNK_CHECK_GC(11);
+        py::print(json_scanstring::union_text_(n), r);  SNK_DROP(r); SNK_CHECK_GC(11);
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L13: print(n, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        py::print(n, print_arg1, py::text_of_exception(e));  SNK_DROP(print_arg1); SNK_CHECK_GC(13);
+        py::print_with(" ", " ", json_scanstring::union_text_(n), print_arg1);
+                SNK_DROP(print_arg1); SNK_CHECK_GC(13);
+        py::print(py::text_of_exception(e));  SNK_CHECK_GC(13);
     } SNK_END_TRY
 }
 
@@ -62,9 +68,12 @@ void main()
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
         for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(17);
-            json_scanstring::at("ab\"cd\"", n);  SNK_CHECK(18);
-            json_scanstring::at("é\"日本\"", n);  SNK_CHECK(19);
-            json_scanstring::at("", n);  SNK_CHECK(20);
+            json_scanstring::at("ab\"cd\"", std::variant<double, Int>{std::in_place_index<1>, n});
+                    SNK_CHECK(18);
+            json_scanstring::at("é\"日本\"",
+                    std::variant<double, Int>{std::in_place_index<1>, n});  SNK_CHECK(19);
+            json_scanstring::at("", std::variant<double, Int>{std::in_place_index<1>, n});
+                    SNK_CHECK(20);
         }
     }
     for (std::int64_t n_i_1 = -3; n_i_1 < 9; ) {  SNK_GC_POLL(21);

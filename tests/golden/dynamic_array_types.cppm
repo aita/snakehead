@@ -13,6 +13,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_array_types;
@@ -53,7 +54,7 @@ inline Any snk_u_Zudyncls_RowZd_PART{};
 inline Row* row{};
 
 // L32: def grow(a, x):
-Any grow(Any a, Any x);
+Any grow(Any a, std::variant<double, Int> x);
 
 // L41: def through(xs):
 Any through(Any xs);
@@ -62,7 +63,7 @@ Any through(Any xs);
 Any mixed(bool k);
 
 // L59: def later(code):
-SNK_SMALL Any later(str code);
+SNK_SMALL Any later(Any code);
 
 // L64: lambda code, xs:
 struct lambda_closure_0 {

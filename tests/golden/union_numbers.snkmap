@@ -1,0 +1,53 @@
+snakehead-sourcemap 1
+file union_numbers.cppm union_numbers.py
+53 7 class Vec:
+file union_numbers.impl.cpp union_numbers.py
+g 33
+g 45
+51 11 def __add__(self, o: "Vec") -> "Vec":
+59 12 return Vec(self.x + o.x, self.y + o.y)
+f 52 64 11 __add__
+67 14 def scale(self, k: int | float) -> "Vec":
+73 15 return Vec(self.x * k, k * self.y)
+f 68 77 14 scale
+80 17 def grow(self) -> None:
+85 18 self.x += 1
+88 19 self.y *= 0.5
+f 81 91 17 grow
+94 22 def ops(a: int | float, b: int | float) -> list[int | float]:
+104 23 return [a + b, a - b, a * b, a / b, a // b, a % b, -a, +a, a**2, abs(a), 1 - a, a * 2.0]
+f 95 131 22 ops
+134 26 def tests(a: int | float, b: int | float) -> list[bool]:
+139 27 return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
+f 135 158 26 tests
+161 30 def total(xs: list[int | float]) -> int | float:
+165 31 t: int | float = 0
+167 32 for x in xs:
+168 33 t += x
+173 34 while t > 100:
+178 35 t = t / 2
+181 36 return t
+f 162 182 30 total
+185 39 def main() -> None:
+197 40 v = Vec(1, 2.5) + Vec(2, 1)
+201 41 v.grow()
+203 42 print(v, v.scale(2), v.scale(0.5))
+208 43 pairs: list[tuple[int | float, int | float]] = [(7, 2), (7, 2.0), (-7.5, 2), (2**80, 3), (2**80, 0.5), (0.5, 0.25)]
+234 44 for a, b in pairs:
+237 45 print(ops(a, b), tests(a, b))
+243 46 print([a ** b for a, b in pairs[:3]])
+259 47 print([(int(a), float(b)) for a, b in pairs])
+270 48 print(total([1, 2, 3]), total([1, 2.5]), total([500, 1]), total([]))
+291 49 try:
+293 50 print(ops(1, 0))
+l 292 297
+299 52 print(e)
+l 298 301
+302 53 try:
+304 54 print(ops(2**2000, 0.5))
+l 303 315
+317 56 print(e)
+l 316 319
+f 186 320 39 main
+323 59 main()
+f 324 328 1 <module>

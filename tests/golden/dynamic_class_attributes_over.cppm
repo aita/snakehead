@@ -147,6 +147,8 @@ struct S : Object {
 
 inline Any b{};
 inline bool snk_h_set_b{};
+inline Any a{};
+inline bool snk_h_set_a{};
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_QZd_a{};
 inline bool snk_h_set_Zudyncls_QZd_a{};
@@ -159,18 +161,16 @@ inline bool snk_h_set_Zudyncls_PlainZd_a{};
 inline Any snk_u_Zudyncls_BodyZd_a{};
 inline bool snk_h_set_Zudyncls_BodyZd_a{};
 inline Plain* q{};
-inline Any a{};
-inline bool snk_h_set_a{};
 inline Any f{};
 inline bool snk_h_set_f{};
 inline S* s{};
 inline bool snk_h_set_s{};
 
 // L16: def of(o):
-SNK_SMALL Any of(Any o);
+SNK_SMALL std::pair<Int, Int> of(P* o);
 
 // L34: def store(o):
-SNK_SMALL Int store(Any o);
+SNK_SMALL Int store(Set* o);
 
 // L43: lambda self:
 struct lambda_closure_0 {
@@ -281,6 +281,7 @@ struct lambda_closure_14 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, b);
+    py::trace(tracer, a);
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZuslots_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_a);
     py::trace(tracer, snk_u_Zudyncls_QZd_b);
@@ -288,7 +289,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_PlainZd_a);
     py::trace(tracer, snk_u_Zudyncls_BodyZd_a);
     py::trace(tracer, q);
-    py::trace(tracer, a);
     py::trace(tracer, f);
     py::trace(tracer, s);
 }

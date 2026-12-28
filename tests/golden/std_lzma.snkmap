@@ -2248,34 +2248,34 @@ l 220 223
 305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
 310 201 if text:
 313 202 return as_text(file, encoding, errors, newline)
-323 203 return file
-335 21 import io
-339 25 from _lzma import (
-340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-341 0 
-347 21 import io
-g 428
-429 21 import io
-g 434
-435 21 import io
-g 439
-440 21 import io
-g 442
-443 21 import io
-g 445
-446 21 import io
-g 448
-449 21 import io
-g 451
-452 21 import io
-g 485
-486 21 import io
-g 503
-504 21 import io
+324 203 return file
+331 21 import io
+335 25 from _lzma import (
+336 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+337 0 
+343 21 import io
+g 424
+425 21 import io
+g 430
+431 21 import io
+g 435
+436 21 import io
+g 438
+439 21 import io
+g 441
+442 21 import io
+g 444
+445 21 import io
+g 447
+448 21 import io
+g 481
+482 21 import io
+g 499
+500 21 import io
+g 502
+503 21 import io
 g 506
 507 21 import io
-g 510
-511 21 import io
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 51 54 def sqrt(x: float, /) -> float:

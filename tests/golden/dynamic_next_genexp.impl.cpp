@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -1099,24 +1101,29 @@ Iterator<Any>* _genexpr_17_9_closure_5::operator()(Any _gen_iter, Any k)
 }
 
 // L16: def f(xs, k):
-Any f(Any xs, Int k)
+Optional<Int> f(Any xs, Int k)
 {
-    SNK_DEF("f", 16, Any);
+    SNK_DEF("f", 16, Optional<Int>);
 
     // L17: it = (x for x in xs if x > k)
     fn<Iterator<Any>*(Any, Any)> _genexpr_17_9 = _genexpr_17_9_closure_5{};
             SNK_ROOTS(xs, k, _genexpr_17_9, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_17_9, (Any) it, (Any) tmp_2);
+                    (Any) genexpr_17_9, (Any) it, (Any) tmp_2, (Any) tmp_3, (Optional<Int>) tmp_4);
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     Iterator<Any>* result_1 = _genexpr_17_9(tmp_1, py::box(k));
             SNK_KEEP(result_1); SNK_CHECK_GC(17);
     Any genexpr_17_9 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_17_9); SNK_GC();
     Any it = genexpr_17_9;  SNK_KEEP(it);
     // L18: return next(it, None)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, Any()});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_17_9, genexpr_17_9, it, k, result_1, tmp_1, xs);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, Any()});  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
+            {tmp_2, py::box(str("int | None")), py::box(&py::int_type), py::box(&py::none_type)});
+            SNK_KEEP(tmp_3);
+            SNK_DROP(_genexpr_17_9, genexpr_17_9, it, k, result_1, tmp_1, tmp_2, xs);
             SNK_CHECK_GC(18);
-    return tmp_2;
+    Optional<Int> tmp_4 = py::dyn::to_union<Optional<Int>>(tmp_3, "int | None");
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(18);
+    return tmp_4;
 }
 
 Iterator<Any>* _genexpr_8_63_closure_0::operator()(Any _gen_iter)
@@ -1168,8 +1175,8 @@ void snk_h_top()
             (fn<Iterator<Any>*(Any)>) _genexpr_13_62, (Any) d_2, (Any) tmp_9,
             (Iterator<Any>*) result_4, (Any) genexpr_13_62, (Any) held13_2, (Any) d_3, (Any) tmp_10,
             (Any) held13_3, (fn<Iterator<Any>*(Any)>) _genexpr_13_114, (Any) tmp_11,
-            (Iterator<Any>*) result_5, (Any) genexpr_13_114, (Any) held13_4, (Any) held19,
-            (Any) held19_2);
+            (Iterator<Any>*) result_5, (Any) genexpr_13_114, (Any) held13_4, (Optional<Int>) f_1,
+            (Optional<Int>) f_2);
 
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -1264,12 +1271,13 @@ void snk_h_top()
     py::print_in_turn(held13, held13_2, held13_3, held13_4);
             SNK_DROP(held13_4, held13_2, held13, held13_3); SNK_CHECK_GC(13);
     // L19: print(f([1, 2, 3], 1), f([], 1))
-    Any held19 = dynamic_next_genexp::f(
+    Optional<Int> f_1 = dynamic_next_genexp::f(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}), 1);
-            SNK_KEEP(held19); SNK_CHECK_GC(19);
-    Any held19_2 = dynamic_next_genexp::f(py::box(list<Any>()), 1);
-            SNK_KEEP(held19_2); SNK_CHECK_GC(19);
-    py::print_in_turn(held19, held19_2);  SNK_DROP(held19_2, held19); SNK_CHECK_GC(19);
+            SNK_KEEP(f_1); SNK_CHECK_GC(19);
+    Optional<Int> f_2 = dynamic_next_genexp::f(py::box(list<Any>()), 1);
+            SNK_KEEP(f_2); SNK_CHECK_GC(19);
+    py::print(dynamic_next_genexp::union_text_(f_1), dynamic_next_genexp::union_text_(f_2));
+            SNK_DROP(f_1, f_2); SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (dynamic_next_genexp.py's top): it runs once, at the first import of

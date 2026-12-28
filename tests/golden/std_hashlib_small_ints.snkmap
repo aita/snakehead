@@ -2412,36 +2412,36 @@ l 175 178
 361 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
 366 196 if text:
 369 197 return as_text(binary, encoding, errors, newline)
-379 198 return binary
-390 14 import io
-394 18 from _zstd import (
-395 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-396 0 
-402 14 import io
-g 485
-486 14 import io
-g 494
-495 14 import io
+380 198 return binary
+387 14 import io
+391 18 from _zstd import (
+392 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+393 0 
+399 14 import io
+g 482
+483 14 import io
+g 491
+492 14 import io
+g 496
+497 14 import io
 g 499
 500 14 import io
 g 502
 503 14 import io
 g 505
 506 14 import io
-g 508
-509 14 import io
-g 547
-548 14 import io
+g 544
+545 14 import io
+g 563
+564 14 import io
 g 566
 567 14 import io
-g 569
-570 14 import io
+g 570
+571 14 import io
 g 573
 574 14 import io
-g 576
-577 14 import io
-g 582
-583 14 import io
+g 579
+580 14 import io
 file std_hashlib_small_ints.cppm std_hashlib_small_ints.py
 file std_hashlib_small_ints.impl.cpp std_hashlib_small_ints.py
 33 7 def main() -> None:

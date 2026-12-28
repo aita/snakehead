@@ -277,7 +277,8 @@ void Connection::snk_h_set_isolation_level(Optional<str> level)
             SNK_ROOTS_IN(py::ctx(), this, level, new_, (Optional<str>) _level_of_1);
     // L878: new = _level_of(level)
     Optional<str> _level_of_1 = sqlite3::_level_of(level);  SNK_KEEP(_level_of_1); SNK_CHECK(878);
-    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);  SNK_KEEP(new_);
+    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);
+            SNK_KEEP(new_); SNK_DROP(_level_of_1, level);
     if (new_.is_none()) {
         _snk_check_open();  SNK_CHECK(881);
         // L882: if self.in_transaction:
@@ -288,11 +289,8 @@ void Connection::snk_h_set_isolation_level(Optional<str> level)
         }
     }
     // L884: self._snk_level = new
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {new_, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_DROP(_level_of_1, level, new_); SNK_CHECK(884);
-    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");  SNK_CHECK(884);
-    this->_snk_level = py::stored<Optional<str>>(this, tmp_2);
+    Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(new_, "str | None");  SNK_CHECK(884);
+    this->_snk_level = py::stored<Optional<str>>(this, tmp_1);
 }
 
 // L887: def in_transaction(self) -> bool:
@@ -2534,7 +2532,7 @@ Optional<str> _level_of(Optional<str> level)
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
             {upper,
             py::box(list<Any>{py::box(str("")), py::box(str("DEFERRED")), py::box(str("IMMEDIATE")),
-            py::box(str("EXCLUSIVE"))})}));  SNK_CHECK(808);
+            py::box(str("EXCLUSIVE"))})}));  SNK_DROP(level); SNK_CHECK(808);
     if (tmp_1) {
         // L809: raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
         //         'EXCLUSIVE'")
@@ -2544,11 +2542,8 @@ Optional<str> _level_of(Optional<str> level)
                 809);
     }
     // L810: return upper
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {upper, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_DROP(level, upper); SNK_CHECK(810);
-    Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tmp_2, "str | None");  SNK_CHECK(810);
-    return tmp_3;
+    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(upper, "str | None");  SNK_CHECK(810);
+    return tmp_2;
 }
 
 }  // namespace snk::sqlite3
