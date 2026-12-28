@@ -4,7 +4,7 @@
    Such a read of the module's name becomes a call that gives an object (stdlib/_dyn_modules.py), one for each module. What
    the object is asked for it gets from a function written here, at the top of the module that reads the name:
 
-     def _snk_module_pickle(n):
+     def _snk_module_pickle(n: str) -> Any:
          import pickle as _snk_m
          if n == "dumps":
              return _snk_m.dumps
@@ -84,7 +84,7 @@ let function_of m =
   let all t = Option.value (Hashtbl.find_opt t m) ~default:[] in
   let others = List.filter (fun n -> not (List.mem n names)) (all public @ all hidden) in
   let text = String.concat "\n"
-      ([ Printf.sprintf "def %s(n):" (getter m); Printf.sprintf "    import %s as _snk_m" m ]
+      ([ Printf.sprintf "def %s(n: str) -> Any:" (getter m); Printf.sprintf "    import %s as _snk_m" m ]
        @ List.concat_map one names
        @ (if others = [] then [] else
             [ Printf.sprintf "    if n in (%s,):" (String.concat ", " (List.map (Printf.sprintf "\"%s\"") others));

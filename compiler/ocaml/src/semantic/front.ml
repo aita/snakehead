@@ -1764,6 +1764,9 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
       let at desc = { A.desc; loc = e.loc } in
       let raises = at (A.Call (at (A.Name Names.module_attribute), [ at (A.Constant (A.Str (if m = "os.path" then "posixpath" else m))); at (A.Constant (A.Str x)) ], [])) in
       List.fold_left (fun acc x -> at (A.Attribute (acc, x))) raises tail)
+  (* the names that OSError had before Python 3.3, and still has *)
+  | A.Name ("EnvironmentError" | "IOError") when (match lookup env (match e.desc with A.Name n -> n | _ -> "") with None -> true | Some _ -> false) ->
+    { e with desc = A.Name "OSError" }
   | A.Name n -> (
     match lookup env n with
     | Some { bind = BKey k; _ } -> check_since env n e.loc; { e with desc = A.Name k }
