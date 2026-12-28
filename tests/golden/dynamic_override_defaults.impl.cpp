@@ -9,7 +9,6 @@
 //         such parameter.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_override_defaults;
@@ -19,105 +18,88 @@ import snakehead;
 namespace snk::dynamic_override_defaults {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::Any, py::Object, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_override_defaults.py";
 
 // L7: def label(self):
-str A::label()
+SNK_SMALL str A::label()
 {
     return "A";
 }
 
 // L12: def label(self, end="."):
-SNK_SMALL str B::label()
-{
-    SNK_LIB_DEF(str);  SNK_ROOTS(this, (str) dflt_own_5_label_B_1);
-
-    // L12: def label(self, end="."):
-    //          return "B" + end
-    str dflt_own_5_label_B_1 = snk_h_dflt_own_5_label_B(1, ".");
-            SNK_KEEP(dflt_own_5_label_B_1); SNK_CHECK_GC(12);
-    return dflt_own_5_label_B_1;
-}
-
-// L12: def label(self, end="."):
-str B::snk_h_own_5_label_B(str end)
+SNK_SMALL str B::label(str end)
 {
     return "B" + end;
 }
 
-// L12: def label(self, end="."):
-str B::snk_h_dflt_own_5_label_B(Int mask, str end)
-{
-    SNK_LIB_DEF(str);
-
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
-        end = ".";
-    }
-            SNK_ROOTS(this, end);
-    return snk_h_own_5_label_B(end);
-}
-
 // L17: def label(self, end="!"):
-SNK_SMALL str C::snk_h_own_5_label_B(str end)
+SNK_SMALL str C::label(str end)
 {
     return "C" + end;
 }
 
-// L17: def label(self, end="!"):
-SNK_SMALL str C::snk_h_dflt_own_5_label_B(Int mask, str end)
+// L22: def label(self, end="?", *more):
+SNK_SMALL str D::label(str end, tuple_of<Any> _dyn_more)
 {
-    SNK_LIB_DEF(str);
+    SNK_DEF("label", 22, str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
-        end = "!";
-    }
-            SNK_ROOTS(this, end);
-    return snk_h_own_5_label_B(end);
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(end);
+    return "D" + end;
 }
 
 // L26: def show(s):
 SNK_SMALL void show(B* s)
 {
-    SNK_DEF("show", 26, void);  SNK_ROOTS(s, (str) dflt_own_5_label_B_1);
+    SNK_DEF("show", 26, void);
 
+    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s, (Any) tmp_1);
     // L27: print(s.label())
-    str dflt_own_5_label_B_1 = s->snk_h_dflt_own_5_label_B(1, ".");
-            SNK_KEEP(dflt_own_5_label_B_1); SNK_DROP(s); SNK_CHECK_GC(27);
-    py::print(dflt_own_5_label_B_1);  SNK_DROP(dflt_own_5_label_B_1); SNK_CHECK_GC(27);
+    Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
+            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(27);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(27);
 }
 
 // L30: def of_a(s: A):
 SNK_SMALL void of_a(A* s)
 {
-    SNK_DEF("of_a", 30, void);  SNK_ROOTS(s, (str) label_1);
+    SNK_DEF("of_a", 30, void);
 
+    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s, (Any) tmp_1);
     // L31: print(s.label())
-    str label_1 = s->label();  SNK_KEEP(label_1); SNK_DROP(s); SNK_CHECK_GC(31);
-    py::print(label_1);  SNK_DROP(label_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
+            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(31);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
 }
 
 // L34: def of_b(s: B):
-SNK_SMALL void of_b(B* s)
+void of_b(B* s)
 {
-    SNK_DEF("of_b", 34, void);  SNK_ROOTS(s, (str) dflt_own_5_label_B_1, (str) own_5_label_B_1);
+    SNK_DEF("of_b", 34, void);
 
+    static constinit const py::dyn::Site site_label_1{"label"};
+    static constinit const py::dyn::Site site_label_2{"label"};
+            SNK_ROOTS(s, (Any) held35, (Any) held35_2, (Any) held35_3);
     // L35: print(s.label(), s.label("-"), s.label(end="+"))
-    str dflt_own_5_label_B_1 = s->snk_h_dflt_own_5_label_B(1, ".");
-            SNK_KEEP(dflt_own_5_label_B_1); SNK_CHECK_GC(35);
-    str own_5_label_B_1 = s->snk_h_own_5_label_B("-");  SNK_KEEP(own_5_label_B_1);
-    str own_5_label_B_2 = s->snk_h_own_5_label_B("+");  SNK_DROP(s);
-    py::print(dflt_own_5_label_B_1, own_5_label_B_1, own_5_label_B_2);
-            SNK_DROP(dflt_own_5_label_B_1, own_5_label_B_1); SNK_CHECK_GC(35);
+    Any held35 = py::dyn::callmethod(site_label_1, py::box(s), {});
+            SNK_KEEP(held35); SNK_CHECK_GC(35);
+    Any held35_2 = py::dyn::callmethod(site_label_2, py::box(s), {py::box(str("-"))});
+            SNK_KEEP(held35_2); SNK_CHECK_GC(35);
+    Any held35_3 = py::dyn::run(py::dyn::Op(36), "label/end", {py::box(s), py::box(str("+"))});
+            SNK_KEEP(held35_3); SNK_DROP(s); SNK_CHECK_GC(35);
+    py::print_in_turn(held35, held35_2, held35_3);
+            SNK_DROP(held35, held35_2, held35_3); SNK_CHECK_GC(35);
 }
 
 // dynamic_override_defaults.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (B*) o_item_1, (list<str>) comp,
-            (py::shadow::ErasedWide) held_2, (A*) x);
+
+    static constinit const py::dyn::Site site_label_1{"label"};
+            SNK_ROOTS((py::shadow::ErasedWide) held, (B*) o_item_1, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held_2, (A*) x);
 
     {
         auto&& held = list<B*>{py::make<B>(), py::make<C>(), py::make<D>()};  SNK_KEEP(held);
@@ -139,16 +121,16 @@ void snk_h_top()
         }
     }
     // L42: print([x.label() for x in [A(), B(), C(), D()]])
-    list<str> comp;  SNK_KEEP(comp);
+    list<Any> comp;  SNK_KEEP(comp);
     {
         auto&& held_2 = list<A*>{py::make<A>(), py::make<B>(), py::make<C>(), py::make<D>()};
                 SNK_KEEP(held_2);
         for (A* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(42);
-            str label_1 = x->label();  SNK_CHECK(42);
-            comp.append(label_1);
+            Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(x), {});  SNK_CHECK(42);
+            comp.append(tmp_1);  SNK_CHECK(42);
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(42);
+    py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (dynamic_override_defaults.py's top): it runs once, at the first
@@ -181,19 +163,20 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer&) const {}
+void A::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
-const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
-const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<A>};
+SNK_CLASS_TABLES(A, "A", "__main__");
 
 void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<B>, 1, py::ancestors<A>};
@@ -203,7 +186,8 @@ void C::trace_fields(py::Tracer& t) const
     B::trace_fields(t);
 }
 
-const py::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0, &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
+        &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<C>, 2, py::ancestors<A, B>};
@@ -213,9 +197,65 @@ void D::trace_fields(py::Tracer& t) const
     C::trace_fields(t);
 }
 
-const py::GcType D::gc_type{sizeof(D), nullptr, C::gc_type.finalize, false, 0, &D::descriptor};
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
+        &D::descriptor};
 const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
         py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<D>, 3, py::ancestors<A, B, C>};
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"label", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->label()); }},
+};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class B for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_B_params0_[] = {{"end", 0, true}};
+static const py::dyn::Method snk_dyn_B_methods_[] = {
+    {"label", snk_dyn_B_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>(".") : py::dyn::to_str(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<B*>(o)->label(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
+        &py::dyn::clone_object<B>};
+static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_C_params0_[] = {{"end", 0, true}};
+static const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"label", snk_dyn_C_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("!") : py::dyn::to_str(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<C*>(o)->label(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_D_params0_[] = {{"end", 0, true}, {"_dyn_more", 3, false}};
+static const py::dyn::Method snk_dyn_D_methods_[] = {
+    {"label", snk_dyn_D_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("?") : py::dyn::to_str(a[0]));
+        const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<D*>(o)->label(a0_, a1_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 0, nullptr, 0,
+        &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_override_defaults

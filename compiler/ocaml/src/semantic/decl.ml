@@ -2194,8 +2194,9 @@ let default_exprs (f : A.funcdef) =
    it) through a bridge, as mypy takes it: the parameters of [b], each of a type [m]'s takes, then
    others with defaults or a *args, and a result that is one of [b]'s (an object of a subclass, a member of its
    union). [dynamic]: [m] is a method of dynamic code, whose Any parameters take what can be boxed
-   and whose Any result is read as [b]'s when it comes back (Types.dyn_to) *)
-let widens ?(dynamic = false) (b : signature) (m : signature) =
+   and whose Any result is read as [b]'s when it comes back (Types.dyn_to); [stars]: [m]'s *args has a hint (one without
+   has no type while types are looked for, and a method that nothing gives one is made no function) *)
+let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
   let n = List.length b.params in
   let fits ~target ty =
     let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
@@ -2210,7 +2211,7 @@ let widens ?(dynamic = false) (b : signature) (m : signature) =
   && List.for_all2 (fun (x : param) (y : param) ->
       plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
     b.params (List.filteri (fun i _ -> i < n) m.params)
-  && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
+  && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && stars && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
       else if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
       else if b.ret = TNone || m.ret = TNone then equal_ty b.ret m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
@@ -2397,7 +2398,8 @@ let overrides classes =
                 let m =
                   if fits then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
-                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod) seen m.msig then make_bridge cls seen m
+                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod)
+                                ~stars:(match m.mast.fargs.vararg with Some x -> x.annotation <> None | None -> true) seen m.msig then make_bridge cls seen m
                   else if seen.ret = TFloat && m.msig.ret = TInt && overrides_signature { seen with ret = TInt } m.msig then
                     error m.mloc "%s overrides %s.%s, which gives a float, with one that gives an int: not supported, as CPython keeps the int where the call through %s has a float here; write -> float, and float(...) of what it returns"
                       (shown_own m.mname) bm.mcls.cname (shown_own m.mname) bm.mcls.cname

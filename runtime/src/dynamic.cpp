@@ -5612,10 +5612,10 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
                 return Any();
             } else if (found) {
                 if (name == "remove") {   // (an __eq__ may have shortened it)
-                    if (shared)
-                        (void)l.erase_same(i, x);
-                    else
+                    if (!shared)
                         l.erase_at(i);
+                    else if (!l.erase_same(i, x))
+                        return list_method(self, name, args, n);   // (another thread took it out meanwhile: looked for again)
                     return Any();
                 }
                 count++;

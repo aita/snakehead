@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_override_defaults {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Any, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_override_defaults
 
@@ -28,11 +28,12 @@ export namespace snk::dynamic_override_defaults {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L7: def label(self):
-    virtual str label();
+    SNK_SMALL str label();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: class B(A):
@@ -41,13 +42,7 @@ struct B : A {
     static const py::Descriptor descriptor;
 
     // L12: def label(self, end="."):
-    SNK_SMALL str label() override;
-
-    // L12: def label(self, end="."):
-    virtual str snk_h_own_5_label_B(str end = ".");
-
-    // L12: def label(self, end="."):
-    virtual str snk_h_dflt_own_5_label_B(Int snk_h_mask, str end);
+    SNK_SMALL str label(str end = ".");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,10 +53,7 @@ struct C : B {
     static const py::Descriptor descriptor;
 
     // L17: def label(self, end="!"):
-    SNK_SMALL str snk_h_own_5_label_B(str end = "!") override;
-
-    // L17: def label(self, end="!"):
-    SNK_SMALL str snk_h_dflt_own_5_label_B(Int snk_h_mask, str end) override;
+    SNK_SMALL str label(str end = "!");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -70,6 +62,9 @@ struct C : B {
 struct D : C {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+
+    // L22: def label(self, end="?", *more):
+    SNK_SMALL str label(str end, tuple_of<Any> _dyn_more);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -84,7 +79,7 @@ SNK_SMALL void show(B* s);
 SNK_SMALL void of_a(A* s);
 
 // L34: def of_b(s: B):
-SNK_SMALL void of_b(B* s);
+void of_b(B* s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
