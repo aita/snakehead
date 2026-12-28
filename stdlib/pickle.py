@@ -4,6 +4,7 @@
 
 Functions:
 
+    dump(object, file)
     dumps(object) -> string
     loads(bytes) -> object
 
@@ -13,8 +14,8 @@ Misc variables:
     compatible_formats
 
 Snakehead: the values of the built-in types and objects of the program's own classes that define nothing
-of the pickle protocol (dataclasses and named tuples too); no file, no Pickler or Unpickler, no
-PickleBuffer. The bytes are those of CPython's C pickler. dumps() keeps a stack of its own, so
+of the pickle protocol (dataclasses and named tuples too); a Pickler without the hooks of a class
+below it (persistent_id() and the like), no load() and no Unpickler, no PickleBuffer. The bytes are those of CPython's C pickler. dumps() keeps a stack of its own, so
 that no depth of nesting is a RecursionError. loads() finds what the program has, and does not
 import a module (docs/design/pickle.md).
 
@@ -33,7 +34,7 @@ from typing import Any
 import _compat_pickle
 import _snakehead_pickle
 
-__all__ = ["PickleError", "PicklingError", "UnpicklingError", "dumps", "loads"]
+__all__ = ["PickleError", "PicklingError", "UnpicklingError", "Pickler", "dump", "dumps", "loads", "HIGHEST_PROTOCOL", "DEFAULT_PROTOCOL"]
 
 # These are purely informational; no code uses these.
 format_version = "5.0"                  # File format version we write
@@ -48,10 +49,10 @@ compatible_formats = ["1.0",            # Original protocol 0
                       ]                 # Old format versions we can read
 
 # This is the highest protocol number we know how to read.
-HIGHEST_PROTOCOL = 5
+HIGHEST_PROTOCOL: int = 5
 
 # The protocol we write by default.
-DEFAULT_PROTOCOL = 5
+DEFAULT_PROTOCOL: int = 5
 
 
 class PickleError(Exception):
@@ -270,6 +271,9 @@ class _Writer:
         self.names = {}          # the names of attributes, classes and modules, each one str for all it is written for, as CPython's are
 
     def dump(self, obj):
+        self.buf = bytearray()   # (after a dump() of the same pickler, or one that failed)
+        self.chunks = []
+        self.todo.clear()
         if self.proto >= 2:
             self.chunks.append(b"\x80" + bytes([self.proto]))
         todo = self.todo
@@ -1842,6 +1846,62 @@ def _call(func, args):
 
 # -- the functions --
 
+def _protocol(protocol):
+    proto = DEFAULT_PROTOCOL if protocol is None else protocol
+    if proto < 0:
+        return HIGHEST_PROTOCOL
+    if proto > HIGHEST_PROTOCOL:
+        raise ValueError("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
+    return proto
+
+
+class Pickler:
+    """This takes a binary file for writing a pickle data stream.
+
+    The optional *protocol* argument tells the pickler to use the given
+    protocol; supported protocols are 0, 1, 2, 3, 4 and 5.  The default
+    protocol is 5.
+
+    The *file* argument must have a write() method that accepts a single
+    bytes argument. It can thus be a file object opened for binary
+    writing, an io.BytesIO instance, or any other custom object that meets
+    this interface.
+    """
+
+    def __init__(self, file: Any, protocol: int | None = None, fix_imports: bool = True) -> None:
+        self._snk_writer = _Writer(_protocol(protocol), fix_imports)
+        if not hasattr(file, "write"):
+            raise TypeError("file must have a 'write' attribute")
+        for name in ("persistent_id", "reducer_override", "dispatch_table"):
+            if hasattr(self, name):
+                raise TypeError("%s of a class below pickle.Pickler is not supported yet" % name)
+        self._snk_file = file
+
+    def clear_memo(self) -> None:
+        """Clears the pickler's "memo".
+
+        The memo is the data structure that remembers which objects the
+        pickler has already seen, so that shared or recursive objects are
+        pickled by reference and not by value.  This method is useful when
+        re-using picklers.
+        """
+        self._snk_writer.memo.clear()
+        self._snk_writer.kept.clear()
+
+    def dump(self, obj: Any) -> None:
+        """Write a pickled representation of the given object to the open file."""
+        self._snk_file.write(self._snk_writer.dump(obj))
+
+
+def dump(obj: Any, file: Any, protocol: int | None = None, *, fix_imports: bool = True) -> None:
+    """Write a pickled representation of obj to the open file object file.
+
+    This is equivalent to ``Pickler(file, protocol).dump(obj)``, but may
+    be more efficient.
+    """
+    Pickler(file, protocol, fix_imports).dump(obj)
+
+
 def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
     """Return the pickled representation of the object as a bytes object.
 
@@ -1858,12 +1918,7 @@ def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) ->
     try to map the new Python 3 names to the old module names used in
     Python 2, so that the pickle data stream is readable with Python 2.
     """
-    proto = DEFAULT_PROTOCOL if protocol is None else protocol
-    if proto < 0:
-        proto = HIGHEST_PROTOCOL
-    elif proto > HIGHEST_PROTOCOL:
-        raise ValueError("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
-    return _Writer(proto, fix_imports).dump(obj)
+    return _Writer(_protocol(protocol), fix_imports).dump(obj)
 
 
 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
