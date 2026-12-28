@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="empty-body"
 """json's encoder of plain values: None, bools, ints, floats, strs, and lists and dicts of them
 (json.encoder takes the rest: tuples, dicts of other keys, default(), circular references).
 
@@ -6,11 +7,13 @@ Adapted from CPython 3.14's Lib/json/encoder.py (_make_iterencode, py_encode_bas
 py_encode_basestring_ascii).
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
-this repository). Changes: a class writing into one list instead of closures that yield; the
+this repository). Changes: a class writing into one buffer instead of closures that yield; the
 strings' escapes by hand instead of by regular expressions.
 """
 
 from typing import Any
+
+from snakehead.pragma import cpp
 
 __all__ = ["PlainEncoder", "encode_basestring", "encode_basestring_ascii", "float_text"]
 
@@ -18,6 +21,21 @@ _HEX = "0123456789abcdef"
 # lists and dicts deeper than this go to json.encoder, which looks for circular references (a level
 # is two calls, and WebAssembly has 200)
 _DEPTH = 50
+
+
+# the bytes of s at the end of out
+@cpp("snakehead::re::json_put", raises=False, allocates="grows the text")
+def _put(out: bytearray, s: str, /) -> None: ...
+
+
+# s in quotes with its escapes at the end of out (with `ascii`, of each character that is not ASCII too)
+@cpp("snakehead::re::json_quote", raises=False, allocates="grows the text")
+def _quote(out: bytearray, s: str, ascii: bool, /) -> None: ...
+
+
+# the str whose UTF-8 out holds
+@cpp("snakehead::re::json_text", raises=False, allocates="allocates a str")
+def _text(out: bytearray, /) -> str: ...
 
 
 class _Other(Exception):
@@ -99,40 +117,31 @@ class PlainEncoder:
         self.indent = indent
         self.item_separator = item_separator
         self.key_separator = key_separator
-        self.out: list[str] = []
+        self.out = bytearray()
 
     def encode(self, o: Any) -> str | None:
         """o's JSON text, or None where json.encoder has to make it."""
-        self.out = []
+        self.out = bytearray()
         try:
             self.value(o, 0)
         except _Other:
             return None
-        return "".join(self.out)
-
-    def string(self, s: str) -> None:
-        out = self.out
-        if _plain_ascii(s) if self.ensure_ascii else _plain(s):
-            out.append('"')
-            out.append(s)
-            out.append('"')
-        else:
-            out.append(encode_basestring_ascii(s) if self.ensure_ascii else encode_basestring(s))
+        return _text(self.out)
 
     def value(self, o: Any, level: int) -> None:
         out = self.out
         if isinstance(o, str):
-            self.string(o)
+            _quote(out, o, self.ensure_ascii)
         elif o is None:
-            out.append("null")
+            _put(out, "null")
         elif isinstance(o, bool):
-            out.append("true" if o else "false")
+            _put(out, "true" if o else "false")
         elif isinstance(o, int):
-            out.append(str(o))
+            _put(out, str(o))
         elif isinstance(o, float):
             if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
                 raise _Other   # json.encoder's notes name where it is
-            out.append(float_text(o, True))
+            _put(out, float_text(o, True))
         elif isinstance(o, list):
             self.array(o, level)
         elif isinstance(o, dict):
@@ -147,42 +156,42 @@ class PlainEncoder:
     def array(self, items: list[Any], level: int) -> None:
         out = self.out
         if not items:
-            out.append("[]")
+            _put(out, "[]")
             return
         if level >= _DEPTH:
             raise _Other
-        out.append("[")
+        _put(out, "[")
         separator = self.item_separator
         indent = self.indent
         if indent is not None:
             newline = "\n" + indent * (level + 1)
             separator += newline
-            out.append(newline)
+            _put(out, newline)
         first = True
         for o in items:
             if first:
                 first = False
             else:
-                out.append(separator)
+                _put(out, separator)
             self.value(o, level + 1)
         if indent is not None:
-            out.append("\n" + indent * level)
-        out.append("]")
+            _put(out, "\n" + indent * level)
+        _put(out, "]")
 
     def object(self, items: dict[str, Any], level: int) -> None:
         out = self.out
         if not items:
-            out.append("{}")
+            _put(out, "{}")
             return
         if level >= _DEPTH:
             raise _Other
-        out.append("{")
+        _put(out, "{")
         separator = self.item_separator
         indent = self.indent
         if indent is not None:
             newline = "\n" + indent * (level + 1)
             separator += newline
-            out.append(newline)
+            _put(out, newline)
         first = True
         if self.sort_keys:
             items = {k: items[k] for k in sorted(items)}
@@ -190,10 +199,10 @@ class PlainEncoder:
             if first:
                 first = False
             else:
-                out.append(separator)
-            self.string(k)
-            out.append(self.key_separator)
+                _put(out, separator)
+            _quote(out, k, self.ensure_ascii)
+            _put(out, self.key_separator)
             self.value(v, level + 1)
         if indent is not None:
-            out.append("\n" + indent * level)
-        out.append("}")
+            _put(out, "\n" + indent * level)
+        _put(out, "}")
