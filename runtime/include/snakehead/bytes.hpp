@@ -417,6 +417,7 @@ struct ByteText {
         for (std::size_t i = 0; i < N; i++)
             text[i] = s[i];
     }
+    inline constexpr explicit ByteText(char c) requires (N == 2) : text{c, '\0'} {}
 };
 // A literal's object in static storage, laid out as new_bytes_object lays one out: outside every
 // heap, so that the collector ignores it, as it does the one-character strs (str.cpp).

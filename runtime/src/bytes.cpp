@@ -3,12 +3,14 @@
 // the codecs (UTF-8, ASCII, Latin-1) with CPython's errors, repr() and hash().
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #endif
 
@@ -71,8 +73,19 @@ BytesObject* new_zero_bytes(std::size_t n)
     return o;
 }
 
+// The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has.
+using OneByte = detail::BytesConstant<2>;
+template <std::size_t... I>
+constexpr std::array<OneByte, 256> one_byte_objects(std::index_sequence<I...>)
+{
+    return {{OneByte{{&BytesObject::gc_type, 1}, detail::ByteText<2>(static_cast<char>(I))}...}};
+}
+constinit const std::array<OneByte, 256> one_bytes = one_byte_objects(std::make_index_sequence<256>());
+
 BytesObject* new_bytes_object(std::string_view raw)
 {
+    if (raw.size() == 1)
+        return const_cast<BytesObject*>(&one_bytes[static_cast<unsigned char>(raw[0])].o);
     BytesObject* o = new_zero_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
