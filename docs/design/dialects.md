@@ -137,7 +137,7 @@ it is done once, while compiling.
 
 ## Open
 
-- **D1. The names** `staged`, `Static`, `promote`. (`dialect` is decided: a *profile* is also what a run records, and the VM's defaults for a board.)
+- **D1. The names** `Static` and `promote`. (`dialect` and `staged` are decided. A *profile* is also what a run records, and the VM's defaults for a board.)
 - **D2. One checker** for staged code and for comptime's plan and templates.
 - **D3. Exceptions of the interpreted language** in staged code (F4 of [frontend.md](frontend.md)).
 - **D4. How large** a system function may be and still be expanded without `inline`.
