@@ -48,6 +48,7 @@ let rec module_ ?names m : string =
   let before = !todos in
   rt_used := SS.empty; std_used := SS.empty; Hashtbl.reset mods_used; poly_used := false;
   if names = None then Mono.run m.str;
+  let str = Inline.run m.str in
   Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := [];
   let f = new_scope None in
   let taken = Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty in
@@ -78,7 +79,7 @@ let rec module_ ?names m : string =
       (match inside mb_expr with `Items l -> L "" :: L "" :: At (line_of it.str_loc) :: List.concat_map item l | _ -> [])
     | Tstr_eval (e, _) -> guard it.str_loc (fun () -> At (line_of it.str_loc) :: stmt env Drop e)
     | _ -> guard it.str_loc (fun () -> unsupported it.str_loc "this item") in
-  let body = List.concat_map item m.str.str_items in
+  let body = List.concat_map item str.str_items in
   let body = body @ List.concat_map (fun t -> L "" :: L "" :: snd (Hashtbl.find comparers t)) (List.rev !comparer_list) in
   match names with
   | None ->
