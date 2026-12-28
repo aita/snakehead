@@ -398,36 +398,6 @@ let note_module (m : A.module_) =
   Typed_loops.start_module !nodes;
   speaks_of_bytes := !found
 
-(* A function's body with `n: int = v` as `n = v`, and `def n` as a def of another name whose value n is then given, for its own
-   names [names] *)
-let rec unhinted names (body : A.stmt list) =
-  if names = [] then body
-  else List.concat_map (fun (s : A.stmt) -> match s.s with
-      | A.AnnAssign (({ desc = A.Name n; _ } as t), _, v, _) when List.mem n names ->
-        [ { s with s = (match v with Some v -> A.Assign ([ t ], v) | None -> A.Pass) } ]
-      | A.FunctionDef f when List.mem f.fname names ->
-        let name = Syntax.Overloads.variant (A.first_constant_copy + 41) f.fname in
-        Hashtbl.replace Syntax.Diag.shown_names name f.fname;
-        Ctxmgr.name_source name s.sloc.line f.fname;
-        [ { s with s = A.FunctionDef { f with fname = name } }; { s with s = A.Assign ([ A.mk (A.Name f.fname) s.sloc ], A.mk (A.Name name) s.sloc) } ]
-      | A.FunctionDef _ | A.ClassDef _ -> [ s ]
-      | _ -> [ Ast_walk.map_blocks (unhinted names) s ]) body
-
-(* ... of every function, for the names that may be read before (Syntax.Early_names): what looks for their types then sees names
-   without a hint. One that a hint alone makes the function's stays, for func *)
-let rec early_unhinted (body : A.stmt list) =
-  List.map (fun (s : A.stmt) -> match s.s with
-      | A.FunctionDef f ->
-        let _, by_hint = Syntax.Early_names.of_function f in
-        let bare = Ast_walk.assigned_names (List.concat_map no_bare f.body) in
-        let names = List.filter (Hashtbl.mem bare) (Syntax.Early_names.S.elements by_hint) in
-        { s with s = A.FunctionDef { f with body = early_unhinted (unhinted names f.body) } }
-      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = early_unhinted c.cbody } }
-      | _ -> Ast_walk.map_blocks early_unhinted s) body
-and no_bare (s : A.stmt) = match s.s with
-  | A.AnnAssign (_, _, None, _) -> []
-  | _ -> [ Ast_walk.map_blocks (List.concat_map no_bare) s ]
-
 let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
   (* (a special method is called with whatever a dynamic operation meets; an operator's own, and an index's, keeps the type that the solver has for
      what it meets, which such a call converts to) *)
@@ -477,11 +447,7 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
   let f = { f with body = Typed_loops.body ~path:!path ~any:(fun n -> local at n || !Anys.flow_untyped (Anys.Local (!path, Anys.at at, n))) ~module_binds:!module_binds ~bytes:!speaks_of_bytes ~params f.body } in
-  (* (a name that may be read unbound is held as an Any, whatever hint or def binds it) *)
-  let early, by_hint = Syntax.Early_names.of_function f in
-  let early = List.filter (local at) (Syntax.Early_names.S.elements early) in
-  (* (also where a type is tried for it, which Defassign refuses of a name without a hint) *)
-  let f = { f with body = unhinted (Syntax.Early_names.S.elements by_hint) f.body } in
+  let early = List.filter (local at) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function f)) in
   let declared = List.filter (local at) (to_declare ~params f.body) in
   let declared = declared @ List.filter (fun n -> not (List.mem n declared)) early in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
@@ -1642,7 +1608,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   let body, tuples = named_tuples m.body in
   let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties body))))) in
   needs_field := false;
-  let m = { A.body = early_unhinted (defaults ~loop:false body) } in
+  let m = { A.body = defaults ~loop:false body } in
   note m;
   note_module m;
   let m = { A.body = class_attrs m.body } in

@@ -98,7 +98,9 @@ let definite_assignment (p : program) =
     check ();
     let n = Hashtbl.length Defassign.maybe_free in
     if n > known then go n in
-  go 0
+  Hashtbl.reset Defassign.unset_reads;
+  go 0;
+  Unset_locals.program p
 
 (* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
    value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,

@@ -808,7 +808,7 @@ let start path =
     add (scope (fun n -> Global (path, n)) ~captured_too:false m.body
          @ List.map (fun n -> Global (path, n)) (Syntax.Early_names.built_ins_first ~known:!first_values m.body)
          @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body
-                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (fst (Syntax.Early_names.of_function fn.f)))) fns)
+                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function fn.f))) fns)
 
 (* An error that others may be the cause of: no call was seen, since the statement with it failed *)
 let caused m = List.exists (fun p -> String.starts_with ~prefix:p m) [ "the type of "; "is never called"; "local variable "; cascade ]
