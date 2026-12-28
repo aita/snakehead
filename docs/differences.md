@@ -720,7 +720,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
     - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
-    - a module as a value (only `m.name`);
+    - a module as a value (only `m.name`) in typed code. In dynamic code it is an object that gives the module's public names, those that the program
+      writes somewhere, as `m.name` or in a text (`getattr(m, "name")`): another is a `TypeError`, and so are `vars(m)` and a private name or a submodule of it.
+      `m.name = v` on it is an `AttributeError`, and `print(m)` shows no file;
     - another module's private names;
     - an import inside a compound statement or a class body, but `try: import m` with an
       `except ImportError` at a module's top: whether m is there is decided when compiling
