@@ -1,5 +1,17 @@
 ; what tests/python_of_ocaml_test.py asks of the OCaml
 
+; (a library, so that its typed tree is written: the translator reads stdlib_q.cmt)
+(library
+ (name stdlib_q)
+ (modules stdlib_q)
+ (libraries semantic syntax hir))
+
+(executable
+ (name stdlib_q_main)
+ (modules stdlib_q_main)
+ (libraries stdlib_q))
+
 (executables
  (names format big)
+ (modules format big)
  (libraries semantic syntax hir))
