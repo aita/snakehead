@@ -171,7 +171,7 @@ let rejected source out =
    an error, which a document whose statements are moved is not asked about.) *)
 let unbound_reads (p : program) =
   Hashtbl.reset Semantic.Defassign.maybe_unbound;
-  Semantic.Passes.definite_assignment { p with modules = List.filter (fun (m : module_) -> Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) p.modules }
+  Semantic.Passes.definite_assignment ~again:true { p with modules = List.filter (fun (m : module_) -> Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) p.modules }
 
 let restrictions (p : program) =
   let module R = Semantic.Restrictions in

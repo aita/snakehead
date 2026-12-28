@@ -56,6 +56,7 @@ from hir.hir import (
     Ty,
     Unpack,
     Var,
+    While,
     With,
     Yield,
     YieldFrom,
@@ -66,7 +67,7 @@ from hir.hir import (
     sub_blocks,
 )
 from hir.type_names import ty_key
-from semantic.names import cpp, escape, join
+from semantic.names import cpp, escape, is_set_flag, join, set_flag
 from semantic.range_walk import Analysis, FieldRange, Info
 from semantic.ranges import WORD, Range, Ranges
 from syntax.pyast import Loc
@@ -233,6 +234,21 @@ class Place:
         self.decisions: dict[int, tuple[str, int]] = {}
         self.raw_loops: dict[int, bool] = {}
         self.walk([], 0, body)
+        # a variable with a flag that says whether it is set is one all through the function, as the flag is: declared where
+        # that is first given a value
+        self.flags: list[tuple[str, int]] = []
+        for s in body:
+            match s.s:
+                case Assign(f, Expr(e=Leaf("bool", bit))) if bit == 0 and is_set_flag(f.name):
+                    self.flags.append((f.name, s.id))
+                case _:
+                    pass
+        if self.flags:
+            for i, v in self.vars.items():
+                for name, at in self.flags:
+                    if name == set_flag(v.name):
+                        self.paths[i].append([Step(at, 0)])
+                        break
         for i in self.paths:
             self.decisions[i] = self.decide(i)
 
@@ -261,7 +277,26 @@ class Place:
             k += 1
         return (first[k - 1].id, False)
 
+    def in_loop(self, path: list[Step], at: int) -> bool:
+        """Whether the statement `at` of the path is in a loop's body."""
+        for t in path:
+            if t.id == at:
+                return False
+            match self.stmts[t.id].s:
+                case While() | ForRange() | ForList() | ForIter():
+                    return True
+                case _:
+                    pass
+        return False
+
     def decide(self, i: int) -> tuple[str, int]:
+        how, at = self.first_place(i)
+        # (in a function with a flag, whatever a loop's body has set on some paths alone where it is read)
+        if how == "before" and self.flags and self.in_loop(self.paths[i][-1], at):
+            return ("before", self.flags[0][1])
+        return (how, at)
+
+    def first_place(self, i: int) -> tuple[str, int]:
         at, parted = self.shared(self.paths[i])
         match self.stmts[at].s:
             case Assign(v, _) if v.id == i:

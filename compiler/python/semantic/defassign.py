@@ -247,7 +247,8 @@ class Unbound:
 
     def read(self, assigned: int, v: Var, x: Expr) -> None:
         if not v.is_global:
-            if assigned & self.bit(v) == 0:
+            # (one with a hint has a flag beside it, which its reads test: semantic/unset_locals.ml)
+            if v.ty == TAny() and assigned & self.bit(v) == 0:
                 self.reads[(v.id, x.line, x.col)] = self.captured & self.bit(v) != 0
         elif v.id in self.unbound_first and v.ty == TAny() and assigned & self.bit(v) == 0:
             self.reads[(v.id, x.line, x.col)] = True
