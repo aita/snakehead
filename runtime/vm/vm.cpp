@@ -2361,12 +2361,7 @@ void on_buffer(Word w, F f)
     else
         f(ba(w));
 }
-inline Word wbytes(const bytes& b)
-{
-    BytesObject* const o = b.object();
-    // (the C++ value's empty bytes: an object of no bytes)
-    return wp(o != nullptr ? o : const_cast<BytesObject*>(&snakehead::detail::bytes_constant<"">.o));
-}
+inline Word wbytes(const bytes& b) { return wp(b.object_or_empty()); }
 inline Word wbytes(const bytearray& b) { return wp(b.object()); }
 inline bytes as_bytes(Word w) { return bytes::of_object(static_cast<BytesObject*>(w.p)); }
 // a text of the module re (snakehead/re.hpp), a str's or a bytes' object

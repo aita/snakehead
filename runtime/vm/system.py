@@ -64,12 +64,7 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
     {"sys:$buffer", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
         *r = to_word(ffi::buffer(pointer_from_word<ffi::CData*>(a[0]), int_of_word(a[1]))); }},
     {"sys:$buffer_bytes", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
-        BytesObject* o = ffi::buffer_bytes(pointer_from_word<ffi::Buffer*>(a[0])).object();
-        if (o == nullptr) {   // the VM's empty bytes is an object (vm.cpp, wbytes)
-            o = bytes(std::string_view("\\0", 1)).object();
-            o->size = 0;
-        }
-        *r = to_word(static_cast<const Object*>(o)); }},
+        *r = to_word(static_cast<const Object*>(ffi::buffer_bytes(pointer_from_word<ffi::Buffer*>(a[0])).object_or_empty())); }},
     {"sys:$fill", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {   // (into a bytearray, from C's memory)
         ffi::memmove(bytearray::of_object(pointer_from_word<ByteArrayObject*>(a[0])), pointer_from_word<ffi::CData*>(a[1]), int_of_word(a[2])); *r = 0; }},
     {"sys:$check_signals", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { check_signals(); *r = 0; }},
