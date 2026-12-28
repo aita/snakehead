@@ -182,4 +182,4 @@ its barriers and its safe points as instructions of its own MIR dialect.
   MIR. The VM's loop is C++ and is tuned by hand; nothing in section 6 waits for this.
 - **F6. `goto`,** and a `switch` that jumps into the middle of a block, for C. A tree walked by parts of itself (section 2, "an end") cannot say them. Proposed: an operation of the library that makes the code
   at a label once, however many ways lead there. Labels are finite in number, so the generator still ends.
-- **F7. Dynamically typed languages** have another way in, by the HIR, which finds types and has a runtime: [semantic-hir.md](semantic-hir.md). Nothing here needs it.
+- **F7. Languages with objects and a collector,** dynamically typed ones above all, have another way in, by the HIR, which finds types and has a runtime: [semantic-hir.md](semantic-hir.md). Nothing here needs it.

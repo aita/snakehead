@@ -1,4 +1,4 @@
-# The HIR as a framework for dynamically typed languages
+# The HIR as a framework for languages, dynamically typed ones first
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
@@ -9,7 +9,9 @@ dynamic code with caches where they are not, a collector, closures, exceptions, 
 
 ## In short
 
-- **For dynamically typed languages, not for all.** They need the same things, and Snakehead's HIR has most of them because Python needs them. C and mini-C++ go to MIR by [frontend.md](frontend.md), and have no use for this.
+- **Made for dynamically typed languages.** They need the same things, and Snakehead's HIR has most of them because Python needs them.
+- **A statically typed language can use it too** (decided, 2026-12-28): it is the case where every type is known and nothing is general. It pays for nothing dynamic: no box, no cache, no general form (section 4). One with raw memory, as C, may still do better
+  to go to MIR by [frontend.md](frontend.md).
 - **One HIR from dynamic to typed.** An operation whose types are known is a typed one; any other is the language's *general* operation, on boxed values. Both stand in one function.
 - **A language is a set of rules, and a small runtime.** The HIR and the checker's machinery ask the rules what `a + b` is.
 - **Today's HIR is where it begins.** It has a dynamic operation (`Dyn`), a box for any value (`Any`) and a way from each to typed code; what is Python's in it is moved out piece by piece.
@@ -21,13 +23,15 @@ dynamic code with caches where they are not, a collector, closures, exceptions, 
 Python ─┐                                               ┌─> C++
 another ┼─> untyped HIR ── types, by rules ──> typed HIR ┼─> register VM ── JIT ─┐
 dynamic ┘        (untyped-hir.md)               (this)   └──────────────────────> MIR ──> LIR
-C, mini-C++, a language with an interpreter in staged code ─────────────────────>
+a static language, checked by itself ────────────────────────> typed HIR
+C, mini-C++, a language with an interpreter in staged code ─────────────────────>  MIR
 ```
 
 | a language | goes by | as |
 |---|---|---|
 | with values of any type in its variables | the HIR | types have to be found, or done without |
-| whose types are all known when it is parsed | MIR, by a `staged` interpreter | there is nothing for the HIR to find |
+| static, with objects a collector owns (as Java, Go or TypeScript without its `any` have) | the HIR (section 4) | the object model, exceptions, closures and the back ends are what it needs |
+| static, with pointers and layouts of its own (C, mini-C++) | MIR, by a `staged` interpreter | the HIR has no pointers, and would only be passed through |
 | dynamic, but small, or odd in what it has | either | [frontend.md](frontend.md) asks less of it, and finds no types |
 
 ## 2. What dynamic languages share, and what they do not
@@ -69,22 +73,53 @@ With the kinds of `a` and `b` known, the tests at its start are decided and what
 [untyped-hir.md](untyped-hir.md), section 4, comes out of the general form, and the two cannot disagree. A language may still write a rule by hand, as Python's are: for the text of an error, or where a type says more than a kind does (`list[int]`). Then the
 two are run against each other by a test.
 
-## 4. What is written for a language
+## 4. Statically typed languages
+
+| where it comes in | it brings | it gets |
+|---|---|---|
+| the untyped HIR | rules (section 3) that name a typed operation for each pair of types, and none for the rest; no general form | the checker's machinery: inference of locals, generics, narrowing; all after it |
+| the typed HIR | a checker of its own | the passes, analyses and back ends |
+
+**What a language says of itself: its mode.**
+
+| | a type that is not known, or does not fit |
+|---|---|
+| **static** | an error, always. The general operation and the box cannot appear: a property that a pass can ask for and the verifier holds, `no-general` |
+| **typed first** | an error, but in a module that is marked (Python: `# snakehead: dynamic`) |
+| **dynamic** | the general operation |
+
+`no-general` is also what a typed Python module has that uses no `Any`, so it is tried on Python before any other language.
+
+**What the core needs for them that Python does not ask for**, and what there is of it:
+
+| | today |
+|---|---|
+| integers of a width, that wrap or stop | the fixed types, `TFixed` |
+| records held by value | value classes |
+| a function chosen by its arguments' types | `@overload`, by rules of Python's own: becomes a rule |
+| a reference that is never nothing, and one that may be | `T` and `T \| None` |
+| interfaces, called through a table | `Protocol`'s wrapper, which allocates; a table in the class would not (S7) |
+| conversions that are written, or silent | `Widen`, `ToFloat`; which are silent is a rule |
+| arrays that hold their items side by side | `array`, for numbers alone |
+
+These come into the core when a language wants them, not before; none of them changes what Python's programs become.
+
+## 5. What is written for a language
 
 | | how large, for a small language |
 |---|---|
 | a parser, and its tree to the untyped HIR, with names resolved | most of the work |
-| the general operations: arithmetic, comparison, truth, attributes, calls, iteration | some hundred lines |
+| the general operations: arithmetic, comparison, truth, attributes, calls, iteration. For a static language: its typed rules in their place | some hundred lines |
 | which kinds of value it has, and how each is boxed: chosen from the runtime's, or an object of a class of its own | a table |
-| its mode: does a type that does not fit refuse the program, or run as dynamic code | a word |
+| its mode (section 4) | a word |
 | its library | as it likes, in Python |
 | hand-written rules, forms of its own (`own`) | only where wanted |
 
 (The sizes are guesses until there is a second one.)
 
-## 5. What has to leave today's HIR
+## 6. What has to leave today's HIR
 
-`compiler/ocaml/src/hir/hir.ml` has 33 kinds of types, 48 of expressions, 25 of statements and 53 built-in operations. For dynamic languages alone much more of it is common than for all languages:
+`compiler/ocaml/src/hir/hir.ml` has 33 kinds of types, 48 of expressions, 25 of statements and 53 built-in operations. For languages with a collector and objects much more of it is common than for all languages:
 
 | | stays, in the core | moves to Python's rules |
 |---|---|---|
@@ -98,7 +133,7 @@ case forgotten there. The back ends written today go on; each move is held by th
 
 An operation says what it does (reads, writes, allocates, raises, keeps its operands), as built-ins do today. One that does not say is taken to do all of it: slow, and never wrong.
 
-## 6. Order of work
+## 7. Order of work
 
 | | step | done when | version |
 |---|---|---|---|
@@ -108,6 +143,7 @@ An operation says what it does (reads, writes, allocates, raises, keeps its oper
 | 4 | its rules from the general forms (section 3) | a loop over its numbers compiles to machine arithmetic, with no box | open |
 | 5 | what 3 showed to be Python's still, moved out | | open |
 | 6 | caches, recorded types, a JIT | serve both, with nothing written for either | with "After 0.4" |
+| 7 | **a static language, small,** in the mode `static` | its programs compile with `no-general` held, and as fast as the same in typed Python | open; needs 1, not 3 |
 
 **The second language decides whether this is a framework.** Before it, every "shared" above is a guess. Proposed: a part of Lua (without coroutines): it has one kind of table, metatables, closures, results in several, integers and floats, and it is
 small enough to finish. JavaScript differs more (prototypes, two nothings, strings by UTF-16 units) and is a better third. (S1)
@@ -120,3 +156,5 @@ small enough to finish. JavaScript differs more (prototypes, two nothings, strin
 - **S4. Strings:** Python's is by characters. By UTF-16 units or bytes it needs a second type in the runtime, or an index that converts.
 - **S5. Objects that grow:** what dynamic code has today is enough for Python's `x.new = 1`; whether it is fast enough where every object is a table is to be measured at step 3.
 - **S6. The name** of the general operation, which is `Dyn` today and has Python's names in it.
+- **S7. Interfaces** of a static language: the table of functions in the class, or beside the reference.
+- **S8. Pointers:** whether the core ever gets them, so that a C-like language could come this way too. Proposed: no; the `system` [dialect](dialects.md) has them, and MIR.

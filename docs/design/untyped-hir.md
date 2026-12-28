@@ -160,7 +160,7 @@ there and an error here, an empty array is true, `number` is a float. Those are 
 
 **The first is the way to begin,** with a small typed subset of the language: what it cannot say well is the list of what section 4 and [semantic-hir.md](semantic-hir.md) are for.
 
-This is the first part of the framework for dynamically typed languages of [semantic-hir.md](semantic-hir.md): there it goes on to the typed HIR and the runtime.
+This is the first part of the framework for languages of [semantic-hir.md](semantic-hir.md): there it goes on to the typed HIR and the runtime.
 
 ## Open
 
