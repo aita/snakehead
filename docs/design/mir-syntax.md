@@ -38,6 +38,10 @@ pub fn sum_to(n: i64) -> i64 {
 | | |
 |---|---|
 | values | `x = ...;`, `r, over = ...;`. No `let`: a value is written once, so every `=` makes a new one, and there is no assignment to tell it from |
+| names | a bare name used as a value is always one of this function: a parameter or a result. A new global or a new instruction therefore never changes what a function means |
+| the address of a global or a function | `&table`, `&callback` |
+| a register of the CPU, in LIR | `%rax`. Before allocation it may stand beside values, one of which may be called `rax` |
+| a name that is a word of the syntax | `r#block`, as in Rust. The printer writes it so by itself, and calls a value without a name `v12` |
 | blocks | `block name(x: i64) { .. }`. No falling from one into the next, and none inside another. A value and a block of one function never share a name |
 | the entry | what is written before the first `block`. Nothing goes to it, so it has no name |
 | the end of a block | `goto a(x);`, `goto if c { a(x) } else { b };`, `goto match n { 0 => a, _ => b };`, `return x;`, `unreachable;`, a tail call `become f(x);` |
@@ -48,7 +52,7 @@ pub fn sum_to(n: i64) -> i64 {
 | a type that nothing gives | on the result, `x: i16 = load(p);`; on a constant, `0i32`; inside another instruction, where there is no result to write it on, `load::<i16>(p)` |
 | what is not a value | by its name, after the values: `load(p, align: 1)`, `any::to_int(v, state: st)`. So one sees which arguments are worked out when the program runs |
 | comparisons | `lt_s`, `lt_u`, `lt_f`: signed, unsigned, floats; `eq`, `ne` |
-| memory | `static`, `const` with an address space, `struct`; an address `addr::<Node>(p.next)`, `addr::<[i16; 3]>(t[i])` |
+| memory | `static`, `const` with an address space, `struct`; an address `addr::<Node>(p.next)`, `addr::<[i16; 3]>(&t[i])` |
 | properties | `#[pure]`, `#[align(1)]`, `#[layout(unit = 16, endian = "big")]` |
 | the source's line | `r = add(a, b) @41;` |
 | the end of a line | means nothing; `;` ends an instruction, so a long one may go over several lines, and after an error the parser goes on at the next `;` |
@@ -77,7 +81,7 @@ precedence; type arguments are `::<T>`, so `<` is never in doubt.
 - **No slower than half of today's reading** (34,000 instructions a second under CPython). Step 1 of [mir.md](mir.md) measures it, and what is too dear is
   cut from the syntax.
 
-**LIR after allocation** is written the same way, `rax = x64::add_rr(rax, rcx);`. There a register is written many times, which the verifier knows from the
+**LIR after allocation** is written the same way, `%rax = x64::add_rr(%rax, %rcx);`. There a register is written many times, which the verifier knows from the
 stage.
 
 ## 2. Ops and macros
