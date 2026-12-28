@@ -182,7 +182,7 @@ Any n_closure_5::operator()(Any k)
         SNK_RAISE(py::exception_with<ValueError>(k), 57);
     }
     // L58: return n(k - 1)
-    if (!snk_h_bound_n->value) {
+    if (!snk_h_is_set_n->value) {
         SNK_RAISE(py::exception_with<NameError>(
                 py::box(
                 str(
@@ -201,15 +201,15 @@ Any counted(Int i)
     SNK_DEF("counted", 53, Any);
 
     py::Cell<py::fn<Any(Any)>>* n = py::make<py::Cell<py::fn<Any(Any)>>>();
-    py::Cell<bool>* bound_n = py::make<py::Cell<bool>>();
+    py::Cell<bool>* is_set_n = py::make<py::Cell<bool>>();
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
-    bound_n->value = false;
-            SNK_ROOTS(i, n, bound_n, (Any) tmp_1, (Any) held59, (Any) tmp_2, (Any) held59_2,
+    is_set_n->value = false;
+            SNK_ROOTS(i, n, is_set_n, (Any) tmp_1, (Any) held59, (Any) tmp_2, (Any) held59_2,
                     (py::fn<Any(Any)>) read60, (Any) result_1);
     if (i > 1) {
-        n->value = py::stored<py::fn<Any(Any)>>(n, n_closure_5{n, bound_n});
-        bound_n->value = true;
+        n->value = py::stored<py::fn<Any(Any)>>(n, n_closure_5{n, is_set_n});
+        is_set_n->value = true;
         // L59: print(n.__name__, n.__qualname__)
         Any tmp_1 = py::dyn::function(py::fn<Any(Any)>(n->value),
                 []() -> const py::dyn::FuncInfo* {
@@ -232,13 +232,13 @@ Any counted(Int i)
     }
             SNK_DROP(i);
     // L60: return n(2)
-    if (!bound_n->value) {
+    if (!is_set_n->value) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
                 py::box(
                 str("cannot access local variable 'n' where it is not associated with a value"))),
                 60);
     }
-            SNK_DROP(bound_n);
+            SNK_DROP(is_set_n);
     py::fn<Any(Any)> read60 = n->value;  SNK_KEEP(read60); SNK_DROP(n);
     Any result_1 = read60(py::box(Int(2)));  SNK_KEEP(result_1); SNK_DROP(read60); SNK_CHECK_GC(60);
     return result_1;
@@ -309,11 +309,11 @@ std::pair<Int, Int> loop(Any xs)
 {
     SNK_DEF("loop", 82, std::pair<Int, Int>);
 
-    bool bound_t = false;
-    bool bound_u = false;
-    Any v;
     Int t;
-    Int u;  SNK_ROOTS(v, t, u, (py::dyn::Loop) loop_1, (Int) read87);
+    bool is_set_t = false;
+    Int u;
+    bool is_set_u = false;
+    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1, (Int) read87);
     // L83: for v in xs:
     //          t: int = v * 2
     //          if t > 4:
@@ -323,22 +323,22 @@ std::pair<Int, Int> loop(Any xs)
         // L84: t: int = v * 2
         Any tmp_1 = py::dyn::mul(v, py::box(Int(2)));  SNK_CHECK(84);
         t = py::dyn::to_int(tmp_1);  SNK_KEEP(t); SNK_CHECK(84);
-        bound_t = true;
+        is_set_t = true;
         if (t > 4) {
             u = t;  SNK_KEEP(u);
-            bound_u = true;
+            is_set_u = true;
         }
     }
             SNK_DROP(loop_1, v); SNK_CHECK_GC(83);
     // L87: return t, u
-    if (!bound_t) {
+    if (!is_set_t) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
                 py::box(
                 str("cannot access local variable 't' where it is not associated with a value"))),
                 87);
     }
     Int read87 = t;  SNK_KEEP(read87);
-    if (!bound_u) {
+    if (!is_set_u) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
                 py::box(
                 str("cannot access local variable 'u' where it is not associated with a value"))),
@@ -353,7 +353,7 @@ Int show_closure_10::operator()()
     SNK_DEF("show", 94, Int);
 
     // L95: return t
-    if (!snk_h_bound_t) {
+    if (!snk_h_is_set_t) {
         SNK_RAISE(py::exception_with<NameError>(
                 py::box(
                 str(
@@ -369,14 +369,14 @@ Int cl(Int i)
 {
     SNK_DEF("cl", 90, Int);
 
-    bool bound_t = false;
     std::int64_t t;
+    bool is_set_t = false;
     if (i != 0) {
         t = 4;
-        bound_t = true;
+        is_set_t = true;
     }
 
-    py::fn<Int()> show = show_closure_10{t, bound_t};  SNK_ROOTS(show, (Int) result_1);
+    py::fn<Int()> show = show_closure_10{t, is_set_t};  SNK_ROOTS(show, (Int) result_1);
     // L96: return show()
     Int result_1 = show();  SNK_KEEP(result_1); SNK_DROP(show); SNK_CHECK_GC(96);
     return result_1;
@@ -387,14 +387,14 @@ Int bare(Int i)
 {
     SNK_DEF("bare", 99, Int);
 
-    bool bound_t = false;
     std::int64_t t;
+    bool is_set_t = false;
     if (i != 0) {
         t = 5;
-        bound_t = true;
+        is_set_t = true;
     }
     // L103: return t
-    if (!bound_t) {
+    if (!is_set_t) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
                 py::box(
                 str("cannot access local variable 't' where it is not associated with a value"))),
@@ -642,7 +642,7 @@ void a_closure_4::trace_fields(py::Tracer& t) const
 void n_closure_5::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->snk_h_bound_n);
+    py::trace(t, this->snk_h_is_set_n);
 }
 
 void n_closure_6::trace_fields(py::Tracer&) const {}
@@ -660,7 +660,7 @@ void b_closure_9::trace_fields(py::Tracer&) const {}
 void show_closure_10::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->t);
-    py::trace(t, this->snk_h_bound_t);
+    py::trace(t, this->snk_h_is_set_t);
 }
 
 }  // namespace snk::dynamic_unbound_closures

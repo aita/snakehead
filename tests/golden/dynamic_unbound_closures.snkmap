@@ -90,7 +90,7 @@ f 275 283 74 a
 303 79 return a()
 f 292 305 73 mutual
 308 82 def loop(xs):
-312 83 for v in xs:
+313 83 for v in xs:
 324 84 t: int = v * 2
 327 85 if t > 4:
 328 86 u: int = t
@@ -100,13 +100,13 @@ f 309 349 82 loop
 356 95 return t
 f 352 365 94 show
 368 90 def cl(i):
-372 91 if i:
+373 91 if i:
 375 92 t: int = 4
 379 94 def show():
 381 96 return show()
 f 369 383 90 cl
 386 99 def bare(i):
-390 101 if i:
+391 101 if i:
 393 102 t = 5
 397 103 return t
 f 387 405 99 bare

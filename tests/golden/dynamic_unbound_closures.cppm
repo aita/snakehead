@@ -93,7 +93,7 @@ std::pair<list<Int>, list<Int>> comp();
 // L55: def n(k):
 struct n_closure_5 {
     py::Cell<py::fn<Any(Any)>>* n;
-    py::Cell<bool>* snk_h_bound_n;
+    py::Cell<bool>* snk_h_is_set_n;
     Any operator()(Any k);
 
     void trace_fields(py::Tracer& t) const;
@@ -144,7 +144,7 @@ std::pair<Int, Int> loop(Any xs);
 // L94: def show():
 struct show_closure_10 {
     Int t;
-    bool snk_h_bound_t;
+    bool snk_h_is_set_t;
     Int operator()();
 
     void trace_fields(py::Tracer& t) const;
