@@ -5,10 +5,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of
-//         any
-// types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as
-//         they are.
+// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
+//         starmap,
+// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
+//         others are
+// the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
@@ -29,14 +30,14 @@ using py::Any, py::Generator, py::Object, py::tuple_of;
 
 _chained::_chained(Any iterables) : iterables(iterables) {}
 
-// L52: for: the body, to its next yield (false when it ends)
+// L53: for: the body, to its next yield (false when it ends)
 bool _chained::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_it_52_4)) {
-            it = _dyn_it_52_4;
-            // L53: for element in it:
+        while (generator_1->next(_dyn_it_53_4)) {
+            it = _dyn_it_53_4;
+            // L54: for element in it:
             tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));
             if (py::raised()) {
                 tstate_1 = 0;
@@ -62,14 +63,14 @@ bool _chained::body_1(Any& out)
     return false;
 }
 
-// L53: for: the body, to its next yield (false when it ends)
+// L54: for: the body, to its next yield (false when it ends)
 bool _chained::body_2(Any& out)
 {
     switch (tstate_2) {
     case 0:
-        while (generator_2->next(_dyn_element_53_8)) {
-            element = _dyn_element_53_8;
-            // L54: yield element
+        while (generator_2->next(_dyn_element_54_8)) {
+            element = _dyn_element_54_8;
+            // L55: yield element
             out = element;
             tstate_2 = 1;
             return true;
@@ -100,7 +101,7 @@ bool _chained::snk_h_step(Any& out)
     case 0:
         it = py::dyn::unbound();
         element = py::dyn::unbound();
-        // L52: for it in iterables:
+        // L53: for it in iterables:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterables}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
@@ -144,7 +145,54 @@ void _chained::snk_h_release()
 
 namespace snk::_dyn_itertools {
 
-// L34: def __init__(self, *iterables):
+count::count(Any start, Any step) : start(start), step(step) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool count::snk_h_step(Any& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        n = py::dyn::unbound();
+        n = start;
+        while (true) {
+            // L62: yield n
+            out = n;  SNK_KEEP(out);
+            state = 1;
+            return true;
+        case 1:;  SNK_LEAVE_PASS();
+            sent = py::none_value<decltype(sent)>();
+            // L63: n += step
+            tmp_1 = py::dyn::iadd(n, step);  SNK_LEAVE_PASS();
+            n = tmp_1;
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool count::snk_h_next(Any& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool count::next(Any& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+// L35: def __init__(self, *iterables):
 void chain::init_(tuple_of<Any> _dyn_iterables)
 {
     SNK_ROOTS_IN(py::ctx(), this, (Any) iterables);
@@ -154,7 +202,7 @@ void chain::init_(tuple_of<Any> _dyn_iterables)
             py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterables)));
 }
 
-// L38: def from_iterable(iterable):
+// L39: def from_iterable(iterable):
 Any chain::from_iterable(Any iterable)
 {
     SNK_LIB_FRAME(Any);
@@ -167,23 +215,23 @@ Any chain::from_iterable(Any iterable)
             py::stored<Any>(py::dyn::as_a<chain>(c),
             py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))))
             : py::dyn::setattr(site_snk_items_1, c,
-            py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))));  SNK_CHECK(41);
+            py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))));  SNK_CHECK(42);
     return c;
 }
 
-// L44: def __iter__(self):
+// L45: def __iter__(self):
 Any chain::snk_u_ZuZuiter_Zu()
 {
     return py::box(this);
 }
 
-// L47: def __next__(self):
+// L48: def __next__(self):
 Any chain::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L48: return next(self._snk_items)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->_snk_items});  SNK_CHECK(48);
+    // L49: return next(self._snk_items)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->_snk_items});  SNK_CHECK(49);
     return tmp_1;
 }
 
@@ -194,9 +242,9 @@ void snk_h_top()
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L11: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(11);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(11);
+    // L12: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(12);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(12);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -239,8 +287,8 @@ void _chained::trace_fields(py::Tracer& t) const
     py::trace(t, this->iterables);
     py::trace(t, this->it);
     py::trace(t, this->element);
-    py::trace(t, this->_dyn_it_52_4);
-    py::trace(t, this->_dyn_element_53_8);
+    py::trace(t, this->_dyn_it_53_4);
+    py::trace(t, this->_dyn_element_54_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->generator_1);
@@ -255,6 +303,17 @@ const py::GcType _chained::gc_type{sizeof(_chained), &py::trace_object<_chained>
         &_chained::descriptor, nullptr, false, nullptr, &py::keep_suspended<_chained>};
 const py::Descriptor _chained::descriptor{"_chained", nullptr, &_chained::gc_type, nullptr, 0,
         py::Kind::Class, 0, py::object_offset_of<_chained>};
+
+void count::trace_fields(py::Tracer& t) const
+{
+    Generator<Any, Any, Any>::trace_fields(t);
+    py::trace(t, this->start);
+    py::trace(t, this->step);
+    py::trace(t, this->n);
+    py::trace(t, this->tmp_1);
+}
+
+SNK_GENERATOR_TABLES(count, "count");
 // the names of class chain for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_chain_fields_[] = {
     py::dyn::any_field("_snk_items",
