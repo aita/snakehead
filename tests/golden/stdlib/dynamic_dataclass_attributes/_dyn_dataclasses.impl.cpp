@@ -214,15 +214,14 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
             //                           f"replace()")
             Any tmp_3 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
                     : py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_3); SNK_CHECK(142);
-            bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_3, changes}));
-                    SNK_CHECK(142);
+            bool tmp_4 = py::dyn::is_in(tmp_3, changes);  SNK_CHECK(142);
             if (tmp_4) {
                 // L143: raise TypeError(f"field {f.name} is declared with "
                 //                       f"init=False, it cannot be specified with "
                 //                       f"replace()")
                 Any tmp_5 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
                         : py::dyn::getattr(site_name_2, f);  SNK_KEEP(tmp_5); SNK_CHECK(143);
-                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_5}));
+                str tmp_6 = py::dyn::as_str(py::dyn::plain_text(tmp_5));
                         SNK_KEEP(tmp_6); SNK_CHECK(143);
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(py::format("field ", tmp_6,
@@ -236,8 +235,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
         //           changes[f.name] = getattr(obj, f.name)
         Any tmp_7 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
                 : py::dyn::getattr(site_name_3, f);  SNK_KEEP(tmp_7); SNK_CHECK(147);
-        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_7, changes}));
-                SNK_CHECK(147);
+        bool tmp_8 = py::dyn::is_not_in(tmp_7, changes);  SNK_CHECK(147);
         if (tmp_8) {
             // L148: changes[f.name] = getattr(obj, f.name)
             Any tmp_9 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name

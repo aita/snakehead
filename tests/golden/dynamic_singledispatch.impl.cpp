@@ -144,22 +144,22 @@ void _genexpr_15_50_gen::snk_h_release()
 // generic
 SNK_SMALL Any _decorated_show(Any x, Any sep)
 {
-    SNK_DEF("show", 5, Any);  SNK_ROOTS(x, sep, (str) tmp_1);
+    SNK_DEF("show", 5, Any);  SNK_ROOTS(x, (str) tmp_1);
 
     // L8: return f"obj {x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {x}));
-            SNK_KEEP(tmp_1); SNK_DROP(sep, x); SNK_CHECK_GC(8);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(8);
     return py::box(py::format("obj ", tmp_1));
 }
 
 // L9: @show.register(int) def _(x, sep=","):
 SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep)
 {
-    SNK_DEF("_", 9, Any);  SNK_ROOTS(x, sep, (str) tmp_1);
+    SNK_DEF("_", 9, Any);  SNK_ROOTS(x, (str) tmp_1);
 
     // L10: return f"int {x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {x}));
-            SNK_KEEP(tmp_1); SNK_DROP(sep, x); SNK_CHECK_GC(10);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(10);
     return py::box(py::format("int ", tmp_1));
 }
 

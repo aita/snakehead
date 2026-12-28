@@ -89,10 +89,8 @@ SNK_SMALL str Pair::repr_()
     // L37: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->a}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->b}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->a));  SNK_KEEP(tmp_2); SNK_CHECK(37);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->b));  SNK_KEEP(tmp_3); SNK_CHECK(37);
     return py::format(tmp_1, "(a=", tmp_2, ", b=", tmp_3, ")");
 }
 
@@ -112,10 +110,8 @@ SNK_SMALL str Loose::repr_()
     // L42: Loose
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->a}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->b}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->a));  SNK_KEEP(tmp_2); SNK_CHECK(42);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->b));  SNK_KEEP(tmp_3); SNK_CHECK(42);
     return py::format(tmp_1, "(a=", tmp_2, ", b=", tmp_3, ")");
 }
 
@@ -231,8 +227,7 @@ Any churn()
                 py::dyn::Loop loop_2 = py::dyn::loop(gone);  SNK_KEEP(loop_2); SNK_CHECK(87);
                 while (loop_2.next(k_3)) {  SNK_KEEP(k_3); SNK_GC_POLL(87);
                     part_running = true;
-                    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k_3, index}));
-                            SNK_CHECK(87);
+                    bool tmp_4 = py::dyn::is_not_in(k_3, index);  SNK_CHECK(87);
                     if (!tmp_4) {
                         comp_4 = false;
                         break;
@@ -502,8 +497,7 @@ void snk_h_top()
     Any tmp_26 = py::box(py::init(py::make<Node>(), py::box(Int(1))));
             SNK_KEEP(tmp_26); SNK_CHECK_GC(73);
     Any d_9 = dyn_identity_keys::d;  SNK_KEEP(d_9);
-    bool held73 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_26, d_9}));
-            SNK_CHECK_GC(73);
+    bool held73 = py::dyn::is_in(tmp_26, d_9);  SNK_CHECK(73);
     Any d_10 = dyn_identity_keys::d;  SNK_KEEP(d_10);
     Any tmp_27 = py::dyn::method_there(site_get_1, d_10);  SNK_KEEP(tmp_27); SNK_CHECK(73);
     Any held73_2 = py::dyn::callmethod(site_get_2, tmp_27,
@@ -514,12 +508,10 @@ void snk_h_top()
     Any held73_3 = py::dyn::callmethod(site_pop_1, d_11, {b_3});  SNK_KEEP(held73_3); SNK_CHECK(73);
     Any b_4 = dyn_identity_keys::b;  SNK_KEEP(b_4);
     Any d_12 = dyn_identity_keys::d;  SNK_KEEP(d_12);
-    bool held73_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {b_4, d_12}));
-            SNK_CHECK_GC(73);
+    bool held73_4 = py::dyn::is_in(b_4, d_12);  SNK_CHECK(73);
     Any a_16 = dyn_identity_keys::a;  SNK_KEEP(a_16);
     Any d_13 = dyn_identity_keys::d;  SNK_KEEP(d_13);
-    bool held73_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {a_16, d_13}));
-            SNK_CHECK_GC(73);
+    bool held73_5 = py::dyn::is_in(a_16, d_13);  SNK_CHECK(73);
     Any d_14 = dyn_identity_keys::d;  SNK_KEEP(d_14);
     Int held73_6 = py::dyn::len(d_14);  SNK_KEEP(held73_6); SNK_CHECK(73);
     py::print_in_turn(held73, held73_2, held73_3, held73_4, held73_5, held73_6);  SNK_CHECK_GC(73);
@@ -528,8 +520,7 @@ void snk_h_top()
     py::dyn::run(py::dyn::Op(46), "", {d_15, dyn_identity_keys::c});  SNK_CHECK_GC(74);
     // L75: print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
     Any d_16 = dyn_identity_keys::d;  SNK_KEEP(d_16);
-    bool held75 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {dyn_identity_keys::c, d_16}));
-            SNK_CHECK_GC(75);
+    bool held75 = py::dyn::is_in(dyn_identity_keys::c, d_16);  SNK_CHECK(75);
     Any d_17 = dyn_identity_keys::d;  SNK_KEEP(d_17);
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "list", {d_17});  SNK_KEEP(tmp_28); SNK_CHECK_GC(75);
     Any tmp_29 = py::dyn::getitem(tmp_28, py::box(Int(0)));  SNK_KEEP(tmp_29); SNK_CHECK_GC(75);
@@ -563,16 +554,12 @@ void snk_h_top()
     //         len(s & set(d)))
     Int tmp_35 = py::dyn::len(dyn_identity_keys::s);  SNK_KEEP(tmp_35); SNK_CHECK(77);
     Any a_21 = dyn_identity_keys::a;  SNK_KEEP(a_21);
-    bool tmp_36 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {a_21, dyn_identity_keys::s}));
-            SNK_CHECK_GC(77);
+    bool tmp_36 = py::dyn::is_in(a_21, dyn_identity_keys::s);  SNK_CHECK(77);
     Any tmp_37 = py::box(py::init(py::make<Node>(), py::box(Int(1))));
             SNK_KEEP(tmp_37); SNK_CHECK_GC(77);
-    bool tmp_38 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_37, dyn_identity_keys::s}));
+    bool tmp_38 = py::dyn::is_in(tmp_37, dyn_identity_keys::s);  SNK_CHECK(77);
+    bool tmp_39 = py::dyn::is_in(py::box(std::pair<Int, Int>{2, 2}), dyn_identity_keys::s);
             SNK_CHECK_GC(77);
-    bool tmp_39 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(std::pair<Int, Int>{2, 2}), dyn_identity_keys::s}));  SNK_CHECK_GC(77);
     Any b_6 = dyn_identity_keys::b;  SNK_KEEP(b_6);
     Any tmp_40 = py::dyn::run(py::dyn::Op(49), "set_of",
             {b_6, py::box(py::init(py::make<Leaf>(), py::box(Int(1))))});

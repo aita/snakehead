@@ -91,9 +91,7 @@ void of_class(const py::Descriptor* c, const py::Descriptor* d)
     Any tmp_11 = py::dyn::getattr(site_m_8, py::box(c));  SNK_KEEP(tmp_11); SNK_CHECK_GC(20);
     Any tmp_12 = py::dyn::getattr(site_n_2, py::box(c));  SNK_KEEP(tmp_12); SNK_CHECK_GC(20);
     Any tmp_13 = py::dyn::getattr(site_m_9, py::box(c));  SNK_KEEP(tmp_13); SNK_CHECK_GC(20);
-    bool held20 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {tmp_11, py::box(list<Any>{tmp_12, tmp_13})}));  SNK_CHECK_GC(20);
+    bool held20 = py::dyn::is_in(tmp_11, py::box(list<Any>{tmp_12, tmp_13}));  SNK_CHECK_GC(20);
     Any tmp_14 = py::dyn::getattr(site_m_10, py::box(c));  SNK_KEEP(tmp_14); SNK_CHECK_GC(21);
     Any tmp_15 = py::dyn::getattr(site_n_3, py::box(c));  SNK_KEEP(tmp_15); SNK_CHECK_GC(21);
     Any tmp_16 = py::dyn::getattr(site_m_11, py::box(c));  SNK_KEEP(tmp_16); SNK_CHECK_GC(21);

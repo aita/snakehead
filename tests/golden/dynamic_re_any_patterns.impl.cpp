@@ -33,9 +33,7 @@ SNK_SMALL Any rx(Any p)
     SNK_DEF("rx", 5, Any);  SNK_ROOTS(p);
 
     // L6: if p not in cache: cache[p] = re.compile(p)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-            {p, dynamic_re_any_patterns::cache}));  SNK_CHECK_GC(6);
+    bool tmp_1 = py::dyn::is_not_in(p, dynamic_re_any_patterns::cache);  SNK_CHECK_GC(6);
     if (tmp_1) {
         Any compile_1 = ::snk::_dyn_re::compile(p, 0);  SNK_CHECK(6);
         py::dyn::setitem(dynamic_re_any_patterns::cache, p, compile_1);  SNK_CHECK(6);

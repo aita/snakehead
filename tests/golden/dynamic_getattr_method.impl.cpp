@@ -115,8 +115,7 @@ Any Cfg::snk_u_ZuZugetattr_Zu(Any name)
     } SNK_EXCEPT(KeyError) {
         returning = false;
         // L29: raise AttributeError(f"no setting {name}") from None
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
+        str tmp_2 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
         SNK_RAISE(
                 py::with_cause(py::exception_with<AttributeError>(
                 py::box(py::format("no setting ", tmp_2))), nullptr), 29);
@@ -211,8 +210,8 @@ Any LazyValue::snk_u_ZuZugetattr_Zu(Any name)
     }
     // L56: raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
     str tmp_3 = py::repr(py::type_attr_name(py::type_of(this)));  SNK_KEEP(tmp_3); SNK_GC();
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {name}));
-            SNK_KEEP(tmp_4); SNK_DROP(name); SNK_CHECK_GC(56);
+    str tmp_4 = py::dyn::as_str(py::dyn::repr_text(name));
+            SNK_KEEP(tmp_4); SNK_DROP(name); SNK_CHECK(56);
     SNK_RAISE(py::exception_with<AttributeError>(
             py::box(py::format(tmp_3, " object has no attribute ", tmp_4))), 56);
 }
@@ -277,10 +276,9 @@ SNK_SMALL Any Chain::snk_u_ZuZugetattr_Zu(Any name)
     bool tmp_1 = py::dyn::truth(this->path);  SNK_CHECK_GC(82);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->path}));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(82);
+        str tmp_2 = py::dyn::as_str(py::dyn::plain_text(this->path));
+                SNK_KEEP(tmp_2); SNK_CHECK(82);
+        str tmp_3 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_3); SNK_CHECK(82);
         value_1 = py::box(py::format(tmp_2, ".", tmp_3));
                 SNK_KEEP(value_1); SNK_DROP(tmp_2, tmp_3); SNK_GC();
     } else {
@@ -805,8 +803,7 @@ void snk_h_top()
     Any held86_2 = py::dyn::getattr(site_c_1, tmp_15);  SNK_KEEP(held86_2); SNK_CHECK(86);
     Chain* api_3 = dynamic_getattr_method::api;  SNK_KEEP(api_3);
     Any tmp_16 = py::dyn::getattr(site_x_2, py::box(api_3));  SNK_KEEP(tmp_16); SNK_CHECK_GC(86);
-    str held86_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_16}));
-            SNK_KEEP(held86_3); SNK_CHECK_GC(86);
+    str held86_3 = py::dyn::as_str(py::dyn::str_text(tmp_16));  SNK_KEEP(held86_3); SNK_CHECK(86);
     py::print_in_turn(held86, held86_2, held86_3);  SNK_CHECK_GC(86);
 
     ::snk::copy::snk_h_init();

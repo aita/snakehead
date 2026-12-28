@@ -165,10 +165,10 @@ SNK_SMALL Any Unpacked::snk_u_ZuZugetitem_Zu(Int at)
 // L63: def __getitem__(self, at):
 SNK_SMALL Any Hidden::snk_u_ZuZugetitem_Zu(Any at)
 {
-    SNK_DEF("__getitem__", 63, Any);  SNK_ROOTS(this, at, (str) tmp_1);
+    SNK_DEF("__getitem__", 63, Any);  SNK_ROOTS(at, (str) tmp_1);
 
     // L64: return repr(at)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {at}));
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(at));
             SNK_KEEP(tmp_1); SNK_DROP(at); SNK_CHECK_GC(64);
     return py::box(tmp_1);
 }
@@ -484,14 +484,14 @@ void snk_h_top()
             SNK_CHECK_GC(147);
     // L148: print(list(seen), 1 in seen, seen.log)
     Any held148 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_index_methods::seen});
-            SNK_KEEP(held148); SNK_CHECK_GC(148);
-    bool held148_2 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(Int(1)), dynamic_index_methods::seen}));
+            SNK_KEEP(held148);
             SNK_DROP(added_1, loop_1, loop_2, loop_3, seen_1, aug_item137_0, aug_item138_0, comp);
             SNK_DROP(elt_2, elt, held141_2, held141_3, held141_4, held141_5, held141, held141_6);
             SNK_DROP(held141_7, held141_8, held142_3, held144_2, held144_3, held144_4, held144);
             SNK_DROP(held144_6, held144_7, held145_2, held145_3, held145_4, held145, x, tmp_1);
             SNK_DROP(tmp_2, tmp_5, tmp_6, tmp_7, values_1); SNK_CHECK_GC(148);
+    bool held148_2 = py::dyn::is_in(py::box(Int(1)), dynamic_index_methods::seen);
+            SNK_CHECK_GC(148);
     Any held148_3 = py::dyn::is_exactly<Seen>(dynamic_index_methods::seen)
             ? py::dyn::as_a<Seen>(dynamic_index_methods::seen)->log
             : py::dyn::getattr(site_log_1, dynamic_index_methods::seen);

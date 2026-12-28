@@ -1105,9 +1105,8 @@ Any Groups_::in_group()
         Any boolop_2 = this->same;  SNK_KEEP(boolop_2);
         bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(123);
         if (!tmp_2) {
-            bool tmp_3 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "",
-                    {this->now, py::box(std::tuple<Any>{this->target})}));  SNK_CHECK(123);
+            bool tmp_3 = py::dyn::is_in(this->now, py::box(std::tuple<Any>{this->target}));
+                    SNK_CHECK(123);
             boolop_2 = py::box(tmp_3);  SNK_KEEP(boolop_2);
         }
         boolop = boolop_2;  SNK_KEEP(boolop);

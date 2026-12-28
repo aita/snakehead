@@ -331,8 +331,8 @@ void snk_h_top()
     dynamic_functools_wraps::g = py::stored_global<Any>(log_3);  SNK_CHECK(12);
     Any held12 = py::dyn::getattr(site_name_3, dynamic_functools_wraps::g);
             SNK_KEEP(held12); SNK_CHECK(12);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {dynamic_functools_wraps::g}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+    str tmp_4 = py::dyn::as_str(py::dyn::repr_text(dynamic_functools_wraps::g));
+            SNK_KEEP(tmp_4); SNK_CHECK(12);
     str held12_2 = tmp_4.slice(0, 15);  SNK_KEEP(held12_2); SNK_GC();
     Any held12_3 = py::dyn::getattr(site_qualname_1, dynamic_functools_wraps::g);
             SNK_KEEP(held12_3); SNK_CHECK(12);

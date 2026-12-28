@@ -87,10 +87,9 @@ SNK_SMALL str show_default(std::variant<double, Int> x, std::variant<double, Int
 
     // L28: return repr((x, y))
     str tmp_1 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-            {
+            py::dyn::as_str(py::dyn::repr_text(
             py::box(std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, x),
-            std::visit([](const auto& v) { return py::box(v); }, y)})}));
+            std::visit([](const auto& v) { return py::box(v); }, y)})));
             SNK_KEEP(tmp_1); SNK_DROP(x, y); SNK_CHECK_GC(28);
     return tmp_1;
 }

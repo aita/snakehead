@@ -123,8 +123,8 @@ void Joined::step(Any x)
     SNK_DEF("step", 110, void);
 
     // L111: self.parts.append(str(x))
-    list<str> snk_u = this->parts;  SNK_ROOTS(this, x, snk_u, (str) tmp_1);
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
+    list<str> snk_u = this->parts;  SNK_ROOTS(x, snk_u, (str) tmp_1);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(111);
     snk_u.append(tmp_1);
 }
@@ -136,18 +136,19 @@ str Joined::finalize()
 
     static constinit const py::dyn::Site site_execute_1{"execute"};
     static constinit const py::dyn::Site site_fetchone_1{"fetchone"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) inner, (str) tmp_3, (str) tmp_4);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) inner, (str) tmp_3);
     // L114: inner = con.execute("select max(a) from t").fetchone()[0]
     Any tmp_1 = py::dyn::callmethod(site_execute_1, std_sqlite3_functions::con,
             {py::box(str("select max(a) from t"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
     Any tmp_2 = py::dyn::is_exactly_plainly<::snk::sqlite3::Cursor>(tmp_1)
             ? py::dyn::as_a<::snk::sqlite3::Cursor>(tmp_1)->fetchone()
-            : py::dyn::callmethod(site_fetchone_1, tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK(114);
-    Any inner = py::dyn::getitem(tmp_2, py::box(Int(0)));  SNK_KEEP(inner); SNK_CHECK_GC(114);
+            : py::dyn::callmethod(site_fetchone_1, tmp_1, {});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(114);
+    Any inner = py::dyn::getitem(tmp_2, py::box(Int(0)));
+            SNK_KEEP(inner); SNK_DROP(tmp_2); SNK_CHECK_GC(114);
     // L115: return ",".join(self.parts) + "/" + str(inner)
     str tmp_3 = str(",").join(this->parts);  SNK_KEEP(tmp_3); SNK_GC();
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {inner}));
-            SNK_KEEP(tmp_4); SNK_DROP(inner, tmp_1, tmp_2); SNK_CHECK_GC(115);
+    str tmp_4 = py::dyn::as_str(py::dyn::str_text(inner));  SNK_DROP(inner); SNK_CHECK(115);
     return py::format(tmp_3, "/", tmp_4);
 }
 
@@ -328,22 +329,20 @@ Any busy(Any x)
     // L84: kept.append([str(x) * 3 for _ in range(50)])
     list<str> comp;  SNK_ROOTS(x, comp, (str) tmp_1, (Any) tmp_2, (str) tmp_4);
     for (std::int64_t ZuZu84_16 = 0; ZuZu84_16 < 50; ZuZu84_16++) {  SNK_GC();
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-                SNK_KEEP(tmp_1); SNK_CHECK(84);
+        str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(84);
         str value_1 = tmp_1 * 3;  SNK_DROP(tmp_1); SNK_CHECK(84);
         comp.append(value_1);
     }
-    std_sqlite3_functions::kept.append(comp);
+    std_sqlite3_functions::kept.append(comp);  SNK_DROP(comp);
     // L85: if x % 5 == 0:
     //          gc.collect()
     Any tmp_2 = py::dyn::mod(x, py::box(Int(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
-    bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_CHECK_GC(85);
+    bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(85);
     if (tmp_3) {
         ::snk::gc::collect(2);  SNK_CHECK(86);
     }
     // L87: return "v" + str(x)
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-            SNK_KEEP(tmp_4); SNK_DROP(comp, tmp_2, x); SNK_CHECK_GC(87);
+    str tmp_4 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_4); SNK_DROP(x); SNK_CHECK(87);
     return py::box("v" + tmp_4);
 }
 

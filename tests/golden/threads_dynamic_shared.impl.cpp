@@ -80,9 +80,9 @@ void one_thread()
     static constinit const py::dyn::Site site_b_2{"b"};
     Any i = py::dyn::unbound();
     std::int64_t bad = 0;
-            SNK_ROOTS(i, (Any) attribute_of_3, (str) tmp_1, (Any) attribute_value_3, (str) tmp_2,
-                    (str) tmp_3, (Any) snk_u, (Any) tmp_4, (str) tmp_5, (Any) tmp_7, (str) tmp_8,
-                    (Int) held34, (Any) tmp_10, (Any) held34_2, (Int) held34_3);
+            SNK_ROOTS(i, (Any) attribute_of_3, (str) tmp_1, (str) tmp_2, (str) tmp_3, (Any) snk_u,
+                    (Any) tmp_4, (str) tmp_5, (Any) tmp_7, (str) tmp_8, (Int) held34, (Any) tmp_10,
+                    (Any) held34_2, (Int) held34_3);
     for (std::int64_t _dyn_i_27_4 = 0; _dyn_i_27_4 < 60; ) {  SNK_GC_POLL(27);
         const std::int64_t _dyn_i_27_4_end_1 = py::range_block_end(_dyn_i_27_4, 60, 1);
         for (; _dyn_i_27_4 < _dyn_i_27_4_end_1; _dyn_i_27_4++) {  SNK_GC();
@@ -92,43 +92,38 @@ void one_thread()
                     py::load_global(threads_dynamic_shared::SEEN));
                     SNK_KEEP(attribute_of_3); SNK_CHECK(28);
             // L28: SEEN.add("key-" + str(i))
-            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                    SNK_KEEP(tmp_1); SNK_CHECK(28);
+            str tmp_1 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_1); SNK_CHECK(28);
             Any attribute_value_3 = py::dyn::call(attribute_of_3, {py::box("key-" + tmp_1)});
-                    SNK_KEEP(attribute_value_3); SNK_CHECK(28);
+                    SNK_DROP(attribute_of_3, tmp_1); SNK_CHECK(28);
             // L29: OBJ.b = "val-" + str(i)
-            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                    SNK_KEEP(tmp_2); SNK_CHECK(29);
+            str tmp_2 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_2); SNK_CHECK(29);
             py::dyn::setattr(site_b_1, py::box(py::load_global(threads_dynamic_shared::OBJ)),
-                    py::box("val-" + tmp_2));  SNK_CHECK(29);
+                    py::box("val-" + tmp_2));  SNK_DROP(tmp_2); SNK_CHECK(29);
             // L30: KEYED[(i, "k")] = ["v" + str(i)]
-            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                    SNK_KEEP(tmp_3); SNK_CHECK(30);
-            Any snk_u = py::box(list<Any>{py::box("v" + tmp_3)});  SNK_KEEP(snk_u);
+            str tmp_3 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_3); SNK_CHECK(30);
+            Any snk_u = py::box(list<Any>{py::box("v" + tmp_3)});  SNK_KEEP(snk_u); SNK_DROP(tmp_3);
             py::dyn::setitem(py::load_global(threads_dynamic_shared::KEYED),
-                    py::box(std::pair<Any, Any>{i, py::box(str("k"))}), snk_u);  SNK_CHECK(30);
+                    py::box(std::pair<Any, Any>{i, py::box(str("k"))}), snk_u);
+                    SNK_DROP(snk_u); SNK_CHECK(30);
             threads_dynamic_shared::churn(200);  SNK_CHECK(31);
             // L32: if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
             //          bad += 1
             Any tmp_4 = py::dyn::getattr(site_b_2,
                     py::box(py::load_global(threads_dynamic_shared::OBJ)));
                     SNK_KEEP(tmp_4); SNK_CHECK(32);
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(32);
-            bool tmp_6 = py::dyn::ne(tmp_4, py::box("val-" + tmp_5));  SNK_CHECK(32);
+            str tmp_5 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_5); SNK_CHECK(32);
+            bool tmp_6 = py::dyn::ne(tmp_4, py::box("val-" + tmp_5));
+                    SNK_DROP(tmp_4, tmp_5); SNK_CHECK(32);
             bool or_1 = tmp_6;
             if (!or_1) {
                 Any tmp_7 = py::dyn::getitem(py::load_global(threads_dynamic_shared::KEYED),
                         py::box(std::pair<Any, Any>{i, py::box(str("k"))}));
                         SNK_KEEP(tmp_7); SNK_CHECK(32);
-                str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                        SNK_KEEP(tmp_8); SNK_CHECK(32);
+                str tmp_8 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_8); SNK_CHECK(32);
                 bool tmp_9 = py::dyn::ne(tmp_7, py::box(list<Any>{py::box("v" + tmp_8)}));
                         SNK_DROP(tmp_7, tmp_8); SNK_CHECK(32);
                 or_1 = tmp_9;
             }
-                    SNK_DROP(attribute_of_3, attribute_value_3, snk_u, tmp_1, tmp_2, tmp_3, tmp_4);
-                    SNK_DROP(tmp_5);
             if (or_1) {
                 bad += 1;
             }
@@ -212,7 +207,7 @@ void change(Any who)
             const std::int64_t i_end_1 = py::range_block_end(i, 600, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L39: key = "s" + str(who) + "-" + str(i % 50)
-                str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {who}));
+                str tmp_2 = py::dyn::as_str(py::dyn::str_text(who));
                         SNK_KEEP(tmp_2); SNK_CHECK(39);
                 key = py::format("s", tmp_2, "-", py::mod64(i, 50));  SNK_KEEP(key);
                 py::dyn::callmethod(site_add_2, py::load_global(threads_dynamic_shared::SEEN),
@@ -229,7 +224,7 @@ void change(Any who)
                 // L43: setattr(OBJ, "a" + str(who), [i, i])
                 Any snk_u_3 = py::box(py::load_global(threads_dynamic_shared::OBJ));
                         SNK_KEEP(snk_u_3);
-                str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {who}));
+                str tmp_4 = py::dyn::as_str(py::dyn::str_text(who));
                         SNK_KEEP(tmp_4); SNK_CHECK(43);
                 Any snk_u_4 = py::box("a" + tmp_4);  SNK_KEEP(snk_u_4);
                 py::dyn::run(py::dyn::Op(49), "setattr",
@@ -281,10 +276,8 @@ void look(Any bad)
         for (; i < i_end_1; i++) {  SNK_GC();
             // L52: if "key-1" not in SEEN:
             //          bad.append("in")
-            bool tmp_1 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(20), "",
-                    {py::box(str("key-1")), py::load_global(threads_dynamic_shared::SEEN)}));
-                    SNK_CHECK(52);
+            bool tmp_1 = py::dyn::is_not_in(py::box(str("key-1")),
+                    py::load_global(threads_dynamic_shared::SEEN));  SNK_CHECK(52);
             if (tmp_1) {
                 py::dyn::callmethod(site_append_1, bad, {py::box(str("in"))});  SNK_CHECK(53);
             }

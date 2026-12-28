@@ -396,7 +396,7 @@ Any lambda_closure_10::operator()()
         while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(34);
             part_running = true;
             Any stop_1 = dynamic_genexp_stop::stop(x);  SNK_KEEP(stop_1); SNK_CHECK(34);
-            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {stop_1}));
+            str tmp_1 = py::dyn::as_str(py::dyn::str_text(stop_1));
                     SNK_DROP(stop_1); SNK_CHECK(34);
             comp.append(tmp_1);
         }

@@ -215,11 +215,10 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_numbers::snk_u_Zudyncls_StoredZd_half =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (list<Any>) comp, (Any) v,
-                    (Any) tmp_12, (py::dyn::Loop) loop_1, (str) tmp_13, (Any) held43,
-                    (Any) held43_2, (Any) held43_3, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
-                    (Any) held72, (Any) held72_2, (Any) held72_3);
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_8, (Any) tmp_10,
+                    (Any) tmp_11, (list<Any>) comp, (Any) v, (py::dyn::Loop) loop_1, (str) tmp_13,
+                    (Any) held43, (Any) held43_2, (Any) held43_3, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) held72, (Any) held72_2, (Any) held72_3);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits = py::stored_global<Any>(py::box(Int(32)));
             SNK_GC();
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one = py::stored_global<Any>(py::box(Int(1)));
@@ -228,14 +227,14 @@ void snk_h_top()
     Any tmp_1 = py::dyn::sub(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits, py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::lshift(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one, tmp_1);
-            SNK_KEEP(tmp_2); SNK_CHECK(9);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(9);
     Any tmp_3 = py::dyn::sub(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits, py::box(Int(2)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
     Any tmp_4 = py::dyn::lshift(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one, tmp_3);
-            SNK_KEEP(tmp_4); SNK_CHECK(9);
+            SNK_DROP(tmp_3); SNK_CHECK(9);
     Any tmp_5 = py::dyn::sub(tmp_4, dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one);
-            SNK_KEEP(tmp_5); SNK_CHECK(9);
-    Any tmp_6 = py::dyn::add(tmp_2, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(9);
+            SNK_CHECK(9);
+    Any tmp_6 = py::dyn::add(tmp_2, tmp_5);  SNK_DROP(tmp_2); SNK_CHECK(9);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_top = py::stored_global<Any>(tmp_6);
             SNK_CHECK(9);
     // L10: scale = 1.0 / float(top)
@@ -249,7 +248,7 @@ void snk_h_top()
     Any tmp_8 = py::dyn::truediv(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one,
             py::box(Int(3)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_third = py::stored_global<Any>(tmp_8);
-            SNK_CHECK(11);
+            SNK_DROP(tmp_8); SNK_CHECK(11);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_down = py::stored_global<Any>(py::box(Int(-4)));
             SNK_GC();
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_rest = py::stored_global<Any>(py::box(Int(3)));
@@ -261,15 +260,14 @@ void snk_h_top()
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_zero = py::stored_global<Any>(py::box(-0.0));
             SNK_GC();
     // L17: minus = -bits
-    Any tmp_9 = py::dyn::neg(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits);
-            SNK_KEEP(tmp_9); SNK_CHECK(17);
+    Any tmp_9 = py::dyn::neg(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits);  SNK_CHECK(17);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_minus = py::stored_global<Any>(tmp_9);
             SNK_CHECK(17);
     // L18: huge = one << 80
     Any tmp_10 = py::dyn::lshift(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one,
             py::box(Int(80)));  SNK_KEEP(tmp_10); SNK_CHECK_GC(18);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge = py::stored_global<Any>(tmp_10);
-            SNK_CHECK(18);
+            SNK_DROP(tmp_10); SNK_CHECK(18);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest =
             py::stored_global<Any>(py::box(
             py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()));  SNK_GC();
@@ -300,7 +298,7 @@ void snk_h_top()
     Any tmp_11 = py::dyn::add(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flag,
             py::box(Int(1)));  SNK_KEEP(tmp_11); SNK_CHECK_GC(29);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flagged = py::stored_global<Any>(tmp_11);
-            SNK_CHECK(29);
+            SNK_DROP(tmp_11); SNK_CHECK(29);
 
     dynamic_class_numbers::n = py::stored_global<Any>(py::box(py::make<Numbers>()));  SNK_GC();
     // L42: print([repr(v) for v in n.all()])
@@ -308,16 +306,13 @@ void snk_h_top()
     Any v;  SNK_KEEP(v);
     Any tmp_12 = py::dyn::is_exactly_plainly<Numbers>(dynamic_class_numbers::n)
             ? py::dyn::as_a<Numbers>(dynamic_class_numbers::n)->all()
-            : py::dyn::callmethod(site_all_1, dynamic_class_numbers::n, {});
-            SNK_KEEP(tmp_12); SNK_CHECK(42);
+            : py::dyn::callmethod(site_all_1, dynamic_class_numbers::n, {});  SNK_CHECK(42);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_12);  SNK_KEEP(loop_1); SNK_CHECK_GC(42);
     while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(42);
-        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                SNK_KEEP(tmp_13); SNK_CHECK(42);
+        str tmp_13 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_13); SNK_CHECK(42);
         comp.append(py::box(tmp_13));  SNK_DROP(tmp_13); SNK_CHECK(42);
     }
-            SNK_DROP(loop_1, v, tmp_1, tmp_10, tmp_11, tmp_12, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(42);
+            SNK_DROP(loop_1, v); SNK_CHECK_GC(42);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(42);
     // L43: print(n.used(-5), n.used(5), n.used(0.25))
     Any held43 = py::dyn::is_exactly_plainly<Numbers>(dynamic_class_numbers::n)

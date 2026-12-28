@@ -62,28 +62,28 @@ f 447 453 84 <lambda>
 494 71 xs = [1, 2]
 495 72 a, b = xs
 510 73 xs[0], xs[1] = xs[1:] + xs[:1]
-528 74 print(a, b, xs)
-529 75 for i, j in [[1, 2], [3, 4]]:
-547 76 print(i + j)
-551 77 print([i * j for i, j in [[1, 2], [3, 4]]])
-572 78 (m, n), o = [7, 8], 9
-590 79 print(m, n, o)
-591 80 _, y, _ = [1, 2, 3]
-607 81 print(y)
-608 82 k, v = {"k": 1, "v": 2}
-641 83 print(k, v)
-643 84 f, g = map(int, "7 8".split())
-670 85 print(f, g)
-671 86 a, a = [3, 4]
-686 87 print(a)
-687 88 q, r = sorted({9, 8})
-705 89 print(q, r)
-706 90 for z in range(12):
-709 91 attempt(z)
-f 457 712 66 main
-715 15 A, B, C = range(3)
-748 16 w, h = "640x480".split("x")
-764 17 print(A, B, C, w, h)
-767 94 main()
-f 716 768 1 <module>
-772 15 A, B, C = range(3)
+527 74 print(a, b, xs)
+528 75 for i, j in [[1, 2], [3, 4]]:
+546 76 print(i + j)
+550 77 print([i * j for i, j in [[1, 2], [3, 4]]])
+571 78 (m, n), o = [7, 8], 9
+589 79 print(m, n, o)
+590 80 _, y, _ = [1, 2, 3]
+606 81 print(y)
+607 82 k, v = {"k": 1, "v": 2}
+640 83 print(k, v)
+642 84 f, g = map(int, "7 8".split())
+669 85 print(f, g)
+670 86 a, a = [3, 4]
+685 87 print(a)
+686 88 q, r = sorted({9, 8})
+704 89 print(q, r)
+705 90 for z in range(12):
+708 91 attempt(z)
+f 457 711 66 main
+714 15 A, B, C = range(3)
+747 16 w, h = "640x480".split("x")
+763 17 print(A, B, C, w, h)
+766 94 main()
+f 715 767 1 <module>
+771 15 A, B, C = range(3)

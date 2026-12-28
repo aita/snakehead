@@ -355,13 +355,13 @@ Any both(tuple_of<Any> _dyn_a, Any end, dict<str, Any> _dyn_k)
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L11: return ",".join(list(a)) + end + str(k)
     Any snk_u = py::box(str(","));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {a});
+            SNK_KEEP(tmp_1); SNK_DROP(_dyn_a, _dyn_k, a); SNK_CHECK_GC(11);
     str tmp_2 = py::dyn::as_str(py::dyn::callmethod(site_join_1, snk_u, {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK(11);
-    Any tmp_3 = py::dyn::add(py::box(tmp_2), end);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {k}));
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, end, k, snk_u, tmp_1, tmp_2);
-            SNK_CHECK_GC(11);
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK(11);
+    Any tmp_3 = py::dyn::add(py::box(tmp_2), end);
+            SNK_KEEP(tmp_3); SNK_DROP(end, tmp_2); SNK_CHECK_GC(11);
+    str tmp_4 = py::dyn::as_str(py::dyn::str_text(k));  SNK_KEEP(tmp_4); SNK_DROP(k); SNK_CHECK(11);
     Any tmp_5 = py::dyn::add(tmp_3, py::box(tmp_4));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(11);
     return tmp_5;

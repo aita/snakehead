@@ -446,8 +446,7 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
 
         if (nodeinfo.is_none()) {
             // L190: raise ValueError(f"node {node!r} was not added using add()")
-            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {node}));
-                    SNK_KEEP(tmp_1); SNK_CHECK(190);
+            str tmp_1 = py::dyn::as_str(py::dyn::repr_text(node));  SNK_KEEP(tmp_1); SNK_CHECK(190);
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("node ", tmp_1, " was not added using add()"))), 190);
         }
@@ -479,7 +478,7 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
                 // L196: raise ValueError(
                 //           f"node {node!r} was not passed out (still not ready)"
                 //       )
-                str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {node}));
+                str tmp_4 = py::dyn::as_str(py::dyn::repr_text(node));
                         SNK_KEEP(tmp_4); SNK_CHECK(197);
                 SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("node ",
                         py::line_arg(tmp_4), " was not passed out (still not ready)"))), 196);
@@ -491,15 +490,15 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
                 bool tmp_5 = py::dyn::eq(stat, graphlib::NODE_DONE_);  SNK_CHECK(199);
                 if (tmp_5) {
                     // L200: raise ValueError(f"node {node!r} was already marked done")
-                    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {node}));
+                    str tmp_6 = py::dyn::as_str(py::dyn::repr_text(node));
                             SNK_KEEP(tmp_6); SNK_CHECK(200);
                     SNK_RAISE(py::exception_with<ValueError>(
                             py::box(py::format("node ", tmp_6, " was already marked done"))), 200);
                 } else {
                     // L202: assert False, f"node {node!r}: unknown status {stat}"
-                    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {node}));
+                    str tmp_7 = py::dyn::as_str(py::dyn::repr_text(node));
                             SNK_KEEP(tmp_7); SNK_CHECK(202);
-                    str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {stat}));
+                    str tmp_8 = py::dyn::as_str(py::dyn::plain_text(stat));
                             SNK_KEEP(tmp_8); SNK_CHECK(202);
                     py::raise_assertion(
                             str(py::format("node ", tmp_7, ": unknown status ", tmp_8)));
@@ -624,8 +623,7 @@ Any TopologicalSorter::_find_cycle()
         node = _dyn_node_223_8;  SNK_KEEP(node);
         // L224: if node in seen:
         //           continue
-        bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {node, seen}));
-                SNK_CHECK(224);
+        bool tmp_1 = py::dyn::is_in(node, seen);  SNK_CHECK(224);
         if (tmp_1) {
             continue;
         }
@@ -642,13 +640,11 @@ Any TopologicalSorter::_find_cycle()
             //           itstack.append(iter(n2i[node].successors).__next__)
             //           node2stacki[node] = len(stack)
             //           stack.append(node)
-            bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {node, seen}));
-                    SNK_CHECK(228);
+            bool tmp_2 = py::dyn::is_in(node, seen);  SNK_CHECK(228);
             if (tmp_2) {
                 // L231: if node in node2stacki:
                 //           return stack[node2stacki[node] :] + [node]
-                bool tmp_3 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(19), "", {node, node2stacki}));  SNK_CHECK(231);
+                bool tmp_3 = py::dyn::is_in(node, node2stacki);  SNK_CHECK(231);
                 if (tmp_3) {
                     // L232: return stack[node2stacki[node] :] + [node]
                     Any tmp_4 = py::dyn::getitem(node2stacki, node);

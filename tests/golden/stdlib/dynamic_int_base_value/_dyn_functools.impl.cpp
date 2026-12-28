@@ -124,8 +124,7 @@ str partial::repr_()
                     (Any) item154_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
     // L152: args = [repr(self.func)]
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->func}));
-            SNK_KEEP(tmp_1); SNK_CHECK(152);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->func));  SNK_KEEP(tmp_1); SNK_CHECK(152);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
     // L153: args.extend([repr(x) for x in self.args])
     Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(153);
@@ -133,8 +132,7 @@ str partial::repr_()
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(this->args);  SNK_KEEP(loop_1); SNK_CHECK(153);
     while (loop_1.next(x)) {  SNK_KEEP(x);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
-                SNK_KEEP(tmp_3); SNK_CHECK(153);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_3); SNK_CHECK(153);
         comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(153);
     }
             SNK_KEEP(x); SNK_CHECK(153);
@@ -149,10 +147,8 @@ str partial::repr_()
     while (loop_2.next(item154_38)) {  SNK_KEEP(item154_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item154_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(154);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                SNK_KEEP(tmp_6); SNK_CHECK(154);
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                SNK_KEEP(tmp_7); SNK_CHECK(154);
+        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(154);
+        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(154);
         comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
                 SNK_DROP(tmp_6, tmp_7); SNK_CHECK(154);
     }

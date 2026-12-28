@@ -72,24 +72,23 @@ str named(Any first, tuple_of<Any> _dyn_rest, str sep, dict<str, Any> _dyn_more)
 
     Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
     // L11: return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {first}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(first));  SNK_KEEP(tmp_1); SNK_CHECK(11);
     list<str> tmp_2 = list<str>{tmp_1};  SNK_KEEP(tmp_2);
     list<str> comp;  SNK_KEEP(comp);
     Any r;  SNK_KEEP(r);
     py::dyn::Loop loop_1 = py::dyn::loop(rest);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
     while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(11);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));  SNK_CHECK(11);
+        str tmp_3 = py::dyn::as_str(py::dyn::str_text(r));  SNK_CHECK(11);
         comp.append(tmp_3);
     }
             SNK_KEEP(r); SNK_CHECK_GC(11);
     str tmp_4 = sep.join(tmp_2 + comp);  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_5); SNK_CHECK(11);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_5});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
-    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
-            SNK_KEEP(tmp_7); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, more, rest, sep, comp);
-            SNK_DROP(r, tmp_1, tmp_2, tmp_5, tmp_6); SNK_CHECK_GC(11);
+            SNK_KEEP(tmp_6); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, more, rest, sep, comp);
+            SNK_DROP(r, tmp_1, tmp_2, tmp_5); SNK_CHECK_GC(11);
+    str tmp_7 = py::dyn::as_str(py::dyn::str_text(tmp_6));
+            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(11);
     return tmp_4 + tmp_7;
 }
 

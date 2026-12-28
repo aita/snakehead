@@ -289,7 +289,7 @@ void snk_h_top()
                     SNK_KEEP(tmp_6); SNK_CHECK(46);
             Any tmp_7 = py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->area()
                     : py::dyn::callmethod(site_area_1, s, {});  SNK_KEEP(tmp_7); SNK_CHECK(46);
-            str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_7}));
+            str tmp_8 = py::dyn::as_str(py::dyn::str_text(tmp_7));
                     SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(46);
             comp.append(py::box(tmp_6 + tmp_8));  SNK_DROP(tmp_6, tmp_8); SNK_CHECK(46);
         }

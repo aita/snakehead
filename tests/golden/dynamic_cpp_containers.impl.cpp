@@ -65,8 +65,7 @@ void pairs()
             held10_8, held10_9);  SNK_CHECK_GC(10);
     // L11: print("b" in t, t.count(1), t.index(2.5), t == (1, "a", 2.5), (1, 2) < (1, 3), (2,) >
     //         (1, 9))
-    bool held11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("b")), t}));
-            SNK_CHECK_GC(11);
+    bool held11 = py::dyn::is_in(py::box(str("b")), t);  SNK_CHECK_GC(11);
     Any held11_2 = py::dyn::callmethod(site_count_1, t, {py::box(Int(1))});
             SNK_KEEP(held11_2); SNK_CHECK_GC(11);
     Any held11_3 = py::dyn::callmethod(site_index_1, t, {py::box(2.5)});
@@ -182,11 +181,8 @@ void tables()
     Any held29_4 = py::dyn::getitem(d, py::box(Int(4)));  SNK_KEEP(held29_4); SNK_CHECK_GC(29);
     Any held29_5 = py::dyn::getitem(d, Any());  SNK_KEEP(held29_5); SNK_CHECK_GC(29);
     Int held29_6 = py::dyn::len(d);  SNK_KEEP(held29_6); SNK_CHECK(29);
-    bool held29_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(1.0), d}));
-            SNK_CHECK_GC(29);
-    bool held29_8 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(std::pair<Int, Int>{2, 3}), d}));
-            SNK_CHECK_GC(29);
+    bool held29_7 = py::dyn::is_in(py::box(1.0), d);  SNK_CHECK_GC(29);
+    bool held29_8 = py::dyn::is_in(py::box(std::pair<Int, Int>{2, 3}), d);  SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2, held29_3, held29_4, held29_5, held29_6, held29_7, held29_8);
             SNK_CHECK_GC(29);
     py::dyn::setitem(d, py::box(str("k")), py::box(list<Any>{py::box(Int(1))}));  SNK_CHECK_GC(30);
@@ -221,8 +217,7 @@ void tables()
     // L38: print(keys, len(keys), 5 in keys, d.items(), sorted(["b", "a"], reverse=True))
     Any held38 = keys;  SNK_KEEP(held38);
     Int held38_2 = py::dyn::len(keys);  SNK_KEEP(held38_2); SNK_CHECK(38);
-    bool held38_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(5)), keys}));
-            SNK_CHECK_GC(38);
+    bool held38_3 = py::dyn::is_in(py::box(Int(5)), keys);  SNK_CHECK_GC(38);
     Any held38_4 = py::dyn::callmethod(site_items_2, d, {});  SNK_KEEP(held38_4); SNK_CHECK(38);
     Any held38_5 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
             {py::box(list<Any>{py::box(str("b")), py::box(str("a"))}), py::box(true)});
@@ -257,8 +252,8 @@ void tables()
     }
             SNK_KEEP(item42_28); SNK_CHECK_GC(42);
     Any held42_2 = comp;  SNK_KEEP(held42_2);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "zip",
-            {py::box(str("xy")), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
+    Any tmp_7 = py::dyn::zip_of(py::box(str("xy")),
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
     Any held42_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_7});
             SNK_KEEP(held42_3); SNK_CHECK_GC(42);
@@ -425,10 +420,8 @@ void walks()
     Int held73_2 = py::dyn::len(r);  SNK_KEEP(held73_2); SNK_CHECK(73);
     Any held73_3 = py::dyn::getitem(r, py::box(Int(1)));  SNK_KEEP(held73_3); SNK_CHECK_GC(73);
     Any held73_4 = py::dyn::getitem(r, py::box(Int(-1)));  SNK_KEEP(held73_4); SNK_CHECK_GC(73);
-    bool held73_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(8)), r}));
-            SNK_CHECK_GC(73);
-    bool held73_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(9)), r}));
-            SNK_CHECK_GC(73);
+    bool held73_5 = py::dyn::is_in(py::box(Int(8)), r);  SNK_CHECK_GC(73);
+    bool held73_6 = py::dyn::is_in(py::box(Int(9)), r);  SNK_CHECK_GC(73);
     Any held73_7 = py::dyn::run(py::dyn::Op(49), "list", {r});
             SNK_KEEP(held73_7); SNK_CHECK_GC(73);
     list<Int> comp = py::range_list(5, 0, -2);  SNK_KEEP(comp); SNK_GC();
@@ -453,9 +446,9 @@ void walks()
     Any item76_8;  SNK_KEEP(item76_8);
     // L76: for p, q in zip([1, 2, 3], "xy"):
     //          print(p, q, end=" ")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "zip",
-            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
-            py::box(str("xy"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
+    Any tmp_1 =
+            py::dyn::zip_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
+            py::box(str("xy")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
     while (loop_1.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_3);

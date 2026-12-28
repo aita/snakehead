@@ -206,9 +206,7 @@ Any lambda_closure_10::operator()()
     SNK_DEF("<lambda>", 71, Any);
 
     // L71: Ix(97) in x
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(py::init(py::make<Ix>(), 97)), x->value}));  SNK_CHECK_GC(71);
+    bool tmp_1 = py::dyn::is_in(py::box(py::init(py::make<Ix>(), 97)), x->value);  SNK_CHECK_GC(71);
     return py::box(tmp_1);
 }
 
@@ -217,9 +215,8 @@ Any lambda_closure_11::operator()()
     SNK_DEF("<lambda>", 72, Any);
 
     // L72: Ix(1000) in x
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {py::box(py::init(py::make<Ix>(), 1000)), x->value}));  SNK_CHECK_GC(72);
+    bool tmp_1 = py::dyn::is_in(py::box(py::init(py::make<Ix>(), 1000)), x->value);
+            SNK_CHECK_GC(72);
     return py::box(tmp_1);
 }
 
@@ -228,9 +225,7 @@ Any lambda_closure_12::operator()()
     SNK_DEF("<lambda>", 73, Any);
 
     // L73: R() in x
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(py::make<R>()), x->value}));
-            SNK_CHECK_GC(73);
+    bool tmp_1 = py::dyn::is_in(py::box(py::make<R>()), x->value);  SNK_CHECK_GC(73);
     return py::box(tmp_1);
 }
 

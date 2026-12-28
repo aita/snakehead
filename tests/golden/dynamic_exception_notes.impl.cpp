@@ -47,10 +47,9 @@ void main()
     static constinit const py::dyn::Site site_x_1{"x"};
     Any e = py::dyn::unbound();
             SNK_ROOTS(e, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_e_20_4, (Any) notes_1, (Any) notes_2, (Any) held25, (Any) tmp_4,
-                    (Int) held25_2, (Any) snk_u, (Any) tmp_5, (list<Any>) comp, (Any) n,
-                    (py::dyn::Loop) loop_1, (Any) held25_4, (str) tmp_8, (Any) notes_3, (Any) tmp_9,
-                    (str) tmp_10);
+                    (Any) _dyn_e_20_4, (Any) held25, (Int) held25_2, (Any) snk_u, (list<Any>) comp,
+                    (Any) n, (py::dyn::Loop) loop_1, (Any) held25_4, (str) tmp_8, (Any) notes_3,
+                    (Any) tmp_9, (str) tmp_10);
     // L20: for e in (ValueError("a"), Own("b"), OSError(2, "c")):
     //          print(notes(e))
     //          note(e, "n1")
@@ -68,22 +67,21 @@ void main()
         for (Any _dyn_e_20_4 : held) {  SNK_KEEP(_dyn_e_20_4); SNK_GC_POLL(20);
             e = _dyn_e_20_4;  SNK_KEEP(e);
             // L21: print(notes(e))
-            Any notes_1 = dynamic_exception_notes::notes(e);  SNK_KEEP(notes_1); SNK_CHECK(21);
+            Any notes_1 = dynamic_exception_notes::notes(e);  SNK_CHECK(21);
             py::print(notes_1);  SNK_CHECK(21);
             dynamic_exception_notes::note<str>(e, "n1");  SNK_CHECK(22);
             // L23: print(notes(e))
-            Any notes_2 = dynamic_exception_notes::notes(e);  SNK_KEEP(notes_2); SNK_CHECK(23);
+            Any notes_2 = dynamic_exception_notes::notes(e);  SNK_CHECK(23);
             py::print(notes_2);  SNK_CHECK(23);
             dynamic_exception_notes::note<str>(e, "n2");  SNK_CHECK(24);
             // L25: print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in
             //         e.__notes__])
             Any held25 = py::dyn::getattr(site_notes_1, e);  SNK_KEEP(held25); SNK_CHECK(25);
-            Any tmp_4 = py::dyn::getattr(site_notes_2, e);  SNK_KEEP(tmp_4); SNK_CHECK(25);
+            Any tmp_4 = py::dyn::getattr(site_notes_2, e);  SNK_CHECK(25);
             Int held25_2 = py::dyn::len(tmp_4);  SNK_KEEP(held25_2); SNK_CHECK(25);
             Any snk_u = py::box(str("n2"));  SNK_KEEP(snk_u);
-            Any tmp_5 = py::dyn::getattr(site_notes_3, e);  SNK_KEEP(tmp_5); SNK_CHECK(25);
-            bool held25_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_5}));
-                    SNK_DROP(notes_1, notes_2, snk_u, tmp_4, tmp_5); SNK_CHECK(25);
+            Any tmp_5 = py::dyn::getattr(site_notes_3, e);  SNK_CHECK(25);
+            bool held25_3 = py::dyn::is_in(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(25);
             list<Any> comp;  SNK_KEEP(comp);
             Any n;  SNK_KEEP(n);
             Any tmp_6 = py::dyn::getattr(site_notes_4, e);  SNK_CHECK(25);

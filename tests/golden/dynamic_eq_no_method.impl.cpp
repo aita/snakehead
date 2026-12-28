@@ -169,9 +169,9 @@ void main()
     Plain* item_1 = nullptr;
     SNK_REQUIRE((dict<Int, Plain*>{{1, p}}.item(1, item_1)), 69);  SNK_KEEP(item_1);
     bool tmp_13 = py::dyn::eq(py::box(item_1), py::box(p));  SNK_DROP(item_1); SNK_CHECK_GC(69);
-    bool tmp_14 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(p), py::box(q)}),
+    bool tmp_14 = py::dyn::eq_pair(py::box(p), py::box(q),
             py::box(std::pair<Any, Any>{py::box(p), py::box(q)}));  SNK_CHECK_GC(69);
-    bool tmp_15 = py::dyn::eq(py::box(std::pair<Any, Any>{py::box(p), py::box(q)}),
+    bool tmp_15 = py::dyn::eq_pair(py::box(p), py::box(q),
             py::box(std::pair<Any, Any>{py::box(q), py::box(p)}));  SNK_CHECK_GC(69);
     Any tmp_16 = py::box(w);  SNK_KEEP(tmp_16); SNK_CHECK_GC(69);
     Any snk_u = py::box(list<Any>{tmp_16});  SNK_KEEP(snk_u); SNK_DROP(tmp_16); SNK_GC();

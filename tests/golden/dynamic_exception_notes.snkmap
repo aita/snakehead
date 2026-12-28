@@ -19,27 +19,27 @@ file dynamic_exception_notes.impl.cpp dynamic_exception_notes.py
 f 26 35 5 notes
 38 19 def main():
 48 20 for e in (ValueError("a"), Own("b"), OSError(2, "c")):
-71 21 print(notes(e))
-73 22 note(e, "n1")
-75 23 print(notes(e))
-77 24 note(e, "n2")
-80 25 print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in e.__notes__])
-101 26 try:
-102 27 note(KeyError("k"), 5)
-l 102 104
-105 28 except TypeError as e:
-108 29 print(e)
-l 106 110
-111 28 except TypeError as e:
-l 111 112
-l 105 113
-114 30 try:
-116 31 notes(ValueError())[0].x
-l 115 121
-122 32 except AttributeError as e:
-125 33 print(e)
-l 123 127
-128 32 except AttributeError as e:
-l 128 129
-l 122 130
-f 39 131 19 main
+70 21 print(notes(e))
+72 22 note(e, "n1")
+74 23 print(notes(e))
+76 24 note(e, "n2")
+79 25 print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in e.__notes__])
+99 26 try:
+100 27 note(KeyError("k"), 5)
+l 100 102
+103 28 except TypeError as e:
+106 29 print(e)
+l 104 108
+109 28 except TypeError as e:
+l 109 110
+l 103 111
+112 30 try:
+114 31 notes(ValueError())[0].x
+l 113 119
+120 32 except AttributeError as e:
+123 33 print(e)
+l 121 125
+126 32 except AttributeError as e:
+l 126 127
+l 120 128
+f 39 129 19 main

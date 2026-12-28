@@ -7,33 +7,33 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
 56 105 return " " if sep is None else sep, "\n" if end is None else end
 65 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-80 110 between, last = _print_texts(sep, end)
-91 111 first = True
-103 112 for a in args:
-106 113 if file is None:
-109 114 if not first:
-111 115 print(between, end="")
-114 116 print(str(a), end="")
-119 118 if not first:
-121 119 file.write(between)
-124 120 file.write(str(a))
-130 121 first = False
-133 122 if file is not None:
-134 123 file.write(last)
-137 124 if flush:
-139 125 file.flush()
-146 126 elif flush:
-149 127 print(last, end="", flush=True)
-153 129 print(last, end="")
-159 133 def print_err_(*args, sep=" ", end="\n", flush=False):
-167 134 between, last = _print_texts(sep, end)
-178 135 first = True
-185 136 for a in args:
-190 137 if not first:
-192 138 print(between, end="", file=sys.stderr)
-195 139 print(str(a), end="", file=sys.stderr)
-197 140 first = False
-200 141 print(last, end="", file=sys.stderr)
+79 110 between, last = _print_texts(sep, end)
+90 111 first = True
+102 112 for a in args:
+105 113 if file is None:
+108 114 if not first:
+110 115 print(between, end="")
+113 116 print(str(a), end="")
+118 118 if not first:
+120 119 file.write(between)
+123 120 file.write(str(a))
+128 121 first = False
+131 122 if file is not None:
+132 123 file.write(last)
+135 124 if flush:
+137 125 file.flush()
+144 126 elif flush:
+147 127 print(last, end="", flush=True)
+151 129 print(last, end="")
+157 133 def print_err_(*args, sep=" ", end="\n", flush=False):
+164 134 between, last = _print_texts(sep, end)
+175 135 first = True
+182 136 for a in args:
+187 137 if not first:
+189 138 print(between, end="", file=sys.stderr)
+192 139 print(str(a), end="", file=sys.stderr)
+194 140 first = False
+197 141 print(last, end="", file=sys.stderr)
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:

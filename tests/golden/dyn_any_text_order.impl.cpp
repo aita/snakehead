@@ -53,28 +53,27 @@ void show(Any x, A* y)
     // L19: print(x, g, y)
     A* held19 = dyn_any_text_order::g;
             SNK_ROOTS(x, y, held19, (Any) held20, (A*) held20_2, (str) tmp_1, (str) value_1,
-                    (str) value_2, (str) held21, (Any) held21_2, (A*) arg1, (str) tmp_2,
-                    (str) value_3, (str) held21_3);
-    py::print_in_turn(x, held19, y);  SNK_CHECK_GC(19);
+                    (str) value_2, (str) held21, (Any) held21_2, (A*) arg1, (str) value_3,
+                    (str) held21_3);
+    py::print_in_turn(x, held19, y);  SNK_DROP(held19); SNK_CHECK_GC(19);
     // L20: print([x], g, sep="-")
     Any held20 = py::box(list<Any>{x});  SNK_KEEP(held20); SNK_GC();
     A* held20_2 = dyn_any_text_order::g;  SNK_KEEP(held20_2);
-    py::print_in_turn_with("-", "\n", held20, held20_2);  SNK_CHECK_GC(20);
+    py::print_in_turn_with("-", "\n", held20, held20_2);
+            SNK_DROP(held20, held20_2); SNK_CHECK_GC(20);
     // L21: print(f"{x} {g} {y}", "%s %d %s" % (x, 1, g), "{} {}".format(x, g))
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(21);
     str value_1 = py::format(dyn_any_text_order::g);  SNK_KEEP(value_1); SNK_CHECK_GC(21);
-    str value_2 = py::format(tmp_1, " ", value_1, " ", y);  SNK_KEEP(value_2); SNK_CHECK_GC(21);
-    str held21 = value_2;  SNK_KEEP(held21);
+    str value_2 = py::format(tmp_1, " ", value_1, " ", y);
+            SNK_KEEP(value_2); SNK_DROP(tmp_1, value_1, y); SNK_CHECK_GC(21);
+    str held21 = value_2;  SNK_KEEP(held21); SNK_DROP(value_2);
     Any held21_2 = py::dyn::mod(py::box(str("%s %d %s")),
             py::box(std::tuple<Any, Int, A*>{x, 1, dyn_any_text_order::g}));
             SNK_KEEP(held21_2); SNK_CHECK_GC(21);
     A* arg1 = dyn_any_text_order::g;  SNK_KEEP(arg1);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {x}));
-            SNK_KEEP(tmp_2); SNK_DROP(held19, held20, held20_2, tmp_1, value_1, value_2, x, y);
-            SNK_CHECK_GC(21);
+    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(x));  SNK_DROP(x); SNK_CHECK(21);
     str value_3 = py::format(tmp_2, " ", arg1);
-            SNK_KEEP(value_3); SNK_DROP(arg1, tmp_2); SNK_CHECK_GC(21);
+            SNK_KEEP(value_3); SNK_DROP(arg1); SNK_CHECK_GC(21);
     str formatted = value_3;  SNK_DROP(value_3);
     str held21_3 = formatted;  SNK_KEEP(held21_3);
     py::print_in_turn(held21, held21_2, held21_3);

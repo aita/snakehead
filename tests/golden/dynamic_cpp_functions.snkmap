@@ -124,28 +124,28 @@ f 437 512 59 keys
 548 75 break
 550 76 print("enum", i, v)
 554 77 print(list(zip("abc", counter(0))), list(evens(7)), sum(evens(10)))
-577 78 g = evens(5)
-578 79 a, b, c3 = g
-583 80 print(a, b, c3)
-584 81 try:
-585 82 x, y = evens(8)
-l 585 589
-590 84 print("VE", e)
-l 590 591
-592 85 it = evens(4)
-594 86 print(next(it), next(it), next(it, "end"))
-600 87 ev = evens(9)
-602 88 print(2 in ev, 3 in ev, next(ev, "none"))
-610 89 seen = []
-611 90 for v in counter(1):
-614 91 if v > 3:
-615 92 break
-617 93 seen.append(v)
-620 94 print(seen)
-f 516 621 70 generators
-624 0 
-628 98 values()
-629 99 keys()
-630 100 generators()
-f 625 631 1 <module>
-635 0 
+576 78 g = evens(5)
+577 79 a, b, c3 = g
+582 80 print(a, b, c3)
+583 81 try:
+584 82 x, y = evens(8)
+l 584 588
+589 84 print("VE", e)
+l 589 590
+591 85 it = evens(4)
+593 86 print(next(it), next(it), next(it, "end"))
+599 87 ev = evens(9)
+601 88 print(2 in ev, 3 in ev, next(ev, "none"))
+607 89 seen = []
+608 90 for v in counter(1):
+611 91 if v > 3:
+612 92 break
+614 93 seen.append(v)
+617 94 print(seen)
+f 516 618 70 generators
+621 0 
+625 98 values()
+626 99 keys()
+627 100 generators()
+f 622 628 1 <module>
+632 0 

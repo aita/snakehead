@@ -58,10 +58,10 @@ g 352
 427 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
 435 51 first = iter([1, 2, 3, 4])
 440 52 z = zip(first, [10])
-445 53 print(list(z), list(z), list(first))
-455 54 for a, b in zip([1, 2], "xy", strict=True):
-468 55 print(a, b)
-475 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
-f 221 498 1 <module>
-502 0 
-g 559
+444 53 print(list(z), list(z), list(first))
+454 54 for a, b in zip([1, 2], "xy", strict=True):
+467 55 print(a, b)
+474 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
+f 221 497 1 <module>
+501 0 
+g 558

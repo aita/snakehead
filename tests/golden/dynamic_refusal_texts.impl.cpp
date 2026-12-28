@@ -50,11 +50,10 @@ void tried(Any f, tuple_of<Any> _dyn_a)
 // L15: def isin(x, s):
 SNK_SMALL Any isin(Any x, Any s)
 {
-    SNK_DEF("isin", 15, Any);  SNK_ROOTS(x, s);
+    SNK_DEF("isin", 15, Any);
 
     // L16: return x in s
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {x, s}));
-            SNK_DROP(s, x); SNK_CHECK_GC(16);
+    bool tmp_1 = py::dyn::is_in(x, s);  SNK_CHECK_GC(16);
     return py::box(tmp_1);
 }
 

@@ -30,50 +30,50 @@ l 70 71
 75 26 if i == 1:
 77 27 continue
 81 28 raise ValueError(str(i))
-l 73 84
-86 29 except ValueError as e:
-90 30 if i == 2:
-92 31 break
-l 87 95
-96 29 except ValueError as e:
-l 96 97
-l 85 100
-101 25 try:
-107 32 return i
-f 55 109 18 in_loop
-112 35 def left_by_raise():
-116 36 e = 1
-118 37 try:
-119 38 try:
-121 39 raise ValueError("b")
-l 120 122
-123 40 except ValueError as e:
-126 41 raise KeyError("k")
-l 124 127
-128 40 except ValueError as e:
-l 128 129
-l 123 130
-l 119 131
-132 43 try:
-134 44 print(e)
-l 133 136
-137 46 print("unbound:", x)
-l 137 138
-l 132 139
-f 113 140 35 left_by_raise
-143 49 def not_run():
-147 50 e = 1
-149 51 try:
-l 150 150
-151 53 except ValueError as e:
-l 152 153
-l 154 155
-l 151 156
-158 55 return e
-f 144 160 49 not_run
-163 58 after_clause()
-169 59 print(in_loop())
-171 60 left_by_raise()
-173 61 print(not_run())
-f 164 175 1 <module>
-179 58 after_clause()
+l 73 83
+85 29 except ValueError as e:
+89 30 if i == 2:
+91 31 break
+l 86 94
+95 29 except ValueError as e:
+l 95 96
+l 84 99
+100 25 try:
+106 32 return i
+f 55 108 18 in_loop
+111 35 def left_by_raise():
+115 36 e = 1
+117 37 try:
+118 38 try:
+120 39 raise ValueError("b")
+l 119 121
+122 40 except ValueError as e:
+125 41 raise KeyError("k")
+l 123 126
+127 40 except ValueError as e:
+l 127 128
+l 122 129
+l 118 130
+131 43 try:
+133 44 print(e)
+l 132 135
+136 46 print("unbound:", x)
+l 136 137
+l 131 138
+f 112 139 35 left_by_raise
+142 49 def not_run():
+146 50 e = 1
+148 51 try:
+l 149 149
+150 53 except ValueError as e:
+l 151 152
+l 153 154
+l 150 155
+157 55 return e
+f 143 159 49 not_run
+162 58 after_clause()
+168 59 print(in_loop())
+170 60 left_by_raise()
+172 61 print(not_run())
+f 163 174 1 <module>
+178 58 after_clause()

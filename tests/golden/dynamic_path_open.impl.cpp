@@ -144,7 +144,7 @@ void go(Any p)
     py::dyn::Loop loop_2 = py::dyn::loop(f);  SNK_KEEP(loop_2); SNK_CHECK_GC(13);
     while (loop_2.next(line)) {  SNK_KEEP(line); SNK_GC_POLL(13);
         // L14: print(repr(line))
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {line}));  SNK_CHECK(14);
+        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(line));  SNK_CHECK(14);
         py::print(tmp_7);  SNK_CHECK(14);
     }
             SNK_KEEP(line); SNK_DROP(loop_2); SNK_CHECK_GC(13);

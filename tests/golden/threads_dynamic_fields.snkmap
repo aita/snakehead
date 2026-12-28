@@ -124,38 +124,38 @@ f 29 39 11 __init__
 118 31 if t == "str" and v.strip("s") != "":
 123 32 bad.append(v)
 128 33 if t == "Node" and v.v not in range(4):
-135 34 bad.append("node")
-139 35 setattr(o, "name", str(k) * 3)
-147 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
-155 37 bad.append("name")
-157 38 o.next = values[7]
-159 39 o.n = 10**25 + k
-168 40 o.f = float(k)
-171 41 o.s = str(k) * 20
-175 42 o.xs = [k, k]
-180 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
-211 44 bad.append("typed")
-215 45 if o.next.v not in range(4):
-222 46 bad.append("next")
-224 47 Node.count = k
-228 48 if o.count not in range(4):
-236 49 bad.append("count")
-f 43 239 21 work
-242 52 def main():
-251 53 o = Node(0)
-252 54 bad = []
-253 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-271 56 for t in ts:
-273 57 t.start()
-275 58 for t in ts:
-277 59 t.join()
-280 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 243 286 52 main
-289 5 import threading
-294 0 
-296 9 count = 0
-299 63 main()
-f 290 300 1 <module>
-304 5 import threading
-g 369
-370 5 import threading
+133 34 bad.append("node")
+137 35 setattr(o, "name", str(k) * 3)
+144 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
+150 37 bad.append("name")
+152 38 o.next = values[7]
+154 39 o.n = 10**25 + k
+163 40 o.f = float(k)
+166 41 o.s = str(k) * 20
+169 42 o.xs = [k, k]
+174 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
+204 44 bad.append("typed")
+208 45 if o.next.v not in range(4):
+214 46 bad.append("next")
+216 47 Node.count = k
+220 48 if o.count not in range(4):
+226 49 bad.append("count")
+f 43 229 21 work
+232 52 def main():
+241 53 o = Node(0)
+242 54 bad = []
+243 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
+261 56 for t in ts:
+263 57 t.start()
+265 58 for t in ts:
+267 59 t.join()
+270 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 233 276 52 main
+279 5 import threading
+284 0 
+286 9 count = 0
+289 63 main()
+f 280 290 1 <module>
+294 5 import threading
+g 359
+360 5 import threading

@@ -42,147 +42,147 @@ g 174
 274 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
 275 116 if name is not None:
 278 117 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-290 118 return None
-301 121 def deepcopy(x: Any, memo: Any = None) -> Any:
-306 126 return _deepcopy(x, {} if memo is None else memo)
-323 136 def _deepcopy(x, memo):
-328 137 cls = type(x)
-338 139 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-361 140 return x
-364 142 d = id(x)
-365 143 y = memo.get(d, _nil)
-368 144 if y is not _nil:
-370 145 return y
-385 147 if cls is list:
-388 148 y = _deepcopy_list(x, memo)
-400 149 elif cls is dict:
-403 150 y = _deepcopy_dict(x, memo)
-413 151 elif cls is tuple:
-416 152 y = _deepcopy_tuple(x, memo)
-424 153 elif cls is set:
-428 154 y = set([_deepcopy(a, memo) for a in x])
-443 155 elif cls is frozenset:
-448 156 y = frozenset([_deepcopy(a, memo) for a in x])
-460 158 y = _deepcopy_other(x, cls, memo)
-475 161 if y is not x:
-477 162 memo[d] = y
-478 163 _keep_alive(x, memo) # Make sure x lives at least as long as d
-480 164 return y
-484 167 def _deepcopy_other(x, cls, memo):
-492 168 if isinstance(x, BaseException):
-500 169 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-507 170 module = cls.__module__
-510 171 if module == "builtins":   # a range, a function ...: itself
-513 172 return __clone__(x)
-519 173 if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
-522 174 return _deepcopy_dict(x, memo)
-525 175 copier = getattr(x, "__deepcopy__", None)
-526 176 if copier is not None:
-528 177 return copier(memo)
-532 178 rv = _reduced(x, "deep")
-533 179 if rv is None:
-535 180 return _deepcopy_object(x, memo)
-539 181 if isinstance(rv, str):
-540 182 return x
-544 183 return _reconstruct(x, memo, *rv)
-g 554
-555 183 return _reconstruct(x, memo, *rv)
-570 186 def _deepcopy_list(x, memo):
-574 187 y: list = []
-580 188 memo[id(x)] = y
-589 189 for a in x:
-592 190 cls = type(a)
-595 192 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
-623 193 return y
-627 196 def _deepcopy_tuple(x, memo):
-631 197 for a in x:
-651 198 cls = type(a)
-654 199 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-673 200 break
-678 197 for a in x:
-679 202 return x
-681 203 y = [_deepcopy(a, memo) for a in x]
-694 206 if id(x) in memo:
-699 207 return memo[id(x)]
-707 208 for k, j in zip(x, y):
-716 209 if k is not j:
-719 210 return tuple(y)
-725 211 return x
-729 214 def _deepcopy_dict(x, memo):
-734 215 y = {}
-741 216 memo[id(x)] = y
-746 217 for key, value in x.items():
-754 218 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-759 219 return y
-763 222 def _deepcopy_object(x, memo):
-768 223 y = __clone__(x)
-779 224 memo[id(x)] = y
-800 225 for name in __fields__(y):
-822 226 if hasattr(y, name):
-826 227 held = getattr(y, name)
-843 228 if type(held) is list and __alias__(y, name, y, name):
-855 231 key = ("field", id(held))
-858 232 first = memo.get(key)
-860 233 if first is None:
-861 234 __put__(y, name, [])
-863 235 memo[key] = (y, name)
-866 236 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-878 238 __alias__(y, name, first[0], first[1])
-888 240 __put__(y, name, _deepcopy(held, memo))
-898 241 return y
-902 244 def _keep_alive(x, memo):
-909 245 """Keeps a reference to the object x in the memo.
-912 254 kept = memo.get(id(memo), _nil)
-921 255 if kept is not _nil:
-923 256 kept.append(x)
-926 259 memo[id(memo)]=[x]
-933 262 def _reconstruct(x, memo, func, args,
-944 264 deep = memo is not None
-962 265 if deep and args:
-966 266 args = [_deepcopy(arg, memo) for arg in args]
-978 267 y = func(*args)
-984 268 if deep:
-987 269 memo[id(x)] = y
-991 271 if state is not None:
-994 272 if deep:
-996 273 state = _deepcopy(state, memo)
-1011 274 if hasattr(y, '__setstate__'):
-1015 275 y.__setstate__(state)
-1021 277 if isinstance(state, tuple) and len(state) == 2:
-1029 278 state, slotstate = state
-1034 280 slotstate = None
-1036 281 if state is not None:
-1040 282 for key, value in state.items():
-1048 283 __put__(y, key, value)
-1053 284 if slotstate is not None:
-1057 285 for key, value in slotstate.items():
-1066 286 __put__(y, key, value)
-1076 288 if listiter is not None:
-1084 289 if deep:
-1090 290 for item in listiter:
-1093 291 item = _deepcopy(item, memo)
-1094 292 y.append(item)
-1101 294 for item in listiter:
-1104 295 y.append(item)
-1110 296 if dictiter is not None:
-1119 297 if deep:
-1126 298 for key, value in dictiter:
-1132 299 key = _deepcopy(key, memo)
-1133 300 value = _deepcopy(value, memo)
-1134 301 y[key] = value
-1141 303 for key, value in dictiter:
-1147 304 y[key] = value
-1153 305 return y
-1161 308 def replace(obj: Any, /, **changes: Any) -> Any:
-1165 309 """Return a new object replacing specified fields with new values.
-1167 314 func = getattr(obj, '__replace__', None)
-1169 315 if func is None:
-1171 316 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1177 317 return func(**changes)
-1185 0 
-1191 68 error = Error   # backward compatibility
-1193 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1198 0 
+287 118 return None
+298 121 def deepcopy(x: Any, memo: Any = None) -> Any:
+303 126 return _deepcopy(x, {} if memo is None else memo)
+320 136 def _deepcopy(x, memo):
+325 137 cls = type(x)
+335 139 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+358 140 return x
+361 142 d = id(x)
+362 143 y = memo.get(d, _nil)
+365 144 if y is not _nil:
+367 145 return y
+382 147 if cls is list:
+385 148 y = _deepcopy_list(x, memo)
+397 149 elif cls is dict:
+400 150 y = _deepcopy_dict(x, memo)
+410 151 elif cls is tuple:
+413 152 y = _deepcopy_tuple(x, memo)
+421 153 elif cls is set:
+425 154 y = set([_deepcopy(a, memo) for a in x])
+440 155 elif cls is frozenset:
+445 156 y = frozenset([_deepcopy(a, memo) for a in x])
+457 158 y = _deepcopy_other(x, cls, memo)
+472 161 if y is not x:
+474 162 memo[d] = y
+475 163 _keep_alive(x, memo) # Make sure x lives at least as long as d
+477 164 return y
+481 167 def _deepcopy_other(x, cls, memo):
+489 168 if isinstance(x, BaseException):
+497 169 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+504 170 module = cls.__module__
+507 171 if module == "builtins":   # a range, a function ...: itself
+510 172 return __clone__(x)
+516 173 if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+519 174 return _deepcopy_dict(x, memo)
+522 175 copier = getattr(x, "__deepcopy__", None)
+523 176 if copier is not None:
+525 177 return copier(memo)
+529 178 rv = _reduced(x, "deep")
+530 179 if rv is None:
+532 180 return _deepcopy_object(x, memo)
+536 181 if isinstance(rv, str):
+537 182 return x
+541 183 return _reconstruct(x, memo, *rv)
+g 551
+552 183 return _reconstruct(x, memo, *rv)
+567 186 def _deepcopy_list(x, memo):
+571 187 y: list = []
+577 188 memo[id(x)] = y
+586 189 for a in x:
+589 190 cls = type(a)
+592 192 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+620 193 return y
+624 196 def _deepcopy_tuple(x, memo):
+628 197 for a in x:
+648 198 cls = type(a)
+651 199 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+670 200 break
+675 197 for a in x:
+676 202 return x
+678 203 y = [_deepcopy(a, memo) for a in x]
+691 206 if id(x) in memo:
+695 207 return memo[id(x)]
+703 208 for k, j in zip(x, y):
+712 209 if k is not j:
+715 210 return tuple(y)
+721 211 return x
+725 214 def _deepcopy_dict(x, memo):
+730 215 y = {}
+737 216 memo[id(x)] = y
+742 217 for key, value in x.items():
+750 218 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+755 219 return y
+759 222 def _deepcopy_object(x, memo):
+764 223 y = __clone__(x)
+775 224 memo[id(x)] = y
+796 225 for name in __fields__(y):
+818 226 if hasattr(y, name):
+822 227 held = getattr(y, name)
+839 228 if type(held) is list and __alias__(y, name, y, name):
+851 231 key = ("field", id(held))
+854 232 first = memo.get(key)
+856 233 if first is None:
+857 234 __put__(y, name, [])
+859 235 memo[key] = (y, name)
+862 236 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+874 238 __alias__(y, name, first[0], first[1])
+884 240 __put__(y, name, _deepcopy(held, memo))
+894 241 return y
+898 244 def _keep_alive(x, memo):
+905 245 """Keeps a reference to the object x in the memo.
+908 254 kept = memo.get(id(memo), _nil)
+917 255 if kept is not _nil:
+919 256 kept.append(x)
+922 259 memo[id(memo)]=[x]
+929 262 def _reconstruct(x, memo, func, args,
+940 264 deep = memo is not None
+958 265 if deep and args:
+962 266 args = [_deepcopy(arg, memo) for arg in args]
+974 267 y = func(*args)
+980 268 if deep:
+983 269 memo[id(x)] = y
+987 271 if state is not None:
+990 272 if deep:
+992 273 state = _deepcopy(state, memo)
+1007 274 if hasattr(y, '__setstate__'):
+1011 275 y.__setstate__(state)
+1017 277 if isinstance(state, tuple) and len(state) == 2:
+1025 278 state, slotstate = state
+1030 280 slotstate = None
+1032 281 if state is not None:
+1036 282 for key, value in state.items():
+1044 283 __put__(y, key, value)
+1049 284 if slotstate is not None:
+1053 285 for key, value in slotstate.items():
+1062 286 __put__(y, key, value)
+1072 288 if listiter is not None:
+1080 289 if deep:
+1086 290 for item in listiter:
+1089 291 item = _deepcopy(item, memo)
+1090 292 y.append(item)
+1097 294 for item in listiter:
+1100 295 y.append(item)
+1106 296 if dictiter is not None:
+1115 297 if deep:
+1122 298 for key, value in dictiter:
+1128 299 key = _deepcopy(key, memo)
+1129 300 value = _deepcopy(value, memo)
+1130 301 y[key] = value
+1137 303 for key, value in dictiter:
+1143 304 y[key] = value
+1149 305 return y
+1157 308 def replace(obj: Any, /, **changes: Any) -> Any:
+1161 309 """Return a new object replacing specified fields with new values.
+1163 314 func = getattr(obj, '__replace__', None)
+1165 315 if func is None:
+1167 316 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1173 317 return func(**changes)
+1181 0 
+1187 68 error = Error   # backward compatibility
+1189 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1194 0 
 file dyn_typed_sets.cppm dyn_typed_sets.py
 0 120 main()
 31 10 class Shop:
@@ -224,172 +224,176 @@ f 69 74 22 grow
 86 28 try:
 88 29 x = f(*args)
 95 30 return type(x).__name__ + " " + repr(x)
-l 87 101
-103 32 return type(e).__name__ + ": " + str(e)
-l 102 107
-108 28 try:
-f 78 109 27 result
-112 35 def both(name, typed, plain, ops):
-123 36 for op, f in ops:
-127 37 one = result(f, typed)
-128 38 two = result(f, plain)
-129 39 print(name, op, one if one == two else "differs: " + one + " and " + two)
-f 113 133 35 both
-136 42 def loop(d):
-140 43 out = []
-144 44 for k in d:
-146 45 out.append(k)
-149 46 return out
-f 137 150 42 loop
-153 49 def unpacked(d):
-157 50 first, *rest = d
-164 51 return first, rest
-f 154 165 49 unpacked
-168 54 def merge(d, other):
-172 55 d |= other
-173 56 return d
-f 169 174 54 merge
-177 59 def order(s: set[int]) -> str:
-182 60 return str(s)
-f 178 184 59 order
-187 63 def grow(s: set[int], n: int) -> None:
-193 64 for i in range(n):
-206 65 s.add(i * 7)
-f 188 217 63 grow
-220 68 def corner(d: dict[tuple[int, int], str]) -> str:
-225 69 return d[(0, 0)] + d.get((9, 9), "-")
-f 221 228 68 corner
-230 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
-f 231 245 100 <lambda>
-f 248 262 100 <lambda>
-f 265 272 100 <lambda>
-f 275 289 100 <lambda>
-f 292 299 100 <lambda>
-302 94 def main():
-322 95 shop = Shop()
-343 96 both("tags", shop.tags, {"t"}, SET)
-349 97 both("nums", shop.nums, {5, 1, 9, 33}, SET)
-356 98 both("pairs", shop.pairs, {(1, 2), (3, 4)}, SET)
-364 99 both("none", shop.none, set(), SET)
-370 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
-g 381
-382 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
-g 389
-390 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
-396 101 for op, f in NUMS:
-401 102 shop, own = Shop(), {5, 1, 9, 33}
-409 103 held = shop.nums
-413 104 one = result(f, held) + " " + repr(held)
-419 105 two = result(f, own) + " " + repr(own)
-426 106 print("changed", op, one if one == two else "differs: " + one + " and " + two, repr(held) in shop.seen(), shop.nums is held)
-445 107 s, places = shop.nums, shop.places
-452 108 shop.grow()
-457 109 print(100 in s, places[(5, 5)], len(places), (0, 1) in places, list(places), {**places} == places, places.pop((0, 1)), shop.seen())
-480 110 places[(7, 7)] = "n"
-483 111 print(shop.places is places, shop.seen(), corner({(0, 0): "o"}))
-494 112 s = {33, 1, 9, 17, 65}
-498 113 print(order(s) == str(s), order(s))
-511 114 s.discard(9)
-513 115 grow(s, 3)
-519 116 print(sorted(s), len(s), 14 in s, order(s) == str(s))
-f 303 537 94 main
-539 73 ("len", lambda s: len(s)), ("bool", lambda s: bool(s)), ("repr", lambda s: repr(s)), ("str", lambda s: f"{s}"), ("in 1", lambda s: 1 in s), ("in 5.0", lambda s: 5.0 in s),
-f 540 546 73 <lambda>
-f 549 555 73 <lambda>
+l 87 99
+101 32 return type(e).__name__ + ": " + str(e)
+l 100 105
+106 28 try:
+f 78 107 27 result
+110 35 def both(name, typed, plain, ops):
+121 36 for op, f in ops:
+125 37 one = result(f, typed)
+126 38 two = result(f, plain)
+127 39 print(name, op, one if one == two else "differs: " + one + " and " + two)
+f 111 131 35 both
+134 42 def loop(d):
+138 43 out = []
+142 44 for k in d:
+144 45 out.append(k)
+147 46 return out
+f 135 148 42 loop
+151 49 def unpacked(d):
+155 50 first, *rest = d
+162 51 return first, rest
+f 152 163 49 unpacked
+166 54 def merge(d, other):
+170 55 d |= other
+171 56 return d
+f 167 172 54 merge
+175 59 def order(s: set[int]) -> str:
+180 60 return str(s)
+f 176 182 59 order
+185 63 def grow(s: set[int], n: int) -> None:
+191 64 for i in range(n):
+204 65 s.add(i * 7)
+f 186 215 63 grow
+218 68 def corner(d: dict[tuple[int, int], str]) -> str:
+223 69 return d[(0, 0)] + d.get((9, 9), "-")
+f 219 226 68 corner
+228 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
+f 229 243 100 <lambda>
+f 246 260 100 <lambda>
+f 263 270 100 <lambda>
+f 273 287 100 <lambda>
+f 290 297 100 <lambda>
+300 94 def main():
+320 95 shop = Shop()
+340 96 both("tags", shop.tags, {"t"}, SET)
+346 97 both("nums", shop.nums, {5, 1, 9, 33}, SET)
+353 98 both("pairs", shop.pairs, {(1, 2), (3, 4)}, SET)
+361 99 both("none", shop.none, set(), SET)
+367 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
+g 378
+379 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
+g 386
+387 100 both("frozen", shop.frozen, frozenset({2, 4}), SET + [("hash", lambda s: hash(s) == hash(frozenset({2, 4}))), ("as key", lambda s: {s: 1})])
+393 101 for op, f in NUMS:
+398 102 shop, own = Shop(), {5, 1, 9, 33}
+406 103 held = shop.nums
+410 104 one = result(f, held) + " " + repr(held)
+415 105 two = result(f, own) + " " + repr(own)
+421 106 print("changed", op, one if one == two else "differs: " + one + " and " + two, repr(held) in shop.seen(), shop.nums is held)
+438 107 s, places = shop.nums, shop.places
+445 108 shop.grow()
+450 109 print(100 in s, places[(5, 5)], len(places), (0, 1) in places, list(places), {**places} == places, places.pop((0, 1)), shop.seen())
+470 110 places[(7, 7)] = "n"
+473 111 print(shop.places is places, shop.seen(), corner({(0, 0): "o"}))
+484 112 s = {33, 1, 9, 17, 65}
+488 113 print(order(s) == str(s), order(s))
+500 114 s.discard(9)
+502 115 grow(s, 3)
+508 116 print(sorted(s), len(s), 14 in s, order(s) == str(s))
+f 301 527 94 main
+529 73 ("len", lambda s: len(s)), ("bool", lambda s: bool(s)), ("repr", lambda s: repr(s)), ("str", lambda s: f"{s}"), ("in 1", lambda s: 1 in s), ("in 5.0", lambda s: 5.0 in s),
+f 530 536 73 <lambda>
+f 539 545 73 <lambda>
+f 548 555 73 <lambda>
 f 558 565 73 <lambda>
-f 568 575 73 <lambda>
-f 578 585 73 <lambda>
-f 588 595 73 <lambda>
-597 74 ("in str", lambda s: "t" in s), ("in tuple", lambda s: (1, 2) in s), ("in list", lambda s: [] in s), ("sorted", lambda s: sorted(s)), ("list", lambda s: list(s)), ("loop", loop),
-f 598 605 74 <lambda>
-f 608 617 74 <lambda>
-f 620 627 74 <lambda>
-f 630 637 74 <lambda>
-f 640 647 74 <lambda>
-649 75 ("sum", lambda s: sum(s)), ("max", lambda s: max(s)), ("tuple", lambda s: tuple(s)), ("set", lambda s: set(s)), ("frozenset", lambda s: frozenset(s)), ("copy", lambda s: s.copy()),
-f 650 657 75 <lambda>
-f 660 667 75 <lambda>
-f 670 677 75 <lambda>
-f 680 687 75 <lambda>
-f 690 697 75 <lambda>
-f 700 707 75 <lambda>
-709 76 ("or", lambda s: s | {7}), ("or right", lambda s: {7} | s), ("and", lambda s: s & {1, 5}), ("and right", lambda s: {1, 5} & s), ("sub", lambda s: s - {1}), ("sub right", lambda s: {1, 7} - s),
-f 710 718 76 <lambda>
-f 721 729 76 <lambda>
-f 732 740 76 <lambda>
-f 743 751 76 <lambda>
-f 754 762 76 <lambda>
-f 765 773 76 <lambda>
-775 77 ("xor", lambda s: s ^ {1, 7}), ("xor right", lambda s: {1, 7} ^ s), ("union", lambda s: s.union([7], {8})), ("intersection", lambda s: s.intersection([1, 5])),
-f 776 784 77 <lambda>
-f 787 795 77 <lambda>
-f 798 811 77 <lambda>
-f 814 824 77 <lambda>
-826 78 ("difference", lambda s: s.difference([1])), ("symmetric", lambda s: s.symmetric_difference([1, 7])), ("isdisjoint", lambda s: s.isdisjoint([7])), ("isdisjoint set", lambda s: s.isdisjoint({1})),
-f 827 836 78 <lambda>
-f 839 849 78 <lambda>
-f 852 861 78 <lambda>
-f 864 876 78 <lambda>
-878 79 ("issubset", lambda s: s.issubset({1, 5, 9, 33, 2})), ("issuperset", lambda s: s.issuperset({1})), ("le", lambda s: s <= s), ("lt", lambda s: s < {1, 5, 9, 33, 2}), ("ge", lambda s: s >= {1}), ("gt", lambda s: s > set()),
-f 879 892 79 <lambda>
-f 895 907 79 <lambda>
-f 910 916 79 <lambda>
-f 919 928 79 <lambda>
-f 931 939 79 <lambda>
-f 942 949 79 <lambda>
-951 80 ("eq", lambda s: s == set(s)), ("eq right", lambda s: set(s) == s), ("ne", lambda s: s != {1}), ("eq list", lambda s: s == []), ("eq self", lambda s: s == s), ("within", lambda s: [s] == [set(s)]),
-f 952 959 80 <lambda>
-f 962 969 80 <lambda>
-f 972 980 80 <lambda>
-f 983 989 80 <lambda>
-f 992 998 80 <lambda>
-f 1001 1011 80 <lambda>
-1013 81 ("isinstance", lambda s: isinstance(s, (set, frozenset))), ("type", lambda s: type(s).__name__), ("is", lambda s: s is s), ("call", lambda s: s()), ("add", lambda s: s + s), ("item", lambda s: s[0]),
-f 1014 1030 81 <lambda>
-f 1033 1040 81 <lambda>
-f 1043 1049 81 <lambda>
-f 1052 1058 81 <lambda>
-f 1061 1067 81 <lambda>
-f 1070 1077 81 <lambda>
-1079 82 ("union of", lambda s: set().union(s)), ("comprehension", lambda s: {x for x in s}), ("display", lambda s: {*s}), ("enumerate", lambda s: list(enumerate(s))), ("deepcopy", lambda s: copy.deepcopy(s)),
-f 1080 1088 82 <lambda>
-f 1091 1104 82 <lambda>
-f 1107 1114 82 <lambda>
-f 1117 1125 82 <lambda>
-f 1128 1135 82 <lambda>
-1137 83 ("nothing", lambda s: s.nothing), ("reversed", lambda s: reversed(s)), ("fromkeys", lambda s: dict.fromkeys(s)), ("unpacked", unpacked), ("any", lambda s: any(s)),
-f 1138 1145 83 <lambda>
-f 1148 1155 83 <lambda>
-f 1158 1166 83 <lambda>
-f 1169 1177 83 <lambda>
-1179 86 ("add", lambda s: s.add(7)), ("add there", lambda s: s.add(5)), ("add 5.0", lambda s: s.add(5.0)), ("add list", lambda s: s.add([])), ("many", lambda s: [s.add(i * 5) for i in range(30)]),
-f 1180 1188 86 <lambda>
-f 1191 1199 86 <lambda>
-f 1202 1210 86 <lambda>
-f 1213 1221 86 <lambda>
-f 1224 1232 86 <lambda>
-f 1235 1251 86 <lambda>
-1253 87 ("remove", lambda s: s.remove(9)), ("remove none", lambda s: s.remove(8)), ("remove list", lambda s: s.remove([])), ("discard", lambda s: s.discard(9)), ("discard none", lambda s: s.discard("x")),
-f 1254 1262 87 <lambda>
-f 1265 1273 87 <lambda>
-f 1276 1284 87 <lambda>
-f 1287 1295 87 <lambda>
-f 1298 1306 87 <lambda>
-1308 88 ("discard 1.0", lambda s: s.discard(1.0)), ("clear", lambda s: s.clear()), ("update", lambda s: s.update([1, 2], {40, 50})), ("update range", lambda s: s.update(range(3))), ("or", lambda s: merge(s, {2, 65})),
-f 1309 1317 88 <lambda>
-f 1320 1327 88 <lambda>
-f 1330 1343 88 <lambda>
-f 1346 1358 88 <lambda>
-f 1361 1369 88 <lambda>
-1371 89 ("and update", lambda s: s.intersection_update({1, 5, 6})), ("sub update", lambda s: s.difference_update({1, 5, 6})), ("xor update", lambda s: s.symmetric_difference_update({1, 5, 6})),
-f 1372 1386 89 <lambda>
-f 1389 1403 89 <lambda>
-f 1406 1422 89 <lambda>
-1424 90 ("remove, add", lambda s: (s.remove(1), s.remove(33), s.add(65), s.add(1))),
-f 1425 1443 90 <lambda>
-1446 7 import copy
-1503 0 
-1538 72 SET = [
+f 568 574 73 <lambda>
+f 577 583 73 <lambda>
+585 74 ("in str", lambda s: "t" in s), ("in tuple", lambda s: (1, 2) in s), ("in list", lambda s: [] in s), ("sorted", lambda s: sorted(s)), ("list", lambda s: list(s)), ("loop", loop),
+f 586 592 74 <lambda>
+f 595 602 74 <lambda>
+f 605 611 74 <lambda>
+f 614 621 74 <lambda>
+f 624 631 74 <lambda>
+633 75 ("sum", lambda s: sum(s)), ("max", lambda s: max(s)), ("tuple", lambda s: tuple(s)), ("set", lambda s: set(s)), ("frozenset", lambda s: frozenset(s)), ("copy", lambda s: s.copy()),
+f 634 641 75 <lambda>
+f 644 651 75 <lambda>
+f 654 661 75 <lambda>
+f 664 671 75 <lambda>
+f 674 681 75 <lambda>
+f 684 691 75 <lambda>
+693 76 ("or", lambda s: s | {7}), ("or right", lambda s: {7} | s), ("and", lambda s: s & {1, 5}), ("and right", lambda s: {1, 5} & s), ("sub", lambda s: s - {1}), ("sub right", lambda s: {1, 7} - s),
+f 694 702 76 <lambda>
+f 705 713 76 <lambda>
+f 716 724 76 <lambda>
+f 727 735 76 <lambda>
+f 738 746 76 <lambda>
+f 749 757 76 <lambda>
+759 77 ("xor", lambda s: s ^ {1, 7}), ("xor right", lambda s: {1, 7} ^ s), ("union", lambda s: s.union([7], {8})), ("intersection", lambda s: s.intersection([1, 5])),
+f 760 768 77 <lambda>
+f 771 779 77 <lambda>
+f 782 795 77 <lambda>
+f 798 808 77 <lambda>
+810 78 ("difference", lambda s: s.difference([1])), ("symmetric", lambda s: s.symmetric_difference([1, 7])), ("isdisjoint", lambda s: s.isdisjoint([7])), ("isdisjoint set", lambda s: s.isdisjoint({1})),
+f 811 820 78 <lambda>
+f 823 833 78 <lambda>
+f 836 845 78 <lambda>
+f 848 860 78 <lambda>
+862 79 ("issubset", lambda s: s.issubset({1, 5, 9, 33, 2})), ("issuperset", lambda s: s.issuperset({1})), ("le", lambda s: s <= s), ("lt", lambda s: s < {1, 5, 9, 33, 2}), ("ge", lambda s: s >= {1}), ("gt", lambda s: s > set()),
+f 863 876 79 <lambda>
+f 879 891 79 <lambda>
+f 894 900 79 <lambda>
+f 903 912 79 <lambda>
+f 915 923 79 <lambda>
+f 926 933 79 <lambda>
+935 80 ("eq", lambda s: s == set(s)), ("eq right", lambda s: set(s) == s), ("ne", lambda s: s != {1}), ("eq list", lambda s: s == []), ("eq self", lambda s: s == s), ("within", lambda s: [s] == [set(s)]),
+f 936 943 80 <lambda>
+f 946 953 80 <lambda>
+f 956 964 80 <lambda>
+f 967 973 80 <lambda>
+f 976 982 80 <lambda>
+f 985 995 80 <lambda>
+997 81 ("isinstance", lambda s: isinstance(s, (set, frozenset))), ("type", lambda s: type(s).__name__), ("is", lambda s: s is s), ("call", lambda s: s()), ("add", lambda s: s + s), ("item", lambda s: s[0]),
+f 998 1014 81 <lambda>
+f 1017 1024 81 <lambda>
+f 1027 1033 81 <lambda>
+f 1036 1042 81 <lambda>
+f 1045 1051 81 <lambda>
+f 1054 1061 81 <lambda>
+1063 82 ("union of", lambda s: set().union(s)), ("comprehension", lambda s: {x for x in s}), ("display", lambda s: {*s}), ("enumerate", lambda s: list(enumerate(s))), ("deepcopy", lambda s: copy.deepcopy(s)),
+f 1064 1072 82 <lambda>
+f 1075 1088 82 <lambda>
+f 1091 1098 82 <lambda>
+f 1101 1109 82 <lambda>
+f 1112 1119 82 <lambda>
+1121 83 ("nothing", lambda s: s.nothing), ("reversed", lambda s: reversed(s)), ("fromkeys", lambda s: dict.fromkeys(s)), ("unpacked", unpacked), ("any", lambda s: any(s)),
+f 1122 1129 83 <lambda>
+f 1132 1139 83 <lambda>
+f 1142 1150 83 <lambda>
+f 1153 1161 83 <lambda>
+1163 86 ("add", lambda s: s.add(7)), ("add there", lambda s: s.add(5)), ("add 5.0", lambda s: s.add(5.0)), ("add list", lambda s: s.add([])), ("many", lambda s: [s.add(i * 5) for i in range(30)]),
+f 1164 1172 86 <lambda>
+f 1175 1183 86 <lambda>
+f 1186 1194 86 <lambda>
+f 1197 1205 86 <lambda>
+f 1208 1216 86 <lambda>
+f 1219 1235 86 <lambda>
+1237 87 ("remove", lambda s: s.remove(9)), ("remove none", lambda s: s.remove(8)), ("remove list", lambda s: s.remove([])), ("discard", lambda s: s.discard(9)), ("discard none", lambda s: s.discard("x")),
+f 1238 1246 87 <lambda>
+f 1249 1257 87 <lambda>
+f 1260 1268 87 <lambda>
+f 1271 1279 87 <lambda>
+f 1282 1290 87 <lambda>
+1292 88 ("discard 1.0", lambda s: s.discard(1.0)), ("clear", lambda s: s.clear()), ("update", lambda s: s.update([1, 2], {40, 50})), ("update range", lambda s: s.update(range(3))), ("or", lambda s: merge(s, {2, 65})),
+f 1293 1301 88 <lambda>
+f 1304 1311 88 <lambda>
+f 1314 1327 88 <lambda>
+f 1330 1342 88 <lambda>
+f 1345 1353 88 <lambda>
+1355 89 ("and update", lambda s: s.intersection_update({1, 5, 6})), ("sub update", lambda s: s.difference_update({1, 5, 6})), ("xor update", lambda s: s.symmetric_difference_update({1, 5, 6})),
+f 1356 1370 89 <lambda>
+f 1373 1387 89 <lambda>
+f 1390 1406 89 <lambda>
+1408 90 ("remove, add", lambda s: (s.remove(1), s.remove(33), s.add(65), s.add(1))),
+f 1409 1427 90 <lambda>
+1430 7 import copy
+1487 0 
+1522 72 SET = [
+g 1527
+1528 72 SET = [
+g 1535
+1536 72 SET = [
 g 1543
 1544 72 SET = [
 g 1551
@@ -408,10 +412,10 @@ g 1599
 1600 72 SET = [
 g 1607
 1608 72 SET = [
-g 1615
-1616 72 SET = [
-g 1623
-1624 72 SET = [
+g 1617
+1618 72 SET = [
+g 1625
+1626 72 SET = [
 g 1633
 1634 72 SET = [
 g 1641
@@ -502,15 +506,15 @@ g 1977
 1978 72 SET = [
 g 1985
 1986 72 SET = [
-g 1993
-1994 72 SET = [
-g 2001
-2002 72 SET = [
-g 2011
-2012 72 SET = [
-g 2019
-2020 72 SET = [
-2045 85 NUMS = [
+g 1995
+1996 72 SET = [
+g 2003
+2004 72 SET = [
+2029 85 NUMS = [
+g 2034
+2035 85 NUMS = [
+g 2042
+2043 85 NUMS = [
 g 2050
 2051 85 NUMS = [
 g 2058
@@ -545,17 +549,13 @@ g 2170
 2171 85 NUMS = [
 g 2178
 2179 85 NUMS = [
-g 2186
-2187 85 NUMS = [
-g 2194
-2195 85 NUMS = [
-f 1447 2229 1 <module>
-2233 7 import copy
-2252 94 def main():
-2257 120 main()
-g 2484
-2485 120 main()
-g 2487
-2488 120 main()
-g 2490
-2491 120 main()
+f 1431 2213 1 <module>
+2217 7 import copy
+2236 94 def main():
+2241 120 main()
+g 2468
+2469 120 main()
+g 2471
+2472 120 main()
+g 2474
+2475 120 main()

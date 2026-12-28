@@ -170,10 +170,8 @@ SNK_SMALL str Point::repr_()
     // L57: Point
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(57);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(57);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(57);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 

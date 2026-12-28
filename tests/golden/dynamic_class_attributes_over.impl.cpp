@@ -475,13 +475,11 @@ void snk_h_top()
     dynamic_class_attributes_over::snk_h_set_b = true;
     // L55: print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a
     //         != b, a == a, len({a, b}), bool(H()), callable(H()))
-    str tmp_13 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "",
-            {py::box(py::init(py::make<Shown>(), 1))}));  SNK_KEEP(tmp_13); SNK_CHECK_GC(55);
+    str tmp_13 = py::dyn::as_str(py::dyn::repr_text(py::box(py::init(py::make<Shown>(), 1))));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(55);
     bool held55 = tmp_13.startswith("<__main__.Shown object");  SNK_GC();
-    str tmp_14 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
-            {py::box(py::init(py::make<Shown>(), 1))}));  SNK_KEEP(tmp_14); SNK_CHECK_GC(55);
+    str tmp_14 = py::dyn::as_str(py::dyn::str_text(py::box(py::init(py::make<Shown>(), 1))));
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(55);
     str held55_2 = tmp_14.slice(0, 12);  SNK_KEEP(held55_2); SNK_GC();
     Any a_1 = dynamic_class_attributes_over::a;  SNK_KEEP(a_1);
     Any b_3 = dynamic_class_attributes_over::b;  SNK_KEEP(b_3);

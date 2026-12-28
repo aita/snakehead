@@ -155,8 +155,7 @@ void main()
             SNK_KEEP(held38_6); SNK_CHECK_GC(38);
     Any held38_7 = py::dyn::run(py::dyn::Op(49), "list", {r});
             SNK_KEEP(held38_7); SNK_CHECK_GC(38);
-    bool held38_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("b")), r}));
-            SNK_CHECK_GC(38);
+    bool held38_8 = py::dyn::is_in(py::box(str("b")), r);  SNK_CHECK_GC(38);
     Any held38_9 = py::dyn::add(r, py::box(std::tuple<Any>{py::box(Int(2))}));
             SNK_KEEP(held38_9); SNK_CHECK_GC(38);
     Any held38_10 = py::dyn::mul(r, py::box(Int(2)));  SNK_KEEP(held38_10); SNK_CHECK_GC(38);

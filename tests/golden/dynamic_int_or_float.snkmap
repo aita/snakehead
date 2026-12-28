@@ -63,26 +63,26 @@ f 63 70 19 show_none
 f 74 81 23 show_str
 84 27 def show_default(x: int | float = 9007199254740993, y: float | int = 2) -> str:
 89 28 return repr((x, y))
-f 85 96 27 show_default
-99 31 def back(x: int | float) -> int | float:
-101 32 return x
-105 35 def result(x) -> int | float:
-111 36 return x
-f 106 118 35 result
-121 39 def pair(x: tuple[int | float, str]) -> str:
-126 40 return repr(x)
-f 122 128 39 pair
-131 43 def rest(*xs: int | float) -> str:
-136 44 return repr(xs)
-f 132 138 43 rest
-141 47 def float_or_str(x: float | str) -> str:
-145 48 return repr(x)
-f 142 146 47 float_or_str
-149 66 one(2**53 + 1)
-155 67 one(-(2**53) - 1)
-156 68 one(3)
-157 69 one(2.5)
-158 70 one(2**70)
-163 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
-f 150 180 1 <module>
-184 66 one(2**53 + 1)
+f 85 95 27 show_default
+98 31 def back(x: int | float) -> int | float:
+100 32 return x
+104 35 def result(x) -> int | float:
+110 36 return x
+f 105 117 35 result
+120 39 def pair(x: tuple[int | float, str]) -> str:
+125 40 return repr(x)
+f 121 127 39 pair
+130 43 def rest(*xs: int | float) -> str:
+135 44 return repr(xs)
+f 131 137 43 rest
+140 47 def float_or_str(x: float | str) -> str:
+144 48 return repr(x)
+f 141 145 47 float_or_str
+148 66 one(2**53 + 1)
+154 67 one(-(2**53) - 1)
+155 68 one(3)
+156 69 one(2.5)
+157 70 one(2**70)
+162 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
+f 149 179 1 <module>
+183 66 one(2**53 + 1)

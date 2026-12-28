@@ -66,8 +66,7 @@ SNK_SMALL Any Tool::key(Any x)
     SNK_DEF("key", 28, Any);  SNK_ROOTS(this, x, (str) tmp_1);
 
     // L29: self.n = str(x)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     this->n = py::stored<Any>(this, py::box(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
     // L30: return -x
     Any tmp_2 = py::dyn::neg(x);  SNK_CHECK(30);
@@ -164,8 +163,7 @@ SNK_SMALL Any handler(Any x)
     SNK_DEF("handler", 69, Any);  SNK_ROOTS(x, (str) tmp_1);
 
     // L71: count = str(x)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
     dynamic_named_only::count = py::stored_global<Any>(py::box(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
     return x;
 }

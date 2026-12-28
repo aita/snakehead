@@ -12,7 +12,7 @@
 // py_encode_basestring_ascii).
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
-// this repository). Changes: a class writing into one list instead of closures that yield; the
+// this repository). Changes: a class writing into one buffer instead of closures that yield; the
 // strings' escapes by hand instead of by regular expressions.
 module;
 
@@ -29,27 +29,24 @@ import snakehead;
 namespace snk::json::_encode {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::bytearray, py::dict, py::list,
+        py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "ensure_ascii\000allow_nan\000sort_keys\000indent\000item_separator\000key_separator\000out\000encode\000string\000value\000array\000object\000";
-bool _plain(str s);
-bool _plain_ascii(str s);
+        "ensure_ascii\000allow_nan\000sort_keys\000indent\000item_separator\000key_separator\000out\000encode\000value\000array\000object\000";
 
 }  // namespace snk::json::_encode
 
 export namespace snk::json::_encode {
 
-str encode_basestring(str s);
-str encode_basestring_ascii(str s);
 str float_text(double o, bool allow_nan);
 
 }  // namespace snk::json::_encode
 
 namespace snk::json::_encode {
 
-// L23: class _Other(Exception):
+// L40: class _Other(Exception):
 // A value json.encoder has to encode.
 struct Other_ : Exception {
     static const py::GcType gc_type;
@@ -72,7 +69,7 @@ inline constexpr py::TypeTable Other_Zutable_{reflect_pool_, nullptr, nullptr, 0
 
 export namespace snk::json::_encode {
 
-// L94: class PlainEncoder:
+// L111: class PlainEncoder:
 struct PlainEncoder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -82,14 +79,12 @@ struct PlainEncoder : Object {
     Optional<str> indent{};
     str item_separator{};
     str key_separator{};
-    list<str> out_{};
+    bytearray out_{};
 
     SNK_SMALL void init_(bool ensure_ascii, bool allow_nan, bool sort_keys, Optional<str> indent,
             str item_separator, str key_separator);
 
     Optional<str> encode(Any o);
-
-    void string(str s);
 
     void value(Any o, Int level);
 
@@ -111,7 +106,7 @@ inline constexpr py::FieldType PlainEncoder_types_[] =
         {py::Kind::Str, 0, true, 4, nullptr, nullptr},
         {py::Kind::Str, 0, false, 0, nullptr, nullptr},
         {py::Kind::Str, 0, false, 0, nullptr, nullptr},
-        {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<str>>(), nullptr}};
+        {py::Kind::Any, 0, false, 4, nullptr, nullptr}};
 inline constexpr py::Member PlainEncoder_members_[] =
         {{0, py::MemberKind::Field, 1038, &PlainEncoder_types_[0],
         static_cast<std::uint32_t>(offsetof(PlainEncoder, ensure_ascii) -
@@ -136,14 +131,13 @@ inline constexpr py::Member PlainEncoder_members_[] =
         py::object_offset_of<PlainEncoder>), 0, 0, 0, 0, nullptr},
         {73, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {80, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {87, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {93, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {99, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t PlainEncoder_by_name_[] = {1, 10, 7, 0, 3, 4, 5, 11, 6, 2, 8, 9};
+        {86, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {92, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t PlainEncoder_by_name_[] = {1, 9, 7, 0, 3, 4, 5, 10, 6, 2, 8};
 inline constexpr py::MemberRef PlainEncoder_vars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}};
 inline constexpr py::TypeTable PlainEncoder_table_{reflect_pool_, PlainEncoder_members_,
-        PlainEncoder_by_name_, 12, nullptr, nullptr, nullptr, 0, PlainEncoder_vars_, 7, 1};
+        PlainEncoder_by_name_, 11, nullptr, nullptr, nullptr, 0, PlainEncoder_vars_, 7, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -155,30 +149,39 @@ inline Int DEPTH_{};
 
 namespace snk::json::_encode {
 
-// L27: def _escape(c: int) -> str:
+// L27: def _put(out: bytearray, s: str, /) -> None:
+SNK_SMALL void _put(bytearray out_, str s);
+
+// L32: def _quote(out: bytearray, s: str, ascii: bool, /) -> None:
+SNK_SMALL void _quote(bytearray out_, str s, bool ascii);
+
+// L37: def _text(out: bytearray, /) -> str:
+SNK_SMALL str _text(bytearray out_);
+
+// L44: def _escape(c: int) -> str:
 str _escape(Int c);
 
-// L45: def _plain(s: str) -> bool:
+// L62: def _plain(s: str) -> bool:
 // Whether no character of s needs an escape (False may be wrong: a character that is not
 // printable and needs none).
 SNK_SMALL bool _plain(str s);
 
-// L51: def _plain_ascii(s: str) -> bool:
+// L68: def _plain_ascii(s: str) -> bool:
 SNK_SMALL bool _plain_ascii(str s);
 
 }  // namespace snk::json::_encode
 
 export namespace snk::json::_encode {
 
-// L55: def encode_basestring(s: str) -> str:
+// L72: def encode_basestring(s: str) -> str:
 // Return a JSON representation of a Python string
 str encode_basestring(str s);
 
-// L62: def encode_basestring_ascii(s: str) -> str:
+// L79: def encode_basestring_ascii(s: str) -> str:
 // Return an ASCII-only JSON representation of a Python string
 str encode_basestring_ascii(str s);
 
-// L80: def float_text(o: float, allow_nan: bool) -> str:
+// L97: def float_text(o: float, allow_nan: bool) -> str:
 str float_text(double o, bool allow_nan);
 
 // The module variables that hold references: roots of the collector.

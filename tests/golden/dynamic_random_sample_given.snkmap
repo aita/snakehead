@@ -571,32 +571,32 @@ file _dyn_random.cppm ../../stdlib/_dyn_random.py
 file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 36 24 def sample(population, k):
 41 25 """Chooses k unique random elements from a population sequence."""
-58 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
-87 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
-92 28 n = len(population)
-96 29 if not 0 <= k <= n:
-104 30 raise ValueError("Sample larger than population or is negative")
-107 31 result = [None] * k
-108 32 setsize = 21  # size of a small set minus size of an empty list
-111 33 if k > 5:
-114 34 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
-157 35 if n <= setsize:
-159 38 pool = list(population)
-164 39 for i in range(k):
-182 40 j = random.randrange(n - i)
-188 41 result[i] = pool[j]
-191 42 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-199 44 selected = set()
-206 45 for i in range(k):
-224 46 j = random.randrange(n)
-230 47 while j in selected:
-236 48 j = random.randrange(n)
-241 49 selected.add(j)
-243 50 result[i] = population[j]
-248 51 return result
-252 11 import math
-257 12 import random
-262 11 import math
+57 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
+86 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
+91 28 n = len(population)
+95 29 if not 0 <= k <= n:
+103 30 raise ValueError("Sample larger than population or is negative")
+106 31 result = [None] * k
+107 32 setsize = 21  # size of a small set minus size of an empty list
+110 33 if k > 5:
+113 34 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
+156 35 if n <= setsize:
+158 38 pool = list(population)
+163 39 for i in range(k):
+181 40 j = random.randrange(n - i)
+187 41 result[i] = pool[j]
+190 42 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+198 44 selected = set()
+205 45 for i in range(k):
+223 46 j = random.randrange(n)
+229 47 while j in selected:
+234 48 j = random.randrange(n)
+239 49 selected.add(j)
+241 50 result[i] = population[j]
+246 51 return result
+250 11 import math
+255 12 import random
+260 11 import math
 file dynamic_random_sample_given.cppm dynamic_random_sample_given.py
 27 5 def gen():
 file dynamic_random_sample_given.impl.cpp dynamic_random_sample_given.py

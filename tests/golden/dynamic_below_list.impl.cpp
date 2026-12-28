@@ -220,9 +220,7 @@ void snk_h_top()
             SNK_KEEP(held12_3); SNK_CHECK_GC(12);
     Any held12_4 = py::dyn::getitem(dynamic_below_list::a, py::box(Int(-1)));
             SNK_KEEP(held12_4); SNK_CHECK_GC(12);
-    bool held12_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(Int(5)), dynamic_below_list::a}));
-            SNK_CHECK_GC(12);
+    bool held12_5 = py::dyn::is_in(py::box(Int(5)), dynamic_below_list::a);  SNK_CHECK_GC(12);
     Any held12_6 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_below_list::a});
             SNK_KEEP(held12_6); SNK_CHECK_GC(12);
     list<Any> comp;  SNK_KEEP(comp);
@@ -317,12 +315,12 @@ void snk_h_top()
     Int held15_3 = py::dyn::attr_as<Int>(site_n_1, dynamic_below_list::m);
             SNK_KEEP(held15_3); SNK_CHECK(15);
     Int held15_4 = py::dyn::len(dynamic_below_list::m);  SNK_KEEP(held15_4); SNK_CHECK(15);
-    str held15_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {dynamic_below_list::m}));
-            SNK_KEEP(held15_5); SNK_CHECK_GC(15);
-    str held15_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {dynamic_below_list::m}));
-            SNK_KEEP(held15_6); SNK_CHECK_GC(15);
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {dynamic_below_list::m}));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(15);
+    str held15_5 = py::dyn::as_str(py::dyn::str_text(dynamic_below_list::m));
+            SNK_KEEP(held15_5); SNK_CHECK(15);
+    str held15_6 = py::dyn::as_str(py::dyn::repr_text(dynamic_below_list::m));
+            SNK_KEEP(held15_6); SNK_CHECK(15);
+    str tmp_9 = py::dyn::as_str(py::dyn::plain_text(dynamic_below_list::m));
+            SNK_KEEP(tmp_9); SNK_CHECK(15);
     str held15_7 = py::format(tmp_9);  SNK_KEEP(held15_7); SNK_GC();
     py::print_in_turn(held15, held15_2, held15_3, held15_4, held15_5, held15_6, held15_7);
             SNK_CHECK_GC(15);
@@ -395,9 +393,7 @@ void snk_h_top()
             SNK_KEEP(held20_3); SNK_CHECK_GC(20);
     Any held20_4 = py::dyn::callmethod(site_get_1, dynamic_below_list::d, {py::box(str("z"))});
             SNK_KEEP(held20_4); SNK_CHECK_GC(20);
-    bool held20_5 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(str("b")), dynamic_below_list::d}));
-            SNK_CHECK_GC(20);
+    bool held20_5 = py::dyn::is_in(py::box(str("b")), dynamic_below_list::d);  SNK_CHECK_GC(20);
     Any held20_6 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_below_list::d});
             SNK_KEEP(held20_6); SNK_CHECK_GC(20);
     Any held20_7 = py::dyn::run(py::dyn::Op(49), "dict", {dynamic_below_list::d});
@@ -483,8 +479,7 @@ void snk_h_top()
     L* l_13 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(2))}));
             SNK_KEEP(l_13); SNK_CHECK_GC(21);
     Any tmp_32 = py::box(l_13);  SNK_KEEP(tmp_32); SNK_CHECK_GC(21);
-    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "zip", {tmp_31, tmp_32});
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(21);
+    Any tmp_33 = py::dyn::zip_of(tmp_31, tmp_32);  SNK_KEEP(tmp_33); SNK_CHECK(21);
     Any held21_9 = py::dyn::run(py::dyn::Op(49), "list", {tmp_33});
             SNK_KEEP(held21_9); SNK_CHECK_GC(21);
     py::print_in_turn(held21, held21_2, held21_3, held21_4, held21_5, held21_6, held21_7, held21_8,

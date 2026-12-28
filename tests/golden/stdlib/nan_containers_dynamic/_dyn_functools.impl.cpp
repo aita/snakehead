@@ -52,13 +52,11 @@ SNK_SMALL str CacheInfo::repr_()
             SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4);
     // L46: return f"CacheInfo(hits={self.hits}, misses={self.misses}, maxsize={self.maxsize},
     //         currsize={self.currsize})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->hits}));
-            SNK_KEEP(tmp_1); SNK_CHECK(46);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->misses}));
-            SNK_KEEP(tmp_2); SNK_CHECK(46);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->maxsize}));
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->hits));  SNK_KEEP(tmp_1); SNK_CHECK(46);
+    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(this->misses));  SNK_KEEP(tmp_2); SNK_CHECK(46);
+    str tmp_3 = py::dyn::as_str(py::dyn::plain_text(this->maxsize));
             SNK_KEEP(tmp_3); SNK_CHECK(46);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->currsize}));
+    str tmp_4 = py::dyn::as_str(py::dyn::plain_text(this->currsize));
             SNK_KEEP(tmp_4); SNK_CHECK(46);
     return py::format("CacheInfo(hits=", tmp_1, ", misses=", tmp_2, ", maxsize=", tmp_3,
             ", currsize=", tmp_4, ")");
@@ -242,8 +240,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         if (tmp_18) {
             // L85: if key not in results and len(results) >= self._snk_maxsize:
             //          del results[next(iter(results))]
-            bool tmp_19 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
-                    SNK_CHECK(85);
+            bool tmp_19 = py::dyn::is_not_in(key, results);  SNK_CHECK(85);
             if (tmp_19) {
                 Int tmp_20 = py::dyn::len(results);  SNK_KEEP(tmp_20); SNK_CHECK(85);
                 Any snk_u = py::box(tmp_20);  SNK_KEEP(snk_u);

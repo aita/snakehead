@@ -38,7 +38,7 @@ SNK_SMALL str coroutine::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (Any) tmp_2);
     // L16: return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->snk_u_ZuZuqualname_Zu}));
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->snk_u_ZuZuqualname_Zu));
             SNK_KEEP(tmp_1); SNK_CHECK(16);
     Any tmp_2 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(16);
     str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "#x", {tmp_2}));

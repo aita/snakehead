@@ -1,0 +1,9 @@
+spread: may raise ValueError; may allocate: line 7 makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates
+folded: noraise; noalloc
+products: may raise ValueError, ZeroDivisionError; may allocate: line 23 calls spread, which makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates (line 7)
+filled: may raise ZeroDivisionError, ValueError; may allocate: line 34 allocates a list
+quotients: may raise ValueError, ZeroDivisionError; may allocate: line 41 allocates a list
+sums: may raise ValueError, ZeroDivisionError; may allocate: line 60 calls spread, which makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates (line 7)
+main: may raise ValueError, ZeroDivisionError; may allocate: line 69 calls products, which calls spread, which makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates (line 7)
+$init: may raise ValueError, ZeroDivisionError; may allocate: line 74 calls main, which calls products, which calls spread, which makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates (line 7)
+$start: may raise ValueError, ZeroDivisionError; may allocate: line 74 calls $init, which calls main, which calls products, which calls spread, which makes an int that has no range (`seed` is a parameter of plain int), which may be a big int, which allocates (line 7)

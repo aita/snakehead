@@ -207,7 +207,7 @@ Any DictReader::snk_u_ZuZunext_Zu()
     }
     names = fieldnames();  SNK_KEEP(names); SNK_CHECK(80);
     // L81: d = dict(zip(names, row))
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "zip", {names, row});  SNK_KEEP(tmp_4); SNK_CHECK(81);
+    Any tmp_4 = py::dyn::zip_of(names, row);  SNK_KEEP(tmp_4); SNK_CHECK(81);
     d = py::dyn::run(py::dyn::Op(49), "dict", {tmp_4});
             SNK_KEEP(d); SNK_DROP(tmp_2, tmp_4); SNK_CHECK(81);
     // L82: lf = len(names)
@@ -345,10 +345,9 @@ Any DictWriter::_dict_to_list(Any rowdict)
         Any x;  SNK_KEEP(x);
         py::dyn::Loop loop_1 = py::dyn::loop(rowdict);  SNK_KEEP(loop_1); SNK_CHECK(113);
         while (loop_1.next(x)) {  SNK_KEEP(x);
-            bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {x, this->fieldnames}));
-                    SNK_CHECK(113);
+            bool tmp_2 = py::dyn::is_not_in(x, this->fieldnames);  SNK_CHECK(113);
             if (tmp_2) {
-                str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
+                str tmp_3 = py::dyn::as_str(py::dyn::repr_text(x));
                         SNK_KEEP(tmp_3); SNK_CHECK(113);
                 comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(113);
             }

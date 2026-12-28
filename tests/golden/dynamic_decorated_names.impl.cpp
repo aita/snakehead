@@ -69,18 +69,17 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             // L12: log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
             Any tmp_3 = py::dyn::method_there(site_append_3, dynamic_decorated_names::log);
                     SNK_KEEP(tmp_3); SNK_CHECK(12);
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {prefix}));
+            str tmp_4 = py::dyn::as_str(py::dyn::plain_text(prefix));
                     SNK_KEEP(tmp_4); SNK_CHECK(12);
             Any tmp_5 = py::dyn::getattr(site_name_2, f);  SNK_KEEP(tmp_5); SNK_CHECK(12);
-            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_5}));
+            str tmp_6 = py::dyn::as_str(py::dyn::plain_text(tmp_5));
                     SNK_KEEP(tmp_6); SNK_CHECK(12);
-            str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {a}));
-                    SNK_KEEP(tmp_7); SNK_CHECK(12);
+            str tmp_7 = py::dyn::as_str(py::dyn::plain_text(a));  SNK_KEEP(tmp_7); SNK_CHECK(12);
             Any tmp_8 = py::dyn::callmethod(site_items_2, k, {});  SNK_KEEP(tmp_8); SNK_CHECK(12);
             Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
-                    SNK_KEEP(tmp_9); SNK_CHECK(12);
-            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_9}));
-                    SNK_KEEP(tmp_10); SNK_DROP(tmp_5, tmp_8, tmp_9); SNK_CHECK(12);
+                    SNK_KEEP(tmp_9); SNK_DROP(tmp_5, tmp_8); SNK_CHECK(12);
+            str tmp_10 = py::dyn::as_str(py::dyn::plain_text(tmp_9));
+                    SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(12);
             py::dyn::callmethod(site_append_4, tmp_3,
                     {py::box(py::format(tmp_4, tmp_6, tmp_7, tmp_10))});
                     SNK_DROP(tmp_10, tmp_3, tmp_4, tmp_6, tmp_7); SNK_CHECK(12);
@@ -97,19 +96,19 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
                 // L12: log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
                 Any tmp_11 = py::dyn::method_there(site_append_1, dynamic_decorated_names::log);
                         SNK_KEEP(tmp_11); SNK_CHECK(12);
-                str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {prefix}));
+                str tmp_12 = py::dyn::as_str(py::dyn::plain_text(prefix));
                         SNK_KEEP(tmp_12); SNK_CHECK(12);
                 Any tmp_13 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_13); SNK_CHECK(12);
-                str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_13}));
+                str tmp_14 = py::dyn::as_str(py::dyn::plain_text(tmp_13));
                         SNK_KEEP(tmp_14); SNK_CHECK(12);
-                str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {a}));
+                str tmp_15 = py::dyn::as_str(py::dyn::plain_text(a));
                         SNK_KEEP(tmp_15); SNK_CHECK(12);
                 Any tmp_16 = py::dyn::callmethod(site_items_1, k, {});
                         SNK_KEEP(tmp_16); SNK_CHECK(12);
                 Any tmp_17 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_16});
-                        SNK_KEEP(tmp_17); SNK_CHECK(12);
-                str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_17}));
-                        SNK_KEEP(tmp_18); SNK_DROP(tmp_13, tmp_16, tmp_17); SNK_CHECK(12);
+                        SNK_KEEP(tmp_17); SNK_DROP(tmp_13, tmp_16); SNK_CHECK(12);
+                str tmp_18 = py::dyn::as_str(py::dyn::plain_text(tmp_17));
+                        SNK_KEEP(tmp_18); SNK_DROP(tmp_17); SNK_CHECK(12);
                 py::dyn::callmethod(site_append_2, tmp_11,
                         {py::box(py::format(tmp_12, tmp_14, tmp_15, tmp_18))});
                         SNK_DROP(tmp_11, tmp_12, tmp_14, tmp_15, tmp_18); SNK_CHECK(12);

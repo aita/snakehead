@@ -75,11 +75,10 @@ SNK_SMALL Any mappingproxy::snk_u_ZuZureversed_Zu()
 // L63: def __contains__(self, key):
 SNK_SMALL bool mappingproxy::snk_u_ZuZucontains_Zu(Any key)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, key);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L64: return key in self._snk_d
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, this->_snk_d}));
-            SNK_CHECK(64);
+    bool tmp_1 = py::dyn::is_in(key, this->_snk_d);  SNK_CHECK(64);
     return tmp_1;
 }
 
@@ -189,7 +188,7 @@ SNK_SMALL str mappingproxy::str_()
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     // L86: return str(self._snk_d)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->_snk_d}));  SNK_CHECK(86);
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->_snk_d));  SNK_CHECK(86);
     return tmp_1;
 }
 
@@ -200,8 +199,7 @@ SNK_SMALL str mappingproxy::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1);
     // L89: return f"mappingproxy({self._snk_d!r})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_snk_d}));
-            SNK_KEEP(tmp_1); SNK_CHECK(89);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->_snk_d));  SNK_KEEP(tmp_1); SNK_CHECK(89);
     return py::format("mappingproxy(", tmp_1, ")");
 }
 

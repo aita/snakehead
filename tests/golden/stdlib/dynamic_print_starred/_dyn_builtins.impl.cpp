@@ -44,7 +44,7 @@ Any _print_texts(Any sep, Any end)
             if (!text.is_none() && !py::any_is_str(text)) {
                 // L104: raise TypeError(f"{name} must be None or a string, not
                 //         {type(text).__name__}")
-                str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
+                str tmp_1 = py::dyn::as_str(py::dyn::plain_text(name));
                         SNK_KEEP(tmp_1); SNK_CHECK(104);
                 str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {text}));
                         SNK_KEEP(tmp_2); SNK_CHECK(104);
@@ -72,9 +72,8 @@ void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
     static constinit const py::dyn::Site site_write_4{"write"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
             SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, file, flush, (Any) args, (Any) between,
-                    (Any) last, (Any) first, (Any) a, (Any) _print_texts_1,
-                    (std::pair<Any, Any>) values_1, (Any) _dyn_a_112_4, (py::dyn::Loop) loop_1,
-                    (Any) tmp_4, (str) tmp_5);
+                    (Any) last, (Any) first, (Any) a, (Any) _print_texts_1, (Any) _dyn_a_112_4,
+                    (py::dyn::Loop) loop_1, (Any) tmp_4, (str) tmp_5);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any between = py::dyn::unbound();  SNK_KEEP(between);
@@ -85,7 +84,7 @@ void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
     Any _print_texts_1 = _dyn_builtins::_print_texts(sep, end);
             SNK_KEEP(_print_texts_1); SNK_CHECK(110);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(_print_texts_1, 2));
-            SNK_KEEP(values_1); SNK_CHECK(110);
+            SNK_DROP(_print_texts_1); SNK_CHECK(110);
     between = values_1.first;  SNK_KEEP(between);
     last = values_1.second;  SNK_KEEP(last);
     first = py::box(true);  SNK_KEEP(first);
@@ -111,7 +110,7 @@ void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
                 py::print_with(" ", "", between);  SNK_CHECK(115);
             }
             // L116: print(str(a), end="")
-            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {a}));  SNK_CHECK(116);
+            str tmp_2 = py::dyn::as_str(py::dyn::str_text(a));  SNK_CHECK(116);
             py::print_with(" ", "", tmp_2);  SNK_CHECK(116);
         } else {
             // L118: if not first:
@@ -122,14 +121,13 @@ void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
             }
             // L120: file.write(str(a))
             Any tmp_4 = py::dyn::method_there(site_write_2, file);  SNK_KEEP(tmp_4); SNK_CHECK(120);
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {a}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(120);
+            str tmp_5 = py::dyn::as_str(py::dyn::str_text(a));  SNK_KEEP(tmp_5); SNK_CHECK(120);
             py::dyn::callmethod(site_write_3, tmp_4, {py::box(tmp_5)});
                     SNK_DROP(tmp_4, tmp_5); SNK_CHECK(120);
         }
         first = py::box(false);  SNK_KEEP(first);
     }
-            SNK_KEEP(_dyn_a_112_4); SNK_DROP(_print_texts_1, loop_1, values_1); SNK_CHECK(112);
+            SNK_KEEP(_dyn_a_112_4); SNK_DROP(loop_1); SNK_CHECK(112);
     if (!file.is_none()) {
         py::dyn::callmethod(site_write_4, file, {last});  SNK_CHECK(123);
         // L124: if flush:
@@ -160,8 +158,7 @@ void print_err_(tuple_of<Any> _dyn_args, Any sep, Any end, Any flush)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, flush, (Any) args, (Any) between, (Any) last,
-            (Any) first, (Any) a, (Any) _print_texts_1, (std::pair<Any, Any>) values_1,
-            (Any) _dyn_a_136_4, (py::dyn::Loop) loop_1);
+            (Any) first, (Any) a, (Any) _print_texts_1, (Any) _dyn_a_136_4, (py::dyn::Loop) loop_1);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any between = py::dyn::unbound();  SNK_KEEP(between);
@@ -172,7 +169,7 @@ void print_err_(tuple_of<Any> _dyn_args, Any sep, Any end, Any flush)
     Any _print_texts_1 = _dyn_builtins::_print_texts(sep, end);
             SNK_KEEP(_print_texts_1); SNK_CHECK(134);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(_print_texts_1, 2));
-            SNK_KEEP(values_1); SNK_CHECK(134);
+            SNK_DROP(_print_texts_1); SNK_CHECK(134);
     between = values_1.first;  SNK_KEEP(between);
     last = values_1.second;  SNK_KEEP(last);
     first = py::box(true);  SNK_KEEP(first);
@@ -192,11 +189,11 @@ void print_err_(tuple_of<Any> _dyn_args, Any sep, Any end, Any flush)
             py::print_stderr_with(" ", "", between);
         }
         // L139: print(str(a), end="", file=sys.stderr)
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {a}));  SNK_CHECK(139);
+        str tmp_2 = py::dyn::as_str(py::dyn::str_text(a));  SNK_CHECK(139);
         py::print_stderr_with(" ", "", tmp_2);
         first = py::box(false);  SNK_KEEP(first);
     }
-            SNK_KEEP(_dyn_a_136_4); SNK_DROP(_print_texts_1, loop_1, values_1); SNK_CHECK(136);
+            SNK_KEEP(_dyn_a_136_4); SNK_DROP(loop_1); SNK_CHECK(136);
     py::print_stderr_with(" ", "", last);
 }
 

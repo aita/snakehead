@@ -135,7 +135,7 @@ bool compress::snk_h_step(Any& out)
         element = py::dyn::unbound();
         selected = py::dyn::unbound();
         // L68: for element, selected in zip(data, selectors):
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "zip", {data, selectors});  SNK_LEAVE_PASS();
+        tmp_1 = py::dyn::zip_of(data, selectors);  SNK_LEAVE_PASS();
         tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));  SNK_LEAVE_PASS();
         generator_1 = tmp_2;
     case 1:;

@@ -34,7 +34,8 @@ print(sorted([2**62, -(2**62), 0] * 12)[::9], sorted([2**70, 3, -(2**80), 3]), s
 print(sorted([1.5, -0.0, 0.0, 1e300, -2.5]), sorted([3, 1.5, 2]))
 nan = float("nan")
 print(sorted([3.0, nan, 1.0, 2.0, nan, 0.5]), sorted([1.0, nan, 0.0], reverse=True))
-words = "the quick brown fox jumps over the lazy dog \u00e9t\u00e9 \U0001f600 \uffff Z".split(" ")
+text = "the quick brown fox jumps over the lazy dog \u00e9t\u00e9 \U0001f600 \uffff Z"
+words = text.split(" ")
 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
 print(summed(pairs(words)), summed(pairs(words, True)))
 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))

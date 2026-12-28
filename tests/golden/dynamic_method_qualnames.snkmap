@@ -57,18 +57,18 @@ g 267
 268 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
 g 272
 273 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-282 32 try: bad()
-l 283 285
-286 33 except TypeError as e: print(e)
-l 286 288
-292 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
-f 143 313 1 <module>
-317 0 
-g 399
-g 402
-g 405
-g 408
-g 427
-g 445
-g 461
-g 474
+286 32 try: bad()
+l 287 289
+290 33 except TypeError as e: print(e)
+l 290 292
+296 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
+f 143 312 1 <module>
+316 0 
+g 398
+g 401
+g 404
+g 407
+g 426
+g 444
+g 460
+g 473

@@ -127,8 +127,7 @@ Any Writer_::mark(Any o)
     markerid = py::dyn::id_of(o);  SNK_KEEP(markerid); SNK_CHECK(214);
     // L215: if markerid in self.markers:
     //           raise ValueError("Circular reference detected")
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {markerid, this->markers}));
-            SNK_CHECK(215);
+    bool tmp_1 = py::dyn::is_in(markerid, this->markers);  SNK_CHECK(215);
     if (tmp_1) {
         // L216: raise ValueError("Circular reference detected")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Circular reference detected"))), 216);
@@ -238,8 +237,7 @@ void Writer_::array(Any lst, Any level)
             // L242: exc.add_note(f'when serializing {type(lst).__name__} item {i}')
             str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {lst}));
                     SNK_KEEP(tmp_7); SNK_CHECK(242);
-            str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {i}));
-                    SNK_KEEP(tmp_8); SNK_CHECK(242);
+            str tmp_8 = py::dyn::as_str(py::dyn::plain_text(i));  SNK_KEEP(tmp_8); SNK_CHECK(242);
             py::exception_add_note(exc, py::format("when serializing ", tmp_7, " item ", tmp_8));
                     SNK_DROP(tmp_7, tmp_8);
             // L243: raise
@@ -502,7 +500,7 @@ void Writer_::object(Any dct, Any level)
             // L297: exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
             str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {dct}));
                     SNK_KEEP(tmp_20); SNK_CHECK(297);
-            str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {key}));
+            str tmp_21 = py::dyn::as_str(py::dyn::repr_text(key));
                     SNK_KEEP(tmp_21); SNK_CHECK(297);
             py::exception_add_note(exc, py::format("when serializing ", tmp_20, " item ", tmp_21));
                     SNK_DROP(tmp_20, tmp_21);
@@ -1017,7 +1015,9 @@ Any JSONEncoder::_snk_chunks(Any o, Any whole)
             : py::dyn::callmethod(site_value_1, writer, {o, py::box(Int(0))}));
             SNK_DROP(_writer_1, o, whole); SNK_CHECK(183);
     // L184: return writer.out
-    Any tmp_1 = py::dyn::is_exactly<Writer_>(writer) ? py::dyn::as_a<Writer_>(writer)->out_
+    Any tmp_1 = py::dyn::is_exactly<::snk::json::_encode::PlainEncoder>(writer)
+            ? py::box(py::dyn::as_a<::snk::json::_encode::PlainEncoder>(writer)->out_)
+            : py::dyn::is_exactly<Writer_>(writer) ? py::dyn::as_a<Writer_>(writer)->out_
             : py::dyn::getattr(site_out_1, writer);  SNK_CHECK(184);
     return tmp_1;
 }

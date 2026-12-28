@@ -88,7 +88,7 @@ str Node::alone()
     dynamic_callee_keeps::churn(40);  SNK_CHECK(29);
     // L30: return self.name + str(self.items)
     str tmp_1 = this->name;  SNK_KEEP(tmp_1);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(this->items)}));
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(py::box(this->items)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
     return tmp_1 + tmp_2;
 }
@@ -261,14 +261,13 @@ Any run_closure_0::operator()(Any x, Any y)
     py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(60);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(61);
     // L62: return str(words) + node.name + x.name + str(y)
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(words)}));
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(py::box(words)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-    Any snk_u = py::box(tmp_1 + node->name);  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(tmp_1 + node->name);  SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
     Any tmp_2 = py::dyn::is_exactly<Node>(x) ? py::box(py::dyn::as_a<Node>(x)->name)
-            : py::dyn::getattr(site_name_1, x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(62);
-    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {y}));
-            SNK_KEEP(tmp_4); SNK_DROP(snk_u, tmp_1, tmp_2, x, y); SNK_CHECK_GC(62);
+            : py::dyn::getattr(site_name_1, x);  SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK_GC(62);
+    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(62);
+    str tmp_4 = py::dyn::as_str(py::dyn::str_text(y));  SNK_KEEP(tmp_4); SNK_DROP(y); SNK_CHECK(62);
     Any tmp_5 = py::dyn::add(tmp_3, py::box(tmp_4));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(62);
     return tmp_5;

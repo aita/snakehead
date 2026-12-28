@@ -116,9 +116,8 @@ SNK_SMALL Any Sheets::get(Any k)
     //          self.cache[k] = self.store.parts[k]
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 3, "cache"), 36);
             SNK_ROOTS(this, k, (Any) tmp_2);
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
-            {k, py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache")}));
+    bool tmp_1 = py::dyn::is_not_in(k,
+            py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 3, "cache"));
             SNK_CHECK_GC(36);
     if (tmp_1) {
         // L37: self.cache[k] = self.store.parts[k]

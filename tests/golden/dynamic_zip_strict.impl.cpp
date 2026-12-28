@@ -437,8 +437,7 @@ void snk_h_top()
             SNK_KEEP(tmp_27); SNK_CHECK_GC(51);
     dynamic_zip_strict::first = py::stored_global<Any>(tmp_27);  SNK_CHECK(51);
     // L52: z = zip(first, [10])
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "zip",
-            {dynamic_zip_strict::first, py::box(list<Any>{py::box(Int(10))})});
+    Any tmp_28 = py::dyn::zip_of(dynamic_zip_strict::first, py::box(list<Any>{py::box(Int(10))}));
             SNK_KEEP(tmp_28); SNK_CHECK_GC(52);
     dynamic_zip_strict::z = py::stored_global<Any>(tmp_28);  SNK_CHECK(52);
     // L53: print(list(z), list(z), list(first))

@@ -166,8 +166,8 @@ void snk_h_top()
     dynamic_groupindex::g = py::stored_global<Any>(tmp_1);  SNK_CHECK(5);
     // L6: print(g, repr(g), dict(g), g['a'], len(g), list(g), 'a' in g, 'q' in g, type(g).__name__)
     Any held6 = dynamic_groupindex::g;  SNK_KEEP(held6);
-    str held6_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {dynamic_groupindex::g}));
-            SNK_KEEP(held6_2); SNK_CHECK_GC(6);
+    str held6_2 = py::dyn::as_str(py::dyn::repr_text(dynamic_groupindex::g));
+            SNK_KEEP(held6_2); SNK_CHECK(6);
     Any held6_3 = py::dyn::run(py::dyn::Op(49), "dict", {dynamic_groupindex::g});
             SNK_KEEP(held6_3); SNK_CHECK_GC(6);
     Any held6_4 = py::dyn::getitem(dynamic_groupindex::g, py::box(str("a")));
@@ -175,12 +175,8 @@ void snk_h_top()
     Int held6_5 = py::dyn::len(dynamic_groupindex::g);  SNK_KEEP(held6_5); SNK_CHECK(6);
     Any held6_6 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_groupindex::g});
             SNK_KEEP(held6_6); SNK_CHECK_GC(6);
-    bool held6_7 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), dynamic_groupindex::g}));
-            SNK_CHECK_GC(6);
-    bool held6_8 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(19), "", {py::box(str("q")), dynamic_groupindex::g}));
-            SNK_CHECK_GC(6);
+    bool held6_7 = py::dyn::is_in(py::box(str("a")), dynamic_groupindex::g);  SNK_CHECK_GC(6);
+    bool held6_8 = py::dyn::is_in(py::box(str("q")), dynamic_groupindex::g);  SNK_CHECK_GC(6);
     str held6_9 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {dynamic_groupindex::g}));
             SNK_KEEP(held6_9); SNK_CHECK_GC(6);

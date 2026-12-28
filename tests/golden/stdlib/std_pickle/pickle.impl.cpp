@@ -201,8 +201,7 @@ void Class_::init_(Any cls, Any facts)
                     (py::RangeLoop<true>) _dyn_i_144_8_range_1, (Int) _dyn_i_144_8_big_1,
                     (Any) tmp_20, (Any) tmp_25, (Any) tmp_27, (Any) _dyn_name_149_8,
                     (py::dyn::Loop) loop_3, (Any) tmp_30, (Any) tmp_32, (Any) tmp_34, (Any) tmp_36,
-                    (Any) tmp_38, (Any) _dyn_name_161_12, (Any) tmp_40, (Any) tmp_41,
-                    (py::dyn::Loop) loop_4, (Any) tmp_43);
+                    (Any) _dyn_name_161_12, (py::dyn::Loop) loop_4);
     // L131: self.namedtuple = facts[0] == "namedtuple"
     Any tmp_1 = py::dyn::getitem(facts, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(131);
     bool tmp_2 = py::dyn::eq(tmp_1, py::box(str("namedtuple")));  SNK_CHECK(131);
@@ -334,8 +333,7 @@ void Class_::init_(Any cls, Any facts)
         name = _dyn_name_149_8;  SNK_KEEP(name);
         // L150: if name in special:
         //           self.why = "it defines %s, which pickle of Snakehead does not use yet" % name
-        bool tmp_28 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, special}));
-                SNK_CHECK(150);
+        bool tmp_28 = py::dyn::is_in(name, special);  SNK_CHECK(150);
         if (tmp_28) {
             // L151: self.why = "it defines %s, which pickle of Snakehead does not use yet" % name
             Any tmp_29 =
@@ -414,7 +412,7 @@ void Class_::init_(Any cls, Any facts)
                 //                   self.why = "pickle of Snakehead does not take objects of the
                 //         library's classes yet"
                 Any tmp_38 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                        {cls, py::box(str("__members__"))});  SNK_KEEP(tmp_38); SNK_CHECK(158);
+                        {cls, py::box(str("__members__"))});  SNK_CHECK(158);
                 bool tmp_39 = py::dyn::truth(tmp_38);  SNK_CHECK(158);
                 if (tmp_39) {
                     this->why = py::stored<Any>(this,
@@ -426,10 +424,8 @@ void Class_::init_(Any cls, Any facts)
                     //           if name != "abc" and name not in _program_modules.split(" "):
                     //               self.why = "pickle of Snakehead does not take objects of the
                     //         library's classes yet"
-                    Any tmp_40 = py::dyn::getitem(facts, py::box(Int(2)));
-                            SNK_KEEP(tmp_40); SNK_CHECK(161);
-                    Any tmp_41 = py::dyn::callmethod(site_split_4, tmp_40, {});
-                            SNK_KEEP(tmp_41); SNK_CHECK(161);
+                    Any tmp_40 = py::dyn::getitem(facts, py::box(Int(2)));  SNK_CHECK(161);
+                    Any tmp_41 = py::dyn::callmethod(site_split_4, tmp_40, {});  SNK_CHECK(161);
                     py::dyn::Loop loop_4 = py::dyn::loop(tmp_41);  SNK_KEEP(loop_4); SNK_CHECK(161);
                     while (loop_4.next(_dyn_name_161_12)) {  SNK_KEEP(_dyn_name_161_12);
                         name = _dyn_name_161_12;  SNK_KEEP(name);
@@ -439,10 +435,8 @@ void Class_::init_(Any cls, Any facts)
                         bool tmp_42 = py::dyn::ne(name, py::box(str("abc")));  SNK_CHECK(162);
                         if (tmp_42) {
                             Any tmp_43 = py::dyn::callmethod(site_split_5, pickle::_program_modules,
-                                    {py::box(str(" "))});  SNK_KEEP(tmp_43); SNK_CHECK(162);
-                            bool tmp_44 = py::dyn::as_bool(
-                                    py::dyn::run(py::dyn::Op(20), "", {name, tmp_43}));
-                                    SNK_DROP(tmp_43); SNK_CHECK(162);
+                                    {py::box(str(" "))});  SNK_CHECK(162);
+                            bool tmp_44 = py::dyn::is_not_in(name, tmp_43);  SNK_CHECK(162);
                             if (tmp_44) {
                                 this->why = py::stored<Any>(this,
                                         py::box(
@@ -477,12 +471,11 @@ Any Step_::note()
     SNK_LIB_FRAME(Any);
 
     Any what = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, what, (str) tmp_1, (Any) tmp_4, (Any) value_1,
-                    (Any) snk_u, (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (Any) snk_u_1,
-                    (Any) tmp_12);
+            SNK_ROOTS_IN(py::ctx(), this, what, (Any) tmp_4, (Any) value_1, (Any) snk_u,
+                    (Any) tmp_7, (str) tmp_8, (Any) snk_u_1, (Any) tmp_12);
     // L247: what = type(self.obj).__name__
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {this->obj}));
-            SNK_KEEP(tmp_1); SNK_CHECK(247);
+            SNK_CHECK(247);
     what = py::box(tmp_1);  SNK_KEEP(what);
     // L248: if self.kind == _ACTIONS:
     //           return None
@@ -498,23 +491,22 @@ Any Step_::note()
         // L251: return "when serializing dict item %r" % (self.items[self.at - 2],) if self.at % 2
         //         == 0 else None
         Any tmp_4 = py::dyn::mod(this->at, py::box(Int(2)));  SNK_KEEP(tmp_4); SNK_CHECK(251);
-        bool tmp_5 = py::dyn::eq(tmp_4, py::box(Int(0)));  SNK_CHECK(251);
+        bool tmp_5 = py::dyn::eq(tmp_4, py::box(Int(0)));  SNK_DROP(tmp_4); SNK_CHECK(251);
         Any value_1;  SNK_KEEP(value_1);
         if (tmp_5) {
             Any snk_u = this->items;  SNK_KEEP(snk_u);
-            Any tmp_6 = py::dyn::sub(this->at, py::box(Int(2)));  SNK_KEEP(tmp_6); SNK_CHECK(251);
-            Any tmp_7 = py::dyn::getitem(snk_u, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(251);
-            str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_7}));
-                    SNK_KEEP(tmp_8); SNK_DROP(snk_u, tmp_6, tmp_7); SNK_CHECK(251);
+            Any tmp_6 = py::dyn::sub(this->at, py::box(Int(2)));  SNK_CHECK(251);
+            Any tmp_7 = py::dyn::getitem(snk_u, tmp_6);
+                    SNK_KEEP(tmp_7); SNK_DROP(snk_u); SNK_CHECK(251);
+            str tmp_8 = py::dyn::as_str(py::dyn::repr_text(tmp_7));
+                    SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(251);
             value_1 = py::box(py::format("when serializing dict item ", tmp_8));
                     SNK_KEEP(value_1); SNK_DROP(tmp_8);
         } else {
             value_1 = Any();  SNK_KEEP(value_1);
         }
-                SNK_DROP(tmp_4);
         return value_1;
     }
-            SNK_DROP(tmp_1);
     // L252: if what == "set" or what == "frozenset":
     //           return "when serializing %s element" % what
     bool tmp_9 = py::dyn::eq(what, py::box(str("set")));  SNK_CHECK(252);
@@ -589,8 +581,7 @@ Any Writer_::dump(Any obj)
     Any step = py::dyn::unbound();
     Any note = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, obj, todo, step, note, (Any) tmp_2, (Any) snk_u,
-                    (Any) _dyn_step_293_12, (Any) tmp_13, (py::dyn::Loop) loop_1, (Any) tmp_14,
-                    (Any) aug_item298_8);
+                    (Any) _dyn_step_293_12, (py::dyn::Loop) loop_1, (Any) aug_item298_8);
     this->buf = py::stored<Any>(this, py::box(bytearray()));
     this->chunks = py::stored<Any>(this, py::box(list<Any>()));
     py::dyn::callmethod(site_clear_1, this->todo, {});  SNK_CHECK(276);
@@ -674,25 +665,22 @@ Any Writer_::dump(Any obj)
         //           note = step.note()
         //           if note is not None:
         //               exc.add_note(str(note))
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "reversed", {todo});
-                SNK_KEEP(tmp_13); SNK_CHECK(293);
+        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "reversed", {todo});  SNK_CHECK(293);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_1); SNK_CHECK(293);
         while (loop_1.next(_dyn_step_293_12)) {  SNK_KEEP(_dyn_step_293_12);
             step = _dyn_step_293_12;  SNK_KEEP(step);
             // L294: note = step.note()
             Any tmp_14 = py::dyn::is_exactly_plainly<Step_>(step)
                     ? py::dyn::as_a<Step_>(step)->note()
-                    : py::dyn::callmethod(site_note_1, step, {});  SNK_KEEP(tmp_14); SNK_CHECK(294);
+                    : py::dyn::callmethod(site_note_1, step, {});  SNK_CHECK(294);
             note = tmp_14;  SNK_KEEP(note);
             if (!note.is_none()) {
                 // L296: exc.add_note(str(note))
-                str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {note}));
-                        SNK_CHECK(296);
+                str tmp_15 = py::dyn::as_str(py::dyn::str_text(note));  SNK_CHECK(296);
                 py::exception_add_note(exc, tmp_15);
             }
-                    SNK_DROP(tmp_14);
         }
-                SNK_DROP(_dyn_step_293_12, loop_1, tmp_13); SNK_CHECK(293);
+                SNK_DROP(_dyn_step_293_12, loop_1); SNK_CHECK(293);
         // L297: raise
         py::raise(exc);  SNK_PASS();
     } SNK_END_GUARD  SNK_DROP(note, obj, step, todo); SNK_PASS();
@@ -1060,7 +1048,7 @@ void Writer_::save(Any obj)
                     SNK_KEEP(buf); SNK_DROP(pack_1); SNK_CHECK(375);
         } else {
             // L377: buf += ("F" + repr(obj) + "\n").encode("ascii")
-            str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {obj}));
+            str tmp_18 = py::dyn::as_str(py::dyn::repr_text(obj));
                     SNK_KEEP(tmp_18); SNK_CHECK(377);
             bytes tmp_19 = py::encode_ascii(py::format("F", tmp_18, "\n"));
                     SNK_KEEP(tmp_19); SNK_DROP(tmp_18); SNK_CHECK(377);
@@ -1911,8 +1899,7 @@ void Writer_::save(Any obj)
                                                                     //         %s" % (name, c.why))
                                                                     str tmp_59 =
                                                                             py::dyn::as_str(
-                                                                            py::dyn::run(py::dyn::Op(29),
-                                                                            "", {name}));
+                                                                            py::dyn::str_text(name));
                                                                             SNK_KEEP(tmp_59);
                                                                             SNK_CHECK(429);
                                                                     Any tmp_60 =
@@ -1925,8 +1912,7 @@ void Writer_::save(Any obj)
                                                                             SNK_CHECK(429);
                                                                     str tmp_61 =
                                                                             py::dyn::as_str(
-                                                                            py::dyn::run(py::dyn::Op(29),
-                                                                            "", {tmp_60}));
+                                                                            py::dyn::str_text(tmp_60));
                                                                             SNK_KEEP(tmp_61);
                                                                             SNK_DROP(tmp_60);
                                                                             SNK_CHECK(429);
@@ -2663,9 +2649,9 @@ void Writer_::save_object(Any obj, Any c)
             SNK_ROOTS_IN(py::ctx(), this, obj, c, cls, state_, args, names, held, name, value,
                     actions, base, (Any) tmp_1, (list<Any>) comp, (Any) name_2, (Any) tmp_3,
                     (py::dyn::Loop) loop_1, (Any) tmp_6, (str) tmp_7, (str) tmp_8, (Any) item542_16,
-                    (Any) tmp_9, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_2,
-                    (Any) tmp_10, (Any) tmp_12, (Any) tmp_15, (str) tmp_16, (str) tmp_17,
-                    (Any) tmp_20, (Any) value_1, (Any) tmp_24, (Any) tmp_27, (Any) tmp_29);
+                    (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_2, (Any) tmp_15,
+                    (str) tmp_16, (str) tmp_17, (Any) tmp_20, (Any) value_1, (Any) tmp_24,
+                    (Any) tmp_27, (Any) tmp_29);
     cls = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->cls
             : py::dyn::getattr(site_cls_1, c);  SNK_KEEP(cls); SNK_CHECK(530);
     state_ = Any();  SNK_KEEP(state_);
@@ -2714,7 +2700,7 @@ void Writer_::save_object(Any obj, Any c)
         } SNK_EXCEPT(TypeError, e) {
             // L540: raise TypeError("cannot pickle '%s' object: %s" % (cls.__name__, e)) from None
             Any tmp_6 = py::dyn::getattr(site_name_1, cls);  SNK_KEEP(tmp_6); SNK_CHECK(540);
-            str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
+            str tmp_7 = py::dyn::as_str(py::dyn::str_text(tmp_6));
                     SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(540);
             str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK(540);
             SNK_RAISE(
@@ -2731,7 +2717,7 @@ void Writer_::save_object(Any obj, Any c)
         //         (cls.__name__, name))
         //           name = name.removeprefix(_cached)
         //           state[names.setdefault(name, name)] = value
-        Any tmp_9 = py::dyn::callmethod(site_items_1, held, {});  SNK_KEEP(tmp_9); SNK_CHECK(542);
+        Any tmp_9 = py::dyn::callmethod(site_items_1, held, {});  SNK_CHECK(542);
         py::dyn::Loop loop_2 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_2); SNK_CHECK(542);
         while (loop_2.next(item542_16)) {  SNK_KEEP(item542_16);
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item542_16, 2));  SNK_KEEP(held_2);
@@ -2743,14 +2729,12 @@ void Writer_::save_object(Any obj, Any c)
             //         its class that is no plain value, which pickle of Snakehead does not load" %
             //         (cls.__name__, name))
             Any tmp_10 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->fields
-                    : py::dyn::getattr(site_fields_2, c);  SNK_KEEP(tmp_10); SNK_CHECK(543);
-            bool tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {name, tmp_10}));
-                    SNK_CHECK(543);
+                    : py::dyn::getattr(site_fields_2, c);  SNK_CHECK(543);
+            bool tmp_11 = py::dyn::is_not_in(name, tmp_10);  SNK_CHECK(543);
             if (tmp_11) {
                 Any tmp_12 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->properties
-                        : py::dyn::getattr(site_properties_1, c);  SNK_KEEP(tmp_12); SNK_CHECK(543);
-                bool tmp_13 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, tmp_12}));
-                        SNK_CHECK(543);
+                        : py::dyn::getattr(site_properties_1, c);  SNK_CHECK(543);
+                bool tmp_13 = py::dyn::is_in(name, tmp_12);  SNK_CHECK(543);
                 bool or_1 = tmp_13;
                 if (!or_1) {
                     Any _method_of_1 = pickle::_method_of(cls, name);  SNK_CHECK(543);
@@ -2763,19 +2747,17 @@ void Writer_::save_object(Any obj, Any c)
                     //         does not load" % (cls.__name__, name))
                     Any tmp_15 = py::dyn::getattr(site_name_2, cls);
                             SNK_KEEP(tmp_15); SNK_CHECK(544);
-                    str tmp_16 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_15}));
-                            SNK_KEEP(tmp_16); SNK_CHECK(544);
-                    str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                            SNK_KEEP(tmp_17); SNK_DROP(tmp_15); SNK_CHECK(544);
+                    str tmp_16 = py::dyn::as_str(py::dyn::str_text(tmp_15));
+                            SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK(544);
+                    str tmp_17 = py::dyn::as_str(py::dyn::str_text(name));
+                            SNK_KEEP(tmp_17); SNK_CHECK(544);
                     SNK_RAISE(py::exception_with<TypeError>(
                             py::box(py::format("cannot pickle '", tmp_16,
                             "' object: its attribute '", tmp_17,
                             "' hides one of its class that is no plain value, which pickle of Snakehead does not load"))),
                             544);
                 }
-                        SNK_DROP(tmp_12);
             }
-                    SNK_DROP(tmp_10);
             name = py::dyn::callmethod(site_removeprefix_1, name, {pickle::_cached});
                     SNK_KEEP(name); SNK_CHECK(545);
             // L546: state[names.setdefault(name, name)] = value
@@ -2783,7 +2765,7 @@ void Writer_::save_object(Any obj, Any c)
                     SNK_CHECK(546);
             py::dyn::setitem(state_, tmp_18, value);  SNK_CHECK(546);
         }
-                SNK_DROP(loop_2, item542_16, tmp_9); SNK_CHECK(542);
+                SNK_DROP(loop_2, item542_16); SNK_CHECK(542);
     }
     // L547: if self.proto >= 2:
     //           actions = [_SAVE, cls, _SAVE, args, _WRITE, 0x81, _MEMO, obj]
@@ -2877,10 +2859,9 @@ void Writer_::save_type(Any obj)
     static constinit const py::dyn::Site site_qualname_6{"__qualname__"};
             SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12, (Any) module_1,
-                    (Any) snk_u, (Any) tmp_15, (str) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (Any) _find_1, (str) tmp_21, (Any) tmp_22, (str) tmp_23, (Any) tmp_24,
-                    (str) tmp_25, (Any) snk_u_1, (Any) tmp_27, (Any) tmp_29, (Any) tmp_30,
-                    (Any) tmp_32);
+                    (Any) snk_u, (str) tmp_17, (Any) tmp_18, (str) tmp_21, (Any) tmp_22,
+                    (str) tmp_23, (Any) tmp_24, (str) tmp_25, (Any) snk_u_1, (Any) tmp_29,
+                    (Any) tmp_30, (Any) tmp_32);
     // L560: if obj is type(None):
     //           self.save_reduce(type(int), (None,), obj)
     //       elif obj is type(NotImplemented):
@@ -2942,14 +2923,14 @@ void Writer_::save_type(Any obj)
             //       else:
             //           self.save_global(obj, obj.__module__, obj.__qualname__)
             Any tmp_10 = py::dyn::getattr(site_module_1, obj);  SNK_KEEP(tmp_10); SNK_CHECK(564);
-            bool tmp_11 = py::dyn::eq(tmp_10, py::box(str("builtins")));  SNK_CHECK(564);
+            bool tmp_11 = py::dyn::eq(tmp_10, py::box(str("builtins")));
+                    SNK_DROP(tmp_10); SNK_CHECK(564);
             bool and_1 = tmp_11;
             if (and_1) {
                 Any tmp_12 = py::dyn::getattr(site_name_1, obj);  SNK_KEEP(tmp_12); SNK_CHECK(564);
                 SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zutypes, py::FaultKind::NameError,
                         "name '_types' is not defined"), 564);
-                bool tmp_13 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(19), "", {tmp_12, pickle::_types}));
+                bool tmp_13 = py::dyn::is_in(tmp_12, pickle::_types);
                         SNK_DROP(tmp_12); SNK_CHECK(564);
                 and_1 = tmp_13;
             }
@@ -2969,13 +2950,11 @@ void Writer_::save_type(Any obj)
                 //       else:
                 //           self.save_global(obj, obj.__module__, obj.__qualname__)
                 Any snk_u = py::box(str("<locals>"));  SNK_KEEP(snk_u);
-                Any tmp_15 = py::dyn::getattr(site_qualname_1, obj);
-                        SNK_KEEP(tmp_15); SNK_CHECK(566);
-                bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_15}));
-                        SNK_CHECK(566);
+                Any tmp_15 = py::dyn::getattr(site_qualname_1, obj);  SNK_CHECK(566);
+                bool tmp_16 = py::dyn::is_in(snk_u, tmp_15);  SNK_DROP(snk_u); SNK_CHECK(566);
                 if (tmp_16) {
                     // L567: raise PicklingError("Can't pickle local object %r" % (obj,))
-                    str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {obj}));
+                    str tmp_17 = py::dyn::as_str(py::dyn::repr_text(obj));
                             SNK_KEEP(tmp_17); SNK_CHECK(567);
                     SNK_RAISE(py::exception_with<PicklingError>(
                             py::box(py::format("Can't pickle local object ", tmp_17))), 567);
@@ -2989,23 +2968,22 @@ void Writer_::save_type(Any obj)
                     //           self.save_global(obj, obj.__module__, obj.__qualname__)
                     Any tmp_18 = py::dyn::getattr(site_module_2, obj);
                             SNK_KEEP(tmp_18); SNK_CHECK(568);
-                    Any tmp_19 = py::dyn::getattr(site_qualname_2, obj);
-                            SNK_KEEP(tmp_19); SNK_CHECK(568);
-                    Any _find_1 = pickle::_find(tmp_18, tmp_19);  SNK_KEEP(_find_1); SNK_CHECK(568);
+                    Any tmp_19 = py::dyn::getattr(site_qualname_2, obj);  SNK_CHECK(568);
+                    Any _find_1 = pickle::_find(tmp_18, tmp_19);  SNK_DROP(tmp_18); SNK_CHECK(568);
                     bool tmp_20 = py::dyn::is_not_same(_find_1, obj);  SNK_CHECK(568);
                     if (tmp_20) {
                         // L569: raise PicklingError("Can't pickle %r: it's not found as %s.%s" %
                         //         (obj, obj.__module__, obj.__qualname__))
-                        str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {obj}));
+                        str tmp_21 = py::dyn::as_str(py::dyn::repr_text(obj));
                                 SNK_KEEP(tmp_21); SNK_CHECK(569);
                         Any tmp_22 = py::dyn::getattr(site_module_3, obj);
                                 SNK_KEEP(tmp_22); SNK_CHECK(569);
-                        str tmp_23 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_22}));
-                                SNK_KEEP(tmp_23); SNK_CHECK(569);
+                        str tmp_23 = py::dyn::as_str(py::dyn::str_text(tmp_22));
+                                SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(569);
                         Any tmp_24 = py::dyn::getattr(site_qualname_3, obj);
                                 SNK_KEEP(tmp_24); SNK_CHECK(569);
-                        str tmp_25 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_24}));
-                                SNK_KEEP(tmp_25); SNK_DROP(tmp_22, tmp_24); SNK_CHECK(569);
+                        str tmp_25 = py::dyn::as_str(py::dyn::str_text(tmp_24));
+                                SNK_KEEP(tmp_25); SNK_DROP(tmp_24); SNK_CHECK(569);
                         SNK_RAISE(py::exception_with<PicklingError>(
                                 py::box(py::format("Can't pickle ", tmp_21, ": it's not found as ",
                                 tmp_23, ".", tmp_25))), 569);
@@ -3019,11 +2997,9 @@ void Writer_::save_type(Any obj)
                         bool and_2 = tmp_26;
                         if (and_2) {
                             Any snk_u_1 = py::box(str("."));  SNK_KEEP(snk_u_1);
-                            Any tmp_27 = py::dyn::getattr(site_qualname_4, obj);
-                                    SNK_KEEP(tmp_27); SNK_CHECK(570);
-                            bool tmp_28 = py::dyn::as_bool(
-                                    py::dyn::run(py::dyn::Op(19), "", {snk_u_1, tmp_27}));
-                                    SNK_DROP(snk_u_1, tmp_27); SNK_CHECK(570);
+                            Any tmp_27 = py::dyn::getattr(site_qualname_4, obj);  SNK_CHECK(570);
+                            bool tmp_28 = py::dyn::is_in(snk_u_1, tmp_27);
+                                    SNK_DROP(snk_u_1); SNK_CHECK(570);
                             and_2 = tmp_28;
                         }
                         if (and_2) {
@@ -4091,11 +4067,11 @@ Any Reader_::load()
                     name, places, (Int) tmp_1, (Any) underflow_1, (Any) tmp_7, (Int) tmp_8,
                     (Any) tmp_13, (Any) tmp_21, (Any) tmp_22, (Any) value_1, (Any) tmp_28,
                     (Any) tmp_29, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_39,
-                    (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_49,
-                    (Any) tmp_50, (Any) value_2, (Any) tmp_53, (Any) tmp_57, (Any) tmp_58,
-                    (Any) tmp_60, (Any) tmp_64, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70,
-                    (Any) tmp_71, (Any) tmp_72, (Any) underflow_2, (Any) tmp_79, (Any) tmp_80,
-                    (Any) tmp_81, (Any) item886_20, (Any) tmp_83, (py::dyn::Loop) loop_1,
+                    (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_49, (Any) tmp_50,
+                    (Any) value_2, (Any) tmp_53, (Any) tmp_57, (Any) tmp_58, (Any) tmp_60,
+                    (Any) tmp_64, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70, (Any) tmp_71,
+                    (Any) tmp_72, (Any) underflow_2, (Any) tmp_79, (Any) tmp_80, (Any) tmp_81,
+                    (Any) item886_20, (Any) tmp_83, (py::dyn::Loop) loop_1,
                     (std::tuple<Any, Any, Any, Any>) held, (Any) tmp_84, (Any) snk_u, (Any) tmp_86,
                     (Any) tmp_87, (Any) tmp_88, (Any) _shared_1);
     // L822: size = len(data)
@@ -4347,8 +4323,7 @@ Any Reader_::load()
                     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(845);
                     // L846: if idx not in memo:
                     //           raise UnpicklingError("Memo value not found at index %d" % idx)
-                    bool tmp_19 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {idx, memo}));
-                            SNK_CHECK(846);
+                    bool tmp_19 = py::dyn::is_not_in(idx, memo);  SNK_CHECK(846);
                     if (tmp_19) {
                         // L847: raise UnpicklingError("Memo value not found at index %d" % idx)
                         Any tmp_20 = py::dyn::mod(py::box(str("Memo value not found at index %d")),
@@ -4362,8 +4337,7 @@ Any Reader_::load()
                     Any tmp_22 = py::dyn::type_of(x);  SNK_KEEP(tmp_22); SNK_CHECK(849);
                     SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders,
                             py::FaultKind::NameError, "name '_holders' is not defined"), 849);
-                    bool tmp_23 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(19), "", {tmp_22, pickle::_holders}));
+                    bool tmp_23 = py::dyn::is_in(tmp_22, pickle::_holders);
                             SNK_DROP(tmp_22); SNK_CHECK(849);
                     Any value_1;  SNK_KEEP(value_1);
                     if (tmp_23) {
@@ -4569,24 +4543,22 @@ Any Reader_::load()
                                 }
                                 // L864: idx = int.from_bytes(data[pos:pos + 4], "little")
                                 Any tmp_43 = py::dyn::run(py::dyn::Op(49), "typeobj",
-                                        {py::box(str("int"))});  SNK_KEEP(tmp_43); SNK_CHECK(864);
+                                        {py::box(str("int"))});  SNK_DROP(tmp_39); SNK_CHECK(864);
                                 Any tmp_44 = py::dyn::method_there(site_from_bytes_1, tmp_43);
                                         SNK_KEEP(tmp_44); SNK_CHECK(864);
                                 Any tmp_45 = py::dyn::add(pos, py::box(Int(4)));
                                         SNK_KEEP(tmp_45); SNK_CHECK(864);
                                 Any tmp_46 = py::dyn::getslice(data, pos, tmp_45, Any());
-                                        SNK_KEEP(tmp_46); SNK_CHECK(864);
+                                        SNK_KEEP(tmp_46); SNK_DROP(tmp_45); SNK_CHECK(864);
                                 idx = py::dyn::callmethod(site_from_bytes_2, tmp_44,
                                         {tmp_46, py::box(str("little"))});
-                                        SNK_KEEP(idx); SNK_CHECK(864);
+                                        SNK_KEEP(idx); SNK_DROP(tmp_44, tmp_46); SNK_CHECK(864);
                                 pos = py::dyn::iadd(pos, py::box(Int(4)));
                                         SNK_KEEP(pos); SNK_CHECK(865);
                                 // L866: if idx not in memo:
                                 //           raise UnpicklingError("Memo value not found at index
                                 //         %d" % idx)
-                                bool tmp_47 = py::dyn::as_bool(
-                                        py::dyn::run(py::dyn::Op(20), "", {idx, memo}));
-                                        SNK_CHECK(866);
+                                bool tmp_47 = py::dyn::is_not_in(idx, memo);  SNK_CHECK(866);
                                 if (tmp_47) {
                                     // L867: raise UnpicklingError("Memo value not found at index
                                     //         %d" % idx)
@@ -4603,11 +4575,8 @@ Any Reader_::load()
                                 SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders,
                                         py::FaultKind::NameError, "name '_holders' is not defined"),
                                         869);
-                                bool tmp_51 = py::dyn::as_bool(
-                                        py::dyn::run(py::dyn::Op(19), "",
-                                        {tmp_50, pickle::_holders}));
-                                        SNK_DROP(tmp_39, tmp_43, tmp_44, tmp_45, tmp_46, tmp_50);
-                                        SNK_CHECK(869);
+                                bool tmp_51 = py::dyn::is_in(tmp_50, pickle::_holders);
+                                        SNK_DROP(tmp_50); SNK_CHECK(869);
                                 Any value_2;  SNK_KEEP(value_2);
                                 if (tmp_51) {
                                     Any refer_2 = refer(x);  SNK_CHECK(869);
@@ -4838,9 +4807,8 @@ Any Reader_::load()
                                                 //           raise _shared(value, name)
                                                 Any tmp_84 = py::dyn::id_of(value);
                                                         SNK_KEEP(tmp_84); SNK_CHECK(887);
-                                                bool tmp_85 = py::dyn::as_bool(
-                                                        py::dyn::run(py::dyn::Op(19), "",
-                                                        {tmp_84, this->again}));  SNK_CHECK(887);
+                                                bool tmp_85 = py::dyn::is_in(tmp_84, this->again);
+                                                        SNK_CHECK(887);
                                                 if (tmp_85) {
                                                     Any snk_u = this->again;  SNK_KEEP(snk_u);
                                                     Any tmp_86 = py::dyn::id_of(value);
@@ -4940,12 +4908,12 @@ Any Reader_::make(Any cls, Any args)
     if (!tmp_1.is_none()) {
         // L902: raise UnpicklingError("cannot load a '%s' object: %s" % (cls.__name__, c.why))
         Any tmp_2 = py::dyn::getattr(site_name_1, cls);  SNK_KEEP(tmp_2); SNK_CHECK(902);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_2}));
-                SNK_KEEP(tmp_3); SNK_CHECK(902);
+        str tmp_3 = py::dyn::as_str(py::dyn::str_text(tmp_2));
+                SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(902);
         Any tmp_4 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->why
                 : py::dyn::getattr(site_why_2, c);  SNK_KEEP(tmp_4); SNK_CHECK(902);
-        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_4}));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_2, tmp_4); SNK_CHECK(902);
+        str tmp_5 = py::dyn::as_str(py::dyn::str_text(tmp_4));
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(902);
         SNK_RAISE(py::exception_with<UnpicklingError>(
                 py::box(py::format("cannot load a '", tmp_3, "' object: ", tmp_5))), 902);
     }
@@ -5230,8 +5198,7 @@ void Reader_::check_values(Any value)
         //           raise UnpicklingError("a '%s' object is used before its attributes come in the
         //         stream" % type(x).__name__)
         Any tmp_2 = py::dyn::id_of(x);  SNK_KEEP(tmp_2); SNK_CHECK(936);
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, this->loose}));
-                SNK_CHECK(936);
+        bool tmp_3 = py::dyn::is_in(tmp_2, this->loose);  SNK_CHECK(936);
         if (tmp_3) {
             // L937: raise UnpicklingError("a '%s' object is used before its attributes come in the
             //         stream" % type(x).__name__)
@@ -5248,8 +5215,7 @@ void Reader_::check_values(Any value)
         // L939: if id(x) in seen:
         //           continue
         Any tmp_6 = py::dyn::id_of(x);  SNK_KEEP(tmp_6); SNK_CHECK(939);
-        bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_6, seen}));
-                SNK_CHECK(939);
+        bool tmp_7 = py::dyn::is_in(tmp_6, seen);  SNK_CHECK(939);
         if (tmp_7) {
             continue;
         }
@@ -5335,10 +5301,10 @@ void Reader_::finish(Any x, Any state_)
             SNK_ROOTS_IN(py::ctx(), this, x, state_, cls, c, name, (Any) tmp_1, (Any) tmp_2,
                     (Any) _dyn_name_955_8, (py::dyn::Loop) loop_1, (Any) tmp_4, (str) tmp_5,
                     (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12, (Any) tmp_15,
-                    (Any) tmp_17, (Any) tmp_19, (Any) tmp_22, (str) tmp_23, (str) tmp_24,
-                    (Any) tmp_26, (Any) snk_u, (Any) tmp_28, (Any) tmp_29, (Any) _dyn_name_968_12,
-                    (Any) tmp_31, (py::dyn::Loop) loop_2, (Any) tmp_33, (Any) tmp_35, (str) tmp_36,
-                    (str) tmp_37, (Any) snk_u_1, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41);
+                    (Any) tmp_22, (str) tmp_23, (str) tmp_24, (Any) tmp_26, (Any) snk_u,
+                    (Any) tmp_28, (Any) tmp_29, (Any) _dyn_name_968_12, (Any) tmp_31,
+                    (py::dyn::Loop) loop_2, (Any) tmp_33, (Any) tmp_35, (str) tmp_36, (str) tmp_37,
+                    (Any) snk_u_1, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41);
     cls = py::dyn::type_of(x);  SNK_KEEP(cls); SNK_CHECK(952);
     c = pickle::_class_of(cls);  SNK_KEEP(c); SNK_CHECK(953);
     // L954: self.check_added(x, list(state.values()))
@@ -5371,8 +5337,7 @@ void Reader_::finish(Any x, Any state_)
             // L957: raise UnpicklingError("the state of a '%s' object has a key that is no name, of
             //         type %s" % (cls.__name__, type(name).__name__))
             Any tmp_4 = py::dyn::getattr(site_name_1, cls);  SNK_KEEP(tmp_4); SNK_CHECK(957);
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_4}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(957);
+            str tmp_5 = py::dyn::as_str(py::dyn::str_text(tmp_4));  SNK_KEEP(tmp_5); SNK_CHECK(957);
             str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {name}));
                     SNK_KEEP(tmp_6); SNK_DROP(tmp_4); SNK_CHECK(957);
             SNK_RAISE(py::exception_with<UnpicklingError>(
@@ -5385,14 +5350,12 @@ void Reader_::finish(Any x, Any state_)
         //           continue
         Any tmp_7 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->fields
                 : py::dyn::getattr(site_fields_1, c);  SNK_KEEP(tmp_7); SNK_CHECK(958);
-        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {name, tmp_7}));
-                SNK_CHECK(958);
+        bool tmp_8 = py::dyn::is_not_in(name, tmp_7);  SNK_CHECK(958);
         if (tmp_8) {
             Any tmp_9 = py::dyn::add(pickle::_cached, name);  SNK_KEEP(tmp_9); SNK_CHECK(958);
             Any tmp_10 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->fields
                     : py::dyn::getattr(site_fields_2, c);  SNK_KEEP(tmp_10); SNK_CHECK(958);
-            bool tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_9, tmp_10}));
-                    SNK_CHECK(958);
+            bool tmp_11 = py::dyn::is_in(tmp_9, tmp_10);  SNK_CHECK(958);
             bool or_1 = tmp_11;
             if (!or_1) {
                 Any tmp_12 = py::dyn::add(py::box(str("_snk_compute_")), name);
@@ -5411,18 +5374,17 @@ void Reader_::finish(Any x, Any state_)
                 continue;
             }
         }
+                SNK_DROP(tmp_7);
         // L961: if name not in c.fields and (name in c.properties or _method_of(cls, name)):
         //           raise UnpicklingError("the state of a '%s' object has '%s', which its class
         //         defines and no object has by itself" % (cls.__name__, name))
         Any tmp_17 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->fields
-                : py::dyn::getattr(site_fields_3, c);  SNK_KEEP(tmp_17); SNK_CHECK(961);
-        bool tmp_18 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {name, tmp_17}));
-                SNK_CHECK(961);
+                : py::dyn::getattr(site_fields_3, c);  SNK_CHECK(961);
+        bool tmp_18 = py::dyn::is_not_in(name, tmp_17);  SNK_CHECK(961);
         if (tmp_18) {
             Any tmp_19 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->properties
-                    : py::dyn::getattr(site_properties_1, c);  SNK_KEEP(tmp_19); SNK_CHECK(961);
-            bool tmp_20 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, tmp_19}));
-                    SNK_CHECK(961);
+                    : py::dyn::getattr(site_properties_1, c);  SNK_CHECK(961);
+            bool tmp_20 = py::dyn::is_in(name, tmp_19);  SNK_CHECK(961);
             bool or_2 = tmp_20;
             if (!or_2) {
                 Any _method_of_1 = pickle::_method_of(cls, name);  SNK_CHECK(961);
@@ -5433,17 +5395,15 @@ void Reader_::finish(Any x, Any state_)
                 // L962: raise UnpicklingError("the state of a '%s' object has '%s', which its class
                 //         defines and no object has by itself" % (cls.__name__, name))
                 Any tmp_22 = py::dyn::getattr(site_name_2, cls);  SNK_KEEP(tmp_22); SNK_CHECK(962);
-                str tmp_23 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_22}));
-                        SNK_KEEP(tmp_23); SNK_CHECK(962);
-                str tmp_24 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                        SNK_KEEP(tmp_24); SNK_DROP(tmp_22); SNK_CHECK(962);
+                str tmp_23 = py::dyn::as_str(py::dyn::str_text(tmp_22));
+                        SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(962);
+                str tmp_24 = py::dyn::as_str(py::dyn::str_text(name));
+                        SNK_KEEP(tmp_24); SNK_CHECK(962);
                 SNK_RAISE(py::exception_with<UnpicklingError>(
                         py::box(py::format("the state of a '", tmp_23, "' object has '", tmp_24,
                         "', which its class defines and no object has by itself"))), 962);
             }
-                    SNK_DROP(tmp_19);
         }
-                SNK_DROP(tmp_17, tmp_7);
         // L963: self.put(x, name, state[name])
         Any tmp_25 = py::dyn::getitem(state_, name);  SNK_CHECK(963);
         put(x, name, tmp_25);  SNK_CHECK(963);
@@ -5453,8 +5413,7 @@ void Reader_::finish(Any x, Any state_)
     //           del self.clean[id(x)]
     //           self.check_key(x)
     Any tmp_26 = py::dyn::id_of(x);  SNK_KEEP(tmp_26); SNK_CHECK(964);
-    bool tmp_27 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_26, this->clean}));
-            SNK_CHECK(964);
+    bool tmp_27 = py::dyn::is_in(tmp_26, this->clean);  SNK_CHECK(964);
     if (tmp_27) {
         // L965: del self.clean[id(x)]
         Any snk_u = this->clean;  SNK_KEEP(snk_u);
@@ -5473,8 +5432,7 @@ void Reader_::finish(Any x, Any state_)
     //           del self.open[id(x)]
     //           self.loose.pop(id(x), None)
     Any tmp_29 = py::dyn::id_of(x);  SNK_KEEP(tmp_29); SNK_CHECK(967);
-    bool tmp_30 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_29, this->open}));
-            SNK_CHECK(967);
+    bool tmp_30 = py::dyn::is_in(tmp_29, this->open);  SNK_CHECK(967);
     if (tmp_30) {
         Any _dyn_name_968_12;  SNK_KEEP(_dyn_name_968_12);
         // L968: for name in c.needed:
@@ -5493,8 +5451,7 @@ void Reader_::finish(Any x, Any state_)
             //               raise UnpicklingError("the state of a '%s' object lacks its attribute
             //         '%s'" % (cls.__name__, name))
             //           self.put(x, name, getattr(cls, name))
-            bool tmp_32 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {name, state_}));
-                    SNK_CHECK(969);
+            bool tmp_32 = py::dyn::is_not_in(name, state_);  SNK_CHECK(969);
             if (tmp_32) {
                 // L970: if not hasattr(cls, name):
                 //           raise UnpicklingError("the state of a '%s' object lacks its attribute
@@ -5507,10 +5464,10 @@ void Reader_::finish(Any x, Any state_)
                     //         '%s'" % (cls.__name__, name))
                     Any tmp_35 = py::dyn::getattr(site_name_3, cls);
                             SNK_KEEP(tmp_35); SNK_CHECK(971);
-                    str tmp_36 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_35}));
-                            SNK_KEEP(tmp_36); SNK_CHECK(971);
-                    str tmp_37 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                            SNK_KEEP(tmp_37); SNK_DROP(tmp_35); SNK_CHECK(971);
+                    str tmp_36 = py::dyn::as_str(py::dyn::str_text(tmp_35));
+                            SNK_KEEP(tmp_36); SNK_DROP(tmp_35); SNK_CHECK(971);
+                    str tmp_37 = py::dyn::as_str(py::dyn::str_text(name));
+                            SNK_KEEP(tmp_37); SNK_CHECK(971);
                     SNK_RAISE(py::exception_with<UnpicklingError>(
                             py::box(py::format("the state of a '", tmp_36,
                             "' object lacks its attribute '", tmp_37, "'"))), 971);
@@ -5618,8 +5575,7 @@ void Reader_::put(Any x, Any name, Any value)
         //         not: %s" % (type(x).__name__, name, e)) from None
         str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
                 SNK_KEEP(tmp_12); SNK_CHECK(991);
-        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                SNK_KEEP(tmp_13); SNK_CHECK(991);
+        str tmp_13 = py::dyn::as_str(py::dyn::str_text(name));  SNK_KEEP(tmp_13); SNK_CHECK(991);
         str tmp_14 = py::exception_str(e);  SNK_KEEP(tmp_14); SNK_CHECK(991);
         SNK_RAISE(
                 py::with_cause(py::exception_with<UnpicklingError>(
@@ -5644,12 +5600,10 @@ void Reader_::put(Any x, Any name, Any value)
         }
         // L996: raise TypeError("the attribute '%s' of a '%s' object: %s" % (name,
         //         type(x).__name__, why)) from None
-        str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                SNK_KEEP(tmp_20); SNK_CHECK(996);
+        str tmp_20 = py::dyn::as_str(py::dyn::str_text(name));  SNK_KEEP(tmp_20); SNK_CHECK(996);
         str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-                SNK_KEEP(tmp_21); SNK_CHECK(996);
-        str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {why}));
-                SNK_KEEP(tmp_22); SNK_DROP(tmp_15, tmp_16); SNK_CHECK(996);
+                SNK_KEEP(tmp_21); SNK_DROP(tmp_15, tmp_16); SNK_CHECK(996);
+        str tmp_22 = py::dyn::as_str(py::dyn::str_text(why));  SNK_KEEP(tmp_22); SNK_CHECK(996);
         SNK_RAISE(
                 py::with_cause(py::exception_with<TypeError>(
                 py::box(py::format("the attribute '", tmp_20, "' of a '", tmp_21, "' object: ",
@@ -5698,7 +5652,7 @@ Any Reader_::plan(Any value, Any held)
     Any parts = py::dyn::unbound();
     Any items = py::dyn::unbound();
             SNK_ROOTS(this, value, held, kind, form, parts, items, (Any) tmp_1, (Any) tmp_3,
-                    (list<Any>) comp, (Any) item1015_54, (Any) tmp_5, (py::dyn::Loop) loop_1,
+                    (list<Any>) comp, (Any) item1015_54, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held_2, (Any) tmp_6, (Any) plan_1, (Any) tmp_8,
                     (list<Any>) comp_2, (Int) count1017_65, (Any) counted1017_65,
                     (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_3, (Int) tmp_10,
@@ -5727,8 +5681,7 @@ Any Reader_::plan(Any value, Any held)
     //            parts = [part for part in parts if part[1] is not None]
     if (!items.is_none()) {
         Any tmp_1 = py::dyn::id_of(value);  SNK_KEEP(tmp_1); SNK_CHECK(1013);
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_1, this->typed}));
-                SNK_CHECK_GC(1013);
+        bool tmp_2 = py::dyn::is_not_in(tmp_1, this->typed);  SNK_CHECK(1013);
         if (tmp_2) {
             // L1014: if kind is dict:
             //            parts = [(k, self.plan(v, items)) for k, v in value.items() if type(v) in
@@ -5744,8 +5697,7 @@ Any Reader_::plan(Any value, Any held)
             if (tmp_4) {
                 list<Any> comp;  SNK_KEEP(comp);
                 Any item1015_54;  SNK_KEEP(item1015_54);
-                Any tmp_5 = py::dyn::callmethod(site_items_1, value, {});
-                        SNK_KEEP(tmp_5); SNK_CHECK(1015);
+                Any tmp_5 = py::dyn::callmethod(site_items_1, value, {});  SNK_CHECK(1015);
                 py::dyn::Loop loop_1 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_1); SNK_CHECK_GC(1015);
                 while (loop_1.next(item1015_54)) {  SNK_KEEP(item1015_54); SNK_GC_POLL(1015);
                     auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item1015_54, 2));
@@ -5754,8 +5706,7 @@ Any Reader_::plan(Any value, Any held)
                     Any tmp_6 = py::dyn::type_of(v);  SNK_KEEP(tmp_6); SNK_CHECK(1015);
                     SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders,
                             py::FaultKind::NameError, "name '_holders' is not defined"), 1015);
-                    bool tmp_7 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(19), "", {tmp_6, pickle::_holders}));
+                    bool tmp_7 = py::dyn::is_in(tmp_6, pickle::_holders);
                             SNK_DROP(tmp_6); SNK_CHECK(1015);
                     if (tmp_7) {
                         Any plan_1 = plan(v, items);  SNK_KEEP(plan_1); SNK_CHECK(1015);
@@ -5763,7 +5714,7 @@ Any Reader_::plan(Any value, Any held)
                                 SNK_DROP(plan_1); SNK_CHECK(1015);
                     }
                 }
-                        SNK_DROP(loop_1, item1015_54, tmp_5); SNK_CHECK_GC(1015);
+                        SNK_DROP(loop_1, item1015_54); SNK_CHECK_GC(1015);
                 parts = py::box(comp);  SNK_KEEP(parts); SNK_DROP(comp); SNK_GC();
             } else {
                 // L1016: elif form[0] == "(":
@@ -5774,7 +5725,8 @@ Any Reader_::plan(Any value, Any held)
                 //         type(v) in _holders]
                 Any tmp_8 = py::dyn::getitem(form, py::box(Int(0)));
                         SNK_KEEP(tmp_8); SNK_CHECK_GC(1016);
-                bool tmp_9 = py::dyn::eq(tmp_8, py::box(str("(")));  SNK_CHECK_GC(1016);
+                bool tmp_9 = py::dyn::eq(tmp_8, py::box(str("(")));
+                        SNK_DROP(tmp_8); SNK_CHECK_GC(1016);
                 if (tmp_9) {
                     list<Any> comp_2;  SNK_KEEP(comp_2);
                     Int count1017_65 = 0;  SNK_KEEP(count1017_65);
@@ -5794,8 +5746,7 @@ Any Reader_::plan(Any value, Any held)
                             SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders,
                                     py::FaultKind::NameError, "name '_holders' is not defined"),
                                     1017);
-                            bool tmp_13 = py::dyn::as_bool(
-                                    py::dyn::run(py::dyn::Op(19), "", {tmp_12, pickle::_holders}));
+                            bool tmp_13 = py::dyn::is_in(tmp_12, pickle::_holders);
                                     SNK_DROP(tmp_12); SNK_CHECK(1017);
                             if (tmp_13) {
                                 Any tmp_14 = py::dyn::getitem(items, i);  SNK_CHECK(1017);
@@ -5822,8 +5773,7 @@ Any Reader_::plan(Any value, Any held)
                         Any tmp_15 = py::dyn::type_of(v_3);  SNK_KEEP(tmp_15); SNK_CHECK(1019);
                         SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders,
                                 py::FaultKind::NameError, "name '_holders' is not defined"), 1019);
-                        bool tmp_16 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(19), "", {tmp_15, pickle::_holders}));
+                        bool tmp_16 = py::dyn::is_in(tmp_15, pickle::_holders);
                                 SNK_DROP(tmp_15); SNK_CHECK(1019);
                         if (tmp_16) {
                             Any plan_3 = plan(v_3, items);  SNK_KEEP(plan_3); SNK_CHECK(1019);
@@ -5834,7 +5784,6 @@ Any Reader_::plan(Any value, Any held)
                             SNK_DROP(loop_3, counted1019_62); SNK_CHECK_GC(1019);
                     parts = py::box(comp_3);  SNK_KEEP(parts); SNK_DROP(comp_3); SNK_GC();
                 }
-                        SNK_DROP(tmp_8);
             }
                     SNK_DROP(tmp_3);
             list<Any> comp_4;  SNK_KEEP(comp_4);
@@ -5877,9 +5826,8 @@ void Reader_::note(Any plan, Any held, Any x, Any name)
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (Any) _shared_1, (Any) tmp_14, (BaseException*) tmp_15, (Any) aug_item1031_16,
                     (Any) tmp_16, (Any) _shared_2, (Any) tmp_18, (BaseException*) tmp_19,
-                    (Any) snk_u, (Any) snk_u_1, (Any) tmp_22, (Any) snk_u_2, (Any) snk_u_3,
-                    (Any) item1040_12, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_2,
-                    (Any) tmp_25);
+                    (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3, (Any) item1040_12,
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_2, (Any) tmp_25);
     // L1025: value, items, parts = plan
     std::tuple<Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -5968,8 +5916,7 @@ void Reader_::note(Any plan, Any held, Any x, Any name)
             // L1033: if id(value) in self.typed:
             //            raise _shared(value, name)
             Any tmp_16 = py::dyn::id_of(value);  SNK_KEEP(tmp_16); SNK_CHECK(1033);
-            bool tmp_17 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {tmp_16, this->typed}));  SNK_CHECK_GC(1033);
+            bool tmp_17 = py::dyn::is_in(tmp_16, this->typed);  SNK_CHECK(1033);
             if (tmp_17) {
                 // L1034: raise _shared(value, name)
                 Any _shared_2 = pickle::_shared(value, name);  SNK_KEEP(_shared_2); SNK_CHECK(1034);
@@ -5994,13 +5941,13 @@ void Reader_::note(Any plan, Any held, Any x, Any name)
     //            self.typed[id(held)] = (held, items)
     bool tmp_21 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis",
-            {value, py::box(str("tuple"))}));  SNK_CHECK_GC(1036);
+            {value, py::box(str("tuple"))}));
+            SNK_DROP(first, plan, tmp_1, tmp_2, value, values_1, x); SNK_CHECK_GC(1036);
     if (!tmp_21) {
         // L1037: if id(held) in self.typed:   # (a dict that is twice in the value)
         //            return
-        Any tmp_22 = py::dyn::id_of(held);  SNK_KEEP(tmp_22); SNK_CHECK(1037);
-        bool tmp_23 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_22, this->typed}));
-                SNK_DROP(tmp_22); SNK_CHECK_GC(1037);
+        Any tmp_22 = py::dyn::id_of(held);  SNK_CHECK(1037);
+        bool tmp_23 = py::dyn::is_in(tmp_22, this->typed);  SNK_CHECK(1037);
         if (tmp_23) {
             return;
         }
@@ -6010,7 +5957,7 @@ void Reader_::note(Any plan, Any held, Any x, Any name)
         Any tmp_24 = py::dyn::id_of(held);  SNK_CHECK(1039);
         py::dyn::setitem(snk_u_3, tmp_24, snk_u_2);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK(1039);
     }
-            SNK_DROP(first, items, plan, tmp_1, tmp_2, value, values_1, x);
+            SNK_DROP(items);
     Any item1040_12;  SNK_KEEP(item1040_12);
     // L1040: for key, part in parts:
     //            self.note(part, held[key], None, name)
@@ -6076,8 +6023,7 @@ void Reader_::drop(Any x)
     Any tmp_1 = py::dyn::type_of(x);  SNK_KEEP(tmp_1); SNK_CHECK(1055);
     SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders, py::FaultKind::NameError,
             "name '_holders' is not defined"), 1055);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_1, pickle::_holders}));
-            SNK_DROP(tmp_1); SNK_CHECK(1055);
+    bool tmp_2 = py::dyn::is_in(tmp_1, pickle::_holders);  SNK_DROP(tmp_1); SNK_CHECK(1055);
     if (tmp_2) {
         count(x, py::box(Int(-1)));  SNK_CHECK(1056);
     }
@@ -6118,8 +6064,8 @@ void Reader_::count(Any x, Any n)
 void Reader_::check_whole(Any x)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, x, (Any) tmp_2, (str) tmp_4, (Any) snk_u, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (Any) _place_1, (str) tmp_8);
+    SNK_ROOTS_IN(py::ctx(), this, x, (Any) tmp_2, (str) tmp_4, (Any) snk_u, (Any) tmp_6,
+            (Any) _place_1, (str) tmp_8);
 
     // L1067: if self.copied and id(x) in self.copied:
     //            raise UnpicklingError("a %s refers to itself through %s, whose hint makes it one
@@ -6129,8 +6075,7 @@ void Reader_::check_whole(Any x)
     bool tmp_1 = py::dyn::truth(this->copied);  SNK_CHECK(1067);
     if (tmp_1) {
         Any tmp_2 = py::dyn::id_of(x);  SNK_KEEP(tmp_2); SNK_CHECK(1067);
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, this->copied}));
-                SNK_CHECK(1067);
+        bool tmp_3 = py::dyn::is_in(tmp_2, this->copied);  SNK_CHECK(1067);
         if (tmp_3) {
             // L1068: raise UnpicklingError("a %s refers to itself through %s, whose hint makes it
             //         one of its own: "
@@ -6139,13 +6084,13 @@ void Reader_::check_whole(Any x)
             str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
                     SNK_KEEP(tmp_4); SNK_CHECK(1069);
             Any snk_u = this->copied;  SNK_KEEP(snk_u);
-            Any tmp_5 = py::dyn::id_of(x);  SNK_KEEP(tmp_5); SNK_CHECK(1069);
-            Any tmp_6 = py::dyn::getitem(snk_u, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(1069);
-            Any tmp_7 = py::dyn::getitem(tmp_6, py::box(Int(2)));  SNK_KEEP(tmp_7); SNK_CHECK(1069);
+            Any tmp_5 = py::dyn::id_of(x);  SNK_CHECK(1069);
+            Any tmp_6 = py::dyn::getitem(snk_u, tmp_5);
+                    SNK_KEEP(tmp_6); SNK_DROP(snk_u); SNK_CHECK(1069);
+            Any tmp_7 = py::dyn::getitem(tmp_6, py::box(Int(2)));  SNK_DROP(tmp_6); SNK_CHECK(1069);
             Any _place_1 = pickle::_place(tmp_7);  SNK_KEEP(_place_1); SNK_CHECK(1069);
-            str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_place_1}));
-                    SNK_KEEP(tmp_8); SNK_DROP(_place_1, snk_u, tmp_5, tmp_6, tmp_7);
-                    SNK_CHECK(1069);
+            str tmp_8 = py::dyn::as_str(py::dyn::str_text(_place_1));
+                    SNK_KEEP(tmp_8); SNK_DROP(_place_1); SNK_CHECK(1069);
             SNK_RAISE(py::exception_with<UnpicklingError>(py::box(py::format("a ",
                     py::line_arg(tmp_4), " refers to itself through ", tmp_8,
                             ", whose hint makes it one of its own: pickle of Snakehead does not load that yet"))),
@@ -6179,12 +6124,12 @@ void Reader_::check_key(Any key)
     Any x = py::dyn::unbound();
     Any kind = py::dyn::unbound();
     Any c = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, todo, x, kind, c, (Any) tmp_3, (Any) tmp_5,
-                    (Any) snk_u, (Any) tmp_7, (Any) snk_u_1, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_18, (Any) tmp_20, (Any) tmp_22, (Any) tmp_24, (Any) tmp_26,
-                    (list<Any>) comp, (Any) name, (Any) tmp_27, (py::dyn::Loop) loop_1,
-                    (Any) tmp_28, (Any) tmp_31, (list<Any>) comp_2, (Any) name_2, (Any) tmp_32,
-                    (py::dyn::Loop) loop_2, (Any) tmp_33, (Any) tmp_35);
+            SNK_ROOTS_IN(py::ctx(), this, key, todo, x, kind, c, (Any) tmp_5, (Any) snk_u,
+                    (Any) tmp_7, (Any) snk_u_1, (Any) tmp_9, (Any) tmp_10, (Any) tmp_18,
+                    (Any) tmp_20, (Any) tmp_22, (Any) tmp_24, (Any) tmp_26, (list<Any>) comp,
+                    (Any) name, (Any) tmp_27, (py::dyn::Loop) loop_1, (Any) tmp_28, (Any) tmp_31,
+                    (list<Any>) comp_2, (Any) name_2, (Any) tmp_32, (py::dyn::Loop) loop_2,
+                    (Any) tmp_33, (Any) tmp_35);
     todo = py::box(list<Any>{key});  SNK_KEEP(todo);
     // L1075: while todo:
     //            x = todo.pop()
@@ -6219,13 +6164,11 @@ void Reader_::check_key(Any key)
         //            continue
         SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuplain, py::FaultKind::NameError,
                 "name '_plain' is not defined"), 1078);
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {kind, pickle::_plain}));
-                SNK_CHECK(1078);
+        bool tmp_2 = py::dyn::is_in(kind, pickle::_plain);  SNK_CHECK(1078);
         bool or_1 = tmp_2;
         if (!or_1) {
-            Any tmp_3 = py::dyn::id_of(x);  SNK_KEEP(tmp_3); SNK_CHECK(1078);
-            bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_3, this->clean}));
-                    SNK_DROP(tmp_3); SNK_CHECK(1078);
+            Any tmp_3 = py::dyn::id_of(x);  SNK_CHECK(1078);
+            bool tmp_4 = py::dyn::is_in(tmp_3, this->clean);  SNK_CHECK(1078);
             or_1 = tmp_4;
         }
         if (or_1) {
@@ -6237,8 +6180,7 @@ void Reader_::check_key(Any key)
         //                                  "for them to compare keys: pickle of Snakehead does not
         //         load that" % kind.__name__)
         Any tmp_5 = py::dyn::id_of(x);  SNK_KEEP(tmp_5); SNK_CHECK(1080);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, this->open}));
-                SNK_CHECK(1080);
+        bool tmp_6 = py::dyn::is_in(tmp_5, this->open);  SNK_CHECK(1080);
         if (tmp_6) {
             // L1081: raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes
             //         are still to come in the stream, and code of the program may ask "
@@ -6369,9 +6311,7 @@ void Reader_::check_key(Any key)
                                     ? py::dyn::as_a<Class_>(c)->fields
                                     : py::dyn::getattr(site_fields_2, c);
                                     SNK_KEEP(tmp_33); SNK_CHECK(1093);
-                            bool tmp_34 = py::dyn::as_bool(
-                                    py::dyn::run(py::dyn::Op(20), "", {name_2, tmp_33}));
-                                    SNK_CHECK(1093);
+                            bool tmp_34 = py::dyn::is_not_in(name_2, tmp_33);  SNK_CHECK(1093);
                             if (tmp_34) {
                                 Any tmp_35 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, name_2});
                                         SNK_KEEP(tmp_35); SNK_CHECK(1093);
@@ -6403,15 +6343,14 @@ void Reader_::check_key(Any key)
 // The same for what is put into x after a key that reaches it was used
 void Reader_::check_added(Any x, Any items)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x, items, (Any) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x, items);
 
     // L1097: if self.clean and id(x) in self.clean:
     //            self.check_key(items)
     bool tmp_1 = py::dyn::truth(this->clean);  SNK_CHECK(1097);
     if (tmp_1) {
-        Any tmp_2 = py::dyn::id_of(x);  SNK_KEEP(tmp_2); SNK_CHECK(1097);
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, this->clean}));
-                SNK_DROP(tmp_2); SNK_CHECK(1097);
+        Any tmp_2 = py::dyn::id_of(x);  SNK_CHECK(1097);
+        bool tmp_3 = py::dyn::is_in(tmp_2, this->clean);  SNK_CHECK(1097);
         if (tmp_3) {
             check_key(items);  SNK_CHECK(1098);
         }
@@ -6824,7 +6763,7 @@ void Reader_::load_int()
     Any line = py::dyn::unbound();
     Any x = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, line, x, (Any) tmp_1, (Any) value_1, (Any) tmp_3,
-                    (Int) tmp_4, (Any) part_chained_0, (Any) part_chained_1, (Any) value_2);
+                    (Any) part_chained_0, (Any) part_chained_1, (Any) value_2);
     line = read_line(py::box(Int(1)));  SNK_KEEP(line); SNK_CHECK(1201);
     SNK_TRY {
         // L1203: x = _digits(line) if line[0] != 0 else 0   # (strtol() reads nothing there)
@@ -6848,27 +6787,27 @@ void Reader_::load_int()
     //         and (x == 0 or x == 1) else x)
     Any tmp_3 = py::dyn::method_there(site_append_1, this->stack);
             SNK_KEEP(tmp_3); SNK_CHECK(1207);
-    Int tmp_4 = py::dyn::len(line);  SNK_KEEP(tmp_4); SNK_CHECK(1207);
+    Int tmp_4 = py::dyn::len(line);  SNK_CHECK(1207);
     bool and_1 = tmp_4 == 2;
     if (and_1) {
         Any part_chained_0 = py::box(Int(48));  SNK_KEEP(part_chained_0);
         Any part_chained_1 = py::dyn::getitem(line, py::box(Int(1)));
                 SNK_KEEP(part_chained_1); SNK_CHECK(1207);
-        bool tmp_5 = py::dyn::le(part_chained_0, part_chained_1);  SNK_CHECK(1207);
+        bool tmp_5 = py::dyn::le(part_chained_0, part_chained_1);
+                SNK_DROP(part_chained_0); SNK_CHECK(1207);
         bool and_2 = tmp_5;
         if (and_2) {
             bool tmp_6 = py::dyn::le(part_chained_1, py::box(Int(49)));  SNK_CHECK(1207);
             and_2 = tmp_6;
         }
+                SNK_DROP(part_chained_1);
         bool part_chained_1_result = and_2;
         bool part_chained_0_result = part_chained_1_result;
         bool or_1 = part_chained_0_result;
         if (!or_1) {
-            bool tmp_7 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {py::box(Int(0)), line}));  SNK_CHECK(1207);
+            bool tmp_7 = py::dyn::is_in(py::box(Int(0)), line);  SNK_CHECK(1207);
             or_1 = tmp_7;
         }
-                SNK_DROP(part_chained_0, part_chained_1);
         and_1 = or_1;
     }
             SNK_DROP(line);
@@ -6999,11 +6938,10 @@ void Reader_::load_float()
     // L1225: text = self.read_line(1).decode("latin-1")
     Any read_line_1 = read_line(py::box(Int(1)));  SNK_KEEP(read_line_1); SNK_CHECK(1225);
     text = py::dyn::callmethod(site_decode_1, read_line_1, {py::box(str("latin-1"))});
-            SNK_KEEP(text); SNK_CHECK(1225);
+            SNK_KEEP(text); SNK_DROP(read_line_1); SNK_CHECK(1225);
     // L1226: if "_" in text or text != text.strip():
     //            raise ValueError("could not convert string to float")
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("_")), text}));
-            SNK_DROP(read_line_1); SNK_CHECK(1226);
+    bool tmp_1 = py::dyn::is_in(py::box(str("_")), text);  SNK_CHECK(1226);
     bool or_1 = tmp_1;
     if (!or_1) {
         Any tmp_2 = py::dyn::callmethod(site_strip_1, text, {});  SNK_CHECK(1226);
@@ -7589,9 +7527,8 @@ void Reader_::load_dict()
     Any d = py::dyn::unbound();
     Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, items, d, i, (Int) tmp_1, (Int) _dyn_i_1355_8_from_1,
-                    (Int) tmp_2, (Int) _dyn_i_1355_8_to_1,
-                    (py::RangeLoop<true>) _dyn_i_1355_8_range_1, (Int) _dyn_i_1355_8_big_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11,
+                    (Int) _dyn_i_1355_8_to_1, (py::RangeLoop<true>) _dyn_i_1355_8_range_1,
+                    (Int) _dyn_i_1355_8_big_1, (Any) tmp_4, (Any) tmp_8, (Any) tmp_11,
                     (Any) tmp_15);
     items = pop_mark();  SNK_KEEP(items); SNK_CHECK(1351);
     // L1352: if len(items) % 2 != 0:
@@ -7608,7 +7545,7 @@ void Reader_::load_dict()
     //                self.check_key(items[i])
     //            d[items[i]] = items[i + 1]
     Int _dyn_i_1355_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1355_8_from_1);
-    Int tmp_2 = py::dyn::len(items);  SNK_KEEP(tmp_2); SNK_CHECK(1355);
+    Int tmp_2 = py::dyn::len(items);  SNK_CHECK(1355);
     Int _dyn_i_1355_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1355_8_to_1);
     std::int64_t _dyn_i_1355_8_a_1 = 0;
     std::int64_t _dyn_i_1355_8_b_1 = 0;
@@ -7626,13 +7563,12 @@ void Reader_::load_dict()
             i = py::box(_dyn_i_1355_8_big_1);  SNK_KEEP(i);
             // L1356: if type(items[i]) not in _plain:
             //            self.check_key(items[i])
-            Any tmp_3 = py::dyn::getitem(items, i);  SNK_KEEP(tmp_3); SNK_CHECK(1356);
+            Any tmp_3 = py::dyn::getitem(items, i);  SNK_CHECK(1356);
             Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(1356);
             SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuplain, py::FaultKind::NameError,
                     "name '_plain' is not defined"), 1356);
-            bool tmp_5 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(20), "", {tmp_4, pickle::_plain}));
-                    SNK_DROP(tmp_3, tmp_4); SNK_CHECK(1356);
+            bool tmp_5 = py::dyn::is_not_in(tmp_4, pickle::_plain);
+                    SNK_DROP(tmp_4); SNK_CHECK(1356);
             if (tmp_5) {
                 // L1357: self.check_key(items[i])
                 Any tmp_6 = py::dyn::getitem(items, i);  SNK_CHECK(1357);
@@ -7650,13 +7586,12 @@ void Reader_::load_dict()
             i = py::box(Int(_dyn_i_1355_8));  SNK_KEEP(i);
             // L1356: if type(items[i]) not in _plain:
             //            self.check_key(items[i])
-            Any tmp_10 = py::dyn::getitem(items, i);  SNK_KEEP(tmp_10); SNK_CHECK(1356);
+            Any tmp_10 = py::dyn::getitem(items, i);  SNK_CHECK(1356);
             Any tmp_11 = py::dyn::type_of(tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(1356);
             SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuplain, py::FaultKind::NameError,
                     "name '_plain' is not defined"), 1356);
-            bool tmp_12 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(20), "", {tmp_11, pickle::_plain}));
-                    SNK_DROP(tmp_10, tmp_11); SNK_CHECK(1356);
+            bool tmp_12 = py::dyn::is_not_in(tmp_11, pickle::_plain);
+                    SNK_DROP(tmp_11); SNK_CHECK(1356);
             if (tmp_12) {
                 // L1357: self.check_key(items[i])
                 Any tmp_13 = py::dyn::getitem(items, i);  SNK_CHECK(1357);
@@ -7734,14 +7669,13 @@ void Reader_::set_items(Any x, Any items)
     Any held = py::dyn::unbound();
     Any plan = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, x, items, i, key, held, plan, (Int) tmp_1, (Any) snk_u,
-                    (Int) _dyn_i_1381_12_from_1, (Int) tmp_7, (Int) _dyn_i_1381_12_to_1,
+                    (Int) _dyn_i_1381_12_from_1, (Int) _dyn_i_1381_12_to_1,
                     (py::RangeLoop<true>) _dyn_i_1381_12_range_1, (Int) _dyn_i_1381_12_big_1,
-                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_12, (Any) tmp_13, (Any) _dyn_key_1385_12,
-                    (Any) tmp_16, (py::dyn::Loop) loop_1, (str) tmp_17, (Any) _type_name_2,
-                    (str) tmp_18, (Any) tmp_23, (Int) _dyn_i_1395_8_from_1,
-                    (Int) _dyn_i_1395_8_to_1, (py::RangeLoop<true>) _dyn_i_1395_8_range_1,
-                    (Int) _dyn_i_1395_8_big_1, (Any) value_1, (Any) tmp_27, (Any) tmp_30,
-                    (Any) tmp_33);
+                    (Any) tmp_9, (Any) tmp_13, (Any) _dyn_key_1385_12, (Any) tmp_16,
+                    (py::dyn::Loop) loop_1, (str) tmp_17, (Any) _type_name_2, (str) tmp_18,
+                    (Any) tmp_23, (Int) _dyn_i_1395_8_from_1, (Int) _dyn_i_1395_8_to_1,
+                    (py::RangeLoop<true>) _dyn_i_1395_8_range_1, (Int) _dyn_i_1395_8_big_1,
+                    (Any) value_1, (Any) tmp_27, (Any) tmp_30, (Any) tmp_33);
     // L1375: if len(items) % 2 != 0:
     //            # Corrupt or hostile pickle -- we never write one like this.
     //            raise UnpicklingError("odd number of items for SETITEMS")
@@ -7795,7 +7729,7 @@ void Reader_::set_items(Any x, Any items)
         //            if type(items[i]) not in _plain:
         //                self.check_key(items[i])
         Int _dyn_i_1381_12_from_1 = Int(0);  SNK_KEEP(_dyn_i_1381_12_from_1);
-        Int tmp_7 = py::dyn::len(items);  SNK_KEEP(tmp_7); SNK_CHECK(1381);
+        Int tmp_7 = py::dyn::len(items);  SNK_CHECK(1381);
         Int _dyn_i_1381_12_to_1 = tmp_7;  SNK_KEEP(_dyn_i_1381_12_to_1);
         std::int64_t _dyn_i_1381_12_a_1 = 0;
         std::int64_t _dyn_i_1381_12_b_1 = 0;
@@ -7813,13 +7747,12 @@ void Reader_::set_items(Any x, Any items)
                 i = py::box(_dyn_i_1381_12_big_1);  SNK_KEEP(i);
                 // L1382: if type(items[i]) not in _plain:
                 //            self.check_key(items[i])
-                Any tmp_8 = py::dyn::getitem(items, i);  SNK_KEEP(tmp_8); SNK_CHECK(1382);
+                Any tmp_8 = py::dyn::getitem(items, i);  SNK_CHECK(1382);
                 Any tmp_9 = py::dyn::type_of(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(1382);
                 SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuplain, py::FaultKind::NameError,
                         "name '_plain' is not defined"), 1382);
-                bool tmp_10 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(20), "", {tmp_9, pickle::_plain}));
-                        SNK_DROP(tmp_8, tmp_9); SNK_CHECK(1382);
+                bool tmp_10 = py::dyn::is_not_in(tmp_9, pickle::_plain);
+                        SNK_DROP(tmp_9); SNK_CHECK(1382);
                 if (tmp_10) {
                     // L1383: self.check_key(items[i])
                     Any tmp_11 = py::dyn::getitem(items, i);  SNK_CHECK(1383);
@@ -7833,13 +7766,12 @@ void Reader_::set_items(Any x, Any items)
                 i = py::box(Int(_dyn_i_1381_12));  SNK_KEEP(i);
                 // L1382: if type(items[i]) not in _plain:
                 //            self.check_key(items[i])
-                Any tmp_12 = py::dyn::getitem(items, i);  SNK_KEEP(tmp_12); SNK_CHECK(1382);
+                Any tmp_12 = py::dyn::getitem(items, i);  SNK_CHECK(1382);
                 Any tmp_13 = py::dyn::type_of(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(1382);
                 SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuplain, py::FaultKind::NameError,
                         "name '_plain' is not defined"), 1382);
-                bool tmp_14 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(20), "", {tmp_13, pickle::_plain}));
-                        SNK_DROP(tmp_12, tmp_13); SNK_CHECK(1382);
+                bool tmp_14 = py::dyn::is_not_in(tmp_13, pickle::_plain);
+                        SNK_DROP(tmp_13); SNK_CHECK(1382);
                 if (tmp_14) {
                     // L1383: self.check_key(items[i])
                     Any tmp_15 = py::dyn::getitem(items, i);  SNK_CHECK(1383);
@@ -7865,7 +7797,7 @@ void Reader_::set_items(Any x, Any items)
                         SNK_KEEP(tmp_17); SNK_CHECK(1387);
                 Any _type_name_2 = pickle::_type_name(key);
                         SNK_KEEP(_type_name_2); SNK_CHECK(1387);
-                str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_type_name_2}));
+                str tmp_18 = py::dyn::as_str(py::dyn::str_text(_type_name_2));
                         SNK_KEEP(tmp_18); SNK_DROP(_type_name_2); SNK_CHECK(1387);
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(py::format(tmp_17, " indices must be integers or slices, not ",
@@ -8114,8 +8046,7 @@ void Reader_::load_dup()
     Any tmp_2 = py::dyn::type_of(x);  SNK_KEEP(tmp_2); SNK_CHECK(1435);
     SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders, py::FaultKind::NameError,
             "name '_holders' is not defined"), 1435);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, pickle::_holders}));
-            SNK_DROP(tmp_2); SNK_CHECK(1435);
+    bool tmp_3 = py::dyn::is_in(tmp_2, pickle::_holders);  SNK_DROP(tmp_2); SNK_CHECK(1435);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_3) {
         Any refer_1 = refer(x);  SNK_CHECK(1435);
@@ -8136,32 +8067,30 @@ void Reader_::load_get()
     static constinit const py::dyn::Site site_append_2{"append"};
     Any idx = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, idx, x, (Any) read_line_1, (Any) tmp_1, (Any) tmp_4,
-                    (Any) tmp_5, (Any) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, idx, x, (Any) read_line_1, (Any) tmp_4, (Any) tmp_5,
+                    (Any) value_1);
     // L1438: idx = _digits(self.read_line(1) + b"\n")
     Any read_line_1 = read_line(py::box(Int(1)));  SNK_KEEP(read_line_1); SNK_CHECK(1438);
     Any tmp_1 = py::dyn::add(read_line_1, py::box(py::bytes_literal<"\012">()));
-            SNK_KEEP(tmp_1); SNK_CHECK(1438);
+            SNK_DROP(read_line_1); SNK_CHECK(1438);
     idx = pickle::_digits(tmp_1);  SNK_KEEP(idx); SNK_CHECK(1438);
     // L1439: if idx not in self.memo:
     //            raise UnpicklingError("Memo value not found at index %d" % idx)
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {idx, this->memo}));
-            SNK_CHECK(1439);
+    bool tmp_2 = py::dyn::is_not_in(idx, this->memo);  SNK_CHECK(1439);
     if (tmp_2) {
         // L1440: raise UnpicklingError("Memo value not found at index %d" % idx)
         Any tmp_3 = py::dyn::mod(py::box(str("Memo value not found at index %d")), idx);
                 SNK_CHECK(1440);
         SNK_RAISE(py::exception_with<UnpicklingError>(tmp_3), 1440);
     }
-    x = py::dyn::getitem(this->memo, idx);  SNK_KEEP(x); SNK_CHECK(1441);
+    x = py::dyn::getitem(this->memo, idx);  SNK_KEEP(x); SNK_DROP(idx); SNK_CHECK(1441);
     // L1442: self.stack.append(self.refer(x) if type(x) in _holders else x)
     Any tmp_4 = py::dyn::method_there(site_append_1, this->stack);
             SNK_KEEP(tmp_4); SNK_CHECK(1442);
     Any tmp_5 = py::dyn::type_of(x);  SNK_KEEP(tmp_5); SNK_CHECK(1442);
     SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders, py::FaultKind::NameError,
             "name '_holders' is not defined"), 1442);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, pickle::_holders}));
-            SNK_DROP(idx, read_line_1, tmp_1, tmp_5); SNK_CHECK(1442);
+    bool tmp_6 = py::dyn::is_in(tmp_5, pickle::_holders);  SNK_DROP(tmp_5); SNK_CHECK(1442);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_6) {
         Any refer_1 = refer(x);  SNK_CHECK(1442);
@@ -8229,8 +8158,8 @@ Any Reader_::find_class(Any module_, Any name)
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_split_2{"split"};
             SNK_ROOTS_IN(py::ctx(), this, module_, name, (std::pair<str, str>) new_name_1,
-                    (Any) tmp_15, (Any) _find_1, (Any) tmp_24, (str) tmp_28, (str) tmp_29,
-                    (str) tmp_30, (str) tmp_31, (str) tmp_33, (str) tmp_34);
+                    (Any) _find_1, (str) tmp_28, (str) tmp_29, (str) tmp_30, (str) tmp_31,
+                    (str) tmp_33, (str) tmp_34);
     // L1463: if self.proto < 3 and self.fix_imports:
     //            module, name = _compat_pickle.new_name(module, name)
     bool tmp_1 = py::dyn::lt(this->proto, py::box(Int(3)));  SNK_CHECK(1463);
@@ -8281,8 +8210,7 @@ Any Reader_::find_class(Any module_, Any name)
         //            return _types[name]
         SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zutypes, py::FaultKind::NameError,
                 "name '_types' is not defined"), 1466);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, pickle::_types}));
-                SNK_CHECK(1466);
+        bool tmp_6 = py::dyn::is_in(name, pickle::_types);  SNK_CHECK(1466);
         if (tmp_6) {
             // L1467: return _types[name]
             SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zutypes, py::FaultKind::NameError,
@@ -8317,8 +8245,7 @@ Any Reader_::find_class(Any module_, Any name)
         //            raise AttributeError("Can't resolve path %r on module 'builtins'" % name)
         bool tmp_12 = py::dyn::ge(this->proto, py::box(Int(4)));  SNK_CHECK(1472);
         if (tmp_12) {
-            bool tmp_13 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {py::box(str(".")), name}));  SNK_CHECK(1472);
+            bool tmp_13 = py::dyn::is_in(py::box(str(".")), name);  SNK_CHECK(1472);
             if (tmp_13) {
                 // L1473: raise AttributeError("Can't resolve path %r on module 'builtins'" % name)
                 Any tmp_14 =
@@ -8332,9 +8259,8 @@ Any Reader_::find_class(Any module_, Any name)
         SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuother_builtins, py::FaultKind::NameError,
                 "name '_other_builtins' is not defined"), 1474);
         Any tmp_15 = py::dyn::callmethod(site_split_1, pickle::_other_builtins, {});
-                SNK_KEEP(tmp_15); SNK_CHECK(1474);
-        bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {name, tmp_15}));
-                SNK_DROP(tmp_15); SNK_CHECK(1474);
+                SNK_CHECK(1474);
+        bool tmp_16 = py::dyn::is_not_in(name, tmp_15);  SNK_CHECK(1474);
         if (tmp_16) {
             // L1475: raise AttributeError("module 'builtins' has no attribute '%s'" % name)
             Any tmp_17 = py::dyn::mod(py::box(str("module 'builtins' has no attribute '%s'")),
@@ -8445,26 +8371,21 @@ Any Reader_::find_class(Any module_, Any name)
                     //            raise ModuleNotFoundError("No module named '%s' that the program
                     //         holds: pickle of Snakehead imports none" % module)
                     Any tmp_24 = py::dyn::callmethod(site_split_2, pickle::_program_modules,
-                            {py::box(str(" "))});  SNK_KEEP(tmp_24); SNK_CHECK(1484);
-                    bool tmp_25 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(19), "", {module_, tmp_24}));  SNK_CHECK(1484);
+                            {py::box(str(" "))});  SNK_CHECK(1484);
+                    bool tmp_25 = py::dyn::is_in(module_, tmp_24);  SNK_CHECK(1484);
                     if (tmp_25) {
                         // L1485: if self.proto >= 4 and "." in name:
                         //            raise AttributeError("Can't resolve path %r on module %r" %
                         //         (name, module))
                         bool tmp_26 = py::dyn::ge(this->proto, py::box(Int(4)));  SNK_CHECK(1485);
                         if (tmp_26) {
-                            bool tmp_27 = py::dyn::as_bool(
-                                    py::dyn::run(py::dyn::Op(19), "", {py::box(str(".")), name}));
-                                    SNK_CHECK(1485);
+                            bool tmp_27 = py::dyn::is_in(py::box(str(".")), name);  SNK_CHECK(1485);
                             if (tmp_27) {
                                 // L1486: raise AttributeError("Can't resolve path %r on module %r"
                                 //         % (name, module))
-                                str tmp_28 = py::dyn::as_str(
-                                        py::dyn::run(py::dyn::Op(30), "", {name}));
+                                str tmp_28 = py::dyn::as_str(py::dyn::repr_text(name));
                                         SNK_KEEP(tmp_28); SNK_CHECK(1486);
-                                str tmp_29 = py::dyn::as_str(
-                                        py::dyn::run(py::dyn::Op(30), "", {module_}));
+                                str tmp_29 = py::dyn::as_str(py::dyn::repr_text(module_));
                                         SNK_KEEP(tmp_29); SNK_CHECK(1486);
                                 SNK_RAISE(py::exception_with<AttributeError>(
                                         py::box(py::format("Can't resolve path ", tmp_28,
@@ -8473,9 +8394,9 @@ Any Reader_::find_class(Any module_, Any name)
                         }
                         // L1487: raise AttributeError("module '%s' has no attribute '%s'" %
                         //         (module, name))
-                        str tmp_30 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {module_}));
+                        str tmp_30 = py::dyn::as_str(py::dyn::str_text(module_));
                                 SNK_KEEP(tmp_30); SNK_CHECK(1487);
-                        str tmp_31 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
+                        str tmp_31 = py::dyn::as_str(py::dyn::str_text(name));
                                 SNK_KEEP(tmp_31); SNK_CHECK(1487);
                         SNK_RAISE(py::exception_with<AttributeError>(
                                 py::box(py::format("module '", tmp_30, "' has no attribute '",
@@ -8496,10 +8417,10 @@ Any Reader_::find_class(Any module_, Any name)
     }
     // L1490: raise UnpicklingError("'%s.%s' is not among the names that pickle of Snakehead loads"
     //         % (module, name))
-    str tmp_33 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {module_}));
-            SNK_KEEP(tmp_33); SNK_CHECK(1490);
-    str tmp_34 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-            SNK_KEEP(tmp_34); SNK_DROP(module_, name); SNK_CHECK(1490);
+    str tmp_33 = py::dyn::as_str(py::dyn::str_text(module_));
+            SNK_KEEP(tmp_33); SNK_DROP(module_); SNK_CHECK(1490);
+    str tmp_34 = py::dyn::as_str(py::dyn::str_text(name));
+            SNK_KEEP(tmp_34); SNK_DROP(name); SNK_CHECK(1490);
     SNK_RAISE(py::exception_with<UnpicklingError>(
             py::box(py::format("'", tmp_33, ".", tmp_34,
             "' is not among the names that pickle of Snakehead loads"))), 1490);
@@ -8833,10 +8754,9 @@ void Reader_::make_object(Any what, Any args, Any kwargs)
     if (tmp_4) {
         // L1541: raise UnpicklingError("%s class argument must be a type, not %s" % (what,
         //         _type_name(cls)))
-        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {what}));
-                SNK_KEEP(tmp_5); SNK_CHECK(1541);
+        str tmp_5 = py::dyn::as_str(py::dyn::str_text(what));  SNK_KEEP(tmp_5); SNK_CHECK(1541);
         Any _type_name_1 = pickle::_type_name(cls);  SNK_KEEP(_type_name_1); SNK_CHECK(1541);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_type_name_1}));
+        str tmp_6 = py::dyn::as_str(py::dyn::str_text(_type_name_1));
                 SNK_KEEP(tmp_6); SNK_DROP(_type_name_1); SNK_CHECK(1541);
         SNK_RAISE(py::exception_with<UnpicklingError>(
                 py::box(py::format(tmp_5, " class argument must be a type, not ", tmp_6))), 1541);
@@ -8850,10 +8770,9 @@ void Reader_::make_object(Any what, Any args, Any kwargs)
     if (!tmp_7) {
         // L1543: raise UnpicklingError("%s args argument must be a tuple, not %s" % (what,
         //         _type_name(args)))
-        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {what}));
-                SNK_KEEP(tmp_8); SNK_CHECK(1543);
+        str tmp_8 = py::dyn::as_str(py::dyn::str_text(what));  SNK_KEEP(tmp_8); SNK_CHECK(1543);
         Any _type_name_2 = pickle::_type_name(args);  SNK_KEEP(_type_name_2); SNK_CHECK(1543);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_type_name_2}));
+        str tmp_9 = py::dyn::as_str(py::dyn::str_text(_type_name_2));
                 SNK_KEEP(tmp_9); SNK_DROP(_type_name_2); SNK_CHECK(1543);
         SNK_RAISE(py::exception_with<UnpicklingError>(
                 py::box(py::format(tmp_8, " args argument must be a tuple, not ", tmp_9))), 1543);
@@ -8867,10 +8786,9 @@ void Reader_::make_object(Any what, Any args, Any kwargs)
     if (!tmp_10) {
         // L1545: raise UnpicklingError("%s kwargs argument must be a dict, not %s" % (what,
         //         _type_name(kwargs)))
-        str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {what}));
-                SNK_KEEP(tmp_11); SNK_CHECK(1545);
+        str tmp_11 = py::dyn::as_str(py::dyn::str_text(what));  SNK_KEEP(tmp_11); SNK_CHECK(1545);
         Any _type_name_3 = pickle::_type_name(kwargs);  SNK_KEEP(_type_name_3); SNK_CHECK(1545);
-        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_type_name_3}));
+        str tmp_12 = py::dyn::as_str(py::dyn::str_text(_type_name_3));
                 SNK_KEEP(tmp_12); SNK_DROP(_type_name_3); SNK_CHECK(1545);
         SNK_RAISE(py::exception_with<UnpicklingError>(
                 py::box(py::format(tmp_11, " kwargs argument must be a dict, not ", tmp_12))),
@@ -9453,8 +9371,7 @@ Any _class_of(Any cls)
     Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), cls, facts, c, (Any) value_1);
     // L212: if cls in _known:
     //           return _known[cls]
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {cls, pickle::_known}));
-            SNK_CHECK(212);
+    bool tmp_1 = py::dyn::is_in(cls, pickle::_known);  SNK_CHECK(212);
     if (tmp_1) {
         // L213: return _known[cls]
         Any tmp_2 = py::dyn::getitem(pickle::_known, cls);  SNK_CHECK(213);
@@ -9490,8 +9407,8 @@ Any _find(Any module_, Any name)
     static constinit const py::dyn::Site site_get_1{"get"};
     Any cls = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), module_, name, cls, (Any) _dyn_cls_226_8,
-                    (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7,
-                    (Any) snk_u, (Any) tmp_9, (Any) tmp_11, (Any) tmp_12);
+                    (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_5, (Any) tmp_7, (Any) snk_u,
+                    (Any) tmp_11, (Any) tmp_12);
     // L225: if not _named:
     //           for cls in _snakehead_pickle.classes():
     //               if (cls.__module__ in _program_modules.split(" ") or cls.__module__ ==
@@ -9515,9 +9432,8 @@ Any _find(Any module_, Any name)
             //           _named[(cls.__module__, cls.__qualname__)] = cls
             Any tmp_2 = py::dyn::getattr(site_module_1, cls);  SNK_KEEP(tmp_2); SNK_CHECK(227);
             Any tmp_3 = py::dyn::callmethod(site_split_1, pickle::_program_modules,
-                    {py::box(str(" "))});  SNK_KEEP(tmp_3); SNK_CHECK(227);
-            bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, tmp_3}));
-                    SNK_CHECK(227);
+                    {py::box(str(" "))});  SNK_CHECK(227);
+            bool tmp_4 = py::dyn::is_in(tmp_2, tmp_3);  SNK_DROP(tmp_2); SNK_CHECK(227);
             bool or_1 = tmp_4;
             if (!or_1) {
                 Any tmp_5 = py::dyn::getattr(site_module_2, cls);  SNK_KEEP(tmp_5); SNK_CHECK(227);
@@ -9535,10 +9451,8 @@ Any _find(Any module_, Any name)
             }
             if (or_1) {
                 Any snk_u = py::box(str("<locals>"));  SNK_KEEP(snk_u);
-                Any tmp_9 = py::dyn::getattr(site_qualname_2, cls);
-                        SNK_KEEP(tmp_9); SNK_CHECK(227);
-                bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {snk_u, tmp_9}));
-                        SNK_DROP(snk_u, tmp_9); SNK_CHECK(227);
+                Any tmp_9 = py::dyn::getattr(site_qualname_2, cls);  SNK_CHECK(227);
+                bool tmp_10 = py::dyn::is_not_in(snk_u, tmp_9);  SNK_DROP(snk_u); SNK_CHECK(227);
                 if (tmp_10) {
                     // L228: _named[(cls.__module__, cls.__qualname__)] = cls
                     Any tmp_11 = py::dyn::getattr(site_module_3, cls);
@@ -9549,7 +9463,6 @@ Any _find(Any module_, Any name)
                             cls);  SNK_DROP(tmp_11, tmp_12); SNK_CHECK(228);
                 }
             }
-                    SNK_DROP(tmp_2, tmp_3);
         }
                 SNK_DROP(_dyn_cls_226_8, loop_1); SNK_CHECK(226);
     }
@@ -9736,8 +9649,7 @@ Any _digits(Any line)
         or_2 = tmp_11;
     }
     if (!or_2) {
-        bool tmp_12 = py::dyn::as_bool(
-                py::dyn::run(py::dyn::Op(19), "", {py::box(str("__")), digits}));  SNK_CHECK(757);
+        bool tmp_12 = py::dyn::is_in(py::box(str("__")), digits);  SNK_CHECK(757);
         or_2 = tmp_12;
     }
     if (!or_2) {
@@ -9760,9 +9672,8 @@ Any _digits(Any line)
         Any tmp_18 = py::dyn::getslice(line, Any(), py::box(Int(200)), Any());
                 SNK_KEEP(tmp_18); SNK_CHECK(758);
         Any tmp_19 = py::dyn::callmethod(site_decode_2, tmp_18, {py::box(str("utf-8"))});
-                SNK_KEEP(tmp_19); SNK_CHECK(758);
-        str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_19}));
-                SNK_DROP(tmp_18, tmp_19); SNK_CHECK(758);
+                SNK_KEEP(tmp_19); SNK_DROP(tmp_18); SNK_CHECK(758);
+        str tmp_20 = py::dyn::as_str(py::dyn::repr_text(tmp_19));  SNK_DROP(tmp_19); SNK_CHECK(758);
         Any snk_u_1 = py::box(tmp_20);
         Any tmp_21 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(758);
         SNK_RAISE(py::exception_with<ValueError>(tmp_21), 758);
@@ -9826,33 +9737,31 @@ Any _no_attribute(Any x, Any name)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS_IN(py::ctx(), x, name, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_5,
-                    (str) tmp_6, (str) tmp_7, (Any) _type_name_1, (str) tmp_8, (str) tmp_9);
+            SNK_ROOTS_IN(py::ctx(), x, name, (Any) tmp_1, (Any) tmp_5, (str) tmp_6, (str) tmp_7,
+                    (Any) _type_name_1, (str) tmp_8, (str) tmp_9);
     // L768: if type(x) is type(int):
     //           return AttributeError("type object '%s' has no attribute '%s'" % (x.__name__,
     //         name))
     Any tmp_1 = py::dyn::type_of(x);  SNK_KEEP(tmp_1); SNK_CHECK(768);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_2); SNK_CHECK(768);
-    Any tmp_3 = py::dyn::type_of(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(768);
-    bool tmp_4 = py::dyn::is_same(tmp_1, tmp_3);  SNK_CHECK(768);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});  SNK_CHECK(768);
+    Any tmp_3 = py::dyn::type_of(tmp_2);  SNK_CHECK(768);
+    bool tmp_4 = py::dyn::is_same(tmp_1, tmp_3);  SNK_DROP(tmp_1); SNK_CHECK(768);
     if (tmp_4) {
         // L769: return AttributeError("type object '%s' has no attribute '%s'" % (x.__name__,
         //         name))
         Any tmp_5 = py::dyn::getattr(site_name_1, x);  SNK_KEEP(tmp_5); SNK_CHECK(769);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
-                SNK_KEEP(tmp_6); SNK_CHECK(769);
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                SNK_KEEP(tmp_7); SNK_DROP(tmp_5); SNK_CHECK(769);
+        str tmp_6 = py::dyn::as_str(py::dyn::str_text(tmp_5));
+                SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(769);
+        str tmp_7 = py::dyn::as_str(py::dyn::str_text(name));  SNK_KEEP(tmp_7); SNK_CHECK(769);
         return py::box(py::exception_with<AttributeError>(
                 py::box(py::format("type object '", tmp_6, "' has no attribute '", tmp_7, "'"))));
     }
     // L770: return AttributeError("'%s' object has no attribute '%s'" % (_type_name(x), name))
-    Any _type_name_1 = pickle::_type_name(x);  SNK_KEEP(_type_name_1); SNK_CHECK(770);
-    str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_type_name_1}));
-            SNK_KEEP(tmp_8); SNK_CHECK(770);
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-            SNK_KEEP(tmp_9); SNK_DROP(_type_name_1, name, tmp_1, tmp_2, tmp_3, x); SNK_CHECK(770);
+    Any _type_name_1 = pickle::_type_name(x);  SNK_KEEP(_type_name_1); SNK_DROP(x); SNK_CHECK(770);
+    str tmp_8 = py::dyn::as_str(py::dyn::str_text(_type_name_1));
+            SNK_KEEP(tmp_8); SNK_DROP(_type_name_1); SNK_CHECK(770);
+    str tmp_9 = py::dyn::as_str(py::dyn::str_text(name));
+            SNK_KEEP(tmp_9); SNK_DROP(name); SNK_CHECK(770);
     return py::box(py::exception_with<AttributeError>(
             py::box(py::format("'", tmp_8, "' object has no attribute '", tmp_9, "'"))));
 }
@@ -9921,10 +9830,10 @@ Any _shared(Any value, Any name)
     //                              "pickle of Snakehead does not load that yet" %
     //         (type(value).__name__, _place(name)))
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {value}));
-            SNK_KEEP(tmp_1); SNK_CHECK(785);
-    Any _place_1 = pickle::_place(name);  SNK_KEEP(_place_1); SNK_CHECK(785);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {_place_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(_place_1, name, value); SNK_CHECK(785);
+            SNK_KEEP(tmp_1); SNK_DROP(value); SNK_CHECK(785);
+    Any _place_1 = pickle::_place(name);  SNK_KEEP(_place_1); SNK_DROP(name); SNK_CHECK(785);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(_place_1));
+            SNK_KEEP(tmp_2); SNK_DROP(_place_1); SNK_CHECK(785);
     return py::box(py::exception_with<UnpicklingError>(py::box(py::format("a ",
             py::line_arg(tmp_1), " in ", tmp_2,
                     ", whose hint makes it one of its own, is also elsewhere in the stream: pickle of Snakehead does not load that yet"))));
@@ -9972,8 +9881,7 @@ Any _raw_unicode_unescape(Any line)
             SNK_KEEP(text); SNK_CHECK(1653);
     // L1654: if "\\" not in text:
     //            return text
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {py::box(str("\\")), text}));
-            SNK_CHECK(1654);
+    bool tmp_1 = py::dyn::is_not_in(py::box(str("\\")), text);  SNK_CHECK(1654);
     if (tmp_1) {
         return text;
     }
@@ -10284,8 +10192,7 @@ Any _escape_decode(Any s)
         //            out.append(c)
         SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuescapes, py::FaultKind::NameError,
                 "name '_escapes' is not defined"), 1706);
-        bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {c, pickle::_escapes}));
-                SNK_CHECK(1706);
+        bool tmp_7 = py::dyn::is_in(c, pickle::_escapes);  SNK_CHECK(1706);
         if (tmp_7) {
             // L1707: out.append(_escapes[c])
             Any tmp_8 = py::dyn::method_there(site_append_2, out_);

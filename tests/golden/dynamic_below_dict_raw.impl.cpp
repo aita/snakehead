@@ -137,8 +137,7 @@ Any m(Any v)
     if (or_1) {
         Int tmp_2 = py::dyn::len(v);  SNK_KEEP(tmp_2); SNK_CHECK(14);
         if (tmp_2 >= 1) {
-            bool tmp_3 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {py::box(str("a")), v}));  SNK_CHECK_GC(14);
+            bool tmp_3 = py::dyn::is_in(py::box(str("a")), v);  SNK_CHECK_GC(14);
             if (tmp_3) {
                 x = py::dyn::callmethod(site_get_1, v, {py::box(str("a"))});
                         SNK_KEEP(x); SNK_CHECK_GC(14);

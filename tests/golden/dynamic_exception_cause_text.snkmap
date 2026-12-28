@@ -17,24 +17,24 @@ l 55 61
 l 62 65
 l 54 66
 69 20 print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|", f"{e.__cause__} {e.__cause__!r}")
-88 21 return e
-l 67 89
-90 14 try:
-f 46 91 13 fails
-94 32 def last(errors):
-99 33 return errors[-1]
-f 95 102 32 last
-105 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-133 25 fails(cause)
-137 26 try:
-139 27 raise Named("alone")
-l 138 140
-142 29 print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
-l 141 157
-160 36 print(last([Named(3)]), str(last([Named(3), Shown()])), repr(last([Shown()])))
-f 106 173 1 <module>
-177 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-g 235
-236 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-g 248
-249 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+85 21 return e
+l 67 86
+87 14 try:
+f 46 88 13 fails
+91 32 def last(errors):
+96 33 return errors[-1]
+f 92 99 32 last
+102 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+130 25 fails(cause)
+134 26 try:
+136 27 raise Named("alone")
+l 135 137
+139 29 print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
+l 138 152
+155 36 print(last([Named(3)]), str(last([Named(3), Shown()])), repr(last([Shown()])))
+f 103 167 1 <module>
+171 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+g 229
+230 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+g 242
+243 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:

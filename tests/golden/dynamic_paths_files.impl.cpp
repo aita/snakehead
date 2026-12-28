@@ -395,12 +395,11 @@ Any lambda_closure_15::operator()()
 
     // L20: os.path.normpath(p) == str(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(20);
     str normpath_1 = ::snk::os::path::normpath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_2});
-            SNK_KEEP(normpath_1); SNK_CHECK(20);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {p}));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
+            SNK_KEEP(normpath_1); SNK_DROP(tmp_2); SNK_CHECK(20);
+    str tmp_3 = py::dyn::as_str(py::dyn::str_text(p));  SNK_KEEP(tmp_3); SNK_CHECK(20);
     return py::box(normpath_1 == tmp_3);
 }
 

@@ -61,10 +61,8 @@ SNK_SMALL str M::repr_()
     // L15: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->y}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(15);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(15);
     return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
 }
 
@@ -95,8 +93,7 @@ SNK_SMALL str Q::repr_()
     // L26: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->k}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->k));  SNK_KEEP(tmp_2); SNK_CHECK(26);
     return py::format(tmp_1, "(k=", tmp_2, ")");
 }
 
@@ -147,8 +144,7 @@ Any lambda_closure_3::operator()()
                     (Any) tmp_8, (Any) tmp_9);
     // L48: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict())
     Any tmp_1 = py::dyn::callmethod(site_total_1, m, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {m}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(m));  SNK_KEEP(tmp_2); SNK_CHECK(48);
     Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {m});  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
     bool tmp_5 = py::dyn::eq(m, py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));

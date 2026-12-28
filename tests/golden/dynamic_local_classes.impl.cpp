@@ -115,8 +115,7 @@ SNK_SMALL void snk_u_raisesZpZflocalsZgZpWrong::init_(Any what)
     SNK_DEF("__init__", 59, void);  SNK_ROOTS(this, what, (str) tmp_1);
 
     // L60: super().__init__(f"wrong: {what}")
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {what}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     py::set_exception_args(this, py::box(py::format("wrong: ", tmp_1)));  SNK_DROP(tmp_1); SNK_GC();
     this->what = py::stored<Any>(this, what);
 }
@@ -134,8 +133,7 @@ SNK_SMALL str snk_u_OuterZpmakeZpZflocalsZgZpItem::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L88: return f"Item({self.v})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {this->v}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
     return py::format("Item(", tmp_1, ")");
 }
 
@@ -577,8 +575,7 @@ void snk_h_top()
             SNK_KEEP(tmp_15); SNK_CHECK_GC(33);
     Any c_3 = dynamic_local_classes::c;  SNK_KEEP(c_3);
     Any tmp_16 = py::dyn::type_of(c_3);  SNK_KEEP(tmp_16); SNK_CHECK(33);
-    str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_16}));
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(33);
+    str tmp_17 = py::dyn::as_str(py::dyn::repr_text(tmp_16));  SNK_KEEP(tmp_17); SNK_CHECK(33);
     py::print(dynamic_local_classes::rest, tmp_14, tmp_15, tmp_17);  SNK_CHECK_GC(33);
 
     // L54: print(reduces())

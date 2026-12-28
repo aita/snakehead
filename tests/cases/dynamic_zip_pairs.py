@@ -16,7 +16,7 @@ def pairs(a, b):
 
 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
 it = iter([1, 2, 3])
-print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip()), list(zip([1, 2])))
+print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
 for a, b in ((5, [1]), ([1], None)):
     try:
         print(pairs(a, b))

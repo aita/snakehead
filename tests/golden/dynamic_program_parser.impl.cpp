@@ -50,10 +50,8 @@ SNK_SMALL str Token::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L6: return f"Token({self.kind!r}, {self.val!r})"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->kind}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->val}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->kind));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->val));  SNK_KEEP(tmp_2); SNK_CHECK(6);
     return py::format("Token(", tmp_1, ", ", tmp_2, ")");
 }
 
@@ -116,9 +114,8 @@ Any Parser::expr(Any p)
     static constinit const py::dyn::Site site_val_9{"val"};
     Any t = py::dyn::unbound();
             SNK_ROOTS(this, p, t, (Any) left, (Any) tmp_1, (Any) tmp_3, (Any) expr_1, (Any) tmp_5,
-                    (Any) snk_u, (Any) tmp_7, (Any) value_1, (Any) tmp_13, (Any) tmp_14, (Any) n,
-                    (Any) tmp_16, (Any) tmp_19, (Any) tmp_20, (Any) tmp_23, (Any) tmp_25,
-                    (Any) tmp_26);
+                    (Any) snk_u, (Any) value_1, (Any) tmp_13, (Any) tmp_14, (Any) n, (Any) tmp_16,
+                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_23, (Any) tmp_25, (Any) tmp_26);
     t = this->toks->popleft();  SNK_KEEP(t); SNK_CHECK_GC(20);
     Any left;  SNK_KEEP(left);
     // L21: if t.val == "(": left = self.expr(); self.toks.popleft()
@@ -127,7 +124,7 @@ Any Parser::expr(Any p)
     //      else: left = self.env.get(t.val, 0)
     Any tmp_1 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
             : py::dyn::getattr(site_val_1, t);  SNK_KEEP(tmp_1); SNK_CHECK(21);
-    bool tmp_2 = py::dyn::eq(tmp_1, py::box(str("(")));  SNK_CHECK_GC(21);
+    bool tmp_2 = py::dyn::eq(tmp_1, py::box(str("(")));  SNK_DROP(tmp_1); SNK_CHECK_GC(21);
     if (tmp_2) {
         left = expr(py::box(Int(0)));  SNK_KEEP(left); SNK_CHECK_GC(21);
         this->toks->popleft();  SNK_CHECK(21);
@@ -137,7 +134,7 @@ Any Parser::expr(Any p)
         //      else: left = self.env.get(t.val, 0)
         Any tmp_3 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
                 : py::dyn::getattr(site_val_2, t);  SNK_KEEP(tmp_3); SNK_CHECK(22);
-        bool tmp_4 = py::dyn::eq(tmp_3, py::box(str("-")));  SNK_CHECK_GC(22);
+        bool tmp_4 = py::dyn::eq(tmp_3, py::box(str("-")));  SNK_DROP(tmp_3); SNK_CHECK_GC(22);
         if (tmp_4) {
             Any expr_1 = expr(py::box(Int(3)));  SNK_KEEP(expr_1); SNK_CHECK_GC(22);
             left = py::dyn::neg(expr_1);  SNK_KEEP(left); SNK_DROP(expr_1); SNK_CHECK(22);
@@ -146,13 +143,13 @@ Any Parser::expr(Any p)
             //      else: left = self.env.get(t.val, 0)
             Any tmp_5 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->kind
                     : py::dyn::getattr(site_kind_1, t);  SNK_KEEP(tmp_5); SNK_CHECK(23);
-            bool tmp_6 = py::dyn::eq(tmp_5, py::box(str("NUM")));  SNK_CHECK_GC(23);
+            bool tmp_6 = py::dyn::eq(tmp_5, py::box(str("NUM")));
+                    SNK_DROP(tmp_5); SNK_CHECK_GC(23);
             if (tmp_6) {
                 Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
                 Any tmp_7 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
-                        : py::dyn::getattr(site_val_3, t);  SNK_KEEP(tmp_7); SNK_CHECK(23);
-                bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_7}));
-                        SNK_DROP(snk_u, tmp_7); SNK_CHECK_GC(23);
+                        : py::dyn::getattr(site_val_3, t);  SNK_CHECK(23);
+                bool tmp_8 = py::dyn::is_in(snk_u, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(23);
                 Any value_1;  SNK_KEEP(value_1);
                 if (tmp_8) {
                     Any tmp_9 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
@@ -177,11 +174,9 @@ Any Parser::expr(Any p)
                         {tmp_14, py::box(Int(0))});
                         SNK_KEEP(left); SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(24);
             }
-                    SNK_DROP(tmp_5);
         }
-                SNK_DROP(tmp_3);
     }
-            SNK_DROP(t, tmp_1);
+            SNK_DROP(t);
     Any n;  SNK_KEEP(n);
     // L25: while (n := self.peek()) and n.kind == "OP" and self.PREC.get(n.val, -1) > p:
     //          self.toks.popleft(); left = self.OPS[n.val](left, self.expr(self.PREC[n.val]))
@@ -473,10 +468,8 @@ void snk_h_top()
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item9_49, 2));  SNK_KEEP(held);
             auto& [n, p] = held;  SNK_CHECK(9);
-            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {n}));
-                    SNK_KEEP(tmp_1); SNK_CHECK(9);
-            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {p}));
-                    SNK_KEEP(tmp_2); SNK_CHECK(9);
+            str tmp_1 = py::dyn::as_str(py::dyn::plain_text(n));  SNK_KEEP(tmp_1); SNK_CHECK(9);
+            str tmp_2 = py::dyn::as_str(py::dyn::plain_text(p));  SNK_KEEP(tmp_2); SNK_CHECK(9);
             comp.append(py::format("(?P<", tmp_1, ">", tmp_2, ")"));
         }
                 SNK_KEEP(item9_49); SNK_CHECK_GC(9);

@@ -589,16 +589,17 @@ bool other_way(Any a, Num* b)
     // L39: made = type(a)(str(b.n))   # (an object of a class that is known here only by its
     //         object)
     Any tmp_1 = py::dyn::type_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(39);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {b->n}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-    Any made = py::dyn::call(tmp_1, {py::box(tmp_2)});  SNK_KEEP(made); SNK_CHECK_GC(39);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(b->n));
+            SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK(39);
+    Any made = py::dyn::call(tmp_1, {py::box(tmp_2)});
+            SNK_KEEP(made); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(39);
     // L40: return made.n > str(a.n)
     Any tmp_3 = py::dyn::is_a<Num>(made) ? py::dyn::as_a<Num>(made)->n
-            : py::dyn::getattr(site_n_1, made);  SNK_KEEP(tmp_3); SNK_CHECK(40);
+            : py::dyn::getattr(site_n_1, made);  SNK_KEEP(tmp_3); SNK_DROP(made); SNK_CHECK(40);
     Any tmp_4 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->n : py::dyn::getattr(site_n_2, a);
-            SNK_KEEP(tmp_4); SNK_CHECK(40);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_DROP(a, b, made, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(40);
+            SNK_KEEP(tmp_4); SNK_DROP(a); SNK_CHECK(40);
+    str tmp_5 = py::dyn::as_str(py::dyn::str_text(tmp_4));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(40);
     bool tmp_6 = py::dyn::gt(tmp_3, py::box(tmp_5));  SNK_DROP(tmp_3, tmp_5); SNK_CHECK_GC(40);
     return tmp_6;
 }
@@ -714,9 +715,7 @@ void operators()
     // L65: print(b in [a, Num(2)], {a: 1}.get(b), [a, b].index(Num(2)))
     Num* num_3 = py::init(py::make<Num>(), py::box(Int(2)));  SNK_KEEP(num_3); SNK_CHECK_GC(65);
     Any tmp_12 = py::box(num_3);  SNK_KEEP(tmp_12); SNK_CHECK_GC(65);
-    bool held65 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {b, py::box(list<Any>{a, tmp_12})}));
-            SNK_CHECK_GC(65);
+    bool held65 = py::dyn::is_in(b, py::box(list<Any>{a, tmp_12}));  SNK_CHECK_GC(65);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {a, py::box(Int(1))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(65);
     Any held65_2 = py::dyn::callmethod(site_get_1, tmp_13, {b});  SNK_KEEP(held65_2); SNK_CHECK(65);
@@ -1007,7 +1006,7 @@ SNK_SMALL str text(Any e)
     SNK_DEF("text", 181, str);  SNK_ROOTS(e, (str) tmp_1);
 
     // L182: return str(e) + "!"
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {e}));
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(e));
             SNK_KEEP(tmp_1); SNK_DROP(e); SNK_CHECK_GC(182);
     return tmp_1 + "!";
 }

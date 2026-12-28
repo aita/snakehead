@@ -133,8 +133,7 @@ void main()
             // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
             Any held43 = x;  SNK_KEEP(held43);
             Any held43_2 = py::box(list<Any>{x});  SNK_KEEP(held43_2);
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
-                    SNK_KEEP(tmp_4); SNK_CHECK(43);
+            str tmp_4 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_4); SNK_CHECK(43);
             str held43_3 = py::format(tmp_4);  SNK_KEEP(held43_3);
             Any held43_4 = py::dyn::type_of(x);  SNK_KEEP(held43_4); SNK_CHECK(43);
             str held43_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
