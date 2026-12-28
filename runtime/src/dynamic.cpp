@@ -3416,25 +3416,20 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 3)
     h = detail::hash_seen_word(snk_hash_tuple_end(acc, items.size()));
     return true;
 }
+bool of_plain_key(const Any& a) { return a.type() == &StrObject::descriptor || a.type() == &BytesObject::descriptor || a.type() == &tuple_type || is_index(a); }
 // a == b of such values: 1, 0, or -1 where one of them is another value
 int plain_same(const Any& a, const Any& b, int deep = 3)
 {
-    const auto of = [](const Any& x) {
-        return x.type() == &StrObject::descriptor ? 1 : x.type() == &BytesObject::descriptor ? 2 : is_index(x) ? 3 : x.type() == &tuple_type ? 4 : 0;
-    };
-    const int kind = of(a), other = of(b);
-    if (kind == 0 || other == 0)
+    if (a.type() != b.type())
+        return of_plain_key(a) && of_plain_key(b) ? 0 : -1;
+    if (a.type() == &BytesObject::descriptor)
+        return a.object_unchecked() == b.object_unchecked() || byte_view(a) == byte_view(b) ? 1 : 0;
+    if (a.type() == &StrObject::descriptor)
+        return a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view() ? 1 : 0;
+    if (a.type() == &int_type)
+        return is_index(a) && is_index(b) ? (a.same_bits(b) ? 1 : 0) : -1;
+    if (a.type() != &tuple_type)
         return -1;
-    if (kind != other)
-        return 0;
-    if (a.same_bits(b) && kind != 4)
-        return 1;
-    if (kind == 1)
-        return str_of(a).view() == str_of(b).view() ? 1 : 0;
-    if (kind == 2)
-        return byte_view(a) == byte_view(b) ? 1 : 0;
-    if (kind == 3)
-        return 0;
     const auto& x = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
     const auto& y = static_cast<const ListObject<Any>*>(b.object_unchecked())->items;
     if (x.size() != y.size())
@@ -4323,15 +4318,25 @@ bool ZipIter::next(Any& out)
     if (l.size().value() == 0)
         return false;
     list<Any> t;
+    auto& items = static_cast<ListObject<Any>*>(t.object())->items;
+    Any some[4];   // (gathered first: the tuple's block is made once, of its size)
+    const auto n = static_cast<std::size_t>(l.size().value());
+    std::size_t at = 0;
     for (const Any& i : l) {
         Any v;
         if (!next_of(i, v)) {
             if (strict && !raised())
-                ends_together(l, static_cast<std::size_t>(t.size().value()), "zip");
+                ends_together(l, at, "zip");
             return false;
         }
-        t.append(v);
+        if (n <= std::size(some))
+            some[at] = v;
+        else
+            t.append(v);
+        at++;
     }
+    if (n <= std::size(some))
+        items.assign(&some[0], &some[0] + n);
     out = tuple_any(t);
     return true;
 }
@@ -10426,6 +10431,29 @@ Any type_of_other(Any a)
     if (is_dict(a))
         return Any::of_type(&dict_type);
     return is_iter(a) ? run(Op::Builtin, "type", {a}) : Any::of_type(type_of_value(a));
+}
+bool eq_pair(Any a, Any b, Any c)
+{
+    if (c.type() == &tuple_type) [[likely]] {
+        const auto& y = static_cast<const ListObject<Any>*>(c.object_unchecked())->items;
+        if (y.size() != 2)
+            return false;
+        int same = plain_same(a, y[0]);
+        if (same == 1)
+            same = plain_same(b, y[1]);
+        if (same >= 0) [[likely]]
+            return same != 0;
+    }
+    return eq(box(std::pair<Any, Any>{a, b}), c);
+}
+Any zip_of(Any a, Any b)
+{
+    const auto plain = [](const Any& x) { return x.type() == list_desc() || x.type() == &tuple_type; };
+    if (!plain(a) || !plain(b))
+        return run(Op::Builtin, "zip", {a, b});
+    ZipIter* const z = make<ZipIter>();
+    z->its = stored_new(z, list_any(list<Any>{seq_iter(a), seq_iter(b)}));
+    return settled(Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z))));
 }
 // x looked for in c by its table (1: there, 0: not), or -1: by the operation
 int in_table(const Any& x, const Any& c)
