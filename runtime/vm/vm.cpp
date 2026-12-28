@@ -2543,6 +2543,10 @@ constexpr NativeEntry native_table[] = {
     {"b.clear", NV(x) ba(a[0]).clear(); *r = wp(nullptr); NE},
     {"b.reverse", NV(x) ba(a[0]).reverse(); *r = wp(nullptr); NE},
     {"b.copy", NV(x) *r = wbytes(ba(a[0]).copy()); NE},
+    {"binascii.hex_text", NV(x) *r = wbytes(snakehead::binascii::hex_text(as_bytes(a[0]))); NE},
+    {"binascii.hex_data", NV(x) *r = wbytes(snakehead::binascii::hex_data(as_bytes(a[0]))); NE},
+    {"binascii.base64_text", NV(x) *r = wbytes(snakehead::binascii::base64_text(as_bytes(a[0]), a[1].i != 0)); NE},
+    {"binascii.base64_data", NV(x) *r = wbytes(snakehead::binascii::base64_data(as_bytes(a[0]))); NE},
     {"b.erase_slice", NV(x)
         if (n > 4)
             ba(a[0]).erase_slice(bnd(a, n, 1), bnd(a, n, 2), iv(a[3]));

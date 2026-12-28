@@ -240,10 +240,10 @@ TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, RuntimeError
 TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, UnicodeEncodeError; may allocate: line 2170 is a generator, whose call allocates its frame
 $init: noraise; noalloc
 [../../stdlib/binascii.py]
-_values: noraise; may allocate: line 36 allocates a list
-_crc_table: noraise; may allocate: line 174 allocates a list
-crc32: may raise IndexError; may allocate: line 190 makes an int that has no range (`crc` has no range), which may be a big int, which allocates
-$init: noraise; may allocate: line 42 calls _values, which allocates a list (line 36)
+_values: noraise; may allocate: line 58 allocates a list
+_crc_table: noraise; may allocate: line 171 allocates a list
+crc32: may raise IndexError; may allocate: line 187 makes an int that has no range (`crc` has no range), which may be a big int, which allocates
+$init: noraise; may allocate: line 64 calls _values, which allocates a list (line 58)
 [../../stdlib/snakehead_sys.py]
 _platform: noraise; may allocate: line 21 allocates a str
 float_info.__init__: noraise; noalloc
@@ -377,5 +377,5 @@ text: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexErr
 reader: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 99 calls Random.__init__, which allocates a list (line 107)
 large: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation; may allocate: line 127 calls open, which calls open_dynamic, which calls open_as, which allocates a list (line 2648)
 main: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, ZeroDivisionError; may allocate: line 143 allocates a list
-$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, ZeroDivisionError; may allocate: line 3 calls $init, which calls _values, which allocates a list (line 36)
-$start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, ZeroDivisionError; may allocate: line 1 calls $init, which calls $init, which calls _values, which allocates a list (line 36)
+$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, ZeroDivisionError; may allocate: line 3 calls $init, which calls _values, which allocates a list (line 58)
+$start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, ZeroDivisionError; may allocate: line 1 calls $init, which calls $init, which calls _values, which allocates a list (line 58)

@@ -373,7 +373,7 @@ void arguments()
     // L54: print(base64.encodebytes(data), base64.decodebytes(bytearray(b"QUJD\n")))
     bytes encodebytes_1 = ::snk::base64::encodebytes(
             std::variant<bytearray, bytes>{std::in_place_index<0>, data});
-            SNK_KEEP(encodebytes_1); SNK_DROP(data); SNK_CHECK(54);
+            SNK_KEEP(encodebytes_1); SNK_DROP(data);
     bytes decodebytes_1 = ::snk::base64::decodebytes(
             std::variant<bytearray, bytes>{std::in_place_index<0>,
             bytearray::of_view(py::bytes_literal<"QUJD\012">())});

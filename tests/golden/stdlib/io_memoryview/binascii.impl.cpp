@@ -31,12 +31,18 @@ namespace snk::binascii {
 namespace py = snakehead;
 using py::Int, py::ValueError, py::bytearray, py::bytes, py::list, py::str;
 
-// L34: def _values(alphabet: bytes) -> list[int]:
+// L38: def _hex_text(data: bytes, /) -> bytes:
+SNK_SMALL bytes _hex_text(bytes data)
+{
+    return py::binascii::hex_text(data);
+}
+
+// L56: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet)
 {
     list<Int> table = list<Int>::filled(256, 64);
-    // L37: for i in range(len(alphabet)):
+    // L59: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
     Int i_from_1 = Int(0);
     Int i_to_1 = py::len(alphabet);
@@ -62,7 +68,7 @@ list<Int> _values(bytes alphabet)
 
 namespace snk::binascii {
 
-// L45: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L67: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
 {
@@ -75,46 +81,49 @@ bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
     std::int64_t mark = 0;
     if (py::len(sep) != 0) {
         if (py::len(sep) != 1) {
-            // L53: raise ValueError("sep must be length 1.")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be length 1."))), 53);
+            // L75: raise ValueError("sep must be length 1.")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be length 1."))), 75);
         }
-        // L54: mark = ord(sep)
-        Int tmp_1 = py::ord(sep);  SNK_CHECK(54);
+        // L76: mark = ord(sep)
+        Int tmp_1 = py::ord(sep);  SNK_CHECK(76);
         mark = tmp_1.value();
         if (mark > 127) {
-            // L56: raise ValueError("sep must be ASCII.")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be ASCII."))), 56);
+            // L78: raise ValueError("sep must be ASCII.")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be ASCII."))), 78);
         }
         group = py::abs_int(bytes_per_sep);  SNK_KEEP(group);
     }
             SNK_DROP(sep);
+    if (!(group != 0)) {
+        return py::binascii::hex_text(data);
+    }
     for (std::int64_t i = 0; i < n; i++) {
-        if (group != 0 && i != 0 && (bytes_per_sep > 0 ? py::small(n - i) % group == 0
+        if (i != 0 && (bytes_per_sep > 0 ? py::small(n - i) % group == 0
                 : py::small(i) % group == 0)) {
-            out_.append(py::small(mark));  SNK_CHECK(61);
+            out_.append(py::small(mark));  SNK_CHECK(85);
         }
         Int b = data.unchecked(i);
-        // L63: out.append(_HEX[b >> 4])
+        // L87: out.append(_HEX[b >> 4])
         Int item_1{};
-        SNK_REQUIRE(binascii::HEX_.item(py::rshift64(b.value(), 4), item_1), 63);
-        out_.append(item_1);  SNK_CHECK(63);
-        // L64: out.append(_HEX[b & 15])
+        SNK_REQUIRE(binascii::HEX_.item(py::rshift64(b.value(), 4), item_1), 87);
+        out_.append(item_1);  SNK_CHECK(87);
+        // L88: out.append(_HEX[b & 15])
         Int item_2{};
-        SNK_REQUIRE(binascii::HEX_.item(b.value() & 15, item_2), 64);
-        out_.append(item_2);  SNK_CHECK(64);
+        SNK_REQUIRE(binascii::HEX_.item(b.value() & 15, item_2), 88);
+        out_.append(item_2);  SNK_CHECK(88);
     }
             SNK_DROP(bytes_per_sep, data);
     return bytes::of_view(out_);
 }
 
-// L68: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L92: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 SNK_SMALL bytes hexlify(bytes data, str sep, Int bytes_per_sep)
 {
     SNK_LIB_FRAME(bytes);
 
-    // L70: return b2a_hex(data, sep, bytes_per_sep)
-    bytes b2a_hex_1 = binascii::b2a_hex(data, sep, bytes_per_sep);  SNK_CHECK(70);
+    // L94: return b2a_hex(data, sep, bytes_per_sep)
+    bytes b2a_hex_1 = binascii::b2a_hex(data, sep, bytes_per_sep);  SNK_CHECK(94);
     return b2a_hex_1;
 }
 
@@ -122,7 +131,7 @@ SNK_SMALL bytes hexlify(bytes data, str sep, Int bytes_per_sep)
 
 namespace snk::binascii {
 
-// L173: def _crc_table() -> list[int]:
+// L170: def _crc_table() -> list[int]:
 list<Int> _crc_table()
 {
     list<Int> table;
@@ -142,7 +151,7 @@ list<Int> _crc_table()
 
 namespace snk::binascii {
 
-// L186: def crc32(data: bytes, value: int = 0, /) -> int:
+// L183: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 Int crc32(bytes data, Int value)
 {
@@ -151,7 +160,7 @@ Int crc32(bytes data, Int value)
     Int crc =
             py::small(static_cast<std::int64_t>(value.low_bits() & 4294967295ULL) ^ std::int64_t{
             4294967295});
-    // L189: for i in range(len(data)):
+    // L186: for i in range(len(data)):
     //           crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
     Int i_from_1 = Int(0);
     Int i_to_1 = py::len(data);
@@ -163,21 +172,21 @@ Int crc32(bytes data, Int value)
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-            // L190: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+            // L187: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
             Int item_1{};
             SNK_REQUIRE(binascii::CRC_.item(
                     static_cast<std::int64_t>((
                     crc.low_bits() ^ data.unchecked(i_big_1.value()).low_bits()) & 255ULL), item_1),
-                    190);
+                    187);
             py::replace(crc, py::own::xor_<2>(item_1, py::rshift(crc, Int(8))));
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L190: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+            // L187: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
             Int item_2{};
             SNK_REQUIRE(binascii::CRC_.item(
                     static_cast<std::int64_t>((
-                    crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL), item_2), 190);
+                    crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL), item_2), 187);
             py::replace(crc, py::own::xor_<2>(item_2, py::rshift(crc, Int(8))));
         }
     }
@@ -189,15 +198,16 @@ void snk_h_top()
 {
     binascii::HEX_ = py::stored_global<bytes>(py::bytes_literal<"0123456789abcdef">());
     binascii::HEX_UPPER_ = py::stored_global<bytes>(py::bytes_literal<"0123456789ABCDEF">());
+
     binascii::BASE64_ = py::stored_global<bytes>(
             py::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">(
             ));
 
-    // L42: _BASE64_VALUES = _values(_BASE64)
+    // L64: _BASE64_VALUES = _values(_BASE64)
     list<Int> _values_1 = binascii::_values(binascii::BASE64_);
     binascii::BASE64_VALUES_ = py::stored_global<list<Int>>(_values_1);
 
-    // L183: _CRC = _crc_table()
+    // L180: _CRC = _crc_table()
     list<Int> _crc_table_1 = binascii::_crc_table();
     binascii::CRC_ = py::stored_global<list<Int>>(_crc_table_1);
 }

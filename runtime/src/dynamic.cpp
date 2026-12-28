@@ -6497,13 +6497,15 @@ bool is_builtin_instance(const Any& x, std::string_view t)
            || (t == "type" && x.kind() == Kind::Type);
 }
 
-// The built-ins that ask for a type, which loops call: answered before the others are told apart by their names
+// The built-ins that ask for a type, and id() of an object, which loops call: answered before the others are told apart by their names
 bool type_question(std::string_view name, const Any* x, std::size_t n, Any& out)
 {
     if (n == 2 && name == "isinstance_builtin")
         out = Any::of_bool(is_builtin_instance(x[0], str_of(x[1]).view()));
     else if (n == 1 && name == "type")
         out = Any::of_type(type_of_value(x[0]));
+    else if (n == 1 && name == "id" && x[0].object() != nullptr)
+        out = Any::of_int(id_number(identity(x[0])));
     else if (n == 1 && name == "typeobj")
         out = Any::of_type(builtin_type(str_of(x[0]).view()));
     else

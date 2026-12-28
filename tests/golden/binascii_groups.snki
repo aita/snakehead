@@ -1,0 +1,10 @@
+snakehead-interface 1
+module binascii_groups (binascii_groups.py)
+imports base64 binascii
+def decoded(text: bytes, strict: bool) -> str: may raise IndexError, ValueError, RecursionError; may allocate
+def unhexed(text: bytes) -> str: may raise ValueError, RecursionError; may allocate
+def base16(text: bytes, casefold: bool) -> str: may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes text
+def main() -> None: may raise ValueError, TypeError, IndexError, RecursionError, AssertionError, KeyboardInterrupt, UnicodeEncodeError, binascii.Error; may allocate
+def $init() -> None: may raise ValueError, TypeError, IndexError, RecursionError, AssertionError, KeyboardInterrupt, UnicodeEncodeError, binascii.Error; may allocate
+def $start() -> None: may raise ValueError, TypeError, IndexError, RecursionError, AssertionError, KeyboardInterrupt, UnicodeEncodeError, binascii.Error; may allocate
+cpp-interface 7c6c6831bd35bdada033d2ccfbe72b74
