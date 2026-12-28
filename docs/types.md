@@ -716,6 +716,8 @@ instead, converted at the call ("The host API and the project file").
   literals, `str()`, `int()`, `min()`, `max()`, `print()` and f-strings of such values, and loops over
   `range()` or a list whose body holds nothing else); any other form counts as running code
   (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
+  In a generator or a coroutine the module's top may assign the variable between two steps, so a read after a
+  `yield` or an `await` is checked too (`tests/cases/module_var_narrowed_steps.py`).
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an

@@ -9,49 +9,50 @@ file module_var_narrowed.impl.cpp module_var_narrowed.py
 51 57 yield "no limit"
 60 58 return
 64 59 yield f"limit {limit}"
-80 60 yield "changed" if limit is None else f"still {limit + 1}"
-c 40 103 55 steps
-130 17 def label() -> str:
-132 18 if current is None:
-133 19 return "nobody"
-135 20 return current.name
-139 23 def short() -> str:
-141 24 return current.name if current is not None else "-"
-145 27 def size(n: int) -> int:
-147 28 if limit is not None and n > limit:
-148 29 return limit
-150 30 return n
-154 33 def kind() -> str:
-158 34 if isinstance(value, int):
-160 35 return f"int {value + 1}"
-164 36 return "str " + value
-f 155 165 33 kind
-168 39 def put(node: Node | None) -> None:
-170 41 current = node
-174 44 def after_call() -> str:
-179 45 if current is None:
-180 46 return "nobody"
-182 47 before = current.name
-183 48 put(None)
-184 49 try:
-186 50 return before + current.name
-l 185 189
-191 52 return f"{before}, then {e}"
-l 190 193
-194 49 try:
-f 175 195 44 after_call
-198 12 current: Node | None = None
-203 13 limit: int | None = None
-204 14 value: int | str = 1
-208 63 print(label(), short(), size(9), kind(), list(steps()))
-229 64 current = Node("kim")
-230 65 limit = 5
-231 66 value = "v"
-234 67 print(label(), short(), size(9), size(2), kind())
-241 68 walk = steps()
-244 69 print(next(walk))
-246 70 limit = None
-248 71 print(next(walk))
-251 72 print(after_call(), label())
-f 199 254 1 <module>
-258 12 current: Node | None = None
+85 60 yield "changed" if limit is None else f"still {limit + 1}"
+c 40 113 55 steps
+140 17 def label() -> str:
+142 18 if current is None:
+143 19 return "nobody"
+145 20 return current.name
+149 23 def short() -> str:
+151 24 return current.name if current is not None else "-"
+155 27 def size(n: int) -> int:
+161 28 if limit is not None and n > limit:
+166 29 return limit
+171 30 return n
+f 156 172 27 size
+175 33 def kind() -> str:
+179 34 if isinstance(value, int):
+181 35 return f"int {value + 1}"
+185 36 return "str " + value
+f 176 186 33 kind
+189 39 def put(node: Node | None) -> None:
+191 41 current = node
+195 44 def after_call() -> str:
+200 45 if current is None:
+201 46 return "nobody"
+203 47 before = current.name
+204 48 put(None)
+205 49 try:
+207 50 return before + current.name
+l 206 210
+212 52 return f"{before}, then {e}"
+l 211 214
+215 49 try:
+f 196 216 44 after_call
+219 12 current: Node | None = None
+224 13 limit: int | None = None
+225 14 value: int | str = 1
+229 63 print(label(), short(), size(9), kind(), list(steps()))
+250 64 current = Node("kim")
+251 65 limit = 5
+252 66 value = "v"
+255 67 print(label(), short(), size(9), size(2), kind())
+262 68 walk = steps()
+265 69 print(next(walk))
+267 70 limit = None
+269 71 print(next(walk))
+272 72 print(after_call(), label())
+f 220 275 1 <module>
+279 12 current: Node | None = None

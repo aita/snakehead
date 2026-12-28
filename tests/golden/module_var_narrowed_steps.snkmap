@@ -1,0 +1,91 @@
+snakehead-sourcemap 1
+file module_var_narrowed_steps.cppm module_var_narrowed_steps.py
+29 6 class Node:
+41 33 class Reader:
+51 54 class Putting:
+75 15 def steps() -> Iterator[int]:
+98 21 def forever() -> Iterator[int]:
+121 27 def numbers() -> Iterator[int]:
+144 34 def steps(self) -> Iterator[int]:
+179 78 attempt(lambda: next(g))
+file module_var_narrowed_steps.impl.cpp module_var_narrowed_steps.py
+25 7 def __init__(self, number: int) -> None:
+27 8 self.number = number
+31 55 def __enter__(self) -> None:
+34 58 def __exit__(self, kind: object, error: object, trace: object) -> None:
+38 59 put()
+f 35 40 58 __exit__
+55 16 if isinstance(value, int):
+57 17 yield value + 1
+72 18 yield value + 1
+c 46 90 15 steps
+129 22 if isinstance(value, int):
+130 23 while True:
+132 24 yield value + 10
+c 120 143 21 forever
+182 28 if current is not None:
+184 29 yield current.number
+199 30 yield current.number
+c 173 217 27 numbers
+256 35 if isinstance(value, int):
+258 36 yield value + 2
+273 37 yield value + 2
+c 247 291 34 Reader_steps
+318 34 def steps(self) -> Iterator[int]:
+f 319 323 34 steps
+326 40 def put() -> int:
+328 42 value = "put"
+331 43 return 1
+335 46 def resumed() -> int:
+339 48 if isinstance(value, int):
+340 49 first = next(steps())
+343 50 return first + put() + value
+350 51 return 0
+f 336 351 46 resumed
+354 62 def after_with() -> int:
+360 63 if isinstance(value, int):
+361 64 with Putting():
+365 65 print("inside", value + 1)
+l 363 369
+371 64 with Putting():
+373 66 return value + 1
+377 67 return 0
+f 355 378 62 after_with
+381 70 def attempt(f: Callable[[], int]) -> None:
+385 71 try:
+387 72 print(f())
+l 386 389
+390 74 print("TypeError")
+l 390 391
+f 382 392 70 attempt
+394 78 attempt(lambda: next(g))
+f 395 401 78 <lambda>
+404 77 def advance(g: Iterator[int]) -> None:
+408 78 attempt(lambda: next(g))
+f 405 409 77 advance
+412 11 value: int | str = 1
+419 12 current: Node | None = Node(5)
+421 81 one = steps()
+423 82 two = forever()
+429 83 three = Reader().steps()
+432 84 for g in [one, two, three]:
+439 85 advance(g)
+443 86 value = 7
+446 87 advance(two)
+447 88 value = "text"
+450 89 for g in [one, two, three]:
+458 90 advance(g)
+463 92 four = numbers()
+466 93 print(next(four))
+469 94 current = None
+470 95 try:
+472 96 print(next(four))
+l 471 475
+477 98 print(e)
+l 476 479
+481 100 value = 1
+484 101 attempt(resumed)
+485 102 value = 1
+488 103 attempt(after_with)
+f 413 489 1 <module>
+493 11 value: int | str = 1
