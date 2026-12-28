@@ -13,12 +13,14 @@ from hir.hir import (
     AugIndex,
     AugLocal,
     BoolOp,
+    BoundMethod,
     Builtin,
     Call,
     CBuiltin,
     CCtor,
     CFunc,
     Chain,
+    Closure,
     Cls,
     CMethod,
     Compare,
@@ -28,6 +30,8 @@ from hir.hir import (
     Field,
     FloatLit,
     Func,
+    FuncRef,
+    GenericRef,
     If,
     IfExp,
     Index,
@@ -85,6 +89,7 @@ from hir.hir import (
     sub_blocks,
 )
 
+COMPARING = ("__eq__", "__ne__", "__lt__", "__le__", "__gt__", "__ge__", "__hash__")
 SMALL_FRAME = 64 * 1024  # what the frame of such a function takes at most, in bytes, without optimisation
 OPERATION_BYTES = 640  # of it, what an operation keeps beside its value
 
@@ -148,6 +153,20 @@ class Leaves:
             for c in m.classes:
                 if c.value:
                     self.largest = max(self.largest, self.fields_bytes(c))
+        # what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function,
+        # since only a caller that counts has a safe point after a call that allocates, and that loop has none of its own
+        self.given: dict[str, bool] = {}
+        self.got: dict[str, bool] = {}  # the names of the attributes that dynamic code reads
+        self.asked = ""  # whose body is asked about
+        for f in funcs:
+            for g in [f] + [g for _, g in f.instances]:
+                self.values_of(g.params, g.body)
+        for me in meths:
+            for h in [me] + [h for _, h in me.instances]:
+                self.values_of(h.params, h.body)
+        for me in meths:
+            if me.name in self.got or me.name in COMPARING:
+                self.given[meth_key(me)] = True
         for f in funcs:
             if not f.host and not f.generator:
                 self.bodies[func_key(f)] = [(f.params, f.body)] + [(g.params, g.body) for _, g in f.instances]
@@ -166,21 +185,53 @@ class Leaves:
             return None
         most = 0
         outer = self.below
+        before = self.asked
+        self.asked = key
+        ok = True
         for params, body in self.bodies[key]:
             self.below = 0
             quiet = len(body) > 0 and self.quiet_body(body)
             taken = self.below
             self.below = outer
-            if not quiet:
-                return None
-            taken += sum(self.value_bytes(q.ty) for q in params) + self.body_bytes(body)
-            if taken > SMALL_FRAME:
-                return None
+            if quiet:
+                taken += sum(self.value_bytes(q.ty) for q in params) + self.body_bytes(body)
+            if not quiet or taken > SMALL_FRAME:
+                ok = False
+                break
             most = max(most, taken)
+        self.asked = before
+        if not ok:
+            return None
         self.rooms[key] = most
         return most
 
+    def values_of(self, params: list[Param], body: list[Stmt]) -> None:
+        """The functions that params' defaults and a body take as values."""
+        for p in params:
+            if p.default is not None:
+                self.value(p.default)
+        for s in body:
+            for x in stmt_exprs(s):
+                self.value(x)
+            for inner in sub_blocks(s):
+                self.values_of([], inner)
+
+    def value(self, x: Expr) -> None:
+        match x.e:
+            case Closure(f) | FuncRef(f) | GenericRef(f, _):
+                self.given[func_key(f)] = True
+            case BoundMethod(_, m):
+                self.given[meth_key(m)] = True
+            case Call(CBuiltin(Builtin("dynamic", name)), _) if name.startswith("getattr:"):
+                self.got[name[8:]] = True
+            case _:
+                pass
+        for y in children(x):
+            self.value(y)
+
     def calls(self, key: str) -> bool:
+        if self.asked in self.given:
+            return False
         n = self.room(key)
         if n is None:
             return False

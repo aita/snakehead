@@ -154,18 +154,37 @@ let find_leaves (p : program) =
   Hashtbl.reset leaves;
   largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
   (* the copies of a constrained generic share its key: a leaf where each of them is one *)
-  let bodies = Hashtbl.create 256 in
+  let bodies = Hashtbl.create 256 and every = Hashtbl.create 256 in   (* (every: the generators' too) *)
   let of_func (f : func) = (f.fsig.params, f.body) and of_meth (m : meth) = (m.msig.params, m.mbody) in
   List.iter (fun (f : func) ->
-      if f.extern = None && f.generator = None then Hashtbl.replace bodies (func_key f) (of_func f :: List.map (fun (_, g) -> of_func g) f.mono)) (program_funcs p);
+      let all = of_func f :: List.map (fun (_, g) -> of_func g) f.mono in
+      Hashtbl.replace every (func_key f) all;
+      if f.extern = None && f.generator = None then Hashtbl.replace bodies (func_key f) all) (program_funcs p);
   List.iter (fun (m : meth) ->
-      if m.mhost = None && not (is_default_text m) then Hashtbl.replace bodies (meth_key m) (of_meth m :: List.map (fun (_, g) -> of_meth g) m.mmono)) (program_meths p);
+      let all = of_meth m :: List.map (fun (_, g) -> of_meth g) m.mmono in
+      Hashtbl.replace every (meth_key m) all;
+      if m.mhost = None && not (is_default_text m) then Hashtbl.replace bodies (meth_key m) all) (program_meths p);
   (* the room of each: its own frame and those of all that it calls. None: it counts, or is being asked about (a recursion counts) *)
   let rooms = Hashtbl.create 256 in
   let called = function
     | Func f -> Some (func_key f)
     | Method m when not m.mvirtual && m.mhost = None -> Some (meth_key m)
     | _ -> None in
+  (* what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function, since only
+     a caller that counts has a safe point after a call that allocates, and that loop has none of its own *)
+  let given = Hashtbl.create 64 and got = Hashtbl.create 64 in
+  let value (x : expr) = match x.e with
+    | Closure f | FuncRef f | GenericRef (f, _) -> Hashtbl.replace given (func_key f) ()
+    | BoundMethod (_, m) -> Hashtbl.replace given (meth_key m) ()
+    | Call (Builtin { bk = Dyn n; _ }, _, _) when String.starts_with ~prefix:"getattr:" n -> Hashtbl.replace got (String.sub n 8 (String.length n - 8)) ()
+    | _ -> () in
+  Hashtbl.iter (fun _ all ->
+      List.iter (fun ((ps : param list), b) ->
+          List.iter (fun (p : param) -> Option.iter (iter_expr value) p.pdefault) ps;
+          List.iter (iter_stmt (fun s -> List.iter (iter_expr value) (stmt_exprs s))) b) all) every;
+  List.iter (fun (m : meth) ->
+      if Hashtbl.mem got m.mname || List.mem m.mname [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__"; "__hash__" ] then
+        Hashtbl.replace given (meth_key m) ()) (program_meths p);
   let rec room key = match Hashtbl.find_opt rooms key with
     | Some r -> r
     | None ->
@@ -175,7 +194,7 @@ let find_leaves (p : program) =
         | Some all ->
           List.fold_left (fun most (ps, b) ->
               let below = ref 0 in
-              let known callee = match Option.bind (called callee) room with Some n -> below := !below + n; true | None -> false in
+              let known callee = not (Hashtbl.mem given key) && match Option.bind (called callee) room with Some n -> below := !below + n; true | None -> false in
               match most with
               | Some n when begins_nothing ~known b ->
                 let own = frame_bytes ~whole:false ps b + !below in

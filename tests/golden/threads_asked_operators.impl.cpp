@@ -48,16 +48,20 @@ void W::give(str how)
 // L33: def __eq__(self, other: object) -> bool:
 bool W::eq_(W* other)
 {
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
-    give("eq");
+    SNK_DEF("__eq__", 33, bool);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    give("eq");  SNK_GC();
     return py::load(this->n) == py::load(other->n);
 }
 
 // L37: def __hash__(self) -> int:
 Int W::hash_()
 {
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    give("hash");
+    SNK_DEF("__hash__", 37, Int);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    give("hash");  SNK_GC();
     return 7;
 }
 
@@ -148,8 +152,13 @@ Int contains(list<Int> xs, list<W*> ws, W* w)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(51);
-            if (i_big_1 == 1000 && py::py_contains(ws, w)) {
-                bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+            // L52: if i == 1000 and w in ws:
+            //          bad += 1
+            if (i_big_1 == 1000) {
+                bool tmp_1 = py::py_contains(ws, w);  SNK_CHECK(52);
+                if (tmp_1) {
+                    bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+                }
             }
             SNK_REQUIRE(xs.put(0, i_big_1), 54);
             // L55: if xs[0] != i:
@@ -165,8 +174,13 @@ Int contains(list<Int> xs, list<W*> ws, W* w)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(51);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 1000 && py::py_contains(ws, w)) {
-                    bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+                // L52: if i == 1000 and w in ws:
+                //          bad += 1
+                if (i == 1000) {
+                    bool tmp_2 = py::py_contains(ws, w);  SNK_CHECK(52);
+                    if (tmp_2) {
+                        bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+                    }
                 }
                 SNK_REQUIRE(xs.put(0, i), 54);
                 // L55: if xs[0] != i:
@@ -208,8 +222,13 @@ Int index(list<Int> xs, list<W*> ws, W* w)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(62);
-            if (i_big_1 == 1000 && py::py_count(ws, w) == 9) {
-                bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+            // L63: if i == 1000 and ws.count(w) == 9:
+            //          bad += 1
+            if (i_big_1 == 1000) {
+                Int tmp_1 = py::py_count(ws, w);  SNK_CHECK(63);
+                if (tmp_1 == 9) {
+                    bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+                }
             }
             SNK_REQUIRE(xs.put(0, i_big_1), 65);
             // L66: if xs[0] != i:
@@ -225,8 +244,13 @@ Int index(list<Int> xs, list<W*> ws, W* w)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(62);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 1000 && py::py_count(ws, w) == 9) {
-                    bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+                // L63: if i == 1000 and ws.count(w) == 9:
+                //          bad += 1
+                if (i == 1000) {
+                    Int tmp_2 = py::py_count(ws, w);  SNK_CHECK(63);
+                    if (tmp_2 == 9) {
+                        bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
+                    }
                 }
                 SNK_REQUIRE(xs.put(0, i), 65);
                 // L66: if xs[0] != i:
@@ -272,7 +296,8 @@ Int made_a_set(list<Int> xs, list<W*> ws)
             //          bad += 1
             if (i_big_1 == 1000) {
                 set<W*> tmp_1 = py::set_of(ws);  SNK_CHECK(74);
-                if (py::len(tmp_1) == 9) {
+                Int tmp_2 = py::len(tmp_1);  SNK_CHECK(74);
+                if (tmp_2 == 9) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
             }
@@ -293,8 +318,9 @@ Int made_a_set(list<Int> xs, list<W*> ws)
                 // L74: if i == 1000 and len(set(ws)) == 9:
                 //          bad += 1
                 if (i == 1000) {
-                    set<W*> tmp_2 = py::set_of(ws);  SNK_CHECK(74);
-                    if (py::len(tmp_2) == 9) {
+                    set<W*> tmp_3 = py::set_of(ws);  SNK_CHECK(74);
+                    Int tmp_4 = py::len(tmp_3);  SNK_CHECK(74);
+                    if (tmp_4 == 9) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
                 }
@@ -339,7 +365,7 @@ Int set_in_place(list<Int> xs, set<W*> s, set<W*> t)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(84);
             if (i_big_1 == 1000) {
-                s |= t;  SNK_KEEP(s);
+                s |= t;  SNK_KEEP(s); SNK_CHECK(86);
             }
             SNK_REQUIRE(xs.put(0, i_big_1), 87);
             // L88: if xs[0] != i:
@@ -356,7 +382,7 @@ Int set_in_place(list<Int> xs, set<W*> s, set<W*> t)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 if (i == 1000) {
-                    s |= t;  SNK_KEEP(s);
+                    s |= t;  SNK_KEEP(s); SNK_CHECK(86);
                 }
                 SNK_REQUIRE(xs.put(0, i), 87);
                 // L88: if xs[0] != i:
@@ -677,10 +703,11 @@ void main()
                         xs = list<Int>::filled(8, 0);  SNK_KEEP(xs);
                         W* quiet = py::init(py::make<W>(), 5, xs, "");
                         // L159: print(set_in_place(xs, {quiet}, {W(6, xs, "eq")}), end=" ")
-                        set<W*> s = set<W*>{quiet};
-                        set<W*> t_1 = set<W*>{py::init(py::make<W>(), 6, xs, "eq")};
-                        Int set_in_place_1 = threads_asked_operators::set_in_place(xs, s, t_1);
+                        set<W*> tmp_1 = set<W*>{quiet};  SNK_CHECK(159);
+                        set<W*> tmp_2 = set<W*>{py::init(py::make<W>(), 6, xs, "eq")};
                                 SNK_CHECK(159);
+                        Int set_in_place_1 = threads_asked_operators::set_in_place(xs, tmp_1,
+                                tmp_2);  SNK_CHECK(159);
                         py::print_with(" ", " ", set_in_place_1);  SNK_CHECK(159);
                     } else {
                         // L161: print(as_text(xs, ws), end=" ")
