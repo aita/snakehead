@@ -9,7 +9,7 @@ coroutine.throw: may raise TypeError, AttributeError, ValueError, IndexError, Ke
 coroutine.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 50 runs a dynamic operation, which may do anything
 awaited: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_builtins.py]
-delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 131 is a generator, whose call allocates its frame
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 164 is a generator, whose call allocates its frame
 [dynamic_coroutines_driven.py]
 Wait.__init__: noraise; noalloc
 Wait.__await__: noraise; may allocate: line 11 creates a generator, which allocates its frame

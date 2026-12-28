@@ -29,7 +29,7 @@ struct M : Object {
     Any dyn_attrs_{};
 
     // L15: def go(self, x):
-    SNK_SMALL Any _snk_plain_M_go(Any x);
+    SNK_SMALL Any _snk_plain_dynamic_functools_wraps_M_snk_as_go(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -80,7 +80,7 @@ struct go_closure_4 {
 };
 
 // L14: log def go(self, x):
-Any _snk_function_M_go();
+Any _snk_function_dynamic_functools_wraps_M_snk_as_go();
 
 }  // namespace snk::dynamic_functools_wraps
 

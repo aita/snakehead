@@ -27,7 +27,7 @@ using py::Any, py::BaseException, py::Generator, py::Iterator, py::StopIteration
 
 export namespace snk::_dyn_builtins {
 
-// L131: def delegate_(it):
+// L164: def delegate_(it):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct delegate_ final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -44,7 +44,7 @@ struct delegate_ final : Generator<Any, Any, Any> {
     Any value;
     Any given;
     Any thrown;
-    Any _dyn_value_134_8;
+    Any _dyn_value_167_8;
     StopIteration* stop = nullptr;
     BaseException* e = nullptr;
     Any tmp_1;
@@ -66,10 +66,10 @@ struct delegate_ final : Generator<Any, Any, Any> {
 
     explicit delegate_(Any it);
 
-    // L134: for: the body, to its next yield (false when it ends)
+    // L167: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L154: try (except): the body, to its next yield (false when it ends)
+    // L187: try (except): the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

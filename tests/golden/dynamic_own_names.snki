@@ -1,0 +1,24 @@
+snakehead-interface 1
+module dynamic_own_names (dynamic_own_names.py)
+imports _dyn_builtins
+def isinstance(a: Any, b: Any) -> Any: may raise RecursionError; noalloc
+def str(x: Any) -> Any: may raise RecursionError; noalloc
+class BaseException: heap
+def run(f: Callable[[], Any], exc: type[KeyError]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate; escapes exc
+def p(_dyn_a: tuple[Any, ...], sep: str | None, end: str | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes _dyn_a, sep, end
+class Bad: heap
+  field s: str | None
+  def __init__(s: str | None) -> None: noalloc; escapes s
+  def __str__() -> str: may raise RuntimeError, TypeError, RecursionError; noalloc
+def f(x: str) -> str: may raise NameError, TypeError, RecursionError; may allocate; escapes x
+class T: heap
+  def __str__() -> str: may raise NameError, TypeError, RecursionError; may allocate
+class W: heap
+  def write(s: Any) -> None: may raise NameError, TypeError; may allocate; escapes s
+class Pt: heap
+  field x: int
+  def __init__(x: int) -> None: noalloc; escapes x
+def m(v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes v
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
+cpp-interface f4b71298bbb26d6698c66d96c8c431dc

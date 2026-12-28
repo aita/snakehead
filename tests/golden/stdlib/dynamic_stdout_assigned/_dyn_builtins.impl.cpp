@@ -12,6 +12,7 @@
 // the compiler's.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 module _dyn_builtins;
@@ -21,61 +22,135 @@ import snakehead;
 namespace snk::_dyn_builtins {
 
 namespace py = snakehead;
-using py::Any, py::list, py::str, py::tuple_of;
+using py::Any, py::TypeError, py::list, py::str, py::tuple_of;
 
-// L99: def print_(*args, sep=" ", end="\n", file=None, flush=False):
+// L101: def _print_texts(sep, end):
+Any _print_texts(Any sep, Any end)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any name = py::dyn::unbound();
+    Any text = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), sep, end, name, text, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) tmp_1, (str) tmp_2);
+    // L102: for name, text in (("sep", sep), ("end", end)):
+    {
+        auto&& held = list<std::pair<Any, Any>>{std::pair<Any, Any>{py::box(str("sep")), sep},
+                std::pair<Any, Any>{py::box(str("end")), end}};  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [_dyn_name_102_4, _dyn_text_102_4] = held_2;
+            name = _dyn_name_102_4;  SNK_KEEP(name);
+            text = _dyn_text_102_4;  SNK_KEEP(text);
+            if (!text.is_none() && !py::any_is_str(text)) {
+                // L104: raise TypeError(f"{name} must be None or a string, not
+                //         {type(text).__name__}")
+                str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
+                        SNK_KEEP(tmp_1); SNK_CHECK(104);
+                str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {text}));
+                        SNK_KEEP(tmp_2); SNK_CHECK(104);
+                SNK_RAISE(py::exception_with<TypeError>(
+                        py::box(py::format(tmp_1, " must be None or a string, not ", tmp_2))), 104);
+            }
+        }
+    }
+    return py::box(std::pair<Any, Any>{sep.is_none() ? py::box(str(" ")) : sep,
+            end.is_none() ? py::box(str("\n")) : end});
+}
+
+}  // namespace snk::_dyn_builtins
+
+namespace snk::_dyn_builtins {
+
+// L109: def print_(*args, sep=" ", end="\n", file=None, flush=False):
 void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const py::dyn::Site site_join_1{"join"};
-    static constinit const py::dyn::Site site_join_2{"join"};
     static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_write_2{"write"};
+    static constinit const py::dyn::Site site_write_3{"write"};
+    static constinit const py::dyn::Site site_write_4{"write"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-            SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, file, flush, (Any) args, (Any) text,
-                    (Any) tmp_1, (list<Any>) comp, (Any) a, (py::dyn::Loop) loop_1, (str) tmp_2,
-                    (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, file, flush, (Any) args, (Any) between,
+                    (Any) last, (Any) first, (Any) a, (Any) _print_texts_1,
+                    (std::pair<Any, Any>) values_1, (Any) _dyn_a_112_4, (py::dyn::Loop) loop_1,
+                    (Any) tmp_4, (str) tmp_5);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any text = py::dyn::unbound();  SNK_KEEP(text);
-    // L100: text = (" " if sep is None else sep).join([str(a) for a in args]) + ("\n" if end is
-    //         None else end)
-    Any tmp_1 = py::dyn::method_there(site_join_1, sep.is_none() ? py::box(str(" ")) : sep);
-            SNK_KEEP(tmp_1); SNK_CHECK(100);
-    list<Any> comp;  SNK_KEEP(comp);
-    Any a;  SNK_KEEP(a);
-    py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_CHECK(100);
-    while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {a}));
-                SNK_KEEP(tmp_2); SNK_CHECK(100);
-        comp.append(py::box(tmp_2));  SNK_DROP(tmp_2); SNK_CHECK(100);
+    Any between = py::dyn::unbound();  SNK_KEEP(between);
+    Any last = py::dyn::unbound();  SNK_KEEP(last);
+    Any first = py::dyn::unbound();  SNK_KEEP(first);
+    Any a = py::dyn::unbound();  SNK_KEEP(a);
+    // L110: between, last = _print_texts(sep, end)
+    Any _print_texts_1 = _dyn_builtins::_print_texts(sep, end);
+            SNK_KEEP(_print_texts_1); SNK_CHECK(110);
+    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(_print_texts_1, 2));
+            SNK_KEEP(values_1); SNK_CHECK(110);
+    between = values_1.first;  SNK_KEEP(between);
+    last = values_1.second;  SNK_KEEP(last);
+    first = py::box(true);  SNK_KEEP(first);
+    Any _dyn_a_112_4;  SNK_KEEP(_dyn_a_112_4);
+    // L112: for a in args:
+    //           if file is None:
+    //               if not first:
+    //                   print(between, end="")
+    //               print(str(a), end="")
+    //           else:
+    //               if not first:
+    //                   file.write(between)
+    //               file.write(str(a))
+    //           first = False
+    py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_CHECK(112);
+    while (loop_1.next(_dyn_a_112_4)) {  SNK_KEEP(_dyn_a_112_4);
+        a = _dyn_a_112_4;  SNK_KEEP(a);
+        if (file.is_none()) {
+            // L114: if not first:
+            //           print(between, end="")
+            bool tmp_1 = py::dyn::truth(first);  SNK_CHECK(114);
+            if (!tmp_1) {
+                py::print_with(" ", "", between);  SNK_CHECK(115);
+            }
+            // L116: print(str(a), end="")
+            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {a}));  SNK_CHECK(116);
+            py::print_with(" ", "", tmp_2);  SNK_CHECK(116);
+        } else {
+            // L118: if not first:
+            //           file.write(between)
+            bool tmp_3 = py::dyn::truth(first);  SNK_CHECK(118);
+            if (!tmp_3) {
+                py::dyn::callmethod(site_write_1, file, {between});  SNK_CHECK(119);
+            }
+            // L120: file.write(str(a))
+            Any tmp_4 = py::dyn::method_there(site_write_2, file);  SNK_KEEP(tmp_4); SNK_CHECK(120);
+            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {a}));
+                    SNK_KEEP(tmp_5); SNK_CHECK(120);
+            py::dyn::callmethod(site_write_3, tmp_4, {py::box(tmp_5)});
+                    SNK_DROP(tmp_4, tmp_5); SNK_CHECK(120);
+        }
+        first = py::box(false);  SNK_KEEP(first);
     }
-            SNK_DROP(loop_1, a); SNK_CHECK(100);
-    Any tmp_3 = py::dyn::callmethod(site_join_2, tmp_1, {py::box(comp)});
-            SNK_KEEP(tmp_3); SNK_DROP(comp, tmp_1); SNK_CHECK(100);
-    text = py::dyn::add(tmp_3, end.is_none() ? py::box(str("\n")) : end);
-            SNK_KEEP(text); SNK_DROP(tmp_3); SNK_CHECK(100);
+            SNK_KEEP(_dyn_a_112_4); SNK_DROP(_print_texts_1, loop_1, values_1); SNK_CHECK(112);
     if (!file.is_none()) {
-        py::dyn::callmethod(site_write_1, file, {text});  SNK_CHECK(102);
-        // L103: if flush:
+        py::dyn::callmethod(site_write_4, file, {last});  SNK_CHECK(123);
+        // L124: if flush:
         //           file.flush()
-        bool tmp_4 = py::dyn::truth(flush);  SNK_CHECK(103);
-        if (tmp_4) {
-            py::dyn::callmethod(site_flush_1, file, {});  SNK_CHECK(104);
+        bool tmp_6 = py::dyn::truth(flush);  SNK_CHECK(124);
+        if (tmp_6) {
+            py::dyn::callmethod(site_flush_1, file, {});  SNK_CHECK(125);
         }
     } else {
-        // L105: elif flush:
-        //           print(text, end="", flush=True)
+        // L126: elif flush:
+        //           print(last, end="", flush=True)
         //       else:
-        //           print(text, end="")
-        bool tmp_5 = py::dyn::truth(flush);  SNK_CHECK(105);
-        if (tmp_5) {
-            // L106: print(text, end="", flush=True)
-            py::print_with(" ", "", text);  SNK_CHECK(106);
+        //           print(last, end="")
+        bool tmp_7 = py::dyn::truth(flush);  SNK_CHECK(126);
+        if (tmp_7) {
+            // L127: print(last, end="", flush=True)
+            py::print_with(" ", "", last);  SNK_CHECK(127);
             Any part_none = Any();
             py::flush_printed(false);
         } else {
-            py::print_with(" ", "", text);  SNK_CHECK(108);
+            py::print_with(" ", "", last);  SNK_CHECK(129);
         }
     }
 }

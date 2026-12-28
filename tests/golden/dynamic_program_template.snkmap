@@ -4697,8 +4697,8 @@ g 2233
 2234 12 import re
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 67 def len_(obj, /):
-32 68 return len(obj)
+27 69 def len_(obj, /):
+32 70 return len(obj)
 file dynamic_program_template.cppm dynamic_program_template.py
 28 4 class Template:
 file dynamic_program_template.impl.cpp dynamic_program_template.py

@@ -23,17 +23,17 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
-// L67: def len_(obj, /):
+// L69: def len_(obj, /):
 SNK_SMALL Any len_(Any obj)
 {
     SNK_LIB_FRAME(Any);
 
-    // L68: return len(obj)
-    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(68);
+    // L70: return len(obj)
+    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
     return py::box(tmp_1);
 }
 
-// L71: def max_(*args, **kwds):
+// L73: def max_(*args, **kwds):
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
@@ -42,9 +42,9 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    // L72: return max(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(72);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(72);
+    // L74: return max(*args, **kwds)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(74);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
     return tmp_2;
 }
 

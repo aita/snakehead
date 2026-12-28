@@ -195,39 +195,39 @@ l 57 61
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 131 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 134 for value in it:
-36 135 given = yield value
-45 136 if given is not None:
-46 137 it.send(given)  # (CPython's AttributeError)
-68 155 given = yield value
-91 132 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 133 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 134 for value in it:
-122 138 return None
-126 139 given = None
-127 140 thrown = None
-128 141 while True:
-129 142 try:
-130 143 if thrown is not None:
-131 144 if not hasattr(it, "throw"):
-143 145 raise thrown
-153 146 value = it.throw(thrown)
-160 147 elif given is None:
-161 148 value = next(it)
-169 150 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 167 for value in it:
+122 171 return None
+126 172 given = None
+127 173 thrown = None
+128 174 while True:
+129 175 try:
+130 176 if thrown is not None:
+131 177 if not hasattr(it, "throw"):
+143 178 raise thrown
+153 179 value = it.throw(thrown)
+160 180 elif given is None:
+161 181 value = next(it)
+169 183 value = it.send(given)
 l 130 177
-179 152 return stop.value
+179 185 return stop.value
 l 178 181
-182 142 try:
-186 153 thrown = None
-189 154 try:
-198 157 if hasattr(it, "close"):
-202 158 it.close()
-205 159 raise
-209 154 try:
-213 161 thrown = e
+182 175 try:
+186 186 thrown = None
+189 187 try:
+198 190 if hasattr(it, "close"):
+202 191 it.close()
+205 192 raise
+209 187 try:
+213 194 thrown = e
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 30 54 def add(a, b, /):

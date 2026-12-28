@@ -1,4 +1,39 @@
 snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 101 def _print_texts(sep, end):
+32 102 for name, text in (("sep", sep), ("end", end)):
+44 103 if text is not None and not isinstance(text, str):
+47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
+56 105 return " " if sep is None else sep, "\n" if end is None else end
+65 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
+80 110 between, last = _print_texts(sep, end)
+91 111 first = True
+103 112 for a in args:
+106 113 if file is None:
+109 114 if not first:
+111 115 print(between, end="")
+114 116 print(str(a), end="")
+119 118 if not first:
+121 119 file.write(between)
+124 120 file.write(str(a))
+130 121 first = False
+133 122 if file is not None:
+134 123 file.write(last)
+137 124 if flush:
+139 125 file.flush()
+146 126 elif flush:
+149 127 print(last, end="", flush=True)
+153 129 print(last, end="")
+159 133 def print_err_(*args, sep=" ", end="\n", flush=False):
+167 134 between, last = _print_texts(sep, end)
+178 135 first = True
+185 136 for a in args:
+190 137 if not first:
+192 138 print(between, end="", file=sys.stderr)
+195 139 print(str(a), end="", file=sys.stderr)
+197 140 first = False
+200 141 print(last, end="", file=sys.stderr)
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
@@ -1532,19 +1567,37 @@ g 6717
 file dynamic_print_starred.cppm dynamic_print_starred.py
 file dynamic_print_starred.impl.cpp dynamic_print_starred.py
 27 12 def f(p, q): print(p, *q); print(*p, *q, sep="|")
-f 28 71 12 f
-74 0 
-89 3 xs = [1, 2, 3]
-92 4 print(*xs)
-107 5 print("a", *xs)
-122 6 print(*xs, "b", sep=",")
-137 7 print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
-159 8 print(*map(str, xs), *"xy")
-177 9 print(*[], "z")
-178 13 f([1], [2]); f("ab", (3,))
-182 15 print("e", *[1, 2], file=sys.stderr)
-184 18 import io
-186 19 b = io.StringIO(); xs = [1, 2]
-193 20 print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
-f 75 226 1 <module>
-230 0 
+g 44
+45 12 def f(p, q): print(p, *q); print(*p, *q, sep="|")
+g 67
+68 12 def f(p, q): print(p, *q); print(*p, *q, sep="|")
+f 28 81 12 f
+84 0 
+94 3 xs = [1, 2, 3]
+97 4 print(*xs)
+g 107
+108 4 print(*xs)
+120 5 print("a", *xs)
+g 130
+131 5 print("a", *xs)
+143 6 print(*xs, "b", sep=",")
+g 153
+154 6 print(*xs, "b", sep=",")
+167 7 print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
+g 177
+178 7 print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
+193 8 print(*map(str, xs), *"xy")
+g 203
+204 8 print(*map(str, xs), *"xy")
+219 9 print(*[], "z")
+221 13 f([1], [2]); f("ab", (3,))
+225 15 print("e", *[1, 2], file=sys.stderr)
+229 18 import io
+231 19 b = io.StringIO(); xs = [1, 2]
+238 20 print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
+g 248
+249 20 print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
+g 272
+273 20 print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
+f 85 289 1 <module>
+293 0 

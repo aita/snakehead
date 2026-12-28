@@ -12,10 +12,10 @@ g 78
 79 11 return "~" + self.__name__
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 57 def isinstance_(obj, class_or_tuple, /):
-33 58 if isinstance(class_or_tuple, tuple):
-38 59 return any([isinstance_(obj, c) for c in class_or_tuple])
-51 60 return isinstance(obj, class_or_tuple)
+27 59 def isinstance_(obj, class_or_tuple, /):
+33 60 if isinstance(class_or_tuple, tuple):
+38 61 return any([isinstance_(obj, c) for c in class_or_tuple])
+51 62 return isinstance(obj, class_or_tuple)
 file dynamic_type_union.cppm dynamic_type_union.py
 28 9 class P:
 file dynamic_type_union.impl.cpp dynamic_type_union.py

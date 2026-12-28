@@ -27,7 +27,7 @@ using py::Any;
 
 export namespace snk::_dyn_builtins {
 
-// L57: def isinstance_(obj, class_or_tuple, /):
+// L59: def isinstance_(obj, class_or_tuple, /):
 Any isinstance_(Any obj, Any class_or_tuple);
 
 }  // namespace snk::_dyn_builtins

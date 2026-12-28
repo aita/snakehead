@@ -1,7 +1,7 @@
 snakehead-interface 1
 module print_starred (print_starred.py)
 imports io
-def shown(name: str, values: tuple[float, ...]) -> None: may raise UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate; escapes name
-def $init() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, RecursionError, ValueError, MemoryError, OverflowError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, RecursionError, ValueError, MemoryError, OverflowError; may allocate
+def shown(name: str, values: tuple[float, ...]) -> None: may raise KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate; escapes name
+def $init() -> None: may raise KeyboardInterrupt, UnicodeEncodeError, RecursionError, ValueError, MemoryError, OverflowError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, UnicodeEncodeError, RecursionError, ValueError, MemoryError, OverflowError; may allocate
 cpp-interface cac0c986c168532faf79db562fb3dd28

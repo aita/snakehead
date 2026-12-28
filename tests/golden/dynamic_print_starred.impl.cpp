@@ -7,19 +7,19 @@
 module;
 
 #include <tuple>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_print_starred;
 
 import snakehead;
+import _dyn_builtins;
 import io;
 
 namespace snk::dynamic_print_starred {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_print_starred.py";
 
@@ -27,47 +27,57 @@ constexpr const char* snk_file_ = "dynamic_print_starred.py";
 void f(Any p, Any q)
 {
     SNK_DEF("f", 12, void);
+    SNK_ROOTS(p, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
     // L12: print(p, *q); print(*p, *q, sep="|")
-    list<str> comp;
 
-    Any part_shown_12_13;
-            SNK_ROOTS(p, q, comp, part_shown_12_13, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (list<str>) comp_2, (Any) part_shown_12_27, (Any) tmp_3,
-                    (py::dyn::Loop) loop_2);
-    // L12: print(p, *q); print(*p, *q, sep="|")
-
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {p, q});
+    Any tmp_1 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(12);
-    while (loop_1.next(part_shown_12_13)) {  SNK_KEEP(part_shown_12_13); SNK_GC_POLL(12);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {p, q});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK_GC(12);
 
-
-        // L12: print(p, *q); print(*p, *q, sep="|")
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_12_13}));
-                SNK_CHECK(12);
-        comp.append(tmp_2);
-    }
-            SNK_KEEP(part_shown_12_13); SNK_CHECK_GC(12);
-    py::print(str(" ").join(comp));  SNK_CHECK_GC(12);
-
-    list<str> comp_2;  SNK_KEEP(comp_2);
-
-    Any part_shown_12_27;  SNK_KEEP(part_shown_12_27);
-
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*11", {p, q});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_2); SNK_CHECK_GC(12);
-    while (loop_2.next(part_shown_12_27)) {  SNK_KEEP(part_shown_12_27); SNK_GC_POLL(12);
-
-
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_12_27}));
-                SNK_CHECK(12);
-        comp_2.append(tmp_4);
-    }
-            SNK_DROP(loop_1, loop_2, comp, part_shown_12_13, part_shown_12_27, tmp_1, tmp_3);
-            SNK_CHECK_GC(12);
-    py::print(str("|").join(comp_2));  SNK_DROP(comp_2); SNK_CHECK_GC(12);
+    Any tmp_4 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*11", {p, q});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("sep")), py::box(str("|"))});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(12);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(12);
 }
 
 // dynamic_print_starred.py's top, which the initialisation runs.
@@ -76,110 +86,145 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_print_starred::xs = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((list<str>) comp, (Any) part_shown_4_0, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (list<str>) comp_2, (Any) part_shown_5_0, (Any) tmp_3, (py::dyn::Loop) loop_2,
-                    (list<str>) comp_3, (Any) part_shown_6_0, (Any) tmp_5, (py::dyn::Loop) loop_3,
-                    (list<str>) comp_4, (Any) part_shown_7_0, (Any) tmp_7,
-                    (std::pair<Any, Any>) taken7_17, (list<Any>) taken_items7_17, (Any) snk_u,
-                    (Any) tmp_8, (py::dyn::Loop) loop_4, (list<str>) comp_5, (Any) part_shown_8_0,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (py::dyn::Loop) loop_5,
-                    (::snk::io::StringIO*) stringio_1, (list<str>) comp_6, (Any) part_shown_20_0,
-                    (Any) tmp_14, (py::dyn::Loop) loop_6, (list<str>) comp_7,
-                    (Any) part_shown_20_25, (Any) tmp_16, (py::dyn::Loop) loop_7, (str) getvalue_1);
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (::snk::io::StringIO*) stringio_1, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (str) getvalue_1);
     dynamic_print_starred::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
     // L4: print(*xs)
-    list<str> comp;  SNK_KEEP(comp);
-    Any part_shown_4_0;  SNK_KEEP(part_shown_4_0);
-    // L4: print(*xs)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_print_starred::xs});
+    Any tmp_1 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(4);
-    while (loop_1.next(part_shown_4_0)) {  SNK_KEEP(part_shown_4_0); SNK_GC_POLL(4);
-        // L4: print(*xs)
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_4_0}));
-                SNK_CHECK(4);
-        comp.append(tmp_2);
-    }
-            SNK_KEEP(part_shown_4_0); SNK_CHECK_GC(4);
-    py::print(str(" ").join(comp));  SNK_CHECK_GC(4);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {dynamic_print_starred::xs});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(4);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK_GC(4);
     // L5: print("a", *xs)
-    list<str> comp_2;  SNK_KEEP(comp_2);
-    Any part_shown_5_0;  SNK_KEEP(part_shown_5_0);
-    // L5: print("a", *xs)
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*01",
-            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_2); SNK_CHECK_GC(5);
-    while (loop_2.next(part_shown_5_0)) {  SNK_KEEP(part_shown_5_0); SNK_GC_POLL(5);
-        // L5: print("a", *xs)
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_5_0}));
-                SNK_CHECK(5);
-        comp_2.append(tmp_4);
-    }
-            SNK_KEEP(part_shown_5_0); SNK_CHECK_GC(5);
-    py::print(str(" ").join(comp_2));  SNK_CHECK_GC(5);
+    Any tmp_4 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(5);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*01",
+            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_5); SNK_CHECK_GC(5);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(5);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});  SNK_CHECK_GC(5);
     // L6: print(*xs, "b", sep=",")
-    list<str> comp_3;  SNK_KEEP(comp_3);
-    Any part_shown_6_0;  SNK_KEEP(part_shown_6_0);
-    // L6: print(*xs, "b", sep=",")
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*10",
-            {dynamic_print_starred::xs, py::box(str("b"))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(6);
-    py::dyn::Loop loop_3 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_3); SNK_CHECK_GC(6);
-    while (loop_3.next(part_shown_6_0)) {  SNK_KEEP(part_shown_6_0); SNK_GC_POLL(6);
-        // L6: print(*xs, "b", sep=",")
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_6_0}));
-                SNK_CHECK(6);
-        comp_3.append(tmp_6);
-    }
-            SNK_KEEP(part_shown_6_0); SNK_CHECK_GC(6);
-    py::print(str(",").join(comp_3));  SNK_CHECK_GC(6);
+    Any tmp_7 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(6);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*10",
+            {dynamic_print_starred::xs, py::box(str("b"))});  SNK_KEEP(tmp_8); SNK_CHECK_GC(6);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("sep")), py::box(str(","))});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(6);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_7, tmp_8, tmp_9});  SNK_CHECK_GC(6);
     // L7: print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
-    list<str> comp_4;  SNK_KEEP(comp_4);
-    Any part_shown_7_0;  SNK_KEEP(part_shown_7_0);
-    // L7: print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list*01",
-            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_7); SNK_CHECK_GC(7);
-    std::pair<Any, Any> taken7_17 = std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))};
-            SNK_KEEP(taken7_17); SNK_GC();
-    list<Any> taken_items7_17{std::get<0>(taken7_17), std::get<1>(taken7_17)};
-            SNK_KEEP(taken_items7_17); SNK_GC();
-    Any snk_u = py::box(taken_items7_17);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*110", {tmp_7, snk_u, py::box(Int(6))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(7);
-    py::dyn::Loop loop_4 = py::dyn::loop(tmp_8);  SNK_KEEP(loop_4); SNK_CHECK_GC(7);
-    while (loop_4.next(part_shown_7_0)) {  SNK_KEEP(part_shown_7_0); SNK_GC_POLL(7);
-        // L7: print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_7_0}));
-                SNK_CHECK(7);
-        comp_4.append(tmp_9);
-    }
-            SNK_KEEP(part_shown_7_0); SNK_CHECK_GC(7);
-    py::print_with(" ", "!\n", str("-").join(comp_4));  SNK_CHECK_GC(7);
+    Any tmp_10 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(7);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*01000",
+            {py::box(str("a")), dynamic_print_starred::xs, py::box(Int(4)), py::box(Int(5)),
+            py::box(Int(6))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(7);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
+            {py::box(str("sep")), py::box(str("-")), py::box(str("end")), py::box(str("!\n"))});
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(7);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_10, tmp_11, tmp_12});  SNK_CHECK_GC(7);
     // L8: print(*map(str, xs), *"xy")
-    list<str> comp_5;  SNK_KEEP(comp_5);
-    Any part_shown_8_0;  SNK_KEEP(part_shown_8_0);
-    // L8: print(*map(str, xs), *"xy")
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(8);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "map", {tmp_10, dynamic_print_starred::xs});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(8);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "list*11", {tmp_11, py::box(str("xy"))});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(8);
-    py::dyn::Loop loop_5 = py::dyn::loop(tmp_12);  SNK_KEEP(loop_5); SNK_CHECK_GC(8);
-    while (loop_5.next(part_shown_8_0)) {  SNK_KEEP(part_shown_8_0); SNK_GC_POLL(8);
-        // L8: print(*map(str, xs), *"xy")
-        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_8_0}));
-                SNK_CHECK(8);
-        comp_5.append(tmp_13);
-    }
-            SNK_KEEP(part_shown_8_0); SNK_CHECK_GC(8);
-    py::print(str(" ").join(comp_5));  SNK_CHECK_GC(8);
-    py::print("z");  SNK_GC();
+    Any tmp_13 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(8);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(8);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "map", {tmp_14, dynamic_print_starred::xs});
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(8);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*11", {tmp_15, py::box(str("xy"))});
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(8);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_17); SNK_CHECK_GC(8);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_13, tmp_16, tmp_17});  SNK_CHECK_GC(8);
+    ::snk::_dyn_builtins::print_(tuple_of<Any>{py::box(str("z"))}, py::box(str(" ")),
+            py::box(str("\n")), Any(), py::box(false));  SNK_CHECK_GC(9);
     dynamic_print_starred::f(py::box(list<Any>{py::box(Int(1))}),
             py::box(list<Any>{py::box(Int(2))}));  SNK_CHECK_GC(13);
     dynamic_print_starred::f(py::box(str("ab")), py::box(std::tuple<Any>{py::box(Int(3))}));
             SNK_CHECK_GC(13);
-    py::print_stderr("e", 1, 2);  SNK_GC();
+    ::snk::_dyn_builtins::print_err_(
+            tuple_of<Any>{py::box(str("e")), py::box(Int(1)), py::box(Int(2))}, py::box(str(" ")),
+            py::box(str("\n")), py::box(false));  SNK_CHECK_GC(15);
 
     ::snk::io::snk_h_init();
     // L19: b = io.StringIO(); xs = [1, 2]
@@ -190,37 +235,55 @@ void snk_h_top()
     dynamic_print_starred::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     // L20: print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
-    list<str> comp_6;  SNK_KEEP(comp_6);
-    Any part_shown_20_0;  SNK_KEEP(part_shown_20_0);
-    // L20: print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list*01",
-            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_14); SNK_CHECK_GC(20);
-    py::dyn::Loop loop_6 = py::dyn::loop(tmp_14);  SNK_KEEP(loop_6); SNK_CHECK_GC(20);
-    while (loop_6.next(part_shown_20_0)) {  SNK_KEEP(part_shown_20_0); SNK_GC_POLL(20);
-        // L20: print("a", *xs, file=b); print(*xs, sep=":", file=b); print(repr(b.getvalue()))
-        str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_20_0}));
-                SNK_CHECK(20);
-        comp_6.append(tmp_15);
-    }
-            SNK_KEEP(part_shown_20_0); SNK_CHECK_GC(20);
-    dynamic_print_starred::b->write(py::format(str(" ").join(comp_6), "\n"));  SNK_CHECK_GC(20);
-    list<str> comp_7;  SNK_KEEP(comp_7);
-    Any part_shown_20_25;  SNK_KEEP(part_shown_20_25);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_print_starred::xs});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(20);
-    py::dyn::Loop loop_7 = py::dyn::loop(tmp_16);  SNK_KEEP(loop_7); SNK_CHECK_GC(20);
-    while (loop_7.next(part_shown_20_25)) {  SNK_KEEP(part_shown_20_25); SNK_GC_POLL(20);
-        str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {part_shown_20_25}));
-                SNK_CHECK(20);
-        comp_7.append(tmp_17);
-    }
-            SNK_DROP(loop_1, loop_2, loop_3, loop_4, loop_5, loop_6, loop_7, comp_6);
-            SNK_DROP(comp, comp_2, comp_3, comp_4, comp_5, part_shown_20_0, part_shown_20_25);
-            SNK_DROP(part_shown_4_0, part_shown_5_0, part_shown_6_0, part_shown_7_0);
-            SNK_DROP(part_shown_8_0, taken7_17, taken_items7_17, snk_u, stringio_1, tmp_1, tmp_10);
-            SNK_DROP(tmp_11, tmp_12, tmp_14, tmp_16, tmp_3, tmp_5, tmp_7, tmp_8); SNK_CHECK_GC(20);
-    dynamic_print_starred::b->write(py::format(str(":").join(comp_7), "\n"));
-            SNK_DROP(comp_7); SNK_CHECK_GC(20);
+    Any tmp_18 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(20);
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list*01",
+            {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_19); SNK_CHECK_GC(20);
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "kwargs*0",
+            {py::box(str("file")), py::box(dynamic_print_starred::b)});
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(20);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_18, tmp_19, tmp_20});  SNK_CHECK_GC(20);
+    Any tmp_21 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
+            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
+            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
+            return &info; }(),
+            [](
+            const fn<void(tuple_of<Any>, Any, Any, Any,
+            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
+            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(20);
+    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
+            {py::box(str("sep")), py::box(str(":")), py::box(str("file")),
+            py::box(dynamic_print_starred::b)});  SNK_KEEP(tmp_22); SNK_CHECK_GC(20);
+    py::dyn::run(py::dyn::Op(37), "/*", {tmp_21, dynamic_print_starred::xs, tmp_22});
+            SNK_DROP(stringio_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(20);
     str getvalue_1 = dynamic_print_starred::b->getvalue();  SNK_KEEP(getvalue_1); SNK_CHECK(20);
     py::print(py::repr(getvalue_1));  SNK_DROP(getvalue_1); SNK_CHECK_GC(20);
 }

@@ -1570,15 +1570,30 @@ g 6869
 6870 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 99 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-40 100 text = (" " if sep is None else sep).join([str(a) for a in args]) + ("\n" if end is None else end)
-58 101 if file is not None:
-59 102 file.write(text)
-62 103 if flush:
-64 104 file.flush()
-71 105 elif flush:
-74 106 print(text, end="", flush=True)
-78 108 print(text, end="")
+28 101 def _print_texts(sep, end):
+32 102 for name, text in (("sep", sep), ("end", end)):
+44 103 if text is not None and not isinstance(text, str):
+47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
+56 105 return " " if sep is None else sep, "\n" if end is None else end
+65 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
+80 110 between, last = _print_texts(sep, end)
+91 111 first = True
+103 112 for a in args:
+106 113 if file is None:
+109 114 if not first:
+111 115 print(between, end="")
+114 116 print(str(a), end="")
+119 118 if not first:
+121 119 file.write(between)
+124 120 file.write(str(a))
+130 121 first = False
+133 122 if file is not None:
+134 123 file.write(last)
+137 124 if flush:
+139 125 file.flush()
+146 126 elif flush:
+149 127 print(last, end="", flush=True)
+153 129 print(last, end="")
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
 32 0 

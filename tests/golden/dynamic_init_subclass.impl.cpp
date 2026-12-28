@@ -126,31 +126,28 @@ void Runner::_snk_init_subclass_Runner(dict<str, Any> _dyn_kwargs)
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-            SNK_ROOTS(this, _dyn_kwargs, (Any) kwargs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_5, (Any) tmp_6, (Any) snk_u, (Any) tmp_7);
+            SNK_ROOTS(this, _dyn_kwargs, (Any) kwargs, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4,
+                    (Any) snk_u, (Any) tmp_5);
     Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs); SNK_GC();
     // L6: super().__init_subclass__(**kwargs)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwargs});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict/*", {tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
-    bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(6);
-    if (tmp_4) {
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {kwargs});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(6);
+    if (tmp_2) {
         // L6: super().__init_subclass__(**kwargs)
-        Any tmp_5 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(6);
-        Any tmp_6 = py::dyn::add(tmp_5,
+        Any tmp_3 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
+        Any tmp_4 = py::dyn::add(tmp_3,
                 py::box(str(".__init_subclass__() takes no keyword arguments")));
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(6);
-        SNK_RAISE(py::exception_with<TypeError>(tmp_6), 6);
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(6);
+        SNK_RAISE(py::exception_with<TypeError>(tmp_4), 6);
     }
-            SNK_DROP(_dyn_kwargs, kwargs, tmp_1, tmp_2, tmp_3);
+            SNK_DROP(_dyn_kwargs, kwargs, tmp_1);
     // L7: registry[cls.__name__] = cls
     Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_7 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(7);
-    py::dyn::setitem(dynamic_init_subclass::registry, tmp_7, snk_u);  SNK_CHECK(7);
+    Any tmp_5 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(7);
+    py::dyn::setitem(dynamic_init_subclass::registry, tmp_5, snk_u);  SNK_CHECK(7);
 }
 
 // L8: def run(self):
@@ -170,33 +167,30 @@ void Tagged::_snk_init_subclass_Tagged(Any tag, dict<str, Any> _dyn_kw)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, tag, _dyn_kw, (Any) kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
+            SNK_ROOTS(this, tag, _dyn_kw, (Any) kw, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6);
 
     Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
     // L37: super().__init_subclass__(**kw)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict/*", {tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
-    bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(37);
-    if (tmp_4) {
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {kw});  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(37);
+    if (tmp_2) {
         // L37: super().__init_subclass__(**kw)
-        Any tmp_5 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(37);
-        Any tmp_6 = py::dyn::add(tmp_5,
+        Any tmp_3 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
+        Any tmp_4 = py::dyn::add(tmp_3,
                 py::box(str(".__init_subclass__() takes no keyword arguments")));
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(37);
-        SNK_RAISE(py::exception_with<TypeError>(tmp_6), 37);
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(37);
+        SNK_RAISE(py::exception_with<TypeError>(tmp_4), 37);
     }
-            SNK_DROP(_dyn_kw, kw, tmp_1, tmp_2, tmp_3);
+            SNK_DROP(_dyn_kw, kw, tmp_1);
     // L38: Tagged.tags.append((cls.__name__, tag))
-    Any tmp_7 = py::dyn::method_there(site_append_1,
-            dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags);  SNK_KEEP(tmp_7); SNK_CHECK(38);
-    Any tmp_8 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
-    py::dyn::callmethod(site_append_2, tmp_7, {py::box(std::pair<Any, Any>{tmp_8, tag})});
-            SNK_DROP(tag, tmp_7, tmp_8); SNK_CHECK_GC(38);
+    Any tmp_5 = py::dyn::method_there(site_append_1,
+            dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags);  SNK_KEEP(tmp_5); SNK_CHECK(38);
+    Any tmp_6 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
+    py::dyn::callmethod(site_append_2, tmp_5, {py::box(std::pair<Any, Any>{tmp_6, tag})});
+            SNK_DROP(tag, tmp_5, tmp_6); SNK_CHECK_GC(38);
 }
 
 // L28: def make(k, *a):

@@ -12,6 +12,7 @@
 // the compiler's.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module _dyn_builtins;
@@ -23,11 +24,14 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::str, py::tuple_of;
 
+// L101: def _print_texts(sep, end):
+Any _print_texts(Any sep, Any end);
+
 }  // namespace snk::_dyn_builtins
 
 export namespace snk::_dyn_builtins {
 
-// L99: def print_(*args, sep=" ", end="\n", file=None, flush=False):
+// L109: def print_(*args, sep=" ", end="\n", file=None, flush=False):
 void print_(tuple_of<Any> _dyn_args, Any sep = py::box(str(" ")), Any end = py::box(str("\n")),
         Any file = Any(), Any flush = py::box(false));
 

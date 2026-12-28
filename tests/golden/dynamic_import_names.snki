@@ -1,0 +1,35 @@
+snakehead-interface 1
+module dynamic_import_names (dynamic_import_names.py)
+imports _enum _dyn_functools functools
+def _snk_factory_Out.In_xs() -> Any: may raise RecursionError; may allocate
+class Out.In: heap dataclass
+  field xs: list[Any]
+  field n: int
+  dataclass eq repr; init(xs: list[Any] = factory Call(func=Name(id="_snk_factory_Out.In_xs"), args=[], keywords=[]), n: int = 0)
+class Out: heap
+def _snk_factory_In_xs() -> Any: may raise RecursionError; may allocate
+class In: heap dataclass
+  field xs: list[Any]
+  dataclass eq repr; init(xs: list[Any] = factory Call(func=Name(id="_snk_factory_In_xs"), args=[], keywords=[]))
+def _decorated_show(x: Any) -> Any: may raise RecursionError; noalloc
+def _decorated__(x: int) -> Any: may raise RecursionError; noalloc
+def _decorated_show2(x: Any) -> Any: may raise RecursionError; noalloc
+def _decorated__$_2(x: str) -> Any: may raise RecursionError; noalloc
+class V: heap
+  field v: Any
+  def __init__(v: Any) -> None: noalloc; escapes v
+  def __eq__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+  def __lt__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+  def __gt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
+  def __le__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
+  def __ge__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
+class S(_enum.StrEnum): heap
+  def up() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def __str__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, spec
+class N(_enum.IntEnum): heap
+  def __str__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, spec
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 17479b9f740436d0ecde58dd532f055e

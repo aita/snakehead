@@ -5,7 +5,11 @@ module A = Ast
 
 (* @show.register on a def whose first parameter has a hint, show under functools.singledispatch: @show.register(hint) *)
 let registered_by_hint (body : A.stmt list) =
-  let is_single (d : A.expr) = match d.desc with A.Name "singledispatch" | A.Attribute (_, "singledispatch") -> true | _ -> false in
+  (* (by the names that the module's imports give it) *)
+  let names = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some ("functools" | "_dyn_functools"), als, 0) -> List.filter_map (fun (a : A.alias) -> if a.aname = "singledispatch" then Some (Option.value a.asname ~default:a.aname) else None) als
+      | _ -> []) body in
+  let is_single (d : A.expr) = match d.desc with A.Name n -> List.mem n names | A.Attribute ({ desc = A.Name _; _ }, "singledispatch") -> true | _ -> false in
   let generic = List.filter_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when List.exists is_single f.decorators -> Some f.fname | _ -> None) body in
   if generic = [] then body
   else List.map (fun (s : A.stmt) -> match s.s with
