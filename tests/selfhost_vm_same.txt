@@ -266,6 +266,7 @@ dynamic_array
 dynamic_array_ops
 dynamic_array_types
 dynamic_assert_message
+dynamic_await_known
 dynamic_bare_hints
 dynamic_bare_hints_inferred
 dynamic_bare_local
@@ -300,6 +301,7 @@ dynamic_class_constants
 dynamic_class_constants_computed
 dynamic_class_constants_given
 dynamic_class_functions
+dynamic_class_functions_read
 dynamic_class_lambdas
 dynamic_class_named_as_std
 dynamic_class_names
@@ -312,6 +314,7 @@ dynamic_constant_branches
 dynamic_contextmanager
 dynamic_copied_vars
 dynamic_copy_frozen
+dynamic_copy_shapes
 dynamic_coroutines_driven
 dynamic_cpp
 dynamic_cpp_classes
@@ -345,6 +348,7 @@ dynamic_early_calls
 dynamic_early_reads
 dynamic_ellipsis_body
 dynamic_enum_call
+dynamic_enum_flow
 dynamic_enum_mixed_values
 dynamic_enum_mixins
 dynamic_enum_reflected
@@ -469,6 +473,7 @@ dynamic_namedtuple_asdict
 dynamic_namedtuple_class
 dynamic_namedtuple_eq
 dynamic_namedtuple_hash
+dynamic_namedtuple_hash_kept
 dynamic_namedtuple_values
 dynamic_names_computed
 dynamic_nested_class_names
@@ -510,6 +515,7 @@ dynamic_protocol_none_member
 dynamic_protocol_values
 dynamic_protocols
 dynamic_protocols_import
+dynamic_quick_loops
 dynamic_raise_from_order
 dynamic_raise_value
 dynamic_raise_values
@@ -1254,6 +1260,8 @@ protocol_prototype
 protocol_two_ways
 protocol_values_equal
 protocols
+quick_loops
+quick_loops_names
 raise_fault
 raise_from_order
 raising_operand_order
@@ -1631,6 +1639,7 @@ vm_dynamic_assignment_expr
 vm_dynamic_augmented
 vm_dynamic_bare_return
 vm_dynamic_basics
+vm_dynamic_below_dict_own_len
 vm_dynamic_bigint
 vm_dynamic_bits_and_bytes
 vm_dynamic_bound_builtin_methods
