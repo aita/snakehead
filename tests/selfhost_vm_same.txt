@@ -543,6 +543,7 @@ dynamic_typed_place_keeps
 dynamic_typed_values
 dynamic_types_kept
 dynamic_unassigned_globals
+dynamic_unbound_closures
 dynamic_unbound_instances
 dynamic_unhashable_below
 dynamic_union_alias
@@ -1736,10 +1737,13 @@ vm_dynamic_typed_loops_names
 vm_dynamic_typed_loops_stopped
 vm_dynamic_typed_reads
 vm_dynamic_unbound_any
+vm_dynamic_unbound_forms
 vm_dynamic_uncaught
 vm_dynamic_uncaught_cycle
 vm_dynamic_union_lists
 vm_dynamic_unpack_typed_lists
+vm_dynamic_unset_hints
+vm_dynamic_unset_in_loops
 vm_dynamic_values
 vm_dynamic_values_in_step
 vm_dynamic_whose_below
