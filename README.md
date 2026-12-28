@@ -68,7 +68,7 @@ To build everything in one command, including the register VM that `snakehead re
 `snakehead vm FILE --run` use (otherwise built the first time one of them needs it):
 
 ```
-python tools/build.py     # or: make
+python tools/build.py
 ```
 
 `snakehead check` reports what a program would need changed, without building it.

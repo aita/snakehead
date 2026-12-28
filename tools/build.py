@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Everything a user needs, built at once: the compiler, and the register VM that `snakehead repl` runs.
 
-    python tools/build.py     # or: make
+    python tools/build.py
 
 `snakehead repl` and `snakehead vm FILE --run` run shvm, which runtime/vm/build.py builds in
 build/vm the first time one of them needs it: that first command is silent for as long as the
