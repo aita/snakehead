@@ -72,7 +72,7 @@ struct U : T {
     static const py::Descriptor descriptor;
 
     // L42: def many(self, k):
-    Any many(Any k);
+    Any many(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -89,72 +89,5 @@ void snk_h_init();
 
 // L0: class B:
 void snk_h_start();
-
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_B_params1_[] = {{"r", 0, false}};
-inline const py::dyn::Param snk_dyn_B_params2_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_B_methods_[] = {
-    {"bench", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->B::bench();
-        return Any(); }},
-    {"verify", snk_dyn_B_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->B::verify(a[0]);
-        return Any(); }},
-    {"loop", snk_dyn_B_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<B*>(o)->loop(a0_)); }},
-};
-inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 3,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
-        &py::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
-
-// the names of class S for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_S_params0_[] = {{"r", 0, false}};
-inline const py::dyn::Method snk_dyn_S_methods_[] = {
-    {"verify", snk_dyn_S_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<S*>(o)->verify(a[0]);
-        return Any(); }},
-    {"bench", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<S*>(o)->bench();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 2,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
-        &py::dyn::clone_object<S>};
-inline const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
-
-// the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_T_params0_[] = {{"xs", 0, false}};
-inline const py::dyn::Method snk_dyn_T_methods_[] = {
-    {"go", snk_dyn_T_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->go(a[0]);
-        }},
-};
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
-        &py::dyn::clone_object<T>};
-inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
-
-// the names of class U for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_U_params0_[] = {{"k", 0, false}};
-inline const py::dyn::Method snk_dyn_U_methods_[] = {
-    {"many", snk_dyn_U_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->many(a[0]);
-        }},
-};
-inline const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<U>())); }, "U", 0, nullptr, 0,
-        &py::dyn::clone_object<U>};
-inline const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
 
 }  // namespace snk::dyn_none_values

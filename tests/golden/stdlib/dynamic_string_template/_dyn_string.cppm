@@ -59,7 +59,7 @@ struct Template : Object {
 
     void init_(Any template_);
 
-    SNK_SMALL Generator<Any, Any, Any>* _pieces();
+    SNK_SMALL Generator<Any, Any, Any>* _snk_pieces();
 
     void _invalid(Any i);
 
@@ -78,9 +78,9 @@ inline Any _nothing{};
 inline Any snk_u_Zudyndef_TemplateZd_substituteZd_mapping{};
 inline Any snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping{};
 
-// L31: def _pieces(self):
+// L31: def _snk_pieces(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Template_Zupieces final : Generator<Any, Any, Any> {
+struct Template_Zusnk_pieces final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -95,57 +95,49 @@ struct Template_Zupieces final : Generator<Any, Any, Any> {
     Any braced;
     Any first;
     Any name;
-    Any tmp_1;
-    Any tmp_2;
+    Int tmp_1;
+    bool tmp_2;
     Any tmp_3;
-    Any tmp_4;
+    bool tmp_4;
     Any tmp_5;
-    Any tmp_6;
+    bool tmp_6;
     Any tmp_7;
     Any tmp_8;
-    Int tmp_9;
-    bool tmp_10;
-    Any tmp_11;
-    bool tmp_12;
+    Any tmp_9;
+    Any tmp_10;
+    bool tmp_11;
+    Any tmp_12;
     Any tmp_13;
-    bool tmp_14;
-    Any tmp_15;
-    Any tmp_16;
+    Any tmp_14;
+    bool tmp_15;
+    bool tmp_16;
     Any tmp_17;
-    Any tmp_18;
-    bool tmp_19;
-    Any tmp_20;
-    Any tmp_21;
-    Any tmp_22;
-    bool tmp_23;
-    bool tmp_24;
-    Any tmp_25;
-    bool tmp_26;
+    bool tmp_18;
     bool and_1;
-    Any tmp_27;
+    Any tmp_19;
     Any _is_start_1;
-    bool tmp_28;
-    bool tmp_29;
+    bool tmp_20;
+    bool tmp_21;
     bool and_2;
-    Any tmp_30;
+    Any tmp_22;
     Any _is_id_1;
-    bool tmp_31;
+    bool tmp_23;
+    Any tmp_24;
+    bool tmp_25;
+    bool or_1;
+    bool tmp_26;
+    bool and_3;
+    Any tmp_27;
+    Any tmp_28;
+    bool tmp_29;
+    Any tmp_30;
+    Any tmp_31;
     Any tmp_32;
     bool tmp_33;
-    bool or_1;
-    bool tmp_34;
-    bool and_3;
+    Any tmp_34;
     Any tmp_35;
-    Any tmp_36;
-    bool tmp_37;
-    Any tmp_38;
-    Any tmp_39;
-    Any tmp_40;
-    bool tmp_41;
-    Any tmp_42;
-    Any tmp_43;
 
-    explicit Template_Zupieces(Template* self);
+    explicit Template_Zusnk_pieces(Template* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -188,58 +180,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/_dyn_string.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class Template for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Template_fields_[] = {
-    {"template", [](Object* o) -> Any { return static_cast<Template*>(o)->template_; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Template*>(o), &Template::template_,
-        &Template::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<Template*>(o),
-        &Template::fields_set_, 0); }},
-};
-inline const py::dyn::Param snk_dyn_Template_params0_[] = {{"template", 0, false}};
-inline const py::dyn::Param snk_dyn_Template_params2_[] = {{"i", 0, false}};
-inline const py::dyn::Param snk_dyn_Template_params3_[] =
-        {{"mapping", 1, true}, {"_dyn_kws", 4, false}};
-inline const py::dyn::Param snk_dyn_Template_params4_[] =
-        {{"mapping", 1, true}, {"_dyn_kws", 4, false}};
-inline const py::dyn::Method snk_dyn_Template_methods_[] = {
-    {"__init__", snk_dyn_Template_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Template*>(o)->init_(a[0]); return Any(); }},
-    {"_pieces", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Template*>(o)->_pieces()); }},
-    {"_invalid", snk_dyn_Template_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Template*>(o)->_invalid(a[0]); return Any(); }},
-    {"substitute", snk_dyn_Template_params3_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[0]);
-        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return static_cast<Template*>(o)->substitute(a0_, a1_); }},
-    {"safe_substitute", snk_dyn_Template_params4_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[0]);
-        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return static_cast<Template*>(o)->safe_substitute(a0_, a1_); }},
-    {"is_valid", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Template*>(o)->is_valid(); }},
-    {"get_identifiers", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Template*>(o)->get_identifiers(); }},
-};
-inline const py::dyn::Param snk_dyn_Template_init_[] = {{"template", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Template_{&Template::descriptor, snk_dyn_Template_fields_,
-        1, snk_dyn_Template_methods_, 7, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Template*>(o)->dyn_attrs_; },
-        snk_dyn_Template_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Template>(), a[0]))); },
-        "Template.__init__", 0, nullptr, 0, &py::dyn::clone_object<Template>};
-inline const bool snk_dyn_Template_registered_ = py::dyn::register_class(&snk_dyn_Template_);
 
 }  // namespace snk::_dyn_string

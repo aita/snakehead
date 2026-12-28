@@ -4,9 +4,10 @@
 //         their Python
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
+//
+// A decorated function is known to its decorator by its own name.
 module;
 
-#include <tuple>
 #include "snakehead/check.hpp"
 
 export module dynamic_decorated_names;
@@ -16,256 +17,68 @@ import snakehead;
 namespace snk::dynamic_decorated_names {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_decorated_names
 
 export namespace snk::dynamic_decorated_names {
 
-struct K;
+inline Any log{};
+inline Any registry{};
+inline Any add{};
+inline Any neg{};
+inline Any one{};
 
-// L28: def loc():
-struct loc_closure_16 {
-    void operator()();
-    void trace_fields(py::Tracer&) const;
-};
-
-// L31: urn lambda *a:
-struct _snk_lambda_31_24_closure_17 {
-    Any operator()(tuple_of<Any> _dyn_a);
-    void trace_fields(py::Tracer&) const;
-};
-
-// L34: def q():
-struct q_closure_18 {
-    void operator()();
-    void trace_fields(py::Tracer&) const;
-};
-
-// L25: class K:
-struct K : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
-
-    // L27: def m(self, x):
-    Any _snk_plain_K_m(Any x);
-
-    // L31: def n(self):
-    Any _snk_plain_K_n();
-
-    // L33: def s():
-    static Any s();
-
-    // L37: def w(self):
-    SNK_SMALL void _snk_plain_K_w();
+// L10: def inner(*a, **k):
+struct inner_closure_0 {
+    Any times;
+    Any prefix;
+    Any f;
+    Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L44: class L:
-struct L : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
-
-    // (object.__str__: its __repr__)
-    str str_();
-
-    // L46: def __repr__(self):
-    SNK_SMALL Any snk_u_Zusnk_plain_L_ZuZurepr_Zu();
-
-    // L48: def bad(self):
-    SNK_SMALL Any _snk_plain_L_bad();
-
-    // L45: def __repr__(self):
-    SNK_SMALL str repr_();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-inline Any snk_u_Zudyncls_KZd_m{};
-inline bool snk_h_set_Zudyncls_KZd_m{};
-inline Any snk_u_Zudyncls_KZd_n{};
-inline bool snk_h_set_Zudyncls_KZd_n{};
-inline Any snk_u_Zudyncls_KZd_w{};
-inline bool snk_h_set_Zudyncls_KZd_w{};
-inline Any call{};
-inline bool snk_h_set_call{};
-inline Any snk_u_Zudyncls_LZd_ZuZurepr_Zu{};
-inline bool snk_h_set_Zudyncls_LZd_ZuZurepr_Zu{};
-inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu{};
-inline bool snk_h_set_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu{};
-inline Any snk_u_Zudyncls_LZd_bad{};
-inline bool snk_h_set_Zudyncls_LZd_bad{};
-inline Any top{};
-inline bool snk_h_set_top{};
-inline Any f{};
-inline bool snk_h_set_f{};
-inline Any _dyn_call_39_0{};
-inline bool snk_h_set_Zudyn_call_39_0{};
-
-// L4: def reg(f):
-SNK_SMALL Any reg(Any f);
-
-// L7: def d(f):
-struct d_closure_5 {
-    Any kw;
+// L9: def deco(f):
+struct deco_closure_1 {
+    Any times;
+    Any prefix;
     Any operator()(Any f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L6: def note(**kw):
-Any note(dict<str, Any> _dyn_kw);
+// L8: def logged(prefix="", *, times=1):
+Any logged(Any prefix = py::box(str("")), Any times = py::box(Int(1)));
+
+// L23: def register(f):
+SNK_SMALL Any register_(Any f);
 
 }  // namespace snk::dynamic_decorated_names
 
 namespace snk::dynamic_decorated_names {
 
-// L13: def in1():
-struct in1_closure_6 {
-    void operator()();
+// L29: @logged("> ") def add(a, b=2, *c, d=1):
+SNK_SMALL Any _decorated_add(Any a, Any b, tuple_of<Any> _dyn_c, Any d = py::box(Int(1)));
 
-    void trace_fields(py::Tracer&) const;
-};
+// L34: @logged(times=2) def neg(a):
+SNK_SMALL Any _decorated_neg(Any a);
 
-// L14: urn in1
-struct _snk_lambda_14_27_closure_7 {
-    Any operator()(tuple_of<Any> _dyn_a);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L14: lambda:
-struct lambda_closure_8 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L11: @reg def top():
-Any _decorated_top();
-
-// L20: def deep():
-struct deep_closure_9 {
-    void operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L19: def two(x):
-struct _decorated_two_closure_10 {
-    Any operator()(Any x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L16: def f():
-Any _decorated_f();
-
-// L26: eg def m(self, x):
-struct m_closure_11 {
-    Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L26: reg def m(self, x):
-Any _snk_function_K_m();
-
-// L30: ote(b=2) def n(self):
-struct n_closure_12 {
-    Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L30: note(b=2) def n(self):
-Any _snk_function_K_n();
-
-// L36: unctools.wraps(reg) def w(self):
-struct w_closure_13 {
-    Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L36: functools.wraps(reg) def w(self):
-Any _snk_function_K_w();
-
-// L45: eg def __repr__(self):
-struct snk_u_ZuZurepr_Zu_closure_14 {
-    Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L45: reg def __repr__(self):
-Any snk_u_Zusnk_function_L_ZuZurepr_Zu();
-
-// L47: eg def bad(self):
-struct bad_closure_15 {
-    Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L47: reg def bad(self):
-Any _snk_function_L_bad();
+// L39: @register def one():
+SNK_SMALL Any _decorated_one();
 
 }  // namespace snk::dynamic_decorated_names
 
 export namespace snk::dynamic_decorated_names {
 
-// L39: lambda:
-struct lambda_closure_0 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L39: lambda:
-struct lambda_closure_1 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L39: lambda:
-struct lambda_closure_2 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L39: lambda:
-struct lambda_closure_3 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L39: lambda:
-struct lambda_closure_4 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyncls_KZd_m);
-    py::trace(tracer, snk_u_Zudyncls_KZd_n);
-    py::trace(tracer, snk_u_Zudyncls_KZd_w);
-    py::trace(tracer, call);
-    py::trace(tracer, snk_u_Zudyncls_LZd_ZuZurepr_Zu);
-    py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu);
-    py::trace(tracer, snk_u_Zudyncls_LZd_bad);
-    py::trace(tracer, top);
-    py::trace(tracer, f);
-    py::trace(tracer, _dyn_call_39_0);
+    py::trace(tracer, log);
+    py::trace(tracer, registry);
+    py::trace(tracer, add);
+    py::trace(tracer, neg);
+    py::trace(tracer, one);
 }
 
 // dynamic_decorated_names.py's top, which the initialisation runs.
@@ -275,83 +88,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import functools def reg(f):
+// L0: """A decorated function is known to its decorator by its own name.""" log = [] def
+//         logged(prefix="", *, times=1):
 void snk_h_start();
-
-// the names of class K for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
-inline const py::dyn::Method snk_dyn_K_methods_[] = {
-    {"_snk_plain_K_m", snk_dyn_K_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<K*>(o)->_snk_plain_K_m(a[0]); }},
-    {"_snk_plain_K_n", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<K*>(o)->_snk_plain_K_n(); }},
-    {"s", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<K*>(o)->s(); },
-        true},
-    {"_snk_plain_K_w", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<K*>(o)->_snk_plain_K_w();
-        return Any(); }},
-};
-inline const py::dyn::Field snk_dyn_K_attrs_[] = {
-    {"m", [](Object* ) -> Any { return dynamic_decorated_names::snk_u_Zudyncls_KZd_m; },
-        [](Object* , const Any& v) { dynamic_decorated_names::snk_u_Zudyncls_KZd_m =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_names::snk_u_Zudyncls_KZd_m},
-    {"n", [](Object* ) -> Any { return dynamic_decorated_names::snk_u_Zudyncls_KZd_n; },
-        [](Object* , const Any& v) { dynamic_decorated_names::snk_u_Zudyncls_KZd_n =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_names::snk_u_Zudyncls_KZd_n},
-    {"w", [](Object* ) -> Any { return dynamic_decorated_names::snk_u_Zudyncls_KZd_w; },
-        [](Object* , const Any& v) { dynamic_decorated_names::snk_u_Zudyncls_KZd_w =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_names::snk_u_Zudyncls_KZd_w},
-};
-inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, nullptr, 0, snk_dyn_K_methods_, 4,
-        snk_dyn_K_attrs_, 3, [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<K>())); }, "K", 0, nullptr, 0,
-        &py::dyn::clone_object<K>, false, &py::dyn::class_stands<K>};
-inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
-
-// the names of class L for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_L_methods_[] = {
-    {"_snk_plain_L___repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<L*>(o)->snk_u_Zusnk_plain_L_ZuZurepr_Zu(); }},
-    {"_snk_plain_L_bad", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<L*>(o)->_snk_plain_L_bad(); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<L*>(o)->repr_()); }},
-};
-inline const py::dyn::Field snk_dyn_L_attrs_[] = {
-    {"__repr__",
-        [](Object* ) -> Any { return dynamic_decorated_names::snk_u_Zudyncls_LZd_ZuZurepr_Zu; },
-        [](Object* , const Any& v) { dynamic_decorated_names::snk_u_Zudyncls_LZd_ZuZurepr_Zu =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_names::snk_u_Zudyncls_LZd_ZuZurepr_Zu},
-    {"_snk_special___repr__",
-        [](Object* ) -> Any {
-         return dynamic_decorated_names::snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu; },
-        [](Object* ,
-        const Any& v) { dynamic_decorated_names::snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_names::snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu},
-    {"bad", [](Object* ) -> Any { return dynamic_decorated_names::snk_u_Zudyncls_LZd_bad; },
-        [](Object* , const Any& v) { dynamic_decorated_names::snk_u_Zudyncls_LZd_bad =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_names::snk_u_Zudyncls_LZd_bad},
-};
-inline const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 3,
-        snk_dyn_L_attrs_, 3, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<L>())); }, "L", 0, nullptr, 0,
-        &py::dyn::clone_object<L>};
-inline const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
 
 }  // namespace snk::dynamic_decorated_names

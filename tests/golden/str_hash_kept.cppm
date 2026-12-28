@@ -60,34 +60,4 @@ void snk_h_init();
 // L3: import sys def grown(n: int) -> str:
 void snk_h_start();
 
-// the names of class Same for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Same_fields_[] = {
-    {"text", [](Object* o) -> Any { return py::box(static_cast<Same*>(o)->text); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Same*>(o)->text = py::stored<str>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Same_params0_[] = {{"text", 0, false}};
-inline const py::dyn::Param snk_dyn_Same_params2_[] = {{"other", 0, false}};
-inline const py::dyn::Method snk_dyn_Same_methods_[] = {
-    {"__init__", snk_dyn_Same_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Same*>(o)->init_(a0_); return Any(); }},
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Same*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_Same_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
-};
-inline const py::dyn::Param snk_dyn_Same_init_[] = {{"text", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1,
-        snk_dyn_Same_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Same>(), a0_))); },
-        "Same.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};
-inline const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
-
 }  // namespace snk::str_hash_kept

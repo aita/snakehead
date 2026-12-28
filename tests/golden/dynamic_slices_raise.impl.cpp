@@ -8,6 +8,7 @@
 // Values given to a slice by an iterator that raises: its error, and the list as it was.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_slices_raise;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_slices_raise {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::KeyError, py::ValueError,
+using py::Any, py::Exception, py::Generator, py::Int, py::KeyError, py::Object, py::ValueError,
         py::ZeroDivisionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_slices_raise.py";
@@ -48,12 +49,12 @@ Int Bad2::snk_u_ZuZunext_Zu()
 {
     SNK_DEF("__next__", 23, Int);
 
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "Bad2.n");
     if (this->n == 3) {
         // L26: raise ZeroDivisionError("next")
         SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("next"))), 26);
     }
-    return this->n;
+    return py::small(this->n);
 }
 
 g::g() {}
@@ -168,56 +169,50 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_slices_raise::f = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    dynamic_slices_raise::snk_h_set_f = false;
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_slices_raise::v = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
-    dynamic_slices_raise::snk_h_set_v = false;
-            SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+    dynamic_slices_raise::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slices_raise::v = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_f_53_0_item_1, (Any) _dyn_f_53_0_1,
-                    (Any) tmp_7, (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1,
+                    (Any) tmp_5, (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1,
                     (Any) f_1, (Any) a);
     // L53: for f in (s1, s2, s3, s4):
     //          for v in (g, Bad, Bad2):
     //              tries(f, [1, 2, 3, 4], v())
 
-    Any tmp_3 =
+    Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s1>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s1,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s1", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
-    Any tmp_4 =
+            return Any(); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+    Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s2>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s2", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
-    Any tmp_5 =
+            return Any(); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
+    Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s3>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s3,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s3", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(53);
-    Any tmp_6 =
+            return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
+    Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_slices_raise::s4>,
             fn<void(Any, Any)>>(dynamic_slices_raise::s4,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"s4", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_6); SNK_CHECK_GC(53);
+            return Any(); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
     {
-        auto&& held = list<Any>{tmp_3, tmp_4, tmp_5, tmp_6};  SNK_KEEP(held);
+        auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
         for (Any _dyn_f_53_0_item_1 : held) {  SNK_KEEP(_dyn_f_53_0_item_1); SNK_GC();
             dynamic_slices_raise::_dyn_f_53_0 = _dyn_f_53_0_item_1;  SNK_POLL(53);
@@ -231,7 +226,7 @@ void snk_h_top()
             dynamic_slices_raise::snk_h_set_f = true;
             // L54: for v in (g, Bad, Bad2):
             //          tries(f, [1, 2, 3, 4], v())
-            Any tmp_7 =
+            Any tmp_5 =
                     py::dyn::module_function<dynamic_slices_raise::g,
                     fn<Generator<Any, Any, Any>*()>>(
                     +[]() -> Generator<Any, Any, Any>* { return py::make<dynamic_slices_raise::g>();
@@ -242,9 +237,9 @@ void snk_h_top()
                     const fn<Generator<Any, Any, Any>*(
                     )>& f, [[maybe_unused]] const Any* a) -> Any {
                      return py::dyn::from_generator(f()); });
-                    SNK_KEEP(tmp_7); SNK_DROP(_dyn_f_53_0_1); SNK_CHECK(54);
+                    SNK_KEEP(tmp_5); SNK_DROP(_dyn_f_53_0_1); SNK_CHECK(54);
             {
-                auto&& held_2 = list<Any>{tmp_7, py::box(&Bad::descriptor),
+                auto&& held_2 = list<Any>{tmp_5, py::box(&Bad::descriptor),
                         py::box(&Bad2::descriptor)};  SNK_KEEP(held_2);
                 for (Any _dyn_v_54_4_item_1 : held_2) {  SNK_KEEP(_dyn_v_54_4_item_1); SNK_GC();
                     dynamic_slices_raise::_dyn_v_54_4 = _dyn_v_54_4_item_1;  SNK_POLL(54);
@@ -258,8 +253,8 @@ void snk_h_top()
                             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
                             py::box(Int(4))});  SNK_KEEP(a);
                     Any v_1 = dynamic_slices_raise::v;
-                    Any tmp_8 = py::dyn::call(v_1, {});  SNK_CHECK(55);
-                    dynamic_slices_raise::tries(f_1, a, tmp_8);  SNK_DROP(a, f_1); SNK_CHECK(55);
+                    Any tmp_6 = py::dyn::call(v_1, {});  SNK_CHECK(55);
+                    dynamic_slices_raise::tries(f_1, a, tmp_6);  SNK_DROP(a, f_1); SNK_CHECK(55);
                 }
             }
         }
@@ -318,5 +313,39 @@ void g::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(g, "g");
+// the names of class Bad for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Bad_methods_[] = {
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Bad*>(o)->snk_u_ZuZuiter_Zu(); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0, snk_dyn_Bad_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Bad>())); }, "Bad", 0, nullptr, 0,
+        &py::dyn::clone_object<Bad>};
+static const bool snk_dyn_Bad_registered_ = py::dyn::register_class(&snk_dyn_Bad_);
+// the names of class Bad2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Bad2_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<Bad2*>(o)->n)); }, nullptr, true},
+};
+static const py::dyn::Method snk_dyn_Bad2_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Bad2*>(o)->init_();
+        return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bad2*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Bad2*>(o)->snk_u_ZuZunext_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Bad2_{&Bad2::descriptor, snk_dyn_Bad2_fields_, 1,
+        snk_dyn_Bad2_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Bad2*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bad2>()))); },
+        "Bad2.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bad2>};
+static const bool snk_dyn_Bad2_registered_ = py::dyn::register_class(&snk_dyn_Bad2_);
 
 }  // namespace snk::dynamic_slices_raise

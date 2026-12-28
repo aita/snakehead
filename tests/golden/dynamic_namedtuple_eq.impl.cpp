@@ -18,7 +18,8 @@ import snakehead;
 namespace snk::dynamic_namedtuple_eq {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::IndexError, py::Int, py::TypeError, py::fn, py::list, py::str;
+using py::Any, py::Exception, py::IndexError, py::Int, py::Object, py::TypeError, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_namedtuple_eq.py";
 
@@ -34,12 +35,10 @@ SNK_SMALL bool R::eq_(Any o)
 {
     SNK_DEF("__eq__", 11, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
+    py::Unrooted unrooted_;
     // L12: return isinstance(o, tuple) and self[0] == o[0]
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {o, py::box(str("tuple"))}));  SNK_CHECK_GC(12);
-    bool and_1 = tmp_1;
+    bool tmp_1 = py::dyn::is_tuple_value(o);  SNK_CHECK(12);
+    bool and_1 = tmp_1;  SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
     if (and_1) {
         Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_2 = py::dyn::getitem(o, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
@@ -148,9 +147,7 @@ void main()
     // L38: print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r +
     //         (2,), r * 2, r._fields, r._asdict())
     Any held38 = r;  SNK_KEEP(held38);
-    bool held38_2 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {r, py::box(str("tuple"))}));
-            SNK_CHECK_GC(38);
+    bool held38_2 = py::dyn::is_tuple_value(r);  SNK_CHECK(38);
     Int held38_3 = py::dyn::len(r);  SNK_KEEP(held38_3); SNK_CHECK(38);
     Any held38_4 = py::dyn::getitem(r, py::box(Int(1)));  SNK_KEEP(held38_4); SNK_CHECK_GC(38);
     Any held38_5 = py::dyn::getitem(r, py::box(Int(-2)));  SNK_KEEP(held38_5); SNK_CHECK_GC(38);
@@ -220,9 +217,7 @@ void main()
             SNK_CHECK_GC(41);
     // L42: print(u == 3, isinstance(u, tuple), len(u), [*u])
     bool held42 = py::dyn::eq(u, py::box(Int(3)));  SNK_CHECK_GC(42);
-    bool held42_2 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {u, py::box(str("tuple"))}));
-            SNK_CHECK_GC(42);
+    bool held42_2 = py::dyn::is_tuple_value(u);  SNK_CHECK(42);
     Int held42_3 = py::dyn::len(u);  SNK_KEEP(held42_3); SNK_CHECK(42);
     Any held42_4 = py::dyn::run(py::dyn::Op(49), "list*1", {u});
             SNK_KEEP(held42_4);
@@ -241,27 +236,15 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(0);
-    dynamic_namedtuple_eq::snk_h_set_Zudyncls_RZd_Zufields = false;
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields = py::stored_global<Any>(tmp_2);
-            SNK_CHECK(0);
-    dynamic_namedtuple_eq::snk_h_set_Zudyncls_UZd_Zufields = false;
+    dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
-    dynamic_namedtuple_eq::snk_h_set_Zudyncls_RZd_Zufields = true;
-
     dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("a"))}));  SNK_GC();
-
-    dynamic_namedtuple_eq::snk_h_set_Zudyncls_UZd_Zufields = true;
 
     dynamic_namedtuple_eq::main();  SNK_CHECK(47);
 }
@@ -326,5 +309,76 @@ void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->mk);
 }
+
+// the names of class R for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_R_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<R*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<R*>(o)->a = py::stored<Int>(o, x); }, true},
+    {"b", [](Object* o) -> Any { return py::box(static_cast<R*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<R*>(o)->b = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_R_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_R_methods_[] = {
+    {"__eq__", snk_dyn_R_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->eq_(a[0])); }},
+    {"__ne__", snk_dyn_R_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->ne_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->hash_()); }},
+};
+static const py::dyn::Field snk_dyn_R_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields; },
+        [](Object* , const Any& v) { dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_R_init_[] = {{"a", 0, false}, {"b", 0, true}};
+static const py::dyn::DataField snk_dyn_R_data_[] = {
+    {"a", 15},
+    {"b", 15},
+};
+static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 2,
+        snk_dyn_R_methods_, 3, snk_dyn_R_attrs_, 1, nullptr, snk_dyn_R_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a0_, a1_))); },
+        "R.__new__", 51, snk_dyn_R_data_, 2, &py::dyn::clone_object<R>};
+static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
+// the names of class U for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_U_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<U*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<U*>(o)->a = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_U_params0_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_U_methods_[] = {
+    {"__eq__", snk_dyn_U_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<U*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::Field snk_dyn_U_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields; },
+        [](Object* , const Any& v) { dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_U_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_U_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1,
+        snk_dyn_U_methods_, 1, snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<U>(), a0_))); },
+        "U.__new__", 51, snk_dyn_U_data_, 1, &py::dyn::clone_object<U>};
+static const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
 
 }  // namespace snk::dynamic_namedtuple_eq

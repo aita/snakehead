@@ -81,6 +81,9 @@ word from_digits(std::string_view text, int base, bool negative)
     return r.value;
 }
 
+word from_bytes(std::string_view data, bool little, bool is_signed) { return checked(snk_int_from_bytes(data.data(), data.size(), little, is_signed)); }
+void to_bytes(word a, bool little, char* out, std::size_t size) { snk_int_to_bytes(a, little, out, size); }
+
 word from_double(double x) { return checked(snk_int_from_double(x)); }
 
 std::int64_t as_index(word w)
@@ -208,6 +211,11 @@ std::int64_t big_to_i64(bigint::word w)
         return v;
     // (what may be larger was asked first: value_fits, index_fits, count_fits)
     fatal(Fatal::value, "an int past 64 bits was read as a machine integer");
+}
+
+void counted_out(const char* field)
+{
+    fatal(Fatal::value, (std::string("the field ") + field + " only counts, and passed 62 bits (docs/differences.md)").c_str());
 }
 
 bool big_to_float(bigint::word w, double& out)

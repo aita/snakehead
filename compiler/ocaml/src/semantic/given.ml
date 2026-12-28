@@ -24,12 +24,13 @@ type summary = { uses : use array; seen : bool; anys : bool }
 (* Lifetime: one program, from [run] (Passes.analyse) on *)
 let by_key : (Callgraph.key, summary) Hashtbl.t = Hashtbl.create 32
 
+(* (a dict and a set as a list: given to typed code, one of dynamic code is copied where it is only read) *)
 let rec holds_list (t : ty) =
   match t with
-  | TList _ | TAny | TVar _ -> true
+  | TList _ | TAny | TVar _ | TDict _ | TSet _ -> true
   | TTuple ts | TUnion ts -> List.exists holds_list ts
-  | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> holds_list t
-  | TDict (k, v) | TDictView (_, k, v) -> holds_list k || holds_list v
+  | TTupleOf t | TOptional t | TIter t | TFrozenSet t -> holds_list t
+  | TDictView (_, k, v) -> holds_list k || holds_list v
   | TGen (y, s, r) -> holds_list y || holds_list s || holds_list r
   | _ -> false
 
@@ -256,19 +257,25 @@ let lent ~seen (u : use) = if u.changed then LRefuse else if u.kept || seen then
    out) does the same with the list, and says less of it. Lifetime: one program, from [fix] on *)
 let fixed : (int, lent) Hashtbl.t = Hashtbl.create 32
 let known (ps : param list) = List.map (fun (p : param) -> Hashtbl.find_opt fixed p.pvar.vid) ps
+(* (every parameter `data` of a standard module takes what holds bytes, as Check has it for a call that it knows) *)
+let of_data home (ps : param list) lents =
+  if not (Stdmods.is_std_module home) then lents
+  else List.map2 (fun (p : param) l -> if p.pname = "data" && p.pvar.vty = TBytes then LBytes else l) ps lents
 let func_lents (f : func) =
+  of_data f.fmod f.fsig.params @@
   if f.extern <> None then List.map (fun _ -> LRefuse) f.fsig.params
   else let ls = known f.fsig.params in
   if List.for_all Option.is_some ls then List.map Option.get ls
   else let u = of_func f in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) f.fsig.params
 let meth_lents (m : meth) =
+  of_data m.mcls.cmod m.msig.params @@
   if m.mcls.chost <> None then List.map (fun _ -> LRefuse) m.msig.params
   else let ls = known m.msig.params in
   if List.for_all Option.is_some ls then List.map Option.get ls
   else let u = of_body m.mbody in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) m.msig.params
 (* What a back end writes of a function for the calls that dynamic code makes: LKeep where no typed list is passed *)
 let rec typed_list (t : ty) = match t with
-  | TDict (TStr, TAny) -> true   (* (a dict of dynamic code stays as it is where it is only read) *)
+  | TDict _ | TSet _ -> true   (* (one of dynamic code stays as it is where it is only read) *)
   | TList TAny -> false
   | TList _ -> true
   | TTuple ts | TUnion ts -> List.exists typed_list ts
@@ -278,14 +285,14 @@ let rec typed_list (t : ty) = match t with
 let read : (int, lent) Hashtbl.t = Hashtbl.create 8
 let written (lents : unit -> lent list) (ps : param list) =
   if Hashtbl.length read > 0 then List.map (fun (p : param) -> Option.value (Hashtbl.find_opt read p.pvar.vid) ~default:LKeep) ps
-  else if Hashtbl.length Types.dynamic_mods = 0 || not (List.exists (fun (p : param) -> typed_list p.pvar.vty) ps) then List.map (fun _ -> LKeep) ps
-  else List.map2 (fun l (p : param) -> if typed_list p.pvar.vty then l else LKeep) (lents ()) ps
+  else if Hashtbl.length Types.dynamic_mods = 0 || not (List.exists (fun (p : param) -> typed_list p.pvar.vty || (p.pname = "data" && p.pvar.vty = TBytes)) ps) then List.map (fun _ -> LKeep) ps
+  else List.map2 (fun l (p : param) -> if typed_list p.pvar.vty || l = LBytes then l else LKeep) (lents ()) ps
 
 let fix (p : program) =
   Hashtbl.reset fixed;
   let set (ps : param list) lents = List.map2 (fun (q : param) l -> (q.pvar.vid, l)) ps lents in
   (* (an instance's parameters may be the function's own variables: the one that says the most then) *)
-  let rank = function LRead -> 0 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 in
+  let rank = function LRead -> 0 | LBytes -> 5 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 in
   List.concat_map (fun (f : func) -> enter_mod f.fmod; set f.fsig.params (func_lents f)) (program_funcs p)
   @ List.concat_map (fun (m : meth) -> enter_mod m.mcls.cmod; set m.msig.params (meth_lents m)) (program_meths p)
   |> List.iter (fun (v, l) -> match Hashtbl.find_opt fixed v with
@@ -317,6 +324,11 @@ let run (p : program) =
         (match n with Callgraph.F f -> enter_mod f.fmod | M me -> enter_mod me.mcls.cmod | _ -> ());
         let k = Callgraph.key_of n in
         let now = eval n in
+        (* (with what was found before: a lambda checked twice is two functions of one key) *)
+        let now = match Hashtbl.find_opt by_key k with
+          | Some was when Array.length was.uses = Array.length now.uses ->
+            { uses = Array.map2 both was.uses now.uses; seen = was.seen || now.seen; anys = was.anys || now.anys }
+          | _ -> now in
         if Hashtbl.find_opt by_key k <> Some now then (Hashtbl.replace by_key k now; again := true)) all
   done;
   if Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then

@@ -59,6 +59,7 @@ struct TOMLDecodeError : ValueError {
     Int pos{};
     Int lineno{};
     Int colno{};
+    Any dyn_attrs_{};
 
     // L75: def __init__(self, msg: str, doc: str, pos: int) -> None:
     void init_(str msg, str doc, Int pos);
@@ -144,13 +145,11 @@ inline Any HEXDIGIT_CHARS{};
 inline Any snk_u_Zudyncls_FlagsZd_FROZZEN{};
 inline Any snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 inline Int MAX_KEY_PARTS{};
-inline bool snk_h_set_MAX_KEY_PARTS{};
 inline py::dict<str, str> BASIC_STR_ESCAPE_REPLACEMENTS = py::dict<str, str>::of_object(nullptr);
-inline bool snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS{};
 inline Any snk_h_default_loadZd_parse_float{};
-inline bool snk_h_set_Zddefault_loadZd_parse_float{};
 inline Any snk_h_default_loadsZd_parse_float{};
-inline bool snk_h_set_Zddefault_loadsZd_parse_float{};
+inline bool snk_h_set_Zudyncls_FlagsZd_FROZZEN{};
+inline bool snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 
 }  // namespace snk::tomllib::_parser
 
@@ -169,7 +168,7 @@ struct _genexpr_379_30_gen final : Generator<Any, py::NoneType, py::NoneType> {
     fn<Any()> _gen_read_key;
     Any i;
     Iterator<Any>* tmp_1 = nullptr;
-    Any result_1;
+    Any snk_u;
     Any tmp_2;
     Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;
@@ -331,138 +330,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/tomllib/_parser.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class TOMLDecodeError for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_TOMLDecodeError_fields_[] = {
-    {"msg", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->msg); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->msg = py::stored<str>(o, x); }, true},
-    {"doc", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->doc); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->doc = py::stored<str>(o, x); }, true},
-    {"pos", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->pos); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->pos = py::stored<Int>(o, x); }, true},
-    {"lineno", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->lineno); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->lineno = py::stored<Int>(o, x); }, true},
-    {"colno", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->colno); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<TOMLDecodeError*>(o)->colno = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_TOMLDecodeError_init_[] =
-        {{"msg", 0, false}, {"doc", 0, false}, {"pos", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_TOMLDecodeError_{&TOMLDecodeError::descriptor,
-        snk_dyn_TOMLDecodeError_fields_, 5, nullptr, 0, nullptr, 0, nullptr,
-        snk_dyn_TOMLDecodeError_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<TOMLDecodeError>(), a0_, a1_, a2_))); }, "TOMLDecodeError.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<TOMLDecodeError>};
-inline const bool snk_dyn_TOMLDecodeError_registered_ =
-        py::dyn::register_class(&snk_dyn_TOMLDecodeError_);
-
-// the names of class Flags for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Flags_fields_[] = {
-    {"_flags", [](Object* o) -> Any { return py::box(static_cast<Flags*>(o)->_flags); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
-        static_cast<Flags*>(o)->_flags = py::stored<py::dict<str, Any>>(o, x); }},
-    {"_pending_flags",
-        [](Object* o) -> Any { return py::box(static_cast<Flags*>(o)->_pending_flags); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<Flags*>(o)->_pending_flags = py::stored<list<Any>>(o, x); }},
-};
-inline const py::dyn::Param snk_dyn_Flags_params1_[] = {{"key", 0, false}, {"flag", 0, false}};
-inline const py::dyn::Param snk_dyn_Flags_params3_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_Flags_params4_[] =
-        {{"key", 0, false}, {"flag", 0, false}, {"recursive", 2, false}};
-inline const py::dyn::Param snk_dyn_Flags_params5_[] = {{"key", 0, false}, {"flag", 0, false}};
-inline const py::dyn::Method snk_dyn_Flags_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Flags*>(o)->init_();
-        return Any(); }},
-    {"add_pending", snk_dyn_Flags_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Flags*>(o)->add_pending(a[0], a[1]); return Any(); }},
-    {"finalize_pending", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Flags*>(o)->finalize_pending(); return Any(); }},
-    {"unset_all", snk_dyn_Flags_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Flags*>(o)->unset_all(a[0]); return Any(); }},
-    {"set", snk_dyn_Flags_params4_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Flags*>(o)->set(a[0], a[1], a[2]); return Any(); }},
-    {"is_", snk_dyn_Flags_params5_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Flags*>(o)->is_(a[0], a[1]); }},
-};
-inline const py::dyn::Field snk_dyn_Flags_attrs_[] = {
-    {"FROZEN", [](Object* ) -> Any { return _parser::snk_u_Zudyncls_FlagsZd_FROZZEN; },
-        [](Object* , const Any& v) { _parser::snk_u_Zudyncls_FlagsZd_FROZZEN =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_parser::snk_u_Zudyncls_FlagsZd_FROZZEN},
-    {"EXPLICIT_NEST", [](Object* ) -> Any { return _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST; },
-        [](Object* , const Any& v) { _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST},
-};
-inline const py::dyn::ClassTable snk_dyn_Flags_{&Flags::descriptor, snk_dyn_Flags_fields_, 2,
-        snk_dyn_Flags_methods_, 6, snk_dyn_Flags_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Flags*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Flags>()))); },
-        "Flags.__init__", 0, nullptr, 0, &py::dyn::clone_object<Flags>};
-inline const bool snk_dyn_Flags_registered_ = py::dyn::register_class(&snk_dyn_Flags_);
-
-// the names of class NestedDict for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_NestedDict_fields_[] = {
-    {"dict", [](Object* o) -> Any { return py::box(static_cast<NestedDict*>(o)->dict); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
-        static_cast<NestedDict*>(o)->dict = py::stored<py::dict<str, Any>>(o, x); }},
-};
-inline const py::dyn::Param snk_dyn_NestedDict_params1_[] =
-        {{"key", 0, false}, {"access_lists", 2, true}};
-inline const py::dyn::Param snk_dyn_NestedDict_params2_[] = {{"key", 0, false}};
-inline const py::dyn::Method snk_dyn_NestedDict_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NestedDict*>(o)->init_();
-        return Any(); }},
-    {"get_or_create_nest", snk_dyn_NestedDict_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(true)) : a[1]);
-        if (py::raised()) return Any();
-        return static_cast<NestedDict*>(o)->get_or_create_nest(a[0], a1_); }},
-    {"append_nest_to_list", snk_dyn_NestedDict_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<NestedDict*>(o)->append_nest_to_list(a[0]); return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_NestedDict_{&NestedDict::descriptor,
-        snk_dyn_NestedDict_fields_, 1, snk_dyn_NestedDict_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<NestedDict*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<NestedDict>()))); },
-        "NestedDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<NestedDict>};
-inline const bool snk_dyn_NestedDict_registered_ = py::dyn::register_class(&snk_dyn_NestedDict_);
-
-// the names of class Output for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Output_fields_[] = {
-    py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Output*>(o)->data; }),
-    py::dyn::any_field("flags", [](Object* o) -> Any* { return &static_cast<Output*>(o)->flags; }),
-};
-inline const py::dyn::Method snk_dyn_Output_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Output*>(o)->init_();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Output_{&Output::descriptor, snk_dyn_Output_fields_, 2,
-        snk_dyn_Output_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Output*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Output>()))); },
-        "Output.__init__", 0, nullptr, 0, &py::dyn::clone_object<Output>};
-inline const bool snk_dyn_Output_registered_ = py::dyn::register_class(&snk_dyn_Output_);
 
 }  // namespace snk::tomllib::_parser

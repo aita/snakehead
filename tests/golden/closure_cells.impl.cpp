@@ -41,7 +41,7 @@ SNK_SMALL str Button::click()
 {
     SNK_DEF("click", 84, str);
 
-    this->clicks += 1;  SNK_ROOTS((str) result_1);
+    this->clicks = py::counted(this->clicks, 1, "Button.clicks");  SNK_ROOTS((str) result_1);
     // L86: return self.on_click()
     str result_1 = this->on_click();  SNK_KEEP(result_1); SNK_CHECK_GC(86);
     return result_1;
@@ -478,7 +478,7 @@ void Savings::trace_fields(py::Tracer& t) const
 const py::GcType Savings::gc_type{sizeof(Savings), &py::trace_object<Savings>,
         Account::gc_type.finalize, false, 0, &Savings::descriptor};
 const py::Descriptor Savings::descriptor{"Savings", &Account::descriptor, &Savings::gc_type,
-        "__main__", py::type_id("__main__", "Savings"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Savings"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Savings>, 1, py::ancestors<Account>};
 
 void bump_closure_0::trace_fields(py::Tracer& t) const

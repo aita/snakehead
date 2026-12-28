@@ -66,6 +66,9 @@ module;
 #include <sys/stat.h>   // place.cpp, log.cpp
 #if !defined(_WIN32)
 #include <unistd.h>
+#if !defined(__wasm__)
+#include <sys/random.h>   // builtins.cpp: the secret of the hashes
+#endif
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>   // place.cpp
 #include <TargetConditionals.h>   // ffi.cpp
@@ -101,6 +104,7 @@ module;
 #include <io.h>   // text.cpp: the outputs' handles; _isatty (log.cpp)
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
+#include <bcrypt.h>   // builtins.cpp: the secret of the hashes
 #include <malloc.h>
 #include <fcntl.h>   // _O_BINARY (text.cpp)
 #include <share.h>   // files.hpp
@@ -129,6 +133,7 @@ module;
 #include "snakehead/low.hpp"
 #include "snakehead/core/bigint.hpp"
 #include "snakehead/core/bytes.hpp"
+#include "snakehead/core/decimal.hpp"
 #include "snakehead/core/hash.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/number.hpp"
@@ -151,6 +156,7 @@ extern "C++" {
 #include "../src/core.cpp"
 #include "../src/core_bigint.cpp"
 #include "../src/core_bytes.cpp"
+#include "../src/core_decimal.cpp"
 #include "../src/core_hash.cpp"
 #include "../src/core_message.cpp"
 #include "../src/core_number.cpp"
@@ -160,6 +166,7 @@ extern "C++" {
 #include "../src/core_unicode.cpp"
 #include "../src/dynamic.cpp"
 #include "../src/dynamic_bytes.cpp"
+#include "../src/dynamic_array.cpp"
 #include "../src/dynamic_str.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"

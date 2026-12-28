@@ -2400,7 +2400,8 @@ void DirEntry::trace_fields(py::Tracer& t) const
 const py::GcType DirEntry::gc_type{sizeof(DirEntry), &py::trace_object<DirEntry>, nullptr, false, 0,
         &DirEntry::descriptor};
 const py::Descriptor DirEntry::descriptor{"os.DirEntry", nullptr, &DirEntry::gc_type, "os",
-        py::type_id("os", "DirEntry"), py::Kind::Class, 0, py::object_offset_of<DirEntry>};
+        py::type_id("os", "DirEntry"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DirEntry>};
 
 void ScandirIterator::trace_fields(py::Tracer& t) const
 {
@@ -2411,8 +2412,8 @@ void ScandirIterator::trace_fields(py::Tracer& t) const
 const py::GcType ScandirIterator::gc_type{sizeof(ScandirIterator),
         &py::trace_object<ScandirIterator>, nullptr, false, 0, &ScandirIterator::descriptor};
 const py::Descriptor ScandirIterator::descriptor{"os.ScandirIterator", nullptr,
-        &ScandirIterator::gc_type, "os", py::type_id("os", "ScandirIterator"), py::Kind::Class, 0,
-        py::object_offset_of<ScandirIterator>};
+        &ScandirIterator::gc_type, "os", py::type_id("os", "ScandirIterator"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ScandirIterator>};
 
 void Place_::trace_fields(py::Tracer& t) const
 {
@@ -2423,7 +2424,8 @@ void Place_::trace_fields(py::Tracer& t) const
 const py::GcType Place_::gc_type{sizeof(Place_), &py::trace_object<Place_>, nullptr, false, 0,
         &Place_::descriptor};
 const py::Descriptor Place_::descriptor{"os._Place", nullptr, &Place_::gc_type, "os",
-        py::type_id("os", "_Place"), py::Kind::Class, 0, py::object_offset_of<Place_>};
+        py::type_id("os", "_Place"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Place_>};
 
 void walk::trace_fields(py::Tracer& t) const
 {

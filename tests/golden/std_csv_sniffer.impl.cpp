@@ -23,7 +23,7 @@ import csv._writer;
 namespace snk::std_csv_sniffer {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::TypeError,
+using py::Any, py::Int, py::Iterator, py::Object, py::Optional, py::StopIteration, py::TypeError,
         py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_csv_sniffer.py";
@@ -726,8 +726,9 @@ void Pipes::trace_fields(py::Tracer& t) const
 const py::GcType Pipes::gc_type{sizeof(Pipes), &py::trace_object<Pipes>,
         ::snk::csv::_core::Dialect::gc_type.finalize, false, 0, &Pipes::descriptor};
 const py::Descriptor Pipes::descriptor{"Pipes", &::snk::csv::_core::Dialect::descriptor,
-        &Pipes::gc_type, "__main__", py::type_id("__main__", "Pipes"), py::Kind::Class, 0,
-        py::object_offset_of<Pipes>, 1, py::ancestors<::snk::csv::_core::Dialect>};
+        &Pipes::gc_type, "__main__", py::type_id("__main__", "Pipes"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pipes>, 1,
+        py::ancestors<::snk::csv::_core::Dialect>};
 
 void Semi::trace_fields(py::Tracer& t) const
 {
@@ -737,8 +738,9 @@ void Semi::trace_fields(py::Tracer& t) const
 const py::GcType Semi::gc_type{sizeof(Semi), &py::trace_object<Semi>,
         ::snk::csv::_core::excel::gc_type.finalize, false, 0, &Semi::descriptor};
 const py::Descriptor Semi::descriptor{"Semi", &::snk::csv::_core::excel::descriptor, &Semi::gc_type,
-        "__main__", py::type_id("__main__", "Semi"), py::Kind::Class, 0, py::object_offset_of<Semi>,
-        2, py::ancestors<::snk::csv::_core::Dialect, ::snk::csv::_core::excel>};
+        "__main__", py::type_id("__main__", "Semi"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Semi>, 2,
+        py::ancestors<::snk::csv::_core::Dialect, ::snk::csv::_core::excel>};
 
 void Out::trace_fields(py::Tracer& t) const
 {
@@ -746,5 +748,49 @@ void Out::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Out, "Out", "__main__");
+// the names of class Pipes for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Pipes_attrs_[] = {
+    {"doublequote", [](Object*) -> Any { return py::box(Pipes::snk_h_value_doublequote); },
+        nullptr},
+};
+static const py::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Pipes>())); }, "Pipes", 0, nullptr, 0,
+        &py::dyn::clone_object<Pipes>};
+static const bool snk_dyn_Pipes_registered_ = py::dyn::register_class(&snk_dyn_Pipes_);
+// the names of class Semi for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Semi_attrs_[] = {
+    {"skipinitialspace", [](Object*) -> Any { return py::box(Semi::snk_h_value_skipinitialspace); },
+        nullptr},
+};
+static const py::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Semi>())); }, "Semi", 0, nullptr, 0,
+        &py::dyn::clone_object<Semi>};
+static const bool snk_dyn_Semi_registered_ = py::dyn::register_class(&snk_dyn_Semi_);
+// the names of class Out for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Out_fields_[] = {
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Out*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Out*>(o)->text = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
+static const py::dyn::Method snk_dyn_Out_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Out*>(o)->init_();
+        return Any(); }},
+    {"write", snk_dyn_Out_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Out*>(o)->write(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1,
+        snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Out>()))); },
+        "Out.__init__", 0, nullptr, 0, &py::dyn::clone_object<Out>};
+static const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::std_csv_sniffer

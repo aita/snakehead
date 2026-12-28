@@ -49,7 +49,7 @@ import snakehead;
 namespace snk::struct_ {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception;
+using py::Any, py::BaseException, py::Exception, py::Object;
 
 // ../../stdlib/struct.py's top, which the initialisation runs.
 void snk_h_top()
@@ -87,7 +87,14 @@ void error::trace_fields(py::Tracer&) const {}
 const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
         &error::descriptor};
 const py::Descriptor error::descriptor{"struct.error", &Exception::descriptor, &error::gc_type,
-        "struct", py::type_id("struct", "error"), py::Kind::Class, 0, py::object_offset_of<error>,
-        2, py::ancestors<BaseException, Exception>};
+        "struct", py::type_id("struct", "error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<error>, 2, py::ancestors<BaseException, Exception>};
+// the names of class error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<error>())); }, "error", 0, nullptr, 0,
+        &py::dyn::clone_object<error>};
+static const bool snk_dyn_error_registered_ = py::dyn::register_class(&snk_dyn_error_);
 
 }  // namespace snk::struct_

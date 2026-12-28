@@ -260,7 +260,6 @@ void main()
     }
     // L101: print("items", len(items), s, items[-1])
     std::int64_t print_arg1 = py::len(items).value();
-    // L101: print("items", len(items), s, items[-1])
     Item* item_1 = nullptr;
     SNK_REQUIRE(items.item(-1, item_1), 101);
     Item* print_arg3 = item_1;  SNK_KEEP(print_arg3);
@@ -311,7 +310,10 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->tag);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

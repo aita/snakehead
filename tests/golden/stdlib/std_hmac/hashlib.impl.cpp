@@ -60,8 +60,8 @@ import snakehead;
 namespace snk::hashlib {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
-        py::list, py::none, py::set, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::OverflowError, py::TypeError, py::ValueError,
+        py::bytes, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 // L94: def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
@@ -646,6 +646,63 @@ void Hash_::trace_fields(py::Tracer& t) const
 const py::GcType Hash_::gc_type{sizeof(Hash_), &py::trace_object<Hash_>, nullptr, false, 0,
         &Hash_::descriptor};
 const py::Descriptor Hash_::descriptor{"hashlib._Hash", nullptr, &Hash_::gc_type, "hashlib",
-        py::type_id("hashlib", "_Hash"), py::Kind::Class, 0, py::object_offset_of<Hash_>};
+        py::type_id("hashlib", "_Hash"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Hash_>};
+// the names of class _Hash for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Hash_p_fields_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Hash_*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Hash_*>(o)->name = py::stored<str>(o, x); }, true},
+    {"digest_size", [](Object* o) -> Any { return py::box(static_cast<Hash_*>(o)->digest_size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Hash_*>(o)->digest_size = py::stored<Int>(o, x); }, true},
+    {"block_size", [](Object* o) -> Any { return py::box(static_cast<Hash_*>(o)->block_size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Hash_*>(o)->block_size = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Hash_p_params0_[] =
+        {{"algorithm", 0, false}, {"state", 0, false}, {"digest_size", 0, false}};
+static const py::dyn::Param snk_dyn_Hash_p_params1_[] = {{"data", 1, false}};
+static const py::dyn::Param snk_dyn_Hash_p_params2_[] = {{"length", 1, true}};
+static const py::dyn::Param snk_dyn_Hash_p_params3_[] = {{"length", 1, true}};
+static const py::dyn::Method snk_dyn_Hash_p_methods_[] = {
+    {"__init__", snk_dyn_Hash_p_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any(); static_cast<Hash_*>(o)->init_(a0_, a[1], a2_); return Any();
+        }},
+    {"update", snk_dyn_Hash_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
+        static_cast<Hash_*>(o)->update(a0_); return Any(); }},
+    {"digest", snk_dyn_Hash_p_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<Hash_*>(o)->digest(a0_)); }},
+    {"hexdigest", snk_dyn_Hash_p_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<Hash_*>(o)->hexdigest(a0_)); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Hash_*>(o)->copy()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Hash_*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_Hash_p_init_[] =
+        {{"algorithm", 0, false}, {"state", 0, false}, {"digest_size", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Hash_p_fields_, 3,
+        snk_dyn_Hash_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Hash_p_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Hash_>(), a0_, a[1], a2_))); }, "_Hash.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Hash_>};
+static const bool snk_dyn_Hash_p_registered_ = py::dyn::register_class(&snk_dyn_Hash_p_);
 
 }  // namespace snk::hashlib

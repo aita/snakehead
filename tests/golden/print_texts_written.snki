@@ -10,4 +10,4 @@ class T(R): heap
 def go(a: R, b: R) -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, ValueError, UnicodeEncodeError; may allocate; escapes a, b
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, ValueError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, io.UnsupportedOperation, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, ValueError, UnicodeEncodeError; may allocate
-cpp-interface b1720af3b4d9c87b09ca1502b4eaf263
+cpp-interface 9b213d5de907fa328e3071c17f326a45

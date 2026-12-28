@@ -111,13 +111,13 @@ SNK_SMALL str rest(tuple_of<std::variant<double, Int>> xs);
 // L47: def float_or_str(x: float | str) -> str:
 SNK_SMALL str float_or_str(std::variant<double, str> x);
 
-template <class T> void one(T v);
+template <class T> SNK_SMALL void one(T v);
 
 template <> inline void one<Int>(Int v)
 {
     SNK_DEF("one", 51, void);
 
-    Any f = py::dyn::unbound();  SNK_CHECK(52);
+    Any f = py::dyn::unbound();
             SNK_ROOTS(v, f, (str) show_1, (str) show_none_1, (str) show_str_1, (str) show_default_1,
                     (str) show_default_2, (std::variant<double, Int>) snk_u,
                     (std::variant<double, Int>) result_2, (Box*) b,
@@ -161,7 +161,6 @@ template <> inline void one<Int>(Int v)
             SNK_CHECK_GC(54);
     b->w = py::stored<std::variant<double, Int>>(b,
             std::variant<double, Int>{std::in_place_index<1>, v});
-    // L56: print(b, b.w, isinstance(back(v), int))
     // L56: print(b, b.w, isinstance(back(v), int))
     SNK_REQUIRE(py::holds_member<1>(b->w, "field 'w' of 'Box'", "int", "float|int"), 56);
     Int print_arg1_2 = *std::get_if<1>(&b->w);  SNK_KEEP(print_arg1_2); SNK_GC();
@@ -278,7 +277,7 @@ template <> inline void one<double>(double v)
 {
     SNK_DEF("one", 51, void);
 
-    Any f = py::dyn::unbound();  SNK_CHECK(52);
+    Any f = py::dyn::unbound();
             SNK_ROOTS(f, (str) show_1, (str) show_none_1, (str) show_str_1, (str) show_default_1,
                     (str) show_default_2, (std::variant<double, Int>) snk_u,
                     (std::variant<double, Int>) result_2, (Box*) b,
@@ -322,7 +321,6 @@ template <> inline void one<double>(double v)
             SNK_CHECK_GC(54);
     b->w = py::stored<std::variant<double, Int>>(b,
             std::variant<double, Int>{std::in_place_index<0>, v});
-    // L56: print(b, b.w, isinstance(back(v), int))
     // L56: print(b, b.w, isinstance(back(v), int))
     SNK_REQUIRE(py::holds_member<0>(b->w, "field 'w' of 'Box'", "float", "float|int"), 56);
     double print_arg1_2 = *std::get_if<0>(&b->w);  SNK_GC();
@@ -445,35 +443,5 @@ void snk_h_init();
 // L66: one(2**53 + 1) one(-(2**53) - 1) one(3) one(2.5) one(2**70) print(show_none(None),
 //         show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
 void snk_h_start();
-
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
-        static_cast<Box*>(o)->v = py::stored<std::variant<double, Int>>(o, x); }, true},
-    {"w", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->w); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
-        static_cast<Box*>(o)->w = py::stored<std::variant<double, Int>>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
-inline const py::dyn::DataField snk_dyn_Box_data_[] = {
-    {"v", 15},
-    {"w", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
-        snk_dyn_Box_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<std::variant<double, Int>>(
-        std::variant<double, Int>{std::in_place_index<1>, 7})
-        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_, a1_))); },
-        "Box.__init__", 131, snk_dyn_Box_data_, 2, &py::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_int_or_float

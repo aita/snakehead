@@ -23,18 +23,19 @@ namespace snk::tomllib::_parser {
 
 namespace py = snakehead;
 using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Generator, py::IndexError,
-        py::Int, py::Iterator, py::KeyError, py::Optional, py::RecursionError, py::RuntimeError,
-        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::none, py::str;
+        py::Int, py::Iterator, py::KeyError, py::Object, py::Optional, py::RecursionError,
+        py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list,
+        py::none, py::str;
 
 // L75: def __init__(self, msg: str, doc: str, pos: int) -> None:
 void TOMLDecodeError::init_(str msg, str doc, Int pos)
 {
     SNK_LIB_FRAME(void);
 
-    Any lineno = py::dyn::unbound();  SNK_CHECK(76);
-    Any colno = py::dyn::unbound();  SNK_CHECK(76);
-    Any coord_repr = py::dyn::unbound();  SNK_CHECK(76);
-    Any errmsg = py::dyn::unbound();  SNK_CHECK(76);
+    Any lineno = py::dyn::unbound();
+    Any colno = py::dyn::unbound();
+    Any coord_repr = py::dyn::unbound();
+    Any errmsg = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, msg, doc, pos, lineno, colno, coord_repr, errmsg,
                     (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5);
     lineno = py::box(Int(doc.count("\n", 0, pos).value() + 1));  SNK_KEEP(lineno);
@@ -101,8 +102,8 @@ void Flags::finalize_pending()
 {
     SNK_LIB_FRAME(void);
 
-    Any key = py::dyn::unbound();  SNK_CHECK(196);
-    Any flag = py::dyn::unbound();  SNK_CHECK(196);
+    Any key = py::dyn::unbound();
+    Any flag = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, flag, (Any) item196_12,
                     (py::shadow::ErasedWide) held);
     for (Any item196_12 : this->_pending_flags) {  SNK_KEEP(item196_12);
@@ -121,10 +122,11 @@ void Flags::unset_all(Any key)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
-    Any cont = py::dyn::unbound();  SNK_CHECK(201);
-    Any k = py::dyn::unbound();  SNK_CHECK(201);
+    static constinit const py::dyn::Site site_pop_2{"pop"};
+    Any cont = py::dyn::unbound();
+    Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, cont, k, (Any) _dyn_k_202_8, (Any) tmp_1,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_5);
+                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     cont = py::box(this->_flags);  SNK_KEEP(cont);
     Any _dyn_k_202_8;  SNK_KEEP(_dyn_k_202_8);
     // L202: for k in key[:-1]:
@@ -133,27 +135,26 @@ void Flags::unset_all(Any key)
     //           cont = cont[k]["nested"]
     Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(202);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK(202);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_202_8)) {  SNK_KEEP(_dyn_k_202_8);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(202);
+    while (loop_1.next(_dyn_k_202_8)) {  SNK_KEEP(_dyn_k_202_8);
         k = _dyn_k_202_8;  SNK_KEEP(k);
         // L203: if k not in cont:
         //           return
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
+        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
                 SNK_CHECK(203);
-        if (tmp_3) {
+        if (tmp_2) {
             return;
         }
         // L205: cont = cont[k]["nested"]
-        Any tmp_4 = py::dyn::getitem(cont, k);  SNK_KEEP(tmp_4); SNK_CHECK(205);
-        cont = py::dyn::getitem(tmp_4, py::box(str("nested")));
-                SNK_KEEP(cont); SNK_DROP(tmp_4); SNK_CHECK(205);
+        Any tmp_3 = py::dyn::getitem(cont, k);  SNK_KEEP(tmp_3); SNK_CHECK(205);
+        cont = py::dyn::getitem(tmp_3, py::box(str("nested")));
+                SNK_KEEP(cont); SNK_DROP(tmp_3); SNK_CHECK(205);
     }
-            SNK_KEEP(_dyn_k_202_8); SNK_DROP(generator_1, tmp_1, tmp_2); SNK_CHECK(202);
+            SNK_KEEP(_dyn_k_202_8); SNK_DROP(loop_1, tmp_1); SNK_CHECK(202);
     // L206: cont.pop(key[-1], None)
+    Any tmp_4 = py::dyn::method_there(site_pop_1, cont);  SNK_KEEP(tmp_4); SNK_CHECK(206);
     Any tmp_5 = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(tmp_5); SNK_CHECK(206);
-    py::dyn::callmethod(site_pop_1, cont, {tmp_5, Any()});  SNK_CHECK(206);
+    py::dyn::callmethod(site_pop_2, tmp_4, {tmp_5, Any()});  SNK_CHECK(206);
 }
 
 // L208: def set(self, key, flag, *, recursive):
@@ -162,16 +163,15 @@ void Flags::set(Any key, Any flag, Any recursive)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_add_1{"add"};
-    Any cont = py::dyn::unbound();  SNK_CHECK(209);
-    Any key_parent = py::dyn::unbound();  SNK_CHECK(209);
-    Any key_stem = py::dyn::unbound();  SNK_CHECK(209);
-    Any k = py::dyn::unbound();  SNK_CHECK(209);
+    Any cont = py::dyn::unbound();
+    Any key_parent = py::dyn::unbound();
+    Any key_stem = py::dyn::unbound();
+    Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, flag, recursive, cont, key_parent, key_stem, k,
                     (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_1, (Any) _dyn_k_211_8,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) snk_u, (Any) tmp_5,
-                    (Any) snk_u_1, (Any) tmp_6, (Any) snk_u_2, (Any) tmp_7, (Any) tmp_9,
-                    (Any) snk_u_3, (Any) tmp_11, (Any) snk_u_4, (Any) tmp_12, (Any) snk_u_5,
-                    (Any) tmp_13, (Any) tmp_15);
+                    (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5,
+                    (Any) snk_u_2, (Any) tmp_6, (Any) tmp_8, (Any) snk_u_3, (Any) tmp_10,
+                    (Any) snk_u_4, (Any) tmp_11, (Any) snk_u_5, (Any) tmp_12, (Any) tmp_14);
     cont = py::box(this->_flags);  SNK_KEEP(cont);
     // L210: key_parent, key_stem = key[:-1], key[-1]
     Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
@@ -185,60 +185,58 @@ void Flags::set(Any key, Any flag, Any recursive)
     //           if k not in cont:
     //               cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
     //           cont = cont[k]["nested"]
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {key_parent}));
-            SNK_KEEP(tmp_3); SNK_CHECK(211);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_211_8)) {  SNK_KEEP(_dyn_k_211_8);
+    py::dyn::Loop loop_1 = py::dyn::loop(key_parent);  SNK_KEEP(loop_1); SNK_CHECK(211);
+    while (loop_1.next(_dyn_k_211_8)) {  SNK_KEEP(_dyn_k_211_8);
         k = _dyn_k_211_8;  SNK_KEEP(k);
         // L212: if k not in cont:
         //           cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
+        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
                 SNK_CHECK(212);
-        if (tmp_4) {
+        if (tmp_3) {
             // L213: cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
             Any snk_u = py::box(str("flags"));  SNK_KEEP(snk_u);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_5); SNK_CHECK(213);
+            Any tmp_4 = py::dyn::empty_set();  SNK_KEEP(tmp_4); SNK_CHECK(213);
             Any snk_u_1 = py::box(str("recursive_flags"));  SNK_KEEP(snk_u_1);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_6); SNK_CHECK(213);
+            Any tmp_5 = py::dyn::empty_set();  SNK_KEEP(tmp_5); SNK_CHECK(213);
             Any snk_u_2 = py::box(str("nested"));  SNK_KEEP(snk_u_2);
-            Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                    SNK_KEEP(tmp_7); SNK_CHECK(213);
-            Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                    {snk_u, tmp_5, snk_u_1, tmp_6, snk_u_2, tmp_7});
-                    SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_5, tmp_6, tmp_7); SNK_CHECK(213);
-            py::dyn::setitem(cont, k, tmp_8);  SNK_CHECK(213);
+            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+                    SNK_KEEP(tmp_6); SNK_CHECK(213);
+            Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
+                    {snk_u, tmp_4, snk_u_1, tmp_5, snk_u_2, tmp_6});
+                    SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_4, tmp_5, tmp_6); SNK_CHECK(213);
+            py::dyn::setitem(cont, k, tmp_7);  SNK_CHECK(213);
         }
         // L214: cont = cont[k]["nested"]
-        Any tmp_9 = py::dyn::getitem(cont, k);  SNK_KEEP(tmp_9); SNK_CHECK(214);
-        cont = py::dyn::getitem(tmp_9, py::box(str("nested")));
-                SNK_KEEP(cont); SNK_DROP(tmp_9); SNK_CHECK(214);
+        Any tmp_8 = py::dyn::getitem(cont, k);  SNK_KEEP(tmp_8); SNK_CHECK(214);
+        cont = py::dyn::getitem(tmp_8, py::box(str("nested")));
+                SNK_KEEP(cont); SNK_DROP(tmp_8); SNK_CHECK(214);
     }
             SNK_KEEP(_dyn_k_211_8); SNK_CHECK(211);
     // L215: if key_stem not in cont:
     //           cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
-    bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key_stem, cont}));
+    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key_stem, cont}));
             SNK_CHECK(215);
-    if (tmp_10) {
+    if (tmp_9) {
         // L216: cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
         Any snk_u_3 = py::box(str("flags"));  SNK_KEEP(snk_u_3);
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_11); SNK_CHECK(216);
+        Any tmp_10 = py::dyn::empty_set();  SNK_KEEP(tmp_10); SNK_CHECK(216);
         Any snk_u_4 = py::box(str("recursive_flags"));  SNK_KEEP(snk_u_4);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_12); SNK_CHECK(216);
+        Any tmp_11 = py::dyn::empty_set();  SNK_KEEP(tmp_11); SNK_CHECK(216);
         Any snk_u_5 = py::box(str("nested"));  SNK_KEEP(snk_u_5);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_13); SNK_CHECK(216);
-        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                {snk_u_3, tmp_11, snk_u_4, tmp_12, snk_u_5, tmp_13});
-                SNK_DROP(snk_u_3, snk_u_4, snk_u_5, tmp_11, tmp_12, tmp_13); SNK_CHECK(216);
-        py::dyn::setitem(cont, key_stem, tmp_14);  SNK_CHECK(216);
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+                SNK_KEEP(tmp_12); SNK_CHECK(216);
+        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
+                {snk_u_3, tmp_10, snk_u_4, tmp_11, snk_u_5, tmp_12});
+                SNK_DROP(snk_u_3, snk_u_4, snk_u_5, tmp_10, tmp_11, tmp_12); SNK_CHECK(216);
+        py::dyn::setitem(cont, key_stem, tmp_13);  SNK_CHECK(216);
     }
-            SNK_DROP(generator_1, tmp_1, tmp_2, tmp_3, values_1);
+            SNK_DROP(loop_1, tmp_1, tmp_2, values_1);
     // L217: cont[key_stem]["recursive_flags" if recursive else "flags"].add(flag)
-    Any tmp_15 = py::dyn::getitem(cont, key_stem);  SNK_KEEP(tmp_15); SNK_CHECK(217);
-    bool tmp_16 = py::dyn::truth(recursive);  SNK_CHECK(217);
-    Any tmp_17 = py::dyn::getitem(tmp_15, py::box(tmp_16 ? str("recursive_flags") : str("flags")));
-            SNK_DROP(tmp_15); SNK_CHECK(217);
-    py::dyn::callmethod(site_add_1, tmp_17, {flag});  SNK_CHECK(217);
+    Any tmp_14 = py::dyn::getitem(cont, key_stem);  SNK_KEEP(tmp_14); SNK_CHECK(217);
+    bool tmp_15 = py::dyn::truth(recursive);  SNK_CHECK(217);
+    Any tmp_16 = py::dyn::getitem(tmp_14, py::box(tmp_15 ? str("recursive_flags") : str("flags")));
+            SNK_DROP(tmp_14); SNK_CHECK(217);
+    py::dyn::callmethod(site_add_1, tmp_16, {flag});  SNK_CHECK(217);
 }
 
 // L219: def is_(self, key, flag):
@@ -246,13 +244,13 @@ Any Flags::is_(Any key, Any flag)
 {
     SNK_LIB_FRAME(Any);
 
-    Any cont = py::dyn::unbound();  SNK_CHECK(220);
-    Any k = py::dyn::unbound();  SNK_CHECK(220);
-    Any inner_cont = py::dyn::unbound();  SNK_CHECK(220);
-    Any key_stem = py::dyn::unbound();  SNK_CHECK(220);
+    Any cont = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any inner_cont = py::dyn::unbound();
+    Any key_stem = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, flag, cont, k, inner_cont, key_stem,
-                    (Any) _dyn_k_223_8, (Any) tmp_2, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) tmp_5, (Any) tmp_8, (Any) tmp_10);
+                    (Any) _dyn_k_223_8, (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_4,
+                    (Any) tmp_7, (Any) tmp_9);
     // L220: if not key:
     //           return False  # document root has no flags
     bool tmp_1 = py::dyn::truth(key);  SNK_CHECK(220);
@@ -270,26 +268,24 @@ Any Flags::is_(Any key, Any flag)
     //           cont = inner_cont["nested"]
     Any tmp_2 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_2); SNK_CHECK(223);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK(223);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_223_8)) {  SNK_KEEP(_dyn_k_223_8);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(223);
+    while (loop_1.next(_dyn_k_223_8)) {  SNK_KEEP(_dyn_k_223_8);
         k = _dyn_k_223_8;  SNK_KEEP(k);
         // L224: if k not in cont:
         //           return False
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
+        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
                 SNK_CHECK(224);
-        if (tmp_4) {
+        if (tmp_3) {
             return py::box(false);
         }
         inner_cont = py::dyn::getitem(cont, k);  SNK_KEEP(inner_cont); SNK_CHECK(226);
         // L227: if flag in inner_cont["recursive_flags"]:
         //           return True
-        Any tmp_5 = py::dyn::getitem(inner_cont, py::box(str("recursive_flags")));
-                SNK_KEEP(tmp_5); SNK_CHECK(227);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK(227);
-        if (tmp_6) {
+        Any tmp_4 = py::dyn::getitem(inner_cont, py::box(str("recursive_flags")));
+                SNK_KEEP(tmp_4); SNK_CHECK(227);
+        bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_4}));
+                SNK_DROP(tmp_4); SNK_CHECK(227);
+        if (tmp_5) {
             return py::box(true);
         }
         cont = py::dyn::getitem(inner_cont, py::box(str("nested")));
@@ -300,26 +296,26 @@ Any Flags::is_(Any key, Any flag)
     // L231: if key_stem in cont:
     //           cont = cont[key_stem]
     //           return flag in cont["flags"] or flag in cont["recursive_flags"]
-    bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, cont}));
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, cont}));
             SNK_CHECK(231);
-    if (tmp_7) {
+    if (tmp_6) {
         cont = py::dyn::getitem(cont, key_stem);  SNK_KEEP(cont); SNK_CHECK(232);
         // L233: return flag in cont["flags"] or flag in cont["recursive_flags"]
-        Any tmp_8 = py::dyn::getitem(cont, py::box(str("flags")));  SNK_KEEP(tmp_8); SNK_CHECK(233);
-        bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_8}));
+        Any tmp_7 = py::dyn::getitem(cont, py::box(str("flags")));  SNK_KEEP(tmp_7); SNK_CHECK(233);
+        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_7}));
                 SNK_CHECK(233);
-        bool or_1 = tmp_9;
+        bool or_1 = tmp_8;
         if (!or_1) {
-            Any tmp_10 = py::dyn::getitem(cont, py::box(str("recursive_flags")));
-                    SNK_KEEP(tmp_10); SNK_CHECK(233);
-            bool tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_10}));
-                    SNK_DROP(tmp_10); SNK_CHECK(233);
-            or_1 = tmp_11;
+            Any tmp_9 = py::dyn::getitem(cont, py::box(str("recursive_flags")));
+                    SNK_KEEP(tmp_9); SNK_CHECK(233);
+            bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_9}));
+                    SNK_DROP(tmp_9); SNK_CHECK(233);
+            or_1 = tmp_10;
         }
-                SNK_DROP(tmp_8);
+                SNK_DROP(tmp_7);
         return py::box(or_1);
     }
-            SNK_DROP(generator_1, tmp_2, tmp_3);
+            SNK_DROP(loop_1, tmp_2);
     return py::box(false);
 }
 
@@ -336,9 +332,9 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
 {
     SNK_LIB_FRAME(Any);
 
-    Any k = py::dyn::unbound();  SNK_CHECK(248);
+    Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, access_lists, k, (Any) cont, (Any) _dyn_k_249_8,
-                    (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
+                    (py::dyn::Loop) loop_1);
     Any cont = py::box(this->dict);  SNK_KEEP(cont);
     Any _dyn_k_249_8;  SNK_KEEP(_dyn_k_249_8);
     // L249: for k in key:
@@ -349,39 +345,37 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
     //               cont = cont[-1]
     //           if not isinstance(cont, dict):
     //               raise KeyError("There is no nest behind this key")
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {key}));
-            SNK_KEEP(tmp_1); SNK_CHECK(249);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_249_8)) {  SNK_KEEP(_dyn_k_249_8);
+    py::dyn::Loop loop_1 = py::dyn::loop(key);  SNK_KEEP(loop_1); SNK_CHECK(249);
+    while (loop_1.next(_dyn_k_249_8)) {  SNK_KEEP(_dyn_k_249_8);
         k = _dyn_k_249_8;  SNK_KEEP(k);
         // L250: if k not in cont:
         //           cont[k] = {}
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
+        bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
                 SNK_CHECK(250);
-        if (tmp_2) {
+        if (tmp_1) {
             // L251: cont[k] = {}
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(251);
-            py::dyn::setitem(cont, k, tmp_3);  SNK_CHECK(251);
+            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(251);
+            py::dyn::setitem(cont, k, tmp_2);  SNK_CHECK(251);
         }
         cont = py::dyn::getitem(cont, k);  SNK_KEEP(cont); SNK_CHECK(252);
         // L253: if access_lists and isinstance(cont, list):
         //           cont = cont[-1]
-        bool tmp_4 = py::dyn::truth(access_lists);  SNK_CHECK(253);
-        if (tmp_4 && py::any_is_list(cont)) {
+        bool tmp_3 = py::dyn::truth(access_lists);  SNK_CHECK(253);
+        if (tmp_3 && py::any_is_list(cont)) {
             // L254: cont = cont[-1]
-            list<Any> tmp_5 = py::unbox_list(cont, nullptr);  SNK_CHECK(254);
+            list<Any> tmp_4 = py::unbox_list(cont, nullptr);  SNK_CHECK(254);
             Any item_1{};
-            SNK_REQUIRE(tmp_5.item(-1, item_1), 254);
+            SNK_REQUIRE(tmp_4.item(-1, item_1), 254);
             cont = item_1;  SNK_KEEP(cont);
         }
         // L255: if not isinstance(cont, dict):
         //           raise KeyError("There is no nest behind this key")
         bool or_1 = py::any_is_dict(cont);
         if (!or_1) {
-            bool tmp_6 = py::dyn::as_bool(
+            bool tmp_5 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                     {cont, py::box(str("dict"))}));  SNK_CHECK(255);
-            or_1 = tmp_6;
+            or_1 = tmp_5;
         }
         if (!or_1) {
             // L256: raise KeyError("There is no nest behind this key")
@@ -398,9 +392,9 @@ void NestedDict::append_nest_to_list(Any key)
 {
     SNK_LIB_FRAME(void);
 
-    Any cont = py::dyn::unbound();  SNK_CHECK(260);
-    Any last_key = py::dyn::unbound();  SNK_CHECK(260);
-    Any list_ = py::dyn::unbound();  SNK_CHECK(260);
+    Any cont = py::dyn::unbound();
+    Any last_key = py::dyn::unbound();
+    Any list_ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, cont, last_key, list_, (Any) tmp_1,
                     (list<Any>) tmp_3, (Any) tmp_5);
     // L260: cont = self.get_or_create_nest(key[:-1])
@@ -464,12 +458,8 @@ bool _genexpr_379_30_gen::body_1(Any& out)
     case 0:
         while (generator_1->next(i)) {
             // L379: (header + key[:i] for i in range(1, len(key)))
-            result_1 = _gen_read_key();
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_2 = py::dyn::getslice(result_1, Any(), i, Any());
+            snk_u = _gen_read_key();
+            tmp_2 = py::dyn::getslice(snk_u, Any(), i, Any());
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -557,8 +547,8 @@ py::dict<str, Any> load(Any fp, Any parse_float)
 
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_decode_1{"decode"};
-    Any b = py::dyn::unbound();  SNK_CHECK(97);
-    Any s = py::dyn::unbound();  SNK_CHECK(97);  SNK_ROOTS_IN(py::ctx(), fp, parse_float, b, s);
+    Any b = py::dyn::unbound();
+    Any s = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), fp, parse_float, b, s);
     b = py::dyn::callmethod(site_read_1, fp, {});  SNK_KEEP(b); SNK_CHECK(98);
     SNK_TRY {
         // L100: s = b.decode()
@@ -589,10 +579,10 @@ py::dict<str, Any> loads(str s, Any parse_float)
     static constinit const py::dyn::Site site_finalize_pending_1{"finalize_pending"};
     static constinit const py::dyn::Site site_data_1{"data"};
     static constinit const py::dyn::Site site_dict_1{"dict"};
-    Any src = py::dyn::unbound();  SNK_CHECK(109);
-    Any pos = py::dyn::unbound();  SNK_CHECK(109);
-    Any out_ = py::dyn::unbound();  SNK_CHECK(109);
-    Any char_ = py::dyn::unbound();  SNK_CHECK(109);
+    Any src = py::dyn::unbound();
+    Any pos = py::dyn::unbound();
+    Any out_ = py::dyn::unbound();
+    Any char_ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), s, parse_float, src, pos, out_, char_, (Any) header,
                     (Optional<str>) second_char, (Any) tmp_5, (Any) tmp_6, (Any) tmp_9,
                     (Any) create_list_rule_1, (Any) create_dict_rule_1, (str) tmp_11, (Int) tmp_12,
@@ -807,10 +797,11 @@ Any skip_until(Any src, Any pos, Any expect, Any error_on, Any error_on_eof)
 
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_isdisjoint_1{"isdisjoint"};
-    Any new_pos = py::dyn::unbound();  SNK_CHECK(294);
+    static constinit const py::dyn::Site site_isdisjoint_2{"isdisjoint"};
+    Any new_pos = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, expect, error_on, error_on_eof, new_pos, (Int) tmp_2,
-                    (str) msg, (str) tmp_5, (Int) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_10,
-                    (Any) tmp_12, (str) msg_1, (str) tmp_14, (Int) tmp_15);
+                    (str) msg, (str) tmp_5, (Int) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_11, (Any) tmp_13, (str) msg_1, (str) tmp_15, (Int) tmp_16);
     SNK_TRY {
         // L295: new_pos = src.index(expect, pos)
         Any tmp_1 = py::dyn::callmethod(site_index_1, src, {expect, pos});  SNK_CHECK(295);
@@ -840,30 +831,32 @@ Any skip_until(Any src, Any pos, Any expect, Any error_on, Any error_on_eof)
     //           while src[pos] not in error_on:
     //               pos += 1
     //           raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
-    Any tmp_7 = py::dyn::getslice(src, pos, new_pos, Any());  SNK_KEEP(tmp_7); SNK_CHECK(301);
-    Any tmp_8 = py::dyn::callmethod(site_isdisjoint_1, error_on, {tmp_7});
-            SNK_KEEP(tmp_8); SNK_CHECK(301);
-    bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(301);
-    if (!tmp_9) {
+    Any tmp_7 = py::dyn::method_there(site_isdisjoint_1, error_on);
+            SNK_KEEP(tmp_7); SNK_CHECK(301);
+    Any tmp_8 = py::dyn::getslice(src, pos, new_pos, Any());  SNK_KEEP(tmp_8); SNK_CHECK(301);
+    Any tmp_9 = py::dyn::callmethod(site_isdisjoint_2, tmp_7, {tmp_8});
+            SNK_KEEP(tmp_9); SNK_CHECK(301);
+    bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(301);
+    if (!tmp_10) {
         // L302: while src[pos] not in error_on:
         //           pos += 1
         while (true) {
-            Any tmp_10 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_10); SNK_CHECK(302);
-            bool tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_10, error_on}));
-                    SNK_DROP(tmp_10); SNK_CHECK(302);
-            if (!tmp_11)
+            Any tmp_11 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_11); SNK_CHECK(302);
+            bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_11, error_on}));
+                    SNK_DROP(tmp_11); SNK_CHECK(302);
+            if (!tmp_12)
                 break;
             pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(303);
         }
         // L304: raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
-        Any tmp_12 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_12); SNK_CHECK(304);
-        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_12}));
-                SNK_DROP(tmp_12); SNK_CHECK(304);
-        str msg_1 = py::format("Found invalid character ", tmp_13);  SNK_KEEP(msg_1);
-        str tmp_14 = py::dyn::to_str(src);  SNK_KEEP(tmp_14); SNK_CHECK(304);
-        Int tmp_15 = py::dyn::to_int(pos);  SNK_KEEP(tmp_15); SNK_CHECK(304);
+        Any tmp_13 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_13); SNK_CHECK(304);
+        str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_13}));
+                SNK_DROP(tmp_13); SNK_CHECK(304);
+        str msg_1 = py::format("Found invalid character ", tmp_14);  SNK_KEEP(msg_1);
+        str tmp_15 = py::dyn::to_str(src);  SNK_KEEP(tmp_15); SNK_CHECK(304);
+        Int tmp_16 = py::dyn::to_int(pos);  SNK_KEEP(tmp_16); SNK_CHECK(304);
         TOMLDecodeError* tomldecodeerror_2 =
-                py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_14, tmp_15);
+                py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_15, tmp_16);
                 SNK_CHECK(304);
         SNK_RAISE(tomldecodeerror_2, 304);
     }
@@ -906,8 +899,7 @@ Any skip_comments_and_array_ws(Any src, Any pos)
 {
     SNK_LIB_FRAME(Any);
 
-    Any pos_before_skip = py::dyn::unbound();  SNK_CHECK(321);
-            SNK_ROOTS_IN(py::ctx(), src, pos, pos_before_skip);
+    Any pos_before_skip = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), src, pos, pos_before_skip);
     while (true) {
         pos_before_skip = pos;  SNK_KEEP(pos_before_skip);
         pos = _parser::skip_chars(src, pos, _parser::TOML_WS_AND_NEWLINE);
@@ -930,17 +922,20 @@ Any create_dict_rule(Any src, Any pos, Any out_)
 
     static constinit const py::dyn::Site site_flags_1{"flags"};
     static constinit const py::dyn::Site site_is_1{"is_"};
-    static constinit const py::dyn::Site site_flags_2{"flags"};
     static constinit const py::dyn::Site site_is_2{"is_"};
+    static constinit const py::dyn::Site site_flags_2{"flags"};
+    static constinit const py::dyn::Site site_is_3{"is_"};
+    static constinit const py::dyn::Site site_is_4{"is_"};
     static constinit const py::dyn::Site site_flags_3{"flags"};
+    static constinit const py::dyn::Site site_set_1{"set"};
     static constinit const py::dyn::Site site_data_1{"data"};
     static constinit const py::dyn::Site site_get_or_create_nest_1{"get_or_create_nest"};
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
-    Any key = py::dyn::unbound();  SNK_CHECK(330);
+    Any key = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, out_, key, (Any) parse_key_1,
-                    (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4,
-                    (str) msg, (str) tmp_8, (Int) tmp_9, (Any) tmp_10, (str) tmp_12, (Int) tmp_13,
-                    (str) tmp_16, (Int) tmp_17, (Any) tmp_18);
+                    (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_6, (str) msg, (str) tmp_10, (Int) tmp_11, (Any) tmp_12, (Any) tmp_13,
+                    (str) tmp_15, (Int) tmp_16, (str) tmp_19, (Int) tmp_20, (Any) tmp_21);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(330);
     pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(331);
     // L332: pos, key = parse_key(src, pos)
@@ -954,53 +949,62 @@ Any create_dict_rule(Any src, Any pos, Any out_)
     //           raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
     Any tmp_1 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
             : py::dyn::getattr(site_flags_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(334);
-    Any tmp_2 = py::dyn::is_exactly_plainly<Flags>(tmp_1)
-            ? py::dyn::as_a<Flags>(tmp_1)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST)
-            : py::dyn::callmethod(site_is_1, tmp_1,
+    Any tmp_2 = py::dyn::method_there(site_is_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(334);
+    SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST,
+            py::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"), 334);
+    Any tmp_3 = py::dyn::is_exactly_plainly<Flags>(tmp_2)
+            ? py::dyn::as_a<Flags>(tmp_2)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST)
+            : py::dyn::callmethod(site_is_2, tmp_2,
             {key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST});
-            SNK_KEEP(tmp_2, key); SNK_CHECK(334);
-    bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(334);
-    bool or_1 = tmp_3;
+            SNK_KEEP(tmp_3, key); SNK_CHECK(334);
+    bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(334);
+    bool or_1 = tmp_4;
     if (!or_1) {
-        Any tmp_4 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
-                : py::dyn::getattr(site_flags_2, out_);  SNK_KEEP(tmp_4); SNK_CHECK(334);
-        Any tmp_5 = py::dyn::is_exactly_plainly<Flags>(tmp_4)
-                ? py::dyn::as_a<Flags>(tmp_4)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN)
-                : py::dyn::callmethod(site_is_2, tmp_4,
+        Any tmp_5 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
+                : py::dyn::getattr(site_flags_2, out_);  SNK_CHECK(334);
+        Any tmp_6 = py::dyn::method_there(site_is_3, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(334);
+        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
+                py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 334);
+        Any tmp_7 = py::dyn::is_exactly_plainly<Flags>(tmp_6)
+                ? py::dyn::as_a<Flags>(tmp_6)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN)
+                : py::dyn::callmethod(site_is_4, tmp_6,
                 {key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
-                SNK_KEEP(key); SNK_DROP(tmp_4); SNK_CHECK(334);
-        bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(334);
-        or_1 = tmp_6;
+                SNK_KEEP(key); SNK_DROP(tmp_6); SNK_CHECK(334);
+        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(334);
+        or_1 = tmp_8;
     }
     if (or_1) {
         // L335: raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(335);
-        str msg = py::format("Cannot declare ", tmp_7, " twice");  SNK_KEEP(msg);
-        str tmp_8 = py::dyn::to_str(src);  SNK_KEEP(tmp_8); SNK_CHECK(335);
-        Int tmp_9 = py::dyn::to_int(pos);  SNK_KEEP(tmp_9); SNK_CHECK(335);
+        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(335);
+        str msg = py::format("Cannot declare ", tmp_9, " twice");  SNK_KEEP(msg);
+        str tmp_10 = py::dyn::to_str(src);  SNK_KEEP(tmp_10); SNK_CHECK(335);
+        Int tmp_11 = py::dyn::to_int(pos);  SNK_KEEP(tmp_11); SNK_CHECK(335);
         TOMLDecodeError* tomldecodeerror_1 =
-                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_8, tmp_9);
-                SNK_DROP(msg, tmp_8); SNK_CHECK(335);
+                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_10, tmp_11);
+                SNK_DROP(msg, tmp_10); SNK_CHECK(335);
         SNK_RAISE(tomldecodeerror_1, 335);
     }
     // L336: out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-    Any tmp_10 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
-            : py::dyn::getattr(site_flags_3, out_);  SNK_KEEP(tmp_10); SNK_CHECK(336);
+    Any tmp_12 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
+            : py::dyn::getattr(site_flags_3, out_);  SNK_KEEP(tmp_12); SNK_CHECK(336);
+    Any tmp_13 = py::dyn::method_there(site_set_1, tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(336);
+    SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST,
+            py::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"), 336);
     py::dyn::run(py::dyn::Op(36), "set/recursive",
-            {tmp_10, key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST, py::box(false)});
-            SNK_DROP(parse_key_1, tmp_1, tmp_10, tmp_2, values_1); SNK_CHECK(336);
+            {tmp_13, key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST, py::box(false)});
+            SNK_DROP(parse_key_1, tmp_1, tmp_12, tmp_13, tmp_2, tmp_3, values_1); SNK_CHECK(336);
     SNK_TRY {
         // L338: out.data.get_or_create_nest(key)
-        Any tmp_11 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->data
+        Any tmp_14 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->data
                 : py::dyn::getattr(site_data_1, out_);  SNK_CHECK(338);
-        py::dyn::callmethod(site_get_or_create_nest_1, tmp_11, {key});  SNK_CHECK(338);
+        py::dyn::callmethod(site_get_or_create_nest_1, tmp_14, {key});  SNK_CHECK(338);
     } SNK_EXCEPT(KeyError) {
         // L340: raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-        str tmp_12 = py::dyn::to_str(src);  SNK_KEEP(tmp_12); SNK_CHECK(340);
-        Int tmp_13 = py::dyn::to_int(pos);  SNK_KEEP(tmp_13); SNK_CHECK(340);
+        str tmp_15 = py::dyn::to_str(src);  SNK_KEEP(tmp_15); SNK_CHECK(340);
+        Int tmp_16 = py::dyn::to_int(pos);  SNK_KEEP(tmp_16); SNK_CHECK(340);
         TOMLDecodeError* tomldecodeerror_2 =
-                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_12,
-                tmp_13);  SNK_DROP(tmp_12); SNK_CHECK(340);
+                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_15,
+                tmp_16);  SNK_DROP(tmp_15); SNK_CHECK(340);
         SNK_RAISE(py::with_cause(tomldecodeerror_2, nullptr), 340);
     } SNK_END_TRY
 
@@ -1008,24 +1012,24 @@ Any create_dict_rule(Any src, Any pos, Any out_)
     //           raise TOMLDecodeError(
     //               "Expected ']' at the end of a table declaration", src, pos
     //           )
-    Any tmp_14 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("]")), pos});
+    Any tmp_17 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("]")), pos});
             SNK_CHECK(342);
-    bool tmp_15 = py::dyn::truth(tmp_14);  SNK_CHECK(342);
-    if (!tmp_15) {
+    bool tmp_18 = py::dyn::truth(tmp_17);  SNK_CHECK(342);
+    if (!tmp_18) {
         // L343: raise TOMLDecodeError(
         //           "Expected ']' at the end of a table declaration", src, pos
         //       )
-        str tmp_16 = py::dyn::to_str(src);  SNK_KEEP(tmp_16); SNK_CHECK(344);
-        Int tmp_17 = py::dyn::to_int(pos);  SNK_KEEP(tmp_17); SNK_CHECK(344);
+        str tmp_19 = py::dyn::to_str(src);  SNK_KEEP(tmp_19); SNK_CHECK(344);
+        Int tmp_20 = py::dyn::to_int(pos);  SNK_KEEP(tmp_20); SNK_CHECK(344);
         TOMLDecodeError* tomldecodeerror_3 =
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Expected ']' at the end of a table declaration",
-                py::line_arg(tmp_16), tmp_17);  SNK_DROP(tmp_16); SNK_CHECK(344);
+                py::line_arg(tmp_19), tmp_20);  SNK_DROP(tmp_19); SNK_CHECK(344);
         SNK_RAISE(tomldecodeerror_3, 343);
     }
     // L346: return pos + 1, key
-    Any tmp_18 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_18); SNK_CHECK(346);
-    return py::box(std::pair<Any, Any>{tmp_18, key});
+    Any tmp_21 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_21); SNK_CHECK(346);
+    return py::box(std::pair<Any, Any>{tmp_21, key});
 }
 
 // L349: def create_list_rule(src, pos, out):
@@ -1035,17 +1039,20 @@ Any create_list_rule(Any src, Any pos, Any out_)
 
     static constinit const py::dyn::Site site_flags_1{"flags"};
     static constinit const py::dyn::Site site_is_1{"is_"};
+    static constinit const py::dyn::Site site_is_2{"is_"};
     static constinit const py::dyn::Site site_flags_2{"flags"};
     static constinit const py::dyn::Site site_unset_all_1{"unset_all"};
     static constinit const py::dyn::Site site_flags_3{"flags"};
+    static constinit const py::dyn::Site site_set_1{"set"};
     static constinit const py::dyn::Site site_data_1{"data"};
     static constinit const py::dyn::Site site_append_nest_to_list_1{"append_nest_to_list"};
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
-    Any key = py::dyn::unbound();  SNK_CHECK(350);
+    Any key = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, out_, key, (Any) parse_key_1,
-                    (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2, (str) msg,
-                    (str) tmp_5, (Int) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10,
-                    (Int) tmp_11, (str) tmp_14, (Int) tmp_15, (Any) tmp_16);
+                    (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (str) msg, (str) tmp_6, (Int) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (str) tmp_12, (Int) tmp_13, (str) tmp_16, (Int) tmp_17,
+                    (Any) tmp_18);
     pos = py::dyn::iadd(pos, py::box(Int(2)));  SNK_KEEP(pos); SNK_CHECK(350);
     pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(351);
     // L352: pos, key = parse_key(src, pos)
@@ -1059,74 +1066,81 @@ Any create_list_rule(Any src, Any pos, Any out_)
     //           raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
     Any tmp_1 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
             : py::dyn::getattr(site_flags_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(354);
-    Any tmp_2 = py::dyn::is_exactly_plainly<Flags>(tmp_1)
-            ? py::dyn::as_a<Flags>(tmp_1)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN)
-            : py::dyn::callmethod(site_is_1, tmp_1, {key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
-            SNK_KEEP(tmp_2, key); SNK_CHECK(354);
-    bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(354);
-    if (tmp_3) {
+    Any tmp_2 = py::dyn::method_there(site_is_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(354);
+    SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
+            py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 354);
+    Any tmp_3 = py::dyn::is_exactly_plainly<Flags>(tmp_2)
+            ? py::dyn::as_a<Flags>(tmp_2)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN)
+            : py::dyn::callmethod(site_is_2, tmp_2, {key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
+            SNK_KEEP(tmp_3, key); SNK_CHECK(354);
+    bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(354);
+    if (tmp_4) {
         // L355: raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(355);
-        str msg = py::format("Cannot mutate immutable namespace ", tmp_4);  SNK_KEEP(msg);
-        str tmp_5 = py::dyn::to_str(src);  SNK_KEEP(tmp_5); SNK_CHECK(355);
-        Int tmp_6 = py::dyn::to_int(pos);  SNK_KEEP(tmp_6); SNK_CHECK(355);
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(355);
+        str msg = py::format("Cannot mutate immutable namespace ", tmp_5);  SNK_KEEP(msg);
+        str tmp_6 = py::dyn::to_str(src);  SNK_KEEP(tmp_6); SNK_CHECK(355);
+        Int tmp_7 = py::dyn::to_int(pos);  SNK_KEEP(tmp_7); SNK_CHECK(355);
         TOMLDecodeError* tomldecodeerror_1 =
-                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_5, tmp_6);
-                SNK_DROP(msg, tmp_5); SNK_CHECK(355);
+                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_6, tmp_7);
+                SNK_DROP(msg, tmp_6); SNK_CHECK(355);
         SNK_RAISE(tomldecodeerror_1, 355);
     }
     // L357: out.flags.unset_all(key)
-    Any tmp_7 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
-            : py::dyn::getattr(site_flags_2, out_);  SNK_KEEP(tmp_7); SNK_CHECK(357);
-    static_cast<void>(py::dyn::is_exactly_plainly<Flags>(tmp_7)
-            ? (py::dyn::as_a<Flags>(tmp_7)->unset_all(key) , Any())
-            : py::dyn::callmethod(site_unset_all_1, tmp_7, {key}));  SNK_KEEP(key); SNK_CHECK(357);
-    // L359: out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
     Any tmp_8 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
-            : py::dyn::getattr(site_flags_3, out_);  SNK_KEEP(tmp_8); SNK_CHECK(359);
+            : py::dyn::getattr(site_flags_2, out_);  SNK_KEEP(tmp_8); SNK_CHECK(357);
+    static_cast<void>(py::dyn::is_exactly_plainly<Flags>(tmp_8)
+            ? (py::dyn::as_a<Flags>(tmp_8)->unset_all(key) , Any())
+            : py::dyn::callmethod(site_unset_all_1, tmp_8, {key}));  SNK_KEEP(key); SNK_CHECK(357);
+    // L359: out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
+    Any tmp_9 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
+            : py::dyn::getattr(site_flags_3, out_);  SNK_KEEP(tmp_9); SNK_CHECK(359);
+    Any tmp_10 = py::dyn::method_there(site_set_1, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(359);
+    SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST,
+            py::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"), 359);
     py::dyn::run(py::dyn::Op(36), "set/recursive",
-            {tmp_8, key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST, py::box(false)});
+            {tmp_10, key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST, py::box(false)});
             SNK_CHECK(359);
     SNK_TRY {
         // L361: out.data.append_nest_to_list(key)
-        Any tmp_9 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->data
-                : py::dyn::getattr(site_data_1, out_);  SNK_KEEP(tmp_9); SNK_CHECK(361);
-        static_cast<void>(py::dyn::is_exactly_plainly<NestedDict>(tmp_9)
-                ? (py::dyn::as_a<NestedDict>(tmp_9)->append_nest_to_list(key) , Any())
-                : py::dyn::callmethod(site_append_nest_to_list_1, tmp_9, {key}));
-                SNK_KEEP(key); SNK_DROP(tmp_9); SNK_CHECK(361);
+        Any tmp_11 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->data
+                : py::dyn::getattr(site_data_1, out_);  SNK_KEEP(tmp_11); SNK_CHECK(361);
+        static_cast<void>(py::dyn::is_exactly_plainly<NestedDict>(tmp_11)
+                ? (py::dyn::as_a<NestedDict>(tmp_11)->append_nest_to_list(key) , Any())
+                : py::dyn::callmethod(site_append_nest_to_list_1, tmp_11, {key}));
+                SNK_KEEP(key); SNK_DROP(tmp_11); SNK_CHECK(361);
     } SNK_EXCEPT(KeyError) {
         // L363: raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-        str tmp_10 = py::dyn::to_str(src);  SNK_KEEP(tmp_10); SNK_CHECK(363);
-        Int tmp_11 = py::dyn::to_int(pos);  SNK_KEEP(tmp_11); SNK_CHECK(363);
+        str tmp_12 = py::dyn::to_str(src);  SNK_KEEP(tmp_12); SNK_CHECK(363);
+        Int tmp_13 = py::dyn::to_int(pos);  SNK_KEEP(tmp_13); SNK_CHECK(363);
         TOMLDecodeError* tomldecodeerror_2 =
-                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_10,
-                tmp_11);  SNK_DROP(tmp_10); SNK_CHECK(363);
+                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_12,
+                tmp_13);  SNK_DROP(tmp_12); SNK_CHECK(363);
         SNK_RAISE(py::with_cause(tomldecodeerror_2, nullptr), 363);
-    } SNK_END_GUARD  SNK_DROP(parse_key_1, tmp_1, tmp_2, tmp_7, tmp_8, values_1); SNK_PASS();
+    } SNK_END_GUARD
+            SNK_DROP(parse_key_1, tmp_1, tmp_10, tmp_2, tmp_3, tmp_8, tmp_9, values_1); SNK_PASS();
 
     // L365: if not src.startswith("]]", pos):
     //           raise TOMLDecodeError(
     //               "Expected ']]' at the end of an array declaration", src, pos
     //           )
-    Any tmp_12 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("]]")), pos});
+    Any tmp_14 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("]]")), pos});
             SNK_CHECK(365);
-    bool tmp_13 = py::dyn::truth(tmp_12);  SNK_CHECK(365);
-    if (!tmp_13) {
+    bool tmp_15 = py::dyn::truth(tmp_14);  SNK_CHECK(365);
+    if (!tmp_15) {
         // L366: raise TOMLDecodeError(
         //           "Expected ']]' at the end of an array declaration", src, pos
         //       )
-        str tmp_14 = py::dyn::to_str(src);  SNK_KEEP(tmp_14); SNK_CHECK(367);
-        Int tmp_15 = py::dyn::to_int(pos);  SNK_KEEP(tmp_15); SNK_CHECK(367);
+        str tmp_16 = py::dyn::to_str(src);  SNK_KEEP(tmp_16); SNK_CHECK(367);
+        Int tmp_17 = py::dyn::to_int(pos);  SNK_KEEP(tmp_17); SNK_CHECK(367);
         TOMLDecodeError* tomldecodeerror_3 =
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Expected ']]' at the end of an array declaration",
-                py::line_arg(tmp_14), tmp_15);  SNK_DROP(tmp_14); SNK_CHECK(367);
+                py::line_arg(tmp_16), tmp_17);  SNK_DROP(tmp_16); SNK_CHECK(367);
         SNK_RAISE(tomldecodeerror_3, 366);
     }
     // L369: return pos + 2, key
-    Any tmp_16 = py::dyn::add(pos, py::box(Int(2)));  SNK_KEEP(tmp_16); SNK_CHECK(369);
-    return py::box(std::pair<Any, Any>{tmp_16, key});
+    Any tmp_18 = py::dyn::add(pos, py::box(Int(2)));  SNK_KEEP(tmp_18); SNK_CHECK(369);
+    return py::box(std::pair<Any, Any>{tmp_18, key});
 }
 
 Iterator<Any>* _genexpr_379_30_closure_0::operator()(Any _gen_iter, Any header,
@@ -1137,11 +1151,7 @@ Iterator<Any>* _genexpr_379_30_closure_0::operator()(Any _gen_iter, Any header,
 
 Any lambda_closure_1::operator()()
 {
-    SNK_LIB_FRAME(Any);
-
-    // L379: (header + key[:i] for i in range(1, len(key)))
-    Any tmp_1 = py::dyn::free(key->value, "key");  SNK_CHECK(379);
-    return tmp_1;
+    return key->value;
 }
 
 // L372: def key_value_rule(src, pos, out, header, parse_float):
@@ -1152,34 +1162,36 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     py::Cell<Any>* key = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_flags_1{"flags"};
     static constinit const py::dyn::Site site_is_1{"is_"};
+    static constinit const py::dyn::Site site_is_2{"is_"};
     static constinit const py::dyn::Site site_flags_2{"flags"};
     static constinit const py::dyn::Site site_add_pending_1{"add_pending"};
+    static constinit const py::dyn::Site site_add_pending_2{"add_pending"};
     static constinit const py::dyn::Site site_flags_3{"flags"};
-    static constinit const py::dyn::Site site_is_2{"is_"};
+    static constinit const py::dyn::Site site_is_3{"is_"};
+    static constinit const py::dyn::Site site_is_4{"is_"};
     static constinit const py::dyn::Site site_data_1{"data"};
     static constinit const py::dyn::Site site_get_or_create_nest_1{"get_or_create_nest"};
     static constinit const py::dyn::Site site_flags_4{"flags"};
-    // L375: pos, key, value = parse_key_value_pair(src, pos, parse_float)
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(375);
-    key->value = py::stored<Any>(key, tmp_1);  SNK_CHECK(375);
-    Any value = py::dyn::unbound();  SNK_CHECK(375);
-    Any key_parent = py::dyn::unbound();  SNK_CHECK(375);
-    Any key_stem = py::dyn::unbound();  SNK_CHECK(375);
-    Any abs_key_parent = py::dyn::unbound();  SNK_CHECK(375);
-    Any relative_path_cont_keys = py::dyn::unbound();  SNK_CHECK(375);
-    Any cont_key = py::dyn::unbound();  SNK_CHECK(375);
-    Any nest = py::dyn::unbound();  SNK_CHECK(375);
-            SNK_ROOTS_IN(py::ctx(), src, pos, out_, header, parse_float, key, tmp_1, value,
-                    key_parent, key_stem, abs_key_parent, relative_path_cont_keys, cont_key, nest,
+    static constinit const py::dyn::Site site_set_1{"set"};
+    key->value = py::stored<Any>(key, py::dyn::unbound());
+    Any value = py::dyn::unbound();
+    Any key_parent = py::dyn::unbound();
+    Any key_stem = py::dyn::unbound();
+    Any abs_key_parent = py::dyn::unbound();
+    Any relative_path_cont_keys = py::dyn::unbound();
+    Any cont_key = py::dyn::unbound();
+    Any nest = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), src, pos, out_, header, parse_float, key, value, key_parent,
+                    key_stem, abs_key_parent, relative_path_cont_keys, cont_key, nest,
                     (Any) parse_key_value_pair_1, (std::tuple<Any, Any, Any>) values_1,
-                    (Any) key_value, (Any) tmp_2, (Any) tmp_3, (std::pair<Any, Any>) values_2,
+                    (Any) key_value, (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_2,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_379_30, (Any) snk_u,
-                    (Int) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6, (Any) genexpr_379_30,
-                    (Any) _dyn_cont_key_380_4, (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_1,
-                    (Any) tmp_8, (Any) tmp_9, (str) msg, (str) tmp_12, (Int) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (str) tmp_18, (str) msg_1, (str) tmp_19,
-                    (Int) tmp_20, (str) tmp_23, (Int) tmp_24, (str) tmp_26, (Int) tmp_27,
-                    (Any) tmp_29, (Any) tmp_30);
+                    (Int) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) tmp_5, (Any) genexpr_379_30,
+                    (Any) _dyn_cont_key_380_4, (py::dyn::Loop) loop_1, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (str) msg, (str) tmp_11, (Int) tmp_12, (Any) tmp_13, (Any) tmp_14,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (str) tmp_19, (str) msg_1,
+                    (str) tmp_20, (Int) tmp_21, (str) tmp_24, (Int) tmp_25, (str) tmp_27,
+                    (Int) tmp_28, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32);
     // L375: pos, key, value = parse_key_value_pair(src, pos, parse_float)
     Any parse_key_value_pair_1 = _parser::parse_key_value_pair(src, pos, parse_float);
             SNK_KEEP(parse_key_value_pair_1); SNK_CHECK(375);
@@ -1192,10 +1204,10 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     value = std::get<2>(values_1);  SNK_KEEP(value);
     key->value = py::stored<Any>(key, key_value);
     // L376: key_parent, key_stem = key[:-1], key[-1]
-    Any tmp_2 = py::dyn::getslice(key->value, Any(), py::box(Int(-1)), Any());
-            SNK_KEEP(tmp_2); SNK_CHECK(376);
-    Any tmp_3 = py::dyn::getitem(key->value, py::box(Int(-1)));  SNK_KEEP(tmp_3); SNK_CHECK(376);
-    std::pair<Any, Any> values_2 = std::pair<Any, Any>{tmp_2, tmp_3};  SNK_KEEP(values_2);
+    Any tmp_1 = py::dyn::getslice(key->value, Any(), py::box(Int(-1)), Any());
+            SNK_KEEP(tmp_1); SNK_CHECK(376);
+    Any tmp_2 = py::dyn::getitem(key->value, py::box(Int(-1)));  SNK_KEEP(tmp_2); SNK_CHECK(376);
+    std::pair<Any, Any> values_2 = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(values_2);
     key_parent = values_2.first;  SNK_KEEP(key_parent);
     key_stem = values_2.second;  SNK_KEEP(key_stem);
     abs_key_parent = py::dyn::add(header, key_parent);  SNK_KEEP(abs_key_parent); SNK_CHECK(377);
@@ -1205,13 +1217,13 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
             SNK_KEEP(_genexpr_379_30);
 
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u);
-    Int tmp_4 = py::dyn::len(key->value);  SNK_KEEP(tmp_4); SNK_CHECK(379);
-    Any snk_u_1 = py::box(tmp_4);  SNK_KEEP(snk_u_1);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1});
-            SNK_KEEP(tmp_5); SNK_CHECK(379);
-    Any tmp_6 = py::dyn::iterator_of(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(379);
+    Int tmp_3 = py::dyn::len(key->value);  SNK_KEEP(tmp_3); SNK_CHECK(379);
+    Any snk_u_1 = py::box(tmp_3);  SNK_KEEP(snk_u_1);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1});
+            SNK_KEEP(tmp_4); SNK_CHECK(379);
+    Any tmp_5 = py::dyn::iterator_of(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(379);
     Any genexpr_379_30 = py::dyn::from_iterator(
-            _genexpr_379_30(tmp_6, header, lambda_closure_1{key}));  SNK_KEEP(genexpr_379_30);
+            _genexpr_379_30(tmp_5, header, lambda_closure_1{key}));  SNK_KEEP(genexpr_379_30);
 
     relative_path_cont_keys = genexpr_379_30;  SNK_KEEP(relative_path_cont_keys);
     Any _dyn_cont_key_380_4;  SNK_KEEP(_dyn_cont_key_380_4);
@@ -1222,44 +1234,51 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     //           # Containers in the relative path can't be opened with the table syntax or
     //           # dotted key/value syntax in following table sections.
     //           out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-    Iterator<Any>* tmp_7 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {relative_path_cont_keys}));
-            SNK_KEEP(tmp_7); SNK_CHECK(380);
-    Iterator<Any>* generator_1 = tmp_7;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_cont_key_380_4)) {  SNK_KEEP(_dyn_cont_key_380_4);
+    py::dyn::Loop loop_1 = py::dyn::loop(relative_path_cont_keys);
+            SNK_KEEP(loop_1); SNK_CHECK(380);
+    while (loop_1.next(_dyn_cont_key_380_4)) {  SNK_KEEP(_dyn_cont_key_380_4);
         cont_key = _dyn_cont_key_380_4;  SNK_KEEP(cont_key);
         // L382: if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
         //           raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-        Any tmp_8 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
-                : py::dyn::getattr(site_flags_1, out_);  SNK_KEEP(tmp_8); SNK_CHECK(382);
-        Any tmp_9 = py::dyn::is_exactly_plainly<Flags>(tmp_8)
-                ? py::dyn::as_a<Flags>(tmp_8)->is_(cont_key,
+        Any tmp_6 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
+                : py::dyn::getattr(site_flags_1, out_);  SNK_KEEP(tmp_6); SNK_CHECK(382);
+        Any tmp_7 = py::dyn::method_there(site_is_1, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(382);
+        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST,
+                py::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"),
+                382);
+        Any tmp_8 = py::dyn::is_exactly_plainly<Flags>(tmp_7)
+                ? py::dyn::as_a<Flags>(tmp_7)->is_(cont_key,
                 _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST)
-                : py::dyn::callmethod(site_is_1, tmp_8,
+                : py::dyn::callmethod(site_is_2, tmp_7,
                 {cont_key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST});
-                SNK_KEEP(tmp_9, cont_key); SNK_CHECK(382);
-        bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(382);
-        if (tmp_10) {
+                SNK_KEEP(tmp_8, cont_key); SNK_CHECK(382);
+        bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(382);
+        if (tmp_9) {
             // L383: raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-            str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {cont_key}));
+            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {cont_key}));
                     SNK_CHECK(383);
-            str msg = py::format("Cannot redefine namespace ", tmp_11);  SNK_KEEP(msg);
-            str tmp_12 = py::dyn::to_str(src);  SNK_KEEP(tmp_12); SNK_CHECK(383);
-            Int tmp_13 = py::dyn::to_int(pos);  SNK_KEEP(tmp_13); SNK_CHECK(383);
+            str msg = py::format("Cannot redefine namespace ", tmp_10);  SNK_KEEP(msg);
+            str tmp_11 = py::dyn::to_str(src);  SNK_KEEP(tmp_11); SNK_CHECK(383);
+            Int tmp_12 = py::dyn::to_int(pos);  SNK_KEEP(tmp_12); SNK_CHECK(383);
             TOMLDecodeError* tomldecodeerror_1 =
-                    py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_12, tmp_13);
-                    SNK_DROP(msg, tmp_12); SNK_CHECK(383);
+                    py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_11, tmp_12);
+                    SNK_DROP(msg, tmp_11); SNK_CHECK(383);
             SNK_RAISE(tomldecodeerror_1, 383);
         }
         // L386: out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-        Any tmp_14 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
-                : py::dyn::getattr(site_flags_2, out_);  SNK_KEEP(tmp_14); SNK_CHECK(386);
+        Any tmp_13 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
+                : py::dyn::getattr(site_flags_2, out_);  SNK_KEEP(tmp_13); SNK_CHECK(386);
+        Any tmp_14 = py::dyn::method_there(site_add_pending_1, tmp_13);
+                SNK_KEEP(tmp_14); SNK_CHECK(386);
+        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST,
+                py::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"),
+                386);
         static_cast<void>(py::dyn::is_exactly_plainly<Flags>(tmp_14)
                 ? (py::dyn::as_a<Flags>(tmp_14)->add_pending(cont_key,
                 _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST) , Any())
-                : py::dyn::callmethod(site_add_pending_1, tmp_14,
+                : py::dyn::callmethod(site_add_pending_2, tmp_14,
                 {cont_key, _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST}));
-                SNK_KEEP(cont_key); SNK_DROP(tmp_14, tmp_8, tmp_9); SNK_CHECK(386);
+                SNK_KEEP(cont_key); SNK_DROP(tmp_13, tmp_14, tmp_6, tmp_7, tmp_8); SNK_CHECK(386);
     }
             SNK_KEEP(_dyn_cont_key_380_4); SNK_CHECK(380);
 
@@ -1269,79 +1288,84 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     //           )
     Any tmp_15 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
             : py::dyn::getattr(site_flags_3, out_);  SNK_KEEP(tmp_15); SNK_CHECK(388);
-    Any tmp_16 = py::dyn::is_exactly_plainly<Flags>(tmp_15)
-            ? py::dyn::as_a<Flags>(tmp_15)->is_(abs_key_parent,
+    Any tmp_16 = py::dyn::method_there(site_is_3, tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(388);
+    SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
+            py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 388);
+    Any tmp_17 = py::dyn::is_exactly_plainly<Flags>(tmp_16)
+            ? py::dyn::as_a<Flags>(tmp_16)->is_(abs_key_parent,
             _parser::snk_u_Zudyncls_FlagsZd_FROZZEN)
-            : py::dyn::callmethod(site_is_2, tmp_15,
+            : py::dyn::callmethod(site_is_4, tmp_16,
             {abs_key_parent, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
-            SNK_KEEP(tmp_16, abs_key_parent); SNK_CHECK(388);
-    bool tmp_17 = py::dyn::truth(tmp_16);  SNK_CHECK(388);
-    if (tmp_17) {
+            SNK_KEEP(tmp_17, abs_key_parent); SNK_CHECK(388);
+    bool tmp_18 = py::dyn::truth(tmp_17);  SNK_CHECK(388);
+    if (tmp_18) {
         // L389: raise TOMLDecodeError(
         //           f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
         //       )
-        str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {abs_key_parent}));
-                SNK_KEEP(tmp_18); SNK_CHECK(390);
+        str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {abs_key_parent}));
+                SNK_KEEP(tmp_19); SNK_CHECK(390);
         str msg_1 = py::format("Cannot mutate immutable namespace ",
-                py::line_arg(tmp_18));  SNK_KEEP(msg_1); SNK_DROP(tmp_18);
-        str tmp_19 = py::dyn::to_str(src);  SNK_KEEP(tmp_19); SNK_CHECK(390);
-        Int tmp_20 = py::dyn::to_int(pos);  SNK_KEEP(tmp_20); SNK_CHECK(390);
+                py::line_arg(tmp_19));  SNK_KEEP(msg_1); SNK_DROP(tmp_19);
+        str tmp_20 = py::dyn::to_str(src);  SNK_KEEP(tmp_20); SNK_CHECK(390);
+        Int tmp_21 = py::dyn::to_int(pos);  SNK_KEEP(tmp_21); SNK_CHECK(390);
         TOMLDecodeError* tomldecodeerror_2 =
-                py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_19, tmp_20);
-                SNK_DROP(msg_1, tmp_19); SNK_CHECK(390);
+                py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_20, tmp_21);
+                SNK_DROP(msg_1, tmp_20); SNK_CHECK(390);
         SNK_RAISE(tomldecodeerror_2, 389);
     }
 
     SNK_TRY {
         // L394: nest = out.data.get_or_create_nest(abs_key_parent)
-        Any tmp_21 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->data
+        Any tmp_22 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->data
                 : py::dyn::getattr(site_data_1, out_);  SNK_CHECK(394);
-        Any tmp_22 = py::dyn::callmethod(site_get_or_create_nest_1, tmp_21, {abs_key_parent});
+        Any tmp_23 = py::dyn::callmethod(site_get_or_create_nest_1, tmp_22, {abs_key_parent});
                 SNK_CHECK(394);
-        nest = tmp_22;  SNK_KEEP(nest);
+        nest = tmp_23;  SNK_KEEP(nest);
     } SNK_EXCEPT(KeyError) {
         // L396: raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-        str tmp_23 = py::dyn::to_str(src);  SNK_KEEP(tmp_23); SNK_CHECK(396);
-        Int tmp_24 = py::dyn::to_int(pos);  SNK_KEEP(tmp_24); SNK_CHECK(396);
+        str tmp_24 = py::dyn::to_str(src);  SNK_KEEP(tmp_24); SNK_CHECK(396);
+        Int tmp_25 = py::dyn::to_int(pos);  SNK_KEEP(tmp_25); SNK_CHECK(396);
         TOMLDecodeError* tomldecodeerror_3 =
-                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_23,
-                tmp_24);  SNK_DROP(tmp_23); SNK_CHECK(396);
+                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_24,
+                tmp_25);  SNK_DROP(tmp_24); SNK_CHECK(396);
         SNK_RAISE(py::with_cause(tomldecodeerror_3, nullptr), 396);
     } SNK_END_TRY
     // L397: if key_stem in nest:
     //           raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-    bool tmp_25 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, nest}));
+    bool tmp_26 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, nest}));
             SNK_CHECK(397);
-    if (tmp_25) {
+    if (tmp_26) {
         // L398: raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-        str tmp_26 = py::dyn::to_str(src);  SNK_KEEP(tmp_26); SNK_CHECK(398);
-        Int tmp_27 = py::dyn::to_int(pos);  SNK_KEEP(tmp_27); SNK_CHECK(398);
+        str tmp_27 = py::dyn::to_str(src);  SNK_KEEP(tmp_27); SNK_CHECK(398);
+        Int tmp_28 = py::dyn::to_int(pos);  SNK_KEEP(tmp_28); SNK_CHECK(398);
         TOMLDecodeError* tomldecodeerror_4 =
-                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_26,
-                tmp_27);  SNK_DROP(tmp_26); SNK_CHECK(398);
+                py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_27,
+                tmp_28);  SNK_DROP(tmp_27); SNK_CHECK(398);
         SNK_RAISE(tomldecodeerror_4, 398);
     }
     // L400: if isinstance(value, (dict, list)):
     //           out.flags.set(header + key, Flags.FROZEN, recursive=True)
     bool or_1 = py::any_is_dict(value);
     if (!or_1) {
-        bool tmp_28 = py::dyn::as_bool(
+        bool tmp_29 = py::dyn::as_bool(
                 py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {value, py::box(str("dict"))}));
                 SNK_CHECK(400);
-        or_1 = tmp_28;
+        or_1 = tmp_29;
     }
     if (or_1 || py::any_is_list(value)) {
         // L401: out.flags.set(header + key, Flags.FROZEN, recursive=True)
-        Any tmp_29 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
-                : py::dyn::getattr(site_flags_4, out_);  SNK_KEEP(tmp_29); SNK_CHECK(401);
-        Any tmp_30 = py::dyn::add(header, key->value);  SNK_KEEP(tmp_30); SNK_CHECK(401);
+        Any tmp_30 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
+                : py::dyn::getattr(site_flags_4, out_);  SNK_KEEP(tmp_30); SNK_CHECK(401);
+        Any tmp_31 = py::dyn::method_there(site_set_1, tmp_30);  SNK_KEEP(tmp_31); SNK_CHECK(401);
+        Any tmp_32 = py::dyn::add(header, key->value);  SNK_KEEP(tmp_32); SNK_CHECK(401);
+        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
+                py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 401);
         py::dyn::run(py::dyn::Op(36), "set/recursive",
-                {tmp_29, tmp_30, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN, py::box(true)});
-                SNK_DROP(tmp_29, tmp_30); SNK_CHECK(401);
+                {tmp_31, tmp_32, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN, py::box(true)});
+                SNK_DROP(tmp_30, tmp_31, tmp_32); SNK_CHECK(401);
     }
-            SNK_DROP(generator_1, genexpr_379_30, parse_key_value_pair_1, snk_u, snk_u_1, tmp_1);
-            SNK_DROP(tmp_15, tmp_16, tmp_2, tmp_3, tmp_5, tmp_6, tmp_7, values_1);
-            SNK_DROP(values_2);
+            SNK_DROP(genexpr_379_30, loop_1, parse_key_value_pair_1, snk_u, snk_u_1, tmp_1, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_2, tmp_4, tmp_5, values_1, values_2);
     py::dyn::setitem(nest, key_stem, value);  SNK_CHECK(402);
     return pos;
 }
@@ -1351,8 +1375,8 @@ Any parse_key_value_pair(Any src, Any pos, Any parse_float)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any key = py::dyn::unbound();  SNK_CHECK(409);
-    Any value = py::dyn::unbound();  SNK_CHECK(409);
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
             SNK_ROOTS(src, pos, parse_float, key, value, (Any) parse_key_1,
                     (std::pair<Any, Any>) values_1, (Optional<str>) char_, (Any) tmp_1, (Any) tmp_2,
                     (Optional<str>) tmp_3, (str) tmp_4, (Int) tmp_5,
@@ -1405,7 +1429,7 @@ Any parse_key(Any src, Any pos)
 {
     SNK_LIB_FRAME(Any);
 
-    Any key_part = py::dyn::unbound();  SNK_CHECK(423);
+    Any key_part = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, key_part, (Any) parse_key_part_1,
                     (std::pair<Any, Any>) values_1, (Any) key, (Optional<str>) char_, (Any) tmp_1,
                     (Any) parse_key_part_2, (Int) tmp_4, (str) value_1);
@@ -1452,14 +1476,10 @@ Any parse_key(Any src, Any pos)
         //               f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
         //           )
         Int tmp_4 = py::dyn::len(key);  SNK_KEEP(tmp_4); SNK_CHECK(437);
-        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_MAX_KEY_PARTS, py::FaultKind::NameError,
-                "name 'MAX_KEY_PARTS' is not defined"), 437);
         if (tmp_4 > _parser::MAX_KEY_PARTS) {
             // L438: raise RecursionError(
             //           f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
             //       )
-            SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_MAX_KEY_PARTS, py::FaultKind::NameError,
-                    "name 'MAX_KEY_PARTS' is not defined"), 438);
             str value_1 = py::format("TOML key has more than the allowed ", _parser::MAX_KEY_PARTS,
                     " parts");  SNK_KEEP(value_1); SNK_CHECK(438);
             SNK_RAISE(py::exception_with<RecursionError>(py::box(value_1)), 438);
@@ -1475,7 +1495,7 @@ Any parse_key_part(Any src, Any pos)
 {
     SNK_LIB_FRAME(Any);
 
-    Any start_pos = py::dyn::unbound();  SNK_CHECK(445);
+    Any start_pos = py::dyn::unbound();
     Optional<str> char_;
             SNK_ROOTS_IN(py::ctx(), src, pos, start_pos, char_, (Any) tmp_1, (Any) tmp_5,
                     (str) tmp_6, (Int) tmp_7);
@@ -1546,8 +1566,8 @@ Any parse_array(Any src, Any pos, Any parse_float)
 
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
-    Any val = py::dyn::unbound();  SNK_CHECK(466);
-    Any c = py::dyn::unbound();  SNK_CHECK(466);
+    Any val = py::dyn::unbound();
+    Any c = py::dyn::unbound();
             SNK_ROOTS(src, pos, parse_float, val, c, (list<Any>) array, (Any) tmp_1, (Any) tmp_3,
                     (Any) parse_value_1, (Any) tmp_4, (Any) tmp_6, (str) tmp_8, (Int) tmp_9,
                     (Any) tmp_12);
@@ -1625,22 +1645,24 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_dict_1{"dict"};
     static constinit const py::dyn::Site site_is_1{"is_"};
+    static constinit const py::dyn::Site site_is_2{"is_"};
     static constinit const py::dyn::Site site_dict_2{"dict"};
-    Any nested_dict = py::dyn::unbound();  SNK_CHECK(490);
-    Any flags = py::dyn::unbound();  SNK_CHECK(490);
-    Any key = py::dyn::unbound();  SNK_CHECK(490);
-    Any value = py::dyn::unbound();  SNK_CHECK(490);
-    Any key_parent = py::dyn::unbound();  SNK_CHECK(490);
-    Any key_stem = py::dyn::unbound();  SNK_CHECK(490);
-    Any nest = py::dyn::unbound();  SNK_CHECK(490);
-    Any c = py::dyn::unbound();  SNK_CHECK(490);
+    static constinit const py::dyn::Site site_set_1{"set"};
+    Any nested_dict = py::dyn::unbound();
+    Any flags = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any key_parent = py::dyn::unbound();
+    Any key_stem = py::dyn::unbound();
+    Any nest = py::dyn::unbound();
+    Any c = py::dyn::unbound();
             SNK_ROOTS(src, pos, parse_float, nested_dict, flags, key, value, key_parent, key_stem,
                     nest, c, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) parse_key_value_pair_1,
                     (std::tuple<Any, Any, Any>) values_1, (Any) tmp_5, (Any) tmp_6,
-                    (std::pair<Any, Any>) values_2, (Any) tmp_7, (str) msg, (str) tmp_10,
-                    (Int) tmp_11, (str) tmp_13, (Int) tmp_14, (str) msg_1, (str) tmp_17,
-                    (Int) tmp_18, (Any) tmp_19, (Any) tmp_21, (Any) tmp_22, (str) tmp_24,
-                    (Int) tmp_25);
+                    (std::pair<Any, Any>) values_2, (Any) tmp_7, (Any) tmp_8, (str) msg,
+                    (str) tmp_11, (Int) tmp_12, (str) tmp_14, (Int) tmp_15, (str) msg_1,
+                    (str) tmp_18, (Int) tmp_19, (Any) tmp_20, (Any) tmp_22, (Any) tmp_23,
+                    (str) tmp_25, (Int) tmp_26, (Any) tmp_28);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK_GC(490);
     nested_dict = py::box(py::init_rooted(py::make<NestedDict>()));
             SNK_KEEP(nested_dict); SNK_GC();
@@ -1681,96 +1703,105 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
         key_stem = values_2.second;  SNK_KEEP(key_stem);
         // L500: if flags.is_(key, Flags.FROZEN):
         //           raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-        Any tmp_7 = py::dyn::is_exactly_plainly<Flags>(flags)
-                ? py::dyn::as_a<Flags>(flags)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN)
-                : py::dyn::callmethod(site_is_1, flags,
+        Any tmp_7 = py::dyn::method_there(site_is_1, flags);  SNK_KEEP(tmp_7); SNK_CHECK(500);
+        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
+                py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 500);
+        Any tmp_8 = py::dyn::is_exactly_plainly<Flags>(tmp_7)
+                ? py::dyn::as_a<Flags>(tmp_7)->is_(key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN)
+                : py::dyn::callmethod(site_is_2, tmp_7,
                 {key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
-                SNK_KEEP(tmp_7, key); SNK_CHECK(500);
-        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(500);
-        if (tmp_8) {
+                SNK_KEEP(tmp_8, key); SNK_CHECK(500);
+        bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(500);
+        if (tmp_9) {
             // L501: raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-            str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(501);
-            str msg = py::format("Cannot mutate immutable namespace ", tmp_9);  SNK_KEEP(msg);
-            str tmp_10 = py::dyn::to_str(src);  SNK_KEEP(tmp_10); SNK_CHECK(501);
-            Int tmp_11 = py::dyn::to_int(pos);  SNK_KEEP(tmp_11); SNK_CHECK(501);
+            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));  SNK_CHECK(501);
+            str msg = py::format("Cannot mutate immutable namespace ", tmp_10);  SNK_KEEP(msg);
+            str tmp_11 = py::dyn::to_str(src);  SNK_KEEP(tmp_11); SNK_CHECK(501);
+            Int tmp_12 = py::dyn::to_int(pos);  SNK_KEEP(tmp_12); SNK_CHECK(501);
             TOMLDecodeError* tomldecodeerror_1 =
-                    py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_10, tmp_11);
-                    SNK_DROP(msg, tmp_10); SNK_CHECK(501);
+                    py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_11, tmp_12);
+                    SNK_DROP(msg, tmp_11); SNK_CHECK(501);
             SNK_RAISE(tomldecodeerror_1, 501);
         }
         SNK_TRY {
             // L503: nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
-            Any tmp_12 = py::dyn::run(py::dyn::Op(36), "get_or_create_nest/access_lists",
+            Any tmp_13 = py::dyn::run(py::dyn::Op(36), "get_or_create_nest/access_lists",
                     {nested_dict, key_parent, py::box(false)});  SNK_CHECK(503);
-            nest = tmp_12;  SNK_KEEP(nest);
+            nest = tmp_13;  SNK_KEEP(nest);
         } SNK_EXCEPT(KeyError) {
             // L505: raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-            str tmp_13 = py::dyn::to_str(src);  SNK_KEEP(tmp_13); SNK_CHECK(505);
-            Int tmp_14 = py::dyn::to_int(pos);  SNK_KEEP(tmp_14); SNK_CHECK(505);
+            str tmp_14 = py::dyn::to_str(src);  SNK_KEEP(tmp_14); SNK_CHECK(505);
+            Int tmp_15 = py::dyn::to_int(pos);  SNK_KEEP(tmp_15); SNK_CHECK(505);
             TOMLDecodeError* tomldecodeerror_2 =
-                    py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_13,
-                    tmp_14);  SNK_DROP(tmp_13); SNK_CHECK(505);
+                    py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_14,
+                    tmp_15);  SNK_DROP(tmp_14); SNK_CHECK(505);
             SNK_RAISE(py::with_cause(tomldecodeerror_2, nullptr), 505);
         } SNK_END_TRY
         // L506: if key_stem in nest:
         //           raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-        bool tmp_15 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, nest}));
+        bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, nest}));
                 SNK_CHECK(506);
-        if (tmp_15) {
+        if (tmp_16) {
             // L507: raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-            str tmp_16 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {key_stem}));
+            str tmp_17 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {key_stem}));
                     SNK_CHECK(507);
-            str msg_1 = py::format("Duplicate inline table key ", tmp_16);  SNK_KEEP(msg_1);
-            str tmp_17 = py::dyn::to_str(src);  SNK_KEEP(tmp_17); SNK_CHECK(507);
-            Int tmp_18 = py::dyn::to_int(pos);  SNK_KEEP(tmp_18); SNK_CHECK(507);
+            str msg_1 = py::format("Duplicate inline table key ", tmp_17);  SNK_KEEP(msg_1);
+            str tmp_18 = py::dyn::to_str(src);  SNK_KEEP(tmp_18); SNK_CHECK(507);
+            Int tmp_19 = py::dyn::to_int(pos);  SNK_KEEP(tmp_19); SNK_CHECK(507);
             TOMLDecodeError* tomldecodeerror_3 =
-                    py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_17, tmp_18);
-                    SNK_DROP(msg_1, tmp_17); SNK_CHECK(507);
+                    py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_18, tmp_19);
+                    SNK_DROP(msg_1, tmp_18); SNK_CHECK(507);
             SNK_RAISE(tomldecodeerror_3, 507);
         }
         py::dyn::setitem(nest, key_stem, value);  SNK_CHECK(508);
         pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(509);
         // L510: c = src[pos : pos + 1]
-        Any tmp_19 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_19); SNK_CHECK(510);
-        c = py::dyn::getslice(src, pos, tmp_19, Any());  SNK_KEEP(c); SNK_CHECK(510);
+        Any tmp_20 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_20); SNK_CHECK(510);
+        c = py::dyn::getslice(src, pos, tmp_20, Any());  SNK_KEEP(c); SNK_CHECK(510);
         // L511: if c == "}":
         //           return pos + 1, nested_dict.dict
-        bool tmp_20 = py::dyn::eq(c, py::box(str("}")));  SNK_CHECK(511);
-        if (tmp_20) {
+        bool tmp_21 = py::dyn::eq(c, py::box(str("}")));  SNK_CHECK(511);
+        if (tmp_21) {
             // L512: return pos + 1, nested_dict.dict
-            Any tmp_21 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_21); SNK_CHECK(512);
-            Any tmp_22 = py::dyn::is_exactly<NestedDict>(nested_dict)
+            Any tmp_22 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_22); SNK_CHECK(512);
+            Any tmp_23 = py::dyn::is_exactly<NestedDict>(nested_dict)
                     ? py::box(py::dyn::as_a<NestedDict>(nested_dict)->dict)
-                    : py::dyn::getattr(site_dict_2, nested_dict);  SNK_KEEP(tmp_22); SNK_CHECK(512);
-            return py::box(std::pair<Any, Any>{tmp_21, tmp_22});
+                    : py::dyn::getattr(site_dict_2, nested_dict);  SNK_KEEP(tmp_23); SNK_CHECK(512);
+            return py::box(std::pair<Any, Any>{tmp_22, tmp_23});
         }
         // L513: if c != ",":
         //           raise TOMLDecodeError("Unclosed inline table", src, pos)
-        bool tmp_23 = py::dyn::ne(c, py::box(str(",")));  SNK_CHECK(513);
-        if (tmp_23) {
+        bool tmp_24 = py::dyn::ne(c, py::box(str(",")));  SNK_CHECK(513);
+        if (tmp_24) {
             // L514: raise TOMLDecodeError("Unclosed inline table", src, pos)
-            str tmp_24 = py::dyn::to_str(src);  SNK_KEEP(tmp_24); SNK_CHECK(514);
-            Int tmp_25 = py::dyn::to_int(pos);  SNK_KEEP(tmp_25); SNK_CHECK(514);
+            str tmp_25 = py::dyn::to_str(src);  SNK_KEEP(tmp_25); SNK_CHECK(514);
+            Int tmp_26 = py::dyn::to_int(pos);  SNK_KEEP(tmp_26); SNK_CHECK(514);
             TOMLDecodeError* tomldecodeerror_4 =
-                    py::init_rooted(py::make<TOMLDecodeError>(), "Unclosed inline table", tmp_24,
-                    tmp_25);  SNK_DROP(tmp_24); SNK_CHECK(514);
+                    py::init_rooted(py::make<TOMLDecodeError>(), "Unclosed inline table", tmp_25,
+                    tmp_26);  SNK_DROP(tmp_25); SNK_CHECK(514);
             SNK_RAISE(tomldecodeerror_4, 514);
         }
         // L515: if isinstance(value, (dict, list)):
         //           flags.set(key, Flags.FROZEN, recursive=True)
         bool or_1 = py::any_is_dict(value);
         if (!or_1) {
-            bool tmp_26 = py::dyn::as_bool(
+            bool tmp_27 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                     {value, py::box(str("dict"))}));  SNK_CHECK(515);
-            or_1 = tmp_26;
+            or_1 = tmp_27;
         }
         if (or_1 || py::any_is_list(value)) {
+            // L516: flags.set(key, Flags.FROZEN, recursive=True)
+            Any tmp_28 = py::dyn::method_there(site_set_1, flags);
+                    SNK_KEEP(tmp_28); SNK_CHECK(516);
+            SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
+                    py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 516);
             py::dyn::run(py::dyn::Op(36), "set/recursive",
-                    {flags, key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN, py::box(true)});
-                    SNK_CHECK(516);
+                    {tmp_28, key, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN, py::box(true)});
+                    SNK_DROP(tmp_28); SNK_CHECK(516);
         }
-                SNK_DROP(parse_key_value_pair_1, tmp_19, tmp_5, tmp_6, tmp_7, values_1, values_2);
+                SNK_DROP(parse_key_value_pair_1, tmp_20, tmp_5, tmp_6, tmp_7, tmp_8, values_1);
+                SNK_DROP(values_2);
         pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(517);
         pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(518);
     }
@@ -1785,8 +1816,8 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
 
     Any result = {};
     bool returning = false;
-    Any escape_id = py::dyn::unbound();  SNK_CHECK(524);
-    Any char_ = py::dyn::unbound();  SNK_CHECK(524);
+    Any escape_id = py::dyn::unbound();
+    Any char_ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, multiline, result, escape_id, char_, (Any) tmp_1,
                     (Any) tmp_3, (str) tmp_8, (Int) tmp_9, (str) item_1, (str) tmp_13,
                     (Int) tmp_14);
@@ -1878,9 +1909,6 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     }
     SNK_TRY {
         // L545: return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-        SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS,
-                py::FaultKind::NameError, "name 'BASIC_STR_ESCAPE_REPLACEMENTS' is not defined"),
-                545);
         str tmp_12 = py::dyn::to_str(escape_id);  SNK_CHECK(545);
         str item_1{};
         SNK_REQUIRE(_parser::BASIC_STR_ESCAPE_REPLACEMENTS.item(tmp_12, item_1), 545);
@@ -1920,8 +1948,8 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_issuperset_1{"issuperset"};
-    Any hex_str = py::dyn::unbound();  SNK_CHECK(555);
-    Any hex_int = py::dyn::unbound();  SNK_CHECK(555);
+    Any hex_str = py::dyn::unbound();
+    Any hex_int = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, hex_len, hex_str, hex_int, (Any) tmp_1, (Int) tmp_2,
                     (str) tmp_6, (Int) tmp_7, (str) tmp_8, (Int) tmp_9,
                     (Any) is_unicode_scalar_value_1, (str) tmp_11, (Int) tmp_12, (Any) tmp_13);
@@ -1984,7 +2012,7 @@ Any parse_literal_str(Any src, Any pos)
 {
     SNK_LIB_FRAME(Any);
 
-    Any start_pos = py::dyn::unbound();  SNK_CHECK(568);
+    Any start_pos = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, start_pos, (Any) tmp_1, (Any) tmp_2);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(568);
     start_pos = pos;  SNK_KEEP(start_pos);
@@ -2004,9 +2032,9 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
     static constinit const py::dyn::Site site_startswith_3{"startswith"};
-    Any delim = py::dyn::unbound();  SNK_CHECK(577);
-    Any end_pos = py::dyn::unbound();  SNK_CHECK(577);
-    Any result = py::dyn::unbound();  SNK_CHECK(577);
+    Any delim = py::dyn::unbound();
+    Any end_pos = py::dyn::unbound();
+    Any result = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, literal, delim, end_pos, result,
                     (Any) parse_basic_str_1, (Any) tmp_8, (Any) tmp_10);
     pos = py::dyn::iadd(pos, py::box(Int(3)));  SNK_KEEP(pos); SNK_CHECK(577);
@@ -2082,12 +2110,12 @@ Any parse_basic_str(Any src, Any pos, Any multiline)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
-    Any error_on = py::dyn::unbound();  SNK_CHECK(608);
-    Any parse_escapes = py::dyn::unbound();  SNK_CHECK(608);
-    Any result = py::dyn::unbound();  SNK_CHECK(608);
-    Any start_pos = py::dyn::unbound();  SNK_CHECK(608);
-    Any char_ = py::dyn::unbound();  SNK_CHECK(608);
-    Any parsed_escape = py::dyn::unbound();  SNK_CHECK(608);
+    Any error_on = py::dyn::unbound();
+    Any parse_escapes = py::dyn::unbound();
+    Any result = py::dyn::unbound();
+    Any start_pos = py::dyn::unbound();
+    Any char_ = py::dyn::unbound();
+    Any parsed_escape = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, multiline, error_on, parse_escapes, result, start_pos,
                     char_, parsed_escape, (str) tmp_3, (Int) tmp_4, (Any) tmp_7, (Any) tmp_9,
                     (Any) tmp_12, (Any) tmp_14, (Any) tmp_17, (str) msg, (str) tmp_20,
@@ -2227,9 +2255,9 @@ Any parse_value(Any src, Any pos, Any parse_float)
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
     static constinit const py::dyn::Site site_startswith_3{"startswith"};
     static constinit const py::dyn::Site site_startswith_4{"startswith"};
-    Any datetime_obj = py::dyn::unbound();  SNK_CHECK(642);
-    Any first_three = py::dyn::unbound();  SNK_CHECK(642);
-    Any first_four = py::dyn::unbound();  SNK_CHECK(642);
+    Any datetime_obj = py::dyn::unbound();
+    Any first_three = py::dyn::unbound();
+    Any first_four = py::dyn::unbound();
     Optional<str> char_;
             SNK_ROOTS(src, pos, parse_float, datetime_obj, first_three, first_four, char_,
                     (Any) tmp_1, (Any) tmp_2, (Optional<str>) tmp_3, (Any) tmp_4,
@@ -2334,14 +2362,11 @@ Any parse_value(Any src, Any pos, Any parse_float)
     }
 
     // L678: datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
-    SNK_REQUIRE(py::var_is_set(::snk::tomllib::_re::snk_h_set_RE_DATETIME,
-            py::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_DATETIME'"),
-            678);  SNK_GC();
     str tmp_14 = py::dyn::to_str(src);  SNK_KEEP(tmp_14); SNK_CHECK(678);
     Int tmp_15 = py::dyn::to_int(pos);  SNK_KEEP(tmp_15); SNK_CHECK(678);
     ::snk::re::Match<str>* datetime_match =
             ::snk::tomllib::_re::RE_DATETIME->match(tmp_14, tmp_15,
-            std::int64_t{4611686018427387903});  SNK_KEEP(datetime_match); SNK_CHECK(678);
+            std::int64_t{4611686018427387903});  SNK_KEEP(datetime_match); SNK_CHECK_GC(678);
     if (datetime_match != none) {
         SNK_TRY {
             // L681: datetime_obj = match_to_datetime(datetime_match)
@@ -2367,9 +2392,6 @@ Any parse_value(Any src, Any pos, Any parse_float)
         return py::box(std::pair<Any, Any>{py::box(end_1), datetime_obj});
     }
     // L685: localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-    SNK_REQUIRE(py::var_is_set(::snk::tomllib::_re::snk_h_set_RE_LOCALTIME,
-            py::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_LOCALTIME'"),
-            685);  SNK_GC();
     str tmp_19 = py::dyn::to_str(src);  SNK_KEEP(tmp_19); SNK_CHECK(685);
     Int tmp_20 = py::dyn::to_int(pos);  SNK_KEEP(tmp_20); SNK_CHECK(685);
     ::snk::re::Match<str>* localtime_match =
@@ -2387,9 +2409,6 @@ Any parse_value(Any src, Any pos, Any parse_float)
     }
 
     // L692: number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
-    SNK_REQUIRE(py::var_is_set(::snk::tomllib::_re::snk_h_set_RE_NUMBER,
-            py::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_NUMBER'"),
-            692);  SNK_GC();
     str tmp_23 = py::dyn::to_str(src);  SNK_KEEP(tmp_23); SNK_CHECK(692);
     Int tmp_24 = py::dyn::to_int(pos);  SNK_KEEP(tmp_24); SNK_CHECK(692);
     ::snk::re::Match<str>* number_match =
@@ -2478,8 +2497,7 @@ Any safe_parse_float_closure_2::operator()(Any float_str)
 {
     SNK_LIB_FRAME(Any);
 
-    Any float_value = py::dyn::unbound();  SNK_CHECK(724);
-            SNK_ROOTS_IN(py::ctx(), float_str, float_value);
+    Any float_value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), float_str, float_value);
     float_value = py::dyn::call(parse_float, {float_str});  SNK_KEEP(float_value); SNK_CHECK(724);
     // L725: if isinstance(float_value, (dict, list)):
     //           raise ValueError("parse_float must not return dicts or lists")
@@ -2511,9 +2529,7 @@ Any make_safe_parse_float(Any parse_float)
 
     // L720: if parse_float is float:
     //           return float
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {parse_float, py::box(&py::float_type)}));  SNK_CHECK(720);
+    bool tmp_1 = py::dyn::is_same(parse_float, py::box(&py::float_type));  SNK_CHECK(720);
     if (tmp_1) {
         // L721: return float
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
@@ -2546,20 +2562,20 @@ void snk_h_top()
     ::snk::re::snk_h_init();
 
     ::snk::tomllib::_re::snk_h_init();  SNK_CHECK(11);
-    _parser::TYPE_CHECKING = py::stored_global<Any>(Any());
-    _parser::ASCII_CTRL = py::stored_global<Any>(Any());
-    _parser::ILLEGAL_BASIC_STR_CHARS = py::stored_global<Any>(Any());
-    _parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS = py::stored_global<Any>(Any());
-    _parser::ILLEGAL_LITERAL_STR_CHARS = py::stored_global<Any>(Any());
-    _parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS = py::stored_global<Any>(Any());
-    _parser::ILLEGAL_COMMENT_CHARS = py::stored_global<Any>(Any());
-    _parser::TOML_WS = py::stored_global<Any>(Any());
-    _parser::TOML_WS_AND_NEWLINE = py::stored_global<Any>(Any());
-    _parser::BARE_KEY_CHARS = py::stored_global<Any>(Any());
-    _parser::KEY_INITIAL_CHARS = py::stored_global<Any>(Any());
-    _parser::HEXDIGIT_CHARS = py::stored_global<Any>(Any());
-    _parser::snk_u_Zudyncls_FlagsZd_FROZZEN = py::stored_global<Any>(Any());
-    _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = py::stored_global<Any>(Any());
+    _parser::TYPE_CHECKING = py::stored_global<Any>(py::dyn::unbound());
+    _parser::ASCII_CTRL = py::stored_global<Any>(py::dyn::unbound());
+    _parser::ILLEGAL_BASIC_STR_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::ILLEGAL_LITERAL_STR_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::ILLEGAL_COMMENT_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::TOML_WS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::TOML_WS_AND_NEWLINE = py::stored_global<Any>(py::dyn::unbound());
+    _parser::BARE_KEY_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::KEY_INITIAL_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::HEXDIGIT_CHARS = py::stored_global<Any>(py::dyn::unbound());
+    _parser::snk_u_Zudyncls_FlagsZd_FROZZEN = py::stored_global<Any>(py::dyn::unbound());
+    _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = py::stored_global<Any>(py::dyn::unbound());
 
     _parser::TYPE_CHECKING = py::stored_global<Any>(py::box(false));
     // L21: if TYPE_CHECKING:
@@ -2570,8 +2586,6 @@ void snk_h_top()
     }
 
     _parser::MAX_KEY_PARTS = py::stored_global<Int>(py::sys::getrecursionlimit());
-
-    _parser::snk_h_set_MAX_KEY_PARTS = true;
 
     // L33: ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
     list<Any> comp;  SNK_KEEP(comp);
@@ -2644,14 +2658,10 @@ void snk_h_top()
             py::dict<str, str>{{"\\b", "\010"}, {"\\t", "\t"}, {"\\n", "\n"}, {"\\f", "\014"},
             {"\\r", "\r"}, {"\\\"", "\""}, {"\\\\", "\\"}});
 
-    _parser::snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS = true;
-
     // L96: float
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
             SNK_KEEP(tmp_18); SNK_CHECK(96);
     _parser::snk_h_default_loadZd_parse_float = py::stored_global<Any>(tmp_18);  SNK_CHECK(96);
-
-    _parser::snk_h_set_Zddefault_loadZd_parse_float = true;
 
     // L108: float
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
@@ -2660,10 +2670,11 @@ void snk_h_top()
             SNK_CHECK(108);
     _parser::snk_h_default_loadsZd_parse_float = py::stored_global<Any>(tmp_19);  SNK_CHECK(108);
 
-    _parser::snk_h_set_Zddefault_loadsZd_parse_float = true;
-
     _parser::snk_u_Zudyncls_FlagsZd_FROZZEN = py::stored_global<Any>(py::box(Int(0)));
+
+    _parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN = true;
     _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = py::stored_global<Any>(py::box(Int(1)));
+    _parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST = true;
 }
 
 // The module's initialisation (../../stdlib/tomllib/_parser.py's top): it runs once, at the first
@@ -2695,14 +2706,15 @@ void TOMLDecodeError::trace_fields(py::Tracer& t) const
     py::trace(t, this->pos);
     py::trace(t, this->lineno);
     py::trace(t, this->colno);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType TOMLDecodeError::gc_type{sizeof(TOMLDecodeError),
         &py::trace_object<TOMLDecodeError>, nullptr, false, 0, &TOMLDecodeError::descriptor};
 const py::Descriptor TOMLDecodeError::descriptor{"tomllib._parser.TOMLDecodeError",
         &ValueError::descriptor, &TOMLDecodeError::gc_type, "tomllib._parser",
-        py::type_id("tomllib._parser", "TOMLDecodeError"), py::Kind::Class, 0,
-        py::object_offset_of<TOMLDecodeError>, 3,
+        py::type_id("tomllib._parser", "TOMLDecodeError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<TOMLDecodeError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 
 void Flags::trace_fields(py::Tracer& t) const
@@ -2715,8 +2727,8 @@ void Flags::trace_fields(py::Tracer& t) const
 const py::GcType Flags::gc_type{sizeof(Flags), &py::trace_object<Flags>, nullptr, false, 0,
         &Flags::descriptor};
 const py::Descriptor Flags::descriptor{"tomllib._parser.Flags", nullptr, &Flags::gc_type,
-        "tomllib._parser", py::type_id("tomllib._parser", "Flags"), py::Kind::Class, 0,
-        py::object_offset_of<Flags>};
+        "tomllib._parser", py::type_id("tomllib._parser", "Flags"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Flags>};
 
 void NestedDict::trace_fields(py::Tracer& t) const
 {
@@ -2728,7 +2740,7 @@ const py::GcType NestedDict::gc_type{sizeof(NestedDict), &py::trace_object<Neste
         false, 0, &NestedDict::descriptor};
 const py::Descriptor NestedDict::descriptor{"tomllib._parser.NestedDict", nullptr,
         &NestedDict::gc_type, "tomllib._parser", py::type_id("tomllib._parser", "NestedDict"),
-        py::Kind::Class, 0, py::object_offset_of<NestedDict>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<NestedDict>};
 
 void Output::trace_fields(py::Tracer& t) const
 {
@@ -2740,8 +2752,8 @@ void Output::trace_fields(py::Tracer& t) const
 const py::GcType Output::gc_type{sizeof(Output), &py::trace_object<Output>, nullptr, false, 0,
         &Output::descriptor};
 const py::Descriptor Output::descriptor{"tomllib._parser.Output", nullptr, &Output::gc_type,
-        "tomllib._parser", py::type_id("tomllib._parser", "Output"), py::Kind::Class, 0,
-        py::object_offset_of<Output>};
+        "tomllib._parser", py::type_id("tomllib._parser", "Output"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Output>};
 
 void _genexpr_379_30_gen::trace_fields(py::Tracer& t) const
 {
@@ -2751,7 +2763,7 @@ void _genexpr_379_30_gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->_gen_read_key);
     py::trace(t, this->i);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->result_1);
+    py::trace(t, this->snk_u);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->generator_1);
@@ -2777,5 +2789,136 @@ void safe_parse_float_closure_2::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->parse_float);
 }
+
+// the names of class TOMLDecodeError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_TOMLDecodeError_fields_[] = {
+    {"msg", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->msg); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->msg = py::stored<str>(o, x); }, true},
+    {"doc", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->doc); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->doc = py::stored<str>(o, x); }, true},
+    {"pos", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->pos); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->pos = py::stored<Int>(o, x); }, true},
+    {"lineno", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->lineno); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->lineno = py::stored<Int>(o, x); }, true},
+    {"colno", [](Object* o) -> Any { return py::box(static_cast<TOMLDecodeError*>(o)->colno); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TOMLDecodeError*>(o)->colno = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_TOMLDecodeError_init_[] =
+        {{"msg", 0, false}, {"doc", 0, false}, {"pos", 0, false}};
+static const py::dyn::ClassTable snk_dyn_TOMLDecodeError_{&TOMLDecodeError::descriptor,
+        snk_dyn_TOMLDecodeError_fields_, 5, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<TOMLDecodeError*>(o)->dyn_attrs_; },
+        snk_dyn_TOMLDecodeError_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<TOMLDecodeError>(), a0_, a1_, a2_))); },
+        "TOMLDecodeError.__init__", 0, nullptr, 0, &py::dyn::clone_object<TOMLDecodeError>};
+static const bool snk_dyn_TOMLDecodeError_registered_ =
+        py::dyn::register_class(&snk_dyn_TOMLDecodeError_);
+// the names of class Flags for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Flags_fields_[] = {
+    {"_flags", [](Object* o) -> Any { return py::box(static_cast<Flags*>(o)->_flags); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
+        static_cast<Flags*>(o)->_flags = py::stored<py::dict<str, Any>>(o, x); }},
+    {"_pending_flags",
+        [](Object* o) -> Any { return py::box(static_cast<Flags*>(o)->_pending_flags); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Flags*>(o)->_pending_flags = py::stored<list<Any>>(o, x); }},
+};
+static const py::dyn::Param snk_dyn_Flags_params1_[] = {{"key", 0, false}, {"flag", 0, false}};
+static const py::dyn::Param snk_dyn_Flags_params3_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_Flags_params4_[] =
+        {{"key", 0, false}, {"flag", 0, false}, {"recursive", 2, false}};
+static const py::dyn::Param snk_dyn_Flags_params5_[] = {{"key", 0, false}, {"flag", 0, false}};
+static const py::dyn::Method snk_dyn_Flags_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Flags*>(o)->init_();
+        return Any(); }},
+    {"add_pending", snk_dyn_Flags_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->add_pending(a[0], a[1]); return Any(); }},
+    {"finalize_pending", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->finalize_pending(); return Any(); }},
+    {"unset_all", snk_dyn_Flags_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->unset_all(a[0]); return Any(); }},
+    {"set", snk_dyn_Flags_params4_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Flags*>(o)->set(a[0], a[1], a[2]); return Any(); }},
+    {"is_", snk_dyn_Flags_params5_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Flags*>(o)->is_(a[0], a[1]); }},
+};
+static const py::dyn::Field snk_dyn_Flags_attrs_[] = {
+    {"FROZEN", [](Object* ) -> Any { return _parser::snk_u_Zudyncls_FlagsZd_FROZZEN; },
+        [](Object* , const Any& v) { _parser::snk_u_Zudyncls_FlagsZd_FROZZEN =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_parser::snk_u_Zudyncls_FlagsZd_FROZZEN},
+    {"EXPLICIT_NEST", [](Object* ) -> Any { return _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST; },
+        [](Object* , const Any& v) { _parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST},
+};
+static const py::dyn::ClassTable snk_dyn_Flags_{&Flags::descriptor, snk_dyn_Flags_fields_, 2,
+        snk_dyn_Flags_methods_, 6, snk_dyn_Flags_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<Flags*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Flags>()))); },
+        "Flags.__init__", 0, nullptr, 0, &py::dyn::clone_object<Flags>};
+static const bool snk_dyn_Flags_registered_ = py::dyn::register_class(&snk_dyn_Flags_);
+// the names of class NestedDict for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_NestedDict_fields_[] = {
+    {"dict", [](Object* o) -> Any { return py::box(static_cast<NestedDict*>(o)->dict); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
+        static_cast<NestedDict*>(o)->dict = py::stored<py::dict<str, Any>>(o, x); }},
+};
+static const py::dyn::Param snk_dyn_NestedDict_params1_[] =
+        {{"key", 0, false}, {"access_lists", 2, true}};
+static const py::dyn::Param snk_dyn_NestedDict_params2_[] = {{"key", 0, false}};
+static const py::dyn::Method snk_dyn_NestedDict_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NestedDict*>(o)->init_();
+        return Any(); }},
+    {"get_or_create_nest", snk_dyn_NestedDict_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(true)) : a[1]);
+        if (py::raised()) return Any();
+        return static_cast<NestedDict*>(o)->get_or_create_nest(a[0], a1_); }},
+    {"append_nest_to_list", snk_dyn_NestedDict_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<NestedDict*>(o)->append_nest_to_list(a[0]); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_NestedDict_{&NestedDict::descriptor,
+        snk_dyn_NestedDict_fields_, 1, snk_dyn_NestedDict_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<NestedDict*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NestedDict>()))); },
+        "NestedDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<NestedDict>};
+static const bool snk_dyn_NestedDict_registered_ = py::dyn::register_class(&snk_dyn_NestedDict_);
+// the names of class Output for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Output_fields_[] = {
+    py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Output*>(o)->data; }),
+    py::dyn::any_field("flags", [](Object* o) -> Any* { return &static_cast<Output*>(o)->flags; }),
+};
+static const py::dyn::Method snk_dyn_Output_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Output*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Output_{&Output::descriptor, snk_dyn_Output_fields_, 2,
+        snk_dyn_Output_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Output*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Output>()))); },
+        "Output.__init__", 0, nullptr, 0, &py::dyn::clone_object<Output>};
+static const bool snk_dyn_Output_registered_ = py::dyn::register_class(&snk_dyn_Output_);
 
 }  // namespace snk::tomllib::_parser

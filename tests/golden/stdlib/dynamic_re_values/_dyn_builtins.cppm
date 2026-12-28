@@ -27,7 +27,7 @@ using py::Any;
 
 export namespace snk::_dyn_builtins {
 
-// L111: def repr_(obj, /):
+// L104: def repr_(obj, /):
 SNK_SMALL Any snk_u_repr_(Any obj);
 
 }  // namespace snk::_dyn_builtins

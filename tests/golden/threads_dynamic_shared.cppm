@@ -17,11 +17,12 @@ module;
 export module threads_dynamic_shared;
 
 import snakehead;
+import threading;
 
 namespace snk::threads_dynamic_shared {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::threads_dynamic_shared
 
@@ -37,32 +38,24 @@ struct Thing : Object {
 };
 
 inline Any SEEN{};
-inline bool snk_h_set_SEEN{};
-inline Any OBJ{};
-inline bool snk_h_set_OBJ{};
 inline Any TABLE{};
-inline bool snk_h_set_TABLE{};
 inline Any KEYED{};
-inline bool snk_h_set_KEYED{};
-inline Any NUMBERS{};
-inline bool snk_h_set_NUMBERS{};
-inline Any COUNTED{};
-inline bool snk_h_set_COUNTED{};
-inline Any bad{};
-inline bool snk_h_set_bad{};
-inline Any out_{};
-inline bool snk_h_set_out{};
-inline Any ts{};
-inline bool snk_h_set_ts{};
 inline Any t{};
-inline bool snk_h_set_t{};
-inline Any _dyn_t_87_0{};
+inline Thing* OBJ{};
+inline Any NUMBERS{};
+inline Any COUNTED{};
+inline list<Any> bad = list<Any>::of_object(nullptr);
+inline bool snk_h_set_bad{};
+inline list<Any> out_ = list<Any>::of_object(nullptr);
+inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
+inline ::snk::threading::Thread* _dyn_t_87_0{};
 inline bool snk_h_set_Zudyn_t_87_0{};
-inline Any _dyn_t_89_0{};
+inline bool snk_h_set_t{};
+inline ::snk::threading::Thread* _dyn_t_89_0{};
 inline bool snk_h_set_Zudyn_t_89_0{};
 
 // L17: def churn(n):
-Any churn(Any n);
+Int churn(Int n);
 
 // L25: def one_thread():
 void one_thread();
@@ -80,15 +73,15 @@ void step(Any out_);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, SEEN);
-    py::trace(tracer, OBJ);
     py::trace(tracer, TABLE);
     py::trace(tracer, KEYED);
+    py::trace(tracer, t);
+    py::trace(tracer, OBJ);
     py::trace(tracer, NUMBERS);
     py::trace(tracer, COUNTED);
     py::trace(tracer, bad);
     py::trace(tracer, out_);
     py::trace(tracer, ts);
-    py::trace(tracer, t);
     py::trace(tracer, _dyn_t_87_0);
     py::trace(tracer, _dyn_t_89_0);
 }
@@ -103,13 +96,5 @@ void snk_h_init();
 // L2: """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts
 //         by methods, and iterators that several threads step.""" import threading class Thing:
 void snk_h_start();
-
-// the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Thing>())); }, "Thing", 0, nullptr, 0,
-        &py::dyn::clone_object<Thing>};
-inline const bool snk_dyn_Thing_registered_ = py::dyn::register_class(&snk_dyn_Thing_);
 
 }  // namespace snk::threads_dynamic_shared

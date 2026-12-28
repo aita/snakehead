@@ -21,7 +21,8 @@ import zlib;
 namespace snk::dyn_zlib_bytearray {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::bytearray, py::bytes, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::bytearray, py::bytes, py::dict, py::list,
+        py::str;
 
 // L10: def __init__(self):
 SNK_SMALL void Png::init_()
@@ -62,9 +63,8 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held, (Any) v, (bytes) tmp_2,
                     (py::shadow::ErasedWide) held_2, (Any) v_item_1, (Any) v_1, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held_3, (Any) x_item_1,
-                    (::snk::zlib::Compress_*) compressobj_1, (::snk::zlib::Compress_*) co_1,
-                    (bytes) compress_1, (::snk::zlib::Compress_*) co_2, (bytes) flush_1,
-                    (bytes) packed_1, (bytes) decompress_1, (Int) snk_u_1);
+                    (::snk::zlib::Compress_*) compressobj_1, (bytes) compress_1, (bytes) flush_1,
+                    (bytes) decompress_1, (Int) snk_u_1);
     ::snk::zlib::snk_h_init();  SNK_GC();
 
     // L22: p = Png()
@@ -91,7 +91,6 @@ void snk_h_top()
     }
     py::print(py::box(comp));  SNK_CHECK_GC(24);
     dyn_zlib_bytearray::c = 0;
-    dyn_zlib_bytearray::snk_h_set_c = true;
     {
         auto&& held_2 = list<Any>{py::box(bytearray::of_view(py::bytes_literal<"a">())),
                 py::box(py::bytes_literal<"b">())};  SNK_KEEP(held_2); SNK_GC();
@@ -103,15 +102,12 @@ void snk_h_top()
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "bytes_like", {v_1});
                     SNK_DROP(v_1); SNK_CHECK(27);
             bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_CHECK(27);
-            Int c_1 = dyn_zlib_bytearray::c;
-            dyn_zlib_bytearray::c = py::stored_global<Int>(::snk::zlib::crc32(tmp_4, c_1));
-            dyn_zlib_bytearray::snk_h_set_c = true;
+            dyn_zlib_bytearray::c = py::stored_global<Int>(
+                    ::snk::zlib::crc32(tmp_4, dyn_zlib_bytearray::c));
         }
     }
             SNK_DROP(chunk_1, chunk_2, png_1, comp);
-    // L28: print(c)
-    Int c_2 = dyn_zlib_bytearray::c;
-    py::print(c_2);  SNK_CHECK_GC(28);
+    py::print(dyn_zlib_bytearray::c);  SNK_CHECK_GC(28);
     py::print(::snk::zlib::crc32(bytes::of_view(bytearray::of_view(py::bytes_literal<"a">())), 0));
             SNK_CHECK_GC(29);
 
@@ -139,20 +135,16 @@ void snk_h_top()
             SNK_KEEP(compressobj_1); SNK_CHECK_GC(41);
     dyn_zlib_bytearray::co = py::stored_global<::snk::zlib::Compress_*>(compressobj_1);
             SNK_DROP(compressobj_1); SNK_CHECK(41);
-    dyn_zlib_bytearray::snk_h_set_co = true;
     // L42: packed = co.compress(p.buf) + co.flush()
-    ::snk::zlib::Compress_* co_1 = dyn_zlib_bytearray::co;  SNK_KEEP(co_1);
-    bytes compress_1 = co_1->compress(bytes::of_view(dyn_zlib_bytearray::p->buf));
-            SNK_KEEP(compress_1); SNK_DROP(co_1); SNK_CHECK_GC(42);
-    ::snk::zlib::Compress_* co_2 = dyn_zlib_bytearray::co;  SNK_KEEP(co_2);
-    bytes flush_1 = co_2->flush(4);  SNK_KEEP(flush_1); SNK_DROP(co_2); SNK_CHECK(42);
+    bytes compress_1 = dyn_zlib_bytearray::co->compress(bytes::of_view(dyn_zlib_bytearray::p->buf));
+            SNK_KEEP(compress_1); SNK_CHECK_GC(42);
+    bytes flush_1 = dyn_zlib_bytearray::co->flush(4);  SNK_KEEP(flush_1); SNK_CHECK(42);
     dyn_zlib_bytearray::packed = py::stored_global<bytes>(compress_1 + flush_1);
             SNK_DROP(compress_1, flush_1); SNK_GC();
-    dyn_zlib_bytearray::snk_h_set_packed = true;
     // L43: print(zlib.decompress(bytearray(packed)) == p.buf, zlib.adler32(p.buf))
-    bytes packed_1 = dyn_zlib_bytearray::packed;  SNK_KEEP(packed_1);
-    bytes decompress_1 = ::snk::zlib::decompress(bytes::of_view(bytearray::of_view(packed_1)), 15,
-            16384);  SNK_KEEP(decompress_1); SNK_DROP(packed_1); SNK_CHECK_GC(43);
+    bytes decompress_1 = ::snk::zlib::decompress(
+            bytes::of_view(bytearray::of_view(dyn_zlib_bytearray::packed)), 15, 16384);
+            SNK_KEEP(decompress_1); SNK_CHECK_GC(43);
     bool snk_u = decompress_1 == dyn_zlib_bytearray::p->buf;  SNK_DROP(decompress_1);
     Int snk_u_1 = ::snk::zlib::adler32(bytes::of_view(dyn_zlib_bytearray::p->buf), 1);
             SNK_KEEP(snk_u_1); SNK_GC();
@@ -197,5 +189,30 @@ void Png::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Png, "Png", "__main__");
+// the names of class Png for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Png_fields_[] = {
+    {"buf", [](Object* o) -> Any { return py::box(static_cast<Png*>(o)->buf); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
+        if (py::raised()) return; static_cast<Png*>(o)->buf = py::stored<bytearray>(o, x); }},
+    {"parts", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Png*>(o)->parts); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, bytearray>(v, "dict[str, bytearray]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> bytearray { return py::dyn::to_bytearray(x); });
+        if (py::raised()) return; static_cast<Png*>(o)->parts =
+        py::stored<dict<str, bytearray>>(o, x); }},
+};
+static const py::dyn::Method snk_dyn_Png_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Png*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Png_{&Png::descriptor, snk_dyn_Png_fields_, 2,
+        snk_dyn_Png_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Png*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Png>()))); },
+        "Png.__init__", 0, nullptr, 0, &py::dyn::clone_object<Png>};
+static const bool snk_dyn_Png_registered_ = py::dyn::register_class(&snk_dyn_Png_);
 
 }  // namespace snk::dyn_zlib_bytearray

@@ -23,6 +23,9 @@ let error = Diag.error
 let is_inner n = String.contains n '.'
 let own_name n = match String.rindex_opt n '.' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n
 
+(* ... without the functions around it (`f.<locals>.A.B` is A.B), for the names that the compiler makes of it *)
+let in_function n = match String.rindex_opt n '>' with Some i -> String.sub n (i + 2) (String.length n - i - 2) | None -> n
+
 let outer n = Option.map (fun i -> String.sub n 0 i) (String.rindex_opt n '.')
 
 (* The kinds of class whose bodies the compiler reads itself: no class in them yet *)

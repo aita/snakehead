@@ -27,7 +27,7 @@ import operator_;
 namespace snk::dynamic_program_graph {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_program_graph.py";
 
@@ -36,13 +36,12 @@ void Graph::init_(Any edges)
 {
     SNK_DEF("__init__", 5, void);
 
-    Any a = py::dyn::unbound();  SNK_CHECK(6);
-    Any b = py::dyn::unbound();  SNK_CHECK(6);
-    Any w = py::dyn::unbound();  SNK_CHECK(6);
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any w = py::dyn::unbound();
             SNK_ROOTS(this, edges, a, b, w, (Any) tmp_1,
                     (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_2,
-                    (Any) item7_12, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
-                    (std::tuple<Any, Any, Any>) held);
+                    (Any) item7_12, (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held);
     // L6: self.adj = collections.defaultdict(dict)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -53,10 +52,8 @@ void Graph::init_(Any edges)
     this->adj = py::stored<Any>(this, tmp_2);
     Any item7_12;  SNK_KEEP(item7_12);
     // L7: for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {edges}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(item7_12)) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
+    py::dyn::Loop loop_1 = py::dyn::loop(edges);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
+    while (loop_1.next(item7_12)) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item7_12, 3));
@@ -65,12 +62,13 @@ void Graph::init_(Any edges)
         a = _dyn_a_7_8;  SNK_KEEP(a);
         b = _dyn_b_7_8;  SNK_KEEP(b);
         w = _dyn_w_7_8;  SNK_KEEP(w);
-        Any tmp_4 = py::dyn::getitem(this->adj, a);  SNK_CHECK(7);
-        py::dyn::setitem(tmp_4, b, w);  SNK_CHECK(7);
-        Any tmp_5 = py::dyn::getitem(this->adj, b);  SNK_CHECK(7);
-        py::dyn::setitem(tmp_5, a, w);  SNK_CHECK(7);
+        Any tmp_3 = py::dyn::getitem(this->adj, a);  SNK_CHECK(7);
+        py::dyn::setitem(tmp_3, b, w);  SNK_CHECK(7);
+        Any tmp_4 = py::dyn::getitem(this->adj, b);  SNK_CHECK(7);
+        py::dyn::setitem(tmp_4, a, w);  SNK_CHECK(7);
     }
-            SNK_KEEP(item7_12); SNK_CHECK(7);
+            SNK_DROP(a, b, defaultdict_1, edges, loop_1, item7_12, tmp_1, tmp_2); SNK_DROP(w);
+            SNK_CHECK_GC(7);
 }
 
 // L8: def dijkstra(self, s):
@@ -79,20 +77,22 @@ Any Graph::dijkstra(Any s)
     SNK_DEF("dijkstra", 8, Any);
 
     static constinit const py::dyn::Site site_get_1{"get"};
-    static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_get_2{"get"};
-    Any dist = py::dyn::unbound();  SNK_CHECK(9);
-    Any prev = py::dyn::unbound();  SNK_CHECK(9);
-    Any q = py::dyn::unbound();  SNK_CHECK(9);
-    Any d = py::dyn::unbound();  SNK_CHECK(9);
-    Any u = py::dyn::unbound();  SNK_CHECK(9);
-    Any v = py::dyn::unbound();  SNK_CHECK(9);
-    Any w = py::dyn::unbound();  SNK_CHECK(9);
-    Any nd = py::dyn::unbound();  SNK_CHECK(9);
+    static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_get_3{"get"};
+    static constinit const py::dyn::Site site_get_4{"get"};
+    Any dist = py::dyn::unbound();
+    Any prev = py::dyn::unbound();
+    Any q = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any u = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any w = py::dyn::unbound();
+    Any nd = py::dyn::unbound();
             SNK_ROOTS(this, s, dist, prev, q, d, u, v, w, nd, (Any) tmp_1, (Any) tmp_2,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) heappop_1,
-                    (std::pair<Any, Any>) values_2, (Any) tmp_5, (Any) item13_16, (Any) tmp_7,
-                    (Any) tmp_8, (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
+                    (std::tuple<Any, Any, Any>) values_1, (Any) heappop_1, (Any) tmp_4,
+                    (Any) item13_16, (Any) tmp_8, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (Any) tmp_10);
     // L9: dist, prev, q = {s: 0}, {}, [(0, s)]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {s, py::box(Int(0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
@@ -100,10 +100,10 @@ Any Graph::dijkstra(Any s)
     std::tuple<Any, Any, Any> values_1 =
             std::tuple<Any, Any, Any>{tmp_1, tmp_2,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(0)), s})})};
-            SNK_KEEP(values_1); SNK_GC();
+            SNK_KEEP(values_1); SNK_DROP(s, tmp_1, tmp_2); SNK_GC();
     dist = std::get<0>(values_1);  SNK_KEEP(dist); SNK_GC();
     prev = std::get<1>(values_1);  SNK_KEEP(prev); SNK_GC();
-    q = std::get<2>(values_1);  SNK_KEEP(q); SNK_GC();
+    q = std::get<2>(values_1);  SNK_KEEP(q); SNK_DROP(values_1); SNK_GC();
     // L10: while q:
     //          d, u = heapq.heappop(q)
     //          if d > dist.get(u, float("inf")): continue
@@ -118,19 +118,20 @@ Any Graph::dijkstra(Any s)
         // L11: d, u = heapq.heappop(q)
         Any heappop_1 = ::snk::_dyn_heapq::heappop(q);  SNK_KEEP(heappop_1); SNK_CHECK(11);
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(heappop_1, 2));
-                SNK_KEEP(values_2); SNK_CHECK(11);
+                SNK_DROP(heappop_1); SNK_CHECK(11);
         d = values_2.first;  SNK_KEEP(d);
         u = values_2.second;  SNK_KEEP(u);
         // L12: if d > dist.get(u, float("inf")): continue
-        double tmp_4 = py::parse_float("inf");  SNK_CHECK(12);
-        Any tmp_5 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(dist)
-                ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(dist)->get(u, py::box(tmp_4))
-                : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(dist)
-                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(dist)->get(u, py::box(tmp_4))
-                : py::dyn::callmethod(site_get_1, dist, {u, py::box(tmp_4)});
-                SNK_KEEP(tmp_5, u); SNK_CHECK(12);
-        bool tmp_6 = py::dyn::gt(d, tmp_5);  SNK_CHECK(12);
-        if (tmp_6) {
+        Any tmp_4 = py::dyn::method_there(site_get_1, dist);  SNK_KEEP(tmp_4); SNK_CHECK(12);
+        double tmp_5 = py::parse_float("inf");  SNK_CHECK(12);
+        Any tmp_6 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(tmp_4)
+                ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(tmp_4)->get(u, py::box(tmp_5))
+                : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_4)
+                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_4)->get(u, py::box(tmp_5))
+                : py::dyn::callmethod(site_get_2, tmp_4, {u, py::box(tmp_5)});
+                SNK_KEEP(u); SNK_DROP(tmp_4); SNK_CHECK(12);
+        bool tmp_7 = py::dyn::gt(d, tmp_6);  SNK_CHECK(12);
+        if (tmp_7) {
             continue;
         }
         Any item13_16;  SNK_KEEP(item13_16);
@@ -138,16 +139,14 @@ Any Graph::dijkstra(Any s)
         //          nd = d + w
         //          if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q,
         //         (nd, v))
-        Any tmp_7 = py::dyn::getitem(this->adj, u);  SNK_KEEP(tmp_7); SNK_CHECK(13);
-        Any tmp_8 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(tmp_7)
-                ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(tmp_7)->items()
-                : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_7)
-                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_7)->items()
-                : py::dyn::callmethod(site_items_1, tmp_7, {});  SNK_KEEP(tmp_8); SNK_CHECK(13);
-        Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
-                SNK_DROP(heappop_1, tmp_5, tmp_7, tmp_8, values_2); SNK_CHECK(13);
-        Iterator<Any>* generator_1 = tmp_9;  SNK_KEEP(generator_1);
-        while (generator_1->next(item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
+        Any tmp_8 = py::dyn::getitem(this->adj, u);  SNK_KEEP(tmp_8); SNK_CHECK(13);
+        Any tmp_9 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(tmp_8)
+                ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(tmp_8)->items()
+                : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_8)
+                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_8)->items()
+                : py::dyn::callmethod(site_items_1, tmp_8, {});  SNK_DROP(tmp_8); SNK_CHECK(13);
+        py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(13);
+        while (loop_1.next(item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item13_16, 2));  SNK_KEEP(held);
             auto& [_dyn_v_13_12, _dyn_w_13_12] = held;  SNK_CHECK(13);
             v = _dyn_v_13_12;  SNK_KEEP(v);
@@ -155,24 +154,25 @@ Any Graph::dijkstra(Any s)
             nd = py::dyn::add(d, w);  SNK_KEEP(nd); SNK_CHECK(14);
             // L15: if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q,
             //         (nd, v))
-            double tmp_10 = py::parse_float("inf");  SNK_CHECK(15);
-            Any tmp_11 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(dist)
-                    ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(dist)->get(v,
-                    py::box(tmp_10))
-                    : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(dist)
-                    ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(dist)->get(v,
-                    py::box(tmp_10)) : py::dyn::callmethod(site_get_2, dist, {v, py::box(tmp_10)});
-                    SNK_KEEP(v); SNK_CHECK(15);
-            bool tmp_12 = py::dyn::lt(nd, tmp_11);  SNK_CHECK(15);
-            if (tmp_12) {
+            Any tmp_10 = py::dyn::method_there(site_get_3, dist);  SNK_KEEP(tmp_10); SNK_CHECK(15);
+            double tmp_11 = py::parse_float("inf");  SNK_CHECK(15);
+            Any tmp_12 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(tmp_10)
+                    ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(tmp_10)->get(v,
+                    py::box(tmp_11))
+                    : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_10)
+                    ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_10)->get(v,
+                    py::box(tmp_11)) : py::dyn::callmethod(site_get_4, tmp_10,
+                    {v, py::box(tmp_11)});  SNK_KEEP(v); SNK_DROP(tmp_10); SNK_CHECK(15);
+            bool tmp_13 = py::dyn::lt(nd, tmp_12);  SNK_CHECK(15);
+            if (tmp_13) {
                 py::dyn::setitem(dist, v, nd);  SNK_CHECK(15);
                 py::dyn::setitem(prev, v, u);  SNK_CHECK(15);
                 ::snk::_dyn_heapq::heappush(q, py::box(std::pair<Any, Any>{nd, v}));  SNK_CHECK(15);
             }
         }
-                SNK_DROP(generator_1, item13_16); SNK_CHECK(13);
+                SNK_DROP(loop_1, item13_16); SNK_CHECK(13);
     }
-            SNK_DROP(d, nd, q, s, tmp_1, tmp_2, u, v); SNK_DROP(values_1, w);
+            SNK_DROP(d, nd, q, u, v, w);
     return py::box(std::pair<Any, Any>{dist, prev});
 }
 
@@ -182,11 +182,12 @@ Any Graph::path(Any s, Any t)
     SNK_DEF("path", 17, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any _ = py::dyn::unbound();  SNK_CHECK(18);
-    Any prev = py::dyn::unbound();  SNK_CHECK(18);
-    Any out_ = py::dyn::unbound();  SNK_CHECK(18);
+    static constinit const py::dyn::Site site_append_2{"append"};
+    Any _ = py::dyn::unbound();
+    Any prev = py::dyn::unbound();
+    Any out_ = py::dyn::unbound();
             SNK_ROOTS(this, s, t, _, prev, out_, (Any) dijkstra_1, (std::pair<Any, Any>) values_1,
-                    (Any) tmp_5);
+                    (Any) tmp_3, (Any) tmp_6);
     // L18: _, prev = self.dijkstra(s); out = [t]
     Any dijkstra_1 = dijkstra(s);  SNK_KEEP(dijkstra_1); SNK_CHECK_GC(18);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(dijkstra_1, 2));
@@ -200,15 +201,16 @@ Any Graph::path(Any s, Any t)
         bool tmp_2 = py::dyn::ne(tmp_1, s);  SNK_CHECK(19);
         if (!tmp_2)
             break;  SNK_POLL(19);
-        Any tmp_3 = py::dyn::getitem(out_, py::box(Int(-1)));  SNK_CHECK(19);
-        Any tmp_4 = py::dyn::getitem(prev, tmp_3);  SNK_CHECK(19);
-        py::dyn::callmethod(site_append_1, out_, {tmp_4});  SNK_CHECK(19);
+        Any tmp_3 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_3); SNK_CHECK(19);
+        Any tmp_4 = py::dyn::getitem(out_, py::box(Int(-1)));  SNK_CHECK(19);
+        Any tmp_5 = py::dyn::getitem(prev, tmp_4);  SNK_CHECK(19);
+        py::dyn::callmethod(site_append_2, tmp_3, {tmp_5});  SNK_DROP(tmp_3); SNK_CHECK(19);
     }
             SNK_DROP(prev, s);
     // L20: return out[::-1]
-    Any tmp_5 = py::dyn::getslice(out_, Any(), Any(), py::box(Int(-1)));
-            SNK_KEEP(tmp_5); SNK_DROP(out_); SNK_CHECK_GC(20);
-    return tmp_5;
+    Any tmp_6 = py::dyn::getslice(out_, Any(), Any(), py::box(Int(-1)));
+            SNK_KEEP(tmp_6); SNK_DROP(out_); SNK_CHECK_GC(20);
+    return tmp_6;
 }
 
 // (the __init__ @dataclass generates)
@@ -224,7 +226,7 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 26, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(26);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
     // L26: P
@@ -264,43 +266,25 @@ void snk_h_top()
     static constinit const py::dyn::Site site_elements_1{"elements"};
     static constinit const py::dyn::Site site_move_to_end_1{"move_to_end"};
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Graph*) graph_1, (Any) g_1, (Any) tmp_6, (Any) held22, (Any) g_2,
-                    (Any) held22_2, (::snk::_dyn_collections::Counter*) counter_1, (Any) tmp_7,
-                    (Any) c_1, (Any) held23, (Any) c_2, (Any) held23_2, (Any) c_3, (Any) tmp_8,
-                    (Any) held23_3, (Any) c_4, (::snk::_dyn_collections::Counter*) counter_2,
-                    (Any) tmp_9, (Any) held23_4, (Any) c_5, (Any) tmp_10, (Any) tmp_11,
-                    (Any) held23_5, (Any) tmp_12, (Any) iterable, (Any) tmp_13, (Any) held24,
-                    (Any) tmp_14, (::snk::_dyn_functools::partial*) partial_1, (Any) snk_u,
-                    (Any) held24_2, (Any) tmp_15, (Any) tmp_16,
-                    (::snk::_dyn_collections::ChainMap*) chainmap_1, (Any) tmp_17, (Any) held24_3,
-                    (::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_18, (Any) od_1,
-                    (Any) od_2, (Any) held25, (Any) od_3, (Any) held25_2, (Any) od_4, (Any) tmp_19,
-                    (Any) p_1, (Any) held26, (Any) p_2, (Any) held26_2, (Any) p_3, (Any) held26_3,
-                    (Any) p_4, (Any) held26_4, (Any) _dyncls_P_fields_1, (Any) held26_5);
-    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(3);
+            SNK_ROOTS((Graph*) graph_1, (Any) tmp_1, (Any) held22, (Any) held22_2,
+                    (::snk::_dyn_collections::Counter*) counter_1, (Any) tmp_2, (Any) held23,
+                    (Any) held23_2, (Any) tmp_3, (Any) held23_3,
+                    (::snk::_dyn_collections::Counter*) counter_2, (Any) tmp_4, (Any) held23_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) held23_5, (Any) tmp_7, (Any) held24,
+                    (Any) tmp_8, (::snk::_dyn_functools::partial*) partial_1, (Any) snk_u,
+                    (Any) held24_2, (Any) tmp_9, (Any) tmp_10,
+                    (::snk::_dyn_collections::ChainMap*) chainmap_1, (Any) tmp_11, (Any) held24_3,
+                    (::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_12,
+                    (Any) held25, (Any) held25_2, (Any) tmp_13, (Any) held26, (Any) held26_2,
+                    (Any) held26_3, (Any) held26_4, (Any) held26_5, (Any) held26_6);
+    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
-    dynamic_program_graph::g = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    dynamic_program_graph::snk_h_set_g = false;
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
-    dynamic_program_graph::c = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
-    dynamic_program_graph::snk_h_set_c = false;
-    // L0:
-    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(0);
-    dynamic_program_graph::od = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
-    dynamic_program_graph::snk_h_set_od = false;
-    // L0:
-    Any tmp_4 = py::dyn::unbound();  SNK_KEEP(tmp_4); SNK_CHECK(0);
-    dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(tmp_4);
-            SNK_CHECK(0);
-    dynamic_program_graph::snk_h_set_Zudyncls_PZd_Zufields = false;
-    // L0:
-    Any tmp_5 = py::dyn::unbound();  SNK_KEEP(tmp_5); SNK_CHECK(0);
-    dynamic_program_graph::p = py::stored_global<Any>(tmp_5);  SNK_CHECK(0);
-    dynamic_program_graph::snk_h_set_p = false;
+    dynamic_program_graph::g = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_program_graph::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_program_graph::od = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_program_graph::p = py::stored_global<Any>(py::dyn::unbound());
     // L21: g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
     Graph* graph_1 = py::init_rooted(py::make<Graph>(),
             py::box(
@@ -313,93 +297,89 @@ void snk_h_top()
             py::box(std::tuple<Any, Any, Any>{py::box(str("b")), py::box(str("d")),
             py::box(Int(2))})}));  SNK_KEEP(graph_1); SNK_CHECK_GC(21);
     dynamic_program_graph::g = py::stored_global<Any>(py::box(graph_1));  SNK_GC();
-    dynamic_program_graph::snk_h_set_g = true;
     // L22: print(g.dijkstra("a")[0], g.path("a", "d"))
-    Any g_1 = dynamic_program_graph::g;  SNK_KEEP(g_1);
-    Any tmp_6 = py::dyn::is_exactly_plainly<Graph>(g_1)
-            ? py::dyn::as_a<Graph>(g_1)->dijkstra(py::box(str("a")))
-            : py::dyn::callmethod(site_dijkstra_1, g_1, {py::box(str("a"))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
-    Any held22 = py::dyn::getitem(tmp_6, py::box(Int(0)));  SNK_KEEP(held22); SNK_CHECK_GC(22);
-    Any g_2 = dynamic_program_graph::g;  SNK_KEEP(g_2);
-    Any held22_2 = py::dyn::is_exactly_plainly<Graph>(g_2)
-            ? py::dyn::as_a<Graph>(g_2)->path(py::box(str("a")), py::box(str("d")))
-            : py::dyn::callmethod(site_path_1, g_2, {py::box(str("a")), py::box(str("d"))});
-            SNK_KEEP(held22_2); SNK_CHECK_GC(22);
+    Any tmp_1 = py::dyn::is_exactly_plainly<Graph>(dynamic_program_graph::g)
+            ? py::dyn::as_a<Graph>(dynamic_program_graph::g)->dijkstra(py::box(str("a")))
+            : py::dyn::callmethod(site_dijkstra_1, dynamic_program_graph::g, {py::box(str("a"))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    Any held22 = py::dyn::getitem(tmp_1, py::box(Int(0)));  SNK_KEEP(held22); SNK_CHECK_GC(22);
+    Any held22_2 = py::dyn::is_exactly_plainly<Graph>(dynamic_program_graph::g)
+            ? py::dyn::as_a<Graph>(dynamic_program_graph::g)->path(py::box(str("a")),
+            py::box(str("d"))) : py::dyn::callmethod(site_path_1, dynamic_program_graph::g,
+            {py::box(str("a")), py::box(str("d"))});  SNK_KEEP(held22_2); SNK_CHECK_GC(22);
     py::print_in_turn(held22, held22_2);  SNK_CHECK_GC(22);
     // L23: c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()),
     //         c - collections.Counter("miss"), sorted(c.elements())[:3])
     ::snk::_dyn_collections::Counter* counter_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(),
             py::box(str("mississippi")), dict<str, Any>());  SNK_KEEP(counter_1); SNK_CHECK_GC(23);
-    Any tmp_7 = py::box(counter_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(23);
-    dynamic_program_graph::c = py::stored_global<Any>(tmp_7);  SNK_CHECK(23);
-    dynamic_program_graph::snk_h_set_c = true;
-    Any c_1 = dynamic_program_graph::c;  SNK_KEEP(c_1);
-    Any held23 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(c_1)
-            ? py::dyn::as_a<::snk::_dyn_collections::Counter>(c_1)->most_common(py::box(Int(2)))
-            : py::dyn::callmethod(site_most_common_1, c_1, {py::box(Int(2))});
+    Any tmp_2 = py::box(counter_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
+    dynamic_program_graph::c = py::stored_global<Any>(tmp_2);  SNK_CHECK(23);
+    Any held23 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(
+            dynamic_program_graph::c)
+            ? py::dyn::as_a<::snk::_dyn_collections::Counter>(
+            dynamic_program_graph::c)->most_common(py::box(Int(2)))
+            : py::dyn::callmethod(site_most_common_1, dynamic_program_graph::c, {py::box(Int(2))});
             SNK_KEEP(held23); SNK_CHECK_GC(23);
-    Any c_2 = dynamic_program_graph::c;  SNK_KEEP(c_2);
-    Any held23_2 = py::dyn::getitem(c_2, py::box(str("z")));  SNK_KEEP(held23_2); SNK_CHECK_GC(23);
-    Any c_3 = dynamic_program_graph::c;  SNK_KEEP(c_3);
-    Any tmp_8 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(c_3)
-            ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(c_3)->values()
-            : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(c_3)
-            ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(c_3)->values()
-            : py::dyn::callmethod(site_values_1, c_3, {});  SNK_KEEP(tmp_8); SNK_CHECK(23);
-    Any held23_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_8});
+    Any held23_2 = py::dyn::getitem(dynamic_program_graph::c, py::box(str("z")));
+            SNK_KEEP(held23_2); SNK_CHECK_GC(23);
+    Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(
+            dynamic_program_graph::c)
+            ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(dynamic_program_graph::c)->values()
+            : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(dynamic_program_graph::c)
+            ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(dynamic_program_graph::c)->values()
+            : py::dyn::callmethod(site_values_1, dynamic_program_graph::c, {});
+            SNK_KEEP(tmp_3); SNK_CHECK(23);
+    Any held23_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_3});
             SNK_KEEP(held23_3); SNK_CHECK_GC(23);
-    Any c_4 = dynamic_program_graph::c;  SNK_KEEP(c_4);
     ::snk::_dyn_collections::Counter* counter_2 =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), py::box(str("miss")),
             dict<str, Any>());  SNK_KEEP(counter_2); SNK_CHECK_GC(23);
-    Any tmp_9 = py::box(counter_2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(23);
-    Any held23_4 = py::dyn::sub(c_4, tmp_9);  SNK_KEEP(held23_4); SNK_CHECK(23);
-    Any c_5 = dynamic_program_graph::c;  SNK_KEEP(c_5);
-    Any tmp_10 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(c_5)
+    Any tmp_4 = py::box(counter_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
+    Any held23_4 = py::dyn::sub(dynamic_program_graph::c, tmp_4);
+            SNK_KEEP(held23_4); SNK_CHECK(23);
+    Any tmp_5 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::Counter>(
+            dynamic_program_graph::c)
             ? py::dyn::from_generator(py::dyn::as_a<::snk::_dyn_collections::Counter>(
-            c_5)->elements()) : py::dyn::callmethod(site_elements_1, c_5, {});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(23);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_10});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(23);
-    Any held23_5 = py::dyn::getslice(tmp_11, Any(), py::box(Int(3)), Any());
+            dynamic_program_graph::c)->elements())
+            : py::dyn::callmethod(site_elements_1, dynamic_program_graph::c, {});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_5});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
+    Any held23_5 = py::dyn::getslice(tmp_6, Any(), py::box(Int(3)), Any());
             SNK_KEEP(held23_5); SNK_CHECK_GC(23);
     py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5);  SNK_CHECK_GC(23);
     // L24: print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int,
     //         base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-    Any tmp_12 =
+    Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::mul>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::mul,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 1, false}, {"b", 1, false}};
             static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(24);
-    Any iterable =
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_KEEP(iterable); SNK_GC();
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_13); SNK_CHECK_GC(24);
-    Any held24 = ::snk::_dyn_functools::reduce(tmp_12, iterable, tmp_13);
-            SNK_KEEP(held24); SNK_CHECK(24);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
+    Any held24 = ::snk::_dyn_functools::reduce(tmp_7,
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))}),
+            py::dyn::omitted_value());  SNK_KEEP(held24); SNK_CHECK_GC(24);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     ::snk::_dyn_functools::partial* partial_1 =
-            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_14, tuple_of<Any>(),
+            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_8, tuple_of<Any>(),
             dict<str, Any>{{"base", py::box(Int(2))}});  SNK_KEEP(partial_1); SNK_CHECK_GC(24);
     Any snk_u = py::box(partial_1);  SNK_KEEP(snk_u); SNK_GC();
     Any held24_2 = py::dyn::call(snk_u, {py::box(str("101"))});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(24);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(24);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(2)), py::box(str("b")), py::box(Int(3))});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(24);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(24);
     ::snk::_dyn_collections::ChainMap* chainmap_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::ChainMap>(),
-            tuple_of<Any>{tmp_15, tmp_16});  SNK_KEEP(chainmap_1); SNK_CHECK_GC(24);
-    Any tmp_17 = py::box(chainmap_1);  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
-    Any held24_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_17});
+            tuple_of<Any>{tmp_9, tmp_10});  SNK_KEEP(chainmap_1); SNK_CHECK_GC(24);
+    Any tmp_11 = py::box(chainmap_1);  SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
+    Any held24_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_11});
             SNK_KEEP(held24_3); SNK_CHECK_GC(24);
     py::print_in_turn(held24, held24_2, held24_3);  SNK_CHECK_GC(24);
     // L25: od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od,
@@ -409,54 +389,43 @@ void snk_h_top()
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("x")), py::box(Int(1))}),
             py::box(std::pair<Any, Any>{py::box(str("y")), py::box(Int(2))})}), dict<str, Any>());
             SNK_KEEP(ordereddict_1); SNK_CHECK_GC(25);
-    Any tmp_18 = py::box(ordereddict_1);  SNK_KEEP(tmp_18); SNK_CHECK_GC(25);
-    dynamic_program_graph::od = py::stored_global<Any>(tmp_18);  SNK_CHECK(25);
-    dynamic_program_graph::snk_h_set_od = true;
-    Any od_1 = dynamic_program_graph::od;  SNK_KEEP(od_1);
-    py::dyn::callmethod(site_move_to_end_1, od_1, {py::box(str("x"))});  SNK_CHECK_GC(25);
-    Any od_2 = dynamic_program_graph::od;  SNK_KEEP(od_2);
-    Any held25 = od_2;  SNK_KEEP(held25);
-    Any od_3 = dynamic_program_graph::od;  SNK_KEEP(od_3);
-    Any held25_2 = py::dyn::run(py::dyn::Op(49), "list", {od_3});
+    Any tmp_12 = py::box(ordereddict_1);  SNK_KEEP(tmp_12); SNK_CHECK_GC(25);
+    dynamic_program_graph::od = py::stored_global<Any>(tmp_12);  SNK_CHECK(25);
+    py::dyn::callmethod(site_move_to_end_1, dynamic_program_graph::od, {py::box(str("x"))});
+            SNK_CHECK_GC(25);
+    Any held25 = dynamic_program_graph::od;  SNK_KEEP(held25);
+    Any held25_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_program_graph::od});
             SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    Any od_4 = dynamic_program_graph::od;  SNK_KEEP(od_4);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("x")), py::box(Int(1)), py::box(str("y")), py::box(Int(2))});
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(25);
-    bool held25_3 = py::dyn::eq(od_4, tmp_19);  SNK_CHECK(25);
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(25);
+    bool held25_3 = py::dyn::eq(dynamic_program_graph::od, tmp_13);  SNK_CHECK(25);
     py::print_in_turn(held25, held25_2, held25_3);  SNK_CHECK_GC(25);
     dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
-    dynamic_program_graph::snk_h_set_Zudyncls_PZd_Zufields = true;
     dynamic_program_graph::p = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(str("b")))));  SNK_GC();
-    dynamic_program_graph::snk_h_set_p = true;
     // L26: print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-    Any p_1 = dynamic_program_graph::p;  SNK_KEEP(p_1);
-    Any held26 = p_1;  SNK_KEEP(held26);
-    Any p_2 = dynamic_program_graph::p;  SNK_KEEP(p_2);
-    Any held26_2 = py::dyn::callmethod(site_asdict_1, p_2, {});  SNK_KEEP(held26_2); SNK_CHECK(26);
-    Any p_3 = dynamic_program_graph::p;  SNK_KEEP(p_3);
-    Any held26_3 = py::dyn::run(py::dyn::Op(36), "_replace/x", {p_3, py::box(Int(5))});
-            SNK_KEEP(held26_3); SNK_DROP(c_1, c_2, c_3, c_4, c_5, chainmap_1, counter_1, counter_2);
-            SNK_DROP(g_1, g_2, graph_1, iterable, od_1, od_2, od_3, od_4);
-            SNK_DROP(ordereddict_1, p_1, p_2, p_3, partial_1, held22_2, held22, held23_5);
-            SNK_DROP(held23, held23_2, held23_3, held23_4, held24_2, held24, held24_3, held25);
-            SNK_DROP(held25_2, snk_u, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(26);
-    Any p_4 = dynamic_program_graph::p;  SNK_KEEP(p_4);
-    Any held26_4 = py::dyn::getitem(p_4, py::box(Int(0)));
-            SNK_KEEP(held26_4); SNK_DROP(p_4); SNK_CHECK_GC(26);
-    Any _dyncls_P_fields_1 = dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields;
-            SNK_KEEP(_dyncls_P_fields_1);
-    Any held26_5 = py::class_object<P>()->_make(
-            py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}));
-            SNK_KEEP(held26_5); SNK_CHECK_GC(26);
-    py::print_in_turn(held26, held26_2, held26_3, held26_4, _dyncls_P_fields_1, held26_5);
-            SNK_DROP(_dyncls_P_fields_1, held26_5, held26, held26_2, held26_3, held26_4);
+    Any held26 = dynamic_program_graph::p;  SNK_KEEP(held26);
+    Any held26_2 = py::dyn::callmethod(site_asdict_1, dynamic_program_graph::p, {});
+            SNK_KEEP(held26_2); SNK_CHECK(26);
+    Any held26_3 = py::dyn::run(py::dyn::Op(36), "_replace/x",
+            {dynamic_program_graph::p, py::box(Int(5))});
+            SNK_KEEP(held26_3);
+            SNK_DROP(chainmap_1, counter_1, counter_2, graph_1, ordereddict_1, partial_1, held22_2);
+            SNK_DROP(held22, held23_5, held23, held23_2, held23_3, held23_4, held24_2, held24);
+            SNK_DROP(held24_3, held25, held25_2, snk_u, tmp_1, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
             SNK_CHECK_GC(26);
+    Any held26_4 = py::dyn::getitem(dynamic_program_graph::p, py::box(Int(0)));
+            SNK_KEEP(held26_4); SNK_CHECK_GC(26);
+    Any held26_5 = dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields;  SNK_KEEP(held26_5);
+    Any held26_6 = py::class_object<P>()->_make(
+            py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}));
+            SNK_KEEP(held26_6); SNK_CHECK_GC(26);
+    py::print_in_turn(held26, held26_2, held26_3, held26_4, held26_5, held26_6);
+            SNK_DROP(held26_5, held26_6, held26, held26_2, held26_3, held26_4); SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (dynamic_program_graph.py's top): it runs once, at the first import
@@ -510,5 +479,63 @@ const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 static const bool P_repr_registered_ =
         py::register_object_repr(&P::descriptor,
         [](Object* o) -> str { return static_cast<P*>(o)->repr_(); });
+// the names of class Graph for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Graph_fields_[] = {
+    py::dyn::any_field("adj", [](Object* o) -> Any* { return &static_cast<Graph*>(o)->adj; }),
+};
+static const py::dyn::Param snk_dyn_Graph_params0_[] = {{"edges", 0, false}};
+static const py::dyn::Param snk_dyn_Graph_params1_[] = {{"s", 0, false}};
+static const py::dyn::Param snk_dyn_Graph_params2_[] = {{"s", 0, false}, {"t", 0, false}};
+static const py::dyn::Method snk_dyn_Graph_methods_[] = {
+    {"__init__", snk_dyn_Graph_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Graph*>(o)->init_(a[0]);
+        return Any(); }},
+    {"dijkstra", snk_dyn_Graph_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Graph*>(o)->dijkstra(a[0]); }},
+    {"path", snk_dyn_Graph_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Graph*>(o)->path(a[0], a[1]); }},
+};
+static const py::dyn::Param snk_dyn_Graph_init_[] = {{"edges", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Graph_{&Graph::descriptor, snk_dyn_Graph_fields_, 1,
+        snk_dyn_Graph_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Graph*>(o)->dyn_attrs_; }, snk_dyn_Graph_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Graph>(), a[0]))); },
+        "Graph.__init__", 0, nullptr, 0, &py::dyn::clone_object<Graph>};
+static const bool snk_dyn_Graph_registered_ = py::dyn::register_class(&snk_dyn_Graph_);
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<P*>(o)->y; }),
+};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"_make", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<P*>(o)->_make(a[0]); }, true},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields; },
+        [](Object* , const Any& v) { dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::DataField snk_dyn_P_data_[] = {
+    {"x", 15},
+    {"y", 15},
+};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
+        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_program_graph

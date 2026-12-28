@@ -5,7 +5,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A set of strs in dynamic code: their hashes are those of PYTHONHASHSEED=0.
+// A set of strs in dynamic code: their hashes are CPython's under the same seed, which the tests
+//         set.
 module;
 
 #include <utility>
@@ -25,9 +26,7 @@ using py::Any, py::Int, py::dict, py::list, py::str;
 export namespace snk::dynamic_set_strs {
 
 inline list<Any> xs = list<Any>::of_object(nullptr);
-inline bool snk_h_set_xs{};
 inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
-inline bool snk_h_set_d{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

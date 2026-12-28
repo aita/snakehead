@@ -25,18 +25,6 @@ file dynamic_math_floor.cppm dynamic_math_floor.py
 59 20 class Own:
 77 31 class Plain:
 89 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 169
-170 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 173
-174 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 189
-190 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 203
-204 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 206
-207 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 209
-210 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 file dynamic_math_floor.impl.cpp dynamic_math_floor.py
 27 8 def __init__(self, v):
 29 9 self.v = v
@@ -94,3 +82,15 @@ f 140 254 42 main
 301 53 main()
 f 296 302 1 <module>
 306 4 import math
+g 379
+380 4 import math
+g 383
+384 4 import math
+g 398
+399 4 import math
+g 411
+412 4 import math
+g 414
+415 4 import math
+g 417
+418 4 import math

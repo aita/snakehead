@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_exception_in_args {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Object, py::str;
+using py::Any, py::Exception, py::str;
 
 }  // namespace snk::dynamic_exception_in_args
 
@@ -26,6 +26,7 @@ export namespace snk::dynamic_exception_in_args {
 struct L : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L3: def __str__(self):
     SNK_SMALL str str_();
@@ -33,7 +34,7 @@ struct L : Exception {
     // L6: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def f(x):
@@ -49,21 +50,5 @@ void snk_h_init();
 // L17: f(L("a")) f([L("a"), 1]) f((L("a"), 1)) f(KeyError(L("b"))) print(L("c"), [L("c")],
 //         repr(L("c")))
 void snk_h_start();
-
-// the names of class L for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_L_methods_[] = {
-    {"__str__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<L*>(o)->str_()); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<L*>(o)->repr_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 2,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<L>())); }, "L", 0, nullptr, 0,
-        &py::dyn::clone_object<L>};
-inline const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
 
 }  // namespace snk::dynamic_exception_in_args

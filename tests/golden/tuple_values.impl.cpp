@@ -32,10 +32,16 @@ bool Point::eq_(const Point& other) const
     return x == other.x && y == other.y;
 }
 
-// L14: def main() -> None:
+// L14: def single(x: int) -> tuple[int]:
+SNK_SMALL std::tuple<Int> single(Int x)
+{
+    return {x};
+}
+
+// L18: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 14, void);
+    SNK_DEF("main", 18, void);
 
     list<Int> xs{3, 1, 2};
             SNK_ROOTS(xs, (tuple_of<Int>) t, (tuple_of<str>) words,
@@ -45,19 +51,19 @@ void main()
                     (std::pair<double, double>) f, (std::pair<double, double>) g);
     tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t); SNK_GC();
     py::print(t, py::len(t), t[0], t[-1], t.contains(1), t.contains(4), !t.contains(4));
-            SNK_CHECK_GC(17);
+            SNK_CHECK_GC(21);
     xs.append(9);  SNK_DROP(xs);
-    py::print(t, py::len(t));  SNK_DROP(t); SNK_CHECK_GC(19);
+    py::print(t, py::len(t));  SNK_DROP(t); SNK_CHECK_GC(23);
     tuple_of<str> words = py::to_tuple(list<str>{"a", "b"});  SNK_KEEP(words); SNK_GC();
-    py::print(words, words.contains("b"), words.contains("z"));  SNK_DROP(words); SNK_CHECK_GC(21);
+    py::print(words, words.contains("b"), words.contains("z"));  SNK_DROP(words); SNK_CHECK_GC(25);
     tuple_of<std::pair<Int, Int>> pairs =
             py::to_tuple(list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
             std::pair<Int, Int>{3, 4}});  SNK_KEEP(pairs); SNK_GC();
     py::print(pairs, pairs.contains(std::pair<Int, Int>{3, 4}), py::len(pairs));
-            SNK_DROP(pairs); SNK_CHECK_GC(23);
+            SNK_DROP(pairs); SNK_CHECK_GC(27);
     std::pair<Int, Int> u = std::pair<Int, Int>{1, 2};  SNK_KEEP(u);
     py::print(u, py::py_contains(u, 1), py::py_eq(std::pair<Int, Int>{1, 2}, u), std::tuple<>{});
-            SNK_DROP(u); SNK_CHECK_GC(26);
+            SNK_DROP(u); SNK_CHECK_GC(30);
     std::int64_t one = 1;
     std::pair<bool, bool> flags = std::pair<bool, bool>{false, true};  SNK_KEEP(flags);
     std::pair<Point, Point> points = std::pair<Point, Point>{Point{1, 1}, Point{2, 2}};
@@ -82,6 +88,7 @@ void main()
     py::print(py::py_lt<std::pair<double, double>>(f, g),
             py::py_le<std::pair<double, double>>(f, f), py::py_gt<std::pair<double, double>>(g, f));
             SNK_DROP(f, g); SNK_GC();
+    py::print(tuple_values::single(3), std::get<0>(tuple_values::single(4)) + 1);  SNK_CHECK_GC(47);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -1,7 +1,7 @@
 snakehead-interface 1
 module dynamic_re_values (dynamic_re_values.py)
 imports re _dyn_re _dyn_builtins
-def show(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, UnicodeEncodeError; may allocate; escapes f, _dyn_a
+def show(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate; escapes f, _dyn_a
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate
-cpp-interface 6dfe5846d9795ae767e07fdb77376be1
+cpp-interface 94eba944a75a3c50883c5ccf0c92a8ea

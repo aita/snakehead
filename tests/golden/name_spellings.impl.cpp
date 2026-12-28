@@ -242,7 +242,6 @@ void classes()
     Shape_* s = py::init_rooted(py::make<Shape_>(), 4, 3);  SNK_KEEP(s); SNK_GC();
     // L102: print(s, s._area(), [k for k in s._corners()], type(s).__name__)
     Int print_arg1 = s->_area();  SNK_KEEP(print_arg1);
-    // L102: print(s, s._area(), [k for k in s._corners()], type(s).__name__)
     list<Int> comp;  SNK_KEEP(comp);
     Int k;  SNK_KEEP(k);
     name_spellings::Shape_ZuZucorners* Shape_corners_1 =
@@ -294,7 +293,10 @@ void Shape_::trace_fields(py::Tracer& t) const
     py::trace(t, this->_side);
 }
 
-SNK_CLASS_TABLES(Shape_, "_Shape", "__main__");
+const py::GcType Shape_::gc_type{sizeof(Shape_), &py::trace_object<Shape_>, nullptr, false, 0,
+        &Shape_::descriptor};
+const py::Descriptor Shape_::descriptor{"_Shape", nullptr, &Shape_::gc_type, "__main__",
+        py::type_id("__main__", "_Shape"), py::Kind::Class, 0, py::object_offset_of<Shape_>};
 
 void Shape_ZuZucorners::trace_fields(py::Tracer& t) const
 {

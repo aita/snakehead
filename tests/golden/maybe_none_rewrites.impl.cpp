@@ -325,8 +325,7 @@ void tried(Int k, Int x)
             Optional<Int> num_6 = maybe_none_rewrites::num(x);  SNK_CHECK(59);
             Int snk_u_1 = maybe_none_rewrites::first<Int>(num_6, 9);  SNK_KEEP(snk_u_1);
             Ver* ver_7 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_7); SNK_CHECK(59);
-            py::print(snk_u, snk_u_1,
-                    maybe_none_rewrites::first<Ver*>(py::nest_union<Optional<Ver*>>(ver_7),
+            py::print(snk_u, snk_u_1, maybe_none_rewrites::first<Ver*>(ver_7,
                     py::init(py::make<Ver>(), 7))->n);  SNK_DROP(snk_u, ver_7); SNK_CHECK_GC(59);
         } else {
             ::snk::re::Match<str>* m = ::snk::re::match<str>(
@@ -417,6 +416,9 @@ void Ver::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Ver, "Ver", "__main__");
+const py::GcType Ver::gc_type{sizeof(Ver), &py::trace_object<Ver>, nullptr, false, 0,
+        &Ver::descriptor};
+const py::Descriptor Ver::descriptor{"Ver", nullptr, &Ver::gc_type, "__main__",
+        py::type_id("__main__", "Ver"), py::Kind::Class, 0, py::object_offset_of<Ver>};
 
 }  // namespace snk::maybe_none_rewrites

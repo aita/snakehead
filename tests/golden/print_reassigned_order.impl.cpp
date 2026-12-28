@@ -79,7 +79,6 @@ void main()
     // L30: print(n, p, end=str(bump()) + "\n")
     Int print_arg0_4 = print_reassigned_order::n;  SNK_KEEP(print_arg0_4);
     P* print_arg1_4 = print_reassigned_order::p;  SNK_KEEP(print_arg1_4);
-    // L30: print(n, p, end=str(bump()) + "\n")
     P* bump_1 = print_reassigned_order::bump();  SNK_KEEP(bump_1); SNK_CHECK(30);
     str _str_1 = bump_1->str_();  SNK_KEEP(_str_1); SNK_DROP(bump_1); SNK_CHECK(30);
     str print_end = _str_1 + "\n";  SNK_KEEP(print_end); SNK_DROP(_str_1); SNK_GC();

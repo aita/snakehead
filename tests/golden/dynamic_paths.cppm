@@ -42,11 +42,10 @@ struct P : Object {
 };
 
 inline Any x{};
-inline bool snk_h_set_x{};
 inline Any _dyn_x_8_0{};
 inline bool snk_h_set_Zudyn_x_8_0{};
 
-template <class T, class U> Any f(T a, U b);
+template <class T, class U> SNK_SMALL Any f(T a, U b);
 
 template <> inline Any f<Int, Int>(Int a, Int b)
 {
@@ -161,18 +160,5 @@ void snk_h_init();
 
 // L3: import pathlib def f(a, b):
 void snk_h_start();
-
-// the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"__fspath__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<P*>(o)->snk_u_ZuZufspath_Zu()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
-        &py::dyn::clone_object<P>};
-inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_paths

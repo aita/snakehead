@@ -2,25 +2,25 @@ snakehead-sourcemap 1
 file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
-145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
+147 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
-62 495 def __init__(self, format: str | bytes) -> None:
-66 497 text = _text(format)
-68 498 size = _groups(text)[1]
-71 499 self.format = text
-72 500 self.size = size
-76 502 def __repr__(self) -> str:
-79 503 return f"{type(self).__name__}({self.format!r})"
-84 505 def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-89 507 return unpack(self.format, buffer)
-97 509 def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-102 511 return unpack_from(self.format, buffer, offset)
-110 513 def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-115 515 return iter_unpack(self.format, buffer)
-123 517 def pack(self, *values: Any) -> bytes:
-128 519 return pack(self.format, *values)
-135 521 def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-139 523 pack_into(self.format, buffer, offset, *values)
+62 497 def __init__(self, format: str | bytes) -> None:
+66 499 text = _text(format)
+68 500 size = _groups(text)[1]
+71 501 self.format = text
+72 502 self.size = size
+76 504 def __repr__(self) -> str:
+79 505 return f"{type(self).__name__}({self.format!r})"
+84 507 def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+89 509 return unpack(self.format, buffer)
+97 511 def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+102 513 return unpack_from(self.format, buffer, offset)
+110 515 def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+115 517 return iter_unpack(self.format, buffer)
+123 519 def pack(self, *values: Any) -> bytes:
+128 521 return pack(self.format, *values)
+135 523 def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+139 525 pack_into(self.format, buffer, offset, *values)
 164 458 for k in range(records):
 169 459 yield tuple(_items(format, buffer, k * size))
 203 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
@@ -340,49 +340,50 @@ l 868 869
 1314 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
 1315 117 _AS_BOOL = 2  # bool() of it, and of any value
 1316 118 _TYPE_NAME = 3  # the name of any value's type
-1321 115 _AS_INT = 0  # its __index__()
+1318 495 size: int = -1  # (what an object of a subclass has before its __init__ calls this one)
+1323 115 _AS_INT = 0  # its __index__()
 file std_struct_array.cppm std_struct_array.py
 file std_struct_array.impl.cpp std_struct_array.py
 29 9 def main() -> None:
-34 10 a = array("B", range(16))
-65 11 print(struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a, 2))
-121 12 h = array("h", [1, -2, 300, 400])
-124 13 print(struct.unpack("<4h", h), struct.unpack_from("<i", h, 4), len(h))
-153 14 d = array("d", [1.5, 2.5])
-156 15 print(struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
-183 16 struct.pack_into("<d", d, 8, -0.25)
-202 17 struct.pack_into("<Hb", h, 1, 0xABCD, -1)
-236 18 struct.pack_into("5s", a, 2, b"xy")
-255 19 struct.pack_into("4p", a, -5, b"pqrst")
-276 20 struct.pack_into("<?ef", a, 8, True, 0.5, 1e10)
-299 21 print(a, h, d)
-300 22 empty = array("i")
-301 23 for f in (0, 1, 2, 3, 4, 5):
-304 24 try:
-305 25 if f == 0:
-307 26 print(struct.unpack("<i", empty))
-315 27 elif f == 1:
-317 28 struct.pack_into("<i", empty, 0, 1)
-334 29 elif f == 2:
-336 30 print(struct.unpack_from("<q", h, 1))
-354 31 elif f == 3:
-356 32 struct.pack_into("<q", h, -7, 1)
-373 33 elif f == 4:
-375 34 struct.pack_into("<H", a, 0, 70000)
-405 36 print(struct.unpack("<3h", h))
-l 305 419
-421 38 print(e)
-l 420 423
-428 39 pixels = array("I", [0]) * 4
-432 40 for i in range(4):
-436 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-492 42 print(pixels, struct.unpack("<16B", pixels))
-519 43 b = bytearray(6)
-521 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
-538 45 print(b)
-f 30 539 9 main
-542 3 import struct
-549 6 HEADER = struct.Struct("<4sHI")
-556 48 main()
-f 543 557 1 <module>
-561 3 import struct
+58 10 a = array("B", range(16))
+63 11 print(struct.unpack_from("<HI", a, 3), struct.unpack_from(">HI", a, -7), HEADER.unpack_from(a, 2))
+119 12 h = array("h", [1, -2, 300, 400])
+122 13 print(struct.unpack("<4h", h), struct.unpack_from("<i", h, 4), len(h))
+151 14 d = array("d", [1.5, 2.5])
+154 15 print(struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
+181 16 struct.pack_into("<d", d, 8, -0.25)
+200 17 struct.pack_into("<Hb", h, 1, 0xABCD, -1)
+234 18 struct.pack_into("5s", a, 2, b"xy")
+253 19 struct.pack_into("4p", a, -5, b"pqrst")
+274 20 struct.pack_into("<?ef", a, 8, True, 0.5, 1e10)
+297 21 print(a, h, d)
+298 22 empty = array("i")
+299 23 for f in (0, 1, 2, 3, 4, 5):
+302 24 try:
+303 25 if f == 0:
+305 26 print(struct.unpack("<i", empty))
+313 27 elif f == 1:
+315 28 struct.pack_into("<i", empty, 0, 1)
+332 29 elif f == 2:
+334 30 print(struct.unpack_from("<q", h, 1))
+352 31 elif f == 3:
+354 32 struct.pack_into("<q", h, -7, 1)
+371 33 elif f == 4:
+373 34 struct.pack_into("<H", a, 0, 70000)
+403 36 print(struct.unpack("<3h", h))
+l 303 417
+419 38 print(e)
+l 418 421
+426 39 pixels = array("I", [0]) * 4
+430 40 for i in range(4):
+434 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
+490 42 print(pixels, struct.unpack("<16B", pixels))
+517 43 b = bytearray(6)
+519 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
+536 45 print(b)
+f 30 537 9 main
+540 3 import struct
+547 6 HEADER = struct.Struct("<4sHI")
+554 48 main()
+f 541 555 1 <module>
+559 3 import struct

@@ -60,14 +60,14 @@ SNK_SMALL void Plain::init_()
 // L112: def __enter__(self) -> None:
 SNK_SMALL void Plain::enter_()
 {
-    this->depth += 1;
+    this->depth = py::counted(this->depth, 1, "Plain.depth");
 }
 
 // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
 //         TracebackType | None) -> None:
 SNK_SMALL bool Plain::exit_(BaseException*)
 {
-    this->depth -= 1;
+    this->depth = py::counted(this->depth, -1, "Plain.depth");
     return false;
 }
 
@@ -375,16 +375,15 @@ SNK_SMALL Int field_or_local(Link* head, bool fresh)
 // L137: def with_plain() -> int:
 Int with_plain()
 {
-    SNK_DEF("with_plain", 137, Int);
-    SNK_ROOTS((py::stack<Plain>) plain_obj, (Plain*) p, (Int) inside);
+    SNK_DEF("with_plain", 137, Int);  SNK_ROOTS((py::stack<Plain>) plain_obj, (Plain*) p);
 
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
     Plain* p = py::init(plain_obj.make());  SNK_KEEP(p); SNK_GC();
-    Int inside;  SNK_KEEP(inside);
+    std::int64_t inside;
     py::with_(p, [&](void) {
-        inside = p->depth;  SNK_KEEP(inside);
+        inside = p->depth;
     });  py::expect_none_left(); SNK_GC();
-    return py::own::add<1>(inside * 10, p->depth);
+    return Int(py::Wide(inside) * 10 + p->depth);
 }
 
 Int lambda_closure_0::operator()(Int x)
@@ -566,14 +565,15 @@ void Stop::trace_fields(py::Tracer&) const {}
 const py::GcType Stop::gc_type{sizeof(Stop), &py::trace_object<Stop>, nullptr, false, 0,
         &Stop::descriptor};
 const py::Descriptor Stop::descriptor{"Stop", &Exception::descriptor, &Stop::gc_type, "__main__",
-        py::type_id("__main__", "Stop"), py::Kind::Class, 0, py::object_offset_of<Stop>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Stop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stop>, 2, py::ancestors<BaseException, Exception>};
 
 void A::trace_fields(py::Tracer&) const {}
 
 const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -582,8 +582,8 @@ void B::trace_fields(py::Tracer& t) const
 
 const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void Later::trace_fields(py::Tracer& t) const
 {
@@ -619,13 +619,15 @@ void Grabber::trace_fields(py::Tracer&) const {}
 const py::GcType Grabber::gc_type{sizeof(Grabber), nullptr, nullptr, false, 0,
         &Grabber::descriptor};
 const py::Descriptor Grabber::descriptor{"Grabber", nullptr, &Grabber::gc_type, "__main__",
-        py::type_id("__main__", "Grabber"), py::Kind::Class, 0, py::object_offset_of<Grabber>};
+        py::type_id("__main__", "Grabber"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Grabber>};
 
 void Runner::trace_fields(py::Tracer&) const {}
 
 const py::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0, &Runner::descriptor};
 const py::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
-        py::type_id("__main__", "Runner"), py::Kind::Class, 0, py::object_offset_of<Runner>};
+        py::type_id("__main__", "Runner"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Runner>};
 
 void Relay::trace_fields(py::Tracer& t) const
 {

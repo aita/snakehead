@@ -15,6 +15,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _enum;
@@ -24,11 +25,15 @@ import snakehead;
 namespace snk::_enum {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::_enum
 
 export namespace snk::_enum {
+
+Any own(Any x);
+Any plain(Any v);
+bool number(Any v);
 
 // L12: class Enum:
 struct Enum : Object {
@@ -38,96 +43,436 @@ struct Enum : Object {
     Any _value_{};
     Any _sort_order_{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L13: def __init__(self, member_name_, member_value_):
-    SNK_SMALL void init_(Any member_name_, Any member_value_);
+    // (object.__ne__: not __eq__, which a __ne__ below overrides)
+    virtual bool ne_(Any other);
 
-    // L19: def name(self) -> str:
+    void init_(Any member_name_, Any member_value_);
+
     SNK_SMALL str name();
 
-    // L23: def value(self):
     SNK_SMALL Any value();
 
-    // L26: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L29: def __str__(self):
-    SNK_SMALL str str_();
+    virtual str str_();
 
-    // L32: def __hash__(self):
-    SNK_SMALL Int hash_();
+    virtual Int hash_();
 
-    // L35: def __copy__(self):
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
-    // L38: def __deepcopy__(self, memo):
     SNK_SMALL Any snk_u_ZuZudeepcopy_Zu(Any memo);
 
-    // L42: def _add_(members, member):
     static Any _add_(Any members, Any member);
 
-    // L55: def _auto_(members):
-    static Any _auto_(Any members);
+    virtual Any _auto_(Any members, Any name, Any start);
 
     void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(Enum* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Enum* a, Enum* b) { return py::py_eq(a, b); }
 
-// the names of class Enum for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Enum_fields_[] = {
-    py::dyn::any_field("_name_", [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_name_; }),
-    py::dyn::any_field("_value_", [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_value_;
-        }),
-    py::dyn::any_field("_sort_order_",
-        [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_sort_order_; }),
+// L83: class IntEnum(Enum):
+// Its members are ints: what an int does is done with their values (and the runtime takes one
+// where an int is expected: enum_prim).
+struct IntEnum : Enum {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    // L87: def __str__(self):
+    SNK_SMALL str str_() override;
+
+    // L90: def __format__(self, spec):
+    SNK_SMALL str format_(str spec);
+
+    // L93: def __int__(self):
+    SNK_SMALL Int snk_u_ZuZuint_Zu();
+
+    // L96: def __index__(self):
+    SNK_SMALL Int snk_u_ZuZuindex_Zu();
+
+    // L99: def __float__(self):
+    SNK_SMALL double snk_u_ZuZufloat_Zu();
+
+    // L102: def __bool__(self):
+    SNK_SMALL bool snk_u_ZuZubool_Zu();
+
+    // L105: def __hash__(self):
+    SNK_SMALL Int hash_() override;
+
+    // L108: def __neg__(self):
+    SNK_SMALL Any snk_u_ZuZuneg_Zu();
+
+    // L111: def __pos__(self):
+    SNK_SMALL Any snk_u_ZuZupos_Zu();
+
+    // L114: def __invert__(self):
+    SNK_SMALL Any snk_u_ZuZuinvert_Zu();
+
+    // L117: def __abs__(self):
+    SNK_SMALL Any snk_u_ZuZuabs_Zu();
+
+    // L120: def __trunc__(self):
+    SNK_SMALL Any snk_u_ZuZutrunc_Zu();
+
+    // L123: def __floor__(self):
+    SNK_SMALL Any snk_u_ZuZufloor_Zu();
+
+    // L126: def __ceil__(self):
+    SNK_SMALL Any snk_u_ZuZuceil_Zu();
+
+    // L129: def __round__(self, ndigits=None):
+    SNK_SMALL Any snk_u_ZuZuround_Zu(Any ndigits = Any());
+
+    // L132: def __eq__(self, other):
+    SNK_SMALL bool eq_(Any other);
+
+    // L135: def __ne__(self, other):
+    SNK_SMALL bool ne_(Any other) override;
+
+    // L138: def __lt__(self, other):
+    bool snk_u_ZuZult_Zu(Any other);
+
+    // L141: def __le__(self, other):
+    bool snk_u_ZuZule_Zu(Any other);
+
+    // L144: def __gt__(self, other):
+    bool snk_u_ZuZugt_Zu(Any other);
+
+    // L147: def __ge__(self, other):
+    bool snk_u_ZuZuge_Zu(Any other);
+
+    // L150: def __add__(self, other):
+    Any operator+(Any other);
+
+    // L153: def __radd__(self, other):
+    SNK_SMALL Any snk_u_ZuZuradd_Zu(Any other);
+
+    // L156: def __sub__(self, other):
+    Any operator-(Any other);
+
+    // L159: def __rsub__(self, other):
+    SNK_SMALL Any snk_u_ZuZursub_Zu(Any other);
+
+    // L162: def __mul__(self, other):
+    Any operator*(Any other);
+
+    // L167: def __rmul__(self, other):
+    SNK_SMALL Any snk_u_ZuZurmul_Zu(Any other);
+
+    // L170: def __truediv__(self, other):
+    Any operator/(Any other);
+
+    // L173: def __rtruediv__(self, other):
+    SNK_SMALL Any snk_u_ZuZurtruediv_Zu(Any other);
+
+    // L176: def __floordiv__(self, other):
+    Any snk_u_ZuZufloordiv_Zu(Any other);
+
+    // L179: def __rfloordiv__(self, other):
+    SNK_SMALL Any snk_u_ZuZurfloordiv_Zu(Any other);
+
+    // L182: def __mod__(self, other):
+    Any snk_u_ZuZumod_Zu(Any other);
+
+    // L185: def __rmod__(self, other):
+    SNK_SMALL Any snk_u_ZuZurmod_Zu(Any other);
+
+    // L188: def __pow__(self, other):
+    Any snk_u_ZuZupow_Zu(Any other);
+
+    // L191: def __rpow__(self, other):
+    SNK_SMALL Any snk_u_ZuZurpow_Zu(Any other);
+
+    // L194: def __lshift__(self, other):
+    Any snk_u_ZuZulshift_Zu(Any other);
+
+    // L197: def __rlshift__(self, other):
+    SNK_SMALL Any snk_u_ZuZurlshift_Zu(Any other);
+
+    // L200: def __rshift__(self, other):
+    Any snk_u_ZuZurshift_Zu(Any other);
+
+    // L203: def __rrshift__(self, other):
+    SNK_SMALL Any snk_u_ZuZurrshift_Zu(Any other);
+
+    // L206: def __and__(self, other):
+    Any snk_u_ZuZuand_Zu(Any other);
+
+    // L209: def __rand__(self, other):
+    SNK_SMALL Any snk_u_ZuZurand_Zu(Any other);
+
+    // L212: def __or__(self, other):
+    Any snk_u_ZuZuor_Zu(Any other);
+
+    // L215: def __ror__(self, other):
+    SNK_SMALL Any snk_u_ZuZuror_Zu(Any other);
+
+    // L218: def __xor__(self, other):
+    Any snk_u_ZuZuxor_Zu(Any other);
+
+    // L221: def __rxor__(self, other):
+    SNK_SMALL Any snk_u_ZuZurxor_Zu(Any other);
+
+    // L224: def __divmod__(self, other):
+    SNK_SMALL Any snk_u_ZuZudivmod_Zu(Any other);
+
+    // L227: def __rdivmod__(self, other):
+    SNK_SMALL Any snk_u_ZuZurdivmod_Zu(Any other);
+
+    // L231: def real(self):
+    SNK_SMALL Any real();
+
+    // L235: def imag(self):
+    SNK_SMALL Any imag();
+
+    // L239: def numerator(self):
+    SNK_SMALL Any numerator();
+
+    // L243: def denominator(self):
+    SNK_SMALL Any denominator();
+
+    // L246: def conjugate(self):
+    SNK_SMALL Any conjugate();
+
+    // L249: def is_integer(self):
+    SNK_SMALL Any is_integer();
+
+    // L252: def as_integer_ratio(self):
+    SNK_SMALL Any as_integer_ratio();
+
+    // L255: def bit_length(self):
+    SNK_SMALL Any bit_length();
+
+    // L258: def bit_count(self):
+    SNK_SMALL Any bit_count();
+
+    // L261: def to_bytes(self, *args, **kwds):
+    SNK_SMALL Any to_bytes(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    void trace_fields(py::Tracer& t) const;
 };
-inline const py::dyn::Param snk_dyn_Enum_params0_[] =
-        {{"member_name_", 0, false}, {"member_value_", 0, false}};
-inline const py::dyn::Param snk_dyn_Enum_params5_[] = {{"memo", 0, false}};
-inline const py::dyn::Param snk_dyn_Enum_params6_[] = {{"members", 0, false}, {"member", 0, false}};
-inline const py::dyn::Param snk_dyn_Enum_params7_[] = {{"members", 0, false}};
-inline const py::dyn::Method snk_dyn_Enum_methods_[] = {
-    {"__init__", snk_dyn_Enum_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Enum*>(o)->init_(a[0], a[1]); return Any(); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Enum*>(o)->repr_()); }},
-    {"__str__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Enum*>(o)->str_()); }},
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Enum*>(o)->hash_()); }},
-    {"__copy__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Enum*>(o)->snk_u_ZuZucopy_Zu(); }},
-    {"__deepcopy__", snk_dyn_Enum_params5_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Enum*>(o)->snk_u_ZuZudeepcopy_Zu(a[0]); }},
-    {"_add_", snk_dyn_Enum_params6_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Enum*>(o)->_add_(a[0], a[1]); }, true},
-    {"_auto_", snk_dyn_Enum_params7_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Enum*>(o)->_auto_(a[0]); }, true},
+inline std::uint64_t hash_key(IntEnum* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(IntEnum* a, IntEnum* b) { return py::py_eq(a, b); }
+
+// L265: class StrEnum(Enum):
+// Its members are strs, as an IntEnum's are ints.
+struct StrEnum : Enum {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    // L269: def _auto_(members, name, start):
+    // auto(): the member's name in lower case.
+    SNK_SMALL Any _auto_(Any members, Any name, Any start) override;
+
+    // L273: def __str__(self):
+    SNK_SMALL str str_() override;
+
+    // L276: def __format__(self, spec):
+    SNK_SMALL str format_(str spec);
+
+    // L279: def __hash__(self):
+    SNK_SMALL Int hash_() override;
+
+    // L282: def __len__(self):
+    SNK_SMALL Int snk_u_ZuZulen_Zu();
+
+    // L285: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L288: def __contains__(self, part):
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(Any part);
+
+    // L291: def __getitem__(self, key):
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key);
+
+    // L294: def __eq__(self, other):
+    SNK_SMALL bool eq_(Any other);
+
+    // L297: def __ne__(self, other):
+    SNK_SMALL bool ne_(Any other) override;
+
+    // L300: def __lt__(self, other):
+    SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
+
+    // L303: def __le__(self, other):
+    SNK_SMALL bool snk_u_ZuZule_Zu(Any other);
+
+    // L308: def __gt__(self, other):
+    SNK_SMALL bool snk_u_ZuZugt_Zu(Any other);
+
+    // L311: def __ge__(self, other):
+    SNK_SMALL bool snk_u_ZuZuge_Zu(Any other);
+
+    // L316: def __add__(self, other):
+    Any operator+(Any other);
+
+    // L321: def __radd__(self, other):
+    SNK_SMALL Any snk_u_ZuZuradd_Zu(Any other);
+
+    // L324: def __mul__(self, n):
+    SNK_SMALL Any operator*(Any n);
+
+    // L329: def __rmul__(self, n):
+    SNK_SMALL Any snk_u_ZuZurmul_Zu(Any n);
+
+    // L332: def __mod__(self, args):
+    SNK_SMALL Any snk_u_ZuZumod_Zu(Any args);
+
+    // L335: def capitalize(self, *args, **kwds):
+    SNK_SMALL Any capitalize(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L338: def casefold(self, *args, **kwds):
+    SNK_SMALL Any casefold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L341: def center(self, *args, **kwds):
+    SNK_SMALL Any center(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L344: def count(self, *args, **kwds):
+    SNK_SMALL Any count(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L347: def encode(self, *args, **kwds):
+    SNK_SMALL Any encode(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L350: def endswith(self, *args, **kwds):
+    SNK_SMALL Any endswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L353: def expandtabs(self, *args, **kwds):
+    SNK_SMALL Any expandtabs(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L356: def find(self, *args, **kwds):
+    SNK_SMALL Any find(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L359: def format(self, *args, **kwds):
+    SNK_SMALL Any format(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L362: def format_map(self, *args, **kwds):
+    SNK_SMALL Any format_map(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L365: def index(self, *args, **kwds):
+    SNK_SMALL Any index(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L368: def isalnum(self, *args, **kwds):
+    SNK_SMALL Any isalnum(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L371: def isalpha(self, *args, **kwds):
+    SNK_SMALL Any isalpha(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L374: def isascii(self, *args, **kwds):
+    SNK_SMALL Any isascii_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L377: def isdecimal(self, *args, **kwds):
+    SNK_SMALL Any isdecimal(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L380: def isdigit(self, *args, **kwds):
+    SNK_SMALL Any isdigit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L383: def isidentifier(self, *args, **kwds):
+    SNK_SMALL Any isidentifier(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L386: def islower(self, *args, **kwds):
+    SNK_SMALL Any islower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L389: def isnumeric(self, *args, **kwds):
+    SNK_SMALL Any isnumeric(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L392: def isprintable(self, *args, **kwds):
+    SNK_SMALL Any isprintable(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L395: def isspace(self, *args, **kwds):
+    SNK_SMALL Any isspace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L398: def istitle(self, *args, **kwds):
+    SNK_SMALL Any istitle(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L401: def isupper(self, *args, **kwds):
+    SNK_SMALL Any isupper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L404: def join(self, *args, **kwds):
+    SNK_SMALL Any join(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L407: def ljust(self, *args, **kwds):
+    SNK_SMALL Any ljust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L410: def lower(self, *args, **kwds):
+    SNK_SMALL Any lower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L413: def lstrip(self, *args, **kwds):
+    SNK_SMALL Any lstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L416: def partition(self, *args, **kwds):
+    SNK_SMALL Any partition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L419: def removeprefix(self, *args, **kwds):
+    SNK_SMALL Any removeprefix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L422: def removesuffix(self, *args, **kwds):
+    SNK_SMALL Any removesuffix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L425: def replace(self, *args, **kwds):
+    SNK_SMALL Any replace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L428: def rfind(self, *args, **kwds):
+    SNK_SMALL Any rfind(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L431: def rindex(self, *args, **kwds):
+    SNK_SMALL Any rindex(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L434: def rjust(self, *args, **kwds):
+    SNK_SMALL Any rjust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L437: def rpartition(self, *args, **kwds):
+    SNK_SMALL Any rpartition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L440: def rsplit(self, *args, **kwds):
+    SNK_SMALL Any rsplit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L443: def rstrip(self, *args, **kwds):
+    SNK_SMALL Any rstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L446: def split(self, *args, **kwds):
+    SNK_SMALL Any split(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L449: def splitlines(self, *args, **kwds):
+    SNK_SMALL Any splitlines(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L452: def startswith(self, *args, **kwds):
+    SNK_SMALL Any startswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L455: def strip(self, *args, **kwds):
+    SNK_SMALL Any strip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L458: def swapcase(self, *args, **kwds):
+    SNK_SMALL Any swapcase(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L461: def title(self, *args, **kwds):
+    SNK_SMALL Any title(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L464: def translate(self, *args, **kwds):
+    SNK_SMALL Any translate(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L467: def upper(self, *args, **kwds):
+    SNK_SMALL Any upper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    // L470: def zfill(self, *args, **kwds):
+    SNK_SMALL Any zfill(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+
+    void trace_fields(py::Tracer& t) const;
 };
-inline const py::dyn::Field snk_dyn_Enum_attrs_[] = {
-    {"name", [](Object* o) -> Any { return py::box(static_cast<Enum*>(o)->name()); },
-        &py::dyn::property_set},
-    {"value", [](Object* o) -> Any { return static_cast<Enum*>(o)->value(); },
-        &py::dyn::property_set},
-};
-inline const py::dyn::Param snk_dyn_Enum_init_[] =
-        {{"member_name_", 0, false}, {"member_value_", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Enum_{&Enum::descriptor, snk_dyn_Enum_fields_, 3,
-        snk_dyn_Enum_methods_, 8, snk_dyn_Enum_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Enum*>(o)->dyn_attrs_; }, snk_dyn_Enum_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Enum>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Enum>, false,
-        &py::dyn::class_stands<Enum>};
-inline const bool snk_dyn_Enum_registered_ = py::dyn::register_class(&snk_dyn_Enum_);
+inline std::uint64_t hash_key(StrEnum* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(StrEnum* a, StrEnum* b) { return py::py_eq(a, b); }
+
+// L69: def own(x):
+// Whether x is an object that may have a reflected operator of its own, which is given the member
+//         itself.
+Any own(Any x);
+
+// L74: def plain(v):
+// An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is.
+SNK_SMALL Any plain(Any v);
+
+// L79: def number(v) -> bool:
+SNK_SMALL bool number(Any v);
 
 }  // namespace snk::_enum

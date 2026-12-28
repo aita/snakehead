@@ -1,123 +1,121 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 145 def delegate_(it):
+32 124 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 148 for value in it:
-36 149 given = yield value
-45 150 if given is not None:
-46 151 it.send(given)  # (CPython's AttributeError)
-68 169 given = yield value
-93 146 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-110 147 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-122 148 for value in it:
-131 152 return None
-135 153 given = None
-136 154 thrown = None
-137 155 while True:
-138 156 try:
-139 157 if thrown is not None:
-140 158 if not hasattr(it, "throw"):
-152 159 raise thrown
-163 160 value = it.throw(thrown)
-170 161 elif given is None:
-171 162 value = next(it)
-179 164 value = it.send(given)
-l 139 187
-189 166 return stop.value
-l 188 191
-192 156 try:
-196 167 thrown = None
-199 168 try:
-208 171 if hasattr(it, "close"):
-212 172 it.close()
-215 173 raise
-219 168 try:
-223 175 thrown = e
+34 127 for value in it:
+36 128 given = yield value
+45 129 if given is not None:
+46 130 it.send(given)  # (CPython's AttributeError)
+68 148 given = yield value
+91 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 127 for value in it:
+122 131 return None
+126 132 given = None
+127 133 thrown = None
+128 134 while True:
+129 135 try:
+130 136 if thrown is not None:
+131 137 if not hasattr(it, "throw"):
+143 138 raise thrown
+153 139 value = it.throw(thrown)
+160 140 elif given is None:
+161 141 value = next(it)
+169 143 value = it.send(given)
+l 130 177
+179 145 return stop.value
+l 178 181
+182 135 try:
+186 146 thrown = None
+189 147 try:
+198 150 if hasattr(it, "close"):
+202 151 it.close()
+205 152 raise
+209 147 try:
+213 154 thrown = e
 file dynamic_spread_order.cppm dynamic_spread_order.py
 32 24 class M:
 44 51 class Items:
-67 52 def __iter__(self):
-100 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
-170 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
-g 201
-202 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
-g 216
-217 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+62 52 def __iter__(self):
+93 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+206 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
 file dynamic_spread_order.impl.cpp dynamic_spread_order.py
 29 25 def only(self, *a, end=""):
 38 26 return ",".join(list(a)) + end
 f 30 46 25 only
-62 53 yield from ("i", "j")
-c 52 100 52 Items___iter__
-140 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
-c 134 164 65 _genexpr_65_62_gen
-c 168 200 65 _genexpr_65_62_gen
-238 52 def __iter__(self):
-f 239 243 52 __iter__
-246 6 def only(*a, end=""):
-255 7 return ",".join(list(a)) + end
-f 247 263 6 only
-266 10 def both(*a, end="", **k):
-278 11 return ",".join(list(a)) + end + str(k)
-f 267 289 10 both
-292 14 def grow(xs, x):
-297 15 xs.append(x)
-299 16 return "g" + x
-f 293 301 14 grow
-304 19 def put(d, k):
-309 20 d[k] = len(d)
-312 21 return str(len(d))
-f 305 315 19 put
-318 40 def of_value(f):
-324 41 return f(*names, end=grow(names, "x"))
-f 319 337 40 of_value
-340 44 def of_object(o):
-346 45 return o.only(*names, end=grow(names, "y"))
-f 341 359 44 of_object
-362 56 def say(x):
-367 57 print("say", type(x).__name__ if x != "e" else x)
-377 58 return x
-f 363 378 56 say
-381 61 def call(xs):
-387 62 return only(*say(xs), end=say("e"))
-g 393
-394 62 return only(*say(xs), end=say("e"))
-f 382 406 61 call
-408 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
-f 409 413 65 _genexpr_65_62
-415 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
-f 416 422 70 <lambda>
-425 0 
-466 29 names = ["up"]
-471 30 d = {"z": 1}
-475 31 m = M()
-478 32 print(only(*names, end=grow(names, "p")), names)
-g 484
-485 32 print(only(*names, end=grow(names, "p")), names)
-501 33 print(only("x", *names, end=grow(names, "q")), names)
-g 507
-508 33 print(only("x", *names, end=grow(names, "q")), names)
-527 34 print(only(*names, *names, end=grow(names, "r")), names)
-g 533
-534 34 print(only(*names, *names, end=grow(names, "r")), names)
-553 35 print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
-g 562
-563 35 print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
-585 36 print(both(*names, **d, end=put(d, "y")), d)
-g 594
-595 36 print(both(*names, **d, end=put(d, "y")), d)
-614 37 print(m.only(*names, end=grow(names, "w")), names)
-628 48 print(of_value(only), of_value(m.only), of_object(m), names)
-g 634
-635 48 print(of_value(only), of_value(m.only), of_object(m), names)
-658 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
-688 66 try:
-690 67 print(call(xs))
-l 689 693
-694 69 print("TypeError")
-l 694 695
-699 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
-g 705
-706 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
-f 426 723 1 <module>
-727 0 
+61 53 yield from ("i", "j")
+c 52 76 52 Items___iter__
+116 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+c 110 140 65 _genexpr_65_62_gen
+c 144 176 65 _genexpr_65_62_gen
+c 213 243 65 _genexpr_65_62_gen2
+c 247 279 65 _genexpr_65_62_gen2
+317 52 def __iter__(self):
+f 318 322 52 __iter__
+325 6 def only(*a, end=""):
+334 7 return ",".join(list(a)) + end
+f 326 342 6 only
+345 10 def both(*a, end="", **k):
+357 11 return ",".join(list(a)) + end + str(k)
+f 346 368 10 both
+371 14 def grow(xs, x):
+376 15 xs.append(x)
+377 16 return "g" + x
+f 372 378 14 grow
+381 19 def put(d, k):
+386 20 d[k] = len(d)
+390 21 return str(len(d))
+f 382 393 19 put
+396 40 def of_value(f):
+401 41 return f(*names, end=grow(names, "x"))
+f 397 411 40 of_value
+414 44 def of_object(o):
+420 45 return o.only(*names, end=grow(names, "y"))
+f 415 432 44 of_object
+435 56 def say(x):
+440 57 print("say", type(x).__name__ if x != "e" else x)
+450 58 return x
+f 436 451 56 say
+454 61 def call(xs):
+461 62 return only(*say(xs), end=say("e"))
+g 470
+471 62 return only(*say(xs), end=say("e"))
+f 455 481 61 call
+483 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+f 484 488 65 _genexpr_65_62
+f 491 495 65 _genexpr_65_62
+497 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+503 0 
+528 29 names = ["up"]
+531 30 d = {"z": 1}
+534 31 m = M()
+536 32 print(only(*names, end=grow(names, "p")), names)
+g 545
+546 32 print(only(*names, end=grow(names, "p")), names)
+557 33 print(only("x", *names, end=grow(names, "q")), names)
+g 563
+564 33 print(only("x", *names, end=grow(names, "q")), names)
+581 34 print(only(*names, *names, end=grow(names, "r")), names)
+g 587
+588 34 print(only(*names, *names, end=grow(names, "r")), names)
+606 35 print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
+g 615
+616 35 print(both(*names, end=grow(names, "s"), **{"u": grow(names, "t")}), names)
+637 36 print(both(*names, **d, end=put(d, "y")), d)
+g 646
+647 36 print(both(*names, **d, end=put(d, "y")), d)
+663 37 print(m.only(*names, end=grow(names, "w")), names)
+676 48 print(of_value(only), of_value(m.only), of_object(m), names)
+g 682
+683 48 print(of_value(only), of_value(m.only), of_object(m), names)
+706 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+731 66 try:
+733 67 print(call(xs))
+l 732 736
+737 69 print("TypeError")
+l 737 738
+742 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+f 504 755 1 <module>
+759 0 
+g 859
+g 873

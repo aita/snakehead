@@ -6,6 +6,6 @@ def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate;
 def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
 cpp-interface 963fc0e5df9ea9767ed4ea13646c1b98

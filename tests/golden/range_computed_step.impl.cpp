@@ -222,40 +222,59 @@ list<Int> down(Int a, Int b, Int k)
             py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start, part_range_step),
             part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step, floordiv_1), 22);
     Int part_range_count = floordiv_1;  SNK_KEEP(part_range_count);
-    // L22: [i for i in reversed(range(a, b, k))]
-    Int part_range_at_22_32_from_1 = Int(0);  SNK_KEEP(part_range_at_22_32_from_1);
-    Int part_range_at_22_32_to_1 = part_range_count;  SNK_KEEP(part_range_at_22_32_to_1);
-    std::int64_t part_range_at_22_32_a_1 = 0;
-    std::int64_t part_range_at_22_32_b_1 = 0;
-    bool part_range_at_22_32_cut_1 = false;
-    py::range_bounds(part_range_at_22_32_from_1, part_range_at_22_32_to_1, 1,
-            part_range_at_22_32_a_1, part_range_at_22_32_b_1, nullptr, &part_range_at_22_32_cut_1);
-            SNK_KEEP(part_range_at_22_32_from_1, part_range_at_22_32_to_1);
-    if (part_range_at_22_32_cut_1) {
-        py::RangeLoop<true> part_range_at_22_32_range_1 =
-                py::RangeLoop<true>(part_range_at_22_32_from_1, part_range_at_22_32_to_1, 1);
-                SNK_KEEP(part_range_at_22_32_range_1); SNK_GC();
-        Int part_range_at_22_32_big_1;  SNK_KEEP(part_range_at_22_32_big_1);
-        for (; part_range_at_22_32_range_1.next(part_range_at_22_32_big_1); ) {
-                    SNK_KEEP(part_range_at_22_32_big_1);
-                    SNK_KEEP_MOVED(part_range_at_22_32_range_1); SNK_GC_POLL(22);
-            Int i = py::own::add<2>(part_range_start,
-                    py::own::mul<1>(py::own::sub<1>(part_range_count - 1,
-                    part_range_at_22_32_big_1), part_range_step));
-            comp.append(i);
+    // ints within these bounds: the loop in 64 bits; any other: the loop as written
+    if (py::within<61>(part_range_start) && py::within<31>(part_range_step) &&
+            py::within<30>(part_range_count)) {
+        std::int64_t part_range_start_2 = part_range_start.value();
+        std::int64_t part_range_step_2 = part_range_step.value();
+        std::int64_t part_range_count_2 = part_range_count.value();
+        for (std::int64_t part_range_at = 0; part_range_at < part_range_count_2; ) {
+                    SNK_GC_POLL(22);
+            const std::int64_t part_range_at_end_1 =
+                    py::range_block_end(part_range_at, part_range_count_2, 1);
+            for (; part_range_at < part_range_at_end_1; part_range_at++) {  SNK_GC();
+                std::int64_t i_2 = part_range_start_2 + (part_range_count_2 - 1 - part_range_at) *
+                        part_range_step_2;
+                comp.append(py::small(i_2));
+            }
         }
-                SNK_GC();
     } else {
-        for (std::int64_t part_range_at_22_32 = part_range_at_22_32_a_1;
-                part_range_at_22_32 < part_range_at_22_32_b_1; ) {  SNK_GC_POLL(22);
-            const std::int64_t part_range_at_22_32_end_1 =
-                    py::range_block_end(part_range_at_22_32, part_range_at_22_32_b_1, 1);
-            for (; part_range_at_22_32 < part_range_at_22_32_end_1; part_range_at_22_32++) {
-                        SNK_GC();
+        // L22: [i for i in reversed(range(a, b, k))]
+        Int part_range_at_22_32_from_1 = Int(0);  SNK_KEEP(part_range_at_22_32_from_1);
+        Int part_range_at_22_32_to_1 = part_range_count;  SNK_KEEP(part_range_at_22_32_to_1);
+        std::int64_t part_range_at_22_32_a_1 = 0;
+        std::int64_t part_range_at_22_32_b_1 = 0;
+        bool part_range_at_22_32_cut_1 = false;
+        py::range_bounds(part_range_at_22_32_from_1, part_range_at_22_32_to_1, 1,
+                part_range_at_22_32_a_1, part_range_at_22_32_b_1, nullptr,
+                &part_range_at_22_32_cut_1);
+                SNK_KEEP(part_range_at_22_32_from_1, part_range_at_22_32_to_1);
+        if (part_range_at_22_32_cut_1) {
+            py::RangeLoop<true> part_range_at_22_32_range_1 =
+                    py::RangeLoop<true>(part_range_at_22_32_from_1, part_range_at_22_32_to_1, 1);
+                    SNK_KEEP(part_range_at_22_32_range_1); SNK_GC();
+            Int part_range_at_22_32_big_1;  SNK_KEEP(part_range_at_22_32_big_1);
+            for (; part_range_at_22_32_range_1.next(part_range_at_22_32_big_1); ) {
+                        SNK_KEEP(part_range_at_22_32_big_1);
+                        SNK_KEEP_MOVED(part_range_at_22_32_range_1); SNK_GC_POLL(22);
                 Int i = py::own::add<2>(part_range_start,
                         py::own::mul<1>(py::own::sub<1>(part_range_count - 1,
-                        Int(part_range_at_22_32)), part_range_step));
+                        part_range_at_22_32_big_1), part_range_step));
                 comp.append(i);
+            }
+                    SNK_GC();
+        } else {
+            for (std::int64_t part_range_at_22_32 = part_range_at_22_32_a_1;
+                    part_range_at_22_32 < part_range_at_22_32_b_1; ) {  SNK_GC_POLL(22);
+                const std::int64_t part_range_at_22_32_end_1 =
+                        py::range_block_end(part_range_at_22_32, part_range_at_22_32_b_1, 1);
+                for (; part_range_at_22_32 < part_range_at_22_32_end_1; part_range_at_22_32++) {
+                            SNK_GC();
+                    Int i = py::own::add<2>(part_range_start,
+                            py::own::mul<1>(py::own::sub<1>(part_range_count - 1,
+                            Int(part_range_at_22_32)), part_range_step));
+                    comp.append(i);
+                }
             }
         }
     }
@@ -528,7 +547,6 @@ void snk_h_top()
                     range_computed_step::i = py::stored_global<Int>(
                             py::own::add<2>(part_range_start_2,
                             part_range_at_56_24_big_1 * part_range_step_2));
-                    range_computed_step::snk_h_set_i = true;
                     Int i_3 = range_computed_step::i;
                     Int i_4 = range_computed_step::i;
                     comp.append(i_3 * i_4);
@@ -543,7 +561,6 @@ void snk_h_top()
                         range_computed_step::i = py::stored_global<Int>(
                                 py::own::add<2>(part_range_start_2,
                                 Int(part_range_at_56_24) * part_range_step_2));
-                        range_computed_step::snk_h_set_i = true;
                         Int i_5 = range_computed_step::i;
                         Int i_6 = range_computed_step::i;
                         comp.append(i_5 * i_6);
@@ -588,7 +605,6 @@ void snk_h_top()
                     range_computed_step::i = py::stored_global<Int>(
                             py::own::add<2>(part_range_start_3,
                             part_range_at_57_23_big_1 * part_range_step_3));
-                    range_computed_step::snk_h_set_i = true;
                     Int i_7 = range_computed_step::i;
                     sum_of_comp += i_7;  SNK_KEEP(sum_of_comp);
                 }
@@ -602,7 +618,6 @@ void snk_h_top()
                         range_computed_step::i = py::stored_global<Int>(
                                 py::own::add<2>(part_range_start_3,
                                 Int(part_range_at_57_23) * part_range_step_3));
-                        range_computed_step::snk_h_set_i = true;
                         Int i_8 = range_computed_step::i;
                         sum_of_comp += i_8;  SNK_KEEP(sum_of_comp);
                     }
@@ -652,7 +667,6 @@ void snk_h_top()
                     SNK_KEEP_MOVED(part_range_at_59_41_range_1); SNK_GC_POLL(59);
             range_computed_step::i = py::stored_global<Int>(part_range_start_4 +
                     (part_range_at_59_41_big_1 * part_range_step_4).value());
-            range_computed_step::snk_h_set_i = true;
             Int i_9 = range_computed_step::i;  SNK_KEEP(i_9);
             Int part_range_start_5 = i_9;  SNK_KEEP(part_range_start_5);
             std::int64_t part_range_stop_5 = 4;
@@ -689,7 +703,6 @@ void snk_h_top()
                         SNK_GC();
                 range_computed_step::i = py::stored_global<Int>(part_range_start_4 +
                         (py::small(part_range_at_59_41) * part_range_step_4).value());
-                range_computed_step::snk_h_set_i = true;
                 Int i_12 = range_computed_step::i;  SNK_KEEP(i_12);
                 Int part_range_start_5 = i_12;  SNK_KEEP(part_range_start_5);
                 std::int64_t part_range_stop_5 = 4;

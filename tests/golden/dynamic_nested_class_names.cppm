@@ -26,7 +26,7 @@ export namespace snk::dynamic_nested_class_names {
 struct snk_u_OuterZpItemZpDeep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    Int v{};
     Any dyn_attrs_{};
 
     // L16: def __init__(self, v):
@@ -70,8 +70,9 @@ struct snk_u_OuterZpNum : ::snk::_enum::IntEnum {
 struct snk_u_OuterZpError : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: class Outer:
@@ -97,23 +98,16 @@ struct Sub : snk_u_OuterZpItem {
 };
 
 inline Any snk_u_Zudyncls_OuterZpItemZd_Deep{};
-inline bool snk_h_set_Zudyncls_OuterZpItemZd_Deep{};
 inline Any snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu{};
-inline bool snk_h_set_Zudyncls_OuterZpColorZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OuterZpColorZd_RED{};
-inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
 inline Any snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu{};
-inline bool snk_h_set_Zudyncls_OuterZpNumZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OuterZpNumZd_ONE{};
-inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 inline Any snk_u_Zudyncls_OuterZd_Item{};
-inline bool snk_h_set_Zudyncls_OuterZd_Item{};
 inline Any snk_u_Zudyncls_OuterZd_Color{};
-inline bool snk_h_set_Zudyncls_OuterZd_Color{};
 inline Any snk_u_Zudyncls_OuterZd_Num{};
-inline bool snk_h_set_Zudyncls_OuterZd_Num{};
 inline Any snk_u_Zudyncls_OuterZd_Error{};
-inline bool snk_h_set_Zudyncls_OuterZd_Error{};
+inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
+inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 
 // L34: def attempt(f):
 void attempt(fn<Any()> f);
@@ -166,181 +160,5 @@ void snk_h_init();
 
 // L6: from enum import Enum
 void snk_h_start();
-
-// the names of class Outer.Item.Deep for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_snk_u_OuterZpItemZpDeep_fields_[] = {
-    py::dyn::any_field("v",
-        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpItemZpDeep*>(o)->v; }),
-};
-inline const py::dyn::Param snk_dyn_snk_u_OuterZpItemZpDeep_params0_[] = {{"v", 0, false}};
-inline const py::dyn::Method snk_dyn_snk_u_OuterZpItemZpDeep_methods_[] = {
-    {"__init__", snk_dyn_snk_u_OuterZpItemZpDeep_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<snk_u_OuterZpItemZpDeep*>(o)->init_(a[0]); return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_snk_u_OuterZpItemZpDeep_init_[] = {{"v", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItemZpDeep_{
-        &snk_u_OuterZpItemZpDeep::descriptor, snk_dyn_snk_u_OuterZpItemZpDeep_fields_, 1,
-        snk_dyn_snk_u_OuterZpItemZpDeep_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpItemZpDeep*>(o)->dyn_attrs_; },
-        snk_dyn_snk_u_OuterZpItemZpDeep_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpItemZpDeep>(), a[0]))); }, "Outer.Item.Deep.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpItemZpDeep>};
-inline const bool snk_dyn_snk_u_OuterZpItemZpDeep_registered_ =
-        py::dyn::register_class(&snk_dyn_snk_u_OuterZpItemZpDeep_);
-
-// the names of class Outer.Item for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_snk_u_OuterZpItem_fields_[] = {
-    {"k", [](Object* o) -> Any { return py::box(static_cast<snk_u_OuterZpItem*>(o)->k); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<snk_u_OuterZpItem*>(o)->k = py::stored<Int>(o, x); }, true},
-    {"n", [](Object* o) -> Any { return py::box(static_cast<snk_u_OuterZpItem*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<snk_u_OuterZpItem*>(o)->n = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Field snk_dyn_snk_u_OuterZpItem_attrs_[] = {
-    {"Deep",
-        [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep;
-        },
-        [](Object* , const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep},
-};
-inline const py::dyn::Param snk_dyn_snk_u_OuterZpItem_init_[] = {{"k", 0, false}, {"n", 0, true}};
-inline const py::dyn::DataField snk_dyn_snk_u_OuterZpItem_data_[] = {
-    {"k", 15},
-    {"n", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::descriptor,
-        snk_dyn_snk_u_OuterZpItem_fields_, 2, nullptr, 0, snk_dyn_snk_u_OuterZpItem_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpItem*>(o)->dyn_attrs_; },
-        snk_dyn_snk_u_OuterZpItem_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpItem>(), a0_, a1_))); }, "Outer.Item.__init__", 131,
-        snk_dyn_snk_u_OuterZpItem_data_, 2, &py::dyn::clone_object<snk_u_OuterZpItem>};
-inline const bool snk_dyn_snk_u_OuterZpItem_registered_ =
-        py::dyn::register_class(&snk_dyn_snk_u_OuterZpItem_);
-
-// the names of class Outer.Color for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_snk_u_OuterZpColor_attrs_[] = {
-    {"__members__",
-        [](Object* ) -> Any {
-         return dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu; },
-        [](Object* ,
-        const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu},
-    {"RED",
-        [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED;
-        },
-        [](Object* , const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED},
-};
-inline const py::dyn::Param snk_dyn_snk_u_OuterZpColor_init_[] =
-        {{"member_name_", 0, false}, {"member_value_", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpColor_{&snk_u_OuterZpColor::descriptor,
-        nullptr, 0, nullptr, 0, snk_dyn_snk_u_OuterZpColor_attrs_, 2, nullptr,
-        snk_dyn_snk_u_OuterZpColor_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpColor>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<snk_u_OuterZpColor>, false,
-        &py::dyn::class_stands<snk_u_OuterZpColor>};
-inline const bool snk_dyn_snk_u_OuterZpColor_registered_ =
-        py::dyn::register_class(&snk_dyn_snk_u_OuterZpColor_);
-
-// the names of class Outer.Num for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_snk_u_OuterZpNum_attrs_[] = {
-    {"__members__",
-        [](Object* ) -> Any {
-         return dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu; },
-        [](Object* ,
-        const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu},
-    {"ONE",
-        [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE; },
-        [](Object* , const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE},
-};
-inline const py::dyn::Param snk_dyn_snk_u_OuterZpNum_init_[] =
-        {{"member_name_", 0, false}, {"member_value_", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpNum_{&snk_u_OuterZpNum::descriptor, nullptr,
-        0, nullptr, 0, snk_dyn_snk_u_OuterZpNum_attrs_, 2, nullptr, snk_dyn_snk_u_OuterZpNum_init_,
-        2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(
-        py::init(py::make<snk_u_OuterZpNum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<snk_u_OuterZpNum>, false, &py::dyn::class_stands<snk_u_OuterZpNum>};
-inline const bool snk_dyn_snk_u_OuterZpNum_registered_ =
-        py::dyn::register_class(&snk_dyn_snk_u_OuterZpNum_);
-
-// the names of class Outer.Error for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpError_{&snk_u_OuterZpError::descriptor,
-        nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<snk_u_OuterZpError>())); },
-        "Outer.Error", 0, nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpError>};
-inline const bool snk_dyn_snk_u_OuterZpError_registered_ =
-        py::dyn::register_class(&snk_dyn_snk_u_OuterZpError_);
-
-// the names of class Outer for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Outer_attrs_[] = {
-    {"Item", [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item;
-        },
-        [](Object* , const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item},
-    {"Color", [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color;
-        },
-        [](Object* , const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Color},
-    {"Num", [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Num; },
-        [](Object* , const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Num =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Num},
-    {"Error", [](Object* ) -> Any { return dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Error;
-        },
-        [](Object* , const Any& v) { dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Error =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Error},
-};
-inline const py::dyn::ClassTable snk_dyn_Outer_{&Outer::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Outer_attrs_, 4, [](Object* o) -> Any* { return &static_cast<Outer*>(o)->dyn_attrs_;
-        }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Outer>())); }, "Outer", 0, nullptr, 0,
-        &py::dyn::clone_object<Outer>};
-inline const bool snk_dyn_Outer_registered_ = py::dyn::register_class(&snk_dyn_Outer_);
-
-// the names of class Sub for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Sub_fields_[] = {
-    {"z", [](Object* o) -> Any { return py::box(static_cast<Sub*>(o)->z); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Sub*>(o)->z = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Sub_init_[] = {{"k", 0, false}, {"n", 0, true}, {"z", 0, true}};
-inline const py::dyn::DataField snk_dyn_Sub_data_[] = {
-    {"k", 15},
-    {"n", 15},
-    {"z", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, snk_dyn_Sub_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Sub_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(5) : py::dyn::to_int(a[2]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Sub>(), a0_, a1_, a2_))); },
-        "Sub.__init__", 131, snk_dyn_Sub_data_, 3, &py::dyn::clone_object<Sub>};
-inline const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_nested_class_names

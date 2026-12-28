@@ -18,23 +18,23 @@ import snakehead;
 namespace snk::dynamic_star_of_failed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_star_of_failed.py";
 
 // L6: def parts(s):
-Any parts(Any s)
+Any parts(str s)
 {
     SNK_DEF("parts", 6, Any);
 
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_split_2{"split"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(7);
-    Any n = py::dyn::unbound();  SNK_CHECK(7);
-            SNK_ROOTS(s, out_, n, (Any) piece, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) unpacked11_8,
-                    (std::pair<Any, Any>) items11_8, (Any) word, (Any) rest);
+    Any out_ = py::dyn::unbound();
+    Any n = py::dyn::unbound();
+            SNK_ROOTS(s, out_, n, (Any) piece, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1,
+                    (Any) tmp_3, (Any) unpacked11_8, (std::pair<Any, Any>) items11_8, (Any) word,
+                    (Any) rest);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     n = py::box(Int(1));  SNK_KEEP(n); SNK_GC();
     n = py::box(str("|"));  SNK_KEEP(n); SNK_GC();
@@ -44,32 +44,31 @@ Any parts(Any s)
     //          out.append([word, rest])
     //          if len(out) == 2:
     //              break
-    Any tmp_1 = py::dyn::callmethod(site_split_1, s, {n});  SNK_KEEP(tmp_1); SNK_CHECK(10);
+    Any tmp_1 = py::dyn::callmethod(site_split_1, py::box(s), {n});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(list<Any>{n}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(piece)) {  SNK_KEEP(piece); SNK_GC_POLL(10);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(10);
+    while (loop_1.next(piece)) {  SNK_KEEP(piece); SNK_GC_POLL(10);
         // L11: word, *rest = piece[1:-1].split()
-        Any tmp_4 = py::dyn::getslice(piece, py::box(Int(1)), py::box(Int(-1)), Any());
-                SNK_KEEP(tmp_4); SNK_CHECK(11);
-        Any unpacked11_8 = py::dyn::callmethod(site_split_2, tmp_4, {});
+        Any tmp_3 = py::dyn::getslice(piece, py::box(Int(1)), py::box(Int(-1)), Any());
+                SNK_KEEP(tmp_3); SNK_CHECK(11);
+        Any unpacked11_8 = py::dyn::callmethod(site_split_2, tmp_3, {});
                 SNK_KEEP(unpacked11_8); SNK_CHECK(11);
         std::pair<Any, Any> items11_8 =
                 py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0", {unpacked11_8}));
-                SNK_KEEP(items11_8); SNK_DROP(unpacked11_8, tmp_4); SNK_CHECK(11);
+                SNK_KEEP(items11_8); SNK_DROP(unpacked11_8, tmp_3); SNK_CHECK(11);
         Any word = std::get<0>(items11_8);  SNK_KEEP(word);
         Any rest = std::get<1>(items11_8);  SNK_KEEP(rest); SNK_DROP(items11_8);
         py::dyn::callmethod(site_append_1, out_, {py::box(list<Any>{word, rest})});
                 SNK_DROP(rest, word); SNK_CHECK(12);
         // L13: if len(out) == 2:
         //          break
-        Int tmp_5 = py::dyn::len(out_);  SNK_CHECK(13);
-        if (tmp_5 == 2) {
+        Int tmp_4 = py::dyn::len(out_);  SNK_CHECK(13);
+        if (tmp_4 == 2) {
             break;
         }
     }
-            SNK_KEEP(piece); SNK_CHECK(10);
+            SNK_DROP(loop_1, n, piece, s, tmp_1, tmp_2); SNK_CHECK_GC(10);
     return out_;
 }
 
@@ -80,7 +79,7 @@ void snk_h_top()
 
     // L18: print(parts("{a b c}|{d}|"))
 
-    Any parts_1 = dynamic_star_of_failed::parts(py::box(str("{a b c}|{d}|")));
+    Any parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");
             SNK_KEEP(parts_1); SNK_CHECK_GC(18);
     py::print(parts_1);  SNK_DROP(parts_1); SNK_CHECK_GC(18);
 }

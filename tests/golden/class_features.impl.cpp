@@ -241,7 +241,6 @@ void main()
     // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     str print_arg1_2 = str(py::repr_text(m));  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(90);
     str print_arg2_2 = m.str_();  SNK_KEEP(print_arg2_2); SNK_CHECK(90);
-    // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     str _str_1 = m.str_();  SNK_CHECK(90);
     str print_arg3 = py::format(_str_1);  SNK_KEEP(print_arg3); SNK_GC();
     list<Money> print_arg4{m, Money{5}};  SNK_KEEP(print_arg4);
@@ -264,7 +263,10 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->qty);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
 void Bag::trace_fields(py::Tracer& t) const
 {
@@ -273,7 +275,10 @@ void Bag::trace_fields(py::Tracer& t) const
     py::trace(t, this->owner);
 }
 
-SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+const py::GcType Bag::gc_type{sizeof(Bag), &py::trace_object<Bag>, nullptr, false, 0,
+        &Bag::descriptor};
+const py::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
+        py::type_id("__main__", "Bag"), py::Kind::Class, 0, py::object_offset_of<Bag>};
 
 void Key::trace_fields(py::Tracer& t) const
 {
@@ -281,7 +286,10 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
+        &Key::descriptor};
+const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -289,7 +297,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Money::trace_fields(py::Tracer& t) const
 {

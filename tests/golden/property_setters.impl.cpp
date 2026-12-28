@@ -9,6 +9,7 @@
 // through the base), a setter that raises, setattr() with a constant name.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -51,7 +52,7 @@ void Thermostat::snk_h_set_celsius(double value)
                 py::box(py::format("below absolute zero: ", value))), 20);
     }
     this->_c = value;
-    this->writes += 1;
+    this->writes = py::counted(this->writes, 1, "Thermostat.writes");
 }
 
 // L25: def fahrenheit(self) -> float:
@@ -265,7 +266,7 @@ void Limited::trace_fields(py::Tracer& t) const
 const py::GcType Limited::gc_type{sizeof(Limited), &py::trace_object<Limited>,
         Thermostat::gc_type.finalize, false, 0, &Limited::descriptor};
 const py::Descriptor Limited::descriptor{"Limited", &Thermostat::descriptor, &Limited::gc_type,
-        "__main__", py::type_id("__main__", "Limited"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Limited"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Limited>, 1, py::ancestors<Thermostat>};
 
 void Account::trace_fields(py::Tracer& t) const
@@ -274,6 +275,9 @@ void Account::trace_fields(py::Tracer& t) const
     py::trace(t, this->cents);
 }
 
-SNK_CLASS_TABLES(Account, "Account", "__main__");
+const py::GcType Account::gc_type{sizeof(Account), &py::trace_object<Account>, nullptr, false, 0,
+        &Account::descriptor};
+const py::Descriptor Account::descriptor{"Account", nullptr, &Account::gc_type, "__main__",
+        py::type_id("__main__", "Account"), py::Kind::Class, 0, py::object_offset_of<Account>};
 
 }  // namespace snk::property_setters

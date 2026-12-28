@@ -25,13 +25,10 @@ constexpr const char* snk_file_ = "bytes_words.py";
 // L67: def __init__(self) -> None:
 void Order::init_()
 {
-    SNK_DEF("__init__", 67, void);
+    SNK_DEF("__init__", 67, void);  SNK_ROOTS(this, (list<Int>) comp, (bytes) tmp_1);
 
     // L68: self.data = bytes(range(16))
-    list<Int> comp;  SNK_ROOTS(this, comp, (bytes) tmp_1);
-    for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 16, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(68);
     this->data = py::stored<bytes>(this, tmp_1);
     this->n = 0;
@@ -42,15 +39,12 @@ Int Order::step()
 {
     SNK_DEF("step", 71, Int);
 
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "Order.n");  SNK_ROOTS(this, (list<Int>) comp, (bytes) tmp_1);
     // L73: self.data = bytes(range(16, 32))
-    list<Int> comp;  SNK_ROOTS(this, comp, (bytes) tmp_1);
-    for (std::int64_t elt = 16; elt < 32; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(16, 32, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(73);
     this->data = py::stored<bytes>(this, tmp_1);
-    return this->n;
+    return py::small(this->n);
 }
 
 // L7: def total(data: bytes) -> tuple[int, int, int]:
@@ -702,9 +696,11 @@ void main()
     list<Int> by_steps_1 = bytes_words::by_steps(
             py::int_constant<std::int64_t{4611686018427387904}>());
             SNK_KEEP(by_steps_1); SNK_CHECK(104);
-    list<Int> by_steps_2 = bytes_words::by_steps(std::int64_t{9223372036854775807});
+    list<Int> by_steps_2 = bytes_words::by_steps(
+            py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(by_steps_2); SNK_CHECK(104);
-    list<Int> by_steps_3 = bytes_words::by_steps(std::int64_t{-9223372036854775799});
+    list<Int> by_steps_3 = bytes_words::by_steps(
+            py::int_constant<std::int64_t{-9223372036854775799}>());
             SNK_KEEP(by_steps_3); SNK_CHECK(104);
     list<Int> by_steps_4 = bytes_words::by_steps(py::small(py::len(data).value() - 3));
             SNK_DROP(data); SNK_CHECK(104);

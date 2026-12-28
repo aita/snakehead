@@ -39,7 +39,7 @@ let copied (t : ty) = match t with TList _ | TDict _ | TSet _ -> true | _ -> fal
 let tuple_types (ts : ty list) =
   let rec go acc (t : ty) =
     match t with
-    | TTuple items -> let acc = List.fold_left go acc items in if List.mem t acc then acc else acc @ [ t ]
+    | TTuple items -> let acc = List.fold_left go acc items in if List.exists (equal_ty t) acc then acc else acc @ [ t ]
     | TList e | TSet e | TFrozenSet e | TOptional e -> go acc e
     | TDict (k, v) -> go (go acc k) v
     | TFunc (ps, r) -> List.fold_left go acc (ps @ [ r ])
@@ -224,7 +224,7 @@ let text ?(force_modules = false) ?runner ~(abs : string -> string) (p : program
         List.iter (fun ((hm : meth), (sm : meth)) ->
             let ps = List.mapi (fun j (p : param) -> Printf.sprintf "%s a%d" (Lowering.Cnames.param_ty p.pty) j) hm.msig.params in
             let n = List.length ps in
-            Printf.bprintf b "    %s %s(%s) override\n    {\n" (Lowering.Cnames.cty hm.msig.ret) hm.mname (String.concat ", " ps);
+            Printf.bprintf b "    %s %s(%s) override\n    {\n" (Lowering.Cnames.ret_cty hm.msig.ret) hm.mname (String.concat ", " ps);
             Printf.bprintf b "        const std::uint64_t args[%d] = {%s};\n" (max 1 n)
               (if n = 0 then "0" else String.concat ", " (List.mapi (fun j _ -> Printf.sprintf "snakehead::vm::host::to_word(a%d)" j) ps));
             let call = Printf.sprintf "snakehead::vm::call_method(this, %S, args, %d)" sm.mname n in

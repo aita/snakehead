@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_typed_place_keeps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Any, py::Int, py::Object, py::list;
 
 constexpr const char* snk_file_ = "dynamic_typed_place_keeps.py";
 
@@ -184,6 +184,54 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
+        &Box::descriptor};
+const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
+        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+// the names of class N for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_N_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<N*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<N*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_N_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_N_methods_[] = {
+    {"__init__", snk_dyn_N_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<N*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_N_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1,
+        snk_dyn_N_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a0_))); },
+        "N.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>};
+static const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"o", [](Object* o) -> Any { return py::box(static_cast<N*>(static_cast<Box*>(o)->o)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
+        if (py::raised()) return; static_cast<Box*>(o)->o = x; }},
+};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__post_init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->post_init_();
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Box_init_[] = {{"o", 0, false}};
+static const py::dyn::DataField snk_dyn_Box_data_[] = {
+    {"o", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
+        snk_dyn_Box_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<N>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },
+        "Box.__init__", 131, snk_dyn_Box_data_, 1, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_typed_place_keeps

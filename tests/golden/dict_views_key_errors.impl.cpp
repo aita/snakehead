@@ -69,6 +69,7 @@ Int f(dict<K1*, Int> m)
             t = py::own::add<3>(t, k->n + v);  SNK_KEEP(t);
         }
     }
+            SNK_CHECK(19);
     for (K1* k_item_1 : m) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
         t = py::own::add<1>(t, k->n);  SNK_KEEP(t);
@@ -124,7 +125,6 @@ void snk_h_top()
         py::print(f_2);  SNK_CHECK_GC(36);
     } SNK_EXCEPT(ValueError, e) {
         // L38: print(e, len(d))
-        // L38: print(e, len(d))
         Int tmp_4 = py::len(dict_views_key_errors::d);  SNK_CHECK(38);
         std::int64_t print_arg1 = tmp_4.value();
         py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK_GC(38);
@@ -166,6 +166,8 @@ void K1::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(K1, "K1", "__main__");
+const py::GcType K1::gc_type{sizeof(K1), &py::trace_object<K1>, nullptr, false, 0, &K1::descriptor};
+const py::Descriptor K1::descriptor{"K1", nullptr, &K1::gc_type, "__main__",
+        py::type_id("__main__", "K1"), py::Kind::Class, 0, py::object_offset_of<K1>};
 
 }  // namespace snk::dict_views_key_errors

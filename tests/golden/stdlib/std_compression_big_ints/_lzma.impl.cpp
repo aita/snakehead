@@ -43,9 +43,9 @@ import snakehead;
 namespace snk::_lzma {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::Iterator,
-        py::MemoryError, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
-        py::list, py::none, py::str;
+using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::MemoryError, py::Object,
+        py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes, py::list,
+        py::none, py::str;
 using py::operator*;
 
 // L242: def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
@@ -54,9 +54,9 @@ void LZMACompressor::init_(Int format, Int check, Optional<Int> preset, Optional
 {
     SNK_LIB_FRAME(void);
 
-    Any level = py::dyn::unbound();  SNK_CHECK(244);
-    Any chain = py::dyn::unbound();  SNK_CHECK(244);
-    Any reply = py::dyn::unbound();  SNK_CHECK(244);
+    Any level = py::dyn::unbound();
+    Any chain = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, format, check, preset, filters, level, chain, reply,
                     (Int) value_1, (str) value_2, (bytes) value_3, (Int) tmp_1, (bytes) tmp_2);
     format = _lzma::_c_int(py::box(format));  SNK_KEEP(format); SNK_CHECK(244);
@@ -108,9 +108,9 @@ void LZMACompressor::init_(Int format, Int check, Optional<Int> preset, Optional
     reply = py::lzma::open_compress(format, check == -1 ? Int(CHECK_CRC64) : check, tmp_1, tmp_2,
             filters != none);  SNK_KEEP(reply); SNK_DROP(check, format, tmp_2);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(257);
-    // L258: self._stream: Any = _made(reply)
+    // L258: self._snk_stream: Any = _made(reply)
     Any tmp_3 = py::lzma::made(reply);  SNK_CHECK(258);
-    this->_stream = py::stored<Any>(this, tmp_3);
+    this->_snk_stream = py::stored<Any>(this, tmp_3);
 }
 
 // L260: def compress(self, data: bytes, /) -> bytes:
@@ -118,8 +118,8 @@ SNK_SMALL bytes LZMACompressor::compress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), data, reply);
-    reply = py::lzma::compress(this->_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(268);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), data, reply);
+    reply = py::lzma::compress(this->_snk_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(268);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(269);
     // L270: return _data(reply)
     bytes tmp_1 = py::lzma::data(reply);  SNK_CHECK(270);
@@ -131,8 +131,8 @@ SNK_SMALL bytes LZMACompressor::flush()
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(273);  SNK_ROOTS_IN(py::ctx(), this, reply);
-    reply = py::lzma::compress(this->_stream, py::bytes_literal<"">(), true);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, reply);
+    reply = py::lzma::compress(this->_snk_stream, py::bytes_literal<"">(), true);
             SNK_KEEP(reply); SNK_CHECK(279);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(280);
     // L281: return _data(reply)
@@ -146,8 +146,8 @@ void LZMADecompressor::init_(Int format, Optional<Int> memlimit, Optional<list<A
 {
     SNK_LIB_FRAME(void);
 
-    Any limit = py::dyn::unbound();  SNK_CHECK(307);
-    Any reply = py::dyn::unbound();  SNK_CHECK(307);
+    Any limit = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, format, memlimit, filters, limit, reply, (str) value_1,
                     (Int) tmp_1, (bytes) value_2);
     format = _lzma::_c_int(py::box(format));  SNK_KEEP(format); SNK_CHECK(307);
@@ -192,12 +192,12 @@ void LZMADecompressor::init_(Int format, Optional<Int> memlimit, Optional<list<A
     reply = py::lzma::open_decompress(format, tmp_1, value_2);
             SNK_KEEP(reply); SNK_DROP(format, value_2);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(320);
-    // L321: self._stream: Any = _made(reply)
+    // L321: self._snk_stream: Any = _made(reply)
     Any tmp_2 = py::lzma::made(reply);  SNK_CHECK(321);
-    this->_stream = py::stored<Any>(this, tmp_2);
-    this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
-    // L323: self.check: int = _check_of(self._stream)
-    Int tmp_3 = py::lzma::check(this->_stream);  SNK_CHECK(323);
+    this->_snk_stream = py::stored<Any>(this, tmp_2);
+    this->_snk_input = py::stored<bytes>(this, py::bytes_literal<"">());
+    // L323: self.check: int = _check_of(self._snk_stream)
+    Int tmp_3 = py::lzma::check(this->_snk_stream);  SNK_CHECK(323);
     this->check = py::stored<Int>(this, tmp_3);
     this->eof = false;
     this->needs_input = true;
@@ -209,11 +209,11 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any given = py::dyn::unbound();  SNK_CHECK(329);
-    Any reply = py::dyn::unbound();  SNK_CHECK(329);
-    Any out_ = py::dyn::unbound();  SNK_CHECK(329);
-    Any left = py::dyn::unbound();  SNK_CHECK(329);
-    Any rest = py::dyn::unbound();  SNK_CHECK(329);
+    Any given = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
+    Any out_ = py::dyn::unbound();
+    Any left = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, data, max_length, given, reply, out_, left, rest,
                     (Any) snk_u, (Any) value_1, (Int) tmp_6, (Any) tmp_7);
     if (max_length > std::int64_t{9223372036854775807} ||
@@ -226,15 +226,16 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
         // L348: raise EOFError("Already at end of stream")
         SNK_RAISE(py::exception_with<EOFError>(py::box(str("Already at end of stream"))), 348);
     }
-    given = py::box(py::len(this->_input) != 0 ? this->_input + data : data);  SNK_KEEP(given);
-    this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
-    // L351: reply = _decompress(self._stream, given, max_length)
-    Any snk_u = this->_stream;  SNK_KEEP(snk_u);
+    given = py::box(py::len(this->_snk_input) != 0 ? this->_snk_input + data : data);
+            SNK_KEEP(given);
+    this->_snk_input = py::stored<bytes>(this, py::bytes_literal<"">());
+    // L351: reply = _decompress(self._snk_stream, given, max_length)
+    Any snk_u = this->_snk_stream;  SNK_KEEP(snk_u);
     bytes tmp_1 = py::dyn::to_bytes(given);  SNK_CHECK(351);
     reply = py::lzma::decompress(snk_u, tmp_1, max_length);
             SNK_KEEP(reply); SNK_DROP(snk_u); SNK_CHECK(351);
-    // L352: self.check = _check_of(self._stream)
-    Int tmp_2 = py::lzma::check(this->_stream);  SNK_CHECK(352);
+    // L352: self.check = _check_of(self._snk_stream)
+    Int tmp_2 = py::lzma::check(this->_snk_stream);  SNK_CHECK(352);
     this->check = py::stored<Int>(this, tmp_2);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(353);
     // L354: out = _data(reply)
@@ -260,7 +261,7 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
     //           self.needs_input = False
     //           self.unused_data = rest
     //       else:
-    //           self._input = rest
+    //           self._snk_input = rest
     //           # (with the output full, liblzma may hold more of it)
     //           self.needs_input = not rest and len(out) != max_length
     bool tmp_9 = py::lzma::ended(reply);  SNK_CHECK(357);
@@ -271,9 +272,9 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
         bytes tmp_10 = py::dyn::to_bytes(rest);  SNK_CHECK(360);
         this->unused_data = py::stored<bytes>(this, tmp_10);
     } else {
-        // L362: self._input = rest
+        // L362: self._snk_input = rest
         bytes tmp_11 = py::dyn::to_bytes(rest);  SNK_CHECK(362);
-        this->_input = py::stored<bytes>(this, tmp_11);
+        this->_snk_input = py::stored<bytes>(this, tmp_11);
         // L364: self.needs_input = not rest and len(out) != max_length
         bool tmp_12 = py::dyn::truth(rest);  SNK_CHECK(364);
         bool and_1 = !tmp_12;
@@ -407,7 +408,7 @@ void snk_u_Zuraise(Any reply)
 {
     SNK_LIB_FRAME(void);
 
-    Any failure = py::dyn::unbound();  SNK_CHECK(132);
+    Any failure = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), reply, failure, (str) tmp_3, (str) tmp_5);
     // L133: failure = _failure(reply)
     Int tmp_1 = py::lzma::failure(reply);  SNK_CHECK(133);
@@ -535,22 +536,22 @@ bytes _packed(Any spec)
 {
     SNK_LIB_FRAME(bytes);
 
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any filter_id = py::dyn::unbound();  SNK_CHECK(181);
-    Any names = py::dyn::unbound();  SNK_CHECK(181);
-    Any given = py::dyn::unbound();  SNK_CHECK(181);
-    Any values = py::dyn::unbound();  SNK_CHECK(181);
-    Any known = py::dyn::unbound();  SNK_CHECK(181);
-    Any i = py::dyn::unbound();  SNK_CHECK(181);
-    Any name = py::dyn::unbound();  SNK_CHECK(181);
-    Any value = py::dyn::unbound();  SNK_CHECK(181);
+    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const py::dyn::Site site_join_2{"join"};
+    Any filter_id = py::dyn::unbound();
+    Any names = py::dyn::unbound();
+    Any given = py::dyn::unbound();
+    Any values = py::dyn::unbound();
+    Any known = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any name = py::dyn::unbound();
+    Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), spec, filter_id, names, given, values, known, i, name, value,
                     (Any) tmp_3, (Int) _unsigned_1, (Int) tmp_4, (Int) count191_19,
-                    (Any) counted191_19, (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_7, (Int) _unsigned_2, (Int) tmp_11,
-                    (Any) snk_u, (list<Any>) comp, (Any) n, (Any) tmp_13,
-                    (Iterator<Any>*) generator_2);
+                    (Any) counted191_19, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
+                    (Any) tmp_6, (Int) _unsigned_2, (Int) tmp_10, (Any) tmp_12, (list<Any>) comp,
+                    (Any) n, (py::dyn::Loop) loop_2);
     // L182: if not isinstance(spec, dict):
     //           raise TypeError("Filter specifier must be a dict or dict-like object")
     bool or_1 = py::any_is_dict(spec);
@@ -601,10 +602,8 @@ bytes _packed(Any spec)
     //                   values[i] = value
     //               else:
     //                   given |= _WRONG
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {names}));
-            SNK_KEEP(tmp_5); SNK_CHECK(191);
-    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted191_19)) {  SNK_KEEP(counted191_19);
+    py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK(191);
+    while (loop_1.next(counted191_19)) {  SNK_KEEP(counted191_19);
         auto held = std::pair<Any, Any>{py::box(count191_19), counted191_19};  SNK_KEEP(held);
         auto& [_dyn_i_191_4, _dyn_name_191_4] = held;
         count191_19 += 1;  SNK_KEEP(count191_19);
@@ -620,13 +619,13 @@ bytes _packed(Any spec)
         //               values[i] = value
         //           else:
         //               given |= _WRONG
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, spec}));
+        bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, spec}));
                 SNK_CHECK(192);
-        if (tmp_6) {
+        if (tmp_5) {
             known = py::dyn::iadd(known, py::box(Int(1)));  SNK_KEEP(known); SNK_CHECK(193);
             // L194: given |= 1 << i
-            Any tmp_7 = py::dyn::lshift(py::box(Int(1)), i);  SNK_KEEP(tmp_7); SNK_CHECK(194);
-            given = py::dyn::arith(py::dyn::Op(61), given, tmp_7);  SNK_KEEP(given); SNK_CHECK(194);
+            Any tmp_6 = py::dyn::lshift(py::box(Int(1)), i);  SNK_KEEP(tmp_6); SNK_CHECK(194);
+            given = py::dyn::arith(py::dyn::Op(61), given, tmp_6);  SNK_KEEP(given); SNK_CHECK(194);
             value = py::dyn::getitem(spec, name);  SNK_KEEP(value); SNK_CHECK(195);
             // L196: if name == "preset":
             //           values[i] = _unsigned(value, 32, "uint32_t")
@@ -634,8 +633,8 @@ bytes _packed(Any spec)
             //           values[i] = value
             //       else:
             //           given |= _WRONG
-            bool tmp_8 = py::dyn::eq(name, py::box(str("preset")));  SNK_CHECK(196);
-            if (tmp_8) {
+            bool tmp_7 = py::dyn::eq(name, py::box(str("preset")));  SNK_CHECK(196);
+            if (tmp_7) {
                 // L197: values[i] = _unsigned(value, 32, "uint32_t")
                 Int _unsigned_2 = _lzma::_unsigned(value, 32, "uint32_t");
                         SNK_KEEP(_unsigned_2); SNK_CHECK(197);
@@ -648,11 +647,11 @@ bytes _packed(Any spec)
                 bool and_1 = py::any_is_int(value);
                 if (and_1) {
                     bool chain_1 = false;
-                    Int tmp_9 = py::unbox_int(value, nullptr);  SNK_CHECK(198);
-                    Int tmp_10 = tmp_9;
-                    chain_1 = 0 <= tmp_10;
+                    Int tmp_8 = py::unbox_int(value, nullptr);  SNK_CHECK(198);
+                    Int tmp_9 = tmp_8;
+                    chain_1 = 0 <= tmp_9;
                     if (chain_1) {
-                        chain_1 = tmp_10 < std::int64_t{4294967296};
+                        chain_1 = tmp_9 < std::int64_t{4294967296};
                     }
                     and_1 = chain_1;
                 }
@@ -663,38 +662,36 @@ bytes _packed(Any spec)
                             SNK_KEEP(given); SNK_CHECK(201);
                 }
             }
-                    SNK_DROP(tmp_7);
+                    SNK_DROP(tmp_6);
         }
     }
             SNK_KEEP(counted191_19); SNK_CHECK(191);
     // L202: if known != len(spec):   # (a key that is no option of this filter's)
     //           given |= _WRONG
-    Int tmp_11 = py::dyn::len(spec);  SNK_KEEP(tmp_11); SNK_CHECK(202);
-    bool tmp_12 = py::dyn::ne(known, py::box(tmp_11));  SNK_CHECK(202);
-    if (tmp_12) {
+    Int tmp_10 = py::dyn::len(spec);  SNK_KEEP(tmp_10); SNK_CHECK(202);
+    bool tmp_11 = py::dyn::ne(known, py::box(tmp_10));  SNK_CHECK(202);
+    if (tmp_11) {
         given = py::dyn::arith(py::dyn::Op(61), given, _lzma::WRONG_);
                 SNK_KEEP(given); SNK_CHECK(203);
     }
     // L204: return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-    Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u);
+    Any tmp_12 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_12); SNK_CHECK(204);
     list<Any> comp;  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
-            SNK_KEEP(tmp_13); SNK_CHECK(204);
-    Iterator<Any>* tmp_14 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
-            SNK_DROP(generator_1, counted191_19, tmp_13, tmp_3, tmp_5); SNK_CHECK(204);
-    Iterator<Any>* generator_2 = tmp_14;  SNK_KEEP(generator_2);
-    while (generator_2->next(n)) {  SNK_KEEP(n);
-        Any tmp_15 = py::dyn::callmethod(site_to_bytes_1, n,
+            SNK_DROP(loop_1, counted191_19, tmp_3); SNK_CHECK(204);
+    py::dyn::Loop loop_2 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_2); SNK_CHECK(204);
+    while (loop_2.next(n)) {  SNK_KEEP(n);
+        Any tmp_14 = py::dyn::callmethod(site_to_bytes_1, n,
                 {py::box(Int(8)), py::box(str("little"))});  SNK_CHECK(204);
-        comp.append(tmp_15);  SNK_CHECK(204);
+        comp.append(tmp_14);  SNK_CHECK(204);
     }
-            SNK_DROP(generator_2, n); SNK_CHECK(204);
-    Any snk_u_1 = py::box(comp);  SNK_DROP(comp);
-    Any tmp_16 = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
-            SNK_DROP(snk_u); SNK_CHECK(204);
-    bytes tmp_17 = py::dyn::to_bytes(tmp_16);  SNK_CHECK(204);
-    return tmp_17;
+            SNK_DROP(loop_2, n); SNK_CHECK(204);
+    Any tmp_15 = py::dyn::callmethod(site_join_2, tmp_12, {py::box(comp)});
+            SNK_DROP(comp, tmp_12); SNK_CHECK(204);
+    bytes tmp_16 = py::dyn::to_bytes(tmp_15);  SNK_CHECK(204);
+    return tmp_16;
 }
 
 // L207: def _packed_chain(filters: list[Any]) -> bytes:
@@ -703,7 +700,8 @@ bytes _packed_chain(list<Any> filters)
     SNK_LIB_FRAME(bytes);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-            SNK_ROOTS_IN(py::ctx(), filters, (Any) snk_u, (list<Any>) comp, (Any) spec,
+    static constinit const py::dyn::Site site_join_2{"join"};
+            SNK_ROOTS_IN(py::ctx(), filters, (Any) tmp_1, (list<Any>) comp, (Any) spec,
                     (bytes) _packed_1);
     if (py::len(filters) > 4) {
         // L209: raise ValueError("Too many filters - liblzma supports a maximum of 4")
@@ -711,17 +709,17 @@ bytes _packed_chain(list<Any> filters)
                 py::box(str("Too many filters - liblzma supports a maximum of 4"))), 209);
     }
     // L210: return b"".join([_packed(spec) for spec in filters])
-    Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u);
+    Any tmp_1 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_1); SNK_CHECK(210);
     list<Any> comp;  SNK_KEEP(comp);
     for (Any spec : filters) {  SNK_KEEP(spec);
         bytes _packed_1 = _lzma::_packed(spec);  SNK_KEEP(_packed_1); SNK_CHECK(210);
         comp.append(py::box(_packed_1));  SNK_DROP(_packed_1); SNK_CHECK(210);
     }
-    Any snk_u_1 = py::box(comp);  SNK_DROP(comp);
-    Any tmp_1 = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
-            SNK_DROP(snk_u); SNK_CHECK(210);
-    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(210);
-    return tmp_2;
+    Any tmp_2 = py::dyn::callmethod(site_join_2, tmp_1, {py::box(comp)});
+            SNK_DROP(comp, tmp_1); SNK_CHECK(210);
+    bytes tmp_3 = py::dyn::to_bytes(tmp_2);  SNK_CHECK(210);
+    return tmp_3;
 }
 
 }  // namespace snk::_lzma
@@ -736,7 +734,7 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
 
     static constinit const py::dyn::Site site_compress_1{"compress"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any comp = py::dyn::unbound();  SNK_CHECK(370);
+    Any comp = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), data, format, check, preset, filters, comp, (Any) tmp_1);
     // L377: comp = LZMACompressor(format, check, preset, filters)
     LZMACompressor* lzmacompressor_1 =
@@ -744,7 +742,9 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
             SNK_DROP(check, format, preset); SNK_CHECK(377);
     comp = py::box(lzmacompressor_1);  SNK_KEEP(comp);
     // L378: return comp.compress(data) + comp.flush()
-    Any tmp_1 = py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
+    Any tmp_1 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
+            ? py::box(py::dyn::as_a<LZMACompressor>(comp)->compress(data))
+            : py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
             SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(378);
     Any tmp_2 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
             ? py::box(py::dyn::as_a<LZMACompressor>(comp)->flush())
@@ -763,8 +763,8 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
     static constinit const py::dyn::Site site_decompress_1{"decompress"};
     static constinit const py::dyn::Site site_eof_1{"eof"};
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
-    Any decomp = py::dyn::unbound();  SNK_CHECK(383);
-    Any res = py::dyn::unbound();  SNK_CHECK(383);
+    Any decomp = py::dyn::unbound();
+    Any res = py::dyn::unbound();
     list<bytes> results;
             SNK_ROOTS_IN(py::ctx(), data, format, memlimit, filters, decomp, res, results);
     while (true) {
@@ -807,11 +807,10 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     401);
         }
-        // L402: data = decomp.unused_data
-        Any tmp_5 = py::dyn::is_exactly<LZMADecompressor>(decomp)
-                ? py::box(py::dyn::as_a<LZMADecompressor>(decomp)->unused_data)
-                : py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(402);
+        data = py::dyn::is_exactly<LZMADecompressor>(decomp)
+                ? py::dyn::as_a<LZMADecompressor>(decomp)->unused_data
+                : py::dyn::attr_as<bytes>(site_unused_data_1, decomp);
+                SNK_KEEP(data); SNK_CHECK(402);
         if (py::len(data) == 0) {
             break;
         }
@@ -836,11 +835,11 @@ SNK_SMALL bool is_check_supported(Int check_id)
 // ../../stdlib/_lzma.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    _lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
-    _lzma::LZMA_OPTIONS_ = py::stored_global<Any>(Any());
-    _lzma::DELTA_OPTIONS_ = py::stored_global<Any>(Any());
-    _lzma::BCJ_OPTIONS_ = py::stored_global<Any>(Any());
-    _lzma::WRONG_ = py::stored_global<Any>(Any());
+    _lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::LZMA_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::DELTA_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::BCJ_OPTIONS_ = py::stored_global<Any>(py::dyn::unbound());
+    _lzma::WRONG_ = py::stored_global<Any>(py::dyn::unbound());
 
     _lzma::LZMA_OPTIONS_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any>{py::box(str("preset")),
@@ -854,20 +853,12 @@ void snk_h_top()
 
     _lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format = py::stored_global<Int>(FORMAT_XZ);
 
-    _lzma::snk_h_set_Zddefault_LZZMACompressorZd_ZuZuinit_ZuZd_format = true;
-
     _lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format =
             py::stored_global<Int>(FORMAT_AUTO);
 
-    _lzma::snk_h_set_Zddefault_LZZMADecompressorZd_ZuZuinit_ZuZd_format = true;
-
     _lzma::snk_h_default_compressZd_format = py::stored_global<Int>(FORMAT_XZ);
 
-    _lzma::snk_h_set_Zddefault_compressZd_format = true;
-
     _lzma::snk_h_default_decompressZd_format = py::stored_global<Int>(FORMAT_AUTO);
-
-    _lzma::snk_h_set_Zddefault_decompressZd_format = true;
 }
 
 // The module's initialisation (../../stdlib/_lzma.py's top): it runs once, at the first import of
@@ -892,17 +883,21 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void LZMAError::trace_fields(py::Tracer&) const {}
+void LZMAError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType LZMAError::gc_type{sizeof(LZMAError), &py::trace_object<LZMAError>, nullptr, false,
         0, &LZMAError::descriptor};
 const py::Descriptor LZMAError::descriptor{"_lzma.LZMAError", &Exception::descriptor,
-        &LZMAError::gc_type, "_lzma", py::type_id("_lzma", "LZMAError"), py::Kind::Class, 0,
-        py::object_offset_of<LZMAError>, 2, py::ancestors<BaseException, Exception>};
+        &LZMAError::gc_type, "_lzma", py::type_id("_lzma", "LZMAError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<LZMAError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void LZMACompressor::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_stream);
+    py::trace(t, this->_snk_stream);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -910,12 +905,12 @@ const py::GcType LZMACompressor::gc_type{sizeof(LZMACompressor), &py::trace_obje
         nullptr, false, 0, &LZMACompressor::descriptor};
 const py::Descriptor LZMACompressor::descriptor{"_lzma.LZMACompressor", nullptr,
         &LZMACompressor::gc_type, "_lzma", py::type_id("_lzma", "LZMACompressor"), py::Kind::Class,
-        0, py::object_offset_of<LZMACompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<LZMACompressor>};
 
 void LZMADecompressor::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_stream);
-    py::trace(t, this->_input);
+    py::trace(t, this->_snk_stream);
+    py::trace(t, this->_snk_input);
     py::trace(t, this->check);
     py::trace(t, this->eof);
     py::trace(t, this->needs_input);
@@ -927,6 +922,136 @@ const py::GcType LZMADecompressor::gc_type{sizeof(LZMADecompressor),
         &py::trace_object<LZMADecompressor>, nullptr, false, 0, &LZMADecompressor::descriptor};
 const py::Descriptor LZMADecompressor::descriptor{"_lzma.LZMADecompressor", nullptr,
         &LZMADecompressor::gc_type, "_lzma", py::type_id("_lzma", "LZMADecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<LZMADecompressor>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<LZMADecompressor>};
+// the names of class LZMAError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_LZMAError_{&LZMAError::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<LZMAError*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<LZMAError>())); }, "LZMAError", 0,
+        nullptr, 0, &py::dyn::clone_object<LZMAError>};
+static const bool snk_dyn_LZMAError_registered_ = py::dyn::register_class(&snk_dyn_LZMAError_);
+// the names of class LZMACompressor for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_LZMACompressor_fields_[] = {
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<LZMACompressor*>(o)->_snk_stream; }),
+};
+static const py::dyn::Param snk_dyn_LZMACompressor_params0_[] =
+        {{"format", 0, true}, {"check", 0, true}, {"preset", 0, true}, {"filters", 0, true}};
+static const py::dyn::Param snk_dyn_LZMACompressor_params1_[] = {{"data", 1, false}};
+static const py::dyn::Method snk_dyn_LZMACompressor_methods_[] = {
+    {"__init__", snk_dyn_LZMACompressor_params0_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Int>(_lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format)
+        : py::dyn::to_int(a[0])); const auto a1_ =
+        (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[3], "list[Any] | None"));
+        if (py::raised()) return Any(); static_cast<LZMACompressor*>(o)->init_(a0_, a1_, a2_, a3_);
+        return Any(); }},
+    {"compress", snk_dyn_LZMACompressor_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<LZMACompressor*>(o)->compress(a0_)); }},
+    {"flush", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LZMACompressor*>(o)->flush()); }},
+};
+static const py::dyn::Param snk_dyn_LZMACompressor_init_[] =
+        {{"format", 0, true}, {"check", 0, true}, {"preset", 0, true}, {"filters", 0, true}};
+static const py::dyn::ClassTable snk_dyn_LZMACompressor_{&LZMACompressor::descriptor,
+        snk_dyn_LZMACompressor_fields_, 1, snk_dyn_LZMACompressor_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<LZMACompressor*>(o)->dyn_attrs_; },
+        snk_dyn_LZMACompressor_init_, 4,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Int>(_lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format)
+        : py::dyn::to_int(a[0])); const auto a1_ =
+        (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[3], "list[Any] | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<LZMACompressor>(), a0_, a1_, a2_, a3_))); },
+        "LZMACompressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<LZMACompressor>};
+static const bool snk_dyn_LZMACompressor_registered_ =
+        py::dyn::register_class(&snk_dyn_LZMACompressor_);
+// the names of class LZMADecompressor for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_LZMADecompressor_fields_[] = {
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<LZMADecompressor*>(o)->_snk_stream; }),
+    {"_snk_input",
+        [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->_snk_input); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<LZMADecompressor*>(o)->_snk_input = py::stored<bytes>(o, x); }, true},
+    {"check", [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->check); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<LZMADecompressor*>(o)->check = py::stored<Int>(o, x); }, true},
+    {"eof", [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->eof); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<LZMADecompressor*>(o)->eof = x; }, true},
+    {"needs_input",
+        [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->needs_input); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<LZMADecompressor*>(o)->needs_input = x; }, true},
+    {"unused_data",
+        [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->unused_data); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<LZMADecompressor*>(o)->unused_data = py::stored<bytes>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_LZMADecompressor_params0_[] =
+        {{"format", 0, true}, {"memlimit", 0, true}, {"filters", 0, true}};
+static const py::dyn::Param snk_dyn_LZMADecompressor_params1_[] =
+        {{"data", 0, false}, {"max_length", 0, true}};
+static const py::dyn::Method snk_dyn_LZMADecompressor_methods_[] = {
+    {"__init__", snk_dyn_LZMADecompressor_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Int>(_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format)
+        : py::dyn::to_int(a[0])); const auto a1_ =
+        (py::dyn::missing(a[1]) ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
+        if (py::raised()) return Any(); static_cast<LZMADecompressor*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
+    {"decompress", snk_dyn_LZMADecompressor_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<LZMADecompressor*>(o)->decompress(a0_, a1_)); }},
+};
+static const py::dyn::Param snk_dyn_LZMADecompressor_init_[] =
+        {{"format", 0, true}, {"memlimit", 0, true}, {"filters", 0, true}};
+static const py::dyn::ClassTable snk_dyn_LZMADecompressor_{&LZMADecompressor::descriptor,
+        snk_dyn_LZMADecompressor_fields_, 6, snk_dyn_LZMADecompressor_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<LZMADecompressor*>(o)->dyn_attrs_; },
+        snk_dyn_LZMADecompressor_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Int>(_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format)
+        : py::dyn::to_int(a[0])); const auto a1_ =
+        (py::dyn::missing(a[1]) ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<LZMADecompressor>(), a0_, a1_, a2_))); },
+        "LZMADecompressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<LZMADecompressor>};
+static const bool snk_dyn_LZMADecompressor_registered_ =
+        py::dyn::register_class(&snk_dyn_LZMADecompressor_);
 
 }  // namespace snk::_lzma

@@ -119,26 +119,21 @@ str go(Int k)
             global_narrowed_others::ty != none && global_narrowed_others::xs != none &&
             global_narrowed_others::s != none) {
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
-        // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(py::not_none_ok(global_narrowed_others::it, nullptr, "Iterator[int]"), 46);
                 SNK_GC();
         Int print_arg0 = py::next_or_stop(py::not_none(global_narrowed_others::it));
                 SNK_KEEP(print_arg0); SNK_CHECK_GC(46);
-        // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(py::not_none_ok(global_narrowed_others::ex, nullptr, "Exception"), 46);
                 SNK_GC();
         Exception* print_arg1 = py::not_none(global_narrowed_others::ex);  SNK_KEEP(print_arg1);
-        // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_others::ty, "__name__"), 46);
         str print_arg2 = py::type_attr_name(py::not_none(global_narrowed_others::ty));
                 SNK_KEEP(print_arg2); SNK_GC();
-        // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::xs, nullptr, "list",
                 "list|NoneType"), 46);
         Int item_1{};
         SNK_REQUIRE((*global_narrowed_others::xs).item(0, item_1), 46);  SNK_KEEP(item_1); SNK_GC();
         Int print_arg3 = item_1;  SNK_KEEP(print_arg3);
-        // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                 46);
         str print_arg4 = (*global_narrowed_others::s).upper();  SNK_KEEP(print_arg4); SNK_GC();
@@ -261,8 +256,8 @@ void E::trace_fields(py::Tracer&) const {}
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>};
 
 void count::trace_fields(py::Tracer& t) const
 {

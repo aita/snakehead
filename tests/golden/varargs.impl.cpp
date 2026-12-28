@@ -595,7 +595,8 @@ void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Child::trace_fields(py::Tracer& t) const
 {
@@ -605,8 +606,8 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), nullptr, Base::gc_type.finalize, false, 0,
         &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, 0, py::object_offset_of<Child>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Child>, 1, py::ancestors<Base>};
 
 void squares::trace_fields(py::Tracer& t) const
 {

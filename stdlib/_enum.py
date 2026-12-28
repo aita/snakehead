@@ -11,6 +11,10 @@ Enum is a value of the compiler's own. The names in `_x_` are for the code the c
 
 class Enum:
     def __init__(self, member_name_, member_value_):
+        if type(self) in (Enum, IntEnum, StrEnum):
+            raise TypeError(
+                "an Enum made by a call is supported as NAME = Enum('NAME', names) at a module's top"
+            )
         self._name_ = member_name_
         self._value_ = member_value_
         self._sort_order_ = 0
@@ -52,14 +56,19 @@ class Enum:
         return member
 
     @staticmethod
-    def _auto_(members):
-        """auto(): one more than the largest value so far."""
+    def _auto_(members, name, start):
+        """auto(): one more than the largest value so far, `start` for the first."""
         values = []
         for m in members.values():
             if not isinstance(m._value_, (int, float)):
                 raise TypeError("unable to sort non-numeric values")
             values.append(m._value_)
-        return max(values) + 1 if values else 1
+        return max(values) + 1 if values else start
+
+
+def own(x):
+    """Whether x is an object that may have a reflected operator of its own, which is given the member itself."""
+    return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 
 
 def plain(v):
@@ -151,6 +160,8 @@ class IntEnum(Enum):
         return other - self._value_ if number(other) else NotImplemented
 
     def __mul__(self, other):
+        if other is None or own(other) and hasattr(other, "__rmul__"):
+            return NotImplemented
         return self._value_ * plain(other)
 
     def __rmul__(self, other):
@@ -254,6 +265,11 @@ class IntEnum(Enum):
 class StrEnum(Enum):
     """Its members are strs, as an IntEnum's are ints."""
 
+    @staticmethod
+    def _auto_(members, name, start):
+        """auto(): the member's name in lower case."""
+        return name.lower()
+
     def __str__(self):
         return self._value_
 
@@ -298,12 +314,16 @@ class StrEnum(Enum):
         )
 
     def __add__(self, other):
+        if own(other) and hasattr(other, "__radd__"):
+            return NotImplemented
         return self._value_ + plain(other)
 
     def __radd__(self, other):
         return other + self._value_ if isinstance(other, str) else NotImplemented
 
     def __mul__(self, n):
+        if own(n) and hasattr(n, "__rmul__"):
+            return NotImplemented
         return self._value_ * n
 
     def __rmul__(self, n):

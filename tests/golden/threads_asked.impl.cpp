@@ -46,7 +46,7 @@ SNK_SMALL void Box::init_()
     py::store(this, this->table, py::stored<dict<Int, Int>>(this, dict<Int, Int>()));  SNK_GC();
     py::store(this, this->cells, py::stored<dict<Int, Cell*>>(this, dict<Int, Cell*>()));  SNK_GC();
     py::store(this->stop, false);
-    py::store(this, this->count, 0);
+    py::store(this->count, 0);
     py::store(this, this->began, py::init_rooted(py::make<::snk::threading::Event>()));  SNK_GC();
 }
 
@@ -299,7 +299,7 @@ void shorten(Box* box)
         for (std::int64_t _ = 0; _ < 60; _++) {  SNK_GC();
             xs.append(7, py::Asked{xs_own_2});
         }
-        py::store(box, box->count, py::stored<Int>(box, py::load(box->count) + 1));
+        py::store(box->count, py::counted(py::load(box->count), 1, "Box.count"));
         py::load(box->began)->set();  SNK_CHECK(90);
     }
 }
@@ -913,7 +913,7 @@ Int with_drain(Int which)
             Optional<str>{py::nothing}, "drain_when");
             SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(248);
     t->start();  SNK_CHECK(249);
-    list<Int> own = list<Int>{7} * 1500;  SNK_KEEP(own); SNK_GC();
+    list<Int> own = list<Int>::filled(1500, 7);  SNK_KEEP(own); SNK_GC();
     // L251: good = shares_by_field(own, go) if which == 0 else shares_by_call(own, go)
     Int value_1;  SNK_KEEP(value_1);
     if (which == 0) {
@@ -956,8 +956,8 @@ void main()
     Int nested_1 = threads_asked::nested(comp);  SNK_DROP(comp); SNK_CHECK(258);
     py::print(nested_1);  SNK_CHECK_GC(258);
     py::store(py::load_global(threads_asked::SHARED)->xs,
-            py::stored<list<Int>>(py::load_global(threads_asked::SHARED), list<Int>{7} * 60));
-            SNK_GC();
+            py::stored<list<Int>>(py::load_global(threads_asked::SHARED),
+            list<Int>::filled(60, 7)));  SNK_GC();
     list<Int> shared = py::load(py::load_global(threads_asked::SHARED)->xs);  SNK_KEEP(shared);
     // L261: t = Thread(target=shorten, args=(SHARED,))
     fn<void()> _call1_1 = ::snk::threading::_call1<Box*>(threads_asked::shorten,
@@ -1046,9 +1046,9 @@ void main()
                     SNK_KEEP(with_drain_1); SNK_CHECK(293);
             Int with_drain_2 = threads_asked::with_drain(1);
                     SNK_KEEP(with_drain_2); SNK_CHECK(293);
-            Int shares_by_start_1 = threads_asked::shares_by_start(list<Int>{7} * 1500);
+            Int shares_by_start_1 = threads_asked::shares_by_start(list<Int>::filled(1500, 7));
                     SNK_KEEP(shares_by_start_1); SNK_CHECK(293);
-            Int shares_by_closure_1 = threads_asked::shares_by_closure(list<Int>{7} * 1500);
+            Int shares_by_closure_1 = threads_asked::shares_by_closure(list<Int>::filled(1500, 7));
                     SNK_CHECK(293);
             py::print(with_drain_1, with_drain_2, shares_by_start_1, shares_by_closure_1);
                     SNK_CHECK(293);

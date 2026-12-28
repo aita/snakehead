@@ -26,9 +26,7 @@ using py::Any;
 export namespace snk::dynamic_print_starred {
 
 inline Any xs{};
-inline bool snk_h_set_xs{};
 inline ::snk::io::StringIO* b{};
-inline bool snk_h_set_b{};
 
 // L12: def f(p, q):
 void f(Any p, Any q);

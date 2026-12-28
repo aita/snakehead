@@ -46,15 +46,15 @@ defaultdict.__iter__: may raise ValueError; may allocate: line 408 allocates an 
 defaultdict.__reversed__: may raise ValueError; may allocate: line 411 allocates an iterator
 defaultdict.__contains__: may raise ValueError; may allocate: line 414 calls deque.__eq__, which calls deque._items, which allocates a list (line 159)
 defaultdict.__getitem__: may raise ValueError, KeyError, RuntimeError, IndexError, OverflowError; may allocate: line 418 calls deque.__eq__, which calls deque._items, which allocates a list (line 159)
-defaultdict.__setitem__: may raise ValueError; may allocate: line 425 stores into a dict, which can allocate
-defaultdict.__delitem__: may raise ValueError, IndexError, KeyError; may allocate: line 428 calls deque.__eq__, which calls deque._items, which allocates a list (line 159)
-defaultdict.__repr__: may raise ValueError; may allocate: line 433 allocates a str
+defaultdict.__setitem__: may raise ValueError; may allocate: line 424 stores into a dict, which can allocate
+defaultdict.__delitem__: may raise ValueError, IndexError, KeyError; may allocate: line 427 calls deque.__eq__, which calls deque._items, which allocates a list (line 159)
+defaultdict.__repr__: may raise ValueError; may allocate: line 432 allocates a str
 defaultdict.popitem: may raise ValueError, KeyError; noalloc
-defaultdict.copy: may raise RuntimeError, IndexError, ValueError; may allocate: line 450 allocates a defaultdict object (it escapes: returned at line 450)
-defaultdict.__copy__: may raise RuntimeError, IndexError, ValueError; may allocate: line 454 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 450) (line 450)
-defaultdict.__eq__: may raise ValueError; may allocate: line 459 calls deque.__eq__, which calls deque._items, which allocates a list (line 159)
-defaultdict.__or__: may raise RuntimeError, IndexError, ValueError; may allocate: line 462 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 450) (line 450)
-defaultdict.__ior__: may raise ValueError; may allocate: line 467 can insert into a dict, which can allocate
+defaultdict.copy: may raise RuntimeError, IndexError, ValueError; may allocate: line 449 allocates a defaultdict object (it escapes: returned at line 449)
+defaultdict.__copy__: may raise RuntimeError, IndexError, ValueError; may allocate: line 453 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 449) (line 449)
+defaultdict.__eq__: may raise ValueError; may allocate: line 458 calls deque.__eq__, which calls deque._items, which allocates a list (line 159)
+defaultdict.__or__: may raise RuntimeError, IndexError, ValueError; may allocate: line 461 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 449) (line 449)
+defaultdict.__ior__: may raise ValueError; may allocate: line 466 can insert into a dict, which can allocate
 [std_defaultdict.py]
 P.__init__: noraise; noalloc
 seven: noraise; noalloc

@@ -22,19 +22,19 @@ import snakehead;
 namespace snk::_dyn_builtins {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::GeneratorExit, py::Int, py::Iterator,
-        py::StopIteration, py::TypeError, py::list, py::str;
+using py::Any, py::BaseException, py::Generator, py::GeneratorExit, py::Int, py::StopIteration,
+        py::TypeError, py::list, py::str;
 
 delegate_::delegate_(Any it) : it(it) {}
 
-// L148: for: the body, to its next yield (false when it ends)
+// L127: for: the body, to its next yield (false when it ends)
 bool delegate_::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_value_148_8)) {
-            value = _dyn_value_148_8;
-            // L149: given = yield value
+        while (generator_1->next(_dyn_value_127_8)) {
+            value = _dyn_value_127_8;
+            // L128: given = yield value
             out = value;
             tstate_1 = 1;
             return true;
@@ -61,12 +61,12 @@ bool delegate_::body_1(Any& out)
     return false;
 }
 
-// L168: try (except): the body, to its next yield (false when it ends)
+// L147: try (except): the body, to its next yield (false when it ends)
 bool delegate_::body_2(Any& out)
 {
     switch (tstate_2) {
     case 0:
-        // L169: given = yield value
+        // L148: given = yield value
         out = value;
         tstate_2 = 1;
         return true;
@@ -85,51 +85,42 @@ bool delegate_::body_2(Any& out)
 bool delegate_::snk_h_step(Any& out)
 {
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_10);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_7);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L146: """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has
-        //         it."""
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        value = tmp_1;
-        // L146: """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has
-        //         it."""
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        given = tmp_2;
-        // L146: """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has
-        //         it."""
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        thrown = tmp_3;
-        // L147: if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of
+        value = py::dyn::unbound();
+        given = py::dyn::unbound();
+        thrown = py::dyn::unbound();
+        // L126: if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of
         //         the program's may end with a value)
         //           for value in it:
         //               given = yield value
         //               if given is not None:
         //                   it.send(given)  # (CPython's AttributeError)
         //           return None
-        tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {it});  SNK_LEAVE_PASS();
-        tmp_5 = py::dyn::getattr(site_module_1, tmp_4);  SNK_LEAVE_PASS();
-        tmp_6 = py::dyn::eq(tmp_5, py::box(str("builtins")));  SNK_LEAVE_PASS();
-        and_1 = tmp_6;
+        tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {it});  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::getattr(site_module_1, tmp_1);  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::eq(tmp_2, py::box(str("builtins")));  SNK_LEAVE_PASS();
+        and_1 = tmp_3;
         if (and_1) {
-            tmp_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("send"))});
+            tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("send"))});
                     SNK_LEAVE_PASS();
-            tmp_8 = py::dyn::truth(tmp_7);  SNK_LEAVE_PASS();
-            and_1 = !tmp_8;
+            tmp_5 = py::dyn::truth(tmp_4);  SNK_LEAVE_PASS();
+            and_1 = !tmp_5;
         }
         if (and_1) {
-            // L148: for value in it:
-            tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
-            generator_1 = tmp_9;
+            // L127: for value in it:
+            tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
+            generator_1 = tmp_6;
         case 1:;
             if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
                     SNK_LEAVE_PASS();
-            // L152: return None
+            // L131: return None
             returned = Any();
             state = -1;
             return false;
@@ -140,54 +131,53 @@ bool delegate_::snk_h_step(Any& out)
             SNK_TRY {
                 if (!thrown.is_none()) {
                     {
-                        // L158: if not hasattr(it, "throw"):
+                        // L137: if not hasattr(it, "throw"):
                         //           raise thrown
-                        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {it, py::box(str("throw"))});  SNK_KEEP(tmp_10);
+                        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hasattr",
+                                {it, py::box(str("throw"))});  SNK_KEEP(tmp_7);
                         if (py::raised())
                             return;
-                        bool tmp_11 = py::dyn::truth(tmp_10);
+                        bool tmp_8 = py::dyn::truth(tmp_7);
                         if (py::raised())
                             return;
-                        if (!tmp_11) {
-                            // L159: raise thrown
-                            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "to_raise", {thrown});
+                        if (!tmp_8) {
+                            // L138: raise thrown
+                            Any tmp_9 = py::dyn::run(py::dyn::Op(49), "to_raise", {thrown});
                             if (py::raised())
                                 return;
-                            BaseException* tmp_13 = py::dyn::to_object<BaseException>(tmp_12,
-                                    false);
+                            BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);
                             if (py::raised())
                                 return;
-                            py::raise(tmp_13);
+                            py::raise(tmp_10);
                             return;
                         }
                     }
                     {
-                        // L160: value = it.throw(thrown)
-                        Any tmp_14 = py::dyn::callmethod(site_throw_1, it, {thrown});
+                        // L139: value = it.throw(thrown)
+                        Any tmp_11 = py::dyn::callmethod(site_throw_1, it, {thrown});
                         if (py::raised())
                             return;
-                        value = tmp_14;
+                        value = tmp_11;
                     }
                 } else if (given.is_none()) {
                     {
-                        // L162: value = next(it)
-                        Any tmp_15 = py::dyn::run(py::dyn::Op(42), "", {it});
+                        // L141: value = next(it)
+                        Any tmp_12 = py::dyn::run(py::dyn::Op(42), "", {it});
                         if (py::raised())
                             return;
-                        value = tmp_15;
+                        value = tmp_12;
                     }
                 } else {
                     {
-                        // L164: value = it.send(given)
-                        Any tmp_16 = py::dyn::callmethod(site_send_2, it, {given});
+                        // L143: value = it.send(given)
+                        Any tmp_13 = py::dyn::callmethod(site_send_2, it, {given});
                         if (py::raised())
                             return;
-                        value = tmp_16;
+                        value = tmp_13;
                     }
                 }
             } SNK_EXCEPT(StopIteration, stop) {
-                // L166: return stop.value
+                // L145: return stop.value
                 returned = py::exception_value(stop);
                 returning = true;
             } SNK_END_GUARD  SNK_LEAVE_PASS();
@@ -196,30 +186,30 @@ bool delegate_::snk_h_step(Any& out)
                 return false;
             }
             thrown = Any();
-            // L168: try:
+            // L147: try:
         case 2:;
             if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 state = 2;
                 return true;
             }
             if (py::raised_is<GeneratorExit>()) {
-                // L170: except GeneratorExit:
+                // L149: except GeneratorExit:
                 py::generator_handle(this, py::take_raised(), hprev_2);
-                // L171: if hasattr(it, "close"):
+                // L150: if hasattr(it, "close"):
                 //           it.close()
-                tmp_17 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("close"))});
+                tmp_14 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("close"))});
                         SNK_LEAVE_PASS();
-                tmp_18 = py::dyn::truth(tmp_17);  SNK_LEAVE_PASS();
-                if (tmp_18) {
+                tmp_15 = py::dyn::truth(tmp_14);  SNK_LEAVE_PASS();
+                if (tmp_15) {
                     py::dyn::callmethod(site_close_1, it, {});  SNK_LEAVE_PASS();
                 }
-                // L173: raise
+                // L152: raise
                 py::reraise();
                 state = -1;
                 return py::raised_out(this);
                 py::generator_unhandle(this, hprev_2);
             } else if (py::raised_is<BaseException>()) {
-                // L174: except BaseException as e:
+                // L153: except BaseException as e:
                 e = py::take_raised<BaseException>();
                 py::generator_handle(this, e, hprev_2);
                 thrown = py::box(e);
@@ -259,7 +249,7 @@ void delegate_::snk_h_release()
     hprev_2 = nullptr;
 }
 
-// L178: def bind_(name, names, kinds, given, defaults, args, keywords, module):
+// L157: def bind_(name, names, kinds, given, defaults, args, keywords, module):
 Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any keywords,
         Any module_)
 {
@@ -269,153 +259,138 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
-    Any kwds = py::dyn::unbound();  SNK_CHECK(179);
-    Any part = py::dyn::unbound();  SNK_CHECK(179);
-    Any key = py::dyn::unbound();  SNK_CHECK(179);
-    Any values = py::dyn::unbound();  SNK_CHECK(179);
-    Any have = py::dyn::unbound();  SNK_CHECK(179);
-    Any positional = py::dyn::unbound();  SNK_CHECK(179);
-    Any i = py::dyn::unbound();  SNK_CHECK(179);
-    Any value = py::dyn::unbound();  SNK_CHECK(179);
-    Any least = py::dyn::unbound();  SNK_CHECK(179);
-    Any most = py::dyn::unbound();  SNK_CHECK(179);
-    Any takes = py::dyn::unbound();  SNK_CHECK(179);
-    Any rest = py::dyn::unbound();  SNK_CHECK(179);
-    Any at = py::dyn::unbound();  SNK_CHECK(179);
-    Any what = py::dyn::unbound();  SNK_CHECK(179);
-    Any letters = py::dyn::unbound();  SNK_CHECK(179);
-    Any missing = py::dyn::unbound();  SNK_CHECK(179);
-    Any shown = py::dyn::unbound();  SNK_CHECK(179);
+    Any kwds = py::dyn::unbound();
+    Any part = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any values = py::dyn::unbound();
+    Any have = py::dyn::unbound();
+    Any positional = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any least = py::dyn::unbound();
+    Any most = py::dyn::unbound();
+    Any takes = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
+    Any at = py::dyn::unbound();
+    Any what = py::dyn::unbound();
+    Any letters = py::dyn::unbound();
+    Any missing = py::dyn::unbound();
+    Any shown = py::dyn::unbound();
             SNK_ROOTS_GROUPS_IN(py::ctx(),
                     (name, names, kinds, given, defaults, args, keywords, module_, kwds, part, key,
                     values, have, positional, i, value, least, most, takes, rest, at, what, letters,
-                    missing, shown, (Any) _dyn_part_183_4, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) _dyn_key_184_8, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_2, (str) tmp_4, (str) tmp_5, (str) tmp_6,
-                    (list<Any>) comp, (Any) c, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_3,
-                    (list<Any>) comp_2, (Int) count190_32, (Any) counted190_32,
-                    (Iterator<Any>*) tmp_10, (Iterator<Any>*) generator_4,
-                    (py::shadow::ErasedWide) held, (Any) item191_8, (Any) tmp_12,
-                    (Iterator<Any>*) tmp_13, (Iterator<Any>*) generator_5,
-                    (py::shadow::ErasedWide) held_2, (Int) tmp_15, (Any) snk_u, (Any) tmp_16,
-                    (Any) tmp_17, (Int) tmp_19, (Int) tmp_20, (Int) len_of_comp, (Any) i_3,
-                    (Iterator<Any>*) tmp_21, (Iterator<Any>*) generator_6, (Any) tmp_22,
-                    (Int) tmp_24, (str) value_1, (str) tmp_26, (str) tmp_28),
-                    ((str) tmp_30, (str) tmp_31, (Int) tmp_32, (str) value_2, (Any) _dyn_key_202_4,
-                    (Iterator<Any>*) tmp_33, (Iterator<Any>*) generator_7, (list<Any>) comp_3,
-                    (Int) count203_28, (Any) counted203_28, (Iterator<Any>*) tmp_34,
-                    (Iterator<Any>*) generator_8, (py::shadow::ErasedWide) held_3, (Any) tmp_39,
-                    (Any) snk_u_1, (Int) tmp_40, (Any) snk_u_2, (Any) tmp_41, (str) tmp_43,
-                    (str) tmp_44, (Any) tmp_45, (Any) snk_u_3, (str) tmp_50, (str) tmp_51,
-                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
-                    (list<Any>) comp_4, (Int) count216_46, (Any) counted216_46,
-                    (Iterator<Any>*) tmp_54, (Iterator<Any>*) generator_9,
-                    (py::shadow::ErasedWide) held_6, (Any) tmp_56, (Any) tmp_58, (str) tmp_59,
-                    (Int) tmp_61, (Any) value_3, (Int) tmp_63, (Any) value_4, (Any) snk_u_4,
-                    (Any) tmp_65, (str) tmp_66, (Any) snk_u_5, (str) tmp_69, (Int) tmp_70,
-                    (Int) tmp_71, (str) tmp_72, (Int) tmp_73, (str) tmp_74, (str) tmp_75,
-                    (str) value_5));
-    kwds = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(kwds); SNK_CHECK(182);
-    Any _dyn_part_183_4;  SNK_KEEP(_dyn_part_183_4);
-    // L183: for part in keywords:
+                    missing, shown, (Any) _dyn_part_162_4, (py::dyn::Loop) loop_1,
+                    (Any) _dyn_key_163_8, (py::dyn::Loop) loop_2, (str) tmp_2, (str) tmp_3,
+                    (str) tmp_4, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_3,
+                    (list<Any>) comp_2, (Int) count169_32, (Any) counted169_32,
+                    (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held, (Any) item170_8,
+                    (Any) tmp_8, (py::dyn::Loop) loop_5, (py::shadow::ErasedWide) held_2,
+                    (Int) tmp_10, (Any) snk_u, (Any) tmp_11, (Any) tmp_12, (Int) tmp_14,
+                    (Int) tmp_15, (Int) len_of_comp, (Any) i_3, (py::dyn::Loop) loop_6,
+                    (Any) tmp_16, (Int) tmp_18, (str) value_1, (str) tmp_20, (str) tmp_22,
+                    (str) tmp_24, (str) tmp_25, (Int) tmp_26, (str) value_2, (Any) _dyn_key_181_4,
+                    (py::dyn::Loop) loop_7), ((list<Any>) comp_3, (Int) count182_28,
+                    (Any) counted182_28, (py::dyn::Loop) loop_8, (py::shadow::ErasedWide) held_3,
+                    (Any) tmp_31, (Any) snk_u_1, (Int) tmp_32, (Any) snk_u_2, (Any) tmp_33,
+                    (str) tmp_35, (str) tmp_36, (Any) tmp_37, (Any) snk_u_3, (str) tmp_42,
+                    (str) tmp_43, (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (list<Any>) comp_4, (Int) count195_46, (Any) counted195_46,
+                    (py::dyn::Loop) loop_9, (py::shadow::ErasedWide) held_6, (Any) tmp_47,
+                    (Any) tmp_49, (str) tmp_50, (Int) tmp_52, (Any) value_3, (Int) tmp_54,
+                    (Any) value_4, (Any) snk_u_4, (Any) tmp_56, (str) tmp_57, (Any) snk_u_5,
+                    (str) tmp_60, (Int) tmp_61, (Int) tmp_62, (str) tmp_63, (Int) tmp_64,
+                    (str) tmp_65, (str) tmp_66, (str) value_5));
+    kwds = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(kwds); SNK_CHECK(161);
+    Any _dyn_part_162_4;  SNK_KEEP(_dyn_part_162_4);
+    // L162: for part in keywords:
     //           for key in part:
     //               if key in kwds:
     //                   raise TypeError(f"{module}{name}() got multiple values for keyword argument
     //         '{key}'")
     //               kwds[key] = part[key]
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {keywords}));
-            SNK_KEEP(tmp_1); SNK_CHECK(183);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_part_183_4)) {  SNK_KEEP(_dyn_part_183_4);
-        part = _dyn_part_183_4;  SNK_KEEP(part);
-        Any _dyn_key_184_8;  SNK_KEEP(_dyn_key_184_8);
-        // L184: for key in part:
+    py::dyn::Loop loop_1 = py::dyn::loop(keywords);  SNK_KEEP(loop_1); SNK_CHECK(162);
+    while (loop_1.next(_dyn_part_162_4)) {  SNK_KEEP(_dyn_part_162_4);
+        part = _dyn_part_162_4;  SNK_KEEP(part);
+        Any _dyn_key_163_8;  SNK_KEEP(_dyn_key_163_8);
+        // L163: for key in part:
         //           if key in kwds:
         //               raise TypeError(f"{module}{name}() got multiple values for keyword argument
         //         '{key}'")
         //           kwds[key] = part[key]
-        Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {part}));
-                SNK_KEEP(tmp_2); SNK_CHECK(184);
-        Iterator<Any>* generator_2 = tmp_2;  SNK_KEEP(generator_2);
-        while (generator_2->next(_dyn_key_184_8)) {  SNK_KEEP(_dyn_key_184_8);
-            key = _dyn_key_184_8;  SNK_KEEP(key);
-            // L185: if key in kwds:
+        py::dyn::Loop loop_2 = py::dyn::loop(part);  SNK_KEEP(loop_2); SNK_CHECK(163);
+        while (loop_2.next(_dyn_key_163_8)) {  SNK_KEEP(_dyn_key_163_8);
+            key = _dyn_key_163_8;  SNK_KEEP(key);
+            // L164: if key in kwds:
             //           raise TypeError(f"{module}{name}() got multiple values for keyword argument
             //         '{key}'")
-            bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, kwds}));
-                    SNK_CHECK(185);
-            if (tmp_3) {
-                // L186: raise TypeError(f"{module}{name}() got multiple values for keyword argument
+            bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, kwds}));
+                    SNK_CHECK(164);
+            if (tmp_1) {
+                // L165: raise TypeError(f"{module}{name}() got multiple values for keyword argument
                 //         '{key}'")
-                str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {module_}));
-                        SNK_KEEP(tmp_4); SNK_CHECK(186);
-                str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
-                        SNK_KEEP(tmp_5); SNK_CHECK(186);
-                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));
-                        SNK_KEEP(tmp_6); SNK_CHECK(186);
+                str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {module_}));
+                        SNK_KEEP(tmp_2); SNK_CHECK(165);
+                str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
+                        SNK_KEEP(tmp_3); SNK_CHECK(165);
+                str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));
+                        SNK_KEEP(tmp_4); SNK_CHECK(165);
                 SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(py::format(tmp_4, tmp_5,
-                        "() got multiple values for keyword argument '", tmp_6, "'"))), 186);
+                        py::box(py::format(tmp_2, tmp_3,
+                        "() got multiple values for keyword argument '", tmp_4, "'"))), 165);
             }
-            // L187: kwds[key] = part[key]
-            Any tmp_7 = py::dyn::getitem(part, key);  SNK_CHECK(187);
-            py::dyn::setitem(kwds, key, tmp_7);  SNK_CHECK(187);
+            // L166: kwds[key] = part[key]
+            Any tmp_5 = py::dyn::getitem(part, key);  SNK_CHECK(166);
+            py::dyn::setitem(kwds, key, tmp_5);  SNK_CHECK(166);
         }
-                SNK_DROP(_dyn_key_184_8, generator_2, tmp_2); SNK_CHECK(184);
+                SNK_DROP(_dyn_key_163_8, loop_2); SNK_CHECK(163);
     }
-            SNK_KEEP(_dyn_part_183_4); SNK_CHECK(183);
-    values = py::dyn::run(py::dyn::Op(49), "list", {defaults});  SNK_KEEP(values); SNK_CHECK(188);
+            SNK_KEEP(_dyn_part_162_4); SNK_CHECK(162);
+    values = py::dyn::run(py::dyn::Op(49), "list", {defaults});  SNK_KEEP(values); SNK_CHECK(167);
     list<Any> comp;  SNK_KEEP(comp);
     Any c;  SNK_KEEP(c);
-    // L189: [c == "1" for c in given]
-    Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {given}));
-            SNK_KEEP(tmp_8); SNK_CHECK(189);
-    Iterator<Any>* generator_3 = tmp_8;  SNK_KEEP(generator_3);
-    while (generator_3->next(c)) {  SNK_KEEP(c);
-        // L189: [c == "1" for c in given]
-        bool tmp_9 = py::dyn::eq(c, py::box(str("1")));  SNK_CHECK(189);
-        comp.append(py::box(tmp_9));  SNK_CHECK(189);
+    // L168: [c == "1" for c in given]
+    py::dyn::Loop loop_3 = py::dyn::loop(given);  SNK_KEEP(loop_3); SNK_CHECK(168);
+    while (loop_3.next(c)) {  SNK_KEEP(c);
+        // L168: [c == "1" for c in given]
+        bool tmp_6 = py::dyn::eq(c, py::box(str("1")));  SNK_CHECK(168);
+        comp.append(py::box(tmp_6));  SNK_CHECK(168);
     }
-            SNK_KEEP(c); SNK_CHECK(189);
+            SNK_KEEP(c); SNK_CHECK(168);
     have = py::box(comp);  SNK_KEEP(have);
     list<Any> comp_2;  SNK_KEEP(comp_2);
-    Int count190_32 = 0;  SNK_KEEP(count190_32);
-    Any counted190_32;  SNK_KEEP(counted190_32);
-    // L190: [i for i, c in enumerate(kinds) if c in "pn"]
-    Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kinds}));
-            SNK_KEEP(tmp_10); SNK_CHECK(190);
-    Iterator<Any>* generator_4 = tmp_10;  SNK_KEEP(generator_4);
-    while (generator_4->next(counted190_32)) {  SNK_KEEP(counted190_32);
-        auto held = std::pair<Any, Any>{py::box(count190_32), counted190_32};  SNK_KEEP(held);
+    Int count169_32 = 0;  SNK_KEEP(count169_32);
+    Any counted169_32;  SNK_KEEP(counted169_32);
+    // L169: [i for i, c in enumerate(kinds) if c in "pn"]
+    py::dyn::Loop loop_4 = py::dyn::loop(kinds);  SNK_KEEP(loop_4); SNK_CHECK(169);
+    while (loop_4.next(counted169_32)) {  SNK_KEEP(counted169_32);
+        auto held = std::pair<Any, Any>{py::box(count169_32), counted169_32};  SNK_KEEP(held);
         auto& [i_2, c_2] = held;
-        count190_32 += 1;  SNK_KEEP(count190_32);
-        // L190: [i for i, c in enumerate(kinds) if c in "pn"]
-        str tmp_11 = py::dyn::to_str(c_2);  SNK_CHECK(190);
-        if (py::text_has("pn", tmp_11)) {
-            comp_2.append(i_2);  SNK_CHECK(190);
+        count169_32 += 1;  SNK_KEEP(count169_32);
+        // L169: [i for i, c in enumerate(kinds) if c in "pn"]
+        str tmp_7 = py::dyn::str_to_find(c_2);  SNK_CHECK(169);
+        if (py::text_has("pn", tmp_7)) {
+            comp_2.append(i_2);  SNK_CHECK(169);
         }
     }
-            SNK_KEEP(counted190_32); SNK_CHECK(190);
+            SNK_KEEP(counted169_32); SNK_CHECK(169);
     positional = py::box(comp_2);  SNK_KEEP(positional);
-    Any item191_8;  SNK_KEEP(item191_8);
-    // L191: for i, value in zip(positional, args):
+    Any item170_8;  SNK_KEEP(item170_8);
+    // L170: for i, value in zip(positional, args):
     //           values[i] = value
     //           have[i] = True
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "zip", {positional, args});
-            SNK_KEEP(tmp_12); SNK_CHECK(191);
-    Iterator<Any>* tmp_13 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_12}));
-            SNK_KEEP(tmp_13); SNK_CHECK(191);
-    Iterator<Any>* generator_5 = tmp_13;  SNK_KEEP(generator_5);
-    while (generator_5->next(item191_8)) {  SNK_KEEP(item191_8);
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item191_8, 2));  SNK_KEEP(held_2);
-        auto& [_dyn_i_191_4, _dyn_value_191_4] = held_2;  SNK_CHECK(191);
-        i = _dyn_i_191_4;  SNK_KEEP(i);
-        value = _dyn_value_191_4;  SNK_KEEP(value);
-        py::dyn::setitem(values, i, value);  SNK_CHECK(192);
-        py::dyn::setitem(have, i, py::box(true));  SNK_CHECK(193);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "zip", {positional, args});
+            SNK_KEEP(tmp_8); SNK_CHECK(170);
+    py::dyn::Loop loop_5 = py::dyn::loop(tmp_8);  SNK_KEEP(loop_5); SNK_CHECK(170);
+    while (loop_5.next(item170_8)) {  SNK_KEEP(item170_8);
+        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item170_8, 2));  SNK_KEEP(held_2);
+        auto& [_dyn_i_170_4, _dyn_value_170_4] = held_2;  SNK_CHECK(170);
+        i = _dyn_i_170_4;  SNK_KEEP(i);
+        value = _dyn_value_170_4;  SNK_KEEP(value);
+        py::dyn::setitem(values, i, value);  SNK_CHECK(171);
+        py::dyn::setitem(have, i, py::box(true));  SNK_CHECK(172);
     }
-            SNK_KEEP(item191_8); SNK_CHECK(191);
-    // L194: if "*" in kinds:
+            SNK_KEEP(item170_8); SNK_CHECK(170);
+    // L173: if "*" in kinds:
     //           values[kinds.index("*")] = tuple(args[len(positional):])
     //       elif len(args) > len(positional):
     //           least = len([i for i in positional if given[i] == "0"]) + 1
@@ -423,83 +398,80 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     //           takes = f"from {least} to {most} positional arguments" if least < most else
     //         f"{most} positional argument{'s' if most != 1 else ''}"
     //           raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-    bool tmp_14 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("*")), kinds}));
-            SNK_CHECK(194);
-    if (tmp_14) {
-        // L195: values[kinds.index("*")] = tuple(args[len(positional):])
-        Int tmp_15 = py::dyn::len(positional);  SNK_KEEP(tmp_15); SNK_CHECK(195);
-        Any snk_u = py::box(tmp_15);  SNK_KEEP(snk_u);
-        Any tmp_16 = py::dyn::getslice(args, snk_u, Any(), Any());
-                SNK_KEEP(tmp_16); SNK_CHECK(195);
-        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_16});
-                SNK_KEEP(tmp_17); SNK_DROP(snk_u, tmp_16); SNK_CHECK(195);
-        Any tmp_18 = py::dyn::callmethod(site_index_1, kinds, {py::box(str("*"))});  SNK_CHECK(195);
-        py::dyn::setitem(values, tmp_18, tmp_17);  SNK_DROP(tmp_17); SNK_CHECK(195);
+    bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("*")), kinds}));
+            SNK_CHECK(173);
+    if (tmp_9) {
+        // L174: values[kinds.index("*")] = tuple(args[len(positional):])
+        Int tmp_10 = py::dyn::len(positional);  SNK_KEEP(tmp_10); SNK_CHECK(174);
+        Any snk_u = py::box(tmp_10);  SNK_KEEP(snk_u);
+        Any tmp_11 = py::dyn::getslice(args, snk_u, Any(), Any());
+                SNK_KEEP(tmp_11); SNK_CHECK(174);
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_11});
+                SNK_KEEP(tmp_12); SNK_DROP(snk_u, tmp_11); SNK_CHECK(174);
+        Any tmp_13 = py::dyn::callmethod(site_index_1, kinds, {py::box(str("*"))});  SNK_CHECK(174);
+        py::dyn::setitem(values, tmp_13, tmp_12);  SNK_DROP(tmp_12); SNK_CHECK(174);
     } else {
-        // L196: elif len(args) > len(positional):
+        // L175: elif len(args) > len(positional):
         //           least = len([i for i in positional if given[i] == "0"]) + 1
         //           most = len(positional) + 1
         //           takes = f"from {least} to {most} positional arguments" if least < most else
         //         f"{most} positional argument{'s' if most != 1 else ''}"
         //           raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-        Int tmp_19 = py::dyn::len(args);  SNK_KEEP(tmp_19); SNK_CHECK(196);
-        Int tmp_20 = py::dyn::len(positional);  SNK_KEEP(tmp_20); SNK_CHECK(196);
-        if (tmp_19 > tmp_20) {
-            // L197: least = len([i for i in positional if given[i] == "0"]) + 1
+        Int tmp_14 = py::dyn::len(args);  SNK_KEEP(tmp_14); SNK_CHECK(175);
+        Int tmp_15 = py::dyn::len(positional);  SNK_KEEP(tmp_15); SNK_CHECK(175);
+        if (tmp_14 > tmp_15) {
+            // L176: least = len([i for i in positional if given[i] == "0"]) + 1
             Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
             Any i_3;  SNK_KEEP(i_3);
-            Iterator<Any>* tmp_21 = py::dyn::iterate(
-                    py::dyn::run(py::dyn::Op(43), "", {positional}));
-                    SNK_KEEP(tmp_21); SNK_CHECK(197);
-            Iterator<Any>* generator_6 = tmp_21;  SNK_KEEP(generator_6);
-            while (generator_6->next(i_3)) {  SNK_KEEP(i_3);
-                Any tmp_22 = py::dyn::getitem(given, i_3);  SNK_KEEP(tmp_22); SNK_CHECK(197);
-                bool tmp_23 = py::dyn::eq(tmp_22, py::box(str("0")));
-                        SNK_DROP(tmp_22); SNK_CHECK(197);
-                if (tmp_23) {
+            py::dyn::Loop loop_6 = py::dyn::loop(positional);  SNK_KEEP(loop_6); SNK_CHECK(176);
+            while (loop_6.next(i_3)) {  SNK_KEEP(i_3);
+                Any tmp_16 = py::dyn::getitem(given, i_3);  SNK_KEEP(tmp_16); SNK_CHECK(176);
+                bool tmp_17 = py::dyn::eq(tmp_16, py::box(str("0")));
+                        SNK_DROP(tmp_16); SNK_CHECK(176);
+                if (tmp_17) {
                     len_of_comp = py::own::add<1>(len_of_comp, Int(1));  SNK_KEEP(len_of_comp);
                 }
             }
-                    SNK_KEEP(i_3); SNK_CHECK(197);
+                    SNK_KEEP(i_3); SNK_CHECK(176);
             least = py::box(len_of_comp + 1);  SNK_KEEP(least);
-            // L198: most = len(positional) + 1
-            Int tmp_24 = py::dyn::len(positional);  SNK_KEEP(tmp_24); SNK_CHECK(198);
-            most = py::box(tmp_24 + 1);  SNK_KEEP(most);
-            // L199: takes = f"from {least} to {most} positional arguments" if least < most else
+            // L177: most = len(positional) + 1
+            Int tmp_18 = py::dyn::len(positional);  SNK_KEEP(tmp_18); SNK_CHECK(177);
+            most = py::box(tmp_18 + 1);  SNK_KEEP(most);
+            // L178: takes = f"from {least} to {most} positional arguments" if least < most else
             //         f"{most} positional argument{'s' if most != 1 else ''}"
-            bool tmp_25 = py::dyn::lt(least, most);  SNK_CHECK(199);
+            bool tmp_19 = py::dyn::lt(least, most);  SNK_CHECK(178);
             str value_1;  SNK_KEEP(value_1);
-            if (tmp_25) {
-                str tmp_26 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {least}));
-                        SNK_KEEP(tmp_26); SNK_CHECK(199);
-                str tmp_27 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {most}));
-                        SNK_CHECK(199);
-                value_1 = py::format("from ", tmp_26, " to ", tmp_27, " positional arguments");
-                        SNK_KEEP(value_1); SNK_DROP(tmp_26);
+            if (tmp_19) {
+                str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {least}));
+                        SNK_KEEP(tmp_20); SNK_CHECK(178);
+                str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {most}));
+                        SNK_CHECK(178);
+                value_1 = py::format("from ", tmp_20, " to ", tmp_21, " positional arguments");
+                        SNK_KEEP(value_1); SNK_DROP(tmp_20);
             } else {
-                str tmp_28 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {most}));
-                        SNK_KEEP(tmp_28); SNK_CHECK(199);
-                bool tmp_29 = py::dyn::ne(most, py::box(Int(1)));  SNK_CHECK(199);
-                value_1 = py::format(tmp_28, " positional argument", tmp_29 ? "s" : "");
-                        SNK_KEEP(value_1); SNK_DROP(tmp_28);
+                str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {most}));
+                        SNK_KEEP(tmp_22); SNK_CHECK(178);
+                bool tmp_23 = py::dyn::ne(most, py::box(Int(1)));  SNK_CHECK(178);
+                value_1 = py::format(tmp_22, " positional argument", tmp_23 ? "s" : "");
+                        SNK_KEEP(value_1); SNK_DROP(tmp_22);
             }
             takes = py::box(value_1);  SNK_KEEP(takes);
-            // L200: raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-            str tmp_30 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
-                    SNK_KEEP(tmp_30); SNK_CHECK(200);
-            str tmp_31 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {takes}));
-                    SNK_KEEP(tmp_31); SNK_CHECK(200);
-            Int tmp_32 = py::dyn::len(args);  SNK_KEEP(tmp_32); SNK_CHECK(200);
-            str value_2 = py::format(tmp_30, "() takes ", tmp_31, " but ", tmp_32 + 1,
+            // L179: raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+            str tmp_24 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
+                    SNK_KEEP(tmp_24); SNK_CHECK(179);
+            str tmp_25 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {takes}));
+                    SNK_KEEP(tmp_25); SNK_CHECK(179);
+            Int tmp_26 = py::dyn::len(args);  SNK_KEEP(tmp_26); SNK_CHECK(179);
+            str value_2 = py::format(tmp_24, "() takes ", tmp_25, " but ", tmp_26 + 1,
                     " were given");
-                    SNK_KEEP(value_2); SNK_DROP(generator_6, i_3, tmp_21, tmp_30, tmp_31, value_1);
-                    SNK_CHECK(200);
-            SNK_RAISE(py::exception_with<TypeError>(py::box(value_2)), 200);
+                    SNK_KEEP(value_2); SNK_DROP(loop_6, i_3, tmp_24, tmp_25, value_1);
+                    SNK_CHECK(179);
+            SNK_RAISE(py::exception_with<TypeError>(py::box(value_2)), 179);
         }
     }
-    rest = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(rest); SNK_CHECK(201);
-    Any _dyn_key_202_4;  SNK_KEEP(_dyn_key_202_4);
-    // L202: for key in kwds:
+    rest = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(rest); SNK_CHECK(180);
+    Any _dyn_key_181_4;  SNK_KEEP(_dyn_key_181_4);
+    // L181: for key in kwds:
     //           at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
     //           if at:
     //               if at[0] in positional[:len(args)]:
@@ -510,34 +482,30 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     //               rest[key] = kwds[key]
     //           else:
     //               raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-    Iterator<Any>* tmp_33 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kwds}));
-            SNK_KEEP(tmp_33); SNK_CHECK(202);
-    Iterator<Any>* generator_7 = tmp_33;  SNK_KEEP(generator_7);
-    while (generator_7->next(_dyn_key_202_4)) {  SNK_KEEP(_dyn_key_202_4);
-        key = _dyn_key_202_4;  SNK_KEEP(key);
+    py::dyn::Loop loop_7 = py::dyn::loop(kwds);  SNK_KEEP(loop_7); SNK_CHECK(181);
+    while (loop_7.next(_dyn_key_181_4)) {  SNK_KEEP(_dyn_key_181_4);
+        key = _dyn_key_181_4;  SNK_KEEP(key);
         list<Any> comp_3;  SNK_KEEP(comp_3);
-        Int count203_28 = 0;  SNK_KEEP(count203_28);
-        Any counted203_28;  SNK_KEEP(counted203_28);
-        Iterator<Any>* tmp_34 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {names}));
-                SNK_KEEP(tmp_34); SNK_CHECK(203);
-        Iterator<Any>* generator_8 = tmp_34;  SNK_KEEP(generator_8);
-        while (generator_8->next(counted203_28)) {  SNK_KEEP(counted203_28);
-            auto held_3 = std::pair<Any, Any>{py::box(count203_28), counted203_28};
+        Int count182_28 = 0;  SNK_KEEP(count182_28);
+        Any counted182_28;  SNK_KEEP(counted182_28);
+        py::dyn::Loop loop_8 = py::dyn::loop(names);  SNK_KEEP(loop_8); SNK_CHECK(182);
+        while (loop_8.next(counted182_28)) {  SNK_KEEP(counted182_28);
+            auto held_3 = std::pair<Any, Any>{py::box(count182_28), counted182_28};
                     SNK_KEEP(held_3);
             auto& [i_4, n] = held_3;
-            count203_28 += 1;  SNK_KEEP(count203_28);
-            bool tmp_35 = py::dyn::eq(n, key);  SNK_CHECK(203);
-            if (tmp_35) {
-                Any tmp_36 = py::dyn::getitem(kinds, i_4);  SNK_CHECK(203);
-                str tmp_37 = py::dyn::to_str(tmp_36);  SNK_CHECK(203);
-                if (py::text_has("nk", tmp_37)) {
-                    comp_3.append(i_4);  SNK_CHECK(203);
+            count182_28 += 1;  SNK_KEEP(count182_28);
+            bool tmp_27 = py::dyn::eq(n, key);  SNK_CHECK(182);
+            if (tmp_27) {
+                Any tmp_28 = py::dyn::getitem(kinds, i_4);  SNK_CHECK(182);
+                str tmp_29 = py::dyn::str_to_find(tmp_28);  SNK_CHECK(182);
+                if (py::text_has("nk", tmp_29)) {
+                    comp_3.append(i_4);  SNK_CHECK(182);
                 }
             }
         }
-                SNK_KEEP(counted203_28); SNK_CHECK(203);
+                SNK_KEEP(counted182_28); SNK_CHECK(182);
         at = py::box(comp_3);  SNK_KEEP(at);
-        // L204: if at:
+        // L183: if at:
         //           if at[0] in positional[:len(args)]:
         //               raise TypeError(f"{name}() got multiple values for argument '{key}'")
         //           values[at[0]] = kwds[key]
@@ -546,172 +514,170 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
         //           rest[key] = kwds[key]
         //       else:
         //           raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-        bool tmp_38 = py::dyn::truth(at);  SNK_CHECK(204);
-        if (tmp_38) {
-            // L205: if at[0] in positional[:len(args)]:
+        bool tmp_30 = py::dyn::truth(at);  SNK_CHECK(183);
+        if (tmp_30) {
+            // L184: if at[0] in positional[:len(args)]:
             //           raise TypeError(f"{name}() got multiple values for argument '{key}'")
-            Any tmp_39 = py::dyn::getitem(at, py::box(Int(0)));  SNK_KEEP(tmp_39); SNK_CHECK(205);
+            Any tmp_31 = py::dyn::getitem(at, py::box(Int(0)));  SNK_KEEP(tmp_31); SNK_CHECK(184);
             Any snk_u_1 = Any();  SNK_KEEP(snk_u_1);
-            Int tmp_40 = py::dyn::len(args);  SNK_KEEP(tmp_40); SNK_CHECK(205);
-            Any snk_u_2 = py::box(tmp_40);  SNK_KEEP(snk_u_2);
-            Any tmp_41 = py::dyn::getslice(positional, snk_u_1, snk_u_2, Any());
-                    SNK_KEEP(tmp_41); SNK_CHECK(205);
-            bool tmp_42 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_39, tmp_41}));
-                    SNK_CHECK(205);
-            if (tmp_42) {
-                // L206: raise TypeError(f"{name}() got multiple values for argument '{key}'")
-                str tmp_43 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
-                        SNK_KEEP(tmp_43); SNK_CHECK(206);
-                str tmp_44 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));
-                        SNK_KEEP(tmp_44); SNK_CHECK(206);
+            Int tmp_32 = py::dyn::len(args);  SNK_KEEP(tmp_32); SNK_CHECK(184);
+            Any snk_u_2 = py::box(tmp_32);  SNK_KEEP(snk_u_2);
+            Any tmp_33 = py::dyn::getslice(positional, snk_u_1, snk_u_2, Any());
+                    SNK_KEEP(tmp_33); SNK_CHECK(184);
+            bool tmp_34 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_31, tmp_33}));
+                    SNK_CHECK(184);
+            if (tmp_34) {
+                // L185: raise TypeError(f"{name}() got multiple values for argument '{key}'")
+                str tmp_35 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
+                        SNK_KEEP(tmp_35); SNK_CHECK(185);
+                str tmp_36 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));
+                        SNK_KEEP(tmp_36); SNK_CHECK(185);
                 SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(py::format(tmp_43, "() got multiple values for argument '", tmp_44,
-                        "'"))), 206);
+                        py::box(py::format(tmp_35, "() got multiple values for argument '", tmp_36,
+                        "'"))), 185);
             }
-                    SNK_DROP(snk_u_1, snk_u_2, tmp_39, tmp_41);
-            // L207: values[at[0]] = kwds[key]
-            Any tmp_45 = py::dyn::getitem(kwds, key);  SNK_KEEP(tmp_45); SNK_CHECK(207);
-            Any tmp_46 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(207);
-            py::dyn::setitem(values, tmp_46, tmp_45);  SNK_DROP(tmp_45); SNK_CHECK(207);
-            // L208: have[at[0]] = True
+                    SNK_DROP(snk_u_1, snk_u_2, tmp_31, tmp_33);
+            // L186: values[at[0]] = kwds[key]
+            Any tmp_37 = py::dyn::getitem(kwds, key);  SNK_KEEP(tmp_37); SNK_CHECK(186);
+            Any tmp_38 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(186);
+            py::dyn::setitem(values, tmp_38, tmp_37);  SNK_DROP(tmp_37); SNK_CHECK(186);
+            // L187: have[at[0]] = True
             Any snk_u_3 = py::box(true);  SNK_KEEP(snk_u_3);
-            Any tmp_47 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(208);
-            py::dyn::setitem(have, tmp_47, snk_u_3);  SNK_DROP(snk_u_3); SNK_CHECK(208);
+            Any tmp_39 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(187);
+            py::dyn::setitem(have, tmp_39, snk_u_3);  SNK_DROP(snk_u_3); SNK_CHECK(187);
         } else {
-            // L209: elif "K" in kinds:
+            // L188: elif "K" in kinds:
             //           rest[key] = kwds[key]
             //       else:
             //           raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-            bool tmp_48 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {py::box(str("K")), kinds}));  SNK_CHECK(209);
-            if (tmp_48) {
-                // L210: rest[key] = kwds[key]
-                Any tmp_49 = py::dyn::getitem(kwds, key);  SNK_CHECK(210);
-                py::dyn::setitem(rest, key, tmp_49);  SNK_CHECK(210);
+            bool tmp_40 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(19), "", {py::box(str("K")), kinds}));  SNK_CHECK(188);
+            if (tmp_40) {
+                // L189: rest[key] = kwds[key]
+                Any tmp_41 = py::dyn::getitem(kwds, key);  SNK_CHECK(189);
+                py::dyn::setitem(rest, key, tmp_41);  SNK_CHECK(189);
             } else {
-                // L212: raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-                str tmp_50 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
-                        SNK_KEEP(tmp_50); SNK_CHECK(212);
-                str tmp_51 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));
-                        SNK_KEEP(tmp_51); SNK_CHECK(212);
+                // L191: raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+                str tmp_42 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
+                        SNK_KEEP(tmp_42); SNK_CHECK(191);
+                str tmp_43 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {key}));
+                        SNK_KEEP(tmp_43); SNK_CHECK(191);
                 SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(py::format(tmp_50, "() got an unexpected keyword argument '",
-                        tmp_51, "'"))), 212);
+                        py::box(py::format(tmp_42, "() got an unexpected keyword argument '",
+                        tmp_43, "'"))), 191);
             }
         }
-                SNK_DROP(generator_8, comp_3, counted203_28, tmp_34);
+                SNK_DROP(loop_8, comp_3, counted182_28);
     }
-            SNK_KEEP(_dyn_key_202_4); SNK_CHECK(202);
-    // L213: if "K" in kinds:
+            SNK_KEEP(_dyn_key_181_4); SNK_CHECK(181);
+    // L192: if "K" in kinds:
     //           values[kinds.index("K")] = rest
-    bool tmp_52 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("K")), kinds}));
-            SNK_CHECK(213);
-    if (tmp_52) {
-        // L214: values[kinds.index("K")] = rest
-        Any tmp_53 = py::dyn::callmethod(site_index_2, kinds, {py::box(str("K"))});  SNK_CHECK(214);
-        py::dyn::setitem(values, tmp_53, rest);  SNK_CHECK(214);
+    bool tmp_44 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("K")), kinds}));
+            SNK_CHECK(192);
+    if (tmp_44) {
+        // L193: values[kinds.index("K")] = rest
+        Any tmp_45 = py::dyn::callmethod(site_index_2, kinds, {py::box(str("K"))});  SNK_CHECK(193);
+        py::dyn::setitem(values, tmp_45, rest);  SNK_CHECK(193);
     }
-    // L215: for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+    // L194: for what, letters in (("positional", "pn"), ("keyword-only", "k")):
     {
         auto&& held_4 = list<std::pair<Any, Any>>{
                 std::pair<Any, Any>{py::box(str("positional")), py::box(str("pn"))},
                 std::pair<Any, Any>{py::box(str("keyword-only")), py::box(str("k"))}};
                 SNK_KEEP(held_4);
         for (auto held_5 : held_4) {  SNK_KEEP(held_5);
-            auto& [_dyn_what_215_4, _dyn_letters_215_4] = held_5;
-            what = _dyn_what_215_4;  SNK_KEEP(what);
-            letters = _dyn_letters_215_4;  SNK_KEEP(letters);
+            auto& [_dyn_what_194_4, _dyn_letters_194_4] = held_5;
+            what = _dyn_what_194_4;  SNK_KEEP(what);
+            letters = _dyn_letters_194_4;  SNK_KEEP(letters);
             list<Any> comp_4;  SNK_KEEP(comp_4);
-            Int count216_46 = 0;  SNK_KEEP(count216_46);
-            Any counted216_46;  SNK_KEEP(counted216_46);
-            // L216: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-            Iterator<Any>* tmp_54 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kinds}));
-                    SNK_KEEP(tmp_54); SNK_CHECK(216);
-            Iterator<Any>* generator_9 = tmp_54;  SNK_KEEP(generator_9);
-            while (generator_9->next(counted216_46)) {  SNK_KEEP(counted216_46);
-                auto held_6 = std::pair<Any, Any>{py::box(count216_46), counted216_46};
+            Int count195_46 = 0;  SNK_KEEP(count195_46);
+            Any counted195_46;  SNK_KEEP(counted195_46);
+            // L195: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+            py::dyn::Loop loop_9 = py::dyn::loop(kinds);  SNK_KEEP(loop_9); SNK_CHECK(195);
+            while (loop_9.next(counted195_46)) {  SNK_KEEP(counted195_46);
+                auto held_6 = std::pair<Any, Any>{py::box(count195_46), counted195_46};
                         SNK_KEEP(held_6);
                 auto& [i_5, c_3] = held_6;
-                count216_46 += 1;  SNK_KEEP(count216_46);
-                // L216: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not
+                count195_46 += 1;  SNK_KEEP(count195_46);
+                // L195: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not
                 //         have[i]]
-                bool tmp_55 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {c_3, letters}));
-                        SNK_CHECK(216);
-                if (tmp_55) {
-                    Any tmp_56 = py::dyn::getitem(have, i_5);  SNK_KEEP(tmp_56); SNK_CHECK(216);
-                    bool tmp_57 = py::dyn::truth(tmp_56);  SNK_CHECK(216);
-                    if (!tmp_57) {
-                        // L216: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and
+                bool tmp_46 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {c_3, letters}));
+                        SNK_CHECK(195);
+                if (tmp_46) {
+                    Any tmp_47 = py::dyn::getitem(have, i_5);  SNK_KEEP(tmp_47); SNK_CHECK(195);
+                    bool tmp_48 = py::dyn::truth(tmp_47);  SNK_CHECK(195);
+                    if (!tmp_48) {
+                        // L195: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and
                         //         not have[i]]
-                        Any tmp_58 = py::dyn::getitem(names, i_5);
-                                SNK_KEEP(tmp_58); SNK_CHECK(216);
-                        str tmp_59 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_58}));
-                                SNK_KEEP(tmp_59); SNK_DROP(tmp_58); SNK_CHECK(216);
-                        comp_4.append(py::box(tmp_59));  SNK_DROP(tmp_59); SNK_CHECK(216);
+                        Any tmp_49 = py::dyn::getitem(names, i_5);
+                                SNK_KEEP(tmp_49); SNK_CHECK(195);
+                        str tmp_50 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_49}));
+                                SNK_KEEP(tmp_50); SNK_DROP(tmp_49); SNK_CHECK(195);
+                        comp_4.append(py::box(tmp_50));  SNK_DROP(tmp_50); SNK_CHECK(195);
                     }
-                            SNK_DROP(tmp_56);
+                            SNK_DROP(tmp_47);
                 }
             }
-                    SNK_KEEP(counted216_46); SNK_CHECK(216);
+                    SNK_KEEP(counted195_46); SNK_CHECK(195);
             missing = py::box(comp_4);  SNK_KEEP(missing);
-            // L217: if missing:
+            // L196: if missing:
             //           shown = missing[0] if len(missing) == 1 else " and ".join(missing) if
             //         len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
             //           raise TypeError(f"{name}() missing {len(missing)} required {what}
             //         argument{'s' if len(missing) > 1 else ''}: {shown}")
-            bool tmp_60 = py::dyn::truth(missing);  SNK_CHECK(217);
-            if (tmp_60) {
-                // L218: shown = missing[0] if len(missing) == 1 else " and ".join(missing) if
+            bool tmp_51 = py::dyn::truth(missing);  SNK_CHECK(196);
+            if (tmp_51) {
+                // L197: shown = missing[0] if len(missing) == 1 else " and ".join(missing) if
                 //         len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-                Int tmp_61 = py::dyn::len(missing);  SNK_KEEP(tmp_61); SNK_CHECK(218);
+                Int tmp_52 = py::dyn::len(missing);  SNK_KEEP(tmp_52); SNK_CHECK(197);
                 Any value_3;  SNK_KEEP(value_3);
-                if (tmp_61 == 1) {
-                    Any tmp_62 = py::dyn::getitem(missing, py::box(Int(0)));  SNK_CHECK(218);
-                    value_3 = tmp_62;  SNK_KEEP(value_3);
+                if (tmp_52 == 1) {
+                    Any tmp_53 = py::dyn::getitem(missing, py::box(Int(0)));  SNK_CHECK(197);
+                    value_3 = tmp_53;  SNK_KEEP(value_3);
                 } else {
-                    Int tmp_63 = py::dyn::len(missing);  SNK_KEEP(tmp_63); SNK_CHECK(218);
+                    Int tmp_54 = py::dyn::len(missing);  SNK_KEEP(tmp_54); SNK_CHECK(197);
                     Any value_4;  SNK_KEEP(value_4);
-                    if (tmp_63 == 2) {
-                        str tmp_64 = py::dyn::as_str(
+                    if (tmp_54 == 2) {
+                        str tmp_55 = py::dyn::as_str(
                                 py::dyn::callmethod(site_join_1, py::box(str(" and ")), {missing}));
-                                SNK_CHECK(218);
-                        value_4 = py::box(tmp_64);  SNK_KEEP(value_4);
+                                SNK_CHECK(197);
+                        value_4 = py::box(tmp_55);  SNK_KEEP(value_4);
                     } else {
                         Any snk_u_4 = py::box(str(", "));  SNK_KEEP(snk_u_4);
-                        Any tmp_65 = py::dyn::getslice(missing, Any(), py::box(Int(-1)), Any());
-                                SNK_KEEP(tmp_65); SNK_CHECK(218);
-                        str tmp_66 = py::dyn::as_str(
-                                py::dyn::callmethod(site_join_2, snk_u_4, {tmp_65}));
-                                SNK_KEEP(tmp_66); SNK_DROP(snk_u_4, tmp_65); SNK_CHECK(218);
-                        Any snk_u_5 = py::box(tmp_66 + ", and ");
-                                SNK_KEEP(snk_u_5); SNK_DROP(tmp_66);
-                        Any tmp_67 = py::dyn::getitem(missing, py::box(Int(-1)));  SNK_CHECK(218);
-                        Any tmp_68 = py::dyn::add(snk_u_5, tmp_67);
-                                SNK_DROP(snk_u_5); SNK_CHECK(218);
-                        value_4 = tmp_68;  SNK_KEEP(value_4);
+                        Any tmp_56 = py::dyn::getslice(missing, Any(), py::box(Int(-1)), Any());
+                                SNK_KEEP(tmp_56); SNK_CHECK(197);
+                        str tmp_57 = py::dyn::as_str(
+                                py::dyn::callmethod(site_join_2, snk_u_4, {tmp_56}));
+                                SNK_KEEP(tmp_57); SNK_DROP(snk_u_4, tmp_56); SNK_CHECK(197);
+                        Any snk_u_5 = py::box(tmp_57 + ", and ");
+                                SNK_KEEP(snk_u_5); SNK_DROP(tmp_57);
+                        Any tmp_58 = py::dyn::getitem(missing, py::box(Int(-1)));  SNK_CHECK(197);
+                        Any tmp_59 = py::dyn::add(snk_u_5, tmp_58);
+                                SNK_DROP(snk_u_5); SNK_CHECK(197);
+                        value_4 = tmp_59;  SNK_KEEP(value_4);
                     }
                     value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
                 }
                 shown = value_3;  SNK_KEEP(shown);
-                // L219: raise TypeError(f"{name}() missing {len(missing)} required {what}
+                // L198: raise TypeError(f"{name}() missing {len(missing)} required {what}
                 //         argument{'s' if len(missing) > 1 else ''}: {shown}")
-                str tmp_69 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
-                        SNK_KEEP(tmp_69); SNK_CHECK(219);
-                Int tmp_70 = py::dyn::len(missing);  SNK_KEEP(tmp_70); SNK_CHECK(219);
-                Int tmp_71 = py::int_text(tmp_70);  SNK_KEEP(tmp_71); SNK_CHECK(219);
-                str tmp_72 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {what}));
-                        SNK_KEEP(tmp_72); SNK_CHECK(219);
-                Int tmp_73 = py::dyn::len(missing);  SNK_KEEP(tmp_73); SNK_CHECK(219);
-                str tmp_74 = tmp_73 > 1 ? "s" : "";  SNK_KEEP(tmp_74);
-                str tmp_75 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {shown}));
-                        SNK_KEEP(tmp_75); SNK_CHECK(219);
-                str value_5 = py::format(tmp_69, "() missing ", tmp_71, " required ", tmp_72,
-                        " argument", tmp_74, ": ", tmp_75);
-                        SNK_KEEP(value_5); SNK_DROP(tmp_69, tmp_72, tmp_74, tmp_75, value_3);
-                        SNK_CHECK(219);
-                SNK_RAISE(py::exception_with<TypeError>(py::box(value_5)), 219);
+                str tmp_60 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {name}));
+                        SNK_KEEP(tmp_60); SNK_CHECK(198);
+                Int tmp_61 = py::dyn::len(missing);  SNK_KEEP(tmp_61); SNK_CHECK(198);
+                Int tmp_62 = py::int_text(tmp_61);  SNK_KEEP(tmp_62); SNK_CHECK(198);
+                str tmp_63 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {what}));
+                        SNK_KEEP(tmp_63); SNK_CHECK(198);
+                Int tmp_64 = py::dyn::len(missing);  SNK_KEEP(tmp_64); SNK_CHECK(198);
+                str tmp_65 = tmp_64 > 1 ? "s" : "";  SNK_KEEP(tmp_65);
+                str tmp_66 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {shown}));
+                        SNK_KEEP(tmp_66); SNK_CHECK(198);
+                str value_5 = py::format(tmp_60, "() missing ", tmp_62, " required ", tmp_63,
+                        " argument", tmp_65, ": ", tmp_66);
+                        SNK_KEEP(value_5); SNK_DROP(tmp_60, tmp_63, tmp_65, tmp_66, value_3);
+                        SNK_CHECK(198);
+                SNK_RAISE(py::exception_with<TypeError>(py::box(value_5)), 198);
             }
-                    SNK_DROP(generator_9, comp_4, counted216_46, tmp_54);
+                    SNK_DROP(loop_9, comp_4, counted195_46);
         }
     }
     return values;
@@ -726,21 +692,18 @@ void delegate_::trace_fields(py::Tracer& t) const
     py::trace(t, this->value);
     py::trace(t, this->given);
     py::trace(t, this->thrown);
-    py::trace(t, this->_dyn_value_148_8);
+    py::trace(t, this->_dyn_value_127_8);
     py::trace(t, this->stop);
     py::trace(t, this->e);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
+    py::trace(t, this->and_1);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
-    py::trace(t, this->and_1);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_17);
-    py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_14);
+    py::trace(t, this->tmp_15);
     py::trace(t, this->returning);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);

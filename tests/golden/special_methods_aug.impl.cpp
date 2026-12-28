@@ -386,7 +386,6 @@ void plain()
     k.set("x", aug_item141_4);  SNK_DROP(aug_item141_4); SNK_CHECK(141);
     // L142: print(d, m[0] is d, k["x"] is d)
     bool print_arg1 = py::same_object(m.unchecked(0), d);  SNK_DROP(m); SNK_CHECK(142);
-    // L142: print(d, m[0] is d, k["x"] is d)
     ::snk::collections::deque<Int>* item_4 = nullptr;
     SNK_REQUIRE(k.item("x", item_4), 142);  SNK_DROP(k);
     bool print_arg2 = py::same_object(item_4, d);  SNK_CHECK(142);

@@ -25,7 +25,7 @@ import snakehead;
 namespace snk::snakehead_sys {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 // L36: def __init__(self) -> None:
 SNK_SMALL void float_info::init_()
@@ -129,6 +129,59 @@ const py::GcType float_info::gc_type{sizeof(float_info), &py::trace_object<float
         false, 0, &float_info::descriptor};
 const py::Descriptor float_info::descriptor{"snakehead_sys.float_info", nullptr,
         &float_info::gc_type, "snakehead_sys", py::type_id("snakehead_sys", "float_info"),
-        py::Kind::Class, 0, py::object_offset_of<float_info>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<float_info>};
+// the names of class float_info for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_float_info_fields_[] = {
+    {"max", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->max); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->max = x; }, true},
+    {"max_exp", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->max_exp); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->max_exp = py::stored<Int>(o, x); }, true},
+    {"max_10_exp", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->max_10_exp);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; static_cast<float_info*>(o)->max_10_exp = py::stored<Int>(o, x);
+        }, true},
+    {"min", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->min); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->min = x; }, true},
+    {"min_exp", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->min_exp); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->min_exp = py::stored<Int>(o, x); }, true},
+    {"min_10_exp", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->min_10_exp);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; static_cast<float_info*>(o)->min_10_exp = py::stored<Int>(o, x);
+        }, true},
+    {"dig", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->dig); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->dig = py::stored<Int>(o, x); }, true},
+    {"mant_dig", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->mant_dig); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->mant_dig = py::stored<Int>(o, x); }, true},
+    {"epsilon", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->epsilon); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->epsilon = x; }, true},
+    {"radix", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->radix); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->radix = py::stored<Int>(o, x); }, true},
+    {"rounds", [](Object* o) -> Any { return py::box(static_cast<float_info*>(o)->rounds); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<float_info*>(o)->rounds = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Method snk_dyn_float_info_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<float_info*>(o)->init_();
+        return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<float_info*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_float_info_{&float_info::descriptor,
+        snk_dyn_float_info_fields_, 11, snk_dyn_float_info_methods_, 2, nullptr, 0, nullptr,
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<float_info>()))); },
+        "float_info.__init__", 0, nullptr, 0, &py::dyn::clone_object<float_info>};
+static const bool snk_dyn_float_info_registered_ = py::dyn::register_class(&snk_dyn_float_info_);
 
 }  // namespace snk::snakehead_sys

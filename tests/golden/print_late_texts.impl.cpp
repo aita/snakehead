@@ -194,10 +194,8 @@ void snk_h_top()
             print_late_texts::snk_h_set_one = true;
             count54_15 += 1;
             // L55: print(at, [str(i) for i in range(3)], one)
-            // L55: print(at, [str(i) for i in range(3)], one)
             Int at_1 = print_late_texts::at;
             Int print_arg0 = at_1;  SNK_KEEP(print_arg0);
-            // L55: print(at, [str(i) for i in range(3)], one)
             list<str> comp;  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
                 comp.append(py::to_str(Int(i)));
@@ -253,8 +251,8 @@ void Own::trace_fields(py::Tracer&) const {}
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &ValueError::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 3,
-        py::ancestors<BaseException, Exception, ValueError>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 3, py::ancestors<BaseException, Exception, ValueError>};
 static const bool Own_str_registered_ =
         py::register_exception_str(&Own::descriptor,
         [](BaseException* e) -> str { return static_cast<Own*>(e)->str_(); });

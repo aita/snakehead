@@ -31,7 +31,7 @@ import snakehead;
 namespace snk::_snakehead_log {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError,
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::Optional, py::TypeError,
         py::ValueError, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
@@ -572,6 +572,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
                 }
             }
         }
+                SNK_CHECK(356);
     }
     if (redact != none) {
         // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))
@@ -779,8 +780,8 @@ void BuiltIn_::trace_fields(py::Tracer& t) const
 const py::GcType BuiltIn_::gc_type{sizeof(BuiltIn_), &py::trace_object<BuiltIn_>, nullptr, false, 0,
         &BuiltIn_::descriptor};
 const py::Descriptor BuiltIn_::descriptor{"_snakehead_log._BuiltIn", nullptr, &BuiltIn_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_BuiltIn"), py::Kind::Class, 0,
-        py::object_offset_of<BuiltIn_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_BuiltIn"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BuiltIn_>};
 
 void Planned_::trace_fields(py::Tracer& t) const
 {
@@ -790,8 +791,8 @@ void Planned_::trace_fields(py::Tracer& t) const
 const py::GcType Planned_::gc_type{sizeof(Planned_), &py::trace_object<Planned_>, nullptr, false, 0,
         &Planned_::descriptor};
 const py::Descriptor Planned_::descriptor{"_snakehead_log._Planned", nullptr, &Planned_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_Planned"), py::Kind::Class, 0,
-        py::object_offset_of<Planned_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_Planned"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Planned_>};
 
 void Streamed_::trace_fields(py::Tracer& t) const
 {
@@ -804,8 +805,8 @@ void Streamed_::trace_fields(py::Tracer& t) const
 const py::GcType Streamed_::gc_type{sizeof(Streamed_), &py::trace_object<Streamed_>, nullptr, false,
         0, &Streamed_::descriptor};
 const py::Descriptor Streamed_::descriptor{"_snakehead_log._Streamed", nullptr, &Streamed_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_Streamed"), py::Kind::Class, 0,
-        py::object_offset_of<Streamed_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_Streamed"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Streamed_>};
 
 void Std_::trace_fields(py::Tracer& t) const
 {
@@ -815,8 +816,8 @@ void Std_::trace_fields(py::Tracer& t) const
 const py::GcType Std_::gc_type{sizeof(Std_), &py::trace_object<Std_>, nullptr, false, 0,
         &Std_::descriptor};
 const py::Descriptor Std_::descriptor{"_snakehead_log._Std", nullptr, &Std_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_Std"), py::Kind::Class, 0,
-        py::object_offset_of<Std_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_Std"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Std_>};
 
 void State_::trace_fields(py::Tracer& t) const
 {
@@ -827,8 +828,8 @@ void State_::trace_fields(py::Tracer& t) const
 const py::GcType State_::gc_type{sizeof(State_), &py::trace_object<State_>, nullptr, false, 0,
         &State_::descriptor};
 const py::Descriptor State_::descriptor{"_snakehead_log._State", nullptr, &State_::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "_State"), py::Kind::Class, 0,
-        py::object_offset_of<State_>};
+        "_snakehead_log", py::type_id("_snakehead_log", "_State"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<State_>};
 
 void Logger::trace_fields(py::Tracer& t) const
 {
@@ -839,7 +840,265 @@ void Logger::trace_fields(py::Tracer& t) const
 const py::GcType Logger::gc_type{sizeof(Logger), &py::trace_object<Logger>, nullptr, false, 0,
         &Logger::descriptor};
 const py::Descriptor Logger::descriptor{"_snakehead_log.Logger", nullptr, &Logger::gc_type,
-        "_snakehead_log", py::type_id("_snakehead_log", "Logger"), py::Kind::Class, 0,
-        py::object_offset_of<Logger>};
+        "_snakehead_log", py::type_id("_snakehead_log", "Logger"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Logger>};
+// the names of class Record for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Record_fields_[] = {
+    {"time_ns", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->time_ns); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Record*>(o)->time_ns = py::stored<Int>(o, x); }, true},
+    {"level", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->level); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Record*>(o)->level = py::stored<Int>(o, x); }, true},
+    {"logger", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->logger); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Record*>(o)->logger = py::stored<str>(o, x); }, true},
+    {"msg", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->msg); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Record*>(o)->msg = py::stored<str>(o, x); }, true},
+    {"values", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->values); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_dict(v); if (py::raised()) return;
+        static_cast<Record*>(o)->values = py::stored<dict<str, Any>>(o, x); }},
+    {"file", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->file); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Record*>(o)->file = py::stored<str>(o, x); }, true},
+    {"line", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->line); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Record*>(o)->line = py::stored<Int>(o, x); }, true},
+    {"func", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->func); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Record*>(o)->func = py::stored<str>(o, x); }, true},
+    {"thread", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->thread); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Record*>(o)->thread = py::stored<Int>(o, x); }, true},
+    {"span", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->span); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Record*>(o)->span = py::stored<str>(o, x); }, true},
+    {"trace_id", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->trace_id); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Record*>(o)->trace_id = py::stored<str>(o, x); }, true},
+    {"span_id", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->span_id); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Record*>(o)->span_id = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Method snk_dyn_Record_methods_[] = {
+    {"with_values", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Record*>(o)->with_values()); }},
+};
+static const py::dyn::Param snk_dyn_Record_init_[] =
+        {{"time_ns", 0, false}, {"level", 0, false}, {"logger", 0, false}, {"msg", 0, false},
+        {"values", 0, false}, {"file", 0, false}, {"line", 0, false}, {"func", 0, false},
+        {"thread", 0, false}, {"span", 0, false}, {"trace_id", 0, false}, {"span_id", 0, false}};
+static const py::dyn::DataField snk_dyn_Record_data_[] = {
+    {"time_ns", 15},
+    {"level", 15},
+    {"logger", 15},
+    {"msg", 15},
+    {"values", 15},
+    {"file", 15},
+    {"line", 15},
+    {"func", 15},
+    {"thread", 15},
+    {"span", 15},
+    {"trace_id", 15},
+    {"span_id", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Record_fields_, 12,
+        snk_dyn_Record_methods_, 1, nullptr, 0, nullptr, snk_dyn_Record_init_, 12,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        const auto a3_ = py::dyn::to_str(a[3]); const auto a4_ = py::dyn::to_dict(a[4]);
+        const auto a5_ = py::dyn::to_str(a[5]); const auto a6_ = py::dyn::to_int(a[6]);
+        const auto a7_ = py::dyn::to_str(a[7]); const auto a8_ = py::dyn::to_int(a[8]);
+        const auto a9_ = py::dyn::to_str(a[9]); const auto a10_ = py::dyn::to_str(a[10]);
+        const auto a11_ = py::dyn::to_str(a[11]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Record>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
+        a11_))); }, "Record.__init__", 167, snk_dyn_Record_data_, 12,
+        &py::dyn::clone_object<Record>};
+static const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_Record_);
+// the names of class _BuiltIn for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_BuiltIn_p_fields_[] = {
+    {"sink",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'sink' of a '_BuiltIn'"), Any(); }, nullptr, true},
+    {"plan", [](Object* o) -> Any { return py::box(static_cast<BuiltIn_*>(o)->plan); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<BuiltIn_*>(o)->plan = py::stored<Int>(o, x); }, true},
+    {"low", [](Object* o) -> Any { return py::box(static_cast<BuiltIn_*>(o)->low); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<BuiltIn_*>(o)->low = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_BuiltIn_p_params0_[] =
+        {{"sink", 0, false}, {"plan", 0, false}, {"low", 0, false}};
+static const py::dyn::Method snk_dyn_BuiltIn_p_methods_[] = {
+    {"__init__", snk_dyn_BuiltIn_p_params0_, 3, nullptr},
+};
+static const py::dyn::Param snk_dyn_BuiltIn_p_init_[] =
+        {{"sink", 0, false}, {"plan", 0, false}, {"low", 0, false}};
+static const py::dyn::ClassTable snk_dyn_BuiltIn_p_{&BuiltIn_::descriptor,
+        snk_dyn_BuiltIn_p_fields_, 3, snk_dyn_BuiltIn_p_methods_, 1, nullptr, 0, nullptr,
+        snk_dyn_BuiltIn_p_init_, 3, nullptr, "_BuiltIn.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<BuiltIn_>};
+static const bool snk_dyn_BuiltIn_p_registered_ = py::dyn::register_class(&snk_dyn_BuiltIn_p_);
+// the names of class _Planned for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Planned_p_fields_[] = {
+    {"plan", [](Object* o) -> Any { return py::box(static_cast<Planned_*>(o)->plan); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Planned_*>(o)->plan = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Planned_p_params0_[] = {{"plan", 0, false}};
+static const py::dyn::Param snk_dyn_Planned_p_params1_[] = {{"r", 0, false}};
+static const py::dyn::Method snk_dyn_Planned_p_methods_[] = {
+    {"__init__", snk_dyn_Planned_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Planned_*>(o)->init_(a0_); return Any(); }},
+    {"write", snk_dyn_Planned_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Record>(a[0], false); if (py::raised()) return Any();
+        static_cast<Planned_*>(o)->write(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Planned_p_init_[] = {{"plan", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Planned_p_{&Planned_::descriptor,
+        snk_dyn_Planned_p_fields_, 1, snk_dyn_Planned_p_methods_, 2, nullptr, 0, nullptr,
+        snk_dyn_Planned_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Planned_>(), a0_))); },
+        "_Planned.__init__", 0, nullptr, 0, &py::dyn::clone_object<Planned_>};
+static const bool snk_dyn_Planned_p_registered_ = py::dyn::register_class(&snk_dyn_Planned_p_);
+// the names of class _Streamed for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Streamed_p_fields_[] = {
+    {"stream",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'stream' of a '_Streamed'"), Any(); }, nullptr},
+    {"kind", [](Object* o) -> Any { return py::box(static_cast<Streamed_*>(o)->kind); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Streamed_*>(o)->kind = py::stored<Int>(o, x); }, true},
+    {"color", [](Object* o) -> Any { return py::box(static_cast<Streamed_*>(o)->color); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Streamed_*>(o)->color = x; }, true},
+    {"time", [](Object* o) -> Any { return py::box(static_cast<Streamed_*>(o)->time); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Streamed_*>(o)->time = x; }, true},
+};
+static const py::dyn::Param snk_dyn_Streamed_p_params0_[] =
+        {{"stream", 0, false}, {"kind", 0, false}, {"color", 0, false}, {"time", 0, false}};
+static const py::dyn::Param snk_dyn_Streamed_p_params1_[] = {{"r", 0, false}};
+static const py::dyn::Method snk_dyn_Streamed_p_methods_[] = {
+    {"__init__", snk_dyn_Streamed_p_params0_, 4, nullptr},
+    {"write", snk_dyn_Streamed_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Record>(a[0], false); if (py::raised()) return Any();
+        static_cast<Streamed_*>(o)->write(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Streamed_p_init_[] =
+        {{"stream", 0, false}, {"kind", 0, false}, {"color", 0, false}, {"time", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Streamed_p_{&Streamed_::descriptor,
+        snk_dyn_Streamed_p_fields_, 4, snk_dyn_Streamed_p_methods_, 2, nullptr, 0, nullptr,
+        snk_dyn_Streamed_p_init_, 4, nullptr, "_Streamed.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Streamed_>};
+static const bool snk_dyn_Streamed_p_registered_ = py::dyn::register_class(&snk_dyn_Streamed_p_);
+// the names of class _Std for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Std_p_fields_[] = {
+    {"number", [](Object* o) -> Any { return py::box(static_cast<Std_*>(o)->number); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Std_*>(o)->number = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Std_p_params0_[] = {{"number", 0, false}};
+static const py::dyn::Param snk_dyn_Std_p_params1_[] = {{"s", 1, false}};
+static const py::dyn::Method snk_dyn_Std_p_methods_[] = {
+    {"__init__", snk_dyn_Std_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Std_*>(o)->init_(a0_); return Any(); }},
+    {"write", snk_dyn_Std_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Std_*>(o)->write(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Std_p_init_[] = {{"number", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Std_p_{&Std_::descriptor, snk_dyn_Std_p_fields_, 1,
+        snk_dyn_Std_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Std_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Std_>(), a0_))); },
+        "_Std.__init__", 0, nullptr, 0, &py::dyn::clone_object<Std_>};
+static const bool snk_dyn_Std_p_registered_ = py::dyn::register_class(&snk_dyn_Std_p_);
+// the names of class _State for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_State_p_fields_[] = {
+    {"sink",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'sink' of a '_State'"), Any(); }, nullptr, true},
+    {"stacks",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'stacks' of a '_State'"), Any(); }, nullptr},
+};
+static const py::dyn::Method snk_dyn_State_p_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<State_*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_State_p_{&State_::descriptor, snk_dyn_State_p_fields_, 2,
+        snk_dyn_State_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<State_>()))); },
+        "_State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State_>};
+static const bool snk_dyn_State_p_registered_ = py::dyn::register_class(&snk_dyn_State_p_);
+// the names of class Logger for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Logger_params0_[] = {{"name", 0, false}, {"values", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params1_[] = {{"msg", 1, false}};
+static const py::dyn::Param snk_dyn_Logger_params2_[] = {{"msg", 1, false}};
+static const py::dyn::Param snk_dyn_Logger_params3_[] = {{"msg", 1, false}};
+static const py::dyn::Param snk_dyn_Logger_params4_[] = {{"msg", 1, false}};
+static const py::dyn::Param snk_dyn_Logger_params5_[] = {{"level", 1, false}, {"msg", 1, false}};
+static const py::dyn::Param snk_dyn_Logger_params6_[] = {{"level", 1, false}};
+static const py::dyn::Method snk_dyn_Logger_methods_[] = {
+    {"__init__", snk_dyn_Logger_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->init_(a0_, a1_); return Any(); }},
+    {"debug", snk_dyn_Logger_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Logger*>(o)->debug(a0_); return Any(); }},
+    {"info", snk_dyn_Logger_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Logger*>(o)->info(a0_); return Any(); }},
+    {"warning", snk_dyn_Logger_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Logger*>(o)->warning(a0_); return Any(); }},
+    {"error", snk_dyn_Logger_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Logger*>(o)->error(a0_); return Any(); }},
+    {"log", snk_dyn_Logger_params5_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->log(a0_, a1_); return Any(); }},
+    {"enabled", snk_dyn_Logger_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Logger*>(o)->enabled(a0_)); }},
+    {"bind", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Logger*>(o)->bind()); }},
+};
+static const py::dyn::Field snk_dyn_Logger_attrs_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Logger*>(o)->name()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_Logger_init_[] = {{"name", 0, false}, {"values", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Logger_{&Logger::descriptor, nullptr, 0,
+        snk_dyn_Logger_methods_, 8, snk_dyn_Logger_attrs_, 1, nullptr, snk_dyn_Logger_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Logger>(), a0_, a1_)));
+        }, "Logger.__init__", 0, nullptr, 0, &py::dyn::clone_object<Logger>};
+static const bool snk_dyn_Logger_registered_ = py::dyn::register_class(&snk_dyn_Logger_);
 
 }  // namespace snk::_snakehead_log

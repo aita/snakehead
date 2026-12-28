@@ -370,8 +370,6 @@ void main()
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(136);
     // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
     //         Card(2, "a"), Card(3, "a")))
-    // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
-    //         Card(2, "a"), Card(3, "a")))
     Version* clamp_1 = ordered_objects::clamp<Version*>(py::init(py::make<Version>(), 7, ""),
             py::init(py::make<Version>(), 1, ""), py::init(py::make<Version>(), 5, ""));
             SNK_CHECK(137);
@@ -509,7 +507,10 @@ void Version::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Version, "Version", "__main__");
+const py::GcType Version::gc_type{sizeof(Version), &py::trace_object<Version>, nullptr, false, 0,
+        &Version::descriptor};
+const py::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
+        py::type_id("__main__", "Version"), py::Kind::Class, 0, py::object_offset_of<Version>};
 
 void Beta::trace_fields(py::Tracer& t) const
 {
@@ -535,7 +536,10 @@ void Card::trace_fields(py::Tracer& t) const
     py::trace(t, this->suit);
 }
 
-SNK_CLASS_TABLES(Card, "Card", "__main__");
+const py::GcType Card::gc_type{sizeof(Card), &py::trace_object<Card>, nullptr, false, 0,
+        &Card::descriptor};
+const py::Descriptor Card::descriptor{"Card", nullptr, &Card::gc_type, "__main__",
+        py::type_id("__main__", "Card"), py::Kind::Class, 0, py::object_offset_of<Card>};
 
 void Point::trace_fields(py::Tracer& t) const
 {

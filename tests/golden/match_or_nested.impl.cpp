@@ -1349,7 +1349,10 @@ void TList::trace_fields(py::Tracer& t) const
     py::trace(t, this->item);
 }
 
-SNK_CLASS_TABLES(TList, "TList", "__main__");
+const py::GcType TList::gc_type{sizeof(TList), &py::trace_object<TList>, nullptr, false, 0,
+        &TList::descriptor};
+const py::Descriptor TList::descriptor{"TList", nullptr, &TList::gc_type, "__main__",
+        py::type_id("__main__", "TList"), py::Kind::Class, 0, py::object_offset_of<TList>};
 
 void TFun::trace_fields(py::Tracer& t) const
 {
@@ -1357,7 +1360,10 @@ void TFun::trace_fields(py::Tracer& t) const
     py::trace(t, this->ret);
 }
 
-SNK_CLASS_TABLES(TFun, "TFun", "__main__");
+const py::GcType TFun::gc_type{sizeof(TFun), &py::trace_object<TFun>, nullptr, false, 0,
+        &TFun::descriptor};
+const py::Descriptor TFun::descriptor{"TFun", nullptr, &TFun::gc_type, "__main__",
+        py::type_id("__main__", "TFun"), py::Kind::Class, 0, py::object_offset_of<TFun>};
 
 void TPair::trace_fields(py::Tracer& t) const
 {
@@ -1366,7 +1372,10 @@ void TPair::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(TPair, "TPair", "__main__");
+const py::GcType TPair::gc_type{sizeof(TPair), &py::trace_object<TPair>, nullptr, false, 0,
+        &TPair::descriptor};
+const py::Descriptor TPair::descriptor{"TPair", nullptr, &TPair::gc_type, "__main__",
+        py::type_id("__main__", "TPair"), py::Kind::Class, 0, py::object_offset_of<TPair>};
 
 void Shape::trace_fields(py::Tracer& t) const
 {
@@ -1385,7 +1394,7 @@ void Dot::trace_fields(py::Tracer& t) const
 const py::GcType Dot::gc_type{sizeof(Dot), &py::trace_object<Dot>, Shape::gc_type.finalize, false,
         0, &Dot::descriptor};
 const py::Descriptor Dot::descriptor{"Dot", &Shape::descriptor, &Dot::gc_type, "__main__",
-        py::type_id("__main__", "Dot"), py::Kind::Class, 0, py::object_offset_of<Dot>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Dot"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dot>, 1, py::ancestors<Shape>};
 
 }  // namespace snk::match_or_nested

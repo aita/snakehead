@@ -36,7 +36,7 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 // L75: def min_(*args, **kwds):
 SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-// L123: def sorted_(iterable, /, *, key=None, reverse=False):
+// L116: def sorted_(iterable, /, *, key=None, reverse=False):
 SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false));
 
 }  // namespace snk::_dyn_builtins

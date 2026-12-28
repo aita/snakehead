@@ -294,185 +294,185 @@ l 639 640
 789 425 first = len(text) % size if bytes_per_sep > 0 else 0
 791 426 groups = [text[:first]] if first else []
 794 427 groups += [text[i:i + size] for i in range(first, len(text), size)]
-814 428 return sep.join(groups)
-818 430 def index(self, value: int, start: int = 0, stop: int | None = None) -> int:
-824 431 if self._kind != 1:
-825 432 items = self.tolist()
-826 433 n = len(items)
-827 434 first = max(start + n, 0) if start < 0 else start
-828 435 last = n if stop is None else min(stop + n if stop < 0 else stop, n)
-830 436 for i in range(first, last):
-837 437 if items[i] == value:
-838 438 return i
-844 439 raise ValueError(_NOT_FOUND)
-846 440 data = self.tobytes()
-849 441 at = data.find(value, start, len(data) if stop is None else stop) if 0 <= value <= 255 else -1
-858 442 if at < 0:
-860 443 raise ValueError(_NOT_FOUND)
-862 444 return at
-866 446 def count(self, value: int) -> int:
-871 447 if self._kind != 1:
-873 448 return self.tolist().count(value)
-876 449 data = self.tobytes()
-878 450 return data.count(value) if 0 <= value <= 255 else 0
-889 452 def toreadonly(self) -> memoryview:
-893 453 out = self._part(None, None)
-895 454 out._readonly = True
-896 455 return out
-900 457 def __eq__(self, other: object) -> bool:
-905 459 if self._released or other._released:
-907 460 return self is other
-914 461 return self.tobytes() == other.tobytes() if self._code() == other._code() else self.tolist() == other.tolist()
-931 468 def _same_bytes(self, other: bytes | bytearray) -> bool:
-938 469 if self._released:
-939 470 return False
-941 471 if self._kind != 1:
-943 472 return self.tolist() == memoryview(other).tolist()
-953 473 return self.tobytes() == other if isinstance(other, bytes) else self.tobytes() == other
-968 475 def _same_as_left(self, other: bytes | bytearray) -> bool:
-972 477 if isinstance(other, bytearray) and not self._released:
-974 478 return self.tobytes() == other
-979 479 return self._same_bytes(other)
-984 481 def __hash__(self) -> int:
-989 482 h = self._hash
-990 483 if not self._hashed:
-991 484 self._check()
-992 485 if not self._readonly:
-994 486 raise ValueError("cannot hash writable memoryview object")
-997 487 if self._width() != 1:
-1000 488 raise ValueError("memoryview: hashing is restricted to formats 'B', 'b' or 'c'")
-1004 489 if self._where == _FOLLOWS:
-1006 490 raise TypeError("unhashable type: 'bytearray'")
-1010 491 h = hash(self.tobytes())
-1012 492 self._hash = h
-1013 493 self._hashed = True
-1015 494 return h
-1019 498 def _byte_count(self) -> int:
-1023 499 self._check()
-1025 500 return self._length() * self._width()
-1031 502 def _window(self, at: int, size: int) -> bytes:
-1035 504 if self._where == _FIXED:
-1036 505 return self._fixed
-1039 506 if self._where == _MAPPED:
-1041 507 return self._mapped(at, size)
-1044 508 first = int(self._start) + at
-1045 509 data = bytes(self._data[first:first + size])
-1046 510 if len(data) != size:
-1048 511 raise IndexError("the buffer became shorter while it was unpacked")
-1051 512 return data
-1055 514 def _window_from(self, at: int) -> int:
-1057 515 return int(self._start) + at if self._where == _FIXED else 0
-1062 517 def _place(self, at: int) -> int:
-1064 519 return int(self._start) + at if self._where == _FOLLOWS else 0
-1069 521 def _packed(self, at: int, data: bytearray) -> None:
-1073 523 if self._where == _MAPPED:
-1076 524 self._fill_from(self._start + i64(at if at >= 0 else at + self._byte_count()), data, len(data))
-1091 526 def _writable(self, size: int) -> bytearray:
-1095 527 if self._readonly:
-1097 528 raise TypeError("argument must be read-write bytes-like object, not memoryview")
-1102 529 return self._data if self._where == _FOLLOWS else bytearray(size)
-1114 531 def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
-1118 533 if self._readonly:
-1121 534 raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
-1127 535 data = bytearray(self._length() * self._width())
-1129 536 n = readinto(data)
-1130 537 self._fill_from(self._start, data, n)
-1131 538 return n
-1136 540 def _fill_from(self, start: i64, data: bytearray, n: int) -> None:
-1140 542 export = self._export
-1141 543 if export is not None:
-1142 544 export._hold()
-1143 545 elif self._where == _MAPPED:   # (released while the bytes were read)
-1145 546 raise ValueError(_RELEASED)
-1147 547 there = _fill_from(self._data, self._where, start, data, i64(n))
-1149 548 if export is not None:
-1150 549 export._let_go()
-1152 550 if not there:
-1154 551 raise ValueError("the buffer became shorter while it was written")
-1160 555 def release(self) -> None:
-1162 556 self._released = True
-1163 557 self._readonly = True
-1164 558 self._stop = i64(0)   # (alone: other threads may be reading, as above. The bytes are let go of with the view)
-1165 559 export = self._export
-1166 560 if export is not None and _last_use(self._live):
-1167 561 export._count(-1)   # (after _stop: close() may come from here on)
-1169 563 self._export = None
-1173 565 def __enter__(self) -> memoryview:
-1177 566 self._check()
-1178 567 return self
-1182 569 def __exit__(self, *args: object) -> None:
-1184 570 self.release()
-1189 575 def obj(self) -> bytes | bytearray | Memory:
-1193 576 self._check()
-1194 577 if self._where == _MAPPED:
-1196 578 return self._shared().memory
-1199 579 return self._data if self._where == _FOLLOWS else self._fixed
-1205 582 def nbytes(self) -> int:
-1210 583 return len(self) * self._width()
-1215 586 def readonly(self) -> bool:
-1219 587 self._check()
-1220 588 return self._readonly
-1224 591 def format(self) -> str:
-1228 592 self._check()
-1229 593 return self._format
-1233 596 def itemsize(self) -> int:
-1237 597 self._check()
-1238 598 return self._width()
-1242 601 def ndim(self) -> int:
-1246 602 self._check()
-1247 603 return 1
-1251 606 def shape(self) -> tuple[int, ...]:
-1256 607 return (len(self),)
-1261 610 def strides(self) -> tuple[int, ...]:
-1265 611 self._check()
-1266 612 return (self._width(),)
-1270 615 def suboffsets(self) -> tuple[int, ...]:
-1274 616 self._check()
-1275 617 return ()
-1279 620 def c_contiguous(self) -> bool:
-1283 621 self._check()
-1284 622 return True
-1288 625 def f_contiguous(self) -> bool:
-1292 626 self._check()
-1293 627 return True
-1297 630 def contiguous(self) -> bool:
-1301 631 self._check()
-1302 632 return True
-1311 44 def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...
-1319 49 def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
-1327 55 def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
-1335 60 def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
-1348 64 def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
-1355 68 def _native_long() -> int: ...
-1361 72 def _native_pointer() -> int: ...
-1368 75 def _size(code: str) -> int:
-1370 77 if code in "Bb":
-1371 78 return 1
-1373 79 if code in "Hh":
-1374 80 return 2
-1376 81 if code in "Ii":
-1377 82 return 4
-1379 83 if code in "Ll":
-1380 84 return _native_long()
-1382 85 return 8 if code in "Qq" else _native_pointer()
-1386 126 def _copied(at: i64, n: i64, /) -> bytes: ...
-1392 130 def _put(at: i64, data: bytes, /) -> None: ...
-1398 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
-1404 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
-1411 149 def _last_use(live: bytearray, /) -> bool: ...
-1421 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
-1423 27 _RELEASED = "operation forbidden on released memoryview object"
-1425 28 _READ_ONLY = "cannot modify read-only memory"
-1426 29 _INDEX = "index out of bounds on dimension 1"
-1427 30 _LARGE = "cannot fit 'int' into an index-sized integer"
-1429 31 _NOT_FOUND = "memoryview.index(x): x not found"
-1431 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
-1434 37 _FIXED = i64(0)
-1435 38 _FOLLOWS = i64(1)
-1436 39 _MAPPED = i64(2)
-1438 88 _INTS = "BbHhIiLlQqNn"
-1440 635 _NOTHING = bytearray()
-1445 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+813 428 return sep.join(groups)
+817 430 def index(self, value: int, start: int = 0, stop: int | None = None) -> int:
+823 431 if self._kind != 1:
+824 432 items = self.tolist()
+825 433 n = len(items)
+826 434 first = max(start + n, 0) if start < 0 else start
+827 435 last = n if stop is None else min(stop + n if stop < 0 else stop, n)
+829 436 for i in range(first, last):
+836 437 if items[i] == value:
+837 438 return i
+843 439 raise ValueError(_NOT_FOUND)
+845 440 data = self.tobytes()
+848 441 at = data.find(value, start, len(data) if stop is None else stop) if 0 <= value <= 255 else -1
+857 442 if at < 0:
+859 443 raise ValueError(_NOT_FOUND)
+861 444 return at
+865 446 def count(self, value: int) -> int:
+870 447 if self._kind != 1:
+872 448 return self.tolist().count(value)
+875 449 data = self.tobytes()
+877 450 return data.count(value) if 0 <= value <= 255 else 0
+888 452 def toreadonly(self) -> memoryview:
+892 453 out = self._part(None, None)
+894 454 out._readonly = True
+895 455 return out
+899 457 def __eq__(self, other: object) -> bool:
+904 459 if self._released or other._released:
+906 460 return self is other
+913 461 return self.tobytes() == other.tobytes() if self._code() == other._code() else self.tolist() == other.tolist()
+930 468 def _same_bytes(self, other: bytes | bytearray) -> bool:
+937 469 if self._released:
+938 470 return False
+940 471 if self._kind != 1:
+942 472 return self.tolist() == memoryview(other).tolist()
+952 473 return self.tobytes() == other if isinstance(other, bytes) else self.tobytes() == other
+967 475 def _same_as_left(self, other: bytes | bytearray) -> bool:
+971 477 if isinstance(other, bytearray) and not self._released:
+973 478 return self.tobytes() == other
+978 479 return self._same_bytes(other)
+983 481 def __hash__(self) -> int:
+988 482 h = self._hash
+989 483 if not self._hashed:
+990 484 self._check()
+991 485 if not self._readonly:
+993 486 raise ValueError("cannot hash writable memoryview object")
+996 487 if self._width() != 1:
+999 488 raise ValueError("memoryview: hashing is restricted to formats 'B', 'b' or 'c'")
+1003 489 if self._where == _FOLLOWS:
+1005 490 raise TypeError("unhashable type: 'bytearray'")
+1009 491 h = hash(self.tobytes())
+1011 492 self._hash = h
+1012 493 self._hashed = True
+1014 494 return h
+1018 498 def _byte_count(self) -> int:
+1022 499 self._check()
+1024 500 return self._length() * self._width()
+1030 502 def _window(self, at: int, size: int) -> bytes:
+1034 504 if self._where == _FIXED:
+1035 505 return self._fixed
+1038 506 if self._where == _MAPPED:
+1040 507 return self._mapped(at, size)
+1043 508 first = int(self._start) + at
+1044 509 data = bytes(self._data[first:first + size])
+1045 510 if len(data) != size:
+1047 511 raise IndexError("the buffer became shorter while it was unpacked")
+1050 512 return data
+1054 514 def _window_from(self, at: int) -> int:
+1056 515 return int(self._start) + at if self._where == _FIXED else 0
+1061 517 def _place(self, at: int) -> int:
+1063 519 return int(self._start) + at if self._where == _FOLLOWS else 0
+1068 521 def _packed(self, at: int, data: bytearray) -> None:
+1072 523 if self._where == _MAPPED:
+1075 524 self._fill_from(self._start + i64(at if at >= 0 else at + self._byte_count()), data, len(data))
+1090 526 def _writable(self, size: int) -> bytearray:
+1094 527 if self._readonly:
+1096 528 raise TypeError("argument must be read-write bytes-like object, not memoryview")
+1101 529 return self._data if self._where == _FOLLOWS else bytearray(size)
+1113 531 def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
+1117 533 if self._readonly:
+1120 534 raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
+1126 535 data = bytearray(self._length() * self._width())
+1128 536 n = readinto(data)
+1129 537 self._fill_from(self._start, data, n)
+1130 538 return n
+1135 540 def _fill_from(self, start: i64, data: bytearray, n: int) -> None:
+1139 542 export = self._export
+1140 543 if export is not None:
+1141 544 export._hold()
+1142 545 elif self._where == _MAPPED:   # (released while the bytes were read)
+1144 546 raise ValueError(_RELEASED)
+1146 547 there = _fill_from(self._data, self._where, start, data, i64(n))
+1148 548 if export is not None:
+1149 549 export._let_go()
+1151 550 if not there:
+1153 551 raise ValueError("the buffer became shorter while it was written")
+1159 555 def release(self) -> None:
+1161 556 self._released = True
+1162 557 self._readonly = True
+1163 558 self._stop = i64(0)   # (alone: other threads may be reading, as above. The bytes are let go of with the view)
+1164 559 export = self._export
+1165 560 if export is not None and _last_use(self._live):
+1166 561 export._count(-1)   # (after _stop: close() may come from here on)
+1168 563 self._export = None
+1172 565 def __enter__(self) -> memoryview:
+1176 566 self._check()
+1177 567 return self
+1181 569 def __exit__(self, *args: object) -> None:
+1183 570 self.release()
+1188 575 def obj(self) -> bytes | bytearray | Memory:
+1192 576 self._check()
+1193 577 if self._where == _MAPPED:
+1195 578 return self._shared().memory
+1198 579 return self._data if self._where == _FOLLOWS else self._fixed
+1204 582 def nbytes(self) -> int:
+1209 583 return len(self) * self._width()
+1214 586 def readonly(self) -> bool:
+1218 587 self._check()
+1219 588 return self._readonly
+1223 591 def format(self) -> str:
+1227 592 self._check()
+1228 593 return self._format
+1232 596 def itemsize(self) -> int:
+1236 597 self._check()
+1237 598 return self._width()
+1241 601 def ndim(self) -> int:
+1245 602 self._check()
+1246 603 return 1
+1250 606 def shape(self) -> tuple[int, ...]:
+1255 607 return (len(self),)
+1260 610 def strides(self) -> tuple[int, ...]:
+1264 611 self._check()
+1265 612 return (self._width(),)
+1269 615 def suboffsets(self) -> tuple[int, ...]:
+1273 616 self._check()
+1274 617 return ()
+1278 620 def c_contiguous(self) -> bool:
+1282 621 self._check()
+1283 622 return True
+1287 625 def f_contiguous(self) -> bool:
+1291 626 self._check()
+1292 627 return True
+1296 630 def contiguous(self) -> bool:
+1300 631 self._check()
+1301 632 return True
+1310 44 def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...
+1318 49 def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
+1326 55 def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+1334 60 def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+1347 64 def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
+1354 68 def _native_long() -> int: ...
+1360 72 def _native_pointer() -> int: ...
+1367 75 def _size(code: str) -> int:
+1369 77 if code in "Bb":
+1370 78 return 1
+1372 79 if code in "Hh":
+1373 80 return 2
+1375 81 if code in "Ii":
+1376 82 return 4
+1378 83 if code in "Ll":
+1379 84 return _native_long()
+1381 85 return 8 if code in "Qq" else _native_pointer()
+1385 126 def _copied(at: i64, n: i64, /) -> bytes: ...
+1391 130 def _put(at: i64, data: bytes, /) -> None: ...
+1397 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
+1403 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
+1410 149 def _last_use(live: bytearray, /) -> bool: ...
+1420 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+1422 27 _RELEASED = "operation forbidden on released memoryview object"
+1424 28 _READ_ONLY = "cannot modify read-only memory"
+1425 29 _INDEX = "index out of bounds on dimension 1"
+1426 30 _LARGE = "cannot fit 'int' into an index-sized integer"
+1428 31 _NOT_FOUND = "memoryview.index(x): x not found"
+1430 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
+1433 37 _FIXED = i64(0)
+1434 38 _FOLLOWS = i64(1)
+1435 39 _MAPPED = i64(2)
+1437 88 _INTS = "BbHhIiLlQqNn"
+1439 635 _NOTHING = bytearray()
+1444 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 file memoryview_bytes.cppm memoryview_bytes.py
 0 181 main()
 67 31 error(f"v[{i}]", lambda: v[i])
@@ -550,207 +550,207 @@ f 183 189 44 <lambda>
 191 45 error("hex", lambda: v.hex("\u00e9"))
 f 192 198 45 <lambda>
 201 26 def reads() -> None:
-238 27 b = b"abcdef"
-239 28 v = memoryview(b)
-245 29 print(len(v), v[0], v[-1], v[5], v[-6], total(v), bool(v), bool(v[3:3]))
-258 30 for i in (6, -7, 2**70, -(2**70), 2**63 - 1, -(2**63)):
-273 31 error(f"v[{i}]", lambda: v[i])
+237 27 b = b"abcdef"
+238 28 v = memoryview(b)
+244 29 print(len(v), v[0], v[-1], v[5], v[-6], total(v), bool(v), bool(v[3:3]))
+256 30 for i in (6, -7, 2**70, -(2**70), 2**63 - 1, -(2**63)):
+272 31 error(f"v[{i}]", lambda: v[i])
 279 32 print(v[1:3].tobytes(), v[5:2].tobytes(), v[-3:].tobytes(), v[:-4].tobytes(), v[10:].tobytes(), v[-100:100].tobytes())
-309 33 w = v[1:5]
-313 34 print(w[1:3].tobytes(), w[-1], len(w[2:]), w[:].tolist(), list(w), list(reversed(w)))
-345 35 error("w[4]", lambda: w[4])
-347 36 print(max(v), sum(v), sorted(v)[:2], 97 in v, 5 in v, 300 in v, -1 in v)
-392 37 print(v.index(99), v.index(99, -5, -1), v.count(97), v.count(500))
-397 38 error("index", lambda: v.index(5))
-398 39 error("index 300", lambda: v.index(300))
-399 40 error("index after", lambda: v.index(99, 3))
-401 41 print(v.hex(), v.hex(":"), v.hex(":", 2), v.tobytes("A"), v.tobytes(None))
-407 42 error("tobytes", lambda: v.tobytes("X"))
-409 43 print([v[:5].hex("-", n) for n in (-3, -2, -1, 0, 2, 3, 4, 5, 9)], v[:0].hex(":"))
-438 44 error("hex", lambda: v.hex("::"))
-439 45 error("hex", lambda: v.hex("\u00e9"))
-440 46 k = slice(1, -1)
-444 47 print(v[k].tobytes(), v[slice(None, 2)].tobytes())
-f 202 455 26 reads
-457 57 error("hash", lambda: hash(x))
-f 458 464 57 <lambda>
-466 58 error("hash readonly", lambda: hash(x.toreadonly()))
-f 467 476 58 <lambda>
-479 50 def answers() -> None:
-503 51 b = b"abcdef"
-504 52 a = bytearray(b)
-506 53 v, x = memoryview(b), memoryview(a)
-523 54 print(v == b, b == v, v == a, a == v, v == x, v != b, v == b"abc", v[:3] == b"abc", v == memoryview(b[:]))
-553 55 print(v == 5, v == "a", v is memoryview(v), v[:] == v)
-565 56 print(hash(v) == hash(b), hash(v[1:3]) == hash(b"bc"), {v[:2]: 1}[memoryview(b"ab")])
-588 57 error("hash", lambda: hash(x))
-589 58 error("hash readonly", lambda: hash(x.toreadonly()))
-593 59 for m in (v, x, x[1:3], x.toreadonly()):
-604 60 print(m.nbytes, m.itemsize, m.format, m.ndim, m.shape, m.strides, m.suboffsets, m.readonly, m.obj, m.contiguous, m.c_contiguous, m.f_contiguous)
-623 61 print(isinstance(v, memoryview), type(v).__name__)
-f 480 624 50 answers
-626 87 def put(m: memoryview, i: int, n: int) -> int:
-630 88 m[i] = n
-631 89 return 0
-f 627 632 87 put
-634 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
-639 92 m[i:j] = n
-642 93 return 0
-f 636 643 91 put_part
-645 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
-f 646 652 97 <lambda>
-654 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
-f 655 662 99 <lambda>
-665 64 def stores() -> None:
-711 65 a = bytearray(b"abcdef")
-712 66 v = memoryview(a)
-717 67 v[0] = 90
-718 68 v[-1] = 255
-720 69 print(a, v.tobytes())
-722 70 v[1:3] = b"xy"
-726 71 v[3:5] = v[0:2]
-732 72 v[0:0] = b""
-735 73 print(a)
-737 74 v[0:4] = v[2:6]
-743 75 print(a)
-745 76 v[1:5] = v[0:4]
-751 77 print(a)
-753 78 v[slice(0, 2)] = bytearray(b"--")
-761 79 print(a)
-762 80 fill(v, 7)
-764 81 print(a, total(v))
-766 82 part = v[2:4]
-769 83 part[0] += 1
-772 84 part[1] ^= 255
-776 85 print(a, part.tolist())
-779 87 def put(m: memoryview, i: int, n: int) -> int:
-782 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
-785 95 ro = memoryview(b"abc")
-795 96 for m, i, n in ((ro, 0, 1), (ro, 99, 1), (v, 99, 1), (v, 99, 300), (v, -7, 300), (v, 0, 300), (v, 0, -1), (v, 0, 2**70), (v, 2**70, 0), (v.toreadonly(), 0, 1)):
-847 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
-855 98 for m, i, j, p in ((ro, 0, 1, b"x"), (v, 0, 2, b"x"), (v, 0, 2, b"xyz"), (v, 9, 12, b"x"), (v[1:1], 0, 1, b"")):
-891 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
-f 666 897 64 stores
-900 102 def uses() -> None:
-921 103 v = memoryview(b"hello world")
-926 104 a = bytearray(b"[")
-928 105 a += v[:5]
-934 106 a.extend(v[5:])
-940 107 a[0:1] = v[6:8]
-946 108 print(a, bytes(v[1:3]), bytearray(v[3:5]), b"<" + v[:2], a + v[:1])
-970 109 print(b"hello".find(v[1:3]), b"hello".startswith(v[:4]), v[2:4] in b"hello", int.from_bytes(v[:4], "big"), int.from_bytes(v[:2]))
-999 110 print(bytes(v[:5]).decode())
-f 901 1006 102 uses
-1008 116 def head() -> int:
-1016 117 return memoryview(a)[0]
-f 1009 1023 116 head
-1026 113 def changed() -> None:
-1035 114 a = bytearray(b"abc")
-1037 116 def head() -> int:
-1040 119 print(head())
-1042 120 a.append(100)  # (no view is left)
-1046 121 with memoryview(a) as v:
-1055 122 print(v[3], len(v))
-l 1051 1058
-1059 123 a.append(101)
-1060 124 v = memoryview(a)
-1064 125 v.release()
-1065 126 a.clear()
-1066 127 print(a)
-f 1027 1067 113 changed
-1069 138 error("item", lambda: v[0])
-f 1070 1076 138 <lambda>
-1078 139 error("len", lambda: len(v))
-f 1079 1085 139 <lambda>
-1087 140 error("tobytes", lambda: v.tobytes())
-f 1088 1095 140 <lambda>
-1097 141 error("tolist", lambda: len(v.tolist()))
-f 1098 1104 141 <lambda>
-1106 142 error("hex", lambda: v.hex())
-f 1107 1113 142 <lambda>
-1115 143 error("hash", lambda: hash(v))
-f 1116 1122 143 <lambda>
-1124 144 error("nbytes", lambda: v.nbytes)
-f 1125 1131 144 <lambda>
-1133 145 error("format", lambda: v.format)
-f 1134 1140 145 <lambda>
-1142 146 error("readonly", lambda: v.readonly)
-f 1143 1149 146 <lambda>
-1151 147 error("obj", lambda: v.obj)
-f 1152 1159 147 <lambda>
-1161 148 error("shape", lambda: v.shape)
-f 1162 1168 148 <lambda>
-1170 149 error("part", lambda: v[0:1])
-f 1171 1181 149 <lambda>
-1183 150 error("readonly", lambda: v.toreadonly())
-f 1184 1193 150 <lambda>
-1195 151 error("again", lambda: memoryview(v))
-f 1196 1208 151 <lambda>
-1210 152 error("bytes", lambda: bytes(v))
-f 1211 1217 152 <lambda>
-1219 153 error("list", lambda: len(list(v)))
-f 1220 1234 153 <lambda>
-1236 154 error("index", lambda: v.index(1))
-f 1237 1243 154 <lambda>
-1245 155 error("count", lambda: v.count(1))
-f 1246 1252 155 <lambda>
-1254 156 error("bool", lambda: bool(v))
-f 1255 1261 156 <lambda>
-1263 158 def put() -> int:
-1267 159 v[0] = 1
-1268 160 return 0
-f 1264 1269 158 put
-1271 162 def enter() -> int:
-1275 163 with v:
-1276 164 print("entered")
-l 1275 1277
-1278 165 return 0
-f 1272 1279 162 enter
-1281 167 error("store", lambda: put())
-f 1282 1289 167 <lambda>
-1291 168 error("with", lambda: enter())
-f 1292 1298 168 <lambda>
-1301 130 def ended() -> None:
-1309 131 a = bytearray(b"abc")
-1310 132 v = memoryview(a)
-1315 133 part = v[1:]
-1318 134 same = v
-1319 135 v.release()
-1320 136 v.release()
-1322 137 print(part.tobytes(), same is v, v == v, v == a, same == part)
-1330 138 error("item", lambda: v[0])
-1331 139 error("len", lambda: len(v))
-1332 140 error("tobytes", lambda: v.tobytes())
-1333 141 error("tolist", lambda: len(v.tolist()))
-1334 142 error("hex", lambda: v.hex())
-1335 143 error("hash", lambda: hash(v))
-1336 144 error("nbytes", lambda: v.nbytes)
-1337 145 error("format", lambda: v.format)
-1338 146 error("readonly", lambda: v.readonly)
-1339 147 error("obj", lambda: v.obj)
-1340 148 error("shape", lambda: v.shape)
-1341 149 error("part", lambda: v[0:1])
-1342 150 error("readonly", lambda: v.toreadonly())
-1343 151 error("again", lambda: memoryview(v))
-1344 152 error("bytes", lambda: bytes(v))
-1345 153 error("list", lambda: len(list(v)))
-1346 154 error("index", lambda: v.index(1))
-1347 155 error("count", lambda: v.count(1))
-1348 156 error("bool", lambda: bool(v))
-1350 158 def put() -> int:
-1352 162 def enter() -> int:
-1354 167 error("store", lambda: put())
-1355 168 error("with", lambda: enter())
-f 1302 1356 130 ended
-1359 171 def main() -> None:
-1363 172 reads()
-1364 173 answers()
-1365 174 stores()
-1366 175 uses()
-1367 176 changed()
-1368 177 ended()
-f 1360 1369 171 main
-1372 2 """memoryview of a bytes and of a bytearray: items, parts, stores, what it answers, its end."""
-f 1373 1377 1 <module>
-1395 171 def main() -> None:
-1400 181 main()
+311 33 w = v[1:5]
+315 34 print(w[1:3].tobytes(), w[-1], len(w[2:]), w[:].tolist(), list(w), list(reversed(w)))
+348 35 error("w[4]", lambda: w[4])
+350 36 print(max(v), sum(v), sorted(v)[:2], 97 in v, 5 in v, 300 in v, -1 in v)
+395 37 print(v.index(99), v.index(99, -5, -1), v.count(97), v.count(500))
+400 38 error("index", lambda: v.index(5))
+401 39 error("index 300", lambda: v.index(300))
+402 40 error("index after", lambda: v.index(99, 3))
+404 41 print(v.hex(), v.hex(":"), v.hex(":", 2), v.tobytes("A"), v.tobytes(None))
+411 42 error("tobytes", lambda: v.tobytes("X"))
+413 43 print([v[:5].hex("-", n) for n in (-3, -2, -1, 0, 2, 3, 4, 5, 9)], v[:0].hex(":"))
+443 44 error("hex", lambda: v.hex("::"))
+444 45 error("hex", lambda: v.hex("\u00e9"))
+445 46 k = slice(1, -1)
+449 47 print(v[k].tobytes(), v[slice(None, 2)].tobytes())
+f 202 461 26 reads
+463 57 error("hash", lambda: hash(x))
+f 464 470 57 <lambda>
+472 58 error("hash readonly", lambda: hash(x.toreadonly()))
+f 473 482 58 <lambda>
+485 50 def answers() -> None:
+509 51 b = b"abcdef"
+510 52 a = bytearray(b)
+512 53 v, x = memoryview(b), memoryview(a)
+529 54 print(v == b, b == v, v == a, a == v, v == x, v != b, v == b"abc", v[:3] == b"abc", v == memoryview(b[:]))
+559 55 print(v == 5, v == "a", v is memoryview(v), v[:] == v)
+571 56 print(hash(v) == hash(b), hash(v[1:3]) == hash(b"bc"), {v[:2]: 1}[memoryview(b"ab")])
+594 57 error("hash", lambda: hash(x))
+595 58 error("hash readonly", lambda: hash(x.toreadonly()))
+599 59 for m in (v, x, x[1:3], x.toreadonly()):
+610 60 print(m.nbytes, m.itemsize, m.format, m.ndim, m.shape, m.strides, m.suboffsets, m.readonly, m.obj, m.contiguous, m.c_contiguous, m.f_contiguous)
+629 61 print(isinstance(v, memoryview), type(v).__name__)
+f 486 630 50 answers
+632 87 def put(m: memoryview, i: int, n: int) -> int:
+636 88 m[i] = n
+637 89 return 0
+f 633 638 87 put
+640 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
+645 92 m[i:j] = n
+648 93 return 0
+f 642 649 91 put_part
+651 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
+f 652 658 97 <lambda>
+660 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
+f 661 668 99 <lambda>
+671 64 def stores() -> None:
+717 65 a = bytearray(b"abcdef")
+718 66 v = memoryview(a)
+723 67 v[0] = 90
+724 68 v[-1] = 255
+726 69 print(a, v.tobytes())
+728 70 v[1:3] = b"xy"
+732 71 v[3:5] = v[0:2]
+738 72 v[0:0] = b""
+741 73 print(a)
+743 74 v[0:4] = v[2:6]
+749 75 print(a)
+751 76 v[1:5] = v[0:4]
+757 77 print(a)
+759 78 v[slice(0, 2)] = bytearray(b"--")
+767 79 print(a)
+768 80 fill(v, 7)
+770 81 print(a, total(v))
+772 82 part = v[2:4]
+775 83 part[0] += 1
+778 84 part[1] ^= 255
+782 85 print(a, part.tolist())
+785 87 def put(m: memoryview, i: int, n: int) -> int:
+788 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
+791 95 ro = memoryview(b"abc")
+801 96 for m, i, n in ((ro, 0, 1), (ro, 99, 1), (v, 99, 1), (v, 99, 300), (v, -7, 300), (v, 0, 300), (v, 0, -1), (v, 0, 2**70), (v, 2**70, 0), (v.toreadonly(), 0, 1)):
+853 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
+861 98 for m, i, j, p in ((ro, 0, 1, b"x"), (v, 0, 2, b"x"), (v, 0, 2, b"xyz"), (v, 9, 12, b"x"), (v[1:1], 0, 1, b"")):
+897 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
+f 672 903 64 stores
+906 102 def uses() -> None:
+927 103 v = memoryview(b"hello world")
+932 104 a = bytearray(b"[")
+934 105 a += v[:5]
+940 106 a.extend(v[5:])
+946 107 a[0:1] = v[6:8]
+952 108 print(a, bytes(v[1:3]), bytearray(v[3:5]), b"<" + v[:2], a + v[:1])
+976 109 print(b"hello".find(v[1:3]), b"hello".startswith(v[:4]), v[2:4] in b"hello", int.from_bytes(v[:4], "big"), int.from_bytes(v[:2]))
+1005 110 print(bytes(v[:5]).decode())
+f 907 1012 102 uses
+1014 116 def head() -> int:
+1022 117 return memoryview(a)[0]
+f 1015 1029 116 head
+1032 113 def changed() -> None:
+1041 114 a = bytearray(b"abc")
+1043 116 def head() -> int:
+1046 119 print(head())
+1048 120 a.append(100)  # (no view is left)
+1052 121 with memoryview(a) as v:
+1061 122 print(v[3], len(v))
+l 1057 1064
+1065 123 a.append(101)
+1066 124 v = memoryview(a)
+1070 125 v.release()
+1071 126 a.clear()
+1072 127 print(a)
+f 1033 1073 113 changed
+1075 138 error("item", lambda: v[0])
+f 1076 1082 138 <lambda>
+1084 139 error("len", lambda: len(v))
+f 1085 1091 139 <lambda>
+1093 140 error("tobytes", lambda: v.tobytes())
+f 1094 1101 140 <lambda>
+1103 141 error("tolist", lambda: len(v.tolist()))
+f 1104 1110 141 <lambda>
+1112 142 error("hex", lambda: v.hex())
+f 1113 1119 142 <lambda>
+1121 143 error("hash", lambda: hash(v))
+f 1122 1128 143 <lambda>
+1130 144 error("nbytes", lambda: v.nbytes)
+f 1131 1137 144 <lambda>
+1139 145 error("format", lambda: v.format)
+f 1140 1146 145 <lambda>
+1148 146 error("readonly", lambda: v.readonly)
+f 1149 1155 146 <lambda>
+1157 147 error("obj", lambda: v.obj)
+f 1158 1165 147 <lambda>
+1167 148 error("shape", lambda: v.shape)
+f 1168 1174 148 <lambda>
+1176 149 error("part", lambda: v[0:1])
+f 1177 1187 149 <lambda>
+1189 150 error("readonly", lambda: v.toreadonly())
+f 1190 1199 150 <lambda>
+1201 151 error("again", lambda: memoryview(v))
+f 1202 1214 151 <lambda>
+1216 152 error("bytes", lambda: bytes(v))
+f 1217 1223 152 <lambda>
+1225 153 error("list", lambda: len(list(v)))
+f 1226 1240 153 <lambda>
+1242 154 error("index", lambda: v.index(1))
+f 1243 1249 154 <lambda>
+1251 155 error("count", lambda: v.count(1))
+f 1252 1258 155 <lambda>
+1260 156 error("bool", lambda: bool(v))
+f 1261 1267 156 <lambda>
+1269 158 def put() -> int:
+1273 159 v[0] = 1
+1274 160 return 0
+f 1270 1275 158 put
+1277 162 def enter() -> int:
+1281 163 with v:
+1282 164 print("entered")
+l 1281 1283
+1284 165 return 0
+f 1278 1285 162 enter
+1287 167 error("store", lambda: put())
+f 1288 1295 167 <lambda>
+1297 168 error("with", lambda: enter())
+f 1298 1304 168 <lambda>
+1307 130 def ended() -> None:
+1315 131 a = bytearray(b"abc")
+1316 132 v = memoryview(a)
+1321 133 part = v[1:]
+1324 134 same = v
+1325 135 v.release()
+1326 136 v.release()
+1328 137 print(part.tobytes(), same is v, v == v, v == a, same == part)
+1336 138 error("item", lambda: v[0])
+1337 139 error("len", lambda: len(v))
+1338 140 error("tobytes", lambda: v.tobytes())
+1339 141 error("tolist", lambda: len(v.tolist()))
+1340 142 error("hex", lambda: v.hex())
+1341 143 error("hash", lambda: hash(v))
+1342 144 error("nbytes", lambda: v.nbytes)
+1343 145 error("format", lambda: v.format)
+1344 146 error("readonly", lambda: v.readonly)
+1345 147 error("obj", lambda: v.obj)
+1346 148 error("shape", lambda: v.shape)
+1347 149 error("part", lambda: v[0:1])
+1348 150 error("readonly", lambda: v.toreadonly())
+1349 151 error("again", lambda: memoryview(v))
+1350 152 error("bytes", lambda: bytes(v))
+1351 153 error("list", lambda: len(list(v)))
+1352 154 error("index", lambda: v.index(1))
+1353 155 error("count", lambda: v.count(1))
+1354 156 error("bool", lambda: bool(v))
+1356 158 def put() -> int:
+1358 162 def enter() -> int:
+1360 167 error("store", lambda: put())
+1361 168 error("with", lambda: enter())
+f 1308 1362 130 ended
+1365 171 def main() -> None:
+1369 172 reads()
+1370 173 answers()
+1371 174 stores()
+1372 175 uses()
+1373 176 changed()
+1374 177 ended()
+f 1366 1375 171 main
+1378 2 """memoryview of a bytes and of a bytearray: items, parts, stores, what it answers, its end."""
+f 1379 1383 1 <module>
+1401 171 def main() -> None:
+1406 181 main()

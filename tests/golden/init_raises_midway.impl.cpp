@@ -82,7 +82,7 @@ Int Strict::check(Int size)
 {
     SNK_DEF("check", 37, Int);
 
-    if (size > this->limit) {
+    if (size > py::small(this->limit)) {
         // L39: raise Refused("too big " + self.name)
         Refused* refused_1 = py::init(py::make<Refused>(), "too big " + this->name);  SNK_CHECK(39);
         SNK_RAISE(refused_1, 39);
@@ -151,7 +151,7 @@ void main()
     // L60: print([s.limit for s in strict])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Strict* s : strict) {  SNK_KEEP(s); SNK_GC_POLL(60);
-        comp_2.append(s->limit);
+        comp_2.append(py::small(s->limit));
     }
             SNK_DROP(strict);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(60);
@@ -195,7 +195,7 @@ void Refused::trace_fields(py::Tracer& t) const
 const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
         &Refused::descriptor};
 const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
-        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
 void Part::trace_fields(py::Tracer& t) const
@@ -216,7 +216,7 @@ void Strict::trace_fields(py::Tracer& t) const
 const py::GcType Strict::gc_type{sizeof(Strict), &py::trace_object<Strict>, Part::gc_type.finalize,
         false, 0, &Strict::descriptor};
 const py::Descriptor Strict::descriptor{"Strict", &Part::descriptor, &Strict::gc_type, "__main__",
-        py::type_id("__main__", "Strict"), py::Kind::Class, 0, py::object_offset_of<Strict>, 1,
-        py::ancestors<Part>};
+        py::type_id("__main__", "Strict"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Strict>, 1, py::ancestors<Part>};
 
 }  // namespace snk::init_raises_midway

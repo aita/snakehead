@@ -22,8 +22,8 @@ import _snakehead_log;
 namespace snk::log_values_raise {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::Optional, py::SystemExit, py::TypeError,
-        py::ValueError, py::dict, py::fn, py::list, py::none, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::SystemExit, py::TypeError, py::ValueError,
+        py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_values_raise.py";
@@ -177,8 +177,7 @@ void one(Int k, Any held)
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (Any) v, (Any) values_1,
-            (Iterator<Any>*) generator_1);
+    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (Any) v, (py::dyn::Loop) loop_1);
 
     // L48: log.configure(sink=log.Text(sys.stdout, time=False))
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
@@ -188,22 +187,19 @@ void main()
             SNK_KEEP(Text_1); SNK_CHECK_GC(48);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(48);
+            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Text_1); SNK_CHECK(48);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(49);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             Any v;  SNK_KEEP(v);
             // L50: for v in values(Leaves()):
             //          one(k, v)
-            Any values_1 = log_values_raise::values(py::make<Leaves>());
-                    SNK_KEEP(values_1); SNK_CHECK(50);
-            Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {values_1}));
-                    SNK_DROP(values_1); SNK_CHECK(50);
-            Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-            while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(50);
+            Any values_1 = log_values_raise::values(py::make<Leaves>());  SNK_CHECK(50);
+            py::dyn::Loop loop_1 = py::dyn::loop(values_1);  SNK_KEEP(loop_1); SNK_CHECK(50);
+            while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(50);
                 log_values_raise::one(py::small(k), v);  SNK_CHECK(51);
             }
-                    SNK_DROP(generator_1, v); SNK_CHECK(50);
+                    SNK_DROP(loop_1, v); SNK_CHECK(50);
         }
     }
 }
@@ -261,5 +257,31 @@ SNK_CLASS_TABLES(Fails, "Fails", "__main__");
 static const bool Fails_repr_registered_ =
         py::register_object_repr(&Fails::descriptor,
         [](Object* o) -> str { return static_cast<Fails*>(o)->repr_(); });
+// the names of class Leaves for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Leaves_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Leaves*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Leaves_{&Leaves::descriptor, nullptr, 0,
+        snk_dyn_Leaves_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Leaves*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Leaves>())); }, "Leaves", 0, nullptr, 0,
+        &py::dyn::clone_object<Leaves>};
+static const bool snk_dyn_Leaves_registered_ = py::dyn::register_class(&snk_dyn_Leaves_);
+// the names of class Fails for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Fails_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Fails*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Fails_{&Fails::descriptor, nullptr, 0,
+        snk_dyn_Fails_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Fails*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Fails>())); }, "Fails", 0, nullptr, 0,
+        &py::dyn::clone_object<Fails>};
+static const bool snk_dyn_Fails_registered_ = py::dyn::register_class(&snk_dyn_Fails_);
 
 }  // namespace snk::log_values_raise

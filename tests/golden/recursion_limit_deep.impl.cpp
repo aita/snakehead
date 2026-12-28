@@ -6,8 +6,8 @@
 // does not read like the Python.
 //
 // Recursions deeper than 1000 after sys.setrecursionlimit(): a function, a match over a tree, the
-// ==, hash and repr of a dataclass nested through its field, a generator. (WebAssembly and the
-// register VM hold no more than their default.)
+// ==, hash and repr of a dataclass nested through its field, a generator. (WebAssembly
+// holds no more than its default.)
 module;
 
 #include <cstdint>
@@ -274,7 +274,10 @@ void Sum::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(Sum, "Sum", "__main__");
+const py::GcType Sum::gc_type{sizeof(Sum), &py::trace_object<Sum>, nullptr, false, 0,
+        &Sum::descriptor};
+const py::Descriptor Sum::descriptor{"Sum", nullptr, &Sum::gc_type, "__main__",
+        py::type_id("__main__", "Sum"), py::Kind::Class, 0, py::object_offset_of<Sum>};
 
 void count::trace_fields(py::Tracer& t) const
 {

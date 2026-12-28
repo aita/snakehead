@@ -148,6 +148,9 @@ void Range::trace_fields(py::Tracer& t) const
     py::trace(t, this->high);
 }
 
-SNK_CLASS_TABLES(Range, "Range", "__main__");
+const py::GcType Range::gc_type{sizeof(Range), &py::trace_object<Range>, nullptr, false, 0,
+        &Range::descriptor};
+const py::Descriptor Range::descriptor{"Range", nullptr, &Range::gc_type, "__main__",
+        py::type_id("__main__", "Range"), py::Kind::Class, 0, py::object_offset_of<Range>};
 
 }  // namespace snk::dataclass_init_false

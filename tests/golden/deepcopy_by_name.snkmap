@@ -1,0 +1,203 @@
+snakehead-sourcemap 1
+file copy.cppm ../../stdlib/copy.py
+94 66 class Error(Exception):
+file copy.impl.cpp ../../stdlib/copy.py
+82 73 def copy(x: Any) -> Any:
+90 74 """Shallow copy operation on arbitrary Python objects.
+96 78 cls = type(x)
+100 80 if cls is list or cls is dict or cls is set:
+117 81 return x.copy()
+120 82 if isinstance(x, BaseException):
+123 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+129 84 module = cls.__module__
+132 85 if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+135 86 return __clone__(x)
+140 87 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+143 88 return x.copy()
+147 90 copier = getattr(x, "__copy__", None)
+149 91 if copier is not None:
+151 92 return copier()
+155 94 rv = _reduced(x, "shallow")
+156 95 if rv is None:
+158 96 return __clone__(x)
+161 97 if isinstance(rv, str):
+162 98 return x
+165 99 return _reconstruct(x, None, *rv)
+g 175
+176 99 return _reconstruct(x, None, *rv)
+193 102 def _reduced(x, how):
+197 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+202 104 reductor = getattr(x, "__reduce_ex__", None)
+204 105 if reductor is not None:
+206 106 return reductor(4)
+209 107 reductor = getattr(x, "__reduce__", None)
+211 108 if reductor is not None:
+213 109 return reductor()
+216 110 for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
+224 111 if hasattr(x, name):
+230 112 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+246 113 return None
+257 116 def deepcopy(x: Any, memo: Any = None) -> Any:
+262 121 return _deepcopy(x, {} if memo is None else memo)
+279 124 def _deepcopy(x, memo):
+285 125 cls = type(x)
+299 127 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+323 128 return x
+326 130 d = id(x)
+329 131 if d in memo:
+332 132 return memo[d]
+335 133 if isinstance(x, BaseException):
+338 134 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+345 135 module = cls.__module__
+373 137 if cls is list:
+377 138 y = _deepcopy_list(x, memo)
+404 139 elif cls is dict:
+408 140 y = _deepcopy_dict(x, memo)
+433 141 elif cls is tuple:
+437 142 y = _deepcopy_tuple(x, memo)
+460 143 elif cls is set:
+465 144 y = set([_deepcopy(a, memo) for a in x])
+495 145 elif cls is frozenset:
+500 146 y = frozenset([_deepcopy(a, memo) for a in x])
+529 147 elif module == "builtins":   # a range, a function ...: itself
+532 148 y = __clone__(x)
+550 149 elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+553 150 y = _deepcopy_dict(x, memo)
+555 152 copier = getattr(x, "__deepcopy__", None)
+558 153 if copier is not None:
+559 154 y = copier(memo)
+561 156 rv = _reduced(x, "deep")
+563 157 if rv is None:
+564 158 y = _deepcopy_object(x, memo)
+567 159 elif isinstance(rv, str):
+568 160 y = x
+571 162 y = _reconstruct(x, memo, *rv)
+g 585
+586 162 y = _reconstruct(x, memo, *rv)
+629 165 if y is not x:
+631 166 memo[d] = y
+632 167 _keep_alive(x, memo) # Make sure x lives at least as long as d
+634 168 return y
+638 171 def _deepcopy_list(x, memo):
+643 172 y = []
+650 173 memo[id(x)] = y
+652 174 append = y.append
+656 175 for a in x:
+660 176 append(_deepcopy(a, memo))
+664 177 return y
+668 180 def _deepcopy_tuple(x, memo):
+672 181 y = [_deepcopy(a, memo) for a in x]
+691 184 if id(x) in memo:
+696 185 return memo[id(x)]
+704 186 for k, j in zip(x, y):
+713 187 if k is not j:
+716 188 return tuple(y)
+722 189 return x
+726 192 def _deepcopy_dict(x, memo):
+731 193 y = {}
+738 194 memo[id(x)] = y
+743 195 for key, value in x.items():
+751 196 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+756 197 return y
+760 200 def _deepcopy_object(x, memo):
+765 201 y = __clone__(x)
+776 202 memo[id(x)] = y
+797 203 for name in __fields__(y):
+819 204 if hasattr(y, name):
+823 205 held = getattr(y, name)
+840 206 if type(held) is list and __alias__(y, name, y, name):
+852 209 key = ("field", id(held))
+856 210 first = memo.get(key)
+858 211 if first is None:
+859 212 __put__(y, name, [])
+861 213 memo[key] = (y, name)
+864 214 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+876 216 __alias__(y, name, first[0], first[1])
+886 218 __put__(y, name, _deepcopy(held, memo))
+896 219 return y
+908 222 def _keep_alive(x, memo):
+914 232 try:
+916 233 memo[id(memo)].append(x)
+l 915 919
+921 236 memo[id(memo)]=[x]
+l 920 924
+928 239 def _reconstruct(x, memo, func, args,
+937 241 deep = memo is not None
+955 242 if deep and args:
+959 243 args = [_deepcopy(arg, memo) for arg in args]
+971 244 y = func(*args)
+977 245 if deep:
+980 246 memo[id(x)] = y
+984 248 if state is not None:
+987 249 if deep:
+989 250 state = _deepcopy(state, memo)
+1004 251 if hasattr(y, '__setstate__'):
+1008 252 y.__setstate__(state)
+1014 254 if isinstance(state, tuple) and len(state) == 2:
+1022 255 state, slotstate = state
+1027 257 slotstate = None
+1029 258 if state is not None:
+1033 259 for key, value in state.items():
+1041 260 __put__(y, key, value)
+1046 261 if slotstate is not None:
+1050 262 for key, value in slotstate.items():
+1059 263 __put__(y, key, value)
+1069 265 if listiter is not None:
+1077 266 if deep:
+1083 267 for item in listiter:
+1086 268 item = _deepcopy(item, memo)
+1087 269 y.append(item)
+1094 271 for item in listiter:
+1097 272 y.append(item)
+1103 273 if dictiter is not None:
+1112 274 if deep:
+1119 275 for key, value in dictiter:
+1125 276 key = _deepcopy(key, memo)
+1126 277 value = _deepcopy(value, memo)
+1127 278 y[key] = value
+1134 280 for key, value in dictiter:
+1140 281 y[key] = value
+1146 282 return y
+1154 285 def replace(obj: Any, /, **changes: Any) -> Any:
+1158 286 """Return a new object replacing specified fields with new values.
+1160 291 func = getattr(obj, '__replace__', None)
+1162 292 if func is None:
+1164 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1170 294 return func(**changes)
+1178 0 
+1182 68 error = Error   # backward compatibility
+1187 0 
+file deepcopy_by_name.cppm deepcopy_by_name.py
+25 5 class N:
+49 27 deep(lambda: go(5))
+file deepcopy_by_name.impl.cpp deepcopy_by_name.py
+24 6 def __init__(self, n):
+26 7 self.n = n
+30 9 def __deepcopy__(self, memo):
+34 10 print("called")
+35 11 return N(self.n)
+f 31 36 9 __deepcopy__
+39 13 def __copy__(self):
+43 14 print("copied")
+44 15 return N(self.n + 1)
+f 40 45 13 __copy__
+48 18 def go(n):
+52 19 x = N(n)
+54 20 return copy.deepcopy(x)
+f 49 59 18 go
+62 23 def deep(f):
+66 24 f()
+f 63 67 23 deep
+69 27 deep(lambda: go(5))
+f 70 77 27 <lambda>
+80 2 import copy
+86 27 deep(lambda: go(5))
+88 28 print(go(3).n, copy.copy(N(4)).n)
+f 81 96 1 <module>
+100 2 import copy
+g 142
+143 2 import copy
+g 146
+147 2 import copy
+g 149
+150 2 import copy

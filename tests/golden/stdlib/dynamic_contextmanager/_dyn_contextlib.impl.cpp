@@ -5,8 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// contextlib for dynamic code: contextmanager, as a function that takes any generator function,
-//         redirect_stdout and redirect_stderr
+// contextlib for dynamic code: contextmanager, as a function that takes any generator function
 // (compiler/ocaml/src/syntax/twins.ml). One whose result is annotated is split by the compiler
 //         (Syntax.Ctxmgr).
 //
@@ -26,7 +25,7 @@ import snakehead;
 namespace snk::_dyn_contextlib {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::RuntimeError, py::StopIteration, py::dict, py::fn,
+using py::Any, py::BaseException, py::Object, py::RuntimeError, py::StopIteration, py::dict, py::fn,
         py::str, py::tuple_of;
 
 // L15: def __init__(self, func, args, kwds):
@@ -131,9 +130,7 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
         // L58: if isinstance(value, StopIteration) and exc.__cause__ is value:
         //          return False
         if (py::any_is_object<StopIteration>(value)) {
-            bool tmp_1 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(21), "", {py::box(py::exception_cause(exc)), value}));
-                    SNK_CHECK(58);
+            bool tmp_1 = py::dyn::is_same(py::box(py::exception_cause(exc)), value);  SNK_CHECK(58);
             if (tmp_1) {
                 result = py::box(false);  SNK_KEEP(result);
                 returning = true;
@@ -236,38 +233,6 @@ Any contextmanager(Any func)
     return tmp_1;
 }
 
-// ../../stdlib/_dyn_contextlib.py's top, which the initialisation runs.
-void snk_h_top()
-{
-    _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zuwhich = py::stored_global<Any>(Any());
-    _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zuwhich = py::stored_global<Any>(Any());
-    _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zuwhich =
-            py::stored_global<Any>(py::box(Int(1)));
-
-    _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zuwhich =
-            py::stored_global<Any>(py::box(Int(2)));
-}
-
-// The module's initialisation (../../stdlib/_dyn_contextlib.py's top): it runs once, at the first
-//         import of the module (again after one that raised).
-void snk_h_init()
-{
-    static bool done = false;
-    if (done) {
-        return;
-    }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
-    }
-    snk_h_top();
-    if (py::raised()) {
-        done = false;
-    }
-}
-
 // ---- The classes' tables: for the collector and for reflection ----
 
 void inner_closure_1::trace_fields(py::Tracer& t) const
@@ -290,12 +255,57 @@ const py::GcType GeneratorContextManager::gc_type{sizeof(GeneratorContextManager
         &GeneratorContextManager::descriptor};
 const py::Descriptor GeneratorContextManager::descriptor{"contextlib.GeneratorContextManager",
         nullptr, &GeneratorContextManager::gc_type, "contextlib",
-        py::type_id("contextlib", "GeneratorContextManager"), py::Kind::Class, 0,
-        py::object_offset_of<GeneratorContextManager>};
+        py::type_id("contextlib", "GeneratorContextManager"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<GeneratorContextManager>};
 
 void helper_closure_0::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->func);
 }
+
+// the names of class GeneratorContextManager for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_GeneratorContextManager_fields_[] = {
+    py::dyn::any_field("gen",
+        [](Object* o) -> Any* { return &static_cast<GeneratorContextManager*>(o)->gen; }),
+    py::dyn::any_field("func",
+        [](Object* o) -> Any* { return &static_cast<GeneratorContextManager*>(o)->func; }),
+    py::dyn::any_field("args",
+        [](Object* o) -> Any* { return &static_cast<GeneratorContextManager*>(o)->args; }),
+    py::dyn::any_field("kwds",
+        [](Object* o) -> Any* { return &static_cast<GeneratorContextManager*>(o)->kwds; }),
+};
+static const py::dyn::Param snk_dyn_GeneratorContextManager_params0_[] =
+        {{"func", 0, false}, {"args", 0, false}, {"kwds", 0, false}};
+static const py::dyn::Param snk_dyn_GeneratorContextManager_params1_[] = {{"func", 0, false}};
+static const py::dyn::Param snk_dyn_GeneratorContextManager_params3_[] =
+        {{"typ", 0, false}, {"value", 0, false}, {"traceback", 0, false}};
+static const py::dyn::Method snk_dyn_GeneratorContextManager_methods_[] = {
+    {"__init__", snk_dyn_GeneratorContextManager_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<GeneratorContextManager*>(o)->init_(a[0], a[1], a[2]); return Any(); }},
+    {"__call__", snk_dyn_GeneratorContextManager_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<GeneratorContextManager*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<GeneratorContextManager*>(o)->enter_(); }},
+    {"__exit__", snk_dyn_GeneratorContextManager_params3_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<GeneratorContextManager*>(o)->exit_(a[0], a[1], a[2]); }},
+};
+static const py::dyn::Param snk_dyn_GeneratorContextManager_init_[] =
+        {{"func", 0, false}, {"args", 0, false}, {"kwds", 0, false}};
+static const py::dyn::ClassTable snk_dyn_GeneratorContextManager_{
+        &GeneratorContextManager::descriptor, snk_dyn_GeneratorContextManager_fields_, 4,
+        snk_dyn_GeneratorContextManager_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<GeneratorContextManager*>(o)->dyn_attrs_; },
+        snk_dyn_GeneratorContextManager_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<GeneratorContextManager>(), a[0], a[1], a[2]))); },
+        "GeneratorContextManager.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<GeneratorContextManager>};
+static const bool snk_dyn_GeneratorContextManager_registered_ =
+        py::dyn::register_class(&snk_dyn_GeneratorContextManager_);
 
 }  // namespace snk::_dyn_contextlib

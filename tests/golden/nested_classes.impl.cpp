@@ -367,13 +367,10 @@ void main()
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(135);
     }
     // L136: print(t.root.total(), t.root, list(t.values()))
-    // L136: print(t.root.total(), t.root, list(t.values()))
     SNK_REQUIRE(py::not_none_attr_ok(t->root, "total"), 136);
     Int print_arg0 = py::not_none(t->root)->total();  SNK_KEEP(print_arg0); SNK_CHECK(136);
-    // L136: print(t.root.total(), t.root, list(t.values()))
     SNK_REQUIRE(py::not_none_ok(t->root, "field 'root' of 'Tree'", "Tree.Node"), 136);  SNK_GC();
     snk_u_TreeZpNode* print_arg1 = py::not_none(t->root);  SNK_KEEP(print_arg1);
-    // L136: print(t.root.total(), t.root, list(t.values()))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     nested_classes::Tree_values* Tree_values_1 = py::make<nested_classes::Tree_values>(t);
@@ -399,7 +396,6 @@ void main()
     snk_u_TreeZpNode* n = py::init_rooted(tree_node_obj.make(), 5,
             py::init_rooted(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr);
             SNK_KEEP(n); SNK_GC();
-    // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     bool eq_1 =
             n->eq_(py::init_rooted(tree_node_obj_1.make(), 5,
@@ -457,8 +453,6 @@ void main()
     const py::Descriptor* print_arg3_3 = &snk_u_ShapeZpPointZpUnit::descriptor;
             SNK_KEEP(print_arg3_3);
     list<Int> print_arg5_2 = nested_classes::snk_h_class_ShapeZd_sizes;  SNK_KEEP(print_arg5_2);
-    // L150: print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT,
-    //         Shape.sizes, [k for k in Shape.Kind])
     list<snk_u_ShapeZpKind> comp_2;  SNK_KEEP(comp_2);
     {
         auto&& held = enum_members_(snk_u_ShapeZpKind{});  SNK_KEEP(held); SNK_GC();
@@ -517,7 +511,6 @@ void main()
     conf->more.set("x", py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 1));  SNK_GC();
     // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
     bool print_arg1_4 = conf->db->eq_(py::init_rooted(conf_db_obj.make(), "h", 3));  SNK_GC();
-    // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
     Int item_1{};
     SNK_REQUIRE(
             (dict<snk_u_ConfZpDb*, Int>{{conf->db, 1}}.item(
@@ -583,7 +576,11 @@ void snk_u_TreeZpNode::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(snk_u_TreeZpNode, "Tree.Node", "__main__");
+const py::GcType snk_u_TreeZpNode::gc_type{sizeof(snk_u_TreeZpNode),
+        &py::trace_object<snk_u_TreeZpNode>, nullptr, false, 0, &snk_u_TreeZpNode::descriptor};
+const py::Descriptor snk_u_TreeZpNode::descriptor{"Tree.Node", nullptr, &snk_u_TreeZpNode::gc_type,
+        "__main__", py::type_id("__main__", "Tree.Node"), py::Kind::Class, 0,
+        py::object_offset_of<snk_u_TreeZpNode>};
 
 void snk_u_TreeZpError::trace_fields(py::Tracer& t) const
 {
@@ -594,7 +591,7 @@ const py::GcType snk_u_TreeZpError::gc_type{sizeof(snk_u_TreeZpError),
         &py::trace_object<snk_u_TreeZpError>, nullptr, false, 0, &snk_u_TreeZpError::descriptor};
 const py::Descriptor snk_u_TreeZpError::descriptor{"Tree.Error", &Exception::descriptor,
         &snk_u_TreeZpError::gc_type, "__main__", py::type_id("__main__", "Tree.Error"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_TreeZpError>, 2,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_TreeZpError>, 2,
         py::ancestors<BaseException, Exception>};
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
@@ -616,7 +613,8 @@ const py::GcType snk_u_ShapeZpPointZpUnit::gc_type{sizeof(snk_u_ShapeZpPointZpUn
         nullptr, false, 0, &snk_u_ShapeZpPointZpUnit::descriptor};
 const py::Descriptor snk_u_ShapeZpPointZpUnit::descriptor{"Shape.Point.Unit", nullptr,
         &snk_u_ShapeZpPointZpUnit::gc_type, "__main__", py::type_id("__main__", "Shape.Point.Unit"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_ShapeZpPointZpUnit>};
+        py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_ShapeZpPointZpUnit>};
 
 void snk_u_ShapeZpPoint::trace_fields(py::Tracer& t) const
 {
@@ -631,7 +629,11 @@ void snk_u_ShapeZpRow::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(snk_u_ShapeZpRow, "Shape.Row", "__main__");
+const py::GcType snk_u_ShapeZpRow::gc_type{sizeof(snk_u_ShapeZpRow),
+        &py::trace_object<snk_u_ShapeZpRow>, nullptr, false, 0, &snk_u_ShapeZpRow::descriptor};
+const py::Descriptor snk_u_ShapeZpRow::descriptor{"Shape.Row", nullptr, &snk_u_ShapeZpRow::gc_type,
+        "__main__", py::type_id("__main__", "Shape.Row"), py::Kind::Class, 0,
+        py::object_offset_of<snk_u_ShapeZpRow>};
 
 void Shape::trace_fields(py::Tracer& t) const
 {
@@ -651,7 +653,7 @@ const py::GcType snk_u_CircleZpCenter::gc_type{sizeof(snk_u_CircleZpCenter),
         &snk_u_CircleZpCenter::descriptor};
 const py::Descriptor snk_u_CircleZpCenter::descriptor{"Circle.Center",
         &snk_u_ShapeZpPoint::descriptor, &snk_u_CircleZpCenter::gc_type, "__main__",
-        py::type_id("__main__", "Circle.Center"), py::Kind::Class, 0,
+        py::type_id("__main__", "Circle.Center"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<snk_u_CircleZpCenter>, 1, py::ancestors<snk_u_ShapeZpPoint>};
 
 void Circle::trace_fields(py::Tracer& t) const
@@ -662,8 +664,8 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
         false, 0, &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Circle>, 1, py::ancestors<Shape>};
 
 void snk_u_ConfZpDb::trace_fields(py::Tracer& t) const
 {
@@ -671,7 +673,11 @@ void snk_u_ConfZpDb::trace_fields(py::Tracer& t) const
     py::trace(t, this->port);
 }
 
-SNK_CLASS_TABLES(snk_u_ConfZpDb, "Conf.Db", "__main__");
+const py::GcType snk_u_ConfZpDb::gc_type{sizeof(snk_u_ConfZpDb), &py::trace_object<snk_u_ConfZpDb>,
+        nullptr, false, 0, &snk_u_ConfZpDb::descriptor};
+const py::Descriptor snk_u_ConfZpDb::descriptor{"Conf.Db", nullptr, &snk_u_ConfZpDb::gc_type,
+        "__main__", py::type_id("__main__", "Conf.Db"), py::Kind::Class, 0,
+        py::object_offset_of<snk_u_ConfZpDb>};
 
 void Conf::trace_fields(py::Tracer& t) const
 {
@@ -680,7 +686,10 @@ void Conf::trace_fields(py::Tracer& t) const
     py::trace(t, this->more);
 }
 
-SNK_CLASS_TABLES(Conf, "Conf", "__main__");
+const py::GcType Conf::gc_type{sizeof(Conf), &py::trace_object<Conf>, nullptr, false, 0,
+        &Conf::descriptor};
+const py::Descriptor Conf::descriptor{"Conf", nullptr, &Conf::gc_type, "__main__",
+        py::type_id("__main__", "Conf"), py::Kind::Class, 0, py::object_offset_of<Conf>};
 
 void Tree_values::trace_fields(py::Tracer& t) const
 {

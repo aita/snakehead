@@ -7,4 +7,4 @@ def takewhile(predicate: Any, iterable: Any) -> Generator[Any, Any, Any]: genera
 def dropwhile(predicate: Any, iterable: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes predicate, iterable
 def filterfalse(function: Any, iterable: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes function, iterable
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 6947204d71895143830b78ad64966191
+cpp-interface 67f5e655e0968f97f17be5e5707590e4

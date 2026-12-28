@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_top_lambdas {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_top_lambdas.py";
 
@@ -29,35 +29,27 @@ SNK_SMALL Any C::go(Any n)
 }
 
 // L13: def ho(self, n):
-SNK_SMALL Any D::ho(Any n)
+SNK_SMALL std::pair<str, Int> D::ho(Int n)
 {
-    SNK_DEF("ho", 13, Any);  SNK_ROOTS(this, n, (Any) call_1);
+    SNK_DEF("ho", 13, std::pair<str, Int>);
 
     // L14: return call(self, n)
-    Any call_1 = dynamic_top_lambdas::call(py::box(this), n);
-            SNK_KEEP(call_1); SNK_DROP(n); SNK_CHECK_GC(14);
+    std::pair<str, Int> call_1 = dynamic_top_lambdas::call(this, n);  SNK_CHECK(14);
     return call_1;
 }
 
 // L16: def last(self, n):
-SNK_SMALL Any D::last(Any n)
+SNK_SMALL std::pair<str, Int> D::last(Int n)
 {
-    SNK_DEF("last", 16, Any);
-
-    return py::box(std::pair<Any, Any>{py::box(str("D")), n});
+    return {"D", n};
 }
 
 // L20: def call(o, n):
-SNK_SMALL Any call(Any o, Any n)
+SNK_SMALL std::pair<str, Int> call(D* o, Int n)
 {
-    SNK_DEF("call", 20, Any);
+    SNK_DEF("call", 20, std::pair<str, Int>);
 
-    static constinit const py::dyn::Site site_last_1{"last"};  SNK_ROOTS(o, n, (Any) tmp_1);
-    // L21: return o.last(n + 1)
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(21);
-    Any tmp_2 = py::dyn::is_exactly_plainly<D>(o) ? py::dyn::as_a<D>(o)->last(tmp_1)
-            : py::dyn::callmethod(site_last_1, o, {tmp_1});  SNK_KEEP(tmp_1); SNK_CHECK(21);
-    return tmp_2;
+    return o->last(n + 1);
 }
 
 Any lambda_closure_0::operator()()
@@ -73,55 +65,68 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) ho_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj, (std::pair<str, Int>) ho_1);
+
+    py::stack<D> d_obj;  SNK_KEEP(d_obj);
 
     // L24: D().ho(0)
+    std::pair<str, Int> ho_1 = d_obj.make()->ho(0);  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
+    return py::box(ho_1);
+}
 
-    Any ho_1 = py::make<D>()->ho(py::box(Int(0)));  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
-    return ho_1;
+Any lambda_closure_2::operator()()
+{
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Any) go_1);
+
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+
+    // L24: C().go(0)
+    Any go_1 = c_obj.make()->go(py::box(Int(0)));  SNK_KEEP(go_1); SNK_CHECK_GC(24);
+    return go_1;
+}
+
+Any lambda_closure_3::operator()()
+{
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<D>) d_obj, (std::pair<str, Int>) ho_1);
+
+    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+
+    // L24: D().ho(0)
+    std::pair<str, Int> ho_1 = d_obj.make()->ho(0);  SNK_KEEP(ho_1); SNK_CHECK_GC(24);
+    return py::box(ho_1);
 }
 
 // dynamic_top_lambdas.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) t_item_1);
 
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_top_lambdas::t = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    dynamic_top_lambdas::snk_h_set_t = false;
-            SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_t_24_0_item_1);
     // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
     //          print(t())
 
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     {
-        auto&& held = list<Any>{tmp_2, tmp_3};  SNK_KEEP(held);
+        auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
 
-        for (Any _dyn_t_24_0_item_1 : held) {  SNK_KEEP(_dyn_t_24_0_item_1); SNK_GC();
-            dynamic_top_lambdas::_dyn_t_24_0 = _dyn_t_24_0_item_1;  SNK_POLL(24);
+        for (Any t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+            dynamic_top_lambdas::t = t_item_1;  SNK_POLL(24);
 
-
-            dynamic_top_lambdas::snk_h_set_Zudyn_t_24_0 = true;
-
-            Any _dyn_t_24_0_1 = dynamic_top_lambdas::_dyn_t_24_0;
-            dynamic_top_lambdas::t = py::stored_global<Any>(_dyn_t_24_0_1);
 
             dynamic_top_lambdas::snk_h_set_t = true;
             // L25: print(t())
             Any t_1 = dynamic_top_lambdas::t;
-            Any tmp_4 = py::dyn::call(t_1, {});  SNK_CHECK(25);
-            py::print(tmp_4);  SNK_CHECK(25);
+            Any tmp_3 = py::dyn::call(t_1, {});  SNK_CHECK(25);
+            py::print(tmp_3);  SNK_CHECK(25);
         }
     }
 }
@@ -146,12 +151,12 @@ void snk_h_init()
     }
 }
 
-// L0: from typing import Any class C:
+// L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_top_lambdas::snk_h_init();  SNK_CHECK(0);
+    dynamic_top_lambdas::snk_h_init();  SNK_CHECK(24);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -173,5 +178,42 @@ SNK_CLASS_TABLES(D, "D", "__main__");
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"go", snk_dyn_C_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<C*>(o)->go(a[0]);
+        }},
+};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_D_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_D_params1_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_D_methods_[] = {
+    {"ho", snk_dyn_D_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<D*>(o)->ho(a0_)); }},
+    {"last", snk_dyn_D_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<D*>(o)->last(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 0, nullptr, 0,
+        &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_top_lambdas

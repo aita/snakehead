@@ -130,9 +130,9 @@ Int Keep::f(Int v)
         ::snk::gc::collect(2);  SNK_CHECK_GC(61);
     }
     // L62: self.n = (self.n + 7) % len(self.keep)
-    Int mod_1{};
-    SNK_REQUIRE(py::own::mod<1>(this->n + 7, py::len(this->keep), mod_1), 62);
-    this->n = py::stored<Int>(this, mod_1);
+    std::int64_t mod64_1{};
+    SNK_REQUIRE(py::mod64(this->n + 7, py::len(this->keep).value(), mod64_1), 62);
+    this->n = mod64_1;
     // L63: return v + self.keep[self.n].m() * 0
     A* item_1 = nullptr;
     SNK_REQUIRE(this->keep.item(this->n, item_1), 63);
@@ -343,8 +343,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -356,8 +356,8 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
         &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
-        py::ancestors<A, B>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 2, py::ancestors<A, B>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -369,8 +369,8 @@ void D::trace_fields(py::Tracer& t) const
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
         &D::descriptor};
 const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
-        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 3,
-        py::ancestors<A, B, C>};
+        py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<D>, 3, py::ancestors<A, B, C>};
 
 void Keep::trace_fields(py::Tracer& t) const
 {

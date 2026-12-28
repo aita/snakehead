@@ -11,21 +11,22 @@ l 37 41
 l 42 43
 f 33 44 22 show
 47 0 
-57 4 e = None
-61 12 try:
-63 13 raise ValueError(1)
-l 62 64
-65 15 print(repr(e))
-73 16 set_e("w")
-75 17 print(repr(e))
-80 18 set_e([e])
-83 19 print(e)
-l 68 85
-87 15 print(repr(e))
-l 86 90
-l 65 91
-93 29 show()
-94 30 set_e(3)
-95 31 show()
-f 48 96 1 <module>
-100 0 
+54 4 e = None
+58 12 try:
+60 13 raise ValueError(1)
+l 59 61
+62 14 except ValueError as e:
+66 15 print(repr(e))
+70 16 set_e("w")
+72 17 print(repr(e))
+77 18 set_e([e])
+80 19 print(e)
+l 63 82
+83 14 except ValueError as e:
+l 83 84
+l 62 85
+87 29 show()
+88 30 set_e(3)
+89 31 show()
+f 48 90 1 <module>
+94 0 

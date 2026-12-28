@@ -29,7 +29,7 @@ import snakehead;
 namespace snk::_gzip {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::OSError, py::Object, py::Optional, py::bytes;
+using py::Int, py::OSError, py::Optional, py::bytes;
 
 }  // namespace snk::_gzip
 
@@ -59,13 +59,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/_gzip.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init();
-
-// the names of class BadGzipFile for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_BadGzipFile_{&BadGzipFile::descriptor, nullptr, 0, nullptr,
-        0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<BadGzipFile>())); }, "BadGzipFile", 0,
-        nullptr, 0, &py::dyn::clone_object<BadGzipFile>};
-inline const bool snk_dyn_BadGzipFile_registered_ = py::dyn::register_class(&snk_dyn_BadGzipFile_);
 
 }  // namespace snk::_gzip

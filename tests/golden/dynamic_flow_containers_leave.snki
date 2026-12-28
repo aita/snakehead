@@ -1,0 +1,52 @@
+snakehead-interface 1
+module dynamic_flow_containers_leave (dynamic_flow_containers_leave.py)
+imports functools _dyn_functools itertools _dyn_itertools math _dyn_math operator_ _dyn_operator
+class V: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __add__(o: Any) -> V: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes o
+class S: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __add__(o: Any) -> S: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes o
+class N: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __sub__(o: Any) -> N: may raise RecursionError; may allocate; escapes o
+class R: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __rmul__(o: Any) -> R: may raise RecursionError; may allocate; escapes o
+  def __mul__(o: Any) -> R: may raise RecursionError; may allocate; escapes o
+class T: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __add__(o: Any) -> T: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes o
+class D: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __add__(o: Any) -> D: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes o
+class L: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __add__(o: Any) -> L: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes o
+class A: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __add__(o: Any) -> A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes o
+class Box: heap
+  field xs: Any
+  def __init__(xs: Any) -> None: noalloc; escapes xs
+def show(x: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes x
+class Kept: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __add__(o: Any) -> Kept: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes o
+class Dropper: heap
+  def __delitem__(k: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes k
+class Own(Exception): heap
+  field n: int
+  def __init__(v: Kept) -> None: noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface e594329a6fc1ddbd999fe14f2a243887

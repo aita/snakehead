@@ -1,0 +1,54 @@
+[../../stdlib/copy.py]
+copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 78 runs a dynamic operation, which may do anything
+_reduced: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 104 runs a dynamic operation, which may do anything
+deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 121 runs a dynamic operation, which may do anything
+_deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 125 runs a dynamic operation, which may do anything
+_deepcopy_list: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 172 allocates a list
+_deepcopy_tuple: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 181 allocates a list
+_deepcopy_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 193 runs a dynamic operation, which may do anything
+_deepcopy_object: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 201 runs a dynamic operation, which may do anything
+_keep_alive: may raise TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, KeyError; may allocate: line 233 runs a dynamic operation, which may do anything
+_reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 242 runs a dynamic operation, which may do anything
+replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 291 runs a dynamic operation, which may do anything
+$init: noraise; noalloc
+[../../stdlib/functools.py]
+[../../stdlib/_dyn_functools.py]
+reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 16 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 13 runs a dynamic operation, which may do anything
+[../../stdlib/operator.py]
+[../../stdlib/_dyn_builtins.py]
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 124 is a generator, whose call allocates its frame
+[../../stdlib/_dyn_operator.py]
+add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 56 runs a dynamic operation, which may do anything
+[dynamic_flow_wider.py]
+Num.__init__: noraise; noalloc
+Num.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 18 allocates a Num object (it escapes: returned at line 18)
+Num.__radd__: noraise; may allocate: line 23 allocates a Num object (it escapes: returned at line 23)
+Num.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 28 runs a dynamic operation, which may do anything
+Num.__hash__: noraise; noalloc
+Num.__lt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 34 calls other_way, which runs a dynamic operation, which may do anything (line 38)
+other_way: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 38 runs a dynamic operation, which may do anything
+Told.__iadd__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 46 runs a dynamic operation, which may do anything
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 50 allocates a list
+operators: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 54 allocates a Num object (it escapes: stored in a literal at line 54)
+numbers: noraise; may allocate: line 85 is a generator, whose call allocates its frame
+around: noraise; may allocate: line 95 is a generator, whose call allocates its frame
+lists: noraise; may allocate: line 100 is a generator, whose call allocates its frame
+Bag.__init__: noraise; noalloc
+Bag.__iter__: noraise; may allocate: line 109 creates a generator, which allocates its frame
+Turns.__init__: noraise; noalloc
+Turns.__iter__: noraise; noalloc
+Turns.__next__: may raise StopIteration; may allocate: line 122 makes an int that has no range (`self.k` is a field of plain int), which may be a big int, which allocates
+generators: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException, UnboundLocalError; may allocate: line 129 creates a generator, which allocates its frame
+Known.__init__: noraise; noalloc
+fail: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 170 runs a dynamic operation, which may do anything
+throwing: noraise; may allocate: line 173 is a generator, whose call allocates its frame
+text: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 182 runs a dynamic operation, which may do anything
+exceptions: may raise TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, BaseException, ValueError, IndexError, KeyError, Known, Below, Low, UnboundLocalError; may allocate: line 186 allocates a Known object (an exception)
+Part.__init__: noraise; noalloc
+copies: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 223 allocates a list
+until: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 239 runs a dynamic operation, which may do anything
+buffers: may raise IndexError, UnicodeDecodeError, MemoryError, ValueError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 246 allocates a bytearray
+Bag___iter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 109 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate: line 6 calls $init, which runs a dynamic operation, which may do anything (line 13)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate: line 5 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 13)

@@ -187,6 +187,9 @@ void Hashed::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Hashed, "Hashed", "__main__");
+const py::GcType Hashed::gc_type{sizeof(Hashed), &py::trace_object<Hashed>, nullptr, false, 0,
+        &Hashed::descriptor};
+const py::Descriptor Hashed::descriptor{"Hashed", nullptr, &Hashed::gc_type, "__main__",
+        py::type_id("__main__", "Hashed"), py::Kind::Class, 0, py::object_offset_of<Hashed>};
 
 }  // namespace snk::set_of_objects_hashes

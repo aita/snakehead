@@ -180,10 +180,8 @@ void main()
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}",
     //         str(Suit.HEARTS))
     Suit print_arg0 = Suit::HEARTS;  SNK_KEEP(print_arg0);
-    str print_arg1 = str(repr_text(Suit::SPADES));  SNK_KEEP(print_arg1); SNK_GC();
+    str print_arg1 = str(repr_text(Suit::SPADES));  SNK_KEEP(print_arg1); SNK_CHECK_GC(93);
     list<Suit> print_arg2{Suit::HEARTS, Suit::SPADES};  SNK_KEEP(print_arg2);
-    // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}",
-    //         str(Suit.HEARTS))
     str Suit_str_1 = enum_features::Suit_str_(Suit::SPADES);  SNK_CHECK(93);
     str print_arg3 = py::format(Suit_str_1);  SNK_KEEP(print_arg3); SNK_GC();
     str print_arg4 = enum_features::Suit_str_(Suit::HEARTS);  SNK_KEEP(print_arg4); SNK_CHECK(93);

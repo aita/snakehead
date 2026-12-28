@@ -41,8 +41,9 @@ import snakehead_osbase;
 namespace snk::os {
 
 namespace py = snakehead;
-using py::BaseException, py::Generator, py::Int, py::Iterator, py::OSError, py::Optional,
-        py::StopIteration, py::ValueError, py::bytes, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::OSError, py::Object,
+        py::Optional, py::StopIteration, py::ValueError, py::bytes, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
@@ -2537,7 +2538,8 @@ void DirEntry::trace_fields(py::Tracer& t) const
 const py::GcType DirEntry::gc_type{sizeof(DirEntry), &py::trace_object<DirEntry>, nullptr, false, 0,
         &DirEntry::descriptor};
 const py::Descriptor DirEntry::descriptor{"os.DirEntry", nullptr, &DirEntry::gc_type, "os",
-        py::type_id("os", "DirEntry"), py::Kind::Class, 0, py::object_offset_of<DirEntry>};
+        py::type_id("os", "DirEntry"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DirEntry>};
 
 void ScandirIterator::trace_fields(py::Tracer& t) const
 {
@@ -2548,8 +2550,8 @@ void ScandirIterator::trace_fields(py::Tracer& t) const
 const py::GcType ScandirIterator::gc_type{sizeof(ScandirIterator),
         &py::trace_object<ScandirIterator>, nullptr, false, 0, &ScandirIterator::descriptor};
 const py::Descriptor ScandirIterator::descriptor{"os.ScandirIterator", nullptr,
-        &ScandirIterator::gc_type, "os", py::type_id("os", "ScandirIterator"), py::Kind::Class, 0,
-        py::object_offset_of<ScandirIterator>};
+        &ScandirIterator::gc_type, "os", py::type_id("os", "ScandirIterator"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ScandirIterator>};
 
 void ScandirIterator_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {
@@ -2560,5 +2562,114 @@ void ScandirIterator_Zusnk_iterate::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(ScandirIterator_Zusnk_iterate, "ScandirIterator__snk_iterate");
+// the names of class DirEntry for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_DirEntry_fields_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<DirEntry*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<DirEntry*>(o)->name = py::stored<str>(o, x); }, true},
+    {"path", [](Object* o) -> Any { return py::box(static_cast<DirEntry*>(o)->path); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<DirEntry*>(o)->path = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_DirEntry_params0_[] =
+        {{"directory", 0, false}, {"name", 0, false}, {"kind", 0, false}};
+static const py::dyn::Param snk_dyn_DirEntry_params3_[] = {{"follow_symlinks", 2, true}};
+static const py::dyn::Param snk_dyn_DirEntry_params4_[] = {{"follow_symlinks", 2, true}};
+static const py::dyn::Param snk_dyn_DirEntry_params7_[] = {{"follow_symlinks", 2, true}};
+static const py::dyn::Method snk_dyn_DirEntry_methods_[] = {
+    {"__init__", snk_dyn_DirEntry_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::to_str(a[2]); if (py::raised()) return Any();
+        static_cast<DirEntry*>(o)->init_(a0_, a1_, a2_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DirEntry*>(o)->repr_()); }},
+    {"__fspath__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DirEntry*>(o)->snk_u_ZuZufspath_Zu()); }},
+    {"is_dir", snk_dyn_DirEntry_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<DirEntry*>(o)->is_dir(a0_)); }},
+    {"is_file", snk_dyn_DirEntry_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<DirEntry*>(o)->is_file(a0_)); }},
+    {"is_junction", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DirEntry*>(o)->is_junction()); }},
+    {"is_symlink", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DirEntry*>(o)->is_symlink()); }},
+    {"stat", snk_dyn_DirEntry_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
+        return py::box(static_cast<DirEntry*>(o)->stat(a0_)); }},
+    {"inode", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DirEntry*>(o)->inode()); }},
+};
+static const py::dyn::Param snk_dyn_DirEntry_init_[] =
+        {{"directory", 0, false}, {"name", 0, false}, {"kind", 0, false}};
+static const py::dyn::ClassTable snk_dyn_DirEntry_{&DirEntry::descriptor, snk_dyn_DirEntry_fields_,
+        2, snk_dyn_DirEntry_methods_, 9, nullptr, 0, nullptr, snk_dyn_DirEntry_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<DirEntry>(), a0_, a1_, a2_))); }, "DirEntry.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<DirEntry>};
+static const bool snk_dyn_DirEntry_registered_ = py::dyn::register_class(&snk_dyn_DirEntry_);
+// the names of class ScandirIterator for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_ScandirIterator_params0_[] = {{"entries", 0, false}};
+static const py::dyn::Param snk_dyn_ScandirIterator_params5_[] =
+        {{"exc_type", 0, false}, {"exc", 0, false}, {"tb", 0, false}};
+static const py::dyn::Method snk_dyn_ScandirIterator_methods_[] = {
+    {"__init__", snk_dyn_ScandirIterator_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<DirEntry*> {
+         return py::dyn::to_list_by<DirEntry*>(v, "list[DirEntry]",
+        [](const Any& x) -> DirEntry* { return py::dyn::to_object<DirEntry>(x, false); }); });
+        if (py::raised()) return Any(); static_cast<ScandirIterator*>(o)->init_(a0_); return Any();
+        }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ScandirIterator*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ScandirIterator*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<ScandirIterator*>(o)->close(); return Any(); }},
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ScandirIterator*>(o)->enter_()); }},
+    {"__exit__", snk_dyn_ScandirIterator_params5_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         py::detail::run_exit(static_cast<ScandirIterator*>(o),
+        py::dyn::to_object<BaseException>(a[1], true)); return Any(); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<ScandirIterator*>(o)->_snk_iterate()); }},
+};
+static const py::dyn::Param snk_dyn_ScandirIterator_init_[] = {{"entries", 0, false}};
+static const py::dyn::ClassTable snk_dyn_ScandirIterator_{&ScandirIterator::descriptor, nullptr, 0,
+        snk_dyn_ScandirIterator_methods_, 7, nullptr, 0, nullptr, snk_dyn_ScandirIterator_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<DirEntry*> {
+         return py::dyn::to_list_by<DirEntry*>(v, "list[DirEntry]",
+        [](const Any& x) -> DirEntry* { return py::dyn::to_object<DirEntry>(x, false); }); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ScandirIterator>(), a0_))); }, "ScandirIterator.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<ScandirIterator>};
+static const bool snk_dyn_ScandirIterator_registered_ =
+        py::dyn::register_class(&snk_dyn_ScandirIterator_);
 
 }  // namespace snk::os

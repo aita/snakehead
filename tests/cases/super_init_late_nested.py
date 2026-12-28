@@ -1,6 +1,6 @@
 """A field assigned after a super().__init__() that stands under an `if`, in a `try` or in a loop,
 whose construction calls an override that reads the field: AttributeError, as where the call is at
-the top level."""
+the top level. And nothing after the call runs where a dataclass's __post_init__ raised in it."""
 from dataclasses import dataclass
 
 
@@ -57,6 +57,16 @@ class Named(Point):
         print("Named", self.name)
 
 
+class Tested(Point):
+    def __init__(self) -> None:
+        super().__init__(4)
+        print("not here")
+        self.name = "tested"
+
+    def show(self) -> None:
+        print("Tested", self.name)
+
+
 def main() -> None:
     for k in range(2):
         try:
@@ -68,6 +78,10 @@ def main() -> None:
     t.show()
     try:
         Named()
+    except AttributeError as e:
+        print(e)
+    try:
+        Tested()
     except AttributeError as e:
         print(e)
 

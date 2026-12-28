@@ -283,7 +283,7 @@ template <> Vec<double>* Body<double>::push();
 // L54: def push(self) -> Vec[T]:
 template <> Vec<std::int32_t>* Body<std::int32_t>::push();
 
-template <class T> Vec<T>* total(list<Vec<T>*> vs, Vec<T>* zero);
+template <class T> SNK_SMALL Vec<T>* total(list<Vec<T>*> vs, Vec<T>* zero);
 
 template <> inline Vec<Int>* total<Int>(list<Vec<Int>*> vs, Vec<Int>* zero)
 {

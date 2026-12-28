@@ -120,7 +120,7 @@ struct Match : Object {
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
     // L65: def __getitem__(self, i):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
+    Any snk_u_ZuZugetitem_Zu(Any i);
 
     // L68: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
@@ -231,13 +231,13 @@ struct SequenceMatcher : Object {
     Match* find_longest_match(Int alo = 0, Optional<Int> ahi = Optional<Int>{py::nothing},
             Int blo = 0, Optional<Int> bhi = Optional<Int>{py::nothing});
 
-    Any _longest(Any alo, Any ahi, Any blo, Any bhi);
+    Any _snk_longest(Any alo, Any ahi, Any blo, Any bhi);
 
     list<Match*> get_matching_blocks();
 
     SNK_SMALL list<std::tuple<str, Int, Int, Int, Int>> get_opcodes();
 
-    Any _opcodes();
+    Any _snk_opcodes();
 
     SNK_SMALL Iterator<Any>* get_grouped_opcodes(Int n = 3);
 
@@ -435,7 +435,6 @@ inline bytes snk_h_default_diff_bytesZd_fromfiledate{};
 inline bytes snk_h_default_diff_bytesZd_tofiledate{};
 inline bytes snk_h_default_diff_bytesZd_lineterm{};
 inline Any snk_h_default_ndiffZd_charjunk{};
-inline bool snk_h_set_Zddefault_ndiffZd_charjunk{};
 
 // L590: def get_grouped_opcodes(self, n: int = 3) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -447,6 +446,7 @@ struct SequenceMatcher_get_grouped_opcodes final : Generator<Any, py::NoneType, 
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_append_1{"append"};
     static inline constinit const py::dyn::Site site_append_2{"append"};
+    static inline constinit const py::dyn::Site site_append_3{"append"};
     SequenceMatcher* self = nullptr;
     Int n;
     Any codes;
@@ -463,57 +463,50 @@ struct SequenceMatcher_get_grouped_opcodes final : Generator<Any, py::NoneType, 
     Any _dyn_i2_628_8;
     Any _dyn_j1_628_8;
     Any _dyn_j2_628_8;
-    Any tmp_1;
+    Any _snk_opcodes_1;
+    bool tmp_1;
     Any tmp_2;
     Any tmp_3;
-    Any tmp_4;
+    bool tmp_4;
     Any tmp_5;
+    std::tuple<Any, Any, Any, Any, Any> values_1;
     Any tmp_6;
     Any tmp_7;
     Any tmp_8;
-    Any _opcodes_1;
-    bool tmp_9;
+    Any tmp_9;
+    Any snk_u;
     Any tmp_10;
     Any tmp_11;
     bool tmp_12;
     Any tmp_13;
-    std::tuple<Any, Any, Any, Any, Any> values_1;
+    std::tuple<Any, Any, Any, Any, Any> values_2;
     Any tmp_14;
     Any tmp_15;
     Any tmp_16;
     Any tmp_17;
-    Any snk_u;
-    Any tmp_18;
-    Any tmp_19;
-    bool tmp_20;
-    Any tmp_21;
-    std::tuple<Any, Any, Any, Any, Any> values_2;
+    Any snk_u_1;
+    Iterator<Any>* tmp_18 = nullptr;
+    bool tmp_31;
+    bool and_3;
+    Int tmp_32;
+    bool and_2;
+    Any tmp_33;
+    Any tmp_34;
+    bool tmp_35;
+    std::tuple<Any, Any, Any, Any, Any> values_3;
+    bool tmp_19;
+    bool and_1;
+    Any tmp_20;
+    bool tmp_21;
     Any tmp_22;
     Any tmp_23;
     Any tmp_24;
     Any tmp_25;
-    Any snk_u_1;
-    Iterator<Any>* tmp_26 = nullptr;
-    bool tmp_38;
-    bool and_3;
-    Int tmp_39;
-    bool and_2;
-    Any tmp_40;
-    Any tmp_41;
-    bool tmp_42;
-    std::tuple<Any, Any, Any, Any, Any> values_3;
-    bool tmp_27;
-    bool and_1;
+    Any tmp_26;
+    Any tmp_27;
     Any tmp_28;
-    bool tmp_29;
+    Any tmp_29;
     Any tmp_30;
-    Any tmp_31;
-    Any tmp_32;
-    Any tmp_33;
-    Any tmp_34;
-    Any tmp_35;
-    Any tmp_36;
-    Any tmp_37;
     std::pair<Any, Any> values_4;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -581,54 +574,40 @@ struct unified_diff final : Generator<str, py::NoneType, py::NoneType> {
     Any _dyn_line_1195_16;
     Any _dyn_line_1199_16;
     Any _dyn_line_1202_16;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
+    SequenceMatcher* sequencematcher_1 = nullptr;
+    bool tmp_1;
+    str tmp_2;
+    str tmp_3;
     Any tmp_4;
     Any tmp_5;
+    std::pair<Any, Any> values_1;
     Any tmp_6;
     Any tmp_7;
+    Any _format_range_unified_1;
     Any tmp_8;
     Any tmp_9;
-    Any tmp_10;
-    Any tmp_11;
-    Any tmp_12;
-    Any tmp_13;
-    Any tmp_14;
-    SequenceMatcher* sequencematcher_1 = nullptr;
-    bool tmp_15;
-    str tmp_16;
-    str tmp_17;
-    Any tmp_18;
-    Any tmp_19;
-    std::pair<Any, Any> values_1;
-    Any tmp_20;
-    Any tmp_21;
-    Any _format_range_unified_1;
-    Any tmp_22;
-    Any tmp_23;
     Any _format_range_unified_2;
-    str tmp_24;
-    str tmp_25;
-    Iterator<Any>* tmp_26 = nullptr;
+    str tmp_10;
+    str tmp_11;
+    Iterator<Any>* tmp_12 = nullptr;
     std::tuple<Any, Any, Any, Any, Any> values_2;
-    bool tmp_27;
+    bool tmp_13;
+    Any tmp_14;
+    Iterator<Any>* tmp_15 = nullptr;
+    Any tmp_18;
+    bool tmp_19;
+    Any tmp_20;
+    Iterator<Any>* tmp_21 = nullptr;
+    Any tmp_24;
+    bool tmp_25;
+    Any tmp_26;
+    Iterator<Any>* tmp_27 = nullptr;
+    Any tmp_16;
+    str tmp_17;
+    Any tmp_22;
+    str tmp_23;
     Any tmp_28;
-    Iterator<Any>* tmp_29 = nullptr;
-    Any tmp_32;
-    bool tmp_33;
-    Any tmp_34;
-    Iterator<Any>* tmp_35 = nullptr;
-    Any tmp_38;
-    bool tmp_39;
-    Any tmp_40;
-    Iterator<Any>* tmp_41 = nullptr;
-    Any tmp_30;
-    str tmp_31;
-    Any tmp_36;
-    str tmp_37;
-    Any tmp_42;
-    str tmp_43;
+    str tmp_29;
     difflib::SequenceMatcher_get_grouped_opcodes* SequenceMatcher_get_grouped_opcodes_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -746,67 +725,50 @@ struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
     Any _dyn_j2_1293_12;
     Any _dyn_line_1295_20;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
+    SequenceMatcher* sequencematcher_1 = nullptr;
+    bool tmp_2;
+    str tmp_3;
+    str tmp_4;
     Any tmp_5;
     Any tmp_6;
+    std::pair<Any, Any> values_1;
     Any tmp_7;
     Any tmp_8;
-    Any tmp_9;
-    Any tmp_10;
-    Any tmp_11;
-    Any tmp_12;
-    Any tmp_13;
+    Any _format_range_context_1;
+    str tmp_9;
+    Iterator<Any>* tmp_12 = nullptr;
+    Any tmp_19;
+    Any tmp_20;
+    Any _format_range_context_2;
+    str tmp_21;
+    Iterator<Any>* tmp_24 = nullptr;
+    std::tuple<Any, Any, Any, Any, Any> values_3;
+    bool tmp_13;
     Any tmp_14;
-    Any tmp_15;
+    Iterator<Any>* tmp_15 = nullptr;
     Any tmp_16;
     Any tmp_17;
-    Any tmp_18;
-    SequenceMatcher* sequencematcher_1 = nullptr;
-    bool tmp_19;
-    str tmp_20;
-    str tmp_21;
-    Any tmp_22;
-    Any tmp_23;
-    std::pair<Any, Any> values_1;
-    Any tmp_24;
-    Any tmp_25;
-    Any _format_range_context_1;
-    str tmp_26;
-    Iterator<Any>* tmp_30 = nullptr;
-    Any tmp_37;
-    Any tmp_38;
-    Any _format_range_context_2;
-    str tmp_39;
-    Iterator<Any>* tmp_43 = nullptr;
-    std::tuple<Any, Any, Any, Any, Any> values_3;
-    bool tmp_31;
-    Any tmp_32;
-    Iterator<Any>* tmp_33 = nullptr;
-    Any tmp_34;
-    Any tmp_35;
-    str tmp_36;
+    str tmp_18;
     std::tuple<Any, Any, Any, Any, Any> values_5;
-    bool tmp_44;
-    Any tmp_45;
-    Iterator<Any>* tmp_46 = nullptr;
-    Any tmp_47;
-    Any tmp_48;
-    str tmp_49;
+    bool tmp_25;
+    Any tmp_26;
+    Iterator<Any>* tmp_27 = nullptr;
+    Any tmp_28;
+    Any tmp_29;
+    str tmp_30;
     difflib::SequenceMatcher_get_grouped_opcodes* SequenceMatcher_get_grouped_opcodes_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
-    Iterator<Any>* generator_2 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_2 = 0;
     BaseException* hexc_2 = nullptr;
-    Iterator<Any>* generator_3 = nullptr;
+    Iterator<Any>* generator_2 = nullptr;
     int tstate_3 = 0;
     BaseException* hexc_3 = nullptr;
-    Iterator<Any>* generator_5 = nullptr;
+    Iterator<Any>* generator_3 = nullptr;
     int tstate_4 = 0;
     BaseException* hexc_4 = nullptr;
-    Iterator<Any>* generator_6 = nullptr;
+    Iterator<Any>* generator_4 = nullptr;
     int tstate_5 = 0;
     BaseException* hexc_5 = nullptr;
 
@@ -879,13 +841,9 @@ struct diff_bytes final : Generator<bytes, py::NoneType, py::NoneType> {
     Any snk_h_v_x_1340_8;
     list<Any> snk_h_comp_1340_8;
     Any _dyn_line_1343_4;
-    Any tmp_1;
-    Any tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
+    py::dyn::Loop loop_1;
     Any result_1;
-    Iterator<Any>* tmp_4 = nullptr;
-    Iterator<Any>* generator_2 = nullptr;
+    py::dyn::Loop loop_2;
     Any result_2;
     Any result_3;
     Any result_4;
@@ -893,11 +851,11 @@ struct diff_bytes final : Generator<bytes, py::NoneType, py::NoneType> {
     Any result_6;
     Any snk_u;
     Any result_7;
-    Any tmp_5;
-    Iterator<Any>* tmp_6 = nullptr;
-    Any tmp_7;
-    bytes tmp_8;
-    Iterator<Any>* generator_3 = nullptr;
+    Any tmp_1;
+    Iterator<Any>* tmp_2 = nullptr;
+    Any tmp_3;
+    bytes tmp_4;
+    Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
@@ -937,17 +895,16 @@ struct Differ_Zudump final : Generator<Any, Any, Any> {
     Any hi;
     Any i;
     Int _dyn_i_917_8;
-    Any tmp_1;
-    Any tmp_5;
-    Int tmp_6;
+    Any tmp_4;
+    Int tmp_5;
     Int _dyn_i_917_8_from_1;
-    Any tmp_7;
-    Int tmp_8;
+    Any tmp_6;
+    Int tmp_7;
     Int _dyn_i_917_8_to_1;
     py::RangeLoop<true> _dyn_i_917_8_range_1;
-    str tmp_2;
-    Any tmp_3;
-    str tmp_4;
+    str tmp_1;
+    Any tmp_2;
+    str tmp_3;
 
     Differ_Zudump(Differ* self, Any tag, Any x, Any lo, Any hi);
 
@@ -984,23 +941,20 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     Any g;
     Any _dyn_g_931_8;
     Any snk_h_from_it;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    bool tmp_4;
+    bool tmp_1;
     bool and_1;
+    bool tmp_2;
+    Any tmp_3;
+    Any tmp_4;
     bool tmp_5;
-    Any tmp_6;
-    Any tmp_7;
-    bool tmp_8;
     Generator<Any, Any, Any>* _dump_3 = nullptr;
     Generator<Any, Any, Any>* _dump_4 = nullptr;
     Generator<Any, Any, Any>* _dump_1 = nullptr;
     Generator<Any, Any, Any>* _dump_2 = nullptr;
     list<Any> _dyn_g_931_8_seq_1;
     py::iterator_of<list<Any>> _dyn_g_931_8_it_1;
-    Any tmp_9;
-    bool tmp_10;
+    Any tmp_6;
+    bool tmp_7;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zuplain_replace(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
@@ -1035,15 +989,14 @@ struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     Any bhi;
     Any g;
     Any snk_h_from_it;
-    Any tmp_1;
-    bool tmp_2;
-    bool tmp_4;
-    Generator<Any, Any, Any>* _dump_2 = nullptr;
+    bool tmp_1;
     bool tmp_3;
+    Generator<Any, Any, Any>* _dump_2 = nullptr;
+    bool tmp_2;
     Generator<Any, Any, Any>* _dump_1 = nullptr;
     Generator<Any, Any, Any>* _plain_replace_1 = nullptr;
-    Any tmp_5;
-    bool tmp_6;
+    Any tmp_4;
+    bool tmp_5;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zufancy_helper(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
@@ -1126,9 +1079,11 @@ struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     static inline constinit const py::dyn::Site site_quick_ratio_1{"quick_ratio"};
     static inline constinit const py::dyn::Site site_ratio_1{"ratio"};
     static inline constinit const py::dyn::Site site_set_seq2_1{"set_seq2"};
+    static inline constinit const py::dyn::Site site_set_seq2_2{"set_seq2"};
     static inline constinit const py::dyn::Site site_set_seq1_1{"set_seq1"};
+    static inline constinit const py::dyn::Site site_set_seq1_2{"set_seq1"};
     static inline constinit const py::dyn::Site site_set_seqs_1{"set_seqs"};
-    static inline constinit const py::dyn::Site site_opcodes_1{"_opcodes"};
+    static inline constinit const py::dyn::Site site_snk_opcodes_1{"_snk_opcodes"};
     Differ* self = nullptr;
     Any a;
     Any alo;
@@ -1170,13 +1125,18 @@ struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     Any _dyn_ai2_1001_16;
     Any _dyn_bj1_1001_16;
     Any _dyn_bj2_1001_16;
+    SequenceMatcher* sequencematcher_1 = nullptr;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
+    std::pair<Any, Any> values_1;
     Any tmp_4;
-    Any tmp_5;
+    Int tmp_5;
+    Int _dyn_j_969_8_from_1;
     Any tmp_6;
-    Any tmp_7;
+    Int tmp_7;
+    Int _dyn_j_969_8_to_1;
+    py::RangeLoop<true> _dyn_j_969_8_range_1;
     Any tmp_8;
     Any tmp_9;
     Any tmp_10;
@@ -1187,80 +1147,49 @@ struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     Any tmp_15;
     Any tmp_16;
     Any tmp_17;
-    Any tmp_18;
+    bool tmp_18;
+    py::dyn::Loop loop_1;
     Any tmp_19;
     Any tmp_20;
     Any tmp_21;
-    Any tmp_22;
+    bool tmp_22;
+    bool and_1;
     Any tmp_23;
-    Any tmp_24;
+    bool tmp_24;
     Any tmp_25;
-    Any tmp_26;
-    SequenceMatcher* sequencematcher_1 = nullptr;
+    bool tmp_26;
     Any tmp_27;
+    std::tuple<Any, Any, Any> values_2;
     Any tmp_28;
     Any tmp_29;
-    std::pair<Any, Any> values_1;
-    Any tmp_30;
-    Int tmp_31;
-    Int _dyn_j_969_8_from_1;
+    std::pair<Any, Any> values_3;
+    bool tmp_30;
+    Any tmp_51;
+    Any tmp_31;
+    py::dyn::Loop loop_2;
+    std::tuple<Any, Any, Any, Any, Any> values_4;
     Any tmp_32;
-    Int tmp_33;
-    Int _dyn_j_969_8_to_1;
-    py::RangeLoop<true> _dyn_j_969_8_range_1;
-    Any tmp_34;
+    Any tmp_33;
+    std::pair<Any, Any> values_5;
+    bool tmp_34;
+    bool tmp_39;
+    bool tmp_42;
+    bool tmp_45;
+    str tmp_50;
+    Any tmp_46;
+    Any tmp_47;
+    Any tmp_48;
+    Any tmp_49;
+    Any tmp_43;
+    Any tmp_44;
+    Any tmp_40;
+    Any tmp_41;
     Any tmp_35;
     Any tmp_36;
     Any tmp_37;
     Any tmp_38;
-    Any tmp_39;
-    Any tmp_40;
-    Any tmp_41;
-    Any tmp_42;
-    bool tmp_43;
-    Iterator<Any>* tmp_44 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    Any tmp_45;
-    Any tmp_46;
-    bool tmp_47;
-    bool and_1;
-    Any tmp_48;
-    bool tmp_49;
-    Any tmp_50;
-    bool tmp_51;
     Any tmp_52;
-    std::tuple<Any, Any, Any> values_2;
     Any tmp_53;
-    Any tmp_54;
-    std::pair<Any, Any> values_3;
-    bool tmp_55;
-    Any tmp_77;
-    Any tmp_56;
-    Iterator<Any>* tmp_57 = nullptr;
-    Iterator<Any>* generator_2 = nullptr;
-    std::tuple<Any, Any, Any, Any, Any> values_4;
-    Any tmp_58;
-    Any tmp_59;
-    std::pair<Any, Any> values_5;
-    bool tmp_60;
-    bool tmp_65;
-    bool tmp_68;
-    bool tmp_71;
-    str tmp_76;
-    Any tmp_72;
-    Any tmp_73;
-    Any tmp_74;
-    Any tmp_75;
-    Any tmp_69;
-    Any tmp_70;
-    Any tmp_66;
-    Any tmp_67;
-    Any tmp_61;
-    Any tmp_62;
-    Any tmp_63;
-    Any tmp_64;
-    Any tmp_78;
-    Any tmp_79;
     std::pair<Any, Any> values_6;
     difflib::Differ_Zufancy_helper* inner_1 = nullptr;
     difflib::Differ_Zuqformat* inner_2 = nullptr;
@@ -1289,7 +1218,7 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_opcodes_1{"_opcodes"};
+    static inline constinit const py::dyn::Site site_snk_opcodes_1{"_snk_opcodes"};
     Differ* self = nullptr;
     Any a;
     Any b;
@@ -1307,28 +1236,21 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     Any _dyn_blo_901_8;
     Any _dyn_bhi_901_8;
     Any _dyn_from_913_12;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    Any tmp_6;
-    Any tmp_7;
     SequenceMatcher* sequencematcher_1 = nullptr;
-    Any tmp_8;
-    Iterator<Any>* tmp_9 = nullptr;
+    Any tmp_1;
+    Iterator<Any>* tmp_2 = nullptr;
     std::tuple<Any, Any, Any, Any, Any> values_1;
-    bool tmp_10;
-    bool tmp_11;
-    bool tmp_12;
-    bool tmp_13;
-    str tmp_14;
+    bool tmp_3;
+    bool tmp_4;
+    bool tmp_5;
+    bool tmp_6;
+    str tmp_7;
     Generator<Any, Any, Any>* _dump_3 = nullptr;
     Generator<Any, Any, Any>* _dump_2 = nullptr;
     Generator<Any, Any, Any>* _dump_1 = nullptr;
     Generator<Any, Any, Any>* _fancy_replace_1 = nullptr;
-    Iterator<Any>* tmp_15 = nullptr;
-    str tmp_16;
+    Iterator<Any>* tmp_8 = nullptr;
+    str tmp_9;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1434,6 +1356,7 @@ struct _line_iterator final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_append_1{"append"};
+    static inline constinit const py::dyn::Site site_append_2{"append"};
     static inline constinit const py::dyn::Site site_startswith_1{"startswith"};
     static inline constinit const py::dyn::Site site_startswith_2{"startswith"};
     static inline constinit const py::dyn::Site site_startswith_3{"startswith"};
@@ -1456,57 +1379,50 @@ struct _line_iterator final : Generator<Any, Any, Any> {
     Any to_line;
     Any snk_h_v_line_1464_20;
     list<str> snk_h_comp_1464_20;
-    Any tmp_1;
+    std::pair<Any, Any> values_1;
+    Int tmp_1;
     Any tmp_2;
     Any tmp_3;
+    py::dyn::Loop loop_1;
     Any tmp_4;
-    Any tmp_5;
+    str tmp_5;
     Any tmp_6;
-    Any tmp_7;
-    std::pair<Any, Any> values_1;
-    Int tmp_8;
-    Any tmp_9;
-    Iterator<Any>* tmp_10 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    Any tmp_11;
-    str tmp_12;
+    bool tmp_7;
+    Any tmp_8;
+    bool tmp_9;
+    Any tmp_10;
+    bool tmp_11;
     Any tmp_13;
     bool tmp_14;
-    Any tmp_15;
-    bool tmp_16;
-    Any tmp_17;
-    bool tmp_18;
+    Any tmp_16;
+    bool tmp_17;
+    Any tmp_18;
+    bool tmp_19;
     Any tmp_20;
     bool tmp_21;
     Any tmp_23;
     bool tmp_24;
-    Any tmp_25;
-    bool tmp_26;
     Any tmp_27;
     bool tmp_28;
-    Any tmp_30;
-    bool tmp_31;
-    Any tmp_34;
-    bool tmp_35;
-    Any tmp_38;
-    bool tmp_39;
-    Any tmp_42;
-    bool tmp_43;
-    Any tmp_44;
+    Any tmp_31;
+    bool tmp_32;
+    Any tmp_35;
+    bool tmp_36;
+    Any tmp_37;
     Any _make_line_13;
     Any _make_line_14;
-    Any tmp_40;
-    Any tmp_41;
+    Any tmp_33;
+    Any tmp_34;
     Any _make_line_12;
-    Any tmp_36;
+    Any tmp_29;
     Any _make_line_11;
     std::pair<Any, Any> values_4;
-    Any tmp_37;
+    Any tmp_30;
     std::pair<Any, Any> values_5;
-    Any tmp_32;
-    Any tmp_33;
+    Any tmp_25;
+    Any tmp_26;
     Any _make_line_10;
-    Any tmp_29;
+    Any tmp_22;
     Any _make_line_9;
     Any _make_line_7;
     Any _make_line_8;
@@ -1514,20 +1430,20 @@ struct _line_iterator final : Generator<Any, Any, Any> {
     Any _make_line_6;
     Any _make_line_4;
     std::pair<Any, Any> values_2;
-    Any tmp_22;
+    Any tmp_15;
     std::pair<Any, Any> values_3;
-    Any tmp_19;
+    Any tmp_12;
     Any _make_line_3;
     Any _make_line_1;
     Any _make_line_2;
-    bool tmp_45;
-    Any tmp_46;
-    bool tmp_47;
-    Any tmp_48;
-    Any tmp_49;
-    bool tmp_50;
-    Any tmp_51;
-    Any tmp_52;
+    bool tmp_38;
+    Any tmp_39;
+    bool tmp_40;
+    Any tmp_41;
+    Any tmp_42;
+    bool tmp_43;
+    Any tmp_44;
+    Any tmp_45;
 
     explicit _line_iterator(Any diff_lines_iterator);
 
@@ -1564,22 +1480,15 @@ struct _line_pair_iterator final : Generator<Any, Any, Any> {
     Any fromDiff;
     Any to_diff;
     Any snk_h_boolop_1555_33;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    Any tmp_6;
-    Any tmp_7;
     std::pair<Any, Any> values_1;
-    Int tmp_8;
+    Int tmp_1;
     bool or_1;
-    Int tmp_9;
-    Any tmp_11;
+    Int tmp_2;
+    Any tmp_4;
     std::pair<Any, Any> values_3;
-    Any tmp_12;
+    Any tmp_5;
     std::pair<Any, Any> values_4;
-    bool tmp_13;
+    bool tmp_6;
     bool returning = false;
 
     explicit _line_pair_iterator(Any line_iterator);
@@ -1620,39 +1529,29 @@ struct _mdiff final : Generator<Any, Any, Any> {
     Any to_line;
     Any i;
     Any snk_h_from_it;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
+    bool tmp_1;
     Any tmp_4;
-    Any tmp_5;
     Any tmp_6;
-    Any tmp_7;
-    Any tmp_8;
+    Any tmp_5;
+    std::pair<Any, Any> values_1;
+    bool tmp_7;
     Any tmp_9;
     Any tmp_10;
     bool tmp_11;
+    bool tmp_12;
+    Any tmp_13;
     Any tmp_14;
-    Any tmp_16;
     Any tmp_15;
-    std::pair<Any, Any> values_1;
-    bool tmp_17;
+    Any tmp_16;
+    Any tmp_17;
+    Any tmp_2;
+    bool tmp_3;
+    bool tmp_18;
     Any tmp_19;
-    Any tmp_20;
-    bool tmp_21;
-    bool tmp_22;
-    Any tmp_23;
-    Any tmp_24;
-    Any tmp_25;
-    Any tmp_26;
-    Any tmp_27;
-    Any tmp_12;
-    bool tmp_13;
-    bool tmp_28;
-    Any tmp_29;
     std::tuple<Any, Any, Any> values_3;
-    bool tmp_30;
-    Any tmp_32;
-    Any tmp_31;
+    bool tmp_20;
+    Any tmp_22;
+    Any tmp_21;
     bool returning = false;
     Generator<Any, Any, Any>* inner_1 = nullptr;
     int tstate_1 = 0;
@@ -1699,14 +1598,11 @@ struct restore final : Generator<str, py::NoneType, py::NoneType> {
     Any prefixes;
     Any line;
     Any _dyn_line_2108_4;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Iterator<Any>* tmp_7 = nullptr;
-    Any tmp_8;
-    bool tmp_9;
-    Any tmp_10;
-    str tmp_11;
+    Iterator<Any>* tmp_4 = nullptr;
+    Any tmp_5;
+    bool tmp_6;
+    Any tmp_7;
+    str tmp_8;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1759,28 +1655,19 @@ struct HtmlDiff_Zuline_wrapper final : Generator<Any, Any, Any> {
     Any _dyn_flag_1876_8;
     Any snk_h_unpacked1881_12_0;
     Any snk_h_unpacked1881_32_1;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    Any tmp_6;
-    Any tmp_7;
-    Any tmp_8;
-    Any tmp_9;
-    Iterator<Any>* tmp_10 = nullptr;
+    Iterator<Any>* tmp_1 = nullptr;
     std::tuple<Any, Any, Any> values_1;
     std::pair<Any, Any> values_2;
     std::pair<Any, Any> values_3;
     std::pair<Any, Any> values_4;
     std::pair<Any, Any> values_5;
-    bool tmp_11;
+    bool tmp_2;
     bool or_1;
-    bool tmp_12;
-    bool tmp_13;
-    Any tmp_14;
-    bool tmp_15;
-    Any tmp_16;
+    bool tmp_3;
+    bool tmp_4;
+    Any tmp_5;
+    bool tmp_6;
+    Any tmp_7;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1915,354 +1802,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/difflib.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init();
-
-// the names of class Match for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Match_fields_[] = {
-    {"a", [](Object* o) -> Any { return py::box(static_cast<Match*>(o)->a); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Match*>(o)->a = py::stored<Int>(o, x); }, true},
-    {"b", [](Object* o) -> Any { return py::box(static_cast<Match*>(o)->b); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Match*>(o)->b = py::stored<Int>(o, x); }, true},
-    {"size", [](Object* o) -> Any { return py::box(static_cast<Match*>(o)->size); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Match*>(o)->size = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Match_params0_[] =
-        {{"a", 0, false}, {"b", 0, false}, {"size", 0, false}};
-inline const py::dyn::Param snk_dyn_Match_params3_[] = {{"i", 0, false}};
-inline const py::dyn::Param snk_dyn_Match_params4_[] = {{"other", 0, false}};
-inline const py::dyn::Method snk_dyn_Match_methods_[] = {
-    {"__init__", snk_dyn_Match_params0_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
-        static_cast<Match*>(o)->init_(a0_, a1_, a2_); return Any(); }},
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Match*>(o)->snk_u_ZuZuiter_Zu(); }},
-    {"__len__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Match*>(o)->snk_u_ZuZulen_Zu()); }},
-    {"__getitem__", snk_dyn_Match_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Match*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
-    {"__eq__", snk_dyn_Match_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Match*>(o)->eq_(a[0])); }},
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Match*>(o)->hash_()); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Match*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_Match_init_[] =
-        {{"a", 0, false}, {"b", 0, false}, {"size", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Match_fields_, 3,
-        snk_dyn_Match_methods_, 7, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Match*>(o)->dyn_attrs_; }, snk_dyn_Match_init_,
-        3, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Match>(), a0_, a1_, a2_))); },
-        "Match.__init__", 0, nullptr, 0, &py::dyn::clone_object<Match>};
-inline const bool snk_dyn_Match_registered_ = py::dyn::register_class(&snk_dyn_Match_);
-
-// the names of class SequenceMatcher for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_SequenceMatcher_fields_[] = {
-    py::dyn::any_field("isjunk",
-        [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->isjunk; }),
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->a; }),
-    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->b; }),
-    py::dyn::any_field("autojunk",
-        [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->autojunk; }),
-};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_params0_[] =
-        {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_params1_[] = {{"a", 0, false}, {"b", 0, false}};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_params2_[] = {{"a", 0, false}};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_params3_[] = {{"b", 0, false}};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_params5_[] =
-        {{"alo", 0, true}, {"ahi", 0, true}, {"blo", 0, true}, {"bhi", 0, true}};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_params6_[] =
-        {{"alo", 0, false}, {"ahi", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_params10_[] = {{"n", 0, true}};
-inline const py::dyn::Method snk_dyn_SequenceMatcher_methods_[] = {
-    {"__init__", snk_dyn_SequenceMatcher_params0_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
-        : py::dyn::to_bool(a[3])); if (py::raised()) return Any();
-        static_cast<SequenceMatcher*>(o)->init_(a0_, a1_, a2_, a3_); return Any(); }},
-    {"set_seqs", snk_dyn_SequenceMatcher_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<SequenceMatcher*>(o)->set_seqs(a[0], a[1]); return Any(); }},
-    {"set_seq1", snk_dyn_SequenceMatcher_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<SequenceMatcher*>(o)->set_seq1(a[0]); return Any(); }},
-    {"set_seq2", snk_dyn_SequenceMatcher_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<SequenceMatcher*>(o)->set_seq2(a[0]); return Any(); }},
-    {"_SequenceMatcher__chain_b", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<SequenceMatcher*>(o)->snk_u_ZuSequenceMatcher_Zuchain_b(); return Any(); }},
-    {"find_longest_match", snk_dyn_SequenceMatcher_params5_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0) : py::dyn::to_int(a[2]));
-        const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[3], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<SequenceMatcher*>(o)->find_longest_match(a0_, a1_, a2_, a3_));
-        }},
-    {"_longest", snk_dyn_SequenceMatcher_params6_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<SequenceMatcher*>(o)->_longest(a[0], a[1], a[2], a[3]); }},
-    {"get_matching_blocks", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::box_list(static_cast<SequenceMatcher*>(o)->get_matching_blocks(),
-        "list[Match]"); }},
-    {"get_opcodes", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::box_list(static_cast<SequenceMatcher*>(o)->get_opcodes(),
-        "list[tuple[str, int, int, int, int]]"); }},
-    {"_opcodes", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<SequenceMatcher*>(o)->_opcodes(); }},
-    {"get_grouped_opcodes", snk_dyn_SequenceMatcher_params10_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(3) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any();
-        return py::dyn::from_iterator(static_cast<SequenceMatcher*>(o)->get_grouped_opcodes(a0_));
-        }},
-    {"ratio", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<SequenceMatcher*>(o)->ratio()); }},
-    {"quick_ratio", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<SequenceMatcher*>(o)->quick_ratio()); }},
-    {"real_quick_ratio", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<SequenceMatcher*>(o)->real_quick_ratio()); }},
-};
-inline const py::dyn::Param snk_dyn_SequenceMatcher_init_[] =
-        {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_SequenceMatcher_{&SequenceMatcher::descriptor,
-        snk_dyn_SequenceMatcher_fields_, 4, snk_dyn_SequenceMatcher_methods_, 14, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->dyn_attrs_; },
-        snk_dyn_SequenceMatcher_init_, 4,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
-        : py::dyn::to_bool(a[3])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<SequenceMatcher>(), a0_, a1_, a2_, a3_))); }, "SequenceMatcher.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<SequenceMatcher>};
-inline const bool snk_dyn_SequenceMatcher_registered_ =
-        py::dyn::register_class(&snk_dyn_SequenceMatcher_);
-
-// the names of class Differ for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Differ_fields_[] = {
-    py::dyn::any_field("linejunk",
-        [](Object* o) -> Any* { return &static_cast<Differ*>(o)->linejunk; }),
-    py::dyn::any_field("charjunk",
-        [](Object* o) -> Any* { return &static_cast<Differ*>(o)->charjunk; }),
-};
-inline const py::dyn::Param snk_dyn_Differ_params0_[] =
-        {{"linejunk", 0, true}, {"charjunk", 0, true}};
-inline const py::dyn::Param snk_dyn_Differ_params1_[] = {{"a", 0, false}, {"b", 0, false}};
-inline const py::dyn::Param snk_dyn_Differ_params2_[] =
-        {{"tag", 0, false}, {"x", 0, false}, {"lo", 0, false}, {"hi", 0, false}};
-inline const py::dyn::Param snk_dyn_Differ_params3_[] =
-        {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false},
-        {"bhi", 0, false}};
-inline const py::dyn::Param snk_dyn_Differ_params4_[] =
-        {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false},
-        {"bhi", 0, false}};
-inline const py::dyn::Param snk_dyn_Differ_params5_[] =
-        {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false},
-        {"bhi", 0, false}};
-inline const py::dyn::Param snk_dyn_Differ_params6_[] =
-        {{"aline", 0, false}, {"bline", 0, false}, {"atags", 0, false}, {"btags", 0, false}};
-inline const py::dyn::Method snk_dyn_Differ_methods_[] = {
-    {"__init__", snk_dyn_Differ_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); static_cast<Differ*>(o)->init_(a0_, a1_); return Any(); }},
-    {"compare", snk_dyn_Differ_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(static_cast<Differ*>(o)->compare(a[0], a[1])); }},
-    {"_dump", snk_dyn_Differ_params2_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Differ*>(o)->_dump(a[0], a[1], a[2], a[3])); }},
-    {"_plain_replace", snk_dyn_Differ_params3_, 6,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(
-        static_cast<Differ*>(o)->_plain_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
-    {"_fancy_replace", snk_dyn_Differ_params4_, 6,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(
-        static_cast<Differ*>(o)->_fancy_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
-    {"_fancy_helper", snk_dyn_Differ_params5_, 6,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(
-        static_cast<Differ*>(o)->_fancy_helper(a[0], a[1], a[2], a[3], a[4], a[5])); }},
-    {"_qformat", snk_dyn_Differ_params6_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Differ*>(o)->_qformat(a[0], a[1], a[2], a[3]));
-        }},
-};
-inline const py::dyn::Param snk_dyn_Differ_init_[] = {{"linejunk", 0, true}, {"charjunk", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Differ_{&Differ::descriptor, snk_dyn_Differ_fields_, 2,
-        snk_dyn_Differ_methods_, 7, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Differ*>(o)->dyn_attrs_; },
-        snk_dyn_Differ_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Differ>(), a0_, a1_))); },
-        "Differ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Differ>};
-inline const bool snk_dyn_Differ_registered_ = py::dyn::register_class(&snk_dyn_Differ_);
-
-// the names of class HtmlDiff for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_HtmlDiff_fields_[] = {
-    py::dyn::any_field("_tabsize",
-        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_tabsize; }),
-    py::dyn::any_field("_wrapcolumn",
-        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_wrapcolumn; }),
-    py::dyn::any_field("_linejunk",
-        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_linejunk; }),
-    py::dyn::any_field("_charjunk",
-        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_charjunk; }),
-};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params0_[] =
-        {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true},
-        {"charjunk", 0, true}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params1_[] =
-        {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true},
-        {"context", 0, true}, {"numlines", 0, true}, {"charset", 2, true}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params2_[] =
-        {{"fromlines", 0, false}, {"tolines", 0, false}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params3_[] =
-        {{"data_list", 0, false}, {"line_num", 0, false}, {"text", 0, false}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params4_[] = {{"diffs", 0, false}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params5_[] = {{"diffs", 0, false}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params6_[] =
-        {{"side", 0, false}, {"flag", 0, false}, {"linenum", 0, false}, {"text", 0, false}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params8_[] =
-        {{"fromlist", 0, false}, {"tolist", 0, false}, {"flaglist", 0, false},
-        {"context", 0, false}, {"numlines", 0, false}};
-inline const py::dyn::Param snk_dyn_HtmlDiff_params9_[] =
-        {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true},
-        {"context", 0, true}, {"numlines", 0, true}};
-inline const py::dyn::Method snk_dyn_HtmlDiff_methods_[] = {
-    {"__init__", snk_dyn_HtmlDiff_params0_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(8) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
-        const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Any>(py::box(str("IS_CHARACTER_JUNK"))) : a[3]);
-        if (py::raised()) return Any(); static_cast<HtmlDiff*>(o)->init_(a0_, a1_, a2_, a3_);
-        return Any(); }},
-    {"make_file", snk_dyn_HtmlDiff_params1_, 7,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<str>("") : py::dyn::to_str(a[3]));
-        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
-        : py::dyn::to_bool(a[4])); const auto a5_ =
-        (py::dyn::missing(a[5]) ? static_cast<Int>(5) : py::dyn::to_int(a[5]));
-        const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<str>("utf-8")
-        : py::dyn::to_str(a[6])); if (py::raised()) return Any();
-        return py::box(static_cast<HtmlDiff*>(o)->make_file(a[0], a[1], a2_, a3_, a4_, a5_, a6_));
-        }},
-    {"_tab_newline_replace", snk_dyn_HtmlDiff_params2_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<HtmlDiff*>(o)->_tab_newline_replace(a[0], a[1]); }},
-    {"_split_line", snk_dyn_HtmlDiff_params3_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<HtmlDiff*>(o)->_split_line(a[0], a[1], a[2]); return Any(); }},
-    {"_line_wrapper", snk_dyn_HtmlDiff_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<HtmlDiff*>(o)->_line_wrapper(a[0])); }},
-    {"_collect_lines", snk_dyn_HtmlDiff_params5_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<HtmlDiff*>(o)->_collect_lines(a[0]); }},
-    {"_format_line", snk_dyn_HtmlDiff_params6_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<HtmlDiff*>(o)->_format_line(a[0], a[1], a[2], a[3]); }},
-    {"_make_prefix", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<HtmlDiff*>(o)->_make_prefix(); return Any(); }},
-    {"_convert_flags", snk_dyn_HtmlDiff_params8_, 5,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<HtmlDiff*>(o)->_convert_flags(a[0], a[1], a[2], a[3], a[4]); }},
-    {"make_table", snk_dyn_HtmlDiff_params9_, 6,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<str>("") : py::dyn::to_str(a[3]));
-        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
-        : py::dyn::to_bool(a[4])); const auto a5_ =
-        (py::dyn::missing(a[5]) ? static_cast<Int>(5) : py::dyn::to_int(a[5]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<HtmlDiff*>(o)->make_table(a[0], a[1], a2_, a3_, a4_, a5_)); }},
-};
-inline const py::dyn::Field snk_dyn_HtmlDiff_attrs_[] = {
-    {"_file_template",
-        [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template; },
-        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template},
-    {"_styles", [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles; },
-        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles},
-    {"_table_template",
-        [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template; },
-        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template},
-    {"_legend", [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend; },
-        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend},
-    {"_default_prefix",
-        [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix; },
-        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix},
-};
-inline const py::dyn::Param snk_dyn_HtmlDiff_init_[] =
-        {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true},
-        {"charjunk", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dyn_HtmlDiff_fields_,
-        4, snk_dyn_HtmlDiff_methods_, 10, snk_dyn_HtmlDiff_attrs_, 5,
-        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->dyn_attrs_; },
-        snk_dyn_HtmlDiff_init_, 4,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(8) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
-        const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Any>(py::box(str("IS_CHARACTER_JUNK"))) : a[3]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<HtmlDiff>(), a0_, a1_, a2_, a3_))); }, "HtmlDiff.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<HtmlDiff>};
-inline const bool snk_dyn_HtmlDiff_registered_ = py::dyn::register_class(&snk_dyn_HtmlDiff_);
 
 }  // namespace snk::difflib

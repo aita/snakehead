@@ -81,8 +81,11 @@ def copy(x: Any) -> Any:
         return x.copy()
     if isinstance(x, BaseException):
         raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-    if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+    module = cls.__module__
+    if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
         return __clone__(x)
+    if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+        return x.copy()
 
     copier = getattr(x, "__copy__", None)
     if copier is not None:
@@ -96,24 +99,16 @@ def copy(x: Any) -> Any:
     return _reconstruct(x, None, *rv)
 
 
-def _defined(x, name):
-    """x's method of that name, None where it is but the one that every object has"""
-    try:
-        return getattr(x, name, None)
-    except TypeError:   # (dynamic code does not give that one as a value)
-        return None
-
-
 def _reduced(x, how):
     """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-    reductor = _defined(x, "__reduce_ex__")
+    reductor = getattr(x, "__reduce_ex__", None)
     if reductor is not None:
         return reductor(4)
-    reductor = _defined(x, "__reduce__")
+    reductor = getattr(x, "__reduce__", None)
     if reductor is not None:
         return reductor()
     for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-        if _defined(x, name) is not None:
+        if hasattr(x, name):
             raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
     return None
 
@@ -137,6 +132,7 @@ def _deepcopy(x, memo):
         return memo[d]
     if isinstance(x, BaseException):
         raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+    module = cls.__module__
 
     if cls is list:
         y = _deepcopy_list(x, memo)
@@ -148,8 +144,10 @@ def _deepcopy(x, memo):
         y = set([_deepcopy(a, memo) for a in x])
     elif cls is frozenset:
         y = frozenset([_deepcopy(a, memo) for a in x])
-    elif cls.__module__ == "builtins":   # a range, a function ...: itself
+    elif module == "builtins":   # a range, a function ...: itself
         y = __clone__(x)
+    elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+        y = _deepcopy_dict(x, memo)
     else:
         copier = getattr(x, "__deepcopy__", None)
         if copier is not None:

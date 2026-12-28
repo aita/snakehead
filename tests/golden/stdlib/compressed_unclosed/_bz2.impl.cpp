@@ -32,7 +32,7 @@ import snakehead;
 namespace snk::_bz2 {
 
 namespace py = snakehead;
-using py::Any, py::EOFError, py::Int, py::MemoryError, py::OSError, py::OverflowError,
+using py::Any, py::EOFError, py::Int, py::MemoryError, py::OSError, py::Object, py::OverflowError,
         py::ValueError, py::bytes, py::str;
 
 // L86: def __init__(self, compresslevel: int = 9, /) -> None:
@@ -298,6 +298,10 @@ void _check(Any reply)
     }
 }
 
+}  // namespace snk::_bz2
+
+namespace snk::_bz2 {
+
 // ---- The classes' tables: for the collector and for reflection ----
 
 void BZ2Compressor::trace_fields(py::Tracer& t) const
@@ -308,8 +312,8 @@ void BZ2Compressor::trace_fields(py::Tracer& t) const
 const py::GcType BZ2Compressor::gc_type{sizeof(BZ2Compressor), &py::trace_object<BZ2Compressor>,
         nullptr, false, 0, &BZ2Compressor::descriptor};
 const py::Descriptor BZ2Compressor::descriptor{"_bz2.BZ2Compressor", nullptr,
-        &BZ2Compressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Compressor"), py::Kind::Class, 0,
-        py::object_offset_of<BZ2Compressor>};
+        &BZ2Compressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Compressor"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BZ2Compressor>};
 
 void BZ2Decompressor::trace_fields(py::Tracer& t) const
 {
@@ -324,6 +328,68 @@ const py::GcType BZ2Decompressor::gc_type{sizeof(BZ2Decompressor),
         &py::trace_object<BZ2Decompressor>, nullptr, false, 0, &BZ2Decompressor::descriptor};
 const py::Descriptor BZ2Decompressor::descriptor{"_bz2.BZ2Decompressor", nullptr,
         &BZ2Decompressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Decompressor"), py::Kind::Class,
-        0, py::object_offset_of<BZ2Decompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<BZ2Decompressor>};
+// the names of class BZ2Compressor for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_BZ2Compressor_params0_[] = {{"compresslevel", 1, true}};
+static const py::dyn::Param snk_dyn_BZ2Compressor_params1_[] = {{"data", 1, false}};
+static const py::dyn::Method snk_dyn_BZ2Compressor_methods_[] = {
+    {"__init__", snk_dyn_BZ2Compressor_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(9) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); static_cast<BZ2Compressor*>(o)->init_(a0_); return Any();
+        }},
+    {"compress", snk_dyn_BZ2Compressor_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<BZ2Compressor*>(o)->compress(a0_)); }},
+    {"flush", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<BZ2Compressor*>(o)->flush()); }},
+};
+static const py::dyn::Param snk_dyn_BZ2Compressor_init_[] = {{"compresslevel", 1, true}};
+static const py::dyn::ClassTable snk_dyn_BZ2Compressor_{&BZ2Compressor::descriptor, nullptr, 0,
+        snk_dyn_BZ2Compressor_methods_, 3, nullptr, 0, nullptr, snk_dyn_BZ2Compressor_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(9) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<BZ2Compressor>(), a0_)));
+        }, "BZ2Compressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2Compressor>};
+static const bool snk_dyn_BZ2Compressor_registered_ =
+        py::dyn::register_class(&snk_dyn_BZ2Compressor_);
+// the names of class BZ2Decompressor for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_BZ2Decompressor_fields_[] = {
+    {"eof", [](Object* o) -> Any { return py::box(static_cast<BZ2Decompressor*>(o)->eof); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<BZ2Decompressor*>(o)->eof = x; }, true},
+    {"needs_input",
+        [](Object* o) -> Any { return py::box(static_cast<BZ2Decompressor*>(o)->needs_input); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<BZ2Decompressor*>(o)->needs_input = x; }, true},
+    {"unused_data",
+        [](Object* o) -> Any { return py::box(static_cast<BZ2Decompressor*>(o)->unused_data); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<BZ2Decompressor*>(o)->unused_data = py::stored<bytes>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_BZ2Decompressor_params1_[] =
+        {{"data", 0, false}, {"max_length", 0, true}};
+static const py::dyn::Method snk_dyn_BZ2Decompressor_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<BZ2Decompressor*>(o)->init_(); return Any(); }},
+    {"decompress", snk_dyn_BZ2Decompressor_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<BZ2Decompressor*>(o)->decompress(a0_, a1_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_BZ2Decompressor_{&BZ2Decompressor::descriptor,
+        snk_dyn_BZ2Decompressor_fields_, 3, snk_dyn_BZ2Decompressor_methods_, 2, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<BZ2Decompressor>())));
+        }, "BZ2Decompressor.__init__", 0, nullptr, 0, &py::dyn::clone_object<BZ2Decompressor>};
+static const bool snk_dyn_BZ2Decompressor_registered_ =
+        py::dyn::register_class(&snk_dyn_BZ2Decompressor_);
 
 }  // namespace snk::_bz2

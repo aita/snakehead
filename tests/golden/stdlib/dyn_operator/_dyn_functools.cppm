@@ -5,8 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-// update_wrapper, wraps and singledispatch
+// functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
 // (compiler/ocaml/src/syntax/twins.ml).
 //
 // Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and
@@ -16,9 +15,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has
 //         no
-// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it;
-//         singledispatch is
-// a class, and takes the implementation of the class nearest to the argument's by issubclass().
+// Placeholder.
 module;
 
 #include <tuple>
@@ -41,7 +38,7 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 
-// L18: def reduce(function, iterable, initial=_missing, /):
+// L16: def reduce(function, iterable, initial=_missing, /):
 Any reduce(Any function, Any iterable, Any initial = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.

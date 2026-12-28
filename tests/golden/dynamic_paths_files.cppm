@@ -28,7 +28,6 @@ using py::Any;
 export namespace snk::dynamic_paths_files {
 
 inline Any d{};
-inline bool snk_h_set_d{};
 
 // L7: def t(n, f):
 struct t_closure_0 {

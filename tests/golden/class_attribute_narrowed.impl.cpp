@@ -527,7 +527,6 @@ void snk_h_top()
     // L91: print(t, u, t.unit == u.unit)
     Temp* print_arg0 = class_attribute_narrowed::t;  SNK_KEEP(print_arg0);
     Temp* print_arg1 = class_attribute_narrowed::u;  SNK_KEEP(print_arg1);
-    // L91: print(t, u, t.unit == u.unit)
     str attribute_value_34;  SNK_KEEP(attribute_value_34);
     if (py::field_is_set(class_attribute_narrowed::t, &Temp::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::t, &Temp::fields_set_, 0, "unit"),
@@ -601,8 +600,8 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Node::gc_type.finalize, false, 0,
         &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Node::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 1, py::ancestors<Node>};
 
 void Temp::trace_fields(py::Tracer& t) const
 {

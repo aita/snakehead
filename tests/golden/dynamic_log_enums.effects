@@ -1,0 +1,199 @@
+[../../stdlib/_enum.py]
+Enum.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 makes an object of what it stores as Any, which allocates
+Enum.name: may raise AttributeError, TypeError; noalloc
+Enum.value: may raise AttributeError; noalloc
+Enum.__repr__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 allocates a str
+Enum.__str__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 allocates a str
+Enum.__hash__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 runs a dynamic operation, which may do anything
+Enum.__copy__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+Enum.__deepcopy__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; noalloc
+Enum._add_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 48 runs a dynamic operation, which may do anything
+Enum._auto_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 allocates a list
+own: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 runs a dynamic operation, which may do anything
+plain: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 76 runs a dynamic operation, which may do anything
+number: noraise; noalloc
+IntEnum.__str__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 88 runs a dynamic operation, which may do anything
+IntEnum.__format__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 91 runs a dynamic operation, which may do anything
+IntEnum.__int__: may raise AttributeError, TypeError; noalloc
+IntEnum.__index__: may raise AttributeError, TypeError; noalloc
+IntEnum.__float__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 runs a dynamic operation, which may do anything
+IntEnum.__bool__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 103 runs a dynamic operation, which may do anything
+IntEnum.__hash__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 106 runs a dynamic operation, which may do anything
+IntEnum.__neg__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 109 runs a dynamic operation, which may do anything
+IntEnum.__pos__: may raise AttributeError; noalloc
+IntEnum.__invert__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 115 runs a dynamic operation, which may do anything
+IntEnum.__abs__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 118 runs a dynamic operation, which may do anything
+IntEnum.__trunc__: may raise AttributeError; noalloc
+IntEnum.__floor__: may raise AttributeError; noalloc
+IntEnum.__ceil__: may raise AttributeError; noalloc
+IntEnum.__round__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 130 runs a dynamic operation, which may do anything
+IntEnum.__eq__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 133 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__ne__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 136 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__lt__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 139 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__le__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 142 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__gt__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 145 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__ge__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 148 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__add__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 151 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__radd__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 154 runs a dynamic operation, which may do anything
+IntEnum.__sub__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 157 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rsub__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 160 runs a dynamic operation, which may do anything
+IntEnum.__mul__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 163 calls own, which runs a dynamic operation, which may do anything (line 71)
+IntEnum.__rmul__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 168 runs a dynamic operation, which may do anything
+IntEnum.__truediv__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 171 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rtruediv__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 174 runs a dynamic operation, which may do anything
+IntEnum.__floordiv__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 177 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rfloordiv__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 180 runs a dynamic operation, which may do anything
+IntEnum.__mod__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 183 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rmod__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 186 runs a dynamic operation, which may do anything
+IntEnum.__pow__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 189 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rpow__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 192 runs a dynamic operation, which may do anything
+IntEnum.__lshift__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 195 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rlshift__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 198 runs a dynamic operation, which may do anything
+IntEnum.__rshift__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 201 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rrshift__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 204 runs a dynamic operation, which may do anything
+IntEnum.__and__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 207 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rand__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 210 runs a dynamic operation, which may do anything
+IntEnum.__or__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 213 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__ror__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 216 runs a dynamic operation, which may do anything
+IntEnum.__xor__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 219 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rxor__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 222 runs a dynamic operation, which may do anything
+IntEnum.__divmod__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 225 calls plain, which runs a dynamic operation, which may do anything (line 76)
+IntEnum.__rdivmod__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 228 runs a dynamic operation, which may do anything
+IntEnum.real: may raise AttributeError; noalloc
+IntEnum.imag: noraise; noalloc
+IntEnum.numerator: may raise AttributeError; noalloc
+IntEnum.denominator: noraise; noalloc
+IntEnum.conjugate: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 247 runs a dynamic operation, which may do anything
+IntEnum.is_integer: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 250 runs a dynamic operation, which may do anything
+IntEnum.as_integer_ratio: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 253 runs a dynamic operation, which may do anything
+IntEnum.bit_length: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 256 runs a dynamic operation, which may do anything
+IntEnum.bit_count: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 259 runs a dynamic operation, which may do anything
+IntEnum.to_bytes: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 262 runs a dynamic operation, which may do anything
+StrEnum._auto_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 271 runs a dynamic operation, which may do anything
+StrEnum.__str__: may raise AttributeError, TypeError; noalloc
+StrEnum.__format__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 277 runs a dynamic operation, which may do anything
+StrEnum.__hash__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 280 runs a dynamic operation, which may do anything
+StrEnum.__len__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 283 runs a dynamic operation, which may do anything
+StrEnum.__iter__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 286 runs a dynamic operation, which may do anything
+StrEnum.__contains__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 289 calls plain, which runs a dynamic operation, which may do anything (line 76)
+StrEnum.__getitem__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 292 runs a dynamic operation, which may do anything
+StrEnum.__eq__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 295 calls plain, which runs a dynamic operation, which may do anything (line 76)
+StrEnum.__ne__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 298 calls plain, which runs a dynamic operation, which may do anything (line 76)
+StrEnum.__lt__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 301 calls plain, which runs a dynamic operation, which may do anything (line 76)
+StrEnum.__le__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 305 calls plain, which runs a dynamic operation, which may do anything (line 76)
+StrEnum.__gt__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 309 calls plain, which runs a dynamic operation, which may do anything (line 76)
+StrEnum.__ge__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 313 calls plain, which runs a dynamic operation, which may do anything (line 76)
+StrEnum.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 317 calls own, which runs a dynamic operation, which may do anything (line 71)
+StrEnum.__radd__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 322 runs a dynamic operation, which may do anything
+StrEnum.__mul__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 325 calls own, which runs a dynamic operation, which may do anything (line 71)
+StrEnum.__rmul__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 330 runs a dynamic operation, which may do anything
+StrEnum.__mod__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 333 runs a dynamic operation, which may do anything
+StrEnum.capitalize: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 336 runs a dynamic operation, which may do anything
+StrEnum.casefold: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 339 runs a dynamic operation, which may do anything
+StrEnum.center: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 342 runs a dynamic operation, which may do anything
+StrEnum.count: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 345 runs a dynamic operation, which may do anything
+StrEnum.encode: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 348 runs a dynamic operation, which may do anything
+StrEnum.endswith: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 351 runs a dynamic operation, which may do anything
+StrEnum.expandtabs: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 354 runs a dynamic operation, which may do anything
+StrEnum.find: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 357 runs a dynamic operation, which may do anything
+StrEnum.format: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 360 runs a dynamic operation, which may do anything
+StrEnum.format_map: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 363 runs a dynamic operation, which may do anything
+StrEnum.index: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 366 runs a dynamic operation, which may do anything
+StrEnum.isalnum: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 369 runs a dynamic operation, which may do anything
+StrEnum.isalpha: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 372 runs a dynamic operation, which may do anything
+StrEnum.isascii: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 375 runs a dynamic operation, which may do anything
+StrEnum.isdecimal: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 378 runs a dynamic operation, which may do anything
+StrEnum.isdigit: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 381 runs a dynamic operation, which may do anything
+StrEnum.isidentifier: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 384 runs a dynamic operation, which may do anything
+StrEnum.islower: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 387 runs a dynamic operation, which may do anything
+StrEnum.isnumeric: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 390 runs a dynamic operation, which may do anything
+StrEnum.isprintable: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 393 runs a dynamic operation, which may do anything
+StrEnum.isspace: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 396 runs a dynamic operation, which may do anything
+StrEnum.istitle: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 399 runs a dynamic operation, which may do anything
+StrEnum.isupper: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 402 runs a dynamic operation, which may do anything
+StrEnum.join: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 405 runs a dynamic operation, which may do anything
+StrEnum.ljust: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 408 runs a dynamic operation, which may do anything
+StrEnum.lower: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 411 runs a dynamic operation, which may do anything
+StrEnum.lstrip: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 414 runs a dynamic operation, which may do anything
+StrEnum.partition: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 417 runs a dynamic operation, which may do anything
+StrEnum.removeprefix: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 420 runs a dynamic operation, which may do anything
+StrEnum.removesuffix: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 423 runs a dynamic operation, which may do anything
+StrEnum.replace: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 426 runs a dynamic operation, which may do anything
+StrEnum.rfind: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 429 runs a dynamic operation, which may do anything
+StrEnum.rindex: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 432 runs a dynamic operation, which may do anything
+StrEnum.rjust: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 435 runs a dynamic operation, which may do anything
+StrEnum.rpartition: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 438 runs a dynamic operation, which may do anything
+StrEnum.rsplit: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 441 runs a dynamic operation, which may do anything
+StrEnum.rstrip: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 444 runs a dynamic operation, which may do anything
+StrEnum.split: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 447 runs a dynamic operation, which may do anything
+StrEnum.splitlines: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 450 runs a dynamic operation, which may do anything
+StrEnum.startswith: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 453 runs a dynamic operation, which may do anything
+StrEnum.strip: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 456 runs a dynamic operation, which may do anything
+StrEnum.swapcase: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 459 runs a dynamic operation, which may do anything
+StrEnum.title: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 462 runs a dynamic operation, which may do anything
+StrEnum.translate: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 465 runs a dynamic operation, which may do anything
+StrEnum.upper: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 468 runs a dynamic operation, which may do anything
+StrEnum.zfill: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 471 runs a dynamic operation, which may do anything
+[../../stdlib/_snakehead_log.py]
+_level: noraise; noalloc
+_set_level: noraise; noalloc
+_set_levels: noraise; noalloc
+_set_redact: noraise; noalloc
+_set_values: noraise; may allocate: line 55 converts values, which allocates
+_plan: noraise; may allocate: line 59 makes an int that has no range (`def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_set_route: noraise; noalloc
+_set_deliver: noraise; noalloc
+_enter_sink: noraise; noalloc
+_leave_sink: noraise; noalloc
+_complain: noraise; noalloc
+_wanted: noraise; noalloc
+_now: noraise; may allocate: line 107 makes an int that has no range (`def _now() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_thread: noraise; may allocate: line 111 makes an int that has no range (`def _thread() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_write: noraise; noalloc
+_format: noraise; may allocate: line 120 allocates a str
+_safe_str: noraise; may allocate: line 125 allocates a str
+Record.with_values: may raise RuntimeError; may allocate: line 147 allocates a dict
+Record._with_values: may raise RuntimeError; may allocate: line 150 allocates a dict
+Record._holding: noraise; may allocate: line 159 allocates a Record object (it escapes: returned at line 159)
+SupportsWrite.write: noraise; noalloc
+_BuiltIn.__init__: noraise; noalloc
+_same: noraise; noalloc
+_known: noraise; may allocate: line 197 allocates a _BuiltIn object (it escapes: returned at line 197)
+_remember: may raise IndexError, KeyError; may allocate: line 203 allocates a _BuiltIn object (it escapes: stored in a list at line 203)
+_Planned.__init__: noraise; noalloc
+_Planned.write: noraise; noalloc
+_planned: may raise IndexError, KeyError; may allocate: line 216 makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_sink_of: may raise IndexError, KeyError; may allocate: line 223 allocates a _Planned object (it escapes: kept by a bound method at line 223)
+_Streamed.__init__: noraise; noalloc
+_Streamed.write: noraise; may allocate: line 234 allocates a str
+_Std.__init__: noraise; noalloc
+_Std.write: noraise; noalloc
+stderr: may raise IndexError, KeyError; may allocate: line 250 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+Text: may raise IndexError, KeyError; may allocate: line 256 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+_said: noraise; may allocate: line 281 allocates a str
+_sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
+_State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
+_deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_untyped: may raise TypeError; noalloc
+Logger.__init__: noraise; noalloc
+Logger.name: noraise; noalloc
+Logger.debug: may raise TypeError; may allocate: line 482 allocates a dict
+Logger.info: may raise TypeError; may allocate: line 486 allocates a dict
+Logger.warning: may raise TypeError; may allocate: line 490 allocates a dict
+Logger.error: may raise TypeError; may allocate: line 494 allocates a dict
+Logger.log: may raise TypeError; may allocate: line 498 allocates a dict
+Logger.enabled: noraise; noalloc
+Logger.bind: may raise RuntimeError; may allocate: line 505 allocates a dict
+Logger._bind: may raise RuntimeError; may allocate: line 511 stores into a dict, which can allocate
+_logger: noraise; may allocate: line 516 allocates a Logger object (it escapes: returned at line 516)
+info: may raise TypeError; may allocate: line 526 allocates a dict
+logger: noraise; may allocate: line 553 allocates a dict
+$init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
+[dynamic_log_enums.py]
+Own.__repr__: noraise; noalloc
+Own.__str__: noraise; noalloc
+same: noraise; noalloc
+main: may raise RuntimeError, ValueError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NotImplementedError; may allocate: line 39 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 39)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 calls $init, which allocates a list (line 185)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which calls $init, which allocates a list (line 185)

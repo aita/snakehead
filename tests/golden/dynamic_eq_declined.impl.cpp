@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_eq_declined {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_eq_declined.py";
 
@@ -153,7 +153,9 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -171,7 +173,9 @@ void C::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(C, "C", "__main__");
+const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -194,5 +198,62 @@ const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, A::gc_type.finalize
 const py::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
         py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
         py::ancestors<A>};
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_A_params0_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"__eq__", snk_dyn_A_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->A::eq_(a[0])); }},
+};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class B for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_B_params0_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_B_methods_[] = {
+    {"__eq__", snk_dyn_B_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
+        &py::dyn::clone_object<B>};
+static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_C_params0_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_C_params1_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"__eq__", snk_dyn_C_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<C*>(o)->eq_(a[0])); }},
+    {"__ne__", snk_dyn_C_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<C*>(o)->ne_(a[0])); }},
+};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 0, nullptr, 0,
+        &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
+// the names of class E for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<E>())); }, "E", 0, nullptr, 0,
+        &py::dyn::clone_object<E>};
+static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_eq_declined

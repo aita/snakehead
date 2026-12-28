@@ -259,7 +259,7 @@ _Tee.__init__: noraise; noalloc
 _Tee.write: noraise; may allocate: line 297 calls a function value, which may do anything
 tee: may raise IndexError, KeyError; may allocate: line 304 allocates a _Tee object (it escapes: kept by a bound method at line 304)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -294,6 +294,6 @@ anys: noraise; may allocate: line 115 calls held, which allocates a list (line 1
 exceptions: noraise; may allocate: line 126 calls fail, which makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates (line 74)
 cycles: noraise; may allocate: line 150 allocates a list
 linked: noraise; noalloc
-main: may raise IndexError, KeyError, ValueError, RuntimeError, OverflowError, ZeroDivisionError; may allocate: line 179 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 179)
+main: may raise IndexError, KeyError, RuntimeError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 179 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 179)
 $init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError; may allocate: line 4 calls $init, which allocates a list (line 54)
 $start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RuntimeError; may allocate: line 178 calls $init, which calls $init, which allocates a list (line 54)

@@ -39,7 +39,7 @@ str Node::repr_()
     SNK_DEF_RECURSIVE("__repr__", 15, str);
 
     py::Unrooted unrooted_;
-    this->shown += 1;
+    this->shown = py::counted(this->shown, 1, "Node.shown");
     str name_17_41_ = this->name;
             SNK_ROOTS(this, name_17_41_, (Optional<dict<str, Any>>) made_17_41_, (str) value_1);
     if (py::log::on<"log_claims", 20>()) {
@@ -262,14 +262,13 @@ void main()
 {
     SNK_DEF("main", 42, void);
     SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (Node*) n,
-            (Optional<dict<str, Any>>) made_46_24_, (Int) shown_48_46_,
-            (Optional<dict<str, Any>>) made_48_46_, (py::Executor*) executor,
-            (list<py::Future<Int>*>) futures, (py::Executor*) ex, (list<py::Future<Int>*>) comp,
-            (list<Int>) comp_2, (py::Future<Int>*) f, (Int) i, (log_claims::walk*) walk_1,
-            (Optional<dict<str, Any>>) made_54_32_, (Optional<dict<str, Any>>) made_59_37_,
-            (::snk::_snakehead_log::Capture*) cap, (py::shadow::ErasedWide) held,
-            (::snk::_snakehead_log::Capture*) cap_1, (str) tmp_3, (list<str>) xs_62_74_,
-            (Any) tmp_4, (str) tmp_5, (dict<str, Any>) d_62_74_,
+            (Optional<dict<str, Any>>) made_46_24_, (Optional<dict<str, Any>>) made_48_46_,
+            (py::Executor*) executor, (list<py::Future<Int>*>) futures, (py::Executor*) ex,
+            (list<py::Future<Int>*>) comp, (list<Int>) comp_2, (py::Future<Int>*) f, (Int) i,
+            (log_claims::walk*) walk_1, (Optional<dict<str, Any>>) made_54_32_,
+            (Optional<dict<str, Any>>) made_59_37_, (::snk::_snakehead_log::Capture*) cap,
+            (py::shadow::ErasedWide) held, (::snk::_snakehead_log::Capture*) cap_1, (str) tmp_3,
+            (list<str>) xs_62_74_, (Any) tmp_4, (str) tmp_5, (dict<str, Any>) d_62_74_,
             (Optional<dict<str, Any>>) made_62_74_);
 
     // L43: log.configure(sink=log.Text(sys.stdout, time=False))
@@ -294,7 +293,7 @@ void main()
                 SNK_DROP(made_46_24_);
     }
             SNK_GC();
-    Int shown_48_46_ = n->shown;  SNK_KEEP(shown_48_46_);
+    std::int64_t shown_48_46_ = n->shown;
     if (py::log::on<"log_claims", 20>()) {
         Optional<dict<str, Any>> made_48_46_ =
                 py::log::emit("log_claims", 20, "two", "shown a b", "log_claims.py", 48, "main",

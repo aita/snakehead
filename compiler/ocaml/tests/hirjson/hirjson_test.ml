@@ -160,7 +160,7 @@ let bkinds = all "bkind"
        StrSlice; EnumName; EnumValue; EnumOf enum; EnumNamed enum; EnumAll enum; Runtime; AssertFail; GenOp "next"; Round;
        RoundDigits TFloat; DivMod TInt; PowMod; Hash TStr; IterOp "zip"; FrozenSetOf; RangeLast; Dyn "getattr:x"; AnyBox;
        AnyIs TStr; AnyGet TBool; Narrow (TClass cls); JobSubmit; JobOp "done"; ExecutorNew; ClassObject cls; Reflect ("get", Some TInt); Reflect ("fields", None) ]
-     @ List.map (fun l -> DynTo (TInt, l)) (all "lent" [ LKeep; LRead; LHold; LBack; LRefuse ])
+     @ List.map (fun l -> DynTo (TInt, l)) (all "lent" [ LKeep; LRead; LHold; LBack; LRefuse; LBytes ])
      @ List.concat_map (fun f -> [ StoreFixed f; WrapFixed f ]) fixed)
 
 let builtins =

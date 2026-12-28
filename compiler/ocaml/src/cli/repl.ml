@@ -393,6 +393,12 @@ type plan = {
 let used_numbers : (string, int) Hashtbl.t = Hashtbl.create 16
 let used n = Option.value (Hashtbl.find_opt used_numbers n) ~default:0
 
+(* The statements without `del x` of a name at the top, which `plan` does itself: it gives a name no value *)
+let without_dels stmts =
+  List.filter (fun (s : A.stmt) -> match s.s with
+      | A.Delete ts -> List.exists (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts
+      | _ -> true) stmts
+
 (* What the chunk [stmts], at the lines [first] to [last], binds and what that changes.
    [retype]: variables whose declared type a plain assignment ends (`x = "s"` after `x: int = 5`),
    for a chunk that does not check with the types they have. *)
@@ -410,7 +416,8 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
   let numbers = ref st.numbers and changed = ref [] in
   let bind n = numbers := (n, 1 + max (number !numbers n) (used n)) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
   let same_import n what = number st.numbers n > 0 && List.mem what (imported n) in
-  let vars = if dynamic then Semantic.Dynamic.to_declare ~params:[] stmts else [] in
+  (* (a `del x` at the top is none of these: below) *)
+  let vars = if dynamic then Semantic.Dynamic.to_declare ~params:[] (without_dels stmts) else [] in
   (* a function's `global x` of a name nothing binds yet: a variable, bound once the function has run *)
   let rec globals (s : A.stmt) =
     (match s.s with A.Global ns -> ns | A.FunctionDef f -> List.concat_map globals f.body | A.ClassDef c -> List.concat_map globals c.cbody
@@ -691,7 +698,6 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
   Semantic.Dynamic.late_names := dynamic;
-  Semantic.Class_consts.all_plain := true;
   Semantic.Class_consts.open_ended := true;
   let dev_out, dev_in = Unix.open_process cmd in
   let device = { dev_out; dev_in; features = [] } in
@@ -869,7 +875,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       let swap = List.map (fun c -> match List.assq_opt c fresh with Some d -> d | None -> c) in
       { p with after = { p.after with cells = swap p.after.cells }; redo = List.map snd fresh } in
     let typed_vars = List.filter (fun n -> List.exists (fun c -> c.kind = Typed_var && c.name = n && not (replaced before c)) before.cells)
-        (if dynamic then Semantic.Dynamic.to_declare ~params:[] stmts else []) in
+        (if dynamic then Semantic.Dynamic.to_declare ~params:[] (without_dels stmts) else []) in
     let result = match attempt (make []) ~first ~last with
       | Error e when typed_vars <> [] -> (match attempt (make typed_vars) ~first ~last with Error _ -> Error e | ok -> ok)
       | r -> r in

@@ -54,11 +54,13 @@ def descriptor(r: Reader) -> list[int]:
             return [kind, r.u32(), r.u32()]
         case 7 | 8 | 14:
             return [kind, r.u32()]
-        case 9 | 18:
+        case 9 | 18 | 21:
             return [kind, *(r.u32() for _ in range(r.u32()))]
         case 15:
             head = [r.u32(), r.u32()]
-            return [kind, *head, *(r.u32() for _ in range(2 * r.u32())), r.u32(), r.u32()]
+            return [kind, *head, *(r.u32() for _ in range(2 * r.u32())), r.u32(), r.u32(), r.u32()]
+        case 22:
+            return [kind, r.u32(), *(r.u32() for _ in range(r.u32()))]
         case 19 | 20:
             return [kind, r.u8()]
         case _:
@@ -67,7 +69,7 @@ def descriptor(r: Reader) -> list[int]:
 
 def parameter(r: Reader) -> tuple[str, int, int, object]:
     name, kind, default = r.text(), r.u8(), r.u8()
-    return name, kind, default, r.raw(8) if default in (4, 5) else r.text() if default == 6 else None
+    return name, kind, default, r.raw(8) if default in (4, 5, 9) else r.text() if default == 6 else None
 
 
 def parts(data: bytes) -> Iterator[tuple[str, object]]:

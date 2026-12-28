@@ -1,0 +1,20 @@
+[../../stdlib/copy.py]
+copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 78 runs a dynamic operation, which may do anything
+_reduced: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 104 runs a dynamic operation, which may do anything
+deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 121 runs a dynamic operation, which may do anything
+_deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 125 runs a dynamic operation, which may do anything
+_deepcopy_list: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 172 allocates a list
+_deepcopy_tuple: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 181 allocates a list
+_deepcopy_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 193 runs a dynamic operation, which may do anything
+_deepcopy_object: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 201 runs a dynamic operation, which may do anything
+_keep_alive: may raise TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, KeyError; may allocate: line 233 runs a dynamic operation, which may do anything
+_reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 242 runs a dynamic operation, which may do anything
+replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 291 runs a dynamic operation, which may do anything
+$init: noraise; noalloc
+[field_ranges_by_name.py]
+Box.__init__: noraise; noalloc
+Box.turn: noraise; may allocate: line 13 makes an int that has no range (`self.plain` is a field of plain int), which may be a big int, which allocates
+Other.__init__: noraise; noalloc
+give: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 25 runs a dynamic operation, which may do anything
+$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Error; may allocate: line 28 allocates a Box object (it escapes: stored in a literal at line 28)
+$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Error; may allocate: line 3 calls $init, which allocates a Box object (it escapes: stored in a literal at line 28) (line 28)

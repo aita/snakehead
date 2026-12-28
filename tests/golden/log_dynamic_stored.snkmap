@@ -5,36 +5,6 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 139 207 class _Planned:
 154 342 class _State:
 173 469 class Logger:
-g 402
-403 469 class Logger:
-g 405
-406 469 class Logger:
-g 409
-410 469 class Logger:
-g 481
-482 469 class Logger:
-g 485
-486 469 class Logger:
-g 510
-511 469 class Logger:
-g 539
-540 469 class Logger:
-g 543
-544 469 class Logger:
-g 547
-548 469 class Logger:
-g 551
-552 469 class Logger:
-g 555
-556 469 class Logger:
-g 559
-560 469 class Logger:
-g 563
-564 469 class Logger:
-g 567
-568 469 class Logger:
-g 570
-571 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})
@@ -138,65 +108,90 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 484 356 for k in values:
 487 357 if k in _OWN_KEYS:
 490 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-497 359 if redact is not None:
-499 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-508 361 if values is not None:
-509 362 _set_values(values)
-511 363 if level is not None:
-512 364 _set_level(level)
-514 365 if levels is not None:
-516 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-529 367 if sink is not None:
-530 368 b = _known(sink)
-531 369 _state.sink = sink
-532 370 _set_deliver(_deliver)
-533 371 _set_route(b.plan, b.low)
-539 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-545 375 if _enter_sink():
-546 376 try:
-548 377 thread = _thread()
-549 378 stack = _state.stacks.get(thread)
-552 379 sink = stack[-1] if stack is not None else _state.sink
-562 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 547 564
-565 382 _sink_raised(e)
-l 565 566
-567 384 _leave_sink()
-l 567 568
-577 464 def _untyped() -> None:
-583 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-595 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-597 516 return Logger(name, values)
-601 548 def bind() -> Logger:
-603 549 return _logger("", {})
-607 552 def logger(name: str, /) -> Logger:
-611 553 return _logger(name, {})
-615 185 _made: Final[list[_BuiltIn]] = []
-622 348 _state: Final = _State()
-624 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-633 185 _made: Final[list[_BuiltIn]] = []
+496 356 for k in values:
+498 359 if redact is not None:
+500 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+509 361 if values is not None:
+510 362 _set_values(values)
+512 363 if level is not None:
+513 364 _set_level(level)
+515 365 if levels is not None:
+517 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+530 367 if sink is not None:
+531 368 b = _known(sink)
+532 369 _state.sink = sink
+533 370 _set_deliver(_deliver)
+534 371 _set_route(b.plan, b.low)
+540 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+546 375 if _enter_sink():
+547 376 try:
+549 377 thread = _thread()
+550 378 stack = _state.stacks.get(thread)
+553 379 sink = stack[-1] if stack is not None else _state.sink
+563 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 548 565
+566 382 _sink_raised(e)
+l 566 567
+568 384 _leave_sink()
+l 568 569
+578 464 def _untyped() -> None:
+584 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+596 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+598 516 return Logger(name, values)
+602 548 def bind() -> Logger:
+604 549 return _logger("", {})
+608 552 def logger(name: str, /) -> Logger:
+612 553 return _logger(name, {})
+616 185 _made: Final[list[_BuiltIn]] = []
+623 348 _state: Final = _State()
+625 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+634 185 _made: Final[list[_BuiltIn]] = []
+g 764
+765 185 _made: Final[list[_BuiltIn]] = []
+g 833
+834 185 _made: Final[list[_BuiltIn]] = []
+g 837
+838 185 _made: Final[list[_BuiltIn]] = []
+g 861
+862 185 _made: Final[list[_BuiltIn]] = []
+g 880
+881 185 _made: Final[list[_BuiltIn]] = []
+g 884
+885 185 _made: Final[list[_BuiltIn]] = []
+g 888
+889 185 _made: Final[list[_BuiltIn]] = []
+g 892
+893 185 _made: Final[list[_BuiltIn]] = []
+g 896
+897 185 _made: Final[list[_BuiltIn]] = []
+g 900
+901 185 _made: Final[list[_BuiltIn]] = []
+g 904
+905 185 _made: Final[list[_BuiltIn]] = []
+g 908
+909 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic_stored.cppm log_dynamic_stored.py
-30 7 class P:
-g 74
-75 7 class P:
-g 78
-79 7 class P:
+31 7 class P:
 file log_dynamic_stored.impl.cpp log_dynamic_stored.py
-29 8 def __init__(self, x):
-31 9 self.x = x
-32 10 self.warning = 1
-36 12 def __repr__(self):
-42 13 return f"P({self.x})"
-f 37 44 12 __repr__
-47 16 def keep(r: log.Record) -> None:
-51 17 print(r.level, r.msg, sorted(r.values), r.values)
-f 48 53 16 keep
-56 20 def main():
-64 21 log.configure(sink=keep, values={"v": P(9)})
-70 22 x: log.Logger = log.bind(who=P(1))
-75 23 x.warning("bound", more={"a": [P(2)]})
-f 57 90 20 main
-93 4 from snakehead import log
-99 26 main()
-f 94 100 1 <module>
-104 4 from snakehead import log
+30 8 def __init__(self, x):
+32 9 self.x = x
+33 10 self.warning = 1
+37 12 def __repr__(self):
+43 13 return f"P({self.x})"
+f 38 45 12 __repr__
+48 16 def keep(r: log.Record) -> None:
+52 17 print(r.level, r.msg, sorted(r.values), r.values)
+f 49 54 16 keep
+57 20 def main():
+65 21 log.configure(sink=keep, values={"v": P(9)})
+71 22 x: log.Logger = log.bind(who=P(1))
+76 23 x.warning("bound", more={"a": [P(2)]})
+f 58 91 20 main
+94 4 from snakehead import log
+100 26 main()
+f 95 101 1 <module>
+105 4 from snakehead import log
+g 150
+151 4 from snakehead import log
+g 154
+155 4 from snakehead import log

@@ -8,6 +8,7 @@
 // Values given to a slice by an iterator that raises: its error, and the list as it was.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_slices_raise;
@@ -39,7 +40,7 @@ struct Bad : Object {
 struct Bad2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L17: def __init__(self):
@@ -55,13 +56,13 @@ struct Bad2 : Object {
 };
 
 inline Any f{};
-inline bool snk_h_set_f{};
 inline Any v{};
-inline bool snk_h_set_v{};
 inline Any _dyn_f_53_0{};
 inline bool snk_h_set_Zudyn_f_53_0{};
+inline bool snk_h_set_f{};
 inline Any _dyn_v_54_4{};
 inline bool snk_h_set_Zudyn_v_54_4{};
+inline bool snk_h_set_v{};
 
 // L6: def g():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -120,43 +121,5 @@ void snk_h_init();
 // L0: """Values given to a slice by an iterator that raises: its error, and the list as it was."""
 //         def g():
 void snk_h_start();
-
-// the names of class Bad for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Bad_methods_[] = {
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Bad*>(o)->snk_u_ZuZuiter_Zu(); return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0, snk_dyn_Bad_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Bad>())); }, "Bad", 0, nullptr, 0,
-        &py::dyn::clone_object<Bad>};
-inline const bool snk_dyn_Bad_registered_ = py::dyn::register_class(&snk_dyn_Bad_);
-
-// the names of class Bad2 for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Bad2_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<Bad2*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Bad2*>(o)->n = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Method snk_dyn_Bad2_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Bad2*>(o)->init_();
-        return Any(); }},
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Bad2*>(o)->snk_u_ZuZuiter_Zu()); }},
-    {"__next__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Bad2*>(o)->snk_u_ZuZunext_Zu()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Bad2_{&Bad2::descriptor, snk_dyn_Bad2_fields_, 1,
-        snk_dyn_Bad2_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bad2*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Bad2>()))); }, "Bad2.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Bad2>};
-inline const bool snk_dyn_Bad2_registered_ = py::dyn::register_class(&snk_dyn_Bad2_);
 
 }  // namespace snk::dynamic_slices_raise

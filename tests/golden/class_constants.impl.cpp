@@ -79,7 +79,7 @@ void Shape::init_()
     this->count = py::stored<Int>(this, get0_sides_1 * 2);
     // L42: self.seen = len(self.names)
     list<str> get0_names_1 = snk_h_get0_names();
-    this->seen = py::stored<Int>(this, py::len(get0_names_1));
+    this->seen = py::len(get0_names_1).value();
 }
 
 // L44: def describe(self) -> str:
@@ -261,8 +261,8 @@ void main()
     SNK_ROOTS((py::stack<Triangle>) triangle_obj, (py::stack<Plain>) plain_obj,
             (py::stack<Triangle>) triangle_obj_1, (py::stack<Item>) item_obj,
             (py::stack<Item>) item_obj_1, (py::stack<Stack<Int>>) stack_obj, (list<Shape*>) shapes,
-            (Shape*) s, (str) describe_1, (Int) snk_u, (Int) snk_u_1, (Triangle*) triangle_2,
-            (str) snk_u_2, (Plain*) plain_2, (list<str>) get0_names_2, (Triangle*) triangle_3,
+            (Shape*) s, (str) describe_1, (Int) snk_u, (Triangle*) triangle_2, (str) snk_u_2,
+            (Plain*) plain_2, (list<str>) get0_names_2, (Triangle*) triangle_3,
             (list<str>) get0_names_3, (Int) get0_sides_2, (Shape*) make_3, (Item*) i,
             (list<str>) print_arg4, (tuple_of<str>) print_arg5, (Stack<Int>*) st, (list<bool>) comp,
             (list<AppError*>) errors, (AppError*) e, (str) print_arg0, (Int) print_arg2_2,
@@ -291,7 +291,7 @@ void main()
         // L122: print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
         str describe_1 = s->describe();  SNK_KEEP(describe_1); SNK_CHECK(122);
         Int snk_u = s->count;  SNK_KEEP(snk_u);
-        Int snk_u_1 = s->seen;  SNK_KEEP(snk_u_1);
+        std::int64_t snk_u_1 = s->seen;
         str info_1 = s->info();  SNK_CHECK(122);
         list<str> get0_names_1 = s->snk_h_get0_names();
         Int get0_sides_1 = s->snk_h_get0_sides();
@@ -463,8 +463,8 @@ void Triangle::trace_fields(py::Tracer& t) const
 const py::GcType Triangle::gc_type{sizeof(Triangle), &py::trace_object<Triangle>,
         Shape::gc_type.finalize, false, 0, &Triangle::descriptor};
 const py::Descriptor Triangle::descriptor{"Triangle", &Shape::descriptor, &Triangle::gc_type,
-        "__main__", py::type_id("__main__", "Triangle"), py::Kind::Class, 0,
-        py::object_offset_of<Triangle>, 1, py::ancestors<Shape>};
+        "__main__", py::type_id("__main__", "Triangle"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Triangle>, 1, py::ancestors<Shape>};
 
 void Right::trace_fields(py::Tracer& t) const
 {
@@ -474,8 +474,8 @@ void Right::trace_fields(py::Tracer& t) const
 const py::GcType Right::gc_type{sizeof(Right), &py::trace_object<Right>, Triangle::gc_type.finalize,
         false, 0, &Right::descriptor};
 const py::Descriptor Right::descriptor{"Right", &Triangle::descriptor, &Right::gc_type, "__main__",
-        py::type_id("__main__", "Right"), py::Kind::Class, 0, py::object_offset_of<Right>, 2,
-        py::ancestors<Shape, Triangle>};
+        py::type_id("__main__", "Right"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Right>, 2, py::ancestors<Shape, Triangle>};
 
 void Plain::trace_fields(py::Tracer& t) const
 {
@@ -485,8 +485,8 @@ void Plain::trace_fields(py::Tracer& t) const
 const py::GcType Plain::gc_type{sizeof(Plain), &py::trace_object<Plain>, Shape::gc_type.finalize,
         false, 0, &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", &Shape::descriptor, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>, 1, py::ancestors<Shape>};
 
 void Item::trace_fields(py::Tracer& t) const
 {
@@ -494,15 +494,19 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
 void AppError::trace_fields(py::Tracer&) const {}
 
 const py::GcType AppError::gc_type{sizeof(AppError), &py::trace_object<AppError>, nullptr, false, 0,
         &AppError::descriptor};
 const py::Descriptor AppError::descriptor{"AppError", &Exception::descriptor, &AppError::gc_type,
-        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class, 0,
-        py::object_offset_of<AppError>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<AppError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void NotFound::trace_fields(py::Tracer& t) const
 {
@@ -512,7 +516,8 @@ void NotFound::trace_fields(py::Tracer& t) const
 const py::GcType NotFound::gc_type{sizeof(NotFound), &py::trace_object<NotFound>,
         AppError::gc_type.finalize, false, 0, &NotFound::descriptor};
 const py::Descriptor NotFound::descriptor{"NotFound", &AppError::descriptor, &NotFound::gc_type,
-        "__main__", py::type_id("__main__", "NotFound"), py::Kind::Class, 0,
-        py::object_offset_of<NotFound>, 3, py::ancestors<BaseException, Exception, AppError>};
+        "__main__", py::type_id("__main__", "NotFound"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NotFound>, 3,
+        py::ancestors<BaseException, Exception, AppError>};
 
 }  // namespace snk::class_constants

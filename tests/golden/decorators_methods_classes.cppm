@@ -97,43 +97,43 @@ struct Box : Object {
     T x{};
 
     // L18: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L21: @chk def get(self) -> T:
-    T _decorated_decorators_methods_classes_3_Box_get();
+    SNK_SMALL T _decorated_decorators_methods_classes_3_Box_get();
 
     // L21: chk def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     // L25: @chk def put(self, x: T) -> None:
-    void _decorated_decorators_methods_classes_3_Box_put(T x);
+    SNK_SMALL void _decorated_decorators_methods_classes_3_Box_put(T x);
 
     // L25: chk def put(self, x: T) -> None:
-    void put(T x);
+    SNK_SMALL void put(T x);
 
     // L29: @property @chk def val(self) -> T:
-    T _decorated_decorators_methods_classes_3_Box_val();
+    SNK_SMALL T _decorated_decorators_methods_classes_3_Box_val();
 
     // L30: chk def val(self) -> T:
-    T val();
+    SNK_SMALL T val();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L18: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L21: @chk def get(self) -> T:
-template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
+template <class T> SNK_SMALL T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
 {
     return this->x;
 }
 
 // L21: chk def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     SNK_DEF("wrapper", 21, T);
 
@@ -142,13 +142,13 @@ template <class T> T Box<T>::get()
 }
 
 // L25: @chk def put(self, x: T) -> None:
-template <class T> void Box<T>::_decorated_decorators_methods_classes_3_Box_put(T x)
+template <class T> SNK_SMALL void Box<T>::_decorated_decorators_methods_classes_3_Box_put(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L25: chk def put(self, x: T) -> None:
-template <class T> void Box<T>::put(T x)
+template <class T> SNK_SMALL void Box<T>::put(T x)
 {
     SNK_DEF("wrapper", 25, void);
 
@@ -157,13 +157,13 @@ template <class T> void Box<T>::put(T x)
 }
 
 // L29: @property @chk def val(self) -> T:
-template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
+template <class T> SNK_SMALL T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
 {
     return this->x;
 }
 
 // L30: chk def val(self) -> T:
-template <class T> T Box<T>::val()
+template <class T> SNK_SMALL T Box<T>::val()
 {
     SNK_DEF("wrapper", 30, T);
 
@@ -179,7 +179,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L44: @dataclass
@@ -226,6 +226,7 @@ struct HasDist : Object {
     virtual Int dist(P2* o) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to HasDist, stored as a HasDist (type erasure): its functions call the object's
@@ -240,6 +241,8 @@ struct HasDist_of final : HasDist {
     Int dist(P2* o) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

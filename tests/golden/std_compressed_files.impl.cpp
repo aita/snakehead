@@ -591,7 +591,7 @@ void main()
                     ::snk::compression::zstd::ZstdFile*>) open_14,
                     (::snk::io::TextIOWrapper*) tmp_14, (::snk::io::TextIOWrapper*) t_8,
                     (::snk::compression::zstd::ZstdFile*) zstdfile_2,
-                    (::snk::compression::zstd::ZstdFile*) z, (Int) a, (Int) write_4, (Int) tell_4,
+                    (::snk::compression::zstd::ZstdFile*) z, (Int) a, (Int) write_4,
                     (
                     std::variant<::snk::io::TextIOWrapper*,
                     ::snk::compression::zstd::ZstdFile*>) open_15,
@@ -608,7 +608,7 @@ void main()
                     (::snk::bz2::BZ2File*) closed_2,
                     (::snk::compression::zstd::ZstdFile*) closed_zstd,
                     (::snk::compression::zstd::ZstdFile*) zstdfile_3,
-                    (::snk::compression::zstd::ZstdFile*) closed_zstd_1), ((str) mode_2));
+                    (::snk::compression::zstd::ZstdFile*) closed_zstd_1));
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
     py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
@@ -633,9 +633,6 @@ void main()
             "r", 9);  SNK_KEEP(bz2file_1); SNK_DROP(compress_2); SNK_CHECK_GC(58);
     std_compressed_files::reading("bz2", bz2file_1);  SNK_DROP(bz2file_1); SNK_CHECK(58);
     // L59: reading("lzma", lzma.LZMAFile(io.BytesIO(lzma.compress(TEXT, preset=0))))
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_compress$_format'"), 59);  SNK_GC();
     bytes compress_3 = ::snk::_lzma::compress(std_compressed_files::TEXT_,
             ::snk::_lzma::snk_h_default_compressZd_format, -1, Optional<Int>{py::some, 0},
             Optional<list<Any>>{py::nothing});  SNK_KEEP(compress_3); SNK_CHECK(59);
@@ -671,9 +668,6 @@ void main()
     bytes compress_6 = ::snk::_bz2::compress(small, 9);  SNK_CHECK(64);
     std_compressed_files::cut("bz2", compress_6, lambda_closure_11{});  SNK_CHECK(64);
     // L65: cut("lzma", lzma.compress(small), lambda data: lzma.open(io.BytesIO(data)).read())
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_compress$_format'"), 65);  SNK_GC();
     bytes compress_7 = ::snk::_lzma::compress(small, ::snk::_lzma::snk_h_default_compressZd_format,
             -1, Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});  SNK_CHECK(65);
     std_compressed_files::cut("lzma", compress_7, lambda_closure_12{});  SNK_CHECK(65);
@@ -697,9 +691,6 @@ void main()
     bytes _snk_then_close_read_1 = tmp_1->_snk_then_close_read(Optional<Int>{py::some, -1});
             SNK_DROP(tmp_1); SNK_CHECK(68);
     bool snk_u = _snk_then_close_read_1 == small;
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_compress$_format'"), 68);  SNK_GC();
     bytes compress_10 = ::snk::_lzma::compress(small, ::snk::_lzma::snk_h_default_compressZd_format,
             -1, Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
             SNK_KEEP(compress_10); SNK_CHECK(68);
@@ -1082,7 +1073,7 @@ void main()
             Int write_3 = b->write(py::bytes_literal<"x\012">());
                     SNK_KEEP(write_3); SNK_CHECK_GC(109);
             Int tell_3 = b->tell();  SNK_KEEP(tell_3); SNK_CHECK(109);
-            str mode_1 = b->mode();  SNK_KEEP(mode_1);
+            str mode_1 = b->mode();  SNK_KEEP(mode_1); SNK_CHECK(109);
             str name_1 = b->name();  SNK_KEEP(name_1); SNK_CHECK(109);
             str basename_2 = ::snk::os::path::basename(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -1209,8 +1200,9 @@ void main()
             // L126: print(a, z.write(b"zz\n"), z.tell(), z.mode)
             Int write_4 = z->write(py::bytes_literal<"zz\012">());
                     SNK_KEEP(write_4); SNK_CHECK_GC(126);
-            Int tell_4 = z->tell();  SNK_KEEP(tell_4); SNK_CHECK(126);
-            py::print(a, write_4, tell_4, z->mode());  SNK_CHECK_GC(126);
+            Int tell_4 = z->tell();  SNK_CHECK(126);
+            str mode_2 = z->mode();  SNK_CHECK(126);
+            py::print(a, write_4, tell_4, mode_2);  SNK_CHECK_GC(126);
         } SNK_END_WITH  SNK_PASS();
         // L127: with zstd.open(path, "rt") as t:
         //           print(t.readlines())
@@ -1505,8 +1497,9 @@ void main()
             closed_zstd->write(py::bytes_literal<"x">());  SNK_CHECK_GC(177);
         } SNK_END_WITH  SNK_PASS();
         // L178: print(closed.mode, closed_zstd.mode)
-        str mode_2 = closed->mode();  SNK_KEEP(mode_2);
-        py::print(mode_2, closed_zstd->mode());  SNK_DROP(mode_2); SNK_CHECK_GC(178);
+        str mode_3 = closed->mode();  SNK_CHECK(178);
+        str mode_4 = closed_zstd->mode();  SNK_CHECK(178);
+        py::print(mode_3, mode_4);  SNK_CHECK_GC(178);
     } SNK_END_WITH  SNK_PASS();
     SNK_LARGE_FRAME_END();
 }

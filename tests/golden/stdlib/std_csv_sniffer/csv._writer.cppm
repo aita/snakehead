@@ -34,8 +34,8 @@ export namespace snk::csv::_writer {
 struct Writer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _file{};
-    Any _dialect{};
+    Any _snk_file{};
+    Any _snk_dialect{};
     Any dyn_attrs_{};
 
     // L20: def __init__(self, f: Any, dialect: Dialect) -> None:
@@ -80,42 +80,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/csv/_writer.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class Writer for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Writer_fields_[] = {
-    py::dyn::any_field("_file", [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_file; }),
-    py::dyn::any_field("_dialect",
-        [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_dialect; }),
-};
-inline const py::dyn::Param snk_dyn_Writer_params0_[] = {{"f", 0, false}, {"dialect", 0, false}};
-inline const py::dyn::Param snk_dyn_Writer_params1_[] = {{"row", 0, false}};
-inline const py::dyn::Param snk_dyn_Writer_params2_[] = {{"rows", 0, false}};
-inline const py::dyn::Method snk_dyn_Writer_methods_[] = {
-    {"__init__", snk_dyn_Writer_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false);
-        if (py::raised()) return Any(); static_cast<Writer*>(o)->init_(a[0], a1_); return Any(); }},
-    {"writerow", snk_dyn_Writer_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Writer*>(o)->writerow(a[0]); }},
-    {"writerows", snk_dyn_Writer_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
-        [](const Any& v) -> list<list<str>> {
-         return py::dyn::to_list_by<list<str>>(v, "list[list[str]]",
-        [](const Any& x) -> list<str> { return py::dyn::to_list_str(x); }); });
-        if (py::raised()) return Any(); static_cast<Writer*>(o)->writerows(a0_); return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Writer_init_[] = {{"f", 0, false}, {"dialect", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Writer_{&Writer::descriptor, snk_dyn_Writer_fields_, 2,
-        snk_dyn_Writer_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Writer*>(o)->dyn_attrs_; },
-        snk_dyn_Writer_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_object<::snk::csv::_core::Dialect>(a[1], false);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Writer>(), a[0], a1_))); },
-        "Writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Writer>};
-inline const bool snk_dyn_Writer_registered_ = py::dyn::register_class(&snk_dyn_Writer_);
 
 }  // namespace snk::csv::_writer

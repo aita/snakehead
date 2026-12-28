@@ -146,7 +146,7 @@ str Dog::speak()
 // L101: def __init__(self) -> None:
 void Worker::init_()
 {
-    py::store(this, this->n, 0);
+    py::store(this->n, 0);
 }
 
 // L104: def go(self) -> None:
@@ -154,7 +154,7 @@ void Worker::go()
 {
     SNK_DEF("go", 104, void);
 
-    py::store(this, this->n, py::stored<Int>(this, py::load(this->n) + 1));
+    py::store(this->n, py::counted(py::load(this->n), 1, "Worker.n"));
     // L106: say(BY_BOUND[0].text)
     Note* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_vars::BY_BOUND).item(0, item_1), 106);  SNK_ROOTS(item_1);
@@ -637,7 +637,8 @@ void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -647,15 +648,18 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), nullptr, Base::gc_type.finalize, false, 0,
         &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Base>};
 
 void Key::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
+        &Key::descriptor};
+const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {
@@ -668,7 +672,8 @@ void Dog::trace_fields(py::Tracer&) const {}
 
 const py::GcType Dog::gc_type{sizeof(Dog), nullptr, nullptr, false, 0, &Dog::descriptor};
 const py::Descriptor Dog::descriptor{"Dog", nullptr, &Dog::gc_type, "__main__",
-        py::type_id("__main__", "Dog"), py::Kind::Class, 0, py::object_offset_of<Dog>};
+        py::type_id("__main__", "Dog"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dog>};
 
 void Worker::trace_fields(py::Tracer& t) const
 {
@@ -685,8 +690,8 @@ void Runs::trace_fields(py::Tracer& t) const
 const py::GcType Runs::gc_type{sizeof(Runs), &py::trace_object<Runs>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Runs::descriptor};
 const py::Descriptor Runs::descriptor{"Runs", &::snk::threading::Thread::descriptor, &Runs::gc_type,
-        "__main__", py::type_id("__main__", "Runs"), py::Kind::Class, 0, py::object_offset_of<Runs>,
-        1, py::ancestors<::snk::threading::Thread>};
+        "__main__", py::type_id("__main__", "Runs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Runs>, 1, py::ancestors<::snk::threading::Thread>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

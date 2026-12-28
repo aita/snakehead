@@ -235,13 +235,15 @@
 #define SNK_WITH_ASKED(manager, line, ...) if (SNK_WITH(manager, line, __VA_ARGS__)
 #define SNK_SUPPRESSED }))
 
-// A class's tables for the collector and for reflection: the usual case (no base, no finalizer), and a generator's.
+// A class's tables for the collector and for reflection: the usual case (no base, no finalizer, and no __eq__, so that
+// == of its objects is `is`), and a generator's.
 #define SNK_CLASS_TABLES(C, name, module)                                                          \
     const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false,     \
                                        0, &C::descriptor};                                         \
     const snakehead::Descriptor C::descriptor{name, nullptr, &C::gc_type, module,                  \
                                               snakehead::type_id(module, name),                    \
-                                              snakehead::Kind::Class, 0,                           \
+                                              snakehead::Kind::Class,                              \
+                                              snakehead::DescFlags::identity_eq,                   \
                                               snakehead::object_offset_of<C>}
 #define SNK_GENERATOR_TABLES(C, name)                                                              \
     const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, true, 0,   \

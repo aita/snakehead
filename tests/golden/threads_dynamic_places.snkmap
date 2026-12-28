@@ -7,26 +7,6 @@ file threading.cppm ../../stdlib/threading.py
 225 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
 227 670 def run() -> None:
 228 672 return run
-g 256
-257 672 return run
-g 259
-260 672 return run
-g 266
-267 672 return run
-g 269
-270 672 return run
-g 272
-273 672 return run
-g 275
-276 672 return run
-g 311
-312 672 return run
-g 314
-315 672 return run
-g 317
-318 672 return run
-g 323
-324 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -99,34 +79,30 @@ l 313 317
 340 400 _counter_lock = Lock()
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
+g 395
+396 30 TIMEOUT_MAX: float = 9223372036.0
+g 398
+399 30 TIMEOUT_MAX: float = 9223372036.0
+g 405
+406 30 TIMEOUT_MAX: float = 9223372036.0
+g 408
+409 30 TIMEOUT_MAX: float = 9223372036.0
+g 411
+412 30 TIMEOUT_MAX: float = 9223372036.0
+g 414
+415 30 TIMEOUT_MAX: float = 9223372036.0
+g 446
+447 30 TIMEOUT_MAX: float = 9223372036.0
+g 449
+450 30 TIMEOUT_MAX: float = 9223372036.0
+g 452
+453 30 TIMEOUT_MAX: float = 9223372036.0
+g 458
+459 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_places.cppm threads_dynamic_places.py
-27 8 class A:
-51 24 class B:
-74 39 class C:
-g 137
-138 39 class C:
-g 140
-141 39 class C:
-g 143
-144 39 class C:
-g 146
-147 39 class C:
-g 169
-170 39 class C:
-g 172
-173 39 class C:
-g 175
-176 39 class C:
-g 178
-179 39 class C:
-g 210
-211 39 class C:
-g 213
-214 39 class C:
-g 216
-217 39 class C:
-g 219
-220 39 class C:
+28 8 class A:
+52 24 class B:
+75 39 class C:
 file threads_dynamic_places.impl.cpp threads_dynamic_places.py
 27 9 def __init__(self, n):
 31 10 self.pad = None
@@ -178,17 +154,41 @@ f 148 171 58 visit
 f 175 191 63 work
 194 70 def main():
 200 71 makers = [A, B, C, A, B, C]
-215 72 out = [0] * len(makers)
-219 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-244 74 for t in threads:
-248 75 t.start()
-253 76 for t in threads:
-259 77 t.join()
-262 78 print(out)
-f 195 263 70 main
-266 5 import threading
-272 0 
-275 40 k = 7
-278 81 main()
-f 267 279 1 <module>
-283 5 import threading
+214 72 out = [0] * len(makers)
+217 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+241 74 for t in threads:
+243 75 t.start()
+248 76 for t in threads:
+251 77 t.join()
+254 78 print(out)
+f 195 255 70 main
+258 5 import threading
+263 0 
+265 40 k = 7
+268 81 main()
+f 259 269 1 <module>
+273 5 import threading
+g 339
+340 5 import threading
+g 342
+343 5 import threading
+g 345
+346 5 import threading
+g 348
+349 5 import threading
+g 371
+372 5 import threading
+g 374
+375 5 import threading
+g 377
+378 5 import threading
+g 380
+381 5 import threading
+g 411
+412 5 import threading
+g 414
+415 5 import threading
+g 417
+418 5 import threading
+g 420
+421 5 import threading

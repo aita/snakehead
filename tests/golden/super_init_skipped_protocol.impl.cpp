@@ -189,8 +189,8 @@ void Lazy::trace_fields(py::Tracer& t) const
 const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, Base::gc_type.finalize, false,
         0, &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::gc_type, "__main__",
-        py::type_id("__main__", "Lazy"), py::Kind::Class, 0, py::object_offset_of<Lazy>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lazy>, 1, py::ancestors<Base>};
 
 void Plain::trace_fields(py::Tracer& t) const
 {
@@ -216,7 +216,7 @@ void Later::trace_fields(py::Tracer& t) const
 const py::GcType Later::gc_type{sizeof(Later), &py::trace_object<Later>, Shown::gc_type.finalize,
         false, 0, &Later::descriptor};
 const py::Descriptor Later::descriptor{"Later", &Shown::descriptor, &Later::gc_type, "__main__",
-        py::type_id("__main__", "Later"), py::Kind::Class, 0, py::object_offset_of<Later>, 1,
-        py::ancestors<Shown>};
+        py::type_id("__main__", "Later"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Later>, 1, py::ancestors<Shown>};
 
 }  // namespace snk::super_init_skipped_protocol

@@ -18,7 +18,7 @@ import io;
 namespace snk::print_texts_written {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "print_texts_written.py";
 
@@ -111,13 +111,9 @@ void go(R* a, R* b)
                 } else {
                     // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
                     //         {}".format(a, b))
-                    // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
-                    //         {}".format(a, b))
                     str _format_1 = a->format_("");  SNK_CHECK(38);
                     str _format_2 = b->format_("");  SNK_CHECK(38);
                     str print_arg0 = py::format(_format_1, _format_2);  SNK_KEEP(print_arg0);
-                    // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
-                    //         {}".format(a, b))
                     str _str_1 = a->str_();  SNK_KEEP(_str_1); SNK_CHECK(38);
                     str _str_2 = b->str_();  SNK_CHECK(38);
                     str print_arg2 = py::format(_str_1, " ", _str_2);
@@ -125,8 +121,6 @@ void go(R* a, R* b)
                     Any print_arg3_2 = py::dyn::mod(py::box(str("%s %d")),
                             py::box(std::pair<R*, Int>{b, 1}));
                             SNK_KEEP(print_arg3_2); SNK_CHECK(38);
-                    // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
-                    //         {}".format(a, b))
                     str _format_3 = a->format_("");  SNK_CHECK(38);
                     str _format_4 = b->format_("");  SNK_CHECK(38);
                     str print_arg4 = py::format(_format_3, " ", _format_4);  SNK_KEEP(print_arg4);
@@ -155,14 +149,10 @@ void snk_h_top()
     print_texts_written::go(py::init(py::make<R>(), 0), py::init(py::make<T>(), 3));  SNK_CHECK(45);
     print_texts_written::xs = py::stored_global<list<Any>>(
             list<Any>{py::box(py::init(py::make<R>(), 4)), py::box(Int(5))});  SNK_GC();
-    print_texts_written::snk_h_set_xs = true;
     // L47: print("m", xs, xs[0], xs[1])
-    list<Any> xs_1 = print_texts_written::xs;
-    Any held47 = py::box(xs_1);  SNK_KEEP(held47); SNK_GC();
-    list<Any> xs_2 = print_texts_written::xs;
-    Any held47_2 = xs_2.unchecked(0);  SNK_KEEP(held47_2);
-    list<Any> xs_3 = print_texts_written::xs;
-    Any held47_3 = xs_3.unchecked(1);  SNK_KEEP(held47_3);
+    Any held47 = py::box(print_texts_written::xs);  SNK_KEEP(held47); SNK_GC();
+    Any held47_2 = print_texts_written::xs.unchecked(0);  SNK_KEEP(held47_2);
+    Any held47_3 = print_texts_written::xs.unchecked(1);  SNK_KEEP(held47_3);
     py::print_in_turn("m", held47, held47_2, held47_3);
             SNK_DROP(held47, held47_2, held47_3); SNK_CHECK_GC(47);
 }
@@ -213,7 +203,46 @@ void T::trace_fields(py::Tracer& t) const
 const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, R::gc_type.finalize, false, 0,
         &T::descriptor};
 const py::Descriptor T::descriptor{"T", &R::descriptor, &T::gc_type, "__main__",
-        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 1,
-        py::ancestors<R>};
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>, 1, py::ancestors<R>};
+// the names of class R for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_R_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<R*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<R*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_R_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_R_methods_[] = {
+    {"__init__", snk_dyn_R_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<R*>(o)->init_(a0_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_R_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 1,
+        snk_dyn_R_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, snk_dyn_R_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a0_))); },
+        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<R>};
+static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_T_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<T*>(o)->str_()); }},
+};
+static const py::dyn::Param snk_dyn_T_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
+        nullptr, 0, nullptr, snk_dyn_T_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a0_))); },
+        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::print_texts_written

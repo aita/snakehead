@@ -106,7 +106,7 @@ template <class T> T largest(list<T> xs)
 }
 
 // L42: def three[T: Ordered](a: T, b: T) -> tuple[bool, bool, bool, bool]:
-template <class T> std::tuple<bool, bool, bool, bool> three(T a, T b)
+template <class T> SNK_SMALL std::tuple<bool, bool, bool, bool> three(T a, T b)
 {
     SNK_DEF("three", 42, std::tuple<bool, bool, bool, bool>);
 

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_set_small_table {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_set_small_table
 
@@ -27,7 +27,7 @@ export namespace snk::dynamic_set_small_table {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int x);
@@ -43,13 +43,11 @@ struct K : Object {
 inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline Any ACT{};
-inline bool snk_h_set_ACT{};
 inline Any LOG{};
-inline bool snk_h_set_LOG{};
+inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L25: def show(a, b=""):
-void show(Any a, Any b = py::box(str("")));
+SNK_SMALL void show(Any a, Any b = py::box(str("")));
 
 // L34: def cut():
 struct cut_closure_0 {
@@ -66,8 +64,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, ACT);
     py::trace(tracer, LOG);
+    py::trace(tracer, ACT);
 }
 
 // dynamic_set_small_table.py's top, which the initialisation runs.
@@ -79,36 +77,5 @@ void snk_h_init();
 
 // L0: class K:
 void snk_h_start();
-
-// the names of class K for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_K_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<K*>(o)->x; }),
-};
-inline const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
-inline const py::dyn::Param snk_dyn_K_params3_[] = {{"other", 0, false}};
-inline const py::dyn::Method snk_dyn_K_methods_[] = {
-    {"__init__", snk_dyn_K_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<K*>(o)->init_(a0_); return Any(); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<K*>(o)->repr_()); }},
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<K*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_K_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<K*>(o)->eq_(a[0])); }},
-};
-inline const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
-        snk_dyn_K_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<K>(), a0_))); }, "K.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<K>};
-inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_set_small_table

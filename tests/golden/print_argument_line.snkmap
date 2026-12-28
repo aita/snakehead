@@ -14,4 +14,8 @@ f 36 43 7 __repr__
 54 14 return R(n)
 f 47 55 11 bad
 58 17 print(
-f 59 77 1 <module>
+67 18 bad(0),
+68 19 bad(1),
+69 20 bad(2),
+71 17 print(
+f 59 74 1 <module>

@@ -1,8 +1,0 @@
-snakehead-interface 1
-module redirect_output (redirect_output.py)
-imports io contextlib
-def report(n: int) -> int: may raise ValueError, RecursionError; may allocate
-def captured(n: int) -> tuple[int, str, str]: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, UnicodeEncodeError, LookupError, Exception, io.UnsupportedOperation, IndexError, RuntimeError, TypeError, UnicodeDecodeError, OSError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, UnicodeEncodeError, LookupError, Exception, io.UnsupportedOperation, IndexError, RuntimeError, TypeError, UnicodeDecodeError, OSError; may allocate
-cpp-interface b4b27c0919e69ae6bbf99055acf97ee2

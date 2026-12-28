@@ -15,10 +15,6 @@ f 93 109 5 find
 476 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
 483 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
 490 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-g 536
-537 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-g 540
-541 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
 file dynamic_next_genexp.impl.cpp dynamic_next_genexp.py
 24 4 def __init__(self, xs): self.xs = xs
 30 6 def first(self): return next(x * 2 for x in self.xs)
@@ -66,15 +62,17 @@ f 1137 1141 13 _genexpr_13_11
 f 1144 1148 13 _genexpr_13_62
 f 1151 1155 13 _genexpr_13_114
 1158 0 
-1180 7 t = T([3, "a", 2.5])
-1185 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-1201 9 try: T([]).first()
-l 1202 1203
-1205 10 except StopIteration as e: print("stop", repr(e))
-l 1204 1207
-1210 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-1228 12 d = {"a": 1, "b": 2}
-1235 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-1269 19 print(f([1, 2, 3], 1), f([], 1))
-f 1159 1275 1 <module>
-1279 0 
+1177 7 t = T([3, "a", 2.5])
+1182 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+1198 9 try: T([]).first()
+l 1199 1200
+1202 10 except StopIteration as e: print("stop", repr(e))
+l 1201 1204
+1207 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+1225 12 d = {"a": 1, "b": 2}
+1232 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+1266 19 print(f([1, 2, 3], 1), f([], 1))
+f 1159 1272 1 <module>
+1276 0 
+g 1522
+g 1526

@@ -119,7 +119,7 @@ OP(BOX)      /* W type: R[A] = R[B], of that static type, as an Any (C 1: a unio
 OP(ANYIS)    /* W what: R[A] = isinstance(R[B], what) of an Any: C = 0, a type of the table (int,
                 float, bool, str, list, dict); C = 1, a classref */
 OP(UNBOX)    /* W what, W where: R[A] = R[B] (an Any) as what (C bit 0 as ANYIS's), or TypeError
-                ("expected T, got U"); C bit 1: snakehead.narrow()'s text; where: K[where - 1]
+                ("expected T, got U"); C bit 1: snakehead.narrow()'s text; bit 2: a union's member, a bool an int; where: K[where - 1]
                 names the field read (0: none) */
 /* dynamic code (docs/design/microcontroller.md, 9.8; vm.cpp's dynamic.inc) */
 OP(DYN)      /* W op | (name << 8): R[A] = the dynamic operation op (snakehead::dyn::Op) of the Anys

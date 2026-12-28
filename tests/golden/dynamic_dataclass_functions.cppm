@@ -8,6 +8,7 @@
 // asdict(), astuple(), fields(), replace() and is_dataclass() of objects of no known type.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -118,7 +119,7 @@ inline std::pair<Any, Any> as_tuple_(const P* o) { return {o->u, o->v}; }
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    std::int64_t v{};
     Any dyn_attrs_{};
 
     // L26: def __init__(self):
@@ -128,17 +129,13 @@ struct Plain : Object {
 };
 
 inline Any snk_u_Zudyncls_PZd_Zufields{};
-inline bool snk_h_set_Zudyncls_PZd_Zufields{};
-inline Any l{};
-inline bool snk_h_set_l{};
 inline Any b{};
-inline bool snk_h_set_b{};
 inline Any d{};
-inline bool snk_h_set_d{};
 inline Any o{};
-inline bool snk_h_set_o{};
+inline list<Any> l = list<Any>::of_object(nullptr);
 inline Any _dyn_o_34_0{};
 inline bool snk_h_set_Zudyn_o_34_0{};
+inline bool snk_h_set_o{};
 inline Any _dyn_o_35_0{};
 inline bool snk_h_set_Zudyn_o_35_0{};
 
@@ -155,10 +152,10 @@ Any r(Any o, dict<str, Any> _dyn_k);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
-    py::trace(tracer, l);
     py::trace(tracer, b);
     py::trace(tracer, d);
     py::trace(tracer, o);
+    py::trace(tracer, l);
     py::trace(tracer, _dyn_o_34_0);
     py::trace(tracer, _dyn_o_35_0);
 }
@@ -172,166 +169,5 @@ void snk_h_init();
 
 // L3: import dataclasses
 void snk_h_start();
-
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_A_fields_[] = {
-    {"x", [](Object* o) -> Any { return py::box(static_cast<A*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<A*>(o)->x = py::stored<Int>(o, x); }, true},
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<A*>(o)->y; }),
-    py::dyn::any_field("z", [](Object* o) -> Any* { return &static_cast<A*>(o)->z; }),
-};
-inline const py::dyn::Param snk_dyn_A_init_[] = {{"x", 0, false}, {"y", 0, true}, {"z", 0, true}};
-inline const py::dyn::DataField snk_dyn_A_data_[] = {
-    {"x", 15},
-    {"y", 15},
-    {"z", 14},
-};
-inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 3, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; },
-        snk_dyn_A_init_, 3, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
-        const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "dict_of", {})) : a[2]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<A>(), a0_, a1_, a2_))); },
-        "A.__init__", 131, snk_dyn_A_data_, 3, &py::dyn::clone_object<A>};
-inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
-
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_B_fields_[] = {
-    {"a", [](Object* o) -> Any { return py::box(static_cast<A*>(static_cast<B*>(o)->a)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<A>(v, false);
-        if (py::raised()) return; static_cast<B*>(o)->a = x; }},
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<B*>(o)->n; }),
-    {"k", [](Object* o) -> Any { return py::box(static_cast<B*>(o)->k); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<B*>(o)->k = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_B_init_[] = {{"a", 0, false}, {"n", 0, true}, {"k", 2, true}};
-inline const py::dyn::DataField snk_dyn_B_data_[] = {
-    {"a", 15},
-    {"n", 9},
-    {"k", 31},
-};
-inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 3, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; },
-        snk_dyn_B_init_, 3, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
-        const auto a0_ = py::dyn::to_object<A>(a[0], false);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(7) : py::dyn::to_int(a[2]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<B>(), a0_, a1_, a2_))); },
-        "B.__init__", 131, snk_dyn_B_data_, 3, &py::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
-
-// the names of class F for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_F_fields_[] = {
-    py::dyn::any_field("p", [](Object* o) -> Any* { return &static_cast<F*>(o)->p; }),
-    {"q", [](Object* o) -> Any { return py::box(static_cast<F*>(o)->q); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
-        static_cast<F*>(o)->q = x; }, true},
-};
-inline const py::dyn::Param snk_dyn_F_init_[] = {{"p", 0, false}, {"q", 0, true}};
-inline const py::dyn::DataField snk_dyn_F_data_[] = {
-    {"p", 15},
-    {"q", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_F_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<double>(1.5)
-        : py::dyn::to_float(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<F>(), a[0], a1_))); },
-        "F.__init__", 167, snk_dyn_F_data_, 2, &py::dyn::clone_object<F>};
-inline const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
-
-// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Q_fields_[] = {
-    py::dyn::any_field("m", [](Object* o) -> Any* { return &static_cast<Q*>(o)->m; }),
-    {"w", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->w); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Q*>(o)->w = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Q_init_[] = {{"w", 0, true}};
-inline const py::dyn::DataField snk_dyn_Q_data_[] = {
-    {"m", 7},
-    {"w", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
-        snk_dyn_Q_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a0_))); }, "Q.__init__",
-        128, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
-inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
-
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_C_init_[] = {{"x", 0, false}, {"y", 0, true}, {"z", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, snk_dyn_C_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
-        const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "dict_of", {})) : a[2]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<C>(), a0_, a1_, a2_))); },
-        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
-
-// the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("u", [](Object* o) -> Any* { return &static_cast<P*>(o)->u; }),
-    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<P*>(o)->v; }),
-};
-inline const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
-inline const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"_make", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<P*>(o)->_make(a[0]); }, true},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<P*>(o)->repr_()); }},
-};
-inline const py::dyn::Field snk_dyn_P_attrs_[] = {
-    {"_fields",
-        [](Object* ) -> Any { return dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields; },
-        [](Object* , const Any& v) { dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields},
-};
-inline const py::dyn::Param snk_dyn_P_init_[] = {{"u", 0, false}, {"v", 0, false}};
-inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"u", 15},
-    {"v", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0], a[1]))); },
-        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false,
-        &py::dyn::class_stands<P>};
-inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
-
-// the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Plain_fields_[] = {
-    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Plain*>(o)->v; }),
-};
-inline const py::dyn::Method snk_dyn_Plain_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Plain*>(o)->init_();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, snk_dyn_Plain_fields_, 1,
-        snk_dyn_Plain_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Plain>()))); },
-        "Plain.__init__", 0, nullptr, 0, &py::dyn::clone_object<Plain>};
-inline const bool snk_dyn_Plain_registered_ = py::dyn::register_class(&snk_dyn_Plain_);
 
 }  // namespace snk::dynamic_dataclass_functions

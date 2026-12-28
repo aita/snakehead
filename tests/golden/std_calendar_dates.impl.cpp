@@ -45,10 +45,8 @@ void snk_h_top()
     while (Calendar_itermonthdates_1->snk_h_next(std_calendar_dates::d)) {  SNK_GC_POLL(6);
         std_calendar_dates::snk_h_set_d = true;
         // L7: print(d, d.weekday(), end="; ")
-        // L7: print(d, d.weekday(), end="; ")
         ::snk::datetime::snk_h_type_date* d_1 = std_calendar_dates::d;
         ::snk::datetime::snk_h_type_date* print_arg0 = d_1;  SNK_KEEP(print_arg0);
-        // L7: print(d, d.weekday(), end="; ")
         ::snk::datetime::snk_h_type_date* d_2 = std_calendar_dates::d;
         Int print_arg1 = d_2->weekday();  SNK_KEEP(print_arg1); SNK_CHECK(7);
         py::print_with(" ", "; ", py::text_of(print_arg0), print_arg1);

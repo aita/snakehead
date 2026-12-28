@@ -3,171 +3,170 @@ file copy.cppm ../../stdlib/copy.py
 94 66 class Error(Exception):
 file copy.impl.cpp ../../stdlib/copy.py
 82 73 def copy(x: Any) -> Any:
-89 74 """Shallow copy operation on arbitrary Python objects.
-94 78 cls = type(x)
-98 80 if cls is list or cls is dict or cls is set:
-118 81 return x.copy()
-121 82 if isinstance(x, BaseException):
-124 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-133 84 if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
-137 85 return __clone__(x)
-141 87 copier = getattr(x, "__copy__", None)
-143 88 if copier is not None:
-145 89 return copier()
-149 91 rv = _reduced(x, "shallow")
-150 92 if rv is None:
-152 93 return __clone__(x)
-155 94 if isinstance(rv, str):
-156 95 return x
-159 96 return _reconstruct(x, None, *rv)
-g 169
-170 96 return _reconstruct(x, None, *rv)
-188 99 def _defined(x, name):
-194 101 try:
-196 102 return getattr(x, name, None)
-l 195 199
-201 104 return None
-l 200 203
-204 101 try:
-210 107 def _reduced(x, how):
-214 108 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-219 109 reductor = _defined(x, "__reduce_ex__")
-221 110 if reductor is not None:
-223 111 return reductor(4)
-226 112 reductor = _defined(x, "__reduce__")
-227 113 if reductor is not None:
-229 114 return reductor()
-232 115 for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-240 116 if _defined(x, name) is not None:
-244 117 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-260 118 return None
-271 121 def deepcopy(x: Any, memo: Any = None) -> Any:
-276 126 return _deepcopy(x, {} if memo is None else memo)
-293 129 def _deepcopy(x, memo):
-299 130 cls = type(x)
-314 132 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-346 133 return x
-349 135 d = id(x)
-352 136 if d in memo:
-355 137 return memo[d]
-358 138 if isinstance(x, BaseException):
-361 139 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-393 141 if cls is list:
-398 142 y = _deepcopy_list(x, memo)
-422 143 elif cls is dict:
-427 144 y = _deepcopy_dict(x, memo)
-449 145 elif cls is tuple:
-454 146 y = _deepcopy_tuple(x, memo)
-474 147 elif cls is set:
-480 148 y = set([_deepcopy(a, memo) for a in x])
-511 149 elif cls is frozenset:
-517 150 y = frozenset([_deepcopy(a, memo) for a in x])
-547 151 elif cls.__module__ == "builtins":   # a range, a function ...: itself
-552 152 y = __clone__(x)
-555 154 copier = getattr(x, "__deepcopy__", None)
-558 155 if copier is not None:
-559 156 y = copier(memo)
-561 158 rv = _reduced(x, "deep")
-563 159 if rv is None:
-564 160 y = _deepcopy_object(x, memo)
-567 161 elif isinstance(rv, str):
-568 162 y = x
-571 164 y = _reconstruct(x, memo, *rv)
+90 74 """Shallow copy operation on arbitrary Python objects.
+96 78 cls = type(x)
+100 80 if cls is list or cls is dict or cls is set:
+117 81 return x.copy()
+120 82 if isinstance(x, BaseException):
+123 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+129 84 module = cls.__module__
+132 85 if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+135 86 return __clone__(x)
+140 87 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+143 88 return x.copy()
+147 90 copier = getattr(x, "__copy__", None)
+149 91 if copier is not None:
+151 92 return copier()
+155 94 rv = _reduced(x, "shallow")
+156 95 if rv is None:
+158 96 return __clone__(x)
+161 97 if isinstance(rv, str):
+162 98 return x
+165 99 return _reconstruct(x, None, *rv)
+g 175
+176 99 return _reconstruct(x, None, *rv)
+193 102 def _reduced(x, how):
+197 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+202 104 reductor = getattr(x, "__reduce_ex__", None)
+204 105 if reductor is not None:
+206 106 return reductor(4)
+209 107 reductor = getattr(x, "__reduce__", None)
+211 108 if reductor is not None:
+213 109 return reductor()
+216 110 for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
+224 111 if hasattr(x, name):
+230 112 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+246 113 return None
+257 116 def deepcopy(x: Any, memo: Any = None) -> Any:
+262 121 return _deepcopy(x, {} if memo is None else memo)
+279 124 def _deepcopy(x, memo):
+285 125 cls = type(x)
+299 127 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+323 128 return x
+326 130 d = id(x)
+329 131 if d in memo:
+332 132 return memo[d]
+335 133 if isinstance(x, BaseException):
+338 134 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+345 135 module = cls.__module__
+373 137 if cls is list:
+377 138 y = _deepcopy_list(x, memo)
+404 139 elif cls is dict:
+408 140 y = _deepcopy_dict(x, memo)
+433 141 elif cls is tuple:
+437 142 y = _deepcopy_tuple(x, memo)
+460 143 elif cls is set:
+465 144 y = set([_deepcopy(a, memo) for a in x])
+495 145 elif cls is frozenset:
+500 146 y = frozenset([_deepcopy(a, memo) for a in x])
+529 147 elif module == "builtins":   # a range, a function ...: itself
+532 148 y = __clone__(x)
+550 149 elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+553 150 y = _deepcopy_dict(x, memo)
+555 152 copier = getattr(x, "__deepcopy__", None)
+558 153 if copier is not None:
+559 154 y = copier(memo)
+561 156 rv = _reduced(x, "deep")
+563 157 if rv is None:
+564 158 y = _deepcopy_object(x, memo)
+567 159 elif isinstance(rv, str):
+568 160 y = x
+571 162 y = _reconstruct(x, memo, *rv)
 g 585
-586 164 y = _reconstruct(x, memo, *rv)
-625 167 if y is not x:
-628 168 memo[d] = y
-629 169 _keep_alive(x, memo) # Make sure x lives at least as long as d
-631 170 return y
-635 173 def _deepcopy_list(x, memo):
-640 174 y = []
-647 175 memo[id(x)] = y
-649 176 append = y.append
-653 177 for a in x:
-659 178 append(_deepcopy(a, memo))
-663 179 return y
-667 182 def _deepcopy_tuple(x, memo):
-671 183 y = [_deepcopy(a, memo) for a in x]
-693 186 if id(x) in memo:
-698 187 return memo[id(x)]
-706 188 for k, j in zip(x, y):
-717 189 if k is not j:
-720 190 return tuple(y)
-725 191 return x
-729 194 def _deepcopy_dict(x, memo):
-734 195 y = {}
-742 196 memo[id(x)] = y
-747 197 for key, value in x.items():
-757 198 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-762 199 return y
-766 202 def _deepcopy_object(x, memo):
-771 203 y = __clone__(x)
-783 204 memo[id(x)] = y
-804 205 for name in __fields__(y):
-828 206 if hasattr(y, name):
-832 207 held = getattr(y, name)
-849 208 if type(held) is list and __alias__(y, name, y, name):
-861 211 key = ("field", id(held))
-865 212 first = memo.get(key)
-867 213 if first is None:
-868 214 __put__(y, name, [])
-870 215 memo[key] = (y, name)
-873 216 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-888 218 __alias__(y, name, first[0], first[1])
-898 220 __put__(y, name, _deepcopy(held, memo))
-907 221 return y
-919 224 def _keep_alive(x, memo):
-925 234 try:
-927 235 memo[id(memo)].append(x)
-l 926 930
-932 238 memo[id(memo)]=[x]
-l 931 935
-939 241 def _reconstruct(x, memo, func, args,
-948 243 deep = memo is not None
-970 244 if deep and args:
-974 245 args = [_deepcopy(arg, memo) for arg in args]
-988 246 y = func(*args)
-994 247 if deep:
-997 248 memo[id(x)] = y
-1001 250 if state is not None:
-1004 251 if deep:
-1006 252 state = _deepcopy(state, memo)
-1021 253 if hasattr(y, '__setstate__'):
-1025 254 y.__setstate__(state)
-1031 256 if isinstance(state, tuple) and len(state) == 2:
-1041 257 state, slotstate = state
-1046 259 slotstate = None
-1048 260 if state is not None:
-1052 261 for key, value in state.items():
-1063 262 __put__(y, key, value)
-1068 263 if slotstate is not None:
-1072 264 for key, value in slotstate.items():
-1084 265 __put__(y, key, value)
-1094 267 if listiter is not None:
-1102 268 if deep:
-1108 269 for item in listiter:
-1114 270 item = _deepcopy(item, memo)
-1115 271 y.append(item)
-1122 273 for item in listiter:
-1128 274 y.append(item)
-1134 275 if dictiter is not None:
-1143 276 if deep:
-1150 277 for key, value in dictiter:
-1158 278 key = _deepcopy(key, memo)
-1159 279 value = _deepcopy(value, memo)
-1160 280 y[key] = value
-1167 282 for key, value in dictiter:
-1175 283 y[key] = value
-1182 284 return y
-1190 287 def replace(obj: Any, /, **changes: Any) -> Any:
-1194 288 """Return a new object replacing specified fields with new values.
-1196 293 func = getattr(obj, '__replace__', None)
-1198 294 if func is None:
-1200 295 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1206 296 return func(**changes)
-1214 0 
-1218 68 error = Error   # backward compatibility
-1223 0 
+586 162 y = _reconstruct(x, memo, *rv)
+629 165 if y is not x:
+631 166 memo[d] = y
+632 167 _keep_alive(x, memo) # Make sure x lives at least as long as d
+634 168 return y
+638 171 def _deepcopy_list(x, memo):
+643 172 y = []
+650 173 memo[id(x)] = y
+652 174 append = y.append
+656 175 for a in x:
+660 176 append(_deepcopy(a, memo))
+664 177 return y
+668 180 def _deepcopy_tuple(x, memo):
+672 181 y = [_deepcopy(a, memo) for a in x]
+691 184 if id(x) in memo:
+696 185 return memo[id(x)]
+704 186 for k, j in zip(x, y):
+713 187 if k is not j:
+716 188 return tuple(y)
+722 189 return x
+726 192 def _deepcopy_dict(x, memo):
+731 193 y = {}
+738 194 memo[id(x)] = y
+743 195 for key, value in x.items():
+751 196 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+756 197 return y
+760 200 def _deepcopy_object(x, memo):
+765 201 y = __clone__(x)
+776 202 memo[id(x)] = y
+797 203 for name in __fields__(y):
+819 204 if hasattr(y, name):
+823 205 held = getattr(y, name)
+840 206 if type(held) is list and __alias__(y, name, y, name):
+852 209 key = ("field", id(held))
+856 210 first = memo.get(key)
+858 211 if first is None:
+859 212 __put__(y, name, [])
+861 213 memo[key] = (y, name)
+864 214 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+876 216 __alias__(y, name, first[0], first[1])
+886 218 __put__(y, name, _deepcopy(held, memo))
+896 219 return y
+908 222 def _keep_alive(x, memo):
+914 232 try:
+916 233 memo[id(memo)].append(x)
+l 915 919
+921 236 memo[id(memo)]=[x]
+l 920 924
+928 239 def _reconstruct(x, memo, func, args,
+937 241 deep = memo is not None
+955 242 if deep and args:
+959 243 args = [_deepcopy(arg, memo) for arg in args]
+971 244 y = func(*args)
+977 245 if deep:
+980 246 memo[id(x)] = y
+984 248 if state is not None:
+987 249 if deep:
+989 250 state = _deepcopy(state, memo)
+1004 251 if hasattr(y, '__setstate__'):
+1008 252 y.__setstate__(state)
+1014 254 if isinstance(state, tuple) and len(state) == 2:
+1022 255 state, slotstate = state
+1027 257 slotstate = None
+1029 258 if state is not None:
+1033 259 for key, value in state.items():
+1041 260 __put__(y, key, value)
+1046 261 if slotstate is not None:
+1050 262 for key, value in slotstate.items():
+1059 263 __put__(y, key, value)
+1069 265 if listiter is not None:
+1077 266 if deep:
+1083 267 for item in listiter:
+1086 268 item = _deepcopy(item, memo)
+1087 269 y.append(item)
+1094 271 for item in listiter:
+1097 272 y.append(item)
+1103 273 if dictiter is not None:
+1112 274 if deep:
+1119 275 for key, value in dictiter:
+1125 276 key = _deepcopy(key, memo)
+1126 277 value = _deepcopy(value, memo)
+1127 278 y[key] = value
+1134 280 for key, value in dictiter:
+1140 281 y[key] = value
+1146 282 return y
+1154 285 def replace(obj: Any, /, **changes: Any) -> Any:
+1158 286 """Return a new object replacing specified fields with new values.
+1160 291 func = getattr(obj, '__replace__', None)
+1162 292 if func is None:
+1164 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1170 294 return func(**changes)
+1178 0 
+1182 68 error = Error   # backward compatibility
+1187 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 27 67 def len_(obj, /):
@@ -175,194 +174,195 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 37 71 def max_(*args, **kwds):
 46 72 return max(*args, **kwds)
 file dynamic_bytes.cppm dynamic_bytes.py
-30 10 class Rec:
-47 17 class Free:
-61 23 class Ix:
-g 189
-190 23 class Ix:
-g 208
-209 23 class Ix:
-g 211
-212 23 class Ix:
+56 10 class Rec:
+79 17 class Free:
+93 23 class Ix:
 file dynamic_bytes.impl.cpp dynamic_bytes.py
-39 18 def __init__(self, data):
-43 19 self.data = data
-45 20 self.parts = [data, bytearray(data)]
-f 40 49 18 __init__
-52 24 def __init__(self, i):
-54 25 self.i = i
-58 27 def __index__(self):
-63 28 return self.i
-f 59 65 27 __index__
-68 31 def tr(f, *a):
-74 32 try:
-77 33 r = f(*a)
-84 34 print(r)
-l 76 85
-87 36 print(type(e).__name__, e)
-l 86 89
-f 69 90 31 tr
-93 39 def seti(b, i, x):
-97 40 b[i] = x
-98 41 return b
-f 94 99 39 seti
-102 44 def deli(b, i):
-106 45 del b[i]
-107 46 return b
-f 103 108 44 deli
-111 49 def sets(b, x):
-115 50 b[0:2] = x
-117 51 return b
-f 112 118 49 sets
-121 54 def sets2(b, x):
-125 55 b[::2] = x
-126 56 return b
-f 122 127 54 sets2
-130 59 def dels(b):
-134 60 del b[1:3]
-136 61 return b
-f 131 137 59 dels
-140 64 def dels2(b):
-144 65 del b[::2]
-145 66 return b
-f 141 146 64 dels2
-149 69 def join_typed(xs: list[bytes]) -> bytes:
-153 70 return b"-".join(xs)
-f 150 154 69 join_typed
-157 73 def opt(x: bytes | None) -> str:
-161 74 return "none" if x is None else repr(x)
-f 158 162 73 opt
-165 77 def either(x: bytes | str | int) -> str:
-169 78 if isinstance(x, bytes):
-170 79 return f"b {len(x)}"
-172 80 if isinstance(x, str):
-173 81 return f"s {len(x)}"
-176 82 return f"i {x + 1}"
-f 166 179 77 either
-182 85 def pair(x: tuple[bytes, int]) -> str:
-187 86 return repr(x)
-f 183 189 85 pair
-192 89 def rest(*xs: bytes) -> int:
-197 90 return sum([len(x) for x in xs])
-f 193 205 89 rest
-208 93 def make(k: int) -> bytes:
-213 94 return bytes([k, k + 1])
-f 209 218 93 make
-221 97 def parts() -> list[bytes]:
-226 98 return b"a,b,c".split(b",")
-f 222 229 97 parts
-232 101 def run(b):
-256 102 tr(seti, bytearray(b), 0, 65)
-g 306
-307 102 tr(seti, bytearray(b), 0, 65)
-313 103 tr(seti, bytearray(b), Ix(1), Ix(66))
-g 320
-321 103 tr(seti, bytearray(b), Ix(1), Ix(66))
-328 104 tr(seti, bytearray(b), 9, 1)
-g 335
-336 104 tr(seti, bytearray(b), 9, 1)
-342 105 tr(seti, bytearray(b), 0, 256)
-g 349
-350 105 tr(seti, bytearray(b), 0, 256)
-356 106 tr(seti, bytearray(b), 0, "a")
-g 363
-364 106 tr(seti, bytearray(b), 0, "a")
-370 107 tr(seti, bytearray(b), "a", 1)
-g 377
-378 107 tr(seti, bytearray(b), "a", 1)
-384 108 tr(seti, b, 0, 1)
-g 391
-392 108 tr(seti, b, 0, 1)
-396 109 tr(deli, bytearray(b), -1)
-g 402
-403 109 tr(deli, bytearray(b), -1)
-408 110 tr(deli, bytearray(b), 9)
-g 414
-415 110 tr(deli, bytearray(b), 9)
-420 111 tr(deli, bytearray(b), "a")
-g 426
-427 111 tr(deli, bytearray(b), "a")
-432 112 tr(deli, b, 0)
-g 438
-439 112 tr(deli, b, 0)
-441 113 for x in [b"XYZ", bytearray(b"Q"), [1, 2], (3,), 5, 3.5, "ab", None, [1, 300], [1, "a"], b""]:
-452 114 tr(sets, bytearray(b), x)
-g 458
-459 114 tr(sets, bytearray(b), x)
-464 115 tr(sets2, bytearray(b), x)
-g 470
-471 115 tr(sets2, bytearray(b), x)
-479 116 tr(sets, b, b"q")
-g 485
-486 116 tr(sets, b, b"q")
-490 117 tr(dels, bytearray(b))
-g 495
-496 117 tr(dels, bytearray(b))
-501 118 tr(dels2, bytearray(b))
-g 507
-508 118 tr(dels2, bytearray(b))
-513 119 tr(dels, b)
-g 518
-519 119 tr(dels, b)
-522 120 r = Rec(b, bytearray(b))
-529 121 r.buf.append(1)
-532 122 r.opt = b
-534 123 print(r, r.tag, r.buf, r.opt)
-542 124 r.tag = b"new"
-544 125 print(r.tag[0], r)
-551 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
-579 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
-592 129 f = Free(b)
-595 130 f.parts[1][0] = 90
-601 131 print(f.data, f.parts)
-606 132 c = copy.copy(f)
-607 133 d = copy.deepcopy(f)
-609 134 d.parts[1][0] = 89
-615 135 print(f.parts, d.parts, c.parts is f.parts)
-626 136 x = y = bytearray(b)
-630 137 x += b"++"
-631 138 x *= 2
-633 139 print(x, y, x is y)
-635 140 z = b
-636 141 z += b"!"
-637 142 print(z, b)
-638 143 p, q, *s = b
-647 144 print(p, q, s)
-648 145 ba = bytearray(b"ab")
-654 146 for v in ba:
-659 147 print(v, end=" ")
-662 148 if len(ba) < 6:
-665 149 ba.append(v + 1)
-670 150 print(ba)
-671 151 it = iter(b)
-673 152 print(next(it), list(it))
-678 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
-693 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
-710 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
-746 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 761
-762 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 771
-772 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-790 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
-809 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
-f 233 838 101 run
-841 5 import copy
-853 0 
-864 161 run(b"abcd")
-865 162 try:
-867 163 raise ValueError(b"bad", bytearray(b"x"))
-l 866 869
-871 165 print(e, repr(e), e.args)
-l 870 876
-877 166 try:
-879 167 {b"a": 1}[b"zz"]
-l 878 884
-885 169 print("KeyError", e)
-l 885 886
-887 170 h = "616263"
-891 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
-907 172 n = 258
-910 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-f 842 917 1 <module>
-921 5 import copy
+g 42
+g 51
+57 18 def __init__(self, data):
+62 19 self.data = data
+65 20 self.parts = [data, bytearray(data)]
+f 58 68 18 __init__
+71 24 def __init__(self, i):
+73 25 self.i = i
+77 27 def __index__(self):
+82 28 return self.i
+f 78 84 27 __index__
+87 31 def tr(f, *a):
+93 32 try:
+95 33 r = f(*a)
+101 34 print(r)
+l 94 102
+104 36 print(type(e).__name__, e)
+l 103 106
+f 88 107 31 tr
+110 39 def seti(b, i, x):
+114 40 b[i] = x
+115 41 return b
+f 111 116 39 seti
+119 44 def deli(b, i):
+123 45 del b[i]
+124 46 return b
+f 120 125 44 deli
+128 49 def sets(b, x):
+132 50 b[0:2] = x
+134 51 return b
+f 129 135 49 sets
+138 54 def sets2(b, x):
+142 55 b[::2] = x
+143 56 return b
+f 139 144 54 sets2
+147 59 def dels(b):
+151 60 del b[1:3]
+153 61 return b
+f 148 154 59 dels
+157 64 def dels2(b):
+161 65 del b[::2]
+162 66 return b
+f 158 163 64 dels2
+166 69 def join_typed(xs: list[bytes]) -> bytes:
+170 70 return b"-".join(xs)
+f 167 171 69 join_typed
+174 73 def opt(x: bytes | None) -> str:
+178 74 return "none" if x is None else repr(x)
+f 175 179 73 opt
+182 77 def either(x: bytes | str | int) -> str:
+186 78 if isinstance(x, bytes):
+187 79 return f"b {len(x)}"
+189 80 if isinstance(x, str):
+190 81 return f"s {len(x)}"
+193 82 return f"i {x + 1}"
+f 183 196 77 either
+199 85 def pair(x: tuple[bytes, int]) -> str:
+204 86 return repr(x)
+f 200 206 85 pair
+209 89 def rest(*xs: bytes) -> int:
+214 90 return sum([len(x) for x in xs])
+f 210 219 89 rest
+222 93 def make(k: int) -> bytes:
+227 94 return bytes([k, k + 1])
+f 223 230 93 make
+233 97 def parts() -> list[bytes]:
+238 98 return b"a,b,c".split(b",")
+f 234 241 97 parts
+244 101 def run(b):
+282 102 tr(seti, bytearray(b), 0, 65)
+g 289
+290 102 tr(seti, bytearray(b), 0, 65)
+296 103 tr(seti, bytearray(b), Ix(1), Ix(66))
+g 303
+304 103 tr(seti, bytearray(b), Ix(1), Ix(66))
+311 104 tr(seti, bytearray(b), 9, 1)
+g 318
+319 104 tr(seti, bytearray(b), 9, 1)
+325 105 tr(seti, bytearray(b), 0, 256)
+g 332
+333 105 tr(seti, bytearray(b), 0, 256)
+339 106 tr(seti, bytearray(b), 0, "a")
+g 346
+347 106 tr(seti, bytearray(b), 0, "a")
+353 107 tr(seti, bytearray(b), "a", 1)
+g 360
+361 107 tr(seti, bytearray(b), "a", 1)
+367 108 tr(seti, b, 0, 1)
+g 374
+375 108 tr(seti, b, 0, 1)
+379 109 tr(deli, bytearray(b), -1)
+g 385
+386 109 tr(deli, bytearray(b), -1)
+391 110 tr(deli, bytearray(b), 9)
+g 397
+398 110 tr(deli, bytearray(b), 9)
+403 111 tr(deli, bytearray(b), "a")
+g 409
+410 111 tr(deli, bytearray(b), "a")
+415 112 tr(deli, b, 0)
+g 421
+422 112 tr(deli, b, 0)
+425 113 for x in [b"XYZ", bytearray(b"Q"), [1, 2], (3,), 5, 3.5, "ab", None, [1, 300], [1, "a"], b""]:
+436 114 tr(sets, bytearray(b), x)
+g 442
+443 114 tr(sets, bytearray(b), x)
+448 115 tr(sets2, bytearray(b), x)
+g 454
+455 115 tr(sets2, bytearray(b), x)
+463 116 tr(sets, b, b"q")
+g 469
+470 116 tr(sets, b, b"q")
+474 117 tr(dels, bytearray(b))
+g 479
+480 117 tr(dels, bytearray(b))
+485 118 tr(dels2, bytearray(b))
+g 491
+492 118 tr(dels2, bytearray(b))
+497 119 tr(dels, b)
+g 502
+503 119 tr(dels, b)
+506 120 r = Rec(b, bytearray(b))
+512 121 r.buf.append(1)
+514 122 r.opt = b
+521 123 print(r, r.tag, r.buf, r.opt)
+527 124 r.tag = b"new"
+529 125 print(r.tag[0], r)
+536 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
+564 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
+572 129 f = Free(b)
+574 130 f.parts[1][0] = 90
+578 131 print(f.data, f.parts)
+580 132 c = copy.copy(f)
+583 133 d = copy.deepcopy(f)
+587 134 d.parts[1][0] = 89
+592 135 print(f.parts, d.parts, c.parts is f.parts)
+596 136 x = y = bytearray(b)
+600 137 x += b"++"
+601 138 x *= 2
+603 139 print(x, y, x is y)
+605 140 z = b
+606 141 z += b"!"
+607 142 print(z, b)
+608 143 p, q, *s = b
+617 144 print(p, q, s)
+618 145 ba = bytearray(b"ab")
+619 146 for v in ba:
+622 147 print(v, end=" ")
+623 148 if len(ba) < 6:
+624 149 ba.append(v + 1)
+628 150 print(ba)
+629 151 it = iter(b)
+631 152 print(next(it), list(it))
+636 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
+651 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
+668 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
+702 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 717
+718 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 727
+728 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+746 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
+765 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
+f 245 792 101 run
+795 5 import copy
+809 161 run(b"abcd")
+810 162 try:
+812 163 raise ValueError(b"bad", bytearray(b"x"))
+l 811 814
+816 165 print(e, repr(e), e.args)
+l 815 821
+822 166 try:
+824 167 {b"a": 1}[b"zz"]
+l 823 828
+829 169 print("KeyError", e)
+l 829 830
+831 170 h = "616263"
+834 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
+846 172 n = 258
+848 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
+f 796 853 1 <module>
+857 5 import copy
+g 974
+975 5 import copy
+g 992
+993 5 import copy
+g 995
+996 5 import copy

@@ -175,21 +175,14 @@ void snk_h_top()
     //          outer([D(1, "x"), D(0, "y"), D(1, "a")]),
     //      )
     Int print_arg0 = ordered_sorting::outer<Int>(list<Int>{3, 1, 2});
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(92);
-    // L92: print(
-    //          outer([3, 1, 2]),
-    //          outer(vs).tag,
-    //          outer(["b", "a"]),
-    //          outer([D(1, "x"), D(0, "y"), D(1, "a")]),
-    //      )
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(93);
     V* outer_1 = ordered_sorting::outer<V*>(ordered_sorting::vs);  SNK_CHECK(94);
-    str print_arg1 =
-            outer_1->tag;  SNK_KEEP(print_arg1);
+    str print_arg1 = outer_1->tag;  SNK_KEEP(print_arg1);
     str print_arg2 = ordered_sorting::outer<str>(list<str>{"b", "a"});
-            SNK_KEEP(print_arg2); SNK_CHECK(92);
+            SNK_KEEP(print_arg2); SNK_CHECK(95);
     D* print_arg3 = ordered_sorting::outer<D*>(
             list<D*>{py::init_rooted(py::make<D>(), 1, "x"), py::init_rooted(py::make<D>(), 0, "y"),
-            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg3); SNK_CHECK_GC(92);
+            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg3); SNK_CHECK_GC(96);
     py::print(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3));
             SNK_DROP(print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(92);
     // L98: lo, hi = ends(vs)
@@ -343,8 +336,8 @@ void Loud::trace_fields(py::Tracer& t) const
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, V::gc_type.finalize, false, 0,
         &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &V::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 1,
-        py::ancestors<V>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 1, py::ancestors<V>};
 
 void Bad::trace_fields(py::Tracer& t) const
 {
@@ -354,8 +347,8 @@ void Bad::trace_fields(py::Tracer& t) const
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, V::gc_type.finalize, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &V::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 1,
-        py::ancestors<V>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 1, py::ancestors<V>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -363,6 +356,8 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 }  // namespace snk::ordered_sorting

@@ -458,8 +458,7 @@ void of_bytes()
     SNK_DEF("of_bytes", 59, void);
     SNK_ROOTS((::snk::re::Pattern<bytes>*) p, (bytes) print_arg1,
             (list<tuple_of<Optional<bytes>>>) comp, (::snk::re::Match<bytes>*) m_2,
-            (Iterator<::snk::re::Match<bytes>*>*) finditer_1,
-            (Iterator<::snk::re::Match<bytes>*>*) generator_1,
+            (::snk::re::Pattern_finditer<bytes>*) Pattern_finditer_1,
             (list<tuple_of<Optional<bytes>>>) print_arg2, (::snk::re::Match<bytes>*) m,
             (std::pair<Int, Int>) print_arg1_2, (bytes) print_arg2_2, (Optional<Int>) print_arg4,
             (str) print_text0, (::snk::re::Pattern<bytes>*) compile_1, (list<bytes>) _split_texts_1,
@@ -476,25 +475,17 @@ void of_bytes()
             p->sub(std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
             py::bytes_literal<"\\2=\\1">()}, py::bytes_literal<"a=1 b=22">(), 0);
             SNK_KEEP(print_arg1); SNK_CHECK_GC(61);
-    // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b=
-    //         \xff=3")])
     list<tuple_of<Optional<bytes>>> comp;  SNK_KEEP(comp);
     ::snk::re::Match<bytes>* m_2 = nullptr;
-    Iterator<::snk::re::Match<bytes>*>* finditer_1 =
-            p->finditer(py::bytes_literal<"a=1 b= \377=3">(), 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(finditer_1); SNK_GC();
-    Iterator<::snk::re::Match<bytes>*>* generator_1 = finditer_1;
-            SNK_KEEP(generator_1); SNK_DROP(finditer_1);
-    SNK_TRY {
-        while (generator_1->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(61);
-            tuple_of<Optional<bytes>> groups_1 = m_2->groups(Optional<bytes>{py::nothing});
-                    SNK_CHECK(61);
-            comp.append(groups_1);
-        }
-                SNK_KEEP(m_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, m_2); SNK_CHECK(61);
+    ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_1 =
+            py::make<::snk::re::Pattern_finditer<bytes>>(p, py::bytes_literal<"a=1 b= \377=3">(), 0,
+            std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1); SNK_GC();
+    while (Pattern_finditer_1->snk_h_next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(61);
+        tuple_of<Optional<bytes>> groups_1 = m_2->groups(Optional<bytes>{py::nothing});
+                SNK_CHECK(61);
+        comp.append(groups_1);
+    }
+            SNK_DROP(Pattern_finditer_1, m_2); SNK_CHECK(61);
     list<tuple_of<Optional<bytes>>> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     py::print(py::text_of(p), print_arg1, print_arg2);
             SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(61);
@@ -563,7 +554,6 @@ void patterns()
     bool print_arg2 = py::asked<false>(p, q,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();
     bool print_arg3 = py::same_object(p, q);
-    // L71: print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
     ::snk::re::Pattern<str>* compile_1 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "ab"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(71);
@@ -572,8 +562,6 @@ void patterns()
     bool print_arg5 = py::hash_result(p->hash_()) == py::hash_result(q->hash_());  SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
             SNK_CHECK_GC(71);
-    // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
-    //         re.compile(b"x"), re.compile("(?m)x").flags)
     // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
     //         re.compile(b"x"), re.compile("(?m)x").flags)
     ::snk::re::Pattern<str>* compile_2 =
@@ -590,8 +578,6 @@ void patterns()
             ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
             std::in_place_index<1>, py::bytes_literal<"x">()}, 0);
             SNK_KEEP(print_arg4_2); SNK_CHECK_GC(72);
-    // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
-    //         re.compile(b"x"), re.compile("(?m)x").flags)
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?m)x"}, 0);  SNK_KEEP(compile_3); SNK_CHECK_GC(72);

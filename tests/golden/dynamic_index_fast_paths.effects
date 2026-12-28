@@ -1,0 +1,18 @@
+[../../stdlib/_dyn_builtins.py]
+abs_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
+[dynamic_index_fast_paths.py]
+Rows.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 12 allocates a list
+Rows.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+Rows.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
+Two.__getitem__: noraise; noalloc
+Raises.__getitem__: may raise KeyError; noalloc
+Pair.total: noraise; may allocate: line 49 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
+Sized.__abs__: noraise; noalloc
+Point.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 allocates a str
+attempt: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 62 runs a dynamic operation, which may do anything
+item: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 69 runs a dynamic operation, which may do anything
+put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 runs a dynamic operation, which may do anything
+is_tuple: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 78 runs a dynamic operation, which may do anything
+absolute: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 114 runs a dynamic operation, which may do anything
+$init: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 44 makes an object of what it stores as Any, which allocates
+$start: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 0 calls $init, which makes an object of what it stores as Any, which allocates (line 44)

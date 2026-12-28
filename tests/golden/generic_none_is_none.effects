@@ -1,0 +1,29 @@
+C.__init__: noraise; noalloc
+tested: noraise; may allocate: line 14 allocates a str
+matched: noraise; noalloc
+first: noraise; noalloc
+has: noraise; noalloc
+in_list: noraise; may allocate: line 37 allocates a list
+in_dict: may raise KeyError; may allocate: line 44 allocates a dict
+in_tuple: noraise; may allocate: line 55 allocates a str
+by_next: may raise ValueError; may allocate: line 59 allocates a list
+in_closure: noraise; may allocate: line 68 makes a function value, which allocates
+none_of: noraise; may allocate: line 78 allocates a list
+each: noraise; may allocate: line 81 is a generator, whose call allocates its frame
+Box.__init__: noraise; noalloc
+Box.empty: noraise; noalloc
+Box.put: noraise; noalloc
+in_field: noraise; may allocate: line 99 allocates a Box object (its field v is a T | None)
+shown: may raise KeyError, ValueError; may allocate: line 104 calls tested, which allocates a str (line 14)
+told: noraise; may allocate: line 109 allocates a str
+through_local: noraise; noalloc
+inner: noraise; may allocate: line 119 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 123 is a generator, whose call allocates its frame
+handed_on: noraise; may allocate: line 128 allocates a list
+Lazy.__init__: noraise; noalloc
+Lazy.get: may raise TypeError; noalloc
+read_back: may raise TypeError; may allocate: line 142 calls told, which allocates a str (line 109)
+main: may raise IndexError, KeyError, ValueError, TypeError; may allocate: line 146 allocates a list
+$init: may raise IndexError, KeyError, ValueError, TypeError; may allocate: line 161 calls main, which allocates a list (line 146)
+$start: may raise IndexError, KeyError, ValueError, TypeError; may allocate: line 161 calls $init, which calls main, which allocates a list (line 146)
+put (line 68): noraise; noalloc

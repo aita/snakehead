@@ -58,21 +58,21 @@ using py::Any, py::BaseException, py::BufferError, py::Exception, py::Generator,
         py::Int, py::Iterator, py::OverflowError, py::TypeError, py::bytearray, py::bytes, py::dict,
         py::list, py::str, py::tuple_of;
 
-// L495: def __init__(self, format: str | bytes) -> None:
+// L497: def __init__(self, format: str | bytes) -> None:
 SNK_SMALL void Struct::init_(std::variant<bytes, str> format)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (str) text);
 
-    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(497);
-    // L498: size = _groups(text)[1]
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(499);
+    // L500: size = _groups(text)[1]
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
-            SNK_CHECK(498);
+            SNK_CHECK(500);
     Int size = std::get<1>(_groups_1);
     py::store(this, this->format, py::stored<str>(this, text));
-    py::store(this, this->size, py::stored<Int>(this, size));
+    py::store_set_field(py::stored<Int>(this, size), this, &Struct::size, &Struct::fields_set_, 0);
 }
 
-// L502: def __repr__(self) -> str:
+// L504: def __repr__(self) -> str:
 SNK_SMALL str Struct::repr_()
 {
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
@@ -80,66 +80,66 @@ SNK_SMALL str Struct::repr_()
             ")");
 }
 
-// L505: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+// L507: def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
 // Return a tuple containing unpacked values.
 SNK_SMALL tuple_of<Any> Struct::unpack(std::variant<bytearray, bytes> buffer)
 {
     SNK_LIB_FRAME(tuple_of<Any>);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L507: return unpack(self.format, buffer)
+    // L509: return unpack(self.format, buffer)
     tuple_of<Any> unpack_1 = struct_::unpack(
             std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)}, buffer);
-            SNK_CHECK(507);
+            SNK_CHECK(509);
     return unpack_1;
 }
 
-// L509: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+// L511: def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
 // Return a tuple containing unpacked values.
 SNK_SMALL tuple_of<Any> Struct::unpack_from(std::variant<bytearray, bytes> buffer, Any offset)
 {
     SNK_LIB_FRAME(tuple_of<Any>);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L511: return unpack_from(self.format, buffer, offset)
+    // L513: return unpack_from(self.format, buffer, offset)
     tuple_of<Any> unpack_from_1 = struct_::unpack_from(
             std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)}, buffer,
-            offset);  SNK_CHECK(511);
+            offset);  SNK_CHECK(513);
     return unpack_from_1;
 }
 
-// L513: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+// L515: def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
 // Return an iterator yielding tuples.
 SNK_SMALL Iterator<tuple_of<Any>>* Struct::iter_unpack(std::variant<bytearray, bytes> buffer)
 {
     SNK_LIB_FRAME(Iterator<tuple_of<Any>>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L515: return iter_unpack(self.format, buffer)
+    // L517: return iter_unpack(self.format, buffer)
     Iterator<tuple_of<Any>>* iter_unpack_1 =
             struct_::iter_unpack(std::variant<bytes, str>{std::in_place_index<1>,
-            py::load(this->format)}, buffer);  SNK_CHECK(515);
+            py::load(this->format)}, buffer);  SNK_CHECK(517);
     return iter_unpack_1;
 }
 
-// L517: def pack(self, *values: Any) -> bytes:
+// L519: def pack(self, *values: Any) -> bytes:
 // Return a bytes object containing values packed according to the format string.
 SNK_SMALL bytes Struct::pack(tuple_of<Any> values)
 {
     SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L519: return pack(self.format, *values)
+    // L521: return pack(self.format, *values)
     bytes pack_1 =
             struct_::pack(std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)},
-            values);  SNK_CHECK(519);
+            values);  SNK_CHECK(521);
     return pack_1;
 }
 
-// L521: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+// L523: def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
 // Pack the values and write the packed bytes into the buffer starting at offset.
 SNK_SMALL void Struct::pack_into(bytearray buffer, Any offset, tuple_of<Any> values)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, py::load(this->format)},
-            buffer, offset, values);  SNK_CHECK(523);
+            buffer, offset, values);  SNK_CHECK(525);
 }
 
 }  // namespace snk::struct_
@@ -1325,6 +1325,8 @@ void snk_h_top()
     py::store_global(struct_::AS_FLOAT_, 1);
     py::store_global(struct_::AS_BOOL_, 2);
     py::store_global(struct_::TYPE_NAME_, 3);
+
+    py::store_global(struct_::snk_h_class_StructZd_size, py::stored_global<Int>(-1));
 }
 
 // The module's initialisation (../../stdlib/struct.py's top): it runs once, at the first import of
@@ -1351,19 +1353,20 @@ void error::trace_fields(py::Tracer&) const {}
 const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
         &error::descriptor};
 const py::Descriptor error::descriptor{"struct.error", &Exception::descriptor, &error::gc_type,
-        "struct", py::type_id("struct", "error"), py::Kind::Class, 0, py::object_offset_of<error>,
-        2, py::ancestors<BaseException, Exception>};
+        "struct", py::type_id("struct", "error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<error>, 2, py::ancestors<BaseException, Exception>};
 
 void Struct::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->format);
     py::trace(t, this->size);
+    py::trace(t, this->format);
 }
 
 const py::GcType Struct::gc_type{sizeof(Struct), &py::trace_object<Struct>, nullptr, false, 0,
         &Struct::descriptor};
 const py::Descriptor Struct::descriptor{"struct.Struct", nullptr, &Struct::gc_type, "struct",
-        py::type_id("struct", "Struct"), py::Kind::Class, 0, py::object_offset_of<Struct>};
+        py::type_id("struct", "Struct"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Struct>};
 
 void _records::trace_fields(py::Tracer& t) const
 {

@@ -18,7 +18,9 @@
 //         is stdlib/collections.py's.
 module;
 
+#include <cstddef>
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_collections;
@@ -30,6 +32,9 @@ namespace snk::_dyn_collections {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] =
+        "_snk_d\000_snk_held\000keys\000values\000items\000get\000setdefault\000pop\000popitem\000clear\000update\000";
 void _fill(Any d, Any other);
 
 }  // namespace snk::_dyn_collections
@@ -41,9 +46,10 @@ export namespace snk::_dyn_collections {
 struct DictBase : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _d{};
+    Any _snk_d{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    py::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
@@ -52,8 +58,8 @@ struct DictBase : Object {
     // L19: def __init__(self):
     SNK_SMALL void init_();
 
-    // L22: def _held(self):
-    virtual Any _held();
+    // L22: def _snk_held(self):
+    virtual Any _snk_held();
 
     // L25: def __len__(self):
     virtual Int snk_u_ZuZulen_Zu();
@@ -111,6 +117,38 @@ struct DictBase : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// DictBase's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType DictBase_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member DictBase_members_[] =
+        {{0, py::MemberKind::Field, 1166, &DictBase_types_[0],
+        static_cast<std::uint32_t>(offsetof(DictBase, _snk_d) - py::object_offset_of<DictBase>), 0,
+        0, 0, 0, nullptr,
+        static_cast<std::uint32_t>(offsetof(DictBase, fields_set_) -
+        py::object_offset_of<DictBase>), 0, 0},
+        {7, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {17, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {22, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {29, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {35, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {39, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {50, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {54, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {62, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {68, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t DictBase_by_name_[] = {0, 1, 9, 5, 4, 2, 7, 8, 6, 10, 3};
+inline constexpr py::TypeTable DictBase_table_{reflect_pool_, DictBase_members_, DictBase_by_name_,
+        11, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
+        static_cast<std::int32_t>(offsetof(DictBase, fields_order_) -
+        py::object_offset_of<DictBase>)};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 }  // namespace snk::_dyn_collections
 
@@ -124,103 +162,17 @@ SNK_SMALL void _fill(Any d, Any other);
 
 export namespace snk::_dyn_collections {
 
-// the names of class DictBase for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_DictBase_fields_[] = {
-    {"_d", [](Object* o) -> Any { return static_cast<DictBase*>(o)->_d; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<DictBase*>(o), &DictBase::_d,
-        &DictBase::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<DictBase*>(o),
-        &DictBase::fields_set_, 0); }},
-};
-inline const py::dyn::Param snk_dyn_DictBase_params5_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_DictBase_params6_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_DictBase_params7_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_DictBase_params8_[] = {{"key", 0, false}, {"value", 0, false}};
-inline const py::dyn::Param snk_dyn_DictBase_params9_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_DictBase_params10_[] = {{"other", 0, false}};
-inline const py::dyn::Param snk_dyn_DictBase_params14_[] =
-        {{"key", 0, false}, {"default", 0, true}};
-inline const py::dyn::Param snk_dyn_DictBase_params15_[] =
-        {{"key", 0, false}, {"default", 0, true}};
-inline const py::dyn::Param snk_dyn_DictBase_params16_[] =
-        {{"key", 0, false}, {"_dyn_default", 3, false}};
-inline const py::dyn::Param snk_dyn_DictBase_params19_[] =
-        {{"other", 1, true}, {"_dyn_kwds", 4, false}};
-inline const py::dyn::Method snk_dyn_DictBase_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<DictBase*>(o)->init_();
-        return Any(); }},
-    {"_held", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::_held(); }},
-    {"__len__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<DictBase*>(o)->DictBase::snk_u_ZuZulen_Zu()); }},
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::snk_u_ZuZuiter_Zu(); }},
-    {"__reversed__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::snk_u_ZuZureversed_Zu(); }},
-    {"__contains__", snk_dyn_DictBase_params5_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<DictBase*>(o)->DictBase::snk_u_ZuZucontains_Zu(a[0])); }},
-    {"__getitem__", snk_dyn_DictBase_params6_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::snk_u_ZuZugetitem_Zu(a[0]); }},
-    {"__missing__", snk_dyn_DictBase_params7_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->snk_u_ZuZumissing_Zu(a[0]); }},
-    {"__setitem__", snk_dyn_DictBase_params8_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<DictBase*>(o)->DictBase::snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
-    {"__delitem__", snk_dyn_DictBase_params9_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<DictBase*>(o)->DictBase::snk_u_ZuZudelitem_Zu(a[0]); return Any(); }},
-    {"__eq__", snk_dyn_DictBase_params10_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<DictBase*>(o)->DictBase::eq_(a[0])); }},
-    {"keys", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::keys(); }},
-    {"values", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::values(); }},
-    {"items", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::items(); }},
-    {"get", snk_dyn_DictBase_params14_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<DictBase*>(o)->DictBase::get(a[0], a1_);
-        }},
-    {"setdefault", snk_dyn_DictBase_params15_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any();
-        return static_cast<DictBase*>(o)->DictBase::setdefault(a[0], a1_); }},
-    {"pop", snk_dyn_DictBase_params16_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        return static_cast<DictBase*>(o)->DictBase::pop(a[0], a1_); }},
-    {"popitem", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::popitem(); }},
-    {"clear", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<DictBase*>(o)->DictBase::clear(); return Any(); }},
-    {"update", snk_dyn_DictBase_params19_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
-        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        static_cast<DictBase*>(o)->DictBase::update(a0_, a1_); return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_DictBase_{&DictBase::descriptor, snk_dyn_DictBase_fields_,
-        1, snk_dyn_DictBase_methods_, 20, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<DictBase*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<DictBase>()))); },
-        "DictBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<DictBase>};
-inline const bool snk_dyn_DictBase_registered_ = py::dyn::register_class(&snk_dyn_DictBase_);
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
+}
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
 
 }  // namespace snk::_dyn_collections

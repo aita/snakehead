@@ -208,7 +208,6 @@ void show()
     Int print_arg2_3 = cm->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(print_arg2_3); SNK_CHECK(25);
     ::snk::collections::ChainMap<str, Int>* print_arg3_2 = child->parents();
             SNK_KEEP(print_arg3_2); SNK_CHECK(25);
-    // L25: print(child, child["a"], cm["a"], child.parents, child.parents == cm, len(child.maps))
     ::snk::collections::ChainMap<str, Int>* parents_1 = child->parents();
             SNK_KEEP(parents_1); SNK_CHECK(25);
     bool eq_1 = parents_1->eq_(cm);  SNK_KEEP(cm); SNK_DROP(parents_1); SNK_CHECK(25);
@@ -216,7 +215,6 @@ void show()
     std::int64_t print_arg5_2 = py::len(child->maps).value();
     py::print(py::text_of(child), print_arg1_3, print_arg2_3, py::text_of(print_arg3_2),
             print_arg4_2, print_arg5_2);  SNK_DROP(child, print_arg3_2); SNK_CHECK_GC(25);
-    // L26: print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
     // L26: print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
     ::snk::collections::ChainMap<str, Int>* new_child_1 =
             cm->new_child(Optional<dict<str, Int>>{py::some, dict<str, Int>{{"z", 0}}});
@@ -303,7 +301,6 @@ void show()
     // L57: print(empty, bool(empty), len(empty), list(empty))
     bool print_arg1_8 = empty->snk_u_ZuZubool_Zu();
     Int print_arg2_4 = empty->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg2_4); SNK_CHECK(57);
-    // L57: print(empty, bool(empty), len(empty), list(empty))
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int elt_6;  SNK_KEEP(elt_6);
     Iterator<Int>* _iter_8 = empty->snk_u_ZuZuiter_Zu();  SNK_CHECK(57);

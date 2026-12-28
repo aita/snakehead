@@ -20,7 +20,7 @@
 // where typeshed's returns object: `object` is not a type annotations may name yet, and a
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
-// the async forms (with async with), chdir,
+// the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //
@@ -162,7 +162,7 @@ const py::GcType GeneratorContextManagerNone_::gc_type{sizeof(GeneratorContextMa
         &GeneratorContextManagerNone_::descriptor};
 const py::Descriptor GeneratorContextManagerNone_::descriptor{
         "contextlib._GeneratorContextManagerNone", nullptr, &GeneratorContextManagerNone_::gc_type,
-        "contextlib", py::type_id("contextlib", "_GeneratorContextManagerNone"), py::Kind::Class, 0,
-        py::object_offset_of<GeneratorContextManagerNone_>};
+        "contextlib", py::type_id("contextlib", "_GeneratorContextManagerNone"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<GeneratorContextManagerNone_>};
 
 }  // namespace snk::contextlib

@@ -25,6 +25,7 @@ from hir.hir import (
     CallValue,
     CBuiltin,
     Chain,
+    Cls,
     Comp,
     Compare,
     ConstRef,
@@ -32,6 +33,7 @@ from hir.hir import (
     Expr,
     ExprStmt,
     Field,
+    FieldRec,
     ForIter,
     ForList,
     ForRange,
@@ -101,6 +103,7 @@ from semantic.ranges import (
     lower,
     no_range,
     plus,
+    sign,
     times,
 )
 
@@ -295,6 +298,7 @@ class Def:
         self.text = text
         self.range = range
         self.held = held  # what it stores is a machine integer
+        self.plain = False  # it stores a tagged int of the small range, read as it is: a shift makes it one
         self.op = ""
         self.operand = range
         self.count = -1
@@ -324,14 +328,16 @@ class Value:
 
 
 Text = Callable[[int, int], str]
+FieldRange = Callable[[Cls, FieldRec], Range | None]  # a field's range over the whole program (field_ranges.py)
 
 
 class Walk:
     """2.2 to 2.4: the ranges of a function's expressions where its locals have those of `env`."""
 
-    def __init__(self, ranges: Ranges, text: Text, enums: list[Enum]) -> None:
+    def __init__(self, ranges: Ranges, text: Text, enums: list[Enum], fields: FieldRange | None = None) -> None:
         self.ranges = ranges
         self.enums = enums
+        self.fields = fields
         self.ints: Ints = ranges.ints
         self.folding = Folding(ranges.ints)
         self.text = text
@@ -388,6 +394,10 @@ class Walk:
                 return None if len(ints) == 0 else self.ranges.of(min(ints), max(ints))
             case _:
                 return None
+
+    def field_range(self, c: Cls, f: FieldRec) -> Range | None:
+        fields = self.fields
+        return None if fields is None or f.ty != TInt() else fields(c, f)
 
     def fixed(self, r: Range) -> Info:
         return Info(r, self.ranges.held(r))
@@ -512,7 +522,16 @@ class Walk:
             case Compare() | Chain() | BoolOp() | Not():
                 self.cond(facts, x)
                 return self.by_type(x)
-            case Index() | ToFloat() | Field():  # (an index is read as one: no conversion)
+            case Field(o, f, owner):
+                self.expr(facts, o)
+                known = self.field_range(owner, f) if x.ty == TInt() else None
+                return self.by_type(x) if known is None else self.fixed(known)
+            case Index(o, _):  # (an index is read as one: no conversion)
+                self.each(facts, children(x))
+                if is_int(x.ty) and (o.ty == TBytes() or o.ty == TByteArray()):
+                    return Info(self.ranges.of(0, 255), TAGGED)
+                return self.by_type(x)
+            case ToFloat():
                 self.each(facts, children(x))
                 return self.by_type(x)
             case _:
@@ -721,7 +740,8 @@ class Walk:
                 i = self.expr(facts, x)
                 if v.id not in self.machine:
                     self.converts(x, i)
-                self.define(facts, v, s, i.range, i.held != TAGGED, locals_in(x))
+                d = self.define(facts, v, s, i.range, i.held != TAGGED, locals_in(x))
+                d.plain = i.held == TAGGED and i.range.full() and self.ranges.small(i.range) and copies(x)
                 return dropped([v.id], facts)
             case AugLocal(v, op, x):
                 self.aug_local(facts, s, v, op, x)
@@ -792,10 +812,16 @@ class Walk:
                 self.expr(facts, o)
                 self.expr(facts, k)
                 self.plain(facts, x)
-            case AugField(o, f, op, x):
+            case AugField(o, f, op, x, owner):
                 self.expr(facts, o)
                 i = self.expr(facts, x)
-                if is_int(f.ty):
+                known = self.field_range(owner, f)
+                if known is not None:
+                    # (every value stored is inside the field's own range)
+                    r = self.ranges.meet(self.ranges.binop(op, known, i.range, None), known)
+                    if self.report:
+                        self.augs[s.id] = Value(s.line, s.col, Info(r, TAGGED))
+                elif is_int(f.ty):
                     text = self.text
                     own = self.type_range(f.ty)
                     none = no_range(f"`{text(o.line, o.col)}.{f.name}` is a field of plain int")
@@ -971,6 +997,26 @@ def toward_zero(d: Def) -> bool:
     return lo.inf == 0 and ((d.op == "floordiv" and lo.n >= 1) or (d.op == "rshift" and lo.n >= 0))
 
 
+def moves_up(d: Def) -> bool:
+    """`v += e` with e not negative, `v -= e` with e not positive."""
+    e = d.operand
+    return (d.op == "add" and sign(e.lo) >= 0) or (d.op == "sub" and sign(e.hi) <= 0)
+
+
+def moves_down(d: Def) -> bool:
+    e = d.operand
+    return (d.op == "add" and sign(e.hi) <= 0) or (d.op == "sub" and sign(e.lo) >= 0)
+
+
+def copies(x: Expr) -> bool:
+    """Whether an expression gives a value that is held elsewhere already: a local's, an item's, one of two."""
+    match x.e:
+        case Local() | Index() | IfExp():
+            return True
+        case _:
+            return False
+
+
 class Components:
     """Tarjan's strongly connected components, dependencies first."""
 
@@ -1005,10 +1051,18 @@ class Components:
 class Analysis:
     """The ranges of one function."""
 
-    def __init__(self, ranges: Ranges, enums: list[Enum], text: Text, params: list[Var], body: list[Stmt]) -> None:
+    def __init__(
+        self,
+        ranges: Ranges,
+        enums: list[Enum],
+        text: Text,
+        params: list[Var],
+        body: list[Stmt],
+        fields: FieldRange | None = None,
+    ) -> None:
         self.ranges = ranges
         self.body = body
-        self.walk = Walk(ranges, text, enums)
+        self.walk = Walk(ranges, text, enums, fields)
         self.order: list[int] = []  # the analysed locals, by their first definitions
         self.deps: dict[int, list[int]] = {}
         self.how: dict[int, How] = {}
@@ -1078,9 +1132,15 @@ class Analysis:
             if len(settled) == 0:
                 how = "rule 3"
                 for v in unsettled:
-                    r = self.rule3(self.defs(v)).range
-                    if r is not None:
+                    ds = self.defs(v)
+                    r = self.rule3(ds).range
+                    w = self.one_way(ds)
+                    if r is not None and w is not None:
+                        settled[v] = self.ranges.meet(w, r)
+                    elif r is not None:
                         settled[v] = r
+                    elif w is not None:
+                        settled[v] = w
             if len(settled) == 0:
                 break
             for v, given in settled.items():
@@ -1154,8 +1214,33 @@ class Analysis:
             return Counted(None, f"the sum its counts give may leave {bits} bits, where an int wraps (--int {bits})")
         return Counted(r, "")
 
+    def one_way(self, ds: list[Def]) -> Range | None:
+        """2.6: a local that only goes one way, whatever the number of rounds: every `+=` and `-=` of it moves it up (or
+        every one down), so it is never below (above) what its other definitions give; its other end is what they and the
+        facts in force at each step leave, from a walk where it and the other unsettled locals have no range."""
+        base = [d for d in ds if d.op == "" or d.range.full()]
+        moved = [d for d in ds if d.op != "" and not d.range.full()]
+        if len(base) == 0 or not all(d.range.full() for d in base):
+            return None
+        b = self.hull(base)
+        h = self.hull(ds)
+        if all(moves_up(d) for d in moved):
+            r = self.ranges.make(b.lo, h.hi)
+        elif all(moves_down(d) for d in moved):
+            r = self.ranges.make(h.lo, b.hi)
+        else:
+            return None
+        return r if r.full() and self.ranges.wrapping(r).full() else None
+
+    def held(self, v: int) -> bool:
+        ds = self.defs(v)
+        if not all(d.held or d.plain for d in ds):
+            return False
+        return is_hidden(self.walk.locals[v].name) or any(d.held for d in ds)
+
     def hold(self) -> None:
-        """2.7: a local is held as a machine integer when it has a range and every definition is one."""
+        """2.7: a local is held as a machine integer when it has a range and every definition is one, but for plain copies
+        of small tagged ints beside one that is, or in a local of the compiler's own."""
         machine = self.walk.machine
         for v in self.order:
             if v in self.walk.env and self.walk.env[v].full():
@@ -1165,7 +1250,7 @@ class Analysis:
             changed = False
             self.walk.run(self.body)
             for v in self.order:
-                if v in machine and any(not d.held for d in self.defs(v)):
+                if v in machine and not self.held(v):
                     del machine[v]
                     changed = True
 

@@ -46,9 +46,9 @@ import zlib;
 namespace snk::gzip {
 
 namespace py = snakehead;
-using py::AttributeError, py::EOFError, py::Exception, py::Int, py::OSError, py::Optional,
-        py::TypeError, py::UnicodeEncodeError, py::ValueError, py::bytes, py::list, py::none,
-        py::str;
+using py::Any, py::AttributeError, py::EOFError, py::Exception, py::Int, py::OSError, py::Object,
+        py::Optional, py::TypeError, py::UnicodeEncodeError, py::ValueError, py::bytes, py::list,
+        py::none, py::str;
 using py::operator*;
 
 // L39: def __init__(self) -> None:
@@ -460,16 +460,16 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
         value_2 = _gzipreader_1;  SNK_KEEP(value_2);
     }
     this->_gzip = value_2;  SNK_DROP(value_2);
-    this->_reader = this->_gzip;
+    this->_snk_reader = this->_gzip;
     if (this->_writes) {
         SNK_TRY {
             _write_header(compresslevel, mtime);  SNK_CHECK(256);
         } SNK_EXCEPT_OF(Exception, (ValueError, OSError, ::snk::struct_::error)) {
-            _abandon();  SNK_CHECK(258);
+            _snk_abandon();  SNK_CHECK(258);
             // L259: raise
             SNK_REQUIRE(py::reraise(), 259);  SNK_PASS();
         } SNK_END_TRY
-        _finish_when_dropped();  SNK_CHECK(260);
+        _snk_finish_when_dropped();  SNK_CHECK(260);
     }
 }
 
@@ -478,7 +478,6 @@ SNK_SMALL GzipFile* GzipFile::enter_()
 {
     SNK_LIB_FRAME(GzipFile*);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     _check_closed();  SNK_CHECK(263);
     return this;
 }
@@ -576,8 +575,8 @@ void GzipFile::_write_header(Int compresslevel, Optional<double> mtime)
             SNK_CHECK(297);
 }
 
-// L300: def _packed(self, data: bytes) -> bytes:
-SNK_SMALL bytes GzipFile::_packed(bytes data)
+// L300: def _snk_packed(self, data: bytes) -> bytes:
+SNK_SMALL bytes GzipFile::_snk_packed(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
@@ -612,8 +611,8 @@ bytes GzipFile::_pack_waiting()
     return compress_1;
 }
 
-// L314: def _rest(self) -> bytes:
-bytes GzipFile::_rest()
+// L314: def _snk_rest(self) -> bytes:
+bytes GzipFile::_snk_rest()
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), this, (bytes) packed, (bytes) value_1, (bytes) end, (bytes) snk_u,
@@ -948,7 +947,7 @@ const py::GcType DeflateDecoder_::gc_type{sizeof(DeflateDecoder_),
         false, 0, &DeflateDecoder_::descriptor};
 const py::Descriptor DeflateDecoder_::descriptor{"gzip._DeflateDecoder",
         &::snk::compression::_streams::Decoder::descriptor, &DeflateDecoder_::gc_type, "gzip",
-        py::type_id("gzip", "_DeflateDecoder"), py::Kind::Class, 0,
+        py::type_id("gzip", "_DeflateDecoder"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<DeflateDecoder_>, 1,
         py::ancestors<::snk::compression::_streams::Decoder>};
 
@@ -968,8 +967,9 @@ const py::GcType GzipReader_::gc_type{sizeof(GzipReader_), &py::trace_object<Gzi
         &GzipReader_::descriptor};
 const py::Descriptor GzipReader_::descriptor{"gzip._GzipReader",
         &::snk::compression::_streams::DecompressReader::descriptor, &GzipReader_::gc_type, "gzip",
-        py::type_id("gzip", "_GzipReader"), py::Kind::Class, 0, py::object_offset_of<GzipReader_>,
-        1, py::ancestors<::snk::compression::_streams::DecompressReader>};
+        py::type_id("gzip", "_GzipReader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<GzipReader_>, 1,
+        py::ancestors<::snk::compression::_streams::DecompressReader>};
 
 void GzipFile::trace_fields(py::Tracer& t) const
 {
@@ -988,8 +988,220 @@ const py::GcType GzipFile::gc_type{sizeof(GzipFile), &py::trace_object<GzipFile>
         &GzipFile::descriptor};
 const py::Descriptor GzipFile::descriptor{"gzip.GzipFile",
         &::snk::compression::_streams::CompressedFile::descriptor, &GzipFile::gc_type, "gzip",
-        py::type_id("gzip", "GzipFile"), py::Kind::Class, 0, py::object_offset_of<GzipFile>, 4,
+        py::type_id("gzip", "GzipFile"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<GzipFile>, 4,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
+// the names of class _DeflateDecoder for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_DeflateDecoder_p_params1_[] =
+        {{"data", 0, false}, {"max_length", 0, false}};
+static const py::dyn::Method snk_dyn_DeflateDecoder_p_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<DeflateDecoder_*>(o)->init_(); return Any(); }},
+    {"decompress", snk_dyn_DeflateDecoder_p_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<DeflateDecoder_*>(o)->decompress(a0_, a1_)); }},
+    {"ended", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DeflateDecoder_*>(o)->ended()); }},
+    {"needs_input", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DeflateDecoder_*>(o)->needs_input()); }},
+    {"unused_data", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DeflateDecoder_*>(o)->unused_data()); }},
+    {"another", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DeflateDecoder_*>(o)->another()); }},
+};
+static const py::dyn::ClassTable snk_dyn_DeflateDecoder_p_{&DeflateDecoder_::descriptor, nullptr, 0,
+        snk_dyn_DeflateDecoder_p_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<DeflateDecoder_>())));
+        }, "_DeflateDecoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<DeflateDecoder_>};
+static const bool snk_dyn_DeflateDecoder_p_registered_ =
+        py::dyn::register_class(&snk_dyn_DeflateDecoder_p_);
+// the names of class _GzipReader for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_GzipReader_p_fields_[] = {
+    {"_new_member",
+        [](Object* o) -> Any { return py::box(static_cast<GzipReader_*>(o)->_new_member); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<GzipReader_*>(o)->_new_member = x; }, true},
+    {"_crc", [](Object* o) -> Any { return py::box(static_cast<GzipReader_*>(o)->_crc); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<GzipReader_*>(o)->_crc = py::stored<Int>(o, x); }, true},
+    {"last_mtime",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<GzipReader_*>(o)->last_mtime); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<GzipReader_*>(o)->last_mtime = py::stored<Optional<Int>>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_GzipReader_p_params0_[] = {{"fp", 0, false}};
+static const py::dyn::Param snk_dyn_GzipReader_p_params2_[] = {{"size", 0, false}};
+static const py::dyn::Method snk_dyn_GzipReader_p_methods_[] = {
+    {"__init__", snk_dyn_GzipReader_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<::snk::io::BinaryBase_>(a[0], false);
+        if (py::raised()) return Any(); static_cast<GzipReader_*>(o)->init_(a0_); return Any(); }},
+    {"_read_eof", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<GzipReader_*>(o)->_read_eof(); return Any(); }},
+    {"more", snk_dyn_GzipReader_p_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<GzipReader_*>(o)->more(a0_)); }},
+    {"rewind", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<GzipReader_*>(o)->rewind(); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_GzipReader_p_init_[] = {{"fp", 0, false}};
+static const py::dyn::ClassTable snk_dyn_GzipReader_p_{&GzipReader_::descriptor,
+        snk_dyn_GzipReader_p_fields_, 3, snk_dyn_GzipReader_p_methods_, 4, nullptr, 0, nullptr,
+        snk_dyn_GzipReader_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<::snk::io::BinaryBase_>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<GzipReader_>(), a0_)));
+        }, "_GzipReader.__init__", 0, nullptr, 0, &py::dyn::clone_object<GzipReader_>};
+static const bool snk_dyn_GzipReader_p_registered_ =
+        py::dyn::register_class(&snk_dyn_GzipReader_p_);
+// the names of class GzipFile for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_GzipFile_params0_[] =
+        {{"filename", 0, true}, {"mode", 0, true}, {"compresslevel", 0, true}, {"fileobj", 0, true},
+        {"mtime", 0, true}};
+static const py::dyn::Param snk_dyn_GzipFile_params3_[] = {{"data", 0, false}};
+static const py::dyn::Param snk_dyn_GzipFile_params5_[] = {{"caller", 0, false}};
+static const py::dyn::Param snk_dyn_GzipFile_params6_[] = {{"data", 0, false}};
+static const py::dyn::Param snk_dyn_GzipFile_params7_[] = {{"size", 0, true}};
+static const py::dyn::Param snk_dyn_GzipFile_params8_[] = {{"size", 0, true}};
+static const py::dyn::Param snk_dyn_GzipFile_params9_[] = {{"n", 1, true}};
+static const py::dyn::Param snk_dyn_GzipFile_params10_[] = {{"zlib_mode", 0, true}};
+static const py::dyn::Param snk_dyn_GzipFile_params16_[] =
+        {{"offset", 0, false}, {"whence", 0, true}};
+static const py::dyn::Method snk_dyn_GzipFile_methods_[] = {
+    {"__init__", snk_dyn_GzipFile_params0_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+        std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        py::dyn::fspath(a[0]), "PathLike | str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<::snk::io::BinaryBase_*>(nullptr)
+        : py::dyn::to_object<::snk::io::BinaryBase_>(a[3], true));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
+        if (py::raised()) return Any(); static_cast<GzipFile*>(o)->init_(a0_, a1_, a2_, a3_, a4_);
+        return Any(); }},
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<GzipFile*>(o)->enter_()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<GzipFile*>(o)->repr_()); }},
+    {"_snk_packed", snk_dyn_GzipFile_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<GzipFile*>(o)->_snk_packed(a0_)); }},
+    {"_snk_rest", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<GzipFile*>(o)->_snk_rest()); }},
+    {"_check_read", snk_dyn_GzipFile_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<GzipFile*>(o)->_check_read(a0_); return Any(); }},
+    {"write", snk_dyn_GzipFile_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<GzipFile*>(o)->write(a0_)); }},
+    {"read", snk_dyn_GzipFile_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<GzipFile*>(o)->read(a0_)); }},
+    {"read1", snk_dyn_GzipFile_params8_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<GzipFile*>(o)->read1(a0_)); }},
+    {"peek", snk_dyn_GzipFile_params9_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(-1) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<GzipFile*>(o)->peek(a0_)); }},
+    {"flush", snk_dyn_GzipFile_params10_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(2) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); static_cast<GzipFile*>(o)->snk_h_own_5_flush_GzipFile(a0_);
+        return Any(); }},
+    {"fileno", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<GzipFile*>(o)->fileno()); }},
+    {"rewind", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<GzipFile*>(o)->rewind();
+        return Any(); }},
+    {"readable", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<GzipFile*>(o)->readable()); }},
+    {"writable", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<GzipFile*>(o)->writable()); }},
+    {"seekable", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<GzipFile*>(o)->seekable()); }},
+    {"seek", snk_dyn_GzipFile_params16_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<GzipFile*>(o)->seek(a0_, a1_));
+        }},
+};
+static const py::dyn::Field snk_dyn_GzipFile_attrs_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<GzipFile*>(o)->name()); },
+        &py::dyn::property_set},
+    {"mode", [](Object* o) -> Any { return py::box(static_cast<GzipFile*>(o)->mode()); },
+        &py::dyn::property_set},
+    {"fileobj", [](Object* o) -> Any { return py::box(static_cast<GzipFile*>(o)->fileobj()); },
+        &py::dyn::property_set},
+    {"mtime", [](Object* o) -> Any { return py::dyn::boxed(static_cast<GzipFile*>(o)->mtime()); },
+        &py::dyn::property_set},
+    {"_ENOUGH", [](Object*) -> Any { return py::box(Int(GzipFile::ENOUGH_)); }, nullptr},
+};
+static const py::dyn::Param snk_dyn_GzipFile_init_[] =
+        {{"filename", 0, true}, {"mode", 0, true}, {"compresslevel", 0, true}, {"fileobj", 0, true},
+        {"mtime", 0, true}};
+static const py::dyn::ClassTable snk_dyn_GzipFile_{&GzipFile::descriptor, nullptr, 0,
+        snk_dyn_GzipFile_methods_, 17, snk_dyn_GzipFile_attrs_, 5, nullptr, snk_dyn_GzipFile_init_,
+        5,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+        std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        py::dyn::fspath(a[0]), "PathLike | str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(9) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<::snk::io::BinaryBase_*>(nullptr)
+        : py::dyn::to_object<::snk::io::BinaryBase_>(a[3], true));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<GzipFile>(), a0_, a1_, a2_, a3_, a4_))); }, "GzipFile.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<GzipFile>};
+static const bool snk_dyn_GzipFile_registered_ = py::dyn::register_class(&snk_dyn_GzipFile_);
 
 }  // namespace snk::gzip

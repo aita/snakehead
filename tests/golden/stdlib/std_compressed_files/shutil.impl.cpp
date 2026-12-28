@@ -41,8 +41,9 @@ import stat;
 namespace snk::shutil {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::FileNotFoundError, py::Int, py::IsADirectoryError,
-        py::OSError, py::Optional, py::bytes, py::list, py::none, py::str;
+using py::Any, py::BaseException, py::Exception, py::FileNotFoundError, py::Int,
+        py::IsADirectoryError, py::OSError, py::Object, py::Optional, py::bytes, py::list, py::none,
+        py::str;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_strerror)(std::int64_t);
@@ -2009,8 +2010,8 @@ void Error::trace_fields(py::Tracer&) const {}
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"shutil.Error", &OSError::descriptor, &Error::gc_type,
-        "shutil", py::type_id("shutil", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>,
-        3, py::ancestors<BaseException, Exception, OSError>};
+        "shutil", py::type_id("shutil", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Error>, 3, py::ancestors<BaseException, Exception, OSError>};
 
 void SameFileError::trace_fields(py::Tracer& t) const
 {
@@ -2021,7 +2022,7 @@ const py::GcType SameFileError::gc_type{sizeof(SameFileError), &py::trace_object
         Error::gc_type.finalize, false, 0, &SameFileError::descriptor};
 const py::Descriptor SameFileError::descriptor{"shutil.SameFileError", &Error::descriptor,
         &SameFileError::gc_type, "shutil", py::type_id("shutil", "SameFileError"), py::Kind::Class,
-        0, py::object_offset_of<SameFileError>, 4,
+        py::DescFlags::identity_eq, py::object_offset_of<SameFileError>, 4,
         py::ancestors<BaseException, Exception, OSError, Error>};
 
 void SpecialFileError::trace_fields(py::Tracer&) const {}
@@ -2030,7 +2031,30 @@ const py::GcType SpecialFileError::gc_type{sizeof(SpecialFileError),
         &py::trace_object<SpecialFileError>, nullptr, false, 0, &SpecialFileError::descriptor};
 const py::Descriptor SpecialFileError::descriptor{"shutil.SpecialFileError", &OSError::descriptor,
         &SpecialFileError::gc_type, "shutil", py::type_id("shutil", "SpecialFileError"),
-        py::Kind::Class, 0, py::object_offset_of<SpecialFileError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<SpecialFileError>, 3,
         py::ancestors<BaseException, Exception, OSError>};
+// the names of class Error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Error>())); }, "Error", 0, nullptr, 0,
+        &py::dyn::clone_object<Error>};
+static const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
+// the names of class SameFileError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_SameFileError_{&SameFileError::descriptor, nullptr, 0,
+        nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<SameFileError>())); }, "SameFileError",
+        0, nullptr, 0, &py::dyn::clone_object<SameFileError>};
+static const bool snk_dyn_SameFileError_registered_ =
+        py::dyn::register_class(&snk_dyn_SameFileError_);
+// the names of class SpecialFileError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_SpecialFileError_{&SpecialFileError::descriptor, nullptr,
+        0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<SpecialFileError>())); },
+        "SpecialFileError", 0, nullptr, 0, &py::dyn::clone_object<SpecialFileError>};
+static const bool snk_dyn_SpecialFileError_registered_ =
+        py::dyn::register_class(&snk_dyn_SpecialFileError_);
 
 }  // namespace snk::shutil

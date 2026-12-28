@@ -134,8 +134,8 @@ bool M::eq_(M* other)
     SNK_DEF_RECURSIVE("__eq__", 172, bool);
 
     py::Unrooted unrooted_;
-    Int act = this->act;
-    this->act = 0;  SNK_ROOTS(this, other, act, (dict<M*, Int>) item_1, (dict<M*, Int>) item_3);
+    std::int64_t act = this->act;
+    this->act = 0;  SNK_ROOTS(this, other, (dict<M*, Int>) item_1, (dict<M*, Int>) item_3);
     if (act == 1) {
         // L176: NOW[0].clear()
         dict<M*, Int> item_1 = py::unfilled<dict<M*, Int>>();
@@ -373,7 +373,6 @@ void raises()
             } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
                 // L107: print(i, type(e).__name__, e, len(d))
                 str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
-                // L107: print(i, type(e).__name__, e, len(d))
                 Int tmp_13 = py::len(d);  SNK_CHECK(107);
                 std::int64_t print_arg3 = tmp_13.value();
                 py::print(i, print_arg1, py::text_of_exception(e), print_arg3);
@@ -480,14 +479,14 @@ void changed()
             M* a = py::init(py::make<M>(), 1);  SNK_KEEP(a);
             d.set(a, 1);  SNK_CHECK(196);
             d.set(py::init(py::make<M>(), 11), 2);  SNK_CHECK(197);
-            a->act = py::small(act);
+            a->act = act;
             // L199: print(act, d.get(M(11)), len(d))
             Optional<Int> tmp_1 = d.get_or_none(py::init(py::make<M>(), 11));
                     SNK_KEEP(tmp_1); SNK_CHECK(199);
             Int tmp_2 = py::len(d);  SNK_KEEP(tmp_2); SNK_CHECK(199);
             py::print(act, dict_dunder_calls::union_text_(tmp_1), tmp_2);
                     SNK_DROP(tmp_1); SNK_CHECK(199);
-            a->act = py::small(act);  SNK_DROP(a);
+            a->act = act;  SNK_DROP(a);
             d.set(py::init(py::make<M>(), 1), 5);  SNK_CHECK(201);
             // L202: print(sorted([k.x for k in d]), list(d.values())[-1])
             list<Int> comp;  SNK_KEEP(comp);
@@ -564,14 +563,18 @@ void V::trace_fields(py::Tracer& t) const
     py::trace(t, this->h);
 }
 
-SNK_CLASS_TABLES(V, "V", "__main__");
+const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
+const py::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V>};
 
 void K::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(K, "K", "__main__");
+const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
 void M::trace_fields(py::Tracer& t) const
 {
@@ -579,6 +582,8 @@ void M::trace_fields(py::Tracer& t) const
     py::trace(t, this->act);
 }
 
-SNK_CLASS_TABLES(M, "M", "__main__");
+const py::GcType M::gc_type{sizeof(M), &py::trace_object<M>, nullptr, false, 0, &M::descriptor};
+const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
+        py::type_id("__main__", "M"), py::Kind::Class, 0, py::object_offset_of<M>};
 
 }  // namespace snk::dict_dunder_calls

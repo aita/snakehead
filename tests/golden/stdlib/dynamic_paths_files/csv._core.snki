@@ -52,4 +52,4 @@ def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None: 
 def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface a06a1ea09f2d999f4c20ebc09f2c8297
+cpp-interface c2f84a2c5eb4dd295b1b0917560e4caa

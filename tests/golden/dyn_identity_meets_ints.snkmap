@@ -6,40 +6,37 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dyn_identity_meets_ints.cppm dyn_identity_meets_ints.py
 26 4 class Node:
 39 9 class Same(Node):
-g 91
-92 9 class Same(Node):
-g 109
-110 9 class Same(Node):
-g 112
-113 9 class Same(Node):
 file dyn_identity_meets_ints.impl.cpp dyn_identity_meets_ints.py
-26 5 def __init__(self, n):
-28 6 self.n = n
-32 10 def __eq__(self, other):
-39 11 return isinstance(other, Node) and other.n == 1
-f 33 47 10 __eq__
-50 13 def __hash__(self):
-52 14 return self.n
-56 0 
-76 17 nodes = [Node(1) for _ in range(50)]
-103 18 d = {Same(i): i for i in range(60)}
-116 19 s = set(d)
-121 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
-l 124 139
-l 140 146
-l 150 165
-l 166 172
-179 21 for x in nodes:
-186 22 d[x] = -1
-191 23 s.add(x)
-195 21 for x in nodes:
-197 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
-l 203 212
-l 213 216
-220 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-l 223 250
-l 251 257
-g 276
-277 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-f 57 288 1 <module>
-292 0 
+25 5 def __init__(self, n):
+27 6 self.n = n
+31 10 def __eq__(self, other):
+38 11 return isinstance(other, Node) and other.n == 1
+f 32 45 10 __eq__
+48 13 def __hash__(self):
+50 14 return self.n
+54 0 
+64 17 nodes = [Node(1) for _ in range(50)]
+84 18 d = {Same(i): i for i in range(60)}
+96 19 s = set(d)
+100 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
+l 103 116
+l 117 123
+l 127 140
+l 141 147
+153 21 for x in nodes:
+158 22 d[x] = -1
+162 23 s.add(x)
+165 21 for x in nodes:
+167 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
+l 171 179
+l 180 183
+187 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+l 190 215
+l 216 222
+g 239
+240 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+f 55 248 1 <module>
+252 0 
+g 307
+g 324
+g 327

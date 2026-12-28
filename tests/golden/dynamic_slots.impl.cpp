@@ -22,9 +22,7 @@ import copy;
 namespace snk::dynamic_slots {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::list, py::str;
-
-constexpr const char* snk_file_ = "dynamic_slots.py";
+using py::Any, py::AttributeError, py::Int, py::Object, py::list, py::str;
 
 // L7: def __init__(self, a):
 SNK_SMALL void S::init_(Any a)
@@ -64,29 +62,6 @@ SNK_SMALL void W::init_(Any a)
     this->a = py::stored<Any>(this, a);
 }
 
-// L9: def f(o, n, x):
-Any f(Any o, Any n, Any x)
-{
-    SNK_DEF("f", 9, Any);
-
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(o, n, x, result, (str) tmp_1, (Any) tmp_2);
-    SNK_TRY {
-        py::dyn::run(py::dyn::Op(49), "setattr", {o, n, x});  SNK_CHECK_GC(10);
-    } SNK_EXCEPT(AttributeError, e) {
-        // L11: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
-        returning = true;
-    } SNK_END_TRY
-    if (returning)
-        return result;
-    // L12: return getattr(o, n)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr", {o, n});
-            SNK_KEEP(tmp_2); SNK_DROP(n, o, result, x); SNK_CHECK_GC(12);
-    return tmp_2;
-}
-
 // L13: def g(o, x):
 Any g(Any o, Any x)
 {
@@ -111,19 +86,6 @@ Any g(Any o, Any x)
     return tmp_2;
 }
 
-// L45: def h(o, x):
-SNK_SMALL Any h(Any o, Any x)
-{
-    SNK_DEF("h", 45, Any);
-
-    static constinit const py::dyn::Site site_q_1{"q"};
-    static constinit const py::dyn::Site site_q_2{"q"};  SNK_ROOTS(o);
-    py::dyn::setattr(site_q_1, o, x);  SNK_CHECK_GC(45);
-    // L45: return o.q
-    Any tmp_1 = py::dyn::getattr(site_q_2, o);  SNK_CHECK(45);
-    return tmp_1;
-}
-
 // dynamic_slots.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -131,167 +93,93 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_k_1{"k"};
-    static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS_GROUPS(((py::stack<D>) d_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (S*) s_1,
-                    (Any) s_2, (Any) held18, (Any) s_3, (Any) held18_2, (Any) s_4, (Any) held18_3,
-                    (Any) s_5, (Any) held18_4, (Any) s_6, (Any) held18_5, (Any) s_7, (Any) held18_6,
-                    (Any) s_8, (Any) held18_7, (Any) s_9, (Any) held18_8, (Any) held18_9,
-                    (Any) _dyncls_S_slots_1, (T*) t_1, (Any) t_2, (Any) held20, (Any) t_3,
-                    (Any) held20_2, (Any) t_4, (Any) held20_3, (Any) t_5, (Any) held20_4, (Any) t_6,
-                    (Any) held20_5, (Any) s_11, (Any) held20_6, (U*) u_1, (Any) u_2, (Any) held24,
-                    (Any) u_3, (Any) held24_2, (Any) u_4, (Any) held24_3, (Any) held27,
-                    (Any) held27_2, (Any) m_1, (Any) held29, (Any) held29_2, (O*) o_1, (Any) o_2,
-                    (Any) held34, (Any) o_3, (Any) held34_2),
-                    ((Any) o_4, (Any) held34_3, (Any) d_1, (Any) held37, (Any) d_2, (Any) held37_2,
-                    (D*) value_1, (Any) q_1, (Any) held41, (Any) q_2, (Any) held41_2, (Any) held46,
-                    (Any) held46_2));
+            SNK_ROOTS((py::stack<D>) d_obj, (S*) s_1, (Any) held18, (Any) held18_2, (Any) held18_3,
+                    (Any) held18_4, (Any) held18_5, (Any) held18_6, (Any) held18_7, (Any) held18_8,
+                    (Any) held18_9, (Any) held18_10, (T*) t_1, (T*) t_2, (Any) held20,
+                    (Any) held20_2, (Any) held20_3, (Any) held20_4, (Any) held20_5, (Any) held20_6,
+                    (U*) u_2, (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held27,
+                    (Any) held27_2, (M*) m_1, (Any) held29, (M*) m_2, (Any) held29_2, (O*) o_2,
+                    (Any) held34, (Any) held34_2, (Any) held34_3, (Any) held37, (Any) held37_2,
+                    (D*) value_1, (Any) copy_1, (Any) q_1, (Any) held41, (Any) q_2, (Any) held41_2,
+                    (Any) held46, (Any) held46_2);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    static constinit const py::dyn::Site site_a_2{"a"};
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
-    dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_Zudyncls_SZd_ZuZuslots_Zu = false;
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
-    dynamic_slots::snk_u_Zudyncls_SZd_k = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_Zudyncls_SZd_k = false;
-    // L0:
-    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(0);
-    dynamic_slots::s = py::stored_global<Any>(tmp_3);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_s = false;
-    // L0:
-    Any tmp_4 = py::dyn::unbound();  SNK_KEEP(tmp_4); SNK_CHECK(0);
-    dynamic_slots::t = py::stored_global<Any>(tmp_4);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_t = false;
-    // L0:
-    Any tmp_5 = py::dyn::unbound();  SNK_KEEP(tmp_5); SNK_CHECK(0);
-    dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu = py::stored_global<Any>(tmp_5);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_Zudyncls_UZd_ZuZuslots_Zu = false;
-    // L0:
-    Any tmp_6 = py::dyn::unbound();  SNK_KEEP(tmp_6); SNK_CHECK(0);
-    dynamic_slots::u = py::stored_global<Any>(tmp_6);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_u = false;
-    // L0:
-    Any tmp_7 = py::dyn::unbound();  SNK_KEEP(tmp_7); SNK_CHECK(0);
-    dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu = py::stored_global<Any>(tmp_7);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_Zudyncls_EZd_ZuZuslots_Zu = false;
-    // L0:
-    Any tmp_8 = py::dyn::unbound();  SNK_KEEP(tmp_8); SNK_CHECK(0);
-    dynamic_slots::m = py::stored_global<Any>(tmp_8);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_m = false;
-    // L0:
-    Any tmp_9 = py::dyn::unbound();  SNK_KEEP(tmp_9); SNK_CHECK(0);
-    dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu = py::stored_global<Any>(tmp_9);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_Zudyncls_OZd_ZuZuslots_Zu = false;
-    // L0:
-    Any tmp_10 = py::dyn::unbound();  SNK_KEEP(tmp_10); SNK_CHECK(0);
-    dynamic_slots::o = py::stored_global<Any>(tmp_10);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_o = false;
-    // L0:
-    Any tmp_11 = py::dyn::unbound();  SNK_KEEP(tmp_11); SNK_CHECK(0);
-    dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu = py::stored_global<Any>(tmp_11);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_Zudyncls_DZd_ZuZuslots_Zu = false;
-    // L0:
-    Any tmp_12 = py::dyn::unbound();  SNK_KEEP(tmp_12); SNK_CHECK(0);
-    dynamic_slots::d = py::stored_global<Any>(tmp_12);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_d = false;
-    // L0:
-    Any tmp_13 = py::dyn::unbound();  SNK_KEEP(tmp_13); SNK_CHECK(0);
-    dynamic_slots::q = py::stored_global<Any>(tmp_13);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_q = false;
-    // L0:
-    Any tmp_14 = py::dyn::unbound();  SNK_KEEP(tmp_14); SNK_CHECK(0);
-    dynamic_slots::snk_u_Zudyncls_WZd_ZuZuslots_Zu = py::stored_global<Any>(tmp_14);  SNK_CHECK(0);
-    dynamic_slots::snk_h_set_Zudyncls_WZd_ZuZuslots_Zu = false;
+    static constinit const py::dyn::Site site_a_1{"a"};
+    dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_u_Zudyncls_SZd_k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_slots::snk_u_Zudyncls_WZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
     dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("a")), py::box(str("__p"))}));  SNK_GC();
-    dynamic_slots::snk_h_set_Zudyncls_SZd_ZuZuslots_Zu = true;
     dynamic_slots::snk_u_Zudyncls_SZd_k = py::stored_global<Any>(py::box(Int(7)));  SNK_GC();
-    dynamic_slots::snk_h_set_Zudyncls_SZd_k = true;
     // L17: s = S(1)
     S* s_1 = py::init(py::make<S>(), py::box(Int(1)));  SNK_KEEP(s_1); SNK_CHECK_GC(17);
-    dynamic_slots::s = py::stored_global<Any>(py::box(s_1));  SNK_GC();
-    dynamic_slots::snk_h_set_s = true;
+    dynamic_slots::s = py::stored_global<S*>(s_1);  SNK_CHECK(17);
     // L18: print(f(s, "a", 2), f(s, "b", 1), f(s, "m", 1), f(s, "k", 1), g(s, 3), g(s, "x"),
     //         hasattr(s, "b"), s.m(), s.k, S.__slots__)
-    Any s_2 = dynamic_slots::s;  SNK_KEEP(s_2);
-    Any held18 = dynamic_slots::f(s_2, py::box(str("a")), py::box(Int(2)));
-            SNK_KEEP(held18); SNK_CHECK_GC(18);
-    Any s_3 = dynamic_slots::s;  SNK_KEEP(s_3);
-    Any held18_2 = dynamic_slots::f(s_3, py::box(str("b")), py::box(Int(1)));
-            SNK_KEEP(held18_2); SNK_CHECK_GC(18);
-    Any s_4 = dynamic_slots::s;  SNK_KEEP(s_4);
-    Any held18_3 = dynamic_slots::f(s_4, py::box(str("m")), py::box(Int(1)));
-            SNK_KEEP(held18_3); SNK_CHECK_GC(18);
-    Any s_5 = dynamic_slots::s;  SNK_KEEP(s_5);
-    Any held18_4 = dynamic_slots::f(s_5, py::box(str("k")), py::box(Int(1)));
-            SNK_KEEP(held18_4); SNK_CHECK_GC(18);
-    Any s_6 = dynamic_slots::s;  SNK_KEEP(s_6);
-    Any held18_5 = dynamic_slots::g(s_6, py::box(Int(3)));  SNK_KEEP(held18_5); SNK_CHECK_GC(18);
-    Any s_7 = dynamic_slots::s;  SNK_KEEP(s_7);
-    Any held18_6 = dynamic_slots::g(s_7, py::box(str("x")));  SNK_KEEP(held18_6); SNK_CHECK_GC(18);
-    Any s_8 = dynamic_slots::s;  SNK_KEEP(s_8);
-    Any held18_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {s_8, py::box(str("b"))});
-            SNK_KEEP(held18_7); SNK_DROP(s_1, s_2, s_3, s_4, s_5, s_6, s_7, s_8);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(18);
-    Any s_9 = dynamic_slots::s;  SNK_KEEP(s_9);
-    Any held18_8 = py::dyn::is_a_plainly<S>(s_9) ? py::dyn::as_a<S>(s_9)->m()
-            : py::dyn::callmethod(site_m_1, s_9, {});
-            SNK_KEEP(held18_8); SNK_DROP(s_9); SNK_CHECK(18);
-    Any s_10 = dynamic_slots::s;
-    Any held18_9 = py::dyn::getattr(site_k_1, s_10);  SNK_KEEP(held18_9); SNK_CHECK(18);
-    Any _dyncls_S_slots_1 = dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu;
-            SNK_KEEP(_dyncls_S_slots_1);
+    Any held18 = dynamic_slots::f<S*, Int>(dynamic_slots::s, "a", 2);
+            SNK_KEEP(held18); SNK_CHECK(18);
+    Any held18_2 = dynamic_slots::f<S*, Int>(dynamic_slots::s, "b", 1);
+            SNK_KEEP(held18_2); SNK_CHECK(18);
+    Any held18_3 = dynamic_slots::f<S*, Int>(dynamic_slots::s, "m", 1);
+            SNK_KEEP(held18_3); SNK_CHECK(18);
+    Any held18_4 = dynamic_slots::f<S*, Int>(dynamic_slots::s, "k", 1);
+            SNK_KEEP(held18_4); SNK_CHECK(18);
+    Any held18_5 = dynamic_slots::g(py::box(dynamic_slots::s), py::box(Int(3)));
+            SNK_KEEP(held18_5); SNK_CHECK_GC(18);
+    Any held18_6 = dynamic_slots::g(py::box(dynamic_slots::s), py::box(str("x")));
+            SNK_KEEP(held18_6); SNK_CHECK_GC(18);
+    Any held18_7 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {py::box(dynamic_slots::s), py::box(str("b"))});
+            SNK_KEEP(held18_7); SNK_DROP(s_1); SNK_CHECK_GC(18);
+    Any held18_8 = py::dyn::is_a_plainly<S>(py::box(dynamic_slots::s))
+            ? static_cast<S*>(dynamic_slots::s)->m()
+            : py::dyn::callmethod(site_m_1, py::box(dynamic_slots::s), {});
+            SNK_KEEP(held18_8); SNK_CHECK_GC(18);
+    Any held18_9 = py::dyn::getattr(site_k_1, py::box(dynamic_slots::s));
+            SNK_KEEP(held18_9); SNK_CHECK_GC(18);
+    Any held18_10 = dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu;  SNK_KEEP(held18_10);
     py::print_in_turn(held18, held18_2, held18_3, held18_4, held18_5, held18_6, held18_7, held18_8,
-            held18_9, _dyncls_S_slots_1);
-            SNK_DROP(_dyncls_S_slots_1, held18_9, held18_2, held18_3, held18_4, held18_5, held18);
-            SNK_DROP(held18_6, held18_7, held18_8); SNK_CHECK_GC(18);
+            held18_9, held18_10);
+            SNK_DROP(held18_9, held18_10, held18_2, held18_3, held18_4, held18_5, held18, held18_6);
+            SNK_DROP(held18_7, held18_8); SNK_CHECK_GC(18);
     // L20: t = T("t"); print(g(t, 1), f(t, "z", 2), f(t, "a", 5), t.a, f(t, "m", 9), g(s, 4))
     T* t_1 = py::init(py::make<T>(), py::box(str("t")));  SNK_KEEP(t_1); SNK_CHECK_GC(20);
-    dynamic_slots::t = py::stored_global<Any>(py::box(t_1));  SNK_DROP(t_1); SNK_GC();
+    dynamic_slots::t = py::stored_global<T*>(t_1);  SNK_DROP(t_1); SNK_CHECK(20);
     dynamic_slots::snk_h_set_t = true;
-    Any t_2 = dynamic_slots::t;  SNK_KEEP(t_2);
-    Any held20 = dynamic_slots::g(t_2, py::box(Int(1)));
+    T* t_2 = dynamic_slots::t;  SNK_KEEP(t_2);
+    Any held20 = dynamic_slots::g(py::box(t_2), py::box(Int(1)));
             SNK_KEEP(held20); SNK_DROP(t_2); SNK_CHECK_GC(20);
-    Any t_3 = dynamic_slots::t;  SNK_KEEP(t_3);
-    Any held20_2 = dynamic_slots::f(t_3, py::box(str("z")), py::box(Int(2)));
-            SNK_KEEP(held20_2); SNK_DROP(t_3); SNK_CHECK_GC(20);
-    Any t_4 = dynamic_slots::t;  SNK_KEEP(t_4);
-    Any held20_3 = dynamic_slots::f(t_4, py::box(str("a")), py::box(Int(5)));
-            SNK_KEEP(held20_3); SNK_DROP(t_4); SNK_CHECK_GC(20);
-    Any t_5 = dynamic_slots::t;  SNK_KEEP(t_5);
-    Any held20_4 = py::dyn::is_exactly<W>(t_5) ? py::dyn::as_a<W>(t_5)->a : py::dyn::is_a<S>(t_5)
-            ? py::dyn::as_a<S>(t_5)->a : py::dyn::is_a<N>(t_5) ? py::dyn::as_a<N>(t_5)->a
-            : py::dyn::getattr(site_a_1, t_5);  SNK_KEEP(held20_4); SNK_DROP(t_5); SNK_CHECK(20);
-    Any t_6 = dynamic_slots::t;  SNK_KEEP(t_6);
-    Any held20_5 = dynamic_slots::f(t_6, py::box(str("m")), py::box(Int(9)));
-            SNK_KEEP(held20_5); SNK_DROP(t_6); SNK_CHECK_GC(20);
-    Any s_11 = dynamic_slots::s;  SNK_KEEP(s_11);
-    Any held20_6 = dynamic_slots::g(s_11, py::box(Int(4)));
-            SNK_KEEP(held20_6); SNK_DROP(s_11); SNK_CHECK_GC(20);
+    T* t_3 = dynamic_slots::t;
+    Any held20_2 = dynamic_slots::f<T*, Int>(t_3, "z", 2);  SNK_KEEP(held20_2); SNK_CHECK(20);
+    T* t_4 = dynamic_slots::t;
+    Any held20_3 = dynamic_slots::f<T*, Int>(t_4, "a", 5);  SNK_KEEP(held20_3); SNK_CHECK(20);
+    T* t_5 = dynamic_slots::t;
+    Any held20_4 = t_5->a;  SNK_KEEP(held20_4);
+    T* t_6 = dynamic_slots::t;
+    Any held20_5 = dynamic_slots::f<T*, Int>(t_6, "m", 9);  SNK_KEEP(held20_5); SNK_CHECK(20);
+    Any held20_6 = dynamic_slots::g(py::box(dynamic_slots::s), py::box(Int(4)));
+            SNK_KEEP(held20_6); SNK_CHECK_GC(20);
     py::print_in_turn(held20, held20_2, held20_3, held20_4, held20_5, held20_6);
             SNK_DROP(held20, held20_2, held20_3, held20_4, held20_5, held20_6); SNK_CHECK_GC(20);
     dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(list<Any>{py::box(str("c"))}));  SNK_GC();
     dynamic_slots::snk_h_set_Zudyncls_UZd_ZuZuslots_Zu = true;
     // L24: u = U(); print(g(u, 1), f(u, "c", "q"), f(u, "a", 0))
-    U* u_1 = py::init(py::make<U>());  SNK_KEEP(u_1); SNK_CHECK(24);
-    dynamic_slots::u = py::stored_global<Any>(py::box(u_1));  SNK_DROP(u_1); SNK_GC();
+    U* u_1 = py::init(py::make<U>());  SNK_CHECK(24);
+    dynamic_slots::u = py::stored_global<U*>(u_1);  SNK_CHECK(24);
     dynamic_slots::snk_h_set_u = true;
-    Any u_2 = dynamic_slots::u;  SNK_KEEP(u_2);
-    Any held24 = dynamic_slots::g(u_2, py::box(Int(1)));
+    U* u_2 = dynamic_slots::u;  SNK_KEEP(u_2);
+    Any held24 = dynamic_slots::g(py::box(u_2), py::box(Int(1)));
             SNK_KEEP(held24); SNK_DROP(u_2); SNK_CHECK_GC(24);
-    Any u_3 = dynamic_slots::u;  SNK_KEEP(u_3);
-    Any held24_2 = dynamic_slots::f(u_3, py::box(str("c")), py::box(str("q")));
-            SNK_KEEP(held24_2); SNK_DROP(u_3); SNK_CHECK_GC(24);
-    Any u_4 = dynamic_slots::u;  SNK_KEEP(u_4);
-    Any held24_3 = dynamic_slots::f(u_4, py::box(str("a")), py::box(Int(0)));
-            SNK_KEEP(held24_3); SNK_DROP(u_4); SNK_CHECK_GC(24);
+    U* u_3 = dynamic_slots::u;
+    Any held24_2 = dynamic_slots::f<U*, str>(u_3, "c", "q");  SNK_KEEP(held24_2); SNK_CHECK(24);
+    U* u_4 = dynamic_slots::u;
+    Any held24_3 = dynamic_slots::f<U*, Int>(u_4, "a", 0);  SNK_KEEP(held24_3); SNK_CHECK(24);
     py::print_in_turn(held24, held24_2, held24_3);
             SNK_DROP(held24, held24_2, held24_3); SNK_CHECK_GC(24);
     dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu =
@@ -300,48 +188,45 @@ void snk_h_top()
     // L27: print(g(E(), 1), f(E(), "x", 1))
     Any held27 = dynamic_slots::g(py::box(py::make<E>()), py::box(Int(1)));
             SNK_KEEP(held27); SNK_CHECK_GC(27);
-    Any held27_2 = dynamic_slots::f(py::box(py::make<E>()), py::box(str("x")), py::box(Int(1)));
-            SNK_KEEP(held27_2); SNK_CHECK_GC(27);
+    Any held27_2 = dynamic_slots::f<E*, Int>(py::make<E>(), "x", 1);
+            SNK_KEEP(held27_2); SNK_CHECK(27);
     py::print_in_turn(held27, held27_2);  SNK_DROP(held27_2, held27); SNK_CHECK_GC(27);
-    dynamic_slots::m = py::stored_global<Any>(py::box(py::make<M>()));  SNK_GC();
+    dynamic_slots::m = py::stored_global<M*>(py::make<M>());
     dynamic_slots::snk_h_set_m = true;
     // L29: print(g(m, 5), m.b)
-    Any m_1 = dynamic_slots::m;  SNK_KEEP(m_1);
-    Any held29 = dynamic_slots::g(m_1, py::box(Int(5)));
+    M* m_1 = dynamic_slots::m;  SNK_KEEP(m_1);
+    Any held29 = dynamic_slots::g(py::box(m_1), py::box(Int(5)));
             SNK_KEEP(held29); SNK_DROP(m_1); SNK_CHECK_GC(29);
-    Any m_2 = dynamic_slots::m;
-    Any held29_2 = py::dyn::getattr(site_b_1, m_2);  SNK_KEEP(held29_2); SNK_CHECK(29);
+    M* m_2 = dynamic_slots::m;  SNK_KEEP(m_2);
+    Any held29_2 = py::dyn::getattr(site_b_1, py::box(m_2));
+            SNK_KEEP(held29_2); SNK_DROP(m_2); SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2);  SNK_DROP(held29, held29_2); SNK_CHECK_GC(29);
     dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("d"))}));  SNK_GC();
     dynamic_slots::snk_h_set_Zudyncls_OZd_ZuZuslots_Zu = true;
     // L34: o = O(); print(g(o, 5), f(o, "d", 1), f(o, "e", 1))
-    O* o_1 = py::init(py::make<O>());  SNK_KEEP(o_1); SNK_CHECK(34);
-    dynamic_slots::o = py::stored_global<Any>(py::box(o_1));  SNK_DROP(o_1); SNK_GC();
+    O* o_1 = py::init(py::make<O>());  SNK_CHECK(34);
+    dynamic_slots::o = py::stored_global<O*>(o_1);  SNK_CHECK(34);
     dynamic_slots::snk_h_set_o = true;
-    Any o_2 = dynamic_slots::o;  SNK_KEEP(o_2);
-    Any held34 = dynamic_slots::g(o_2, py::box(Int(5)));
+    O* o_2 = dynamic_slots::o;  SNK_KEEP(o_2);
+    Any held34 = dynamic_slots::g(py::box(o_2), py::box(Int(5)));
             SNK_KEEP(held34); SNK_DROP(o_2); SNK_CHECK_GC(34);
-    Any o_3 = dynamic_slots::o;  SNK_KEEP(o_3);
-    Any held34_2 = dynamic_slots::f(o_3, py::box(str("d")), py::box(Int(1)));
-            SNK_KEEP(held34_2); SNK_DROP(o_3); SNK_CHECK_GC(34);
-    Any o_4 = dynamic_slots::o;  SNK_KEEP(o_4);
-    Any held34_3 = dynamic_slots::f(o_4, py::box(str("e")), py::box(Int(1)));
-            SNK_KEEP(held34_3); SNK_DROP(o_4); SNK_CHECK_GC(34);
+    O* o_3 = dynamic_slots::o;
+    Any held34_2 = dynamic_slots::f<O*, Int>(o_3, "d", 1);  SNK_KEEP(held34_2); SNK_CHECK(34);
+    O* o_4 = dynamic_slots::o;
+    Any held34_3 = dynamic_slots::f<O*, Int>(o_4, "e", 1);  SNK_KEEP(held34_3); SNK_CHECK(34);
     py::print_in_turn(held34, held34_2, held34_3);
             SNK_DROP(held34, held34_2, held34_3); SNK_CHECK_GC(34);
     dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu = py::stored_global<Any>(py::box(str("only")));
             SNK_GC();
     dynamic_slots::snk_h_set_Zudyncls_DZd_ZuZuslots_Zu = true;
-    dynamic_slots::d = py::stored_global<Any>(py::box(py::make<D>()));  SNK_GC();
+    dynamic_slots::d = py::stored_global<D*>(py::make<D>());
     dynamic_slots::snk_h_set_d = true;
     // L37: print(f(d, "only", 1), f(d, "o", 1))
-    Any d_1 = dynamic_slots::d;  SNK_KEEP(d_1);
-    Any held37 = dynamic_slots::f(d_1, py::box(str("only")), py::box(Int(1)));
-            SNK_KEEP(held37); SNK_DROP(d_1); SNK_CHECK_GC(37);
-    Any d_2 = dynamic_slots::d;  SNK_KEEP(d_2);
-    Any held37_2 = dynamic_slots::f(d_2, py::box(str("o")), py::box(Int(1)));
-            SNK_KEEP(held37_2); SNK_DROP(d_2); SNK_CHECK_GC(37);
+    D* d_1 = dynamic_slots::d;
+    Any held37 = dynamic_slots::f<D*, Int>(d_1, "only", 1);  SNK_KEEP(held37); SNK_CHECK(37);
+    D* d_2 = dynamic_slots::d;
+    Any held37_2 = dynamic_slots::f<D*, Int>(d_2, "o", 1);  SNK_KEEP(held37_2); SNK_CHECK(37);
     py::print_in_turn(held37, held37_2);  SNK_DROP(held37, held37_2); SNK_CHECK_GC(37);
     SNK_TRY {
         // L38: print(D().only)
@@ -354,14 +239,13 @@ void snk_h_top()
     } SNK_END_TRY
     ::snk::copy::snk_h_init();
     // L41: q = copy.copy(s); print(q.a, g(q, 1))
-    Any s_12 = dynamic_slots::s;
-    Any copy_1 = ::snk::copy::copy(s_12);  SNK_CHECK(41);
-    dynamic_slots::q = py::stored_global<Any>(copy_1);  SNK_CHECK(41);
+    Any copy_1 = ::snk::copy::copy(py::box(dynamic_slots::s));  SNK_KEEP(copy_1); SNK_CHECK_GC(41);
+    dynamic_slots::q = py::stored_global<Any>(copy_1);  SNK_DROP(copy_1); SNK_CHECK(41);
     dynamic_slots::snk_h_set_q = true;
     Any q_1 = dynamic_slots::q;  SNK_KEEP(q_1);
     Any held41 = py::dyn::is_exactly<W>(q_1) ? py::dyn::as_a<W>(q_1)->a : py::dyn::is_a<S>(q_1)
             ? py::dyn::as_a<S>(q_1)->a : py::dyn::is_a<N>(q_1) ? py::dyn::as_a<N>(q_1)->a
-            : py::dyn::getattr(site_a_2, q_1);  SNK_KEEP(held41); SNK_DROP(q_1); SNK_CHECK(41);
+            : py::dyn::getattr(site_a_1, q_1);  SNK_KEEP(held41); SNK_DROP(q_1); SNK_CHECK(41);
     Any q_2 = dynamic_slots::q;  SNK_KEEP(q_2);
     Any held41_2 = dynamic_slots::g(q_2, py::box(Int(1)));
             SNK_KEEP(held41_2); SNK_DROP(q_2); SNK_CHECK_GC(41);
@@ -371,10 +255,10 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("__dict__"))}));  SNK_GC();
     dynamic_slots::snk_h_set_Zudyncls_WZd_ZuZuslots_Zu = true;
     // L46: print(h(W(1), 1), h(W(1), "a"))
-    Any held46 = dynamic_slots::h(py::box(py::init(py::make<W>(), py::box(Int(1)))),
-            py::box(Int(1)));  SNK_KEEP(held46); SNK_CHECK_GC(46);
-    Any held46_2 = dynamic_slots::h(py::box(py::init(py::make<W>(), py::box(Int(1)))),
-            py::box(str("a")));  SNK_KEEP(held46_2); SNK_CHECK_GC(46);
+    Any held46 = dynamic_slots::h<Int>(py::init(py::make<W>(), py::box(Int(1))), 1);
+            SNK_KEEP(held46); SNK_CHECK_GC(46);
+    Any held46_2 = dynamic_slots::h<str>(py::init(py::make<W>(), py::box(Int(1))), "a");
+            SNK_KEEP(held46_2); SNK_CHECK_GC(46);
     py::print_in_turn(held46, held46_2);  SNK_DROP(held46_2, held46); SNK_CHECK_GC(46);
 }
 
@@ -426,8 +310,8 @@ void T::trace_fields(py::Tracer& t) const
 const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize, false, 0,
         &T::descriptor};
 const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
-        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 1,
-        py::ancestors<S>};
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>, 1, py::ancestors<S>};
 
 void U::trace_fields(py::Tracer& t) const
 {
@@ -438,8 +322,8 @@ void U::trace_fields(py::Tracer& t) const
 const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, S::gc_type.finalize, false, 0,
         &U::descriptor};
 const py::Descriptor U::descriptor{"U", &S::descriptor, &U::gc_type, "__main__",
-        py::type_id("__main__", "U"), py::Kind::Class, 0, py::object_offset_of<U>, 1,
-        py::ancestors<S>};
+        py::type_id("__main__", "U"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<U>, 1, py::ancestors<S>};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -456,8 +340,8 @@ void M::trace_fields(py::Tracer& t) const
 const py::GcType M::gc_type{sizeof(M), &py::trace_object<M>, E::gc_type.finalize, false, 0,
         &M::descriptor};
 const py::Descriptor M::descriptor{"M", &E::descriptor, &M::gc_type, "__main__",
-        py::type_id("__main__", "M"), py::Kind::Class, 0, py::object_offset_of<M>, 1,
-        py::ancestors<E>};
+        py::type_id("__main__", "M"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<M>, 1, py::ancestors<E>};
 
 void N::trace_fields(py::Tracer& t) const
 {
@@ -476,8 +360,8 @@ void O::trace_fields(py::Tracer& t) const
 const py::GcType O::gc_type{sizeof(O), &py::trace_object<O>, N::gc_type.finalize, false, 0,
         &O::descriptor};
 const py::Descriptor O::descriptor{"O", &N::descriptor, &O::gc_type, "__main__",
-        py::type_id("__main__", "O"), py::Kind::Class, 0, py::object_offset_of<O>, 1,
-        py::ancestors<N>};
+        py::type_id("__main__", "O"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<O>, 1, py::ancestors<N>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -493,5 +377,165 @@ void W::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(W, "W", "__main__");
+// the names of class S for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_S_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<S*>(o)->a; }),
+    py::dyn::any_field("_S__p", [](Object* o) -> Any* { return &static_cast<S*>(o)->snk_u_ZuS_Zup;
+        }),
+};
+static const py::dyn::Param snk_dyn_S_params0_[] = {{"a", 0, false}};
+static const py::dyn::Method snk_dyn_S_methods_[] = {
+    {"__init__", snk_dyn_S_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<S*>(o)->init_(a[0]);
+        return Any(); }},
+    {"m", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<S*>(o)->m(); }},
+};
+static const py::dyn::Field snk_dyn_S_attrs_[] = {
+    {"__slots__", [](Object* ) -> Any { return dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu; },
+        [](Object* , const Any& v) { dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu},
+    {"k", [](Object* ) -> Any { return dynamic_slots::snk_u_Zudyncls_SZd_k; },
+        [](Object* , const Any& v) { dynamic_slots::snk_u_Zudyncls_SZd_k =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_slots::snk_u_Zudyncls_SZd_k},
+};
+static const py::dyn::Param snk_dyn_S_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, snk_dyn_S_fields_, 2,
+        snk_dyn_S_methods_, 2, snk_dyn_S_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, snk_dyn_S_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<S>(), a[0]))); },
+        "S.__init__", 64, nullptr, 0, &py::dyn::clone_object<S>};
+static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_T_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, snk_dyn_T_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a[0]))); },
+        "S.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
+// the names of class U for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_U_fields_[] = {
+    py::dyn::any_field("c", [](Object* o) -> Any* { return &static_cast<U*>(o)->c; }),
+};
+static const py::dyn::Method snk_dyn_U_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<U*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_U_attrs_[] = {
+    {"__slots__", [](Object* ) -> Any { return dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu; },
+        [](Object* , const Any& v) { dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_slots::snk_u_Zudyncls_UZd_ZuZuslots_Zu},
+};
+static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1,
+        snk_dyn_U_methods_, 1, snk_dyn_U_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<U>()))); },
+        "U.__init__", 64, nullptr, 0, &py::dyn::clone_object<U>};
+static const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
+// the names of class E for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_E_attrs_[] = {
+    {"__slots__", [](Object* ) -> Any { return dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu; },
+        [](Object* , const Any& v) { dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_slots::snk_u_Zudyncls_EZd_ZuZuslots_Zu},
+};
+static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_E_attrs_, 1, [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<E>())); }, "E", 64, nullptr, 0,
+        &py::dyn::clone_object<E>};
+static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
+// the names of class M for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
+        &py::dyn::clone_object<M>};
+static const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
+// the names of class N for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_N_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<N*>(o)->a; }),
+};
+static const py::dyn::Method snk_dyn_N_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<N*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1,
+        snk_dyn_N_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>()))); },
+        "N.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>};
+static const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
+// the names of class O for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_O_fields_[] = {
+    {"d", [](Object* o) -> Any { return static_cast<O*>(o)->d; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<O*>(o), &O::d, &O::fields_set_, 0) =
+        py::stored<Any>(o, v); }, false, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<O*>(o), &O::fields_set_, 0); }},
+};
+static const py::dyn::Field snk_dyn_O_attrs_[] = {
+    {"__slots__", [](Object* ) -> Any { return dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu; },
+        [](Object* , const Any& v) { dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_slots::snk_u_Zudyncls_OZd_ZuZuslots_Zu},
+};
+static const py::dyn::ClassTable snk_dyn_O_{&O::descriptor, snk_dyn_O_fields_, 1, nullptr, 0,
+        snk_dyn_O_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<O>()))); },
+        "N.__init__", 0, nullptr, 0, &py::dyn::clone_object<O>};
+static const bool snk_dyn_O_registered_ = py::dyn::register_class(&snk_dyn_O_);
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D_fields_[] = {
+    {"only", [](Object* o) -> Any { return static_cast<D*>(o)->only; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<D*>(o), &D::only, &D::fields_set_,
+        0) = py::stored<Any>(o, v); }, false, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<D*>(o), &D::fields_set_, 0); }},
+};
+static const py::dyn::Field snk_dyn_D_attrs_[] = {
+    {"__slots__", [](Object* ) -> Any { return dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu; },
+        [](Object* , const Any& v) { dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_slots::snk_u_Zudyncls_DZd_ZuZuslots_Zu},
+};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 1, nullptr, 0,
+        snk_dyn_D_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 64, nullptr, 0,
+        &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
+// the names of class W for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_W_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<W*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_W_params0_[] = {{"a", 0, false}};
+static const py::dyn::Method snk_dyn_W_methods_[] = {
+    {"__init__", snk_dyn_W_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<W*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_W_attrs_[] = {
+    {"__slots__", [](Object* ) -> Any { return dynamic_slots::snk_u_Zudyncls_WZd_ZuZuslots_Zu; },
+        [](Object* , const Any& v) { dynamic_slots::snk_u_Zudyncls_WZd_ZuZuslots_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_slots::snk_u_Zudyncls_WZd_ZuZuslots_Zu},
+};
+static const py::dyn::Param snk_dyn_W_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,
+        snk_dyn_W_methods_, 1, snk_dyn_W_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a[0]))); },
+        "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<W>};
+static const bool snk_dyn_W_registered_ = py::dyn::register_class(&snk_dyn_W_);
 
 }  // namespace snk::dynamic_slots

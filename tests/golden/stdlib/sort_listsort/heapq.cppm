@@ -64,8 +64,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
             (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
             (list<Int>) orders, (list<Int>) comp_3, (Int) i_from_1_3, (Int) i_to_1_3,
             (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) h, (Int) i_from_1,
-            (Int) i_to_1, (Int) i_by_1, (T) top, (Int) order, (py::shadow::ErasedWide) held,
-            (T) elem);
+            (Int) i_to_1, (Int) i_by_1, (T) top, (py::shadow::ErasedWide) held, (T) elem);
 
     if (n <= 0) {
         return list<T>();
@@ -154,7 +153,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
     T item_2 = py::unfilled<T>();
     SNK_REQUIRE(values.item(item_1, item_2), 114);
     T top = item_2;  SNK_KEEP(top);
-    Int order = n;  SNK_KEEP(order);
+    std::int64_t order = n.value();
     {
         auto&& held = items.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held);
@@ -164,7 +163,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
                 Int item_3{};
                 SNK_REQUIRE(h.item(0, item_3), 118);
                 SNK_REQUIRE(values.put(item_3, elem), 118);
-                SNK_REQUIRE(orders.put(h.unchecked(0), order), 119);
+                SNK_REQUIRE(orders.put(h.unchecked(0), py::small(order)), 119);
                 heapq::_merge_siftup<T>(h, 0, values, orders, true);  SNK_CHECK(120);
                 // L121: top = values[h[0]]
                 Int item_4{};
@@ -172,7 +171,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
                 T item_5 = py::unfilled<T>();
                 SNK_REQUIRE(values.item(item_4, item_5), 121);
                 top = item_5;  SNK_KEEP(top);
-                order += 1;  SNK_KEEP(order);
+                order += 1;
             }
         }
     }
@@ -450,7 +449,8 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
 
 // L352: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse:
 //         bool) -> bool:
-template <class T> bool _merge_before(list<T> values, list<Int> orders, Int a, Int b, bool reverse)
+template <class T> SNK_SMALL bool _merge_before(list<T> values, list<Int> orders, Int a, Int b,
+        bool reverse)
 {
     SNK_LIB_FRAME(bool);
 

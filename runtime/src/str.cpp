@@ -26,6 +26,7 @@
 #include "snakehead/re.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
+#include "snakehead/core/hash.hpp"
 #include "snakehead/core/number.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
@@ -646,15 +647,15 @@ Int str::find(const str& part) const
     const std::size_t at = find_in(view(), part.view());
     if (at == std::string_view::npos)
         return -1;
-    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
+    return Int::fit(all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at)));
 }
 
 Int str::count(const str& part) const
 {
     const std::string_view t = view(), p = part.view();
     if (p.empty())
-        return size().value() + 1;
-    return count_in(t, p);
+        return Int::fit(size().value() + 1);
+    return Int::fit(count_in(t, p));
 }
 
 str str::replace(const str& old, const str& replacement) const
@@ -806,12 +807,8 @@ str chr_unchecked(std::int64_t code)
 
 std::uint64_t hash_key(const str& s)
 {
-    std::uint64_t h = 0xcbf29ce484222325ULL;   // FNV-1a
-    for (const char b : s.view()) {
-        h ^= static_cast<unsigned char>(b);
-        h *= 0x100000001b3ULL;
-    }
-    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h)));
+    const std::string_view t = s.view();
+    return snk_hash_key_bytes(t.data(), t.size());
 }
 
 // -- ASCII helpers, padding, rfind, chars ---------------------------------------------------
@@ -938,7 +935,7 @@ Int str::rfind(const str& part) const
     const auto at = rfind_in(view(), part.view());
     if (at == std::string_view::npos)
         return -1;
-    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
+    return Int::fit(all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at)));
 }
 
 Int str::find(const str& part, Bound start, Bound end) const
@@ -954,7 +951,7 @@ Int str::find(const str& part, Bound start, Bound end) const
     if (at == std::string_view::npos)
         return -1;
     // (an ASCII text's bytes are its code points)
-    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
+    return Int::fit(a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at))));
 }
 
 Int str::rfind(const str& part, Bound start, Bound end) const
@@ -970,7 +967,7 @@ Int str::rfind(const str& part, Bound start, Bound end) const
     if (at == std::string_view::npos)
         return -1;
     // (an ASCII text's bytes are its code points)
-    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
+    return Int::fit(a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at))));
 }
 
 Int str::count(const str& part, Bound start, Bound end) const
@@ -981,10 +978,10 @@ Int str::count(const str& part, Bound start, Bound end) const
     if (a > n || b < a)
         return 0;
     if (part.view().empty())
-        return b - a + 1;
+        return Int::fit(b - a + 1);
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
-    return count_in(t.substr(from, to - from), part.view());
+    return Int::fit(count_in(t.substr(from, to - from), part.view()));
 }
 
 bool str::startswith(const str& prefix, Bound start, Bound end) const
@@ -1717,6 +1714,31 @@ str part_of(const str& s, std::int64_t a, std::int64_t b)
     if (a == 0 && b == static_cast<std::int64_t>(t.size()))
         return s;
     return str(t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
+}
+
+std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
+{
+    const std::string_view t = s.view();
+    const char* const p = t.data();
+    const std::size_t n = t.size();
+    std::size_t i = static_cast<std::size_t>(at);
+    const auto ends = [&](unsigned char c) { return c == '"' || c == '\\' || (controls && c < 0x20); };
+    // eight bytes at a time: the high bit of a byte of `found` is set where it may be one that ends the run (a byte
+    // above the first that does may be marked wrongly, by the borrow; the bytes are then asked one by one)
+    constexpr std::uint64_t ones = 0x0101010101010101, highs = 0x8080808080808080;
+    const std::uint64_t below = controls ? ones * 0x20 : 0;
+    for (; i + 8 <= n; i += 8) {
+        std::uint64_t w;
+        std::memcpy(&w, p + i, 8);
+        const std::uint64_t quote = w ^ (ones * '"'), slash = w ^ (ones * '\\');
+        const std::uint64_t found = ((quote - ones) & ~quote) | ((slash - ones) & ~slash) | ((w - below) & ~w);
+        if ((found & highs) != 0)
+            break;
+    }
+    for (; i < n; i++)
+        if (ends(static_cast<unsigned char>(p[i])))
+            break;
+    return static_cast<std::int64_t>(i);
 }
 
 }  // namespace re

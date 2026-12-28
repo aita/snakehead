@@ -13,6 +13,7 @@
 // lock, also while it copies what SQLite points to.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
+#include <atomic>
 #include <climits>
 #include <cstddef>
 #include <cstdint>
@@ -43,10 +44,27 @@ using native::Failure;
 using native::Reply;
 using native::Resource;
 
+// The thread, by an address of its own
+thread_local const char this_one = 0;
+
+// A call of a function of the program's, which SQLite is in: what the call is given, and where its result goes.
+struct Call {
+    sqlite3_context* to;
+    int count;
+    sqlite3_value** values;
+    Call* outer;
+};
+
 struct Statement;
 struct Connection {
     ::sqlite3* db = nullptr;   // null once closed
     os::mutex lock;
+    // Under `lock`, which the thread that `inside` names holds: it is in a call of the program's, and may use the connection.
+    std::atomic<const char*> inside = nullptr;
+    std::atomic<bool> functions = false;   // whether the program defined one
+    const Calls* calls = nullptr;
+    Call* call = nullptr;
+    std::int64_t aggregates = 0;   // how many have begun: the last one's number
     os::mutex python;   // hold()'s, which sqlite3.py's cursors and cache are changed under; taken before `lock`
     // under a lock of their own, held for a moment only: a finalizer does not wait for `lock`, which another
     // thread may hold through a long call. `live`: the statements there are, which close() finalizes, as
@@ -73,6 +91,47 @@ struct Connection {
         (void)sqlite3_close_v2(db);
     }
 };
+
+// A connection's lock, which a thread in a call of SQLite's has already.
+class Locked {
+public:
+    explicit Locked(Connection& c, bool wait = true) : c_(c), taken_(c.inside.load(std::memory_order_relaxed) != &this_one)
+    {
+        if (!taken_)
+            return;
+        if (wait)
+            c.lock.lock();
+        else
+            has_ = taken_ = c.lock.try_lock();
+    }
+    ~Locked()
+    {
+        if (taken_)
+            c_.lock.unlock();
+    }
+    Locked(const Locked&) = delete;
+    Locked& operator=(const Locked&) = delete;
+    bool has() const { return has_; }
+
+private:
+    Connection& c_;
+    bool taken_;
+    bool has_ = true;
+};
+
+// The program's functions may be called from here to the end of the scope (under the connection's lock).
+class Callable {
+public:
+    Callable(Connection& c, const Calls& calls) : c_(c), outer_(std::exchange(c.calls, &calls)) {}
+    ~Callable() { c_.calls = outer_; }
+    Callable(const Callable&) = delete;
+    Callable& operator=(const Callable&) = delete;
+
+private:
+    Connection& c_;
+    const Calls* outer_;
+};
+
 struct Statement {
     std::shared_ptr<Connection> of;
     sqlite3_stmt* st = nullptr;   // null for an SQL text with no statement in it, and once the connection is closed
@@ -164,7 +223,7 @@ bool in_connection(const Any& connection, F&& f)
     const shadow::Kept<Resource*> kept(resource);
     Connection& c = **static_cast<Held*>(resource->p);
     const threading::Blocked waiting;
-    const std::lock_guard<os::mutex> hold(c.lock);
+    const Locked hold(c);
     c.finalize_dropped();
     f(c);
     return true;
@@ -178,7 +237,7 @@ bool in_statement(const Any& statement, F&& f)
     const shadow::Kept<Resource*> kept(resource);
     auto& s = *static_cast<Statement*>(resource->p);
     const threading::Blocked waiting;
-    const std::lock_guard<os::mutex> hold(s.of->lock);
+    const Locked hold(*s.of);
     f(s);
     return true;
 }
@@ -191,11 +250,11 @@ bool in_statement_briefly(const Any& statement, F&& f)
     if (resource == nullptr)
         return false;
     auto& s = *static_cast<Statement*>(resource->p);
-    std::unique_lock<os::mutex> hold(s.of->lock, std::try_to_lock);
-    if (!hold.owns_lock())
-        return in_statement(statement, f);
-    f(s);
-    return true;
+    if (const Locked hold(*s.of, false); hold.has()) {
+        f(s);
+        return true;
+    }
+    return in_statement(statement, f);
 }
 
 // What went wrong in a statement's call, kept for error(); -1.
@@ -328,12 +387,13 @@ Any exec(const Any& connection, const str& sql)
 }
 
 // Each statement of `sql`. The reply's data, where one fails: the text from it on.
-Any script(const Any& connection, const str& sql)
+Any script(const Any& connection, const str& sql, const Calls& calls)
 {
     Outcome o;
     std::string rest;
     const std::string text(sql.view());
     if (!in_connection(connection, [&](Connection& c) {
+        const Callable callable(c, calls);
         const char* at = text.c_str();
         while (o.failure == Failure::none) {
             sqlite3_stmt* st = nullptr;
@@ -432,10 +492,11 @@ void step_held(Statement& s)
 }  // namespace
 
 // 1 for a row, 0 at the end, -1 for an error, which error() has.
-Int step(const Any& statement)
+Int step(const Any& statement, const Calls& calls)
 {
     int out = 0;
     in_statement(statement, [&](Statement& s) {
+        const Callable callable(*s.of, calls);
         step_held(s);
         out = s.status;
     });
@@ -458,58 +519,114 @@ Any error(const Any& statement)
     return reply(o);
 }
 
-void reset(const Any& statement)
+// (SQLite ends the aggregates of a statement that is left in the middle of its rows here)
+void reset(const Any& statement, const Calls& calls)
 {
-    in_statement_briefly(statement, [](Statement& s) { (void)sqlite3_reset(s.st); });
+    Resource* const resource = native::resource_of(statement, &release_statement);
+    if (resource == nullptr)
+        return;
+    const auto done = [&](Statement& s) {
+        const Callable callable(*s.of, calls);
+        (void)sqlite3_reset(s.st);
+    };
+    if (static_cast<Statement*>(resource->p)->of->functions.load(std::memory_order_relaxed))
+        in_statement(statement, done);
+    else
+        in_statement_briefly(statement, done);
 }
 
-// The parameter at `position` (from 1). 0, or 1 for a type SQLite has no place for, 2 for an int past 64 bits,
-// 3 and 4 for a str or bytes past INT_MAX, 5 for a str with a surrogate; -1 for an error, which error() has.
+namespace {
+// A value of the program's for SQLite, copied out of the heap.
+struct Given {
+    enum { null, integer, real, text, blob } is = null;
+    std::int64_t number = 0;
+    double value = 0;
+    std::string bytes;
+    // 0, or why SQLite has no place for it: 1 its type, 2 an int past 64 bits, 3 and 4 a str or bytes past INT_MAX,
+    // 5 a str with a surrogate.
+    int trouble = 0;
+
+    explicit Given(const Any& v)
+    {
+        const Descriptor* const type = v.type();
+        if (v.is_none())
+            return;
+        if (v.kind() == Kind::Str) {
+            is = text;
+            bytes = str::of_object(static_cast<StrObject*>(v.object())).view();
+            trouble = bytes.size() > INT_MAX ? 3 : valid_utf8(bytes) ? 0 : 5;
+        }
+        else if (dyn::is_bytes_like(v)) {
+            is = blob;
+            bytes = type == &BytesObject::descriptor ? snakehead::bytes::of_object(static_cast<BytesObject*>(v.object())).view()
+                                                     : bytearray::of_object(static_cast<ByteArrayObject*>(v.object())).view();
+            trouble = bytes.size() > INT_MAX ? 4 : 0;
+        }
+        else if (v.kind() == Kind::Float) {
+            is = real;
+            value = v.float_value();
+        }
+        else if (v.kind() == Kind::Bool) {
+            is = integer;
+            number = v.bool_value() ? 1 : 0;
+        }
+        else if (v.kind() == Kind::Int) {
+            is = integer;
+            const Int i = v.int_value();
+#if SNAKEHEAD_INT_BITS == 0
+            if (!bigint::to_i64(i.word(), number))
+                trouble = 2;
+#else   // (of a fixed size: the word is the number)
+            number = i.value();
+#endif
+        }
+        else
+            trouble = 1;
+    }
+    int size() const { return static_cast<int>(bytes.size()); }
+};
+
+// A value of SQLite's, copied before the heap is touched.
+struct Cell {
+    int type = SQLITE_NULL;
+    std::int64_t number = 0;
+    double real = 0;
+    std::string text;
+
+    Any boxed() const
+    {
+        switch (type) {
+        case SQLITE_INTEGER: return box(Int(number));
+        case SQLITE_FLOAT: return box(real);
+        case SQLITE_TEXT: return box(str(text));
+        case SQLITE_NULL: return Any();
+        default: {
+            const bytes b(text);
+            return Any::of_object(&BytesObject::descriptor, b.object());
+        }
+        }
+    }
+};
+}  // namespace
+
+// The parameter at `position` (from 1). 0, or Given's trouble with the value; -1 for an error, which error() has.
 Int bind(const Any& statement, Int position, const Any& value)
 {
     int out = 0;
     const int at = static_cast<int>(position.value());
-    const shadow::Kept<Any> kept_value(value);
     // (a bytearray's bytes are copied before the lock: another thread may change them)
-    std::string text;
-    const Descriptor* const type = value.type();
-    const bool is_text = value.kind() == Kind::Str, is_blob = dyn::is_bytes_like(value);
-    if (is_text)
-        text = str::of_object(static_cast<StrObject*>(value.object())).view();
-    else if (is_blob)
-        text = type == &BytesObject::descriptor ? bytes::of_object(static_cast<BytesObject*>(value.object())).view()
-                                                : bytearray::of_object(static_cast<ByteArrayObject*>(value.object())).view();
-    std::int64_t number = 0;
-    if (value.kind() == Kind::Int) {
-        const Int v = value.int_value();
-#if SNAKEHEAD_INT_BITS == 0
-        if (!bigint::to_i64(v.word(), number))
-            return Int(std::int64_t{2});
-#else   // (of a fixed size: the word is the number)
-        number = v.value();
-#endif
-    }
-    else if (value.kind() == Kind::Bool)
-        number = value.bool_value() ? 1 : 0;
-    else if (!value.is_none() && value.kind() != Kind::Float && !is_text && !is_blob)
-        return Int(std::int64_t{1});
-    if (text.size() > INT_MAX)
-        return Int(std::int64_t{is_text ? 3 : 4});
-    if (is_text && !valid_utf8(text))
-        return Int(std::int64_t{5});
+    const Given given(value);
+    if (given.trouble != 0)
+        return Int(std::int64_t{given.trouble});
     in_statement_briefly(statement, [&](Statement& s) {
-        const int size = static_cast<int>(text.size());
         int rc = SQLITE_OK;
-        if (value.is_none())
-            rc = sqlite3_bind_null(s.st, at);
-        else if (value.kind() == Kind::Float)
-            rc = sqlite3_bind_double(s.st, at, value.float_value());
-        else if (is_text)
-            rc = sqlite3_bind_text(s.st, at, text.data(), size, SQLITE_TRANSIENT);
-        else if (is_blob)
-            rc = sqlite3_bind_blob(s.st, at, text.data(), size, SQLITE_TRANSIENT);
-        else
-            rc = sqlite3_bind_int64(s.st, at, number);
+        switch (given.is) {
+        case Given::null: rc = sqlite3_bind_null(s.st, at); break;
+        case Given::real: rc = sqlite3_bind_double(s.st, at, given.value); break;
+        case Given::text: rc = sqlite3_bind_text(s.st, at, given.bytes.data(), given.size(), SQLITE_TRANSIENT); break;
+        case Given::blob: rc = sqlite3_bind_blob(s.st, at, given.bytes.data(), given.size(), SQLITE_TRANSIENT); break;
+        case Given::integer: rc = sqlite3_bind_int64(s.st, at, given.number); break;
+        }
         if (rc != SQLITE_OK)
             out = failed(s);
     });
@@ -518,14 +635,8 @@ Int bind(const Any& statement, Int position, const Any& value)
 
 // The row the last step gave, a tuple, and the step to the one after it. None: there is none, or a text of it is no
 // UTF-8 (undecodable() has the message).
-Any next(const Any& statement)
+Any next(const Any& statement, const Calls& calls)
 {
-    struct Cell {
-        int type = SQLITE_NULL;
-        std::int64_t number = 0;
-        double real = 0;
-        std::string text;
-    };
     std::vector<Cell> cells;
     bool decodable = true;
     if (!in_statement(statement, [&](Statement& s) {
@@ -554,6 +665,7 @@ Any next(const Any& statement)
                 }
             }
         }
+        const Callable callable(*s.of, calls);
         step_held(s);
     }))
         return Any();
@@ -561,16 +673,7 @@ Any next(const Any& statement)
         return Any();
     tuple_of<Any> out;
     for (const Cell& c : cells)
-        switch (c.type) {
-        case SQLITE_INTEGER: out.append(box(Int(c.number))); break;
-        case SQLITE_FLOAT: out.append(box(c.real)); break;
-        case SQLITE_TEXT: out.append(box(str(c.text))); break;
-        case SQLITE_NULL: out.append(Any()); break;
-        default: {
-            const bytes b(c.text);
-            out.append(Any::of_object(&BytesObject::descriptor, b.object()));
-        }
-        }
+        out.append(c.boxed());
     return box(out);
 }
 
@@ -662,6 +765,160 @@ void let_go(const Any& connection)
         (*static_cast<Held*>(resource->p))->python.unlock();
 }
 
+namespace {
+// The program's function `number`, which SQLite calls: in the thread's wait, and out of it for the call.
+void called(Connection& c, sqlite3_context* to, int count, sqlite3_value** values, int what, int number, std::int64_t aggregate)
+{
+    if (c.calls == nullptr) {   // (a statement that the collector found dropped, or close() ends)
+        sqlite3_result_error(to, "user-defined function raised exception", -1);
+        return;
+    }
+    Call call{to, count, values, c.call};
+    c.call = &call;
+    const char* const outer = c.inside.exchange(&this_one, std::memory_order_relaxed);
+    bool stopped = false;
+    {
+        const threading::Unblocked running;
+        (*c.calls)(Int(std::int64_t{what}), Int(std::int64_t{number}), Int(aggregate));
+        stopped = raised();
+    }
+    c.inside.store(outer, std::memory_order_relaxed);
+    c.call = call.outer;
+    if (stopped)   // (sqlite3.py's function raises nothing itself: the program ends)
+        sqlite3_result_error(to, "user-defined function raised exception", -1);
+}
+
+struct Defined {
+    Connection& of;
+    int number;
+};
+void forget(void* p) noexcept { delete static_cast<Defined*>(p); }
+
+void run_function(sqlite3_context* to, int count, sqlite3_value** values)
+{
+    const Defined& d = *static_cast<Defined*>(sqlite3_user_data(to));
+    called(d.of, to, count, values, 0, d.number, 0);
+}
+void run_step(sqlite3_context* to, int count, sqlite3_value** values)
+{
+    const Defined& d = *static_cast<Defined*>(sqlite3_user_data(to));
+    auto* const own = static_cast<std::int64_t*>(sqlite3_aggregate_context(to, sizeof(std::int64_t)));
+    if (own == nullptr) {
+        sqlite3_result_error_nomem(to);
+        return;
+    }
+    if (*own == 0)
+        *own = ++d.of.aggregates;
+    called(d.of, to, count, values, 1, d.number, *own);
+}
+void run_end(sqlite3_context* to)
+{
+    const Defined& d = *static_cast<Defined*>(sqlite3_user_data(to));
+    const auto* const own = static_cast<std::int64_t*>(sqlite3_aggregate_context(to, 0));
+    if (own != nullptr && *own != 0)   // (it was given no row)
+        called(d.of, to, 0, nullptr, 2, d.number, *own);
+}
+
+// The call that the thread is in, or null with a TypeError raised.
+Call* call_of(const Any& connection)
+{
+    Resource* const resource = native::resource_of(connection, &release_connection);
+    if (resource == nullptr)
+        return nullptr;
+    Connection& c = **static_cast<Held*>(resource->p);
+    if (c.inside.load(std::memory_order_relaxed) == &this_one && c.call != nullptr)
+        return c.call;
+    raise_kind(FaultKind::TypeError, "SQLite calls no function of the program here");
+    return nullptr;
+}
+}  // namespace
+
+// Gives the connection the program's function `number` under a name: of `count` values, -1 for any. kind: 0 a function,
+// 1 one that gives the same for the same values, 2 an aggregate. Whether SQLite took it.
+bool define(const Any& connection, const str& name, Int count, Int number, Int kind)
+{
+    bool took = false;
+    const std::string text(name.view());
+    in_connection(connection, [&](Connection& c) {
+        auto* const d = c.db != nullptr ? new (std::nothrow) Defined{c, static_cast<int>(number.value())} : nullptr;
+        if (d == nullptr)
+            return;
+        c.functions.store(true, std::memory_order_relaxed);
+        const bool aggregate = kind.value() == 2;
+        // (SQLite deletes `d` where it fails too)
+        took = sqlite3_create_function_v2(c.db, text.c_str(), static_cast<int>(count.value()), SQLITE_UTF8 | (kind.value() == 1 ? SQLITE_DETERMINISTIC : 0), d,
+                                          aggregate ? nullptr : &run_function, aggregate ? &run_step : nullptr, aggregate ? &run_end : nullptr, &forget)
+               == SQLITE_OK;
+    });
+    return took;
+}
+
+// Whether the thread is in a function that SQLite calls for the connection.
+bool calling(const Any& connection)
+{
+    Resource* const resource = native::resource_of(connection, &release_connection);
+    return resource != nullptr && (*static_cast<Held*>(resource->p))->inside.load(std::memory_order_relaxed) == &this_one;
+}
+
+// The values of the call, a tuple. None: a text of them is no UTF-8.
+Any call_values(const Any& connection)
+{
+    const Call* const call = call_of(connection);
+    if (call == nullptr)
+        return Any();
+    tuple_of<Any> out;
+    for (int i = 0; i < call->count; ++i) {
+        sqlite3_value* const v = call->values[i];
+        Cell c;
+        c.type = sqlite3_value_type(v);
+        if (c.type == SQLITE_INTEGER)
+            c.number = sqlite3_value_int64(v);
+        else if (c.type == SQLITE_FLOAT)
+            c.real = sqlite3_value_double(v);
+        else if (c.type != SQLITE_NULL) {
+            const void* const p = c.type == SQLITE_TEXT ? sqlite3_value_text(v) : sqlite3_value_blob(v);
+            if (p != nullptr)
+                c.text.assign(static_cast<const char*>(p), static_cast<std::size_t>(sqlite3_value_bytes(v)));
+            if (c.type == SQLITE_TEXT && !valid_utf8(c.text))
+                return Any();
+        }
+        out.append(c.boxed());
+    }
+    return box(out);
+}
+
+// Gives the call its result: 0, or Given's trouble with the value.
+Int call_result(const Any& connection, const Any& value)
+{
+    const Call* const call = call_of(connection);
+    if (call == nullptr)
+        return Int(std::int64_t{0});
+    const Given given(value);
+    if (given.trouble == 0)
+        switch (given.is) {
+        case Given::null: sqlite3_result_null(call->to); break;
+        case Given::real: sqlite3_result_double(call->to, given.value); break;
+        case Given::text: sqlite3_result_text(call->to, given.bytes.data(), given.size(), SQLITE_TRANSIENT); break;
+        case Given::blob: sqlite3_result_blob(call->to, given.bytes.data(), given.size(), SQLITE_TRANSIENT); break;
+        case Given::integer: sqlite3_result_int64(call->to, given.number); break;
+        }
+    return Int(std::int64_t{given.trouble});
+}
+
+// Ends the call with an error. how: 0 one with the message, 1 no memory, 2 a value too large.
+void call_failed(const Any& connection, Int how, const str& message)
+{
+    const Call* const call = call_of(connection);
+    if (call == nullptr)
+        return;
+    if (how.value() == 1)
+        sqlite3_result_error_nomem(call->to);
+    else if (how.value() == 2)
+        sqlite3_result_error_toobig(call->to);
+    else
+        sqlite3_result_error(call->to, std::string(message.view()).c_str(), -1);
+}
+
 // A collection, and an end to the statements it finds dropped, every connection's: a cursor dropped in the middle
 // of its rows holds its lock on the database until then. Whether there was one.
 bool tidy()
@@ -694,7 +951,7 @@ bool tidy()
     const threading::Blocked waiting;
     for (const Held& c : all)
         // (one in a call finalizes its own at its next)
-        if (const std::unique_lock<os::mutex> hold(c->lock, std::try_to_lock); hold.owns_lock())
+        if (const Locked hold(*c, false); hold.has())
             some = c->finalize_dropped() || some;
     return some;
 }

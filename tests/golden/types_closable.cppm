@@ -79,6 +79,7 @@ struct Both : Object {
     virtual void close() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Both, stored as a Both (type erasure): its functions call the object's
@@ -97,6 +98,8 @@ struct Both_of final : Both {
     void close() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -139,6 +142,7 @@ struct Greeter : Object {
     virtual str greet(str name, Int times) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Greeter, stored as a Greeter (type erasure): its functions call the object's
@@ -153,6 +157,8 @@ struct Greeter_of final : Greeter {
     str greet(str name, Int times) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -203,22 +209,23 @@ struct Owner : Object {
 };
 
 // L52: def size(f: Seekable) -> int:
-template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> Int size(Seekable_f f)
+template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> SNK_SMALL Int size(
+        Seekable_f f)
 {
-    SNK_DEF("size", 52, Int);  SNK_ROOTS(f, (Int) here, (Int) end);
+    SNK_DEF("size", 52, Int);
 
-    Int here = f->tell();  SNK_KEEP(here); SNK_CHECK_GC(53);
-    Int end = f->seek(0, 2);  SNK_KEEP(end); SNK_CHECK(54);
+    Int here = f->tell();  SNK_CHECK(53);
+    Int end = f->seek(0, 2);  SNK_CHECK(54);
     f->seek(here, 0);  SNK_CHECK(55);
     return end;
 }
 
 // L59: def rewound[T: Seekable](f: T) -> T:
-template <class T> T rewound(T f)
+template <class T> SNK_SMALL T rewound(T f)
 {
-    SNK_DEF("rewound", 59, T);  SNK_ROOTS(f);
+    SNK_DEF("rewound", 59, T);
 
-    f->seek(0, 0);  SNK_CHECK_GC(60);
+    f->seek(0, 0);  SNK_CHECK(60);
     return f;
 }
 
@@ -226,7 +233,7 @@ template <class T> T rewound(T f)
 void close_all(list<::snk::_snakehead_protocols::Closable*> xs);
 
 // L69: def finish(b: Both) -> None:
-template <Both_protocol Both_b> void finish(Both_b b)
+template <Both_protocol Both_b> SNK_SMALL void finish(Both_b b)
 {
     SNK_DEF("finish", 69, void);
 

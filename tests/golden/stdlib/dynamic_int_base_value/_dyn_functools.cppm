@@ -5,8 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-// update_wrapper, wraps and singledispatch
+// functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
 // (compiler/ocaml/src/syntax/twins.ml).
 //
 // Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and
@@ -16,9 +15,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has
 //         no
-// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it;
-//         singledispatch is
-// a class, and takes the implementation of the class nearest to the argument's by issubclass().
+// Placeholder.
 module;
 
 #include <tuple>
@@ -38,7 +35,7 @@ using py::Any, py::Object, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_functools {
 
-// L128: class partial:
+// L126: class partial:
 // Create a new function with partial application of the given arguments
 // and keywords.
 struct partial : Object {
@@ -49,13 +46,13 @@ struct partial : Object {
     Any keywords{};
     Any dyn_attrs_{};
 
-    // L133: def __init__(self, func, /, *args, **keywords):
+    // L131: def __init__(self, func, /, *args, **keywords):
     void init_(Any func, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords);
 
-    // L146: def __call__(self, /, *args, **keywords):
+    // L144: def __call__(self, /, *args, **keywords):
     Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords);
 
-    // L151: def __repr__(self):
+    // L149: def __repr__(self):
     str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -79,43 +76,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class partial for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_partial_fields_[] = {
-    py::dyn::any_field("func", [](Object* o) -> Any* { return &static_cast<partial*>(o)->func; }),
-    py::dyn::any_field("args", [](Object* o) -> Any* { return &static_cast<partial*>(o)->args; }),
-    py::dyn::any_field("keywords",
-        [](Object* o) -> Any* { return &static_cast<partial*>(o)->keywords; }),
-};
-inline const py::dyn::Param snk_dyn_partial_params0_[] =
-        {{"func", 1, false}, {"_dyn_args", 3, false}, {"_dyn_keywords", 4, false}};
-inline const py::dyn::Param snk_dyn_partial_params1_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_keywords", 4, false}};
-inline const py::dyn::Method snk_dyn_partial_methods_[] = {
-    {"__init__", snk_dyn_partial_params0_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
-        if (py::raised()) return Any(); static_cast<partial*>(o)->init_(a[0], a1_, a2_);
-        return Any(); }},
-    {"__call__", snk_dyn_partial_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
-        if (py::raised()) return Any();
-        return static_cast<partial*>(o)->snk_u_ZuZucall_Zu(a0_, a1_); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<partial*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_partial_init_[] =
-        {{"func", 1, false}, {"_dyn_args", 3, false}, {"_dyn_keywords", 4, false}};
-inline const py::dyn::ClassTable snk_dyn_partial_{&partial::descriptor, snk_dyn_partial_fields_, 3,
-        snk_dyn_partial_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<partial*>(o)->dyn_attrs_; },
-        snk_dyn_partial_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
-        const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<partial>(), a[0], a1_, a2_)));
-        }, "partial.__init__", 0, nullptr, 0, &py::dyn::clone_object<partial>};
-inline const bool snk_dyn_partial_registered_ = py::dyn::register_class(&snk_dyn_partial_);
 
 }  // namespace snk::_dyn_functools

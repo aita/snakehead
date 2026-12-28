@@ -139,6 +139,18 @@ dynamic.py: ok
 Dynamic code is not all of Python either: `eval()` and `exec()` are still refused, and some forms that
 typed code has are not there yet ([Differences](differences.md#not-yet)).
 
+
+### Hints that say nothing
+
+CPython reads no hint as a program runs, so one that Snakehead cannot make a type of does no harm there. In dynamic code such a
+hint counts as none: of `n: range`, or `xs: Iterable[str]` of a field, the whole hint of that name is dropped, and its type is looked
+for, as that of a name without a hint. So it is where a name with a hint is given an `Any` that cannot be read as its type
+(`words: list[list[bytes]]`, given a list whose items' type only the run knows). One that the program contradicts (`-> int` of a function that can end without a value, `n: int = "a"`) is an error.
+
+Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
+TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.
+`snakehead check --show-inferred` names every hint that was dropped, and why.
+
 ## Making them fast
 
 An `Any` costs time: each operation on it looks at the value's type first, and numbers in it are not held
@@ -164,7 +176,8 @@ as plain machine values. A name with a type costs nothing extra. So:
    ```
 
 3. **Write a hint where it helps most**, on a parameter above all: what is computed from it often gets its
-   type back.
+   type back. A hint is kept: a value that cannot fit it is an error when you compile (`expected int, got str`), one
+   that may not is a `TypeError` when it runs. Where a value of any type is meant, write `Any`.
 4. **Build with `--release`** before you time anything. The default `dev` build is not optimised.
 
 `--pedantic` turns the `untyped` warning into an error, and also reports an `Any` that is used before its

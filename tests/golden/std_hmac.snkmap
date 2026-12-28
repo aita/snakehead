@@ -1,18 +1,6 @@
 snakehead-sourcemap 1
 file hashlib.cppm ../../stdlib/hashlib.py
 74 93 class _Hash:
-g 276
-277 93 class _Hash:
-g 281
-282 93 class _Hash:
-g 285
-286 93 class _Hash:
-g 291
-292 93 class _Hash:
-g 297
-298 93 class _Hash:
-g 300
-301 93 class _Hash:
 file hashlib.impl.cpp ../../stdlib/hashlib.py
 68 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 72 95 self._algorithm: int = algorithm
@@ -120,18 +108,20 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 608 89 algorithms_guaranteed: set[str] = set(_NAMES)
 611 90 algorithms_available: set[str] = set(_NAMES)
 617 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 670
+671 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 675
+676 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 679
+680 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 685
+686 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 691
+692 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 694
+695 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file hmac.cppm ../../stdlib/hmac.py
 48 65 class HMAC:
-g 171
-172 65 class HMAC:
-g 180
-181 65 class HMAC:
-g 184
-185 65 class HMAC:
-g 187
-188 65 class HMAC:
-g 190
-191 65 class HMAC:
 file hmac.impl.cpp ../../stdlib/hmac.py
 51 71 def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
 58 83 if not digestmod:
@@ -156,41 +146,51 @@ file hmac.impl.cpp ../../stdlib/hmac.py
 119 107 """Return a separate copy of this hashing object.
 123 111 other = HMAC(b"", None, self._inner.name)
 127 112 other._inner = self._inner.copy()
-130 113 other._outer = self._outer.copy()
-132 114 other.digest_size = self.digest_size
-134 115 return other
-139 117 def digest(self) -> bytes:
-145 118 """Return the hash value of this hashing object.
-148 124 h = self._outer.copy()
-151 125 h.update(self._inner.digest())
-155 126 return h.digest()
-163 128 def hexdigest(self) -> str:
-168 130 return self.digest().hex()
-177 28 def _same(a: bytes, b: bytes) -> bool: ...
-183 32 def _padded(key: bytes, size: int, xor: int) -> bytes: ...
-193 35 def compare_digest(a: Any, b: Any, /) -> bool:
-197 36 """Return 'a == b'.
-201 48 if isinstance(a, str) and isinstance(b, str):
-204 49 if not a.isascii() or not b.isascii():
-212 50 raise TypeError("comparing strings with non-ASCII characters is not supported")
-217 51 return _same(a.encode(), b.encode())
-223 52 for x in (a, b):
-230 53 if not isinstance(x, (bytes, bytearray)):
-243 54 raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
-252 55 return _same(bytes(a), bytes(b))
-264 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-268 59 if isinstance(digestmod, str):
-270 60 return hashlib.new(digestmod, data)
-275 61 made: hashlib._Hash = digestmod(data)
-279 62 return made
-301 133 def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
-306 149 return HMAC(key, msg, digestmod)
-317 152 def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
-324 160 return HMAC(key, msg, digest).digest()
-331 18 import hashlib
-336 0 
-338 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
-343 18 import hashlib
+134 113 other._outer = self._outer.copy()
+140 114 other.digest_size = self.digest_size
+146 115 return other
+151 117 def digest(self) -> bytes:
+158 118 """Return the hash value of this hashing object.
+162 124 h = self._outer.copy()
+165 125 h.update(self._inner.digest())
+173 126 return h.digest()
+181 128 def hexdigest(self) -> str:
+186 130 return self.digest().hex()
+195 28 def _same(a: bytes, b: bytes) -> bool: ...
+201 32 def _padded(key: bytes, size: int, xor: int) -> bytes: ...
+211 35 def compare_digest(a: Any, b: Any, /) -> bool:
+215 36 """Return 'a == b'.
+219 48 if isinstance(a, str) and isinstance(b, str):
+222 49 if not a.isascii() or not b.isascii():
+230 50 raise TypeError("comparing strings with non-ASCII characters is not supported")
+235 51 return _same(a.encode(), b.encode())
+241 52 for x in (a, b):
+248 53 if not isinstance(x, (bytes, bytearray)):
+261 54 raise TypeError(f"a bytes-like object is required, not '{type(x).__name__}'")
+270 55 return _same(bytes(a), bytes(b))
+282 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
+286 59 if isinstance(digestmod, str):
+288 60 return hashlib.new(digestmod, data)
+293 61 made: hashlib._Hash = digestmod(data)
+297 62 return made
+319 133 def new(key: bytes, msg: bytes | None = None, digestmod: Any = "") -> HMAC:
+324 149 return HMAC(key, msg, digestmod)
+335 152 def digest(key: bytes, msg: bytes, digest: Any) -> bytes:
+342 160 return HMAC(key, msg, digest).digest()
+349 18 import hashlib
+354 0 
+356 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
+361 18 import hashlib
+g 421
+422 18 import hashlib
+g 430
+431 18 import hashlib
+g 434
+435 18 import hashlib
+g 437
+438 18 import hashlib
+g 440
+441 18 import hashlib
 file std_hmac.cppm std_hmac.py
 file std_hmac.impl.cpp std_hmac.py
 28 7 def main() -> None:
@@ -210,24 +210,24 @@ g 129
 143 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
 g 155
 156 18 print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
-172 19 print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"), hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
-183 20 print(hmac.compare_digest("abc", "abc"), hmac.compare_digest("abc", "Abc"), hmac.compare_digest("", "a"), hmac.compare_digest(b"a", bytearray(b"a")))
-192 21 for turn in range(4):
-195 22 try:
-196 23 if turn == 0:
-197 24 hmac.new(b"k", b"m", "nope")
-200 25 elif turn == 1:
-201 26 hmac.new(b"k", b"m", "")
-204 27 elif turn == 2:
-205 28 hmac.compare_digest("\u00e9", "\u00e9")
-209 30 print(hmac.digest(b"k", b"m", "MD5").hex())
-214 31 print("no error")
-l 196 215
-217 33 print(type(e).__name__, e)
-l 216 220
-f 29 223 7 main
-226 3 import hashlib
-231 4 import hmac
-233 36 main()
-f 227 234 1 <module>
-238 3 import hashlib
+173 19 print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"), hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
+184 20 print(hmac.compare_digest("abc", "abc"), hmac.compare_digest("abc", "Abc"), hmac.compare_digest("", "a"), hmac.compare_digest(b"a", bytearray(b"a")))
+193 21 for turn in range(4):
+196 22 try:
+197 23 if turn == 0:
+198 24 hmac.new(b"k", b"m", "nope")
+201 25 elif turn == 1:
+202 26 hmac.new(b"k", b"m", "")
+205 27 elif turn == 2:
+206 28 hmac.compare_digest("\u00e9", "\u00e9")
+210 30 print(hmac.digest(b"k", b"m", "MD5").hex())
+215 31 print("no error")
+l 197 216
+218 33 print(type(e).__name__, e)
+l 217 221
+f 29 224 7 main
+227 3 import hashlib
+232 4 import hmac
+234 36 main()
+f 228 235 1 <module>
+239 3 import hashlib

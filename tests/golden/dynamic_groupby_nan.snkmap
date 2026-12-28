@@ -1,0 +1,82 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+file itertools.impl.cpp ../../stdlib/itertools.py
+file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
+34 101 class _Groups:
+68 126 def _grouper(g, id):
+107 132 def groupby(iterable, key=None):
+file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
+34 102 def __init__(self, it, key):
+36 103 self.it = it
+37 104 self.key = key
+38 105 self.value = None
+39 106 self.now = None
+40 107 self.target = None
+41 109 self.same = False
+42 110 self.id = 0
+43 111 self.more = True
+47 113 def advance(self):
+51 114 value = next(self.it, _missing)
+60 115 if value is _missing:
+62 116 self.more = False
+64 118 self.value = value
+66 119 self.now = value if self.key is None else self.key(value)
+74 120 self.same = False
+79 122 def in_group(self):
+85 123 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
+115 127 while g.id == id and g.in_group():
+130 128 yield g.value
+137 129 g.advance()
+179 133 """make an iterator that returns consecutive keys and groups from the iterable
+181 142 g = _Groups(iter(iterable), key)
+183 143 g.advance()
+193 144 while g.more:
+200 145 g.id += 1
+211 146 g.target = g.now
+217 147 g.same = True
+222 148 yield (g.target, _grouper(g, g.id))
+236 149 while g.in_group():
+243 150 g.advance()
+272 0 
+279 12 _missing = object()
+285 0 
+g 374
+g 377
+g 380
+file dynamic_groupby_nan.cppm dynamic_groupby_nan.py
+27 7 class Never:
+59 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+file dynamic_groupby_nan.impl.cpp dynamic_groupby_nan.py
+27 8 def __eq__(self, other):
+29 9 return False
+33 11 def __hash__(self):
+35 12 return 1
+39 14 def __repr__(self):
+41 15 return "Never"
+45 18 def groups(xs, key=None):
+49 19 return [(k, [x for x in g]) for k, g in itertools.groupby(xs, key)]
+f 46 70 18 groups
+72 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+f 73 79 24 <lambda>
+82 4 import itertools
+97 22 nan = float("nan")
+100 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
+111 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 121
+122 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+126 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
+139 26 one = Never()
+142 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
+160 28 old = list(itertools.groupby([1, 1, 2]))
+167 29 print([(k, list(g)) for k, g in old])
+179 30 both = itertools.groupby([1, 1, 2, 2])
+184 31 k, g = next(both)
+192 32 print(k, next(g), next(both)[0], list(g))
+f 83 206 1 <module>
+210 4 import itertools
+g 254
+255 4 import itertools
+g 257
+258 4 import itertools
+g 260
+261 4 import itertools

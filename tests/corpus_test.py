@@ -94,19 +94,31 @@ the executable, "lto true") says so, also when the build found nothing to do and
 With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--no-bigint), and only the proven
 ranges are looked at: their output is CPython's only where no number passes 64 bits.
 
-With --shard K/N only every N-th program is run, from the K-th (shard.py), in build directories of
-the part's own, so that the parts can run at once.
+With --shard K/N only the K-th of N parts of the programs is run (shard.py), in build directories of
+the part's own, so that the parts can run at once. tests/corpus_times.txt names the programs that take much
+longer than the others under the same options, so that the parts end together; each run prints its own
+(`time:` lines); `python .github/ci/ci.py times RUN` writes the file from a run of the CI.
+
+With --record FILE each build of a program that has a key is written to FILE with whether it passed: the key is a digest of the
+program's files, its C++ and options (snakehead build with SNAKEHEAD_GENERATED_KEY) and what CPython is given. With --passed FILE
+one whose key is there is not built again. What a key cannot hold (the runtime, the compiler's driver, this test, the tools) is the
+caller's to compare: .github/ci/ci.py, which carries results from one run of the CI to another (docs/design/ci.md).
 """
 from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
+import json
 import os
 import re
 import shutil
 import signal
 import subprocess
+import statistics
 import sys
+import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import shard
@@ -126,7 +138,17 @@ PROGRAMS = [
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
+    # (not in tests/cases: its golden C++ would be that of pickle once more)
+    ("pickle_classes", "tests/corpus/pickle_classes.py", "tests/corpus/pickle_classes.py", []),
     ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
+    ("own_mark_text", "tests/corpus/own_mark_text.py", "tests/corpus/own_mark_text.py", []),
+    ("own_private_names", "tests/corpus/own_private_names.py", "tests/corpus/own_private_names.py", []),
+    ("own_private_names_dynamic", "tests/corpus/own_private_names_dynamic.py", "tests/corpus/own_private_names_dynamic.py", []),
+    ("own_private_names_threads", "tests/corpus/own_private_names_threads.py", "tests/corpus/own_private_names_threads.py", []),
+    ("own_private_places", "tests/corpus/own_private_places.py", "tests/corpus/own_private_places.py", []),
+    ("own_private_places_dynamic", "tests/corpus/own_private_places_dynamic.py", "tests/corpus/own_private_places_dynamic.py", []),
+    ("stored_names_std", "tests/corpus/stored_names_std.py", "tests/corpus/stored_names_std.py", []),
+    ("std_names_by_text", "tests/corpus/std_names_by_text.py", "tests/corpus/std_names_by_text.py", []),
     # (not in tests/cases: its golden C++ would be long lines of nothing else)
     ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
@@ -222,18 +244,19 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("madelater", "tests/modules/madelater/madelater.py", "tests/modules/madelater/madelater.py", []),
+    ("uncalled", "tests/modules/uncalled/uncalled.py", "tests/modules/uncalled/uncalled.py", []),
     ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # hasattr() of a module of the program's, answered when compiling
     ("hasnames", "tests/modules/hasnames/hasnames.py", "tests/modules/hasnames/hasnames.py", []),
+    ("hastypes", "tests/modules/hastypes/hastypes.py", "tests/modules/hastypes/hastypes.py", []),
     ("importraise", "tests/modules/importraise/importraise.py", "tests/modules/importraise/importraise.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynamic_protocol_modules", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", []),
     ("dynamic_slots_family", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", []),
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
-    ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),
     ("dynamic_statistics_ints", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
@@ -304,6 +327,10 @@ PROGRAMS += [
     # (decimal imports CPython's numbers, which tests/cases/numbers.py would shadow)
     ("std_decimal", "tests/modules/std_decimal/std_decimal.py",
      "tests/modules/std_decimal/std_decimal.py", []),
+    ("divmod_reflected", "tests/modules/divmod_reflected/divmod_reflected.py",
+     "tests/modules/divmod_reflected/divmod_reflected.py", []),
+    ("dyn_divmod_reflected", "tests/modules/dyn_divmod_reflected/dyn_divmod_reflected.py",
+     "tests/modules/dyn_divmod_reflected/dyn_divmod_reflected.py", []),
     ("std_decimal_random", "tests/modules/std_decimal_random/std_decimal_random.py",
      "tests/modules/std_decimal_random/std_decimal_random.py", []),
     ("std_decimal_math", "tests/modules/std_decimal_math/std_decimal_math.py",
@@ -314,6 +341,13 @@ PROGRAMS += [
      "tests/modules/std_argparse/std_argparse.py", []),
     ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
      "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
+    ("dynamic_hints_import", "tests/modules/dynamic_hints_import/dynamic_hints_import.py", "tests/modules/dynamic_hints_import/dynamic_hints_import.py", []),
+    ("dynamic_module_stores", "tests/modules/dynamic_module_stores/dynamic_module_stores.py", "tests/modules/dynamic_module_stores/dynamic_module_stores.py", []),
+    ("import_in_blocks", "tests/modules/import_in_blocks/import_in_blocks.py", "tests/modules/import_in_blocks/import_in_blocks.py", []),
+    ("dynamic_protocols_import", "tests/modules/dynamic_protocols_import/dynamic_protocols_import.py", "tests/modules/dynamic_protocols_import/dynamic_protocols_import.py", []),
+    ("dynamic_fraction_args", "tests/modules/dynamic_fraction_args/dynamic_fraction_args.py", "tests/modules/dynamic_fraction_args/dynamic_fraction_args.py", []),
+    ("std_decimal_large", "tests/modules/std_decimal_large/std_decimal_large.py",
+     "tests/modules/std_decimal_large/std_decimal_large.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
@@ -397,14 +431,24 @@ PROGRAMS += [
     ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    # abstract methods and ones that only raise: a call gives what the others of the family give
+    ("dynabstract", "tests/modules/dynabstract/abstract.py", "tests/modules/dynabstract/abstract.py", []),
+    ("dynhost", "tests/modules/dynhost/dynhost.py", "tests/modules/dynhost/dynhost.py", []),
+    ("dynstructs", "tests/modules/dynstructs/dynstructs.py", "tests/modules/dynstructs/dynstructs.py", []),
+    ("dynpatched", "tests/modules/dynpatched/dynpatched.py", "tests/modules/dynpatched/dynpatched.py", []),
+    ("dynearly", "tests/modules/dynearly/dynearly.py", "tests/modules/dynearly/dynearly.py", []),
     ("dynstored", "tests/modules/dynstored/dynstored.py", "tests/modules/dynstored/dynstored.py", []),
     ("dynown", "tests/modules/dynown/dynown.py", "tests/modules/dynown/dynown.py", []),
     ("dynownattrs", "tests/modules/dynownattrs/dynownattrs.py", "tests/modules/dynownattrs/dynownattrs.py", []),
     ("dynowncalls", "tests/modules/dynowncalls/dynowncalls.py", "tests/modules/dynowncalls/dynowncalls.py", []),
+    ("dyncomputed", "tests/modules/dyncomputed/dyncomputed.py", "tests/modules/dyncomputed/dyncomputed.py", []),
     # methods that give None alone, overridden with a value in another module, and in the same one
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
     ("dynnone_typed", "tests/modules/dynnone/dynnone_typed.py", "tests/modules/dynnone/dynnone_typed.py", []),
+    # constants that calls pass to functions without hints, for struct's formats and getattr()'s names
+    ("dynconstargs", "tests/modules/dynconstargs/constargs.py", "tests/modules/dynconstargs/constargs.py", []),
+    ("dynconstvalue", "tests/modules/dynconstargs/constvalue.py", "tests/modules/dynconstargs/constvalue.py", []),
     ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
@@ -430,6 +474,7 @@ PROGRAMS += [
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
     ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
     ("dynamic_statistics", "tests/modules/dynamic_statistics/dynamic_statistics.py", "tests/modules/dynamic_statistics/dynamic_statistics.py", []),
+    ("dynamic_statistics_means", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", []),
     ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
     ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
@@ -445,6 +490,9 @@ PROGRAMS += [
     ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
     ("innerclasses", "tests/modules/innerclasses/innerclasses.py", "tests/modules/innerclasses/innerclasses.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
+    ("ownnames", "tests/modules/ownnames/ownnames.py", "tests/modules/ownnames/ownnames.py", []),
+    ("typeis", "tests/modules/typeis/typeis.py", "tests/modules/typeis/typeis.py", []),
+    ("genericprotocols", "tests/modules/genericprotocols/genericprotocols.py", "tests/modules/genericprotocols/genericprotocols.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):
@@ -590,9 +638,8 @@ def program_env(py_file: str) -> dict[str, str]:
 
 
 # CPython finds the support package (`from snakehead import noalloc`) in python/
-# PYTHONHASHSEED=0: CPython's str hash with the key Snakehead's hash() uses (a fixed one; CPython's
-# default is random per process)
-PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0"}
+# (the seed of the hashes of strs, 0 or --hash-seed's, in main(): both sides draw a random one otherwise)
+PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -828,6 +875,133 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "[3, 2, 9] True\n"
         "0\n",
     ),
+    # None and other values that a hint does not have, by dynamic code into what typed code holds (docs/differences.md)
+    "dyn_typed_none": (
+        "d refused\n"
+        "d update refused\n"
+        "d update kw refused\n"
+        "d ior refused\n"
+        "d setdefault refused\n"
+        "d setdefault alone refused\n"
+        "d setitem refused\n"
+        "key refused\n"
+        "list item refused\n"
+        "list append refused\n"
+        "list in dict refused\n"
+        "list to dict refused\n"
+        "none for list refused\n"
+        "tuple to dict refused\n"
+        "none for tuple refused\n"
+        "dict in dict refused\n"
+        "dict to dict refused\n"
+        "none for dict refused\n"
+        "field refused\n"
+        "field dict refused\n"
+        "field list refused\n"
+        "field tuple refused\n"
+        "none for field dict refused\n"
+        "o none (None, 'none', True, None)\n"
+        "o animal ('x', 'x', 'x', 0)\n"
+        "o wrong refused\n"
+        "o update (None, 'u', None)\n"
+        "o setdefault (None, None, 3)\n"
+        "t ((None, 2), 'none', (None, 2))\n"
+        "t animal (2, 't')\n"
+        "oo ('oo', 'oo', {'k': None}, 'none')\n"
+        "oo wrong refused\n"
+        "i (3, 4, None, -1)\n"
+        "i bool (True, 2)\n"
+        "i wrong refused\n"
+        "i wrong update refused\n"
+        "i wrong update kw refused\n"
+        "i wrong ior refused\n"
+        "i wrong setdefault refused\n"
+        "i float refused\n"
+        "s ('abc', 3, None, -1)\n"
+        "s wrong refused\n"
+        "di wrong refused\n"
+        "di wrong str refused\n"
+        "di wrong none refused\n"
+        "di wrong list refused\n"
+        "di ({'k': 6}, 7)\n"
+        "given o as d refused\n"
+        "kept o as d refused\n"
+        "given d as o 1\n"
+        "kept d as o refused\n"
+        "kept d as o, read refused\n"
+        "given ol as l refused\n"
+        "kept ol as l refused\n"
+        "kept plain (None, 'none')\n"
+        "kept same (None, 'none')\n"
+        "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)\n",
+        "d refused\n"
+        "d update refused\n"
+        "d update kw refused\n"
+        "d ior refused\n"
+        "d setdefault refused\n"
+        "d setdefault alone refused\n"
+        "d setitem refused\n"
+        "key (1, 2)\n"
+        "list item refused\n"
+        "list append (None, 2)\n"
+        "list in dict refused\n"
+        "list to dict refused\n"
+        "none for list refused\n"
+        "tuple to dict refused\n"
+        "none for tuple refused\n"
+        "dict in dict refused\n"
+        "dict to dict refused\n"
+        "none for dict refused\n"
+        "field refused\n"
+        "field dict refused\n"
+        "field list refused\n"
+        "field tuple refused\n"
+        "none for field dict refused\n"
+        "o none (None, 'none', True, None)\n"
+        "o animal ('x', 'x', 'x', 0)\n"
+        "o wrong 1\n"
+        "o update (None, 'u', None)\n"
+        "o setdefault (None, None, 3)\n"
+        "t ((None, 2), 'none', (None, 2))\n"
+        "t animal (2, 't')\n"
+        "oo ('oo', 'oo', {'k': None}, 'none')\n"
+        "oo wrong {'k': 's'}\n"
+        "i (3, 4, None, -1)\n"
+        "i bool (True, 2)\n"
+        "i wrong x\n"
+        "i wrong update None\n"
+        "i wrong update kw None\n"
+        "i wrong ior None\n"
+        "i wrong setdefault x\n"
+        "i float 1.5\n"
+        "s ('abc', 3, None, -1)\n"
+        "s wrong 1\n"
+        "di wrong 5\n"
+        "di wrong str s\n"
+        "di wrong none None\n"
+        "di wrong list [1]\n"
+        "di ({'k': 6}, 7)\n"
+        "given o as d refused\n"
+        "kept o as d refused\n"
+        "given d as o 1\n"
+        "kept d as o (None, None)\n"
+        "kept d as o, read refused\n"
+        "given ol as l refused\n"
+        "kept ol as l refused\n"
+        "kept plain (None, 'none')\n"
+        "kept same (None, 'none')\n"
+        "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)\n",
+    ),
+    "dyn_typed_none_sets": (
+        "add refused\n"
+        "update refused\n"
+        "ior refused\n"
+        "field refused\n",
+        "add 2\n"
+        "update 2\n"
+        "ior 2\n"
+        "field 1\n",
+    ),
     # two nans made apart are one item where their bits are, as in PyPy (SPEC.md 4.3 row 8a)
     "nan_tuples_by_value": (
         "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
@@ -926,6 +1100,7 @@ MINI_ARENA = 256 << 10
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+    "vm_dynamic_pickle_batches": "containers of thousands of items, marked at every collection: more than ten minutes",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
     "released_int_slots": "tens of thousands of objects made between collections of its own: more than ten minutes",
     "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
@@ -943,8 +1118,8 @@ WASM_NOT_RUN = {
 }
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
-# runs there)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children", "os_putenv"}
+# runs there: `import subprocess` itself is the ImportError)
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "std_subprocess_timeout", "dynamic_paths_files", "threads_children", "os_putenv"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
@@ -1054,6 +1229,84 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
     return 1 if failed else 0
 
 
+Program = tuple[str, str, str, list[str]]
+TIMES = ROOT / "tests" / "corpus_times.txt"
+LONG = 4   # (a program that takes so many times the middling one's is named)
+
+
+class Ledger:
+    """--record and --passed: the builds of this run with their keys, and those that passed before."""
+    # the row of a build that passed: each thing the same or known to differ. Any other text is a failure
+    PASSED = re.compile(r"\| \S+ \| [^|]+ \| (?:same|known difference \([^|]*\)) \| same \(-?\d+\) \| (?:same|known difference) \([^|]*\) \| "
+                        r"(?:same|known difference \([^|]*\)|) \|")
+
+    def __init__(self, passed: Path | None, record: Path | None) -> None:
+        self.on = passed is not None or record is not None
+        self.passed: dict[str, str] = json.loads(passed.read_text(encoding="utf-8")) if passed else {}
+        self.record, self.builds, self.carried = record, list[tuple[str, str, int]](), 0
+
+    def key(self, program: Program, label: str, cmd: list[str], env: dict[str, str] | None) -> str:
+        """The key of a build, or "" of one that has none (a program that is not to compile)."""
+        import affected
+        r = run(cmd, env={**(env or os.environ), "SNAKEHEAD_GENERATED_KEY": "1"})
+        lines = r.stdout.splitlines()
+        if r.returncode != 0 or not lines or not lines[-1].startswith("generated "):
+            return ""
+        name, python, source, arguments = program
+        files = set(affected.inputs(affected.Program(name, source, python, ("cpp",))))
+        # (what a program of a shared directory may read beside it)
+        files |= {f for f in (ROOT / affected.home(source)).glob("*") if f.is_file() and f.suffix not in (".py", ".pyi", ".pyc")}
+        parts = [label, *program[:3], *arguments, lines[-1], r.stderr.replace(str(ROOT), "<root>")]
+        parts += [f"{f.relative_to(ROOT).as_posix()} {hashlib.sha256(f.read_bytes().replace(b'\r\n', b'\n')).hexdigest()}" for f in sorted(files)]
+        return hashlib.sha256("\0".join(parts).encode()).hexdigest()[:32]
+
+    def finish(self, rows: list[str]) -> None:
+        if self.record:
+            results = {what: {key: program for key, program, at in self.builds if (at < len(rows) and self.PASSED.fullmatch(rows[at]) is not None) == (what == "passed")}
+                       for what in ("passed", "failed")}
+            self.record.write_text(json.dumps(results), encoding="utf-8")
+
+
+def options_named() -> str:
+    """The options that decide how long a program takes: the command's, less those that choose programs."""
+    words, skip = [], False
+    for w in sys.argv[1:]:
+        if skip or w in ("--shard", "--only", "--programs", "--snakehead", "--passed", "--record", "--hash-seed"):
+            skip = not skip
+        elif not w.startswith(("--shard=", "--only=", "--programs=", "--snakehead=", "--passed=", "--record=", "--hash-seed=")):
+            words.append(w)
+    return " ".join(words)
+
+
+def known_times() -> dict[str, float]:
+    """The seconds of the long programs under these options, and "*", the middling program's: TIMES' lines
+    are "OPTIONS: PROGRAM SECONDS"."""
+    found = {}
+    for line in TIMES.read_text(encoding="utf-8").splitlines():
+        options, _, rest = line.rpartition(": ")
+        if options == options_named() and not line.startswith("#"):
+            program, seconds = rest.split()
+            found[program] = float(seconds)
+    return found
+
+
+def timed(programs: list[Program], took: dict[str, float]) -> Iterator[Program]:
+    """[programs], one by one, the seconds between two of them in [took]."""
+    for p in programs:
+        begun = time.monotonic()
+        yield p
+        took[p[0]] = time.monotonic() - begun
+
+
+def print_times(took: dict[str, float]) -> None:
+    """The first program's time has the runtime's build in it, and is said to."""
+    middling, first = statistics.median(took.values()), next(iter(took))
+    print(f"time: {options_named()}: * {middling:.1f}")
+    for program, seconds in sorted(took.items(), key=lambda x: -x[1]):
+        if program == first or seconds >= max(LONG * middling, 1.0):
+            print(f"time: {options_named()}: {program} {seconds:.1f}{' first' if program == first else ''}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
@@ -1108,10 +1361,16 @@ def main() -> int:
                          "only that every proven range holds and no program crashes")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
+    ap.add_argument("--hash-seed", default="0", metavar="N",
+                    help="the seed of the hashes of strs and bytes, CPython's and the program's (PYTHONHASHSEED, SNAKEHEAD_HASH_SEED; "
+                         "default 0, which a WebAssembly build has whatever is said)")
     shard.add_option(ap)
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
     ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line (tests/affected.py)")
+    ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
+    ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
+    PY_ENV["PYTHONHASHSEED"] = os.environ["SNAKEHEAD_HASH_SEED"] = args.hash_seed
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.programs:
         names = set(shard.named(args.programs))
@@ -1158,7 +1417,8 @@ def main() -> int:
                      + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
-    programs = args.shard.of(programs)
+    seconds = known_times()
+    programs = args.shard.of(programs, (lambda p: seconds.get(p[0], seconds["*"])) if seconds else None)
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
     for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested and args.shard.k == 1 else []:
@@ -1171,7 +1431,9 @@ def main() -> int:
     size = args.int or ("64" if args.no_bigint else None)
     size_not_run = {} if size is None else dict(line.split(": ", 1) for line in (ROOT / "tests" / f"int{size}_not_run.txt").read_text(encoding="utf-8").splitlines()
                                                 if line and not line.startswith("#"))
-    for program, py_file, snakehead_file, pargs in programs:
+    took: dict[str, float] = {}
+    ledger = Ledger(args.passed, args.record)
+    for program, py_file, snakehead_file, pargs in timed(programs, took):
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
             continue
@@ -1235,6 +1497,12 @@ def main() -> int:
             cc_env = reserved_env(cc, build_env)
             if grows and cc_env is not None:
                 cc_env = {**cc_env, "SNAKEHEAD_CLANG_FLAGS": cc_env["SNAKEHEAD_CLANG_FLAGS"].replace("-DSNAKEHEAD_GC_MINI_NO_GROW", "")}
+            if ledger.on and (key := ledger.key((program, py_file, snakehead_file, pargs), label, cmd, cc_env)):
+                if key in ledger.passed:
+                    ledger.carried += 1
+                    rows.append(f"| {program} | {label} | passed before ({ledger.passed[key]}) | | | |")
+                    continue
+                ledger.builds.append((key, program, len(rows)))
             b = run(cmd, env=cc_env)
             if headers and program in MODULE_HOSTS:
                 rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr
@@ -1329,6 +1597,7 @@ def main() -> int:
             rows.append(f"| {program} | {label} | {stdout_text} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
                         f"{'known difference' if depth_known else 'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
+    ledger.finish(rows)
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
@@ -1352,6 +1621,10 @@ def main() -> int:
     if args.shard.n > 1:
         rows.insert(0, f"Part {args.shard.k} of {args.shard.n}: {len(programs)} of {len(PROGRAMS)} programs (--shard).\n")
     print("\n".join(rows))
+    if ledger.carried:
+        print(f"\n{ledger.carried} builds passed before with the same key.")
+    else:
+        print_times(took)
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1
 

@@ -3,12 +3,11 @@
 
 from __future__ import annotations
 
-from hir.hir import Assign, Closure, Expr, Module, Stmt, children, stmt_exprs, sub_blocks
+from hir.hir import Assign, Closure, Expr, Func, Meth, Module, Stmt, children, stmt_exprs, sub_blocks
 from syntax.made import CLASS_ATTR, parts_of
 
 
 LAMBDA_DEFAULT = "_dyn_default_"  # what the parameters of a lambda that holds another's defaults are named by (Hir.lambda_default)
-OF_CLASS = "<class>"  # what the name of a function that makes a method starts with (Made.of_class)
 
 
 def find_closures(body: list[Stmt], out: list[int]) -> None:
@@ -29,6 +28,12 @@ def in_expr(x: Expr, out: list[int]) -> None:
                 in_expr(y, out)
 
 
+def written(f: Func | Meth) -> str:
+    """Its name in the source: a decorated function's own (Syntax.Decorate)."""
+    own = f.traceback_name
+    return f.name if own is None else own
+
+
 def attribute_classes(body: list[Stmt], out: dict[int, str]) -> None:
     """The closures in the values of dynamic code's class attributes, by their classes."""
     for s in body:
@@ -46,11 +51,6 @@ def attribute_classes(body: list[Stmt], out: dict[int, str]) -> None:
                     attribute_classes(b, out)
 
 
-def named(name: str, own: str | None) -> str:
-    """A decorated function's own name, or the name it has here."""
-    return name if own is None else own
-
-
 def qualnames(m: Module, out: dict[int, str]) -> None:
     """Each closure's, by its index: of the first function that makes it."""
     inner = m.closures + m.method_closures
@@ -62,8 +62,8 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
         for i in made:
             if i != f.index and i not in makers:
                 makers[i] = f.index
-    for body, name in [(f.body, named(f.name, f.traceback_name)) for f in m.funcs] + [
-        (x.body, f"{c.name}.{named(x.name, x.traceback_name)}") for c in m.classes for x in c.methods
+    for body, name in [(f.body, written(f)) for f in m.funcs] + [
+        (x.body, f"{c.name}.{written(x)}") for c in m.classes for x in c.methods
     ]:
         tops: list[int] = []
         find_closures(body, tops)
@@ -72,12 +72,12 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
                 outers[i] = name
     for f, outer in zip(m.closures, m.closure_outers):
         if f.index not in outers:
-            outers[f.index] = named(outer.name, outer.traceback_name)
+            outers[f.index] = written(outer)
     classes: dict[int, str] = {}
     if m.init is not None:
         attribute_classes(m.init.body, classes)
     holders = {f.index: True for f in inner if len(f.params) > 0 and f.params[0].name.startswith(LAMBDA_DEFAULT)}
-    owns = {f.index: "<lambda>" if f.name == "lambda" else named(f.name, f.traceback_name) for f in inner}
+    owns = {f.index: "<lambda>" if f.name == "lambda" else written(f) for f in inner}
     for f in inner:
         parts = [owns[f.index]]
         at = f.index
@@ -87,13 +87,8 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
                 parts[-1] = owns[at]
             else:
                 parts.append(owns[at])
-        made_by = outers[at] if at in outers else "$init"
-        if made_by.startswith(OF_CLASS):
-            # a decorated method's, which a function of the module makes: by its class
-            out[f.index] = made_by.removeprefix(OF_CLASS) + "." + ".<locals>.".join(reversed(parts))
-            continue
-        if made_by != "$init":  # (one made at the module's top, in no function: by its name alone)
-            parts.append(made_by)
+        if at in outers and outers[at] != "$init":  # (one made at the module's top, in no function: by its name alone)
+            parts.append(outers[at])
         # (or a class attribute's of dynamic code by its class)
         of_class = classes[at] + "." if (at not in outers or outers[at] == "$init") and at in classes else ""
         out[f.index] = of_class + ".<locals>.".join(reversed(parts))

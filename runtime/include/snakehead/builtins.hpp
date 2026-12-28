@@ -190,8 +190,8 @@ Int id_of(const set<T>& s)
 // Mersenne prime 2 ** 61 - 1 (with its sign); of a float, the same of its exact value (so
 // hash(2.0) == hash(2)), infinities +-314159, and a nan's its bits' (CPython hashes the
 // float object's identity, which PyPy makes of the bits); of a str, SipHash-1-3 of its code points as CPython stores them
-// with the key CPython uses under PYTHONHASHSEED=0 (CPython's default key is random per
-// process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
+// with the process's secret, random as CPython's (or CPython's of the same seed: SNAKEHEAD_HASH_SEED);
+// of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
 namespace detail {
 // A whole number's hash() with an int of 32 bits: CPython's on a 32-bit machine, modulo 2**31 - 1
@@ -418,6 +418,9 @@ std::string to_text(const frozenset<T>& s)
 {
     if (s.size() == 0)
         return "frozenset()";
+    const detail::text_guard<T> guard(s.object());
+    if (guard.running())
+        return "frozenset(...)";
     std::string text = "frozenset({";
     bool first = true, whole = true;
     s.each([&](const T& item) {
@@ -706,7 +709,7 @@ bool exit_suppresses(BaseException* e, const T& result)
 
 // The truth of an Optional: it holds a value, and that value is true.
 template <class T>
-SNAKEHEAD_INLINE bool truthy(const Optional<T>& v)
+SNAKEHEAD_INLINE bool truthy(const std::variant<T, std::monostate>& v)
 {
     if (v == none)
         return false;
@@ -722,6 +725,7 @@ SNAKEHEAD_INLINE bool truthy(const Optional<T>& v)
 // while the list has one (so it sees appends), and stays at its end once it got there.
 template <class T>
 struct ListIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     list<T> xs;
@@ -750,6 +754,7 @@ const Descriptor ListIter<T>::descriptor = detail::runtime_descriptor<ListIter<T
 // where the index is no longer in the list (one that shrank).
 template <class T>
 struct ReversedIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     list<T> xs;
@@ -790,6 +795,7 @@ Iterator<T>* reversed_list(const list<T>& xs)
 // dict gains or loses a key between two steps.
 template <class View, class T>
 struct ViewIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     View view;
@@ -861,6 +867,7 @@ Iterator<std::pair<K, V>>* iter_view(const dict_items<K, V>& v)
 // them, with its RuntimeError when the dict's size changed between two steps.
 template <class View, class T>
 struct ReversedViewIter final : Iterator<T> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     View view;
@@ -950,6 +957,7 @@ SNAKEHEAD_COLD inline bool function_stopped(Object* owner, Object*& args)
 // f is pending when next() gives false.
 template <class F, class R, class... S>
 struct MapIter final : Iterator<R> {
+    bool closes() const override { return false; }
     static const GcType gc_type;
     static const Descriptor descriptor;
     F f;
@@ -1027,6 +1035,7 @@ using py_tuple_t = typename PyTuple<T...>::type;
 // are dropped).
 template <class... S>
 struct ZipIter final : Iterator<detail::py_tuple_t<detail::source_t<S>...>> {
+    bool closes() const override { return false; }
     using R = detail::py_tuple_t<detail::source_t<S>...>;
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -1083,6 +1092,7 @@ auto zip_iter(S... sources)
 // enumerate(source, start): (count, element) pairs, the count from start up by one.
 template <class S>
 struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
+    bool closes() const override { return false; }
     using T = detail::source_t<S>;
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -1131,6 +1141,7 @@ auto enumerate_iter(S source, Int start)
 // elements that are true themselves.
 template <class F, class S>
 struct FilterIter final : Iterator<detail::source_t<S>> {
+    bool closes() const override { return false; }
     using T = detail::source_t<S>;
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -1300,6 +1311,9 @@ SNAKEHEAD_INLINE bool range_cut(bool cut)
     return false;
 }
 #endif
+
+// list(range(from, to, step))
+list<Int> range_list(Int from, Int to, std::int64_t step);
 
 // reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one
 // the range gives (start - step when it gives none, the stop of the loop back). The distance from start to stop is taken on 64 unsigned bits, where it always fits,

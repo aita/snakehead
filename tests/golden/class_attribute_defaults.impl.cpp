@@ -375,8 +375,8 @@ void Low::trace_fields(py::Tracer& t) const
 const py::GcType Low::gc_type{sizeof(Low), &py::trace_object<Low>, Base::gc_type.finalize, false, 0,
         &Low::descriptor};
 const py::Descriptor Low::descriptor{"Low", &Base::descriptor, &Low::gc_type, "__main__",
-        py::type_id("__main__", "Low"), py::Kind::Class, 0, py::object_offset_of<Low>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Low"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Low>, 1, py::ancestors<Base>};
 
 void Quiet::trace_fields(py::Tracer& t) const
 {
@@ -386,7 +386,7 @@ void Quiet::trace_fields(py::Tracer& t) const
 const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>, Base::gc_type.finalize,
         false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", &Base::descriptor, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>, 1, py::ancestors<Base>};
 
 }  // namespace snk::class_attribute_defaults

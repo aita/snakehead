@@ -12,8 +12,6 @@
 #include <mutex>
 #include <string>
 #include <string_view>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -174,50 +172,6 @@ private:
 };
 
 constexpr std::int32_t number_of(Stream stream) { return stream == Stream::err ? snk_output_err : snk_output_out; }
-
-#if !defined(SNAKEHEAD_MCU)
-// Where redirect_stdout and redirect_stderr send what is printed (bytes.hpp, push_output): the last of a stream's
-// counts. Read without the lock where a stream has none, which is nearly always.
-struct Redirects {
-    snakehead::os::mutex lock;
-    std::vector<std::int64_t> to[2];
-    std::unordered_map<std::int64_t, std::string> kept;
-    std::int64_t last = 0;
-};
-Redirects& redirects()
-{
-    static Redirects* const all = new Redirects;   // (never destroyed: a thread may print as the process ends)
-    return *all;
-}
-std::atomic<bool> redirected[2];
-
-// Whether the text is kept; [stream] becomes the one it goes to otherwise
-bool redirect(Stream& stream, std::string_view text, bool line)
-{
-    if (last_words)
-        return false;
-    Redirects& all = redirects();
-    const std::lock_guard hold(all.lock);
-    const std::vector<std::int64_t>& to = all.to[stream == Stream::err ? 1 : 0];
-    if (to.empty())
-        return false;
-    if (to.back() < 0) {
-        stream = to.back() == -2 ? Stream::err : Stream::out;
-        return false;
-    }
-    std::string& kept = all.kept[to.back()];
-    kept += text;
-    if (line)
-        kept += '\n';
-    return true;
-}
-inline bool is_redirected(Stream& stream, std::string_view text, bool line)
-{
-    return redirected[stream == Stream::err ? 1 : 0].load(std::memory_order_relaxed) && redirect(stream, text, line);
-}
-#else
-inline bool is_redirected(Stream&, std::string_view, bool) { return false; }
-#endif
 
 // With a sink: the start of a line print(end=...) wrote on this thread, until its newline
 // (stdout's, stderr's), or until the thread's job ends (flush_partial_lines).
@@ -651,8 +605,6 @@ void write_line(Stream stream, const std::string& line)
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::host_line(stream, line);
 #endif
-    if (is_redirected(stream, line, true)) [[unlikely]]
-        return;
     Sink sink;
     {
         const Writing hold(stream);
@@ -679,61 +631,10 @@ void write_line(Stream stream, const std::string& line)
     sink.call(sink.sink, stream, whole, sink.data);
 }
 
-#if !defined(SNAKEHEAD_MCU)
-std::int64_t detail::open_kept()
-{
-    Redirects& all = redirects();
-    const std::lock_guard hold(all.lock);
-    all.kept[++all.last];
-    return all.last;
-}
-void detail::close_kept(std::int64_t number)
-{
-    Redirects& all = redirects();
-    const std::lock_guard hold(all.lock);
-    all.kept.erase(number);
-}
-std::string detail::take_kept(std::int64_t number)
-{
-    Redirects& all = redirects();
-    const std::lock_guard hold(all.lock);
-    return std::exchange(all.kept[number], std::string());
-}
-void detail::push_redirect(Stream stream, std::int64_t to)
-{
-    Redirects& all = redirects();
-    const std::lock_guard hold(all.lock);
-    const int i = stream == Stream::err ? 1 : 0;
-    all.to[i].push_back(to);
-    redirected[i].store(true, std::memory_order_relaxed);
-}
-void detail::pop_redirect(Stream stream, std::int64_t to)
-{
-    Redirects& all = redirects();
-    const std::lock_guard hold(all.lock);
-    const int i = stream == Stream::err ? 1 : 0;
-    std::vector<std::int64_t>& of = all.to[i];
-    for (std::size_t k = of.size(); k-- > 0;)
-        if (of[k] == to) {
-            of.erase(of.begin() + static_cast<std::ptrdiff_t>(k));
-            break;
-        }
-    redirected[i].store(!of.empty(), std::memory_order_relaxed);
-}
-#else   // (a board's program has no contextlib.redirect_stdout)
-std::int64_t detail::open_kept() { return 0; }
-void detail::close_kept(std::int64_t) {}
-std::string detail::take_kept(std::int64_t) { return {}; }
-void detail::push_redirect(Stream, std::int64_t) {}
-void detail::pop_redirect(Stream, std::int64_t) {}
-#endif
-
 void flush_printed(bool err) { flush_stream(err ? Stream::err : Stream::out); }
 
 void write_text(Stream stream, const std::string& text)
 {
-    if (is_redirected(stream, text, false)) [[unlikely]]
-        return;
     Sink sink;
     {
         const Writing hold(stream);
@@ -777,8 +678,6 @@ int detail::write_whole(bool err, std::string_view text)
 
 void write_raw(Stream stream, std::string_view data)
 {
-    if (is_redirected(stream, data, false)) [[unlikely]]
-        return;
     {
         const Writing hold(stream);
         if (line_sink.sink == nullptr) [[likely]]

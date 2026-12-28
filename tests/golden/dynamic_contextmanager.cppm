@@ -42,17 +42,13 @@ struct R : Object {
 };
 
 inline Any l{};
-inline bool snk_h_set_l{};
 inline Any y{};
-inline bool snk_h_set_y{};
 inline Any r{};
-inline bool snk_h_set_r{};
 inline Any q{};
-inline bool snk_h_set_q{};
 inline Any cd{};
-inline bool snk_h_set_cd{};
+inline bool snk_h_set_y{};
+inline bool snk_h_set_q{};
 inline Any sup{};
-inline bool snk_h_set_sup{};
 
 }  // namespace snk::dynamic_contextmanager
 
@@ -181,31 +177,5 @@ void snk_h_init();
 
 // L2: """@contextmanager functions and methods without hints.""" import contextlib
 void snk_h_start();
-
-// the names of class R for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_R_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<R*>(o)->n; }),
-};
-inline const py::dyn::Param snk_dyn_R_params2_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
-inline const py::dyn::Method snk_dyn_R_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<R*>(o)->init_();
-        return Any(); }},
-    {"_contextmanager_hold", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<R*>(o)->_contextmanager_hold()); }},
-    {"hold", snk_dyn_R_params2_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
-        if (py::raised()) return Any(); return static_cast<R*>(o)->hold(a0_, a1_); }},
-};
-inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 1,
-        snk_dyn_R_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<R>()))); }, "R.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<R>};
-inline const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 
 }  // namespace snk::dynamic_contextmanager

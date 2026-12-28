@@ -85,7 +85,6 @@ void main()
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     // L34: print(replace(origin, x=move()), origin, local())
-    // L34: print(replace(origin, x=move()), origin, local())
     P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
     Int move_1 = replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
     P* part_replaced_result = py::init_rooted(p_obj.make(), move_1, part_replaced->y);
@@ -140,7 +139,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void change_closure_0::trace_fields(py::Tracer& t) const
 {

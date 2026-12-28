@@ -39,7 +39,7 @@ export namespace snk::_dyn_operator {
 struct itemgetter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _items{};
+    Any _snk_items{};
     Any dyn_attrs_{};
 
     // L299: def __init__(self, item, /, *items):
@@ -63,7 +63,7 @@ struct itemgetter : Object {
 struct attrgetter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _attrs{};
+    Any _snk_attrs{};
     Any dyn_attrs_{};
 
     // L326: def __init__(self, attr, /, *attrs):
@@ -86,9 +86,9 @@ struct attrgetter : Object {
 struct methodcaller : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _name{};
-    Any _args{};
-    Any _kwargs{};
+    Any _snk_name{};
+    Any _snk_args{};
+    Any _snk_kwargs{};
     Any dyn_attrs_{};
 
     // L349: def __init__(self, name, /, *args, **kwargs):
@@ -203,112 +203,5 @@ namespace snk::_dyn_operator {
 
 // L311: def _resolve(obj, attr):
 Any _resolve(Any obj, Any attr);
-
-}  // namespace snk::_dyn_operator
-
-export namespace snk::_dyn_operator {
-
-// the names of class itemgetter for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_itemgetter_fields_[] = {
-    py::dyn::any_field("_items",
-        [](Object* o) -> Any* { return &static_cast<itemgetter*>(o)->_items; }),
-};
-inline const py::dyn::Param snk_dyn_itemgetter_params0_[] =
-        {{"item", 1, false}, {"_dyn_items", 3, false}};
-inline const py::dyn::Param snk_dyn_itemgetter_params1_[] = {{"obj", 1, false}};
-inline const py::dyn::Method snk_dyn_itemgetter_methods_[] = {
-    {"__init__", snk_dyn_itemgetter_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        static_cast<itemgetter*>(o)->init_(a[0], a1_); return Any(); }},
-    {"__call__", snk_dyn_itemgetter_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<itemgetter*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<itemgetter*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_itemgetter_init_[] =
-        {{"item", 1, false}, {"_dyn_items", 3, false}};
-inline const py::dyn::ClassTable snk_dyn_itemgetter_{&itemgetter::descriptor,
-        snk_dyn_itemgetter_fields_, 1, snk_dyn_itemgetter_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<itemgetter*>(o)->dyn_attrs_; },
-        snk_dyn_itemgetter_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<itemgetter>(), a[0], a1_))); },
-        "itemgetter.__init__", 0, nullptr, 0, &py::dyn::clone_object<itemgetter>};
-inline const bool snk_dyn_itemgetter_registered_ = py::dyn::register_class(&snk_dyn_itemgetter_);
-
-// the names of class attrgetter for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_attrgetter_fields_[] = {
-    py::dyn::any_field("_attrs",
-        [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->_attrs; }),
-};
-inline const py::dyn::Param snk_dyn_attrgetter_params0_[] =
-        {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
-inline const py::dyn::Param snk_dyn_attrgetter_params1_[] = {{"obj", 1, false}};
-inline const py::dyn::Method snk_dyn_attrgetter_methods_[] = {
-    {"__init__", snk_dyn_attrgetter_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        static_cast<attrgetter*>(o)->init_(a[0], a1_); return Any(); }},
-    {"__call__", snk_dyn_attrgetter_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<attrgetter*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<attrgetter*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_attrgetter_init_[] =
-        {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
-inline const py::dyn::ClassTable snk_dyn_attrgetter_{&attrgetter::descriptor,
-        snk_dyn_attrgetter_fields_, 1, snk_dyn_attrgetter_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->dyn_attrs_; },
-        snk_dyn_attrgetter_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<attrgetter>(), a[0], a1_))); },
-        "attrgetter.__init__", 0, nullptr, 0, &py::dyn::clone_object<attrgetter>};
-inline const bool snk_dyn_attrgetter_registered_ = py::dyn::register_class(&snk_dyn_attrgetter_);
-
-// the names of class methodcaller for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_methodcaller_fields_[] = {
-    py::dyn::any_field("_name",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_name; }),
-    py::dyn::any_field("_args",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_args; }),
-    py::dyn::any_field("_kwargs",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_kwargs; }),
-};
-inline const py::dyn::Param snk_dyn_methodcaller_params0_[] =
-        {{"name", 1, false}, {"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
-inline const py::dyn::Param snk_dyn_methodcaller_params1_[] = {{"obj", 1, false}};
-inline const py::dyn::Method snk_dyn_methodcaller_methods_[] = {
-    {"__init__", snk_dyn_methodcaller_params0_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
-        if (py::raised()) return Any(); static_cast<methodcaller*>(o)->init_(a[0], a1_, a2_);
-        return Any(); }},
-    {"__call__", snk_dyn_methodcaller_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<methodcaller*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<methodcaller*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_methodcaller_init_[] =
-        {{"name", 1, false}, {"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
-inline const py::dyn::ClassTable snk_dyn_methodcaller_{&methodcaller::descriptor,
-        snk_dyn_methodcaller_fields_, 3, snk_dyn_methodcaller_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->dyn_attrs_; },
-        snk_dyn_methodcaller_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
-        const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<methodcaller>(), a[0], a1_, a2_))); }, "methodcaller.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<methodcaller>};
-inline const bool snk_dyn_methodcaller_registered_ =
-        py::dyn::register_class(&snk_dyn_methodcaller_);
 
 }  // namespace snk::_dyn_operator

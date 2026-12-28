@@ -26,6 +26,16 @@ let rec expr_of_string src start stop line bol =
 
 let module_ (src : string) : Ast.module_ = { body = run file_input (Lexer.tokenize ~parse_expr:expr_of_string src) }
 
+(* What [f] makes of a text and of nothing else, made once: a program with dynamic code is loaded many times *)
+let once f =
+  let made = Hashtbl.create 8 in
+  fun (src : string) ->
+    let key = Digest.string src in
+    match Hashtbl.find_opt made key with
+    | Some x -> x
+    | None -> let x = f src in Hashtbl.replace made key x; x
+let module_once : string -> Ast.module_ = once module_
+
 (* The tree with the tokens and the comments it was parsed from: what snakehead fmt needs to keep
    the comments, the parentheses and the literals as written. *)
 let module_with_trivia (src : string) : Ast.module_ * Lexer.tok array * Lexer.comment list =

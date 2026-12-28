@@ -20,7 +20,7 @@
 // where typeshed's returns object: `object` is not a type annotations may name yet, and a
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
-// the async forms (with async with), chdir,
+// the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //
@@ -43,7 +43,7 @@ import snakehead;
 namespace snk::contextlib {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Object, py::tuple_of;
+using py::BaseException, py::Object, py::tuple_of;
 
 }  // namespace snk::contextlib
 
@@ -75,30 +75,5 @@ struct suppress : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-
-// the names of class suppress for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_suppress_fields_[] = {
-    {"_exceptions",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_exceptions' of a 'suppress'"), Any(); }, nullptr},
-};
-inline const py::dyn::Param snk_dyn_suppress_params0_[] = {{"exceptions", 3, false}};
-inline const py::dyn::Param snk_dyn_suppress_params2_[] =
-        {{"exctype", 0, false}, {"excinst", 0, false}, {"exctb", 0, false}};
-inline const py::dyn::Method snk_dyn_suppress_methods_[] = {
-    {"__init__", snk_dyn_suppress_params0_, 1, nullptr},
-    {"__enter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<suppress*>(o)->enter_();
-        return Any(); }},
-    {"__exit__", snk_dyn_suppress_params2_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(py::detail::run_exit(static_cast<suppress*>(o),
-        py::dyn::to_object<BaseException>(a[1], true))); }},
-};
-inline const py::dyn::Param snk_dyn_suppress_init_[] = {{"exceptions", 3, false}};
-inline const py::dyn::ClassTable snk_dyn_suppress_{&suppress::descriptor, snk_dyn_suppress_fields_,
-        1, snk_dyn_suppress_methods_, 3, nullptr, 0, nullptr, snk_dyn_suppress_init_, 1, nullptr,
-        "suppress.__init__", 0, nullptr, 0, &py::dyn::clone_object<suppress>};
-inline const bool snk_dyn_suppress_registered_ = py::dyn::register_class(&snk_dyn_suppress_);
 
 }  // namespace snk::contextlib

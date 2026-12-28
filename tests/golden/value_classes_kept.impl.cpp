@@ -767,56 +767,85 @@ void NeverIn::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverIn, "NeverIn", "__main__");
+const py::GcType NeverIn::gc_type{sizeof(NeverIn), &py::trace_object<NeverIn>, nullptr, false, 0,
+        &NeverIn::descriptor};
+const py::Descriptor NeverIn::descriptor{"NeverIn", nullptr, &NeverIn::gc_type, "__main__",
+        py::type_id("__main__", "NeverIn"), py::Kind::Class, 0, py::object_offset_of<NeverIn>};
 
 void NeverIndex::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverIndex, "NeverIndex", "__main__");
+const py::GcType NeverIndex::gc_type{sizeof(NeverIndex), &py::trace_object<NeverIndex>, nullptr,
+        false, 0, &NeverIndex::descriptor};
+const py::Descriptor NeverIndex::descriptor{"NeverIndex", nullptr, &NeverIndex::gc_type, "__main__",
+        py::type_id("__main__", "NeverIndex"), py::Kind::Class, 0,
+        py::object_offset_of<NeverIndex>};
 
 void NeverCount::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverCount, "NeverCount", "__main__");
+const py::GcType NeverCount::gc_type{sizeof(NeverCount), &py::trace_object<NeverCount>, nullptr,
+        false, 0, &NeverCount::descriptor};
+const py::Descriptor NeverCount::descriptor{"NeverCount", nullptr, &NeverCount::gc_type, "__main__",
+        py::type_id("__main__", "NeverCount"), py::Kind::Class, 0,
+        py::object_offset_of<NeverCount>};
 
 void NeverRemoved::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverRemoved, "NeverRemoved", "__main__");
+const py::GcType NeverRemoved::gc_type{sizeof(NeverRemoved), &py::trace_object<NeverRemoved>,
+        nullptr, false, 0, &NeverRemoved::descriptor};
+const py::Descriptor NeverRemoved::descriptor{"NeverRemoved", nullptr, &NeverRemoved::gc_type,
+        "__main__", py::type_id("__main__", "NeverRemoved"), py::Kind::Class, 0,
+        py::object_offset_of<NeverRemoved>};
 
 void NeverKey::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverKey, "NeverKey", "__main__");
+const py::GcType NeverKey::gc_type{sizeof(NeverKey), &py::trace_object<NeverKey>, nullptr, false, 0,
+        &NeverKey::descriptor};
+const py::Descriptor NeverKey::descriptor{"NeverKey", nullptr, &NeverKey::gc_type, "__main__",
+        py::type_id("__main__", "NeverKey"), py::Kind::Class, 0, py::object_offset_of<NeverKey>};
 
 void NeverMember::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverMember, "NeverMember", "__main__");
+const py::GcType NeverMember::gc_type{sizeof(NeverMember), &py::trace_object<NeverMember>, nullptr,
+        false, 0, &NeverMember::descriptor};
+const py::Descriptor NeverMember::descriptor{"NeverMember", nullptr, &NeverMember::gc_type,
+        "__main__", py::type_id("__main__", "NeverMember"), py::Kind::Class, 0,
+        py::object_offset_of<NeverMember>};
 
 void NeverList::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverList, "NeverList", "__main__");
+const py::GcType NeverList::gc_type{sizeof(NeverList), &py::trace_object<NeverList>, nullptr, false,
+        0, &NeverList::descriptor};
+const py::Descriptor NeverList::descriptor{"NeverList", nullptr, &NeverList::gc_type, "__main__",
+        py::type_id("__main__", "NeverList"), py::Kind::Class, 0, py::object_offset_of<NeverList>};
 
 void NeverTuple::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(NeverTuple, "NeverTuple", "__main__");
+const py::GcType NeverTuple::gc_type{sizeof(NeverTuple), &py::trace_object<NeverTuple>, nullptr,
+        false, 0, &NeverTuple::descriptor};
+const py::Descriptor NeverTuple::descriptor{"NeverTuple", nullptr, &NeverTuple::gc_type, "__main__",
+        py::type_id("__main__", "NeverTuple"), py::Kind::Class, 0,
+        py::object_offset_of<NeverTuple>};
 
 void Key::trace_fields(py::Tracer& t) const
 {
@@ -890,8 +919,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Base>};
 
 void Self1::trace_fields(py::Tracer& t) const
 {

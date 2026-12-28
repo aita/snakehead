@@ -17,21 +17,22 @@ f 70 77 20 __init__
 84 27 out: list[str] = []
 89 28 for k, v in vars(p).items():
 94 29 out.append(k)
-97 30 return out
-f 81 98 26 names
-101 33 def main() -> None:
-110 34 p = Pair(3, "c")
+97 28 for k, v in vars(p).items():
+98 30 return out
+f 81 99 26 names
+102 33 def main() -> None:
+111 34 p = Pair(3, "c")
 113 35 print(p, p == Pair(3, "c"), names(p))
 118 36 a: Pair = Maybe(True)
 119 37 b: Pair = Maybe(True)
-122 38 print(a, a == b, names(a))
-128 39 c: Pair = Maybe(False)
-130 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
-134 41 c.y = "b"
-136 42 c.x = 1
-139 43 print(c, c == a, names(c))
-145 44 d: Pair = Maybe(False)
-146 45 d.y = "z"
-149 46 print(names(d))
-152 47 print(repr(d))
-f 102 154 33 main
+121 38 print(a, a == b, names(a))
+127 39 c: Pair = Maybe(False)
+129 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
+133 41 c.y = "b"
+135 42 c.x = 1
+137 43 print(c, c == a, names(c))
+143 44 d: Pair = Maybe(False)
+144 45 d.y = "z"
+147 46 print(names(d))
+150 47 print(repr(d))
+f 103 152 33 main

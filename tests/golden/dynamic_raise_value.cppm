@@ -29,6 +29,7 @@ struct E : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str m{};
+    Any dyn_attrs_{};
 
     // L4: def __init__(self, m="d"):
     SNK_SMALL void init_(str m = "d");
@@ -78,41 +79,5 @@ void snk_h_init();
 
 // L25: for i in range(5):
 void snk_h_start();
-
-// the names of class E for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_E_fields_[] = {
-    {"m", [](Object* o) -> Any { return py::box(static_cast<E*>(o)->m); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<E*>(o)->m = py::stored<str>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_E_init_[] = {{"m", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_E_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("d") : py::dyn::to_str(a[0]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<E>(), a0_))); }, "E.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<E>};
-inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
-
-// the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_P_params0_[] = {{"m", 0, false}};
-inline const py::dyn::Param snk_dyn_P_params1_[] = {{"x", 0, false}};
-inline const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"error", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<P*>(o)->error(a0_)); }},
-    {"go", snk_dyn_P_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<P*>(o)->go(a0_); return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
-        &py::dyn::clone_object<P>};
-inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_raise_value

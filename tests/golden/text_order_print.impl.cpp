@@ -107,11 +107,9 @@ void snk_h_top()
     // L26: print([g], g, h.k[0], sep="".join([str(g), "+"]))
     list<A*> print_arg0_3{text_order_print::g};  SNK_KEEP(print_arg0_3);
     A* print_arg1_3 = text_order_print::g;  SNK_KEEP(print_arg1_3);
-    // L26: print([g], g, h.k[0], sep="".join([str(g), "+"]))
     A* item_1 = nullptr;
     SNK_REQUIRE(text_order_print::h->k.item(0, item_1), 26);
     A* print_arg2_2 = item_1;  SNK_KEEP(print_arg2_2);
-    // L26: print([g], g, h.k[0], sep="".join([str(g), "+"]))
     str _str_1 = text_order_print::g->str_();  SNK_KEEP(_str_1); SNK_CHECK(26);
     str print_sep = str("").join(list<str>{_str_1, "+"});
             SNK_KEEP(print_sep); SNK_DROP(_str_1); SNK_GC();

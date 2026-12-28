@@ -20,7 +20,7 @@ import threading;
 namespace snk::threads_dynamic_fields {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_fields.py";
 
@@ -67,14 +67,14 @@ void work(Any o, Any k, Any bad)
     static constinit const py::dyn::Site site_append_7{"append"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_append_8{"append"};
-    Any v = py::dyn::unbound();  SNK_CHECK(22);
+    Any v = py::dyn::unbound();
             SNK_ROOTS(o, k, bad, v, (Any) tmp_2, (Any) snk_u, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Node*) node_1, (Any) tmp_9,
                     (list<Any>) values, (str) t, (Any) tmp_10, (Any) tmp_13, (Any) tmp_15,
                     (Any) tmp_16, (Any) snk_u_1, (str) tmp_18, (str) value_1, (Any) snk_u_2,
-                    (Any) tmp_19, (Any) tmp_21, (str) tmp_23, (str) value_2, (Any) tmp_24,
-                    (Any) tmp_25, (Any) tmp_26, (Any) tmp_28, (Any) tmp_30, (Any) tmp_33,
-                    (Any) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) tmp_40, (Any) tmp_41);
+                    (Any) tmp_19, (Any) tmp_21, (str) tmp_23, (str) value_2, (Int) tmp_24,
+                    (Any) snk_u_3, (Any) tmp_25, (str) tmp_28, (Any) tmp_31, (Any) tmp_34,
+                    (Any) tmp_35, (Any) tmp_36, (Any) tmp_38, (Any) tmp_39);
     // L22: values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
     double tmp_1 = py::dyn::number_of(k);  SNK_CHECK_GC(22);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
@@ -177,63 +177,62 @@ void work(Any o, Any k, Any bad)
         // L43: if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs))
         //         != 1:
         //          bad.append("typed")
-        Any tmp_24 = py::dyn::getattr(site_n_2, o);  SNK_KEEP(tmp_24); SNK_CHECK(43);
-        Any tmp_25 = py::dyn::mod(tmp_24,
+        Int tmp_24 = py::dyn::attr_as<Int>(site_n_2, o);  SNK_KEEP(tmp_24); SNK_CHECK(43);
+        Any snk_u_3 =
                 py::box(
-                (
+                tmp_24 % (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {167772160u, 407897377u, 8673617u}};
-                return py::bigint::constant_int(k); }())));  SNK_KEEP(tmp_25); SNK_CHECK(43);
-        Any tmp_26 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
-                SNK_KEEP(tmp_26); SNK_CHECK(43);
-        bool tmp_27 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_25, tmp_26}));
+                return py::bigint::constant_int(k); }()));  SNK_KEEP(snk_u_3);
+        Any tmp_25 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
+                SNK_KEEP(tmp_25); SNK_CHECK(43);
+        bool tmp_26 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {snk_u_3, tmp_25}));
                 SNK_CHECK(43);
-        bool or_1 = tmp_27;
+        bool or_1 = tmp_26;
         if (!or_1) {
-            Any tmp_28 = py::dyn::getattr(site_f_2, o);  SNK_KEEP(tmp_28); SNK_CHECK(43);
-            bool tmp_29 = py::dyn::gt(tmp_28, py::box(3.0));  SNK_DROP(tmp_28); SNK_CHECK(43);
-            or_1 = tmp_29;
+            double tmp_27 = py::dyn::attr_as<double>(site_f_2, o);  SNK_CHECK(43);
+            or_1 = tmp_27 > 3.0;
         }
         if (!or_1) {
-            Any tmp_30 = py::dyn::getattr(site_s_2, o);  SNK_KEEP(tmp_30); SNK_CHECK(43);
-            Any tmp_31 = py::dyn::run(py::dyn::Op(49), "set", {tmp_30});
-                    SNK_DROP(tmp_30); SNK_CHECK(43);
-            Int tmp_32 = py::dyn::len(tmp_31);  SNK_CHECK(43);
-            or_1 = tmp_32 != 1;
+            str tmp_28 = py::dyn::attr_as<str>(site_s_2, o);  SNK_KEEP(tmp_28); SNK_CHECK(43);
+            Any tmp_29 = py::dyn::run(py::dyn::Op(49), "set", {py::box(tmp_28)});
+                    SNK_DROP(tmp_28); SNK_CHECK(43);
+            Int tmp_30 = py::dyn::len(tmp_29);  SNK_CHECK(43);
+            or_1 = tmp_30 != 1;
         }
         if (!or_1) {
-            Any tmp_33 = py::dyn::getattr(site_xs_2, o);  SNK_KEEP(tmp_33); SNK_CHECK(43);
-            Any tmp_34 = py::dyn::run(py::dyn::Op(49), "set", {tmp_33});
-                    SNK_DROP(tmp_33); SNK_CHECK(43);
-            Int tmp_35 = py::dyn::len(tmp_34);  SNK_CHECK(43);
-            or_1 = tmp_35 != 1;
+            Any tmp_31 = py::dyn::getattr(site_xs_2, o);  SNK_KEEP(tmp_31); SNK_CHECK(43);
+            Any tmp_32 = py::dyn::run(py::dyn::Op(49), "set", {tmp_31});
+                    SNK_DROP(tmp_31); SNK_CHECK(43);
+            Int tmp_33 = py::dyn::len(tmp_32);  SNK_CHECK(43);
+            or_1 = tmp_33 != 1;
         }
         if (or_1) {
             py::dyn::callmethod(site_append_6, bad, {py::box(str("typed"))});  SNK_CHECK(44);
         }
         // L45: if o.next.v not in range(4):
         //          bad.append("next")
-        Any tmp_36 = py::dyn::getattr(site_next_2, o);  SNK_KEEP(tmp_36); SNK_CHECK(45);
-        Any tmp_37 = py::dyn::getattr(site_v_4, tmp_36);  SNK_KEEP(tmp_37); SNK_CHECK(45);
-        Any tmp_38 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
-                SNK_KEEP(tmp_38); SNK_CHECK(45);
-        bool tmp_39 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_37, tmp_38}));
+        Any tmp_34 = py::dyn::getattr(site_next_2, o);  SNK_KEEP(tmp_34); SNK_CHECK(45);
+        Any tmp_35 = py::dyn::getattr(site_v_4, tmp_34);  SNK_KEEP(tmp_35); SNK_CHECK(45);
+        Any tmp_36 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
+                SNK_KEEP(tmp_36); SNK_CHECK(45);
+        bool tmp_37 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_35, tmp_36}));
                 SNK_CHECK(45);
-        if (tmp_39) {
+        if (tmp_37) {
             py::dyn::callmethod(site_append_7, bad, {py::box(str("next"))});  SNK_CHECK(46);
         }
         py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
                 py::stored_global<Any>(k));
         // L48: if o.count not in range(4):
         //          bad.append("count")
-        Any tmp_40 = py::dyn::getattr(site_count_1, o);  SNK_KEEP(tmp_40); SNK_CHECK(48);
-        Any tmp_41 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
-                SNK_KEEP(tmp_41); SNK_CHECK(48);
-        bool tmp_42 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_40, tmp_41}));
-                SNK_DROP(snk_u_1, snk_u_2, t, tmp_18, tmp_19, tmp_21, tmp_23, tmp_24);
-                SNK_DROP(tmp_25, tmp_26, tmp_36, tmp_37, tmp_38, tmp_40, tmp_41, value_1);
-                SNK_DROP(value_2); SNK_CHECK(48);
-        if (tmp_42) {
+        Any tmp_38 = py::dyn::getattr(site_count_1, o);  SNK_KEEP(tmp_38); SNK_CHECK(48);
+        Any tmp_39 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
+                SNK_KEEP(tmp_39); SNK_CHECK(48);
+        bool tmp_40 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_38, tmp_39}));
+                SNK_DROP(snk_u_1, snk_u_2, snk_u_3, t, tmp_18, tmp_19, tmp_21, tmp_23);
+                SNK_DROP(tmp_25, tmp_34, tmp_35, tmp_36, tmp_38, tmp_39, value_1, value_2);
+                SNK_CHECK(48);
+        if (tmp_40) {
             py::dyn::callmethod(site_append_8, bad, {py::box(str("count"))});  SNK_CHECK(49);
         }
     }
@@ -292,10 +291,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::threading::snk_h_init();  SNK_GC();
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
-            py::stored_global<Any>(tmp_1));  SNK_CHECK(0);
+            py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
             py::stored_global<Any>(py::box(Int(0))));  SNK_GC();
 
@@ -342,5 +339,52 @@ void Node::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
+// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_fields_[] = {
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Node*>(o)->v; }),
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Node*>(o)->name; }),
+    py::dyn::any_field("next", [](Object* o) -> Any* { return &static_cast<Node*>(o)->next; }),
+    {"n", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->n)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::store(static_cast<Node*>(o)->n, py::stored<Int>(o, x)); }, true},
+    {"f", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->f)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        py::store(static_cast<Node*>(o)->f, x); }, true},
+    {"s", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->s)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::store(static_cast<Node*>(o)->s, py::stored<str>(o, x)); }, true},
+    {"xs",
+        [](Object* o) -> Any { return py::dyn::box_list(py::load(static_cast<Node*>(o)->xs),
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; py::store(static_cast<Node*>(o)->xs, py::stored<list<Int>>(o, x));
+        }, false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Node*>(o)->xs, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Node_params0_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Node_methods_[] = {
+    {"__init__", snk_dyn_Node_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Node*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_Node_attrs_[] = {
+    {"count",
+        [](Object* ) -> Any { return py::load_global(
+        threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count); },
+        [](Object* ,
+        const Any& v) { py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count},
+};
+static const py::dyn::Param snk_dyn_Node_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 7,
+        snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0]))); },
+        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
+static const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 
 }  // namespace snk::threads_dynamic_fields

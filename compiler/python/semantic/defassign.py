@@ -188,7 +188,7 @@ def unbinds(leaving: bool, breaking: bool, body: list[Stmt], out: list[Var]) -> 
                 unbinds(leaving, breaking, f, out)
             case With(_, _, _, _, b):
                 unbinds(True, False, b, out)
-            case Assign(v, x) if is_unbound_value(x):
+            case Assign(v, x) if is_unbound_value(x):  # `del v`
                 out.append(v)
             case While() | ForRange() | ForList() | ForIter():
                 # a break in a nested loop leaves that one
@@ -234,8 +234,8 @@ class Unbound:
         self.maybe_free: dict[int, bool] = {}  # the locals a closure may read while they are unbound
         self.bits: dict[int, int] = {}  # the function's locals
         self.captured = 0
+        self.unbound_first: dict[int, bool] = {}  # the module variables that a module's top declares unbound, while it is read
         self.at_breaks: State = []
-        self.init_of = ""  # the module whose top is followed
 
     def bit(self, v: Var) -> int:
         known = self.bits.get(v.id)
@@ -246,8 +246,11 @@ class Unbound:
         return b
 
     def read(self, assigned: int, v: Var, x: Expr) -> None:
-        if (not v.is_global or v.module == self.init_of) and assigned & self.bit(v) == 0:
-            self.reads[(v.id, x.line, x.col)] = not v.is_global and self.captured & self.bit(v) != 0
+        if not v.is_global:
+            if assigned & self.bit(v) == 0:
+                self.reads[(v.id, x.line, x.col)] = self.captured & self.bit(v) != 0
+        elif v.id in self.unbound_first and v.ty == TAny() and assigned & self.bit(v) == 0:
+            self.reads[(v.id, x.line, x.col)] = True
 
     # -- expressions: the locals assigned after one, given those before it --
 
@@ -367,7 +370,9 @@ class Unbound:
                     ]
                 )
             case Assign(v, x):
-                return without(st, self.bit(v)) if is_unbound_value(x) else self.add(self.after(st, [x]), v)
+                if is_unbound_value(x):
+                    return [Path(p.assigned & ~self.bit(v), p.flags) for p in st]
+                return self.add(self.after(st, [x]), v)
             case ExprStmt(Expr(e=Call(CBuiltin(Builtin("assert_fail")), xs))):
                 self.after(st, xs)
                 return []
@@ -411,25 +416,8 @@ class Unbound:
                 return []
             case Simple():
                 return st
-            case Try(body, _, orelse, final):
-                # (what the finally unbinds, an except clause's name of dynamic code, is so on every way out)
-                gone: list[Var] = []
-                for t in final:
-                    match t.s:
-                        case Assign(v, x) if is_unbound_value(x):
-                            gone.append(v)
-                        case _:
-                            pass
-                if len(gone) == 0:
-                    return self.try_(st, s, self.block(self.block(st, body), orelse))
-                bits = 0
-                for v in gone:
-                    bits |= self.bit(v)
-                before = self.at_breaks
-                self.at_breaks = []
-                out = self.try_(st, s, self.block(self.block(st, body), orelse))
-                self.at_breaks = normalise(before + without(self.at_breaks, bits))
-                return without(out, bits)
+            case Try(body, _, orelse):
+                return self.try_(st, s, self.block(self.block(st, body), orelse))
             case With(manager, to, _, leave, body):
                 start = self.add(self.after(st, [manager]), to)
                 end = self.block(start, body)
@@ -504,12 +492,11 @@ class Unbound:
 
     # -- functions --
 
-    def function(self, params: list[Param], captures: list[Var], body: list[Stmt], init_of: str = "") -> None:
-        self.init_of = init_of
+    def function(self, params: list[Param], captures: list[Var], body: list[Stmt]) -> None:
         self.bits = {}
         self.at_breaks = []
         gone: list[Var] = []
-        unbinds(True, False, body, gone)
+        unbinds(True, False, without_declarations(params, body), gone)
         assigned = 0
         self.captured = 0
         for p in params:
@@ -523,6 +510,31 @@ class Unbound:
             if not v.is_global and v.ty == TAny():
                 self.maybe_free[v.id] = True
         self.block([Path(assigned, [])], body)
+
+
+def without_declarations(params: list[Param], body: list[Stmt]) -> list[Stmt]:
+    """A body without the first "unbound" of each local that is no parameter: its declaration, which is no `del`."""
+    seen = [p.var.id for p in params]
+    out: list[Stmt] = []
+    for s in body:
+        match s.s:
+            case Assign(v, x) if is_unbound_value(x) and v.id not in seen:
+                seen.append(v.id)
+            case _:
+                out.append(s)
+    return out
+
+
+def declared_unbound(top: list[Stmt]) -> dict[int, bool]:
+    """The module variables that dynamic code's top begins with as unbound."""
+    out: dict[int, bool] = {}
+    for s in top:
+        match s.s:
+            case Assign(v, x) if v.is_global and is_unbound_value(x):
+                out[v.id] = True
+            case _:
+                pass
+    return out
 
 
 def exit_may_swallow(manager: Expr, leave: Meth) -> bool:
@@ -544,12 +556,18 @@ def unbound_reads(p: Program) -> dict[tuple[int, int, int], bool]:
         known = len(out.maybe_free)
         for m in p.modules:
             if m.dynamic:
+                # (each of a generic function's instances: its body has them one after the other)
                 for f in m.funcs:
-                    out.function(f.params, f.captures, f.body, m.name if f.name == "$init" else "")
+                    if f is m.init:
+                        out.unbound_first = declared_unbound(f.body)
+                    for g in [i for _, i in f.instances] or [f]:
+                        out.function(g.params, g.captures, g.body)
+                    out.unbound_first = {}
                 for c in m.classes:
                     if c.kind != "protocol":
                         for me in c.methods:
-                            out.function(me.params, [], me.body)
+                            for one in [i for _, i in me.instances] or [me]:
+                                out.function(one.params, [], one.body)
                 for f in m.closures + m.method_closures:
                     out.function(f.params, f.captures, f.body)
     return out.reads

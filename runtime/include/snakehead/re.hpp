@@ -159,5 +159,8 @@ std::int64_t offset_of_index(const str& s, std::int64_t index);
 std::int64_t index_of_offset(const str& s, std::int64_t offset);
 // the str of the bytes [a, b) of s
 str part_of(const str& s, std::int64_t a, std::int64_t b);
+// The first byte of s from `at` on that ends a run of a JSON string's plain characters: a quote, a backslash or, with
+// `controls`, a control character; the size of s where there is none
+std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls);
 
 }  // namespace snakehead::re

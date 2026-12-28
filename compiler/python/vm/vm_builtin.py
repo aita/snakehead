@@ -470,6 +470,8 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             job_submit(g, code, line, args, d)
         case "iterator_op":
             iterator_op(g, code, x, b.name, args, order, d)
+        case "generator_op" if b.name == "copy":
+            native_call(g, code, line, "gen.copy", args, order, d)
         case "generator_op":
             generator_op(g, code, x, b.name, args, d)
         case "any_is" if isinstance(b.of, TLiteral) and isinstance(b.of.base, TInt) and len(b.of.values) == 0:
@@ -901,6 +903,8 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             native_call(g, code, line, "log.same_function", args, order, d)
         case "snakehead::log::set_deliver":
             native_call(g, code, line, "log.set_deliver", args, order, d)
+        case _ if any(b.cpp.startswith(f"snakehead::{module}::") for module in NATIVE_MODULES):
+            return False  # (a C library's module may call it)
         case _:
             for a in args:
                 match base_ty(a.ty):

@@ -52,6 +52,12 @@ let names (p : program) md =
   !out
 
 let lines (p : program) =
+  List.concat_map (fun (m : module_) -> match Hashtbl.find_opt Log_calls.places m.mod_name with
+      | Some (_, _, path) -> Dropped_hints.lines ~file:m.file path
+      | None -> []) p.modules @
+  (match !Anys.whole_for with
+   | why when why <> "" -> [ "every name without a hint is an Any, since no fewer of them would do for: " ^ why ]
+   | _ -> []) @
   List.filter_map (fun (m : module_) ->
       if not (is_dynamic m.mod_name) then None
       else begin

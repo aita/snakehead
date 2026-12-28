@@ -7,26 +7,6 @@ file threading.cppm ../../stdlib/threading.py
 225 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
 227 670 def run() -> None:
 228 672 return run
-g 256
-257 672 return run
-g 259
-260 672 return run
-g 266
-267 672 return run
-g 269
-270 672 return run
-g 272
-273 672 return run
-g 275
-276 672 return run
-g 311
-312 672 return run
-g 314
-315 672 return run
-g 317
-318 672 return run
-g 323
-324 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -99,10 +79,28 @@ l 313 317
 340 400 _counter_lock = Lock()
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
+g 395
+396 30 TIMEOUT_MAX: float = 9223372036.0
+g 398
+399 30 TIMEOUT_MAX: float = 9223372036.0
+g 405
+406 30 TIMEOUT_MAX: float = 9223372036.0
+g 408
+409 30 TIMEOUT_MAX: float = 9223372036.0
+g 411
+412 30 TIMEOUT_MAX: float = 9223372036.0
+g 414
+415 30 TIMEOUT_MAX: float = 9223372036.0
+g 446
+447 30 TIMEOUT_MAX: float = 9223372036.0
+g 449
+450 30 TIMEOUT_MAX: float = 9223372036.0
+g 452
+453 30 TIMEOUT_MAX: float = 9223372036.0
+g 458
+459 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_fields.cppm threads_dynamic_fields.py
 28 8 class Node:
-g 97
-98 8 class Node:
 file threads_dynamic_fields.impl.cpp threads_dynamic_fields.py
 28 11 def __init__(self, v):
 32 12 self.v = v
@@ -136,26 +134,28 @@ f 29 39 11 __init__
 171 41 o.s = str(k) * 20
 175 42 o.xs = [k, k]
 180 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
-212 44 bad.append("typed")
-216 45 if o.next.v not in range(4):
-223 46 bad.append("next")
-225 47 Node.count = k
-229 48 if o.count not in range(4):
-237 49 bad.append("count")
-f 43 240 21 work
-243 52 def main():
-252 53 o = Node(0)
-253 54 bad = []
-254 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-272 56 for t in ts:
-274 57 t.start()
-276 58 for t in ts:
-278 59 t.join()
-281 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 244 287 52 main
-290 5 import threading
-296 0 
-299 9 count = 0
-302 63 main()
-f 291 303 1 <module>
-307 5 import threading
+211 44 bad.append("typed")
+215 45 if o.next.v not in range(4):
+222 46 bad.append("next")
+224 47 Node.count = k
+228 48 if o.count not in range(4):
+236 49 bad.append("count")
+f 43 239 21 work
+242 52 def main():
+251 53 o = Node(0)
+252 54 bad = []
+253 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
+271 56 for t in ts:
+273 57 t.start()
+275 58 for t in ts:
+277 59 t.join()
+280 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 243 286 52 main
+289 5 import threading
+294 0 
+296 9 count = 0
+299 63 main()
+f 290 300 1 <module>
+304 5 import threading
+g 369
+370 5 import threading

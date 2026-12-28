@@ -367,8 +367,21 @@ Int entropy();               // a seed no other call of the run has given (seed(
 SNAKEHEAD_EXPORT namespace snakehead::decimal {
 
 Int thread_number();         // a number of the calling thread's own, given to no other (getcontext())
+str product(const str& a, const str& b);   // of two numbers written in decimal digits alone, without zeros in front
 
 }  // namespace snakehead::decimal
+
+// pickle's functions (stdlib/_snakehead_pickle.py), of the classes that register_pickled filed
+SNAKEHEAD_EXPORT namespace snakehead::pickle {
+
+Any classes();               // the types, a list
+Any blank(const Any& type);  // an object of the class with no field set, or None where none can be made
+// [what the class is ("object", "namedtuple", "slots", "exception", "frozen": a frozen dataclass, "value": one of numbers, held by value), its special methods' and __slots__' names and its
+// properties', each of these after a "=", in one str,
+// its module and its bases' in another, then of each field, a base's first, its name and whether every object has it]; None of another type
+Any facts(const Any& type);
+
+}  // namespace snakehead::pickle
 
 // importlib.import_module and sys.path in a program that holds the register VM: defined there (runtime/vm/loading.inc)
 SNAKEHEAD_EXPORT namespace snakehead::loading {
@@ -376,6 +389,9 @@ SNAKEHEAD_EXPORT namespace snakehead::loading {
 Any import_module(const str& name);
 list<str> search_path();
 void provide(const str& name, const str& names, const Any& get);   // a module of the program's (stdlib/importlib.py)
+void note_refused(std::string_view why);   // something that CPython does was refused, by the exception that is raised now
+void note_hint(std::string_view type, std::string_view got);   // ... a value of another type than a hint of the program's says
+str refused();                             // the first of them since the last call; "": none (`snakehead test`)
 
 }  // namespace snakehead::loading
 

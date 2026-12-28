@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""contextlib for dynamic code: contextmanager, as a function that takes any generator function, redirect_stdout and redirect_stderr
+"""contextlib for dynamic code: contextmanager, as a function that takes any generator function
 (compiler/ocaml/src/syntax/twins.ml). One whose result is annotated is split by the compiler (Syntax.Ctxmgr).
 
 Adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
@@ -78,39 +78,3 @@ def contextmanager(func):
         return GeneratorContextManager(func, args, kwds)
 
     return helper
-
-
-class RedirectStream:
-    _which = 1
-
-    def __init__(self, new_target):
-        if not hasattr(new_target, "_redirect"):
-            raise TypeError(f"the output goes to an io.StringIO or an open file here, not to {type(new_target).__name__!r}")
-        self._new_target = new_target
-
-    def __enter__(self):
-        self._new_target._redirect(self._which, True)
-        return self._new_target
-
-    def __exit__(self, exctype, excinst, exctb):
-        self._new_target._redirect(self._which, False)
-
-
-class redirect_stdout(RedirectStream):
-    """Context manager for temporarily redirecting stdout to another file.
-
-        # How to send help() to stderr
-        with redirect_stdout(sys.stderr):
-            help(dir)
-
-        # How to write help() to a file
-        with open('help.txt', 'w') as f:
-            with redirect_stdout(f):
-                help(pow)
-    """
-
-
-class redirect_stderr(RedirectStream):
-    """Context manager for temporarily redirecting stderr to another file."""
-
-    _which = 2

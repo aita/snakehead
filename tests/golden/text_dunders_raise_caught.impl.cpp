@@ -251,14 +251,18 @@ void Bad::trace_fields(py::Tracer&) const {}
 
 const py::GcType Bad::gc_type{sizeof(Bad), nullptr, nullptr, false, 0, &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>};
 
 void Odd::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Odd, "Odd", "__main__");
+const py::GcType Odd::gc_type{sizeof(Odd), &py::trace_object<Odd>, nullptr, false, 0,
+        &Odd::descriptor};
+const py::Descriptor Odd::descriptor{"Odd", nullptr, &Odd::gc_type, "__main__",
+        py::type_id("__main__", "Odd"), py::Kind::Class, 0, py::object_offset_of<Odd>};
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -266,6 +270,9 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
+        &Box::descriptor};
+const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
+        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
 
 }  // namespace snk::text_dunders_raise_caught

@@ -87,8 +87,10 @@ experiment (made to measure, not a part of a release); dropped.
 | Integers: where the work stands | built | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | The size of `int` as an option: `--int big`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
 | Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
-| Ranges of ints over the whole program | proposed | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
+| Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| Separate compilation by package: what is kept, what later code can undo, dev and release | proposed, for 0.5 | [docs/design/separate-compilation.md](docs/design/separate-compilation.md) |
+| Hints: what they bind, an option that ignores them, and unhinted code compiled faster | proposed, for 0.5 | [docs/design/trust-hints.md](docs/design/trust-hints.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | built | [docs/design/displays.md](docs/design/displays.md) |
@@ -104,9 +106,11 @@ experiment (made to measure, not a part of a release); dropped.
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL | built in part | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
 | A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
+| The JIT after 0.4: an optimising tier, deoptimisation, what the bytecode carries, compiled code beside it | decided in part, not built | [docs/design/jit.md](docs/design/jit.md#9-after-04-tiers-and-a-jit-beside-compiled-code) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
 | Faster than PyPy and Node, without hints: what it takes | proposed | [docs/design/faster-than-node.md](docs/design/faster-than-node.md) |
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
+| The flow of types over the whole program: a set for every name, its types the first hints of dynamic code | built in part | [docs/design/flow-types.md](docs/design/flow-types.md) |
 | The runtime's core in mini-C++: its first parts, conventions and measurements | built | [docs/design/c-core.md](docs/design/c-core.md) |
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
@@ -126,6 +130,8 @@ experiment (made to measure, not a part of a release); dropped.
 | CPython's libraries, through a linked CPython | planned, an experiment for 0.5 | [docs/design/cpython-bridge.md](docs/design/cpython-bridge.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
 | A compiled program that holds the VM: the border between the two, the VM on the incremental collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
+| Typed dicts and sets in dynamic code, by reference | built in part (not the VM's dicts) | [docs/design/typed-tables.md](docs/design/typed-tables.md) |
+| `snakehead test`: tests on the register VM, against the release build's C++ with `--native` | built in part | [docs/design/test-native.md](docs/design/test-native.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
 | Files and the operating system | built | [docs/design/files.md](docs/design/files.md) |
 | subprocess (Windows: not built) | built in part | [docs/design/subprocess.md](docs/design/subprocess.md) |
@@ -134,6 +140,7 @@ experiment (made to measure, not a part of a release); dropped.
 | `snakehead.log`: a log library, and `logging` over it | built in part | [docs/design/log.md](docs/design/log.md) |
 | Decorators: the design | built in part | [docs/design/decorators.md](docs/design/decorators.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin | proposed | [docs/design/comptime.md](docs/design/comptime.md) |
+| iOS and Android: a library for apps, whole apps | decided in part, not built | [docs/design/mobile.md](docs/design/mobile.md) |
 | Plugins of the compiler: checks and rewrites of a project's own | proposed | [docs/design/plugins.md](docs/design/plugins.md) |
 | Contracts on functions and classes, proven by the compiler | proposed | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |

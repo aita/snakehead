@@ -109,13 +109,9 @@ str A::go(Color c, V* v)
 // L46: def total(self) -> int:
 SNK_SMALL Int A::total()
 {
-    return py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(this->repr_text_ + this->to_text_, this->snk_u_enum_name_),
-            this->snk_u_enum_value_), this->str_text), this->free),
-            py::line_arg(this->format)), this->py_eq), this->fmod), this->floor), this->move);
+    return py::small(this->repr_text_ + this->to_text_ + this->snk_u_enum_name_ +
+            this->snk_u_enum_value_ + this->str_text + this->free +
+            this->format + this->py_eq + this->fmod + this->floor + this->move);
 }
 
 // L50: def lam(self) -> list[int]:
@@ -194,7 +190,9 @@ void V::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(V, "V", "__main__");
+const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
+const py::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

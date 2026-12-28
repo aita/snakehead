@@ -35,8 +35,8 @@ import re._parser;
 namespace snk::re::_compiler {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::dict, py::list, py::none,
-        py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::ValueError, py::bytearray, py::bytes,
+        py::dict, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L521: def __init__(self) -> None:
@@ -471,7 +471,7 @@ SNK_SMALL Int snk_u_Zutolower(Int mode, Int c)
     if (mode == UNICODE_CASE) {
         return py::re::lower(c);
     }
-    return 65 <= c && c <= 90 ? Int(c.value() + 32) : c;
+    return 65 <= c && c <= 90 ? py::small(c.value() + 32) : c;
 }
 
 // L47: def _iscased(mode: int, c: int) -> bool:
@@ -1248,7 +1248,7 @@ list<Int> _generate_overlap_table(list<Int> prefix)
     SNK_LIB_FRAME(list<Int>);
 
     // L504: table = [0] * len(prefix)
-    list<Int> value_1 = list<Int>{0} * py::len(prefix);  SNK_CHECK(504);
+    list<Int> value_1 = list<Int>::filled(py::len(prefix), 0);  SNK_CHECK(504);
     list<Int> table = value_1;
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]
@@ -1660,8 +1660,8 @@ void Prefix_::trace_fields(py::Tracer& t) const
 const py::GcType Prefix_::gc_type{sizeof(Prefix_), &py::trace_object<Prefix_>, nullptr, false, 0,
         &Prefix_::descriptor};
 const py::Descriptor Prefix_::descriptor{"re._compiler._Prefix", nullptr, &Prefix_::gc_type,
-        "re._compiler", py::type_id("re._compiler", "_Prefix"), py::Kind::Class, 0,
-        py::object_offset_of<Prefix_>};
+        "re._compiler", py::type_id("re._compiler", "_Prefix"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Prefix_>};
 
 void Dis_::trace_fields(py::Tracer& t) const
 {
@@ -1674,6 +1674,95 @@ void Dis_::trace_fields(py::Tracer& t) const
 const py::GcType Dis_::gc_type{sizeof(Dis_), &py::trace_object<Dis_>, nullptr, false, 0,
         &Dis_::descriptor};
 const py::Descriptor Dis_::descriptor{"re._compiler._Dis", nullptr, &Dis_::gc_type, "re._compiler",
-        py::type_id("re._compiler", "_Dis"), py::Kind::Class, 0, py::object_offset_of<Dis_>};
+        py::type_id("re._compiler", "_Dis"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dis_>};
+// the names of class _Prefix for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Prefix_p_fields_[] = {
+    {"prefix",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Prefix_*>(o)->prefix,
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Prefix_*>(o)->prefix = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Prefix_*>(o)->prefix, set, fill); }},
+    {"skip", [](Object* o) -> Any { return py::box(static_cast<Prefix_*>(o)->skip); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Prefix_*>(o)->skip = py::stored<Int>(o, x); }, true},
+    {"got_all", [](Object* o) -> Any { return py::box(static_cast<Prefix_*>(o)->got_all); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Prefix_*>(o)->got_all = x; }, true},
+};
+static const py::dyn::Method snk_dyn_Prefix_p_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Prefix_*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor, snk_dyn_Prefix_p_fields_,
+        3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Prefix_>()))); },
+        "_Prefix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Prefix_>};
+static const bool snk_dyn_Prefix_p_registered_ = py::dyn::register_class(&snk_dyn_Prefix_p_);
+// the names of class _Dis for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Dis_p_fields_[] = {
+    {"code",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Dis_*>(o)->code, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Dis_*>(o)->code = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Dis_*>(o)->code, set, fill); }},
+    {"labels", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Dis_*>(o)->labels); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<py::set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Dis_*>(o)->labels = py::stored<py::set<Int>>(o, x); }},
+    {"level", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->level); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Dis_*>(o)->level = py::stored<Int>(o, x); }, true},
+    {"offset_width", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->offset_width); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Dis_*>(o)->offset_width = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Dis_p_params0_[] = {{"code", 0, false}};
+static const py::dyn::Param snk_dyn_Dis_p_params1_[] =
+        {{"start", 0, false}, {"text", 0, false}, {"to", 0, true}};
+static const py::dyn::Param snk_dyn_Dis_p_params2_[] = {{"text", 0, false}};
+static const py::dyn::Param snk_dyn_Dis_p_params3_[] = {{"start", 0, false}, {"end", 0, false}};
+static const py::dyn::Method snk_dyn_Dis_p_methods_[] = {
+    {"__init__", snk_dyn_Dis_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any(); static_cast<Dis_*>(o)->init_(a0_); return Any(); }},
+    {"line", snk_dyn_Dis_p_params1_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(-1) : py::dyn::to_int(a[2]));
+        if (py::raised()) return Any(); static_cast<Dis_*>(o)->line(a0_, a1_, a2_); return Any();
+        }},
+    {"more", snk_dyn_Dis_p_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Dis_*>(o)->more(a0_); return Any(); }},
+    {"dis", snk_dyn_Dis_p_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<Dis_*>(o)->dis(a0_, a1_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Dis_p_init_[] = {{"code", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p_fields_, 4,
+        snk_dyn_Dis_p_methods_, 4, nullptr, 0, nullptr, snk_dyn_Dis_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dis_>(), a0_))); },
+        "_Dis.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dis_>};
+static const bool snk_dyn_Dis_p_registered_ = py::dyn::register_class(&snk_dyn_Dis_p_);
 
 }  // namespace snk::re::_compiler

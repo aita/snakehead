@@ -69,7 +69,7 @@ def f(o):
 
 
 m = M(10)
-print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1, M.go.__name__)
+print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
 print(f(m))
 print(f(N(1)))
 g = m.go

@@ -12,6 +12,7 @@
 // functions that are on no cycle themselves (caller, twice).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module cycles;
@@ -55,7 +56,7 @@ Int Counter::down(Int n)
 {
     SNK_DEF_RECURSIVE("down", 46, Int);
 
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "Counter.calls");
     if (n == 0) {
         return 0;
     }
@@ -199,8 +200,8 @@ void Other::trace_fields(py::Tracer&) const {}
 const py::GcType Other::gc_type{sizeof(Other), &py::trace_object<Other>, nullptr, false, 0,
         &Other::descriptor};
 const py::Descriptor Other::descriptor{"Other", &Exception::descriptor, &Other::gc_type, "__main__",
-        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Other>, 2, py::ancestors<BaseException, Exception>};
 
 void Deep::trace_fields(py::Tracer& t) const
 {
@@ -210,8 +211,8 @@ void Deep::trace_fields(py::Tracer& t) const
 const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>,
         ::snk::walker::Node::gc_type.finalize, false, 0, &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", &::snk::walker::Node::descriptor, &Deep::gc_type,
-        "__main__", py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>,
-        1, py::ancestors<::snk::walker::Node>};
+        "__main__", py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Deep>, 1, py::ancestors<::snk::walker::Node>};
 
 void Shallow::trace_fields(py::Tracer& t) const
 {
@@ -221,8 +222,9 @@ void Shallow::trace_fields(py::Tracer& t) const
 const py::GcType Shallow::gc_type{sizeof(Shallow), &py::trace_object<Shallow>,
         ::snk::walker::Node::gc_type.finalize, false, 0, &Shallow::descriptor};
 const py::Descriptor Shallow::descriptor{"Shallow", &::snk::walker::Node::descriptor,
-        &Shallow::gc_type, "__main__", py::type_id("__main__", "Shallow"), py::Kind::Class, 0,
-        py::object_offset_of<Shallow>, 1, py::ancestors<::snk::walker::Node>};
+        &Shallow::gc_type, "__main__", py::type_id("__main__", "Shallow"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Shallow>, 1,
+        py::ancestors<::snk::walker::Node>};
 
 void Counter::trace_fields(py::Tracer& t) const
 {

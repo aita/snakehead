@@ -335,7 +335,6 @@ void run(Int k)
     bool print_arg1 = py::init_rooted(py::make<P>(), 1,
             t->value)->eq_(py::init_rooted(py::make<P>(), 1, Optional<str>{py::some, "t"}));
             SNK_GC();
-    // L104: print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
     Optional<str> part_operand = t->value;  SNK_KEEP(part_operand);
     str part_chosen = py::truthy(part_operand) ? *part_operand : "a";
             SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();
@@ -425,7 +424,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->tag);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void V::trace_fields(py::Tracer& t) const
 {

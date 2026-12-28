@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -96,7 +97,7 @@ SNK_SMALL str Swap::str_()
     this->h->o = nullptr;
     this->h->u = py::stored<std::variant<Shown*, Int>>(this->h,
             std::variant<Shown*, Int>{std::in_place_index<1>, 4});
-    this->h->n += 1;
+    this->h->n = py::counted(this->h->n, 1, "Holder.n");
     return "swap";
 }
 
@@ -122,7 +123,7 @@ str Shown::repr_()
     text_order::shown = py::stored_global<Shown*>(py::init(py::make<Shown>(), this->x + 1));
     text_order::count += 1;
     text_order::count = py::stored_global<Int>(text_order::count);
-    this->n += 1;  SNK_ROOTS(this, (str) value_1);
+    this->n = py::counted(this->n, 1, "Shown.n");  SNK_ROOTS(this, (str) value_1);
     // L17: return f"S{self.x}"
     str value_1 = py::format("S", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
     return value_1;
@@ -160,13 +161,13 @@ void snk_h_top()
             (str) _format_2, (str) value_1, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
             (str) _str_3, (str) _str_4, (str) tmp_3, (str) formatted, (str) value_2,
             (Shown*) print_arg1, (Shown*) print_arg2, (str) value_3, (str) print_text0,
-            (Holder*) holder_1, (str) _format_7, (str) _format_8, (Int) tmp_4, (Int) tmp_5,
-            (str) value_4, (str) value_5, (str) _format_9, (Int) tmp_6, (str) value_6,
-            (Holder*) holder_2, (str) value_7, (str) tmp_7, (str) _format_12, (str) value_8,
-            (str) value_9, (str) value_10, (str) tmp_8, (str) _format_13, (str) value_11,
-            (str) value_12, (str) _format_14, (Int) tmp_9, (str) _format_15, (str) value_13,
-            (str) value_14, (str) _format_18, (Int) tmp_10, (Int) tmp_11, (str) tmp_12,
-            (str) _format_19, (str) tmp_13, (str) value_15);
+            (Holder*) holder_1, (str) _format_7, (str) _format_8, (str) value_4, (str) value_5,
+            (str) _format_9, (Int) tmp_6, (str) value_6, (Holder*) holder_2, (str) value_7,
+            (str) tmp_7, (str) _format_12, (str) value_8, (str) value_9, (str) value_10,
+            (str) tmp_8, (str) _format_13, (str) value_11, (str) value_12, (str) _format_14,
+            (Int) tmp_9, (str) _format_15, (str) value_13, (str) value_14, (str) _format_18,
+            (Int) tmp_10, (Int) tmp_11, (str) tmp_12, (str) _format_19, (str) tmp_13,
+            (str) value_15);
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
@@ -227,8 +228,8 @@ void snk_h_top()
     // L59: print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}")
     str _format_7 = text_order::w->format_("");  SNK_KEEP(_format_7); SNK_CHECK(59);
     str _format_8 = text_order::h->s->format_("");  SNK_KEEP(_format_8); SNK_CHECK(59);
-    Int tmp_4 = text_order::h->n;  SNK_KEEP(tmp_4);
-    Int tmp_5 = text_order::h->n + 1;  SNK_KEEP(tmp_5);
+    std::int64_t tmp_4 = text_order::h->n;
+    std::int64_t tmp_5 = text_order::h->n + 1;
     str value_4 = py::format(text_order::h->o);  SNK_KEEP(value_4); SNK_CHECK_GC(59);
     str value_5 = py::format(_format_7, " ", _format_8, " ", tmp_4, " ", tmp_5, " ", value_4, " ",
             text_order::union_text_(text_order::h->u));
@@ -357,7 +358,10 @@ void Pair::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Pair, "Pair", "__main__");
+const py::GcType Pair::gc_type{sizeof(Pair), &py::trace_object<Pair>, nullptr, false, 0,
+        &Pair::descriptor};
+const py::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
+        py::type_id("__main__", "Pair"), py::Kind::Class, 0, py::object_offset_of<Pair>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {
@@ -380,6 +384,7 @@ void Pop::trace_fields(py::Tracer&) const {}
 
 const py::GcType Pop::gc_type{sizeof(Pop), nullptr, nullptr, false, 0, &Pop::descriptor};
 const py::Descriptor Pop::descriptor{"Pop", nullptr, &Pop::gc_type, "__main__",
-        py::type_id("__main__", "Pop"), py::Kind::Class, 0, py::object_offset_of<Pop>};
+        py::type_id("__main__", "Pop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pop>};
 
 }  // namespace snk::text_order

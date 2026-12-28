@@ -96,16 +96,9 @@ def pow_(base, exp, mod=None):
     return pow(base, exp) if mod is None else pow(base, exp, mod)
 
 
-def print_(*args, sep=" ", end="\n", file=None, flush=False):
-    text = (" " if sep is None else sep).join([str(a) for a in args]) + ("\n" if end is None else end)
-    if file is not None:
-        file.write(text)
-        if flush:
-            file.flush()
-    elif flush:
-        print(text, end="", flush=True)
-    else:
-        print(text, end="")
+def print_(*args, sep=" ", end="\n"):
+    text = (" " if sep is None else sep).join([str(a) for a in args])
+    print(text + ("\n" if end is None else end), end="")
 
 
 def repr_(obj, /):
@@ -126,20 +119,6 @@ def sorted_(iterable, /, *, key=None, reverse=False):
 
 def sum_(iterable, /, start=0):
     return sum(iterable, start)
-
-
-def kept_(f, /):
-    """A function whose name is given attributes, as one object (Syntax.Function_attrs)"""
-    return f
-
-
-def documented_(doc, /):
-    """... that has its __doc__"""
-    def give(f):
-        f.__doc__ = doc
-        return f
-
-    return give
 
 
 def delegate_(it):

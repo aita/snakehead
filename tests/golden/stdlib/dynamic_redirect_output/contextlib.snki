@@ -1,4 +1,0 @@
-snakehead-interface 1
-module contextlib (../../stdlib/contextlib.py)
-imports 
-cpp-interface 0e5acff0ce66b4502741593e6630793b

@@ -20,18 +20,18 @@ let names = [
   ("heapq", [ "heappush"; "heappop"; "heapify"; "heapreplace"; "heappushpop"; "nsmallest"; "nlargest"; "merge";
              "heappush_max"; "heappop_max"; "heapify_max"; "heapreplace_max"; "heappushpop_max" ]);
   ("bisect", [ "bisect"; "bisect_left"; "bisect_right"; "insort"; "insort_left"; "insort_right" ]);
-  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key"; "wraps"; "update_wrapper"; "singledispatch" ]);
+  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key" ]);
   ("operator", [ "lt"; "le"; "eq"; "ne"; "ge"; "gt"; "add"; "sub"; "mul"; "truediv"; "floordiv"; "mod"; "neg"; "pos"; "abs"; "and_"; "or_"; "xor";
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
-  ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager" ]);
+  ("contextlib", [ "contextmanager"; "GeneratorContextManager" ]);
   ("math", [ "prod" ]);
   ("string", [ "Template" ]);
   ("random", [ "choice"; "choices"; "sample" ]);
   ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";
-                   "stdev"; "pstdev" ]);
+                   "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
@@ -41,11 +41,10 @@ let names = [
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let n = String.length prefix in
-  if m = "_dyn_slice" then "builtins" else   (* (the built-in slice) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)
-let of_std m = Option.map (fun ns -> (prefix ^ m, ns)) (List.assoc_opt m names)
+let of_std m = Option.map (fun ns -> (prefix ^ m, List.map Module_stores.setter (Module_stores.of_module m) @ ns)) (List.assoc_opt m names)
 
 (* whether its classes are generic in typed code *)
 let generic m = m = "collections" || m = "re"

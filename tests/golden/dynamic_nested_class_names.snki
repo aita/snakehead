@@ -2,8 +2,8 @@ snakehead-interface 1
 module dynamic_nested_class_names (dynamic_nested_class_names.py)
 imports _enum
 class Outer.Item.Deep: heap
-  field v: Any
-  def __init__(v: Any) -> None: noalloc; escapes v
+  field v: int
+  def __init__(v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error; may allocate; escapes v
 class Outer.Item: heap dataclass
   field k: int
   field n: int
@@ -16,7 +16,7 @@ class Sub(Outer.Item): heap dataclass
   field z: int
   dataclass eq repr; init(k: int, n: int = 0, z: int = 5)
 def attempt(f: Callable[[], Any]) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def main() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 76006593d9d2f7c8c3e28b16c14bcffd
+cpp-interface de6f5f5d5293e321bdf904d07ac4d65a

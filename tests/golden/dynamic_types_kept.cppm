@@ -12,6 +12,7 @@
 // and a tuple the object it is.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -24,7 +25,7 @@ import snakehead;
 namespace snk::dynamic_types_kept {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::StopIteration, py::list, py::str;
 
 }  // namespace snk::dynamic_types_kept
 
@@ -48,55 +49,95 @@ struct Box : Object {
 };
 
 inline Any PAIR{};
-inline bool snk_h_set_PAIR{};
 inline Any snk_h_default_sameZd_t{};
-inline bool snk_h_set_Zddefault_sameZd_t{};
 inline Any mixed{};
-inline bool snk_h_set_mixed{};
 inline Any squares{};
-inline bool snk_h_set_squares{};
 inline Any halves{};
-inline bool snk_h_set_halves{};
 inline Any names{};
-inline bool snk_h_set_names{};
 inline Any also{};
-inline bool snk_h_set_also{};
 inline Any v{};
-inline bool snk_h_set_v{};
+inline Any one{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
-inline bool snk_h_set_SHARED{};
 inline Any snk_h_default_scaledZd_by{};
-inline bool snk_h_set_Zddefault_scaledZd_by{};
-inline Any snk_h_default_scaledZd_times{};
-inline bool snk_h_set_Zddefault_scaledZd_times{};
+inline Int snk_h_default_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
-inline bool snk_h_set_Zddefault_grownZd_xs{};
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
-inline bool snk_h_set_Zddefault_BoxZd_ZuZuinit_ZuZd_w{};
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
-inline bool snk_h_set_Zddefault_BoxZd_ZuZuinit_ZuZd_h{};
 inline list<list<Int>> grid = list<list<Int>>::of_object(nullptr);
-inline bool snk_h_set_grid{};
 inline list<Int> row = list<Int>::of_object(nullptr);
 inline bool snk_h_set_row{};
 inline Int i{};
 inline bool snk_h_set_i{};
 inline list<Any> held = list<Any>::of_object(nullptr);
-inline bool snk_h_set_held{};
 inline Any _dyn_v_84_0{};
 inline bool snk_h_set_Zudyn_v_84_0{};
+inline bool snk_h_set_v{};
 inline Any _dyn_v_86_0{};
 inline bool snk_h_set_Zudyn_v_86_0{};
 inline std::tuple<Int, str, double> odd{};
-inline bool snk_h_set_odd{};
 inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
 inline bool snk_h_set_b{};
+inline Any _dyn_one_114_0{};
+inline bool snk_h_set_Zudyn_one_114_0{};
+inline bool snk_h_set_one{};
 
-template <class T> T clamp(T low, T x, T high);
+// L105: def in_turn(items):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct in_turn final : Generator<Any, Any, Any> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Any items;
+    Any order;
+    std::int64_t snk_h_part_range_start_106_17_106_17 = 0;
+    Int snk_h_part_range_stop_106_17_106_17;
+    std::int64_t snk_h_elt_106_17 = 0;
+    list<Int> snk_h_comp_106_17;
+    Any left;
+    Any snk_h_v_i_111_19;
+    list<Any> snk_h_comp_111_19;
+    StopIteration* snk_h_part_stop_111_19 = nullptr;
+    bool snk_h_part_running_111_19;
+    Int tmp_1;
+    list<Int> tmp_2;
+    Any tmp_3;
+    Any tmp_4;
+    Int tmp_5;
+    Int tmp_6;
+    Any snk_u;
+    Any tmp_7;
+    Int tmp_8;
+    Any snk_u_1;
+    Int tmp_9;
+    Any snk_u_2;
+    Any tmp_10;
+    Any tmp_11;
+    Int tmp_12;
+    Any snk_u_3;
+    Any tmp_13;
+    Any tmp_15;
+
+    explicit in_turn(Any items);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class T> SNK_SMALL T clamp(T low, T x, T high);
 
 template <> inline Int clamp<Int>(Int low, Int x, Int high)
 {
@@ -112,7 +153,7 @@ template <> inline double clamp<double>(double low, double x, double high)
     return py::max_of<double>(low, py::min_of<double>(x, high));
 }
 
-template <class T, class U> Any smaller(T a, U b);
+template <class T, class U> SNK_SMALL Any smaller(T a, U b);
 
 template <> inline Any smaller<Int, double>(Int a, double b)
 {
@@ -266,7 +307,7 @@ template <> inline Any smaller<double, str>(double a, str b)
 Any total(Any row);
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL Any scaled(Any x, Any by, Any times);
+SNK_SMALL Any scaled(Any x, Any by, Int times);
 
 // L31: def same(t=PAIR):
 SNK_SMALL Any same(Any t);
@@ -285,6 +326,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, names);
     py::trace(tracer, also);
     py::trace(tracer, v);
+    py::trace(tracer, one);
     py::trace(tracer, COUNT);
     py::trace(tracer, SHARED);
     py::trace(tracer, snk_h_default_scaledZd_by);
@@ -301,6 +343,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, odd);
     py::trace(tracer, _dyn_v_89_0);
     py::trace(tracer, b);
+    py::trace(tracer, _dyn_one_114_0);
 }
 
 // dynamic_types_kept.py's top, which the initialisation runs.
@@ -315,22 +358,5 @@ void snk_h_init();
 //         int stays an int, a bool a bool, and a tuple the object it is.""" COUNT = 3 RATE = 1.5
 //         PAIR = (1, 2) SHARED = [1] def clamp(low, x, high):
 void snk_h_start();
-
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    py::dyn::any_field("w", [](Object* o) -> Any* { return &static_cast<Box*>(o)->w; }),
-    py::dyn::any_field("h", [](Object* o) -> Any* { return &static_cast<Box*>(o)->h; }),
-    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Box*>(o)->cells; }),
-};
-inline const py::dyn::Param snk_dyn_Box_params0_[] = {{"w", 0, true}, {"h", 0, true}};
-inline const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", snk_dyn_Box_params0_, 2, nullptr},
-};
-inline const py::dyn::Param snk_dyn_Box_init_[] = {{"w", 0, true}, {"h", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
-        snk_dyn_Box_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 2,
-        nullptr, "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_types_kept

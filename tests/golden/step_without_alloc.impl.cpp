@@ -269,7 +269,7 @@ SNK_SMALL void PostBelow::init_(Int k)
 {
     SNK_DEF("__init__", 143, void);
 
-    Post::init_(k);  SNK_GC();
+    Post::init_(k);  SNK_CHECK_GC(144);
 }
 
 // L148: def __init__(self, k: int, o: Op, p: Op) -> None:
@@ -332,7 +332,6 @@ void Runtime::init_(Int k, Op* o, list<Op*> os, list<Int> ns)
     Int tmp_3 = py::list_min_by(ns, step_without_alloc::step);
             SNK_KEEP(tmp_3); SNK_DROP(ns); SNK_CHECK_GC(182);
     py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(182);
-    // L183: print(o, f"{o}")
     // L183: print(o, f"{o}")
     str _format_1 = o->format_("");  SNK_CHECK(183);
     str print_arg1 = py::format(_format_1);  SNK_KEEP(print_arg1); SNK_GC();
@@ -616,14 +615,17 @@ void Quiet::trace_fields(py::Tracer&) const {}
 
 const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>};
 
 void Op::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Op, "Op", "__main__");
+const py::GcType Op::gc_type{sizeof(Op), &py::trace_object<Op>, nullptr, false, 0, &Op::descriptor};
+const py::Descriptor Op::descriptor{"Op", nullptr, &Op::gc_type, "__main__",
+        py::type_id("__main__", "Op"), py::Kind::Class, 0, py::object_offset_of<Op>};
 
 void SubOp::trace_fields(py::Tracer& t) const
 {
@@ -640,7 +642,8 @@ void Enters::trace_fields(py::Tracer&) const {}
 
 const py::GcType Enters::gc_type{sizeof(Enters), nullptr, nullptr, false, 0, &Enters::descriptor};
 const py::Descriptor Enters::descriptor{"Enters", nullptr, &Enters::gc_type, "__main__",
-        py::type_id("__main__", "Enters"), py::Kind::Class, 0, py::object_offset_of<Enters>};
+        py::type_id("__main__", "Enters"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Enters>};
 
 void Inner::trace_fields(py::Tracer& t) const
 {
@@ -654,14 +657,20 @@ void Factory::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Factory, "Factory", "__main__");
+const py::GcType Factory::gc_type{sizeof(Factory), &py::trace_object<Factory>, nullptr, false, 0,
+        &Factory::descriptor};
+const py::Descriptor Factory::descriptor{"Factory", nullptr, &Factory::gc_type, "__main__",
+        py::type_id("__main__", "Factory"), py::Kind::Class, 0, py::object_offset_of<Factory>};
 
 void Post::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
 }
 
-SNK_CLASS_TABLES(Post, "Post", "__main__");
+const py::GcType Post::gc_type{sizeof(Post), &py::trace_object<Post>, nullptr, false, 0,
+        &Post::descriptor};
+const py::Descriptor Post::descriptor{"Post", nullptr, &Post::gc_type, "__main__",
+        py::type_id("__main__", "Post"), py::Kind::Class, 0, py::object_offset_of<Post>};
 
 void Failed::trace_fields(py::Tracer& t) const
 {
@@ -671,7 +680,7 @@ void Failed::trace_fields(py::Tracer& t) const
 const py::GcType Failed::gc_type{sizeof(Failed), &py::trace_object<Failed>, nullptr, false, 0,
         &Failed::descriptor};
 const py::Descriptor Failed::descriptor{"Failed", &Exception::descriptor, &Failed::gc_type,
-        "__main__", py::type_id("__main__", "Failed"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Failed"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Failed>, 2, py::ancestors<BaseException, Exception>};
 
 void Base::trace_fields(py::Tracer& t) const
@@ -689,7 +698,7 @@ void Derived::trace_fields(py::Tracer& t) const
 const py::GcType Derived::gc_type{sizeof(Derived), &py::trace_object<Derived>,
         Base::gc_type.finalize, false, 0, &Derived::descriptor};
 const py::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Derived>, 1, py::ancestors<Base>};
 
 void Between::trace_fields(py::Tracer& t) const
@@ -700,7 +709,7 @@ void Between::trace_fields(py::Tracer& t) const
 const py::GcType Between::gc_type{sizeof(Between), &py::trace_object<Between>,
         Base::gc_type.finalize, false, 0, &Between::descriptor};
 const py::Descriptor Between::descriptor{"Between", &Base::descriptor, &Between::gc_type,
-        "__main__", py::type_id("__main__", "Between"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Between"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Between>, 1, py::ancestors<Base>};
 
 void Below::trace_fields(py::Tracer& t) const
@@ -711,8 +720,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Between::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Between::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 2,
-        py::ancestors<Base, Between>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 2, py::ancestors<Base, Between>};
 
 void PostBelow::trace_fields(py::Tracer& t) const
 {

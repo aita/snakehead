@@ -1,0 +1,31 @@
+snakehead-interface 1
+module dynamic_abstract_family (dynamic_abstract_family.py)
+imports abc
+class Shape(abc.ABC): heap
+  field name: str
+  def __init__(name: str) -> None: noalloc; escapes name
+  def area() -> Any: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dynamic_abstract_family.Square, dynamic_abstract_family.Circle
+  def describe(prefix: Any) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes prefix; overridden in dynamic_abstract_family.Square, dynamic_abstract_family.Circle
+  def twice() -> Any: may raise NotImplementedError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError; may allocate
+class Square(Shape): heap
+  field side: Any
+  def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side
+  def area() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def describe(prefix: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes prefix
+class Circle(Shape): heap
+  field r: int
+  def __init__(r: int) -> None: may raise RecursionError; noalloc; escapes r
+  def area() -> Any: may raise RecursionError; may allocate
+  def $own_4_area_Circle() -> int: may allocate
+  def describe(prefix: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes prefix
+class Dot(Circle): heap
+  def __init__() -> None: may raise RecursionError; noalloc
+class Other: heap
+  def area() -> int: noalloc
+  def describe(prefix: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes prefix
+def total(items: list[Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def names(items: list[Any]) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 10c419de2867814701700fca700d9715

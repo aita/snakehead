@@ -8,7 +8,7 @@
 // A field assigned after a super().__init__() that stands under an `if`, in a `try` or in a loop,
 // whose construction calls an override that reads the field: AttributeError, as where the call is
 //         at
-// the top level.
+// the top level. And nothing after the call runs where a dataclass's __post_init__ raised in it.
 module;
 
 #include <cstdint>
@@ -31,7 +31,7 @@ export namespace snk::super_init_late_nested {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L8: def __init__(self) -> None:
@@ -111,7 +111,23 @@ struct Named : Point {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L60: def main() -> None:
+// L60: class Tested(Point):
+struct Tested : Point {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+
+    // L61: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L66: def show(self) -> None:
+    SNK_SMALL void show() override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L70: def main() -> None:
 void main();
 
 }  // namespace snk::super_init_late_nested

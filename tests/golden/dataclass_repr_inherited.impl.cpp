@@ -101,7 +101,6 @@ void show(P* p)
     // L39: print(p, repr(p), [p], f"{p}")
     str print_arg1 = str(repr_text(p));  SNK_KEEP(print_arg1); SNK_CHECK_GC(39);
     list<P*> print_arg2{p};  SNK_KEEP(print_arg2);
-    // L39: print(p, repr(p), [p], f"{p}")
     str _format_1 = p->format_("");  SNK_CHECK(39);
     str print_arg3 = py::format(_format_1);  SNK_KEEP(print_arg3); SNK_GC();
     py::print_in_turn(py::text_of(p), print_arg1, print_arg2, print_arg3);
@@ -167,7 +166,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void Q::trace_fields(py::Tracer& t) const
 {

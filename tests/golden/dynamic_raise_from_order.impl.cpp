@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_raise_from_order {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::Object, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_raise_from_order.py";
 
@@ -262,11 +263,24 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void E::trace_fields(py::Tracer&) const {}
+void E::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>};
+// the names of class E for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_E_init_[] = {{"a", 0, true}};
+static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("d") : py::dyn::to_str(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
+        "E.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
+static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_raise_from_order

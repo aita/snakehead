@@ -256,6 +256,8 @@ void V::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(V, "V", "__main__");
+const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
+const py::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V>};
 
 }  // namespace snk::eq_asked

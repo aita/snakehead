@@ -38,7 +38,7 @@ SNK_SMALL str Repo::_cached_identity_keys_4_Repo_load(Int k)
 {
     SNK_DEF("load", 12, str);
 
-    this->loads += 1;  SNK_ROOTS(this, (str) value_1);
+    this->loads = py::counted(this->loads, 1, "Repo.loads");  SNK_ROOTS(this, (str) value_1);
     // L15: return self.name + str(k)
     str value_1 = py::format(this->name, k);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
     return value_1;
@@ -202,9 +202,8 @@ void main()
     SNK_DEF("main", 42, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Repo>) repo_obj, (py::shadow::ErasedWide) held,
             (str) cached_RepoZd_load_1, (str) cached_RepoZd_load_2, (str) cached_RepoZd_load_3,
-            (Int) snk_u, (Int) snk_u_1, (str) cached_RepoZd_load_4,
-            (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3, (dict<Node*, Int>) seen,
-            (list<Node*>) comp, (list<Node*>) nodes, (Node*) counted50_16,
+            (str) cached_RepoZd_load_4, (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3,
+            (dict<Node*, Int>) seen, (list<Node*>) comp, (list<Node*>) nodes, (Node*) counted50_16,
             (py::shadow::ErasedWide) held_2, (Node*) counted52_39, (py::shadow::ErasedWide) held_3,
             (Int) item_1, (set<Node*>) s, (Int) snk_u_4, (Node*) item_6,
             (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
@@ -224,8 +223,8 @@ void main()
             SNK_KEEP(cached_RepoZd_load_2); SNK_CHECK(45);
     str cached_RepoZd_load_3 = identity_keys::snk_h_cached_RepoZd_load(3, b, 1);
             SNK_KEEP(cached_RepoZd_load_3); SNK_CHECK(45);
-    Int snk_u = a->loads;  SNK_KEEP(snk_u);
-    Int snk_u_1 = b->loads;  SNK_KEEP(snk_u_1);
+    std::int64_t snk_u = a->loads;
+    std::int64_t snk_u_1 = b->loads;
     str cached_RepoZd_load_4 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);
             SNK_KEEP(cached_RepoZd_load_4); SNK_CHECK(45);
     str cached_RepoZd_load_5 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);  SNK_CHECK(45);
@@ -384,13 +383,14 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Repo::gc_type.finalize, false, 0,
         &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Repo::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
-        py::ancestors<Repo>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 1, py::ancestors<Repo>};
 
 void Node::trace_fields(py::Tracer&) const {}
 
 const py::GcType Node::gc_type{sizeof(Node), nullptr, nullptr, false, 0, &Node::descriptor};
 const py::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-        py::type_id("__main__", "Node"), py::Kind::Class, 0, py::object_offset_of<Node>};
+        py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Node>};
 
 }  // namespace snk::identity_keys

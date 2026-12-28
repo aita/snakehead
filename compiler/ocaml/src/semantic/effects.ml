@@ -327,6 +327,7 @@ let generated_callees n =
   let c, name = Hashtbl.find generated_of n in
   let runs (f : field) =
     List.concat_map (fun k -> runtime_runs k name) (classes_in f.fty)
+    @ (if name = "__repr__" then List.map (fun f -> Callgraph.F f) (enum_texts ~repr:true f.fty) else [])
     @ (if name = "__eq__" then List.concat_map (fun k -> runtime_runs k "__hash__") (hashed_in f.fty) else []) in
   List.concat_map runs (generic_of c).dfields
 
@@ -460,7 +461,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::list_min_less" | "snakehead::list_max_less"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect" | "snakehead::heap::freeze" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -508,7 +509,7 @@ and runtime_raises_ (call : bcpp) =
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
      handler (LookupError), a NUL in either (ValueError) *)
-  | "decode_named" -> [ unicode_decode; find "LookupError"; value_error ]
+  | "decode_named" -> [ unicode_decode; unicode_encode; find "LookupError"; value_error ]
   | "snakehead::encode_named" -> [ unicode_encode; find "LookupError"; value_error ]
   | _ when prefix "decode_" -> [ unicode_decode ]
   | _ when prefix "snakehead::encode_" -> [ unicode_encode ]
@@ -608,6 +609,7 @@ let rec builtin_raises (b : builtin) =
     | AnyGet _ -> [ type_error; attribute_error ]
     (* dynamic code (docs/design/microcontroller.md, 9.8): an operation may run any method of
        the program and raise what CPython's operations raise; a conversion, a TypeError *)
+    | Dyn "builtin:unbound" -> []
     | Dyn _ ->
       let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
       union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
@@ -629,7 +631,8 @@ and callee_raises_raw = function
     let own = own_raises m in
     let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
     let own = if is_default_text m then
-        List.fold_left (fun acc h -> if h == m then acc else union acc (callee_raises_raw (Method h))) (union own (generated_text_raises m.mcls)) (generated_text_runs m.mcls)
+        List.fold_left (fun acc h -> if h == m then acc else union acc (callee_raises_raw (Method h))) 
+          (List.fold_left (fun acc f -> union acc (callee_raises_raw (Func f))) (union own (generated_text_raises m.mcls)) (enum_texts ~repr:true (TClass m.mcls))) (generated_text_runs m.mcls)
       else own in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
@@ -822,18 +825,39 @@ let iterates_dict (x : expr) =
   | _, Call (Builtin { bk = DictView _; _ }, [ { ty = TDict _; _ } ], _) -> true
   | _ -> false
 
+(* Whether what the runtime does with a value of type [t] may run code of the program: a generator resumed, a function
+   called, a method of an object's (its text, a comparison, a hash, its length) *)
+let runs_code (t : ty) =
+  let rec holds = function
+    | TGen _ | TIter _ | TFunc _ | TAny | TVar _ -> true
+    | TList x | TTupleOf x | TOptional x | TMaybe x | TSet x | TFrozenSet x -> holds x
+    | TDict (k, v) | TDictView (_, k, v) -> holds k || holds v
+    | TTuple xs | TUnion xs -> List.exists holds xs
+    | _ -> false in
+  let written (m : meth) = String.starts_with ~prefix:"__" m.mname && m.mname <> "__init__" && not (is_default_text m) in
+  let rec below (c : cls) = List.exists written c.methods || List.exists below c.subclasses in
+  let rec above (c : cls) = List.exists written c.methods || (match c.base with Some b -> above (generic_of b) | None -> false) in
+  holds t || enum_texts t <> [] || List.exists (fun c -> not c.cbuiltin && (below c || above c)) (classes_in t)
+
 let rec writes_dict_expr (x : expr) =
   (match x.e with
    | Call (Builtin { bk = DictSet | DelItem; _ }, _, _) -> true
    | Call (Builtin { info = { writes_receiver = true; _ }; _ }, { ty = TDict _; _ } :: _, _) -> true
    | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) | Operator _ | CallValue _ -> true
+   | Call (Builtin { info = { bcall = CFunc ("snakehead::heap::collect" | "snakehead::heap::freeze"); _ }; _ }, _, _) -> true   (* (dropped generators' cleanups) *)
+   | Call (Builtin { bk = Len; _ }, [ { ty = TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TFrozenSet _; _ } ], _) -> false
+   | Call (Builtin _, _, _) | Format _ | Compare _ | Chain _ | Index _ | Truth _ | Arith _ -> List.exists (fun (y : expr) -> runs_code y.ty) (children x)
    | _ -> false)
   || List.exists writes_dict_expr (children x)
 
 let rec may_write_dict body =
   List.exists (fun (s : stmt) ->
       List.exists writes_dict_expr (stmt_exprs s)
-      || (match s.s with With _ -> true | _ -> false)
+      (* (a yield lets the consumer run, and a loop over a generator its body) *)
+      || (match s.s with
+          | With _ | Yield _ | YieldFrom _ | Await _ | ForIter _ -> true
+          | Unpack _ | AugLocal _ | AugField _ | AugIndex _ | SetIndex _ -> List.exists (fun (x : expr) -> runs_code x.ty) (stmt_exprs s)
+          | _ -> false)
       || List.exists may_write_dict (sub_blocks s)) body
 
 (* Whether the loop `for v in x: body` may find its dict changed: by its body, or by another thread *)
@@ -1041,7 +1065,7 @@ let op_raises (e : expr) =
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, e.loc) ->   (* dynamic code's, or a closure's: not assigned yet *)
-    [ (if v.vglobal <> None || Hashtbl.find Defassign.maybe_unbound (v.vid, e.loc) then name_error else find "UnboundLocalError") ]
+    [ (if Hashtbl.find Defassign.maybe_unbound (v.vid, e.loc) then name_error else find "UnboundLocalError") ]
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Local v -> (if optional_global e then [ type_error ] else []) @ unassigned v
@@ -1062,14 +1086,16 @@ let op_raises (e : expr) =
 (* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
    __format__ where it makes their text, __eq__ and __hash__ where it compares or hashes them
    (the same methods Callgraph's edges name, calls_of). *)
-let dunders_raises names (x : expr) =
+let dunders_raises ?repr names (x : expr) =
   List.fold_left (fun acc c ->
       List.fold_left (fun acc n ->
           let acc = if generated_reads_unset c (generated_dunder_name n) then union acc [ Exceptions.attribute_error ] else acc in
           let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
-        acc names) [] (classes_for names x.ty)
+        acc names)
+    (if List.mem "__repr__" names then List.fold_left (fun acc f -> union acc (callee_raises (Func f))) [] (enum_texts ?repr x.ty) else [])
+    (classes_for names x.ty)
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
@@ -1151,7 +1177,8 @@ let note_held_texts (bodies : stmt list list) =
     | Call (Ctor (c, _), xs, _), _ when is_exc (generic_of c) -> List.iter arg xs
     (* a built-in exception, or BaseException.__init__ (its first argument: self) *)
     | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, xs, _), TClass c when is_exc c -> List.iter arg xs
-    | Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, _ :: xs, _), _ -> List.iter arg xs
+    | Call (Builtin { info = { bcall = CFunc ("snakehead::set_exception_args" | "snakehead::exception_set_value"); _ }; _ }, _ :: xs, _), _ ->
+      List.iter arg xs
     (* a program that logs: a record's values show an object an Any holds by its class's text (snakehead::log::value) *)
     | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
     | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true
@@ -1195,8 +1222,8 @@ let runs_no_key = function
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
   match e.e with
-  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) ->
-    List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
+  | Call (Builtin { bk = (Print _ | StrOf | ReprOf) as bk; _ }, xs, _) ->
+    List.fold_left (fun acc x -> union acc (dunders_raises ~repr:(bk = ReprOf) text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
   | Call (Builtin b, _, _) when runs_no_key b.info.bcall -> []
@@ -2030,9 +2057,10 @@ let direct_generator (g : expr) =
 let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
-  let runtime names (x : expr) =
+  let runtime ?repr names (x : expr) =
+    if List.mem "__repr__" names then List.iter (fun f -> add (Callgraph.F f)) (enum_texts ?repr x.ty);
     List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
-  let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
+  let text ?repr = runtime ?repr [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
     (match x.e with
@@ -2044,12 +2072,12 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
-     (* gc.collect(): the cleanups of the generators that it finds dropped *)
-     | Call (Builtin { info = { bcall = CFunc "snakehead::heap::collect"; _ }; _ }, _, _) -> add (S resumed_by_call)
+     (* gc.collect() and gc.freeze(): the cleanups of the generators that it finds dropped *)
+     | Call (Builtin { info = { bcall = CFunc ("snakehead::heap::collect" | "snakehead::heap::freeze"); _ }; _ }, _, _) -> add (S resumed_by_call)
       | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
       (* ffi.release: a destructor, which may call the program as any C function *)
       | Call (Builtin { info = { bcall = CFunc "snakehead::ffi::release"; _ }; _ }, _, _) -> if Ffi.may_call_back () then add (S host_reentry)
-      | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter text xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
+      | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (text ~repr:(b.bk = ReprOf)) xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
@@ -2097,10 +2125,11 @@ let reads_of body =
   (* a default __format__'s __str__ too, and what a default __str__ runs, its __repr__ *)
   let rec runs m =
     Callgraph.V m :: List.concat_map (function Callgraph.V r when r != m -> runs r | n -> [ n ]) (default_runs m)
-    @ (if is_default_text m then List.map (fun h -> Callgraph.V h) (generated_text_runs m.mcls) else []) in
+    @ (if is_default_text m then List.map (fun h -> Callgraph.V h) (generated_text_runs m.mcls) @ List.map (fun f -> Callgraph.F f) (enum_texts ~repr:true (TClass m.mcls)) else []) in
   let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
-  let dunders names (x : expr) =
+  let dunders ?repr names (x : expr) =
+    if List.mem "__repr__" names then List.iter (fun f -> acc := Callgraph.F f :: !acc) (enum_texts ?repr x.ty);
     List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_for names x.ty) in
   let rec e (x : expr) =
     (match x.e with
@@ -2109,7 +2138,7 @@ let reads_of body =
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
-     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders text_dunders) xs; List.iter meth (logged_texts b xs)
+     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders ~repr:(b.bk = ReprOf) text_dunders) xs; List.iter meth (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
@@ -2145,6 +2174,8 @@ let raises_and_fails (p : program) =
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
   Hashtbl.reset generated_of;
+  texted_enums := List.concat_map (fun (m : module_) ->
+      List.filter_map (function IEnum en when en.estr <> None || en.erepr <> None -> Some en | _ -> None) m.items) p.modules;
   note_held_texts (List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) meths);
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
   (* the function values the program makes: their types, and what they may raise *)
@@ -2571,7 +2602,7 @@ and callee_steps (c : callee) =
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
   (* the collector's work itself *)
-  | Builtin { info = { bcall = CFunc ("snakehead::collect_for" | "snakehead::heap::collect"); _ }; _ } -> true
+  | Builtin { info = { bcall = CFunc ("snakehead::collect_for" | "snakehead::heap::collect" | "snakehead::heap::freeze"); _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)

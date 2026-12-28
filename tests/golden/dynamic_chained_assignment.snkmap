@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file dynamic_chained_assignment.cppm dynamic_chained_assignment.py
+28 19 class C: pass
+file dynamic_chained_assignment.impl.cpp dynamic_chained_assignment.py
+26 5 def f(o, k):
+36 6 x = y = (k, 2)
+48 7 print(x is y)
+50 8 x = o
+51 9 y = o
+52 10 o.p = o.q = (1, "a")
+57 11 print(o.p is o.q)
+61 12 d = {}
+63 13 d["a"] = d["b"] = (1, 2.5)
+68 14 print(d["a"] is d["b"])
+72 15 a = d["c"] = 1.5
+75 16 print(a is d["c"], x is y)
+80 17 a = b = z = o.p = [1]
+86 18 print(a is b, z is b, o.p is a)
+f 27 91 5 f
+94 0 
+104 20 c = C()
+105 21 f(c, 1)
+106 22 c.x = "s"
+107 23 g = c.x = (1, 2)
+112 24 print(c.x is g, getattr(c, "x") is g)
+f 95 121 1 <module>
+125 0 

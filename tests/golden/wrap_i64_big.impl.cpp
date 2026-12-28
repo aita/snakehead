@@ -48,7 +48,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     {
-        auto held = list<Int>{0, 5, std::int64_t{9223372036854775807}};
+        auto held = list<Int>{0, 5, py::int_constant<std::int64_t{9223372036854775807}>()};
 
         for (Int k_item_1 : held) {  SNK_GC_WITH(held, k_item_1);
             wrap_i64_big::k = k_item_1;  SNK_POLL(10);

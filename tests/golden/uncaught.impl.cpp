@@ -8,6 +8,7 @@
 // user exception, re-raised by a bare raise through a finally: reported at its first raise.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module uncaught;
@@ -118,8 +119,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 void Boom::trace_fields(py::Tracer& t) const
 {
@@ -129,7 +130,7 @@ void Boom::trace_fields(py::Tracer& t) const
 const py::GcType Boom::gc_type{sizeof(Boom), &py::trace_object<Boom>, nullptr, false, 0,
         &Boom::descriptor};
 const py::Descriptor Boom::descriptor{"Boom", &Exception::descriptor, &Boom::gc_type, "__main__",
-        py::type_id("__main__", "Boom"), py::Kind::Class, 0, py::object_offset_of<Boom>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Boom"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Boom>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::uncaught

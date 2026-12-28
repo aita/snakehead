@@ -56,16 +56,16 @@ SNK_SMALL Int add(Int k)
 {
     SNK_DEF("add", 30, Int);
 
-    Node* b = py::init(py::make<Node>(), k + 1);  SNK_ROOTS(k, b);
-    return V{k} + b;
+    Node* b = py::init(py::make<Node>(), k + 1);  SNK_ROOTS(k);
+    return V{k}.operator+(b);
 }
 
 // L35: def hand(v: V, o: Node) -> int:
 SNK_SMALL Int hand(const V& v, Node* o)
 {
-    SNK_DEF("hand", 35, Int);  SNK_ROOTS(v, o);
+    SNK_DEF("hand", 35, Int);  SNK_ROOTS(v);
 
-    return v + o;
+    return v.operator+(o);
 }
 
 // L39: def handed(k: int) -> int:
@@ -85,8 +85,8 @@ SNK_SMALL Node* back(Int k)
 {
     SNK_DEF("back", 44, Node*);
 
-    Node* b = py::init(py::make<Node>(), k + 40);  SNK_ROOTS(k, b);
-    return V{k} - b;
+    Node* b = py::init(py::make<Node>(), k + 40);
+    return V{k}.operator-(b);
 }
 
 // L49: def read(k: int) -> int:
@@ -96,7 +96,7 @@ SNK_SMALL Int read(Int k)
 
     py::stack<Node> node_obj;
     Node* b = py::init(node_obj.make(), k + 60);
-    return V{k} * b;
+    return V{k}.operator*(b);
 }
 
 // L54: def fill(k: int) -> int:

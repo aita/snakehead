@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -70,7 +71,7 @@ str Pop::str_()
     text_order_later::ba.append(65);  SNK_CHECK(31);
     text_order_later::d.set("b", 2);
     text_order_later::s.add(2);  SNK_GC();
-    text_order_later::box->n += 1;
+    text_order_later::box->n = py::counted(text_order_later::box->n, 1, "Box.n");
     return "p";
 }
 
@@ -247,6 +248,7 @@ void Pop::trace_fields(py::Tracer&) const {}
 
 const py::GcType Pop::gc_type{sizeof(Pop), nullptr, nullptr, false, 0, &Pop::descriptor};
 const py::Descriptor Pop::descriptor{"Pop", nullptr, &Pop::gc_type, "__main__",
-        py::type_id("__main__", "Pop"), py::Kind::Class, 0, py::object_offset_of<Pop>};
+        py::type_id("__main__", "Pop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pop>};
 
 }  // namespace snk::text_order_later

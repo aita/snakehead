@@ -15,6 +15,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
+#include "snakehead/bigint.hpp"
 #include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/core/message.hpp"
@@ -846,14 +847,19 @@ Codec codec_named(std::string_view name)
     return Codec::Unknown;
 }
 
-// The arguments, as CPython takes them: neither holds a NUL (ValueError), then the codec is
+// The arguments, as CPython takes them: neither holds a surrogate (UnicodeEncodeError) or a NUL (ValueError), then the codec is
 // looked up (LookupError: unknown encoding). Codec::Unknown with the error pending.
 Codec named_codec(const str& encoding, const str& errors)
 {
     const std::string_view e = encoding.view();
-    if (e.find('\0') != std::string_view::npos || errors.view().find('\0') != std::string_view::npos) {
-        raise_kind(FaultKind::ValueError, "embedded null character");
-        return Codec::Unknown;
+    for (const str* const name : {&encoding, &errors}) {
+        (void)encode_utf8_with(*name, Handler::Strict, "strict");   // (as a C string: UnicodeEncodeError for a surrogate)
+        if (raised())
+            return Codec::Unknown;
+        if (name->view().find('\0') != std::string_view::npos) {
+            raise_kind(FaultKind::ValueError, "embedded null character");
+            return Codec::Unknown;
+        }
     }
     const Codec c = codec_named(e);
     if (c == Codec::Unknown)
@@ -913,7 +919,11 @@ std::int64_t detail::hash_binary(const bytes& b)
 
 Int hash_bytes(const bytes& b) { return detail::hash_seen(detail::hash_binary(b)); }
 
-std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
+std::uint64_t hash_key(const bytes& b)
+{
+    const std::string_view v = b.view();
+    return snk_hash_key_bytes(v.data(), v.size());
+}
 
 bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
 {
@@ -934,8 +944,11 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
         return raise_kind(FaultKind::OverflowError, "int too big to convert"), bytes();
     if (request_bytes(1, static_cast<std::uint64_t>(length.value())) > detail::max_own_bytes)
         return raise_kind(FaultKind::MemoryError, ""), bytes();
-    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
     std::string out(static_cast<std::size_t>(length.value()), negative ? '\xff' : '\0');
+#if SNAKEHEAD_BIGINT
+    bigint::to_bytes(n.word(), little, out.data(), out.size());
+#else
+    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
     const auto size = static_cast<std::int64_t>(out.size());
     for (std::int64_t at = 0; at * 8 < needed; at += 7) {
         std::int64_t part = (rshift(n, Int(at * 8)) & Int::wrapped((std::int64_t{1} << 56) - 1)).value();
@@ -944,6 +957,7 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
     }
     if (!little)
         std::reverse(out.begin(), out.end());
+#endif
     return bytes(std::string_view(out));
 }
 
@@ -967,16 +981,6 @@ void output_lines(Int which, bool on)
         set_line_buffering(on);
 }
 
-Int open_kept_output() { return detail::open_kept(); }
-void close_kept_output(Int number) { detail::close_kept(number.value()); }
-str take_kept_output(Int number)
-{
-    const std::string text = detail::take_kept(number.value());
-    return str(std::string_view(text));
-}
-void push_output(Int which, Int to) { detail::push_redirect(which.value() == 2 ? Stream::err : Stream::out, to.value()); }
-void pop_output(Int which, Int to) { detail::pop_redirect(which.value() == 2 ? Stream::err : Stream::out, to.value()); }
-
 Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 {
     const bool little = byteorder == "little";
@@ -996,6 +1000,9 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
         const int shift = 64 - 8 * static_cast<int>(b.size);
         return Int(static_cast<std::int64_t>(word << shift) >> shift);
     }
+#if SNAKEHEAD_BIGINT
+    return Int::of_word(bigint::from_bytes(b.view(), little, is_signed));
+#else
     std::string raw(b.view());
     if (little)
         std::reverse(raw.begin(), raw.end());
@@ -1015,6 +1022,7 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
         v = v - whole_range;
     }
     return v;
+#endif
 }
 
 }  // namespace snakehead

@@ -277,7 +277,7 @@ We do **not** split the registers physically into separate banks for ints, float
   window into it: the callee's `r0` is the caller's first argument register, as in Lua.
 - **Overflow:** a call that does not fit raises `RecursionError`, as the C++ path's depth limit
   does (SPEC.md 4.3).
-- **On a desktop:** the file is fixed too, at 65,536 slots (`SNAKEHEAD_VM_REGISTERS`).
+- **On a desktop:** the file is fixed too, at 2,097,152 slots (`SNAKEHEAD_VM_REGISTERS`).
 
 ### 4.4 Dynamic values
 
@@ -1042,8 +1042,8 @@ a typed module instead). Other modules keep today's checks.
     `sorted(reverse=)`, `min`/`max(default=)`, `sum(start=)`, `divmod`, `round`, `hash`,
     `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`;
   - stage 3, classes: the compiler writes one `snakehead::dyn::ClassTable` for each class of a
-    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by an
-    inline variable's initialiser (`register_class`, as `register_exception_str` files an
+    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by a
+    variable's initialiser in the module's source or implementation unit, so that no importer compiles it again (`register_class`, as `register_exception_str` files an
     exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
     rest), its own methods (a function that takes the arguments the runtime bound, converts
     them, fills an omitted one from its default, calls the member and boxes the result) with
@@ -1151,8 +1151,8 @@ a typed module instead). Other modules keep today's checks.
   one with a hint the image names the variable (`Def_defaults`, kind 9). Where there is no such variable (a
   `def` in a loop, a lambda), a call of a function value that leaves the parameter out is a `TypeError`.
   (This is image version 27.)
-- A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
-  are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
+- A set of strs iterates in the order CPython gives it under the same seed (`SNAKEHEAD_HASH_SEED`, `PYTHONHASHSEED`; a board's is 0): its str hashes
+  are random per run otherwise, as CPython's. Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
   resizing and merging, and CPython's hashes; a display of three or more constants merged as
   CPython's frozenset constant is).
@@ -1602,7 +1602,7 @@ required read and write, and which its repr and == follow, as a dict's.
 
 A frozenset is a set of dynamic code of another class: the same table, its operations' results
 a frozenset where the left operand is one, and hashable (CPython's frozenset_hash over its
-entries). A str hashes as CPython's with PYTHONHASHSEED=0 (the C++ path's hash_str), so a set
+entries). A str hashes as CPython's (the C++ path's hash_str), so under one seed a set
 of strs walks in CPython's order. `d |= e` of a dict updates it in place, and `x.f op= v` of a
 set, a list or a dict stores the object it read back, as CPython does even where v rebinds
 the field.

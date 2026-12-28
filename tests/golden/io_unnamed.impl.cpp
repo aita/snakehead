@@ -235,7 +235,6 @@ void loops(str path)
         } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_3); SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
         // L43: print("raised", e, free() - before)
-        // L43: print("raised", e, free() - before)
         Int free_5 = io_unnamed::free();  SNK_CHECK(43);
         Int print_arg2 = free_5 - before;  SNK_KEEP(print_arg2);
         py::print("raised", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(43);
@@ -670,7 +669,6 @@ void statements(str path)
         } SNK_END_WITH  SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
         // L68: print("argument", e, free() - before)
-        // L68: print("argument", e, free() - before)
         Int free_4 = io_unnamed::free();  SNK_CHECK(68);
         Int print_arg2 = free_4 - before;  SNK_KEEP(print_arg2);
         py::print("argument", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(68);
@@ -689,7 +687,6 @@ void statements(str path)
                 SNK_KEEP(tmp_10); SNK_CHECK_GC(70);
         tmp_10->_snk_then_close_write("x");  SNK_DROP(tmp_10); SNK_CHECK(70);
     } SNK_EXCEPT(OSError, e) {
-        // L72: print("method", e, free() - before)
         // L72: print("method", e, free() - before)
         Int free_5 = io_unnamed::free();  SNK_CHECK(72);
         Int print_arg2_2 = free_5 - before;  SNK_KEEP(print_arg2_2);

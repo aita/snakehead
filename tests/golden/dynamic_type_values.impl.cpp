@@ -15,14 +15,18 @@ import snakehead;
 namespace snk::dynamic_type_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_type_values.py";
 
 // L3: def __init__(self, x):
 SNK_SMALL void P::init_(Any x)
 {
-    this->x = py::stored<Any>(this, x);
+    SNK_DEF("__init__", 3, void);
+
+    // L4: self.x = x
+    Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(4);
+    this->x = py::stored<Int>(this, tmp_1);
 }
 
 // L11: def make(t, v):
@@ -37,10 +41,10 @@ P* make(const py::Descriptor* t, Int v)
     Int tcall_arg0 = v;  SNK_KEEP(tcall_arg0);
     if (tcall_type == &Q::descriptor) {
         tcall_value = py::init(py::make<Q>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
+                SNK_KEEP(tcall_value); SNK_CHECK_GC(12);
     } else if (tcall_type == &P::descriptor) {
         tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
+                SNK_KEEP(tcall_value); SNK_CHECK_GC(12);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -57,54 +61,43 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((py::stack<Q>) q_obj, (Any) tmp_1, (Any) t_1, (Any) held16, (Any) t_2,
-                    (Any) snk_u, (Any) t_3, (Any) t_4, (Any) t_5, (P*) make_1, (Any) tmp_4,
-                    (Any) d_1, (Any) tmp_5, (Any) t_6, (Any) tmp_6);
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (Q*) q_1, (P*) make_1,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
-    dynamic_type_values::t = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    dynamic_type_values::snk_h_set_t = false;
+    dynamic_type_values::t = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_type_values::t = py::stored_global<Any>(py::box(&Q::descriptor));  SNK_GC();
-
-    dynamic_type_values::snk_h_set_t = true;
     // L16: print(t.__name__, t)
-    Any t_1 = dynamic_type_values::t;  SNK_KEEP(t_1);
-    Any held16 = py::dyn::getattr(site_name_1, t_1);  SNK_KEEP(held16); SNK_CHECK(16);
-    Any t_2 = dynamic_type_values::t;  SNK_KEEP(t_2);
-    py::print(held16, t_2);  SNK_CHECK_GC(16);
+    Any held16 = py::dyn::getattr(site_name_1, dynamic_type_values::t);
+            SNK_KEEP(held16); SNK_CHECK(16);
+    Any held16_2 = dynamic_type_values::t;  SNK_KEEP(held16_2);
+    py::print(held16, held16_2);  SNK_CHECK_GC(16);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
-    Any snk_u = py::box(py::type_of(py::init(q_obj.make(), py::box(Int(1)))));
-            SNK_KEEP(snk_u); SNK_GC();
-    Any t_3 = dynamic_type_values::t;  SNK_KEEP(t_3);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {snk_u, t_3}));
+    Q* q_1 = py::init(q_obj.make(), py::box(Int(1)));  SNK_KEEP(q_1); SNK_CHECK_GC(17);
+    bool tmp_1 = py::dyn::is_same(py::box(py::type_of(q_1)), dynamic_type_values::t);
             SNK_CHECK_GC(17);
-    Any t_4 = dynamic_type_values::t;  SNK_KEEP(t_4);
-    bool tmp_3 = py::dyn::eq(t_4, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
-    Any t_5 = dynamic_type_values::t;  SNK_KEEP(t_5);
-    py::print(tmp_2, tmp_3, py::any_is(t_5, py::box(&P::descriptor)));  SNK_GC();
+    bool tmp_2 = py::dyn::eq(dynamic_type_values::t, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
+    py::print(tmp_1, tmp_2, py::any_is(dynamic_type_values::t, py::box(&P::descriptor)));  SNK_GC();
     // L18: print(make(P, 3).x)
     P* make_1 = dynamic_type_values::make(&P::descriptor, 3);  SNK_KEEP(make_1); SNK_CHECK(18);
     py::print(make_1->x);  SNK_CHECK_GC(18);
     py::print(py::box(list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)}));
             SNK_CHECK_GC(19);
     // L20: d = {P: 1, Q: 2}
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(&P::descriptor), py::box(Int(1)), py::box(&Q::descriptor), py::box(Int(2))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-    dynamic_type_values::d = py::stored_global<Any>(tmp_4);  SNK_CHECK(20);
-    dynamic_type_values::snk_h_set_d = true;
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    dynamic_type_values::d = py::stored_global<Any>(tmp_3);  SNK_CHECK(20);
     // L21: print(d[Q])
-    Any d_1 = dynamic_type_values::d;  SNK_KEEP(d_1);
-    Any tmp_5 = py::dyn::getitem(d_1, py::box(&Q::descriptor));  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
-    py::print(tmp_5);  SNK_CHECK_GC(21);
+    Any tmp_4 = py::dyn::getitem(dynamic_type_values::d, py::box(&Q::descriptor));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
+    py::print(tmp_4);  SNK_CHECK_GC(21);
     // L22: print(hasattr(t, "nothing"))
-    Any t_6 = dynamic_type_values::t;  SNK_KEEP(t_6);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hasattr", {t_6, py::box(str("nothing"))});
-            SNK_KEEP(tmp_6); SNK_DROP(d_1, make_1, held16, snk_u, t_1, t_2, t_3, t_4);
-            SNK_DROP(t_5, t_6, tmp_1, tmp_4, tmp_5); SNK_CHECK_GC(22);
-    py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(22);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_type_values::t, py::box(str("nothing"))});
+            SNK_KEEP(tmp_5); SNK_DROP(make_1, q_1, held16_2, held16, tmp_3, tmp_4);
+            SNK_CHECK_GC(22);
+    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_type_values.py's top): it runs once, at the first import of
@@ -153,7 +146,35 @@ void Q::trace_fields(py::Tracer& t) const
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
         &Q::descriptor};
 const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
-        py::ancestors<P>};
+        py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>, 1, py::ancestors<P>};
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__init__", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
+        snk_dyn_P_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0]))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Q_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, snk_dyn_Q_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a[0]))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<Q>};
+static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_type_values

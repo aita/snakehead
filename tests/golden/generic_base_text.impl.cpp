@@ -90,7 +90,6 @@ void show(Plain* p)
 
     // L62: print(p, str(p), f"{p}")
     str print_arg1 = p->str_();  SNK_CHECK(62);
-    // L62: print(p, str(p), f"{p}")
     str _format_1 = p->format_("");  SNK_CHECK(62);  SNK_ROOTS(p, print_arg1, (str) print_arg2);
     str print_arg2 = py::format(_format_1);  SNK_KEEP(print_arg2); SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2);
@@ -174,27 +173,37 @@ void Rank::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Rank, "Rank", "__main__");
+const py::GcType Rank::gc_type{sizeof(Rank), &py::trace_object<Rank>, nullptr, false, 0,
+        &Rank::descriptor};
+const py::Descriptor Rank::descriptor{"Rank", nullptr, &Rank::gc_type, "__main__",
+        py::type_id("__main__", "Rank"), py::Kind::Class, 0, py::object_offset_of<Rank>};
 
 void Low::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Low, "Low", "__main__");
+const py::GcType Low::gc_type{sizeof(Low), &py::trace_object<Low>, nullptr, false, 0,
+        &Low::descriptor};
+const py::Descriptor Low::descriptor{"Low", nullptr, &Low::gc_type, "__main__",
+        py::type_id("__main__", "Low"), py::Kind::Class, 0, py::object_offset_of<Low>};
 
 void Top::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
 }
 
-SNK_CLASS_TABLES(Top, "Top", "__main__");
+const py::GcType Top::gc_type{sizeof(Top), &py::trace_object<Top>, nullptr, false, 0,
+        &Top::descriptor};
+const py::Descriptor Top::descriptor{"Top", nullptr, &Top::gc_type, "__main__",
+        py::type_id("__main__", "Top"), py::Kind::Class, 0, py::object_offset_of<Top>};
 
 void Plain::trace_fields(py::Tracer&) const {}
 
 const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void Ranks::trace_fields(py::Tracer& t) const
 {
@@ -204,7 +213,7 @@ void Ranks::trace_fields(py::Tracer& t) const
 const py::GcType Ranks::gc_type{sizeof(Ranks), &py::trace_object<Ranks>,
         Bag<Rank*>::gc_type.finalize, false, 0, &Ranks::descriptor};
 const py::Descriptor Ranks::descriptor{"Ranks", &Bag<Rank*>::descriptor, &Ranks::gc_type,
-        "__main__", py::type_id("__main__", "Ranks"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Ranks"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Ranks>, 2, py::ancestors<Plain, Bag<Rank*>>};
 
 void More::trace_fields(py::Tracer& t) const
@@ -215,8 +224,8 @@ void More::trace_fields(py::Tracer& t) const
 const py::GcType More::gc_type{sizeof(More), &py::trace_object<More>, Ranks::gc_type.finalize,
         false, 0, &More::descriptor};
 const py::Descriptor More::descriptor{"More", &Ranks::descriptor, &More::gc_type, "__main__",
-        py::type_id("__main__", "More"), py::Kind::Class, 0, py::object_offset_of<More>, 3,
-        py::ancestors<Plain, Bag<Rank*>, Ranks>};
+        py::type_id("__main__", "More"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<More>, 3, py::ancestors<Plain, Bag<Rank*>, Ranks>};
 
 void Quiet::trace_fields(py::Tracer& t) const
 {
@@ -226,8 +235,8 @@ void Quiet::trace_fields(py::Tracer& t) const
 const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>,
         Bag<Low*>::gc_type.finalize, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", &Bag<Low*>::descriptor, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 2,
-        py::ancestors<Plain, Bag<Low*>>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>, 2, py::ancestors<Plain, Bag<Low*>>};
 
 void LowBox::trace_fields(py::Tracer& t) const
 {

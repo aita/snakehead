@@ -2,10 +2,6 @@ snakehead-sourcemap 1
 file dynamic_properties.cppm dynamic_properties.py
 25 2 class P:
 44 39 class Q(P):
-g 91
-92 39 class Q(P):
-g 115
-116 39 class Q(P):
 file dynamic_properties.impl.cpp dynamic_properties.py
 23 3 def __init__(self, x):
 25 4 self.x = x
@@ -20,37 +16,39 @@ f 45 49 40 __init__
 52 44 def triple(self):
 54 45 return self.x * 3
 58 15 def f(o):
-65 16 return o.double + 1
-f 59 69 15 f
-72 0 
-97 19 print(f(P(4)))
-100 20 print(P(2).double)
-101 21 p = P(3)
-104 22 print(getattr(p, "double"))
-109 23 print(hasattr(p, "double"), hasattr(p, "bad"))
-117 24 print(getattr(p, "bad", "dflt"))
-121 25 try:
-123 26 p.double = 5
-l 122 126
-128 28 print(e)
-l 127 130
-131 29 try:
-133 30 setattr(p, "double", 5)
-l 132 136
-138 32 print(e)
-l 137 140
-141 33 try:
-143 34 print(p.bad)
-l 142 146
-147 36 print("caught", e)
-l 147 148
-151 48 q = Q(5)
-156 49 print(q.double, q.triple, f(q))
-164 50 print(hasattr(q, "double"), getattr(q, "triple"))
-173 51 try:
-175 52 q.double = 1
-l 174 178
-180 54 print(e)
-l 179 182
-f 73 183 1 <module>
-187 0 
+62 16 return o.double + 1
+f 59 63 15 f
+66 0 
+84 19 print(f(P(4)))
+86 20 print(P(2).double)
+87 21 p = P(3)
+89 22 print(getattr(p, "double"))
+93 23 print(hasattr(p, "double"), hasattr(p, "bad"))
+99 24 print(getattr(p, "bad", "dflt"))
+103 25 try:
+104 26 p.double = 5
+l 104 105
+107 28 print(e)
+l 106 109
+110 29 try:
+111 30 setattr(p, "double", 5)
+l 111 114
+116 32 print(e)
+l 115 118
+119 33 try:
+121 34 print(p.bad)
+l 120 123
+124 36 print("caught", e)
+l 124 125
+128 48 q = Q(5)
+131 49 print(q.double, q.triple, f(q))
+140 50 print(hasattr(q, "double"), getattr(q, "triple"))
+148 51 try:
+149 52 q.double = 1
+l 149 150
+152 54 print(e)
+l 151 154
+f 67 155 1 <module>
+159 0 
+g 214
+g 237

@@ -48,16 +48,14 @@ struct gen final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any n;
+    Int n;
     Int i;
     Int i_from_1;
-    Any tmp_1;
-    Int tmp_2;
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
     V* v_1 = nullptr;
 
-    explicit gen(Any n);
+    explicit gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -97,33 +95,5 @@ void snk_h_init();
 //         max(map(V, [1, 3, 2])).x, min(gen(3), key=lambda v: -v.x).y) print(sorted([3, 1, 2],
 //         key=V), max([3, 1, 2], key=V), [v.y for v in map(V, "ab")])
 void snk_h_start();
-
-// the names of class V for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_V_fields_[] = {
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<V*>(o)->y; }),
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<V*>(o)->x; }),
-};
-inline const py::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
-inline const py::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_V_params2_[] = {{"o", 0, false}};
-inline const py::dyn::Method snk_dyn_V_methods_[] = {
-    {"__init__", snk_dyn_V_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
-        return Any(); }},
-    {"__add__", snk_dyn_V_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<V*>(o)->operator+(a[0])); }},
-    {"__lt__", snk_dyn_V_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<V*>(o)->snk_u_ZuZult_Zu(a[0])); }},
-};
-inline const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 2,
-        snk_dyn_V_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "V.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<V>};
-inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dynamic_class_as_function

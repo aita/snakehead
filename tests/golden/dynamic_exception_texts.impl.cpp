@@ -170,7 +170,7 @@ void snk_h_top()
             SNK_CHECK_GC(48);
     dynamic_exception_texts::show<OSError*>(
             py::exception_with<OSError>(py::box(Int(2)), py::box(str("x")), py::box(str("a")),
-            Any(), py::box(str("b"))));  SNK_CHECK_GC(49);
+            py::box(Int(2)), py::box(str("b"))));  SNK_CHECK_GC(49);
     dynamic_exception_texts::show<OSError*>(
             py::exception_with<OSError>(py::box(
             std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})));  SNK_CHECK_GC(50);
@@ -242,13 +242,16 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Mine::trace_fields(py::Tracer&) const {}
+void Mine::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Mine::gc_type{sizeof(Mine), &py::trace_object<Mine>, nullptr, false, 0,
         &Mine::descriptor};
 const py::Descriptor Mine::descriptor{"Mine", &Exception::descriptor, &Mine::gc_type, "__main__",
-        py::type_id("__main__", "Mine"), py::Kind::Class, 0, py::object_offset_of<Mine>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Mine"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mine>, 2, py::ancestors<BaseException, Exception>};
 static const bool Mine_str_registered_ =
         py::register_exception_str(&Mine::descriptor,
         [](BaseException* e) -> str { return static_cast<Mine*>(e)->str_(); });
@@ -256,20 +259,24 @@ static const bool Mine_str_registered_ =
 void Two::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Two::gc_type{sizeof(Two), &py::trace_object<Two>, nullptr, false, 0,
         &Two::descriptor};
 const py::Descriptor Two::descriptor{"Two", &ValueError::descriptor, &Two::gc_type, "__main__",
-        py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>, 3,
-        py::ancestors<BaseException, Exception, ValueError>};
+        py::type_id("__main__", "Two"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Two>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
-void R::trace_fields(py::Tracer&) const {}
+void R::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>, nullptr, false, 0, &R::descriptor};
 const py::Descriptor R::descriptor{"R", &Exception::descriptor, &R::gc_type, "__main__",
-        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>, 2, py::ancestors<BaseException, Exception>};
 static const bool R_repr_registered_ =
         py::register_exception_repr(&R::descriptor,
         [](BaseException* e) -> str { return static_cast<R*>(e)->repr_(); });
@@ -284,30 +291,40 @@ static const bool Ob_repr_registered_ =
         py::register_object_repr(&Ob::descriptor,
         [](Object* o) -> str { return static_cast<Ob*>(o)->repr_(); });
 
-void MyOs::trace_fields(py::Tracer&) const {}
+void MyOs::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType MyOs::gc_type{sizeof(MyOs), &py::trace_object<MyOs>, nullptr, false, 0,
         &MyOs::descriptor};
 const py::Descriptor MyOs::descriptor{"MyOs", &OSError::descriptor, &MyOs::gc_type, "__main__",
-        py::type_id("__main__", "MyOs"), py::Kind::Class, 0, py::object_offset_of<MyOs>, 3,
-        py::ancestors<BaseException, Exception, OSError>};
+        py::type_id("__main__", "MyOs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<MyOs>, 3, py::ancestors<BaseException, Exception, OSError>};
 
-void MyOs2::trace_fields(py::Tracer&) const {}
+void MyOs2::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType MyOs2::gc_type{sizeof(MyOs2), &py::trace_object<MyOs2>, nullptr, false, 0,
         &MyOs2::descriptor};
 const py::Descriptor MyOs2::descriptor{"MyOs2", &OSError::descriptor, &MyOs2::gc_type, "__main__",
-        py::type_id("__main__", "MyOs2"), py::Kind::Class, 0, py::object_offset_of<MyOs2>, 3,
-        py::ancestors<BaseException, Exception, OSError>};
+        py::type_id("__main__", "MyOs2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<MyOs2>, 3, py::ancestors<BaseException, Exception, OSError>};
 static const bool MyOs2_str_registered_ =
         py::register_exception_str(&MyOs2::descriptor,
         [](BaseException* e) -> str { return static_cast<MyOs2*>(e)->str_(); });
 
-void K2::trace_fields(py::Tracer&) const {}
+void K2::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType K2::gc_type{sizeof(K2), &py::trace_object<K2>, nullptr, false, 0, &K2::descriptor};
 const py::Descriptor K2::descriptor{"K2", &KeyError::descriptor, &K2::gc_type, "__main__",
-        py::type_id("__main__", "K2"), py::Kind::Class, 0, py::object_offset_of<K2>, 4,
+        py::type_id("__main__", "K2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K2>, 4,
         py::ancestors<BaseException, Exception, LookupError, KeyError>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
@@ -317,5 +334,85 @@ void lambda_closure_1::trace_fields(py::Tracer&) const {}
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+// the names of class Mine for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Mine_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Mine*>(o)->str_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Mine_{&Mine::descriptor, nullptr, 0, snk_dyn_Mine_methods_,
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Mine*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Mine>())); }, "Mine", 0, nullptr, 0,
+        &py::dyn::clone_object<Mine>};
+static const bool snk_dyn_Mine_registered_ = py::dyn::register_class(&snk_dyn_Mine_);
+// the names of class Two for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Two_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Two*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Two*>(o)->a = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Two_init_[] = {{"a", 0, false}, {"b", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Two_{&Two::descriptor, snk_dyn_Two_fields_, 1, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Two*>(o)->dyn_attrs_; },
+        snk_dyn_Two_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Two>(), a0_, a1_))); },
+        "Two.__init__", 0, nullptr, 0, &py::dyn::clone_object<Two>};
+static const bool snk_dyn_Two_registered_ = py::dyn::register_class(&snk_dyn_Two_);
+// the names of class R for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_R_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
+        &py::dyn::clone_object<R>};
+static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
+// the names of class Ob for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Ob_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Ob*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Ob_{&Ob::descriptor, nullptr, 0, snk_dyn_Ob_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Ob*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Ob>())); }, "Ob", 0, nullptr, 0,
+        &py::dyn::clone_object<Ob>};
+static const bool snk_dyn_Ob_registered_ = py::dyn::register_class(&snk_dyn_Ob_);
+// the names of class MyOs for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_MyOs_{&MyOs::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<MyOs*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<MyOs>())); }, "MyOs", 0, nullptr, 0,
+        &py::dyn::clone_object<MyOs>};
+static const bool snk_dyn_MyOs_registered_ = py::dyn::register_class(&snk_dyn_MyOs_);
+// the names of class MyOs2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_MyOs2_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<MyOs2*>(o)->str_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_MyOs2_{&MyOs2::descriptor, nullptr, 0,
+        snk_dyn_MyOs2_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<MyOs2*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<MyOs2>())); }, "MyOs2", 0, nullptr, 0,
+        &py::dyn::clone_object<MyOs2>};
+static const bool snk_dyn_MyOs2_registered_ = py::dyn::register_class(&snk_dyn_MyOs2_);
+// the names of class K2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_K2_{&K2::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<K2*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<K2>())); }, "K2", 0, nullptr, 0,
+        &py::dyn::clone_object<K2>};
+static const bool snk_dyn_K2_registered_ = py::dyn::register_class(&snk_dyn_K2_);
 
 }  // namespace snk::dynamic_exception_texts

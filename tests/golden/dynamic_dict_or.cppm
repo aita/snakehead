@@ -57,7 +57,6 @@ inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
 inline Any LOG{};
-inline bool snk_h_set_LOG{};
 
 // L31: def show(what, value):
 void show(str what, Any value);
@@ -80,56 +79,5 @@ void snk_h_init();
 
 // L0: from dataclasses import dataclass @dataclass(frozen=True) class P:
 void snk_h_start();
-
-// the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<P*>(o)->a; }),
-    {"b", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->b); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<P*>(o)->b = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_P_init_[] = {{"a", 0, false}, {"b", 0, false}};
-inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"a", 15},
-    {"b", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_P_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0], a1_))); },
-        "P.__init__", 167, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
-inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
-
-// the names of class K for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_K_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<K*>(o)->x; }),
-};
-inline const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
-inline const py::dyn::Param snk_dyn_K_params3_[] = {{"other", 0, false}};
-inline const py::dyn::Method snk_dyn_K_methods_[] = {
-    {"__init__", snk_dyn_K_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<K*>(o)->init_(a0_); return Any(); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<K*>(o)->repr_()); }},
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<K*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_K_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<K*>(o)->eq_(a[0])); }},
-};
-inline const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
-        snk_dyn_K_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<K>(), a0_))); }, "K.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<K>};
-inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_dict_or

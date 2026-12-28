@@ -683,6 +683,11 @@ public:
     {
         return reinterpret_cast<const Type *>(reinterpret_cast<std::uintptr_t>(word_) & ~std::uintptr_t{1});
     }
+    /* get() of an object that another region's thread may be promoting (set_shared()) */
+    const Type *get_beside() const noexcept
+    {
+        return reinterpret_cast<const Type *>(reinterpret_cast<const std::atomic<std::uintptr_t> *>(&word_)->load(std::memory_order_relaxed) & ~std::uintptr_t{1});
+    }
     SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
@@ -705,9 +710,11 @@ private:
     const Type *word_;
 };
 inline void replace_type(TypeWord &word, const Type *t) noexcept { word.replace(t); }
+inline const Type *type_beside(const TypeWord &word) noexcept { return word.get_beside(); }
 #else
 using TypeWord = const Type *;
 inline void replace_type(TypeWord &word, const Type *t) noexcept { word = t; }
+inline const Type *type_beside(const TypeWord &word) noexcept { return word; }
 #endif
 
 /* The header every heap object starts with (after a vtable pointer, for a type

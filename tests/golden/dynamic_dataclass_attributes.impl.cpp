@@ -22,8 +22,7 @@ import copy;
 namespace snk::dynamic_dataclass_attributes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::Iterator, py::Object, py::TypeError, py::dict,
-        py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_dataclass_attributes.py";
 
@@ -145,6 +144,12 @@ void F::init_(Int a)
     this->a = py::stored<Int>(this, a);
 }
 
+// (the __repr__ @dataclass generates)
+str F::repr_() const
+{
+    return py::format("F(a=", a, ")");
+}
+
 // L27: def sets(o):
 Any sets(Any o)
 {
@@ -162,7 +167,7 @@ Any sets(Any o)
     static constinit const py::dyn::Site site_level_4{"level"};
     static constinit const py::dyn::Site site_kind_5{"kind"};
     static constinit const py::dyn::Site site_level_5{"level"};
-    Any before = py::dyn::unbound();  SNK_CHECK(28);
+    Any before = py::dyn::unbound();
             SNK_ROOTS(o, before, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) aug_item31_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
@@ -205,16 +210,13 @@ void generated(G* o)
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(o, (py::stack<G>) g_obj, (Any) c, (Any) d, (Any) r, (Any) print_arg1,
                     (Any) print_arg2, (Any) print_arg3, (Any) print_arg4, (G*) tcall_value,
-                    (list<Any>) comp, (Any) x, (Any) fields_1, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) snk_u, (const py::Descriptor*) tcall_type);
+                    (list<Any>) comp, (Any) x, (Any) fields_1, (py::dyn::Loop) loop_1, (Any) snk_u,
+                    (const py::Descriptor*) tcall_type);
     py::stack<G> g_obj;  SNK_KEEP(g_obj);
-    Any c = py::dyn::unbound();  SNK_KEEP(c); SNK_CHECK(48);
-    Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(48);
-    Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(48);
     dynamic_dataclass_attributes::sets(py::box(o));  SNK_CHECK_GC(48);
-    c = ::snk::copy::copy(py::box(o));  SNK_KEEP(c); SNK_CHECK_GC(49);
-    d = ::snk::copy::deepcopy(py::box(o), Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
-    r = ::snk::_dyn_dataclasses::replace(py::box(o), dict<str, Any>{{"h", py::box(Int(3))}});
+    Any c = ::snk::copy::copy(py::box(o));  SNK_KEEP(c); SNK_CHECK_GC(49);
+    Any d = ::snk::copy::deepcopy(py::box(o), Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
+    Any r = ::snk::_dyn_dataclasses::replace(py::box(o), dict<str, Any>{{"h", py::box(Int(3))}});
             SNK_KEEP(r); SNK_CHECK_GC(51);
     // L52: print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
     Any print_arg1 = py::dyn::getattr(site_zz_1, c);  SNK_KEEP(print_arg1); SNK_CHECK(52);
@@ -230,16 +232,14 @@ void generated(G* o)
     Any x;  SNK_KEEP(x);
     Any fields_1 = ::snk::_dyn_dataclasses::fields(py::box(o));
             SNK_KEEP(fields_1); SNK_CHECK_GC(53);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {fields_1}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(53);
-        Any tmp_2 = py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(x)
+    py::dyn::Loop loop_1 = py::dyn::loop(fields_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(53);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(53);
+        Any tmp_1 = py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(x)
                 ? py::dyn::as_a<::snk::_dyn_dataclasses::Field>(x)->name
                 : py::dyn::getattr(site_name_1, x);  SNK_CHECK(53);
-        comp.append(tmp_2);  SNK_CHECK(53);
+        comp.append(tmp_1);  SNK_CHECK(53);
     }
-            SNK_KEEP(x); SNK_CHECK(53);
+            SNK_KEEP(x); SNK_CHECK_GC(53);
     Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_GC();
     const py::Descriptor* tcall_type = py::type_of(o);  SNK_KEEP(tcall_type);
     if (tcall_type == &G::descriptor) {
@@ -252,15 +252,15 @@ void generated(G* o)
                 "a class derived from G that this call does not know (calling a type[G] makes the program's classes known where it is checked)"))),
                 53);
     }
-            SNK_DROP(d, fields_1, generator_1, r, comp, print_arg1, print_arg2, print_arg3);
-            SNK_DROP(print_arg4, tcall_type, x, tmp_1);
+            SNK_DROP(d, fields_1, loop_1, r, comp, print_arg1, print_arg2, print_arg3);
+            SNK_DROP(print_arg4, tcall_type, x);
     bool snk_u_1 = o->eq_(tcall_value);  SNK_DROP(tcall_value);
-    bool tmp_3 = py::dyn::eq(c, py::box(o));  SNK_DROP(c, o); SNK_CHECK_GC(53);
-    py::print(snk_u, snk_u_1, tmp_3);  SNK_DROP(snk_u); SNK_CHECK_GC(53);
+    bool tmp_2 = py::dyn::eq(c, py::box(o));  SNK_DROP(c, o); SNK_CHECK_GC(53);
+    py::print(snk_u, snk_u_1, tmp_2);  SNK_DROP(snk_u); SNK_CHECK_GC(53);
 }
 
 // L74: def swap(o):
-SNK_SMALL Any swap(Any o)
+Any swap(A* o)
 {
     SNK_DEF("swap", 74, Any);
 
@@ -270,33 +270,30 @@ SNK_SMALL Any swap(Any o)
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L75: o.other = o.b
-    Any tmp_1 = py::dyn::getattr(site_b_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-    py::dyn::setattr(site_other_1, o, tmp_1);  SNK_CHECK(75);
+    Any tmp_1 = py::dyn::getattr(site_b_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    py::dyn::setattr(site_other_1, py::box(o), tmp_1);  SNK_CHECK_GC(75);
     // L76: return o.other, hasattr(o, "b"), o.get(), o
-    Any tmp_2 = py::dyn::getattr(site_other_2, o);  SNK_KEEP(tmp_2); SNK_CHECK(76);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("b"))});
+    Any tmp_2 = py::dyn::getattr(site_other_2, py::box(o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("b"))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
-    Any tmp_4 = py::dyn::is_exactly_plainly<A>(o) ? py::dyn::as_a<A>(o)->get()
-            : py::dyn::callmethod(site_get_1, o, {});  SNK_KEEP(tmp_4); SNK_CHECK(76);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, o});
+    Any tmp_4 = py::dyn::is_exactly_plainly<A>(py::box(o)) ? static_cast<A*>(o)->get()
+            : py::dyn::callmethod(site_get_1, py::box(o), {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, py::box(o)});
 }
 
 // L88: def refused(o):
-void refused(Any o)
+void refused(F* o)
 {
     SNK_DEF("refused", 88, void);
 
     static constinit const py::dyn::Site site_k_1{"k"};
-    Any name = py::dyn::unbound();  SNK_CHECK(89);
-            SNK_ROOTS(o, name, (py::shadow::ErasedWide) held, (str) _dyn_name_89_4,
-                    (str) print_arg0, (Any) held94, (Any) held94_2);
+            SNK_ROOTS(o, (py::shadow::ErasedWide) held, (str) name, (str) print_arg0, (Any) held94);
     {
         auto&& held = list<str>{"a", "b", "k"};  SNK_KEEP(held);
-        for (str _dyn_name_89_4 : held) {  SNK_KEEP(_dyn_name_89_4); SNK_GC_POLL(89);
-            name = py::box(_dyn_name_89_4);  SNK_KEEP(name);
+        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(89);
             SNK_TRY {
-                py::dyn::run(py::dyn::Op(49), "setattr", {o, name, py::box(Int(1))});
-                        SNK_CHECK(91);
+                py::dyn::run(py::dyn::Op(49), "setattr",
+                        {py::box(o), py::box(name), py::box(Int(1))});  SNK_CHECK(91);
             } SNK_EXCEPT(AttributeError, e) {
                 // L93: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
@@ -305,12 +302,9 @@ void refused(Any o)
             } SNK_END_TRY
         }
     }
-            SNK_DROP(name);
     // L94: print(o, o.k)
-    Any held94 = o;  SNK_KEEP(held94);
-    Any held94_2 = py::dyn::getattr(site_k_1, o);
-            SNK_KEEP(held94_2); SNK_DROP(o); SNK_CHECK_GC(94);
-    py::print_in_turn(held94, held94_2);  SNK_DROP(held94, held94_2); SNK_CHECK_GC(94);
+    Any held94 = py::dyn::getattr(site_k_1, py::box(o));  SNK_KEEP(held94); SNK_CHECK_GC(94);
+    py::print_in_turn(o, held94);  SNK_DROP(o, held94); SNK_CHECK_GC(94);
 }
 
 // dynamic_dataclass_attributes.py's top, which the initialisation runs.
@@ -321,57 +315,32 @@ void snk_h_top()
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_level_1{"level"};
             SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (py::stack<M>) m_obj_2,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_c_35_0_item_1, (Any) _dyn_c_35_0_1, (Any) c_1, (Any) tmp_10,
-                    (Any) held36, (Any) c_2, (Any) held36_2, (Any) c_3, (Any) tmp_11,
-                    (Any) held36_3, (Any) c_4, (Any) tmp_12, (Any) held36_4, (M*) print_arg0,
-                    (A*) a_1, (Any) swap_1);
+                    (py::shadow::ErasedWide) held, (Any) _dyn_c_35_0_item_1, (Any) _dyn_c_35_0_1,
+                    (Any) c_1, (Any) tmp_1, (Any) held36, (Any) c_2, (Any) held36_2, (Any) c_3,
+                    (Any) tmp_2, (Any) held36_3, (Any) c_4, (Any) tmp_3, (Any) held36_4,
+                    (M*) print_arg0, (A*) a_1);
     py::stack<M> m_obj;  SNK_KEEP(m_obj);
     py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
     py::stack<M> m_obj_2;  SNK_KEEP(m_obj_2);
 
-    ::snk::copy::snk_h_init();
-    ::snk::_dyn_dataclasses::snk_h_init();  SNK_CHECK_GC(6);
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(0);
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level = py::stored_global<Any>(tmp_2);
-            SNK_CHECK(0);
-    // L0:
-    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_MZd_kind = py::stored_global<Any>(tmp_3);
-            SNK_CHECK(0);
-    // L0:
-    Any tmp_4 = py::dyn::unbound();  SNK_KEEP(tmp_4); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_kind = py::stored_global<Any>(tmp_4);
-            SNK_CHECK(0);
-    // L0:
-    Any tmp_5 = py::dyn::unbound();  SNK_KEEP(tmp_5); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_level = py::stored_global<Any>(tmp_5);
-            SNK_CHECK(0);
-    // L0:
-    Any tmp_6 = py::dyn::unbound();  SNK_KEEP(tmp_6); SNK_CHECK(0);
-    dynamic_dataclass_attributes::c = py::stored_global<Any>(tmp_6);  SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_h_set_c = false;
-    // L0:
-    Any tmp_7 = py::dyn::unbound();  SNK_KEEP(tmp_7); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind = py::stored_global<Any>(tmp_7);
-            SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_kind = false;
-    // L0:
-    Any tmp_8 = py::dyn::unbound();  SNK_KEEP(tmp_8); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_level = py::stored_global<Any>(tmp_8);
-            SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_level = false;
-    // L0:
-    Any tmp_9 = py::dyn::unbound();  SNK_KEEP(tmp_9); SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k = py::stored_global<Any>(tmp_9);
-            SNK_CHECK(0);
-    dynamic_dataclass_attributes::snk_h_set_Zudyncls_FZd_k = false;
+    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::_dyn_dataclasses::snk_h_init();  SNK_CHECK(6);
+    dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_u_Zudyncls_MZd_kind =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_kind =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_level =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_level =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind =
             py::stored_global<Any>(py::box(str("k")));  SNK_GC();
     dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level =
@@ -400,26 +369,24 @@ void snk_h_top()
             dynamic_dataclass_attributes::snk_h_set_c = true;
             // L36: print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
             Any c_1 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_1);
-            Any tmp_10 = py::dyn::call(c_1, {});  SNK_KEEP(tmp_10); SNK_CHECK(36);
-            Any held36 = dynamic_dataclass_attributes::sets(tmp_10);
+            Any tmp_1 = py::dyn::call(c_1, {});  SNK_KEEP(tmp_1); SNK_CHECK(36);
+            Any held36 = dynamic_dataclass_attributes::sets(tmp_1);
                     SNK_KEEP(held36); SNK_CHECK(36);
             Any c_2 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_2);
             Any held36_2 = py::dyn::getattr(site_kind_1, c_2);  SNK_KEEP(held36_2); SNK_CHECK(36);
             Any c_3 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_3);
-            Any tmp_11 = py::dyn::call(c_3, {});  SNK_KEEP(tmp_11); SNK_CHECK(36);
-            Any held36_3 = py::dyn::getattr(site_level_1, tmp_11);
+            Any tmp_2 = py::dyn::call(c_3, {});  SNK_KEEP(tmp_2); SNK_CHECK(36);
+            Any held36_3 = py::dyn::getattr(site_level_1, tmp_2);
                     SNK_KEEP(held36_3); SNK_CHECK(36);
             Any c_4 = dynamic_dataclass_attributes::c;  SNK_KEEP(c_4);
-            Any tmp_12 = py::dyn::call(c_4, {});  SNK_KEEP(tmp_12); SNK_CHECK(36);
-            Any held36_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_12, py::box(str("zz"))});
+            Any tmp_3 = py::dyn::call(c_4, {});  SNK_KEEP(tmp_3); SNK_CHECK(36);
+            Any held36_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_3, py::box(str("zz"))});
                     SNK_KEEP(held36_4);
-                    SNK_DROP(_dyn_c_35_0_1, c_1, c_2, c_3, c_4, tmp_10, tmp_11, tmp_12);
-                    SNK_CHECK(36);
+                    SNK_DROP(_dyn_c_35_0_1, c_1, c_2, c_3, c_4, tmp_1, tmp_2, tmp_3); SNK_CHECK(36);
             py::print_in_turn(held36, held36_2, held36_3, held36_4);
                     SNK_DROP(held36, held36_2, held36_3, held36_4); SNK_CHECK(36);
         }
     }
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
     dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind =
             py::stored_global<Any>(py::box(str("g")));  SNK_GC();
     dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_kind = true;
@@ -437,15 +404,13 @@ void snk_h_top()
 
     // L79: print(swap(A(3)))
     A* a_1 = py::init_rooted(py::make<A>(), 3);  SNK_KEEP(a_1); SNK_CHECK_GC(79);
-    Any swap_1 = dynamic_dataclass_attributes::swap(py::box(a_1));
-            SNK_KEEP(swap_1); SNK_DROP(a_1); SNK_CHECK_GC(79);
-    py::print(swap_1);  SNK_DROP(swap_1); SNK_CHECK_GC(79);
+    Any swap_1 = dynamic_dataclass_attributes::swap(a_1);  SNK_DROP(a_1); SNK_CHECK(79);
+    py::print(swap_1);  SNK_CHECK_GC(79);
     dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k = py::stored_global<Any>(py::box(Int(2)));
             SNK_GC();
     dynamic_dataclass_attributes::snk_h_set_Zudyncls_FZd_k = true;
 
-    dynamic_dataclass_attributes::refused(py::box(py::init_rooted(py::make<F>(), 1)));
-            SNK_CHECK_GC(97);
+    dynamic_dataclass_attributes::refused(py::init_rooted(py::make<F>(), 1));  SNK_CHECK_GC(97);
 }
 
 // The module's initialisation (dynamic_dataclass_attributes.py's top): it runs once, at the first
@@ -484,7 +449,9 @@ void L::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(L, "L", "__main__");
+const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, nullptr, false, 0, &L::descriptor};
+const py::Descriptor L::descriptor{"L", nullptr, &L::gc_type, "__main__",
+        py::type_id("__main__", "L"), py::Kind::Class, 0, py::object_offset_of<L>};
 static const bool L_repr_registered_ =
         py::register_object_repr(&L::descriptor,
         [](Object* o) -> str { return static_cast<L*>(o)->repr_(); });
@@ -518,7 +485,9 @@ void G::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(G, "G", "__main__");
+const py::GcType G::gc_type{sizeof(G), &py::trace_object<G>, nullptr, false, 0, &G::descriptor};
+const py::Descriptor G::descriptor{"G", nullptr, &G::gc_type, "__main__",
+        py::type_id("__main__", "G"), py::Kind::Class, 0, py::object_offset_of<G>};
 static const bool G_repr_registered_ =
         py::register_object_repr(&G::descriptor,
         [](Object* o) -> str { return static_cast<G*>(o)->repr_(); });
@@ -529,13 +498,190 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
 void F::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(F, "F", "__main__");
+const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, nullptr, false, 0, &F::descriptor};
+const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
+        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>};
+static const bool F_repr_registered_ =
+        py::register_object_repr(&F::descriptor,
+        [](Object* o) -> str { return static_cast<F*>(o)->repr_(); });
+// the names of class L for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_L_fields_[] = {
+    {"h", [](Object* o) -> Any { return py::box(static_cast<L*>(o)->h); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<L*>(o)->h = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Field snk_dyn_L_attrs_[] = {
+    {"h", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+    {"kind", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind; },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind},
+    {"level", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level;
+        },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level},
+};
+static const py::dyn::Param snk_dyn_L_init_[] = {{"h", 0, true}};
+static const py::dyn::DataField snk_dyn_L_data_[] = {
+    {"h", 15},
+};
+static const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, snk_dyn_L_fields_, 1, nullptr, 0,
+        snk_dyn_L_attrs_, 3, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; },
+        snk_dyn_L_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<L>(), a0_))); },
+        "L.__init__", 139, snk_dyn_L_data_, 1, &py::dyn::clone_object<L>};
+static const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
+// the names of class M for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_M_fields_[] = {
+    {"z", [](Object* o) -> Any { return py::box(static_cast<M*>(o)->z); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<M*>(o)->z = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Field snk_dyn_M_attrs_[] = {
+    {"h", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+    {"z", [](Object*) -> Any { return py::box(str("z")); }, nullptr},
+    {"kind", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_MZd_kind; },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_MZd_kind =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_MZd_kind},
+};
+static const py::dyn::Param snk_dyn_M_init_[] = {{"h", 0, true}, {"z", 0, true}};
+static const py::dyn::DataField snk_dyn_M_data_[] = {
+    {"h", 15},
+    {"z", 15},
+};
+static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 1, nullptr, 0,
+        snk_dyn_M_attrs_, 3, nullptr, snk_dyn_M_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("z") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<M>(), a0_, a1_))); },
+        "M.__init__", 131, snk_dyn_M_data_, 2, &py::dyn::clone_object<M>};
+static const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"kind", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_kind; },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_kind =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_kind},
+    {"level", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_level;
+        },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_level =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_PZd_level},
+};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_P_attrs_, 2, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
+        &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+// the names of class G for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_G_fields_[] = {
+    {"h", [](Object* o) -> Any { return py::box(static_cast<G*>(o)->h); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<G*>(o)->h = py::stored<Int>(o, x); }, true},
+    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<G*>(o)->xs, "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<G*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<G*>(o)->xs, set, fill); }},
+};
+static const py::dyn::Field snk_dyn_G_attrs_[] = {
+    {"h", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+    {"kind", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind; },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind},
+    {"level", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_level;
+        },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_level =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_level},
+};
+static const py::dyn::Param snk_dyn_G_init_[] = {{"h", 0, true}, {"xs", 0, true}};
+static const py::dyn::DataField snk_dyn_G_data_[] = {
+    {"h", 15},
+    {"xs", 15},
+};
+static const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, snk_dyn_G_fields_, 2, nullptr, 0,
+        snk_dyn_G_attrs_, 3, [](Object* o) -> Any* { return &static_cast<G*>(o)->dyn_attrs_; },
+        snk_dyn_G_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Int>>(list<Int>())
+        : py::dyn::given<py::dyn::Given::Keep>(a[1],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); }));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<G>(), a0_, a1_))); },
+        "G.__init__", 131, snk_dyn_G_data_, 2, &py::dyn::clone_object<G>};
+static const bool snk_dyn_G_registered_ = py::dyn::register_class(&snk_dyn_G_);
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_A_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<A*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<A*>(o)->a = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"__post_init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->post_init_();
+        return Any(); }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<A*>(o)->get(); }},
+};
+static const py::dyn::Param snk_dyn_A_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_A_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
+        snk_dyn_A_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },
+        "A.__init__", 131, snk_dyn_A_data_, 1, &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class F for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_F_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<F*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<F*>(o)->a = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Field snk_dyn_F_attrs_[] = {
+    {"a", [](Object*) -> Any { return py::box(Int(1)); }, nullptr},
+    {"k", [](Object* ) -> Any { return dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k; },
+        [](Object* , const Any& v) { dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k},
+};
+static const py::dyn::Param snk_dyn_F_init_[] = {{"a", 0, true}};
+static const py::dyn::DataField snk_dyn_F_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 1, nullptr, 0,
+        snk_dyn_F_attrs_, 2, nullptr, snk_dyn_F_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>(), a0_))); },
+        "F.__init__", 167, snk_dyn_F_data_, 1, &py::dyn::clone_object<F>};
+static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 
 }  // namespace snk::dynamic_dataclass_attributes

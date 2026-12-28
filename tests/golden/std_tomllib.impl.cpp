@@ -32,13 +32,9 @@ void run(str doc)
 
     SNK_TRY {
         // L24: print(repr(tomllib.loads(doc)))
-        SNK_REQUIRE(py::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float,
-                py::FaultKind::AttributeError,
-                "module 'tomllib._parser' has no attribute '$default_loads$_parse_float'"), 24);
-                SNK_GC();
         dict<str, Any> loads_1 = ::snk::tomllib::_parser::loads(doc,
                 ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
-                SNK_KEEP(loads_1); SNK_CHECK(24);
+                SNK_KEEP(loads_1); SNK_CHECK_GC(24);
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(loads_1)}));
                 SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(24);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
@@ -177,7 +173,6 @@ void snk_h_top()
         }
     }
     std_tomllib::state_ = 7;
-    std_tomllib::snk_h_set_state = true;
     for (std::int64_t n_i_1 = 0; n_i_1 < 300; ) {  SNK_GC_POLL(34);
         const std::int64_t n_i_1_end_1 = py::range_block_end(n_i_1, 300, 1);
         for (; n_i_1 < n_i_1_end_1; n_i_1++) {  SNK_GC();
@@ -196,16 +191,12 @@ void snk_h_top()
                 for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
                     std_tomllib::k = k_i_1;
                     std_tomllib::snk_h_set_k = true;
-                    // L37: state = (state * 1103515245 + 12345) % 2147483648
-                    Int state_1 = std_tomllib::state_;
                     std_tomllib::state_ = py::stored_global<Int>(
-                            static_cast<std::int64_t>(state_1.low_bits() * 1103515245ULL +
-                            12345ULL & 2147483647ULL));
-                    std_tomllib::snk_h_set_state = true;
+                            static_cast<std::int64_t>(std_tomllib::state_.low_bits() *
+                            1103515245ULL + 12345ULL & 2147483647ULL));
                     // L38: doc += PIECES[(state >> 16) % len(PIECES)]
-                    Int state_2 = std_tomllib::state_;
                     std::int64_t mod64_1{};
-                    SNK_REQUIRE(py::mod64(py::rshift64(state_2.value(), 16),
+                    SNK_REQUIRE(py::mod64(py::rshift64(std_tomllib::state_.value(), 16),
                             py::len(std_tomllib::PIECES).value(), mod64_1), 38);
                     str item_1{};
                     SNK_REQUIRE(std_tomllib::PIECES.item(mod64_1, item_1), 38);

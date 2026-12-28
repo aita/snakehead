@@ -115,6 +115,7 @@ struct Speaks : Object {
     virtual str speak() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Speaks, stored as a Speaks (type erasure): its functions call the object's
@@ -129,6 +130,8 @@ struct Speaks_of final : Speaks {
     str speak() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -168,7 +171,7 @@ struct Dog : Object {
 struct Worker : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     SNK_SMALL void init_();
 
@@ -243,7 +246,7 @@ void objects(Base* b, dict<Key*, Int> d, Key* k);
 void callbacks(Holder* h, fn<str()> f, list<fn<str()>> fs);
 
 // L159: def speaks(s: Speaks) -> None:
-template <Speaks_protocol Speaks_s> void speaks(Speaks_s s)
+template <Speaks_protocol Speaks_s> SNK_SMALL void speaks(Speaks_s s)
 {
     SNK_DEF("speaks", 159, void);
 

@@ -33,7 +33,8 @@ import snakehead;
 namespace snk::re::_constants {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int, py::Optional, py::bytes, py::none, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::Optional, py::bytes,
+        py::none, py::str;
 using py::operator*;
 
 // L39: def __init__(self, msg: str, pattern: str | bytes | None = None, pos: int | None = None) ->
@@ -86,7 +87,51 @@ void PatternError::trace_fields(py::Tracer& t) const
 const py::GcType PatternError::gc_type{sizeof(PatternError), &py::trace_object<PatternError>,
         nullptr, false, 0, &PatternError::descriptor};
 const py::Descriptor PatternError::descriptor{"re.PatternError", &Exception::descriptor,
-        &PatternError::gc_type, "re", py::type_id("re", "PatternError"), py::Kind::Class, 0,
-        py::object_offset_of<PatternError>, 2, py::ancestors<BaseException, Exception>};
+        &PatternError::gc_type, "re", py::type_id("re", "PatternError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<PatternError>, 2,
+        py::ancestors<BaseException, Exception>};
+// the names of class PatternError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_PatternError_fields_[] = {
+    {"msg", [](Object* o) -> Any { return py::box(static_cast<PatternError*>(o)->msg); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<PatternError*>(o)->msg = py::stored<str>(o, x); }, true},
+    {"pattern",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<PatternError*>(o)->pattern); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<bytes, str, std::monostate>>(v, "bytes | str | None");
+        if (py::raised()) return; static_cast<PatternError*>(o)->pattern =
+        py::stored<std::variant<bytes, str, std::monostate>>(o, x); }, true},
+    {"pos", [](Object* o) -> Any { return py::dyn::boxed(static_cast<PatternError*>(o)->pos); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<PatternError*>(o)->pos = py::stored<Optional<Int>>(o, x); }, true},
+    {"lineno", [](Object* o) -> Any { return py::dyn::boxed(static_cast<PatternError*>(o)->lineno);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<PatternError*>(o)->lineno = py::stored<Optional<Int>>(o, x); }, true},
+    {"colno", [](Object* o) -> Any { return py::dyn::boxed(static_cast<PatternError*>(o)->colno); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<PatternError*>(o)->colno = py::stored<Optional<Int>>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_PatternError_init_[] =
+        {{"msg", 0, false}, {"pattern", 0, true}, {"pos", 0, true}};
+static const py::dyn::ClassTable snk_dyn_PatternError_{&PatternError::descriptor,
+        snk_dyn_PatternError_fields_, 5, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_PatternError_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<bytes, str, std::monostate>>(
+        std::variant<bytes, str, std::monostate>{std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<bytes, str, std::monostate>>(a[1], "bytes | str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<PatternError>(), a0_, a1_, a2_))); }, "PatternError.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<PatternError>};
+static const bool snk_dyn_PatternError_registered_ =
+        py::dyn::register_class(&snk_dyn_PatternError_);
 
 }  // namespace snk::re::_constants

@@ -46,7 +46,7 @@ void arithmetic()
     SNK_REQUIRE(py::truediv(a, b, truediv_1), 15);
     py::print(a.value() + b.value(), a.value() - b.value(), a.value() * b.value(), truediv_1,
             py::floordiv64(a.value(), b.value()), py::mod64(a.value(), b.value()),
-            py::pow64(a.value(), 2), -a.value(), py::abs_int(-a.value()));  SNK_CHECK(15);
+            py::pow64(a.value(), 2), -a.value(), py::abs64(-a.value()));  SNK_CHECK(15);
     // L16: print(7 // -2, 7 % -2, -7 // 2, -7 % 2, 7.5 // 2.0, 7.5 % 2.0, 7.5 % -2.0, 2 ** -2, 2.0
     //         ** 0.5)
     double fpow_1{};
@@ -206,21 +206,12 @@ void builtins()
     py::print(formatted_2);  SNK_CHECK_GC(63);
     // L64: print([n for n in range(5)], [n for n in range(2, 10, 3)], [n for n in range(5, 0, -2)],
     //         sum(n for n in range(4)))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t n = 0; n < 5; n++) {  SNK_GC();
-        comp.append(py::small(n));
-    }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t n_2 = 2; n_2 < 10; n_2 += 3) {  SNK_GC();
-        comp_2.append(py::small(n_2));
-    }
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    for (std::int64_t n_3 = 5; n_3 > 0; n_3 += -2) {  SNK_GC();
-        comp_3.append(py::small(n_3));
-    }
+    list<Int> comp = py::range_list(0, 5, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp_2 = py::range_list(2, 10, 3);  SNK_KEEP(comp_2); SNK_GC();
+    list<Int> comp_3 = py::range_list(5, 0, -2);  SNK_KEEP(comp_3); SNK_GC();
     std::int64_t sum_of_comp = 0;
-    for (std::int64_t n_4 = 0; n_4 < 4; n_4++) {
-        sum_of_comp += n_4;
+    for (std::int64_t n = 0; n < 4; n++) {
+        sum_of_comp += n;
     }
     py::print(comp, comp_2, comp_3, sum_of_comp);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(64);
 }

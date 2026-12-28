@@ -304,7 +304,7 @@ void main()
             (::snk::collections::deque<Int>*) deque_5, (::snk::collections::deque<double>*) fs,
             (Iterator<double>*) generator_1, (Iterator<double>*) generator_2, (list<double>) comp_2,
             (Iterator<double>*) generator_3, (list<double>) print_arg3_3, (list<str>) comp_3,
-            (str) elt_5, (fn<str(double)>) snk_u, (Iterator<str>*) tmp_3,
+            (str) elt_4, (fn<str(double)>) snk_u, (Iterator<str>*) tmp_3,
             (Iterator<str>*) generator_4, (list<str>) print_arg4, (Int) count180_16,
             (str) counted180_16, (::snk::collections::deque<str>*) deque_6,
             (Iterator<str>*) generator_5, (Iterator<Int>*) it, (Int) tmp_4, (Int) tmp_5,
@@ -317,10 +317,7 @@ void main()
     py::stack<::snk::collections::deque<::snk::collections::deque<Int>*>> deque_obj_4;
             SNK_KEEP(deque_obj_4);
     // L122: d = deque(range(10))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 10; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 10, 1);  SNK_KEEP(comp); SNK_GC();
     ::snk::collections::deque<Int>* d =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(comp),
             Optional<Int>{py::nothing});  SNK_KEEP(d); SNK_DROP(comp); SNK_CHECK_GC(122);
@@ -411,7 +408,6 @@ void main()
     std_deque::show("extend self", m);  SNK_CHECK(164);
     // L165: print(m.copy(), m + deque([5]), m * 3, m * 0)
     ::snk::collections::deque<Int>* print_arg0 = m->copy();  SNK_KEEP(print_arg0); SNK_CHECK(165);
-    // L165: print(m.copy(), m + deque([5]), m * 3, m * 0)
     ::snk::collections::deque<Int>* deque_1 =
             py::init_rooted(deque_obj.make(), py::iter_list(list<Int>{5}),
             Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(165);
@@ -447,7 +443,6 @@ void main()
     py::print(py::text_of(ps), print_arg1_2, print_arg2_2, print_arg3_2);  SNK_CHECK_GC(173);
     ps->remove(py::init_rooted(py::make<P>(), 1, "a"));  SNK_CHECK_GC(174);
     // L175: print(ps, ps == deque([P(2, "b")]))
-    // L175: print(ps, ps == deque([P(2, "b")]))
     ::snk::collections::deque<P*>* deque_2 =
             py::init_rooted(deque_obj_3.make(),
             py::iter_list(list<P*>{py::init_rooted(py::make<P>(), 2, "b")}),
@@ -469,7 +464,6 @@ void main()
             py::init_rooted(deque_obj_4.make(), tmp_2, Optional<Int>{py::nothing});
             SNK_KEEP(n); SNK_DROP(tmp_2); SNK_CHECK_GC(176);
     // L177: print(n, deque([2]) in n)
-    // L177: print(n, deque([2]) in n)
     ::snk::collections::deque<Int>* deque_5 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(list<Int>{2}),
             Optional<Int>{py::nothing});  SNK_KEEP(deque_5); SNK_CHECK_GC(177);
@@ -480,19 +474,18 @@ void main()
             py::iter_list(list<double>{1.5, 2.5}), Optional<Int>{py::nothing});
             SNK_KEEP(fs); SNK_CHECK_GC(178);
     // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-    // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
-    double elt_2;
+    double elt;
     Iterator<double>* _iter_1 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_1->next(elt_2)) {  SNK_GC_POLL(179);
-            double next_of_comp = sum_of_comp + elt_2;
-            if (py::abs(sum_of_comp) >= py::abs(elt_2)) {
-                low_of_comp += sum_of_comp - next_of_comp + elt_2;
+        while (generator_1->next(elt)) {  SNK_GC_POLL(179);
+            double next_of_comp = sum_of_comp + elt;
+            if (py::abs(sum_of_comp) >= py::abs(elt)) {
+                low_of_comp += sum_of_comp - next_of_comp + elt;
             } else {
-                low_of_comp += elt_2 - next_of_comp + sum_of_comp;
+                low_of_comp += elt - next_of_comp + sum_of_comp;
             }
             sum_of_comp = next_of_comp;
         }
@@ -503,19 +496,18 @@ void main()
         sum_of_comp += low_of_comp;
     }
     double print_arg1_5 = sum_of_comp;
-    // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     double max_of_comp = 0.0;
     bool seen_of_comp = false;
-    double elt_3;
+    double elt_2;
     Iterator<double>* _iter_2 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
     SNK_TRY {
-        while (generator_2->next(elt_3)) {  SNK_GC_POLL(179);
+        while (generator_2->next(elt_2)) {  SNK_GC_POLL(179);
             if (!seen_of_comp) {
-                max_of_comp = elt_3;
+                max_of_comp = elt_2;
                 seen_of_comp = true;
-            } else if (max_of_comp < elt_3) {
-                max_of_comp = elt_3;
+            } else if (max_of_comp < elt_2) {
+                max_of_comp = elt_2;
             }
         }
     } SNK_FINALLY {
@@ -525,36 +517,34 @@ void main()
         max_of_comp = py::list_max(list<double>());  SNK_CHECK_GC(179);
     }
     double print_arg2_3 = max_of_comp;
-    // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     list<double> comp_2;  SNK_KEEP(comp_2);
-    double elt_4;
+    double elt_3;
     Iterator<double>* _iter_3 = fs->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
     SNK_TRY {
-        while (generator_3->next(elt_4)) {  SNK_GC_POLL(179);
-            comp_2.append(elt_4);
+        while (generator_3->next(elt_3)) {  SNK_GC_POLL(179);
+            comp_2.append(elt_3);
         }
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(179);
     comp_2.sort(true);  SNK_GC();
     list<double> print_arg3_3 = comp_2;  SNK_KEEP(print_arg3_3); SNK_DROP(comp_2);
-    // L179: print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
     list<str> comp_3;  SNK_KEEP(comp_3);
-    str elt_5;  SNK_KEEP(elt_5);
+    str elt_4;  SNK_KEEP(elt_4);
     fn<str(double)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<double>* _iter_4 = fs->snk_u_ZuZuiter_Zu();
     Iterator<str>* tmp_3 = py::map_iter(snk_u, _iter_4);
             SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(179);
     Iterator<str>* generator_4 = tmp_3;  SNK_KEEP(generator_4); SNK_DROP(tmp_3);
     SNK_TRY {
-        while (generator_4->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(179);
-            comp_3.append(elt_5);
+        while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(179);
+            comp_3.append(elt_4);
         }
-                SNK_KEEP(elt_5);
+                SNK_KEEP(elt_4);
     } SNK_FINALLY {
         py::close_generator(generator_4);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_4, elt_5); SNK_CHECK(179);
+    } SNK_END_GUARD  SNK_DROP(generator_4, elt_4); SNK_CHECK(179);
     list<str> print_arg4 = comp_3;  SNK_KEEP(print_arg4); SNK_DROP(comp_3);
     py::print(py::text_of(fs), print_arg1_5, print_arg2_3, print_arg3_3, print_arg4);
             SNK_DROP(fs, print_arg3_3, print_arg4); SNK_CHECK_GC(179);
@@ -641,7 +631,9 @@ void E::trace_fields(py::Tracer& t) const
     py::trace(t, this->d);
 }
 
-SNK_CLASS_TABLES(E, "E", "__main__");
+const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
+const py::Descriptor E::descriptor{"E", nullptr, &E::gc_type, "__main__",
+        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>};
 
 void P::trace_fields(py::Tracer& t) const
 {
@@ -649,7 +641,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

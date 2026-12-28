@@ -3,18 +3,6 @@ file dyn_eq_object.cppm dyn_eq_object.py
 26 5 class Named:
 49 20 class Louder(Named):
 65 29 class Declines:
-g 116
-117 29 class Declines:
-g 120
-121 29 class Declines:
-g 123
-124 29 class Declines:
-g 140
-141 29 class Declines:
-g 143
-144 29 class Declines:
-g 159
-160 29 class Declines:
 file dyn_eq_object.impl.cpp dyn_eq_object.py
 24 6 def __init__(self, name):
 26 7 self.name = name
@@ -43,15 +31,26 @@ f 103 117 30 __eq__
 120 36 def ask(x, values):
 125 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
 f 121 148 36 ask
-151 0 
-171 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-185 41 x = Named("one")
-189 42 ask(x, values)
-193 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
-208 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
-244 45 ask(Louder("one"), ["one", 3, None])
-248 46 print(Louder("two") in ["one", "two"])
-258 47 d = Declines()
-261 48 ask(d, ["yes", "no", 1, None, d])
-f 152 270 1 <module>
-274 0 
+151 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+177 41 x = Named("one")
+179 42 ask(x, values)
+182 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
+196 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
+230 45 ask(Louder("one"), ["one", 3, None])
+234 46 print(Louder("two") in ["one", "two"])
+243 47 d = Declines()
+245 48 ask(d, ["yes", "no", 1, None, d])
+f 152 252 1 <module>
+256 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 329
+330 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 333
+334 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 336
+337 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 352
+353 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 355
+356 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 370
+371 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_item_equality {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::fn, py::list, py::set, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dynamic_item_equality.py";
 
@@ -115,9 +115,9 @@ void main()
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_values_1{"values"};
-    Any v = py::dyn::unbound();  SNK_CHECK(45);
-    Any k = py::dyn::unbound();  SNK_CHECK(45);
-    Any s = py::dyn::unbound();  SNK_CHECK(45);
+    Any v = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any s = py::dyn::unbound();
             SNK_ROOTS(v, k, s, (py::shadow::ErasedWide) held, (Any) _dyn_v_45_4, (Any) tmp_1,
                     (Any) tmp_2, (Int) held48_3, (Any) tmp_3, (Int) held48_4, (Any) tmp_4,
                     (Any) held48_5, (Any) tmp_5, (Any) held48_6, (Any) held51, (Any) tmp_6,
@@ -397,14 +397,19 @@ void K::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(K, "K", "__main__");
+const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
 void Never::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Never, "Never", "__main__");
+const py::GcType Never::gc_type{sizeof(Never), &py::trace_object<Never>, nullptr, false, 0,
+        &Never::descriptor};
+const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
+        py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -412,6 +417,72 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
+// the names of class K for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_K_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<K*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_K_params3_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_K_methods_[] = {
+    {"__init__", snk_dyn_K_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<K*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<K*>(o)->repr_()); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<K*>(o)->hash_()); }},
+    {"__eq__", snk_dyn_K_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<K*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
+        snk_dyn_K_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a[0]))); },
+        "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
+static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
+// the names of class Never for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Never_params0_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Never_params2_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Never_methods_[] = {
+    {"__eq__", snk_dyn_Never_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->hash_()); }},
+    {"__lt__", snk_dyn_Never_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+};
+static const py::dyn::ClassTable snk_dyn_Never_{&Never::descriptor, nullptr, 0,
+        snk_dyn_Never_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Never*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Never>())); }, "Never", 0, nullptr, 0,
+        &py::dyn::clone_object<Never>};
+static const bool snk_dyn_Never_registered_ = py::dyn::register_class(&snk_dyn_Never_);
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<D*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_D_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_D_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 1, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; },
+        snk_dyn_D_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a[0]))); },
+        "D.__init__", 131, snk_dyn_D_data_, 1, &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_item_equality

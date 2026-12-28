@@ -11,6 +11,7 @@
 // throw(). Caught inside the generator, it does not; a method of the program may raise it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generator_stop_iteration;
@@ -36,12 +37,12 @@ Int Counter::step()
 {
     SNK_DEF("step", 13, Int);
 
-    if (this->i >= this->n) {
+    if (py::small(this->i) >= this->n) {
         // L15: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 15);
     }
-    this->i += 1;
-    return this->i;
+    this->i = py::counted(this->i, 1, "Counter.i");
+    return py::small(this->i);
 }
 
 through_a_call::through_a_call() {}

@@ -33,7 +33,7 @@ struct Walk : Object {
     Any dyn_attrs_{};
 
     // L22: def go(self, n, seen=None):
-    Any go(Any n, Any seen = Any());
+    Any go(Int n, Any seen = Any());
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -49,7 +49,7 @@ struct Steps : Object {
     Any by_name(Int k, Any o = Any());
 
     // L40: def by_place(self, k, o=None):
-    Any by_place(Any k, Any o = Any());
+    Any by_place(Int k, Any o = Any());
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -63,7 +63,7 @@ Any through(Int x, Any acc = Any());
 Any grown(Any xs, Any acc = Any::of_type(&py::dyn::omitted));
 
 // L15: def swapped(x, a=None, b=None):
-Any swapped(Any x, Any a = Any(), Any b = Any());
+Any swapped(Int x, Any a = Any(), Any b = Any());
 
 // L26: def main():
 void main();
@@ -83,43 +83,5 @@ void snk_h_init();
 
 // L26: def main():
 void snk_h_start();
-
-// the names of class Walk for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Walk_params0_[] = {{"n", 0, false}, {"seen", 0, true}};
-inline const py::dyn::Method snk_dyn_Walk_methods_[] = {
-    {"go", snk_dyn_Walk_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Walk*>(o)->go(a[0], a1_); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Walk_{&Walk::descriptor, nullptr, 0, snk_dyn_Walk_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Walk*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Walk>())); }, "Walk", 0, nullptr, 0,
-        &py::dyn::clone_object<Walk>};
-inline const bool snk_dyn_Walk_registered_ = py::dyn::register_class(&snk_dyn_Walk_);
-
-// the names of class Steps for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Steps_params0_[] = {{"k", 0, false}, {"o", 0, true}};
-inline const py::dyn::Param snk_dyn_Steps_params1_[] = {{"k", 0, false}, {"o", 0, true}};
-inline const py::dyn::Method snk_dyn_Steps_methods_[] = {
-    {"by_name", snk_dyn_Steps_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_name(a0_, a1_); }},
-    {"by_place", snk_dyn_Steps_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_place(a[0], a1_); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Steps_{&Steps::descriptor, nullptr, 0,
-        snk_dyn_Steps_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Steps*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Steps>())); }, "Steps", 0, nullptr, 0,
-        &py::dyn::clone_object<Steps>};
-inline const bool snk_dyn_Steps_registered_ = py::dyn::register_class(&snk_dyn_Steps_);
 
 }  // namespace snk::recursion_defaults

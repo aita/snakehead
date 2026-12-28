@@ -10,5 +10,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "super_init_late_ne
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::super_init_late_nested::main, argc, argv, &snk_module_, 76);
+    return snakehead::run_main(snk::super_init_late_nested::main, argc, argv, &snk_module_, 90);
 }

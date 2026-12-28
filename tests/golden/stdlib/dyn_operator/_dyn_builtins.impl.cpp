@@ -26,10 +26,10 @@ using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 // L9: def abs_(x, /):
 SNK_SMALL Any abs_(Any x)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
+    SNK_LIB_FRAME(Any);
 
     // L10: return abs(x)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {x});  SNK_CHECK(10);
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(10);
     return tmp_1;
 }
 
@@ -73,13 +73,13 @@ SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     return tmp_2;
 }
 
-// L127: def sum_(iterable, /, start=0):
+// L120: def sum_(iterable, /, start=0):
 SNK_SMALL Any sum_(Any iterable, Any start)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, start);
 
-    // L128: return sum(iterable, start)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(128);
+    // L121: return sum(iterable, start)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(121);
     return tmp_1;
 }
 

@@ -77,7 +77,7 @@ void basics()
     while (RawConfigParser_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(37);
         comp.append(elt);
     }
-            SNK_DROP(RawConfigParser_iter_1, elt); py::expect_none_left(); SNK_GC();
+            SNK_DROP(RawConfigParser_iter_1, elt); SNK_CHECK(37);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, comp);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(37);
     ::snk::configparser::SectionProxy* s = c->snk_u_ZuZugetitem_Zu("server");
             SNK_KEEP(s); SNK_CHECK(38);
@@ -86,7 +86,6 @@ void basics()
     str print_arg2 = s->snk_u_ZuZugetitem_Zu("HOST");  SNK_KEEP(print_arg2); SNK_CHECK(39);
     str print_arg3 = s->snk_u_ZuZugetitem_Zu("url");  SNK_KEEP(print_arg3); SNK_CHECK(39);
     str print_arg4 = s->snk_u_ZuZugetitem_Zu("path");  SNK_KEEP(print_arg4); SNK_CHECK(39);
-    // L39: print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
     str _getitem_1 = s->snk_u_ZuZugetitem_Zu("multi");  SNK_CHECK(39);
     str print_arg5 = py::repr(_getitem_1);  SNK_KEEP(print_arg5); SNK_GC();
     str print_arg6 = s->name();  SNK_KEEP(print_arg6);
@@ -205,7 +204,7 @@ void basics()
                 SNK_KEEP(print_arg1_2); SNK_CHECK(50);
         py::print(section, py::text_of(print_arg1_2));  SNK_DROP(print_arg1_2); SNK_CHECK(50);
     }
-            SNK_DROP(RawConfigParser_iter_2, section); py::expect_none_left(); SNK_GC();
+            SNK_DROP(RawConfigParser_iter_2, section); SNK_CHECK(49);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(51);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -489,7 +488,7 @@ void options()
     while (RawConfigParser_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(127);
         comp.append(elt);
     }
-            SNK_DROP(RawConfigParser_iter_1, elt); py::expect_none_left(); SNK_GC();
+            SNK_DROP(RawConfigParser_iter_1, elt); SNK_CHECK(127);
     py::print(_getitem_12, _getitem_14, comp);
             SNK_DROP(_getitem_12, _getitem_14, comp); SNK_CHECK_GC(127);
     KeepCase* k = py::init_rooted(py::make<KeepCase>(), Optional<dict<str, str>>{py::nothing},
@@ -704,7 +703,8 @@ const py::GcType KeepCase::gc_type{sizeof(KeepCase), &py::trace_object<KeepCase>
         ::snk::configparser::ConfigParser::gc_type.finalize, false, 0, &KeepCase::descriptor};
 const py::Descriptor KeepCase::descriptor{"KeepCase",
         &::snk::configparser::ConfigParser::descriptor, &KeepCase::gc_type, "__main__",
-        py::type_id("__main__", "KeepCase"), py::Kind::Class, 0, py::object_offset_of<KeepCase>, 2,
+        py::type_id("__main__", "KeepCase"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<KeepCase>, 2,
         py::ancestors<::snk::configparser::RawConfigParser, ::snk::configparser::ConfigParser>};
 
 }  // namespace snk::std_configparser

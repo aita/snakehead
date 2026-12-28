@@ -75,8 +75,9 @@ void main()
     py::print(py::hash_result(_hash_1));  SNK_CHECK_GC(26);
     {
         auto&& held = list<Int>{std::int64_t{2305843009213693952},
-                std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
-                (-std::int64_t{9223372036854775807} - 1),
+                std::int64_t{2305843009213693951},
+                py::int_constant<std::int64_t{9223372036854775807}>(),
+                py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
@@ -88,7 +89,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
-                return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held); SNK_GC();
+                return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
         for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(27);
             py::print(py::hash_result(py::init(w_obj.make(), h)->hash_()));  SNK_CHECK(28);
         }
@@ -108,7 +109,7 @@ void main()
         }
     }
 
-    dict<W*, Int> d = comp;  SNK_KEEP(d);
+    dict<W*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
     // L31: print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2),
     //         U(1, 2)}))
     Int item_1{};
@@ -127,7 +128,7 @@ void main()
             SNK_KEEP(item_2); SNK_GC();
     bool snk_u =
             d.contains(py::init(w_obj_1.make(),
-            py::int_constant<std::int64_t{4611686018427387904}>()));  SNK_GC();
+            py::int_constant<std::int64_t{4611686018427387904}>()));  SNK_DROP(d); SNK_GC();
     Int snk_u_1 =
             py::len(set<W*>{py::init(py::make<W>(), -1),
             py::init(py::make<W>(),
@@ -179,13 +180,17 @@ void U::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(U, "U", "__main__");
+const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, nullptr, false, 0, &U::descriptor};
+const py::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
+        py::type_id("__main__", "U"), py::Kind::Class, 0, py::object_offset_of<U>};
 
 void W::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->h);
 }
 
-SNK_CLASS_TABLES(W, "W", "__main__");
+const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
+const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
+        py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 
 }  // namespace snk::hash_of_large

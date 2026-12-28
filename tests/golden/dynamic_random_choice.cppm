@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_random_choice {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::tuple_of;
 
 }  // namespace snk::dynamic_random_choice
 
@@ -40,26 +40,17 @@ struct Tens : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any one{};
 inline Any xs{};
 inline bool snk_h_set_xs{};
-inline Any one{};
-inline bool snk_h_set_one{};
 inline Any f{};
 inline bool snk_h_set_f{};
-inline Any _dyn_xs_14_0{};
-inline bool snk_h_set_Zudyn_xs_14_0{};
-inline Any _dyn_f_42_0{};
-inline bool snk_h_set_Zudyn_f_42_0{};
-inline Any _dyn_xs_43_4{};
-inline bool snk_h_set_Zudyn_xs_43_4{};
-inline Any _dyn_xs_52_0{};
-inline bool snk_h_set_Zudyn_xs_52_0{};
 
 // L6: def go(xs):
 void go(Any xs);
 
 // L34: def show(f, *a, k=None):
-void show(Any f, tuple_of<Any> _dyn_a, Any k = Any());
+void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k = Optional<Int>{py::nothing});
 
 // L42: lambda xs:
 struct lambda_closure_0 {
@@ -71,13 +62,9 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, xs);
     py::trace(tracer, one);
+    py::trace(tracer, xs);
     py::trace(tracer, f);
-    py::trace(tracer, _dyn_xs_14_0);
-    py::trace(tracer, _dyn_f_42_0);
-    py::trace(tracer, _dyn_xs_43_4);
-    py::trace(tracer, _dyn_xs_52_0);
 }
 
 // dynamic_random_choice.py's top, which the initialisation runs.
@@ -89,23 +76,5 @@ void snk_h_init();
 
 // L3: import random def go(xs):
 void snk_h_start();
-
-// the names of class Tens for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Tens_params1_[] = {{"i", 0, false}};
-inline const py::dyn::Method snk_dyn_Tens_methods_[] = {
-    {"__len__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Tens*>(o)->snk_u_ZuZulen_Zu()); }},
-    {"__getitem__", snk_dyn_Tens_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Tens*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Tens_{&Tens::descriptor, nullptr, 0, snk_dyn_Tens_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Tens*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Tens>())); }, "Tens", 0, nullptr, 0,
-        &py::dyn::clone_object<Tens>};
-inline const bool snk_dyn_Tens_registered_ = py::dyn::register_class(&snk_dyn_Tens_);
 
 }  // namespace snk::dynamic_random_choice

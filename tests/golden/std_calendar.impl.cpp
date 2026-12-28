@@ -21,7 +21,7 @@ import calendar;
 namespace snk::std_calendar {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_calendar.py";
 
@@ -56,9 +56,6 @@ void main()
         }
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(14);
-    // L15: sunday = calendar.TextCalendar(calendar.SUNDAY)
-    SNK_REQUIRE(py::var_is_set(::snk::calendar::snk_h_set_SUNDAY, py::FaultKind::AttributeError,
-            "module 'calendar' has no attribute 'SUNDAY'"), 15);  SNK_GC();
     ::snk::calendar::TextCalendar* sunday =
             py::init(py::make<::snk::calendar::TextCalendar>(), ::snk::calendar::SUNDAY);
             SNK_KEEP(sunday);
@@ -178,8 +175,18 @@ void Marked::trace_fields(py::Tracer& t) const
 const py::GcType Marked::gc_type{sizeof(Marked), &py::trace_object<Marked>,
         ::snk::calendar::TextCalendar::gc_type.finalize, false, 0, &Marked::descriptor};
 const py::Descriptor Marked::descriptor{"Marked", &::snk::calendar::TextCalendar::descriptor,
-        &Marked::gc_type, "__main__", py::type_id("__main__", "Marked"), py::Kind::Class, 0,
-        py::object_offset_of<Marked>, 2,
+        &Marked::gc_type, "__main__", py::type_id("__main__", "Marked"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Marked>, 2,
         py::ancestors<::snk::calendar::Calendar, ::snk::calendar::TextCalendar>};
+// the names of class Marked for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Marked_init_[] = {{"firstweekday", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Marked_{&Marked::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_Marked_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Marked>(), a0_))); },
+        "Calendar.__init__", 0, nullptr, 0, &py::dyn::clone_object<Marked>};
+static const bool snk_dyn_Marked_registered_ = py::dyn::register_class(&snk_dyn_Marked_);
 
 }  // namespace snk::std_calendar

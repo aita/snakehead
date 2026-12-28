@@ -8,6 +8,7 @@
 // Classes with a __next__: loops, next() with and without a default, iterator arguments.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -337,12 +338,12 @@ Int Count::snk_u_ZuZunext_Zu()
 {
     SNK_DEF("__next__", 15, Int);
 
-    if (this->i >= this->stop) {
+    if (py::small(this->i) >= this->stop) {
         // L17: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 17);
     }
-    this->i += 1;
-    return this->i;
+    this->i = py::counted(this->i, 1, "Count.i");
+    return py::small(this->i);
 }
 
 // L15: def __next__(self) -> int:
@@ -740,7 +741,7 @@ void Doubled::trace_fields(py::Tracer& t) const
 const py::GcType Doubled::gc_type{sizeof(Doubled), &py::trace_object<Doubled>,
         Count::gc_type.finalize, false, 0, &Doubled::descriptor};
 const py::Descriptor Doubled::descriptor{"Doubled", &Count::descriptor, &Doubled::gc_type,
-        "__main__", py::type_id("__main__", "Doubled"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Doubled"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Doubled>, 1, py::ancestors<Count>};
 
 void Lines::trace_fields(py::Tracer& t) const
@@ -761,7 +762,8 @@ void Broken::trace_fields(py::Tracer&) const {}
 
 const py::GcType Broken::gc_type{sizeof(Broken), nullptr, nullptr, false, 0, &Broken::descriptor};
 const py::Descriptor Broken::descriptor{"Broken", nullptr, &Broken::gc_type, "__main__",
-        py::type_id("__main__", "Broken"), py::Kind::Class, 0, py::object_offset_of<Broken>};
+        py::type_id("__main__", "Broken"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Broken>};
 
 void Count_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {

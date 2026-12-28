@@ -22,7 +22,7 @@ import _dyn_collections;
 namespace snk::dynamic_deque_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::tuple_of;
+using py::Any, py::Int, py::list, py::tuple_of;
 
 }  // namespace snk::dynamic_deque_values
 
@@ -32,7 +32,7 @@ export namespace snk::dynamic_deque_values {
 struct Hist : ::snk::_dyn_collections::deque {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any k{};
+    std::int64_t k{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L25: def __init__(self, n):
@@ -44,24 +44,17 @@ struct Hist : ::snk::_dyn_collections::deque {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any ds{};
-inline bool snk_h_set_ds{};
+inline list<Any> ds = list<Any>::of_object(nullptr);
 inline Any d{};
-inline bool snk_h_set_d{};
 inline Any a{};
 inline bool snk_h_set_a{};
 inline Any b{};
-inline bool snk_h_set_b{};
-inline Any h{};
-inline bool snk_h_set_h{};
-inline Any i{};
+inline Hist* h{};
+inline Int i{};
 inline bool snk_h_set_i{};
 inline Any c{};
-inline bool snk_h_set_c{};
 inline Any e{};
 inline bool snk_h_set_e{};
-inline Int _dyn_i_28_0{};
-inline bool snk_h_set_Zudyn_i_28_0{};
 
 // L6: def show(f, *a):
 void show(Any f, tuple_of<Any> _dyn_a);
@@ -240,7 +233,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, i);
     py::trace(tracer, c);
     py::trace(tracer, e);
-    py::trace(tracer, _dyn_i_28_0);
 }
 
 // dynamic_deque_values.py's top, which the initialisation runs.
@@ -252,31 +244,5 @@ void snk_h_init();
 
 // L3: from collections import deque ds = [deque([1, 2, 3]), None, "a"] d = ds[0] def show(f, *a):
 void snk_h_start();
-
-// the names of class Hist for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Hist_fields_[] = {
-    {"k", [](Object* o) -> Any { return static_cast<Hist*>(o)->k; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Hist*>(o), &Hist::k,
-        &Hist::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<Hist*>(o), &Hist::fields_set_,
-        0); }},
-};
-inline const py::dyn::Param snk_dyn_Hist_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Hist_params1_[] = {{"x", 0, false}};
-inline const py::dyn::Method snk_dyn_Hist_methods_[] = {
-    {"__init__", snk_dyn_Hist_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->init_(a[0]);
-        return Any(); }},
-    {"append", snk_dyn_Hist_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->append(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Hist_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Hist_{&Hist::descriptor, snk_dyn_Hist_fields_, 1,
-        snk_dyn_Hist_methods_, 2, nullptr, 0, nullptr, snk_dyn_Hist_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Hist>(), a[0]))); },
-        "Hist.__init__", 0, nullptr, 0, &py::dyn::clone_object<Hist>};
-inline const bool snk_dyn_Hist_registered_ = py::dyn::register_class(&snk_dyn_Hist_);
 
 }  // namespace snk::dynamic_deque_values

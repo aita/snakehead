@@ -29,9 +29,7 @@ using py::Any, py::BaseException, py::Generator, py::Iterator, py::str;
 export namespace snk::dynamic_csv_writer {
 
 inline ::snk::io::StringIO* b{};
-inline bool snk_h_set_b{};
 inline Any w{};
-inline bool snk_h_set_w{};
 inline ::snk::_dyn_csv::DictReader* r{};
 inline bool snk_h_set_r{};
 
@@ -84,7 +82,7 @@ export namespace snk::dynamic_csv_writer {
 SNK_SMALL void row(Any x);
 
 // L12: def rd(t):
-Any rd(Any t);
+Any rd(str t);
 
 // L9: (str(i) for i in [1, 2]); print(repr(b.getvalue())) import csv
 struct _genexpr_9_69_closure_0 {

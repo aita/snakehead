@@ -797,7 +797,7 @@ public:
         const std::int64_t i = find(value);
         if (i < 0) [[unlikely]]
             raise_kind(FaultKind::ValueError, "list.index(x): x not in list");
-        return i;
+        return Int::fit(i);
     }
 
     Int count(const T& value) const
@@ -808,12 +808,12 @@ public:
             if (value != value) [[unlikely]] {   // (a nan: asked for once, not at each item)
                 for (auto& s : o_->items)
                     n += detail::same_float(Slot::get(s), value) ? 1 : 0;
-                return n;
+                return Int::fit(n);
             }
         for (auto& s : o_->items)
             if (plain_same(Slot::get(s), value))
                 ++n;
-        return n;
+        return Int::fit(n);
     }
 
     void clear() const
@@ -1163,6 +1163,8 @@ public:
         {
             // (the scratch is this thread's: the list's lock covers both ends of the swap)
             const LockedWrite hold(o_);
+            if (o_->items.empty())   // (no key to ask; the list may be empty because another thread sorts it)
+                return nullptr;
             snakehead::gc::before_move(o_);
             items.swap(o_->items);
         }
@@ -1245,6 +1247,18 @@ public:
             return false;
         count = request_bytes(size, times > 0 ? static_cast<std::uint64_t>(times) : 0);
         return check_request(request_bytes(count, 8), request_bytes(count, sizeof(Slot)));
+    }
+    // [x] * n of a constant x
+    static SNAKEHEAD_INLINE list filled(Int n, const T& x)
+    {
+        std::int64_t times;
+        std::uint64_t count;
+        if (!checked_repeat(1, n, times, count)) [[unlikely]]
+            return unfilled<list>();
+        list out;
+        if (count != 0)
+            out.o_->items.assign(static_cast<std::size_t>(count), x);
+        return out;
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -2018,7 +2032,7 @@ public:
 
     // args[i]: with CPython's message for a tuple
     // (a tuple never changes: read with no lock)
-    Int size() const { return static_cast<std::int64_t>(this->object()->items.size()); }
+    Int size() const { return Int::of_size(this->object()->items.size()); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
         T out = unfilled<T>();

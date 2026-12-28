@@ -112,7 +112,7 @@ SNK_SMALL str P::snk_u_format_()
 // L34: def f() -> int:
 Int f_closure_0::operator()()
 {
-    return self_->n + snk_u_self_;
+    return py::small(self_->n) + snk_u_self_;
 }
 
 // L54: def run() -> None:
@@ -169,7 +169,8 @@ void NoInit::trace_fields(py::Tracer&) const {}
 
 const py::GcType NoInit::gc_type{sizeof(NoInit), nullptr, nullptr, false, 0, &NoInit::descriptor};
 const py::Descriptor NoInit::descriptor{"NoInit", nullptr, &NoInit::gc_type, "__main__",
-        py::type_id("__main__", "NoInit"), py::Kind::Class, 0, py::object_offset_of<NoInit>};
+        py::type_id("__main__", "NoInit"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<NoInit>};
 
 void P::trace_fields(py::Tracer& t) const
 {
@@ -178,6 +179,8 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_u_lt_);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 }  // namespace snk::member_spellings

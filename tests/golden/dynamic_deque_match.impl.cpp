@@ -35,9 +35,7 @@ Any m(Any x)
     // L6: []
     bool or_1 = py::any_is_list(x);  SNK_GC();
     if (!or_1) {
-        bool tmp_1 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {x, py::box(str("tuple"))}));  SNK_CHECK_GC(6);
+        bool tmp_1 = py::dyn::is_tuple_value(x);  SNK_CHECK(6);
         or_1 = tmp_1;
     }
     if (!or_1) {
@@ -58,9 +56,7 @@ Any m(Any x)
         // L7: [a, b]
         bool or_2 = py::any_is_list(x);  SNK_GC();
         if (!or_2) {
-            bool tmp_4 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {x, py::box(str("tuple"))}));  SNK_CHECK_GC(7);
+            bool tmp_4 = py::dyn::is_tuple_value(x);  SNK_CHECK(7);
             or_2 = tmp_4;
         }
         if (!or_2) {
@@ -82,9 +78,7 @@ Any m(Any x)
             // L8: [1, *r, 9]
             bool or_3 = py::any_is_list(x);  SNK_GC();
             if (!or_3) {
-                bool tmp_7 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                        {x, py::box(str("tuple"))}));  SNK_CHECK_GC(8);
+                bool tmp_7 = py::dyn::is_tuple_value(x);  SNK_CHECK(8);
                 or_3 = tmp_7;
             }
             if (!or_3) {
@@ -143,9 +137,7 @@ Any m(Any x)
                     // L10: [a, *_]
                     bool or_5 = py::any_is_list(x);  SNK_GC();
                     if (!or_5) {
-                        bool tmp_18 = py::dyn::as_bool(
-                                py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                                {x, py::box(str("tuple"))}));  SNK_CHECK_GC(10);
+                        bool tmp_18 = py::dyn::is_tuple_value(x);  SNK_CHECK(10);
                         or_5 = tmp_18;
                     }
                     if (!or_5) {
@@ -183,6 +175,7 @@ void snk_h_top()
             (::snk::_dyn_collections::deque*) deque_4, (Any) tmp_12, (py::shadow::ErasedWide) held,
             (Any) x_item_1);
 
+    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     // L12: for x in [deque(), deque([1, 2]), deque([1, 5, 6, 9]), range(4), range(2), (1, 2, 9),
     //         [3, 4, 5], "ab", b"ab", {1, 2}, {"k": 3}, deque("xyz"), None, 5]: print(m(x))
     ::snk::_dyn_collections::deque* deque_1 =

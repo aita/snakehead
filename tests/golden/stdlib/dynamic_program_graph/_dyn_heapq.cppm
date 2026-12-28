@@ -17,6 +17,7 @@
 //         default.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module _dyn_heapq;
@@ -37,21 +38,32 @@ export namespace snk::_dyn_heapq {
 
 inline Any _done{};
 
-// L12: def heappush(heap, item, /):
-// Push item onto heap, maintaining the heap invariant.
-SNK_SMALL void heappush(Any heap, Any item);
+}  // namespace snk::_dyn_heapq
 
-// L18: def heappop(heap, /):
+namespace snk::_dyn_heapq {
+
+// L12: def _no_list(what, x):
+SNK_SMALL Any _no_list(Any what, Any x);
+
+}  // namespace snk::_dyn_heapq
+
+export namespace snk::_dyn_heapq {
+
+// L16: def heappush(heap, item, /):
+// Push item onto heap, maintaining the heap invariant.
+void heappush(Any heap, Any item);
+
+// L24: def heappop(heap, /):
 Any heappop(Any heap);
 
 }  // namespace snk::_dyn_heapq
 
 namespace snk::_dyn_heapq {
 
-// L70: def _siftdown(heap, startpos, pos):
+// L90: def _siftdown(heap, startpos, pos):
 void _siftdown(Any heap, Any startpos, Any pos);
 
-// L85: def _siftup(heap, pos):
+// L105: def _siftup(heap, pos):
 void _siftup(Any heap, Any pos);
 
 }  // namespace snk::_dyn_heapq

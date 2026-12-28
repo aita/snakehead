@@ -45,6 +45,70 @@ def _group(group):
     raise IndexError("no such group")
 
 
+class mappingproxy:
+    """Read-only proxy of a mapping: what Pattern.groupindex gives."""
+
+    def __init__(self, mapping):
+        self._snk_d = mapping
+
+    def __len__(self):
+        return len(self._snk_d)
+
+    def __iter__(self):
+        return iter(self._snk_d)
+
+    def __reversed__(self):
+        return reversed(self._snk_d)
+
+    def __contains__(self, key):
+        return key in self._snk_d
+
+    def __getitem__(self, key):
+        return self._snk_d[key]
+
+    def __eq__(self, other):
+        return self._snk_d == (other._snk_d if isinstance(other, mappingproxy) else other)
+
+    def __hash__(self):
+        return hash(self._snk_d)   # (the TypeError of a dict)
+
+    def __or__(self, other):
+        if not isinstance(other, (dict, mappingproxy)):
+            return NotImplemented
+        return self._snk_d | (other._snk_d if isinstance(other, mappingproxy) else other)
+
+    def __ror__(self, other):
+        if not isinstance(other, dict):
+            return NotImplemented
+        return other | self._snk_d
+
+    def __str__(self):
+        return str(self._snk_d)
+
+    def __repr__(self):
+        return f"mappingproxy({self._snk_d!r})"
+
+    def get(self, key, default=None, /):
+        """Return the value for key if key is in the mapping, else default."""
+        return self._snk_d.get(key, default)
+
+    def keys(self):
+        """D.keys() -> a set-like object providing a view on D's keys"""
+        return self._snk_d.keys()
+
+    def values(self):
+        """D.values() -> an object providing a view on D's values"""
+        return self._snk_d.values()
+
+    def items(self):
+        """D.items() -> a set-like object providing a view on D's items"""
+        return self._snk_d.items()
+
+    def copy(self):
+        """D.copy() -> a shallow copy of D"""
+        return self._snk_d.copy()
+
+
 class Match:
     """The result of re.match() and re.search().
     Match objects always have a boolean value of True."""
@@ -52,33 +116,33 @@ class Match:
     def __init__(self, of, string, s: re.Match[str] | None, b: re.Match[bytes] | None):
         self.re = of   # The regular expression object.
         self.string = string   # The string passed to match() or search().
-        self._s: re.Match[str] | None = s
-        self._b: re.Match[bytes] | None = b
+        self._snk_s: re.Match[str] | None = s
+        self._snk_b: re.Match[bytes] | None = b
 
-    def _of_b(self) -> re.Match[bytes]:
-        b: re.Match[bytes] | None = self._b
+    def _snk_of_b(self) -> re.Match[bytes]:
+        b: re.Match[bytes] | None = self._snk_b
         if b is None:
             raise RuntimeError("a match of neither a str nor a bytes")
         return b
 
-    def _one(self, group):
-        if self._s is not None:
-            return self._s[_group(group)]
-        return self._of_b()[_group(group)]
+    def _snk_one(self, group):
+        if self._snk_s is not None:
+            return self._snk_s[_group(group)]
+        return self._snk_of_b()[_group(group)]
 
     def group(self, *groups):
         """group([group1, ...]) -> str or tuple.
         Return subgroup(s) of the match by indices or names.
         For 0 returns the entire match."""
         if not groups:
-            return self._s.group() if self._s is not None else self._of_b().group()
+            return self._snk_s.group() if self._snk_s is not None else self._snk_of_b().group()
         if len(groups) == 1:
-            return self._one(groups[0])
-        return tuple([self._one(g) for g in groups])
+            return self._snk_one(groups[0])
+        return tuple([self._snk_one(g) for g in groups])
 
     def __getitem__(self, group, /):
         """Return self[key]."""
-        return self._one(group)
+        return self._snk_one(group)
 
     def groups(self, default=None):
         """Return a tuple containing all the subgroups of the match, from 1.
@@ -87,7 +151,7 @@ class Match:
           Is used for groups that did not participate in the match."""
         out = []
         for i in range(1, self.re.groups + 1):
-            part = self._one(i)
+            part = self._snk_one(i)
             out.append(default if part is None else part)
         return tuple(out)
 
@@ -98,17 +162,17 @@ class Match:
           Is used for groups that did not participate in the match."""
         out = {}
         for name in self.re.groupindex:
-            part = self._one(name)
+            part = self._snk_one(name)
             out[name] = default if part is None else part
         return out
 
     def start(self, group=0, /):
         """Return index of the start of the substring matched by group."""
-        return self._s.start(_group(group)) if self._s is not None else self._of_b().start(_group(group))
+        return self._snk_s.start(_group(group)) if self._snk_s is not None else self._snk_of_b().start(_group(group))
 
     def end(self, group=0, /):
         """Return index of the end of the substring matched by group."""
-        return self._s.end(_group(group)) if self._s is not None else self._of_b().end(_group(group))
+        return self._snk_s.end(_group(group)) if self._snk_s is not None else self._snk_of_b().end(_group(group))
 
     def span(self, group=0, /):
         """For match object m, return the 2-tuple (m.start(group), m.end(group))."""
@@ -116,36 +180,36 @@ class Match:
 
     def expand(self, template):
         """Return the string obtained by doing backslash substitution on the string template, as done by the sub() method."""
-        if self._s is not None:
-            return self._s.expand(_str(template))
-        return self._of_b().expand(_bytes(template))
+        if self._snk_s is not None:
+            return self._snk_s.expand(_str(template))
+        return self._snk_of_b().expand(_bytes(template))
 
     @property
     def pos(self):
         """The index into the string at which the RE engine started looking for a match."""
-        return self._s.pos if self._s is not None else self._of_b().pos
+        return self._snk_s.pos if self._snk_s is not None else self._snk_of_b().pos
 
     @property
     def endpos(self):
         """The index into the string beyond which the RE engine will not go."""
-        return self._s.endpos if self._s is not None else self._of_b().endpos
+        return self._snk_s.endpos if self._snk_s is not None else self._snk_of_b().endpos
 
     @property
     def lastindex(self):
         """The integer index of the last matched capturing group."""
-        return self._s.lastindex if self._s is not None else self._of_b().lastindex
+        return self._snk_s.lastindex if self._snk_s is not None else self._snk_of_b().lastindex
 
     @property
     def lastgroup(self):
         """The name of the last matched capturing group."""
-        return self._s.lastgroup if self._s is not None else self._of_b().lastgroup
+        return self._snk_s.lastgroup if self._snk_s is not None else self._snk_of_b().lastgroup
 
     @property
     def regs(self):
         return tuple([self.span(i) for i in range(self.re.groups + 1)])
 
     def __repr__(self):
-        return repr(self._s) if self._s is not None else repr(self._of_b())
+        return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
 
 
 def _each_str(of, string, found: Iterator[re.Match[str]]):
@@ -168,12 +232,12 @@ class Pattern:
     """Compiled regular expression object."""
 
     def __init__(self, s: re.Pattern[str] | None, b: re.Pattern[bytes] | None):
-        self._s: re.Pattern[str] | None = s
-        self._b: re.Pattern[bytes] | None = b
-        self.groups: int = self._s.groups if self._s is not None else self._of_b().groups   # The number of capturing groups in the pattern.
+        self._snk_s: re.Pattern[str] | None = s
+        self._snk_b: re.Pattern[bytes] | None = b
+        self.groups: int = self._snk_s.groups if self._snk_s is not None else self._snk_of_b().groups   # The number of capturing groups in the pattern.
 
-    def _of_b(self) -> re.Pattern[bytes]:
-        b: re.Pattern[bytes] | None = self._b
+    def _snk_of_b(self) -> re.Pattern[bytes]:
+        b: re.Pattern[bytes] | None = self._snk_b
         if b is None:
             raise RuntimeError("a pattern of neither a str nor a bytes")
         return b
@@ -181,52 +245,52 @@ class Pattern:
     @property
     def pattern(self):
         """The pattern string from which the RE object was compiled."""
-        return self._s.pattern if self._s is not None else self._of_b().pattern
+        return self._snk_s.pattern if self._snk_s is not None else self._snk_of_b().pattern
 
     @property
     def flags(self):
         """The regex matching flags."""
-        return self._s.flags if self._s is not None else self._of_b().flags
+        return self._snk_s.flags if self._snk_s is not None else self._snk_of_b().flags
 
     @property
     def groupindex(self):
         """A dictionary mapping group names to group numbers."""
-        names: dict[str, int] = self._s.groupindex if self._s is not None else self._of_b().groupindex
-        return {name: names[name] for name in names}
+        names: dict[str, int] = self._snk_s.groupindex if self._snk_s is not None else self._snk_of_b().groupindex
+        return mappingproxy({name: names[name] for name in names})
 
-    def _of_str(self, string, m: re.Match[str] | None):
+    def _snk_of_str(self, string, m: re.Match[str] | None):
         return None if m is None else Match(self, string, m, None)
 
-    def _of_bytes(self, string, m: re.Match[bytes] | None):
+    def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
         return None if m is None else Match(self, string, None, m)
 
     def match(self, string, pos=0, endpos=_END):
         """Matches zero or more characters at the beginning of the string."""
-        if self._s is not None:
-            return self._of_str(string, self._s.match(_str(string), pos, endpos))
-        return self._of_bytes(string, self._of_b().match(_bytes(string), pos, endpos))
+        if self._snk_s is not None:
+            return self._snk_of_str(string, self._snk_s.match(_str(string), pos, endpos))
+        return self._snk_of_bytes(string, self._snk_of_b().match(_bytes(string), pos, endpos))
 
     def fullmatch(self, string, pos=0, endpos=_END):
         """Matches against all of the string."""
-        if self._s is not None:
-            return self._of_str(string, self._s.fullmatch(_str(string), pos, endpos))
-        return self._of_bytes(string, self._of_b().fullmatch(_bytes(string), pos, endpos))
+        if self._snk_s is not None:
+            return self._snk_of_str(string, self._snk_s.fullmatch(_str(string), pos, endpos))
+        return self._snk_of_bytes(string, self._snk_of_b().fullmatch(_bytes(string), pos, endpos))
 
     def search(self, string, pos=0, endpos=_END):
         """Scan through string looking for a match, and return a corresponding match object instance.
 
         Return None if no position in the string matches."""
-        if self._s is not None:
-            return self._of_str(string, self._s.search(_str(string), pos, endpos))
-        return self._of_bytes(string, self._of_b().search(_bytes(string), pos, endpos))
+        if self._snk_s is not None:
+            return self._snk_of_str(string, self._snk_s.search(_str(string), pos, endpos))
+        return self._snk_of_bytes(string, self._snk_of_b().search(_bytes(string), pos, endpos))
 
     def finditer(self, string, pos=0, endpos=_END):
         """Return an iterator over all non-overlapping matches for the RE pattern in string.
 
         For each match, the iterator returns a match object."""
-        if self._s is not None:
-            return _each_str(self, string, self._s.finditer(_str(string), pos, endpos))
-        return _each_bytes(self, string, self._of_b().finditer(_bytes(string), pos, endpos))
+        if self._snk_s is not None:
+            return _each_str(self, string, self._snk_s.finditer(_str(string), pos, endpos))
+        return _each_bytes(self, string, self._snk_of_b().finditer(_bytes(string), pos, endpos))
 
     def findall(self, string, pos=0, endpos=_END):
         """Return a list of all non-overlapping matches of pattern in string."""
@@ -241,11 +305,11 @@ class Pattern:
     def split(self, string, maxsplit=0):
         """Split string by the occurrences of pattern."""
         out = []
-        if self._s is not None:
-            for s in self._s.split(_str(string), maxsplit):
+        if self._snk_s is not None:
+            for s in self._snk_s.split(_str(string), maxsplit):
                 out.append(s)
         else:
-            for b in self._of_b().split(_bytes(string), maxsplit):
+            for b in self._snk_of_b().split(_bytes(string), maxsplit):
                 out.append(b)
         return out
 
@@ -256,9 +320,9 @@ class Pattern:
     def subn(self, repl, string, count=0):
         """Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost non-overlapping occurrences of pattern with the replacement repl."""
         if not callable(repl):
-            if self._s is not None:
-                return self._s.subn(_str(repl), _str(string), count)
-            return self._of_b().subn(_bytes(repl), _bytes(string), count)
+            if self._snk_s is not None:
+                return self._snk_s.subn(_str(repl), _str(string), count)
+            return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
         out = []
         last = n = 0
         for m in self.finditer(string):
@@ -286,7 +350,7 @@ class Pattern:
         return hash((self.flags, self.pattern))
 
     def __repr__(self):
-        return repr(self._s) if self._s is not None else repr(self._of_b())
+        return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
 
 
 _MAXCACHE = 512

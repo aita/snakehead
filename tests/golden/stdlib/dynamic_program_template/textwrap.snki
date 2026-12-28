@@ -1,4 +1,0 @@
-snakehead-interface 1
-module textwrap (../../stdlib/textwrap.py)
-imports 
-cpp-interface 0ed0c66ba1e71f6787ddef261af05178

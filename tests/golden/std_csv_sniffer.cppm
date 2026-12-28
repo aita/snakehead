@@ -21,7 +21,7 @@ import csv._core;
 namespace snk::std_csv_sniffer {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -124,52 +124,5 @@ void snk_h_init();
 
 // L3: import csv class Pipes(csv.Dialect):
 void snk_h_start();
-
-// the names of class Pipes for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Pipes_attrs_[] = {
-    {"doublequote", [](Object*) -> Any { return py::box(Pipes::snk_h_value_doublequote); },
-        nullptr},
-};
-inline const py::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Pipes>())); }, "Pipes", 0, nullptr, 0,
-        &py::dyn::clone_object<Pipes>, false, &py::dyn::class_stands<Pipes>};
-inline const bool snk_dyn_Pipes_registered_ = py::dyn::register_class(&snk_dyn_Pipes_);
-
-// the names of class Semi for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Semi_attrs_[] = {
-    {"skipinitialspace", [](Object*) -> Any { return py::box(Semi::snk_h_value_skipinitialspace); },
-        nullptr},
-};
-inline const py::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Semi>())); }, "Semi", 0, nullptr, 0,
-        &py::dyn::clone_object<Semi>, false, &py::dyn::class_stands<Semi>};
-inline const bool snk_dyn_Semi_registered_ = py::dyn::register_class(&snk_dyn_Semi_);
-
-// the names of class Out for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Out_fields_[] = {
-    {"text", [](Object* o) -> Any { return py::box(static_cast<Out*>(o)->text); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Out*>(o)->text = py::stored<str>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
-inline const py::dyn::Method snk_dyn_Out_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Out*>(o)->init_();
-        return Any(); }},
-    {"write", snk_dyn_Out_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Out*>(o)->write(a0_)); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1,
-        snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Out>()))); }, "Out.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Out>};
-inline const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::std_csv_sniffer

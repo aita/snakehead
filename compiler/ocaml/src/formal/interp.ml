@@ -1042,31 +1042,34 @@ let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
   F.Local t
 
 (* The classes with a field of the name a Protocol's attribute has, the deepest first *)
-let protocol_classes env (f : field) =
-  let has (k : cls) = k.ckind <> CKProtocol && List.exists (fun (g : field) -> g.fname = f.fname) (layout k) in
+let protocol_classes env (name : string) =
+  let has (k : cls) = k.ckind <> CKProtocol && List.exists (fun (g : field) -> g.fname = name) (layout k) in
   List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) (List.filter has env.classes)
 
 (* A Protocol's attribute read: by the object's own class, each class with that field tested
    (the deepest first); a class answering it otherwise (a property, a class variable) stops. *)
-let protocol_field env ctx (pre : pre) (o : F.expr) (f : field) =
+let protocol_read env ctx (pre : pre) (o : F.expr) (name : string) (call : F.expr -> F.expr option) =
   let o = spill ctx pre o in
   let t = fresh ctx in
-  let ks = protocol_classes env f in
   let cases = List.map (fun (k : cls) ->
-      let g = List.find (fun (g : field) -> g.fname = f.fname) (layout k) in
       let sub = ref [] in
-      let v = if may_be_unset k g then checked_field env ctx sub o k g else F.Field (o, cls_index env k, field_index k g) in
-      (class_test env k o, stmts_of sub @ [ F.Assign (t, v) ])) ks in
-  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
-  push pre (List.fold_right (fun (c, body) rest -> F.If (c, body, [ rest ])) cases stuck);
+      let v = match (if find_method k name <> None then call o else None) with
+        | Some v -> v
+        | None ->
+          let g = List.find (fun (g : field) -> g.fname = name) (layout k) in
+          if may_be_unset k g then checked_field env ctx sub o k g else F.Field (o, cls_index env k, field_index k g) in
+      (class_test env k o, stmts_of sub @ [ F.Assign (t, v) ])) (protocol_classes env name) in
+  let otherwise = match call o with Some v -> F.Assign (t, v) | None -> F.ExprStmt (F.Neg (F.Bool true)) in
+  push pre (List.fold_right (fun (c, body) rest -> F.If (c, body, [ rest ])) cases otherwise);
   F.Local t
+let protocol_field env ctx pre o (f : field) = protocol_read env ctx pre o f.fname (fun _ -> None)
 
 (* A Protocol's attribute stored: into the object's own class's field, each class with it tested *)
 let protocol_store env ctx (o : F.expr) (f : field) (v : F.expr) : F.stmt list =
   let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
   [ List.fold_right (fun (k : cls) rest ->
         let g = List.find (fun (g : field) -> g.fname = f.fname) (layout k) in
-        F.If (class_test env k o, set_field k (cls_index env k) o (field_index k g) g.fname v, [ rest ])) (protocol_classes env f) stuck ]
+        F.If (class_test env k o, set_field k (cls_index env k) o (field_index k g) g.fname v, [ rest ])) (protocol_classes env f.fname) stuck ]
 
 let store_field env ctx (c : cls) (o : F.expr) (f : field) (v : F.expr) : F.stmt list =
   if (canon c).ckind = CKProtocol then protocol_store env ctx o f v else set_field c (cls_index env c) o (field_index c f) f.fname v
@@ -1974,6 +1977,9 @@ and call env ctx pre (x : expr) callee args order =
   | Method m ->
     if m.mhost <> None then outside "a host method";
     if generated m then direct (KMeth m)
+    (* a Protocol's property: a field of the object's class, or a property of it *)
+    else if (canon m.mcls).ckind = CKProtocol && is_property m && List.length args = 1 && protocol_classes env m.mname <> [] then
+      protocol_read env ctx pre (expr env ctx pre (List.hd args)) m.mname (fun o -> Some (F.X (F.XInvoke (mname env m.mname), [ o ])))
     else if m.mvirtual || m.moverrides <> [] || (canon m.mcls).subclasses <> [] then
       ordered env ctx pre (fun xs -> F.X (F.XInvoke (mname env m.mname), xs)) args order None
     else direct (KMeth m)

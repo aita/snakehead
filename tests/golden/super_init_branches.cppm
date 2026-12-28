@@ -136,13 +136,13 @@ struct Holder : Base {
     list<T> items{};
 
     // L79: def __init__(self, item: T, ready: bool) -> None:
-    void init_(T item, bool ready);
+    SNK_SMALL void init_(T item, bool ready);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L79: def __init__(self, item: T, ready: bool) -> None:
-template <class T> void Holder<T>::init_(T item, bool ready)
+template <class T> SNK_SMALL void Holder<T>::init_(T item, bool ready)
 {
     SNK_DEF("__init__", 79, void);
 
@@ -161,14 +161,14 @@ template <class T> void Holder<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Holder<T>::gc_type{sizeof(Holder<T>),
         &py::trace_object<Holder<T>>, Base::gc_type.finalize, false, 0, &Holder<T>::descriptor};
 template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", &Base::descriptor,
-        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
-        py::object_offset_of<Holder<T>>, 1, py::ancestors<Base>};
+        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Holder<T>>, 1, py::ancestors<Base>};
 
 // L85: class A:
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L86: def __init__(self) -> None:
@@ -189,7 +189,7 @@ struct B : A {
 struct C : B {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int c{};
+    std::int64_t c{};
 
     // L95: def __init__(self, go: bool) -> None:
     SNK_SMALL void init_(bool go);
@@ -201,7 +201,7 @@ struct C : B {
 struct D : C {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int d{};
+    std::int64_t d{};
 
     // L104: def __init__(self) -> None:
     SNK_SMALL void init_();

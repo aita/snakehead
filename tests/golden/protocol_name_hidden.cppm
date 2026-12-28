@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module protocol_name_hidden;
@@ -30,6 +31,7 @@ struct snk_h_type_Shape : Object {
     virtual Int area() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
@@ -44,6 +46,8 @@ struct Shape_of final : snk_h_type_Shape {
     Int area() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -77,6 +81,7 @@ struct snk_h_type_Named : Object {
     explicit snk_h_type_Named(str& Named);
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -89,6 +94,8 @@ struct Named_of final : snk_h_type_Named {
     explicit Named_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -129,7 +136,7 @@ struct Sq : Object {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int Shape{};
+    std::int64_t Shape{};
 
     // L22: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -144,7 +151,7 @@ Int tot(list<snk_h_type_Shape*> xs);
 SNK_SMALL Int loc(Int Shape);
 
 // L34: def name(n: Named) -> str:
-template <Named_protocol Named_n> str name(Named_n n)
+template <Named_protocol Named_n> SNK_SMALL str name(Named_n n)
 {
     SNK_DEF("name", 34, str);
 

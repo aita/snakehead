@@ -1,9 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The Snakehead command: check, cpp, hir, build, run, symbolize (specification 7.6). *)
 
-(* The release this source is or leads to (docs/releases.md): "0.2.1-dev" between 0.2.0 and 0.2.1 *)
-let version = "0.4.0-dev"
-
 let usage =
   {|usage: snakehead COMMAND FILE [options]
        snakehead --version
@@ -20,6 +17,12 @@ let usage =
   build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build),
                      or with --kind to another form
   run FILE [-- ARGS] build, then run with ARGS
+  test FILE [TESTS...]
+                     run the tests of the program FILE: the functions test* of the test files (test_*.py and
+                     *_test.py; default those beside FILE and below) on the register VM; with --native they
+                     run there, and what they test is the release build's compiled C++. One process runs all
+                     the files, as with pytest; --each-file: one for each. A file that raises at its import
+                     stops the run, but with --continue-on-collection-errors (docs/usage.md, "Tests")
   symbolize PROG.js [REPORT]
                      an error report of a WebAssembly build (REPORT, default stdin) with each
                      wasm offset turned into the Python and C++ lines, as `snakehead run` shows it
@@ -78,6 +81,10 @@ options:
   --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
                      libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
                      also build(static_cxx=True) in snakehead.build. macOS has no static one
+  --separate-methods build, run: a release build without link-time optimisation (GCC, clang without lld)
+                     compiles each method once, in its module, and not in every module that imports it:
+                     faster to build, and calls of another module's methods are not inlined; also
+                     build(separate_methods=True)
   --libs=auto|system|static|source
                      build, run, vm --run: where the C library of a standard module (zlib) comes from: the
                      system's where it is found, else sources of a pinned version that are fetched, checked
@@ -117,6 +124,9 @@ options:
                      Python imports them). Also build(dynamic=True) or build(dynamic=["NAME", ...])
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
+  --hash-seed N      build, run: the seed of the hashes of strs and bytes (0 to 4294967295) is a constant of
+                     the program, whose sets then keep one order; without it each run draws its own, or
+                     takes SNAKEHEAD_HASH_SEED from the environment. Also build(hash_seed=N) in snakehead.build
   --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
                      at once (docs/design/integers.md section 7)
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
@@ -216,6 +226,7 @@ type opts = {
   mutable release : bool option;
   mutable cpu : string option;  (** --cpu *)
   mutable small : bool option;  (** --size=small, --size=normal *)
+  mutable separate_methods : bool;  (** --separate-methods, or the project's build(separate_methods=True) *)
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
   mutable ast_compare : bool;
@@ -228,6 +239,7 @@ type opts = {
   mutable values : bool;
   mutable no_opt : string option;  (** --no-opt (""), --no-opt=NAMES *)
   mutable args : string list;
+  mutable tests : string list option;  (** test: the files after the first *)
   mutable project : string option;
   mutable explain : bool;
   mutable modules : bool option;  (** --modules / --no-modules; the project's build(modules=...) otherwise *)
@@ -237,6 +249,7 @@ type opts = {
   mutable jobs : int option;
   mutable vm_run : bool;  (** vm --run *)
   mutable vm_module : bool;  (** vm --module: a module for importlib.import_module *)
+  mutable vm_for_tests : bool;  (** ... which is a test file (Tests.rewrite) *)
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
@@ -294,6 +307,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "dump-cpp-tree" -> Driver.Tree_dump.path := value
   | "run" -> o.vm_run <- true
   | "module" -> o.vm_module <- true
+  | "for-tests" -> o.vm_for_tests <- true
   | "uses" -> o.vm_uses <- value
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
@@ -305,6 +319,10 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "dynamic" -> o.dynamic <- dynamic_option ("--" ^ Syntax.Options.shown option.name value)
   | "threads" -> if text = "always" then Syntax.Threads.always := true else Syntax.Threads.racy := text = "racy"   (* (always: a test's) *)
   | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
+  | "hash-seed" ->
+    (match Syntax.Options.hash_seed_of_text text with
+     | Some _ as n -> Driver.Toolchain.hash_seed := n
+     | None -> prerr_endline ("--hash-seed takes a number, 0 to 4294967295, not " ^ text); exit 2)
   | "no-eager-free" -> Syntax.Int_mode.eager_free := false
   | "libs" -> o.libs <- value
   | "release" -> o.release <- Some true
@@ -312,6 +330,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "size" -> o.small <- Some (text = "small")
   | "cpu" -> o.cpu <- value
   | "static-cxx" -> o.static_cxx <- true
+  | "separate-methods" -> o.separate_methods <- true
   | "shipping" -> o.shipping <- true
   | "gc" -> o.gc <- value
   | "no-ast-compare" -> o.ast_compare <- false
@@ -336,15 +355,27 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "no-modules" -> o.modules <- Some false
   | "show-inferred" -> o.show_inferred <- true
   | "show-options" -> o.show_options <- true
-  | "emit-annotated" -> o.emit_annotated <- true
+  | "emit-annotated" -> o.emit_annotated <- true; Semantic.Const_params.off := true
   | "record" -> Semantic.Infer.record_file := value
-  | "write-record" -> o.write_record <- value
+  | "write-record" -> o.write_record <- value; Semantic.Const_params.off := true
   | _ -> if not (Syntax.Options.set_warnings Syntax.Diag.command option value) then failwith ("--" ^ option.name ^ ": an option that nothing takes")
 
-let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; project = None; explain = false;
+(* The options of `test` that are pytest's, and the rest without them and the other words that are its own *)
+let no_test_options = { Driver.Tests.go_on = false; expression = None; stop_at_first = false }
+let rec test_words : string list -> Driver.Tests.options * string list = function
+  | "-k" :: e :: rest -> let o, r = test_words rest in ({ o with Driver.Tests.expression = Some (Option.value o.Driver.Tests.expression ~default:e) }, r)
+  | [ "-k" ] -> failwith "-k needs an expression"
+  | "-x" :: rest -> let o, r = test_words rest in ({ o with stop_at_first = true }, r)
+  | "--continue-on-collection-errors" :: rest -> let o, r = test_words rest in ({ o with go_on = true }, r)
+  | ("--native" | "--each-file") :: rest -> test_words rest
+  | "--" :: rest -> (no_test_options, "--" :: rest)
+  | a :: rest -> let o, r = test_words rest in (o, a :: r)
+  | [] -> (no_test_options, [])
+
+let parse_opts ?tests args =
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
+            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
   let rec go args =
     match args with
@@ -358,6 +389,7 @@ let parse_opts args =
       | Some (option, value, rest) -> o.given <- o.given @ [ (option, value) ]; take o option value; go rest
       | None ->
         if String.length x > 0 && x.[0] <> '-' && o.file = None then (o.file <- Some x; go rest)
+        else if String.length x > 0 && x.[0] <> '-' && o.tests <> None then (o.tests <- Option.map (fun ts -> ts @ [ x ]) o.tests; go rest)
         else (prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2)
       | exception Syntax.Options.Wrong why -> prerr_endline why; exit 2
   in
@@ -417,12 +449,13 @@ let compile_with_gc o =
   end
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
-let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?cpu o ~build_dir =
+let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?(separate_methods = false) ?cpu o ~build_dir =
   (fun t -> match (match o.cpu with Some _ as c -> c | None -> cpu) with
     | None -> t
     | Some c when Driver.Toolchain.valid_cpu c -> Driver.Toolchain.with_cpu c t
     | Some c -> failwith (Printf.sprintf "--cpu takes a processor's name (x86-64-v3, native, baseline), not %S" c)) @@
   (fun t -> if Option.value o.small ~default:small then Driver.Toolchain.with_small t else t) @@
+  (fun t -> if o.separate_methods || separate_methods then Driver.Toolchain.with_separate_methods t else t) @@
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
@@ -437,7 +470,7 @@ let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?cpu o ~
 let () =
   let argv = Array.to_list Sys.argv in
   let cmd, rest = match argv with _ :: c :: r -> (c, r) | _ -> prerr_string usage; exit 2 in
-  if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ version); exit 0);
+  if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ Version.number); exit 0);
   if cmd = "parse" then begin
     match rest with
     | [ "--dump"; file ] -> (
@@ -446,6 +479,7 @@ let () =
     | _ -> prerr_string usage; exit 2
   end;
   if cmd = "annotate" then begin
+    Semantic.Const_params.off := true;
     Semantic.Typed_loops.enabled := false;
     (* snakehead annotate FILE... [--check] [--diff] [--project FILE] [--record FILE]: type inference
        over each program, and the hints it filled written into its modules; --check lists the
@@ -594,7 +628,9 @@ let () =
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:(match program with f :: _ -> f | [] -> "repl") l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
-  let o = parse_opts rest in
+  let native = cmd = "test" && List.mem "--native" rest in
+  let test_options, test_rest = if cmd = "test" then test_words rest else (no_test_options, rest) in
+  let o = if cmd = "test" then parse_opts ~tests:[] test_rest else parse_opts rest in
   (* (a VM image runs on any system) *)
   if cmd <> "vm" then
     Syntax.Implicit_import.target :=
@@ -658,7 +694,7 @@ let () =
     if program = None then
       take_comment o file ~uses:(function
           | "kind" -> builds && not (match o.cc_given with Some c -> Kinds.emscripten c | None -> false)
-          | "gc" -> builds || o.vm_run
+          | "gc" -> builds || o.vm_run || cmd = "test"
           | _ -> true);
     let project = Semantic.Project.load ?project:o.project file in
     let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
@@ -666,12 +702,15 @@ let () =
     Syntax.Diag.project.modes <- project.warnings;
     if program = None then begin
       if project.host_threads then Semantic.Relations.host_threads := true;
+      if !Driver.Toolchain.hash_seed = None then Driver.Toolchain.hash_seed := project.hash_seed;
       match o.int_size, project.int_size with
       | Some s, _ | None, Some s -> Syntax.Int_mode.set s
       | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
     end;
-    Opt.configure ~command:o.no_opt ~project:project.opt;
+    Opt.configure ~small:(Option.value o.small ~default:project.small) ~command:o.no_opt ~project:project.opt;
     let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
+    if cmd = "vm" || (cmd = "check" && not (o.effects || o.checks || o.relations || o.ranges || o.escapes || o.opts || !Semantic.Certificates.file <> None)) then
+      Semantic.Relations.standard := false;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
@@ -696,7 +735,7 @@ let () =
             | u :: _ -> set_binary_mode_out stdout true; print_string (Semantic.Infer.annotated_source r u)
             | [] -> ())
        | None -> ());
-      if o.show_inferred then List.iter print_endline (Semantic.Anys_report.lines p);
+      if o.show_inferred then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
       if o.emit_annotated then exit 0;
       (* a program of several modules: each module's lines under its name *)
       if o.values then List.iter print_endline (Semantic.Value_classes.lines ());
@@ -760,7 +799,7 @@ let () =
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
       if o.gc <> None && not o.vm_run then
         failwith "--gc is of the VM that runs the program, not of its image: give it with --run";
-      if o.vm_module then Vm_cmd.vm_module ~project ~out:o.out file else
+      if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~out:o.out file else
       let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
@@ -809,7 +848,7 @@ let () =
         place kind;
         (* (an .AppImage is for systems whose C++ library is another, or missing) *)
         let static_cxx = project.static_cxx || (kind = "native" && List.mem "appimage" packs) in
-        let t = toolchain ~release:project.release ~small:project.small ~static_cxx ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
+        let t = toolchain ~release:project.release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
         let exe = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
         (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
@@ -838,6 +877,38 @@ let () =
         List.iter2 (fun kind (out, _) ->
             List.iter print_endline (Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~kind file out)) kinds built
       else exit ((snd (List.hd built)) ())
+    | "test" ->
+      if o.args <> [] then failwith "test: a test takes no arguments (after --)";
+      let build_dir = Filename.concat (Option.value o.out ~default:"build") "test" in
+      let t = try Driver.Tests.prepare ~project ~given:(Option.value o.tests ~default:[]) file
+        with Driver.Tests.No_tests (status, why) -> prerr_endline ("snakehead test: " ^ why); exit status in
+      Syntax.Place.moved := false;
+      if native then begin
+        compile_with_gc o;
+        let release = Option.value o.release ~default:true in
+        (* (what was built before without `re` is built again: said, as a change of a test does not build else) *)
+        let with_re = Filename.concat build_dir "with-re" in
+        if t.regexps && not (Sys.file_exists with_re) then begin
+          if Sys.file_exists (Filename.concat build_dir "plan.txt") then
+            prerr_endline "note: a test file imports pytest now, so the program that runs the tests is built again, once, with `re` for pytest.raises(match=)";
+          Driver.Toolchain.mkdir_p build_dir;
+          Out_channel.with_open_bin with_re ignore
+        end;
+        let tc = toolchain ~release:true ~small:project.small ~static_cxx:project.static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir in
+        (match tc.kind with Driver.Toolchain.Emscripten _ -> failwith "test --native runs the program here: not with --cc wasm" | _ -> ());
+        let exe = Driver.Build.build tc ~project:t.project ?runtime:o.runtime ~explain:o.explain ~modules:false ~libs ?jobs:o.jobs ~build_dir t.source in
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~options:test_options (exe, [])
+          ~note:(Some (Printf.sprintf "note: tested: the C++ of a %s build made for tests. It keeps functions that the shipped program may leave out, and holds by reference classes that that one may hold by value (docs/usage.md, \"Tests\")"
+                         (if release then "release" else "dev")))
+      end
+      else begin
+        if o.release <> None then failwith "--release and --dev are of compiled C++: give them with test --native";
+        let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc t.project in
+        let image = Kinds.image ~kind:"bytecode" ~project t.source in
+        let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir t.source image in
+        let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~options:test_options (shvm, [ out ]) ~note:None
+      end
     | _ -> prerr_string usage; exit 2
   with
   | Syntax.Diag.Error (l, msg) ->

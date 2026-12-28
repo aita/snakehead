@@ -41,9 +41,9 @@ let function_rows ~default_of i (f : func) =
   let args = List.mapi (fun i (p : param) ->
       let a = Printf.sprintf "a[%d]" i in
       Option.bind (Dyn_conv.to_text p.pty a) (fun x ->
-          match p.pdefault with
+          match default_of_param p with
           | None -> Some x
-          | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault))) ps in
+          | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (default_of_param p)))) ps in
   let refused =
     if f.mono <> [] || f.fast.type_params <> [] then Some "it is generic"
     else if f.fast.is_async then Some "it is a coroutine function"
@@ -55,7 +55,7 @@ let function_rows ~default_of i (f : func) =
     else
       let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
       let run = if f.generator <> None then Printf.sprintf "snakehead::make<%s>(%s)" (func_cpp f) given else Printf.sprintf "%s(%s)" (func_cpp f) given in
-      let run = if f.generator <> None then Printf.sprintf "static_cast<%s>(%s)" (cty f.fsig.ret) run else run in
+      let run = if f.generator <> None then Printf.sprintf "static_cast<%s>(%s)" (ret_cty f.fsig.ret) run else run in
       let body = if f.fsig.ret = TNone then run ^ "; return snakehead::Any();"
         else "return " ^ Option.get (Dyn_conv.box_text f.fsig.ret run) ^ ";" in
       Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s%s }" held body in

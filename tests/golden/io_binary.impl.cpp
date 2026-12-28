@@ -220,7 +220,6 @@ void reading(str path)
         str print_arg1 = f->mode();  SNK_KEEP(print_arg1);
         bool print_arg2 = f->readable();  SNK_CHECK(49);
         bool print_arg3 = f->writable();
-        // L49: print(f, f.mode, f.readable(), f.writable(), f.fileno() > 2)
         Int fileno_1 = f->fileno();  SNK_CHECK(49);
         bool print_arg4 = fileno_1 > 2;
         py::print(py::text_of(f), print_arg1, print_arg2, print_arg3, print_arg4);

@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file struct_.cppm ../../stdlib/struct.py
-69 52 class error(Exception):
+68 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
 61 87 def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None: ...
 67 91 def _write_float(out: bytearray, at: int, size: int, little: bool, value: float, /) -> None: ...
@@ -216,18 +216,6 @@ l 418 419
 file zlib.cppm ../../stdlib/zlib.py
 58 131 class error(Exception):
 66 167 class _Compress:
-g 257
-258 167 class _Compress:
-g 260
-261 167 class _Compress:
-g 264
-265 167 class _Compress:
-g 268
-269 167 class _Compress:
-g 271
-272 167 class _Compress:
-g 274
-275 167 class _Compress:
 file zlib.impl.cpp ../../stdlib/zlib.py
 50 168 def __init__(self, stream: Any) -> None:
 52 169 self._stream: Any = stream
@@ -298,48 +286,60 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 397 127 ZLIB_VERSION: str = _version(False)
 400 128 ZLIB_RUNTIME_VERSION: str = _version(True)
 405 127 ZLIB_VERSION: str = _version(False)
+g 457
+458 127 ZLIB_VERSION: str = _version(False)
+g 460
+461 127 ZLIB_VERSION: str = _version(False)
+g 464
+465 127 ZLIB_VERSION: str = _version(False)
+g 468
+469 127 ZLIB_VERSION: str = _version(False)
+g 471
+472 127 ZLIB_VERSION: str = _version(False)
+g 474
+475 127 ZLIB_VERSION: str = _version(False)
 file dyn_zlib_bytearray.cppm dyn_zlib_bytearray.py
 33 9 class Png:
-60 14 def chunk(self, tag, data):
-67 15 body = bytearray(tag)
-68 16 body += data
-71 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
-86 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
-f 61 94 14 chunk
-96 14 def chunk(self, tag, data):
-103 15 body = bytearray(tag)
-104 16 body += data
-107 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
-122 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
-f 97 130 14 chunk
-g 167
-168 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
+57 14 def chunk(self, tag, data):
+64 15 body = bytearray(tag)
+65 16 body += data
+68 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+83 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
+f 58 91 14 chunk
+93 14 def chunk(self, tag, data):
+100 15 body = bytearray(tag)
+101 16 body += data
+104 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+119 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
+f 94 127 14 chunk
 file dyn_zlib_bytearray.impl.cpp dyn_zlib_bytearray.py
-27 10 def __init__(self):
-31 11 self.buf = bytearray()
-32 12 self.parts = {"a": bytearray(b"xyz")}
-f 28 34 10 __init__
-37 32 def bad(x):
-41 33 try:
-43 34 print(zlib.crc32(x))
-l 42 47
-49 36 print(e)
-l 48 51
-f 38 52 32 bad
-55 3 import struct
+28 10 def __init__(self):
+32 11 self.buf = bytearray()
+33 12 self.parts = {"a": bytearray(b"xyz")}
+f 29 35 10 __init__
+38 32 def bad(x):
+42 33 try:
+44 34 print(zlib.crc32(x))
+l 43 48
+50 36 print(e)
+l 49 52
+f 39 53 32 bad
+56 3 import struct
 68 4 import zlib
 71 22 p = Png()
 74 23 print(p.chunk(b"IHDR", b"123"), p.chunk(b"IDAT", bytearray(b"123")), p.buf)
 82 24 print([zlib.crc32(v) for v in (b"a", bytearray(b"a"))])
 93 25 c = 0
-95 26 for v in [bytearray(b"a"), b"b"]:
-102 27 c = zlib.crc32(v, c)
-113 28 print(c)
-115 29 print(zlib.crc32(*[bytearray(b"a")]))
-120 39 for x in (3, "a", [1], None):
-132 40 bad(x)
-137 41 co = zlib.compressobj()
-144 42 packed = co.compress(p.buf) + co.flush()
-153 43 print(zlib.decompress(bytearray(packed)) == p.buf, zlib.adler32(p.buf))
-f 56 160 1 <module>
-164 3 import struct
+94 26 for v in [bytearray(b"a"), b"b"]:
+101 27 c = zlib.crc32(v, c)
+110 28 print(c)
+111 29 print(zlib.crc32(*[bytearray(b"a")]))
+116 39 for x in (3, "a", [1], None):
+128 40 bad(x)
+133 41 co = zlib.compressobj()
+139 42 packed = co.compress(p.buf) + co.flush()
+145 43 print(zlib.decompress(bytearray(packed)) == p.buf, zlib.adler32(p.buf))
+f 57 152 1 <module>
+156 3 import struct
+g 207
+208 3 import struct

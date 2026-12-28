@@ -131,9 +131,9 @@ void main()
     SNK_DEF("main", 66, void);
 
     list<Base*> seen;
-            SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Int) snk_u_1, (Child*) value_1,
-                    (Int) snk_u_2, (Child*) value_3, (Child*) value_4, (Base*) q, (Child*) value_5,
-                    (Shortened*) o, (Shortened*) s, (Grand*) g, (Int) snk_u_3, (Int) snk_u_4);
+            SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Child*) value_1, (Int) snk_u_2,
+                    (Child*) value_3, (Child*) value_4, (Base*) q, (Child*) value_5, (Shortened*) o,
+                    (Shortened*) s, (Grand*) g, (Int) snk_u_4);
     Child* c = py::init_rooted(py::make<Child>(), seen, false);  SNK_KEEP(c); SNK_CHECK_GC(68);
     // L69: print(c.late, c.items, c.early)
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 69);
@@ -160,7 +160,7 @@ void main()
     py::print(p->name);  SNK_CHECK_GC(77);
     if (py::is<Child>(p)) {
         // L79: print(p.early, p.late)   # set by describe() before the raise
-        Int snk_u_1 = static_cast<Child*>(p)->early;  SNK_KEEP(snk_u_1);
+        std::int64_t snk_u_1 = static_cast<Child*>(p)->early;
         Child* value_1 = static_cast<Child*>(p);  SNK_KEEP(value_1);
         SNK_REQUIRE(py::field_set_ok(value_1, &Child::fields_set_, 0, "late"), 79);
         py::print(snk_u_1, py::get_field(value_1, &Child::late, &Child::fields_set_, 0, "late"));
@@ -219,7 +219,7 @@ void main()
             SNK_DROP(s); SNK_CHECK_GC(96);
     Grand* g = py::init_rooted(py::make<Grand>(), seen);  SNK_KEEP(g); SNK_CHECK_GC(97);
     // L98: print(g.early, g.late, g.depth, len(seen))
-    Int snk_u_3 = g->early;  SNK_KEEP(snk_u_3);
+    std::int64_t snk_u_3 = g->early;
     SNK_REQUIRE(py::field_set_ok(g, &Child::fields_set_, 0, "late"), 98);
     Int snk_u_4 = py::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
             SNK_KEEP(snk_u_4);
@@ -235,7 +235,7 @@ void Refused::trace_fields(py::Tracer&) const {}
 const py::GcType Refused::gc_type{sizeof(Refused), &py::trace_object<Refused>, nullptr, false, 0,
         &Refused::descriptor};
 const py::Descriptor Refused::descriptor{"Refused", &Exception::descriptor, &Refused::gc_type,
-        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Refused"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Refused>, 2, py::ancestors<BaseException, Exception>};
 
 void Base::trace_fields(py::Tracer& t) const
@@ -256,8 +256,8 @@ void Child::trace_fields(py::Tracer& t) const
 const py::GcType Child::gc_type{sizeof(Child), &py::trace_object<Child>, Base::gc_type.finalize,
         false, 0, &Child::descriptor};
 const py::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child::gc_type, "__main__",
-        py::type_id("__main__", "Child"), py::Kind::Class, 0, py::object_offset_of<Child>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Child"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Child>, 1, py::ancestors<Base>};
 
 void Shortened::trace_fields(py::Tracer& t) const
 {
@@ -268,8 +268,8 @@ void Shortened::trace_fields(py::Tracer& t) const
 const py::GcType Shortened::gc_type{sizeof(Shortened), &py::trace_object<Shortened>,
         Base::gc_type.finalize, false, 0, &Shortened::descriptor};
 const py::Descriptor Shortened::descriptor{"Shortened", &Base::descriptor, &Shortened::gc_type,
-        "__main__", py::type_id("__main__", "Shortened"), py::Kind::Class, 0,
-        py::object_offset_of<Shortened>, 1, py::ancestors<Base>};
+        "__main__", py::type_id("__main__", "Shortened"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Shortened>, 1, py::ancestors<Base>};
 
 void Grand::trace_fields(py::Tracer& t) const
 {
@@ -280,7 +280,7 @@ void Grand::trace_fields(py::Tracer& t) const
 const py::GcType Grand::gc_type{sizeof(Grand), &py::trace_object<Grand>, Child::gc_type.finalize,
         false, 0, &Grand::descriptor};
 const py::Descriptor Grand::descriptor{"Grand", &Child::descriptor, &Grand::gc_type, "__main__",
-        py::type_id("__main__", "Grand"), py::Kind::Class, 0, py::object_offset_of<Grand>, 2,
-        py::ancestors<Base, Child>};
+        py::type_id("__main__", "Grand"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Grand>, 2, py::ancestors<Base, Child>};
 
 }  // namespace snk::init_late_fields

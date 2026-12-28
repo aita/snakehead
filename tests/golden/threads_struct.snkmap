@@ -87,25 +87,25 @@ l 313 317
 file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
-145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
+147 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
-62 495 def __init__(self, format: str | bytes) -> None:
-66 497 text = _text(format)
-68 498 size = _groups(text)[1]
-71 499 self.format = text
-72 500 self.size = size
-76 502 def __repr__(self) -> str:
-79 503 return f"{type(self).__name__}({self.format!r})"
-85 505 def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-90 507 return unpack(self.format, buffer)
-98 509 def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-103 511 return unpack_from(self.format, buffer, offset)
-111 513 def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-116 515 return iter_unpack(self.format, buffer)
-124 517 def pack(self, *values: Any) -> bytes:
-129 519 return pack(self.format, *values)
-137 521 def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-141 523 pack_into(self.format, buffer, offset, *values)
+62 497 def __init__(self, format: str | bytes) -> None:
+66 499 text = _text(format)
+68 500 size = _groups(text)[1]
+71 501 self.format = text
+72 502 self.size = size
+76 504 def __repr__(self) -> str:
+79 505 return f"{type(self).__name__}({self.format!r})"
+85 507 def unpack(self, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+90 509 return unpack(self.format, buffer)
+98 511 def unpack_from(self, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+103 513 return unpack_from(self.format, buffer, offset)
+111 515 def iter_unpack(self, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+116 517 return iter_unpack(self.format, buffer)
+124 519 def pack(self, *values: Any) -> bytes:
+129 521 return pack(self.format, *values)
+137 523 def pack_into(self, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+141 525 pack_into(self.format, buffer, offset, *values)
 166 458 for k in range(records):
 171 459 yield tuple(_items(format, buffer, k * size))
 208 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
@@ -425,7 +425,8 @@ l 879 880
 1325 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
 1326 117 _AS_BOOL = 2  # bool() of it, and of any value
 1327 118 _TYPE_NAME = 3  # the name of any value's type
-1332 115 _AS_INT = 0  # its __index__()
+1329 495 size: int = -1  # (what an object of a subclass has before its __init__ calls this one)
+1334 115 _AS_INT = 0  # its __index__()
 file threads_struct.cppm threads_struct.py
 file threads_struct.impl.cpp threads_struct.py
 28 11 def reader(buf: bytearray, bad: list[int], lock: threading.Lock) -> None:

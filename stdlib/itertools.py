@@ -248,7 +248,7 @@ class _GroupBy[T: Ordered]:
 
     def same_key(self) -> bool:
         """CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==."""
-        return self.same or self.tgtkey[0] == self.currkey[0]
+        return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
 
     def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
         while True:
@@ -407,11 +407,24 @@ def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
     """Returns a tuple of n independent iterators."""
     if n < 0:
         raise ValueError("n must be >= 0")
-    shared = _TeeData(iter(iterable))
     its: list[Iterator[T]] = []
-    for _ in range(n):
-        its.append(shared.reader())
+    if n > 0:
+        it = iter(iterable)
+        reader = _TeeData(it).reader()
+        # one that tee() gave: copies of it, which leave it where it is
+        copy = _copied(it, reader)
+        its.append(reader if copy is None else copy)
+        for _ in range(n - 1):
+            more = _copied(its[0], reader)
+            if more is not None:
+                its.append(more)
     return _as_tuple(*its)
+
+
+def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+    """A copy of the generator `it`, or None if another function made it than `like` (the
+    compiler calls the runtime's in its place)."""
+    return None
 
 
 class _TeeData[T]:
@@ -422,10 +435,17 @@ class _TeeData[T]:
         self.it = it
         self.values: list[T] = []
         self.done = False
+        self.running = False
 
     def fill(self, i: int) -> bool:
         while len(self.values) <= i and not self.done:
-            got = _take(self.it)
+            if self.running:
+                raise RuntimeError("cannot re-enter the tee iterator")
+            self.running = True
+            try:
+                got = _take(self.it)
+            finally:
+                self.running = False
             if len(got) == 0:
                 self.done = True
             else:

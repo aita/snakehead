@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_class_as_function {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_as_function.py";
 
@@ -96,7 +96,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
     return tmp_2;
 }
 
-gen::gen(Any n) : n(n) {}
+gen::gen(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::snk_h_step(Any& out)
@@ -110,19 +110,7 @@ bool gen::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         i_from_1 = Int(0);
-        tmp_1 = py::box(py::dyn::index_value(n));  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 19);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        tmp_2 = py::dyn::to_int(tmp_1);
-        if (py::raised()) {
-            py::tb_here(&fn_, 19);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        i_to_1 = tmp_2;
+        i_to_1 = n;
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L20: yield V(i)
@@ -203,11 +191,10 @@ void snk_h_top()
                     (Any) tmp_5, (Any) snk_u_2, (V*) v_5, (Any) snk_u_3, (Any) tmp_6, (Any) held24,
                     (Any) tmp_7, (Any) tmp_8, (Any) held24_2, (Any) snk_u_4, (Any) tmp_9,
                     (Any) tmp_10, (Any) held24_3, (Any) held25, (Any) held25_2, (list<Any>) comp,
-                    (Any) v, (Any) tmp_11, (Iterator<Any>*) tmp_12, (Iterator<Any>*) generator_1,
-                    (Any) held25_3);
+                    (Any) v, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) held25_3);
     // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
 
-    Any snk_u = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(py::box(Int(5))));
+    Any snk_u = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(5));
             SNK_KEEP(snk_u); SNK_GC();
     V* v_1 = py::init_rooted(py::make<V>(), py::box(Int(1)));  SNK_KEEP(v_1); SNK_CHECK_GC(23);
     Any snk_u_1 = py::box(v_1);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -247,8 +234,7 @@ void snk_h_top()
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "max", {tmp_7});  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     Any held24_2 = py::dyn::is_exactly<V>(tmp_8) ? py::dyn::as_a<V>(tmp_8)->x
             : py::dyn::getattr(site_x_3, tmp_8);  SNK_KEEP(held24_2); SNK_CHECK(24);
-    Any snk_u_4 = py::dyn::from_generator(
-            py::make<dynamic_class_as_function::gen>(py::box(Int(3))));
+    Any snk_u_4 = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(3));
             SNK_KEEP(snk_u_4); SNK_GC();
     Any tmp_9 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
@@ -271,20 +257,20 @@ void snk_h_top()
     list<Any> comp;  SNK_KEEP(comp);
     Any v;  SNK_KEEP(v);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "map",
-            {py::box(&V::descriptor), py::box(str("ab"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(25);
-    Iterator<Any>* tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_11}));
-            SNK_KEEP(tmp_12);
+            {py::box(&V::descriptor), py::box(str("ab"))});
+            SNK_KEEP(tmp_11);
             SNK_DROP(held23_2, held23, held24_2, held24_3, held24, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(snk_u_3, snk_u_4, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, v_1, v_2, v_3); SNK_DROP(v_4, v_5);
+            SNK_DROP(snk_u_3, snk_u_4, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, v_1, v_2, v_3, v_4); SNK_DROP(v_5);
             SNK_CHECK_GC(25);
-    Iterator<Any>* generator_1 = tmp_12;  SNK_KEEP(generator_1); SNK_DROP(tmp_12);
-    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(25);
-        Any tmp_13 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->y
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_11);
+            SNK_KEEP(loop_1); SNK_DROP(tmp_11); SNK_CHECK_GC(25);
+    while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(25);
+        Any tmp_12 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->y
                 : py::dyn::getattr(site_y_3, v);  SNK_CHECK(25);
-        comp.append(tmp_13);  SNK_CHECK(25);
+        comp.append(tmp_12);  SNK_CHECK(25);
     }
-            SNK_DROP(generator_1, v); SNK_CHECK(25);
+            SNK_DROP(loop_1, v); SNK_CHECK_GC(25);
     Any held25_3 = py::box(comp);  SNK_KEEP(held25_3); SNK_DROP(comp); SNK_GC();
     py::print_in_turn(held25, held25_2, held25_3);
             SNK_DROP(held25_2, held25_3, held25); SNK_CHECK_GC(25);
@@ -332,8 +318,6 @@ void gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->i);
     py::trace(t, this->i_from_1);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
     py::trace(t, this->i_to_1);
     py::trace(t, this->i_range_1);
     py::trace(t, this->v_1);
@@ -344,5 +328,33 @@ SNK_GENERATOR_TABLES(gen, "gen");
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+// the names of class V for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_V_fields_[] = {
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<V*>(o)->y; }),
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<V*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_V_params2_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_V_methods_[] = {
+    {"__init__", snk_dyn_V_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_V_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->operator+(a[0])); }},
+    {"__lt__", snk_dyn_V_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 2,
+        snk_dyn_V_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
+        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
+static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dynamic_class_as_function

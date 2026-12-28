@@ -123,17 +123,14 @@ void snk_h_top()
             py::init_rooted(py::make<H>(), py::init_rooted(py::make<A>(), 1, "z"), nullptr));
             SNK_GC();
     // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
-    // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
     A* part_replaced = replace_of_expression::h->a;  SNK_KEEP(part_replaced);
     A* part_replaced_result = py::init_rooted(a_obj.make(), 3, part_replaced->y);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
     A* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0); SNK_DROP(part_replaced_result);
-    // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
     A* part_replaced_2 = replace_of_expression::mk();  SNK_KEEP(part_replaced_2); SNK_CHECK(25);
     A* part_replaced_result_2 = py::init_rooted(a_obj_1.make(), part_replaced_2->x, "w");
             SNK_KEEP(part_replaced_result_2); SNK_DROP(part_replaced_2); SNK_GC();
     A* print_arg1 = part_replaced_result_2;  SNK_KEEP(print_arg1); SNK_DROP(part_replaced_result_2);
-    // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
     H* part_replaced_3 = list<H*>{replace_of_expression::h}.unchecked(0);
             SNK_KEEP(part_replaced_3);
     H* part_replaced_result_3 = py::init_rooted(h_obj.make(), py::init_rooted(py::make<A>(), 9, ""),
@@ -153,8 +150,6 @@ void snk_h_top()
     py::print(print_text1, py::text_of(print_arg2), py::text_of(print_arg3));
             SNK_DROP(print_arg2, print_arg3, print_text1); SNK_CHECK_GC(25);
 
-
-    // L38: print(replace(ch(h).a, x=later(h)), h)
     // L38: print(replace(ch(h).a, x=later(h)), h)
     H* ch_1 = replace_of_expression::ch(replace_of_expression::h);
     A* part_replaced_4 = ch_1->a;  SNK_KEEP(part_replaced_4);
@@ -167,6 +162,7 @@ void snk_h_top()
 
     H* print_arg1_2 = replace_of_expression::h;  SNK_KEEP(print_arg1_2);
 
+
     // L38: print(replace(ch(h).a, x=later(h)), h)
     str value_3 = py::format(print_arg0_2);  SNK_KEEP(value_3); SNK_CHECK_GC(38);
     str print_text0_2 = value_3;  SNK_KEEP(print_text0_2); SNK_DROP(value_3);
@@ -178,8 +174,6 @@ void snk_h_top()
             py::init_rooted(py::make<H>(), py::init_rooted(py::make<A>(), 2, "b"), nullptr)));
             SNK_GC();
     if (replace_of_expression::hh->b != none) {
-        // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),
-        //         y="both"))
         // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),
         //         y="both"))
         SNK_REQUIRE(py::not_none_ok(replace_of_expression::hh->b, "field 'b' of 'H'", "H"), 41);
@@ -196,8 +190,6 @@ void snk_h_top()
                 SNK_GC();
         H* print_arg0_3 = part_replaced_result_6;
                 SNK_KEEP(print_arg0_3); SNK_DROP(part_replaced_result_6);
-        // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),
-        //         y="both"))
         A* part_replaced_7 = replace_of_expression::hh->a;  SNK_KEEP(part_replaced_7);
         A* part_replaced_result_7 = py::init_rooted(a_obj_3.make(), 8, part_replaced_7->y);
                 SNK_KEEP(part_replaced_result_7); SNK_DROP(part_replaced_7); SNK_GC();
@@ -249,7 +241,9 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
 void H::trace_fields(py::Tracer& t) const
 {
@@ -257,6 +251,8 @@ void H::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(H, "H", "__main__");
+const py::GcType H::gc_type{sizeof(H), &py::trace_object<H>, nullptr, false, 0, &H::descriptor};
+const py::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
+        py::type_id("__main__", "H"), py::Kind::Class, 0, py::object_offset_of<H>};
 
 }  // namespace snk::replace_of_expression

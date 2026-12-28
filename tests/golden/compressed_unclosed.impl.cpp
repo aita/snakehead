@@ -231,7 +231,7 @@ void snk_h_top()
 
     ::snk::bz2::snk_h_init();
             SNK_ROOTS((bytes) back_1, (::snk::gzip::GzipFile*) gzipfile_1,
-                    (::snk::gzip::GzipFile*) g_1);
+                    (::snk::gzip::GzipFile*) g_1, (::snk::gzip::GzipFile*) g_2);
     ::snk::gzip::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::lzma::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(8);
@@ -285,7 +285,10 @@ void snk_h_top()
     SNK_WITH(gzipfile_1, 47, ::snk::gzip::GzipFile* g_1) {
                 SNK_KEEP(g_1);
         compressed_unclosed::g = py::stored_global<::snk::gzip::GzipFile*>(g_1);
-        compressed_unclosed::g->write(py::bytes_literal<"abc">());  SNK_CHECK_GC(48);
+        compressed_unclosed::snk_h_set_g = true;
+        // L48: g.write(b"abc")
+        ::snk::gzip::GzipFile* g_2 = compressed_unclosed::g;  SNK_KEEP(g_2);
+        g_2->write(py::bytes_literal<"abc">());  SNK_DROP(g_2); SNK_CHECK_GC(48);
     } SNK_END_WITH  SNK_PASS();
     // L49: print(gzip.decompress(out.getvalue()))
     bytes getvalue_1 = compressed_unclosed::out_->getvalue();  SNK_CHECK(49);

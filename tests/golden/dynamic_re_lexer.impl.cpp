@@ -21,16 +21,16 @@ import re;
 namespace snk::dynamic_re_lexer {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_re_lexer.py";
 
 // L7: def __init__(self, text, pat=None):
-SNK_SMALL void Lexer::init_(Any text, Any pat)
+SNK_SMALL void Lexer::init_(str text, Any pat)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->text = py::stored<Any>(this, text);
+    this->text = py::stored<str>(this, text);
     this->pat = py::stored<Any>(this, pat);
             SNK_ROOTS(this, text, pat, (Any) compile_1, (::snk::_dyn_collections::deque*) deque_1);
     // L10: self.rx = re.compile(r"(\d+)|(\w+)")
@@ -51,28 +51,29 @@ Any Lexer::run()
     SNK_DEF("run", 13, Any);
 
     static constinit const py::dyn::Site site_finditer_1{"finditer"};
+    static constinit const py::dyn::Site site_finditer_2{"finditer"};
     static constinit const py::dyn::Site site_group_1{"group"};
+    static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_group_2{"group"};
     static constinit const py::dyn::Site site_group_3{"group"};
     static constinit const py::dyn::Site site_start_1{"start"};
-    static constinit const py::dyn::Site site_append_1{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(14);
-    Any m = py::dyn::unbound();  SNK_CHECK(14);
-            SNK_ROOTS(this, out_, m, (Any) _dyn_m_15_8, (Any) tmp_1, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1, (::snk::_dyn_collections::deque*) self_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) popleft_1);
+    static constinit const py::dyn::Site site_append_2{"append"};
+    Any out_ = py::dyn::unbound();
+    Any m = py::dyn::unbound();
+            SNK_ROOTS(this, out_, m, (Any) _dyn_m_15_8, (Any) tmp_1, (Any) tmp_2,
+                    (py::dyn::Loop) loop_1, (::snk::_dyn_collections::deque*) self_1, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) popleft_1);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_m_15_8;  SNK_KEEP(_dyn_m_15_8);
     // L15: for m in self.rx.finditer(self.text):
     //          self.m = m
     //          self.q.append(m.group())
     //          out.append((m.group(1), m.group(2), m.start()))
-    Any tmp_1 = py::dyn::callmethod(site_finditer_1, this->rx, {this->text});
-            SNK_KEEP(tmp_1); SNK_CHECK(15);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
+    Any tmp_1 = py::dyn::method_there(site_finditer_1, this->rx);  SNK_KEEP(tmp_1); SNK_CHECK(15);
+    Any tmp_2 = py::dyn::callmethod(site_finditer_2, tmp_1, {py::box(this->text)});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_m_15_8)) {  SNK_KEEP(_dyn_m_15_8); SNK_GC_POLL(15);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(15);
+    while (loop_1.next(_dyn_m_15_8)) {  SNK_KEEP(_dyn_m_15_8); SNK_GC_POLL(15);
         m = _dyn_m_15_8;  SNK_KEEP(m);
         this->m = py::stored<Any>(this, m);
         // L17: self.q.append(m.group())
@@ -80,19 +81,20 @@ Any Lexer::run()
         Any tmp_3 = py::dyn::callmethod(site_group_1, m, {});  SNK_KEEP(tmp_3); SNK_CHECK(17);
         self_1->append(tmp_3);  SNK_CHECK(17);
         // L18: out.append((m.group(1), m.group(2), m.start()))
-        Any tmp_4 = py::dyn::callmethod(site_group_2, m, {py::box(Int(1))});
-                SNK_KEEP(tmp_4); SNK_CHECK(18);
-        Any tmp_5 = py::dyn::callmethod(site_group_3, m, {py::box(Int(2))});
+        Any tmp_4 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_4); SNK_CHECK(18);
+        Any tmp_5 = py::dyn::callmethod(site_group_2, m, {py::box(Int(1))});
                 SNK_KEEP(tmp_5); SNK_CHECK(18);
-        Any tmp_6 = py::dyn::callmethod(site_start_1, m, {});  SNK_KEEP(tmp_6); SNK_CHECK(18);
-        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(out_)
-                ? (py::dyn::as_a<::snk::_dyn_collections::deque>(out_)->append(
-                py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_6})) , Any())
-                : py::dyn::callmethod(site_append_1, out_,
-                {py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_6})}));
-                SNK_DROP(self_1, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK(18);
+        Any tmp_6 = py::dyn::callmethod(site_group_3, m, {py::box(Int(2))});
+                SNK_KEEP(tmp_6); SNK_CHECK(18);
+        Any tmp_7 = py::dyn::callmethod(site_start_1, m, {});  SNK_KEEP(tmp_7); SNK_CHECK(18);
+        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(tmp_4)
+                ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_4)->append(
+                py::box(std::tuple<Any, Any, Any>{tmp_5, tmp_6, tmp_7})) , Any())
+                : py::dyn::callmethod(site_append_2, tmp_4,
+                {py::box(std::tuple<Any, Any, Any>{tmp_5, tmp_6, tmp_7})}));
+                SNK_DROP(self_1, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK(18);
     }
-            SNK_DROP(_dyn_m_15_8, generator_1, m, tmp_1, tmp_2); SNK_CHECK(15);
+            SNK_DROP(_dyn_m_15_8, loop_1, m, tmp_1, tmp_2); SNK_CHECK_GC(15);
     // L19: while self.q:
     //          print(self.q.popleft(), len(self.q))
     while (true) {  SNK_GC();
@@ -101,9 +103,9 @@ Any Lexer::run()
             break;  SNK_POLL(19);
         // L20: print(self.q.popleft(), len(self.q))
         Any popleft_1 = this->q->popleft();  SNK_KEEP(popleft_1); SNK_CHECK(20);
-        Any tmp_7 = py::box(this->q);  SNK_CHECK(20);
-        Int tmp_8 = py::dyn::len(tmp_7);  SNK_CHECK(20);
-        py::print(popleft_1, tmp_8);  SNK_DROP(popleft_1); SNK_CHECK(20);
+        Any tmp_8 = py::box(this->q);  SNK_CHECK(20);
+        Int tmp_9 = py::dyn::len(tmp_8);  SNK_CHECK(20);
+        py::print(popleft_1, tmp_9);  SNK_DROP(popleft_1); SNK_CHECK(20);
     }
     return out_;
 }
@@ -115,24 +117,20 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_group_1{"group"};
     static constinit const py::dyn::Site site_span_1{"span"};
-            SNK_ROOTS((Lexer*) lexer_1, (Lexer*) l_1, (Any) held23, (Lexer*) l_2, (Any) held23_2,
-                    (Lexer*) l_3, (Any) held23_3);
+            SNK_ROOTS((Lexer*) lexer_1, (Any) held23, (Any) held23_2, (Any) held23_3);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
+    ::snk::_dyn_collections::snk_h_init();
     // L22: l = Lexer("ab 12 c")
-    Lexer* lexer_1 = py::init_rooted(py::make<Lexer>(), py::box(str("ab 12 c")), Any());
+    Lexer* lexer_1 = py::init_rooted(py::make<Lexer>(), "ab 12 c", Any());
             SNK_KEEP(lexer_1); SNK_CHECK_GC(22);
     dynamic_re_lexer::l = py::stored_global<Lexer*>(lexer_1);  SNK_DROP(lexer_1); SNK_CHECK(22);
-    dynamic_re_lexer::snk_h_set_l = true;
     // L23: print(l.run(), l.m.group(0), l.m.span())
-    Lexer* l_1 = dynamic_re_lexer::l;  SNK_KEEP(l_1);
-    Any held23 = l_1->run();  SNK_KEEP(held23); SNK_DROP(l_1); SNK_CHECK(23);
-    Lexer* l_2 = dynamic_re_lexer::l;  SNK_KEEP(l_2);
-    Any held23_2 = py::dyn::callmethod(site_group_1, l_2->m, {py::box(Int(0))});
-            SNK_KEEP(held23_2); SNK_DROP(l_2); SNK_CHECK_GC(23);
-    Lexer* l_3 = dynamic_re_lexer::l;  SNK_KEEP(l_3);
-    Any held23_3 = py::dyn::callmethod(site_span_1, l_3->m, {});
-            SNK_KEEP(held23_3); SNK_DROP(l_3); SNK_CHECK(23);
+    Any held23 = dynamic_re_lexer::l->run();  SNK_KEEP(held23); SNK_CHECK(23);
+    Any held23_2 = py::dyn::callmethod(site_group_1, dynamic_re_lexer::l->m, {py::box(Int(0))});
+            SNK_KEEP(held23_2); SNK_CHECK_GC(23);
+    Any held23_3 = py::dyn::callmethod(site_span_1, dynamic_re_lexer::l->m, {});
+            SNK_KEEP(held23_3); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2, held23_3);
             SNK_DROP(held23_2, held23_3, held23); SNK_CHECK_GC(23);
 }
@@ -178,5 +176,41 @@ void Lexer::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Lexer, "Lexer", "__main__");
+// the names of class Lexer for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Lexer_fields_[] = {
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Lexer*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Lexer*>(o)->text = py::stored<str>(o, x); }, true},
+    py::dyn::any_field("pat", [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->pat; }),
+    py::dyn::any_field("rx", [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->rx; }),
+    py::dyn::any_field("m", [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->m; }),
+    {"q",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::_dyn_collections::deque*>(static_cast<Lexer*>(o)->q)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::_dyn_collections::deque>(v, false); if (py::raised()) return;
+        static_cast<Lexer*>(o)->q = x; }},
+};
+static const py::dyn::Param snk_dyn_Lexer_params0_[] = {{"text", 0, false}, {"pat", 0, true}};
+static const py::dyn::Method snk_dyn_Lexer_methods_[] = {
+    {"__init__", snk_dyn_Lexer_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); static_cast<Lexer*>(o)->init_(a0_, a1_); return Any(); }},
+    {"run", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Lexer*>(o)->run();
+        }},
+};
+static const py::dyn::Param snk_dyn_Lexer_init_[] = {{"text", 0, false}, {"pat", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Lexer_{&Lexer::descriptor, snk_dyn_Lexer_fields_, 5,
+        snk_dyn_Lexer_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->dyn_attrs_; }, snk_dyn_Lexer_init_,
+        2, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lexer>(), a0_, a1_))); },
+        "Lexer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lexer>};
+static const bool snk_dyn_Lexer_registered_ = py::dyn::register_class(&snk_dyn_Lexer_);
 
 }  // namespace snk::dynamic_re_lexer

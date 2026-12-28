@@ -54,19 +54,16 @@ struct D : Object {
 
 inline Any x{};
 inline bool snk_h_set_x{};
-inline Any FLAGS{};
-inline bool snk_h_set_FLAGS{};
-inline Any _dyn_x_6_0{};
-inline bool snk_h_set_Zudyn_x_6_0{};
+inline Int FLAGS{};
 
 // L5: def f(x):
-Any f(Any x);
+std::tuple<bool, bool, bool, bool, bool> f(Any x);
 
 // L10: def h(x):
-SNK_SMALL Any h(Any x);
+SNK_SMALL str h(Any x);
 
 // L18: def g(x):
-SNK_SMALL Any g(Any x);
+SNK_SMALL bool g(std::variant<B*, D*, Int> x);
 
 // L20: def k(x: T, y):
 SNK_SMALL Any k(std::variant<Int, str> x, Any y);
@@ -76,7 +73,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, x);
     py::trace(tracer, FLAGS);
-    py::trace(tracer, _dyn_x_6_0);
 }
 
 // dynamic_union_alias.py's top, which the initialisation runs.
@@ -86,32 +82,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """T = int | str at the top of a module: isinstance() of it, alone or among others, and a
-//         hint.""" T = int | str U = T | None def f(x):
+// L6: for x in [1, "a", None, 1.5, [1], True]:
 void snk_h_start();
-
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
-        &py::dyn::clone_object<A>};
-inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
-
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
-        &py::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
-
-// the names of class D for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 0, nullptr, 0,
-        &py::dyn::clone_object<D>};
-inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_union_alias

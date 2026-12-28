@@ -296,12 +296,10 @@ def is_dynamic_module(g: Gen, name: str) -> bool:
 def unbound_check(g: Gen, x: Expr, v: Var) -> Expr | None:
     """A read of a module variable the top may leave unassigned, outside the top: its flag tested, CPython's
     NameError, or another module's AttributeError. (The read inside is on line -1: checked by no other.)"""
-    if not v.is_global and (v.id, x.line, x.col) in g.unbound:
-        how = "builtin:free" if g.unbound[(v.id, x.line, x.col)] else "builtin:bound"
+    if (v.id, x.line, x.col) in g.unbound:
+        how = "builtin:defined" if v.is_global else "builtin:free" if g.unbound[(v.id, x.line, x.col)] else "builtin:bound"
         return vm_dyn.dyn(how, ANY, x.line, [Expr(x.e, x.ty, -1), str_expr(v.name, x.line)])
-    if not v.maybe_unbound or not v.is_global or x.line < 0:
-        return None
-    if g.in_init and v.module == g.here_mod and (v.id, x.line, x.col) not in g.unbound:
+    if not v.maybe_unbound or not v.is_global or x.line < 0 or (g.in_init and v.module == g.here_mod):
         return None
     flag = v.flag
     if flag is None:
@@ -631,7 +629,16 @@ def not_none(g: Gen, code: Code, x: Expr, a: Expr, use: str, name: str, d: int) 
     code.abc(NOTNONE, at, kind, 0)
     code.word(g.image.str_const(text.encode("utf-8")))
     if union:
-        member_of_reg(g, code, x.line, at, x.ty, d)
+        # (the union's own member: a tuple's is read as the list of its items in some places, Check.as_seq)
+        member = x.ty
+        match base_ty(a.ty):
+            case TUnion(ts):
+                others = [t for t in ts if t != TNone()]
+                if len(others) == 1:
+                    member = others[0]
+            case _:
+                pass
+        member_of_reg(g, code, x.line, at, member, d)
     else:
         code.move(d, at)
 
@@ -966,7 +973,7 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
     match base_ty(m):
         case TNone():
             code.abc(LOADNIL, d, 0, 0)
-        case TUnion() | TOptional():
+        case TUnion():
             into(g, code, a, d)  # a member that is a union itself: the same Any
         case TClass(c) if generic_of(g.program.classes[c]).kind == "protocol":
             into(g, code, a, d)  # the object itself, of any class that conforms
@@ -977,11 +984,29 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
 def member_of_reg(g: Gen, code: Code, line: int, r: int, m: Ty, d: int) -> None:
     """The member m of a union in register r into d."""
     match base_ty(m):
-        case TUnion() | TOptional():
+        case TUnion():
             code.move(d, r)
+        case (TClass(c) | TOptional(TClass(c))) if generic_of(g.program.classes[c]).kind == "protocol":
+            code.move(d, r)
+        case TOptional(e):  # (T | None of a T that is an X | None: None, or the X, a reference)
+            saved = code.top
+            t = code.temp(line)
+            code.abc(ANYIS, t, r, 0)
+            code.word(type_index(g, TNone(), line))
+            some = code.jump(JF, t)
+            code.top = saved
+            code.abc(LOADNIL, d, 0, 0)
+            after = code.jump(JMP, 0)
+            code.patch_here([some])
+            member_of_reg(g, code, line, r, e, d)
+            code.patch_here([after])
         case TClass(c) if not g.program.classes[c].builtin:
             code.abc(UNBOX, d, r, 3)
             code.word(classref(g, g.program.classes[c]))
+            code.word(0)
+        case TInt():
+            code.abc(UNBOX, d, r, 6)  # (a bool that dynamic code gave: the int it is)
+            code.word(type_index(g, m, line))
             code.word(0)
         case _:
             code.abc(UNBOX, d, r, 2)
@@ -1616,6 +1641,11 @@ def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given
             virtual = m.is_virtual
             # (the receiver as that class: a method of a generic class above it is its instance's)
             args = [Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)] + args[1:]
+        elif m.user_property:
+            # a Protocol's property that a field of the class gives, or one of a Protocol's value, found by its name
+            o = args[0] if k is None else Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)
+            read_field(g, code, line, o, m.name, m.cls if k is None else k, d)
+            return
     if is_default_text(m):
         default_text(g, code, line, m, args, d)
         return

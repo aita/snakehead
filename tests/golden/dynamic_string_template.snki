@@ -5,4 +5,4 @@ def e(f: Callable[[], Any]) -> Any: may raise AttributeError, IndexError, ZeroDi
 def s(t: Any, m: Any, _dyn_k: dict[str, Any]) -> Any: may raise AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, TypeError, ValueError, KeyError; may allocate; escapes t, m, _dyn_k
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 25ea323e8c1b7c396fdab3aa5c47f505
+cpp-interface f1f7cdb6636a5bf364b7abfd02f357b6

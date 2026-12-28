@@ -18,11 +18,13 @@ import snakehead;
 namespace snk::dynamic_names_computed {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_names_computed
 
 export namespace snk::dynamic_names_computed {
+
+inline constexpr const char* snk_file_ = "dynamic_names_computed.py";
 
 // L5: class Board:
 struct Board : Object {
@@ -44,11 +46,43 @@ struct Board : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any b{};
-inline bool snk_h_set_b{};
+inline Board* b{};
 
-// L18: def run(board, command, arg):
-Any run(Any board, Any command, Any arg);
+template <class T> SNK_SMALL Any run(Board* board, str command, T arg);
+
+template <> inline Any run<str>(Board* board, str command, str arg)
+{
+    SNK_DEF("run", 18, Any);  SNK_ROOTS(board, command, arg, (Any) f, (Any) tmp_1);
+
+    Any f = py::dyn::run(py::dyn::Op(49), "getattr",
+            {py::box(board), py::box("do_" + command), Any()});
+            SNK_KEEP(f); SNK_DROP(board); SNK_CHECK_GC(19);
+    if (f.is_none()) {
+        return py::box("no " + command);
+    }
+            SNK_DROP(command); SNK_GC();
+    // L22: return f(arg)
+    Any tmp_1 = py::dyn::call(f, {py::box(arg)});
+            SNK_KEEP(tmp_1); SNK_DROP(arg, f); SNK_CHECK_GC(22);
+    return tmp_1;
+}
+
+template <> inline Any run<Int>(Board* board, str command, Int arg)
+{
+    SNK_DEF("run", 18, Any);  SNK_ROOTS(board, command, arg, (Any) f, (Any) tmp_1);
+
+    Any f = py::dyn::run(py::dyn::Op(49), "getattr",
+            {py::box(board), py::box("do_" + command), Any()});
+            SNK_KEEP(f); SNK_DROP(board); SNK_CHECK_GC(19);
+    if (f.is_none()) {
+        return py::box("no " + command);
+    }
+            SNK_DROP(command); SNK_GC();
+    // L22: return f(arg)
+    Any tmp_1 = py::dyn::call(f, {py::box(arg)});
+            SNK_KEEP(tmp_1); SNK_DROP(arg, f); SNK_CHECK_GC(22);
+    return tmp_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -63,34 +97,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Names made when the program runs: every function may be reached by one, and what each
-//         stores counts.""" class Board:
+// L25: b = Board() print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b,
+//         "move", 1)) setattr(b, "na" + "me", None) print(b.name)
 void snk_h_start();
-
-// the names of class Board for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Board_fields_[] = {
-    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Board*>(o)->cells; }),
-    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Board*>(o)->name; }),
-};
-inline const py::dyn::Param snk_dyn_Board_params1_[] = {{"arg", 0, false}};
-inline const py::dyn::Param snk_dyn_Board_params2_[] = {{"arg", 0, false}};
-inline const py::dyn::Method snk_dyn_Board_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Board*>(o)->init_();
-        return Any(); }},
-    {"do_clear", snk_dyn_Board_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Board*>(o)->do_clear(a[0]); return Any(); }},
-    {"do_name", snk_dyn_Board_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Board*>(o)->do_name(a[0]); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Board_{&Board::descriptor, snk_dyn_Board_fields_, 2,
-        snk_dyn_Board_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Board*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Board>()))); },
-        "Board.__init__", 0, nullptr, 0, &py::dyn::clone_object<Board>};
-inline const bool snk_dyn_Board_registered_ = py::dyn::register_class(&snk_dyn_Board_);
 
 }  // namespace snk::dynamic_names_computed

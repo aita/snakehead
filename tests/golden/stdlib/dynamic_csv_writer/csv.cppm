@@ -37,7 +37,7 @@ import csv._core;
 namespace snk::csv {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::list, py::str;
+using py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -210,111 +210,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/csv/__init__.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class _Parser for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Parser_p_fields_[] = {
-    {"dialect",
-        [](Object* o) -> Any { return py::box(
-        static_cast<csv::_core::Dialect*>(static_cast<Parser_*>(o)->dialect)); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_object<csv::_core::Dialect>(v, false); if (py::raised()) return;
-        static_cast<Parser_*>(o)->dialect = x; }},
-    {"fields",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Parser_*>(o)->fields,
-        "list[str]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        if (py::raised()) return; static_cast<Parser_*>(o)->fields = py::stored<list<str>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Parser_*>(o)->fields, set, fill); }},
-    {"_chars",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Parser_*>(o)->_chars,
-        "list[str]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        if (py::raised()) return; static_cast<Parser_*>(o)->_chars = py::stored<list<str>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Parser_*>(o)->_chars, set, fill); }},
-    {"size", [](Object* o) -> Any { return py::box(static_cast<Parser_*>(o)->size); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Parser_*>(o)->size = py::stored<Int>(o, x); }, true},
-    {"state", [](Object* o) -> Any { return py::box(static_cast<Parser_*>(o)->state_); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Parser_*>(o)->state_ = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Parser_p_params0_[] = {{"dialect", 0, false}};
-inline const py::dyn::Param snk_dyn_Parser_p_params2_[] = {{"c", 0, false}};
-inline const py::dyn::Param snk_dyn_Parser_p_params4_[] = {{"c", 0, false}};
-inline const py::dyn::Method snk_dyn_Parser_p_methods_[] = {
-    {"__init__", snk_dyn_Parser_p_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<csv::_core::Dialect>(a[0], false);
-        if (py::raised()) return Any(); static_cast<Parser_*>(o)->init_(a0_); return Any(); }},
-    {"reset", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Parser_*>(o)->reset();
-        return Any(); }},
-    {"_add", snk_dyn_Parser_p_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Parser_*>(o)->_add(a0_); return Any(); }},
-    {"save", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Parser_*>(o)->save();
-        return Any(); }},
-    {"process", snk_dyn_Parser_p_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Parser_*>(o)->process(a0_); return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Parser_p_init_[] = {{"dialect", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn_Parser_p_fields_,
-        5, snk_dyn_Parser_p_methods_, 5, nullptr, 0, nullptr, snk_dyn_Parser_p_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<csv::_core::Dialect>(a[0], false);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Parser_>(), a0_))); },
-        "_Parser.__init__", 0, nullptr, 0, &py::dyn::clone_object<Parser_>};
-inline const bool snk_dyn_Parser_p_registered_ = py::dyn::register_class(&snk_dyn_Parser_p_);
-
-// the names of class Reader for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Reader_fields_[] = {
-    {"_lines",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_lines' of a 'Reader'"), Any(); }, nullptr},
-    {"_parser",
-        [](Object* o) -> Any { return py::box(
-        static_cast<Parser_*>(static_cast<Reader*>(o)->_parser)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Parser_>(v, false);
-        if (py::raised()) return; static_cast<Reader*>(o)->_parser = x; }},
-    {"dialect",
-        [](Object* o) -> Any { return py::box(
-        static_cast<csv::_core::Dialect*>(static_cast<Reader*>(o)->dialect)); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_object<csv::_core::Dialect>(v, false); if (py::raised()) return;
-        static_cast<Reader*>(o)->dialect = x; }},
-    {"line_num", [](Object* o) -> Any { return py::box(static_cast<Reader*>(o)->line_num); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Reader*>(o)->line_num = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Reader_params0_[] =
-        {{"lines", 0, false}, {"dialect", 0, false}};
-inline const py::dyn::Method snk_dyn_Reader_methods_[] = {
-    {"__init__", snk_dyn_Reader_params0_, 2, nullptr},
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Reader*>(o)->snk_u_ZuZuiter_Zu()); }},
-    {"__next__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::box_list(static_cast<Reader*>(o)->snk_u_ZuZunext_Zu(), "list[str]"); }},
-    {"_snk_iterate", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(static_cast<Reader*>(o)->_snk_iterate()); }},
-};
-inline const py::dyn::Param snk_dyn_Reader_init_[] = {{"lines", 0, false}, {"dialect", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Reader_{&Reader::descriptor, snk_dyn_Reader_fields_, 4,
-        snk_dyn_Reader_methods_, 4, nullptr, 0, nullptr, snk_dyn_Reader_init_, 2, nullptr,
-        "Reader.__init__", 0, nullptr, 0, &py::dyn::clone_object<Reader>};
-inline const bool snk_dyn_Reader_registered_ = py::dyn::register_class(&snk_dyn_Reader_);
 
 }  // namespace snk::csv

@@ -95,9 +95,7 @@ f 502 524 58 averages
 537 77 first_two(["a", "b", "c"])
 538 78 c = make_counter(10)
 542 79 for v in c(3):
-546 80 print("count", v)
-l 545 549
-l 550 551
-552 81 outer(["x", "y"])
-553 82 averages()
-f 528 554 75 main
+545 80 print("count", v)
+548 81 outer(["x", "y"])
+549 82 averages()
+f 528 550 75 main

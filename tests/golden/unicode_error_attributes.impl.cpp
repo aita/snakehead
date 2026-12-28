@@ -58,7 +58,6 @@ void main()
         str print_arg2 = py::unicode_error_reason(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(14);
         bytes print_arg3 = py::unicode_error_decode_object(e);
                 SNK_KEEP(print_arg3); SNK_CHECK_GC(14);
-        // L14: print(e.start, e.end, e.reason, e.object, len(e.object), e)
         bytes tmp_6 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
         std::int64_t print_arg4 = py::len(tmp_6).value();  SNK_DROP(tmp_6);
         py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,

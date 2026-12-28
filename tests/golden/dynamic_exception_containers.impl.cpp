@@ -16,8 +16,8 @@ import snakehead;
 namespace snk::dynamic_exception_containers {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::ValueError, py::list,
-        py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::Object, py::ValueError,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_exception_containers.py";
 
@@ -26,7 +26,7 @@ void f(Any v)
 {
     SNK_DEF("f", 6, void);
 
-    Any e = py::dyn::unbound();  SNK_CHECK(7);
+    Any e = py::dyn::unbound();
             SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
                     (str) tmp_6);
     e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v))));
@@ -104,11 +104,21 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void X::trace_fields(py::Tracer&) const {}
+void X::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &Exception::descriptor, &X::gc_type, "__main__",
-        py::type_id("__main__", "X"), py::Kind::Class, 0, py::object_offset_of<X>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "X"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<X>, 2, py::ancestors<BaseException, Exception>};
+// the names of class X for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
+        &py::dyn::clone_object<X>};
+static const bool snk_dyn_X_registered_ = py::dyn::register_class(&snk_dyn_X_);
 
 }  // namespace snk::dynamic_exception_containers

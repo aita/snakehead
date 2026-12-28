@@ -1,13 +1,14 @@
 snakehead-sourcemap 1
 file super_init_late_nested.cppm super_init_late_nested.py
-0 76 main()
+0 90 main()
 31 7 class Base:
 47 16 class Under(Base):
 63 26 class Tried(Base):
 80 39 class Point:
 99 49 class Named(Point):
+115 60 class Tested(Point):
 file super_init_late_nested.impl.cpp super_init_late_nested.py
-0 76 main()
+0 90 main()
 29 8 def __init__(self) -> None:
 33 9 self.a = 1
 34 10 self.show()
@@ -49,19 +50,32 @@ f 120 129 50 __init__
 132 56 def show(self) -> None:
 137 57 print("Named", self.name)
 f 133 140 56 show
-143 60 def main() -> None:
-150 61 for k in range(2):
-153 62 try:
-154 63 u = Under(k)
-155 64 u.show()
-l 154 156
-157 66 print(k, e)
-l 157 158
-161 67 t = Tried()
-162 68 t.show()
-163 69 try:
-164 70 Named()
-l 164 165
-167 72 print(e)
-l 166 169
-f 144 170 60 main
+143 61 def __init__(self) -> None:
+147 62 super().__init__(4)
+148 63 print("not here")
+149 64 self.name = "tested"
+f 144 150 61 __init__
+153 66 def show(self) -> None:
+158 67 print("Tested", self.name)
+f 154 161 66 show
+164 70 def main() -> None:
+173 71 for k in range(2):
+176 72 try:
+177 73 u = Under(k)
+178 74 u.show()
+l 177 179
+180 76 print(k, e)
+l 180 181
+184 77 t = Tried()
+185 78 t.show()
+186 79 try:
+187 80 Named()
+l 187 188
+190 82 print(e)
+l 189 192
+193 83 try:
+194 84 Tested()
+l 194 195
+197 86 print(e)
+l 196 199
+f 165 200 70 main

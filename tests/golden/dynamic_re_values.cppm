@@ -54,11 +54,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dynamic_re_values {
 
 inline Any p{};
-inline bool snk_h_set_p{};
-inline Any m{};
-inline bool snk_h_set_m{};
 inline list<Any> ps = list<Any>::of_object(nullptr);
-inline bool snk_h_set_ps{};
+inline Any m{};
 
 // L6: def show(f, *a):
 void show(Any f, tuple_of<Any> _dyn_a);
@@ -291,8 +288,8 @@ struct lambda_closure_31 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, p);
-    py::trace(tracer, m);
     py::trace(tracer, ps);
+    py::trace(tracer, m);
 }
 
 // dynamic_re_values.py's top, which the initialisation runs.

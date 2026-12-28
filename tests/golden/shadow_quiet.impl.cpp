@@ -81,9 +81,8 @@ SNK_SMALL void Counter::init_()
 // L27: def bump(self, by: int) -> int:
 Int Counter::bump(Int by)
 {
-    this->n =
-            py::stored<Int>(this, py::own::mod<1>(py::own::add<1>(this->n * 31, by), Int(1000003)));
-    return this->n;
+    this->n = py::own::mod<1>(py::small(this->n * 31) + by, Int(1000003)).value();
+    return py::small(this->n);
 }
 
 // L35: def bump(self, by: int) -> int:
@@ -628,8 +627,8 @@ void Loud::trace_fields(py::Tracer& t) const
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, Counter::gc_type.finalize,
         false, 0, &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &Counter::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 1,
-        py::ancestors<Counter>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 1, py::ancestors<Counter>};
 
 void TooMany::trace_fields(py::Tracer& t) const
 {
@@ -639,7 +638,7 @@ void TooMany::trace_fields(py::Tracer& t) const
 const py::GcType TooMany::gc_type{sizeof(TooMany), &py::trace_object<TooMany>, nullptr, false, 0,
         &TooMany::descriptor};
 const py::Descriptor TooMany::descriptor{"TooMany", &Exception::descriptor, &TooMany::gc_type,
-        "__main__", py::type_id("__main__", "TooMany"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "TooMany"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<TooMany>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::shadow_quiet

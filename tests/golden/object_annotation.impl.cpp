@@ -133,6 +133,7 @@ void N::trace_fields(py::Tracer&) const {}
 
 const py::GcType N::gc_type{sizeof(N), nullptr, nullptr, false, 0, &N::descriptor};
 const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
-        py::type_id("__main__", "N"), py::Kind::Class, 0, py::object_offset_of<N>};
+        py::type_id("__main__", "N"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<N>};
 
 }  // namespace snk::object_annotation

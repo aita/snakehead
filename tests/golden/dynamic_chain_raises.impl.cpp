@@ -20,34 +20,32 @@ import snakehead;
 namespace snk::dynamic_chain_raises {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::OverflowError, py::ValueError, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::OverflowError, py::ValueError, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_chain_raises.py";
 
 // L4: def __init__(self, n):
-SNK_SMALL void V::init_(Any n)
+SNK_SMALL void V::init_(Int n)
 {
-    this->n = py::stored<Any>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L5: def __le__(self, o):
 SNK_SMALL bool V::snk_u_ZuZule_Zu(Any o)
 {
-    SNK_DEF("__le__", 5, bool);  SNK_ROOTS(this);
+    SNK_DEF("__le__", 5, bool);
 
-    py::print("le", this->n);  SNK_CHECK_GC(5);
-    // L5: return self.n > 0
-    bool tmp_1 = py::dyn::gt(this->n, py::box(Int(0)));  SNK_CHECK_GC(5);
-    return tmp_1;
+    py::print("le", this->n);  SNK_CHECK(5);
+    return this->n > 0;
 }
 
 // L6: def __ge__(self, o):
 bool V::snk_u_ZuZuge_Zu(Any o)
 {
-    SNK_DEF("__ge__", 6, bool);  SNK_ROOTS(this);
+    SNK_DEF("__ge__", 6, bool);
 
-    py::print("ge", this->n);  SNK_CHECK_GC(6);
+    py::print("ge", this->n);  SNK_CHECK(6);
     // L6: raise ValueError("ge")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("ge"))), 6);
 }
@@ -350,12 +348,10 @@ Any lambda_closure_5::operator()(Any a)
     // L25: a is None is not a
     Any part_chained_1 = Any();  SNK_KEEP(part_chained_1); SNK_GC();
     // L25: a is None is not a
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {a, part_chained_1}));
-            SNK_CHECK_GC(25);
+    bool tmp_1 = py::dyn::is_same(a, part_chained_1);  SNK_CHECK_GC(25);
     bool and_1 = tmp_1;
     if (and_1) {
-        bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {part_chained_1, a}));
-                SNK_CHECK_GC(25);
+        bool tmp_2 = py::dyn::is_not_same(part_chained_1, a);  SNK_CHECK_GC(25);
         and_1 = tmp_2;
     }
             SNK_DROP(a, part_chained_1);
@@ -427,8 +423,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-    dynamic_chain_raises::t(tmp_4,
-            tuple_of<Any>{py::box(py::init(py::make<V>(), py::box(Int(3))))});  SNK_CHECK_GC(21);
+    dynamic_chain_raises::t(tmp_4, tuple_of<Any>{py::box(py::init(py::make<V>(), 3))});
+            SNK_CHECK_GC(21);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_chain_raises::f>, fn<Any(Any)>>(
             dynamic_chain_raises::f,
@@ -466,8 +462,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"k", ps, 3}; return &info; }(),
             [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(21);
-    dynamic_chain_raises::t(tmp_8, tuple_of<Any>{py::box(py::init(py::make<V>(), py::box(Int(1)))),
-            py::box(py::init(py::make<V>(), py::box(Int(2)))), py::box(Int(5))});  SNK_CHECK_GC(21);
+    dynamic_chain_raises::t(tmp_8, tuple_of<Any>{py::box(py::init(py::make<V>(), 1)),
+            py::box(py::init(py::make<V>(), 2)), py::box(Int(5))});  SNK_CHECK_GC(21);
     Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_chain_raises::k>,
             fn<Any(Any, Any, Any)>>(dynamic_chain_raises::k,
@@ -477,8 +473,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"k", ps, 3}; return &info; }(),
             [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1], a[2]); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(21);
-    dynamic_chain_raises::t(tmp_9, tuple_of<Any>{py::box(py::init(py::make<V>(), py::box(Int(0)))),
-            py::box(py::init(py::make<V>(), py::box(Int(2)))), py::box(Int(5))});  SNK_CHECK_GC(21);
+    dynamic_chain_raises::t(tmp_9, tuple_of<Any>{py::box(py::init(py::make<V>(), 0)),
+            py::box(py::init(py::make<V>(), 2)), py::box(Int(5))});  SNK_CHECK_GC(21);
     Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_chain_raises::w>, fn<Any(Any)>>(
             dynamic_chain_raises::w,
@@ -646,5 +642,36 @@ void lambda_closure_4::trace_fields(py::Tracer&) const {}
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_6::trace_fields(py::Tracer&) const {}
+
+// the names of class V for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_V_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<V*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<V*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_V_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_V_params2_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_V_methods_[] = {
+    {"__init__", snk_dyn_V_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<V*>(o)->init_(a0_); return Any(); }},
+    {"__le__", snk_dyn_V_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->snk_u_ZuZule_Zu(a[0])); }},
+    {"__ge__", snk_dyn_V_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
+        snk_dyn_V_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
+        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
+static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dynamic_chain_raises

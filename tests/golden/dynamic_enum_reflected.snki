@@ -1,0 +1,13 @@
+snakehead-interface 1
+module dynamic_enum_reflected (dynamic_enum_reflected.py)
+imports functools _dyn_functools operator_ _dyn_operator _enum
+class SE(_enum.StrEnum): heap
+class IE(_enum.IntEnum): heap
+class Own: heap
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __radd__(o: Any) -> Own: may raise RecursionError; may allocate; escapes o
+  def __rmul__(o: Any) -> Own: may raise RecursionError; may allocate; escapes o
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 96ce8911be3b3c3daabd87100815a735

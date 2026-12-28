@@ -98,6 +98,10 @@ let mode_by levels tag =
 (* The mode for the program: of what no module says otherwise *)
 let mode_of tag = mode_by [ command; project ] tag
 
+(* Whether --pedantic is said for a file *)
+let is_pedantic file =
+  List.find_map (fun s -> s.pedantic) ([ command ] @ Option.to_list (Hashtbl.find_opt own file) @ [ project ]) = Some true
+
 let mode_in file tag =
   match Hashtbl.find_opt own file with
   | Some module_ -> mode_by [ command; module_; project ] tag

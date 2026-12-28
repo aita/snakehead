@@ -570,8 +570,8 @@ void Cube::trace_fields(py::Tracer& t) const
 const py::GcType Cube::gc_type{sizeof(Cube), &py::trace_object<Cube>, Shape::gc_type.finalize,
         false, 0, &Cube::descriptor};
 const py::Descriptor Cube::descriptor{"Cube", &Shape::descriptor, &Cube::gc_type, "__main__",
-        py::type_id("__main__", "Cube"), py::Kind::Class, 0, py::object_offset_of<Cube>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Cube"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Cube>, 1, py::ancestors<Shape>};
 
 void note_closure_1::trace_fields(py::Tracer&) const {}
 

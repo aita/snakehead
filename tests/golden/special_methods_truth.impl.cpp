@@ -235,7 +235,6 @@ void main()
             Optional<dict<Int, Int>>{py::nothing});
             SNK_KEEP(c); SNK_DROP(comp_3); SNK_CHECK_GC(56);
     // L57: print(c.most_common(1)[0][0], c)
-    // L57: print(c.most_common(1)[0][0], c)
     list<std::pair<Int, Int>> most_common_1 = c->most_common(Optional<Int>{py::some, 1});
             SNK_CHECK(57);
     std::pair<Int, Int> item_1{};
@@ -292,8 +291,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

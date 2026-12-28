@@ -35,7 +35,7 @@ Int helper(Int n);
 struct Walker : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int steps{};
+    std::int64_t steps{};
 
     // L29: def __init__(self) -> None:
     SNK_SMALL void init_();

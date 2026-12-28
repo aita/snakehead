@@ -33,8 +33,8 @@ import hashlib;
 namespace snk::hmac {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytes, py::list, py::none,
-        py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::ValueError, py::bytes,
+        py::list, py::none, py::str;
 using py::operator*;
 
 // L71: def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
@@ -116,7 +116,7 @@ HMAC* HMAC::copy()
     static constinit const py::dyn::Site site_inner_1{"_inner"};
     static constinit const py::dyn::Site site_outer_1{"_outer"};
     static constinit const py::dyn::Site site_digest_size_1{"digest_size"};
-    Any other = py::dyn::unbound();  SNK_CHECK(107);
+    Any other = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, other, (::snk::hashlib::Hash_*) copy_1,
                     (::snk::hashlib::Hash_*) copy_2);
     // L111: other = HMAC(b"", None, self._inner.name)
@@ -125,11 +125,23 @@ HMAC* HMAC::copy()
     other = py::box(hmac_1);  SNK_KEEP(other);
     // L112: other._inner = self._inner.copy()
     ::snk::hashlib::Hash_* copy_1 = this->_inner->copy();  SNK_KEEP(copy_1); SNK_CHECK(112);
-    py::dyn::setattr(site_inner_1, other, py::box(copy_1));  SNK_DROP(copy_1); SNK_CHECK(112);
+    static_cast<void>(py::dyn::is_exactly<HMAC>(other)
+            ? static_cast<void>(py::dyn::as_a<HMAC>(other)->_inner =
+            py::stored<::snk::hashlib::Hash_*>(py::dyn::as_a<HMAC>(other), copy_1))
+            : py::dyn::setattr(site_inner_1, other, py::box(copy_1)));
+            SNK_DROP(copy_1); SNK_CHECK(112);
     // L113: other._outer = self._outer.copy()
     ::snk::hashlib::Hash_* copy_2 = this->_outer->copy();  SNK_KEEP(copy_2); SNK_CHECK(113);
-    py::dyn::setattr(site_outer_1, other, py::box(copy_2));  SNK_DROP(copy_2); SNK_CHECK(113);
-    py::dyn::setattr(site_digest_size_1, other, py::box(this->digest_size));  SNK_CHECK(114);
+    static_cast<void>(py::dyn::is_exactly<HMAC>(other)
+            ? static_cast<void>(py::dyn::as_a<HMAC>(other)->_outer =
+            py::stored<::snk::hashlib::Hash_*>(py::dyn::as_a<HMAC>(other), copy_2))
+            : py::dyn::setattr(site_outer_1, other, py::box(copy_2)));
+            SNK_DROP(copy_2); SNK_CHECK(113);
+    static_cast<void>(py::dyn::is_exactly<HMAC>(other)
+            ? static_cast<void>(py::dyn::as_a<HMAC>(other)->digest_size =
+            py::stored<Int>(py::dyn::as_a<HMAC>(other), this->digest_size))
+            : py::dyn::setattr(site_digest_size_1, other, py::box(this->digest_size)));
+            SNK_CHECK(114);
     // L115: return other
     HMAC* tmp_1 = py::dyn::to_object<HMAC>(other, false);  SNK_CHECK(115);
     return tmp_1;
@@ -141,21 +153,27 @@ bytes HMAC::digest()
     SNK_LIB_FRAME(bytes);
 
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_digest_1{"digest"};
-    Any h = py::dyn::unbound();  SNK_CHECK(118);
-            SNK_ROOTS_IN(py::ctx(), this, h, (bytes) digest_1);
+    Any h = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, h, (::snk::hashlib::Hash_*) copy_1, (Any) tmp_1,
+                    (bytes) digest_1);
     // L124: h = self._outer.copy()
-    ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_CHECK(124);
+    ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_KEEP(copy_1); SNK_CHECK(124);
     h = py::box(copy_1);  SNK_KEEP(h);
     // L125: h.update(self._inner.digest())
+    Any tmp_1 = py::dyn::method_there(site_update_1, h);  SNK_KEEP(tmp_1); SNK_CHECK(125);
     bytes digest_1 = this->_inner->digest(Optional<Int>{py::nothing});
             SNK_KEEP(digest_1); SNK_CHECK(125);
-    py::dyn::callmethod(site_update_1, h, {py::box(digest_1)});  SNK_DROP(digest_1); SNK_CHECK(125);
+    static_cast<void>(py::dyn::is_exactly_plainly<HMAC>(tmp_1)
+            ? (py::dyn::as_a<HMAC>(tmp_1)->update(digest_1) , Any())
+            : py::dyn::callmethod(site_update_2, tmp_1, {py::box(digest_1)}));
+            SNK_DROP(copy_1, digest_1, tmp_1); SNK_CHECK(125);
     // L126: return h.digest()
-    Any tmp_1 = py::dyn::is_exactly_plainly<HMAC>(h) ? py::box(py::dyn::as_a<HMAC>(h)->digest())
+    Any tmp_2 = py::dyn::is_exactly_plainly<HMAC>(h) ? py::box(py::dyn::as_a<HMAC>(h)->digest())
             : py::dyn::callmethod(site_digest_1, h, {});  SNK_DROP(h); SNK_CHECK(126);
-    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_CHECK(126);
-    return tmp_2;
+    bytes tmp_3 = py::dyn::to_bytes(tmp_2);  SNK_CHECK(126);
+    return tmp_3;
 }
 
 // L128: def hexdigest(self) -> str:
@@ -194,7 +212,7 @@ bool compare_digest(Any a, Any b)
 {
     SNK_LIB_FRAME(bool);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(36);
+    Any x = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), a, b, x, (str) tmp_1, (str) tmp_2, (bytes) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_x_52_4, (str) tmp_9, (Any) tmp_10,
                     (bytes) tmp_11);
@@ -333,7 +351,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     ::snk::hashlib::snk_h_init();  SNK_CHECK(18);
-    hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    hmac::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 
     hmac::snk_h_default_ZuhashZd_data = py::stored_global<bytes>(py::bytes_literal<"">());
 }
@@ -372,6 +390,74 @@ void HMAC::trace_fields(py::Tracer& t) const
 const py::GcType HMAC::gc_type{sizeof(HMAC), &py::trace_object<HMAC>, nullptr, false, 0,
         &HMAC::descriptor};
 const py::Descriptor HMAC::descriptor{"hmac.HMAC", nullptr, &HMAC::gc_type, "hmac",
-        py::type_id("hmac", "HMAC"), py::Kind::Class, 0, py::object_offset_of<HMAC>};
+        py::type_id("hmac", "HMAC"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<HMAC>};
+// the names of class HMAC for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_HMAC_fields_[] = {
+    {"_outer",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::hashlib::Hash_*>(static_cast<HMAC*>(o)->_outer)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::hashlib::Hash_>(v, false); if (py::raised()) return;
+        static_cast<HMAC*>(o)->_outer = x; }},
+    {"_inner",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::hashlib::Hash_*>(static_cast<HMAC*>(o)->_inner)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::hashlib::Hash_>(v, false); if (py::raised()) return;
+        static_cast<HMAC*>(o)->_inner = x; }},
+    {"digest_size", [](Object* o) -> Any { return py::box(static_cast<HMAC*>(o)->digest_size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<HMAC*>(o)->digest_size = py::stored<Int>(o, x); }, true},
+    {"block_size", [](Object* o) -> Any { return py::box(static_cast<HMAC*>(o)->block_size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<HMAC*>(o)->block_size = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_HMAC_params0_[] =
+        {{"key", 0, false}, {"msg", 0, true}, {"digestmod", 0, true}};
+static const py::dyn::Param snk_dyn_HMAC_params1_[] = {{"msg", 0, false}};
+static const py::dyn::Method snk_dyn_HMAC_methods_[] = {
+    {"__init__", snk_dyn_HMAC_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bytes>>(Optional<bytes>{py::nothing})
+        : py::dyn::to_union<Optional<bytes>>(a[1], "bytes | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        if (py::raised()) return Any(); static_cast<HMAC*>(o)->init_(a0_, a1_, a2_); return Any();
+        }},
+    {"update", snk_dyn_HMAC_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+        static_cast<HMAC*>(o)->update(a0_); return Any(); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HMAC*>(o)->copy()); }},
+    {"digest", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HMAC*>(o)->digest()); }},
+    {"hexdigest", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<HMAC*>(o)->hexdigest()); }},
+};
+static const py::dyn::Field snk_dyn_HMAC_attrs_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<HMAC*>(o)->name()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_HMAC_init_[] =
+        {{"key", 0, false}, {"msg", 0, true}, {"digestmod", 0, true}};
+static const py::dyn::ClassTable snk_dyn_HMAC_{&HMAC::descriptor, snk_dyn_HMAC_fields_, 4,
+        snk_dyn_HMAC_methods_, 5, snk_dyn_HMAC_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<HMAC*>(o)->dyn_attrs_; }, snk_dyn_HMAC_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bytes(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bytes>>(Optional<bytes>{py::nothing})
+        : py::dyn::to_union<Optional<bytes>>(a[1], "bytes | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<HMAC>(), a0_, a1_, a2_))); }, "HMAC.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<HMAC>};
+static const bool snk_dyn_HMAC_registered_ = py::dyn::register_class(&snk_dyn_HMAC_);
 
 }  // namespace snk::hmac

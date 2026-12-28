@@ -26,7 +26,7 @@ export namespace snk::dynamic_next_genexp {
 
 inline constexpr const char* snk_file_ = "dynamic_next_genexp.py";
 
-struct snk_h_type_T;
+struct T;
 
 // L5: (x for x in self.xs if x == k)
 struct _genexpr_5_43_closure_6 {
@@ -48,7 +48,7 @@ struct _genexpr_6_32_closure_8 {
 };
 
 // L3: class T:
-struct snk_h_type_T : Object {
+struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Any> xs{};
@@ -57,7 +57,7 @@ struct snk_h_type_T : Object {
     // L4: def __init__(self, xs):
     SNK_SMALL void init_(list<Any> xs);
 
-    template <class T> Any find(T k,
+    template <class U> Any find(U k,
             Optional<str> d = snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     // L6: def first(self):
@@ -67,10 +67,10 @@ struct snk_h_type_T : Object {
 };
 
 inline Any d{};
+inline T* t{};
 inline bool snk_h_set_d{};
-inline snk_h_type_T* t{};
 // L5: def find(self, k, d=None):
-template <> inline Any snk_h_type_T::find<str>(str k, Optional<str> d)
+template <> inline Any T::find<str>(str k, Optional<str> d)
 {
     SNK_DEF("find", 5, Any);
 
@@ -89,7 +89,7 @@ template <> inline Any snk_h_type_T::find<str>(str k, Optional<str> d)
     return tmp_2;
 }
 // L5: def find(self, k, d=None):
-template <> inline Any snk_h_type_T::find<Int>(Int k, Optional<str> d)
+template <> inline Any T::find<Int>(Int k, Optional<str> d)
 {
     SNK_DEF("find", 5, Any);
 
@@ -523,32 +523,5 @@ void snk_h_init();
 
 // L0: class T:
 void snk_h_start();
-
-// the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_T_fields_[] = {
-    {"xs", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_T*>(o)->xs); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<snk_h_type_T*>(o)->xs = py::stored<list<Any>>(o, x); }},
-};
-inline const py::dyn::Param snk_dyn_T_params0_[] = {{"xs", 0, false}};
-inline const py::dyn::Method snk_dyn_T_methods_[] = {
-    {"__init__", snk_dyn_T_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_list(a[0]); if (py::raised()) return Any();
-        static_cast<snk_h_type_T*>(o)->init_(a0_); return Any(); }},
-    {"first", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<snk_h_type_T*>(o)->first(); }},
-};
-inline const py::dyn::Param snk_dyn_T_init_[] = {{"xs", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_T_{&snk_h_type_T::descriptor, snk_dyn_T_fields_, 1,
-        snk_dyn_T_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_h_type_T*>(o)->dyn_attrs_; },
-        snk_dyn_T_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_list(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<snk_h_type_T>(), a0_))); },
-        "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_h_type_T>};
-inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::dynamic_next_genexp

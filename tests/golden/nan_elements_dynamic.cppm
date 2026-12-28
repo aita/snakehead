@@ -25,14 +25,14 @@ using py::Any;
 export namespace snk::nan_elements_dynamic {
 
 inline Any x{};
-inline bool snk_h_set_x{};
 inline Any d{};
-inline bool snk_h_set_d{};
 inline Any s{};
-inline bool snk_h_set_s{};
 inline double n{};
 inline Any _dyn_x_5_0{};
 inline bool snk_h_set_Zudyn_x_5_0{};
+inline bool snk_h_set_x{};
+inline bool snk_h_set_d{};
+inline bool snk_h_set_s{};
 
 // L21: def store(x):
 void store(Any x);

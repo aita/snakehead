@@ -116,38 +116,33 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-            SNK_ROOTS((Int) write_1, (str) read_1, (str) place_3, (Int) getsize_1, (str) place_4,
-                    (list<Any>) comp, (py::shadow::ErasedWide) held, (str) m, (str) attempt_1,
-                    (str) attempt_2, (str) attempt_3, (str) attempt_4, (str) place_8,
-                    (str) attempt_5, (str) place_9, (str) place_10);
+            SNK_ROOTS((Int) write_1, (str) read_1, (Int) getsize_1, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (str) m, (str) attempt_1, (str) attempt_2,
+                    (str) attempt_3, (str) attempt_4, (str) attempt_5);
 
     ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build"}, 511, true);  SNK_CHECK(23);
     io_dynamic::place = py::stored_global<str>("build/io_dynamic.tmp");
-    io_dynamic::snk_h_set_place = true;
     // L25: print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place),
     //         os.path.basename(place))
-    str place_1 = io_dynamic::place;
-    Int write_1 = io_dynamic::write(place_1, "one\ntwo\n");  SNK_KEEP(write_1); SNK_CHECK(25);
-    str place_2 = io_dynamic::place;
-    str read_1 = io_dynamic::read(place_2);  SNK_KEEP(read_1); SNK_CHECK(25);
-    str place_3 = io_dynamic::place;  SNK_KEEP(place_3);
+    Int write_1 = io_dynamic::write(io_dynamic::place, "one\ntwo\n");
+            SNK_KEEP(write_1); SNK_CHECK(25);
+    str read_1 = io_dynamic::read(io_dynamic::place);  SNK_KEEP(read_1); SNK_CHECK(25);
     Int getsize_1 = ::snk::posixpath::getsize(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-            place_3});  SNK_KEEP(getsize_1); SNK_DROP(place_3); SNK_CHECK(25);
-    str place_4 = io_dynamic::place;  SNK_KEEP(place_4);
+            io_dynamic::place});  SNK_KEEP(getsize_1); SNK_CHECK(25);
     py::print(write_1, read_1, getsize_1,
             ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
-            std::in_place_index<1>, place_4}));  SNK_DROP(place_4, read_1); SNK_CHECK_GC(25);
+            std::in_place_index<1>, io_dynamic::place}));  SNK_DROP(read_1); SNK_CHECK_GC(25);
     // L26: print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
     list<Any> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"", "rw", "rr", "tb", "rbt", "b", "+"};  SNK_KEEP(held);
         for (str m : held) {  SNK_KEEP(m); SNK_GC_POLL(26);
-            str place_5 = io_dynamic::place;
-            str attempt_1 = io_dynamic::attempt(place_5, m);  SNK_KEEP(attempt_1); SNK_CHECK(26);
+            str attempt_1 = io_dynamic::attempt(io_dynamic::place, m);
+                    SNK_KEEP(attempt_1); SNK_CHECK(26);
             comp.append(py::box(attempt_1));  SNK_DROP(attempt_1); SNK_CHECK(26);
         }
     }
@@ -156,24 +151,20 @@ void snk_h_top()
     //         attempt(place + ".none", "r"))
     str attempt_2 = io_dynamic::attempt(::snk::os::path::devnull, str("r") + str("b"));
             SNK_KEEP(attempt_2); SNK_CHECK_GC(27);
-    str place_6 = io_dynamic::place;
-    str attempt_3 = io_dynamic::attempt(place_6, "q");  SNK_KEEP(attempt_3); SNK_CHECK(27);
-    str place_7 = io_dynamic::place;
-    str attempt_4 = io_dynamic::attempt(place_7, "x");  SNK_KEEP(attempt_4); SNK_CHECK(27);
-    str place_8 = io_dynamic::place;  SNK_KEEP(place_8);
-    str attempt_5 = io_dynamic::attempt(place_8 + ".none", "r");
-            SNK_KEEP(attempt_5); SNK_DROP(place_8); SNK_CHECK_GC(27);
+    str attempt_3 = io_dynamic::attempt(io_dynamic::place, "q");
+            SNK_KEEP(attempt_3); SNK_CHECK(27);
+    str attempt_4 = io_dynamic::attempt(io_dynamic::place, "x");
+            SNK_KEEP(attempt_4); SNK_CHECK(27);
+    str attempt_5 = io_dynamic::attempt(io_dynamic::place + ".none", "r");
+            SNK_KEEP(attempt_5); SNK_CHECK_GC(27);
     py::print(attempt_2, attempt_3, attempt_4, attempt_5);
             SNK_DROP(attempt_2, attempt_3, attempt_4, attempt_5); SNK_CHECK_GC(27);
-    // L28: os.remove(place)
-    str place_9 = io_dynamic::place;  SNK_KEEP(place_9);
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            place_9});  SNK_DROP(place_9); SNK_CHECK(28);
+            io_dynamic::place});  SNK_CHECK(28);
     // L29: print(os.path.exists(place))
-    str place_10 = io_dynamic::place;  SNK_KEEP(place_10);
     bool exists_1 = ::snk::posixpath::exists(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
-            place_10});  SNK_DROP(place_10); SNK_CHECK(29);
+            io_dynamic::place});  SNK_CHECK(29);
     py::print(exists_1);  SNK_GC();
 }
 

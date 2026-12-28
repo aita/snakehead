@@ -57,10 +57,10 @@ from __future__ import annotations
 import math as _math
 import sys as _sys
 from collections.abc import Iterable
-from typing import Final
+from typing import Any, Final
 
 from snakehead.pragma import cpp
-from snakehead.types import i64, u32, u64
+from snakehead.types import i64, narrow, u32, u64
 
 __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "expovariate", "gammavariate", "gauss",
            "getrandbits", "lognormvariate", "normalvariate", "paretovariate", "randbytes",
@@ -106,7 +106,7 @@ class Random:
     def __init__(self, x: int | None = None) -> None:
         self._state: list[u32] = []
         self._index = 625
-        self._gauss_next: float | None = None
+        self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
         self._start(x)
 
     def _start(self, x: int | None) -> None:
@@ -122,7 +122,7 @@ class Random:
             if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
                 break
         self._init_by_array(key)
-        self._gauss_next = None
+        self.gauss_next = None
 
     def _init_by_array(self, key: list[u32]) -> None:
         mt = [u32(19650218)]
@@ -185,6 +185,8 @@ class Random:
             return 0
         if k <= 32:
             return int(self._next() >> (32 - k))
+        if not _FIXED:
+            return int.from_bytes(self._bytes_of_bits(k), "little")
         result = 0
         shift = 0
         while k > 0:
@@ -201,25 +203,22 @@ class Random:
         if n < 0:
             raise ValueError("negative argument not allowed")
         if _FIXED:
-            return self._bytes_of_words(n)
-        value = self.getrandbits(n * 8)
-        out: list[int] = []
-        for i in range(n):
-            out.append(value & 255)
-            value >>= 8
-        return bytes(out)
+            return self._bytes_of_bits(n * 8)
+        return self.getrandbits(n * 8).to_bytes(n, "little")
 
-    def _bytes_of_words(self, n: int) -> bytes:
-        """What the bits of an int of 8 * n bits are, drawn a word at a time."""
-        out: list[int] = []
-        while n > 0:
+    def _bytes_of_bits(self, k: int) -> bytes:
+        """The bytes of k random bits, the least significant first, drawn a word at a time."""
+        out = bytearray((k + 7) // 8)
+        at = 0
+        while k > 0:
             r = self._next()
-            if n < 4:
-                r >>= 32 - 8 * n
-            for i in range(min(n, 4)):
-                out.append(int(r & 255))
+            if k < 32:
+                r >>= 32 - k
+            for i in range(at, min(at + 4, len(out))):
+                out[i] = int(r & 255)
                 r >>= 8
-            n -= 4
+            at += 4
+            k -= 32
         return bytes(out)
 
     def _step_below(self, start: int, last: u64, step: u64) -> int:
@@ -429,14 +428,14 @@ class Random:
 
     def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
         """Gaussian distribution."""
-        z = self._gauss_next
-        self._gauss_next = None
-        if z is None:
-            x2pi = self.random() * (2.0 * _math.pi)
-            g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-            z = _math.cos(x2pi) * g2rad
-            self._gauss_next = _math.sin(x2pi) * g2rad
-        return mu + z * sigma
+        held = self.gauss_next
+        self.gauss_next = None
+        if held is not None:
+            return mu + narrow(float, held) * sigma
+        x2pi = self.random() * (2.0 * _math.pi)
+        g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+        self.gauss_next = _math.sin(x2pi) * g2rad
+        return mu + _math.cos(x2pi) * g2rad * sigma
 
     def lognormvariate(self, mu: float, sigma: float) -> float:
         """Log normal distribution."""
@@ -613,7 +612,7 @@ class _Shared(Random):
 
     def seed(self, a: int | None = None) -> None:
         _seed(_entropy() if a is None else a)
-        self._gauss_next = None
+        self.gauss_next = None
 
     def _next(self) -> u32:
         return u32(_word())

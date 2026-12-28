@@ -1,0 +1,30 @@
+the same key again raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+another key raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+two keys at once raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+a list that a field has a copy of raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+a table that its nodes have gives True
+a parameter's default gives False
+a state without it raises UnpicklingError the state of a 'Given' object lacks its attribute 'b'
+without the one that may lack gives dict_keys(['name'])
+with that one alone raises UnpicklingError the state of a 'Late' object lacks its attribute 'name'
+a second state raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that
+a list in a field and a named tuple gives [1, 2] [1, 2]
+two lists gives [1, 2] [1]
+a named tuple twice gives [True, True]
+over a class attribute gives mine
+over a method raises TypeError cannot pickle 'D' object: its attribute 'say' hides one of its class that is no plain value, which pickle of Snakehead does not load
+a method in the stream raises UnpicklingError the state of a 'D' object has 'twice', which its class defines and no object has by itself
+a property's setter raises UnpicklingError the state of a 'D' object has 'half', which its class defines and no object has by itself
+a date gives 2024-02-03
+an unused class gives 7
+a date of nothing raises TypeError function missing required argument 'year' (pos 1)
+a date of three ints gives 2024-02-03
+a value and its attributes gives 1.0 2.0
+a value before its attributes raises UnpicklingError the state of a 'Vec' object lacks its attribute 'x'
+an abstract base gives 9
+an index raises TypeError list indices must be integers or slices, not Index
+a byte raises TypeError 'Index' object cannot be interpreted as an integer
+bytes of a list raises TypeError 'Index' object cannot be interpreted as an integer
+a range raises TypeError 'Index' object cannot be interpreted as an integer
+a dict of pairs raises TypeError a call of dict() with these arguments is not supported by Snakehead's pickle
+a set by NEWOBJ raises UnpicklingError a key is, or refers to, a 'R' object whose attributes are still to come in the stream, and code of the program may ask for them to compare keys: pickle of Snakehead does not load that

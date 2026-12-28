@@ -17,7 +17,7 @@ import _dyn_builtins;
 namespace snk::dynamic_generator_kwargs {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::dict,
+using py::Any, py::Generator, py::Int, py::Object, py::RuntimeError, py::StopIteration, py::dict,
         py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_generator_kwargs.py";
@@ -373,24 +373,15 @@ bool S_where::snk_h_step(Any& out)
 
     const int resume = state;
     state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_2, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) value_1, (Any) tmp_7);
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2,
+                    (Any) value_1, (Any) tmp_5);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
     case 0:
 
         kw = py::box(_dyn_kw);  SNK_GC();
-        // L14: for it in [1, 2, 3]:
-        //          if all(it == v if not callable(v) else v(it) for v in kw.values()):
-        //              yield it
-        tmp_1 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 14);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        it = tmp_1;
+        it = py::dyn::unbound();
         _dyn_it_14_8_seq_1 = list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))};
                 SNK_GC();
         _dyn_it_14_8_it_1 = _dyn_it_14_8_seq_1.begin();  SNK_GC();
@@ -403,56 +394,54 @@ bool S_where::snk_h_step(Any& out)
             snk_h_comp_15_15 = true;
             snk_h_part_running_15_15 = false;
             SNK_TRY {
-                Any tmp_2 = py::dyn::callmethod(site_values_1, kw, {});  SNK_KEEP(tmp_2);
+                Any tmp_1 = py::dyn::callmethod(site_values_1, kw, {});  SNK_KEEP(tmp_1);
                 if (py::raised()) {
                     py::tb_here(&fn_, 15);
                     return;
                 }
-                Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-                        SNK_KEEP(tmp_3);
+                py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1);
                 if (py::raised()) {
                     py::tb_here(&fn_, 15);
                     return;
                 }
-                Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-                while (generator_1->next(snk_h_v_v_15_15)) {  SNK_GC();
+                while (loop_1.next(snk_h_v_v_15_15)) {  SNK_GC();
                     if (!SNK_POLLED())
                         return;
                     snk_h_part_running_15_15 = true;
                     {
-                        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "callable", {snk_h_v_v_15_15});
-                                SNK_KEEP(tmp_4);
+                        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "callable", {snk_h_v_v_15_15});
+                                SNK_KEEP(tmp_2);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
-                        bool tmp_5 = py::dyn::truth(tmp_4);
+                        bool tmp_3 = py::dyn::truth(tmp_2);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
                         Any value_1;  SNK_KEEP(value_1);
-                        if (!tmp_5) {
-                            bool tmp_6 = py::dyn::eq(it, snk_h_v_v_15_15);
+                        if (!tmp_3) {
+                            bool tmp_4 = py::dyn::eq(it, snk_h_v_v_15_15);
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = py::box(tmp_6);  SNK_KEEP(value_1);
+                            value_1 = py::box(tmp_4);  SNK_KEEP(value_1);
                         } else {
-                            Any tmp_7 = py::dyn::call(snk_h_v_v_15_15, {it});  SNK_KEEP(tmp_7);
+                            Any tmp_5 = py::dyn::call(snk_h_v_v_15_15, {it});  SNK_KEEP(tmp_5);
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = tmp_7;  SNK_KEEP(value_1);
+                            value_1 = tmp_5;  SNK_KEEP(value_1);
                         }
-                        bool tmp_8 = py::dyn::truth(value_1);
+                        bool tmp_6 = py::dyn::truth(value_1);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
-                        if (!tmp_8) {
+                        if (!tmp_6) {
                             snk_h_comp_15_15 = false;
                             break;
                         }
@@ -817,8 +806,9 @@ void go(Any o)
     SNK_DEF("go", 33, void);
 
     static constinit const py::dyn::Site site_g_1{"g"};
+    static constinit const py::dyn::Site site_g_2{"g"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) held34, (Any) tmp_2, (Any) held34_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) held34_3, (Any) tmp_7,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) held34_3, (Any) tmp_8,
                     (Any) held34_4);
     // L34: print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})],
     //         list(o.g(1)))
@@ -831,22 +821,23 @@ void go(Any o)
             SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
     Any held34_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*00", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("b")), py::box(Int(3)), py::box(str("u")), py::box(Int(4))});
+    Any tmp_3 = py::dyn::method_there(site_g_1, o);  SNK_KEEP(tmp_3); SNK_CHECK(34);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*00", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_4});
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("b")), py::box(Int(3)), py::box(str("u")), py::box(Int(4))});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(36), "g/*", {o, tmp_3, tmp_5});
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_5});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(34);
-    Any held34_3 = py::dyn::run(py::dyn::Op(49), "list*1", {tmp_6});
-            SNK_KEEP(held34_3); SNK_CHECK_GC(34);
-    Any tmp_7 = py::dyn::callmethod(site_g_1, o, {py::box(Int(1))});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(36), "g/*", {tmp_3, tmp_4, tmp_6});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(34);
-    Any held34_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
+    Any held34_3 = py::dyn::run(py::dyn::Op(49), "list*1", {tmp_7});
+            SNK_KEEP(held34_3); SNK_CHECK_GC(34);
+    Any tmp_8 = py::dyn::callmethod(site_g_2, o, {py::box(Int(1))});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
+    Any held34_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_8});
             SNK_KEEP(held34_4); SNK_DROP(o, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_CHECK_GC(34);
+            SNK_DROP(tmp_8); SNK_CHECK_GC(34);
     py::print_in_turn(held34, held34_2, held34_3, held34_4);
             SNK_DROP(held34, held34_2, held34_3, held34_4); SNK_CHECK_GC(34);
 }
@@ -874,64 +865,52 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_generator_kwargs::s = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    dynamic_generator_kwargs::snk_h_set_s = false;
-            SNK_ROOTS(tmp_1, (Any) s_1, (Any) tmp_2, (Any) held38, (Any) s_2, (Any) tmp_3,
-                    (Any) held38_2, (Any) s_3, (Any) tmp_4, (Any) held38_3, (Any) s_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) held38_4, (Any) s_5,
-                    (Generator<Any, Any, Any>*) s_6, (Any) held41, (Generator<Any, Any, Any>*) c_1,
-                    (Any) held41_2, (Generator<Any, Any, Any>*) c_2, (Any) held41_3, (Any) s_7,
-                    (Any) tmp_8, (Any) held41_4);
+    dynamic_generator_kwargs::s = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) tmp_1, (Any) held38, (Any) tmp_2, (Any) held38_2, (Any) tmp_3,
+                    (Any) held38_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) held38_4,
+                    (Generator<Any, Any, Any>*) s_1, (Any) held41, (Generator<Any, Any, Any>*) c_1,
+                    (Any) held41_2, (Generator<Any, Any, Any>*) c_2, (Any) held41_3, (Any) tmp_7,
+                    (Any) held41_4);
 
     dynamic_generator_kwargs::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
-
-    dynamic_generator_kwargs::snk_h_set_s = true;
     // L38: print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)),
     //         list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-    Any s_1 = dynamic_generator_kwargs::s;  SNK_KEEP(s_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(36), "g/b,c",
-            {s_1, py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
-            py::box(Int(5))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-    Any held38 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(36), "g/b,c",
+            {dynamic_generator_kwargs::s, py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
+            py::box(Int(4)), py::box(Int(5))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+    Any held38 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
             SNK_KEEP(held38); SNK_CHECK_GC(38);
-    Any s_2 = dynamic_generator_kwargs::s;  SNK_KEEP(s_2);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "h/q", {s_2, py::box(Int(1))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    Any held38_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(36), "h/q",
+            {dynamic_generator_kwargs::s, py::box(Int(1))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+    Any held38_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
             SNK_KEEP(held38_2); SNK_CHECK_GC(38);
-    Any s_3 = dynamic_generator_kwargs::s;  SNK_KEEP(s_3);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "where/p", {s_3, py::box(Int(2))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(38);
-    Any held38_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "where/p",
+            {dynamic_generator_kwargs::s, py::box(Int(2))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
+    Any held38_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});
             SNK_KEEP(held38_3); SNK_CHECK_GC(38);
-    Any s_4 = dynamic_generator_kwargs::s;  SNK_KEEP(s_4);
-    Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(38);
+    Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(38);
-    Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(36), "where/p,q", {s_4, tmp_5, tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
-    Any held38_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
+    Any tmp_6 = py::dyn::run(py::dyn::Op(36), "where/p,q",
+            {dynamic_generator_kwargs::s, tmp_4, tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
+    Any held38_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_6});
             SNK_KEEP(held38_4); SNK_CHECK_GC(38);
     py::print_in_turn(held38, held38_2, held38_3, held38_4);  SNK_CHECK_GC(38);
-    // L39: go(s)
-    Any s_5 = dynamic_generator_kwargs::s;  SNK_KEEP(s_5);
-    dynamic_generator_kwargs::go(s_5);  SNK_CHECK(39);
+    dynamic_generator_kwargs::go(dynamic_generator_kwargs::s);  SNK_CHECK(39);
     dynamic_generator_kwargs::go(py::box(py::make<T>()));  SNK_CHECK_GC(40);
     // L41: print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
-    Generator<Any, Any, Any>* s_6 = S::s(dict<str, Any>{{"w", py::box(Int(1))}});
-            SNK_KEEP(s_6); SNK_CHECK_GC(41);
-    Any held41 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(s_6)});
+    Generator<Any, Any, Any>* s_1 = S::s(dict<str, Any>{{"w", py::box(Int(1))}});
+            SNK_KEEP(s_1); SNK_CHECK_GC(41);
+    Any held41 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(s_1)});
             SNK_KEEP(held41); SNK_CHECK_GC(41);
     Generator<Any, Any, Any>* c_1 = py::class_object<S>()->c(tuple_of<Any>{py::box(Int(1))},
             dict<str, Any>{{"w", py::box(Int(2))}});  SNK_KEEP(c_1); SNK_CHECK_GC(41);
@@ -941,13 +920,12 @@ void snk_h_top()
             dict<str, Any>{{"k", py::box(Int(3))}});  SNK_KEEP(c_2); SNK_CHECK_GC(41);
     Any held41_3 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(c_2)});
             SNK_KEEP(held41_3); SNK_CHECK_GC(41);
-    Any s_7 = dynamic_generator_kwargs::s;  SNK_KEEP(s_7);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(36), "where/p", {s_7, py::box(Int(9))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(41);
-    Any held41_4 = py::dyn::run(py::dyn::Op(42), "", {tmp_8, py::box(str("none"))});
-            SNK_KEEP(held41_4); SNK_DROP(c_1, c_2, s_1, s_2, s_3, s_4, s_5, s_6);
-            SNK_DROP(s_7, held38_2, held38_3, held38, held38_4, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(41);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(36), "where/p",
+            {dynamic_generator_kwargs::s, py::box(Int(9))});  SNK_KEEP(tmp_7); SNK_CHECK_GC(41);
+    Any held41_4 = py::dyn::run(py::dyn::Op(42), "", {tmp_7, py::box(str("none"))});
+            SNK_KEEP(held41_4);
+            SNK_DROP(c_1, c_2, s_1, held38_2, held38_3, held38, held38_4, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK_GC(41);
     py::print_in_turn(held41, held41_2, held41_3, held41_4);
             SNK_DROP(held41_2, held41_3, held41_4, held41); SNK_CHECK_GC(41);
 }
@@ -997,8 +975,8 @@ void T::trace_fields(py::Tracer& t) const
 const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize, false, 0,
         &T::descriptor};
 const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
-        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 1,
-        py::ancestors<S>};
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>, 1, py::ancestors<S>};
 
 void S_g::trace_fields(py::Tracer& t) const
 {
@@ -1036,7 +1014,6 @@ void S_where::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_comp_15_15);
     py::trace(t, this->snk_h_part_stop_15_15);
     py::trace(t, this->snk_h_part_running_15_15);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->_dyn_it_14_8_seq_1);
     py::trace(t, this->_dyn_it_14_8_it_1);
 }
@@ -1109,5 +1086,60 @@ const py::Descriptor T_g::descriptor{"T_g", nullptr, &T_g::gc_type, nullptr, 0, 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+// the names of class S for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_S_params0_[] =
+        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"b", 2, true}, {"_dyn_kw", 4, true}};
+static const py::dyn::Param snk_dyn_S_params1_[] = {{"_dyn_kw", 4, true}};
+static const py::dyn::Param snk_dyn_S_params2_[] = {{"_dyn_kw", 4, true}};
+static const py::dyn::Param snk_dyn_S_params3_[] = {{"_dyn_kw", 4, false}};
+static const py::dyn::Param snk_dyn_S_params4_[] = {{"_dyn_a", 3, false}, {"_dyn_kw", 4, true}};
+static const py::dyn::Method snk_dyn_S_methods_[] = {
+    {"g", snk_dyn_S_params0_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(1))) : a[2]);
+        const auto a3_ = py::dyn::to_dict(a[3]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<S*>(o)->g(a[0], a1_, a2_, a3_)); }},
+    {"h", snk_dyn_S_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<S*>(o)->h(a0_)); }},
+    {"where", snk_dyn_S_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<S*>(o)->where(a0_)); }},
+    {"s", snk_dyn_S_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<S*>(o)->s(a0_)); }, true},
+    {"c", snk_dyn_S_params4_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<S*>(o)->c(a0_, a1_)); }, true},
+};
+static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 5,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
+        &py::dyn::clone_object<S>};
+static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_T_params0_[] =
+        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"_dyn_kw", 4, true}};
+static const py::dyn::Method snk_dyn_T_methods_[] = {
+    {"g", snk_dyn_T_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<T*>(o)->g(a[0], a1_, a2_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
+        &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::dynamic_generator_kwargs

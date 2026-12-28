@@ -45,13 +45,22 @@ class Large(Exception):
 
 
 class Count:
-    def __init__(self) -> None:
+    def __init__(self, generic: bool) -> None:
         self.size = 0
+        self.generic = generic  # of a generic function or method
 
     def add(self, k: int) -> None:
         self.size += k
         if self.size > LIMIT:
             raise Large()
+
+
+def generic_func(f: Func) -> bool:
+    return len(f.tparams) > 0
+
+
+def generic_meth(m: Meth) -> bool:
+    return len(m.tparams) > 0 or len(m.cls.tparams) > 0
 
 
 class Small:
@@ -61,21 +70,21 @@ class Small:
 
     def func(self, f: Func) -> int | None:
         """The function's size, where it is small."""
-        if f.host or is_hidden(f.name) or f.generator or len(f.tparams) > 0:
+        if f.host or is_hidden(f.name) or f.generator:
             return None
-        return self.body(func_key(f), f.body)
+        return self.body(func_key(f), f.body, generic_func(f))
 
     def meth(self, m: Meth) -> int | None:
-        if m.host or m.is_virtual or len(m.tparams) > 0 or len(m.cls.tparams) > 0:
+        if m.host or m.is_virtual:
             return None
-        return self.body(meth_key(m), m.body)
+        return self.body(meth_key(m), m.body, generic_meth(m))
 
-    def body(self, key: str, body: list[Stmt]) -> int | None:
+    def body(self, key: str, body: list[Stmt], generic: bool) -> int | None:
         if key in self.sizes:
             return self.sizes[key]
         self.sizes[key] = None
         if key not in self.recursive:
-            count = Count()
+            count = Count(generic)
             try:
                 for s in body:
                     self.stmt(s, count)
@@ -84,8 +93,9 @@ class Small:
                 pass
         return self.sizes[key]
 
-    def called(self, size: int | None, count: Count) -> None:
-        count.add(CALL_SIZE if size is None else size)
+    def called(self, size: int | None, generic: bool, count: Count) -> None:
+        # (in code that is not generic a call of generic code counts as a call: whether it is small does not depend on that)
+        count.add(CALL_SIZE if size is None or (generic and not count.generic) else size)
 
     def expr(self, x: Expr, count: Count) -> None:
         count.add(1)
@@ -93,9 +103,9 @@ class Small:
             case Comp() | Closure():
                 raise Large()
             case Call(CFunc(f) | CGeneric(f, _), _):
-                self.called(self.func(f), count)
+                self.called(self.func(f), generic_func(f), count)
             case Call(CMethod(m) | CGenericMethod(m, _) | CSuper(m), _) | Operator(m, _, _):
-                self.called(self.meth(m), count)
+                self.called(self.meth(m), generic_meth(m), count)
             case Call() | CallValue():
                 count.add(CALL_SIZE)
             case _:

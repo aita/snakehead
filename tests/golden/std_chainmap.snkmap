@@ -1,169 +1,169 @@
 snakehead-sourcemap 1
 file collections.cppm ../../stdlib/collections.py
-70 1025 class chainmap_keys[K, V]:
+70 1024 class chainmap_keys[K, V]:
 g 93
-115 1049 class chainmap_values[K, V]:
+115 1048 class chainmap_values[K, V]:
 g 138
-160 1073 class chainmap_items[K, V]:
+160 1072 class chainmap_items[K, V]:
 g 183
-214 1098 class ChainMap[K, V]:
-g 322
-330 1111 def __init__(self, *maps: dict[K, V]) -> None:
-332 1115 self.maps: list[dict[K, V]] = [m for m in maps]
-337 1116 if not self.maps:
-338 1117 empty: dict[K, V] = {}
-339 1118 self.maps.append(empty)
-344 1120 def _dict(self) -> dict[K, V]:
-349 1121 return _merged(self.maps)
-354 1123 def _as_dict(self) -> dict[K, V]:
-359 1124 return _merged(self.maps)
-364 1126 def __getitem__(self, key: K, /) -> V:
-368 1127 for mapping in self.maps:
-369 1128 if key in mapping:
-371 1129 return mapping[key]
-378 1130 return self.maps[0][key]  # not there: the dict's own KeyError, as CPython's __missing__ raises
-386 1132 def get(self, key: K, default: V | None = None) -> V | None:
-390 1133 for mapping in self.maps:
-391 1134 if key in mapping:
-393 1135 return mapping[key]
-398 1136 return default
-402 1138 def __len__(self) -> int:
-407 1139 return len(_merged(self.maps))
-412 1141 def __iter__(self) -> Iterator[K]:
-417 1142 return iter(list(_merged(self.maps)))
-423 1144 def __contains__(self, key: K, /) -> bool:
-425 1145 for mapping in self.maps:
-426 1146 if key in mapping:
-427 1147 return True
-430 1148 return False
-434 1150 def __bool__(self) -> bool:
-436 1151 for mapping in self.maps:
-437 1152 if mapping:
-438 1153 return True
-441 1154 return False
-445 1156 def __repr__(self) -> str:
-451 1157 text = ""
-453 1158 for m in self.maps:
-454 1159 if text:
-455 1160 text += ", "
-458 1161 text += repr(m)
-461 1162 return f"ChainMap({text})"
-465 1164 def keys(self) -> chainmap_keys[K, V]:
-467 1165 return chainmap_keys(self)
-471 1167 def values(self) -> chainmap_values[K, V]:
-473 1168 return chainmap_values(self)
-477 1170 def items(self) -> chainmap_items[K, V]:
-479 1171 return chainmap_items(self)
-484 1173 def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
-489 1175 made = ChainMap(maps[0])
-493 1176 made.maps = maps
-494 1177 return made
-499 1179 def copy(self) -> "ChainMap[K, V]":
-504 1181 maps = list(self.maps)
-506 1182 maps[0] = dict(maps[0])
-510 1183 return self._with(maps)
-515 1185 def __copy__(self) -> "ChainMap[K, V]":
-520 1186 return self.copy()
-527 1188 def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
-531 1192 first: dict[K, V] = {}
-532 1193 if m is not None:
-533 1194 first = m
-537 1195 return self._with([first] + self.maps)
-543 1198 def parents(self) -> "ChainMap[K, V]":
-547 1200 rest = self.maps[1:]
-549 1201 if not rest:
-550 1202 empty: dict[K, V] = {}
-551 1203 rest.append(empty)
-554 1204 return self._with(rest)
-559 1206 def __setitem__(self, key: K, value: V, /) -> None:
-564 1207 self.maps[0][key] = value
-570 1209 def __delitem__(self, key: K, /) -> None:
-577 1210 if key not in self.maps[0]:
-582 1211 raise KeyError("Key not found in the first mapping")  # (without the key: a K has no repr here)
-586 1212 del self.maps[0][key]
-593 1214 def popitem(self) -> tuple[K, V]:
-599 1216 if not self.maps[0]:
-603 1217 raise KeyError("No keys found in the first mapping.")
-607 1218 return self.maps[0].popitem()
-613 1220 def pop(self, key: K, /) -> V:
-620 1222 if key not in self.maps[0]:
-625 1223 raise KeyError("Key not found in the first mapping")  # (without the key: a K has no repr here)
-629 1224 return self.maps[0].pop(key)
-636 1226 def setdefault(self, key: K, default: V, /) -> V:
-640 1227 if key in self:
-642 1228 return self[key]
-646 1229 self.maps[0][key] = default
-649 1230 return default
-653 1232 def update(self, other: dict[K, V], /) -> None:
-658 1233 self.maps[0].update(other)
-665 1235 def clear(self) -> None:
-670 1237 self.maps[0].clear()
-676 1239 def __eq__(self, other: object) -> bool:
-682 1242 return _merged(self.maps) == _merged(other.maps)
-690 1244 def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
-695 1245 m = self.copy()
-697 1246 m.maps[0].update(value)
-700 1247 return m
-704 1249 def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
-709 1250 self.maps[0].update(value)
-712 1251 return self
-732 1015 def _chain_values[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[V]:
-785 1017 yield cm[key]
-818 1016 for key in keys:
-877 1020 def _chain_items[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
-929 1022 yield (key, cm[key])
-962 1021 for key in keys:
-1024 1028 def __init__(self, cm: "ChainMap[K, V]") -> None:
-1026 1029 self._cm = cm
-1030 1031 def __len__(self) -> int:
-1035 1032 return len(self._cm)
-1040 1034 def __iter__(self) -> Iterator[K]:
-1045 1035 return iter(self._cm)
-1050 1037 def __contains__(self, key: K, /) -> bool:
-1052 1038 return key in self._cm
-1056 1040 def __repr__(self) -> str:
-1062 1041 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
-1065 1042 for m in self._cm.maps:
-1068 1043 if text:
-1069 1044 text += ", "
-1072 1045 text += repr(m)
-1076 1046 return f"KeysView(ChainMap({text}))"
-1080 1052 def __init__(self, cm: "ChainMap[K, V]") -> None:
-1082 1053 self._cm = cm
-1086 1055 def __len__(self) -> int:
-1091 1056 return len(self._cm)
-1096 1058 def __iter__(self) -> Iterator[V]:
-1101 1059 return _chain_values(self._cm, iter(self._cm))
-1107 1061 def __contains__(self, value: V, /) -> bool:
-1112 1062 return value in list(_merged(self._cm.maps).values())
-1118 1064 def __repr__(self) -> str:
-1124 1065 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
-1127 1066 for m in self._cm.maps:
-1130 1067 if text:
-1131 1068 text += ", "
-1134 1069 text += repr(m)
-1138 1070 return f"ValuesView(ChainMap({text}))"
-1142 1076 def __init__(self, cm: "ChainMap[K, V]") -> None:
-1144 1077 self._cm = cm
-1148 1079 def __len__(self) -> int:
-1153 1080 return len(self._cm)
-1158 1082 def __iter__(self) -> Iterator[tuple[K, V]]:
-1163 1083 return _chain_items(self._cm, iter(self._cm))
-1169 1085 def __contains__(self, item: tuple[K, V], /) -> bool:
-1173 1086 key, value = item
-1176 1087 return key in self._cm and value in [self._cm[key]]
-1187 1089 def __repr__(self) -> str:
-1193 1090 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
-1196 1091 for m in self._cm.maps:
-1199 1092 if text:
-1200 1093 text += ", "
-1203 1094 text += repr(m)
-1207 1095 return f"ItemsView(ChainMap({text}))"
-1216 1007 def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
-1220 1009 d: dict[K, V] = {}
-1225 1010 for mapping in reversed(maps):
-1227 1011 d.update(mapping)
-1230 1012 return d
+214 1097 class ChainMap[K, V]:
+g 323
+331 1110 def __init__(self, *maps: dict[K, V]) -> None:
+333 1114 self.maps: list[dict[K, V]] = [m for m in maps]
+338 1115 if not self.maps:
+339 1116 empty: dict[K, V] = {}
+340 1117 self.maps.append(empty)
+345 1119 def _dict(self) -> dict[K, V]:
+350 1120 return _merged(self.maps)
+355 1122 def _as_dict(self) -> dict[K, V]:
+360 1123 return _merged(self.maps)
+365 1125 def __getitem__(self, key: K, /) -> V:
+369 1126 for mapping in self.maps:
+370 1127 if key in mapping:
+372 1128 return mapping[key]
+379 1129 return self.maps[0][key]  # not there: the dict's own KeyError, as CPython's __missing__ raises
+387 1131 def get(self, key: K, default: V | None = None) -> V | None:
+391 1132 for mapping in self.maps:
+392 1133 if key in mapping:
+394 1134 return mapping[key]
+399 1135 return default
+403 1137 def __len__(self) -> int:
+408 1138 return len(_merged(self.maps))
+413 1140 def __iter__(self) -> Iterator[K]:
+418 1141 return iter(list(_merged(self.maps)))
+424 1143 def __contains__(self, key: K, /) -> bool:
+426 1144 for mapping in self.maps:
+427 1145 if key in mapping:
+428 1146 return True
+431 1147 return False
+435 1149 def __bool__(self) -> bool:
+437 1150 for mapping in self.maps:
+438 1151 if mapping:
+439 1152 return True
+442 1153 return False
+446 1155 def __repr__(self) -> str:
+452 1156 text = ""
+454 1157 for m in self.maps:
+455 1158 if text:
+456 1159 text += ", "
+459 1160 text += repr(m)
+462 1161 return f"ChainMap({text})"
+466 1163 def keys(self) -> chainmap_keys[K, V]:
+468 1164 return chainmap_keys(self)
+472 1166 def values(self) -> chainmap_values[K, V]:
+474 1167 return chainmap_values(self)
+478 1169 def items(self) -> chainmap_items[K, V]:
+480 1170 return chainmap_items(self)
+485 1172 def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
+490 1174 made = ChainMap(maps[0])
+494 1175 made.maps = maps
+495 1176 return made
+500 1178 def copy(self) -> "ChainMap[K, V]":
+505 1180 maps = list(self.maps)
+507 1181 maps[0] = dict(maps[0])
+511 1182 return self._with(maps)
+516 1184 def __copy__(self) -> "ChainMap[K, V]":
+521 1185 return self.copy()
+528 1187 def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
+533 1191 first: dict[K, V] = {}
+534 1192 if m is not None:
+535 1193 first = m
+539 1194 return self._with([first] + self.maps)
+545 1197 def parents(self) -> "ChainMap[K, V]":
+549 1199 rest = self.maps[1:]
+551 1200 if not rest:
+552 1201 empty: dict[K, V] = {}
+553 1202 rest.append(empty)
+556 1203 return self._with(rest)
+561 1205 def __setitem__(self, key: K, value: V, /) -> None:
+566 1206 self.maps[0][key] = value
+572 1208 def __delitem__(self, key: K, /) -> None:
+579 1209 if key not in self.maps[0]:
+584 1210 raise KeyError("Key not found in the first mapping")  # (without the key: a K has no repr here)
+588 1211 del self.maps[0][key]
+595 1213 def popitem(self) -> tuple[K, V]:
+601 1215 if not self.maps[0]:
+605 1216 raise KeyError("No keys found in the first mapping.")
+609 1217 return self.maps[0].popitem()
+615 1219 def pop(self, key: K, /) -> V:
+622 1221 if key not in self.maps[0]:
+627 1222 raise KeyError("Key not found in the first mapping")  # (without the key: a K has no repr here)
+631 1223 return self.maps[0].pop(key)
+638 1225 def setdefault(self, key: K, default: V, /) -> V:
+642 1226 if key in self:
+644 1227 return self[key]
+648 1228 self.maps[0][key] = default
+651 1229 return default
+655 1231 def update(self, other: dict[K, V], /) -> None:
+660 1232 self.maps[0].update(other)
+667 1234 def clear(self) -> None:
+672 1236 self.maps[0].clear()
+678 1238 def __eq__(self, other: object) -> bool:
+684 1241 return _merged(self.maps) == _merged(other.maps)
+692 1243 def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+697 1244 m = self.copy()
+699 1245 m.maps[0].update(value)
+702 1246 return m
+706 1248 def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+712 1249 self.maps[0].update(value)
+715 1250 return self
+735 1014 def _chain_values[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[V]:
+788 1016 yield cm[key]
+821 1015 for key in keys:
+880 1019 def _chain_items[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
+932 1021 yield (key, cm[key])
+965 1020 for key in keys:
+1027 1027 def __init__(self, cm: "ChainMap[K, V]") -> None:
+1029 1028 self._cm = cm
+1033 1030 def __len__(self) -> int:
+1038 1031 return len(self._cm)
+1043 1033 def __iter__(self) -> Iterator[K]:
+1048 1034 return iter(self._cm)
+1053 1036 def __contains__(self, key: K, /) -> bool:
+1055 1037 return key in self._cm
+1059 1039 def __repr__(self) -> str:
+1065 1040 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
+1068 1041 for m in self._cm.maps:
+1071 1042 if text:
+1072 1043 text += ", "
+1075 1044 text += repr(m)
+1079 1045 return f"KeysView(ChainMap({text}))"
+1083 1051 def __init__(self, cm: "ChainMap[K, V]") -> None:
+1085 1052 self._cm = cm
+1089 1054 def __len__(self) -> int:
+1094 1055 return len(self._cm)
+1099 1057 def __iter__(self) -> Iterator[V]:
+1104 1058 return _chain_values(self._cm, iter(self._cm))
+1110 1060 def __contains__(self, value: V, /) -> bool:
+1115 1061 return value in list(_merged(self._cm.maps).values())
+1121 1063 def __repr__(self) -> str:
+1127 1064 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
+1130 1065 for m in self._cm.maps:
+1133 1066 if text:
+1134 1067 text += ", "
+1137 1068 text += repr(m)
+1141 1069 return f"ValuesView(ChainMap({text}))"
+1145 1075 def __init__(self, cm: "ChainMap[K, V]") -> None:
+1147 1076 self._cm = cm
+1151 1078 def __len__(self) -> int:
+1156 1079 return len(self._cm)
+1161 1081 def __iter__(self) -> Iterator[tuple[K, V]]:
+1166 1082 return _chain_items(self._cm, iter(self._cm))
+1172 1084 def __contains__(self, item: tuple[K, V], /) -> bool:
+1176 1085 key, value = item
+1179 1086 return key in self._cm and value in [self._cm[key]]
+1190 1088 def __repr__(self) -> str:
+1196 1089 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
+1199 1090 for m in self._cm.maps:
+1202 1091 if text:
+1203 1092 text += ", "
+1206 1093 text += repr(m)
+1210 1094 return f"ItemsView(ChainMap({text}))"
+1219 1006 def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
+1223 1008 d: dict[K, V] = {}
+1228 1009 for mapping in reversed(maps):
+1230 1010 d.update(mapping)
+1233 1011 return d
 file collections.impl.cpp ../../stdlib/collections.py
 file std_chainmap.cppm std_chainmap.py
 file std_chainmap.impl.cpp std_chainmap.py
@@ -201,44 +201,44 @@ l 199 200
 203 23 child = cm.new_child()
 205 24 child["a"] = 100
 207 25 print(child, child["a"], cm["a"], child.parents, child.parents == cm, len(child.maps))
-221 26 print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
-230 27 copy = cm.copy()
-231 28 copy["a"] = -1
-233 29 print(copy["a"], cm["a"], copy.maps[1] is high)
-239 30 del cm["c"]
-241 31 print(cm["c"], cm.pop("a"), cm)
-244 32 for bad in range(3):
-247 33 try:
-248 34 if bad == 0:
-249 35 del cm["c"]
-250 36 elif bad == 1:
-251 37 cm.pop("d")
-254 39 print(cm["nope"])
-l 248 257
-259 42 print(str(e).strip("'\"").split(":")[0])
-l 258 263
-267 43 print(cm.setdefault("c", 9), cm.setdefault("e", 5), cm)
-270 44 cm.update({"f": 6})
-272 45 print(cm.popitem(), cm)
-274 46 cm.clear()
-276 47 print(cm, len(cm))
-278 48 try:
-279 49 cm.popitem()
-l 279 280
-282 51 print(e)
-l 281 284
-287 52 print(dict(cm), dict(cm) == {"b": 20, "c": 30, "d": 4}, cm == {"b": 20, "c": 30, "d": 4})
-296 53 merged = cm | {"g": 7}
-298 54 cm |= {"h": 8}
-299 55 print(merged, cm)
-300 56 empty: ChainMap[int, str] = ChainMap()
-304 57 print(empty, bool(empty), len(empty), list(empty))
-l 312 316
-l 317 318
-322 58 empty[1] = "one"
-324 59 print(empty, collections.ChainMap({1: 2}))
-f 29 329 6 show
-332 2 import collections
-336 62 show()
-f 333 337 1 <module>
-341 2 import collections
+219 26 print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
+228 27 copy = cm.copy()
+229 28 copy["a"] = -1
+231 29 print(copy["a"], cm["a"], copy.maps[1] is high)
+237 30 del cm["c"]
+239 31 print(cm["c"], cm.pop("a"), cm)
+242 32 for bad in range(3):
+245 33 try:
+246 34 if bad == 0:
+247 35 del cm["c"]
+248 36 elif bad == 1:
+249 37 cm.pop("d")
+252 39 print(cm["nope"])
+l 246 255
+257 42 print(str(e).strip("'\"").split(":")[0])
+l 256 261
+265 43 print(cm.setdefault("c", 9), cm.setdefault("e", 5), cm)
+268 44 cm.update({"f": 6})
+270 45 print(cm.popitem(), cm)
+272 46 cm.clear()
+274 47 print(cm, len(cm))
+276 48 try:
+277 49 cm.popitem()
+l 277 278
+280 51 print(e)
+l 279 282
+285 52 print(dict(cm), dict(cm) == {"b": 20, "c": 30, "d": 4}, cm == {"b": 20, "c": 30, "d": 4})
+294 53 merged = cm | {"g": 7}
+296 54 cm |= {"h": 8}
+297 55 print(merged, cm)
+298 56 empty: ChainMap[int, str] = ChainMap()
+302 57 print(empty, bool(empty), len(empty), list(empty))
+l 309 313
+l 314 315
+319 58 empty[1] = "one"
+321 59 print(empty, collections.ChainMap({1: 2}))
+f 29 326 6 show
+329 2 import collections
+333 62 show()
+f 330 334 1 <module>
+338 2 import collections

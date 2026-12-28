@@ -3,10 +3,10 @@ module dynamic_generic_lists (dynamic_generic_lists.py)
 imports random _dyn_random
 class D: heap
   field xs: Any
-  field r: Any
+  field r: Random
   def __init__(xs: Any) -> None: may raise IndexError, RecursionError; may allocate; escapes xs
-  def pick() -> tuple[bool, bool, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def mix() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def $init() -> None: may raise ValueError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise ValueError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 8a4cc81649dd4c82b32e47fcf91e3fcb
+  def pick() -> tuple[bool, bool, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
+  def mix() -> Any: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
+cpp-interface b85909bda274b7218d4ad15c52953722

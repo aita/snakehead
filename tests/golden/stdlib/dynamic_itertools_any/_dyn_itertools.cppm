@@ -46,7 +46,6 @@ struct count final : Generator<Any, Any, Any> {
     Any step;
     Any n;
     Any tmp_1;
-    Any tmp_2;
 
     count(Any start = py::box(Int(0)), Any step = py::box(Int(1)));
 
@@ -79,11 +78,9 @@ struct compress final : Generator<Any, Any, Any> {
     Any _dyn_element_68_4;
     Any _dyn_selected_68_4;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
+    Iterator<Any>* tmp_2 = nullptr;
     std::pair<Any, Any> values_1;
-    bool tmp_5;
+    bool tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -121,10 +118,9 @@ struct takewhile final : Generator<Any, Any, Any> {
     Any iterable;
     Any element;
     Any _dyn_element_75_4;
-    Any tmp_1;
-    Iterator<Any>* tmp_2 = nullptr;
-    Any tmp_3;
-    bool tmp_4;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any tmp_2;
+    bool tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -165,12 +161,10 @@ struct dropwhile final : Generator<Any, Any, Any> {
     Any _dyn_element_85_4;
     Any _dyn_element_89_4;
     Any tmp_1;
-    Any tmp_2;
+    Iterator<Any>* tmp_2 = nullptr;
+    Iterator<Any>* tmp_5 = nullptr;
     Any tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
-    Iterator<Any>* tmp_7 = nullptr;
-    Any tmp_5;
-    bool tmp_6;
+    bool tmp_4;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -214,11 +208,10 @@ struct filterfalse final : Generator<Any, Any, Any> {
     Any iterable;
     Any element;
     Any _dyn_element_96_4;
-    Any tmp_1;
-    Iterator<Any>* tmp_2 = nullptr;
+    Iterator<Any>* tmp_1 = nullptr;
     Any value_1;
-    Any tmp_3;
-    bool tmp_4;
+    Any tmp_2;
+    bool tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

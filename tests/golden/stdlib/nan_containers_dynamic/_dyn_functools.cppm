@@ -5,8 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-// update_wrapper, wraps and singledispatch
+// functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
 // (compiler/ocaml/src/syntax/twins.ml).
 //
 // Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and
@@ -16,9 +15,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has
 //         no
-// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it;
-//         singledispatch is
-// a class, and takes the implementation of the class nearest to the argument's by issubclass().
+// Placeholder.
 module;
 
 #include <tuple>
@@ -37,7 +34,7 @@ using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_functools {
 
-// L38: class CacheInfo:
+// L36: class CacheInfo:
 struct CacheInfo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -47,10 +44,10 @@ struct CacheInfo : Object {
     Any currsize{};
     Any dyn_attrs_{};
 
-    // L39: def __init__(self, hits, misses, maxsize, currsize):
+    // L37: def __init__(self, hits, misses, maxsize, currsize):
     SNK_SMALL void init_(Any hits, Any misses, Any maxsize, Any currsize);
 
-    // L45: def __repr__(self):
+    // L43: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -60,17 +57,17 @@ struct CacheInfo : Object {
 
 namespace snk::_dyn_functools {
 
-// L49: class _lru_cache_wrapper:
+// L47: class _lru_cache_wrapper:
 struct _lru_cache_wrapper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any snk_u_ZuZuwrapped_Zu{};
     Any snk_u_ZuZuname_Zu{};
-    Any _maxsize{};
-    Any _typed{};
-    Any _results{};
-    Any _hits{};
-    Any _misses{};
+    Any _snk_maxsize{};
+    Any _snk_typed{};
+    Any _snk_results{};
+    Any _snk_hits{};
+    Any _snk_misses{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any function, Any maxsize, Any typed);
@@ -94,7 +91,7 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 
-// L117: def decorating_function(user_function):
+// L115: def decorating_function(user_function):
 struct decorating_function_closure_0 {
     py::Cell<Any>* maxsize;
     Any typed;
@@ -103,14 +100,14 @@ struct decorating_function_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L104: def lru_cache(maxsize=128, typed=False):
+// L102: def lru_cache(maxsize=128, typed=False):
 // Least-recently-used cache decorator.
 //
 // If *maxsize* is set to None, the LRU features are disabled and the cache
 // can grow without bound.
 Any lru_cache(Any maxsize_arg = py::box(Int(128)), Any typed = py::box(false));
 
-// L123: def cache(user_function, /):
+// L121: def cache(user_function, /):
 // Simple lightweight unbounded cache.  Sometimes called "memoize".
 SNK_SMALL Any cache(Any user_function);
 
@@ -128,91 +125,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class CacheInfo for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_CacheInfo_fields_[] = {
-    py::dyn::any_field("hits", [](Object* o) -> Any* { return &static_cast<CacheInfo*>(o)->hits; }),
-    py::dyn::any_field("misses", [](Object* o) -> Any* { return &static_cast<CacheInfo*>(o)->misses;
-        }),
-    py::dyn::any_field("maxsize",
-        [](Object* o) -> Any* { return &static_cast<CacheInfo*>(o)->maxsize; }),
-    py::dyn::any_field("currsize",
-        [](Object* o) -> Any* { return &static_cast<CacheInfo*>(o)->currsize; }),
-};
-inline const py::dyn::Param snk_dyn_CacheInfo_params0_[] =
-        {{"hits", 0, false}, {"misses", 0, false}, {"maxsize", 0, false}, {"currsize", 0, false}};
-inline const py::dyn::Method snk_dyn_CacheInfo_methods_[] = {
-    {"__init__", snk_dyn_CacheInfo_params0_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<CacheInfo*>(o)->init_(a[0], a[1], a[2], a[3]); return Any(); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<CacheInfo*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_CacheInfo_init_[] =
-        {{"hits", 0, false}, {"misses", 0, false}, {"maxsize", 0, false}, {"currsize", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_CacheInfo_{&CacheInfo::descriptor,
-        snk_dyn_CacheInfo_fields_, 4, snk_dyn_CacheInfo_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<CacheInfo*>(o)->dyn_attrs_; },
-        snk_dyn_CacheInfo_init_, 4,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(
-        py::init(py::make<CacheInfo>(), a[0], a[1], a[2], a[3]))); }, "CacheInfo.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<CacheInfo>};
-inline const bool snk_dyn_CacheInfo_registered_ = py::dyn::register_class(&snk_dyn_CacheInfo_);
-
-// the names of class _lru_cache_wrapper for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dynp_lru_cache_wrapper_fields_[] = {
-    py::dyn::any_field("__wrapped__",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->snk_u_ZuZuwrapped_Zu;
-        }),
-    py::dyn::any_field("__name__",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->snk_u_ZuZuname_Zu; }),
-    py::dyn::any_field("_maxsize",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_maxsize; }),
-    py::dyn::any_field("_typed",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_typed; }),
-    py::dyn::any_field("_results",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_results; }),
-    py::dyn::any_field("_hits",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_hits; }),
-    py::dyn::any_field("_misses",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_misses; }),
-};
-inline const py::dyn::Param snk_dynp_lru_cache_wrapper_params0_[] =
-        {{"function", 0, false}, {"maxsize", 0, false}, {"typed", 0, false}};
-inline const py::dyn::Param snk_dynp_lru_cache_wrapper_params1_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
-inline const py::dyn::Method snk_dynp_lru_cache_wrapper_methods_[] = {
-    {"__init__", snk_dynp_lru_cache_wrapper_params0_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<_lru_cache_wrapper*>(o)->init_(a[0], a[1], a[2]); return Any(); }},
-    {"__call__", snk_dynp_lru_cache_wrapper_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
-        if (py::raised()) return Any();
-        return static_cast<_lru_cache_wrapper*>(o)->snk_u_ZuZucall_Zu(a0_, a1_); }},
-    {"cache_info", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<_lru_cache_wrapper*>(o)->cache_info(); }},
-    {"cache_clear", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<_lru_cache_wrapper*>(o)->cache_clear(); return Any(); }},
-    {"cache_parameters", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<_lru_cache_wrapper*>(o)->cache_parameters(); }},
-};
-inline const py::dyn::Param snk_dynp_lru_cache_wrapper_init_[] =
-        {{"function", 0, false}, {"maxsize", 0, false}, {"typed", 0, false}};
-inline const py::dyn::ClassTable snk_dynp_lru_cache_wrapper_{&_lru_cache_wrapper::descriptor,
-        snk_dynp_lru_cache_wrapper_fields_, 7, snk_dynp_lru_cache_wrapper_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->dyn_attrs_; },
-        snk_dynp_lru_cache_wrapper_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(
-        py::init(py::make<_lru_cache_wrapper>(), a[0], a[1], a[2]))); },
-        "_lru_cache_wrapper.__init__", 0, nullptr, 0, &py::dyn::clone_object<_lru_cache_wrapper>};
-inline const bool snk_dynp_lru_cache_wrapper_registered_ =
-        py::dyn::register_class(&snk_dynp_lru_cache_wrapper_);
 
 }  // namespace snk::_dyn_functools

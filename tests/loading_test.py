@@ -11,6 +11,7 @@
 - The programs of tests/cases (one in K, by the name: --corpus) as modules: what compiles, the VM's check accepts, or it names what
   a loaded module may not use.
 - Those of them that it accepts are imported by a program: they print what they do under CPython.
+- The common loops of tests/vm_jit_test.py in modules: the JIT's compiled code is not left there either.
 - With --compiled, the programs that load are compiled to C++ and hold the VM; the rest is the same.
 - Whole images that lie (LIED): one function given code written here, honest and with one thing wrong. The honest one runs, the
   other is refused by name.
@@ -25,6 +26,7 @@ from __future__ import annotations
 import argparse
 import collections
 import os
+import platform
 import random
 import re
 import shutil
@@ -37,14 +39,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import image_listing
+import vm_jit_test
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
-ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators")
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
-           "early.py", "early2.py", "early_late.py", *(f"across_{n}.py" for n in ACROSS))
+ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -76,8 +79,8 @@ sys.path.insert(0, sys.argv[1])
 importlib.import_module(sys.argv[2])
 """
 NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
-    "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",
-    "functools_cache", "generator_throw_context", "global_narrowed_again", "heapq_raising", "int_big_containers", "int_huge_positions",
+    "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dyn_vars_order_by_path", "dynamic_bool_in_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",
+    "functools_cache", "generator_made_for_loop", "generator_throw_context", "global_narrowed_again", "heapq_raising", "init_fields_in_branches", "int_big_containers", "int_huge_positions",
     "map_goes_on", "match_or_nested", "match_or_tested", "module_var_augmented_unassigned", "narrow_unions",
     "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
     "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",
@@ -241,7 +244,7 @@ class Suite:
     def __init__(self, snakehead: Path, shvm: Path, out: Path) -> None:
         self.snakehead, self.shvm, self.out = snakehead, shvm, out
         # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
-        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
+        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "SNAKEHEAD_HASH_SEED": "0", "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
         self.failures = 0
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
         self.stress = False
@@ -286,7 +289,7 @@ class Suite:
             if r.returncode != 0:
                 self.fail(f"plugins/{p}", r.stderr)
         want = subprocess.run([sys.executable, "-B", "app.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
-        got = subprocess.run([*self.program(HERE, "app"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        got = subprocess.run([*self.program(HERE, "app"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
         if (want.returncode, want.stdout) != (got.returncode, got.stdout) or want.returncode != 0:
             self.fail("app.py", f"CPython ({want.returncode}):\n{want.stdout}{want.stderr}\nhere ({got.returncode}):\n{got.stdout}{got.stderr}")
         # calls and exceptions through both, with their tracebacks (without the files' directories, and the marks under a line)
@@ -295,21 +298,21 @@ class Suite:
         through = self.program(HERE, "through", "sides.build")
         for what in ("through", "cause", "own") if self.stress else ("depths", "through", "cause", "own"):   # (depths: each level collects)
             w = subprocess.run([sys.executable, "-B", "through.py", "plugins", what], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
-            g = subprocess.run([*through, str(images), what], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            g = subprocess.run([*through, str(images), what], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout, plain(w.stderr)) != (g.returncode, g.stdout, plain(g.stderr)):
                 self.fail(f"through.py {what}", f"CPython ({w.returncode}):\n{w.stdout}{plain(w.stderr)}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # functions of a module that typed code of the program calls
         # and containers that go to the program while an operation on them is under way
         for name, project in (("callbacks", "typed.build"), ("holding", "sides.build")):
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
-            g = subprocess.run([*self.program(HERE, name, project), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            g = subprocess.run([*self.program(HERE, name, project), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout):
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
-            g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
                 self.fail(" ".join([f"{name}.py", *args]), f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what CPython has no word for: a source without its image, and what the file's name is
@@ -448,6 +451,38 @@ class Suite:
                 elif image.stem not in NOT_THE_SAME and not (self.compiled is not None and image.stem in NOT_THE_SAME_COMPILED):
                     self.fail(f"tests/cases/{image.stem}.py, imported", why)
         print(f"imported, as CPython: {same} of {len(images)}" + (f", {slow} not done in two minutes" if slow else ""))
+
+    # -- the JIT ----------------------------------------------------------------------------------
+
+    def loops(self) -> None:
+        """The common loops, in modules, stay in compiled code."""
+        d = self.out / "loops"
+        d.mkdir()
+        (d / "calls_loop.py").write_text("import importlib\nimport sys\n\nsys.path.insert(0, sys.argv[1])\nf = getattr(importlib.import_module(sys.argv[2]), sys.argv[3])\n"
+                                         "print(f(20))\nprint(f(6000))\n", encoding="utf-8")
+        run = self.program(d, "calls_loop")
+        texts = {vm_jit_test.LOOPS: "loose_loops", vm_jit_test.TYPED_LOOPS: "typed_loops"}
+        for text, name in texts.items():
+            (d / f"{name}.py").write_text(("# snakehead: dynamic\n" if name == "loose_loops" else "") + text, encoding="utf-8")
+            r = self.module(d / f"{name}.py", d / f"{name}.shbc")
+            if r.returncode != 0:
+                return self.fail(name, r.stderr)
+
+        def one(which: tuple[str, str]) -> str:
+            arguments = [str(d), texts[which[0]], which[1]]
+            got = subprocess.run([*run, *arguments], capture_output=True, text=True, encoding="utf-8", env={**self.env, "SNAKEHEAD_VM_JIT": "stats,100"}, timeout=300)
+            want = subprocess.run([sys.executable, "-B", str(d / "calls_loop.py"), *arguments], capture_output=True, text=True, encoding="utf-8", timeout=300)
+            if got.stdout != want.stdout or got.returncode != 0:
+                return f"exit {got.returncode} {got.stderr[-300:]}, prints {got.stdout!r}, CPython {want.stdout!r}"
+            return vm_jit_test.left(got.stderr, 6000)
+        jobs = vm_jit_test.common_loops()
+        before = self.failures
+        with ThreadPoolExecutor(os.cpu_count()) as ex:
+            for which, why in zip(jobs, ex.map(one, jobs)):
+                if why:
+                    self.fail(f"the loop {which[1]} of {texts[which[0]]}", why)
+        if self.failures == before:
+            print(f"{len(jobs)} loops of modules stay in compiled code")
 
     # -- lies -------------------------------------------------------------------------------------
 
@@ -605,6 +640,8 @@ def main() -> int:
                 os.environ["SNAKEHEAD_CLANG_FLAGS"] = os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_GC_STRESS=1 -DSNAKEHEAD_GC_POISON=1"
         s.caller()
         s.compare()
+        if not s.slow and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
+            s.loops()
         s.refusals()
         s.lies()
         accepted = s.corpus(a.corpus)

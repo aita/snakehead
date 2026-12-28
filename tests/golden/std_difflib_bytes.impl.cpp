@@ -25,19 +25,12 @@ constexpr const char* snk_file_ = "std_difflib_bytes.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) A_1, (Any) B_1,
-            (::snk::difflib::diff_bytes*) diff_bytes_1, (Any) tmp_4, (Any) A_2, (Any) B_2,
+    SNK_ROOTS((Any) tmp_1, (::snk::difflib::diff_bytes*) diff_bytes_1, (Any) tmp_2,
             (::snk::difflib::diff_bytes*) diff_bytes_2);
 
     ::snk::difflib::snk_h_init();  SNK_GC();
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
-    std_difflib_bytes::A = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    std_difflib_bytes::snk_h_set_A = false;
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
-    std_difflib_bytes::B = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
-    std_difflib_bytes::snk_h_set_B = false;
+    std_difflib_bytes::A = py::stored_global<Any>(py::dyn::unbound());
+    std_difflib_bytes::B = py::stored_global<Any>(py::dyn::unbound());
 
     std_difflib_bytes::A = py::stored_global<Any>(
             py::box(list<Any>{py::box(py::bytes_literal<"one\012">()),
@@ -45,18 +38,15 @@ void snk_h_top()
             py::box(py::bytes_literal<"caf\303\251\012">()),
             py::box(py::bytes_literal<"\377\000\012">()),
             py::box(py::bytes_literal<"same\012">())}));  SNK_GC();
-
-    std_difflib_bytes::snk_h_set_A = true;
     std_difflib_bytes::B = py::stored_global<Any>(
             py::box(list<Any>{py::box(py::bytes_literal<"one\012">()),
             py::box(py::bytes_literal<"2\012">()), py::box(py::bytes_literal<"caf\303\251\012">()),
             py::box(py::bytes_literal<"\376\000\012">()), py::box(py::bytes_literal<"same\012">()),
             py::box(py::bytes_literal<"new\012">())}));  SNK_GC();
-    std_difflib_bytes::snk_h_set_B = true;
     // L7: for line in difflib.diff_bytes(difflib.unified_diff, A, B, b"a.txt", b"b\xff.txt",
     //         b"then", b"now"):
     //         print(line)
-    Any tmp_3 =
+    Any tmp_1 =
             py::dyn::module_function<::snk::difflib::unified_diff,
             fn<Iterator<str>*(Any, Any, str, str, str, str, Int, str)>>(
             +[](Any a0, Any a1, str a2, str a3, str a4, str a5, Int a6,
@@ -81,14 +71,12 @@ void snk_h_top()
             const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<str>("\n")
             : py::dyn::to_str(a[7])); if (py::raised()) return Any();
             return py::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
-    Any A_1 = std_difflib_bytes::A;  SNK_KEEP(A_1);
-    Any B_1 = std_difflib_bytes::B;  SNK_KEEP(B_1);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     ::snk::difflib::diff_bytes* diff_bytes_1 =
-            py::make<::snk::difflib::diff_bytes>(tmp_3, A_1, B_1, py::bytes_literal<"a.txt">(),
-            py::bytes_literal<"b\377.txt">(), py::bytes_literal<"then">(),
-            py::bytes_literal<"now">(), 3, ::snk::difflib::snk_h_default_diff_bytesZd_lineterm);
-            SNK_KEEP(diff_bytes_1); SNK_GC();
+            py::make<::snk::difflib::diff_bytes>(tmp_1, std_difflib_bytes::A, std_difflib_bytes::B,
+            py::bytes_literal<"a.txt">(), py::bytes_literal<"b\377.txt">(),
+            py::bytes_literal<"then">(), py::bytes_literal<"now">(), 3,
+            ::snk::difflib::snk_h_default_diff_bytesZd_lineterm);  SNK_KEEP(diff_bytes_1); SNK_GC();
     SNK_TRY {
         while (diff_bytes_1->snk_h_next(std_difflib_bytes::line)) {  SNK_GC_POLL(7);
             std_difflib_bytes::snk_h_set_line = true;
@@ -102,7 +90,7 @@ void snk_h_top()
     } SNK_END_TRY
     // L9: for line in difflib.diff_bytes(difflib.context_diff, A, B, lineterm=b""):
     //         print(line)
-    Any tmp_4 =
+    Any tmp_2 =
             py::dyn::module_function<::snk::difflib::context_diff,
             fn<Iterator<str>*(Any, Any, str, str, str, str, Int, str)>>(
             +[](Any a0, Any a1, str a2, str a3, str a4, str a5, Int a6,
@@ -127,16 +115,14 @@ void snk_h_top()
             const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<str>("\n")
             : py::dyn::to_str(a[7])); if (py::raised()) return Any();
             return py::dyn::from_iterator(f(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_)); });
-            SNK_KEEP(tmp_4); SNK_DROP(A_1, B_1, diff_bytes_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(9);
-    Any A_2 = std_difflib_bytes::A;  SNK_KEEP(A_2);
-    Any B_2 = std_difflib_bytes::B;  SNK_KEEP(B_2);
+            SNK_KEEP(tmp_2); SNK_DROP(diff_bytes_1, tmp_1); SNK_CHECK_GC(9);
     ::snk::difflib::diff_bytes* diff_bytes_2 =
-            py::make<::snk::difflib::diff_bytes>(tmp_4, A_2, B_2,
+            py::make<::snk::difflib::diff_bytes>(tmp_2, std_difflib_bytes::A, std_difflib_bytes::B,
             ::snk::difflib::snk_h_default_diff_bytesZd_fromfile,
             ::snk::difflib::snk_h_default_diff_bytesZd_tofile,
             ::snk::difflib::snk_h_default_diff_bytesZd_fromfiledate,
             ::snk::difflib::snk_h_default_diff_bytesZd_tofiledate, 3, py::bytes_literal<"">());
-            SNK_KEEP(diff_bytes_2); SNK_DROP(A_2, B_2, tmp_4); SNK_GC();
+            SNK_KEEP(diff_bytes_2); SNK_DROP(tmp_2); SNK_GC();
     SNK_TRY {
         while (diff_bytes_2->snk_h_next(std_difflib_bytes::line)) {  SNK_GC_POLL(9);
             std_difflib_bytes::snk_h_set_line = true;

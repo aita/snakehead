@@ -42,7 +42,7 @@ import re;
 namespace snk::csv {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Optional, py::StopIteration,
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::StopIteration,
         py::ValueError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
@@ -1099,7 +1099,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
             SNK_ROOTS_IN(py::ctx(), this, data, delimiters, matches, (py::shadow::ErasedWide) held,
                     (str) restr, (::snk::re::Pattern<str>*) regexp,
                     (list<::snk::re::Match<str>*>) comp, (::snk::re::Match<str>*) elt,
-                    (Iterator<::snk::re::Match<str>*>*) generator_1, (dict<str, Int>) quotes,
+                    (::snk::re::Pattern_finditer<str>*) Pattern_finditer_1, (dict<str, Int>) quotes,
                     (dict<str, Int>) delims, (::snk::re::Match<str>*) m, (Optional<str>) group_1,
                     (str) key, (Optional<str>) group_2, (Optional<str>) tested448_15,
                     (str) quotechar, (str) delim, (str) d, (str) q,
@@ -1120,17 +1120,13 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
             // L425: matches = list(regexp.finditer(data))
             list<::snk::re::Match<str>*> comp;  SNK_KEEP(comp);
             ::snk::re::Match<str>* elt = nullptr;
-            Iterator<::snk::re::Match<str>*>* finditer_1 =
-                    regexp->finditer(data, 0, std::int64_t{4611686018427387903});
-            Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
-            SNK_TRY {
-                while (generator_1->next(elt)) {  SNK_KEEP(elt);
-                    comp.append(elt);
-                }
-                        SNK_KEEP(elt);
-            } SNK_FINALLY {
-                py::close_generator(generator_1);
-            } SNK_END_GUARD  SNK_CHECK(425);
+            ::snk::re::Pattern_finditer<str>* Pattern_finditer_1 =
+                    py::make<::snk::re::Pattern_finditer<str>>(regexp, data, 0,
+                    std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1);
+            while (Pattern_finditer_1->snk_h_next(elt)) {  SNK_KEEP(elt);
+                comp.append(elt);
+            }
+                    SNK_KEEP(elt); SNK_CHECK(425);
             matches = comp;  SNK_KEEP(matches);
             if (py::len(matches) != 0) {
                 delimited = regexp->groupindex().contains("delim");
@@ -1436,11 +1432,10 @@ bool Sniffer::has_header(str sample)
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(py::ctx(), this, sample, (::snk::io::StringIO*) stringio_1,
             (Iterator<str>*) _iter_1, (csv::_core::Dialect*) sniff_1, (Reader*) rdr,
-            (list<str>) header, (dict<Int, Optional<Int>>) kinds, (Int) checked, (list<str>) row,
-            (Int) col, (csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1,
-            (py::shadow::ErasedWide) held, (Int) col_item_1, (Optional<Int>) before,
-            (py::shadow::ErasedWide) held_2, (std::pair<Int, Optional<Int>>) item609_12,
-            (Optional<Int>) column, (str) item_3);
+            (list<str>) header, (dict<Int, Optional<Int>>) kinds, (list<str>) row, (Int) col,
+            (csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1, (py::shadow::ErasedWide) held,
+            (Int) col_item_1, (Optional<Int>) before, (py::shadow::ErasedWide) held_2,
+            (std::pair<Int, Optional<Int>>) item609_12, (Optional<Int>) column, (str) item_3);
 
     // L577: rdr = reader(StringIO(sample), self.sniff(sample))
 
@@ -1466,7 +1461,7 @@ bool Sniffer::has_header(str sample)
         kinds.set(i, Optional<Int>{py::nothing});
     }
 
-    Int checked = 0;  SNK_KEEP(checked);
+    std::int64_t checked = 0;
     list<str> row = py::unset<list<str>>();  SNK_KEEP(row);
     Int col;  SNK_KEEP(col);
     csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 =
@@ -1476,7 +1471,7 @@ bool Sniffer::has_header(str sample)
         if (checked > 20) {
             break;
         }
-        checked = py::own::add<1>(checked, Int(1));  SNK_KEEP(checked);
+        checked += 1;
 
         if (py::len(row) != py::small(columns)) {
             continue;
@@ -1855,7 +1850,8 @@ void Parser_::trace_fields(py::Tracer& t) const
 const py::GcType Parser_::gc_type{sizeof(Parser_), &py::trace_object<Parser_>, nullptr, false, 0,
         &Parser_::descriptor};
 const py::Descriptor Parser_::descriptor{"csv._Parser", nullptr, &Parser_::gc_type, "csv",
-        py::type_id("csv", "_Parser"), py::Kind::Class, 0, py::object_offset_of<Parser_>};
+        py::type_id("csv", "_Parser"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Parser_>};
 
 void Reader::trace_fields(py::Tracer& t) const
 {
@@ -1868,7 +1864,8 @@ void Reader::trace_fields(py::Tracer& t) const
 const py::GcType Reader::gc_type{sizeof(Reader), &py::trace_object<Reader>, nullptr, false, 0,
         &Reader::descriptor};
 const py::Descriptor Reader::descriptor{"csv.Reader", nullptr, &Reader::gc_type, "csv",
-        py::type_id("csv", "Reader"), py::Kind::Class, 0, py::object_offset_of<Reader>};
+        py::type_id("csv", "Reader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Reader>};
 
 void DictReader::trace_fields(py::Tracer& t) const
 {
@@ -1881,7 +1878,8 @@ void DictReader::trace_fields(py::Tracer& t) const
 const py::GcType DictReader::gc_type{sizeof(DictReader), &py::trace_object<DictReader>, nullptr,
         false, 0, &DictReader::descriptor};
 const py::Descriptor DictReader::descriptor{"csv.DictReader", nullptr, &DictReader::gc_type, "csv",
-        py::type_id("csv", "DictReader"), py::Kind::Class, 0, py::object_offset_of<DictReader>};
+        py::type_id("csv", "DictReader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DictReader>};
 
 void DictWriter::trace_fields(py::Tracer& t) const
 {
@@ -1895,7 +1893,8 @@ void DictWriter::trace_fields(py::Tracer& t) const
 const py::GcType DictWriter::gc_type{sizeof(DictWriter), &py::trace_object<DictWriter>, nullptr,
         false, 0, &DictWriter::descriptor};
 const py::Descriptor DictWriter::descriptor{"csv.DictWriter", nullptr, &DictWriter::gc_type, "csv",
-        py::type_id("csv", "DictWriter"), py::Kind::Class, 0, py::object_offset_of<DictWriter>};
+        py::type_id("csv", "DictWriter"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DictWriter>};
 
 void Sniffer::trace_fields(py::Tracer& t) const
 {
@@ -1905,7 +1904,8 @@ void Sniffer::trace_fields(py::Tracer& t) const
 const py::GcType Sniffer::gc_type{sizeof(Sniffer), &py::trace_object<Sniffer>, nullptr, false, 0,
         &Sniffer::descriptor};
 const py::Descriptor Sniffer::descriptor{"csv.Sniffer", nullptr, &Sniffer::gc_type, "csv",
-        py::type_id("csv", "Sniffer"), py::Kind::Class, 0, py::object_offset_of<Sniffer>};
+        py::type_id("csv", "Sniffer"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sniffer>};
 
 void Reader_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {
@@ -1926,5 +1926,243 @@ void DictReader_Zusnk_iterate::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(DictReader_Zusnk_iterate, "DictReader__snk_iterate");
+// the names of class _Parser for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Parser_p_fields_[] = {
+    {"dialect",
+        [](Object* o) -> Any { return py::box(
+        static_cast<csv::_core::Dialect*>(static_cast<Parser_*>(o)->dialect)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<csv::_core::Dialect>(v, false); if (py::raised()) return;
+        static_cast<Parser_*>(o)->dialect = x; }},
+    {"fields",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Parser_*>(o)->fields,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<Parser_*>(o)->fields = py::stored<list<str>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Parser_*>(o)->fields, set, fill); }},
+    {"size", [](Object* o) -> Any { return py::box(static_cast<Parser_*>(o)->size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Parser_*>(o)->size = py::stored<Int>(o, x); }, true},
+    {"state", [](Object* o) -> Any { return py::box(static_cast<Parser_*>(o)->state_); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Parser_*>(o)->state_ = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Parser_p_params0_[] = {{"dialect", 0, false}};
+static const py::dyn::Param snk_dyn_Parser_p_params3_[] = {{"c", 0, false}};
+static const py::dyn::Method snk_dyn_Parser_p_methods_[] = {
+    {"__init__", snk_dyn_Parser_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<csv::_core::Dialect>(a[0], false);
+        if (py::raised()) return Any(); static_cast<Parser_*>(o)->init_(a0_); return Any(); }},
+    {"reset", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Parser_*>(o)->reset();
+        return Any(); }},
+    {"save", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Parser_*>(o)->save();
+        return Any(); }},
+    {"process", snk_dyn_Parser_p_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Parser_*>(o)->process(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Parser_p_init_[] = {{"dialect", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn_Parser_p_fields_,
+        4, snk_dyn_Parser_p_methods_, 4, nullptr, 0, nullptr, snk_dyn_Parser_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<csv::_core::Dialect>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Parser_>(), a0_))); },
+        "_Parser.__init__", 0, nullptr, 0, &py::dyn::clone_object<Parser_>};
+static const bool snk_dyn_Parser_p_registered_ = py::dyn::register_class(&snk_dyn_Parser_p_);
+// the names of class Reader for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Reader_fields_[] = {
+    {"dialect",
+        [](Object* o) -> Any { return py::box(
+        static_cast<csv::_core::Dialect*>(static_cast<Reader*>(o)->dialect)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<csv::_core::Dialect>(v, false); if (py::raised()) return;
+        static_cast<Reader*>(o)->dialect = x; }},
+    {"line_num", [](Object* o) -> Any { return py::box(static_cast<Reader*>(o)->line_num); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Reader*>(o)->line_num = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Reader_params0_[] =
+        {{"lines", 0, false}, {"dialect", 0, false}};
+static const py::dyn::Method snk_dyn_Reader_methods_[] = {
+    {"__init__", snk_dyn_Reader_params0_, 2, nullptr},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Reader*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<Reader*>(o)->snk_u_ZuZunext_Zu(), "list[str]"); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Reader*>(o)->_snk_iterate()); }},
+};
+static const py::dyn::Param snk_dyn_Reader_init_[] = {{"lines", 0, false}, {"dialect", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Reader_{&Reader::descriptor, snk_dyn_Reader_fields_, 2,
+        snk_dyn_Reader_methods_, 4, nullptr, 0, nullptr, snk_dyn_Reader_init_, 2, nullptr,
+        "Reader.__init__", 0, nullptr, 0, &py::dyn::clone_object<Reader>};
+static const bool snk_dyn_Reader_registered_ = py::dyn::register_class(&snk_dyn_Reader_);
+// the names of class DictReader for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_DictReader_fields_[] = {
+    {"_fieldnames",
+        [](Object* o) -> Any { return [](const auto& snk_u) -> Any { return snk_u.index() == 0
+        ? py::dyn::box_list(std::get<0>(snk_u), "list[str]") : snk_u.index() == 1 ? Any() : Any();
+        }(static_cast<DictReader*>(o)->_fieldnames); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> Optional<list<str>> {
+         return [](const Any& o) -> Optional<list<str>> { return o.is_none()
+        ? Optional<list<str>>(std::monostate{}) : Optional<list<str>>(py::dyn::to_list_str(o));
+        }(v); }); if (py::raised()) return;
+        static_cast<DictReader*>(o)->_fieldnames = py::stored<Optional<list<str>>>(o, x); }},
+    {"restval", [](Object* o) -> Any { return py::dyn::boxed(static_cast<DictReader*>(o)->restval);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        static_cast<DictReader*>(o)->restval = py::stored<Optional<str>>(o, x); }, true},
+    {"reader",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Reader*>(static_cast<DictReader*>(o)->reader)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Reader>(v, false);
+        if (py::raised()) return; static_cast<DictReader*>(o)->reader = x; }},
+    {"line_num", [](Object* o) -> Any { return py::box(static_cast<DictReader*>(o)->line_num); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<DictReader*>(o)->line_num = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_DictReader_params0_[] =
+        {{"f", 0, false}, {"fieldnames", 0, true}, {"restval", 0, true}, {"dialect", 0, true},
+        {"delimiter", 2, true}, {"quotechar", 2, true}, {"escapechar", 2, true},
+        {"doublequote", 2, true}, {"skipinitialspace", 2, true}, {"lineterminator", 2, true},
+        {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::Method snk_dyn_DictReader_methods_[] = {
+    {"__init__", snk_dyn_DictReader_params0_, 12, nullptr},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DictReader*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<DictReader*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<DictReader*>(o)->_snk_iterate()); }},
+};
+static const py::dyn::Field snk_dyn_DictReader_attrs_[] = {
+    {"fieldnames",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<DictReader*>(o)->fieldnames()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_DictReader_init_[] =
+        {{"f", 0, false}, {"fieldnames", 0, true}, {"restval", 0, true}, {"dialect", 0, true},
+        {"delimiter", 2, true}, {"quotechar", 2, true}, {"escapechar", 2, true},
+        {"doublequote", 2, true}, {"skipinitialspace", 2, true}, {"lineterminator", 2, true},
+        {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::ClassTable snk_dyn_DictReader_{&DictReader::descriptor,
+        snk_dyn_DictReader_fields_, 4, snk_dyn_DictReader_methods_, 4, snk_dyn_DictReader_attrs_, 1,
+        nullptr, snk_dyn_DictReader_init_, 12, nullptr, "DictReader.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DictReader>};
+static const bool snk_dyn_DictReader_registered_ = py::dyn::register_class(&snk_dyn_DictReader_);
+// the names of class DictWriter for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_DictWriter_fields_[] = {
+    {"fieldnames",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<DictWriter*>(o)->fieldnames,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<DictWriter*>(o)->fieldnames =
+        py::stored<list<str>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<DictWriter*>(o)->fieldnames, set, fill); }},
+    {"restval", [](Object* o) -> Any { return py::box(static_cast<DictWriter*>(o)->restval); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<DictWriter*>(o)->restval = py::stored<str>(o, x); }, true},
+    {"extrasaction",
+        [](Object* o) -> Any { return py::box(static_cast<DictWriter*>(o)->extrasaction); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<DictWriter*>(o)->extrasaction = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_DictWriter_params0_[] =
+        {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true},
+        {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true},
+        {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true},
+        {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::Param snk_dyn_DictWriter_params2_[] = {{"rowdicts", 0, false}};
+static const py::dyn::Method snk_dyn_DictWriter_methods_[] = {
+    {"__init__", snk_dyn_DictWriter_params0_, 13, nullptr},
+    {"writeheader", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<DictWriter*>(o)->writeheader()); }},
+    {"writerows", snk_dyn_DictWriter_params2_, 1, nullptr},
+};
+static const py::dyn::Param snk_dyn_DictWriter_init_[] =
+        {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true},
+        {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true},
+        {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true},
+        {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::ClassTable snk_dyn_DictWriter_{&DictWriter::descriptor,
+        snk_dyn_DictWriter_fields_, 3, snk_dyn_DictWriter_methods_, 3, nullptr, 0, nullptr,
+        snk_dyn_DictWriter_init_, 13, nullptr, "DictWriter.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DictWriter>};
+static const bool snk_dyn_DictWriter_registered_ = py::dyn::register_class(&snk_dyn_DictWriter_);
+// the names of class Sniffer for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Sniffer_fields_[] = {
+    {"preferred",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Sniffer*>(o)->preferred,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<Sniffer*>(o)->preferred = py::stored<list<str>>(o, x);
+        }, false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Sniffer*>(o)->preferred, set, fill);
+        }},
+};
+static const py::dyn::Param snk_dyn_Sniffer_params1_[] =
+        {{"sample", 0, false}, {"delimiters", 0, true}};
+static const py::dyn::Param snk_dyn_Sniffer_params2_[] =
+        {{"data", 0, false}, {"delimiters", 0, false}};
+static const py::dyn::Param snk_dyn_Sniffer_params3_[] =
+        {{"data", 0, false}, {"delimiters", 0, false}};
+static const py::dyn::Param snk_dyn_Sniffer_params4_[] = {{"sample", 0, false}};
+static const py::dyn::Method snk_dyn_Sniffer_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sniffer*>(o)->init_();
+        return Any(); }},
+    {"sniff", snk_dyn_Sniffer_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
+        return py::box(static_cast<Sniffer*>(o)->sniff(a0_, a1_)); }},
+    {"_guess_quote_and_delimiter", snk_dyn_Sniffer_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_union<Optional<str>>(a[1], "str | None");
+        if (py::raised()) return Any();
+        return py::box(static_cast<Sniffer*>(o)->_guess_quote_and_delimiter(a0_, a1_)); }},
+    {"_guess_delimiter", snk_dyn_Sniffer_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_union<Optional<str>>(a[1], "str | None");
+        if (py::raised()) return Any();
+        return py::box(static_cast<Sniffer*>(o)->_guess_delimiter(a0_, a1_)); }},
+    {"has_header", snk_dyn_Sniffer_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Sniffer*>(o)->has_header(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_Sniffer_{&Sniffer::descriptor, snk_dyn_Sniffer_fields_, 1,
+        snk_dyn_Sniffer_methods_, 5, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sniffer>()))); },
+        "Sniffer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sniffer>};
+static const bool snk_dyn_Sniffer_registered_ = py::dyn::register_class(&snk_dyn_Sniffer_);
 
 }  // namespace snk::csv

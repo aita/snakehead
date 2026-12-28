@@ -1,15 +1,13 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-update_wrapper, wraps and singledispatch
+"""functools for dynamic code: cache, lru_cache, partial, reduce and cmp_to_key
 (compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz
 Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has no
-Placeholder; update_wrapper keeps the wrapped function, and the names are read from it; singledispatch is
-a class, and takes the implementation of the class nearest to the argument's by issubclass().
+Placeholder.
 """
 
 _missing = object()
@@ -50,11 +48,11 @@ class _lru_cache_wrapper:
     def __init__(self, function, maxsize, typed):
         self.__wrapped__ = function
         self.__name__ = function.__name__
-        self._maxsize = maxsize
-        self._typed = typed
-        self._results = {}
-        self._hits = 0
-        self._misses = 0
+        self._snk_maxsize = maxsize
+        self._snk_typed = typed
+        self._snk_results = {}
+        self._snk_hits = 0
+        self._snk_misses = 0
 
     def __call__(self, *args, **kwds):
         # (_make_key: a call's arguments one after the other, a mark before those by keyword)
@@ -63,42 +61,42 @@ class _lru_cache_wrapper:
             key = key + _kwd_mark
             for item in kwds.items():
                 key = key + item
-        if self._typed:
+        if self._snk_typed:
             key = key + tuple([type(a) for a in args])
             if kwds:
                 key = key + tuple([type(v) for v in kwds.values()])
         elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
             key = key[0]
-        results = self._results
+        results = self._snk_results
         result = results.get(key, _missing)
         if result is not _missing:
-            self._hits += 1
-            if self._maxsize is not None:   # the last used is the last in the dict
+            self._snk_hits += 1
+            if self._snk_maxsize is not None:   # the last used is the last in the dict
                 del results[key]
                 results[key] = result
             return result
-        self._misses += 1
+        self._snk_misses += 1
         result = self.__wrapped__(*args, **kwds)
-        if self._maxsize is None:
+        if self._snk_maxsize is None:
             results[key] = result
-        elif self._maxsize > 0:
-            if key not in results and len(results) >= self._maxsize:
+        elif self._snk_maxsize > 0:
+            if key not in results and len(results) >= self._snk_maxsize:
                 del results[next(iter(results))]
             results[key] = result
         return result
 
     def cache_info(self):
         """Report cache statistics"""
-        return CacheInfo(self._hits, self._misses, self._maxsize, len(self._results))
+        return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
 
     def cache_clear(self):
         """Clear the cache and cache statistics"""
-        self._results.clear()
-        self._hits = 0
-        self._misses = 0
+        self._snk_results.clear()
+        self._snk_hits = 0
+        self._snk_misses = 0
 
     def cache_parameters(self):
-        return {"maxsize": self._maxsize, "typed": self._typed}
+        return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
 
 
 def lru_cache(maxsize=128, typed=False):
@@ -155,91 +153,27 @@ class partial:
         return f"functools.partial({', '.join(args)})"
 
 
-class singledispatch:
-    """Transforms a function into a generic function, which can have different behaviours depending upon the
-    type of its first argument."""
-
-    def __init__(self, func):
-        self.__wrapped__ = func
-        self.__name__ = func.__name__
-        self.registry = {object: func}
-        self._found = {}
-
-    def dispatch(self, cls):
-        """The implementation for a class: that registered for it, or for the nearest class above it."""
-        if cls in self._found:
-            return self._found[cls]
-        best = object
-        for t in self.registry:
-            if t is not object and issubclass(cls, t):
-                if issubclass(t, best):
-                    best = t
-                elif not issubclass(best, t):
-                    raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
-        self._found[cls] = self.registry[best]
-        return self.registry[best]
-
-    def register(self, cls, func=None):
-        """Registers an implementation for the class: register(cls, func), or the decorator @register(cls)."""
-        if not isinstance(cls, type):
-            if func is None:
-                raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
-            raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
-        if func is None:
-            return lambda f: self.register(cls, f)
-        self.registry[cls] = func
-        self._found.clear()
-        return func
-
-    def __call__(self, *args, **kw):
-        if not args:
-            raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-        return self.dispatch(type(args[0]))(*args, **kw)
-
-    def __repr__(self):
-        return repr(self.__wrapped__)
-
-
 class _Key:
     def __init__(self, compare, obj):
-        self._compare = compare
+        self._snk_compare = compare
         self.obj = obj
 
     def __lt__(self, other):
-        return self._compare(self.obj, other.obj) < 0
+        return self._snk_compare(self.obj, other.obj) < 0
 
     def __gt__(self, other):
-        return self._compare(self.obj, other.obj) > 0
+        return self._snk_compare(self.obj, other.obj) > 0
 
     def __eq__(self, other):
-        return self._compare(self.obj, other.obj) == 0
+        return self._snk_compare(self.obj, other.obj) == 0
 
     def __le__(self, other):
-        return self._compare(self.obj, other.obj) <= 0
+        return self._snk_compare(self.obj, other.obj) <= 0
 
     def __ge__(self, other):
-        return self._compare(self.obj, other.obj) >= 0
+        return self._snk_compare(self.obj, other.obj) >= 0
 
 
 def cmp_to_key(mycmp):
     """Convert a cmp= function into a key= function"""
     return lambda obj: _Key(mycmp, obj)
-
-
-def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-    """Update a wrapper function to look like the wrapped function
-
-    wrapper is the function to be updated
-    wrapped is the original function"""
-    if type(wrapper).__name__ == "function":
-        return _function_wraps(wrapper, wrapped)
-    for attr in ("__name__", "__qualname__"):
-        if hasattr(wrapped, attr):
-            setattr(wrapper, attr, getattr(wrapped, attr))
-    wrapper.__wrapped__ = wrapped
-    return wrapper
-
-
-def wraps(wrapped, assigned=None, updated=None):
-    """Decorator factory to apply update_wrapper() to a wrapper function"""
-    return lambda wrapper: update_wrapper(wrapper, wrapped)

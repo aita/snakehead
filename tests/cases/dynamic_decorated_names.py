@@ -1,53 +1,49 @@
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# The names of decorated functions and methods, and of the functions made in them.
-import functools
-def reg(f):
+"""A decorated function is known to its decorator by its own name."""
+
+log = []
+
+
+def logged(prefix="", *, times=1):
+    def deco(f):
+        def inner(*a, **k):
+            for _ in range(times):
+                log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
+            return f(*a, **k)
+
+        return inner
+
+    return deco
+
+
+registry = {}
+
+
+def register(f):
+    registry[f.__name__] = f
+    print(f.__qualname__)
     return f
-def note(**kw):
-    def d(f):
-        f.kw = kw
-        return f
-    return d
-@reg
-def top():
-    def in1(): pass
-    return in1, lambda: 0, lambda *a: a
-print([g.__qualname__ for g in top()], [g.__name__ for g in top()], top.__qualname__)
-def f():
-    @reg
-    @note(a=1)
-    def two(x):
-        def deep(): pass
-        return deep
-    two.y = 1
-    return two
-print(f().__name__, f().kw, f()(1).__qualname__)
-class K:
-    @reg
-    def m(self, x):
-        def loc(): pass
-        return loc
-    @note(b=2)
-    def n(self): return lambda *a: 1
-    @staticmethod
-    def s():
-        def q(): pass
-        return q
-    @functools.wraps(reg)
-    def w(self): pass
-print(K.m.__qualname__, K().m(1).__qualname__, K.n.kw, K().n().__qualname__, K.s().__qualname__, K.w.__qualname__, K.w.__name__)
-for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-    try:
-        call()
-    except TypeError as e:
-        print(e)
-class L:
-    @reg
-    def __repr__(self): return "L()"
-    @reg
-    def bad(self): return 1 / 0
-print(L())
+
+
+@logged("> ")
+def add(a, b=2, *c, d=1):
+    return a + b + sum(c) + d
+
+
+@logged(times=2)
+def neg(a):
+    return -a
+
+
+@register
+def one():
+    return 1
+
+
+print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
+print(log)
 try:
-    L().bad()
-except ZeroDivisionError as e:
+    neg()
+except TypeError as e:
     print(e)

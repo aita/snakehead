@@ -2113,7 +2113,54 @@ and stmts_of env ls (s : stmt) : F.stmt list =
   | SuperInit
   | BaseInit _ -> [ stmt env ls s ]
 
-and block env ls l = List.concat_map (stmts env ls) l
+(* What every break of a loop gives a value has one after the loop's else, where the flag (Context.Hidden.broke) says that a break
+   ended it. The verified analysis of raises does not follow flags: such a name is given a value there by the compiler's word,
+   an opaque one of its type, as what a | pattern captures is. *)
+and block env ls (l : stmt list) =
+  match[@warning "-4"] l with
+  | ({ s = ForRange (_, _, _, _, body) | ForList (_, _, body) | ForIter (_, _, body) | While (_, body); _ } as loop)
+    :: ({ s = If ({ e = Not { e = Local b; _ }; _ }, _, []); _ } as last) :: rest when Semantic.Context.Hidden.is_broke b.vname ->
+    let target = match[@warning "-4"] loop.s with ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> [ v ] | _ -> [] in
+    let given = List.filter (fun (v : var) -> v.vglobal = None && not v.boxed && v != b) (Option.value (at_breaks target body) ~default:[]) in
+    let asked = List.filter (fun (v : var) -> List.exists (exists_stmt (fun s -> List.exists (exists_expr (fun (x : expr) ->
+        match[@warning "-4"] x.e with Local w -> w == v | _ -> false)) (stmt_exprs s))) rest) given in
+    if asked <> [] && env.opq = 0 then outside "a name that every break of a loop gives a value";
+    let after = List.map (function
+        | F.If (c, e, []) -> F.If (c, e, List.map (fun (v : var) -> F.Assign (local env ls v, F.X (F.XOpaque (ty env v.vty, [], [], []), []))) asked)
+        | s -> s) (stmts env ls last) in
+    let first = stmts env ls loop in
+    first @ after @ block env ls rest
+  | s :: rest -> let first = stmts env ls s in first @ block env ls rest
+  | [] -> []
+
+(* The locals that a loop's [body] has given a value at each of its own breaks, those of [set] among them; None: it has none *)
+and at_breaks (set : var list) (body : stmt list) : var list option =
+  let both a b = match a, b with
+    | None, o | o, None -> o
+    | Some a, Some b -> Some (List.filter (fun v -> List.memq v b) a) in
+  let found = ref None in
+  (* what is assigned after the statements; None: nothing runs on *)
+  let rec run set (l : stmt list) : var list option =
+    match[@warning "-4"] l with
+    | [] -> Some set
+    | { s = ForRange (v, _, _, _, b) | ForList (v, _, b) | ForIter (v, _, b); _ } :: { s = If ({ e = Not { e = Local f; _ }; _ }, e, []); _ } :: rest
+      when Semantic.Context.Hidden.is_broke f.vname -> on (both (at_breaks (v :: set) b) (run set e)) rest
+    | s :: rest -> on (step set s) rest
+  and on st rest = Option.bind st (fun set -> run set rest)
+  and step set (s : stmt) : var list option =
+    match[@warning "-4"] s.s with
+    | Assign (v, _) -> Some (v :: set)
+    | If (_, a, b) -> let a = run set a in both a (run set b)
+    | Break -> found := both !found (Some set); None
+    | Continue | Return _ | Raise _ -> None
+    (* (a finally that breaks or goes on itself is followed from what held before) *)
+    | Try (b, hs, o, f) ->
+      let ran = on (run set b) o in
+      let after = List.fold_left (fun acc h -> both acc (run set h.hbody)) ran hs in
+      (match run set f with None -> None | Some _ -> after)
+    | _ -> Some set in
+  ignore (run set body);
+  !found
 
 (* [e] yielded: a row of the generator's *)
 and yielded env ls (e : F.expr) =
@@ -2137,13 +2184,36 @@ and own_unit env (m : meth) = if m.moverrides = [] then unit_index env (UMeth (n
    statement evaluates before it can tell (only literals and locals: the comprehension's
    statements assign only its own locals), so the order of effects and exceptions is CPython's.
    The comprehensions of [x] evaluated first, and [x] with each of them its hidden local. *)
+(* The test that a condition f(x) of a TypeIs[T] ends in (Check.told: [said] is the call, [is] the test, a TypeError where the
+   two differ, then [is]): asked again in the place of the hidden local that holds it, so that the condition says what the
+   test does. The same value: only tests of it and raises come between, and the test reads locals and fields alone. *)
+and told_test (ss : stmt list) (h : var) : expr option =
+  let rec reads (x : expr) = match[@warning "-4"] x.e with
+    | Local v -> v.vglobal = None && not v.boxed
+    | Self -> true
+    | Field (o, _, _) -> reads o
+    | _ -> false in
+  let rec test (x : expr) = match[@warning "-4"] x.e with
+    | IsInstance (a, _) | InstanceOf (a, _) | IsNone (a, _) -> reads a
+    | Not a | Truth a -> test a
+    | And xs | Or xs -> List.for_all test xs
+    | _ -> false in
+  let stops (s : stmt) = match[@warning "-4"] s.s with If (_, [ { s = Raise _; _ } ], []) -> true | _ -> false in
+  let rec from (ss : stmt list) = match[@warning "-4"] ss with
+    | { s = Assign (v, x); _ } :: rest when v == h -> if test x && List.for_all stops rest then Some x else None
+    | _ :: rest -> from rest
+    | [] -> None in
+  from ss
+
 and hoist_expr all (x : expr) : stmt list * expr =
   let pre = ref [] and ok = ref true in
   let rec go (x : expr) : expr =
     match[@warning "-4"] x.e with
     (* (inference compares types only: any of them) *)
     | _ when all && (match[@warning "-4"] x.e with Comp _ -> false | _ -> true) -> map_children go x
-    | Comp (ss, h) when !ok || all -> pre := !pre @ ss; Hir.mk (Local h) x.ty x.loc
+    | Comp (ss, h) when !ok || all ->
+      pre := !pre @ ss;
+      (match told_test ss h with Some test when not all -> { test with loc = x.loc } | _ -> Hir.mk (Local h) x.ty x.loc)
     | Int _ | Bool _ | Str _ | None_ | Float _ -> x
     | Local v when v.vglobal = None -> x
     | Call (c, args, order) when in_order order && (match[@warning "-4"] c with Func _ | Generic _ | Method _ | Super _ | Builtin _ | Ctor _ -> true | _ -> false) ->
@@ -2896,6 +2966,24 @@ let same_values = with_exprs (fun e -> match[@warning "-4"] e with
       F.IfExp (F.X (F.XOpaque (F.TBool, [ t ], rs, [ true ]), [ a ]), a, a)
     | e -> e)
 
+(* ... and an argument of a parameter that is an int, a bool or a str is an expression of its value that no object comes from
+   (the escape check, whose theorem knows no types, follows locals: the int of a `T | int` that holds a borrowed T, where a test
+   says that it is the int). The call was accepted, so its argument is of the parameter's type. *)
+let scalar_arguments (funcs : F.func list) =
+  let params = Array.of_list (List.map (fun (fn : F.func) -> Array.of_list fn.fparams) funcs) in
+  let param f i = if f < Array.length params && i < Array.length params.(f) then Some params.(f).(i) else None in
+  let value (t : F.ty option) (a : F.expr) = match[@warning "-4"] t, a with
+    | Some F.TInt, F.Local _ -> F.Arith (F.Add, a, F.Int Z.zero)
+    | Some F.TBool, F.Local _ -> F.Not (F.Not a)
+    | Some F.TStr, F.Local _ -> F.Concat (a, F.Str [])
+    | _ -> a in
+  with_exprs (fun e -> match[@warning "-4"] e with
+      | F.Call (F.Func f, args) -> F.Call (F.Func f, List.mapi (fun i a -> value (param f i) a) args)
+      | F.Call (F.Virt ((((_, f) :: _) as tbl), s), args) ->
+        let at i = let t = param f i in if List.for_all (fun (_, g) -> param g i = t) tbl then t else None in
+        F.Call (F.Virt (tbl, s), List.mapi (fun i a -> value (at i) a) args)
+      | e -> e)
+
 (* The same with opaque parts that keep none of their arguments, but for those of the translation's
    own (which raise nothing even in the worst case): a store into a module variable keeps its value *)
 let lending fn = with_exprs (fun e -> match[@warning "-4"] e with
@@ -3031,7 +3119,7 @@ let check (p : program) : (unit_ * verdict * effects) list =
     else (related 1 worst Range_bridge.place_proven, if same then related 2 trusted (fun _ -> true) else trusted) in
   let raises_worst, claims_worst = settle_raises claims raising_worst.fp.funcs in
   let raises_given, claims_given = settle_raises claims raising_given.fp.funcs in
-  let flowing (sl : sliced) = { sl with fp = { sl.fp with funcs = List.map same_values sl.fp.funcs } } in
+  let flowing (sl : sliced) = { sl with fp = { sl.fp with funcs = List.map (fun fn -> scalar_arguments sl.fp.funcs (same_values fn)) sl.fp.funcs } } in
   let worst_flow = flowing worst and trusted_flow = flowing trusted in
   let frames_worst, _, lent_worst = settle_frames frame borrowed makers worst_flow.fp.funcs in
   let frames_given, _, lent_given = settle_frames (frame_of trusted.fp) borrowed makers trusted_flow.fp.funcs in
@@ -3288,8 +3376,12 @@ let construction (c : cls) (number : string -> int) : F.cmd =
     | Some m -> block k m.mbody
     | None when k.dataclass ->
       let fields = List.filter (fun (f : field) -> not f.fopts.finitvar) (dc_fields k) in
-      seq (List.map (fun (f : field) -> F.Set_ (number f.fname)) fields
-           @ [ F.Fail; (if find_method k "__post_init__" <> None then F.See else F.Skip) ])
+      let post, given = List.partition by_post_init fields in
+      seq (List.map (fun (f : field) -> F.Set_ (number f.fname)) given
+           @ F.Fail :: (match find_method k "__post_init__" with
+               | Some m when post <> [] -> [ block k m.mbody; F.See ]
+               | Some _ -> [ F.See ]
+               | None -> []))
     | None -> base k
   and base k =
     match k.base with
@@ -3309,12 +3401,20 @@ let construction (c : cls) (number : string -> int) : F.cmd =
     | BaseInit (m, args, _) -> seq (List.map expr args @ [ F.Fail; F.Base (init (generic_of m.mcls)) ])
     | ExprStmt { e = Call (Method ({ mname = "__init__"; _ } as m), { e = Self; _ } :: args, _); _ } ->
       seq (List.map expr args @ [ F.Fail; F.Base (init (generic_of m.mcls)) ])
+    | ExprStmt { e = Call (Super ({ mname = "__post_init__"; _ } as m), { e = Self; _ } :: args, _); _ } when m.mcls.dataclass ->
+      seq (List.map expr args @ [ block k m.mbody ])
     | SuperInit -> base k
     (* a host method cannot re-enter script code (SPEC.md 5.2 B19) *)
     | ExprStmt { e = Call (Method { mhost = Some _; mname = "init"; _ }, { e = Self; _ } :: args, _); _ } ->
       seq (List.map expr args @ [ F.Fail ])
-    (* BaseException.__init__: it stores the arguments *)
-    | ExprStmt { e = Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, { e = Self; _ } :: args, _); _ } ->
+    (* BaseException.__init__, and a store to what an exception holds itself (args, code, value): they store the arguments *)
+    | ExprStmt { e = Call (Builtin { info = { bcall = CFunc f; _ }; _ }, { e = Self; _ } :: args, _); _ }
+      when f = "snakehead::set_exception_args" || String.starts_with ~prefix:"snakehead::exception_set_" f ->
+      seq (List.map expr args @ [ F.Fail ])
+    (* the same by name, in dynamic code: no property of the program has such a name in such a class *)
+    | ExprStmt { e = Call (Builtin { bk = Dyn op; _ }, { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Self; _ } ], _); _ } :: args, _); _ }
+      when String.starts_with ~prefix:"setattr:" op && Semantic.Decl.held_by_exception k (String.sub op 8 (String.length op - 8))
+           && find_method k (String.sub op 8 (String.length op - 8)) = None ->
       seq (List.map expr args @ [ F.Fail ])
     | If (_, a, b) -> seq (xs @ [ F.Choose (block k a, block k b) ])
     | While (_, b) -> seq (xs @ [ F.Loop (seq (block k b :: xs)) ])
@@ -3322,7 +3422,9 @@ let construction (c : cls) (number : string -> int) : F.cmd =
     | Try (b, hs, o, f) ->
       let handler = List.fold_right (fun (h : handler) rest -> F.Choose (block k h.hbody, rest)) hs F.Throw in
       F.Guard (block k b, handler, block k o, block k f)
-    | With (_, _, _, _, b) -> seq (xs @ [ F.Fail; F.Guard (block k b, F.Skip, F.Skip, F.Fail) ])
+    (* (an __exit__ that gives None lets the exception out) *)
+    | With (m, _, _, exit, b) ->
+      seq (xs @ [ F.Fail; F.Guard (block k b, (if exit_may_swallow m exit then F.Skip else F.Throw), F.Skip, F.Fail) ])
     | Return _ -> seq (xs @ [ F.Leave ])
     | Raise _ -> seq (xs @ [ F.Throw ])
     | Break | Continue -> F.Jump

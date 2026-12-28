@@ -3,10 +3,6 @@ file none_values_in_line.cppm none_values_in_line.py
 0 22 main()
 27 5 class Base:
 39 10 class Sub(Base):
-g 55
-56 10 class Sub(Base):
-g 69
-70 10 class Sub(Base):
 file none_values_in_line.impl.cpp none_values_in_line.py
 0 22 main()
 25 6 def note(self):
@@ -20,3 +16,7 @@ f 34 44 11 note
 57 17 print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
 66 18 print([Sub().note(), Sub().note()])
 f 48 72 15 main
+g 96
+97 18 print([Sub().note(), Sub().note()])
+g 109
+110 18 print([Sub().note(), Sub().note()])

@@ -7,8 +7,8 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 46 72 return max(*args, **kwds)
 52 75 def min_(*args, **kwds):
 61 76 return min(*args, **kwds)
-67 123 def sorted_(iterable, /, *, key=None, reverse=False):
-72 124 return sorted(iterable, key=key, reverse=reverse)
+67 116 def sorted_(iterable, /, *, key=None, reverse=False):
+72 117 return sorted(iterable, key=key, reverse=reverse)
 file dynamic_own_built_ins.cppm dynamic_own_built_ins.py
 file dynamic_own_built_ins.impl.cpp dynamic_own_built_ins.py
 27 9 def f(xs):
@@ -18,35 +18,35 @@ f 28 38 9 f
 48 35 return fn(*a)
 f 42 53 34 call
 56 0 
-84 14 print(f([1, 2]), max(3, 4), max is max)
-g 96
-97 14 print(f([1, 2]), max(3, 4), max is max)
-g 109
-110 14 print(f([1, 2]), max(3, 4), max is max)
-118 17 g = max
+71 14 print(f([1, 2]), max(3, 4), max is max)
+g 82
+83 14 print(f([1, 2]), max(3, 4), max is max)
+g 95
+96 14 print(f([1, 2]), max(3, 4), max is max)
+103 17 g = max
+g 112
+113 17 g = max
+118 18 h = min
 g 127
-128 17 g = max
-135 18 h = min
-g 144
-145 18 h = min
-151 19 s = sorted
-g 158
-159 19 s = sorted
-166 20 l = len
-g 172
-173 20 l = len
-187 22 g(3, 5),
-190 23 h(3, 5),
-193 24 g([1, 2]),
-196 25 g(1, 2, 3),
-199 26 g([], default=4),
-202 27 g("a", "bb", key=len),
-g 211
-212 27 g("a", "bb", key=len),
-215 28 h(*[3, 1]),
-218 29 s([2, 1], reverse=True),
-224 30 l("ab"),
-227 21 print(
-232 38 print(call(g, 1, 2), call(h, [4, 2]), call(l, [1]))
-f 57 248 1 <module>
-252 0 
+128 18 h = min
+133 19 s = sorted
+g 140
+141 19 s = sorted
+147 20 l = len
+g 153
+154 20 l = len
+167 22 g(3, 5),
+169 23 h(3, 5),
+171 24 g([1, 2]),
+175 25 g(1, 2, 3),
+178 26 g([], default=4),
+182 27 g("a", "bb", key=len),
+g 190
+191 27 g("a", "bb", key=len),
+195 28 h(*[3, 1]),
+197 29 s([2, 1], reverse=True),
+205 30 l("ab"),
+207 21 print(
+212 38 print(call(g, 1, 2), call(h, [4, 2]), call(l, [1]))
+f 57 225 1 <module>
+229 0 

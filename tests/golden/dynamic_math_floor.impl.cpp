@@ -18,7 +18,7 @@ import math;
 namespace snk::dynamic_math_floor {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::OverflowError, py::TypeError, py::ValueError,
+using py::Any, py::Exception, py::Int, py::Object, py::OverflowError, py::TypeError, py::ValueError,
         py::bytearray, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_math_floor.py";
@@ -366,5 +366,69 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
+
+// the names of class Half for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Half_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(static_cast<Half*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<Half*>(o)->v = x; }, true},
+};
+static const py::dyn::Param snk_dyn_Half_params0_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Half_methods_[] = {
+    {"__init__", snk_dyn_Half_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
+        static_cast<Half*>(o)->init_(a0_); return Any(); }},
+    {"__float__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Half*>(o)->snk_u_ZuZufloat_Zu()); }},
+};
+static const py::dyn::Param snk_dyn_Half_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Half_{&Half::descriptor, snk_dyn_Half_fields_, 1,
+        snk_dyn_Half_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Half*>(o)->dyn_attrs_; }, snk_dyn_Half_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Half>(), a0_))); },
+        "Half.__init__", 0, nullptr, 0, &py::dyn::clone_object<Half>};
+static const bool snk_dyn_Half_registered_ = py::dyn::register_class(&snk_dyn_Half_);
+// the names of class Index for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Index_methods_[] = {
+    {"__index__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Index*>(o)->snk_u_ZuZuindex_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Index_{&Index::descriptor, nullptr, 0,
+        snk_dyn_Index_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Index*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Index>())); }, "Index", 0, nullptr, 0,
+        &py::dyn::clone_object<Index>};
+static const bool snk_dyn_Index_registered_ = py::dyn::register_class(&snk_dyn_Index_);
+// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Own_methods_[] = {
+    {"__floor__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Own*>(o)->snk_u_ZuZufloor_Zu()); }},
+    {"__ceil__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Own*>(o)->snk_u_ZuZuceil_Zu()); }},
+    {"__trunc__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Own*>(o)->snk_u_ZuZutrunc_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 3,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
+        &py::dyn::clone_object<Own>};
+static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
+// the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
+        &py::dyn::clone_object<Plain>};
+static const bool snk_dyn_Plain_registered_ = py::dyn::register_class(&snk_dyn_Plain_);
 
 }  // namespace snk::dynamic_math_floor

@@ -15,8 +15,8 @@ import snakehead;
 namespace snk::dynamic_exception_cause_text {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::OSError, py::ValueError,
-        py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::OSError, py::Object,
+        py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_exception_cause_text.py";
 
@@ -42,12 +42,11 @@ SNK_SMALL str Shown::repr_()
 }
 
 // L13: def fails(cause):
-Any fails(Any cause)
+ValueError* fails(Any cause)
 {
-    SNK_DEF("fails", 13, Any);
+    SNK_DEF("fails", 13, ValueError*);
 
-    Any result = {};
-    bool returning = false;
+    ValueError* result = nullptr;
             SNK_ROOTS(cause, result, (Any) tmp_1, (BaseException*) tmp_2,
                     (BaseException*) print_arg2, (str) print_arg4, (str) print_arg6, (str) tmp_3,
                     (str) tmp_4, (str) print_arg8, (str) print_text2);
@@ -74,8 +73,6 @@ Any fails(Any cause)
         str print_arg6 = py::dyn::as_str(
                 py::dyn::run(py::dyn::Op(29), "", {py::box(py::exception_context(e))}));
                 SNK_KEEP(print_arg6); SNK_CHECK_GC(20);
-        // L20: print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|",
-        //         f"{e.__cause__} {e.__cause__!r}")
         str tmp_3 =
                 py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
                 {py::box(py::exception_cause(e))}));  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
@@ -88,12 +85,9 @@ Any fails(Any cause)
                 SNK_KEEP(print_text2); SNK_DROP(print_arg2, tmp_3, tmp_4); SNK_CHECK_GC(20);
         py::print(print_text2, "|", print_arg4, "|", print_arg6, "|", print_arg8);
                 SNK_DROP(print_arg4, print_arg6, print_arg8, print_text2); SNK_CHECK_GC(20);
-        result = py::box(e);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(cause); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        result = e;  SNK_KEEP(result);
+    } SNK_END_TRY
+    return result;
 }
 
 // L32: def last(errors):
@@ -151,7 +145,6 @@ void snk_h_top()
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(29);
         Any print_arg3 = py::box(list<Any>{py::box(py::exception_cause(e))});
                 SNK_KEEP(print_arg3); SNK_GC();
-        // L29: print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
         str tmp_5 =
                 py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
                 {py::box(py::exception_context(e))}));  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
@@ -209,26 +202,58 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Named::trace_fields(py::Tracer&) const {}
+void Named::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, nullptr, false, 0,
         &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &Exception::descriptor, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Named>, 2, py::ancestors<BaseException, Exception>};
 static const bool Named_str_registered_ =
         py::register_exception_str(&Named::descriptor,
         [](BaseException* e) -> str { return static_cast<Named*>(e)->str_(); });
 
-void Shown::trace_fields(py::Tracer&) const {}
+void Shown::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Shown::gc_type{sizeof(Shown), &py::trace_object<Shown>, nullptr, false, 0,
         &Shown::descriptor};
 const py::Descriptor Shown::descriptor{"Shown", &Exception::descriptor, &Shown::gc_type, "__main__",
-        py::type_id("__main__", "Shown"), py::Kind::Class, 0, py::object_offset_of<Shown>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>, 2, py::ancestors<BaseException, Exception>};
 static const bool Shown_repr_registered_ =
         py::register_exception_repr(&Shown::descriptor,
         [](BaseException* e) -> str { return static_cast<Shown*>(e)->repr_(); });
+// the names of class Named for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Named_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Named*>(o)->str_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, nullptr, 0,
+        snk_dyn_Named_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Named*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Named>())); }, "Named", 0, nullptr, 0,
+        &py::dyn::clone_object<Named>};
+static const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
+// the names of class Shown for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Shown_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Shown*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Shown_{&Shown::descriptor, nullptr, 0,
+        snk_dyn_Shown_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Shown*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Shown>())); }, "Shown", 0, nullptr, 0,
+        &py::dyn::clone_object<Shown>};
+static const bool snk_dyn_Shown_registered_ = py::dyn::register_class(&snk_dyn_Shown_);
 
 }  // namespace snk::dynamic_exception_cause_text

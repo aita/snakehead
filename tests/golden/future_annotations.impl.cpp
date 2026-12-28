@@ -125,7 +125,7 @@ void Tree::init_(Int root_value)
 // L39: def grew(self) -> None:
 void Tree::grew()
 {
-    this->count += 1;
+    this->count = py::counted(this->count, 1, "Tree.count");
 }
 
 // L42: def deepest(self) -> Node:
@@ -209,13 +209,13 @@ Int depth(Node* node)
 void main()
 {
     SNK_DEF("main", 69, void);
-    SNK_ROOTS((Tree*) tree, (Int) snk_u, (Int) snk_u_1, (list<Int>) comp, (Node*) n,
+    SNK_ROOTS((Tree*) tree, (Int) snk_u_1, (list<Int>) comp, (Node*) n,
             (future_annotations::Node_walk*) Node_walk_1);
 
     Tree* tree = future_annotations::build(list<Int>{4, 1, 6, 3, 8});
             SNK_KEEP(tree); SNK_CHECK_GC(70);
     // L71: print(tree.count, total(tree))
-    Int snk_u = tree->count;  SNK_KEEP(snk_u);
+    std::int64_t snk_u = tree->count;
     Int total_1 = future_annotations::total(tree);  SNK_CHECK(71);
     py::print(snk_u, total_1);  SNK_CHECK_GC(71);
     // L72: print(tree.deepest().value, depth(tree.root))
@@ -245,7 +245,10 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->children);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+const py::GcType Node::gc_type{sizeof(Node), &py::trace_object<Node>, nullptr, false, 0,
+        &Node::descriptor};
+const py::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
+        py::type_id("__main__", "Node"), py::Kind::Class, 0, py::object_offset_of<Node>};
 
 void Tree::trace_fields(py::Tracer& t) const
 {

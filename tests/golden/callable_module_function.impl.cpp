@@ -56,8 +56,8 @@ SNK_SMALL void Counter::init_()
 // L37: def bump(self) -> bool:
 SNK_SMALL bool Counter::bump()
 {
-    this->n += 1;
-    return static_cast<std::int64_t>(this->n.low_bits() & 1ULL) == 1;
+    this->n = py::counted(this->n, 1, "Counter.n");
+    return py::mod64(this->n, 2) == 1;
 }
 
 // L7: def yes() -> bool:
@@ -193,7 +193,10 @@ void Opts::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Opts, "Opts", "__main__");
+const py::GcType Opts::gc_type{sizeof(Opts), &py::trace_object<Opts>, nullptr, false, 0,
+        &Opts::descriptor};
+const py::Descriptor Opts::descriptor{"Opts", nullptr, &Opts::gc_type, "__main__",
+        py::type_id("__main__", "Opts"), py::Kind::Class, 0, py::object_offset_of<Opts>};
 
 void Counter::trace_fields(py::Tracer& t) const
 {

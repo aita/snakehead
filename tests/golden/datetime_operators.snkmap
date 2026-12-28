@@ -1423,40 +1423,40 @@ f 35 41 34 <lambda>
 f 45 49 34 <lambda>
 52 2 from datetime import date, datetime, timedelta
 128 4 d, t, H = date(2024, 3, 1), datetime(2024, 3, 1, 1), timedelta(hours=1)
-159 5 print(d - timedelta(days=1), d - timedelta(hours=1), d - date(2023, 1, 1), t - H, t - timedelta(days=60, microseconds=3), t - datetime(2020, 1, 1))
-223 6 print(timedelta(1) + d, H + t, H + H, H - H * 3)
-253 7 print(2 * H, 1.5 * H, H * 0.5, H / 2, H / 0.7, H / H, H / timedelta(minutes=7), H // timedelta(minutes=7), H // 7, H % timedelta(minutes=7), H / 7)
-324 8 print(divmod(H, timedelta(minutes=7)), abs(-H), +H, -H, sum([H, H], timedelta()))
-375 9 d -= timedelta(days=3)
-391 10 t -= H
-396 11 t += 2 * H
-402 12 d += timedelta(5)
-417 13 print(d, t, d - d, (t - t).total_seconds())
-428 14 try:
-430 15 print(H / 0)
-l 429 434
-436 17 print(e)
-l 435 438
-439 18 try:
-441 19 print(H // timedelta())
-l 440 454
-456 21 print(e)
-l 455 458
-459 22 try:
-461 23 print(H / float("nan"))
-l 460 467
-469 25 print(e)
+157 5 print(d - timedelta(days=1), d - timedelta(hours=1), d - date(2023, 1, 1), t - H, t - timedelta(days=60, microseconds=3), t - datetime(2020, 1, 1))
+212 6 print(timedelta(1) + d, H + t, H + H, H - H * 3)
+241 7 print(2 * H, 1.5 * H, H * 0.5, H / 2, H / 0.7, H / H, H / timedelta(minutes=7), H // timedelta(minutes=7), H // 7, H % timedelta(minutes=7), H / 7)
+305 8 print(divmod(H, timedelta(minutes=7)), abs(-H), +H, -H, sum([H, H], timedelta()))
+354 9 d -= timedelta(days=3)
+370 10 t -= H
+375 11 t += 2 * H
+381 12 d += timedelta(5)
+396 13 print(d, t, d - d, (t - t).total_seconds())
+406 14 try:
+408 15 print(H / 0)
+l 407 412
+414 17 print(e)
+l 413 416
+417 18 try:
+419 19 print(H // timedelta())
+l 418 432
+434 21 print(e)
+l 433 436
+437 22 try:
+439 23 print(H / float("nan"))
+l 438 445
+447 25 print(e)
+l 446 449
+450 26 try:
+452 27 print(date.min - timedelta(1))
+l 451 467
+469 29 print(e)
 l 468 471
-472 26 try:
-474 27 print(date.min - timedelta(1))
-l 473 489
-491 29 print(e)
-l 490 493
-494 30 try:
-496 31 print(datetime.min - H)
-l 495 501
-503 33 print(e)
-l 502 505
-508 34 print(sorted([date(2024, 2, 1), date(2023, 1, 1)]), min(t, t - H), max([H, 2 * H]))
-f 53 541 1 <module>
-545 2 from datetime import date, datetime, timedelta
+472 30 try:
+474 31 print(datetime.min - H)
+l 473 479
+481 33 print(e)
+l 480 483
+485 34 print(sorted([date(2024, 2, 1), date(2023, 1, 1)]), min(t, t - H), max([H, 2 * H]))
+f 53 516 1 <module>
+520 2 from datetime import date, datetime, timedelta

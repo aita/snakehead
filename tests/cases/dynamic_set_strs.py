@@ -1,5 +1,5 @@
 # snakehead: dynamic
-"""A set of strs in dynamic code: their hashes are those of PYTHONHASHSEED=0."""
+"""A set of strs in dynamic code: their hashes are CPython's under the same seed, which the tests set."""
 
 print({"a" + "b", "c", 3}, {3, "c", "ab"})
 xs = ["x", "yy", "", "zé", 4, "a longer one", ("t", 1)]

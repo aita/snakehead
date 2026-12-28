@@ -40,8 +40,8 @@ import snakehead_files;
 namespace snk::lzma {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytes,
-        py::list, py::none, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::TypeError, py::ValueError,
+        py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // L46: def __init__(self, format: int, filters: list[Any] | None) -> None:
@@ -49,14 +49,14 @@ SNK_SMALL void LzmaDecoder_::init_(Int format, Optional<list<Any>> filters)
 {
     SNK_LIB_FRAME(void);
 
-    this->_format = py::stored<Int>(this, format);
-    this->_filters = py::stored<Optional<list<Any>>>(this, filters);
+    this->_snk_format = py::stored<Int>(this, format);
+    this->_snk_filters = py::stored<Optional<list<Any>>>(this, filters);
             SNK_ROOTS_IN(py::ctx(), this, format, filters);
-    // L49: self._stream: LZMADecompressor = LZMADecompressor(format, None, filters)
+    // L49: self._snk_stream: LZMADecompressor = LZMADecompressor(format, None, filters)
     ::snk::_lzma::LZMADecompressor* lzmadecompressor_1 =
             py::init_rooted(py::make<::snk::_lzma::LZMADecompressor>(), format,
             Optional<Int>{py::nothing}, filters);  SNK_CHECK(49);
-    this->_stream = lzmadecompressor_1;
+    this->_snk_stream = lzmadecompressor_1;
 }
 
 // L51: def decompress(self, data: bytes, max_length: int) -> bytes:
@@ -64,27 +64,27 @@ SNK_SMALL bytes LzmaDecoder_::decompress(bytes data, Int max_length)
 {
     SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L52: return self._stream.decompress(data, max_length)
-    bytes decompress_1 = this->_stream->decompress(data, max_length);  SNK_CHECK(52);
+    // L52: return self._snk_stream.decompress(data, max_length)
+    bytes decompress_1 = this->_snk_stream->decompress(data, max_length);  SNK_CHECK(52);
     return decompress_1;
 }
 
 // L54: def ended(self) -> bool:
 SNK_SMALL bool LzmaDecoder_::ended()
 {
-    return this->_stream->eof;
+    return this->_snk_stream->eof;
 }
 
 // L57: def needs_input(self) -> bool:
 SNK_SMALL bool LzmaDecoder_::needs_input()
 {
-    return this->_stream->needs_input;
+    return this->_snk_stream->needs_input;
 }
 
 // L60: def unused_data(self) -> bytes:
 SNK_SMALL bytes LzmaDecoder_::unused_data()
 {
-    return this->_stream->unused_data;
+    return this->_snk_stream->unused_data;
 }
 
 // L63: def another(self) -> Decoder:
@@ -92,9 +92,9 @@ SNK_SMALL ::snk::compression::_streams::Decoder* LzmaDecoder_::another()
 {
     SNK_LIB_FRAME(::snk::compression::_streams::Decoder*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L64: return _LzmaDecoder(self._format, self._filters)
-    LzmaDecoder_* _lzmadecoder_1 = py::init_rooted(py::make<LzmaDecoder_>(), this->_format,
-            this->_filters);  SNK_CHECK(64);
+    // L64: return _LzmaDecoder(self._snk_format, self._snk_filters)
+    LzmaDecoder_* _lzmadecoder_1 = py::init_rooted(py::make<LzmaDecoder_>(), this->_snk_format,
+            this->_snk_filters);  SNK_CHECK(64);
     return _lzmadecoder_1;
 }
 
@@ -105,8 +105,8 @@ Optional<bytes> LzmaDecoder_::follows(bytes data, Int max_length)
 
     Optional<bytes> result = {};  SNK_ROOTS_IN(py::ctx(), this, data, max_length, result);
     SNK_TRY {
-        // L68: return self._stream.decompress(data, max_length)
-        bytes decompress_1 = this->_stream->decompress(data, max_length);  SNK_CHECK(68);
+        // L68: return self._snk_stream.decompress(data, max_length)
+        bytes decompress_1 = this->_snk_stream->decompress(data, max_length);  SNK_CHECK(68);
         result = Optional<bytes>{py::some, decompress_1};  SNK_KEEP(result);
     } SNK_EXCEPT(::snk::_lzma::LZMAError) {
         result = Optional<bytes>{py::nothing};  SNK_KEEP(result);
@@ -217,64 +217,70 @@ void LZMAFile::init_(
                     SNK_CHECK(142);
             decoder = _lzmadecoder_1;  SNK_KEEP(decoder);
         } SNK_EXCEPT_OF(Exception, (ValueError, ::snk::_lzma::LZMAError, TypeError)) {
-            _abandon();  SNK_CHECK(144);
+            _snk_abandon();  SNK_CHECK(144);
             // L145: raise
             SNK_REQUIRE(py::reraise(), 145);  SNK_PASS();
         } SNK_END_TRY
         py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("_reader")),
+                {py::box(this), py::box(str("_snk_reader")),
                 py::box(py::init(py::make<::snk::compression::_streams::DecompressReader>(),
                 this->_fp, decoder))});  SNK_CHECK(146);
     } else {
-        _finish_when_dropped();  SNK_CHECK(148);
+        _snk_finish_when_dropped();  SNK_CHECK(148);
     }
 }
 
 // L150: def __enter__(self) -> "LZMAFile":
-SNK_SMALL LZMAFile* LZMAFile::enter_()
+LZMAFile* LZMAFile::enter_()
 {
     SNK_LIB_FRAME(LZMAFile*);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    _check_closed();  SNK_CHECK(151);
+    // L151: if self.closed:
+    //           raise ValueError("I/O operation on closed file.")
+    bool closed_1 = closed();  SNK_CHECK(151);
+    if (closed_1) {
+        // L152: raise ValueError("I/O operation on closed file.")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("I/O operation on closed file."))),
+                152);
+    }
     return this;
 }
 
-// L154: def _packed(self, data: bytes) -> bytes:
-SNK_SMALL bytes LZMAFile::_packed(bytes data)
+// L155: def _snk_packed(self, data: bytes) -> bytes:
+SNK_SMALL bytes LZMAFile::_snk_packed(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    // L155: return b"" if self._compressor is None else self._compressor.compress(data)
+    // L156: return b"" if self._compressor is None else self._compressor.compress(data)
     bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data, value_1);
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 155);
-        bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(155);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 156);
+        bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(156);
         value_1 = compress_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
-// L157: def _rest(self) -> bytes:
-SNK_SMALL bytes LZMAFile::_rest()
+// L158: def _snk_rest(self) -> bytes:
+SNK_SMALL bytes LZMAFile::_snk_rest()
 {
     SNK_LIB_FRAME(bytes);
 
-    // L158: return b"" if self._compressor is None else self._compressor.flush()
+    // L159: return b"" if self._compressor is None else self._compressor.flush()
     bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 158);
-        bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(158);
+        SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 159);
+        bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(159);
         value_1 = flush_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
-// L173: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None =
+// L174: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None =
 //         None, check: int = -1, preset: int | None = None, filters: list[Any] | None = None,
 //         encoding: str | None = None, errors: str | None = None, newline: str | None = None) ->
 //         LZMAFile | io.TextIOWrapper:
@@ -286,42 +292,42 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(
 {
     SNK_LIB_FRAME(std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>);
 
-    Any text = py::dyn::unbound();  SNK_CHECK(176);
-    Any file = py::dyn::unbound();  SNK_CHECK(176);
-    // L198: text = check_text(mode, encoding, errors, newline, "'")
+    Any text = py::dyn::unbound();
+    Any file = py::dyn::unbound();
+    // L199: text = check_text(mode, encoding, errors, newline, "'")
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
-            "'");  SNK_CHECK(198);
+            "'");  SNK_CHECK(199);
             SNK_ROOTS_IN(py::ctx(), filename, mode, format, check, preset, filters, encoding,
                     errors, newline, text, file, (LZMAFile*) lzmafile_1);
     text = py::box(check_text_1);  SNK_KEEP(text);
-    // L199: file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check,
+    // L200: file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check,
     //         preset=preset, filters=filters)
     LZMAFile* lzmafile_1 = py::init_rooted(py::make<LZMAFile>(), filename, mode.replace("t", ""),
-            format, check, preset, filters);  SNK_KEEP(lzmafile_1); SNK_CHECK(199);
+            format, check, preset, filters);  SNK_KEEP(lzmafile_1); SNK_CHECK(200);
     file = py::box(lzmafile_1);  SNK_KEEP(file);
-    // L200: if text:
+    // L201: if text:
     //           return as_text(file, encoding, errors, newline)
-    bool tmp_1 = py::dyn::truth(text);  SNK_CHECK(200);
+    bool tmp_1 = py::dyn::truth(text);  SNK_CHECK(201);
     if (tmp_1) {
-        // L201: return as_text(file, encoding, errors, newline)
+        // L202: return as_text(file, encoding, errors, newline)
         ::snk::compression::_streams::CompressedFile* tmp_2 =
                 py::dyn::to_object<::snk::compression::_streams::CompressedFile>(file, false);
-                SNK_CHECK(201);
+                SNK_CHECK(202);
         ::snk::io::TextIOWrapper* as_text_1 =
                 ::snk::compression::_streams::as_text(tmp_2, encoding, errors, newline);
-                SNK_CHECK(201);
+                SNK_CHECK(202);
         return std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>{std::in_place_index<1>,
                 as_text_1};
     }
-    // L202: return file
+    // L203: return file
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
             {file, py::box(str("LZMAFile | TextIOWrapper")), py::box(&LZMAFile::descriptor),
             py::box(&::snk::io::TextIOWrapper::descriptor)});
             SNK_DROP(check, encoding, errors, format, lzmafile_1, mode, newline, preset);
-            SNK_CHECK(202);
+            SNK_CHECK(203);
     std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> tmp_4 =
             py::dyn::to_union<std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>>(tmp_3,
-            "LZMAFile | TextIOWrapper");  SNK_CHECK(202);
+            "LZMAFile | TextIOWrapper");  SNK_CHECK(203);
     return tmp_4;
 }
 
@@ -332,7 +338,7 @@ void snk_h_top()
 
     ::snk::_lzma::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/lzma.py's top): it runs once, at the first import of
@@ -360,9 +366,9 @@ void snk_h_init()
 void LzmaDecoder_::trace_fields(py::Tracer& t) const
 {
     ::snk::compression::_streams::Decoder::trace_fields(t);
-    py::trace(t, this->_format);
-    py::trace(t, this->_filters);
-    py::trace(t, this->_stream);
+    py::trace(t, this->_snk_format);
+    py::trace(t, this->_snk_filters);
+    py::trace(t, this->_snk_stream);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -371,8 +377,9 @@ const py::GcType LzmaDecoder_::gc_type{sizeof(LzmaDecoder_), &py::trace_object<L
         &LzmaDecoder_::descriptor};
 const py::Descriptor LzmaDecoder_::descriptor{"lzma._LzmaDecoder",
         &::snk::compression::_streams::Decoder::descriptor, &LzmaDecoder_::gc_type, "lzma",
-        py::type_id("lzma", "_LzmaDecoder"), py::Kind::Class, 0, py::object_offset_of<LzmaDecoder_>,
-        1, py::ancestors<::snk::compression::_streams::Decoder>};
+        py::type_id("lzma", "_LzmaDecoder"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<LzmaDecoder_>, 1,
+        py::ancestors<::snk::compression::_streams::Decoder>};
 
 void LZMAFile::trace_fields(py::Tracer& t) const
 {
@@ -386,8 +393,148 @@ const py::GcType LZMAFile::gc_type{sizeof(LZMAFile), &py::trace_object<LZMAFile>
         &LZMAFile::descriptor};
 const py::Descriptor LZMAFile::descriptor{"lzma.LZMAFile",
         &::snk::compression::_streams::CompressedFile::descriptor, &LZMAFile::gc_type, "lzma",
-        py::type_id("lzma", "LZMAFile"), py::Kind::Class, 0, py::object_offset_of<LZMAFile>, 4,
+        py::type_id("lzma", "LZMAFile"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<LZMAFile>, 4,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
+// the names of class _LzmaDecoder for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_LzmaDecoder_p_fields_[] = {
+    {"_snk_format",
+        [](Object* o) -> Any { return py::box(static_cast<LzmaDecoder_*>(o)->_snk_format); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<LzmaDecoder_*>(o)->_snk_format = py::stored<Int>(o, x); }, true},
+    {"_snk_filters",
+        [](Object* o) -> Any { return py::box(static_cast<LzmaDecoder_*>(o)->_snk_filters); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<list<Any>>>(v, "list[Any] | None"); if (py::raised()) return;
+        static_cast<LzmaDecoder_*>(o)->_snk_filters = py::stored<Optional<list<Any>>>(o, x); }},
+    {"_snk_stream",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::_lzma::LZMADecompressor*>(static_cast<LzmaDecoder_*>(o)->_snk_stream));
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::_lzma::LZMADecompressor>(v, false); if (py::raised()) return;
+        static_cast<LzmaDecoder_*>(o)->_snk_stream = x; }},
+};
+static const py::dyn::Param snk_dyn_LzmaDecoder_p_params0_[] =
+        {{"format", 0, false}, {"filters", 0, false}};
+static const py::dyn::Param snk_dyn_LzmaDecoder_p_params1_[] =
+        {{"data", 0, false}, {"max_length", 0, false}};
+static const py::dyn::Param snk_dyn_LzmaDecoder_p_params6_[] =
+        {{"data", 0, false}, {"max_length", 0, false}};
+static const py::dyn::Method snk_dyn_LzmaDecoder_p_methods_[] = {
+    {"__init__", snk_dyn_LzmaDecoder_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_union<Optional<list<Any>>>(a[1], "list[Any] | None");
+        if (py::raised()) return Any(); static_cast<LzmaDecoder_*>(o)->init_(a0_, a1_);
+        return Any(); }},
+    {"decompress", snk_dyn_LzmaDecoder_p_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<LzmaDecoder_*>(o)->decompress(a0_, a1_)); }},
+    {"ended", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LzmaDecoder_*>(o)->ended()); }},
+    {"needs_input", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LzmaDecoder_*>(o)->needs_input()); }},
+    {"unused_data", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LzmaDecoder_*>(o)->unused_data()); }},
+    {"another", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LzmaDecoder_*>(o)->another()); }},
+    {"follows", snk_dyn_LzmaDecoder_p_params6_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<LzmaDecoder_*>(o)->follows(a0_, a1_)); }},
+};
+static const py::dyn::Param snk_dyn_LzmaDecoder_p_init_[] =
+        {{"format", 0, false}, {"filters", 0, false}};
+static const py::dyn::ClassTable snk_dyn_LzmaDecoder_p_{&LzmaDecoder_::descriptor,
+        snk_dyn_LzmaDecoder_p_fields_, 3, snk_dyn_LzmaDecoder_p_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<LzmaDecoder_*>(o)->dyn_attrs_; },
+        snk_dyn_LzmaDecoder_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_union<Optional<list<Any>>>(a[1], "list[Any] | None");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<LzmaDecoder_>(), a0_, a1_))); }, "_LzmaDecoder.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<LzmaDecoder_>};
+static const bool snk_dyn_LzmaDecoder_p_registered_ =
+        py::dyn::register_class(&snk_dyn_LzmaDecoder_p_);
+// the names of class LZMAFile for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_LZMAFile_fields_[] = {
+    {"_compressor",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::_lzma::LZMACompressor*>(static_cast<LZMAFile*>(o)->_compressor)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::_lzma::LZMACompressor>(v, true); if (py::raised()) return;
+        static_cast<LZMAFile*>(o)->_compressor = x; }},
+};
+static const py::dyn::Param snk_dyn_LZMAFile_params0_[] =
+        {{"filename", 0, false}, {"mode", 0, true}, {"format", 2, true}, {"check", 2, true},
+        {"preset", 2, true}, {"filters", 2, true}};
+static const py::dyn::Param snk_dyn_LZMAFile_params2_[] = {{"data", 0, false}};
+static const py::dyn::Method snk_dyn_LZMAFile_methods_[] = {
+    {"__init__", snk_dyn_LZMAFile_params0_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(-1) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[4], "int | None"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[5], "list[Any] | None"));
+        if (py::raised()) return Any();
+        static_cast<LZMAFile*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LZMAFile*>(o)->enter_()); }},
+    {"_snk_packed", snk_dyn_LZMAFile_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<LZMAFile*>(o)->_snk_packed(a0_)); }},
+    {"_snk_rest", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LZMAFile*>(o)->_snk_rest()); }},
+};
+static const py::dyn::Param snk_dyn_LZMAFile_init_[] =
+        {{"filename", 0, false}, {"mode", 0, true}, {"format", 2, true}, {"check", 2, true},
+        {"preset", 2, true}, {"filters", 2, true}};
+static const py::dyn::ClassTable snk_dyn_LZMAFile_{&LZMAFile::descriptor, snk_dyn_LZMAFile_fields_,
+        1, snk_dyn_LZMAFile_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<LZMAFile*>(o)->dyn_attrs_; },
+        snk_dyn_LZMAFile_init_, 6,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(-1) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[4], "int | None"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[5], "list[Any] | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<LZMAFile>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        "LZMAFile.__init__", 0, nullptr, 0, &py::dyn::clone_object<LZMAFile>};
+static const bool snk_dyn_LZMAFile_registered_ = py::dyn::register_class(&snk_dyn_LZMAFile_);
 
 }  // namespace snk::lzma

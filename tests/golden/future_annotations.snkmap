@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file future_annotations.cppm future_annotations.py
 0 77 main()
-34 13 class Node:
-52 33 class Tree:
-69 25 def walk(self) -> Iterator[Node]:
+35 13 class Node:
+53 33 class Tree:
+70 25 def walk(self) -> Iterator[Node]:
 file future_annotations.impl.cpp future_annotations.py
 0 77 main()
 49 26 todo: list[Node] = [self]

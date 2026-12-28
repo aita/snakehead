@@ -12,6 +12,7 @@
 // What a yield gives when next() resumed it: generator_send_type.py.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -216,7 +217,7 @@ struct stubborn final : Generator<Int, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    Int n;
+    std::int64_t n = 0;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;

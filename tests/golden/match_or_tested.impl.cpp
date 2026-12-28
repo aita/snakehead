@@ -272,7 +272,10 @@ void Neg::trace_fields(py::Tracer& t) const
     py::trace(t, this->of);
 }
 
-SNK_CLASS_TABLES(Neg, "Neg", "__main__");
+const py::GcType Neg::gc_type{sizeof(Neg), &py::trace_object<Neg>, nullptr, false, 0,
+        &Neg::descriptor};
+const py::Descriptor Neg::descriptor{"Neg", nullptr, &Neg::gc_type, "__main__",
+        py::type_id("__main__", "Neg"), py::Kind::Class, 0, py::object_offset_of<Neg>};
 
 void Test::trace_fields(py::Tracer& t) const
 {
@@ -280,20 +283,29 @@ void Test::trace_fields(py::Tracer& t) const
     py::trace(t, this->of);
 }
 
-SNK_CLASS_TABLES(Test, "Test", "__main__");
+const py::GcType Test::gc_type{sizeof(Test), &py::trace_object<Test>, nullptr, false, 0,
+        &Test::descriptor};
+const py::Descriptor Test::descriptor{"Test", nullptr, &Test::gc_type, "__main__",
+        py::type_id("__main__", "Test"), py::Kind::Class, 0, py::object_offset_of<Test>};
 
 void Leaf::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Leaf, "Leaf", "__main__");
+const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, nullptr, false, 0,
+        &Leaf::descriptor};
+const py::Descriptor Leaf::descriptor{"Leaf", nullptr, &Leaf::gc_type, "__main__",
+        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->e);
 }
 
-SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+const py::GcType Holder::gc_type{sizeof(Holder), &py::trace_object<Holder>, nullptr, false, 0,
+        &Holder::descriptor};
+const py::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+        py::type_id("__main__", "Holder"), py::Kind::Class, 0, py::object_offset_of<Holder>};
 
 }  // namespace snk::match_or_tested

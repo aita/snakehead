@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_unhashable_below {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_unhashable_below.py";
 
@@ -236,8 +236,8 @@ void F::trace_fields(py::Tracer& t) const
 const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, H::gc_type.finalize, false, 0,
         &F::descriptor};
 const py::Descriptor F::descriptor{"F", &H::descriptor, &F::gc_type, "__main__",
-        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>, 1,
-        py::ancestors<H>};
+        py::type_id("__main__", "F"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<F>, 1, py::ancestors<H>};
 
 void G::trace_fields(py::Tracer& t) const
 {
@@ -278,7 +278,9 @@ void D2::trace_fields(py::Tracer& t) const
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(D2, "D2", "__main__");
+const py::GcType D2::gc_type{sizeof(D2), &py::trace_object<D2>, nullptr, false, 0, &D2::descriptor};
+const py::Descriptor D2::descriptor{"D2", nullptr, &D2::gc_type, "__main__",
+        py::type_id("__main__", "D2"), py::Kind::Class, 0, py::object_offset_of<D2>};
 
 void D5::trace_fields(py::Tracer& t) const
 {
@@ -286,7 +288,9 @@ void D5::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(D5, "D5", "__main__");
+const py::GcType D5::gc_type{sizeof(D5), &py::trace_object<D5>, nullptr, false, 0, &D5::descriptor};
+const py::Descriptor D5::descriptor{"D5", nullptr, &D5::gc_type, "__main__",
+        py::type_id("__main__", "D5"), py::Kind::Class, 0, py::object_offset_of<D5>};
 
 void D6::trace_fields(py::Tracer& t) const
 {
@@ -322,5 +326,171 @@ const py::GcType D8::gc_type{sizeof(D8), &py::trace_object<D8>, H0::gc_type.fina
 const py::Descriptor D8::descriptor{"D8", &H0::descriptor, &D8::gc_type, "__main__",
         py::type_id("__main__", "D8"), py::Kind::Class, 0, py::object_offset_of<D8>, 1,
         py::ancestors<H0>};
+// the names of class H for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_H_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<H*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_H_params0_[] = {{"a", 0, false}};
+static const py::dyn::Method snk_dyn_H_methods_[] = {
+    {"__init__", snk_dyn_H_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<H*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<H*>(o)->H::hash_()); }},
+};
+static const py::dyn::Param snk_dyn_H_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 1,
+        snk_dyn_H_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; }, snk_dyn_H_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<H>(), a[0]))); },
+        "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<H>};
+static const bool snk_dyn_H_registered_ = py::dyn::register_class(&snk_dyn_H_);
+// the names of class H0 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_H0_methods_[] = {
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<H0*>(o)->hash_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_H0_{&H0::descriptor, nullptr, 0, snk_dyn_H0_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<H0*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<H0>())); }, "H0", 0, nullptr, 0,
+        &py::dyn::clone_object<H0>};
+static const bool snk_dyn_H0_registered_ = py::dyn::register_class(&snk_dyn_H0_);
+// the names of class E for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_E_params0_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_E_methods_[] = {
+    {"__eq__", snk_dyn_E_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<E*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_E_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, snk_dyn_E_methods_, 1,
+        nullptr, 0, nullptr, snk_dyn_E_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a[0]))); },
+        "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
+static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
+// the names of class F for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_F_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, snk_dyn_F_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>(), a[0]))); },
+        "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<F>};
+static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
+// the names of class G for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_G_methods_[] = {
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<G*>(o)->hash_()); }},
+};
+static const py::dyn::Param snk_dyn_G_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, nullptr, 0, snk_dyn_G_methods_, 1,
+        nullptr, 0, nullptr, snk_dyn_G_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<G>(), a[0]))); },
+        "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<G>};
+static const bool snk_dyn_G_registered_ = py::dyn::register_class(&snk_dyn_G_);
+// the names of class K for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_K_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, snk_dyn_K_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a[0]))); },
+        "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
+static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
+// the names of class D1 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D1_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<D1*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_D1_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_D1_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_D1_{&D1::descriptor, snk_dyn_D1_fields_, 1, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_D1_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D1>(), a[0]))); },
+        "D1.__init__", 131, snk_dyn_D1_data_, 1, &py::dyn::clone_object<D1>};
+static const bool snk_dyn_D1_registered_ = py::dyn::register_class(&snk_dyn_D1_);
+// the names of class D2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D2_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<D2*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_D2_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_D2_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_D2_{&D2::descriptor, snk_dyn_D2_fields_, 1, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_D2_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D2>(), a[0]))); },
+        "D2.__init__", 167, snk_dyn_D2_data_, 1, &py::dyn::clone_object<D2>};
+static const bool snk_dyn_D2_registered_ = py::dyn::register_class(&snk_dyn_D2_);
+// the names of class D5 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D5_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<D5*>(o)->a; }),
+};
+static const py::dyn::Method snk_dyn_D5_methods_[] = {
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<D5*>(o)->hash_()); }},
+};
+static const py::dyn::Param snk_dyn_D5_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_D5_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_D5_{&D5::descriptor, snk_dyn_D5_fields_, 1,
+        snk_dyn_D5_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<D5*>(o)->dyn_attrs_; }, snk_dyn_D5_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D5>(), a[0]))); },
+        "D5.__init__", 131, snk_dyn_D5_data_, 1, &py::dyn::clone_object<D5>};
+static const bool snk_dyn_D5_registered_ = py::dyn::register_class(&snk_dyn_D5_);
+// the names of class D6 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_D6_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_D6_{&D6::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, snk_dyn_D6_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D6>(), a[0]))); },
+        "D5.__init__", 0, nullptr, 0, &py::dyn::clone_object<D6>};
+static const bool snk_dyn_D6_registered_ = py::dyn::register_class(&snk_dyn_D6_);
+// the names of class D7 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D7_fields_[] = {
+    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<D7*>(o)->b; }),
+};
+static const py::dyn::Field snk_dyn_D7_attrs_[] = {
+    {"b", [](Object*) -> Any { return Any(py::box(Int(2))); }, nullptr},
+};
+static const py::dyn::Param snk_dyn_D7_init_[] = {{"a", 0, false}, {"b", 0, true}};
+static const py::dyn::DataField snk_dyn_D7_data_[] = {
+    {"a", 15},
+    {"b", 15},
+};
+static const py::dyn::ClassTable snk_dyn_D7_{&D7::descriptor, snk_dyn_D7_fields_, 1, nullptr, 0,
+        snk_dyn_D7_attrs_, 1, nullptr, snk_dyn_D7_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<D7>(), a[0], a1_))); },
+        "D7.__init__", 131, snk_dyn_D7_data_, 2, &py::dyn::clone_object<D7>};
+static const bool snk_dyn_D7_registered_ = py::dyn::register_class(&snk_dyn_D7_);
+// the names of class D8 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D8_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<D8*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_D8_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_D8_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_D8_{&D8::descriptor, snk_dyn_D8_fields_, 1, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_D8_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D8>(), a[0]))); },
+        "D8.__init__", 129, snk_dyn_D8_data_, 1, &py::dyn::clone_object<D8>};
+static const bool snk_dyn_D8_registered_ = py::dyn::register_class(&snk_dyn_D8_);
 
 }  // namespace snk::dynamic_unhashable_below

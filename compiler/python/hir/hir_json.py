@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 16): what the passes ported
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 17): what the passes ported
 need of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -130,6 +130,7 @@ from hir.hir import (
     Yield,
     YieldFrom,
 )
+from syntax.own_member import IN_TEXTS, note_text
 
 
 @dataclass
@@ -373,6 +374,7 @@ class Reader:
                     of = self.types[i]
                 case _:
                     pass
+        note_text(name)
         return Builtin(
             op.text("k"),
             name,
@@ -863,8 +865,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 16:
-            raise ValueError("not a version 16 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 17:
+            raise ValueError("not a version 17 snakehead-hir document")
         for c, o in zip(self.classes, doc.items("classes")):
             self.fill_class(c, as_obj(o))
         for v, o in zip(self.variables, doc.items("variables")):
@@ -962,4 +964,5 @@ def read_document(doc: JObj, any_int: bool = False) -> Document:
     """The program; `any_int`: also one whose int has a fixed size, which the passes do not know."""
     if not any_int and doc.text("int") != "big":
         raise ValueError("a program whose int has a fixed size: this port folds ints of any size only")
+    IN_TEXTS.clear()
     return Document(Reader(doc).program(), found(doc.items("functions")), found(doc.items("methods")))

@@ -35,7 +35,7 @@ Any like(const Any& a, std::string_view raw) { return is_bytearray(a) ? box(byte
 
 std::string_view need_bytes(const Any& a)
 {
-    if (!is_bytes_like(a))
+    if (!is_buffer(a))
         return bad_type("a bytes-like object is required, not " + quote(a)), std::string_view();
     return byte_view(a);
 }
@@ -265,7 +265,7 @@ struct Args {
 // what b.find(x) and the others look for: a byte's int, or bytes
 bytes sought(const Any& x, const BytesHost& host)
 {
-    if (is_bytes_like(x))
+    if (is_buffer(x))
         return bytes(byte_view(x));
     const Any a = host.index(x);
     if (raised())
@@ -322,7 +322,7 @@ bool array_call(const Any& self, std::string_view name, const Any* args, std::si
         if (!raised())
             b.append(Int(x));
     } else if (name == "extend") {
-        if (is_bytes_like(args[0])) {
+        if (is_buffer(args[0])) {
             b.extend(ByteView(bytes(byte_view(args[0]))));
         } else if (args[0].kind() == Kind::Str)
             return bad_type("expected iterable of integers; got: 'str'"), true;
@@ -379,6 +379,8 @@ bool array_call(const Any& self, std::string_view name, const Any* args, std::si
 std::string_view byte_view(const Any& a)
 {
     using namespace byte_ops;
+    if (is_array(a))
+        return array<Int>::of_object(static_cast<ArrayObject*>(a.object())).view();
     return is_bytearray(a) ? array_of(a).view() : bytes::of_object(static_cast<BytesObject*>(a.object())).view();
 }
 
@@ -394,7 +396,7 @@ bool bytes_binary(Op op, const Any& a, const Any& b, Any& out)
 {
     using namespace byte_ops;
     if (op == Op::Add && is_bytes_like(a)) {
-        if (!is_bytes_like(b)) {
+        if (!is_buffer(b)) {
             if (!known(b))
                 return false;   // (its __radd__ first, then concat_error)
             return concat_error(a, b), true;
@@ -423,7 +425,7 @@ bool bytes_inplace(Op op, const Any& a, const Any& b)
     if (!is_bytearray(a))
         return false;
     if (op == Op::Add) {
-        if (!is_bytes_like(b)) {
+        if (!is_buffer(b)) {
             if (!known(b))
                 return false;
             return concat_error(a, b), false;
@@ -530,7 +532,7 @@ void bytes_setslice(const Any& a, const Bound& lo, const Bound& hi, Int step, co
     if (!is_bytearray(a))
         return no_item_assignment(a);
     bytes raw;
-    if (is_bytes_like(x))
+    if (is_buffer(x))
         raw = bytes(byte_view(x));
     else {
         if (x.kind() == Kind::Str || x.kind() == Kind::Float || whole(x))
@@ -618,7 +620,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         auto fits = [&](std::string_view p) {
             return name == "startswith" ? detail::bytes_startswith(s, p, lo, hi) : detail::bytes_endswith(s, p, lo, hi);
         };
-        if (is_bytes_like(args[0]))
+        if (is_buffer(args[0]))
             return give(Any::of_bool(fits(byte_view(args[0]))));
         list<Any> options;
         if (std::string_view(type_name(args[0])) != "tuple" || !host.items(args[0], options))
@@ -681,7 +683,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
             return true;
         std::int64_t i = 0;
         for (const Any& x : items) {
-            if (!is_bytes_like(x))
+            if (!is_buffer(x))
                 return bad_type("sequence item " + std::to_string(i) + ": expected a bytes-like object, " + tp_name(x) + " found"), true;
             ++i;
         }
@@ -833,7 +835,7 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
         return bad_type("string argument without an encoding"), Any();
     if (is_bytes(*source) && !array)
         return *source;
-    if (is_bytes_like(*source))
+    if (is_buffer(*source))
         return make(std::string(byte_view(*source)));
     const Any n = host.index(*source);
     if (raised())
@@ -883,7 +885,7 @@ Any str_decoded(const Any* args, std::size_t npos, const std::string_view* kw, s
         return box(str());
     if (source->kind() == Kind::Str)
         return bad_type("decoding str is not supported"), Any();
-    if (!is_bytes_like(*source))
+    if (!is_buffer(*source))
         return bad_type("decoding to str: need a bytes-like object, " + std::string(tp_name(*source)) + " found"), Any();
     return box(bytes(byte_view(*source)).decode_named(encoding, errors));
 }
@@ -897,7 +899,7 @@ Any bytes_number(const Any& a, bool floating)
     if (floating) {
         double value = 0;
         if (!ascii || !detail::parse_float(s, value))
-            return bad_value("could not convert string to float: " + (is_bytearray(a) ? to_text(array_of(a)) : to_text(bytes(s)))), Any();
+            return bad_value("could not convert string to float: " + (is_bytearray(a) ? to_text(array_of(a)) : is_array(a) ? to_text(array_shown(a)) : to_text(bytes(s)))), Any();
         return Any::of_float(value);
     }
     std::int64_t value = 0;
@@ -955,6 +957,14 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
         out = type == "bytes" ? box(bytes::fromhex(text_in(args[0]))) : box(bytearray::fromhex(text_in(args[0])));
         return true;
     }
+    if (type == "float" && name == "from_number") {
+        if (nkw != 0 || npos != 1)
+            return bad_type(std::string("float.from_number() takes ") + (nkw != 0 ? "no keyword arguments" : "exactly one argument (" + std::to_string(npos) + " given)")), true;
+        out = host.real(args[0]);
+        if (!raised() && out.kind() != Kind::Float)
+            return bad_type("must be real number, not " + tp_name(args[0])), true;
+        return true;
+    }
     if (type != "int" || name != "from_bytes")
         return false;
     const Args a{name, args, npos, kw, nkw};
@@ -967,7 +977,7 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
     if (order.byteorder != "little" && order.byteorder != "big")
         return bad_value("byteorder must be either 'little' or 'big'"), true;
     std::string raw;
-    if (is_bytes_like(*source))
+    if (is_buffer(*source))
         raw = byte_view(*source);
     else {
         list<Any> items;

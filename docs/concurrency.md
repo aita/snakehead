@@ -245,6 +245,14 @@ scheduler (`tests/hosts/tasks`).
   one an `except Exception` does not catch, a fetch that fails, a task spawned by a task, and with and
   try/finally around awaits.
 
+## Coroutines without a host, in dynamic code
+
+A module of dynamic code that calls something's `send()` drives its `async def`s itself (`compiler/ocaml/src/syntax/coroutines.ml`,
+`stdlib/_dyn_coroutines.py`; `tests/cases/dynamic_coroutines_driven.py`): `coro.send(None)` until its `StopIteration`, `throw()` and `close()`, `await` of a coroutine
+and of an object with `__await__`, in functions, methods and nested functions, with CPython's errors. Each `async def` becomes a generator function and one that
+puts an object `coroutine` around what a call of it gives. Not there: async generators, `async for`, `async with`, `cr_frame` and the like,
+and CPython's `RuntimeWarning` of a coroutine that was never awaited.
+
 ## Thread pools
 
 `from concurrent.futures import ThreadPoolExecutor` or `import concurrent.futures` (`stdlib/concurrent/futures/`, CPython's

@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_exception_cause_text {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Object, py::str;
+using py::Any, py::Exception, py::ValueError, py::str;
 
 }  // namespace snk::dynamic_exception_cause_text
 
@@ -25,29 +25,31 @@ export namespace snk::dynamic_exception_cause_text {
 struct Named : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L4: def __str__(self):
     SNK_SMALL str str_();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L8: class Shown(Exception):
 struct Shown : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L9: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Any cause{};
 inline bool snk_h_set_cause{};
 
 // L13: def fails(cause):
-Any fails(Any cause);
+ValueError* fails(Any cause);
 
 // L32: def last(errors):
 SNK_SMALL Any last(Any errors);
@@ -67,31 +69,5 @@ void snk_h_init();
 
 // L24: for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
 void snk_h_start();
-
-// the names of class Named for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Named_methods_[] = {
-    {"__str__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Named*>(o)->str_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, nullptr, 0,
-        snk_dyn_Named_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Named>())); }, "Named", 0, nullptr, 0,
-        &py::dyn::clone_object<Named>};
-inline const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
-
-// the names of class Shown for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Shown_methods_[] = {
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Shown*>(o)->repr_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Shown_{&Shown::descriptor, nullptr, 0,
-        snk_dyn_Shown_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Shown>())); }, "Shown", 0, nullptr, 0,
-        &py::dyn::clone_object<Shown>};
-inline const bool snk_dyn_Shown_registered_ = py::dyn::register_class(&snk_dyn_Shown_);
 
 }  // namespace snk::dynamic_exception_cause_text

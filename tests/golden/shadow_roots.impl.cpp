@@ -50,7 +50,7 @@ SNK_SMALL list<str> Resource::enter_()
 //         TracebackType | None) -> None:
 SNK_SMALL bool Resource::exit_(BaseException*)
 {
-    this->closed += 1;
+    this->closed = py::counted(this->closed, 1, "Resource.closed");
     return false;
 }
 
@@ -1024,14 +1024,15 @@ void Boom::trace_fields(py::Tracer& t) const
 const py::GcType Boom::gc_type{sizeof(Boom), &py::trace_object<Boom>, nullptr, false, 0,
         &Boom::descriptor};
 const py::Descriptor Boom::descriptor{"Boom", &Exception::descriptor, &Boom::gc_type, "__main__",
-        py::type_id("__main__", "Boom"), py::Kind::Class, 0, py::object_offset_of<Boom>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Boom"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Boom>, 2, py::ancestors<BaseException, Exception>};
 
 void Quiet::trace_fields(py::Tracer&) const {}
 
 const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>};
 
 void Res::trace_fields(py::Tracer& t) const
 {
@@ -1044,7 +1045,8 @@ void Mgr::trace_fields(py::Tracer&) const {}
 
 const py::GcType Mgr::gc_type{sizeof(Mgr), nullptr, nullptr, false, 0, &Mgr::descriptor};
 const py::Descriptor Mgr::descriptor{"Mgr", nullptr, &Mgr::gc_type, "__main__",
-        py::type_id("__main__", "Mgr"), py::Kind::Class, 0, py::object_offset_of<Mgr>};
+        py::type_id("__main__", "Mgr"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mgr>};
 
 void Named::trace_fields(py::Tracer& t) const
 {

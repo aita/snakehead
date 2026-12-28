@@ -65,7 +65,8 @@ def last_line(text: str) -> str:
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
-    "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+    "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
+    "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
 }
 
 
@@ -116,8 +117,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
     above): each must give CPython's stdout and exit status on the VM,
     as it does on the C++ path (a construct the VM does not have must be refused when compiling,
     not run wrong)."""
-    # (PYTHONHASHSEED=0: CPython's str hash with the key the VM's hash() uses, as corpus_test's)
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0")
+    # (one seed of the hashes of strs on both sides, as corpus_test's)
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0")
     compiled = same = total = 0
     failures = 0
     for name, py_file, build, args in PROGRAMS:
@@ -458,6 +459,8 @@ def twins() -> int:
         tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
         defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
+        defined -= {"KeysView", "ValuesView", "ItemsView", "odict_keys", "odict_values", "odict_items"}   # (what keys() and the others give)
+        defined -= {"mappingproxy"}   # (what Pattern.groupindex gives)
         if defined != names:
             print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
             bad += 1

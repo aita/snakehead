@@ -5,7 +5,7 @@
 - a parameter without an annotation: `: Any` (a method's self excepted); a function without a return annotation:
   `-> Any`, or the type a dunder's result has;
 - each local a function assigns: `x: Any = <unbound>` first thing in its body, so that a read before the assignment
-  raises UnboundLocalError; each global of the module's top: `x: Any = None` after the imports;
+  raises UnboundLocalError; each global of the module's top the same, after the imports (a NameError);
 - a for loop's targets: a hidden name each, the variables assigned from them first thing in the body, so that a typed
   iterable (a range) still runs typed;
 - in __init__, `self.x = v`, the first for each x the class does not annotate: `self.x: Any = v`;
@@ -23,11 +23,13 @@ from syntax.dynamic_classes import (
     Enums,
     any_type,
     class_attr,
+    class_scope,
     named_tuples,
     own_built_ins,
     special_attr,
     special_def,
 )
+from syntax.dynamic_forms import CachedProperties, UnionAliases
 from syntax.pyast import (
     NO_LOC,
     Alias,
@@ -45,6 +47,7 @@ from syntax.pyast import (
     ClassDef,
     Compare,
     Constant,
+    Delete,
     DictComp,
     Expr,
     ExprStmt,
@@ -66,6 +69,7 @@ from syntax.pyast import (
     Nonlocal,
     Raise,
     Return,
+    Set,
     SetComp,
     Simple,
     SourceError,
@@ -224,6 +228,9 @@ class Scan:
             case Assert(c, msg):
                 self.expr(c)
                 self.expr(msg)
+            case Delete(ts):
+                for t in ts:
+                    self.assign(target_names(t))
             case _:
                 pass
         for b in blocks(s):
@@ -353,6 +360,66 @@ def assigned_fields(surely: bool, ss: list[Stmt]) -> list[str]:
     return out
 
 
+def after(orders: list[list[str]], more: list[list[str]]) -> list[list[str]]:
+    """Each of `orders` with each of `more` after it, a name where it first comes."""
+    out: list[list[str]] = []
+    for a in orders:
+        for b in more:
+            order = list(a)
+            for x in b:
+                if x not in order:
+                    order.append(x)
+            if order not in out:
+                out.append(order)
+    return out
+
+
+def field_orders(ss: list[Stmt]) -> list[list[str]]:
+    """The orders in which the paths through a block may first assign the fields of self."""
+    no_field: list[str] = []
+    out = [no_field]
+    for s in ss:
+        if len(out) > 16:
+            break
+        here = [no_field]
+        match s.s:
+            case Assign(ts, _):
+                here = [[x for t in ts for x in self_targets(t)]]
+            case If(_, a, b):
+                here = field_orders(a) + field_orders(b)
+            case With(items, a):
+                held = [x for i in items if i.target is not None for x in self_targets(i.target)]
+                here = after([held], field_orders(a))
+            case For(t, _, a, b):
+                here = after([no_field] + after([self_targets(t)], field_orders(a)), field_orders(b))
+            case While(_, a, b):
+                here = after([no_field] + field_orders(a), field_orders(b))
+            case Try(a, hs, b, c):
+                body = field_orders(a)
+                here = after(body, field_orders(b)) + [no_field]
+                for h in hs:  # (a handler runs after any part of the body)
+                    handler = field_orders(h.body)
+                    here = here + handler + after(body, handler)
+                here = after(here, field_orders(c))
+            case Match(_, cases):
+                for k in cases:
+                    here = here + field_orders(k.body)
+            case _:
+                pass
+        out = after(out, here)
+    return out
+
+
+def in_order(s: Stmt, sure: list[str]) -> list[str]:
+    """`sure`, which every path through s assigns, in the order they all do; as it is where they differ."""
+    found: list[list[str]] = []
+    for order in field_orders([s]):
+        mine = [x for x in order if x in sure]
+        if len(mine) == len(sure) and mine not in found:
+            found.append(mine)
+    return found[0] if len(found) == 1 else sure
+
+
 class Held:
     """`self.x, y = v` as `$attribute0, y = v`, for the fields an object may not have, each set after it."""
 
@@ -436,7 +503,7 @@ def fields(may_lack: bool, methods: list[str], annotated: list[str], given: list
         if len(some) > 0 and may_lack:
             later = assigned_fields(True, ss[i + 1 :])
         lacked = [x for x in some if may_lack and x not in later]
-        for x in sure + [y for y in some if y not in lacked]:
+        for x in in_order(s, sure) + [y for y in some if y not in lacked]:
             seen[x] = True
             field = Expr(Attribute(name_expr("self", s.loc), x), s.loc)
             out.append(Stmt(AnnAssign(field, any_type(s.loc), none(s.loc), False), s.loc))
@@ -725,10 +792,15 @@ class Attributes:
     def __init__(self, cname: str) -> None:
         self.cname = cname
         self.seen: Names = {}
+        self.scope: list[Loc] = []
+
+    def value(self, x: Expr) -> Expr:
+        self.scope = class_scope(x)
+        return Mapper(self.expr).expr(x)
 
     def expr(self, x: Expr) -> Expr:
         match x.e:
-            case Name(n) if n in self.seen:
+            case Name(n) if n in self.seen and x.loc in self.scope:
                 return name_expr(class_attr(self.cname, n), x.loc)
             case _:
                 return x
@@ -791,6 +863,57 @@ def inner_classes(ss: list[Stmt], c: ClassDef, l: Loc) -> list[Stmt]:
     return out
 
 
+def slots_of(c: ClassDef) -> list[Stmt]:
+    """A class's __slots__, which is an attribute, as a statement of its own too: without the names that say nothing of a
+    store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is not set yet."""
+    stored: Names = {}
+    for s in c.body:
+        match s.s:
+            case FunctionDef() as f:
+                add_all(stored, assigned_fields(False, f.body))
+            case _:
+                pass
+    out: list[Stmt] = []
+    for s in c.body:
+        match s.s:
+            case Assign([Expr(e=Name("__slots__")) as t], v):
+                out.extend(slot_statements(s, t, v, stored))
+            case AnnAssign(Expr(e=Name("__slots__")) as t, _, value, _) if value is not None:
+                out.extend(slot_statements(s, t, value, stored))
+            case _:
+                pass
+    return out
+
+
+def slot_statements(s: Stmt, t: Expr, v: Expr, stored: Names) -> list[Stmt]:
+    match v.e:
+        case Tuple(xs) | List(xs) | Set(xs):
+            names = xs
+        case _:
+            names = [v]
+    if any(text_is(x, "__dict__") for x in names):
+        return []
+    names = [x for x in names if not text_is(x, "__weakref__")]
+    out = [Stmt(Assign([t], Expr(Tuple(names), v.loc)), s.loc)]
+    for x in names:
+        match x.e:
+            case Constant("str", text):
+                n = text.decode("utf-8", "replace")
+                if n not in stored and not n.startswith("__"):
+                    out.append(Stmt(AnnAssign(name_expr(n, x.loc), any_type(x.loc), None, True), s.loc))
+            case _:
+                pass
+    return out
+
+
+def text_is(x: Expr, name: str) -> bool:
+    match x.e:
+        case Constant("str", text):
+            return text == name.encode("utf-8")
+        case _:
+            return False
+
+
 def class_attrs(ss: list[Stmt]) -> list[Stmt]:
     out: list[Stmt] = []
     for i, s in enumerate(ss):
@@ -810,6 +933,7 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                             attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
+                rest = slots_of(c) + rest
                 for n, _, loc in attrs:
                     for t in rest:
                         if defines_before(t, n, loc):
@@ -826,7 +950,7 @@ def class_attrs(ss: list[Stmt]) -> list[Stmt]:
                     if values.own(v) and not any(binds(c.name, t) for t in ss[:i]):
                         when = "is bound only when its class statement ends: CPython raises NameError here"
                         raise SourceError(loc, f"{c.name} {when} (set {c.name}.{n} after the class)")
-                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], Mapper(values.expr).expr(v)), loc))
+                    after.append(Stmt(Assign([name_expr(class_attr(c.name, n), loc)], values.value(v)), loc))
                     if n in special:
                         held = name_expr(class_attr(c.name, special_attr(n)), loc)
                         after.append(Stmt(Assign([held], name_expr(class_attr(c.name, n), loc)), loc))
@@ -902,11 +1026,13 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
     return False
 
 
-def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
-    """`known`: the variables a REPL's program has beside those it assigns."""
+def module(ss: list[Stmt], known: list[str], std: bool = False) -> list[Stmt]:
+    """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns."""
     given, tuples = named_tuples(ss)
-    built_ins = BuiltIns(known)
-    body = built_ins.module(base_inits(Enums().module(own_built_ins(given))))
+    built_ins = BuiltIns(known, std)
+    plain = CachedProperties().module(given)
+    plain = UnionAliases(plain).module(plain)
+    body = built_ins.module(base_inits(Enums().module(own_built_ins(plain))))
     defaults = Defaults()
     whole = class_attrs(defaults.block([], body, False))
     declared = known + [n for n in to_declare([], whole) if n not in known]
@@ -931,7 +1057,7 @@ def module(ss: list[Stmt], known: list[str]) -> list[Stmt]:
     out.extend(built_ins.imports())
     if tuples:
         out.extend(imported([("typing", "NamedTuple")], whole, at))
-    out.extend([declaration(at, n, none(at)) for n in declared])
+    out.extend([declaration(at, n, name_expr(UNBOUND, at)) for n in declared])
     return out + body[top:]
 
 

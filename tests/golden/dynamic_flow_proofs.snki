@@ -1,0 +1,42 @@
+snakehead-interface 1
+module dynamic_flow_proofs (dynamic_flow_proofs.py)
+imports _enum
+class IE(_enum.IntEnum): heap
+class SE(_enum.StrEnum): heap
+class Box: heap
+  field v: Any
+  def __init__(v: Any) -> None: noalloc; escapes v
+class Other: heap
+  field v: Any
+  def __init__(v: Any) -> None: noalloc; escapes v
+class N: heap
+  field v: int
+  field nx: N | None
+  def __init__(v: int, nx: N | None) -> None: noalloc; escapes v, nx
+class Sink: heap
+  field text: Any
+  field flushed: bool
+  def __init__() -> None: may raise RecursionError; noalloc
+  def write(s: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+  def flush() -> None: noalloc
+class Asked: heap
+  field times: int | None
+  def __init__() -> None: noalloc
+  def p() -> bool: noalloc
+def an_int(n: Any) -> Any: noalloc; escapes n
+def a_float(n: Any) -> Any: noalloc; escapes n
+def a_str(n: Any) -> Any: noalloc; escapes n
+def a_node(n: N | None) -> N | None: noalloc; escapes n
+def show(v: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes v
+def one(b: bool) -> bool: noalloc; escapes b
+def member() -> SE: may raise NameError, TypeError, RecursionError; noalloc
+def words() -> str: noalloc
+def numbers() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
+def iterators() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def used(x: N | None) -> bool: noalloc
+def walrus() -> None: may raise AttributeError, UnicodeEncodeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def calls_back() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def through_an_else(k: int) -> Any: may raise KeyboardInterrupt, RecursionError; noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface f1f2856a0be9330edf8a32c7334e02f4

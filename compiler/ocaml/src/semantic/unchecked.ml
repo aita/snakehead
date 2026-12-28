@@ -40,7 +40,7 @@ let text op (args : expr list) =
   | "format", _ -> some "formatting it" first
   | ("len" | "int" | "float" | "str" | "repr" | "abs" | "next"), _ -> some (Printf.sprintf "passing it to %s()" head) first
   | "builtin", ("isinstance" | "isinstance_builtin" | "union" | "unbound" | "defined" | "omitted" | "answer" | "peek" | "bound?" | "notimplemented"
-               | "declined" | "typeobj" | "enum_twin" | "module_attribute" | "members" | "float_result") -> None
+               | "declined" | "typeobj" | "enum_twin" | "module_attribute" | "protocol" | "members" | "float_result" | "exact") -> None
   | "builtin", ("type" | "typeis" | "typename") -> some "type() of it" first
   | "builtin", ("getattr" | "setattr" | "hasattr" | "delattr") -> some (name ^ "() of it") first
   | "builtin", ("seq_index" | "slice_bound") -> some "indexing with it" first
@@ -393,6 +393,12 @@ let takes_any = [ ("_dyn_functools.reduce", [ 2 ]); ("_dyn_itertools.accumulate"
                   ("_dyn_operator.is_", [ 0; 1 ]); ("_dyn_operator.is_not", [ 0; 1 ]); ("_dyn_operator.is_none", [ 0 ]); ("_dyn_operator.is_not_none", [ 0 ]);
                   ("_dyn_operator.setitem", [ 2 ]); ("_dyn_itertools.zip_longest", [ 1 ]) ]
 
+(* The name a test has for a type *)
+let type_word_of = function
+  | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TBytes -> "bytes" | TByteArray -> "bytearray" | TNone -> "None"
+  | TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TFrozenSet _ -> "frozenset" | TTuple _ | TTupleOf _ -> "tuple"
+  | TClass c -> c.cname | TEnum en -> en.ename | _ -> "?"
+
 (* [reported]: whether `untyped` says why the value at a place of a file is an Any *)
 let add_warnings ~reported (p : program) =
   let file = !Syntax.Diag.file in
@@ -400,8 +406,11 @@ let add_warnings ~reported (p : program) =
       match Hashtbl.find_opt Log_calls.places m.mod_name, Hashtbl.find_opt mod_files m.mod_name with
       | Some (_, _, path), Some display when Anys_report.is_dynamic m.mod_name && Project.own_module path ->
         Syntax.Diag.file := display;
+        let type_is n = match Option.bind (Hashtbl.find_opt Context.pctx.module_globals m.mod_name) (fun g -> Hashtbl.find_opt g n) with
+          | Some (Context.GFunc f) -> Option.map (fun (ts, _) -> List.map type_word_of ts) (Hashtbl.find_opt Decl.type_is (f.fmod, f.name, f.floc_))
+          | _ -> None in
         let tree = match Syntax.Mangle.module_ (Syntax.Parse.module_ m.source) with
-          | tree -> { md = m.mod_name; tested = Tested.places tree; patterns = Tested.patterns tree; temps = Hashtbl.create 4; given = Hashtbl.create 4; known = Exprs.create 64; reported_ = Exprs.create 64 }
+          | tree -> { md = m.mod_name; tested = Tested.places ~type_is tree; patterns = Tested.patterns tree; temps = Hashtbl.create 4; given = Hashtbl.create 4; known = Exprs.create 64; reported_ = Exprs.create 64 }
           | exception Syntax.Diag.Error _ -> { md = m.mod_name; tested = Hashtbl.create 1; patterns = []; temps = Hashtbl.create 1; given = Hashtbl.create 1; known = Exprs.create 1; reported_ = Exprs.create 1 } in
         (* one for each operand: an index is tested, then converted *)
         let seen : (int * int, bool * (unit -> unit)) Hashtbl.t = Hashtbl.create 32 and order = ref [] in
@@ -473,7 +482,7 @@ let add_warnings ~reported (p : program) =
                | _ -> ())
            | Call (Builtin { bk = DynTo (t, _); _ }, [ y ], _) -> (
              match y.e with
-             | Call (Builtin { bk = Dyn op; _ }, _, _) when known_result op -> ()
+             | Call (Builtin { bk = Dyn op; _ }, _, _) when known_result op || Hashtbl.mem Whose.checked (!Syntax.Diag.file, x.loc) -> ()
              (* (its result is its argument's type) *)
              | Call (Func { name = "copy" | "deepcopy"; fmod = "copy"; _ }, _, _) -> ()
              | _ ->

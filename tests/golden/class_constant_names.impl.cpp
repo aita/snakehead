@@ -32,7 +32,7 @@ SNK_SMALL void A::init_()
 // L15: def get(self) -> int:
 SNK_SMALL Int B::get()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // L27: def get(self) -> int:
@@ -149,8 +149,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void IB::trace_fields(py::Tracer& t) const
 {
@@ -160,8 +160,8 @@ void IB::trace_fields(py::Tracer& t) const
 const py::GcType IB::gc_type{sizeof(IB), &py::trace_object<IB>, Box<Int>::gc_type.finalize, false,
         0, &IB::descriptor};
 const py::Descriptor IB::descriptor{"IB", &Box<Int>::descriptor, &IB::gc_type, "__main__",
-        py::type_id("__main__", "IB"), py::Kind::Class, 0, py::object_offset_of<IB>, 1,
-        py::ancestors<Box<Int>>};
+        py::type_id("__main__", "IB"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<IB>, 1, py::ancestors<Box<Int>>};
 
 void Entry::trace_fields(py::Tracer& t) const
 {
@@ -169,7 +169,10 @@ void Entry::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Entry, "Entry", "__main__");
+const py::GcType Entry::gc_type{sizeof(Entry), &py::trace_object<Entry>, nullptr, false, 0,
+        &Entry::descriptor};
+const py::Descriptor Entry::descriptor{"Entry", nullptr, &Entry::gc_type, "__main__",
+        py::type_id("__main__", "Entry"), py::Kind::Class, 0, py::object_offset_of<Entry>};
 
 void Low::trace_fields(py::Tracer& t) const
 {
@@ -194,7 +197,7 @@ void snk_h_type_Own::trace_fields(py::Tracer&) const {}
 const py::GcType snk_h_type_Own::gc_type{sizeof(snk_h_type_Own), nullptr, nullptr, false, 0,
         &snk_h_type_Own::descriptor};
 const py::Descriptor snk_h_type_Own::descriptor{"Own", nullptr, &snk_h_type_Own::gc_type,
-        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<snk_h_type_Own>};
 
 }  // namespace snk::class_constant_names

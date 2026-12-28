@@ -39,6 +39,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 RUNTIME = HERE.parent
@@ -101,6 +102,20 @@ def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib
         print(f"note: the register VM is built without its JIT, so it only interprets: {why} (docs/design/jit.md)", file=sys.stderr)
         said.write_text(why)
     return None, why
+
+
+def put_in_place(linked: pathlib.Path, exe: pathlib.Path) -> None:
+    """[linked] under the name of [exe], which may be running: Windows replaces no such file, but renames it."""
+    for wait in (0.0, 0.2, 0.5, 1.0, 2.0):
+        time.sleep(wait)
+        try:
+            linked.replace(exe)
+            return
+        except PermissionError:
+            if os.name != "nt":
+                raise
+    exe.replace(exe.with_name(f"{exe.name}.{os.getpid()}.old"))
+    linked.replace(exe)
 
 
 def main() -> int:
@@ -340,7 +355,7 @@ def main() -> int:
     natives = a.native_link or [f for n in a.native for f in profiles.NATIVE[n]]
     # (Windows: the stack Linux gives, as compiler/ocaml/src/driver/toolchain.ml's executables; MinGW's
     # libraries linked in, whose C++ one in a DLL would not take the collector's operator new)
-    libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
+    libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lbcrypt", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
     if a.ship and gnu:
         libraries.append("-s")
     elif a.ship and not windows and sys.platform != "darwin":
@@ -349,7 +364,7 @@ def main() -> int:
     r = subprocess.run([a.cxx, *flags, "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
     if r.returncode != 0:
         return 1
-    linked.replace(exe)
+    put_in_place(linked, exe)
     # what it was built with: the compiler's driver runs this script only where that is something else,
     # or a source is newer (compiler/ocaml/src/cli/vm_cmd.ml, built)
     (out / "shvm.made").write_text("\n".join([*sys.argv[1:], os.environ.get("CXX", ""), os.environ.get("SNAKEHEAD_SHVM_JIT", "")]) + "\n", newline="\n")

@@ -142,25 +142,15 @@ void snk_h_top()
     //          of_list([D(2, "x"), D(1, "z"), D(1, "a")]),
     //          of_list([V(5), V(1), V(3)]).n,
     //      )
-
     Int print_arg0 = ordered_listed::of_list<Int>(list<Int>{3, 1, 2});
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(47);
-
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(48);
     D* print_arg1 = ordered_listed::of_list<D*>(
             list<D*>{py::init_rooted(py::make<D>(), 2, "x"), py::init_rooted(py::make<D>(), 1, "z"),
-            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg1); SNK_CHECK_GC(47);
-
-    // L47: print(
-    //          of_list([3, 1, 2]),
-    //          of_list([D(2, "x"), D(1, "z"), D(1, "a")]),
-    //          of_list([V(5), V(1), V(3)]).n,
-    //      )
+            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg1); SNK_CHECK_GC(49);
     V* of_list_1 = ordered_listed::of_list<V*>(
             list<V*>{py::init(py::make<V>(), 5), py::init(py::make<V>(), 1),
             py::init(py::make<V>(), 3)});  SNK_CHECK(50);
-
-    Int print_arg2 =
-            of_list_1->n;  SNK_KEEP(print_arg2);
+    Int print_arg2 = of_list_1->n;  SNK_KEEP(print_arg2);
 
     py::print(print_arg0, py::text_of(print_arg1), print_arg2);
             SNK_DROP(print_arg1); SNK_CHECK_GC(47);
@@ -207,7 +197,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void V::trace_fields(py::Tracer& t) const
 {
@@ -224,7 +216,7 @@ void W::trace_fields(py::Tracer& t) const
 const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, V::gc_type.finalize, false, 0,
         &W::descriptor};
 const py::Descriptor W::descriptor{"W", &V::descriptor, &W::gc_type, "__main__",
-        py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>, 1,
-        py::ancestors<V>};
+        py::type_id("__main__", "W"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<W>, 1, py::ancestors<V>};
 
 }  // namespace snk::ordered_listed

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_dict_probes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Any, py::Int, py::Object, py::list;
 
 constexpr const char* snk_file_ = "dynamic_dict_probes.py";
 
@@ -62,14 +62,15 @@ void main()
     SNK_DEF("main", 21, void);
 
     static constinit const py::dyn::Site site_update_1{"update"};
-    Any d2 = py::dyn::unbound();  SNK_CHECK(22);
+    static constinit const py::dyn::Site site_update_2{"update"};
+    Any d2 = py::dyn::unbound();
             SNK_ROOTS(d2, (Any) tmp_1, (Any) snk_u, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
                     (Any) snk_u_3, (Any) tmp_3, (Any) snk_u_4, (Any) snk_u_5, (Any) tmp_4,
                     (Any) snk_u_6, (Any) snk_u_7, (Any) tmp_5, (Any) snk_u_8, (Any) snk_u_9,
                     (Any) tmp_6, (Any) snk_u_10, (Any) snk_u_11, (Any) tmp_7, (Any) snk_u_12,
-                    (Any) d, (Any) snk_u_13, (Any) tmp_8, (Any) snk_u_14, (Any) tmp_9,
-                    (Any) snk_u_15, (Any) snk_u_16, (Any) tmp_10, (Any) snk_u_17, (Any) tmp_11,
-                    (Any) comp, (Any) tmp_12, (Any) snk_u_18);
+                    (Any) d, (Any) snk_u_13, (Any) tmp_8, (Any) snk_u_14, (Any) tmp_9, (Any) tmp_10,
+                    (Any) snk_u_15, (Any) snk_u_16, (Any) tmp_11, (Any) snk_u_17, (Any) tmp_12,
+                    (Any) comp, (Any) tmp_13, (Any) snk_u_18);
     // L22: d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1):
     //         1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
     Any tmp_1 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
@@ -112,32 +113,33 @@ void main()
     py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(26);
     dynamic_dict_probes::LOG.clear();  SNK_GC();
     // L28: d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
-    Any tmp_9 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_9); SNK_CHECK_GC(28);
-    Any snk_u_15 = py::box(std::pair<Any, Any>{tmp_9, py::box(Int(1))});
+    Any tmp_9 = py::dyn::method_there(site_update_1, d);  SNK_KEEP(tmp_9); SNK_CHECK(28);
+    Any tmp_10 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
+    Any snk_u_15 = py::box(std::pair<Any, Any>{tmp_10, py::box(Int(1))});
             SNK_KEEP(snk_u_15); SNK_GC();
     Any snk_u_16 = py::box(Int(1));  SNK_KEEP(snk_u_16); SNK_GC();
-    Any tmp_10 = py::box(py::init(py::make<K>(), 2, 1));  SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
-    Any snk_u_17 = py::box(std::pair<Any, Any>{tmp_10, py::box(Int(1))});
+    Any tmp_11 = py::box(py::init(py::make<K>(), 2, 1));  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
+    Any snk_u_17 = py::box(std::pair<Any, Any>{tmp_11, py::box(Int(1))});
             SNK_KEEP(snk_u_17); SNK_GC();
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {snk_u_15, snk_u_16, snk_u_17, py::box(Int(1))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
-    py::dyn::callmethod(site_update_1, d, {tmp_11});  SNK_CHECK(28);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {snk_u_15, snk_u_16, snk_u_17, py::box(Int(1))});  SNK_KEEP(tmp_12); SNK_CHECK_GC(28);
+    py::dyn::callmethod(site_update_2, tmp_9, {tmp_12});  SNK_CHECK(28);
     py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(29);
     dynamic_dict_probes::LOG.clear();  SNK_GC();
     Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
             SNK_KEEP(comp);
             SNK_DROP(d, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
             SNK_DROP(snk_u_15, snk_u_16, snk_u_17, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
-            SNK_DROP(snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);
+            SNK_DROP(snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_12, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L31: {(K(i, 1), 1): i for i in range(9)}
-            Any tmp_12 = py::box(py::init(py::make<K>(), py::small(i), 1));
-                    SNK_KEEP(tmp_12); SNK_CHECK(31);
-            Any snk_u_18 = py::box(std::pair<Any, Any>{tmp_12, py::box(Int(1))});
-                    SNK_KEEP(snk_u_18); SNK_DROP(tmp_12);
+            Any tmp_13 = py::box(py::init(py::make<K>(), py::small(i), 1));
+                    SNK_KEEP(tmp_13); SNK_CHECK(31);
+            Any snk_u_18 = py::box(std::pair<Any, Any>{tmp_13, py::box(Int(1))});
+                    SNK_KEEP(snk_u_18); SNK_DROP(tmp_13);
             py::dyn::setitem(comp, snk_u_18, py::box(Int(i)));  SNK_DROP(snk_u_18); SNK_CHECK(31);
         }
     }
@@ -192,6 +194,40 @@ void K::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(K, "K", "__main__");
+const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
+// the names of class K for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_K_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<K*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<K*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"h", [](Object* o) -> Any { return py::box(static_cast<K*>(o)->h); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<K*>(o)->h = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}, {"h", 0, false}};
+static const py::dyn::Param snk_dyn_K_params2_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_K_methods_[] = {
+    {"__init__", snk_dyn_K_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<K*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<K*>(o)->hash_()); }},
+    {"__eq__", snk_dyn_K_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<K*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}, {"h", 0, false}};
+static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 2,
+        snk_dyn_K_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a0_, a1_))); },
+        "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
+static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_dict_probes

@@ -22,7 +22,7 @@ const Known known{
 #define X(name) static_assert(static_cast<int>(CheckedOp::name) == static_cast<int>(DOp::name));
 SNAKEHEAD_DYN_OPS(X)
 #undef X
-static_assert(given_ways == static_cast<std::uint32_t>(Given::Refuse) + 1);
+static_assert(given_ways == static_cast<std::uint32_t>(Given::Bytes) + 1);
 
 struct ModuleEntry {
     std::string name;
@@ -148,6 +148,16 @@ bool not_bound_yet(const ModuleEntry* m, const ModuleEntry::Name& n)
 Word given(const ModuleEntry* m, std::string_view name) { return defer(DOp::Call, "call:", {back(m->get), of_str(str(name))}); }
 #endif
 
+// Why a loaded module cannot use a name of the program's, where that is known
+std::string why_unused([[maybe_unused]] const ModuleEntry* m, [[maybe_unused]] const ModuleEntry::Name* n)
+{
+#if SNAKEHEAD_VM_BORDER
+    if (m->im == nullptr && !m->about[n->at].empty())
+        return ": " + m->about[n->at];
+#endif
+    return "";
+}
+
 // m.name where it exists (true too with an exception pending)
 bool module_getattr(Word w, std::string_view name, Word* out)
 {
@@ -192,6 +202,9 @@ bool module_getattr(Word w, std::string_view name, Word* out)
             }
             break;
 #endif
+        case 5:   // (hasattr() asks here too, and is told that there is none)
+            snakehead::loading::note_refused("module '" + m->name + "' has no attribute '" + std::string(name) + "' that a loaded module can use" + why_unused(m, n) + " (Snakehead)");
+            break;
         default: break;
         }
     }
@@ -206,20 +219,13 @@ bool module_getattr(Word w, std::string_view name, Word* out)
     return false;
 }
 
-// Why a loaded module cannot use a name of the program's, where that is known
-std::string why_unused([[maybe_unused]] const ModuleEntry* m, [[maybe_unused]] const ModuleEntry::Name* n)
-{
-#if SNAKEHEAD_VM_BORDER
-    if (m->im == nullptr && !m->about[n->at].empty())
-        return ": " + m->about[n->at];
-#endif
-    return "";
-}
-
 void no_module_attribute(Word w, std::string_view name)
 {
     const ModuleEntry* m = entry_of(w);
     const ModuleEntry::Name* n = module_name(m, name);
+    if (m->name == "pytest")   // (stdlib/snakehead_test/pytest.py, which has what it has of the real one)
+        return throw_refused<AttributeError>("pytest." + std::string(name) + " is not supported by Snakehead's pytest yet");
+    snakehead::dyn::note_absent(to_any(w), name);
     throw_text<AttributeError>((m->running && n != nullptr ? "partially initialized module '" : "module '") + m->name + "' has no attribute '" + std::string(name) + "'"
                                + (n != nullptr && n->kind == 5 ? " that a loaded module can use" + why_unused(m, n) + " (Snakehead)" : m->running && n != nullptr ? " (most likely due to a circular import)" : ""));
 }
@@ -238,10 +244,10 @@ void module_setattr(Word w, std::string_view name, Word x)
     }
 #if SNAKEHEAD_VM_BORDER
     if (n != nullptr && n->kind == 6)
-        return throw_text<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module in a program compiled to C++ (Snakehead)");
+        return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module in a program compiled to C++ (Snakehead)");
 #endif
     if (n != nullptr)   // (its code has it by its place, not by its name)
-        return throw_text<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be replaced (Snakehead)");
+        return throw_refused<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be replaced (Snakehead)");
     if (fields_of(w.p)[0].p == nullptr) {
         dict<str, Word> d;
         d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
@@ -320,7 +326,7 @@ int found_on_path(const std::string& name, const char* ending, std::string* file
     return -1;
 }
 
-void not_loaded(const std::string& file, const std::string& why) { throw_text<ImportError>("cannot load " + file + ": " + why); }
+void not_loaded(const std::string& file, const std::string& why) { throw_refused<ImportError>("cannot load " + file + ": " + why); }
 
 // The modules of the image NAME.shbc on sys.path among the entries; false: an exception is pending
 bool find_image(const std::string& name)
@@ -383,11 +389,17 @@ Word import_module(const std::string& name, bool first)
             return throw_text<ModuleNotFoundError>("No module named '" + part + "'" + (package ? "" : "; '" + m->name + "' is not a package")), Word();
         }
         if (!next->shown)
-            return throw_text<ImportError>("the program has the module '" + part + "' but does not export it: name it in snakehead.build's register="), Word();
+            return throw_refused<ImportError>("the program has the module '" + part + "' but does not export it: name it in snakehead.build's register="), Word();
         if (!next->imported) {
             next->imported = next->running = true;
             if (next->init != nullptr)
                 (void)call_function(next->init, nullptr, 0);
+            // (an Enum of its typed code is a class of another module here, which may not have run: enum_twins.ml)
+            for (const ModuleEntry::Name& n : next->names)
+                if (const VClass* const c = n.kind == 2 && !raised() ? next->im->classrefs[n.at].vc : nullptr; c != nullptr)
+                    if (const std::string& link = c->link; link.rfind('.') != std::string::npos)
+                        if (const Func* const f = find_named(linker.funcs, link.substr(0, link.rfind('.')) + ".$init"); f != nullptr && f != next->init)
+                            (void)call_function(f, nullptr, 0);
 #if SNAKEHEAD_VM_BORDER
             if (next->im == nullptr)
                 (void)given(next, "");   // (its top runs now, where the program has not imported it yet)
@@ -420,6 +432,8 @@ Word import_from(const std::string& module, const std::string& name)
     if (e->running)
         return throw_text<ImportError>("cannot import name '" + name + "' from partially initialized module '" + module + "' (most likely due to a circular import) ("
                                        + (e->file.empty() ? "unknown location" : e->file) + ")"), Word();
+    if (module == "pytest")
+        return throw_refused<ImportError>("pytest." + std::string(name) + " is not supported by Snakehead's pytest yet"), Word();
     return throw_text<ImportError>("cannot import name '" + name + "' from '" + module + "' (" + (e->file.empty() ? "unknown location" : e->file) + ")"
                                    + (n != nullptr && n->kind == 5 ? ": a loaded module cannot use it" + why_unused(e, n) + " (Snakehead)" : "")), Word();
 }

@@ -34,7 +34,7 @@ struct Ring : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> items{};
-    Int at{};
+    std::int64_t at{};
 
     // L77: def __init__(self, size: int) -> None:
     SNK_SMALL void init_(Int size);

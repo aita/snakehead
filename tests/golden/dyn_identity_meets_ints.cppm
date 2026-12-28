@@ -52,11 +52,8 @@ inline std::uint64_t hash_key(Same* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Same* a, Same* b) { return py::py_eq(a, b); }
 
 inline Any nodes{};
-inline bool snk_h_set_nodes{};
 inline Any d{};
-inline bool snk_h_set_d{};
 inline Any s{};
-inline bool snk_h_set_s{};
 inline Any x{};
 inline bool snk_h_set_x{};
 
@@ -78,47 +75,5 @@ void snk_h_init();
 
 // L0: class Node:
 void snk_h_start();
-
-// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Node_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Node*>(o)->n = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_Node_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_Node_methods_[] = {
-    {"__init__", snk_dyn_Node_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Node*>(o)->init_(a0_); return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Node_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 1,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Node>(), a0_))); },
-        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
-inline const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
-
-// the names of class Same for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Same_params0_[] = {{"other", 0, false}};
-inline const py::dyn::Method snk_dyn_Same_methods_[] = {
-    {"__eq__", snk_dyn_Same_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Same*>(o)->hash_()); }},
-};
-inline const py::dyn::Param snk_dyn_Same_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, nullptr, 0, snk_dyn_Same_methods_,
-        2, nullptr, 0, nullptr, snk_dyn_Same_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Same>(), a0_))); },
-        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};
-inline const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
 
 }  // namespace snk::dyn_identity_meets_ints

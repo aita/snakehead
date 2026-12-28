@@ -77,10 +77,6 @@ str chain(Optional<list<Any>> filters, Int format)
             back = decompress_1;  SNK_KEEP(back);
         } else {
             // L22: back = lzma.decompress(packed)
-            SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_decompressZd_format,
-                    py::FaultKind::AttributeError,
-                    "module '_lzma' has no attribute '$default_decompress$_format'"), 22);
-                    SNK_GC();
             bytes decompress_2 = ::snk::_lzma::decompress(packed,
                     ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
                     Optional<list<Any>>{py::nothing});  SNK_CHECK(22);
@@ -104,7 +100,8 @@ void main()
 {
     SNK_LARGE_FRAME(278720, void);
     SNK_DEF("main", 28, void);
-    SNK_ROOTS_GROUPS(((py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
+    SNK_ROOTS_GROUPS(((py::stack<::snk::random::Random>) random_obj,
+            (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_2,
@@ -117,17 +114,17 @@ void main()
             (list<bytes>) comp_2, (Int) at_from_1_2, (Int) at_to_1_2,
             (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1, (bytes) flush_1,
             (Int) first, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
-            (Int) preset, (bytes) compress_3, (bytes) decompress_2, (list<str>) steps,
-            (bytes) decompress_4, (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7,
-            (bytes) value_1, (bytes) data_1, (bytes) decompress_8, (str) tried_1, (str) tried_2,
-            (str) tried_3, (str) tried_4, (str) tried_5, (str) tried_6, (str) tried_7,
-            (str) tried_8, (str) tried_9, (str) tried_10, (py::shadow::ErasedWide) held_5,
-            (Int) at_item_1, (bytes) tmp_2, (Int) item_1, (bytes) tmp_3, (bytes) tmp_4,
-            (bytes) decompress_9, (bytes) tmp_5, (dict<str, Any>) lzma2, (list<list<Any>>) specs,
-            (str) chain_1, (list<Any>) spec, (str) chain_3),
-            ((str) chain_4, (list<Int>) comp_3, (bytes) data_2, (Int) print_arg3, (bytes) data_3,
-            (Optional<list<Any>>) filters, (bytes) data_4, (str) snk_u_3, (str) value_2));
+            (Int) preset, (bytes) decompress_2, (list<str>) steps, (bytes) decompress_4,
+            (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7, (bytes) value_1,
+            (bytes) decompress_8, (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4,
+            (str) tried_5, (str) tried_6, (str) tried_7, (str) tried_8, (str) tried_9,
+            (str) tried_10, (py::shadow::ErasedWide) held_5, (Int) at_item_1, (bytes) tmp_2,
+            (Int) item_1, (bytes) tmp_3, (bytes) tmp_4, (bytes) decompress_9, (bytes) tmp_5,
+            (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1, (list<Any>) spec,
+            (str) chain_3, (str) chain_4),
+            ((list<Int>) comp_3, (Int) print_arg3, (str) snk_u_3, (str) value_2));
 
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;  SNK_KEEP(lzmadecompressor_obj);
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_1;
@@ -137,8 +134,8 @@ void main()
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj_1;  SNK_KEEP(lzmacompressor_obj_1);
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_3;
             SNK_KEEP(lzmadecompressor_obj_3);
-    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, 12});  SNK_KEEP(rng); SNK_CHECK_GC(29);
+    ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 12});
+            SNK_KEEP(rng); SNK_CHECK_GC(29);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L31: noise = bytes([rng.randrange(256) for _ in range(6000)])
@@ -150,7 +147,6 @@ void main()
             comp.append(randrange_1);
         }
     }
-            SNK_DROP(rng);
     bytes noise = bytes::of_ints(comp);  SNK_KEEP(noise); SNK_DROP(comp); SNK_CHECK_GC(31);
     ::snk::_lzma::LZMACompressor* c;
     bytes packed;  SNK_KEEP(packed);
@@ -211,12 +207,6 @@ void main()
                     bytes tmp_1 = snk_u.join(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2, snk_u);
                     bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(36);
                     packed = tmp_1 + flush_1;  SNK_KEEP(packed); SNK_DROP(flush_1, tmp_1);
-                    // L37: d = lzma.LZMADecompressor()
-                    SNK_REQUIRE(py::var_is_set(
-                            ::snk::_lzma::snk_h_set_Zddefault_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-                            py::FaultKind::AttributeError,
-                            "module '_lzma' has no attribute '$default_LZMADecompressor$___init__$_format'"),
-                            37);
                     d = py::init_rooted(lzmadecompressor_obj.make(),
                             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
                             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
@@ -249,40 +239,22 @@ void main()
                 for (Int preset : held_4) {  SNK_KEEP(preset); SNK_GC_POLL(45);
                     // L46: print(preset, lzma.decompress(lzma.compress(data, preset=preset)) ==
                     //         data)
-                    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-                            py::FaultKind::AttributeError,
-                            "module '_lzma' has no attribute '$default_compress$_format'"), 46);
                     bytes compress_3 = ::snk::_lzma::compress(data,
                             ::snk::_lzma::snk_h_default_compressZd_format, -1,
                             Optional<Int>{py::some, preset}, Optional<list<Any>>{py::nothing});
-                            SNK_KEEP(compress_3); SNK_CHECK(46);
-                    SNK_REQUIRE(py::var_is_set(
-                            ::snk::_lzma::snk_h_set_Zddefault_decompressZd_format,
-                            py::FaultKind::AttributeError,
-                            "module '_lzma' has no attribute '$default_decompress$_format'"), 46);
+                            SNK_CHECK(46);
                     bytes decompress_2 = ::snk::_lzma::decompress(compress_3,
                             ::snk::_lzma::snk_h_default_decompressZd_format,
                             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
-                            SNK_KEEP(decompress_2); SNK_DROP(compress_3); SNK_CHECK(46);
+                            SNK_KEEP(decompress_2); SNK_CHECK(46);
                     py::print(preset, decompress_2 == data);  SNK_DROP(decompress_2); SNK_CHECK(46);
                 }
             }
         }
     }
-    // L47: packed = lzma.compress(text)
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_compress$_format'"), 47);  SNK_GC();
     packed = ::snk::_lzma::compress(text, ::snk::_lzma::snk_h_default_compressZd_format, -1,
             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
             SNK_KEEP(packed); SNK_CHECK(47);
-    // L48: d = lzma.LZMADecompressor()
-    SNK_REQUIRE(
-            py::var_is_set(
-            ::snk::_lzma::snk_h_set_Zddefault_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_LZMADecompressor$___init__$_format'"), 48);
-            SNK_GC();
     d = py::init_rooted(lzmadecompressor_obj_1.make(),
             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
@@ -298,13 +270,6 @@ void main()
     }
     py::print(steps, got == text, d->unused_data, d->needs_input);
             SNK_DROP(got, steps); SNK_CHECK_GC(54);
-    // L55: d = lzma.LZMADecompressor()
-    SNK_REQUIRE(
-            py::var_is_set(
-            ::snk::_lzma::snk_h_set_Zddefault_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_LZMADecompressor$___init__$_format'"), 55);
-            SNK_GC();
     d = py::init_rooted(lzmadecompressor_obj_2.make(),
             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
@@ -324,22 +289,13 @@ void main()
             SNK_DROP(decompress_4, decompress_5); SNK_GC();
     // L57: print(lzma.decompress(packed + packed) == text * 2, lzma.decompress(packed + b"no stream
     //         at all") == text)
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_decompressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_decompress$_format'"), 57);  SNK_GC();
     bytes decompress_7 = ::snk::_lzma::decompress(packed + packed,
             ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
             Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_7); SNK_CHECK_GC(57);
     bytes value_1 = text * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(57);
-    bytes data_1 = packed + py::bytes_literal<"no stream at all">();  SNK_KEEP(data_1);
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_decompressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_decompress$_format'"), 57);
-            SNK_GC(); SNK_GC();
-    bytes decompress_8 = ::snk::_lzma::decompress(data_1,
+    bytes decompress_8 = ::snk::_lzma::decompress(packed + py::bytes_literal<"no stream at all">(),
             ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
-            Optional<list<Any>>{py::nothing});
-            SNK_KEEP(decompress_8); SNK_DROP(data_1); SNK_CHECK(57);
+            Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_8); SNK_CHECK_GC(57);
     py::print(decompress_7 == value_1, decompress_8 == text);
             SNK_DROP(decompress_7, decompress_8, value_1); SNK_GC();
     // L58: print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:30]),
@@ -395,20 +351,12 @@ void main()
     }
     // L64: print(lzma.decompress(bytes.fromhex(HELLO_XZ)),
     //         lzma.decompress(bytes.fromhex(HELLO_ALONE)))
-    bytes tmp_4 = bytes::fromhex(std_lzma::HELLO_XZ);  SNK_KEEP(tmp_4); SNK_CHECK(64);
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_decompressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_decompress$_format'"), 64);
-            SNK_GC(); SNK_GC();
+    bytes tmp_4 = bytes::fromhex(std_lzma::HELLO_XZ);  SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
     bytes decompress_9 = ::snk::_lzma::decompress(tmp_4,
             ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
             Optional<list<Any>>{py::nothing});
             SNK_KEEP(decompress_9); SNK_DROP(tmp_4); SNK_CHECK(64);
-    bytes tmp_5 = bytes::fromhex(std_lzma::HELLO_ALONE);  SNK_KEEP(tmp_5); SNK_CHECK(64);
-    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_decompressZd_format,
-            py::FaultKind::AttributeError,
-            "module '_lzma' has no attribute '$default_decompress$_format'"), 64);
-            SNK_GC(); SNK_GC();
+    bytes tmp_5 = bytes::fromhex(std_lzma::HELLO_ALONE);  SNK_KEEP(tmp_5); SNK_CHECK_GC(64);
     bytes decompress_10 = ::snk::_lzma::decompress(tmp_5,
             ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
             Optional<list<Any>>{py::nothing});  SNK_DROP(tmp_5); SNK_CHECK(64);
@@ -501,38 +449,20 @@ void main()
 
         const std::int64_t turn_end_1 = py::range_block_end(turn, 12, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
-            // L83: c = lzma.LZMACompressor(preset=0)
-            SNK_REQUIRE(
-                    py::var_is_set(
-                    ::snk::_lzma::snk_h_set_Zddefault_LZZMACompressorZd_ZuZuinit_ZuZd_format,
-                    py::FaultKind::AttributeError,
-                    "module '_lzma' has no attribute '$default_LZMACompressor$___init__$_format'"),
-                    83);
             c = py::init_rooted(lzmacompressor_obj_1.make(),
                     ::snk::_lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format, -1,
                     Optional<Int>{py::some, 0}, Optional<list<Any>>{py::nothing});
                     SNK_KEEP(c); SNK_CHECK(83);
-            // L84: d = lzma.LZMADecompressor()
-            SNK_REQUIRE(
-                    py::var_is_set(
-                    ::snk::_lzma::snk_h_set_Zddefault_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
-                    py::FaultKind::AttributeError,
-                    "module '_lzma' has no attribute '$default_LZMADecompressor$___init__$_format'"),
-                    84);
             d = py::init_rooted(lzmadecompressor_obj_3.make(),
                     ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
                     Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
                     SNK_KEEP(d); SNK_CHECK(84);
             SNK_TRY {
                 if (turn == 0) {
-                    // L87: lzma.compress(b"", preset=10)
-                    bytes data_2 = py::bytes_literal<"">();  SNK_KEEP(data_2);
-                    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-                            py::FaultKind::AttributeError,
-                            "module '_lzma' has no attribute '$default_compress$_format'"), 87);
-                    ::snk::_lzma::compress(data_2, ::snk::_lzma::snk_h_default_compressZd_format,
-                            -1, Optional<Int>{py::some, 10}, Optional<list<Any>>{py::nothing});
-                            SNK_DROP(data_2); SNK_CHECK(87);
+                    ::snk::_lzma::compress(py::bytes_literal<"">(),
+                            ::snk::_lzma::snk_h_default_compressZd_format, -1,
+                            Optional<Int>{py::some, 10}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(87);
                 } else if (turn == 1) {
                     ::snk::_lzma::compress(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_ALONE, -1,
                             Optional<Int>{py::some, 10}, Optional<list<Any>>{py::nothing});
@@ -567,26 +497,16 @@ void main()
                             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
                             SNK_CHECK(108);
                 } else if (turn == 8) {
-                    // L110: lzma.compress(b"", preset=1, filters=[lzma2])
-                    bytes data_3 = py::bytes_literal<"">();  SNK_KEEP(data_3);
-                    Optional<list<Any>> filters =
-                            Optional<list<Any>>{py::some, list<Any>{py::box(lzma2)}};
-                            SNK_KEEP(filters);
-                    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-                            py::FaultKind::AttributeError,
-                            "module '_lzma' has no attribute '$default_compress$_format'"), 110);
-                    ::snk::_lzma::compress(data_3, ::snk::_lzma::snk_h_default_compressZd_format,
-                            -1, Optional<Int>{py::some, 1}, filters);
-                            SNK_DROP(data_3, filters); SNK_CHECK(110);
+                    ::snk::_lzma::compress(py::bytes_literal<"">(),
+                            ::snk::_lzma::snk_h_default_compressZd_format, -1,
+                            Optional<Int>{py::some, 1},
+                            Optional<list<Any>>{py::some, list<Any>{py::box(lzma2)}});
+                            SNK_CHECK(110);
                 } else if (turn == 9) {
-                    // L112: lzma.compress(b"", check=99)
-                    bytes data_4 = py::bytes_literal<"">();  SNK_KEEP(data_4);
-                    SNK_REQUIRE(py::var_is_set(::snk::_lzma::snk_h_set_Zddefault_compressZd_format,
-                            py::FaultKind::AttributeError,
-                            "module '_lzma' has no attribute '$default_compress$_format'"), 112);
-                    ::snk::_lzma::compress(data_4, ::snk::_lzma::snk_h_default_compressZd_format,
-                            99, Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
-                            SNK_DROP(data_4); SNK_CHECK(112);
+                    ::snk::_lzma::compress(py::bytes_literal<"">(),
+                            ::snk::_lzma::snk_h_default_compressZd_format, 99,
+                            Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
+                            SNK_CHECK(112);
                 } else if (turn == 10) {
                     ::snk::_lzma::decompress(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_XZ,
                             Optional<Int>{py::nothing},

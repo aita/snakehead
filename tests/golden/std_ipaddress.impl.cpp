@@ -209,35 +209,21 @@ void snk_h_top()
             std_ipaddress::snk_h_set_four = true;
             // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
             //         four.reverse_pointer, four.ipv6_mapped)
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
-            //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_1 = std_ipaddress::four;
             ::snk::ipaddress::IPv4Address* print_arg0 = four_1;  SNK_KEEP(print_arg0);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
-            //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_2 = std_ipaddress::four;  SNK_KEEP(four_2);
             str print_arg1 = str(repr_text(four_2));
                     SNK_KEEP(print_arg1); SNK_DROP(four_2); SNK_CHECK(17);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
-            //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_3 = std_ipaddress::four;
             Int print_arg2 = four_3->version();  SNK_KEEP(print_arg2);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
-            //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_4 = std_ipaddress::four;
             Int print_arg3 = four_4->max_prefixlen();  SNK_KEEP(print_arg3);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
-            //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_5 = std_ipaddress::four;  SNK_KEEP(four_5);
             bytes print_arg4 = four_5->packed();
                     SNK_KEEP(print_arg4); SNK_DROP(four_5); SNK_CHECK(17);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
-            //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_6 = std_ipaddress::four;  SNK_KEEP(four_6);
             str print_arg5 = four_6->reverse_pointer();
                     SNK_KEEP(print_arg5); SNK_DROP(four_6); SNK_CHECK(17);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
-            //         four.reverse_pointer, four.ipv6_mapped)
             ::snk::ipaddress::IPv4Address* four_7 = std_ipaddress::four;  SNK_KEEP(four_7);
             ::snk::ipaddress::IPv6Address* print_arg6 = four_7->ipv6_mapped();
                     SNK_KEEP(print_arg6); SNK_DROP(four_7); SNK_CHECK(17);
@@ -295,25 +281,19 @@ void snk_h_top()
                     SNK_CHECK(21);
             std_ipaddress::snk_h_set_six = true;
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-            // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_1 = std_ipaddress::six;
             ::snk::ipaddress::IPv6Address* print_arg0_2 = six_1;  SNK_KEEP(print_arg0_2);
-            // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_2 = std_ipaddress::six;  SNK_KEEP(six_2);
             str print_arg1_2 = str(repr_text(six_2));
                     SNK_KEEP(print_arg1_2); SNK_DROP(six_2); SNK_CHECK(22);
-            // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_3 = std_ipaddress::six;
             Int print_arg2_2 = six_3->version();  SNK_KEEP(print_arg2_2);
-            // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_4 = std_ipaddress::six;  SNK_KEEP(six_4);
             bytes print_arg3_2 = six_4->packed();
                     SNK_KEEP(print_arg3_2); SNK_DROP(six_4); SNK_CHECK(22);
-            // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_5 = std_ipaddress::six;  SNK_KEEP(six_5);
             str print_arg4_2 = six_5->compressed();
                     SNK_KEEP(print_arg4_2); SNK_DROP(six_5); SNK_CHECK(22);
-            // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_6 = std_ipaddress::six;
             Optional<str> print_arg5_2 = six_6->scope_id;  SNK_KEEP(print_arg5_2);
             str print_text0 = print_arg0_2->str_();
@@ -328,20 +308,16 @@ void snk_h_top()
                     std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Address*>{
                     std::in_place_index<1>, six_7});  SNK_DROP(six_7); SNK_CHECK(23);
             // L24: print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
-            // L24: print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
             ::snk::ipaddress::IPv6Address* six_8 = std_ipaddress::six;  SNK_KEEP(six_8);
             ::snk::ipaddress::IPv4Address* print_arg0_3 = six_8->ipv4_mapped();
                     SNK_KEEP(print_arg0_3); SNK_DROP(six_8); SNK_CHECK(24);
-            // L24: print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
             ::snk::ipaddress::IPv6Address* six_9 = std_ipaddress::six;  SNK_KEEP(six_9);
             ::snk::ipaddress::IPv4Address* print_arg1_3 = six_9->sixtofour();
                     SNK_KEEP(print_arg1_3); SNK_DROP(six_9); SNK_CHECK(24);
-            // L24: print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
             ::snk::ipaddress::IPv6Address* six_10 = std_ipaddress::six;  SNK_KEEP(six_10);
             Optional<std::pair<::snk::ipaddress::IPv4Address*,
                     ::snk::ipaddress::IPv4Address*>> print_arg2_3 = six_10->teredo();
                     SNK_KEEP(print_arg2_3); SNK_DROP(six_10); SNK_CHECK(24);
-            // L24: print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
             ::snk::ipaddress::IPv6Address* six_11 = std_ipaddress::six;
             bool print_arg3_3 = six_11->is_site_local();
             // L24: print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
@@ -378,16 +354,12 @@ void snk_h_top()
             py::init_rooted(ipv4address_obj_3.make(),
             std::variant<bytes, Int, str>{std::in_place_index<1>, 1});
             SNK_KEEP(print_arg0_4); SNK_CHECK_GC(27);
-    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
-    //         IPv6Address(2**127), IPv6Address("::") + 5)
     ::snk::ipaddress::IPv4Address* ipv4address_3 =
             py::init_rooted(ipv4address_obj_4.make(),
             std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.255"});
             SNK_KEEP(ipv4address_3); SNK_CHECK_GC(27);
     ::snk::ipaddress::BaseAddress_* print_arg1_4 = ipv4address_3->operator+(1);
             SNK_KEEP(print_arg1_4); SNK_DROP(ipv4address_3); SNK_CHECK(27);
-    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
-    //         IPv6Address(2**127), IPv6Address("::") + 5)
     ::snk::ipaddress::IPv4Address* ipv4address_4 =
             py::init_rooted(ipv4address_obj_5.make(),
             std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.0"});
@@ -401,8 +373,6 @@ void snk_h_top()
             []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
             5, {0u, 0u, 0u, 0u, 128u}}; return py::bigint::constant_int(k); }())});
             SNK_KEEP(print_arg3_4); SNK_CHECK_GC(27);
-    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
-    //         IPv6Address(2**127), IPv6Address("::") + 5)
     ::snk::ipaddress::IPv6Address* ipv6address_2 =
             py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<2>, "::"});

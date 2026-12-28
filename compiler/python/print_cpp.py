@@ -2,12 +2,12 @@
 """Prints the C++ of programs from their trees (`snakehead cpp --dump-cpp-tree`), as the OCaml
 compiler prints it: docs/design/self-hosting.md.
 
-    print_cpp.py [--trees] [--repeat N] LIST
+    print_cpp.py [--trees | --no-digests] [--repeat N] LIST
 
 LIST is a file of lines `TREE DIR`: the program whose trees are in the JSON file TREE is written to
 the directory DIR, which exists. With --trees, what is written is each module's tree printed whole
 and split in each way, as compiler/ocaml/tests/cpp_tree/replay.ml writes them. The function digests are
-compared with those in the tree. The last line is the seconds spent; with --repeat N each step but
+compared with those in the tree, but with --no-digests. The last line is the seconds spent; with --repeat N each step but
 reading is done N times and the fastest is taken."""
 
 from __future__ import annotations
@@ -72,14 +72,15 @@ def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
     trees = len(args) > 0 and args[0] == "--trees"
-    if trees:
+    digests = not (len(args) > 0 and args[0] == "--no-digests")
+    if trees or not digests:
         args = args[1:]
     repeat = 1
     if len(args) == 3 and args[0] == "--repeat":
         repeat = int(args[1])
         args = args[2:]
     if len(args) != 1:
-        print("usage: print_cpp.py [--trees] [--repeat N] LIST")
+        print("usage: print_cpp.py [--trees | --no-digests] [--repeat N] LIST")
         sys.exit(2)
     # reading, decoding, printing, the digests
     total = [0.0, 0.0, 0.0, 0.0]
@@ -105,7 +106,8 @@ def main() -> None:
                 files = Generator(p).files()
             best[1] = min(best[1], perf_counter() - t)
             t = perf_counter()
-            wrong += wrong_digests(p)
+            if digests:
+                wrong += wrong_digests(p)
             best[2] = min(best[2], perf_counter() - t)
         for i in range(3):
             total[i + 1] += best[i]

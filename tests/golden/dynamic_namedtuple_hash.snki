@@ -1,0 +1,39 @@
+snakehead-interface 1
+module dynamic_namedtuple_hash (dynamic_namedtuple_hash.py)
+imports collections
+class Point: heap dataclass frozen
+  field x: Any
+  field y: Any
+  dataclass eq repr; init(x: Any, y: Any)
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Nothing: heap dataclass frozen
+  dataclass eq repr; init()
+class Many: heap dataclass frozen
+  field a: Any
+  field b: Any
+  field c: Any
+  field d: Any
+  field e: Any
+  dataclass eq repr; init(a: Any, b: Any, c: Any, d: Any, e: Any)
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Typed: heap dataclass frozen
+  field n: int
+  field name: str
+  field pair: tuple[int, str]
+  dataclass eq repr; init(n: int, name: str, pair: tuple[int, str])
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
+class Below(Point): heap
+class Renamed(Point): heap
+class Own(Point): heap
+  def __hash__() -> int: noalloc
+class Key: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __hash__() -> int: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
+def same[T](x: T) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def refused(x: Point) -> str: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, ValueError; may allocate; escapes x
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 62aa9d6f149a91599ca7eafd4f2456c7

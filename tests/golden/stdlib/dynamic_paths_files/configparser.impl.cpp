@@ -41,7 +41,7 @@ import snakehead_files;
 namespace snk::configparser {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::KeyError,
+using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::KeyError,
         py::OSError, py::Object, py::Optional, py::TypeError, py::ValueError, py::dict, py::fn,
         py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
@@ -509,6 +509,7 @@ bool RawConfigParser_ZuZuiter_Zu::snk_h_step(str& out)
             return true;
         case 2:;  SNK_LEAVE_PASS();
         }
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -551,7 +552,7 @@ bool RawConfigParser_keys::snk_h_step(str& out)
             return true;
         case 1:;  SNK_LEAVE_PASS();
         }
-                py::expect_only_exit_left();
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -595,7 +596,7 @@ bool RawConfigParser_values::snk_h_step(SectionProxy*& out)
             return true;
         case 1:;  SNK_LEAVE_PASS();
         }
-                py::expect_only_exit_left();
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -2121,8 +2122,9 @@ void Error::trace_fields(py::Tracer& t) const
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"configparser.Error", &Exception::descriptor,
-        &Error::gc_type, "configparser", py::type_id("configparser", "Error"), py::Kind::Class, 0,
-        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
+        &Error::gc_type, "configparser", py::type_id("configparser", "Error"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Error>, 2,
+        py::ancestors<BaseException, Exception>};
 static const bool Error_str_registered_ =
         py::register_exception_str(&Error::descriptor,
         [](BaseException* e) -> str { return static_cast<Error*>(e)->str_(); });
@@ -2140,7 +2142,7 @@ const py::GcType NoSectionError::gc_type{sizeof(NoSectionError), &py::trace_obje
         Error::gc_type.finalize, false, 0, &NoSectionError::descriptor};
 const py::Descriptor NoSectionError::descriptor{"configparser.NoSectionError", &Error::descriptor,
         &NoSectionError::gc_type, "configparser", py::type_id("configparser", "NoSectionError"),
-        py::Kind::Class, 0, py::object_offset_of<NoSectionError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<NoSectionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void DuplicateSectionError::trace_fields(py::Tracer& t) const
@@ -2156,8 +2158,8 @@ const py::GcType DuplicateSectionError::gc_type{sizeof(DuplicateSectionError),
         &DuplicateSectionError::descriptor};
 const py::Descriptor DuplicateSectionError::descriptor{"configparser.DuplicateSectionError",
         &Error::descriptor, &DuplicateSectionError::gc_type, "configparser",
-        py::type_id("configparser", "DuplicateSectionError"), py::Kind::Class, 0,
-        py::object_offset_of<DuplicateSectionError>, 3,
+        py::type_id("configparser", "DuplicateSectionError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DuplicateSectionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void DuplicateOptionError::trace_fields(py::Tracer& t) const
@@ -2174,8 +2176,8 @@ const py::GcType DuplicateOptionError::gc_type{sizeof(DuplicateOptionError),
         &DuplicateOptionError::descriptor};
 const py::Descriptor DuplicateOptionError::descriptor{"configparser.DuplicateOptionError",
         &Error::descriptor, &DuplicateOptionError::gc_type, "configparser",
-        py::type_id("configparser", "DuplicateOptionError"), py::Kind::Class, 0,
-        py::object_offset_of<DuplicateOptionError>, 3,
+        py::type_id("configparser", "DuplicateOptionError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DuplicateOptionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void NoOptionError::trace_fields(py::Tracer& t) const
@@ -2189,7 +2191,7 @@ const py::GcType NoOptionError::gc_type{sizeof(NoOptionError), &py::trace_object
         Error::gc_type.finalize, false, 0, &NoOptionError::descriptor};
 const py::Descriptor NoOptionError::descriptor{"configparser.NoOptionError", &Error::descriptor,
         &NoOptionError::gc_type, "configparser", py::type_id("configparser", "NoOptionError"),
-        py::Kind::Class, 0, py::object_offset_of<NoOptionError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<NoOptionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void ParsingError::trace_fields(py::Tracer& t) const
@@ -2203,7 +2205,7 @@ const py::GcType ParsingError::gc_type{sizeof(ParsingError), &py::trace_object<P
         Error::gc_type.finalize, false, 0, &ParsingError::descriptor};
 const py::Descriptor ParsingError::descriptor{"configparser.ParsingError", &Error::descriptor,
         &ParsingError::gc_type, "configparser", py::type_id("configparser", "ParsingError"),
-        py::Kind::Class, 0, py::object_offset_of<ParsingError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ParsingError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void MissingSectionHeaderError::trace_fields(py::Tracer& t) const
@@ -2218,8 +2220,8 @@ const py::GcType MissingSectionHeaderError::gc_type{sizeof(MissingSectionHeaderE
         &MissingSectionHeaderError::descriptor};
 const py::Descriptor MissingSectionHeaderError::descriptor{"configparser.MissingSectionHeaderError",
         &ParsingError::descriptor, &MissingSectionHeaderError::gc_type, "configparser",
-        py::type_id("configparser", "MissingSectionHeaderError"), py::Kind::Class, 0,
-        py::object_offset_of<MissingSectionHeaderError>, 4,
+        py::type_id("configparser", "MissingSectionHeaderError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<MissingSectionHeaderError>, 4,
         py::ancestors<BaseException, Exception, Error, ParsingError>};
 
 void MultilineContinuationError::trace_fields(py::Tracer& t) const
@@ -2235,8 +2237,8 @@ const py::GcType MultilineContinuationError::gc_type{sizeof(MultilineContinuatio
 const py::Descriptor MultilineContinuationError::descriptor{
         "configparser.MultilineContinuationError", &ParsingError::descriptor,
         &MultilineContinuationError::gc_type, "configparser",
-        py::type_id("configparser", "MultilineContinuationError"), py::Kind::Class, 0,
-        py::object_offset_of<MultilineContinuationError>, 4,
+        py::type_id("configparser", "MultilineContinuationError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<MultilineContinuationError>, 4,
         py::ancestors<BaseException, Exception, Error, ParsingError>};
 
 void InvalidWriteError::trace_fields(py::Tracer& t) const
@@ -2249,8 +2251,9 @@ const py::GcType InvalidWriteError::gc_type{sizeof(InvalidWriteError),
         &InvalidWriteError::descriptor};
 const py::Descriptor InvalidWriteError::descriptor{"configparser.InvalidWriteError",
         &Error::descriptor, &InvalidWriteError::gc_type, "configparser",
-        py::type_id("configparser", "InvalidWriteError"), py::Kind::Class, 0,
-        py::object_offset_of<InvalidWriteError>, 3, py::ancestors<BaseException, Exception, Error>};
+        py::type_id("configparser", "InvalidWriteError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<InvalidWriteError>, 3,
+        py::ancestors<BaseException, Exception, Error>};
 
 void Interpolation::trace_fields(py::Tracer&) const {}
 
@@ -2258,7 +2261,7 @@ const py::GcType Interpolation::gc_type{sizeof(Interpolation), nullptr, nullptr,
         &Interpolation::descriptor};
 const py::Descriptor Interpolation::descriptor{"configparser.Interpolation", nullptr,
         &Interpolation::gc_type, "configparser", py::type_id("configparser", "Interpolation"),
-        py::Kind::Class, 0, py::object_offset_of<Interpolation>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<Interpolation>};
 
 void Unset_::trace_fields(py::Tracer& t) const
 {
@@ -2268,8 +2271,8 @@ void Unset_::trace_fields(py::Tracer& t) const
 const py::GcType Unset_::gc_type{sizeof(Unset_), nullptr, Interpolation::gc_type.finalize, false, 0,
         &Unset_::descriptor};
 const py::Descriptor Unset_::descriptor{"configparser._Unset", &Interpolation::descriptor,
-        &Unset_::gc_type, "configparser", py::type_id("configparser", "_Unset"), py::Kind::Class, 0,
-        py::object_offset_of<Unset_>, 1, py::ancestors<Interpolation>};
+        &Unset_::gc_type, "configparser", py::type_id("configparser", "_Unset"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Unset_>, 1, py::ancestors<Interpolation>};
 
 void SectionProxy::trace_fields(py::Tracer& t) const
 {
@@ -2281,7 +2284,7 @@ const py::GcType SectionProxy::gc_type{sizeof(SectionProxy), &py::trace_object<S
         nullptr, false, 0, &SectionProxy::descriptor};
 const py::Descriptor SectionProxy::descriptor{"configparser.SectionProxy", nullptr,
         &SectionProxy::gc_type, "configparser", py::type_id("configparser", "SectionProxy"),
-        py::Kind::Class, 0, py::object_offset_of<SectionProxy>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<SectionProxy>};
 static const bool SectionProxy_repr_registered_ =
         py::register_object_repr(&SectionProxy::descriptor,
         [](Object* o) -> str { return static_cast<SectionProxy*>(o)->repr_(); });
@@ -2307,7 +2310,7 @@ const py::GcType RawConfigParser::gc_type{sizeof(RawConfigParser),
         &py::trace_object<RawConfigParser>, nullptr, false, 0, &RawConfigParser::descriptor};
 const py::Descriptor RawConfigParser::descriptor{"configparser.RawConfigParser", nullptr,
         &RawConfigParser::gc_type, "configparser", py::type_id("configparser", "RawConfigParser"),
-        py::Kind::Class, 0, py::object_offset_of<RawConfigParser>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<RawConfigParser>};
 
 void SectionProxy_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {
@@ -2390,5 +2393,994 @@ void RawConfigParser_values::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(RawConfigParser_values, "RawConfigParser_values");
+// the names of class Error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Error_fields_[] = {
+    {"message", [](Object* o) -> Any { return py::box(static_cast<Error*>(o)->message); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Error*>(o)->message = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Method snk_dyn_Error_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Error*>(o)->str_()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Error*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_Error_init_[] = {{"msg", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, snk_dyn_Error_fields_, 1,
+        snk_dyn_Error_methods_, 2, nullptr, 0, nullptr, snk_dyn_Error_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Error>(), a0_))); },
+        "Error.__init__", 0, nullptr, 0, &py::dyn::clone_object<Error>};
+static const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
+// the names of class NoSectionError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_NoSectionError_fields_[] = {
+    {"section", [](Object* o) -> Any { return py::box(static_cast<NoSectionError*>(o)->section); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<NoSectionError*>(o), &NoSectionError::section,
+        &NoSectionError::fields_set_, 0) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<NoSectionError*>(o),
+        &NoSectionError::fields_set_, 0); }},
+};
+static const py::dyn::Param snk_dyn_NoSectionError_init_[] = {{"section", 0, false}};
+static const py::dyn::ClassTable snk_dyn_NoSectionError_{&NoSectionError::descriptor,
+        snk_dyn_NoSectionError_fields_, 1, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_NoSectionError_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<NoSectionError>(), a0_))); }, "NoSectionError.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<NoSectionError>};
+static const bool snk_dyn_NoSectionError_registered_ =
+        py::dyn::register_class(&snk_dyn_NoSectionError_);
+// the names of class DuplicateSectionError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_DuplicateSectionError_fields_[] = {
+    {"section",
+        [](Object* o) -> Any { return py::box(static_cast<DuplicateSectionError*>(o)->section); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<DuplicateSectionError*>(o), &DuplicateSectionError::section,
+        &DuplicateSectionError::fields_set_, 0) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<DuplicateSectionError*>(o),
+        &DuplicateSectionError::fields_set_, 0); }},
+    {"source",
+        [](Object* o) -> Any { return py::dyn::boxed(
+        static_cast<DuplicateSectionError*>(o)->source); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        py::set_field(static_cast<DuplicateSectionError*>(o), &DuplicateSectionError::source,
+        &DuplicateSectionError::fields_set_, 1) = py::stored<Optional<str>>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<DuplicateSectionError*>(o),
+        &DuplicateSectionError::fields_set_, 1); }},
+    {"lineno",
+        [](Object* o) -> Any { return py::dyn::boxed(
+        static_cast<DuplicateSectionError*>(o)->lineno); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        py::set_field(static_cast<DuplicateSectionError*>(o), &DuplicateSectionError::lineno,
+        &DuplicateSectionError::fields_set_, 2) = py::stored<Optional<Int>>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<DuplicateSectionError*>(o),
+        &DuplicateSectionError::fields_set_, 2); }},
+};
+static const py::dyn::Param snk_dyn_DuplicateSectionError_init_[] =
+        {{"section", 0, false}, {"source", 0, true}, {"lineno", 0, true}};
+static const py::dyn::ClassTable snk_dyn_DuplicateSectionError_{&DuplicateSectionError::descriptor,
+        snk_dyn_DuplicateSectionError_fields_, 3, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_DuplicateSectionError_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<DuplicateSectionError>(), a0_, a1_, a2_))); },
+        "DuplicateSectionError.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DuplicateSectionError>};
+static const bool snk_dyn_DuplicateSectionError_registered_ =
+        py::dyn::register_class(&snk_dyn_DuplicateSectionError_);
+// the names of class DuplicateOptionError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_DuplicateOptionError_fields_[] = {
+    {"section",
+        [](Object* o) -> Any { return py::box(static_cast<DuplicateOptionError*>(o)->section); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<DuplicateOptionError*>(o), &DuplicateOptionError::section,
+        &DuplicateOptionError::fields_set_, 0) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<DuplicateOptionError*>(o),
+        &DuplicateOptionError::fields_set_, 0); }},
+    {"option", [](Object* o) -> Any { return py::box(static_cast<DuplicateOptionError*>(o)->option);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v);
+        if (py::raised()) return; py::set_field(static_cast<DuplicateOptionError*>(o),
+        &DuplicateOptionError::option, &DuplicateOptionError::fields_set_, 1) =
+        py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<DuplicateOptionError*>(o),
+        &DuplicateOptionError::fields_set_, 1); }},
+    {"source",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<DuplicateOptionError*>(o)->source);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        py::set_field(static_cast<DuplicateOptionError*>(o), &DuplicateOptionError::source,
+        &DuplicateOptionError::fields_set_, 2) = py::stored<Optional<str>>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<DuplicateOptionError*>(o),
+        &DuplicateOptionError::fields_set_, 2); }},
+    {"lineno",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<DuplicateOptionError*>(o)->lineno);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        py::set_field(static_cast<DuplicateOptionError*>(o), &DuplicateOptionError::lineno,
+        &DuplicateOptionError::fields_set_, 3) = py::stored<Optional<Int>>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<DuplicateOptionError*>(o),
+        &DuplicateOptionError::fields_set_, 3); }},
+};
+static const py::dyn::Param snk_dyn_DuplicateOptionError_init_[] =
+        {{"section", 0, false}, {"option", 0, false}, {"source", 0, true}, {"lineno", 0, true}};
+static const py::dyn::ClassTable snk_dyn_DuplicateOptionError_{&DuplicateOptionError::descriptor,
+        snk_dyn_DuplicateOptionError_fields_, 4, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_DuplicateOptionError_init_, 4,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[2], "str | None"));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[3], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<DuplicateOptionError>(), a0_, a1_, a2_, a3_))); },
+        "DuplicateOptionError.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DuplicateOptionError>};
+static const bool snk_dyn_DuplicateOptionError_registered_ =
+        py::dyn::register_class(&snk_dyn_DuplicateOptionError_);
+// the names of class NoOptionError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_NoOptionError_fields_[] = {
+    {"option", [](Object* o) -> Any { return py::box(static_cast<NoOptionError*>(o)->option); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<NoOptionError*>(o), &NoOptionError::option,
+        &NoOptionError::fields_set_, 0) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<NoOptionError*>(o),
+        &NoOptionError::fields_set_, 0); }},
+    {"section", [](Object* o) -> Any { return py::box(static_cast<NoOptionError*>(o)->section); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<NoOptionError*>(o), &NoOptionError::section,
+        &NoOptionError::fields_set_, 1) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<NoOptionError*>(o),
+        &NoOptionError::fields_set_, 1); }},
+};
+static const py::dyn::Param snk_dyn_NoOptionError_init_[] =
+        {{"option", 0, false}, {"section", 0, false}};
+static const py::dyn::ClassTable snk_dyn_NoOptionError_{&NoOptionError::descriptor,
+        snk_dyn_NoOptionError_fields_, 2, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_NoOptionError_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<NoOptionError>(), a0_, a1_))); }, "NoOptionError.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<NoOptionError>};
+static const bool snk_dyn_NoOptionError_registered_ =
+        py::dyn::register_class(&snk_dyn_NoOptionError_);
+// the names of class ParsingError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_ParsingError_fields_[] = {
+    {"source", [](Object* o) -> Any { return py::box(static_cast<ParsingError*>(o)->source); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<ParsingError*>(o), &ParsingError::source,
+        &ParsingError::fields_set_, 0) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<ParsingError*>(o),
+        &ParsingError::fields_set_, 0); }},
+    {"errors",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<ParsingError*>(o)->errors,
+        "list[tuple[int, str]]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<std::pair<Int, str>> {
+         return py::dyn::to_list_by<std::pair<Int, str>>(v, "list[tuple[int, str]]",
+        [](const Any& x) -> std::pair<Int, str> {
+         return [](const Any& t) { return std::pair<Int, str>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, str]")); });
+        }); if (py::raised()) return; py::set_field(static_cast<ParsingError*>(o),
+        &ParsingError::errors, &ParsingError::fields_set_, 1) =
+        py::stored<list<std::pair<Int, str>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<ParsingError*>(o)->errors, set, fill); },
+        [](Object* o) -> bool { return py::field_is_set(static_cast<ParsingError*>(o),
+        &ParsingError::fields_set_, 1); }},
+};
+static const py::dyn::Param snk_dyn_ParsingError_params0_[] =
+        {{"lineno", 0, false}, {"line", 0, false}};
+static const py::dyn::Param snk_dyn_ParsingError_params1_[] = {{"others", 0, false}};
+static const py::dyn::Method snk_dyn_ParsingError_methods_[] = {
+    {"append", snk_dyn_ParsingError_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any(); static_cast<ParsingError*>(o)->append(a0_, a1_);
+        return Any(); }},
+    {"combine", snk_dyn_ParsingError_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_list_by<ParsingError*>(a[0], "list[ParsingError]",
+        [](const Any& x) -> ParsingError* { return py::dyn::to_object<ParsingError>(x, false); });
+        if (py::raised()) return Any(); return py::box(static_cast<ParsingError*>(o)->combine(a0_));
+        }},
+};
+static const py::dyn::Param snk_dyn_ParsingError_init_[] =
+        {{"source", 0, false}, {"lineno", 0, true}, {"line", 0, true}};
+static const py::dyn::ClassTable snk_dyn_ParsingError_{&ParsingError::descriptor,
+        snk_dyn_ParsingError_fields_, 2, snk_dyn_ParsingError_methods_, 2, nullptr, 0, nullptr,
+        snk_dyn_ParsingError_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ParsingError>(), a0_, a1_, a2_))); }, "ParsingError.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<ParsingError>};
+static const bool snk_dyn_ParsingError_registered_ =
+        py::dyn::register_class(&snk_dyn_ParsingError_);
+// the names of class MissingSectionHeaderError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_MissingSectionHeaderError_fields_[] = {
+    {"lineno",
+        [](Object* o) -> Any { return py::box(static_cast<MissingSectionHeaderError*>(o)->lineno);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; py::set_field(static_cast<MissingSectionHeaderError*>(o),
+        &MissingSectionHeaderError::lineno, &MissingSectionHeaderError::fields_set_, 0) =
+        py::stored<Int>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<MissingSectionHeaderError*>(o),
+        &MissingSectionHeaderError::fields_set_, 0); }},
+    {"line",
+        [](Object* o) -> Any { return py::box(static_cast<MissingSectionHeaderError*>(o)->line); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<MissingSectionHeaderError*>(o), &MissingSectionHeaderError::line,
+        &MissingSectionHeaderError::fields_set_, 1) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<MissingSectionHeaderError*>(o),
+        &MissingSectionHeaderError::fields_set_, 1); }},
+};
+static const py::dyn::Param snk_dyn_MissingSectionHeaderError_init_[] =
+        {{"filename", 0, false}, {"lineno", 0, false}, {"line", 0, false}};
+static const py::dyn::ClassTable snk_dyn_MissingSectionHeaderError_{
+        &MissingSectionHeaderError::descriptor, snk_dyn_MissingSectionHeaderError_fields_, 2,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_MissingSectionHeaderError_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<MissingSectionHeaderError>(), a0_, a1_, a2_))); },
+        "MissingSectionHeaderError.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<MissingSectionHeaderError>};
+static const bool snk_dyn_MissingSectionHeaderError_registered_ =
+        py::dyn::register_class(&snk_dyn_MissingSectionHeaderError_);
+// the names of class MultilineContinuationError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_MultilineContinuationError_fields_[] = {
+    {"lineno",
+        [](Object* o) -> Any { return py::box(static_cast<MultilineContinuationError*>(o)->lineno);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; py::set_field(static_cast<MultilineContinuationError*>(o),
+        &MultilineContinuationError::lineno, &MultilineContinuationError::fields_set_, 0) =
+        py::stored<Int>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<MultilineContinuationError*>(o),
+        &MultilineContinuationError::fields_set_, 0); }},
+    {"line",
+        [](Object* o) -> Any { return py::box(static_cast<MultilineContinuationError*>(o)->line); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<MultilineContinuationError*>(o),
+        &MultilineContinuationError::line, &MultilineContinuationError::fields_set_, 1) =
+        py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<MultilineContinuationError*>(o),
+        &MultilineContinuationError::fields_set_, 1); }},
+};
+static const py::dyn::Param snk_dyn_MultilineContinuationError_init_[] =
+        {{"filename", 0, false}, {"lineno", 0, false}, {"line", 0, false}};
+static const py::dyn::ClassTable snk_dyn_MultilineContinuationError_{
+        &MultilineContinuationError::descriptor, snk_dyn_MultilineContinuationError_fields_, 2,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_MultilineContinuationError_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<MultilineContinuationError>(), a0_, a1_, a2_))); },
+        "MultilineContinuationError.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<MultilineContinuationError>};
+static const bool snk_dyn_MultilineContinuationError_registered_ =
+        py::dyn::register_class(&snk_dyn_MultilineContinuationError_);
+// the names of class InvalidWriteError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_InvalidWriteError_init_[] = {{"msg", 0, true}};
+static const py::dyn::ClassTable snk_dyn_InvalidWriteError_{&InvalidWriteError::descriptor, nullptr,
+        0, nullptr, 0, nullptr, 0, nullptr, snk_dyn_InvalidWriteError_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<InvalidWriteError>(), a0_))); }, "Error.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<InvalidWriteError>};
+static const bool snk_dyn_InvalidWriteError_registered_ =
+        py::dyn::register_class(&snk_dyn_InvalidWriteError_);
+// the names of class Interpolation for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Interpolation_params0_[] =
+        {{"parser", 0, false}, {"section", 0, false}, {"option", 0, false}, {"value", 0, false},
+        {"defaults", 0, false}};
+static const py::dyn::Param snk_dyn_Interpolation_params1_[] =
+        {{"parser", 0, false}, {"section", 0, false}, {"option", 0, false}, {"value", 0, false}};
+static const py::dyn::Param snk_dyn_Interpolation_params2_[] =
+        {{"parser", 0, false}, {"section", 0, false}, {"option", 0, false}, {"value", 0, false}};
+static const py::dyn::Param snk_dyn_Interpolation_params3_[] =
+        {{"parser", 0, false}, {"section", 0, false}, {"option", 0, false}, {"value", 0, false}};
+static const py::dyn::Method snk_dyn_Interpolation_methods_[] = {
+    {"before_get", snk_dyn_Interpolation_params0_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<RawConfigParser>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        const auto a3_ = py::dyn::to_str(a[3]);
+        const auto a4_ = py::dyn::to_list_by<dict<str, Optional<str>>>(a[4],
+        "list[dict[str, str | None]]",
+        [](const Any& x) -> dict<str, Optional<str>> {
+         return py::dyn::to_dict_by<str, Optional<str>>(x, "dict[str, str | None]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<str> {
+         return py::dyn::to_union<Optional<str>>(x, "str | None"); }); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<Interpolation*>(o)->before_get(a0_, a1_, a2_, a3_, a4_)); }},
+    {"before_set", snk_dyn_Interpolation_params1_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<RawConfigParser>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        const auto a3_ = py::dyn::to_str(a[3]); if (py::raised()) return Any();
+        return py::box(static_cast<Interpolation*>(o)->before_set(a0_, a1_, a2_, a3_)); }},
+    {"before_read", snk_dyn_Interpolation_params2_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<RawConfigParser>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        const auto a3_ = py::dyn::to_str(a[3]); if (py::raised()) return Any();
+        return py::box(static_cast<Interpolation*>(o)->before_read(a0_, a1_, a2_, a3_)); }},
+    {"before_write", snk_dyn_Interpolation_params3_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<RawConfigParser>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_str(a[2]);
+        const auto a3_ = py::dyn::to_str(a[3]); if (py::raised()) return Any();
+        return py::box(static_cast<Interpolation*>(o)->before_write(a0_, a1_, a2_, a3_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_Interpolation_{&Interpolation::descriptor, nullptr, 0,
+        snk_dyn_Interpolation_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Interpolation>())); }, "Interpolation",
+        0, nullptr, 0, &py::dyn::clone_object<Interpolation>};
+static const bool snk_dyn_Interpolation_registered_ =
+        py::dyn::register_class(&snk_dyn_Interpolation_);
+// the names of class _Unset for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Unset_p_{&Unset_::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Unset_>())); }, "_Unset", 0, nullptr, 0,
+        &py::dyn::clone_object<Unset_>};
+static const bool snk_dyn_Unset_p_registered_ = py::dyn::register_class(&snk_dyn_Unset_p_);
+// the names of class SectionProxy for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_SectionProxy_fields_[] = {
+    {"_parser",
+        [](Object* o) -> Any { return py::box(
+        static_cast<RawConfigParser*>(static_cast<SectionProxy*>(o)->_parser)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<RawConfigParser>(v, false);
+        if (py::raised()) return; static_cast<SectionProxy*>(o)->_parser = x; }},
+    {"_name", [](Object* o) -> Any { return py::box(static_cast<SectionProxy*>(o)->_name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<SectionProxy*>(o)->_name = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_SectionProxy_params0_[] =
+        {{"parser", 0, false}, {"name", 0, false}};
+static const py::dyn::Param snk_dyn_SectionProxy_params2_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_SectionProxy_params3_[] =
+        {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Param snk_dyn_SectionProxy_params4_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_SectionProxy_params5_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_SectionProxy_params12_[] =
+        {{"option", 0, false}, {"fallback", 0, true}, {"raw", 2, true}, {"vars", 2, true}};
+static const py::dyn::Param snk_dyn_SectionProxy_params13_[] =
+        {{"option", 0, false}, {"fallback", 0, true}, {"raw", 2, true}, {"vars", 2, true}};
+static const py::dyn::Param snk_dyn_SectionProxy_params14_[] =
+        {{"option", 0, false}, {"fallback", 0, true}, {"raw", 2, true}, {"vars", 2, true}};
+static const py::dyn::Param snk_dyn_SectionProxy_params15_[] =
+        {{"option", 0, false}, {"fallback", 0, true}, {"raw", 2, true}, {"vars", 2, true}};
+static const py::dyn::Method snk_dyn_SectionProxy_methods_[] = {
+    {"__init__", snk_dyn_SectionProxy_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<RawConfigParser>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        static_cast<SectionProxy*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<SectionProxy*>(o)->repr_()); }},
+    {"__getitem__", snk_dyn_SectionProxy_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<SectionProxy*>(o)->snk_u_ZuZugetitem_Zu(a0_)); }},
+    {"__setitem__", snk_dyn_SectionProxy_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any();
+        static_cast<SectionProxy*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_); return Any(); }},
+    {"__delitem__", snk_dyn_SectionProxy_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<SectionProxy*>(o)->snk_u_ZuZudelitem_Zu(a0_); return Any(); }},
+    {"__contains__", snk_dyn_SectionProxy_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<SectionProxy*>(o)->snk_u_ZuZucontains_Zu(a0_)); }},
+    {"_options", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<SectionProxy*>(o)->_options(), "list[str]"); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<SectionProxy*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<SectionProxy*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"keys", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<SectionProxy*>(o)->keys()); }},
+    {"values", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<SectionProxy*>(o)->values()); }},
+    {"items", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<SectionProxy*>(o)->items()); }},
+    {"get", snk_dyn_SectionProxy_params12_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<SectionProxy*>(o)->get(a0_, a1_, a2_, a3_)); }},
+    {"getint", snk_dyn_SectionProxy_params13_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<SectionProxy*>(o)->getint(a0_, a1_, a2_, a3_)); }},
+    {"getfloat", snk_dyn_SectionProxy_params14_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[1], "float | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<SectionProxy*>(o)->getfloat(a0_, a1_, a2_, a3_)); }},
+    {"getboolean", snk_dyn_SectionProxy_params15_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[1], "bool | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<SectionProxy*>(o)->getboolean(a0_, a1_, a2_, a3_)); }},
+};
+static const py::dyn::Field snk_dyn_SectionProxy_attrs_[] = {
+    {"parser", [](Object* o) -> Any { return py::box(static_cast<SectionProxy*>(o)->parser()); },
+        &py::dyn::property_set},
+    {"name", [](Object* o) -> Any { return py::box(static_cast<SectionProxy*>(o)->name()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_SectionProxy_init_[] =
+        {{"parser", 0, false}, {"name", 0, false}};
+static const py::dyn::ClassTable snk_dyn_SectionProxy_{&SectionProxy::descriptor,
+        snk_dyn_SectionProxy_fields_, 2, snk_dyn_SectionProxy_methods_, 16,
+        snk_dyn_SectionProxy_attrs_, 2, nullptr, snk_dyn_SectionProxy_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<RawConfigParser>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<SectionProxy>(), a0_, a1_))); }, "SectionProxy.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<SectionProxy>};
+static const bool snk_dyn_SectionProxy_registered_ =
+        py::dyn::register_class(&snk_dyn_SectionProxy_);
+// the names of class RawConfigParser for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_RawConfigParser_fields_[] = {
+    {"BOOLEAN_STATES",
+        [](Object* o) -> Any { return py::dyn::boxed(
+        static_cast<RawConfigParser*>(o)->BOOLEAN_STATES); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, bool>(v, "dict[str, bool]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> bool { return py::dyn::to_bool(x); }); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->BOOLEAN_STATES = py::stored<dict<str, bool>>(o, x); }},
+    {"_sections",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<RawConfigParser*>(o)->_sections);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, dict<str, Optional<str>>>(v, "dict[str, dict[str, str | None]]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, Optional<str>> {
+         return py::dyn::to_dict_by<str, Optional<str>>(x, "dict[str, str | None]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<str> {
+         return py::dyn::to_union<Optional<str>>(x, "str | None"); }); }); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->_sections =
+        py::stored<dict<str, dict<str, Optional<str>>>>(o, x); }},
+    {"_defaults",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<RawConfigParser*>(o)->_defaults);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Optional<str>>(v, "dict[str, str | None]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<str> {
+         return py::dyn::to_union<Optional<str>>(x, "str | None"); }); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->_defaults = py::stored<dict<str, Optional<str>>>(o, x);
+        }},
+    {"_delimiters",
+        [](Object* o) -> Any { return py::dyn::box_list(
+        static_cast<RawConfigParser*>(o)->_delimiters, "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<RawConfigParser*>(o)->_delimiters =
+        py::stored<list<str>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<RawConfigParser*>(o)->_delimiters, set, fill);
+        }},
+    {"_optcre",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::re::Pattern<str>*>(static_cast<RawConfigParser*>(o)->_optcre)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::re::Pattern<str>>(v, false); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->_optcre = x; }},
+    {"SECTCRE",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::re::Pattern<str>*>(static_cast<RawConfigParser*>(o)->SECTCRE)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::re::Pattern<str>>(v, false); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->SECTCRE = x; }},
+    {"_comments",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::re::Pattern<str>*>(static_cast<RawConfigParser*>(o)->_comments)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::re::Pattern<str>>(v, false); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->_comments = x; }},
+    {"_strict", [](Object* o) -> Any { return py::box(static_cast<RawConfigParser*>(o)->_strict); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->_strict = x; }, true},
+    {"_allow_no_value",
+        [](Object* o) -> Any { return py::box(static_cast<RawConfigParser*>(o)->_allow_no_value); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->_allow_no_value = x; }, true},
+    {"_empty_lines_in_values",
+        [](Object* o) -> Any { return py::box(
+        static_cast<RawConfigParser*>(o)->_empty_lines_in_values); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->_empty_lines_in_values = x; }, true},
+    {"default_section",
+        [](Object* o) -> Any { return py::box(static_cast<RawConfigParser*>(o)->default_section); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<RawConfigParser*>(o)->default_section = py::stored<str>(o, x); }, true},
+    {"_proxies",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<RawConfigParser*>(o)->_proxies); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, SectionProxy*>(v, "dict[str, SectionProxy]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> SectionProxy* { return py::dyn::to_object<SectionProxy>(x, false); });
+        if (py::raised()) return; static_cast<RawConfigParser*>(o)->_proxies =
+        py::stored<dict<str, SectionProxy*>>(o, x); }},
+    {"_interpolation",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Interpolation*>(static_cast<RawConfigParser*>(o)->_interpolation)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Interpolation>(v, false);
+        if (py::raised()) return; static_cast<RawConfigParser*>(o)->_interpolation = x; }},
+};
+static const py::dyn::Param snk_dyn_RawConfigParser_params0_[] =
+        {{"defaults", 0, true}, {"allow_no_value", 0, true}, {"delimiters", 2, true},
+        {"comment_prefixes", 2, true}, {"inline_comment_prefixes", 2, true}, {"strict", 2, true},
+        {"empty_lines_in_values", 2, true}, {"default_section", 2, true},
+        {"interpolation", 2, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params1_[] = {{"optionstr", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params2_[] = {{"defaults", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params5_[] = {{"section", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params6_[] = {{"section", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params7_[] = {{"section", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params8_[] =
+        {{"filenames", 0, false}, {"encoding", 0, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params9_[] =
+        {{"f", 0, false}, {"source", 0, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params10_[] =
+        {{"string", 0, false}, {"source", 0, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params11_[] =
+        {{"dictionary", 0, false}, {"source", 0, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params12_[] =
+        {{"section", 0, false}, {"option", 0, false}, {"raw", 2, true}, {"vars", 2, true},
+        {"fallback", 2, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params13_[] =
+        {{"section", 0, false}, {"option", 0, false}, {"raw", 2, true}, {"vars", 2, true},
+        {"fallback", 2, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params14_[] =
+        {{"section", 0, false}, {"option", 0, false}, {"raw", 2, true}, {"vars", 2, true},
+        {"fallback", 2, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params15_[] =
+        {{"section", 0, false}, {"option", 0, false}, {"raw", 2, true}, {"vars", 2, true},
+        {"fallback", 2, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params16_[] =
+        {{"section", 0, false}, {"raw", 0, true}, {"vars", 0, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params18_[] =
+        {{"section", 0, false}, {"option", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params19_[] =
+        {{"section", 0, false}, {"option", 0, false}, {"value", 0, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params20_[] =
+        {{"fp", 0, false}, {"space_around_delimiters", 0, true}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params21_[] =
+        {{"fp", 0, false}, {"section_name", 0, false}, {"options", 0, false},
+        {"delimiter", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params22_[] =
+        {{"section", 0, false}, {"option", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params23_[] = {{"section", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params24_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params25_[] =
+        {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params26_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params27_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params32_[] =
+        {{"lines", 0, false}, {"fpname", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params33_[] =
+        {{"lines", 0, false}, {"fpname", 0, false}, {"parsed", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params34_[] = {{"parsed", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params35_[] = {{"value", 0, false}};
+static const py::dyn::Param snk_dyn_RawConfigParser_params36_[] = {{"key", 0, false}};
+static const py::dyn::Method snk_dyn_RawConfigParser_methods_[] = {
+    {"__init__", snk_dyn_RawConfigParser_params0_, 9,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[1])); const auto a2_ =
+        (py::dyn::missing(a[2]) ? static_cast<tuple_of<str>>(tuple_of<str>{"=", ":"})
+        : py::dyn::to_tuple_by<str>(a[2], "tuple[str, ...]",
+        [](const Any& x) -> str { return py::dyn::to_str(x); }));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<tuple_of<str>>(tuple_of<str>{"#", ";"})
+        : py::dyn::to_tuple_by<str>(a[3], "tuple[str, ...]",
+        [](const Any& x) -> str { return py::dyn::to_str(x); }));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<tuple_of<str>>(tuple_of<str>())
+        : py::dyn::to_tuple_by<str>(a[4], "tuple[str, ...]",
+        [](const Any& x) -> str { return py::dyn::to_str(x); }));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[5])); const auto a6_ =
+        (py::dyn::missing(a[6]) ? static_cast<bool>(true) : py::dyn::to_bool(a[6]));
+        const auto a7_ = (py::dyn::missing(a[7])
+        ? static_cast<str>(
+        configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section)
+        : py::dyn::to_str(a[7])); const auto a8_ =
+        (py::dyn::missing(a[8])
+        ? static_cast<Interpolation*>(
+        configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation)
+        : py::dyn::to_object<Interpolation>(a[8], true)); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_);
+        return Any(); }},
+    {"optionxform", snk_dyn_RawConfigParser_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->optionxform(a0_)); }},
+    {"_read_defaults", snk_dyn_RawConfigParser_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, str>(a[0], "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->_read_defaults(a0_); return Any(); }},
+    {"defaults", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<RawConfigParser*>(o)->defaults()); }},
+    {"sections", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<RawConfigParser*>(o)->sections(), "list[str]"); }},
+    {"add_section", snk_dyn_RawConfigParser_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->add_section(a0_); return Any(); }},
+    {"has_section", snk_dyn_RawConfigParser_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->has_section(a0_)); }},
+    {"options", snk_dyn_RawConfigParser_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<RawConfigParser*>(o)->options(a0_), "list[str]"); }},
+    {"read", snk_dyn_RawConfigParser_params8_, 2, nullptr},
+    {"read_file", snk_dyn_RawConfigParser_params9_, 2, nullptr},
+    {"read_string", snk_dyn_RawConfigParser_params10_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("<string>")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->read_string(a0_, a1_); return Any(); }},
+    {"read_dict", snk_dyn_RawConfigParser_params11_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, dict<str, str>>(a[0],
+        "dict[str, dict[str, str]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, str> {
+         return py::dyn::to_dict_by<str, str>(x, "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); });
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("<dict>")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->read_dict(a0_, a1_); return Any(); }},
+    {"get", snk_dyn_RawConfigParser_params12_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<str>>(configparser::snk_h_default_RawConfigParserZd_getZd_fallback)
+        : py::dyn::to_union<Optional<str>>(a[4], "str | None")); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<RawConfigParser*>(o)->get(a0_, a1_, a2_, a3_, a4_)); }},
+    {"getint", snk_dyn_RawConfigParser_params13_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[4], "int | None")); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<RawConfigParser*>(o)->getint(a0_, a1_, a2_, a3_, a4_));
+        }},
+    {"getfloat", snk_dyn_RawConfigParser_params14_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->getfloat(a0_, a1_, a2_, a3_, a4_)); }},
+    {"getboolean", snk_dyn_RawConfigParser_params15_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[4], "bool | None")); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->getboolean(a0_, a1_, a2_, a3_, a4_)); }},
+    {"items", snk_dyn_RawConfigParser_params16_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[1])); const auto a2_ =
+        (py::dyn::missing(a[2])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[2]));
+        if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<RawConfigParser*>(o)->items(a0_, a1_, a2_),
+        "list[tuple[str, str]]"); }},
+    {"popitem", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<RawConfigParser*>(o)->popitem()); }},
+    {"has_option", snk_dyn_RawConfigParser_params18_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->has_option(a0_, a1_)); }},
+    {"set", snk_dyn_RawConfigParser_params19_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
+        const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[2], "str | None")); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->set(a0_, a1_, a2_); return Any(); }},
+    {"write", snk_dyn_RawConfigParser_params20_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<::snk::io::TextIOBase>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->write(a0_, a1_); return Any(); }},
+    {"_write_section", snk_dyn_RawConfigParser_params21_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<::snk::io::TextIOBase>(a[0], false);
+        const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::to_dict_by<str, Optional<str>>(a[2], "dict[str, str | None]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Optional<str> {
+         return py::dyn::to_union<Optional<str>>(x, "str | None"); });
+        const auto a3_ = py::dyn::to_str(a[3]); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->_write_section(a0_, a1_, a2_, a3_); return Any(); }},
+    {"remove_option", snk_dyn_RawConfigParser_params22_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->remove_option(a0_, a1_)); }},
+    {"remove_section", snk_dyn_RawConfigParser_params23_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->remove_section(a0_)); }},
+    {"__getitem__", snk_dyn_RawConfigParser_params24_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->snk_u_ZuZugetitem_Zu(a0_)); }},
+    {"__setitem__", snk_dyn_RawConfigParser_params25_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_dict_by<str, str>(a[1], "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_); return Any(); }},
+    {"__delitem__", snk_dyn_RawConfigParser_params26_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->snk_u_ZuZudelitem_Zu(a0_); return Any(); }},
+    {"__contains__", snk_dyn_RawConfigParser_params27_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->snk_u_ZuZucontains_Zu(a0_)); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<RawConfigParser*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<RawConfigParser*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"keys", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<RawConfigParser*>(o)->keys()); }},
+    {"values", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<RawConfigParser*>(o)->values()); }},
+    {"_read", snk_dyn_RawConfigParser_params32_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->_read(a0_, a1_); return Any(); }},
+    {"_read_inner", snk_dyn_RawConfigParser_params33_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::to_dict_by<str, dict<str, list<str>>>(a[2],
+        "dict[str, dict[str, list[str]]]", py::dyn::Given::Refuse,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, list<str>> {
+         return py::dyn::to_dict_by<str, list<str>>(x, "dict[str, list[str]]",
+        py::dyn::Given::Refuse, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> list<str> { return py::dyn::to_list_str(x); }); });
+        if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<RawConfigParser*>(o)->_read_inner(a0_, a1_, a2_),
+        "list[ParsingError]"); }},
+    {"_join_multiline_values", snk_dyn_RawConfigParser_params34_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, dict<str, list<str>>>(a[0],
+        "dict[str, dict[str, list[str]]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, list<str>> {
+         return py::dyn::to_dict_by<str, list<str>>(x, "dict[str, list[str]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> list<str> { return py::dyn::to_list_str(x); }); });
+        if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->_join_multiline_values(a0_); return Any(); }},
+    {"_convert_to_boolean", snk_dyn_RawConfigParser_params35_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<RawConfigParser*>(o)->_convert_to_boolean(a0_)); }},
+    {"_validate_key_contents", snk_dyn_RawConfigParser_params36_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<RawConfigParser*>(o)->_validate_key_contents(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_RawConfigParser_init_[] =
+        {{"defaults", 0, true}, {"allow_no_value", 0, true}, {"delimiters", 2, true},
+        {"comment_prefixes", 2, true}, {"inline_comment_prefixes", 2, true}, {"strict", 2, true},
+        {"empty_lines_in_values", 2, true}, {"default_section", 2, true},
+        {"interpolation", 2, true}};
+static const py::dyn::ClassTable snk_dyn_RawConfigParser_{&RawConfigParser::descriptor,
+        snk_dyn_RawConfigParser_fields_, 13, snk_dyn_RawConfigParser_methods_, 37, nullptr, 0,
+        nullptr, snk_dyn_RawConfigParser_init_, 9,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<dict<str, str>>>(Optional<dict<str, str>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
+        ? Optional<dict<str, str>>(std::monostate{})
+        : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[1])); const auto a2_ =
+        (py::dyn::missing(a[2]) ? static_cast<tuple_of<str>>(tuple_of<str>{"=", ":"})
+        : py::dyn::to_tuple_by<str>(a[2], "tuple[str, ...]",
+        [](const Any& x) -> str { return py::dyn::to_str(x); }));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<tuple_of<str>>(tuple_of<str>{"#", ";"})
+        : py::dyn::to_tuple_by<str>(a[3], "tuple[str, ...]",
+        [](const Any& x) -> str { return py::dyn::to_str(x); }));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<tuple_of<str>>(tuple_of<str>())
+        : py::dyn::to_tuple_by<str>(a[4], "tuple[str, ...]",
+        [](const Any& x) -> str { return py::dyn::to_str(x); }));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[5])); const auto a6_ =
+        (py::dyn::missing(a[6]) ? static_cast<bool>(true) : py::dyn::to_bool(a[6]));
+        const auto a7_ = (py::dyn::missing(a[7])
+        ? static_cast<str>(
+        configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section)
+        : py::dyn::to_str(a[7])); const auto a8_ =
+        (py::dyn::missing(a[8])
+        ? static_cast<Interpolation*>(
+        configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation)
+        : py::dyn::to_object<Interpolation>(a[8], true)); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<RawConfigParser>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_)));
+        }, "RawConfigParser.__init__", 0, nullptr, 0, &py::dyn::clone_object<RawConfigParser>};
+static const bool snk_dyn_RawConfigParser_registered_ =
+        py::dyn::register_class(&snk_dyn_RawConfigParser_);
 
 }  // namespace snk::configparser

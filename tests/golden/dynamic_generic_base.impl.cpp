@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_generic_base {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 // L18: def v(self) -> int:
 SNK_SMALL Int C::v()
@@ -25,43 +25,40 @@ SNK_SMALL Int C::v()
 }
 
 // L22: def f(o):
-Any f(Any o)
+std::tuple<Int, Int, bool, Int> f(B* o)
 {
-    SNK_DEF("f", 22, Any);
+    SNK_DEF("f", 22, std::tuple<Int, Int, bool, Int>);
 
-    static constinit const py::dyn::Site site_v_1{"v"};
-    static constinit const py::dyn::Site site_w_1{"w"};
-            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L23: return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
-    Any tmp_1 = py::dyn::is_exactly_plainly<C>(o) ? py::box(py::dyn::as_a<C>(o)->v())
-            : py::dyn::callmethod(site_v_1, o, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    Any tmp_2 = py::dyn::callmethod(site_w_1, o, {});  SNK_KEEP(tmp_2); SNK_CHECK(23);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("v"))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(str("zz")), py::box(Int(1))});
-            SNK_KEEP(tmp_4); SNK_DROP(o); SNK_CHECK_GC(23);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3, tmp_4});
+    Int v_1 = o->v();
+    Int w_1 = o->w();  SNK_CHECK(23);
+            SNK_ROOTS(o, v_1, w_1, (Any) tmp_1, (Any) tmp_3, (Int) tmp_4);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("v"))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    bool tmp_2 = py::unbox_bool(tmp_1, nullptr);  SNK_CHECK_GC(23);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr",
+            {py::box(o), py::box(str("zz")), py::box(Int(1))});
+            SNK_KEEP(tmp_3); SNK_DROP(o, tmp_1); SNK_CHECK_GC(23);
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(23);
+    return {v_1, w_1, tmp_2, tmp_4};
 }
 
 // dynamic_generic_base.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (Any) held26, (Any) held26_2, (Any) held26_3);
+    SNK_ROOTS((py::stack<B>) b_obj, (std::tuple<Int, Int, bool, Int>) f_1,
+            (std::tuple<Int, Int, bool, Int>) f_2, (Int) w_1);
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
 
     // L26: print(f(B()), f(C()), B().w())
-    Any held26 = dynamic_generic_base::f(py::box(py::make<B>()));
-            SNK_KEEP(held26); SNK_CHECK_GC(26);
-
-    Any held26_2 = dynamic_generic_base::f(py::box(py::make<C>()));
-            SNK_KEEP(held26_2); SNK_CHECK_GC(26);
-
-    Any held26_3 = b_obj.make()->w();  SNK_KEEP(held26_3); SNK_CHECK_GC(26);
-
-    py::print_in_turn(held26, held26_2, held26_3);
-            SNK_DROP(held26_2, held26_3, held26); SNK_CHECK_GC(26);
+    std::tuple<Int, Int, bool, Int> f_1 = dynamic_generic_base::f(py::make<B>());
+            SNK_KEEP(f_1); SNK_CHECK_GC(26);
+    std::tuple<Int, Int, bool, Int> f_2 = dynamic_generic_base::f(py::make<C>());
+            SNK_KEEP(f_2); SNK_CHECK(26);
+    Int w_1 = b_obj.make()->w();  SNK_KEEP(w_1); SNK_CHECK_GC(26);
+    py::print(f_1, f_2, w_1);  SNK_DROP(f_1, f_2); SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (dynamic_generic_base.py's top): it runs once, at the first import of
@@ -97,8 +94,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A<Int>::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A<Int>::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A<Int>>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A<Int>>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -108,7 +105,34 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
         &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
-        py::ancestors<A<Int>, B>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 2, py::ancestors<A<Int>, B>};
+// the names of class B for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_B_methods_[] = {
+    {"v", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->B::v()); }},
+    {"w", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->w()); }},
+};
+static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 2,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
+        &py::dyn::clone_object<B>};
+static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"v", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<C*>(o)->v()); }},
+};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_generic_base

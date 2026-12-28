@@ -9,7 +9,6 @@
 //         file's methods.
 module;
 
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -20,7 +19,7 @@ import snakehead;
 namespace snk::io_dynamic_stored {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::io_dynamic_stored
 
@@ -41,18 +40,18 @@ struct Out : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any d{};
+inline str d{};
 inline bool snk_h_set_d{};
-inline Any p{};
+inline str p{};
 inline bool snk_h_set_p{};
-inline Any o{};
+inline Out* o{};
 inline bool snk_h_set_o{};
 
 // L15: def write(p, text):
-Any write(Any p, Any text);
+Int write(str p, str text);
 
 // L19: def put(o, n):
-SNK_SMALL void put(Any o, Any n);
+SNK_SMALL void put(Out* o, str n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -72,26 +71,5 @@ void snk_h_init();
 // L3: """A file without a name is closed when the call ends, also where the program stores the
 //         names of a file's methods.""" import os import tempfile class Out:
 void snk_h_start();
-
-// the names of class Out for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Out_fields_[] = {
-    py::dyn::any_field("write", [](Object* o) -> Any* { return &static_cast<Out*>(o)->write; }),
-    py::dyn::any_field("read", [](Object* o) -> Any* { return &static_cast<Out*>(o)->read; }),
-    py::dyn::any_field("close", [](Object* o) -> Any* { return &static_cast<Out*>(o)->close; }),
-};
-inline const py::dyn::Param snk_dyn_Out_params0_[] = {{"s", 0, false}};
-inline const py::dyn::Method snk_dyn_Out_methods_[] = {
-    {"__init__", snk_dyn_Out_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Out*>(o)->init_(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Out_init_[] = {{"s", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 3,
-        snk_dyn_Out_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Out*>(o)->dyn_attrs_; }, snk_dyn_Out_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Out>(), a[0]))); },
-        "Out.__init__", 0, nullptr, 0, &py::dyn::clone_object<Out>};
-inline const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::io_dynamic_stored

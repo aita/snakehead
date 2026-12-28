@@ -58,6 +58,34 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L4: lambda x:
+struct lambda_closure_1 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L4: lambda x:
+struct lambda_closure_2 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L4: lambda x:
+struct lambda_closure_3 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L4: lambda x:
+struct lambda_closure_4 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // dynamic_itertools_any.py's top, which the initialisation runs.
 void snk_h_top();
 

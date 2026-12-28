@@ -458,9 +458,7 @@ void main()
                     (list<Int>) got, (list<::snk::threading::Thread*>) comp_2,
                     (fn<void()>) _call2_1, (::snk::threading::Thread*) t_item_3,
                     (::snk::threading::Thread*) t_item_4, (Int) snk_u_4, (list<Int>) tmp_1,
-                    (list<Int>) comp_3, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Cell*) c,
-                    (::snk::threading::Event*) stop, (list<str>) bad,
+                    (list<Int>) comp_3, (Cell*) c, (::snk::threading::Event*) stop, (list<str>) bad,
                     (list<::snk::threading::Thread*>) comp_4, (py::shadow::ErasedWide) held_2,
                     (Int) w_2, (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) writers,
                     (list<::snk::threading::Thread*>) comp_5, (fn<void()>) _call2_2,
@@ -536,32 +534,8 @@ void main()
     // L128: print(len(got), sorted(got) == [i for i in range(4 * ROUNDS)], xs)
     Int snk_u_4 = py::len(got);  SNK_KEEP(snk_u_4);
     list<Int> tmp_1 = py::sorted(got, false);  SNK_KEEP(tmp_1); SNK_DROP(got); SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1 = comp_3.unshared();
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = 4 * py::load_global(threads_races::ROUNDS);  SNK_KEEP(i_to_1);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(128);
-            comp_3.append(i_big_1, py::Asked{comp_own_1});
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(128);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                comp_3.append(i, py::Asked{comp_own_1});
-            }
-        }
-    }
+    list<Int> comp_3 = py::range_list(0, 4 * py::load_global(threads_races::ROUNDS), 1);
+            SNK_KEEP(comp_3); SNK_GC();
     bool snk_u_5 = py::py_eq(tmp_1, comp_3);  SNK_DROP(comp_3, tmp_1); SNK_GC();
     py::print(snk_u_4, snk_u_5, xs);  SNK_DROP(xs); SNK_CHECK_GC(128);
 
@@ -696,7 +670,10 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
+        &Key::descriptor};
+const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
 void Cell::trace_fields(py::Tracer& t) const
 {
@@ -706,7 +683,10 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->link);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+const py::GcType Cell::gc_type{sizeof(Cell), &py::trace_object<Cell>, nullptr, false, 0,
+        &Cell::descriptor};
+const py::Descriptor Cell::descriptor{"Cell", nullptr, &Cell::gc_type, "__main__",
+        py::type_id("__main__", "Cell"), py::Kind::Class, 0, py::object_offset_of<Cell>};
 
 void add_closure_0::trace_fields(py::Tracer& t) const
 {

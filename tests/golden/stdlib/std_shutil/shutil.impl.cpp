@@ -2913,8 +2913,8 @@ void Error::trace_fields(py::Tracer&) const {}
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"shutil.Error", &OSError::descriptor, &Error::gc_type,
-        "shutil", py::type_id("shutil", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>,
-        3, py::ancestors<BaseException, Exception, OSError>};
+        "shutil", py::type_id("shutil", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Error>, 3, py::ancestors<BaseException, Exception, OSError>};
 
 void SameFileError::trace_fields(py::Tracer& t) const
 {
@@ -2925,7 +2925,7 @@ const py::GcType SameFileError::gc_type{sizeof(SameFileError), &py::trace_object
         Error::gc_type.finalize, false, 0, &SameFileError::descriptor};
 const py::Descriptor SameFileError::descriptor{"shutil.SameFileError", &Error::descriptor,
         &SameFileError::gc_type, "shutil", py::type_id("shutil", "SameFileError"), py::Kind::Class,
-        0, py::object_offset_of<SameFileError>, 4,
+        py::DescFlags::identity_eq, py::object_offset_of<SameFileError>, 4,
         py::ancestors<BaseException, Exception, OSError, Error>};
 
 void SpecialFileError::trace_fields(py::Tracer&) const {}
@@ -2934,7 +2934,7 @@ const py::GcType SpecialFileError::gc_type{sizeof(SpecialFileError),
         &py::trace_object<SpecialFileError>, nullptr, false, 0, &SpecialFileError::descriptor};
 const py::Descriptor SpecialFileError::descriptor{"shutil.SpecialFileError", &OSError::descriptor,
         &SpecialFileError::gc_type, "shutil", py::type_id("shutil", "SpecialFileError"),
-        py::Kind::Class, 0, py::object_offset_of<SpecialFileError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<SpecialFileError>, 3,
         py::ancestors<BaseException, Exception, OSError>};
 
 void snk_h_type_usage::trace_fields(py::Tracer& t) const
@@ -2947,8 +2947,8 @@ void snk_h_type_usage::trace_fields(py::Tracer& t) const
 const py::GcType snk_h_type_usage::gc_type{sizeof(snk_h_type_usage),
         &py::trace_object<snk_h_type_usage>, nullptr, false, 0, &snk_h_type_usage::descriptor};
 const py::Descriptor snk_h_type_usage::descriptor{"shutil.usage", nullptr,
-        &snk_h_type_usage::gc_type, "shutil", py::type_id("shutil", "usage"), py::Kind::Class, 0,
-        py::object_offset_of<snk_h_type_usage>};
+        &snk_h_type_usage::gc_type, "shutil", py::type_id("shutil", "usage"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_h_type_usage>};
 
 void _ignore_patterns_closure_0::trace_fields(py::Tracer& t) const
 {

@@ -2,9 +2,9 @@ snakehead-interface 1
 module _dyn_collections (../../stdlib/_dyn_collections.py)
 imports 
 class DictBase: heap
-  field _d: Any
+  field _snk_d: Any
   def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def _held() -> Any: virtual; may raise AttributeError; noalloc; overridden in _dyn_vars.ObjectDict
+  def _snk_held() -> Any: virtual; may raise AttributeError; noalloc; overridden in _dyn_vars.ObjectDict
   def __len__() -> int: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in _dyn_vars.ObjectDict
   def __iter__() -> Any: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in _dyn_vars.ObjectDict
   def __reversed__() -> Any: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in _dyn_vars.ObjectDict
@@ -22,6 +22,7 @@ class DictBase: heap
   def pop(key: Any, _dyn_default: tuple[Any, ...]) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes key, _dyn_default; overridden in _dyn_vars.ObjectDict
   def popitem() -> Any: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in _dyn_vars.ObjectDict
   def clear() -> None: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in _dyn_vars.ObjectDict
-  def update(other: Any, _dyn_kwds: dict[str, Any]) -> None: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other, _dyn_kwds; overridden in _dyn_vars.ObjectDict
+  def update(other: Any, _dyn_kwds: dict[str, Any]) -> None: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other, _dyn_kwds; overridden in _dyn_vars.ObjectDict
 def _fill(d: Any, other: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, other
-cpp-interface b926497b4a28cacd5656352fd0cfc0e4
+def $init() -> None: may allocate
+cpp-interface 7fa3f8288cbad20def590abe6b766370

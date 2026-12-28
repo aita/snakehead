@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_operator_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_operator_defaults.py";
 
@@ -46,14 +46,12 @@ Any Money::snk_u_ZuZusub_Zu(Any o)
 }
 
 // L17: def __mul__(self, *o):
-SNK_SMALL Any Money::operator*(tuple_of<Any> _dyn_o)
+SNK_SMALL std::tuple<str, Int, Any> Money::operator*(tuple_of<Any> _dyn_o)
 {
-    SNK_DEF("__mul__", 17, Any);
+    SNK_DEF("__mul__", 17, std::tuple<str, Int, Any>);
 
-    py::Unrooted unrooted_;
-
-    Any o = py::box(_dyn_o);  SNK_GC_WITH(this, o);
-    return py::box(std::tuple<Any, Any, Any>{py::box(str("mul")), py::box(this->n), o});
+    Any o = py::box(_dyn_o);
+    return {"mul", this->n, o};
 }
 
 // L20: def __truediv__(self, o, *rest, **named):
@@ -193,7 +191,7 @@ void main()
     static constinit const py::dyn::Site site_add_1{"__add__"};
     static constinit const py::dyn::Site site_add_2{"__add__"};
     static constinit const py::dyn::Site site_sub_1{"__sub__"};
-    Any o = py::dyn::unbound();  SNK_CHECK(41);
+    Any o = py::dyn::unbound();
             SNK_ROOTS(o, (py::shadow::ErasedWide) held, (Money*) _dyn_o_41_4, (Any) held42,
                     (Any) held42_2, (Any) held42_3, (Any) held42_4, (Any) held43, (Any) held43_2,
                     (Any) held43_3, (Any) held43_4, (Any) held43_5, (py::shadow::ErasedWide) held_2,
@@ -288,14 +286,110 @@ void Coin::trace_fields(py::Tracer& t) const
 const py::GcType Coin::gc_type{sizeof(Coin), &py::trace_object<Coin>, Money::gc_type.finalize,
         false, 0, &Coin::descriptor};
 const py::Descriptor Coin::descriptor{"Coin", &Money::descriptor, &Coin::gc_type, "__main__",
-        py::type_id("__main__", "Coin"), py::Kind::Class, 0, py::object_offset_of<Coin>, 1,
-        py::ancestors<Money>};
+        py::type_id("__main__", "Coin"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Coin>, 1, py::ancestors<Money>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
+// the names of class Money for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Money_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Money*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Money*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Money_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_Money_params1_[] = {{"o", 0, false}, {"more", 0, true}};
+static const py::dyn::Param snk_dyn_Money_params2_[] = {{"o", 0, true}};
+static const py::dyn::Param snk_dyn_Money_params3_[] = {{"_dyn_o", 3, false}};
+static const py::dyn::Param snk_dyn_Money_params4_[] =
+        {{"o", 0, false}, {"_dyn_rest", 3, false}, {"_dyn_named", 4, true}};
+static const py::dyn::Method snk_dyn_Money_methods_[] = {
+    {"__init__", snk_dyn_Money_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Money*>(o)->init_(a0_); return Any(); }},
+    {"__add__", snk_dyn_Money_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(7))) : a[1]);
+        if (py::raised()) return Any();
+        return static_cast<Money*>(o)->Money::snk_u_ZuZuadd_Zu(a[0], a1_); }},
+    {"__sub__", snk_dyn_Money_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
+        if (py::raised()) return Any(); return static_cast<Money*>(o)->Money::snk_u_ZuZusub_Zu(a0_);
+        }},
+    {"__mul__", snk_dyn_Money_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Money*>(o)->operator*(a0_)); }},
+    {"__truediv__", snk_dyn_Money_params4_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any();
+        return static_cast<Money*>(o)->snk_u_ZuZutruediv_Zu(a[0], a1_, a2_); }},
+};
+static const py::dyn::Param snk_dyn_Money_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 1,
+        snk_dyn_Money_methods_, 5, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Money*>(o)->dyn_attrs_; }, snk_dyn_Money_init_,
+        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Money>(), a0_))); },
+        "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Money>};
+static const bool snk_dyn_Money_registered_ = py::dyn::register_class(&snk_dyn_Money_);
+// the names of class Coin for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Coin_params0_[] = {{"o", 0, false}, {"more", 0, true}};
+static const py::dyn::Param snk_dyn_Coin_params1_[] = {{"o", 0, true}};
+static const py::dyn::Method snk_dyn_Coin_methods_[] = {
+    {"__add__", snk_dyn_Coin_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(8))) : a[1]);
+        if (py::raised()) return Any(); return static_cast<Coin*>(o)->snk_u_ZuZuadd_Zu(a[0], a1_);
+        }},
+    {"__sub__", snk_dyn_Coin_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(2))) : a[0]);
+        if (py::raised()) return Any(); return static_cast<Coin*>(o)->snk_u_ZuZusub_Zu(a0_); }},
+};
+static const py::dyn::Param snk_dyn_Coin_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Coin_{&Coin::descriptor, nullptr, 0, snk_dyn_Coin_methods_,
+        2, nullptr, 0, nullptr, snk_dyn_Coin_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Coin>(), a0_))); },
+        "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Coin>};
+static const bool snk_dyn_Coin_registered_ = py::dyn::register_class(&snk_dyn_Coin_);
+// the names of class Point for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Point_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Point*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Point_params0_[] = {{"o", 0, false}, {"more", 0, true}};
+static const py::dyn::Method snk_dyn_Point_methods_[] = {
+    {"__add__", snk_dyn_Point_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(9))) : a[1]);
+        if (py::raised()) return Any(); return static_cast<Point*>(o)->snk_u_ZuZuadd_Zu(a[0], a1_);
+        }},
+};
+static const py::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}};
+static const py::dyn::DataField snk_dyn_Point_data_[] = {
+    {"x", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 1,
+        snk_dyn_Point_methods_, 1, nullptr, 0, nullptr, snk_dyn_Point_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_))); },
+        "Point.__init__", 167, snk_dyn_Point_data_, 1, &py::dyn::clone_object<Point>};
+static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 }  // namespace snk::dynamic_operator_defaults

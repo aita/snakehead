@@ -46,7 +46,7 @@ void World::act()
 {
     SNK_DEF("act", 11, void);
 
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "World.calls");
     if (this->calls != 2) {
         return;
     }
@@ -440,7 +440,7 @@ void main()
                     text_changes_container::W->k =
                             py::stored<dict<Item*, Int>>(text_changes_container::W, value_1);
                             SNK_DROP(value_1);
-                    text_changes_container::W->how = py::small(how);
+                    text_changes_container::W->how = how;
                     text_changes_container::W->calls = 0;
                     str r;  SNK_KEEP(r);
                     SNK_TRY {
@@ -523,7 +523,10 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

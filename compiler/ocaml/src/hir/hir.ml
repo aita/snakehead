@@ -431,6 +431,7 @@ and lent =
   | LHold  (** it reads it, and dynamic code may run meanwhile: as LKeep, until give_back *)
   | LBack  (** it changes it and does not keep it: as LHold, and give_back puts the items into the old one *)
   | LRefuse  (** it changes it, and more: a TypeError where it is given *)
+  | LBytes  (** no list: a standard function's `data: bytes`, which takes what holds bytes, as they are at the call *)
 
 and bkind =
   | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)
@@ -473,7 +474,8 @@ and bkind =
   | WrapFixed of fixed  (** i32(x), wrap_i32(x): x modulo the width *)
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
-          (next(g, default)), "send", "throw", "close" *)
+          (next(g, default)), "send", "throw", "close"; "copy": a copy of it, or None where
+          another function made it than the second argument (itertools.tee) *)
   | Round  (** round(x) of a float: an int *)
   | RoundDigits of ty  (** round(x, n) of an int or a float (the type) *)
   | DivMod of ty  (** divmod(a, b) of ints or floats (the type) *)
@@ -708,6 +710,10 @@ let is_user_property (m : meth) =
    as any other, virtual where a subclass overrides it; `C.m()` runs it on [ClassObject]. *)
 let has_decorator n (m : meth) =
   m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name k -> k = n | _ -> false) m.mast.decorators
+
+(** A parameter's default: of a method's **kwargs, [pdefault] is no such value but the name, self or cls, that a keyword
+    argument of a call may not have (Decl.plain_signature; the runtimes look when they bind dynamic code's calls) *)
+let default_of_param p = match p.pkind with KwArgs -> None | _ -> p.pdefault
 
 let is_static_method m = has_decorator "staticmethod" m
 let is_class_method m = has_decorator "classmethod" m
@@ -1146,11 +1152,30 @@ let rec classes_in_ty acc = function
    Each bridge with its method. Lifetime: one run of the checker. *)
 let bridges : (meth * meth) list ref = ref []
 
-let rec plain_method c name =
+(* Whether the member [n] that [c] has from the class [o] is a standard module's own: [o] says so, or a class between them whose
+   namesake in CPython lacks what those beside it have (GzipFile has no _fp, LZMAFile has) *)
+let rec ours_at (c : cls) (o : cls) n =
+  let c = generic_of c and o = generic_of o in
+  !Syntax.Own_member.is_ours c.cmod c.cname n || (c != o && match c.base with Some b -> ours_at b o n | None -> false)
+
+(* What [find] gives for a member's name of the class [c]. A name of the program's own (Syntax.Own_member) that no class of the chain
+   has may be written so for another class's sake: then the member of the name as written, but not a standard module's own *)
+let member_of owner find (c : cls) name =
+  let ours x n = ours_at c (owner x) n in
+  match find c name with
+  | None when Syntax.Own_member.is_own name ->
+    let n = Syntax.Own_member.unmarked name in
+    (match find c n with
+     | Some x when not (ours x n) -> Some x
+     | _ -> None)
+  | x -> x
+
+let rec plain_method_ c name =
   let c = generic_of c in
   match List.find_opt (fun m -> m.mname = name) c.methods with
   | Some m -> Some m
-  | None -> ( match c.base with Some b -> plain_method b name | None -> None)
+  | None -> ( match c.base with Some b -> plain_method_ b name | None -> None)
+let plain_method c name = member_of (fun m -> m.mcls) plain_method_ c name
 
 (* The method [name] an object of a [c] has: of a bridge, the method behind it, or what a class at
    or above [c] overrides that with *)
@@ -1177,11 +1202,28 @@ let rec ty_match a b =
   | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)
   | _ -> equal_ty a b
 
-let rec find_field c name =
+let rec field_and_owner c name =
   let c = generic_of c in
   match List.find_opt (fun f -> f.fname = name) c.fields with
-  | Some f -> Some f
-  | None -> ( match c.base with Some b -> find_field b name | None -> None)
+  | Some f -> Some (c, f)
+  | None -> ( match c.base with Some b -> field_and_owner b name | None -> None)
+(* (what an inference run does with each field that is read: Implicit) *)
+let field_read : (field -> unit) option ref = ref None
+let find_field c name =
+  let f = Option.map snd (member_of fst field_and_owner c name) in
+  (match !field_read, f with Some note, Some f -> note f | _ -> ());
+  f
+
+(* Whether the member that [c] has by the name [n] is a standard module's own *)
+let has_ours c n =
+  match field_and_owner c n with
+  | Some (o, _) -> ours_at c o n
+  | None -> (match plain_method_ c n with Some m -> ours_at c m.mcls n | None -> false)
+
+(* Whether the program has a member of its own at or above [c] by the name [n] of a standard module's private one *)
+let own_beside c n =
+  let n = n ^ Syntax.Own_member.mark in
+  field_and_owner c n <> None || plain_method_ c n <> None
 
 (* A ClassVar of [c] or of a class above it. *)
 let rec find_classvar c name =
@@ -1208,6 +1250,9 @@ let program_reflects = ref false
 
 (* A dataclass's stored fields in CPython's order (its InitVars left out). *)
 let dc_fields c = List.filter (fun f -> not f.fopts.finitvar) (generic_of c).dfields
+
+(* A field outside __init__ (init=False) with no default, which __post_init__ assigns (Defassign.check_meth) *)
+let by_post_init (f : field) = not f.fopts.finit && f.fdefault = None && f.fopts.ffactory = None && not f.fopts.finitvar
 
 (* Whether a dataclass field takes part in the generated __hash__: field(hash=...), else as it
    takes part in __eq__. *)
@@ -1309,7 +1354,7 @@ let bit_field c name =
      with default= too): that default;
    - anything else (a redeclaration without a default or with a default_factory, an inherited
      field, a plain class): nothing of its own; the class above decides. *)
-let default_decision (k : cls) name =
+let default_decision ?(computed = fun _ -> false) (k : cls) name =
   let g = generic_of k in
   match List.find_opt (fun f -> f.fname = name && not f.fopts.finitvar) g.dfields with
   | Some _ when g.dataclass && g.dslots -> `Nothing
@@ -1317,19 +1362,29 @@ let default_decision (k : cls) name =
     let inherited = match g.base with
       | Some b -> List.exists (fun h -> h == f) (generic_of b).dfields
       | None -> false in
-    if (not inherited) && f.fdefault <> None && f.fopts.ffactory = None then `Value f else `Pass
+    if (not inherited) && ((f.fdefault <> None && f.fopts.ffactory = None) || computed f) then `Value f else `Pass
   | _ -> `Pass
 
 (* The class attribute a read of field [name] finds on an object whose class is [k], searching
    [k] and then its bases: the field record holding the default, or none. *)
-let rec class_default_of (k : cls) name =
-  match default_decision k name with
+let rec class_default_of ?computed (k : cls) name =
+  match default_decision ?computed k name with
   | `Value f -> Some f
   | `Nothing -> None
   | `Pass -> (
     match (generic_of k).base with
-    | Some b when not b.cbuiltin && b.chost = None -> class_default_of b name
+    | Some b when not b.cbuiltin && b.chost = None -> class_default_of ?computed b name
     | _ -> None)
+
+(* The variable that holds the default of a dataclass's field where that is no constant, in dynamic code: computed where the
+   class is (Dynamic.defaults), and what each object is given, as a factory's value is *)
+let computed_default (f : field) =
+  match f.fopts.ffactory_x with
+  | Some { e = Local ({ vglobal = Some _; _ } as v); _ } when String.starts_with ~prefix:Syntax.Made.dyn_default v.vname -> Some v
+  | _ -> None
+
+(* ... and class_default_of with those too: what the class itself has of the field *)
+let class_field_of (k : cls) name = class_default_of ~computed:(fun f -> computed_default f <> None) k name
 
 (* The fields with a set bit that some class of the program gives a class default
    (Unset.classes): the class that declares the field and its name. Each object records, beside
@@ -1429,7 +1484,9 @@ let evaluated (x : expr) =
   let given xs order =
     let a = Array.of_list xs in
     let first = List.filter (fun i -> i >= 0 && i < Array.length a) order in
-    List.map (Array.get a) (first @ List.filter (fun i -> not (List.mem i first)) (List.init (Array.length a) Fun.id)) in
+    let named = Array.make (Array.length a) false in   (* (a table's display has thousands) *)
+    List.iter (fun i -> named.(i) <- true) first;
+    List.map (Array.get a) (first @ List.filter (fun i -> not named.(i)) (List.init (Array.length a) Fun.id)) in
   match x.e with
   | Call (_, xs, order) -> given xs order
   | CallValue (c, xs, order) -> c :: given xs order
@@ -1472,6 +1529,19 @@ let stmt_blocks (s : stmt) =
   | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _
   | Break | Continue | Pass | Raise _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> []
+
+(* The statement with each of those blocks changed *)
+let map_blocks f (s : stmt) =
+  match s.s with
+  | If (c, a, b) -> { s with s = If (c, f a, f b) }
+  | While (c, b) -> { s with s = While (c, f b) }
+  | ForRange (v, x, y, step, b) -> { s with s = ForRange (v, x, y, step, f b) }
+  | ForList (v, x, b) -> { s with s = ForList (v, x, f b) }
+  | ForIter (v, x, b) -> { s with s = ForIter (v, x, f b) }
+  | With (m, v, enter, exit, b) -> { s with s = With (m, v, enter, exit, f b) }
+  | Try (b, hs, o, fin) -> { s with s = Try (f b, List.map (fun h -> { h with hbody = f h.hbody }) hs, f o, f fin) }
+  | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _
+  | Break | Continue | Pass | Raise _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> s
 
 (* The statements of the comprehensions in an expression (not those inside them, which are
    found from their own statements). *)
@@ -1516,17 +1586,17 @@ let lambda_default = "_dyn_default_"
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
 let closure_qualnames (m : module_) : (func * string) list =
-  (* (a decorated function's own: Syntax.Decorate) *)
-  let named name (loc : loc) = Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mod_name) name loc.line) ~default:name in
-  let own (f : func) = if f.name = "lambda" then "<lambda>" else named f.name f.floc_ in
+  (* (a decorated function by its own name: Syntax.Decorate) *)
+  let written name (l : Syntax.Ast.loc) = Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mod_name) name l.line) ~default:name in
+  let own (f : func) = if f.name = "lambda" then "<lambda>" else written f.name f.floc_ in
   let holds body (c : func) =
     List.exists (exists_stmt (fun s ->
         List.exists (exists_expr (fun (x : expr) -> match x.e with Closure g -> g == c | _ -> false)) (stmt_exprs s))) body in
   let inner = List.map fst m.closures @ List.map fst m.method_closures in
   let outers =
     List.concat_map (function
-        | IFunc f -> [ (f.body, fun () -> named f.name f.floc_) ]
-        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ named me.mname me.mloc)) k.methods
+        | IFunc f -> [ (f.body, fun () -> written f.name f.floc_) ]
+        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ written me.mname me.mloc)) k.methods
         | _ -> []) m.items in
   let memo = ref [] in
   let rec qual (c : func) =
@@ -1543,7 +1613,7 @@ let closure_qualnames (m : module_) : (func * string) list =
           | None -> (
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
-              | None -> Option.map (fun (o : func) -> if o.name = "$init" then o.name else named o.name o.floc_) (List.assq_opt c m.closures)) in
+              | None -> Option.map (fun (o : func) -> written o.name o.floc_) (List.assq_opt c m.closures)) in
         (* (one made at the module's top, in no function: by its name alone, or a class attribute's of dynamic code by its class) *)
         let of_class () =
           let rec attr_of (s : stmt) = match s.s with
@@ -1551,9 +1621,6 @@ let closure_qualnames (m : module_) : (func * string) list =
             | _ -> List.find_map (List.find_map attr_of) (sub_blocks s) in
           List.find_map (function IFunc { name = "$init"; body; _ } -> List.find_map attr_of body | _ -> None) m.items in
         let q = match parent with
-          (* (a decorated method's, which a function of the module makes: by its class. Dynamic.decorated_methods) *)
-          | Some p when String.starts_with ~prefix:Syntax.Made.of_class p ->
-            let n = String.length Syntax.Made.of_class in String.sub p n (String.length p - n) ^ "." ^ own c
           | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
           | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
         memo := (c, q) :: !memo;

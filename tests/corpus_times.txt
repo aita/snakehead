@@ -1,0 +1,282 @@
+# The programs of corpus_test that take much longer than the others, by the test's options, and "*", the
+# middling program: OPTIONS: PROGRAM SECONDS. --shard deals the programs to its parts by them (shard.py).
+# Written from a run of the CI: python .github/ci/ci.py times RUN
+--cc clang: * 2
+--cc clang: dynamic_paths_files 180
+--cc clang: vm_dynamic_stored_computed_std 92
+--cc clang: rep_close_at_exit 59
+--cc clang: std_compressed_files 57
+--cc clang: rep_tb_reread 54
+--cc clang: dyn_compressed_files 54
+--cc clang: rep_user_str_fails 46
+--cc clang: stored_names_std 45
+--cc clang: presses 43
+--cc clang: std_tomllib_typed 43
+--cc clang: int_huge_positions 42
+--cc clang: dynamic_re_any_patterns 41
+--cc clang: rep_tb_shared 41
+--cc clang: own_private_names 37
+--cc clang: std_subprocess 36
+--cc clang: big_int_arguments 36
+--cc clang: gc_threads 36
+--cc clang: threads_children 35
+--cc clang: std_re_threads 35
+--cc clang: std_json_files 34
+--cc clang: shared_presses 32
+--cc clang: std_pathlib 32
+--cc clang: std_argparse 31
+--cc clang: waits 31
+--cc clang: rep_note_reraise 30
+--cc clang: stdliblists 30
+--cc clang: threads_zstd 28
+--cc clang: std_csv_sniffer 28
+--cc clang: dynamic_program_parser 28
+--cc clang: dynamic_paths 27
+--cc clang: io_memoryview 26
+--cc clang: threads_array 26
+--cc clang: int_divide_big 26
+--cc clang: shared_frames 25
+--cc clang: dynamic_re_values 25
+--cc clang: dynamic_std_operators 25
+--cc clang: dynamic_path_open 24
+--cc clang: std_configparser 24
+--cc clang: thread_pool_calls 24
+--cc clang: own_threads 23
+--cc clang: dynamic_re_lexer 23
+--cc clang: dynamic_csv_writer 23
+--cc clang: std_tomllib 22
+--cc clang: log_shown 22
+--cc clang: rep_traceback_module 22
+--cc clang: dynamic_class_names 22
+--cc clang: std_csv 21
+--cc clang: union_many 20
+--cc clang: large_frames 20
+--cc clang: types_closable_files 20
+--cc clang: std_compression_big_ints 19
+--cc clang: compressed_unclosed 19
+--cc clang: vm_dynamic_str_enum 19
+--cc clang: threads_reading 19
+--cc clang: io_dynamic_stored 18
+--cc clang: std_re_names 18
+--cc clang: std_lzma 18
+--cc clang: str_hash_kept 18
+--cc clang: threads_alone 18
+--cc clang: io_unnamed 17
+--cc clang: threads_log_file 17
+--cc clang: threads_top_targets 17
+--cc clang: std_datetime 17
+--cc clang: numdecimal 16
+--cc clang: std_decimal_random 16
+--cc clang: threads_sqlite3 16
+--cc clang: std_re_walrus 16
+--cc clang: dynamic_statistics 16
+--cc clang: std_subprocess_types 15
+--cc clang: std_zstd 15
+--cc clang: std_re 15
+--cc clang: vm_dynamic_compat_limits 15
+--cc clang: std_gzip 15
+--cc clang: std_struct_layouts 15
+--cc clang: os_putenv 15
+--cc clang: log_file 14
+--cc clang: own_private_names_threads 14
+--cc clang: std_calendar_dates 14
+--cc clang: dynamic_re_global 14
+--cc clang: std_mmap 14
+--cc clang: thread_pool 14
+--cc clang: std_decimal_rational_dynamic 14
+--cc clang: threads_memoryview 14
+--cc clang: os_files 14
+--cc clang: vm_dynamic_factories 14
+--cc clang: io_binary 14
+--cc clang: io_dynamic 13
+--cc clang: dynamic_bytes_errors 13
+--cc clang: std_hashlib_small_ints 13
+--cc clang: dynowncalls 13
+--cc clang: mmap_unix 13
+--cc clang: std_re_assertions 13
+--cc clang: std_subprocess_timeout 13
+--cc clang: io_in_scope 13
+--cc clang: threads_views_released 13
+--cc clang: super_init_skipped_word_edges 13
+--cc clang: maybe_none_locals 12
+--cc clang: mmap_two_maps 12
+--cc clang: dynamic_issubclass 12
+--cc clang: std_ints_past_size 12
+--cc clang: threadpool 12
+--cc clang: vm_dynamic_named_tuples 12
+--cc clang: std_glob 12
+--cc clang: maybe_none_rewrites 11
+--cc clang: dynamic_dataclass_functions 11
+--cc clang: enumerate_zip 11
+--cc clang: vm_dynamic_calls_typed_methods 11
+--cc clang: io_mixed_text 11
+--cc clang: vm_dynamic_int_enum 11
+--cc clang: std_logging 11
+--cc clang: std_decimal 10
+--cc clang: std_sqlite3 10
+--cc clang --modules: * 2
+--cc clang --modules: rep_contextmanager 87
+--cc clang --modules: stdliblists 52
+--cc clang --modules: shared_frames 47
+--cc clang --modules: std_compressed_files 47
+--cc clang --modules: std_json_files 37
+--cc clang --modules: presses 36
+--cc clang --modules: troupe 35
+--cc clang --modules: players 34
+--cc clang --modules: dyn_compressed_files 33
+--cc clang --modules: threads_alone 29
+--cc clang --modules: dynamic_csv_writer 28
+--cc clang --modules: std_subprocess 26
+--cc clang --modules: io_unnamed 24
+--cc clang --modules: io_memoryview 24
+--cc clang --modules: std_pathlib 23
+--cc clang --modules: some_systems 23
+--cc clang --modules: dynamic_re_global 22
+--cc clang --modules: std_ints_past_size 22
+--cc clang --modules: std_re_threads 22
+--cc clang --modules: dynamic_paths 22
+--cc clang --modules: std_lzma 20
+--cc clang --modules: std_mimetypes 20
+--cc clang --modules: std_zstd 20
+--cc clang --modules: vm_dynamic_factories 20
+--cc clang --modules: maybe_none_locals 20
+--cc clang --modules: std_tempfile 19
+--cc clang --modules: std_re 19
+--cc clang --modules: rep_user_str_fails 19
+--cc clang --modules: std_csv 19
+--cc clang --modules: std_subprocess_types 19
+--cc clang --modules: super_init_skipped_word_edges 19
+--cc clang --modules: io_held 18
+--cc clang --modules: mmap_unix 18
+--cc clang --modules: rep_exit_raises 18
+--cc clang --modules: std_itertools 15
+--cc clang --modules: threads_sqlite3 14
+--cc clang --modules: rep_tb_shared 14
+--cc clang --modules: vm_dynamic_calls_typed_methods 13
+--cc clang --modules: io_binary 13
+--cc clang --modules: std_collections 13
+--cc clang --modules: types_closable_files 13
+--cc clang --modules: std_glob 13
+--cc clang --modules: numeric_fraction 12
+--cc clang --modules: dynamic_statistics 12
+--cc clang --modules: os_pread 11
+--cc clang --modules: own_private_names 11
+--cc clang --modules: vm_dynamic_int_enum 10
+--cc clang --modules: dynamic_dataclass_functions 10
+--cc clang --modules: io_pieces 10
+--cc clang --modules: std_decimal_eq_other 10
+--cc clang --modules: std_calendar 10
+--cc clang --modules: std_decimal_threads 10
+--cc clang --modules: dynamic_program_graph 9
+--cc clang --stress: * 2
+--cc clang --stress: rep_contextmanager 53
+--cc clang --stress: rep_note_reraise 52
+--cc clang --stress: std_tomllib_typed 51
+--cc clang --stress: std_csv_sniffer 44
+--cc clang --stress: rep_user_str 44
+--cc clang --stress: thread_pool 44
+--cc clang --stress: std_re_assertions 38
+--cc clang --stress: threads_lazy 38
+--cc clang --stress: presses 35
+--cc clang --stress: threads_basic 32
+--cc clang --stress: threads_dynamic 32
+--cc clang --stress: heap_figures_threads 31
+--cc clang --stress: std_struct_dynamic 30
+--cc clang --stress: std_queue 30
+--cc clang --stress: std_statistics 27
+--cc clang --stress: type_checking_reads 27
+--cc clang --stress: sort_listsort 26
+--cc clang --stress: threads_top_targets 26
+--cc clang --stress: field_ranges_threads 26
+--cc clang --stress: threads_first_start 25
+--cc clang --stress: total_ordering 25
+--cc clang --stress: inherited_field_top 24
+--cc clang --stress: unpacked_loop_roots 24
+--cc clang --stress: threads_asked 24
+--cc clang --stress: decorators_paramspec_threads 24
+--cc clang --stress: for_place_bound_again 23
+--cc clang --stress: std_lzma 23
+--cc clang --stress: tuple_len_truth 22
+--cc clang --stress: two_phase 21
+--cc clang --stress: own_threads 21
+--cc clang --stress: maybe_none_rewrites 21
+--cc clang --stress: nofiles_compressed 20
+--cc clang --stress: default_text_raises 20
+--cc clang --stress: dynamic_re_any_patterns 20
+--cc clang --stress: assign_reads_first 19
+--cc clang --stress: dict_display_probes 17
+--cc clang --stress: io_held 15
+--cc clang --stress: vm_dynamic_named_tuples 15
+--cc clang --stress: os_realpath 15
+--cc clang --stress: std_subprocess_types 14
+--cc clang --stress: std_re_walrus 14
+--cc clang --stress: super_init_skipped_word_edges 14
+--cc clang --stress: threads_whole_reads 13
+--cc clang --stress: io_mixed 13
+--cc clang --stress: threads_dynamic_whole 13
+--cc clang --stress: io_unclosed 10
+--cc clang --stress: os_files 10
+--cc clang --stress: threads_futures 9
+--cc gcc --threads --sanitize thread: * 3
+--cc gcc --threads --sanitize thread: large_frames 30
+--cc gcc --threads --sanitize thread: shared_presses 15
+--cc gcc --threads --sanitize thread: threads_alone 14
+--cc gcc --threads --sanitize thread: threads_views_released 11
+--cc gcc --threads --sanitize thread: threads_children 10
+--cc msvc --modules: * 3
+--cc msvc --modules: rep_contextmanager 61
+--cc msvc --modules: rep_note_reraise 58
+--cc msvc --modules: rep_user_str 47
+--cc msvc --modules: nofiles_compressed 44
+--cc msvc --modules: threads_futures 40
+--cc msvc --modules: presses 40
+--cc msvc --modules: meter 39
+--cc msvc --modules: std_tomllib_typed 35
+--cc msvc --modules: threads_top_targets 35
+--cc msvc --modules: std_lzma 33
+--cc msvc --modules: std_statistics 32
+--cc msvc --modules: own_threads 29
+--cc msvc --modules: threads_asked 27
+--cc msvc --modules: std_csv_sniffer 27
+--cc msvc --modules: thread_pool 27
+--cc msvc --modules: std_queue 24
+--cc msvc --modules: super_init_skipped_word_edges 24
+--cc msvc --modules: roster 23
+--cc msvc --modules: io_held 22
+--cc msvc --modules: std_struct_dynamic 19
+--cc msvc --modules: dynamic_re_any_patterns 18
+--cc msvc --modules: threads_lazy 18
+--cc msvc --modules: infer_recursion 17
+--cc msvc --modules: std_re_assertions 17
+--cc msvc --modules: inherited_field_top 17
+--cc msvc --modules: tuple_len_truth 17
+--cc msvc --modules: two_phase 17
+--cc msvc --modules: heap_figures_threads 17
+--cc msvc --modules: total_ordering 17
+--cc msvc --modules: field_ranges_threads 16
+--cc msvc --modules: for_place_bound_again 16
+--cc msvc --modules: threads_dynamic 16
+--cc msvc --modules: threads_mmap 16
+--cc msvc --modules: threads_basic 15
+--cc msvc --modules: type_checking_reads 15
+--cc msvc --modules: maybe_none_rewrites 15
+--cc msvc --modules: decorators_paramspec_threads 15
+--cc msvc --modules: assign_reads_first 14
+--cc msvc --modules: dict_display_probes 14
+--cc msvc --modules: io_mixed 14
+--cc msvc --modules: os_files 14
+--cc msvc --threads --release: * 82
+--cc msvc --threads --release: large_frames 1245
+--cc wasm: * 3
+--cc wasm: std_tomllib_typed 36
+--cc wasm: presses 34
+--cc wasm: rep_note_reraise 31
+--cc wasm: std_csv_sniffer 27
+--cc wasm: nofiles_compressed 25
+--cc wasm: std_lzma 22
+--cc wasm: dynamic_re_any_patterns 22
+--cc wasm: super_init_skipped_word_edges 21
+--cc wasm: io_held 18
+--cc wasm: os_files 15
+--cc wasm: io_mixed 15
+--cc wasm: vm_dynamic_int_enum 14

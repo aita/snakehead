@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dyn_compressed_files {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
 
 Any snk_h_called_open_of_bz2(Any filename, Any mode, Any compresslevel, Any encoding, Any errors,
         Any newline);
@@ -36,12 +36,12 @@ Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any
 export namespace snk::dyn_compressed_files {
 
 // L13: def attempt(what, call):
-void attempt(Any what, Any call);
+void attempt(str what, fn<Any()> call);
 
 // L40: lambda:
 struct lambda_closure_0 {
     py::Cell<Any>* open_;
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -50,7 +50,7 @@ struct lambda_closure_0 {
 // L41: lambda:
 struct lambda_closure_1 {
     py::Cell<Any>* open_;
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -59,7 +59,7 @@ struct lambda_closure_1 {
 // L42: lambda:
 struct lambda_closure_2 {
     py::Cell<Any>* open_;
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -67,7 +67,7 @@ struct lambda_closure_2 {
 
 // L50: lambda:
 struct lambda_closure_3 {
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

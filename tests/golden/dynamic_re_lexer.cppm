@@ -19,7 +19,7 @@ import _dyn_collections;
 namespace snk::dynamic_re_lexer {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dynamic_re_lexer
 
@@ -29,7 +29,7 @@ export namespace snk::dynamic_re_lexer {
 struct Lexer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any text{};
+    str text{};
     Any pat{};
     Any rx{};
     Any m{};
@@ -37,7 +37,7 @@ struct Lexer : Object {
     Any dyn_attrs_{};
 
     // L7: def __init__(self, text, pat=None):
-    SNK_SMALL void init_(Any text, Any pat = Any());
+    SNK_SMALL void init_(str text, Any pat = Any());
 
     // L13: def run(self):
     Any run();
@@ -46,7 +46,6 @@ struct Lexer : Object {
 };
 
 inline Lexer* l{};
-inline bool snk_h_set_l{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -63,40 +62,5 @@ void snk_h_init();
 
 // L3: import re import sys from collections import deque class Lexer:
 void snk_h_start();
-
-// the names of class Lexer for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Lexer_fields_[] = {
-    py::dyn::any_field("text", [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->text; }),
-    py::dyn::any_field("pat", [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->pat; }),
-    py::dyn::any_field("rx", [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->rx; }),
-    py::dyn::any_field("m", [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->m; }),
-    {"q",
-        [](Object* o) -> Any { return py::box(
-        static_cast<::snk::_dyn_collections::deque*>(static_cast<Lexer*>(o)->q)); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_object<::snk::_dyn_collections::deque>(v, false); if (py::raised()) return;
-        static_cast<Lexer*>(o)->q = x; }},
-};
-inline const py::dyn::Param snk_dyn_Lexer_params0_[] = {{"text", 0, false}, {"pat", 0, true}};
-inline const py::dyn::Method snk_dyn_Lexer_methods_[] = {
-    {"__init__", snk_dyn_Lexer_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); static_cast<Lexer*>(o)->init_(a[0], a1_); return Any(); }},
-    {"run", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Lexer*>(o)->run();
-        }},
-};
-inline const py::dyn::Param snk_dyn_Lexer_init_[] = {{"text", 0, false}, {"pat", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Lexer_{&Lexer::descriptor, snk_dyn_Lexer_fields_, 5,
-        snk_dyn_Lexer_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->dyn_attrs_; }, snk_dyn_Lexer_init_,
-        2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Lexer>(), a[0], a1_))); },
-        "Lexer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lexer>};
-inline const bool snk_dyn_Lexer_registered_ = py::dyn::register_class(&snk_dyn_Lexer_);
 
 }  // namespace snk::dynamic_re_lexer

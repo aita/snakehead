@@ -65,7 +65,7 @@ SNK_SMALL str Machine::step()
         this->state_ = State::RUNNING;
         return "start";
     } else if (subject == State::RUNNING && this->steps < 2) {
-        this->steps += 1;
+        this->steps = py::counted(this->steps, 1, "Machine.steps");
         // L54: return f"run {self.steps}"
         str value_1 = py::format("run ", this->steps);  SNK_KEEP(value_1); SNK_CHECK_GC(54);
         return value_1;
@@ -377,21 +377,30 @@ void Move::trace_fields(py::Tracer& t) const
     py::trace(t, this->dy);
 }
 
-SNK_CLASS_TABLES(Move, "Move", "__main__");
+const py::GcType Move::gc_type{sizeof(Move), &py::trace_object<Move>, nullptr, false, 0,
+        &Move::descriptor};
+const py::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "__main__",
+        py::type_id("__main__", "Move"), py::Kind::Class, 0, py::object_offset_of<Move>};
 
 void Say::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
 }
 
-SNK_CLASS_TABLES(Say, "Say", "__main__");
+const py::GcType Say::gc_type{sizeof(Say), &py::trace_object<Say>, nullptr, false, 0,
+        &Say::descriptor};
+const py::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__main__",
+        py::type_id("__main__", "Say"), py::Kind::Class, 0, py::object_offset_of<Say>};
 
 void Quit::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->code);
 }
 
-SNK_CLASS_TABLES(Quit, "Quit", "__main__");
+const py::GcType Quit::gc_type{sizeof(Quit), &py::trace_object<Quit>, nullptr, false, 0,
+        &Quit::descriptor};
+const py::Descriptor Quit::descriptor{"Quit", nullptr, &Quit::gc_type, "__main__",
+        py::type_id("__main__", "Quit"), py::Kind::Class, 0, py::object_offset_of<Quit>};
 
 void Machine::trace_fields(py::Tracer& t) const
 {

@@ -137,7 +137,7 @@ struct Shape : Object {
     static constexpr std::int64_t big = LIMIT * 2;
     static constexpr std::int64_t double_sides = 0 + 2;
     Int count{};
-    Int seen{};
+    std::int64_t seen{};
 
     SNK_SMALL void init_();
 
@@ -237,16 +237,16 @@ struct Stack : Object {
     list<T> items{};
 
     // L92: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L95: def push(self, x: T) -> bool:
-    bool push(T x);
+    SNK_SMALL bool push(T x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L92: def __init__(self) -> None:
-template <class T> void Stack<T>::init_()
+template <class T> SNK_SMALL void Stack<T>::init_()
 {
     SNK_DEF("__init__", 92, void);  SNK_ROOTS(this);
 
@@ -254,7 +254,7 @@ template <class T> void Stack<T>::init_()
 }
 
 // L95: def push(self, x: T) -> bool:
-template <class T> bool Stack<T>::push(T x)
+template <class T> SNK_SMALL bool Stack<T>::push(T x)
 {
     if (py::len(this->items) >= snk_h_class_StackZd_LIMIT) {
         return false;
@@ -271,7 +271,7 @@ template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Stack<T>::gc_type{sizeof(Stack<T>), &py::trace_object<Stack<T>>,
         nullptr, false, 0, &Stack<T>::descriptor};
 template <class T> const py::Descriptor Stack<T>::descriptor{"Stack", nullptr, &Stack<T>::gc_type,
-        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Stack<T>>};
 
 // L102: class AppError(Exception):

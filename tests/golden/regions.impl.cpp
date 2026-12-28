@@ -1050,8 +1050,8 @@ void Boom::trace_fields(py::Tracer& t) const
 const py::GcType Boom::gc_type{sizeof(Boom), &py::trace_object<Boom>, nullptr, false, 0,
         &Boom::descriptor};
 const py::Descriptor Boom::descriptor{"Boom", &Exception::descriptor, &Boom::gc_type, "__main__",
-        py::type_id("__main__", "Boom"), py::Kind::Class, 0, py::object_offset_of<Boom>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Boom"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Boom>, 2, py::ancestors<BaseException, Exception>};
 
 void Scope::trace_fields(py::Tracer& t) const
 {

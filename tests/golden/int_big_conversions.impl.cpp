@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "int_big_conversions.py";
 // L6: def big(n: int) -> int:
 SNK_SMALL Int big(Int n)
 {
-    return (-std::int64_t{9223372036854775807} - 1) - n;
+    return py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n;
 }
 
 // L10: def huge() -> int:
@@ -378,7 +378,7 @@ SNK_SMALL str repeat_list()
     SNK_DEF("repeat_list", 119, str);  SNK_ROOTS((list<Int>) value_1, (str) tmp_1);
 
     // L120: return str([1] * big(1))
-    list<Int> value_1 = list<Int>{1} * int_big_conversions::big(1);
+    list<Int> value_1 = list<Int>::filled(int_big_conversions::big(1), 1);
             SNK_KEEP(value_1); SNK_CHECK_GC(120);
     str tmp_1 = str(repr_text(value_1));  SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(120);
     return tmp_1;

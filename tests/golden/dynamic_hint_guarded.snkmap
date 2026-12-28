@@ -1,0 +1,118 @@
+snakehead-sourcemap 1
+file dynamic_hint_guarded.cppm dynamic_hint_guarded.py
+28 93 class Holder:
+file dynamic_hint_guarded.impl.cpp dynamic_hint_guarded.py
+24 96 def __init__(self, v):
+28 97 self.x = 0
+29 98 self.v = v
+31 99 self.ok = type(v) is int
+f 25 35 96 __init__
+38 101 def go(self):
+42 102 if self.ok:
+44 103 return f(self.v)
+47 104 return "no"
+f 39 48 101 go
+51 106 def take(self, n: int) -> int:
+53 107 return n
+57 7 def f(n: int) -> int:
+59 8 return n
+63 11 def is_int(x):
+67 12 return type(x) is int
+f 64 68 11 is_int
+71 15 def tests(v):
+103 16 out = []
+116 17 if type(v) is int:
+121 18 out.append(f(v))
+128 19 if type(v) == int:
+133 20 out.append(f(v))
+140 21 if v.__class__ is int:
+144 22 out.append(f(v))
+151 23 if type(v) in (int, bool):
+161 24 out.append(f(v))
+168 25 if issubclass(type(v), int):
+175 26 out.append(f(v))
+182 27 if type(v) != str:
+187 28 out.append(f(v))
+194 29 if not hasattr(v, "upper"):
+199 30 out.append(f(v))
+206 31 if type(v).__name__ == "int":
+210 32 out.append(f(v))
+217 33 if isinstance(v, int) or type(v) is bool:
+226 34 out.append(f(v))
+233 35 if is_int(v):
+237 36 out.append(f(v))
+245 37 while type(v) is int:
+251 38 out.append(f(v))
+255 39 break
+258 40 out.append(f(v) if type(v) is int else "no")
+271 41 out.append(type(v) is int and f(v))
+283 42 out.extend([f(x) for x in [v] if type(x) is int])
+301 43 return out
+f 72 302 15 tests
+305 46 def flag(v):
+309 47 ok = isinstance(v, int)
+310 48 if ok:
+312 49 return f(v)
+315 50 return "no"
+f 306 316 46 flag
+319 53 def early(v):
+323 54 if type(v) is not int:
+330 55 return "no"
+332 56 w = v
+334 57 return f(w)
+f 320 336 53 early
+339 60 def alias(raw):
+343 61 if type(raw) is int:
+351 62 v = raw
+353 63 return f(v)
+357 64 return "no"
+f 340 358 60 alias
+361 67 def guard(v):
+365 68 match v:
+367 69 case x if type(x) is int:
+375 70 return f(x)
+379 69 case x if type(x) is int:
+380 72 return "no"
+382 68 match v:
+f 362 384 67 guard
+387 75 def tried(v):
+393 76 try:
+394 77 v + 1
+l 394 395
+396 79 return "no"
+l 396 398
+399 76 try:
+402 80 return f(v)
+f 388 404 75 tried
+407 83 def inner(x):
+412 84 return f(x)
+f 408 414 83 inner
+417 87 def caller(v):
+423 88 if type(v) is int:
+428 89 return inner(v)
+432 90 return "no"
+f 418 433 87 caller
+436 110 def by_name(o, v):
+443 111 if type(v) is int:
+448 112 o.x = v
+451 113 return o.take(v)
+454 114 return o.x
+f 437 455 110 by_name
+458 120 def reads():
+463 121 return f(word)
+f 459 465 120 reads
+468 124 def asks():
+474 125 if type(word) is int:
+479 126 return reads()
+482 127 return "no"
+f 469 483 124 asks
+486 0 
+498 117 word = "a"
+501 130 print(tests("a"))
+505 131 print(flag("a"), early("a"), alias("a"), guard("a"), tried("a"), caller("a"))
+520 132 print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
+f 487 530 1 <module>
+534 0 
+g 585
+g 588
+g 591

@@ -17,22 +17,19 @@ import snakehead;
 namespace snk::_dyn_math {
 
 namespace py = snakehead;
-using py::Any, py::Iterator;
+using py::Any;
 
 // L6: def prod(iterable, /, *, start=1):
 Any prod(Any iterable, Any start)
 {
     SNK_LIB_FRAME(Any);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(7);
-    Any _dyn_x_14_4;
-            SNK_ROOTS_IN(py::ctx(), iterable, start, x, _dyn_x_14_4, (Iterator<Any>*) generator_1);
+    Any x = py::dyn::unbound();
+    Any _dyn_x_14_4;  SNK_ROOTS_IN(py::ctx(), start, x, _dyn_x_14_4, (py::dyn::Loop) loop_1);
     // L14: for x in iterable:
     //          start = start * x
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));
-            SNK_DROP(iterable); SNK_CHECK(14);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_x_14_4)) {  SNK_KEEP(_dyn_x_14_4);
+    py::dyn::Loop loop_1 = py::dyn::loop(iterable);  SNK_KEEP(loop_1); SNK_CHECK(14);
+    while (loop_1.next(_dyn_x_14_4)) {  SNK_KEEP(_dyn_x_14_4);
         x = _dyn_x_14_4;  SNK_KEEP(x);
         start = py::dyn::mul(start, x);  SNK_KEEP(start); SNK_CHECK(15);
     }

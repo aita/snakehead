@@ -67,7 +67,7 @@ from hir.hir import (
 )
 from hir.type_names import ty_key
 from semantic.names import cpp, escape, join
-from semantic.range_walk import Analysis
+from semantic.range_walk import Analysis, FieldRange, Info
 from semantic.ranges import WORD, Range, Ranges
 from syntax.pyast import Loc
 
@@ -209,14 +209,24 @@ class Place:
     "header" by a loop, "param" as the value parameter of a with; with that statement's id. `run` also marks the
     machine integers (Var.raw) and their loops."""
 
-    def __init__(self, ranges: Ranges, enums: list[Enum], params: list[Var], generator: bool, body: list[Stmt]) -> None:
+    def __init__(
+        self,
+        ranges: Ranges,
+        enums: list[Enum],
+        params: list[Var],
+        generator: bool,
+        body: list[Stmt],
+        fields: FieldRange | None = None,
+    ) -> None:
         self.ranges = ranges
+        self.fields = fields
         self.enums = enums
         self.params = params
         self.generator = generator
         self.body = body
         self.given = {v.id: True for v in params}
         self.analysed: Analysis | None = None
+        self.alone: Analysis | None = None
         self.stmts: dict[int, Stmt] = {}
         self.vars: dict[int, Var] = {}
         self.paths: dict[int, list[list[Step]]] = {}
@@ -269,7 +279,7 @@ class Place:
 
     def analysis(self) -> Analysis:
         if self.analysed is None:
-            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body)
+            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body, self.fields)
             self.analysed = made
             return made
         return self.analysed
@@ -382,13 +392,21 @@ class Place:
         if not self.ranges.ints.big:
             return
         assigned = self.only_assigned()
-        words: dict[int, bool] | None = None
+        words: dict[int, Info] | None = None
         for i, v in self.vars.items():
             if not v.raw and v.ty == TInt() and not v.boxed and v.forward_flag is None and assigned.get(i, False):
                 if words is None:
-                    words = {r.var.id: r.info.held == WORD for r in self.analysis().locals}
-                if words.get(i, False):
+                    words = {r.var.id: r.info for r in self.analysis().locals}
+                info = words.get(i)
+                if info is not None and info.held == WORD and (self.ranges.small(info.range) or self.by_itself(v)):
                     v.raw = True
+
+    def by_itself(self, v: Var) -> bool:
+        """Whether the body alone, without the ranges of the program's fields, says that the local is a machine integer: one
+        past the small ints makes a big int where an int is wanted, which Effects knows of these alone."""
+        if self.alone is None:
+            self.alone = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body)
+        return any(r.var is v and r.info.held == WORD for r in self.alone.locals)
 
 
 # -- generators -------------------------------------------------------------------------------
@@ -420,6 +438,8 @@ def generator_of(m: Meth) -> Func | None:
             match r.e:
                 case Call(CFunc(f), _) if f.generator:
                     return f
+                case Call(CGeneric(f, _), _) if f.generator and f.name == generic_of(m.cls).name + "_" + m.name:
+                    return f  # (its own, not a function of the module, which may be private to it)
                 case _:
                     return None
         case _:

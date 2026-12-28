@@ -107,10 +107,10 @@ void main()
             const fn<::snk::hashlib::Hash_*(bytes,
             bool)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bytes>(py::bytes_literal<"">())
-            : py::dyn::to_bytes(a[0])); const auto a1_ =
-            (py::dyn::missing(a[1]) ? static_cast<bool>(true) : py::dyn::to_bool(a[1]));
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+            : py::dyn::to_bytes_taken(a[0]));
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(true)
+            : py::dyn::to_bool(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
+            });  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     ::snk::hmac::HMAC* new_2 = ::snk::hmac::new_(key_1, Optional<bytes>{py::nothing}, tmp_1);
             SNK_KEEP(new_2); SNK_CHECK(17);
     str hexdigest_3 = new_2->hexdigest();  SNK_KEEP(hexdigest_3); SNK_CHECK(17);
@@ -128,10 +128,10 @@ void main()
             const fn<::snk::hashlib::Hash_*(bytes,
             bool)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bytes>(py::bytes_literal<"">())
-            : py::dyn::to_bytes(a[0])); const auto a1_ =
-            (py::dyn::missing(a[1]) ? static_cast<bool>(true) : py::dyn::to_bool(a[1]));
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
+            : py::dyn::to_bytes_taken(a[0]));
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(true)
+            : py::dyn::to_bool(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
+            });  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
     ::snk::hmac::HMAC* new_3 = ::snk::hmac::new_(key_2, msg, tmp_2);
             SNK_KEEP(new_3); SNK_CHECK(17);
     bytes digest_4 = new_3->digest();  SNK_KEEP(digest_4); SNK_CHECK(17);
@@ -154,9 +154,10 @@ void main()
             const fn<::snk::hashlib::Hash_*(bytes,
             bool)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bytes>(py::bytes_literal<"">())
-            : py::dyn::to_bytes(a[0])); const auto a1_ =
-            (py::dyn::missing(a[1]) ? static_cast<bool>(true) : py::dyn::to_bool(a[1]));
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+            : py::dyn::to_bytes_taken(a[0]));
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(true)
+            : py::dyn::to_bool(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
+            });
             SNK_KEEP(tmp_3);
             SNK_DROP(digest_4, digest_5, hexdigest_3, key_1, key_2, keys, msg, new_2);
             SNK_DROP(new_3, tmp_1, tmp_2); SNK_CHECK_GC(18);

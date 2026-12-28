@@ -49,6 +49,6 @@ l 178 179
 181 52 print("s", Loud(3))
 183 53 kept = [Loud(5), Loud(6)]
 185 54 for at, one in enumerate(kept):
-198 55 print(at, [str(i) for i in range(3)], one)
-f 162 212 1 <module>
-216 45 show(Loud(1))
+197 55 print(at, [str(i) for i in range(3)], one)
+f 162 210 1 <module>
+214 45 show(Loud(1))

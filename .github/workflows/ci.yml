@@ -2,16 +2,16 @@
 # The CI (docs/internals.md, "The CI"). What the jobs run is .github/ci/ci.py's list, not here:
 # this file plans the jobs from it, builds the compiler once per system and runs them.
 name: CI
+# (.github/ci/night.sh reads from it which night was the last)
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} of {1}', inputs.jobs, github.ref_name) || '' }}
 
 on:
   push:
-    branches: ["**"]      # 0.2, 0.3 and 0.4: the full set; any other: what a CI-Jobs line asks for
-  schedule:
-    - cron: "23 18 * * *" # the full set, of the default branch (GitHub schedules no other)
-  workflow_dispatch:
+    branches: ["**"]      # 0.2, 0.3 and 0.4: the push set; any other: what a CI-Jobs line asks for
+  workflow_dispatch:      # (by hand, and by night.yml)
     inputs:
       jobs:
-        description: "fast, full, or job names and patterns (runtime-* corpus-clang)"
+        description: "push, night-1, release, full, or job names and patterns (runtime-* corpus-clang)"
         default: full
       repeat:
         description: "Run each job's commands this many times"
@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read     # the earlier runs and what they left
 
 # A new push stops the run of the one before it, except on the branches whose every run counts:
 # those are groups of their own (in one group GitHub drops all but the newest of the waiting runs)
@@ -45,7 +46,13 @@ jobs:
     timeout-minutes: 5
     outputs:
       systems: ${{ steps.matrix.outputs.systems }}
-      matrix: ${{ steps.matrix.outputs.matrix }}
+      test: ${{ steps.matrix.outputs.test }}
+      windows: ${{ steps.matrix.outputs.windows }}
+      later: ${{ steps.matrix.outputs.later }}
+      whole: ${{ steps.matrix.outputs.whole }}
+      carry: ${{ steps.matrix.outputs.carry }}
+      test_parallel: ${{ steps.matrix.outputs.test_parallel }}
+      windows_parallel: ${{ steps.matrix.outputs.windows_parallel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,45 +66,122 @@ jobs:
           CI_MESSAGE: ${{ github.event.head_commit.message }}
           CI_INPUT_JOBS: ${{ inputs.jobs }}
           CI_INPUT_REPEAT: ${{ inputs.repeat }}
+      - name: The programs of the sample jobs
+        if: steps.matrix.outputs.sample == 'true'
+        run: python3 .github/ci/ci.py sample
+        env:
+          CI_BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.matrix.outputs.sample == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: push-plan
+          path: build/ci-plan/plan.json
+          if-no-files-found: error
+          retention-days: 60
 
   compiler:
-    name: Compiler (${{ matrix.os }})
+    name: Compiler (Linux)
     needs: plan
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(needs.plan.outputs.systems) }}
-    runs-on: ${{ matrix.os }}
+    if: contains(needs.plan.outputs.systems, 'ubuntu-24.04')
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
-    steps:
+    outputs:   # (its last step: the plan without what has passed already)
+      carried: ${{ steps.carry.outcome }}
+      test: ${{ steps.carry.outputs.test }}
+      windows: ${{ steps.carry.outputs.windows }}
+      later: ${{ steps.carry.outputs.later }}
+    env:
+      SYSTEM: ubuntu-24.04
+      DUNE: opam exec -- dune
+    steps: &build
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # (it caches the opam switch: OCaml and the packages, not what this repository builds)
-      - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
+      # OCaml and the packages are kept, on Linux: the switch with the compiler's own dependencies alone (that it builds with
+      # no more is part of the test), and one with zarith too, for snakehead-formal. A build that finds both needs no opam.
+      # (On Windows the switch takes longer to unpack than to install.)
+      - name: The switches' keys
+        shell: bash
+        # (without the version's number, which a release changes)
+        run: |
+          of() { sed '/^version:/d' "$@" | tr -d '\r' | sha256sum | cut -c1-16; }
+          echo "OWN_SWITCH=switch-1-${{ env.SYSTEM }}-ocaml-5.3-$(of snakehead.opam)" >> "$GITHUB_ENV"
+          echo "FORMAL_SWITCH=switch-1-${{ env.SYSTEM }}-ocaml-5.3-$(of snakehead.opam snakehead-formal.opam)-formal" >> "$GITHUB_ENV"
+      - name: The formal switch is there
+        id: formal
+        if: runner.os == 'Linux'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.FORMAL_SWITCH }}
+          lookup-only: true
+      - name: The switch (Linux)
+        id: linux
+        if: steps.formal.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.OWN_SWITCH }}
+      - if: steps.linux.outputs.cache-hit != 'true'
+        uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
         with:
           ocaml-compiler: "5.3"
-      # the compiler's own dependencies alone: that it builds with no more is part of the test
-      - run: opam install ./snakehead.opam --deps-only --yes
-      - run: opam exec -- dune build
+      - name: Install the compiler's dependencies
+        if: steps.linux.outputs.cache-hit != 'true'
+        run: opam install ./snakehead.opam --deps-only --yes
+      - if: runner.os == 'Linux' && steps.linux.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.OWN_SWITCH }}
+      - name: Use the switch without opam
+        if: runner.os == 'Linux'
+        run: |
+          echo "OPAM_SWITCH_PREFIX=$PWD/_opam" >> "$GITHUB_ENV"
+          echo "DUNE=dune" >> "$GITHUB_ENV"
+          echo "$PWD/_opam/bin" >> "$GITHUB_PATH"
+      - run: ${{ env.DUNE }} build
+      # (part of the key a result is carried by)
+      - name: The runner's image
+        shell: bash
+        run: mkdir -p build/image && echo "$ImageOS $ImageVersion" > "build/image/${{ env.SYSTEM }}.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ env.SYSTEM }}
+          path: build/image
+          retention-days: 14
       # before the unit tests: the suites run whether those pass or not
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: compiler-${{ matrix.os }}
+          name: compiler-${{ env.SYSTEM }}
           path: _build/default/compiler/ocaml/src/cli/main.exe
           if-no-files-found: error
           retention-days: 1
-      - run: opam exec -- dune test
+      - run: ${{ env.DUNE }} test
       # the checks extracted from the proofs (formal/README.md): for the jobs with the tool `formal`
+      - name: zarith, from the formal switch
+        if: steps.linux.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.FORMAL_SWITCH }}
+          fail-on-cache-miss: true
+      - name: Install zarith
+        if: runner.os == 'Linux' && steps.linux.outputs.cache-hit != 'true'
+        run: opam install ./snakehead-formal.opam --deps-only --yes
+      - if: runner.os == 'Linux' && steps.linux.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.FORMAL_SWITCH }}
       - name: snakehead-formal
         if: runner.os == 'Linux'
-        run: |
-          opam install ./snakehead-formal.opam --deps-only --yes
-          opam exec -- dune build compiler/ocaml/formal/main.exe
+        run: dune build compiler/ocaml/formal/main.exe
       - if: runner.os == 'Linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: formal-${{ matrix.os }}
+          name: formal-${{ env.SYSTEM }}
           # (and what selfhost_test compares with; paths in it are relative to compiler/ocaml/)
           path: |
             _build/default/compiler/ocaml/formal/main.exe
@@ -111,20 +195,47 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      # On a push and for a release: the plan without what has passed already for the same files (ci.py, "results that carry
+      # over"). Not a job of its own, which would wait for a machine; where the results cannot be looked up, all run
+      - name: Carried results
+        id: carry
+        if: runner.os == 'Linux' && needs.plan.outputs.carry == 'true'
+        continue-on-error: true
+        run: python3 .github/ci/ci.py carry build/image
+        env:
+          CI_TEST: ${{ needs.plan.outputs.test }}
+          CI_WINDOWS: ${{ needs.plan.outputs.windows }}
+          CI_LATER: ${{ needs.plan.outputs.later }}
+          GH_TOKEN: ${{ github.token }}
+
+  # (a job of its own, for which the Linux jobs do not wait)
+  compiler-windows:
+    name: Compiler (Windows)
+    needs: plan
+    if: contains(needs.plan.outputs.systems, 'windows-2022')
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      SYSTEM: windows-2022
+      DUNE: opam exec -- dune
+    steps: *build
+
   test:
     name: ${{ matrix.title }}
     needs: [plan, compiler]
-    # (one system's compiler failing leaves the other's jobs to run)
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    if: >-
+      ${{ !cancelled() && needs.compiler.result == 'success' && needs.plan.outputs.test != ''
+          && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.test != '') }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      max-parallel: ${{ fromJSON(needs.plan.outputs.test_parallel) }}
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.test || needs.plan.outputs.test) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
     defaults:
       run:
         shell: bash
-    steps:
+    steps: &tests
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -132,6 +243,11 @@ jobs:
         with:
           name: compiler-${{ matrix.os }}
           path: _build/default/compiler/ocaml/src/cli
+      - if: startsWith(matrix.job, 'sample-')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: push-plan
+          path: build/ci-plan
       - if: contains(matrix.tools, 'formal')
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -250,22 +366,156 @@ jobs:
         env:
           CACHED: ${{ steps.rocq.outputs.cache-hit }}
 
+      # the outside suites, which their tools fetch at a fixed commit (the directory is named by it)
+      - if: contains(matrix.tools, 'typing-suite')
+        id: typing-suite
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/typing_suite/????????????
+          key: typing-suite-${{ hashFiles('tests/typing_suite.py') }}
+      - if: contains(matrix.tools, 'pypy-suite')
+        id: pypy-suite
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/pypy_apptests/????????????
+          key: pypy-suite-${{ hashFiles('tests/pypy_apptests.py') }}
+      - if: contains(matrix.tools, 'cpython-lib')
+        id: cpython-lib
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/cpython_lib/Lib
+          key: cpython-lib-${{ env.CPYTHON_VERSION }}-${{ hashFiles('tests/cpython_lib_test.py') }}
+          restore-keys: cpython-lib-${{ env.CPYTHON_VERSION }}-
+
       # (Snakehead's own build cache starts empty in every job: a stale entry must not hide a fault)
       - name: Run ${{ matrix.title }}
-        run: python .github/ci/ci.py run "$JOB" --shard "$SHARD" --repeat "$REPEAT"
+        id: run
+        run: python .github/ci/ci.py run "$JOB" --shard "$SHARD" --repeat "$REPEAT" ${{ needs.plan.outputs.carry == 'true' && '--carry' || '' }}
         env:
+          GH_TOKEN: ${{ github.token }}
           JOB: ${{ matrix.job }}
           SHARD: ${{ matrix.shard }}
           REPEAT: ${{ matrix.repeat }}
+      # (a suite is kept only once all of it is there)
+      - if: ${{ !cancelled() && contains(matrix.tools, 'typing-suite') && steps.typing-suite.outputs.cache-hit != 'true' && hashFiles('build/typing_suite/*/done') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/typing_suite/????????????
+          key: typing-suite-${{ hashFiles('tests/typing_suite.py') }}
+      - if: ${{ !cancelled() && contains(matrix.tools, 'pypy-suite') && steps.pypy-suite.outputs.cache-hit != 'true' && hashFiles('build/pypy_apptests/*/done') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/pypy_apptests/????????????
+          key: pypy-suite-${{ hashFiles('tests/pypy_apptests.py') }}
+      - if: ${{ !cancelled() && contains(matrix.tools, 'cpython-lib') && steps.cpython-lib.outputs.cache-hit != 'true' && hashFiles('build/cpython_lib/Lib/done') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/cpython_lib/Lib
+          key: cpython-lib-${{ env.CPYTHON_VERSION }}-${{ hashFiles('tests/cpython_lib_test.py') }}
+      # what later runs may carry: a key alone is what a name says, so no job of another run is asked
+      - name: The part's result, by its key
+        if: ${{ !cancelled() && steps.run.outputs.passed != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.run.outputs.passed }}
+          path: build/ci-records/result.json
+          retention-days: 14
+      - name: The part passed many times
+        if: ${{ !cancelled() && steps.run.outputs.steady != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.run.outputs.steady }}
+          path: build/ci-records/result.json
+          retention-days: 14
+      # (a job run again finds the name taken: the first attempt's stays)
+      - name: Its programs' results
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.run.outputs.programs != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.run.outputs.programs }}
+          path: build/ci-records/result.json
+          retention-days: 14
+      - name: What failed, for the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ strategy.job-index }}-${{ github.job }}
+          path: build/ci-reports
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
-  # One status for the whole run
+  windows:
+    name: ${{ matrix.title }}
+    needs: [plan, compiler, compiler-windows]
+    if: >-
+      ${{ !cancelled() && needs.compiler-windows.result == 'success' && needs.plan.outputs.windows != ''
+          && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.windows != '') }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.windows_parallel) }}
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.windows || needs.plan.outputs.windows) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
+    defaults:
+      run:
+        shell: bash
+    steps: *tests
+
+  # A release's other jobs, once the push set is green (ci.py, matrix)
+  later:
+    name: ${{ matrix.title }}
+    needs: [plan, compiler, compiler-windows, test, windows]
+    # (the push set green, or all of it carried)
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.later != '' && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.later != '')
+          && needs.compiler.result == 'success' && needs.compiler-windows.result == 'success'
+          && (needs.test.result == 'success' || (needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.test == '')) }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.later || needs.plan.outputs.later) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps: *tests
+
+  # One status for the whole run, and one list of what failed
   result:
     name: CI result
-    needs: [plan, compiler, test]
+    needs: [plan, compiler, compiler-windows, test, windows, later]
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: '[ "$RESULTS" = "success success success" ]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true   # (no job came so far as to leave one)
+        with:
+          pattern: report-*
+          path: build/ci-reports
+      - run: mkdir -p build/ci-reports && python3 .github/ci/ci.py report build/ci-reports
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          GH_TOKEN: ${{ github.token }}
+      - run: python3 .github/ci/ci.py green
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+
+  # What a release's tag asks for (tag.sh): there only in a run that has every job of every set
+  release-result:
+    name: Release result
+    needs: [plan, result]
+    if: always() && needs.plan.outputs.whole == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: '[ "$RESULT" = success ]'
+        env:
+          RESULT: ${{ needs.result.result }}

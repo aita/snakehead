@@ -1,0 +1,14 @@
+Node.__init__: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.text: may raise TypeError, MemoryError, OverflowError; may allocate: line 18 allocates a str
+is_int: noraise; noalloc
+last: noraise; may allocate: line 28 allocates a str
+told: noraise; may allocate: line 34 allocates a str
+first_big: may raise TypeError; may allocate: line 40 allocates a Node object (in a loop, another local holds it too)
+length: noraise; may allocate: line 47 makes an int that has no range (`k` has no range), which may be a big int, which allocates
+broken: noraise; may allocate: line 57 allocates a str
+inner: noraise; noalloc
+taken: may raise IndexError, KeyError; may allocate: line 73 makes an int that has no range (`x` is an int out of a union), which may be a big int, which allocates
+two: noraise; may allocate: line 80 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
+$init: may raise TypeError, IndexError, KeyError, MemoryError, OverflowError; may allocate: line 83 calls last, which allocates a str (line 28)
+$start: may raise TypeError, IndexError, KeyError, MemoryError, OverflowError; may allocate: line 83 calls $init, which calls last, which allocates a str (line 28)

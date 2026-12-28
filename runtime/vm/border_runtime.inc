@@ -47,7 +47,7 @@ void set_begin(Object* o, std::uint64_t slots)
 }
 void set_slot(Object* o, std::uint64_t i, const Any& key, std::int64_t hash, bool dummy)
 {
-    static_cast<SetObj*>(o)->table.in_place(static_cast<std::size_t>(i)) = SetSlot{stored(o, key), hash, static_cast<std::uint8_t>(dummy ? 2 : 1)};
+    static_cast<SetObj*>(o)->table.in_place(static_cast<std::size_t>(i)) = dummy ? SetSlot{Any(), -1} : SetSlot{stored(o, key), hash};
 }
 void set_end(Object* o, std::int64_t fill, std::int64_t used, std::uint64_t finger)
 {
@@ -81,9 +81,9 @@ Shape set_shape(const Object* o)
 bool set_at(const Object* o, std::size_t i, Any* key)
 {
     const SetSlot& s = static_cast<const SetObj*>(o)->table[i];
-    if (s.state == 1)
+    if (s.live())
         *key = s.key;
-    return s.state == 1;
+    return s.live();
 }
 
 }  // namespace snakehead::dyn::border

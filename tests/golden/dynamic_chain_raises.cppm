@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_chain_raises {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::tuple_of;
 
 }  // namespace snk::dynamic_chain_raises
 
@@ -29,11 +29,11 @@ export namespace snk::dynamic_chain_raises {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L4: def __init__(self, n):
-    SNK_SMALL void init_(Any n);
+    SNK_SMALL void init_(Int n);
 
     // L5: def __le__(self, o):
     SNK_SMALL bool snk_u_ZuZule_Zu(Any o);
@@ -124,32 +124,5 @@ void snk_h_init();
 // L21: t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2),
 //         5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a") def z(x):
 void snk_h_start();
-
-// the names of class V for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_V_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<V*>(o)->n; }),
-};
-inline const py::dyn::Param snk_dyn_V_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_V_params2_[] = {{"o", 0, false}};
-inline const py::dyn::Method snk_dyn_V_methods_[] = {
-    {"__init__", snk_dyn_V_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
-        return Any(); }},
-    {"__le__", snk_dyn_V_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<V*>(o)->snk_u_ZuZule_Zu(a[0])); }},
-    {"__ge__", snk_dyn_V_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<V*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
-};
-inline const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "V.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<V>};
-inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dynamic_chain_raises

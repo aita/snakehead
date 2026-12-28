@@ -45,13 +45,10 @@ void snk_h_top()
 
             loop_variable_comprehension::snk_h_set_c = true;
             // L10: print(c, str(c), [str(c) for _ in range(2)])
-            // L10: print(c, str(c), [str(c) for _ in range(2)])
             C* c_1 = loop_variable_comprehension::c;
             C* print_arg0 = c_1;  SNK_KEEP(print_arg0);
-            // L10: print(c, str(c), [str(c) for _ in range(2)])
             C* c_2 = loop_variable_comprehension::c;
             str print_arg1 = c_2->str_();  SNK_KEEP(print_arg1);
-            // L10: print(c, str(c), [str(c) for _ in range(2)])
             list<str> comp;  SNK_KEEP(comp);
             for (std::int64_t ZuZu10_21 = 0; ZuZu10_21 < 2; ) {  SNK_GC_POLL(10);
                 const std::int64_t ZuZu10_21_end_1 = py::range_block_end(ZuZu10_21, 2, 1);
@@ -129,6 +126,7 @@ void C::trace_fields(py::Tracer&) const {}
 
 const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>};
 
 }  // namespace snk::loop_variable_comprehension

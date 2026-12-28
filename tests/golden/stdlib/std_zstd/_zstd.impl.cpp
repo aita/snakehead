@@ -41,8 +41,8 @@ namespace snk::_zstd {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::Iterator,
-        py::MemoryError, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
-        py::dict, py::list, py::none, py::str;
+        py::MemoryError, py::Object, py::Optional, py::OverflowError, py::TypeError, py::ValueError,
+        py::bytes, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // (object.__str__: its __repr__)
@@ -54,20 +54,20 @@ str FrameInfo::str_()
 // L163: def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
 SNK_SMALL void FrameInfo::init_(Optional<Int> decompressed_size, Int dictionary_id)
 {
-    this->_decompressed_size = py::stored<Optional<Int>>(this, decompressed_size);
-    this->_dictionary_id = py::stored<Int>(this, dictionary_id);
+    this->_snk_decompressed_size = py::stored<Optional<Int>>(this, decompressed_size);
+    this->_snk_dictionary_id = py::stored<Int>(this, dictionary_id);
 }
 
 // L168: def decompressed_size(self) -> int | None:
 SNK_SMALL Optional<Int> FrameInfo::decompressed_size()
 {
-    return this->_decompressed_size;
+    return this->_snk_decompressed_size;
 }
 
 // L172: def dictionary_id(self) -> int:
 SNK_SMALL Int FrameInfo::dictionary_id()
 {
-    return this->_dictionary_id;
+    return this->_snk_dictionary_id;
 }
 
 // L175: def __repr__(self) -> str:
@@ -76,11 +76,11 @@ SNK_SMALL str FrameInfo::repr_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L176: return f"FrameInfo(decompressed_size={self._decompressed_size},
-    //         dictionary_id={self._dictionary_id})"
+    // L176: return f"FrameInfo(decompressed_size={self._snk_decompressed_size},
+    //         dictionary_id={self._snk_dictionary_id})"
     str value_1 = py::format("FrameInfo(decompressed_size=",
-            _zstd::union_text_(this->_decompressed_size), ", dictionary_id=", this->_dictionary_id,
-            ")");  SNK_CHECK(176);
+            _zstd::union_text_(this->_snk_decompressed_size), ", dictionary_id=",
+            this->_snk_dictionary_id, ")");  SNK_CHECK(176);
     return value_1;
 }
 
@@ -89,8 +89,7 @@ void ZstdDict::init_(bytes dict_content, bool is_raw)
 {
     SNK_LIB_FRAME(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(227);
-            SNK_ROOTS_IN(py::ctx(), this, dict_content, reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, dict_content, reply);
     if (py::len(dict_content) < 8) {
         // L228: raise ValueError("Zstandard dictionary content too short (must have at least eight
         //         bytes)")
@@ -100,9 +99,9 @@ void ZstdDict::init_(bytes dict_content, bool is_raw)
                 228);
     }
     reply = py::zstd::open_dict(dict_content);  SNK_KEEP(reply);
-    // L230: self._dict: Any = _made(reply)
+    // L230: self._snk_dict: Any = _made(reply)
     Any tmp_1 = py::zstd::made(reply);  SNK_CHECK(230);
-    this->_dict = py::stored<Any>(this, tmp_1);
+    this->_snk_dict = py::stored<Any>(this, tmp_1);
     this->dict_content = py::stored<bytes>(this, dict_content);  SNK_DROP(dict_content);
     // L232: self.dict_id: int = _left(reply)
     Int tmp_2 = py::zstd::left(reply);  SNK_CHECK(232);
@@ -187,9 +186,9 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
 {
     SNK_LIB_FRAME(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(459);
-    Any lowest = py::dyn::unbound();  SNK_CHECK(459);
-    Any highest = py::dyn::unbound();  SNK_CHECK(459);
+    Any reply = py::dyn::unbound();
+    Any lowest = py::dyn::unbound();
+    Any highest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, level, options, zstd_dict, reply, lowest, highest,
                     (Any) tmp_1, (std::pair<Int, Int>) _bounds_1, (std::pair<Any, Any>) values_1,
                     (str) tmp_2, (str) tmp_3);
@@ -200,9 +199,9 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
     }
     reply = py::zstd::open(true);  SNK_KEEP(reply);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(462);
-    // L463: self._stream: Any = _made(reply)
+    // L463: self._snk_stream: Any = _made(reply)
     Any tmp_1 = py::zstd::made(reply);  SNK_KEEP(tmp_1); SNK_CHECK(463);
-    this->_stream = py::stored<Any>(this, tmp_1);
+    this->_snk_stream = py::stored<Any>(this, tmp_1);
     this->last_mode = 2;
     if (level != none) {
         if (!(-std::int64_t{2147483648} <= *level && *level <= 2147483647)) {
@@ -224,28 +223,27 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
                     py::box(py::format("illegal compression level; the valid range is [", tmp_2,
                     ", ", tmp_3, "]"))), 468);
         }
-        // L469: _raise(_set_parameter(self._stream, 100, level))
-        Any tmp_4 = py::zstd::set_parameter(this->_stream, 100, *level);  SNK_CHECK(469);
+        // L469: _raise(_set_parameter(self._snk_stream, 100, level))
+        Any tmp_4 = py::zstd::set_parameter(this->_snk_stream, 100, *level);  SNK_CHECK(469);
         _zstd::snk_u_Zuraise(tmp_4);  SNK_CHECK(469);
     }
             SNK_DROP(level, tmp_1);
     if (options != none) {
-        _zstd::_set_options(this->_stream, *options);  SNK_CHECK(471);
+        _zstd::_set_options(this->_snk_stream, *options);  SNK_CHECK(471);
     }
             SNK_DROP(options);
     if (!zstd_dict.is_none()) {
-        _zstd::_set_dict(this->_stream, zstd_dict, 1);  SNK_CHECK(473);
+        _zstd::_set_dict(this->_snk_stream, zstd_dict, 1);  SNK_CHECK(473);
     }
 }
 
-// L475: def _run(self, data: bytes, mode: int) -> bytes:
-SNK_SMALL bytes ZstdCompressor::_run(bytes data, Int mode)
+// L475: def _snk_run(self, data: bytes, mode: int) -> bytes:
+SNK_SMALL bytes ZstdCompressor::_snk_run(bytes data, Int mode)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(476);
-            SNK_ROOTS_IN(py::ctx(), this, data, mode, reply);
-    reply = py::zstd::compress(this->_stream, data, mode);  SNK_KEEP(reply); SNK_CHECK(476);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, data, mode, reply);
+    reply = py::zstd::compress(this->_snk_stream, data, mode);  SNK_KEEP(reply); SNK_CHECK(476);
     // L477: self.last_mode = mode if _failure(reply) == 0 else 2
     Int tmp_1 = py::zstd::failure(reply);  SNK_CHECK(477);
     this->last_mode = py::stored<Int>(this, tmp_1 == 0 ? mode : Int(2));  SNK_DROP(mode);
@@ -279,9 +277,9 @@ bytes ZstdCompressor::compress(bytes data, Int mode)
                 "mode argument wrong value, it should be one of ZstdCompressor.CONTINUE, ZstdCompressor.FLUSH_BLOCK, ZstdCompressor.FLUSH_FRAME."))),
                 493);
     }
-    // L495: return self._run(data, mode)
-    bytes _run_1 = _run(data, mode);  SNK_CHECK(495);
-    return _run_1;
+    // L495: return self._snk_run(data, mode)
+    bytes _snk_run_1 = _snk_run(data, mode);  SNK_CHECK(495);
+    return _snk_run_1;
 }
 
 // L497: def flush(self, mode: int = 2) -> bytes:
@@ -308,9 +306,9 @@ bytes ZstdCompressor::flush(Int mode)
                 "mode argument wrong value, it should be ZstdCompressor.FLUSH_FRAME or ZstdCompressor.FLUSH_BLOCK."))),
                 509);
     }
-    // L511: return self._run(b"", mode)
-    bytes _run_1 = _run(py::bytes_literal<"">(), mode);  SNK_CHECK(511);
-    return _run_1;
+    // L511: return self._snk_run(b"", mode)
+    bytes _snk_run_1 = _snk_run(py::bytes_literal<"">(), mode);  SNK_CHECK(511);
+    return _snk_run_1;
 }
 
 // L513: def set_pledged_input_size(self, size: int | None, /) -> None:
@@ -349,8 +347,8 @@ void ZstdCompressor::set_pledged_input_size(Optional<Int> size)
                 "set_pledged_input_size() method must be called when last_mode == FLUSH_FRAME"))),
                 531);
     }
-    // L532: _raise(_pledge(self._stream, -1 if size is None else size))
-    Any tmp_1 = py::zstd::pledge(this->_stream, size == none ? Int(-1) : *size);
+    // L532: _raise(_pledge(self._snk_stream, -1 if size is None else size))
+    Any tmp_1 = py::zstd::pledge(this->_snk_stream, size == none ? Int(-1) : *size);
             SNK_DROP(size); SNK_CHECK(532);
     _zstd::snk_u_Zuraise(tmp_1);  SNK_CHECK(532);
 }
@@ -378,22 +376,21 @@ void ZstdDecompressor::init_(Any zstd_dict, Optional<dict<Int, Int>> options)
 {
     SNK_LIB_FRAME(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(548);
-            SNK_ROOTS_IN(py::ctx(), this, zstd_dict, options, reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, zstd_dict, options, reply);
     reply = py::zstd::open(false);  SNK_KEEP(reply);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(549);
-    // L550: self._stream: Any = _made(reply)
+    // L550: self._snk_stream: Any = _made(reply)
     Any tmp_1 = py::zstd::made(reply);  SNK_CHECK(550);
-    this->_stream = py::stored<Any>(this, tmp_1);
-    this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
+    this->_snk_stream = py::stored<Any>(this, tmp_1);
+    this->_snk_input = py::stored<bytes>(this, py::bytes_literal<"">());
     this->eof = false;
     this->needs_input = true;
     this->unused_data = py::stored<bytes>(this, py::bytes_literal<"">());
     if (!zstd_dict.is_none()) {
-        _zstd::_set_dict(this->_stream, zstd_dict, 0);  SNK_CHECK(556);
+        _zstd::_set_dict(this->_snk_stream, zstd_dict, 0);  SNK_CHECK(556);
     }
     if (options != none) {
-        _zstd::_set_options(this->_stream, *options);  SNK_CHECK(558);
+        _zstd::_set_options(this->_snk_stream, *options);  SNK_CHECK(558);
     }
 }
 
@@ -402,12 +399,12 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any limit = py::dyn::unbound();  SNK_CHECK(561);
-    Any given = py::dyn::unbound();  SNK_CHECK(561);
-    Any reply = py::dyn::unbound();  SNK_CHECK(561);
-    Any out_ = py::dyn::unbound();  SNK_CHECK(561);
-    Any left = py::dyn::unbound();  SNK_CHECK(561);
-    Any rest = py::dyn::unbound();  SNK_CHECK(561);
+    Any limit = py::dyn::unbound();
+    Any given = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
+    Any out_ = py::dyn::unbound();
+    Any left = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
     // L584: limit = _c_size(max_length)
     Int _c_size_1 = _zstd::_c_size(max_length);  SNK_CHECK(584);
             SNK_ROOTS_IN(py::ctx(), this, data, max_length, limit, given, reply, out_, left, rest,
@@ -418,11 +415,12 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
         SNK_RAISE(py::exception_with<EOFError>(
                 py::box(str("Already at the end of a Zstandard frame."))), 586);
     }
-    given = py::box(py::len(this->_input) != 0 ? this->_input + data : data);  SNK_KEEP(given);
-    this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
+    given = py::box(py::len(this->_snk_input) != 0 ? this->_snk_input + data : data);
+            SNK_KEEP(given);
+    this->_snk_input = py::stored<bytes>(this, py::bytes_literal<"">());
     this->needs_input = true;
-    // L590: reply = _decompress(self._stream, given, limit)
-    Any snk_u = this->_stream;  SNK_KEEP(snk_u);
+    // L590: reply = _decompress(self._snk_stream, given, limit)
+    Any snk_u = this->_snk_stream;  SNK_KEEP(snk_u);
     bytes tmp_1 = py::dyn::to_bytes(given);  SNK_CHECK(590);
     Int tmp_2 = py::dyn::to_int(limit);  SNK_CHECK(590);
     reply = py::zstd::decompress(snk_u, tmp_1, tmp_2);
@@ -451,7 +449,7 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     //           self.needs_input = False
     //           self.unused_data = rest
     //       else:
-    //           self._input = rest
+    //           self._snk_input = rest
     //           # (with the output full, libzstd may hold more of it)
     //           self.needs_input = not rest and len(out) != max_length
     bool tmp_9 = py::zstd::ended(reply);  SNK_CHECK(595);
@@ -462,9 +460,9 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
         bytes tmp_10 = py::dyn::to_bytes(rest);  SNK_CHECK(598);
         this->unused_data = py::stored<bytes>(this, tmp_10);
     } else {
-        // L600: self._input = rest
+        // L600: self._snk_input = rest
         bytes tmp_11 = py::dyn::to_bytes(rest);  SNK_CHECK(600);
-        this->_input = py::stored<bytes>(this, tmp_11);
+        this->_snk_input = py::stored<bytes>(this, tmp_11);
         // L602: self.needs_input = not rest and len(out) != max_length
         bool tmp_12 = py::dyn::truth(rest);  SNK_CHECK(602);
         bool and_1 = !tmp_12;
@@ -660,7 +658,7 @@ void snk_u_Zuraise(Any reply)
 {
     SNK_LIB_FRAME(void);
 
-    Any failure = py::dyn::unbound();  SNK_CHECK(140);
+    Any failure = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), reply, failure, (str) tmp_3, (str) tmp_5);
     // L141: failure = _failure(reply)
     Int tmp_1 = py::zstd::failure(reply);  SNK_CHECK(141);
@@ -699,9 +697,8 @@ FrameInfo* get_frame_info(bytes frame_buffer)
 {
     SNK_LIB_FRAME(FrameInfo*);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(180);
-    Any size = py::dyn::unbound();  SNK_CHECK(180);
-            SNK_ROOTS_IN(py::ctx(), reply, size, (Optional<Int>) value_1);
+    Any reply = py::dyn::unbound();
+    Any size = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply, size, (Optional<Int>) value_1);
     reply = py::zstd::frame_info(frame_buffer);  SNK_KEEP(reply);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(195);
     // L196: size = _message(reply)
@@ -725,7 +722,7 @@ SNK_SMALL Int get_frame_size(bytes frame_buffer)
 {
     SNK_LIB_FRAME(Int);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(201);  SNK_ROOTS_IN(py::ctx(), reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply);
     reply = py::zstd::frame_size(frame_buffer);  SNK_KEEP(reply);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(208);
     // L209: return _left(reply)
@@ -743,22 +740,23 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     SNK_LIB_FRAME(std::pair<bytes, bytes>);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_join_2{"join"};
-    Any each = py::dyn::unbound();  SNK_CHECK(290);
-    Any chunks = py::dyn::unbound();  SNK_CHECK(290);
+    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const py::dyn::Site site_join_3{"join"};
+    Any each = py::dyn::unbound();
+    Any chunks = py::dyn::unbound();
     list<Any> comp;
     bytes sample;
     // L291: [sample for sample in samples]
     Iterator<bytes>* generator_1 = samples;
             SNK_ROOTS_IN(py::ctx(), samples, empty, each, chunks, comp, sample, generator_1,
-                    (bytes) tmp_2, (Any) snk_u_1, (list<Any>) comp_2, (Any) sample_2,
-                    (Iterator<Any>*) generator_2, (Any) snk_u);
+                    (bytes) tmp_2, (Any) tmp_3, (list<Any>) comp_2, (Any) sample_2,
+                    (py::dyn::Loop) loop_1, (Int) tmp_4);
     while (generator_1->next(sample)) {  SNK_KEEP(sample);
         comp.append(py::box(sample));  SNK_CHECK(291);
     }
-            SNK_KEEP(sample); SNK_CHECK(291);
-    each = py::box(comp);  SNK_KEEP(each);
+            SNK_DROP(generator_1, sample); SNK_CHECK(291);
+    each = py::box(comp);  SNK_KEEP(each); SNK_DROP(comp);
     chunks = py::dyn::callmethod(site_join_1, py::box(py::bytes_literal<"">()), {each});
             SNK_KEEP(chunks); SNK_CHECK(292);
     // L293: if not chunks:
@@ -768,25 +766,23 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
         // L294: raise ValueError(empty)
         SNK_RAISE(py::exception_with<ValueError>(py::box(empty)), 294);
     }
+            SNK_DROP(empty);
     // L295: return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
     bytes tmp_2 = py::dyn::to_bytes(chunks);  SNK_KEEP(tmp_2); SNK_CHECK(295);
-    Any snk_u_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u_1);
+    Any tmp_3 = py::dyn::method_there(site_join_2, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_3); SNK_CHECK(295);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any sample_2;  SNK_KEEP(sample_2);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {each}));
-            SNK_DROP(empty, generator_1, comp, sample); SNK_CHECK(295);
-    Iterator<Any>* generator_2 = tmp_3;  SNK_KEEP(generator_2);
-    while (generator_2->next(sample_2)) {  SNK_KEEP(sample_2);
-        Int tmp_4 = py::dyn::len(sample_2);  SNK_CHECK(295);
-        Any snk_u = py::box(tmp_4);  SNK_KEEP(snk_u);
-        Any tmp_5 = py::dyn::callmethod(site_to_bytes_1, snk_u,
-                {py::box(Int(8)), py::box(str("little"))});  SNK_DROP(snk_u); SNK_CHECK(295);
+    py::dyn::Loop loop_1 = py::dyn::loop(each);  SNK_KEEP(loop_1); SNK_CHECK(295);
+    while (loop_1.next(sample_2)) {  SNK_KEEP(sample_2);
+        Int tmp_4 = py::dyn::len(sample_2);  SNK_KEEP(tmp_4); SNK_CHECK(295);
+        Any tmp_5 = py::dyn::callmethod(site_to_bytes_1, py::box(tmp_4),
+                {py::box(Int(8)), py::box(str("little"))});  SNK_CHECK(295);
         comp_2.append(tmp_5);  SNK_CHECK(295);
     }
-            SNK_DROP(generator_2, sample_2); SNK_CHECK(295);
-    Any snk_u_2 = py::box(comp_2);  SNK_DROP(comp_2);
-    Any tmp_6 = py::dyn::callmethod(site_join_2, snk_u_1, {snk_u_2});
-            SNK_DROP(snk_u_1); SNK_CHECK(295);
+            SNK_DROP(loop_1, sample_2); SNK_CHECK(295);
+    Any tmp_6 = py::dyn::callmethod(site_join_3, tmp_3, {py::box(comp_2)});
+            SNK_DROP(comp_2, tmp_3); SNK_CHECK(295);
     bytes tmp_7 = py::dyn::to_bytes(tmp_6);  SNK_CHECK(295);
     return {tmp_2, tmp_7};
 }
@@ -800,9 +796,9 @@ ZstdDict* train_dict(Iterator<bytes>* samples, Int dict_size)
 {
     SNK_LIB_FRAME(ZstdDict*);
 
-    Any chunks = py::dyn::unbound();  SNK_CHECK(299);
-    Any sizes = py::dyn::unbound();  SNK_CHECK(299);
-    Any reply = py::dyn::unbound();  SNK_CHECK(299);
+    Any chunks = py::dyn::unbound();
+    Any sizes = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), samples, dict_size, chunks, sizes, reply,
                     (std::pair<bytes, bytes>) _samples_1, (Int) _c_size_1, (bytes) tmp_1,
                     (bytes) tmp_3);
@@ -839,9 +835,9 @@ ZstdDict* finalize_dict(ZstdDict* zstd_dict, Iterator<bytes>* samples, Int dict_
 {
     SNK_LIB_FRAME(ZstdDict*);
 
-    Any chunks = py::dyn::unbound();  SNK_CHECK(315);
-    Any sizes = py::dyn::unbound();  SNK_CHECK(315);
-    Any reply = py::dyn::unbound();  SNK_CHECK(315);
+    Any chunks = py::dyn::unbound();
+    Any sizes = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), zstd_dict, samples, dict_size, level, chunks, sizes, reply,
                     (std::pair<bytes, bytes>) _samples_1, (Int) _c_size_1, (bytes) snk_u,
                     (bytes) tmp_1, (bytes) tmp_3);
@@ -886,8 +882,7 @@ SNK_SMALL std::pair<Int, Int> _bounds(Int parameter, bool compressing)
 {
     SNK_LIB_FRAME(std::pair<Int, Int>);
 
-    Any lowest = py::dyn::unbound();  SNK_CHECK(408);
-            SNK_ROOTS_IN(py::ctx(), parameter, lowest, (Int) tmp_1);
+    Any lowest = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), parameter, lowest, (Int) tmp_1);
     lowest = py::zstd::bound(parameter, compressing, false);  SNK_KEEP(lowest);
     _zstd::snk_u_Zuraise(lowest);  SNK_CHECK(409);
     // L410: return _left(lowest), _left(_bound(parameter, compressing, True))
@@ -928,8 +923,8 @@ void _set_options(Any stream, dict<Int, Int> options)
 {
     SNK_LIB_FRAME(void);
 
-    Any key = py::dyn::unbound();  SNK_CHECK(426);
-    Any value = py::dyn::unbound();  SNK_CHECK(426);
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), stream, options, key, value, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L426: for key, value in options.items():
@@ -956,16 +951,14 @@ void _set_dict(Any stream, Any zstd_dict, Int how)
 {
     SNK_LIB_FRAME(void);
 
-    Any given = py::dyn::unbound();  SNK_CHECK(431);
+    Any given = py::dyn::unbound();
     given = zstd_dict;
-            SNK_ROOTS_IN(py::ctx(), stream, zstd_dict, how, given, (Int) tmp_2, (Any) tmp_3,
-                    (ZstdDict*) tmp_6);
     // L432: if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
     //           given = zstd_dict[0]
     //           how = zstd_dict[1]
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {zstd_dict, py::box(str("tuple"))}));  SNK_CHECK(432);
+    bool tmp_1 = py::dyn::is_tuple_value(zstd_dict);  SNK_CHECK(432);
+            SNK_ROOTS_IN(py::ctx(), stream, zstd_dict, how, given, (Int) tmp_2, (Any) tmp_3,
+                    (ZstdDict*) tmp_6);
     if (tmp_1) {
         Int tmp_2 = py::dyn::len(zstd_dict);  SNK_KEEP(tmp_2); SNK_CHECK(432);
         if (tmp_2 == 2) {
@@ -990,9 +983,9 @@ void _set_dict(Any stream, Any zstd_dict, Int how)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("zstd_dict argument should be a ZstdDict object."))), 436);
     }
-    // L437: _raise(_load_dict(stream, given._dict, how))
+    // L437: _raise(_load_dict(stream, given._snk_dict, how))
     ZstdDict* tmp_6 = py::unbox_object<ZstdDict>(given, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK(437);
-    Any tmp_7 = py::zstd::load_dict(stream, tmp_6->_dict, how);
+    Any tmp_7 = py::zstd::load_dict(stream, tmp_6->_snk_dict, how);
             SNK_DROP(how, tmp_6); SNK_CHECK(437);
     _zstd::snk_u_Zuraise(tmp_7);  SNK_CHECK(437);
 }
@@ -1008,7 +1001,7 @@ SNK_SMALL bytes compress(bytes data, Optional<Int> level, Optional<dict<Int, Int
 {
     SNK_LIB_FRAME(bytes);
 
-    Any comp = py::dyn::unbound();  SNK_CHECK(607);
+    Any comp = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), data, level, options, zstd_dict, comp,
                     (ZstdCompressor*) zstdcompressor_1);
     // L618: comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
@@ -1033,7 +1026,7 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
     static constinit const py::dyn::Site site_decompress_1{"decompress"};
     static constinit const py::dyn::Site site_eof_1{"eof"};
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
-    Any decomp = py::dyn::unbound();  SNK_CHECK(623);
+    Any decomp = py::dyn::unbound();
     list<bytes> results;  SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
     while (true) {
         // L634: decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
@@ -1060,11 +1053,10 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     637);
         }
-        // L638: data = decomp.unused_data
-        Any tmp_5 = py::dyn::is_exactly<ZstdDecompressor>(decomp)
-                ? py::box(py::dyn::as_a<ZstdDecompressor>(decomp)->unused_data)
-                : py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(638);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(638);
+        data = py::dyn::is_exactly<ZstdDecompressor>(decomp)
+                ? py::dyn::as_a<ZstdDecompressor>(decomp)->unused_data
+                : py::dyn::attr_as<bytes>(site_unused_data_1, decomp);
+                SNK_KEEP(data); SNK_CHECK(638);
         if (py::len(data) == 0) {
             break;
         }
@@ -1102,9 +1094,8 @@ std::pair<Int, Int> DecompressionParameter_bounds(DecompressionParameter self)
 // ../../stdlib/_zstd.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_ROOTS_IN(py::ctx(), (Int) tmp_1, (Int) tmp_2);
-
-    _zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    _zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_IN(py::ctx(), (Int) tmp_1, (Int) tmp_2);
 
     _zstd::zstd_version = py::stored_global<str>(py::zstd::version());
 
@@ -1142,29 +1133,34 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void ZstdError::trace_fields(py::Tracer&) const {}
+void ZstdError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType ZstdError::gc_type{sizeof(ZstdError), &py::trace_object<ZstdError>, nullptr, false,
         0, &ZstdError::descriptor};
 const py::Descriptor ZstdError::descriptor{"_zstd.ZstdError", &Exception::descriptor,
-        &ZstdError::gc_type, "_zstd", py::type_id("_zstd", "ZstdError"), py::Kind::Class, 0,
-        py::object_offset_of<ZstdError>, 2, py::ancestors<BaseException, Exception>};
+        &ZstdError::gc_type, "_zstd", py::type_id("_zstd", "ZstdError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void FrameInfo::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_decompressed_size);
-    py::trace(t, this->_dictionary_id);
+    py::trace(t, this->_snk_decompressed_size);
+    py::trace(t, this->_snk_dictionary_id);
     py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType FrameInfo::gc_type{sizeof(FrameInfo), &py::trace_object<FrameInfo>, nullptr, false,
         0, &FrameInfo::descriptor};
 const py::Descriptor FrameInfo::descriptor{"_zstd.FrameInfo", nullptr, &FrameInfo::gc_type, "_zstd",
-        py::type_id("_zstd", "FrameInfo"), py::Kind::Class, 0, py::object_offset_of<FrameInfo>};
+        py::type_id("_zstd", "FrameInfo"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<FrameInfo>};
 
 void ZstdDict::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_dict);
+    py::trace(t, this->_snk_dict);
     py::trace(t, this->dict_content);
     py::trace(t, this->dict_id);
     py::trace(t, this->dyn_attrs_);
@@ -1173,11 +1169,12 @@ void ZstdDict::trace_fields(py::Tracer& t) const
 const py::GcType ZstdDict::gc_type{sizeof(ZstdDict), &py::trace_object<ZstdDict>, nullptr, false, 0,
         &ZstdDict::descriptor};
 const py::Descriptor ZstdDict::descriptor{"_zstd.ZstdDict", nullptr, &ZstdDict::gc_type, "_zstd",
-        py::type_id("_zstd", "ZstdDict"), py::Kind::Class, 0, py::object_offset_of<ZstdDict>};
+        py::type_id("_zstd", "ZstdDict"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<ZstdDict>};
 
 void ZstdCompressor::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_stream);
+    py::trace(t, this->_snk_stream);
     py::trace(t, this->last_mode);
     py::trace(t, this->dyn_attrs_);
 }
@@ -1186,12 +1183,12 @@ const py::GcType ZstdCompressor::gc_type{sizeof(ZstdCompressor), &py::trace_obje
         nullptr, false, 0, &ZstdCompressor::descriptor};
 const py::Descriptor ZstdCompressor::descriptor{"_zstd.ZstdCompressor", nullptr,
         &ZstdCompressor::gc_type, "_zstd", py::type_id("_zstd", "ZstdCompressor"), py::Kind::Class,
-        0, py::object_offset_of<ZstdCompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdCompressor>};
 
 void ZstdDecompressor::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_stream);
-    py::trace(t, this->_input);
+    py::trace(t, this->_snk_stream);
+    py::trace(t, this->_snk_input);
     py::trace(t, this->eof);
     py::trace(t, this->needs_input);
     py::trace(t, this->unused_data);
@@ -1202,6 +1199,263 @@ const py::GcType ZstdDecompressor::gc_type{sizeof(ZstdDecompressor),
         &py::trace_object<ZstdDecompressor>, nullptr, false, 0, &ZstdDecompressor::descriptor};
 const py::Descriptor ZstdDecompressor::descriptor{"_zstd.ZstdDecompressor", nullptr,
         &ZstdDecompressor::gc_type, "_zstd", py::type_id("_zstd", "ZstdDecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<ZstdDecompressor>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ZstdDecompressor>};
+// the names of class ZstdError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_ZstdError_{&ZstdError::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<ZstdError*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<ZstdError>())); }, "ZstdError", 0,
+        nullptr, 0, &py::dyn::clone_object<ZstdError>};
+static const bool snk_dyn_ZstdError_registered_ = py::dyn::register_class(&snk_dyn_ZstdError_);
+// the names of class FrameInfo for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_FrameInfo_fields_[] = {
+    {"_snk_decompressed_size",
+        [](Object* o) -> Any { return py::dyn::boxed(
+        static_cast<FrameInfo*>(o)->_snk_decompressed_size); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<FrameInfo*>(o)->_snk_decompressed_size = py::stored<Optional<Int>>(o, x); },
+        true},
+    {"_snk_dictionary_id",
+        [](Object* o) -> Any { return py::box(static_cast<FrameInfo*>(o)->_snk_dictionary_id); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<FrameInfo*>(o)->_snk_dictionary_id = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_FrameInfo_params0_[] =
+        {{"decompressed_size", 0, false}, {"dictionary_id", 0, false}};
+static const py::dyn::Method snk_dyn_FrameInfo_methods_[] = {
+    {"__init__", snk_dyn_FrameInfo_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        static_cast<FrameInfo*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<FrameInfo*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_FrameInfo_attrs_[] = {
+    {"decompressed_size",
+        [](Object* o) -> Any { return py::dyn::boxed(
+        static_cast<FrameInfo*>(o)->decompressed_size()); }, &py::dyn::property_set},
+    {"dictionary_id",
+        [](Object* o) -> Any { return py::box(static_cast<FrameInfo*>(o)->dictionary_id()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_FrameInfo_init_[] =
+        {{"decompressed_size", 0, false}, {"dictionary_id", 0, false}};
+static const py::dyn::ClassTable snk_dyn_FrameInfo_{&FrameInfo::descriptor,
+        snk_dyn_FrameInfo_fields_, 2, snk_dyn_FrameInfo_methods_, 2, snk_dyn_FrameInfo_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<FrameInfo*>(o)->dyn_attrs_; },
+        snk_dyn_FrameInfo_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<FrameInfo>(), a0_, a1_))); }, "FrameInfo.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<FrameInfo>};
+static const bool snk_dyn_FrameInfo_registered_ = py::dyn::register_class(&snk_dyn_FrameInfo_);
+// the names of class ZstdDict for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_ZstdDict_fields_[] = {
+    py::dyn::any_field("_snk_dict",
+        [](Object* o) -> Any* { return &static_cast<ZstdDict*>(o)->_snk_dict; }),
+    {"dict_content", [](Object* o) -> Any { return py::box(static_cast<ZstdDict*>(o)->dict_content);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v);
+        if (py::raised()) return; static_cast<ZstdDict*>(o)->dict_content = py::stored<bytes>(o, x);
+        }, true},
+    {"dict_id", [](Object* o) -> Any { return py::box(static_cast<ZstdDict*>(o)->dict_id); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<ZstdDict*>(o)->dict_id = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_ZstdDict_params0_[] =
+        {{"dict_content", 1, false}, {"is_raw", 2, true}};
+static const py::dyn::Method snk_dyn_ZstdDict_methods_[] = {
+    {"__init__", snk_dyn_ZstdDict_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
+        static_cast<ZstdDict*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ZstdDict*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ZstdDict*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_ZstdDict_attrs_[] = {
+    {"as_digested_dict",
+        [](Object* o) -> Any { return py::box(static_cast<ZstdDict*>(o)->as_digested_dict()); },
+        &py::dyn::property_set},
+    {"as_undigested_dict",
+        [](Object* o) -> Any { return py::box(static_cast<ZstdDict*>(o)->as_undigested_dict()); },
+        &py::dyn::property_set},
+    {"as_prefix", [](Object* o) -> Any { return py::box(static_cast<ZstdDict*>(o)->as_prefix()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_ZstdDict_init_[] =
+        {{"dict_content", 1, false}, {"is_raw", 2, true}};
+static const py::dyn::ClassTable snk_dyn_ZstdDict_{&ZstdDict::descriptor, snk_dyn_ZstdDict_fields_,
+        3, snk_dyn_ZstdDict_methods_, 3, snk_dyn_ZstdDict_attrs_, 3,
+        [](Object* o) -> Any* { return &static_cast<ZstdDict*>(o)->dyn_attrs_; },
+        snk_dyn_ZstdDict_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bytes(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<ZstdDict>(), a0_, a1_)));
+        }, "ZstdDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<ZstdDict>};
+static const bool snk_dyn_ZstdDict_registered_ = py::dyn::register_class(&snk_dyn_ZstdDict_);
+// the names of class ZstdCompressor for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_ZstdCompressor_fields_[] = {
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<ZstdCompressor*>(o)->_snk_stream; }),
+    {"last_mode", [](Object* o) -> Any { return py::box(static_cast<ZstdCompressor*>(o)->last_mode);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; static_cast<ZstdCompressor*>(o)->last_mode =
+        py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_ZstdCompressor_params0_[] =
+        {{"level", 0, true}, {"options", 0, true}, {"zstd_dict", 0, true}};
+static const py::dyn::Param snk_dyn_ZstdCompressor_params1_[] =
+        {{"data", 0, false}, {"mode", 0, false}};
+static const py::dyn::Param snk_dyn_ZstdCompressor_params2_[] =
+        {{"data", 0, false}, {"mode", 0, true}};
+static const py::dyn::Param snk_dyn_ZstdCompressor_params3_[] = {{"mode", 0, true}};
+static const py::dyn::Param snk_dyn_ZstdCompressor_params4_[] = {{"size", 1, false}};
+static const py::dyn::Method snk_dyn_ZstdCompressor_methods_[] = {
+    {"__init__", snk_dyn_ZstdCompressor_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any(); static_cast<ZstdCompressor*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
+    {"_snk_run", snk_dyn_ZstdCompressor_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<ZstdCompressor*>(o)->_snk_run(a0_, a1_)); }},
+    {"compress", snk_dyn_ZstdCompressor_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<ZstdCompressor*>(o)->compress(a0_, a1_)); }},
+    {"flush", snk_dyn_ZstdCompressor_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(2) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return py::box(static_cast<ZstdCompressor*>(o)->flush(a0_));
+        }},
+    {"set_pledged_input_size", snk_dyn_ZstdCompressor_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+        if (py::raised()) return Any();
+        static_cast<ZstdCompressor*>(o)->set_pledged_input_size(a0_); return Any(); }},
+};
+static const py::dyn::Field snk_dyn_ZstdCompressor_attrs_[] = {
+    {"CONTINUE", [](Object*) -> Any { return py::box(Int(ZstdCompressor::CONTINUE)); }, nullptr},
+    {"FLUSH_BLOCK", [](Object*) -> Any { return py::box(Int(ZstdCompressor::FLUSH_BLOCK)); },
+        nullptr},
+    {"FLUSH_FRAME", [](Object*) -> Any { return py::box(Int(ZstdCompressor::FLUSH_FRAME)); },
+        nullptr},
+};
+static const py::dyn::Param snk_dyn_ZstdCompressor_init_[] =
+        {{"level", 0, true}, {"options", 0, true}, {"zstd_dict", 0, true}};
+static const py::dyn::ClassTable snk_dyn_ZstdCompressor_{&ZstdCompressor::descriptor,
+        snk_dyn_ZstdCompressor_fields_, 2, snk_dyn_ZstdCompressor_methods_, 5,
+        snk_dyn_ZstdCompressor_attrs_, 3,
+        [](Object* o) -> Any* { return &static_cast<ZstdCompressor*>(o)->dyn_attrs_; },
+        snk_dyn_ZstdCompressor_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ZstdCompressor>(), a0_, a1_, a2_))); }, "ZstdCompressor.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<ZstdCompressor>};
+static const bool snk_dyn_ZstdCompressor_registered_ =
+        py::dyn::register_class(&snk_dyn_ZstdCompressor_);
+// the names of class ZstdDecompressor for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_ZstdDecompressor_fields_[] = {
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<ZstdDecompressor*>(o)->_snk_stream; }),
+    {"_snk_input",
+        [](Object* o) -> Any { return py::box(static_cast<ZstdDecompressor*>(o)->_snk_input); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<ZstdDecompressor*>(o)->_snk_input = py::stored<bytes>(o, x); }, true},
+    {"eof", [](Object* o) -> Any { return py::box(static_cast<ZstdDecompressor*>(o)->eof); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<ZstdDecompressor*>(o)->eof = x; }, true},
+    {"needs_input",
+        [](Object* o) -> Any { return py::box(static_cast<ZstdDecompressor*>(o)->needs_input); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<ZstdDecompressor*>(o)->needs_input = x; }, true},
+    {"unused_data",
+        [](Object* o) -> Any { return py::box(static_cast<ZstdDecompressor*>(o)->unused_data); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<ZstdDecompressor*>(o)->unused_data = py::stored<bytes>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_ZstdDecompressor_params0_[] =
+        {{"zstd_dict", 0, true}, {"options", 0, true}};
+static const py::dyn::Param snk_dyn_ZstdDecompressor_params1_[] =
+        {{"data", 0, false}, {"max_length", 0, true}};
+static const py::dyn::Method snk_dyn_ZstdDecompressor_methods_[] = {
+    {"__init__", snk_dyn_ZstdDecompressor_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        if (py::raised()) return Any(); static_cast<ZstdDecompressor*>(o)->init_(a0_, a1_);
+        return Any(); }},
+    {"decompress", snk_dyn_ZstdDecompressor_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<ZstdDecompressor*>(o)->decompress(a0_, a1_)); }},
+};
+static const py::dyn::Param snk_dyn_ZstdDecompressor_init_[] =
+        {{"zstd_dict", 0, true}, {"options", 0, true}};
+static const py::dyn::ClassTable snk_dyn_ZstdDecompressor_{&ZstdDecompressor::descriptor,
+        snk_dyn_ZstdDecompressor_fields_, 5, snk_dyn_ZstdDecompressor_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<ZstdDecompressor*>(o)->dyn_attrs_; },
+        snk_dyn_ZstdDecompressor_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<dict<Int, Int>>>(Optional<dict<Int, Int>>{py::nothing})
+        : [](const Any& o) -> Optional<dict<Int, Int>> { return o.is_none()
+        ? Optional<dict<Int, Int>>(std::monostate{})
+        : Optional<dict<Int, Int>>(py::dyn::to_dict_by<Int, Int>(o, "dict[int, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<ZstdDecompressor>(), a0_, a1_))); }, "ZstdDecompressor.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<ZstdDecompressor>};
+static const bool snk_dyn_ZstdDecompressor_registered_ =
+        py::dyn::register_class(&snk_dyn_ZstdDecompressor_);
 
 }  // namespace snk::_zstd

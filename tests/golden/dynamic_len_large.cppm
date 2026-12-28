@@ -65,29 +65,4 @@ void snk_h_init();
 // L24: for n in (3, 1 << 70, -1, -(1 << 70), True, 1 << 63, (1 << 63) - 1):
 void snk_h_start();
 
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_C_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<C*>(o)->n; }),
-};
-inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"__init__", snk_dyn_C_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<C*>(o)->init_(a[0]);
-        return Any(); }},
-    {"__len__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<C*>(o)->snk_u_ZuZulen_Zu()); }},
-    {"__index__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<C*>(o)->snk_u_ZuZuindex_Zu()); }},
-};
-inline const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<C>(), a[0]))); }, "C.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
-
 }  // namespace snk::dynamic_len_large

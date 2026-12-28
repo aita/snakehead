@@ -42,27 +42,18 @@ struct C : Object {
 };
 
 inline Any snk_u_Zudyndef_aZd_f{};
-inline bool snk_h_set_Zudyndef_aZd_f{};
 inline Any snk_u_Zudyndef_CZd_mZd_seen{};
-inline bool snk_h_set_Zudyndef_CZd_mZd_seen{};
 inline C* c{};
-inline bool snk_h_set_c{};
 inline Any snk_u_Zudyndef_gZd_f{};
 inline bool snk_h_set_Zudyndef_gZd_f{};
 // L8: def m(self, x, seen={}):
 template <> inline Int C::m<Int>(Int x, Any seen)
 {
-    SNK_DEF("m", 8, Int);  SNK_ROOTS(this, x, seen, (Any) tmp_1);
+    SNK_DEF("m", 8, Int);  SNK_ROOTS(x, seen);
 
     // L8: {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {seen, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(8);
-    if (tmp_2) {
-        // L8: {}
-        SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_CZd_mZd_seen,
-                py::FaultKind::NameError, "name '_dyndef_C$_m$_seen' is not defined"), 8);
-                SNK_GC();
+    bool tmp_1 = py::dyn::is_omitted(seen);  SNK_CHECK_GC(8);
+    if (tmp_1) {
         seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
     }
     py::dyn::setitem(seen, py::box(x), py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(8);
@@ -73,17 +64,11 @@ template <> inline Int C::m<Int>(Int x, Any seen)
 // L8: def m(self, x, seen={}):
 template <> inline Int C::m<str>(str x, Any seen)
 {
-    SNK_DEF("m", 8, Int);  SNK_ROOTS(this, x, seen, (Any) tmp_1);
+    SNK_DEF("m", 8, Int);  SNK_ROOTS(x, seen);
 
     // L8: {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {seen, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(8);
-    if (tmp_2) {
-        // L8: {}
-        SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_CZd_mZd_seen,
-                py::FaultKind::NameError, "name '_dyndef_C$_m$_seen' is not defined"), 8);
-                SNK_GC();
+    bool tmp_1 = py::dyn::is_omitted(seen);  SNK_CHECK_GC(8);
+    if (tmp_1) {
         seen = dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen;  SNK_KEEP(seen);
     }
     py::dyn::setitem(seen, py::box(x), py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(8);
@@ -93,25 +78,20 @@ template <> inline Int C::m<str>(str x, Any seen)
 }
 
 // L3: def a(x, f=[]):
-template <class T> T a(T x, Any f = Any::of_type(&py::dyn::omitted))
+template <class T> SNK_SMALL T a(T x, Any f = Any::of_type(&py::dyn::omitted))
 {
-    SNK_DEF("a", 3, T);  SNK_ROOTS(x, f, (Any) tmp_1);
+    SNK_DEF("a", 3, T);  SNK_ROOTS(x, f);
 
     // L3: []
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {f, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(3);
-    if (tmp_2) {
-        // L3: []
-        SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_aZd_f,
-                py::FaultKind::NameError, "name '_dyndef_a$_f' is not defined"), 3);  SNK_GC();
+    bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(3);
+    if (tmp_1) {
         f = dynamic_default_calls_later::snk_u_Zudyndef_aZd_f;  SNK_KEEP(f);
     }
     return dynamic_default_calls_later::inner<T>(x, f);
 }
 
 // L5: def inner(o, f):
-template <class T> T inner(T o, Any f)
+template <class T> SNK_SMALL T inner(T o, Any f)
 {
     return o;
 }
@@ -144,13 +124,5 @@ void snk_h_init();
 // L0: """A function with a default held in a variable, whose body calls one that is defined after
 //         it.""" def a(x, f=[]):
 void snk_h_start();
-
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
-        &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_default_calls_later

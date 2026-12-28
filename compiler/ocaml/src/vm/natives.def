@@ -111,6 +111,7 @@ bytes.of_count
 bytes.of_ints
 bytes.of_view
 chr
+decimal.product = snakehead::decimal::product
 decimal.thread_number = snakehead::decimal::thread_number
 decline = snakehead::decline
 dict.clear
@@ -157,6 +158,10 @@ exc.report_str = snakehead::exception_report_str
 exc.repr = snakehead::exception_repr
 exc.repr_or_none = snakehead::exception_repr_or_none
 exc.reraise
+exc.set_cause = snakehead::exception_set_cause
+exc.set_context = snakehead::exception_set_context
+exc.set_suppress = snakehead::exception_set_suppress_context
+exc.set_value = snakehead::exception_set_value
 exc.setargs = snakehead::set_exception_args
 exc.str_or_none = snakehead::exception_str_or_none
 exc.suppress_context = snakehead::exception_suppress_context
@@ -183,6 +188,7 @@ format_int = snakehead::format_int snakehead::format_u64
 format_str = snakehead::format_str
 free_var
 gen.check_sent
+gen.copy
 hash
 hash_result = snakehead::hash_result
 heap.collect = snakehead::heap::collect
@@ -204,6 +210,7 @@ import.first = snakehead::loading::import_first
 import.from = snakehead::loading::import_from
 import.module = snakehead::loading::import_module
 import.path = snakehead::loading::search_path
+import.refused = snakehead::loading::refused
 int.bit_count = snakehead::int_bit_count
 int.bit_length = snakehead::int_bit_length
 int.from_bytes = snakehead::int_from_bytes
@@ -360,6 +367,9 @@ ose.strerror
 ose.winerror
 percent_chr = snakehead::percent_chr
 percent_spec = snakehead::percent_spec
+pickle.blank = snakehead::pickle::blank
+pickle.classes = snakehead::pickle::classes
+pickle.facts = snakehead::pickle::facts
 pow_mod
 put_aside = snakehead::put_aside
 put_back = snakehead::put_back
@@ -380,6 +390,7 @@ re.has_at
 re.in_category
 re.index_of_offset
 re.iscased
+re.json_plain_end
 re.load
 re.lower
 re.lower_char
@@ -502,17 +513,12 @@ sys.setrecursionlimit = snakehead::sys::setrecursionlimit
 sys:$buffer = snakehead::ffi::buffer
 sys:$buffer_bytes = snakehead::ffi::buffer_bytes
 sys:$check_signals = snakehead::check_signals
-sys:$close_kept_output = snakehead::close_kept_output
 sys:$fill = snakehead::ffi::memmove
 sys:$flush_output = snakehead::flush_output
 sys:$of_bytes = snakehead::ffi::of_bytes
-sys:$open_kept_output = snakehead::open_kept_output
 sys:$output_lines = snakehead::output_lines
 sys:$platform = snakehead::sys_platform
-sys:$pop_output = snakehead::pop_output
 sys:$program_file = snakehead::program_file
-sys:$push_output = snakehead::push_output
-sys:$take_kept_output = snakehead::take_kept_output
 sys:$write_output = snakehead::write_output
 tb.filename = snakehead::traceback_filename
 tb.lineno = snakehead::traceback_lineno

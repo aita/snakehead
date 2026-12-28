@@ -8,6 +8,7 @@
 // `x == None` and `x != None` of a value that may be None, on either side, are `is None` tests.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -170,8 +171,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, C::gc_type.finalize, false,
         0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &C::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<C>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<C>};
 
 void Data::trace_fields(py::Tracer& t) const
 {
@@ -179,7 +180,10 @@ void Data::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(Data, "Data", "__main__");
+const py::GcType Data::gc_type{sizeof(Data), &py::trace_object<Data>, nullptr, false, 0,
+        &Data::descriptor};
+const py::Descriptor Data::descriptor{"Data", nullptr, &Data::gc_type, "__main__",
+        py::type_id("__main__", "Data"), py::Kind::Class, 0, py::object_offset_of<Data>};
 
 void Value::trace_fields(py::Tracer& t) const
 {

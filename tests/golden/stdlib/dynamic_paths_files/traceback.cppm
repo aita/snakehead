@@ -52,7 +52,7 @@ import snakehead;
 namespace snk::traceback {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::BaseException, py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -232,62 +232,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/traceback.py's top): it runs once, at the first import
 //         of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class FrameSummary for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_FrameSummary_fields_[] = {
-    {"filename", [](Object* o) -> Any { return py::box(static_cast<FrameSummary*>(o)->filename); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<FrameSummary*>(o)->filename = py::stored<str>(o, x); }, true},
-    {"lineno", [](Object* o) -> Any { return py::dyn::boxed(static_cast<FrameSummary*>(o)->lineno);
-        },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
-        static_cast<FrameSummary*>(o)->lineno = py::stored<Optional<Int>>(o, x); }, true},
-    {"name", [](Object* o) -> Any { return py::box(static_cast<FrameSummary*>(o)->name); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<FrameSummary*>(o)->name = py::stored<str>(o, x); }, true},
-    {"line", [](Object* o) -> Any { return py::dyn::boxed(static_cast<FrameSummary*>(o)->line); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
-        static_cast<FrameSummary*>(o)->line = py::stored<Optional<str>>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_FrameSummary_params0_[] =
-        {{"filename", 0, false}, {"lineno", 0, false}, {"name", 0, false}, {"line", 2, true}};
-inline const py::dyn::Param snk_dyn_FrameSummary_params1_[] = {{"other", 0, false}};
-inline const py::dyn::Method snk_dyn_FrameSummary_methods_[] = {
-    {"__init__", snk_dyn_FrameSummary_params0_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
-        const auto a2_ = py::dyn::to_str(a[2]);
-        const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
-        : py::dyn::to_union<Optional<str>>(a[3], "str | None")); if (py::raised()) return Any();
-        static_cast<FrameSummary*>(o)->init_(a0_, a1_, a2_, a3_); return Any(); }},
-    {"__eq__", snk_dyn_FrameSummary_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         if (!py::any_is_object<FrameSummary>(a[0])) return Any::of_type(&py::dyn::not_implemented);
-        const auto a0_ = py::dyn::to_object<FrameSummary>(a[0], false);
-        if (py::raised()) return Any(); return py::box(static_cast<FrameSummary*>(o)->eq_(a0_)); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<FrameSummary*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_FrameSummary_init_[] =
-        {{"filename", 0, false}, {"lineno", 0, false}, {"name", 0, false}, {"line", 2, true}};
-inline const py::dyn::ClassTable snk_dyn_FrameSummary_{&FrameSummary::descriptor,
-        snk_dyn_FrameSummary_fields_, 4, snk_dyn_FrameSummary_methods_, 3, nullptr, 0, nullptr,
-        snk_dyn_FrameSummary_init_, 4,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
-        const auto a2_ = py::dyn::to_str(a[2]);
-        const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
-        : py::dyn::to_union<Optional<str>>(a[3], "str | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(
-        py::init(py::make<FrameSummary>(), a0_, a1_, a2_, a3_))); }, "FrameSummary.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<FrameSummary>};
-inline const bool snk_dyn_FrameSummary_registered_ =
-        py::dyn::register_class(&snk_dyn_FrameSummary_);
 
 }  // namespace snk::traceback

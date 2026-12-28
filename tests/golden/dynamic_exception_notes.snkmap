@@ -2,16 +2,16 @@ snakehead-sourcemap 1
 file dynamic_exception_notes.cppm dynamic_exception_notes.py
 0 37 main()
 30 15 class Own(Exception):
-42 9 def note(e, text):
-50 10 if hasattr(e, "add_note"):
-54 11 e.add_note(text)
-56 12 return e
-f 43 57 9 note
-59 9 def note(e, text):
-67 10 if hasattr(e, "add_note"):
-71 11 e.add_note(text)
-73 12 return e
-f 60 74 9 note
+43 9 def note(e, text):
+51 10 if hasattr(e, "add_note"):
+55 11 e.add_note(text)
+57 12 return e
+f 44 58 9 note
+60 9 def note(e, text):
+68 10 if hasattr(e, "add_note"):
+72 11 e.add_note(text)
+74 12 return e
+f 61 75 9 note
 file dynamic_exception_notes.impl.cpp dynamic_exception_notes.py
 0 37 main()
 25 5 def notes(e):
@@ -24,22 +24,22 @@ f 26 35 5 notes
 75 23 print(notes(e))
 77 24 note(e, "n2")
 80 25 print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in e.__notes__])
-103 26 try:
-104 27 note(KeyError("k"), 5)
-l 104 106
-107 28 except TypeError as e:
-110 29 print(e)
-l 108 112
-115 28 except TypeError as e:
-l 113 117
-l 107 118
-119 30 try:
-121 31 notes(ValueError())[0].x
-l 120 126
-127 32 except AttributeError as e:
-130 33 print(e)
-l 128 132
-135 32 except AttributeError as e:
-l 133 137
-l 127 138
-f 39 139 19 main
+101 26 try:
+102 27 note(KeyError("k"), 5)
+l 102 104
+105 28 except TypeError as e:
+108 29 print(e)
+l 106 110
+111 28 except TypeError as e:
+l 111 112
+l 105 113
+114 30 try:
+116 31 notes(ValueError())[0].x
+l 115 121
+122 32 except AttributeError as e:
+125 33 print(e)
+l 123 127
+128 32 except AttributeError as e:
+l 128 129
+l 122 130
+f 39 131 19 main

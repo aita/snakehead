@@ -124,7 +124,7 @@ import json.encoder;
 namespace snk::json {
 
 namespace py = snakehead;
-using py::Any, py::Iterator, py::dict, py::fn, py::str;
+using py::Any, py::dict, py::fn, py::str;
 
 // L127: def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True,
 //         check_circular: bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None,
@@ -137,10 +137,10 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
     static constinit const py::dyn::Site site_iterencode_1{"iterencode"};
     static constinit const py::dyn::Site site_iterencode_2{"iterencode"};
     static constinit const py::dyn::Site site_write_1{"write"};
-    Any iterable = py::dyn::unbound();  SNK_CHECK(130);
-    Any chunk = py::dyn::unbound();  SNK_CHECK(130);
+    Any iterable = py::dyn::unbound();
+    Any chunk = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), obj, fp, cls, indent, separators, default_, kw, iterable, chunk,
-                    (Any) tmp_1, (Any) tmp_2, (Any) _dyn_chunk_188_4, (Iterator<Any>*) generator_1);
+                    (Any) tmp_1, (Any) tmp_2, (Any) _dyn_chunk_188_4, (py::dyn::Loop) loop_1);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() &&
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
             py::len(kw) == 0) {
@@ -167,13 +167,13 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
         iterable = py::dyn::callmethod(site_iterencode_2, tmp_3, {obj});
                 SNK_KEEP(iterable); SNK_CHECK(182);
     }
+            SNK_DROP(cls, default_, indent, kw, obj, separators);
     Any _dyn_chunk_188_4;  SNK_KEEP(_dyn_chunk_188_4);
     // L188: for chunk in iterable:
     //           fp.write(chunk)
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));
-            SNK_DROP(cls, default_, indent, iterable, kw, obj, separators); SNK_CHECK(188);
-    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_chunk_188_4)) {  SNK_KEEP(_dyn_chunk_188_4);
+    py::dyn::Loop loop_1 = py::dyn::loop(iterable);
+            SNK_KEEP(loop_1); SNK_DROP(iterable); SNK_CHECK(188);
+    while (loop_1.next(_dyn_chunk_188_4)) {  SNK_KEEP(_dyn_chunk_188_4);
         chunk = _dyn_chunk_188_4;  SNK_KEEP(chunk);
         py::dyn::callmethod(site_write_1, fp, {chunk});  SNK_CHECK(189);
     }
@@ -389,8 +389,10 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() &&
             parse_constant.is_none() && object_pairs_hook.is_none() && py::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)
-        Any tmp_1 = py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
-                SNK_CHECK(321);
+        Any tmp_1 = py::dyn::is_exactly_plainly<json::decoder::JSONDecoder>(json::_default_decoder)
+                ? py::dyn::as_a<json::decoder::JSONDecoder>(json::_default_decoder)->decode(s)
+                : py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
+                SNK_KEEP(s); SNK_CHECK(321);
         return tmp_1;
     }
     if (cls.is_none()) {
@@ -419,7 +421,9 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
             SNK_KEEP(tmp_4);
             SNK_DROP(cls, kw, object_hook, object_pairs_hook, parse_constant, parse_float);
             SNK_DROP(parse_int, tmp_2, tmp_3); SNK_CHECK(334);
-    Any tmp_5 = py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_CHECK(334);
+    Any tmp_5 = py::dyn::is_exactly_plainly<json::decoder::JSONDecoder>(tmp_4)
+            ? py::dyn::as_a<json::decoder::JSONDecoder>(tmp_4)->decode(s)
+            : py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_KEEP(s); SNK_CHECK(334);
     return tmp_5;
 }
 
@@ -432,11 +436,11 @@ void snk_h_top()
 
     json::decoder::snk_h_init();  SNK_CHECK(112);
     json::encoder::snk_h_init();
-    json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(Any());
-    json::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
-    json::snk_u_ZuZuauthor_Zu = py::stored_global<Any>(Any());
-    json::_default_encoder = py::stored_global<Any>(Any());
-    json::_default_decoder = py::stored_global<Any>(Any());
+    json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::dyn::unbound());
+    json::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    json::snk_u_ZuZuauthor_Zu = py::stored_global<Any>(py::dyn::unbound());
+    json::_default_encoder = py::stored_global<Any>(py::dyn::unbound());
+    json::_default_decoder = py::stored_global<Any>(py::dyn::unbound());
 
     json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::box(str("2.0.9")));
 

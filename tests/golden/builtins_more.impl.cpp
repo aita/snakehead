@@ -7,7 +7,7 @@
 // round (a half to even, with ndigits of floats and ints), divmod, pow with a modulus (a
 // negative exponent through the inverse), hex, bin, oct, format, hash (CPython 3.14's values of
 // ints, floats, bools, tuples, frozensets and Enum members; strs are hashed as CPython hashes
-// them under PYTHONHASHSEED=0, which the corpus test sets), issubclass of class names, the
+// them under the same seed, which the corpus test sets), issubclass of class names, the
 // iterators of iter(), reversed(), map() and filter() (in for loops, in the builtins that take
 // their elements, and as values with next()), and frozenset (as a dict key and a set's element).
 // The last line is a pow() with a modulus whose base has no inverse (ValueError).
@@ -1230,7 +1230,8 @@ void Shape::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 void Circle::trace_fields(py::Tracer& t) const
 {
@@ -1240,8 +1241,8 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
         &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Circle>, 1, py::ancestors<Shape>};
 
 void Feed::trace_fields(py::Tracer& t) const
 {

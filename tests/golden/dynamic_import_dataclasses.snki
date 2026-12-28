@@ -9,9 +9,9 @@ def f(x: J) -> Any: noalloc
 class E(_enum.Enum): heap
 class I(_enum.IntEnum): heap
 class S(abc.ABC): heap
-  def f() -> Any: virtual; may raise RecursionError; noalloc; overridden in dynamic_import_dataclasses.T
+  def f() -> Any: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in dynamic_import_dataclasses.T
 class T(S): heap
   def f() -> Any: may raise RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 0131eb513dc835a68037bfd086efd0f0
+cpp-interface 63fe1a516ca673e0d3fab557e6dfea48

@@ -20,7 +20,7 @@
 // where typeshed's returns object: `object` is not a type annotations may name yet, and a
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
-// the async forms (with async with), chdir,
+// the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //
@@ -59,7 +59,7 @@ struct GeneratorContextManager_ : Object {
     Generator<T, py::NoneType, py::NoneType>* gen{};
 
     // L46: def __init__(self, gen: Generator[T, None, None]) -> None:
-    void init_(Generator<T, py::NoneType, py::NoneType>* gen);
+    SNK_SMALL void init_(Generator<T, py::NoneType, py::NoneType>* gen);
 
     // L49: def __enter__(self) -> T:
     T enter_();
@@ -76,7 +76,7 @@ struct GeneratorContextManager_ : Object {
 };
 
 // L46: def __init__(self, gen: Generator[T, None, None]) -> None:
-template <class T> void GeneratorContextManager_<T>::init_(
+template <class T> SNK_SMALL void GeneratorContextManager_<T>::init_(
         Generator<T, py::NoneType, py::NoneType>* gen)
 {
     this->gen = py::stored<Generator<T, py::NoneType, py::NoneType>*>(this, gen);
@@ -195,8 +195,8 @@ template <class T> const py::GcType GeneratorContextManager_<T>::gc_type{
         nullptr, false, 0, &GeneratorContextManager_<T>::descriptor};
 template <class T> const py::Descriptor GeneratorContextManager_<T>::descriptor{
         "contextlib._GeneratorContextManager", nullptr, &GeneratorContextManager_<T>::gc_type,
-        "contextlib", py::type_id("contextlib", "_GeneratorContextManager"), py::Kind::Class, 0,
-        py::object_offset_of<GeneratorContextManager_<T>>};
+        "contextlib", py::type_id("contextlib", "_GeneratorContextManager"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<GeneratorContextManager_<T>>};
 
 // L104: class _GeneratorContextManagerNone:
 // What a @contextmanager function annotated Iterator[None] gives (Syntax.Ctxmgr): typeshed's

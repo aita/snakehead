@@ -12,7 +12,7 @@ class deque: heap
   field _limit: int
   field _state: int
   field _in_repr: bool
-  def __init__(iterable: Iterator[T] | None, maxlen: int | None) -> None: may raise OverflowError, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes maxlen
+  def __init__(iterable: Iterator[T] | None, maxlen: int | None) -> None: may raise OverflowError, ValueError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes maxlen
   def maxlen() -> int | None: noalloc
   def _fill_left() -> None: may raise IndexError, ValueError; may allocate
   def _fill_right() -> None: may raise IndexError, ValueError; may allocate
@@ -20,8 +20,8 @@ class deque: heap
   def appendleft(x: T) -> None: may raise IndexError, ValueError, KeyError; may allocate; escapes x
   def pop() -> T: may raise IndexError, ValueError, KeyError; may allocate
   def popleft() -> T: may raise IndexError, ValueError, KeyError; may allocate
-  def extend(iterable: Iterator[T]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
-  def extendleft(iterable: Iterator[T]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def extend(iterable: Iterator[T]) -> None: may raise ValueError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def extendleft(iterable: Iterator[T]) -> None: may raise ValueError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
   def _items() -> list[T]: may raise ValueError; may allocate
   def __len__() -> int: noalloc
   def __iter__() -> Iterator[T]: may allocate; escapes self
@@ -33,17 +33,17 @@ class deque: heap
   def __contains__(x: T) -> bool: may raise IndexError, RuntimeError; may allocate; escapes x
   def __repr__() -> str: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, TypeError; may allocate
   def clear() -> None: may allocate
-  def copy() -> deque[T]: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
-  def __copy__() -> deque[T]: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def copy() -> deque[T]: may raise ValueError, OverflowError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def __copy__() -> deque[T]: may raise ValueError, OverflowError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
   def reverse() -> None: noalloc
   def rotate(n: int) -> None: may raise OverflowError, IndexError, ValueError, KeyError; may allocate; escapes n
   def insert(i: int, x: T) -> None: may raise OverflowError, IndexError; may allocate; escapes i, x
   def count(x: T) -> int: may raise IndexError, RuntimeError; may allocate; escapes x
   def index(x: T, start: int, stop: int | None) -> int: may raise IndexError, RuntimeError, ValueError; may allocate; escapes x, stop
   def remove(value: T) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes value
-  def __iadd__(value: Iterator[T]) -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self
-  def __add__(value: deque[T]) -> deque[T]: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
-  def __mul__(value: int) -> deque[T]: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def __iadd__(value: Iterator[T]) -> deque[T]: may raise ValueError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self
+  def __add__(value: deque[T]) -> deque[T]: may raise ValueError, OverflowError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
+  def __mul__(value: int) -> deque[T]: may raise ValueError, OverflowError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
   def __imul__(value: int) -> deque[T]: may raise ValueError, IndexError, KeyError; may allocate; escapes self
   def __eq__(other: deque[T]) -> bool: may raise ValueError; may allocate
-cpp-interface 5d60bbe1506d451c94972a0a60d0cff1
+cpp-interface b568b2df3f79adc650d33b56b97f4ffa

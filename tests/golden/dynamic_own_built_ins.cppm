@@ -18,23 +18,19 @@ import snakehead;
 namespace snk::dynamic_own_built_ins {
 
 namespace py = snakehead;
-using py::Any, py::tuple_of;
+using py::Any, py::Int, py::list, py::tuple_of;
 
 }  // namespace snk::dynamic_own_built_ins
 
 export namespace snk::dynamic_own_built_ins {
 
 inline Any g{};
-inline bool snk_h_set_g{};
 inline Any h{};
-inline bool snk_h_set_h{};
 inline Any s{};
-inline bool snk_h_set_s{};
 inline Any l{};
-inline bool snk_h_set_l{};
 
 // L9: def f(xs):
-SNK_SMALL Any f(Any xs);
+SNK_SMALL Any f(list<Int> xs);
 
 // L34: def call(fn, *a):
 SNK_SMALL Any call(Any fn, tuple_of<Any> _dyn_a);

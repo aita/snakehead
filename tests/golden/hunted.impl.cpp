@@ -640,10 +640,8 @@ void self_holding_dataclass()
             list<Twig*>{py::init_rooted(py::make<Twig>(), 3, list<Twig*>())})});
             SNK_KEEP(b); SNK_GC();
     // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
-    // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
     bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(237);
     bool print_arg1 = eq_1;
-    // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
     Twig* item_1 = nullptr;
     SNK_REQUIRE(a->kids.item(1, item_1), 237);
     bool print_arg2 = py::py_contains(b->kids, item_1);  SNK_CHECK_GC(237);
@@ -821,7 +819,10 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
 void Perms::trace_fields(py::Tracer& t) const
 {
@@ -837,13 +838,17 @@ void Link::trace_fields(py::Tracer& t) const
     py::trace(t, this->nxt);
 }
 
-SNK_CLASS_TABLES(Link, "Link", "__main__");
+const py::GcType Link::gc_type{sizeof(Link), &py::trace_object<Link>, nullptr, false, 0,
+        &Link::descriptor};
+const py::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "__main__",
+        py::type_id("__main__", "Link"), py::Kind::Class, 0, py::object_offset_of<Link>};
 
 void Shade::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shade::gc_type{sizeof(Shade), nullptr, nullptr, false, 0, &Shade::descriptor};
 const py::Descriptor Shade::descriptor{"Shade", nullptr, &Shade::gc_type, "__main__",
-        py::type_id("__main__", "Shade"), py::Kind::Class, 0, py::object_offset_of<Shade>};
+        py::type_id("__main__", "Shade"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shade>};
 
 void Light::trace_fields(py::Tracer& t) const
 {
@@ -853,8 +858,8 @@ void Light::trace_fields(py::Tracer& t) const
 const py::GcType Light::gc_type{sizeof(Light), nullptr, Shade::gc_type.finalize, false, 0,
         &Light::descriptor};
 const py::Descriptor Light::descriptor{"Light", &Shade::descriptor, &Light::gc_type, "__main__",
-        py::type_id("__main__", "Light"), py::Kind::Class, 0, py::object_offset_of<Light>, 1,
-        py::ancestors<Shade>};
+        py::type_id("__main__", "Light"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Light>, 1, py::ancestors<Shade>};
 
 void Dark::trace_fields(py::Tracer& t) const
 {
@@ -864,8 +869,8 @@ void Dark::trace_fields(py::Tracer& t) const
 const py::GcType Dark::gc_type{sizeof(Dark), nullptr, Shade::gc_type.finalize, false, 0,
         &Dark::descriptor};
 const py::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::gc_type, "__main__",
-        py::type_id("__main__", "Dark"), py::Kind::Class, 0, py::object_offset_of<Dark>, 1,
-        py::ancestors<Shade>};
+        py::type_id("__main__", "Dark"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dark>, 1, py::ancestors<Shade>};
 
 void Tree::trace_fields(py::Tracer& t) const
 {
@@ -882,7 +887,10 @@ void Twig::trace_fields(py::Tracer& t) const
     py::trace(t, this->kids);
 }
 
-SNK_CLASS_TABLES(Twig, "Twig", "__main__");
+const py::GcType Twig::gc_type{sizeof(Twig), &py::trace_object<Twig>, nullptr, false, 0,
+        &Twig::descriptor};
+const py::Descriptor Twig::descriptor{"Twig", nullptr, &Twig::gc_type, "__main__",
+        py::type_id("__main__", "Twig"), py::Kind::Class, 0, py::object_offset_of<Twig>};
 
 void accumulate::trace_fields(py::Tracer& t) const
 {

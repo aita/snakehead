@@ -950,6 +950,7 @@ inline std::string to_text(std::uint32_t v) { return to_text(static_cast<std::in
 std::string to_text(const char* s);
 inline std::string to_text(const std::string& s) { return s; }   // fixed() pieces
 inline std::string to_text(std::nullptr_t) { return "None"; }      // print(None)
+inline std::string to_text(NoneType) { return "None"; }            // ... held in a dict or a field
 // a type object (an element of a list[type[C]], a value of get_type_hints()): <class 'mod.C'>
 inline std::string to_text(const Descriptor* d) { return d ? type_repr(d).text() : "None"; }
 
@@ -980,6 +981,8 @@ template <class A, class B>
 std::string to_text(const std::pair<A, B>& p);
 template <class... Ts>
 std::string to_text(const std::tuple<Ts...>& t);
+template <class... Ts>
+std::string to_text(const std::variant<Ts...>& v);
 template <class T>
 std::string to_text(const tuple_of<T>& xs);
 
@@ -1066,6 +1069,18 @@ std::string str_text(const T& v)
         return to_text(v);
 }
 
+// a union (a type parameter's, in generic code): its member's
+template <class... Ts>
+std::string to_text(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
 namespace detail {
 // v's repr put after `out`, and whether the text goes on: a __repr__ (or an int of more than 4300 digits) may
 // raise, and nothing more of the program's runs then
@@ -1106,10 +1121,26 @@ std::string to_text(const std::tuple<Ts...>& t)
     return out;
 }
 
+namespace detail {
+// Whether the text of a container of such items may come to the container again: only through an object's __repr__ or a
+// container inside it. repr_guard then keeps it by its identity, and it is CPython's [...] there.
+template <class T>
+inline constexpr bool text_comes_back = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
+struct no_guard {
+    SNAKEHEAD_INLINE explicit no_guard(const void*) {}
+    SNAKEHEAD_INLINE static constexpr bool running() { return false; }
+};
+template <class... Ts>
+using text_guard = std::conditional_t<(text_comes_back<Ts> || ...), repr_guard, no_guard>;
+}  // namespace detail
+
 // print([1, 'a'])
 template <class T>
 std::string to_text(const list<T>& given)
 {
+    const detail::text_guard<T> guard(given.object());
+    if (guard.running())
+        return "[...]";
     // (an element's own __repr__ may change the list, as CPython's repr sees)
     constexpr bool runs = !std::is_arithmetic_v<T> && !std::is_same_v<T, Int> && !std::is_same_v<T, str>;
     const list<T> xs = given.template walked<runs>();
@@ -1132,6 +1163,9 @@ std::string to_text(const list<T>& given)
 template <class T>
 std::string to_text(const tuple_of<T>& xs)
 {
+    const detail::text_guard<T> guard(xs.object());
+    if (guard.running())
+        return "(...)";
     std::string out = "(";
     bool first = true;
     for (const T& x : xs) {
@@ -1148,6 +1182,9 @@ std::string to_text(const tuple_of<T>& xs)
 
 // str(x)
 inline str to_str(const str& s) { return s; }
+// repr(x) of a type parameter's value or a `T | None` of one, whatever the instance's type is
+template <class T>
+str repr_of(const T& v) { return str(repr_text(v)); }
 // str(x) of a `T | None`: None, or its __str__ (str_text)
 template <class T>
 str to_str(T* object) { return str(str_text(object)); }
@@ -1332,12 +1369,6 @@ namespace detail {
 void write_report(std::string_view text, bool last = false);
 // Before the process ends without its exit functions (std::_Exit): both outputs, no lock waited for.
 void flush_last();
-// What is printed, kept or sent to the other stream (bytes.hpp, push_output)
-std::int64_t open_kept();
-void close_kept(std::int64_t number);
-std::string take_kept(std::int64_t number);
-void push_redirect(Stream stream, std::int64_t to);
-void pop_redirect(Stream stream, std::int64_t to);
 // The VM's marks (docs/design/repl.md): bytes to the standard output that escape_marks() leaves alone.
 void write_mark(std::string_view bytes);
 }  // namespace detail

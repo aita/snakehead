@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_list_of_tuples {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_list_of_tuples
 
@@ -40,45 +40,43 @@ struct Q : Object {
 };
 
 inline Any r{};
-inline bool snk_h_set_r{};
 inline Any s{};
-inline bool snk_h_set_s{};
 inline Any _dyn_r_67_0{};
 inline bool snk_h_set_Zudyn_r_67_0{};
+inline bool snk_h_set_r{};
 inline Q* q{};
-inline bool snk_h_set_q{};
 inline Any x{};
 inline bool snk_h_set_x{};
 
 // L5: def f(px, py):
-Any f(Any px, Any py);
+Any f(Int px, Int py);
 
 // L10: def pairs(xs):
-Any pairs(Any xs);
+Any pairs(str xs);
 
 // L14: def lit(a):
-Any lit(Any a);
+Any lit(Int a);
 
 // L20: def nested(a):
-Any nested(Any a);
+Any nested(double a);
 
 // L24: def lists(a):
-Any lists(Any a);
+Any lists(Int a);
 
 // L28: def lol(a):
-Any lol(Any a);
+Any lol(str a);
 
 // L32: def tup(a):
-SNK_SMALL Any tup(Any a);
+SNK_SMALL Any tup(Int a);
 
 // L36: def keyed(a):
-Any keyed(Any a);
+Any keyed(Int a);
 
 // L40: def dl(a):
-Any dl(Any a);
+Any dl(Int a);
 
 // L44: def sets(a):
-Any sets(Any a);
+Any sets(Int a);
 
 // L48: def default():
 Any default_();
@@ -108,30 +106,5 @@ void snk_h_init();
 
 // L0: def f(px, py):
 void snk_h_start();
-
-// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Q_fields_[] = {
-    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Q*>(o)->items; }),
-};
-inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"a", 0, false}};
-inline const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
-inline const py::dyn::Method snk_dyn_Q_methods_[] = {
-    {"__init__", snk_dyn_Q_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Q*>(o)->init_(a0_); return Any(); }},
-    {"add", snk_dyn_Q_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
-        snk_dyn_Q_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a0_))); }, "Q.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Q>};
-inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_list_of_tuples

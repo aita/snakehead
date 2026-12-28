@@ -1,5 +1,0 @@
-snakehead-interface 1
-module _dyn_builtins (../../stdlib/_dyn_builtins.py)
-imports 
-def kept_(f: Any) -> Any: noalloc; escapes f
-cpp-interface 0a8aedb938a4a17b873f9d2a261b14ae

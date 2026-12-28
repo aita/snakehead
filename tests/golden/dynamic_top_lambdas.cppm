@@ -16,13 +16,14 @@ import snakehead;
 namespace snk::dynamic_top_lambdas {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_top_lambdas
 
 export namespace snk::dynamic_top_lambdas {
 
-Any call(Any o, Any n);
+struct D;
+std::pair<str, Int> call(D* o, Int n);
 
 // L7: class C:
 struct C : Object {
@@ -43,21 +44,19 @@ struct D : Object {
     Any dyn_attrs_{};
 
     // L13: def ho(self, n):
-    SNK_SMALL Any ho(Any n);
+    SNK_SMALL std::pair<str, Int> ho(Int n);
 
     // L16: def last(self, n):
-    SNK_SMALL Any last(Any n);
+    SNK_SMALL std::pair<str, Int> last(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any t{};
 inline bool snk_h_set_t{};
-inline Any _dyn_t_24_0{};
-inline bool snk_h_set_Zudyn_t_24_0{};
 
 // L20: def call(o, n):
-SNK_SMALL Any call(Any o, Any n);
+SNK_SMALL std::pair<str, Int> call(D* o, Int n);
 
 // L24: lambda:
 struct lambda_closure_0 {
@@ -73,11 +72,24 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L24: lambda:
+struct lambda_closure_2 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L24: lambda:
+struct lambda_closure_3 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, t);
-    py::trace(tracer, _dyn_t_24_0);
 }
 
 // dynamic_top_lambdas.py's top, which the initialisation runs.
@@ -87,39 +99,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: from typing import Any class C:
+// L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
 void snk_h_start();
-
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"go", snk_dyn_C_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<C*>(o)->go(a[0]);
-        }},
-};
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
-        &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
-
-// the names of class D for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_D_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_D_params1_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_D_methods_[] = {
-    {"ho", snk_dyn_D_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<D*>(o)->ho(a[0]);
-        }},
-    {"last", snk_dyn_D_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<D*>(o)->last(a[0]);
-        }},
-};
-inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 0, nullptr, 0,
-        &py::dyn::clone_object<D>};
-inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_top_lambdas

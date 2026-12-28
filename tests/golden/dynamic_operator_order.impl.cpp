@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_operator_order {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::TypeError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_operator_order.py";
 
@@ -113,24 +113,20 @@ void tried(Any what, Any f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);
+    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L57: a + b
-    Any tmp_1 = py::dyn::free(a->value, "a");  SNK_CHECK(57);
-    Any tmp_2 = py::dyn::free(b->value, "b");  SNK_CHECK(57);  SNK_ROOTS((Any) tmp_3);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(57);
-    return tmp_3;
+    Any tmp_1 = py::dyn::add(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+    return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 58, Any);
+    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L58: a - b
-    Any tmp_1 = py::dyn::free(a->value, "a");  SNK_CHECK(58);
-    Any tmp_2 = py::dyn::free(b->value, "b");  SNK_CHECK(58);  SNK_ROOTS((Any) tmp_3);
-    Any tmp_3 = py::dyn::sub(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
-    return tmp_3;
+    Any tmp_1 = py::dyn::sub(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    return tmp_1;
 }
 
 // L52: def main():
@@ -140,18 +136,13 @@ void main()
 
     py::Cell<Any>* a = py::make<py::Cell<Any>>();
     py::Cell<Any>* b = py::make<py::Cell<Any>>();
-    Any vs = py::dyn::unbound();  SNK_CHECK(53);
-    // L53: vs = [A(), Same(), Own(), Shy(), Other(), 3]
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(53);
-    a->value = py::stored<Any>(a, tmp_1);  SNK_CHECK(53);
-    // L53: vs = [A(), Same(), Own(), Shy(), Other(), 3]
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(53);
-    b->value = py::stored<Any>(b, tmp_2);  SNK_CHECK(53);
-    Any names = py::dyn::unbound();  SNK_CHECK(53);
-            SNK_ROOTS(a, b, vs, tmp_1, tmp_2, names, (Any) _dyn_a_54_4, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) _dyn_b_55_8, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_2, (str) tmp_5, (str) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9);
+    Any vs = py::dyn::unbound();
+    a->value = py::stored<Any>(a, py::dyn::unbound());
+    b->value = py::stored<Any>(b, py::dyn::unbound());
+    Any names = py::dyn::unbound();
+            SNK_ROOTS(a, b, vs, names, (Any) _dyn_a_54_4, (py::dyn::Loop) loop_1, (Any) _dyn_b_55_8,
+                    (py::dyn::Loop) loop_2, (str) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5);
     vs =
             py::box(list<Any>{py::box(py::make<A>()), py::box(py::make<Same>()),
             py::box(py::make<Own>()), py::box(py::make<Shy>()), py::box(py::make<Other>()),
@@ -162,49 +153,45 @@ void main()
     //              names = type(a).__name__ + " " + type(b).__name__
     //              tried(names + " +", lambda: a + b)
     //              tried(names + " -", lambda: a - b)
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_a_54_4)) {  SNK_KEEP(_dyn_a_54_4); SNK_GC_POLL(54);
+    py::dyn::Loop loop_1 = py::dyn::loop(vs);  SNK_KEEP(loop_1); SNK_CHECK_GC(54);
+    while (loop_1.next(_dyn_a_54_4)) {  SNK_KEEP(_dyn_a_54_4); SNK_GC_POLL(54);
         a->value = py::stored<Any>(a, _dyn_a_54_4);
         Any _dyn_b_55_8;  SNK_KEEP(_dyn_b_55_8);
         // L55: for b in vs:
         //          names = type(a).__name__ + " " + type(b).__name__
         //          tried(names + " +", lambda: a + b)
         //          tried(names + " -", lambda: a - b)
-        Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-                SNK_KEEP(tmp_4); SNK_CHECK(55);
-        Iterator<Any>* generator_2 = tmp_4;  SNK_KEEP(generator_2);
-        while (generator_2->next(_dyn_b_55_8)) {  SNK_KEEP(_dyn_b_55_8); SNK_GC_POLL(55);
+        py::dyn::Loop loop_2 = py::dyn::loop(vs);  SNK_KEEP(loop_2); SNK_CHECK(55);
+        while (loop_2.next(_dyn_b_55_8)) {  SNK_KEEP(_dyn_b_55_8); SNK_GC_POLL(55);
             b->value = py::stored<Any>(b, _dyn_b_55_8);
             // L56: names = type(a).__name__ + " " + type(b).__name__
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a->value}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(56);
-            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->value}));
-                    SNK_KEEP(tmp_6); SNK_CHECK(56);
-            names = py::box(py::format(tmp_5, " ", tmp_6));  SNK_KEEP(names);
+            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a->value}));
+                    SNK_KEEP(tmp_1); SNK_CHECK(56);
+            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->value}));
+                    SNK_KEEP(tmp_2); SNK_CHECK(56);
+            names = py::box(py::format(tmp_1, " ", tmp_2));  SNK_KEEP(names);
             // L57: tried(names + " +", lambda: a + b)
-            Any tmp_7 = py::dyn::add(names, py::box(str(" +")));  SNK_KEEP(tmp_7); SNK_CHECK(57);
-            Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_0{b, a}),
+            Any tmp_3 = py::dyn::add(names, py::box(str(" +")));  SNK_KEEP(tmp_3); SNK_CHECK(57);
+            Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_0{b, a}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
                     return &info; }(),
                     [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-                    SNK_KEEP(tmp_8); SNK_CHECK(57);
-            dynamic_operator_order::tried(tmp_7, tmp_8);  SNK_CHECK(57);
+                    SNK_KEEP(tmp_4); SNK_CHECK(57);
+            dynamic_operator_order::tried(tmp_3, tmp_4);  SNK_CHECK(57);
             // L58: tried(names + " -", lambda: a - b)
-            Any tmp_9 = py::dyn::add(names, py::box(str(" -")));  SNK_KEEP(tmp_9); SNK_CHECK(58);
-            Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_1{b, a}),
+            Any tmp_5 = py::dyn::add(names, py::box(str(" -")));  SNK_KEEP(tmp_5); SNK_CHECK(58);
+            Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_1{b, a}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
                     return &info; }(),
                     [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-                    SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK(58);
-            dynamic_operator_order::tried(tmp_9, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(58);
+                    SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(58);
+            dynamic_operator_order::tried(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(58);
         }
-                SNK_DROP(_dyn_b_55_8, generator_2, tmp_4); SNK_CHECK(55);
+                SNK_DROP(_dyn_b_55_8, loop_2); SNK_CHECK(55);
     }
-            SNK_KEEP(_dyn_a_54_4); SNK_CHECK(54);
+            SNK_DROP(_dyn_a_54_4, a, b, loop_1, names, vs); SNK_CHECK_GC(54);
 }
 
 // dynamic_operator_order.py's top, which the initialisation runs.
@@ -255,8 +242,8 @@ void Same::trace_fields(py::Tracer& t) const
 const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, A::gc_type.finalize, false, 0,
         &Same::descriptor};
 const py::Descriptor Same::descriptor{"Same", &A::descriptor, &Same::gc_type, "__main__",
-        py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Same"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Same>, 1, py::ancestors<A>};
 
 void Own::trace_fields(py::Tracer& t) const
 {
@@ -266,8 +253,8 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, A::gc_type.finalize, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &A::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 1, py::ancestors<A>};
 
 void Shy::trace_fields(py::Tracer& t) const
 {
@@ -277,8 +264,8 @@ void Shy::trace_fields(py::Tracer& t) const
 const py::GcType Shy::gc_type{sizeof(Shy), &py::trace_object<Shy>, A::gc_type.finalize, false, 0,
         &Shy::descriptor};
 const py::Descriptor Shy::descriptor{"Shy", &A::descriptor, &Shy::gc_type, "__main__",
-        py::type_id("__main__", "Shy"), py::Kind::Class, 0, py::object_offset_of<Shy>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Shy"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shy>, 1, py::ancestors<A>};
 
 void Other::trace_fields(py::Tracer& t) const
 {
@@ -298,5 +285,82 @@ void lambda_closure_1::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
     py::trace(t, this->a);
 }
+
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_A_params0_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_A_params1_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_A_params2_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"__add__", snk_dyn_A_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<A*>(o)->operator+(a[0]); }},
+    {"__radd__", snk_dyn_A_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<A*>(o)->A::snk_u_ZuZuradd_Zu(a[0]); }},
+    {"__sub__", snk_dyn_A_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<A*>(o)->operator-(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 3,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class Same for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Same>())); }, "Same", 0, nullptr, 0,
+        &py::dyn::clone_object<Same>};
+static const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
+// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Own_params0_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Own_params1_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Own_methods_[] = {
+    {"__radd__", snk_dyn_Own_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Own*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
+    {"__rsub__", snk_dyn_Own_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Own*>(o)->snk_u_ZuZursub_Zu(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 2,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
+        &py::dyn::clone_object<Own>};
+static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
+// the names of class Shy for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Shy_params0_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Shy_params1_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Shy_methods_[] = {
+    {"__radd__", snk_dyn_Shy_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Shy*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
+    {"__rsub__", snk_dyn_Shy_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Shy*>(o)->snk_u_ZuZursub_Zu(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Shy_{&Shy::descriptor, nullptr, 0, snk_dyn_Shy_methods_, 2,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Shy>())); }, "Shy", 0, nullptr, 0,
+        &py::dyn::clone_object<Shy>};
+static const bool snk_dyn_Shy_registered_ = py::dyn::register_class(&snk_dyn_Shy_);
+// the names of class Other for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Other_params0_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Other_methods_[] = {
+    {"__radd__", snk_dyn_Other_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Other*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, nullptr, 0,
+        snk_dyn_Other_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Other*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Other>())); }, "Other", 0, nullptr, 0,
+        &py::dyn::clone_object<Other>};
+static const bool snk_dyn_Other_registered_ = py::dyn::register_class(&snk_dyn_Other_);
 
 }  // namespace snk::dynamic_operator_order

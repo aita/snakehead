@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_default_calls_later {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 // L10: def helper(s):
 SNK_SMALL Int helper(Any s)
@@ -33,13 +33,11 @@ SNK_SMALL Int helper(Any s)
 // L12: def g(x, *, f=dict):
 Any g(Any x, Any f)
 {
-    SNK_DEF("g", 12, Any);  SNK_ROOTS(x, f, (Any) tmp_1);
+    SNK_DEF("g", 12, Any);  SNK_ROOTS(x, f);
 
     // L12: dict
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {f, tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK_GC(12);
-    if (tmp_2) {
+    bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(12);
+    if (tmp_1) {
         // L12: dict
         SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_gZd_f,
                 py::FaultKind::NameError, "name '_dyndef_g$_f' is not defined"), 12);  SNK_GC();
@@ -62,8 +60,8 @@ Any deep(Any o, Any f)
 
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(o, f, (list<Any>) comp, (list<Any>) tmp_1, (Any) v, (Any) comp_2,
-                    (Any) item17_63, (Any) tmp_3, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) deep_2);
+                    (Any) item17_63, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
+                    (Any) deep_2);
     if (py::any_is_list(o)) {
         list<Any> comp;  SNK_KEEP(comp);
         // L16: [deep(v, f) for v in o]
@@ -88,18 +86,16 @@ Any deep(Any o, Any f)
     if (or_1) {
         Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(17);
         Any item17_63;  SNK_KEEP(item17_63);
-        Any tmp_3 = py::dyn::callmethod(site_items_1, o, {});  SNK_KEEP(tmp_3); SNK_CHECK(17);
-        Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_3}));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(17);
-        Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
-        while (generator_1->next(item17_63)) {  SNK_KEEP(item17_63); SNK_GC_POLL(17);
+        Any tmp_3 = py::dyn::callmethod(site_items_1, o, {});  SNK_CHECK(17);
+        py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(17);
+        while (loop_1.next(item17_63)) {  SNK_KEEP(item17_63); SNK_GC_POLL(17);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item17_63, 2));  SNK_KEEP(held);
             auto& [k, v_2] = held;  SNK_CHECK(17);
             Any deep_2 = dynamic_default_calls_later::deep(k, f);  SNK_KEEP(deep_2); SNK_CHECK(17);
             Any deep_3 = dynamic_default_calls_later::deep(v_2, f);  SNK_CHECK(17);
             py::dyn::setitem(comp_2, deep_2, deep_3);  SNK_DROP(deep_2); SNK_CHECK(17);
         }
-                SNK_KEEP(item17_63); SNK_CHECK(17);
+                SNK_DROP(loop_1, item17_63); SNK_CHECK_GC(17);
         return comp_2;
     }
     return o;
@@ -109,69 +105,49 @@ Any deep(Any o, Any f)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Int) a_1, (Any) tmp_4,
-            (str) a_2, (Any) tmp_5, (C*) c_1, (Any) tmp_6, (Int) m_1, (C*) c_2, (Any) tmp_7,
-            (Int) m_2, (C*) self_1, (Any) tmp_8, (Int) m_3, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-            (Any) x, (Any) tmp_12, (Any) held19, (Any) x_1, (Any) tmp_13, (Any) held19_2);
+    SNK_ROOTS((py::stack<C>) c_obj, (Int) a_1, (str) a_2, (Any) tmp_1, (Int) m_1, (Int) m_2,
+            (Int) m_3, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) x, (Any) held19,
+            (Any) held19_2);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
-    dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(0);
-    dynamic_default_calls_later::snk_h_set_Zudyndef_aZd_f = false;
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
-    dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen = py::stored_global<Any>(tmp_2);
-            SNK_CHECK(0);
-    dynamic_default_calls_later::snk_h_set_Zudyndef_CZd_mZd_seen = false;
+    dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f =
             py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
-    dynamic_default_calls_later::snk_h_set_Zudyndef_aZd_f = true;
     // L6: print(a(1), a("a"))
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
-    Int a_1 = dynamic_default_calls_later::a<Int>(1, tmp_3);  SNK_KEEP(a_1); SNK_CHECK(6);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(6);
-    str a_2 = dynamic_default_calls_later::a<str>("a", tmp_4);  SNK_KEEP(a_2); SNK_CHECK(6);
+    Int a_1 = dynamic_default_calls_later::a<Int>(1, py::dyn::omitted_value());
+            SNK_KEEP(a_1); SNK_CHECK_GC(6);
+    str a_2 = dynamic_default_calls_later::a<str>("a", py::dyn::omitted_value());
+            SNK_KEEP(a_2); SNK_CHECK_GC(6);
     py::print(a_1, a_2);  SNK_CHECK_GC(6);
     // L8: {}
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(8);
-    dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen = py::stored_global<Any>(tmp_5);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen = py::stored_global<Any>(tmp_1);
             SNK_CHECK(8);
-    dynamic_default_calls_later::snk_h_set_Zudyndef_CZd_mZd_seen = true;
     dynamic_default_calls_later::c = py::stored_global<C*>(py::make<C>());
-    dynamic_default_calls_later::snk_h_set_c = true;
     // L11: print(c.m(1), c.m("a"), C().m(2))
-    C* c_1 = dynamic_default_calls_later::c;  SNK_KEEP(c_1);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
-    Int m_1 = c_1->m<Int>(1, tmp_6);  SNK_KEEP(m_1); SNK_CHECK(11);
-    C* c_2 = dynamic_default_calls_later::c;  SNK_KEEP(c_2);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(11);
-    Int m_2 = c_2->m<str>("a", tmp_7);  SNK_KEEP(m_2); SNK_CHECK(11);
-    C* self_1 = c_obj.make();  SNK_KEEP(self_1); SNK_GC();
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
-    Int m_3 = self_1->m<Int>(2, tmp_8);  SNK_KEEP(m_3); SNK_CHECK(11);
+    Int m_1 = dynamic_default_calls_later::c->m<Int>(1, py::dyn::omitted_value());
+            SNK_KEEP(m_1); SNK_CHECK_GC(11);
+    Int m_2 = dynamic_default_calls_later::c->m<str>("a", py::dyn::omitted_value());
+            SNK_KEEP(m_2); SNK_CHECK_GC(11);
+    Int m_3 = c_obj.make()->m<Int>(2, py::dyn::omitted_value());  SNK_KEEP(m_3); SNK_CHECK_GC(11);
     py::print(m_1, m_2, m_3);  SNK_CHECK_GC(11);
     // L12: dict
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(12);
-    dynamic_default_calls_later::snk_u_Zudyndef_gZd_f = py::stored_global<Any>(tmp_9);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+    dynamic_default_calls_later::snk_u_Zudyndef_gZd_f = py::stored_global<Any>(tmp_2);
             SNK_CHECK(12);
     dynamic_default_calls_later::snk_h_set_Zudyndef_gZd_f = true;
     // L19: print(g([1, {"a": "b"}]), g("a"))
-    Any tmp_10 = py::box(Int(1));  SNK_KEEP(tmp_10); SNK_GC();
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(str("b"))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(19);
-    Any x = py::box(list<Any>{tmp_10, tmp_11});  SNK_KEEP(x); SNK_GC();
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_12); SNK_CHECK_GC(19);
-    Any held19 = dynamic_default_calls_later::g(x, tmp_12);  SNK_KEEP(held19); SNK_CHECK(19);
-    Any x_1 = py::box(str("a"));  SNK_KEEP(x_1); SNK_GC();
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "omitted", {});
-            SNK_KEEP(tmp_13); SNK_DROP(a_2, c_1, c_2, self_1, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_DROP(x);
-            SNK_CHECK_GC(19);
-    Any held19_2 = dynamic_default_calls_later::g(x_1, tmp_13);
-            SNK_KEEP(held19_2); SNK_DROP(tmp_13, x_1); SNK_CHECK(19);
+    Any tmp_3 = py::box(Int(1));  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(str("b"))});
+            SNK_KEEP(tmp_4); SNK_DROP(a_2, tmp_1, tmp_2); SNK_CHECK_GC(19);
+    Any x = py::box(list<Any>{tmp_3, tmp_4});  SNK_KEEP(x); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+    Any held19 = dynamic_default_calls_later::g(x, py::dyn::omitted_value());
+            SNK_KEEP(held19); SNK_DROP(x); SNK_CHECK_GC(19);
+    Any held19_2 = dynamic_default_calls_later::g(py::box(str("a")), py::dyn::omitted_value());
+            SNK_KEEP(held19_2); SNK_CHECK_GC(19);
     py::print_in_turn(held19, held19_2);  SNK_DROP(held19_2, held19); SNK_CHECK_GC(19);
 }
 
@@ -212,5 +188,12 @@ void C::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_default_calls_later

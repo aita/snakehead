@@ -44,7 +44,7 @@ SNK_SMALL Scope* Scope::enter_()
     SNK_DEF("__enter__", 21, Scope*);
 
     py::print("enter", this->name);  SNK_CHECK(22);
-    this->depth += 1;
+    this->depth = py::counted(this->depth, 1, "Scope.depth");
     return this;
 }
 
@@ -179,7 +179,7 @@ Int first_big(list<Int> xs, Int bound)
                     SNK_KEEP(sc);
             for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
                 if (x > bound) {
-                    result = x * sc->depth;  SNK_KEEP(result); SNK_GC_BIG(result);
+                    result = x * py::small(sc->depth);  SNK_KEEP(result); SNK_GC_BIG(result);
                     returning = true;
                     return;
                 }
@@ -301,8 +301,8 @@ void Oops::trace_fields(py::Tracer& t) const
 const py::GcType Oops::gc_type{sizeof(Oops), &py::trace_object<Oops>, nullptr, false, 0,
         &Oops::descriptor};
 const py::Descriptor Oops::descriptor{"Oops", &Exception::descriptor, &Oops::gc_type, "__main__",
-        py::type_id("__main__", "Oops"), py::Kind::Class, 0, py::object_offset_of<Oops>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Oops"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Oops>, 2, py::ancestors<BaseException, Exception>};
 
 void Worse::trace_fields(py::Tracer& t) const
 {
@@ -312,8 +312,8 @@ void Worse::trace_fields(py::Tracer& t) const
 const py::GcType Worse::gc_type{sizeof(Worse), &py::trace_object<Worse>, Oops::gc_type.finalize,
         false, 0, &Worse::descriptor};
 const py::Descriptor Worse::descriptor{"Worse", &Oops::descriptor, &Worse::gc_type, "__main__",
-        py::type_id("__main__", "Worse"), py::Kind::Class, 0, py::object_offset_of<Worse>, 3,
-        py::ancestors<BaseException, Exception, Oops>};
+        py::type_id("__main__", "Worse"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Worse>, 3, py::ancestors<BaseException, Exception, Oops>};
 
 void Scope::trace_fields(py::Tracer& t) const
 {

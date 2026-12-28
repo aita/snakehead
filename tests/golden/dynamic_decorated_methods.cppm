@@ -65,33 +65,27 @@ struct N : M {
 };
 
 inline Any snk_u_Zudyncls_MZd_go{};
-inline bool snk_h_set_Zudyncls_MZd_go{};
 inline Any snk_u_Zudyncls_MZd_twice{};
-inline bool snk_h_set_Zudyncls_MZd_twice{};
 inline Any snk_u_Zudyncls_MZd_gen{};
-inline bool snk_h_set_Zudyncls_MZd_gen{};
 inline Any snk_u_Zudyncls_MZd_ZuZuadd_Zu{};
-inline bool snk_h_set_Zudyncls_MZd_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
-inline bool snk_h_set_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_NZd_go{};
-inline bool snk_h_set_Zudyncls_NZd_go{};
 inline Any m{};
-inline bool snk_h_set_m{};
 inline Any g{};
-inline bool snk_h_set_g{};
 inline Any a{};
-inline bool snk_h_set_a{};
 inline Any b{};
-inline bool snk_h_set_b{};
 inline Any i{};
-inline bool snk_h_set_i{};
 inline Any j{};
-inline bool snk_h_set_j{};
+inline bool snk_h_set_Zudyncls_MZd_twice{};
+inline bool snk_h_set_Zudyncls_MZd_gen{};
+inline bool snk_h_set_Zudyncls_NZd_go{};
+inline bool snk_h_set_a{};
 inline Any _dyn_i_79_0{};
 inline Any _dyn_j_79_0{};
 inline bool snk_h_set_Zudyn_i_79_0{};
 inline bool snk_h_set_Zudyn_j_79_0{};
+inline bool snk_h_set_i{};
+inline bool snk_h_set_j{};
 
 // L41: def gen(self, n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -104,13 +98,12 @@ struct M_Zusnk_plain_M_gen final : Generator<Any, Any, Any> {
     Any n;
     Any i;
     Int _dyn_i_42_8;
-    Any tmp_1;
     Int _dyn_i_42_8_from_1;
-    Any tmp_3;
-    Int tmp_4;
+    Any tmp_2;
+    Int tmp_3;
     Int _dyn_i_42_8_to_1;
     py::RangeLoop<true> _dyn_i_42_8_range_1;
-    Any tmp_2;
+    Any tmp_1;
 
     M_Zusnk_plain_M_gen(M* self, Any n);
 
@@ -127,8 +120,8 @@ struct M_Zusnk_plain_M_gen final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L7: @functools.wraps(f) def w(self, *a, **k):
-struct _decorated_w_closure_0 {
+// L8: def w(self, *a, **k):
+struct w_closure_0 {
     Any f;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -250,113 +243,5 @@ void snk_h_init();
 
 // L3: import functools def log(f):
 void snk_h_start();
-
-// the names of class M for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_M_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<M*>(o)->x; }),
-    py::dyn::any_field("kw", [](Object* o) -> Any* { return &static_cast<M*>(o)->kw; }),
-};
-inline const py::dyn::Param snk_dyn_M_params0_[] = {{"x", 0, true}, {"_dyn_kw", 4, false}};
-inline const py::dyn::Param snk_dyn_M_params1_[] = {{"x", 0, false}, {"y", 0, true}};
-inline const py::dyn::Param snk_dyn_M_params2_[] = {{"x", 0, false}};
-inline const py::dyn::Param snk_dyn_M_params3_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_M_params4_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_M_params5_[] = {{"d", 0, false}};
-inline const py::dyn::Param snk_dyn_M_params6_[] = {{"_dyn_a", 3, false}};
-inline const py::dyn::Param snk_dyn_M_params7_[] = {{"a0", 0, false}};
-inline const py::dyn::Method snk_dyn_M_methods_[] = {
-    {"__init__", snk_dyn_M_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
-        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        static_cast<M*>(o)->init_(a0_, a1_); return Any(); }},
-    {"_snk_plain_M_go", snk_dyn_M_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<M*>(o)->_snk_plain_M_go(a[0], a1_); }},
-    {"_snk_plain_M_twice", snk_dyn_M_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<M*>(o)->_snk_plain_M_twice(a[0]); }},
-    {"_snk_plain_M_gen", snk_dyn_M_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<M*>(o)->_snk_plain_M_gen(a[0])); }},
-    {"_snk_plain_M___add__", snk_dyn_M_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<M*>(o)->snk_u_Zusnk_plain_M_ZuZuadd_Zu(a[0]); }},
-    {"make", snk_dyn_M_params5_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<M*>(o)->make(a[0]);
-        }, true},
-    {"made", snk_dyn_M_params6_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-        return static_cast<M*>(o)->made(a0_); }, true},
-    {"__add__", snk_dyn_M_params7_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<M*>(o)->operator+(a[0]); }},
-};
-inline const py::dyn::Field snk_dyn_M_attrs_[] = {
-    {"go", [](Object* ) -> Any { return dynamic_decorated_methods::snk_u_Zudyncls_MZd_go; },
-        [](Object* , const Any& v) { dynamic_decorated_methods::snk_u_Zudyncls_MZd_go =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_methods::snk_u_Zudyncls_MZd_go},
-    {"twice", [](Object* ) -> Any { return dynamic_decorated_methods::snk_u_Zudyncls_MZd_twice; },
-        [](Object* , const Any& v) { dynamic_decorated_methods::snk_u_Zudyncls_MZd_twice =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_methods::snk_u_Zudyncls_MZd_twice},
-    {"gen", [](Object* ) -> Any { return dynamic_decorated_methods::snk_u_Zudyncls_MZd_gen; },
-        [](Object* , const Any& v) { dynamic_decorated_methods::snk_u_Zudyncls_MZd_gen =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_methods::snk_u_Zudyncls_MZd_gen},
-    {"__add__",
-        [](Object* ) -> Any { return dynamic_decorated_methods::snk_u_Zudyncls_MZd_ZuZuadd_Zu; },
-        [](Object* , const Any& v) { dynamic_decorated_methods::snk_u_Zudyncls_MZd_ZuZuadd_Zu =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_methods::snk_u_Zudyncls_MZd_ZuZuadd_Zu},
-    {"_snk_special___add__",
-        [](Object* ) -> Any {
-         return dynamic_decorated_methods::snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu; },
-        [](Object* ,
-        const Any& v) { dynamic_decorated_methods::snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_methods::snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu},
-};
-inline const py::dyn::Param snk_dyn_M_init_[] = {{"x", 0, true}, {"_dyn_kw", 4, false}};
-inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 2,
-        snk_dyn_M_methods_, 8, snk_dyn_M_attrs_, 5,
-        [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, snk_dyn_M_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
-        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<M>(), a0_, a1_))); },
-        "M.__init__", 0, nullptr, 0, &py::dyn::clone_object<M>, false, &py::dyn::class_stands<M>};
-inline const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
-
-// the names of class N for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_N_params0_[] = {{"x", 0, false}, {"y", 0, true}};
-inline const py::dyn::Param snk_dyn_N_params1_[] = {{"x", 0, false}};
-inline const py::dyn::Method snk_dyn_N_methods_[] = {
-    {"_snk_plain_N_go", snk_dyn_N_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(3))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<N*>(o)->_snk_plain_N_go(a[0], a1_); }},
-    {"twice", snk_dyn_N_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<N*>(o)->twice(a[0]); }},
-};
-inline const py::dyn::Field snk_dyn_N_attrs_[] = {
-    {"go", [](Object* ) -> Any { return dynamic_decorated_methods::snk_u_Zudyncls_NZd_go; },
-        [](Object* , const Any& v) { dynamic_decorated_methods::snk_u_Zudyncls_NZd_go =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_decorated_methods::snk_u_Zudyncls_NZd_go},
-};
-inline const py::dyn::Param snk_dyn_N_init_[] = {{"x", 0, true}, {"_dyn_kw", 4, false}};
-inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, nullptr, 0, snk_dyn_N_methods_, 2,
-        snk_dyn_N_attrs_, 1, nullptr, snk_dyn_N_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
-        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<N>(), a0_, a1_))); },
-        "M.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>, false, &py::dyn::class_stands<N>};
-inline const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 
 }  // namespace snk::dynamic_decorated_methods

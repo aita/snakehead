@@ -236,7 +236,6 @@ void main()
         d.set(b, 2);  SNK_CHECK(89);
     } SNK_EXCEPT(Bad, e) {
         // L91: print("set", e, len(d), d)
-        // L91: print("set", e, len(d), d)
         Int tmp_1 = py::len(d);  SNK_CHECK(91);
         std::int64_t print_arg2 = tmp_1.value();
         py::print_in_turn("set", py::text_of_exception(e), print_arg2, d);  SNK_CHECK_GC(91);
@@ -244,7 +243,6 @@ void main()
     SNK_TRY {
         d.set(c, 2);  SNK_CHECK(93);
     } SNK_EXCEPT(Bad, e) {
-        // L95: print("hash", e, len(d))
         // L95: print("hash", e, len(d))
         Int tmp_2 = py::len(d);  SNK_CHECK(95);
         std::int64_t print_arg2_2 = tmp_2.value();
@@ -266,7 +264,6 @@ void main()
     SNK_TRY {
         s.add(b);  SNK_CHECK_GC(106);
     } SNK_EXCEPT(Bad, e) {
-        // L108: print("sadd", e, len(s))
         // L108: print("sadd", e, len(s))
         Int tmp_4 = py::len(s);  SNK_CHECK(108);
         std::int64_t print_arg2_3 = tmp_4.value();
@@ -322,7 +319,6 @@ void main()
         ks.sort_less(lambda_closure_0{}, false);  SNK_CHECK_GC(136);
     } SNK_EXCEPT(Bad, e) {
         // L138: print("sort", e, len(ks))
-        // L138: print("sort", e, len(ks))
         Int tmp_6 = py::len(ks);  SNK_CHECK(138);
         std::int64_t print_arg2_4 = tmp_6.value();
         py::print("sort", py::text_of_exception(e), print_arg2_4);  SNK_CHECK_GC(138);
@@ -339,13 +335,14 @@ void main()
         py::py_remove(ks, b);  SNK_CHECK_GC(144);
     } SNK_EXCEPT(Bad, e) {
         // L146: print("remove", e, len(ks))
-        // L146: print("remove", e, len(ks))
         Int tmp_8 = py::len(ks);  SNK_CHECK(146);
         std::int64_t print_arg2_5 = tmp_8.value();
         py::print("remove", py::text_of_exception(e), print_arg2_5);  SNK_CHECK_GC(146);
     } SNK_END_TRY
     SNK_TRY {
-        py::print(V{1.0} + V{-1.0});  SNK_CHECK_GC(148);
+        // L148: print(V(1.0) + V(-1.0))
+        V _add_1 = V{1.0}.operator+(V{-1.0});  SNK_CHECK(148);
+        py::print(_add_1);  SNK_CHECK_GC(148);
     } SNK_EXCEPT(Bad, e) {
         py::print("add", py::text_of_exception(e));  SNK_CHECK_GC(150);
     } SNK_END_TRY
@@ -410,8 +407,8 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &Exception::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 
 void K::trace_fields(py::Tracer& t) const
 {
@@ -419,7 +416,9 @@ void K::trace_fields(py::Tracer& t) const
     py::trace(t, this->bad);
 }
 
-SNK_CLASS_TABLES(K, "K", "__main__");
+const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
+const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
 void V::trace_fields(py::Tracer& t) const
 {
@@ -435,7 +434,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->m);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

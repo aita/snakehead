@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_special_results {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::fn, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::fn, py::str;
 
 constexpr const char* snk_file_ = "dynamic_special_results.py";
 
@@ -25,7 +25,7 @@ SNK_SMALL void A::init_(Any n)
     SNK_DEF("__init__", 13, void);
 
     this->n = py::stored<Any>(this, n);
-    this->i = py::stored<Int>(this, dynamic_special_results::pick(1));
+    this->i = py::stored<Any>(this, py::box(dynamic_special_results::pick(1)));
 }
 
 // L17: def __len__(self):
@@ -44,7 +44,7 @@ SNK_SMALL double A::snk_u_ZuZufloat_Zu()
     SNK_DEF("__float__", 20, double);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L21: return self.i
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result", {py::box(this), py::box(this->i)});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result", {py::box(this), this->i});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(21);
     return tmp_2;
@@ -53,19 +53,13 @@ SNK_SMALL double A::snk_u_ZuZufloat_Zu()
 // L25: def __init__(self, n):
 SNK_SMALL void C::init_(Int n)
 {
-    SNK_DEF("__init__", 25, void);
-
-    this->n = py::stored<Any>(this, py::box(n));
+    this->n = py::stored<Int>(this, n);
 }
 
 // L28: def __len__(self):
 SNK_SMALL Int C::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 28, Int);
-
-    // L29: return self.n
-    Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(29);
-    return tmp_1;
+    return this->n;
 }
 
 // L8: def pick(x):
@@ -123,8 +117,7 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 44, Any);
 
     // L44: bool(C(-1))
-    C* c_1 = py::init(py::make<C>(), -1);  SNK_CHECK(44);  SNK_ROOTS(c_1);
-    bool tmp_1 = py::dyn::truth(py::box(c_1));  SNK_DROP(c_1); SNK_CHECK_GC(44);
+    bool tmp_1 = py::dyn::truth(py::box(py::init(py::make<C>(), -1)));  SNK_CHECK_GC(44);
     return py::box(tmp_1);
 }
 
@@ -133,8 +126,7 @@ Any lambda_closure_4::operator()()
     SNK_DEF("<lambda>", 45, Any);
 
     // L45: bool(C(0))
-    C* c_1 = py::init(py::make<C>(), 0);  SNK_CHECK(45);  SNK_ROOTS(c_1);
-    bool tmp_1 = py::dyn::truth(py::box(c_1));  SNK_DROP(c_1); SNK_CHECK_GC(45);
+    bool tmp_1 = py::dyn::truth(py::box(py::init(py::make<C>(), 0)));  SNK_CHECK_GC(45);
     return py::box(tmp_1);
 }
 
@@ -144,9 +136,7 @@ Any lambda_closure_5::operator()()
 
     py::stack<C> c_obj;
     // L46: "yes" if C(-2) else "no"
-    C* c_1 = py::init(c_obj.make(), -2);  SNK_CHECK(46);
-    Int _len_1 = c_1->snk_u_ZuZulen_Zu();  SNK_CHECK(46);
-    Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(46);
+    Int tmp_1 = py::len_result(py::init(c_obj.make(), -2)->snk_u_ZuZulen_Zu());  SNK_CHECK(46);
     return py::box(tmp_1 != 0 ? str("yes") : str("no"));
 }
 
@@ -233,5 +223,56 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
+
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_A_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<A*>(o)->n; }),
+    py::dyn::any_field("i", [](Object* o) -> Any* { return &static_cast<A*>(o)->i; }),
+};
+static const py::dyn::Param snk_dyn_A_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"__init__", snk_dyn_A_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__float__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->snk_u_ZuZufloat_Zu()); }},
+};
+static const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 2,
+        snk_dyn_A_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0]))); },
+        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_C_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<C*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<C*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"__init__", snk_dyn_C_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<C*>(o)->init_(a0_); return Any(); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<C*>(o)->snk_u_ZuZulen_Zu()); }},
+};
+static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
+        snk_dyn_C_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },
+        "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_special_results

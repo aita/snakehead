@@ -19,7 +19,7 @@ import collections;
 namespace snk::dynamic_below_namedtuple {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_below_namedtuple.py";
 
@@ -35,7 +35,7 @@ SNK_SMALL Any Base_0::_make(Any iterable)
 {
     SNK_DEF("_make", 5, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(5);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
     // L5: Base_0
@@ -84,7 +84,7 @@ SNK_SMALL Any B_1::_make(Any iterable)
 {
     SNK_DEF("_make", 11, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(11);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
@@ -132,7 +132,7 @@ SNK_SMALL Any Token_2::_make(Any iterable)
 {
     SNK_DEF("_make", 20, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(20);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
     // L20: namedtuple("Token_2", ["kind", "value"], defaults=[None])
@@ -229,7 +229,7 @@ SNK_SMALL Any Point_3::_make(Any iterable)
 {
     SNK_DEF("_make", 28, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(28);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
     // L28: namedtuple("PointBase", "x y")
@@ -267,7 +267,7 @@ SNK_SMALL Any Named_3::_make(Any iterable)
 {
     SNK_DEF("_make", 36, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(36);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
     // L36: collections.namedtuple("Named_3", "name")
@@ -309,20 +309,15 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_norm_1{"norm"};
-            SNK_ROOTS_GROUPS(((py::stack<P_0>) p_0_obj, (py::stack<Token_2>) token_2_obj,
-                    (py::stack<Named_3>) named_3_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (Any) p_1, (Any) held8, (Any) p_2, (Any) held8_2,
-                    (Any) p_3, (P_0*) held8_4, (Any) p_4, (Any) held8_5, (Any) p_5, (Any) p_6,
-                    (Any) held8_7, (Any) p_7, (Any) p_8, (Any) held16, (Any) p_9, (Any) t_1,
-                    (Any) print_arg0, (Any) t_2, (str) print_arg1, (Any) t_3, (Any) print_arg2,
-                    (Token_2*) print_arg3, (Any) t_4, (std::pair<Any, Any>) values_1, (Any) k_1,
-                    (Any) v_1, (Any) at_1, (Any) p_10, (Any) held37, (Any) p_11, (Any) held37_2,
-                    (Any) p_12, (Any) held37_3, (Any) p_13, (Any) held37_4, (Named_3*) held37_5,
-                    (Any) p_14, (Any) p_15, (Any) tmp_12, (Any) tmp_13, (Any) p_16, (Any) held37_8,
-                    (Any) _dyncls_Point_3_fields_1, (Any) held37_9, (Any) held37_10, (Any) q_1,
-                    (Any) held40, (Any) q_2, (Any) held40_2, (Any) q_3),
-                    ((Any) held40_3, (Any) q_4, (Any) tmp_14, (str) held40_4, (Any) held40_5));
+            SNK_ROOTS((py::stack<P_0>) p_0_obj, (py::stack<Token_2>) token_2_obj,
+                    (py::stack<Named_3>) named_3_obj, (Any) held8, (Any) held8_2, (P_0*) held8_4,
+                    (Any) held8_5, (Any) held8_7, (Any) held16, (Any) held16_2, (Any) print_arg0,
+                    (str) print_arg1, (Any) print_arg2, (Token_2*) print_arg3,
+                    (std::pair<Any, Any>) values_1, (Any) held23, (Any) held23_2, (Any) at_1,
+                    (Any) held37, (Any) held37_2, (Any) held37_3, (Any) held37_4,
+                    (Named_3*) held37_5, (Any) tmp_1, (Any) tmp_2, (Any) held37_8, (Any) held37_9,
+                    (Any) held37_10, (Any) held40, (Any) held40_2, (Any) held40_3, (Any) tmp_3,
+                    (str) held40_4, (Any) held40_5);
     py::stack<P_0> p_0_obj;  SNK_KEEP(p_0_obj);
     static constinit const py::dyn::Site site_norm_2{"norm"};
     static constinit const py::dyn::Site site_value_1{"value"};
@@ -332,182 +327,124 @@ void snk_h_top()
     py::stack<Named_3> named_3_obj;  SNK_KEEP(named_3_obj);
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
     static constinit const py::dyn::Site site_r2_2{"r2"};
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_u_Zudyncls_Base_0Zd_Zufields = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Base_0Zd_Zufields = false;
-    // L0:
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(0);
-    dynamic_below_namedtuple::p = py::stored_global<Any>(tmp_2);  SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_p = false;
-    // L0:
-    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_u_Zudyncls_B_1Zd_Zufields = py::stored_global<Any>(tmp_3);
-            SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_B_1Zd_Zufields = false;
-    // L0:
-    Any tmp_4 = py::dyn::unbound();  SNK_KEEP(tmp_4); SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_u_Zudyncls_Token_2Zd_Zufields = py::stored_global<Any>(tmp_4);
-            SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Token_2Zd_Zufields = false;
-    // L0:
-    Any tmp_5 = py::dyn::unbound();  SNK_KEEP(tmp_5); SNK_CHECK(0);
-    dynamic_below_namedtuple::t = py::stored_global<Any>(tmp_5);  SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_t = false;
-    // L0:
-    Any tmp_6 = py::dyn::unbound();  SNK_KEEP(tmp_6); SNK_CHECK(0);
-    dynamic_below_namedtuple::k = py::stored_global<Any>(tmp_6);  SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_k = false;
-    // L0:
-    Any tmp_7 = py::dyn::unbound();  SNK_KEEP(tmp_7); SNK_CHECK(0);
-    dynamic_below_namedtuple::v = py::stored_global<Any>(tmp_7);  SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_v = false;
-    // L0:
-    Any tmp_8 = py::dyn::unbound();  SNK_KEEP(tmp_8); SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_origin = py::stored_global<Any>(tmp_8);
-            SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Point_3Zd_origin = false;
-    // L0:
-    Any tmp_9 = py::dyn::unbound();  SNK_KEEP(tmp_9); SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields = py::stored_global<Any>(tmp_9);
-            SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Point_3Zd_Zufields = false;
-    // L0:
-    Any tmp_10 = py::dyn::unbound();  SNK_KEEP(tmp_10); SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_u_Zudyncls_Named_3Zd_Zufields = py::stored_global<Any>(tmp_10);
-            SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Named_3Zd_Zufields = false;
-    // L0:
-    Any tmp_11 = py::dyn::unbound();  SNK_KEEP(tmp_11); SNK_CHECK(0);
-    dynamic_below_namedtuple::q = py::stored_global<Any>(tmp_11);  SNK_CHECK(0);
-    dynamic_below_namedtuple::snk_h_set_q = false;
+    dynamic_below_namedtuple::snk_u_Zudyncls_Base_0Zd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::p = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::snk_u_Zudyncls_B_1Zd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::snk_u_Zudyncls_Token_2Zd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::v = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_origin =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::snk_u_Zudyncls_Named_3Zd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_below_namedtuple::q = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_namedtuple::snk_u_Zudyncls_Base_0Zd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Base_0Zd_Zufields = true;
     dynamic_below_namedtuple::p = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<P_0>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_p = true;
     // L8: print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple),
     //         p[0])
-    Any p_1 = dynamic_below_namedtuple::p;  SNK_KEEP(p_1);
-    Any held8 = p_1;  SNK_KEEP(held8);
-    Any p_2 = dynamic_below_namedtuple::p;  SNK_KEEP(p_2);
-    Any held8_2 = py::dyn::is_exactly_plainly<P_0>(p_2) ? py::dyn::as_a<P_0>(p_2)->norm()
-            : py::dyn::is_exactly_plainly<P_1>(p_2) ? py::dyn::as_a<P_1>(p_2)->norm()
-            : py::dyn::callmethod(site_norm_1, p_2, {});  SNK_KEEP(held8_2); SNK_CHECK(8);
-    Any p_3 = dynamic_below_namedtuple::p;  SNK_KEEP(p_3);
-    bool held8_3 = py::dyn::eq(p_3, py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_CHECK_GC(8);
+    Any held8 = dynamic_below_namedtuple::p;  SNK_KEEP(held8);
+    Any held8_2 = py::dyn::is_exactly_plainly<P_0>(dynamic_below_namedtuple::p)
+            ? py::dyn::as_a<P_0>(dynamic_below_namedtuple::p)->norm()
+            : py::dyn::is_exactly_plainly<P_1>(dynamic_below_namedtuple::p)
+            ? py::dyn::as_a<P_1>(dynamic_below_namedtuple::p)->norm()
+            : py::dyn::callmethod(site_norm_1, dynamic_below_namedtuple::p, {});
+            SNK_KEEP(held8_2); SNK_CHECK(8);
+    bool held8_3 = py::dyn::eq(dynamic_below_namedtuple::p,
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(8);
     P_0* held8_4 = py::init_rooted(p_0_obj.make(), py::box(Int(1)), py::box(Int(3)));
             SNK_KEEP(held8_4); SNK_GC();
-    Any p_4 = dynamic_below_namedtuple::p;  SNK_KEEP(p_4);
-    Any held8_5 = py::dyn::run(py::dyn::Op(36), "_replace/x", {p_4, py::box(Int(5))});
-            SNK_KEEP(held8_5); SNK_CHECK_GC(8);
-    Any p_5 = dynamic_below_namedtuple::p;  SNK_KEEP(p_5);
-    bool held8_6 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {p_5, py::box(str("tuple"))}));
-            SNK_CHECK_GC(8);
-    Any p_6 = dynamic_below_namedtuple::p;  SNK_KEEP(p_6);
-    Any held8_7 = py::dyn::getitem(p_6, py::box(Int(0)));  SNK_KEEP(held8_7); SNK_CHECK_GC(8);
+    Any held8_5 = py::dyn::run(py::dyn::Op(36), "_replace/x",
+            {dynamic_below_namedtuple::p, py::box(Int(5))});  SNK_KEEP(held8_5); SNK_CHECK_GC(8);
+    bool held8_6 = py::dyn::is_tuple_value(dynamic_below_namedtuple::p);  SNK_CHECK(8);
+    Any held8_7 = py::dyn::getitem(dynamic_below_namedtuple::p, py::box(Int(0)));
+            SNK_KEEP(held8_7); SNK_CHECK_GC(8);
     py::print_in_turn(held8, held8_2, held8_3, held8_4, held8_5, held8_6, held8_7);
             SNK_CHECK_GC(8);
 
     dynamic_below_namedtuple::snk_u_Zudyncls_B_1Zd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
-
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_B_1Zd_Zufields = true;
     dynamic_below_namedtuple::p = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<P_1>(), 1, 2)));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_p = true;
     // L16: print(p, p.norm(), p == (1, 2))
-    Any p_7 = dynamic_below_namedtuple::p;  SNK_KEEP(p_7);
-    Any p_8 = dynamic_below_namedtuple::p;  SNK_KEEP(p_8);
-    Any held16 = py::dyn::is_exactly_plainly<P_0>(p_8) ? py::dyn::as_a<P_0>(p_8)->norm()
-            : py::dyn::is_exactly_plainly<P_1>(p_8) ? py::dyn::as_a<P_1>(p_8)->norm()
-            : py::dyn::callmethod(site_norm_2, p_8, {});  SNK_KEEP(held16); SNK_CHECK(16);
-    Any p_9 = dynamic_below_namedtuple::p;  SNK_KEEP(p_9);
-    bool held16_2 = py::dyn::eq(p_9,
+    Any held16 = dynamic_below_namedtuple::p;  SNK_KEEP(held16);
+    Any held16_2 = py::dyn::is_exactly_plainly<P_0>(dynamic_below_namedtuple::p)
+            ? py::dyn::as_a<P_0>(dynamic_below_namedtuple::p)->norm()
+            : py::dyn::is_exactly_plainly<P_1>(dynamic_below_namedtuple::p)
+            ? py::dyn::as_a<P_1>(dynamic_below_namedtuple::p)->norm()
+            : py::dyn::callmethod(site_norm_2, dynamic_below_namedtuple::p, {});
+            SNK_KEEP(held16_2); SNK_CHECK(16);
+    bool held16_3 = py::dyn::eq(dynamic_below_namedtuple::p,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(16);
-    py::print_in_turn(p_7, held16, held16_2);  SNK_CHECK_GC(16);
+    py::print_in_turn(held16, held16_2, held16_3);  SNK_CHECK_GC(16);
     dynamic_below_namedtuple::snk_u_Zudyncls_Token_2Zd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("kind")), py::box(str("value"))}));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Token_2Zd_Zufields = true;
     dynamic_below_namedtuple::t = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<Token_2>(), py::box(str("a")), Any())));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_t = true;
     // L23: print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-    // L23: print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-    Any t_1 = dynamic_below_namedtuple::t;  SNK_KEEP(t_1);
-    Any print_arg0 = t_1;  SNK_KEEP(print_arg0);
-    // L23: print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-    Any t_2 = dynamic_below_namedtuple::t;  SNK_KEEP(t_2);
-    str print_arg1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {t_2}));
+    Any print_arg0 = dynamic_below_namedtuple::t;  SNK_KEEP(print_arg0);
+    str print_arg1 = py::dyn::as_str(
+            py::dyn::run(py::dyn::Op(30), "", {dynamic_below_namedtuple::t}));
             SNK_KEEP(print_arg1); SNK_CHECK_GC(23);
-    // L23: print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-    Any t_3 = dynamic_below_namedtuple::t;  SNK_KEEP(t_3);
-    Any print_arg2 = py::dyn::getattr(site_value_1, t_3);  SNK_KEEP(print_arg2); SNK_CHECK(23);
+    Any print_arg2 = py::dyn::getattr(site_value_1, dynamic_below_namedtuple::t);
+            SNK_KEEP(print_arg2); SNK_CHECK(23);
     Token_2* print_arg3 = py::init_rooted(token_2_obj.make(), py::box(str("b")), py::box(Int(2)));
             SNK_KEEP(print_arg3); SNK_GC();
     py::print_in_turn(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3));
             SNK_CHECK_GC(23);
-    Any t_4 = dynamic_below_namedtuple::t;  SNK_KEEP(t_4);
-    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(t_4, 2));
+    std::pair<Any, Any> values_1 = py::dyn::as_pair(
+            py::dyn::unpacked(dynamic_below_namedtuple::t, 2));
             SNK_KEEP(values_1); SNK_CHECK_GC(23);
     dynamic_below_namedtuple::k = py::stored_global<Any>(values_1.first);
     dynamic_below_namedtuple::v = py::stored_global<Any>(values_1.second);
-    dynamic_below_namedtuple::snk_h_set_k = true;
-    dynamic_below_namedtuple::snk_h_set_v = true;
-    Any k_1 = dynamic_below_namedtuple::k;  SNK_KEEP(k_1);
-    Any v_1 = dynamic_below_namedtuple::v;  SNK_KEEP(v_1);
-    py::print_in_turn(k_1, v_1);  SNK_CHECK_GC(23);
+    Any held23 = dynamic_below_namedtuple::k;  SNK_KEEP(held23);
+    Any held23_2 = dynamic_below_namedtuple::v;  SNK_KEEP(held23_2);
+    py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_origin =
             py::stored_global<Any>(py::box(str("o")));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Point_3Zd_origin = true;
     dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Point_3Zd_Zufields = true;
     dynamic_below_namedtuple::snk_u_Zudyncls_Named_3Zd_Zufields =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("name"))}));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_Zudyncls_Named_3Zd_Zufields = true;
     // L37: p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p <
     //         Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields,
     //         sorted([Point_3(2, 1), Point_3(1, 9)]))
     Any at_1 = py::class_object<Point_3>()->at(py::box(str("3,4")));
             SNK_KEEP(at_1); SNK_CHECK_GC(37);
     dynamic_below_namedtuple::p = py::stored_global<Any>(at_1);  SNK_CHECK(37);
-    dynamic_below_namedtuple::snk_h_set_p = true;
-    Any p_10 = dynamic_below_namedtuple::p;  SNK_KEEP(p_10);
-    Any held37 = p_10;  SNK_KEEP(held37);
-    Any p_11 = dynamic_below_namedtuple::p;  SNK_KEEP(p_11);
-    Any held37_2 = py::dyn::getattr(site_r2_1, p_11);  SNK_KEEP(held37_2); SNK_CHECK(37);
-    Any p_12 = dynamic_below_namedtuple::p;  SNK_KEEP(p_12);
-    Any held37_3 = py::dyn::add(p_12,
+    Any held37 = dynamic_below_namedtuple::p;  SNK_KEEP(held37);
+    Any held37_2 = py::dyn::getattr(site_r2_1, dynamic_below_namedtuple::p);
+            SNK_KEEP(held37_2); SNK_CHECK(37);
+    Any held37_3 = py::dyn::add(dynamic_below_namedtuple::p,
             py::box(py::init_rooted(py::make<Point_3>(), py::box(Int(1)), py::box(Int(1)))));
             SNK_KEEP(held37_3); SNK_CHECK_GC(37);
-    Any p_13 = dynamic_below_namedtuple::p;  SNK_KEEP(p_13);
-    Any held37_4 = py::dyn::getattr(site_origin_1, p_13);  SNK_KEEP(held37_4); SNK_CHECK(37);
+    Any held37_4 = py::dyn::getattr(site_origin_1, dynamic_below_namedtuple::p);
+            SNK_KEEP(held37_4); SNK_CHECK(37);
     Named_3* held37_5 = py::init_rooted(named_3_obj.make(), py::box(str("z")));
             SNK_KEEP(held37_5); SNK_GC();
-    Any p_14 = dynamic_below_namedtuple::p;  SNK_KEEP(p_14);
-    bool held37_6 = py::dyn::lt(p_14,
+    bool held37_6 = py::dyn::lt(dynamic_below_namedtuple::p,
             py::box(py::init_rooted(py::make<Point_3>(), py::box(Int(3)), py::box(Int(5)))));
             SNK_CHECK_GC(37);
-    Any p_15 = dynamic_below_namedtuple::p;  SNK_KEEP(p_15);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "hash", {p_15});  SNK_KEEP(tmp_12); SNK_CHECK_GC(37);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "hash",
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_below_namedtuple::p});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(37);
-    bool held37_7 = py::dyn::eq(tmp_12, tmp_13);  SNK_CHECK(37);
-    Any p_16 = dynamic_below_namedtuple::p;  SNK_KEEP(p_16);
-    Any held37_8 = py::dyn::callmethod(site_asdict_1, p_16, {});  SNK_KEEP(held37_8); SNK_CHECK(37);
-    Any _dyncls_Point_3_fields_1 = dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields;
-            SNK_KEEP(_dyncls_Point_3_fields_1);
-    Any held37_9 = _dyncls_Point_3_fields_1;  SNK_KEEP(held37_9);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
+    bool held37_7 = py::dyn::eq(tmp_1, tmp_2);  SNK_CHECK(37);
+    Any held37_8 = py::dyn::callmethod(site_asdict_1, dynamic_below_namedtuple::p, {});
+            SNK_KEEP(held37_8); SNK_CHECK(37);
+    Any held37_9 = dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields;  SNK_KEEP(held37_9);
     Any held37_10 = py::dyn::run(py::dyn::Op(49), "sorted",
             {
             py::box(
@@ -519,28 +456,20 @@ void snk_h_top()
             held37_9, held37_10);  SNK_CHECK_GC(37);
     dynamic_below_namedtuple::q = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<Q_3>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
-    dynamic_below_namedtuple::snk_h_set_q = true;
     // L40: print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-    Any q_1 = dynamic_below_namedtuple::q;  SNK_KEEP(q_1);
-    Any held40 = q_1;  SNK_KEEP(held40);
-    Any q_2 = dynamic_below_namedtuple::q;  SNK_KEEP(q_2);
-    Any held40_2 = py::dyn::run(py::dyn::Op(36), "_replace/y", {q_2, py::box(Int(0))});
-            SNK_KEEP(held40_2); SNK_CHECK_GC(40);
-    Any q_3 = dynamic_below_namedtuple::q;  SNK_KEEP(q_3);
-    Any held40_3 = py::dyn::getattr(site_r2_2, q_3);  SNK_KEEP(held40_3); SNK_CHECK(40);
-    Any q_4 = dynamic_below_namedtuple::q;  SNK_KEEP(q_4);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(36), "_replace/y", {q_4, py::box(Int(0))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(40);
-    str held40_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_14}));
+    Any held40 = dynamic_below_namedtuple::q;  SNK_KEEP(held40);
+    Any held40_2 = py::dyn::run(py::dyn::Op(36), "_replace/y",
+            {dynamic_below_namedtuple::q, py::box(Int(0))});  SNK_KEEP(held40_2); SNK_CHECK_GC(40);
+    Any held40_3 = py::dyn::getattr(site_r2_2, dynamic_below_namedtuple::q);
+            SNK_KEEP(held40_3); SNK_CHECK(40);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(36), "_replace/y",
+            {dynamic_below_namedtuple::q, py::box(Int(0))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
+    str held40_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_3}));
             SNK_KEEP(held40_4);
-            SNK_DROP(_dyncls_Point_3_fields_1, at_1, k_1, p_1, p_10, p_11, p_12, p_13);
-            SNK_DROP(p_14, p_15, p_16, p_2, p_3, p_4, p_5, p_6);
-            SNK_DROP(p_7, p_8, p_9, q_1, q_2, q_3, q_4, held16);
-            SNK_DROP(held37_8, held37_9, held37_10, held37, held37_2, held37_3, held37_4, held37_5);
-            SNK_DROP(held8_7, held8, held8_2, held8_4, held8_5, print_arg0, print_arg1, print_arg2);
-            SNK_DROP(print_arg3, t_1, t_2, t_3, t_4, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9, v_1, values_1); SNK_CHECK_GC(40);
+            SNK_DROP(at_1, held16, held16_2, held23, held23_2, held37_8, held37_9, held37_10);
+            SNK_DROP(held37, held37_2, held37_3, held37_4, held37_5, held8_7, held8, held8_2);
+            SNK_DROP(held8_4, held8_5, print_arg0, print_arg1, print_arg2, print_arg3, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, values_1); SNK_CHECK_GC(40);
     Any held40_5 = py::class_object<Q_3>()->_make(
             py::box(list<Any>{py::box(Int(5)), py::box(Int(6))}));
             SNK_KEEP(held40_5); SNK_CHECK_GC(40);
@@ -673,5 +602,231 @@ const py::GcType Q_3::gc_type{sizeof(Q_3), &py::trace_object<Q_3>, Point_3::gc_t
 const py::Descriptor Q_3::descriptor{"Q_3", &Point_3::descriptor, &Q_3::gc_type, "__main__",
         py::type_id("__main__", "Q_3"), py::Kind::Class, 0, py::object_offset_of<Q_3>, 1,
         py::ancestors<Point_3>};
+// the names of class Base_0 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Base_0_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Base_0*>(o)->x; }),
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Base_0*>(o)->y; }),
+};
+static const py::dyn::Param snk_dyn_Base_0_params0_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_Base_0_methods_[] = {
+    {"_make", snk_dyn_Base_0_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Base_0*>(o)->_make(a[0]); }, true},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Base_0*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_Base_0_attrs_[] = {
+    {"_fields",
+        [](Object* ) -> Any { return dynamic_below_namedtuple::snk_u_Zudyncls_Base_0Zd_Zufields; },
+        [](Object* , const Any& v) { dynamic_below_namedtuple::snk_u_Zudyncls_Base_0Zd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_below_namedtuple::snk_u_Zudyncls_Base_0Zd_Zufields},
+};
+static const py::dyn::Param snk_dyn_Base_0_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::DataField snk_dyn_Base_0_data_[] = {
+    {"x", 15},
+    {"y", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Base_0_{&Base_0::descriptor, snk_dyn_Base_0_fields_, 2,
+        snk_dyn_Base_0_methods_, 2, snk_dyn_Base_0_attrs_, 1, nullptr, snk_dyn_Base_0_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Base_0>(), a[0], a[1]))); }, "Base_0.__new__", 51,
+        snk_dyn_Base_0_data_, 2, &py::dyn::clone_object<Base_0>};
+static const bool snk_dyn_Base_0_registered_ = py::dyn::register_class(&snk_dyn_Base_0_);
+// the names of class P_0 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_P_0_methods_[] = {
+    {"norm", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P_0*>(o)->norm();
+        }},
+};
+static const py::dyn::Param snk_dyn_P_0_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::ClassTable snk_dyn_P_0_{&P_0::descriptor, nullptr, 0, snk_dyn_P_0_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P_0*>(o)->dyn_attrs_; },
+        snk_dyn_P_0_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P_0>(), a[0], a[1])));
+        }, "Base_0.__new__", 0, nullptr, 0, &py::dyn::clone_object<P_0>};
+static const bool snk_dyn_P_0_registered_ = py::dyn::register_class(&snk_dyn_P_0_);
+// the names of class B_1 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_B_1_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<B_1*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<B_1*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"y", [](Object* o) -> Any { return py::box(static_cast<B_1*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<B_1*>(o)->y = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_B_1_params0_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_B_1_methods_[] = {
+    {"_make", snk_dyn_B_1_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<B_1*>(o)->_make(a[0]); }, true},
+};
+static const py::dyn::Field snk_dyn_B_1_attrs_[] = {
+    {"_fields",
+        [](Object* ) -> Any { return dynamic_below_namedtuple::snk_u_Zudyncls_B_1Zd_Zufields; },
+        [](Object* , const Any& v) { dynamic_below_namedtuple::snk_u_Zudyncls_B_1Zd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_below_namedtuple::snk_u_Zudyncls_B_1Zd_Zufields},
+};
+static const py::dyn::Param snk_dyn_B_1_init_[] = {{"x", 0, false}, {"y", 0, true}};
+static const py::dyn::DataField snk_dyn_B_1_data_[] = {
+    {"x", 15},
+    {"y", 15},
+};
+static const py::dyn::ClassTable snk_dyn_B_1_{&B_1::descriptor, snk_dyn_B_1_fields_, 2,
+        snk_dyn_B_1_methods_, 1, snk_dyn_B_1_attrs_, 1, nullptr, snk_dyn_B_1_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(2) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<B_1>(), a0_, a1_))); },
+        "B_1.__new__", 51, snk_dyn_B_1_data_, 2, &py::dyn::clone_object<B_1>};
+static const bool snk_dyn_B_1_registered_ = py::dyn::register_class(&snk_dyn_B_1_);
+// the names of class P_1 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_P_1_methods_[] = {
+    {"norm", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P_1*>(o)->norm();
+        }},
+};
+static const py::dyn::Param snk_dyn_P_1_init_[] = {{"x", 0, false}, {"y", 0, true}};
+static const py::dyn::ClassTable snk_dyn_P_1_{&P_1::descriptor, nullptr, 0, snk_dyn_P_1_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P_1*>(o)->dyn_attrs_; },
+        snk_dyn_P_1_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(2) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P_1>(), a0_, a1_))); },
+        "B_1.__new__", 0, nullptr, 0, &py::dyn::clone_object<P_1>};
+static const bool snk_dyn_P_1_registered_ = py::dyn::register_class(&snk_dyn_P_1_);
+// the names of class Token_2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Token_2_fields_[] = {
+    py::dyn::any_field("kind", [](Object* o) -> Any* { return &static_cast<Token_2*>(o)->kind; }),
+    py::dyn::any_field("value", [](Object* o) -> Any* { return &static_cast<Token_2*>(o)->value; }),
+};
+static const py::dyn::Param snk_dyn_Token_2_params1_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_Token_2_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Token_2*>(o)->str_()); }},
+    {"_make", snk_dyn_Token_2_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Token_2*>(o)->_make(a[0]); }, true},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Token_2*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_Token_2_attrs_[] = {
+    {"_fields",
+        [](Object* ) -> Any { return dynamic_below_namedtuple::snk_u_Zudyncls_Token_2Zd_Zufields; },
+        [](Object* , const Any& v) { dynamic_below_namedtuple::snk_u_Zudyncls_Token_2Zd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_below_namedtuple::snk_u_Zudyncls_Token_2Zd_Zufields},
+};
+static const py::dyn::Param snk_dyn_Token_2_init_[] = {{"kind", 0, false}, {"value", 0, true}};
+static const py::dyn::DataField snk_dyn_Token_2_data_[] = {
+    {"kind", 15},
+    {"value", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Token_2_{&Token_2::descriptor, snk_dyn_Token_2_fields_, 2,
+        snk_dyn_Token_2_methods_, 3, snk_dyn_Token_2_attrs_, 1, nullptr, snk_dyn_Token_2_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Token_2>(), a[0], a1_)));
+        }, "Token_2.__new__", 51, snk_dyn_Token_2_data_, 2, &py::dyn::clone_object<Token_2>};
+static const bool snk_dyn_Token_2_registered_ = py::dyn::register_class(&snk_dyn_Token_2_);
+// the names of class Point_3 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Point_3_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Point_3*>(o)->x; }),
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Point_3*>(o)->y; }),
+};
+static const py::dyn::Param snk_dyn_Point_3_params0_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_Point_3_params1_[] = {{"s", 0, false}};
+static const py::dyn::Param snk_dyn_Point_3_params2_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_Point_3_methods_[] = {
+    {"__add__", snk_dyn_Point_3_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Point_3*>(o)->operator+(a[0]); }},
+    {"at", snk_dyn_Point_3_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Point_3*>(o)->at(a[0]); }, true},
+    {"_make", snk_dyn_Point_3_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Point_3*>(o)->_make(a[0]); }, true},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Point_3*>(o)->Point_3::repr_()); }},
+};
+static const py::dyn::Field snk_dyn_Point_3_attrs_[] = {
+    {"r2", [](Object* o) -> Any { return static_cast<Point_3*>(o)->r2(); }, &py::dyn::property_set},
+    {"origin",
+        [](Object* ) -> Any { return dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_origin; },
+        [](Object* , const Any& v) { dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_origin =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_origin},
+    {"_fields",
+        [](Object* ) -> Any { return dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields; },
+        [](Object* , const Any& v) { dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_below_namedtuple::snk_u_Zudyncls_Point_3Zd_Zufields},
+};
+static const py::dyn::Param snk_dyn_Point_3_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::DataField snk_dyn_Point_3_data_[] = {
+    {"x", 15},
+    {"y", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Point_3_{&Point_3::descriptor, snk_dyn_Point_3_fields_, 2,
+        snk_dyn_Point_3_methods_, 4, snk_dyn_Point_3_attrs_, 3, nullptr, snk_dyn_Point_3_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Point_3>(), a[0], a[1]))); }, "Point_3.__new__", 51,
+        snk_dyn_Point_3_data_, 2, &py::dyn::clone_object<Point_3>};
+static const bool snk_dyn_Point_3_registered_ = py::dyn::register_class(&snk_dyn_Point_3_);
+// the names of class Named_3 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Named_3_fields_[] = {
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Named_3*>(o)->name; }),
+};
+static const py::dyn::Param snk_dyn_Named_3_params0_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_Named_3_methods_[] = {
+    {"_make", snk_dyn_Named_3_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Named_3*>(o)->_make(a[0]); }, true},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Named_3*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_Named_3_attrs_[] = {
+    {"_fields",
+        [](Object* ) -> Any { return dynamic_below_namedtuple::snk_u_Zudyncls_Named_3Zd_Zufields; },
+        [](Object* , const Any& v) { dynamic_below_namedtuple::snk_u_Zudyncls_Named_3Zd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_below_namedtuple::snk_u_Zudyncls_Named_3Zd_Zufields},
+};
+static const py::dyn::Param snk_dyn_Named_3_init_[] = {{"name", 0, false}};
+static const py::dyn::DataField snk_dyn_Named_3_data_[] = {
+    {"name", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Named_3_{&Named_3::descriptor, snk_dyn_Named_3_fields_, 1,
+        snk_dyn_Named_3_methods_, 2, snk_dyn_Named_3_attrs_, 1, nullptr, snk_dyn_Named_3_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named_3>(), a[0]))); },
+        "Named_3.__new__", 51, snk_dyn_Named_3_data_, 1, &py::dyn::clone_object<Named_3>};
+static const bool snk_dyn_Named_3_registered_ = py::dyn::register_class(&snk_dyn_Named_3_);
+// the names of class Q_3 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Q_3_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q_3*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_Q_3_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Q_3_{&Q_3::descriptor, nullptr, 0, snk_dyn_Q_3_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Q_3*>(o)->dyn_attrs_; },
+        snk_dyn_Q_3_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q_3>(), a[0], a[1])));
+        }, "Point_3.__new__", 0, nullptr, 0, &py::dyn::clone_object<Q_3>};
+static const bool snk_dyn_Q_3_registered_ = py::dyn::register_class(&snk_dyn_Q_3_);
 
 }  // namespace snk::dynamic_below_namedtuple

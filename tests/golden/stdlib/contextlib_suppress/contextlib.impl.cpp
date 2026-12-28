@@ -20,7 +20,7 @@
 // where typeshed's returns object: `object` is not a type annotations may name yet, and a
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
-// the async forms (with async with), chdir,
+// the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
 //
@@ -87,7 +87,7 @@ const py::GcType NullContext_::gc_type{sizeof(NullContext_), nullptr, nullptr, f
         &NullContext_::descriptor};
 const py::Descriptor NullContext_::descriptor{"contextlib._NullContext", nullptr,
         &NullContext_::gc_type, "contextlib", py::type_id("contextlib", "_NullContext"),
-        py::Kind::Class, 0, py::object_offset_of<NullContext_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<NullContext_>};
 
 void suppress::trace_fields(py::Tracer& t) const
 {
@@ -97,7 +97,7 @@ void suppress::trace_fields(py::Tracer& t) const
 const py::GcType suppress::gc_type{sizeof(suppress), &py::trace_object<suppress>, nullptr, false, 0,
         &suppress::descriptor};
 const py::Descriptor suppress::descriptor{"contextlib.suppress", nullptr, &suppress::gc_type,
-        "contextlib", py::type_id("contextlib", "suppress"), py::Kind::Class, 0,
-        py::object_offset_of<suppress>};
+        "contextlib", py::type_id("contextlib", "suppress"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<suppress>};
 
 }  // namespace snk::contextlib

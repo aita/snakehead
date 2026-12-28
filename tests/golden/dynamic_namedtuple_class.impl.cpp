@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_namedtuple_class {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_namedtuple_class.py";
 
@@ -77,80 +78,62 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);
+    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L29: q._replace(1, a=2)
-    Any tmp_1 = py::dyn::free(q->value, "q");  SNK_CHECK(29);  SNK_ROOTS(tmp_1, (Any) tmp_2);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(36), "_replace/a",
-            {tmp_1, py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
-    return tmp_2;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(36), "_replace/a", {q, py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 30, Any);
+    SNK_DEF("<lambda>", 30, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L30: setattr(f, "nope", 1)
-    Any tmp_1 = py::dyn::free(f->value, "f");  SNK_CHECK(30);  SNK_ROOTS(tmp_1, (Any) tmp_2);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "setattr",
-            {tmp_1, py::box(str("nope")), py::box(Int(1))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
-    return tmp_2;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
+            {f, py::box(str("nope")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);
+    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L31: setattr(q, "nope", 1)
-    Any tmp_1 = py::dyn::free(q->value, "q");  SNK_CHECK(31);  SNK_ROOTS(tmp_1, (Any) tmp_2);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "setattr",
-            {tmp_1, py::box(str("nope")), py::box(Int(1))});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
-    return tmp_2;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
+            {q, py::box(str("nope")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    return tmp_1;
 }
 
 void d1_closure_3::operator()()
 {
     SNK_DEF("d1", 33, void);
 
-    static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS((Any) snk_u);
-    // L34: f.zz = 1
-    Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::free(f->value, "f");  SNK_CHECK(34);
-    py::dyn::setattr(site_zz_1, tmp_1, snk_u);  SNK_CHECK(34);
+    static constinit const py::dyn::Site site_zz_1{"zz"};
+    py::dyn::setattr(site_zz_1, f, py::box(Int(1)));  SNK_CHECK_GC(34);
 }
 
 void d2_closure_4::operator()()
 {
     SNK_DEF("d2", 36, void);
 
-    static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS((Any) snk_u);
-    // L37: q.zz = 1
-    Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::free(q->value, "q");  SNK_CHECK(37);
-    py::dyn::setattr(site_zz_1, tmp_1, snk_u);  SNK_CHECK(37);
+    static constinit const py::dyn::Site site_zz_1{"zz"};
+    py::dyn::setattr(site_zz_1, q, py::box(Int(1)));  SNK_CHECK_GC(37);
 }
 
 Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 45, Any);
 
-    static constinit const py::dyn::Site site_fields_1{"_fields"};
+    static constinit const py::dyn::Site site_fields_1{"_fields"};  SNK_ROOTS((Any) tmp_1);
     // L45: mk._fields
-    Any tmp_1 = py::dyn::free(mk->value, "mk");  SNK_CHECK(45);  SNK_ROOTS((Any) tmp_2);
-    Any tmp_2 = py::dyn::getattr(site_fields_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
-    return tmp_2;
+    Any tmp_1 = py::dyn::getattr(site_fields_1, mk);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    return tmp_1;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 46, Any);
-
-    // L46: Q._fields
-    SNK_REQUIRE(py::var_is_set(dynamic_namedtuple_class::snk_h_set_Zudyncls_QZd_Zufields,
-            py::FaultKind::NameError, "name '_dyncls_Q$__fields' is not defined"), 46);
     return dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields;
 }
 
@@ -158,13 +141,12 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
-    static constinit const py::dyn::Site site_make_1{"_make"};
+    static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
     // L47: mk._make([1, "c"])
-    Any tmp_1 = py::dyn::free(mk->value, "mk");  SNK_CHECK(47);  SNK_ROOTS(tmp_1, (Any) tmp_2);
-    Any tmp_2 = py::dyn::callmethod(site_make_1, tmp_1,
+    Any tmp_1 = py::dyn::callmethod(site_make_1, mk,
             {py::box(list<Any>{py::box(Int(1)), py::box(str("c"))})});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
-    return tmp_2;
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    return tmp_1;
 }
 
 Any lambda_closure_8::operator()()
@@ -182,25 +164,23 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 49, Any);
 
-    static constinit const py::dyn::Site site_make_1{"_make"};
+    static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
     // L49: mk._make([1])
-    Any tmp_1 = py::dyn::free(mk->value, "mk");  SNK_CHECK(49);  SNK_ROOTS(tmp_1, (Any) tmp_2);
-    Any tmp_2 = py::dyn::callmethod(site_make_1, tmp_1, {py::box(list<Any>{py::box(Int(1))})});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(49);
-    return tmp_2;
+    Any tmp_1 = py::dyn::callmethod(site_make_1, mk, {py::box(list<Any>{py::box(Int(1))})});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+    return tmp_1;
 }
 
 Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
-    static constinit const py::dyn::Site site_make_1{"_make"};
+    static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
     // L50: mk._make([1, 2, 3])
-    Any tmp_1 = py::dyn::free(mk->value, "mk");  SNK_CHECK(50);  SNK_ROOTS(tmp_1, (Any) tmp_2);
-    Any tmp_2 = py::dyn::callmethod(site_make_1, tmp_1,
+    Any tmp_1 = py::dyn::callmethod(site_make_1, mk,
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(50);
-    return tmp_2;
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+    return tmp_1;
 }
 
 Any lambda_closure_11::operator()()
@@ -221,94 +201,78 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
-    py::Cell<Any>* mk = py::make<py::Cell<Any>>();
-    py::Cell<Any>* q = py::make<py::Cell<Any>>();
-    py::Cell<Any>* f = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_replace_1{"_replace"};
-    // L26: mk, mf = [Q, F]
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(26);
-    mk->value = py::stored<Any>(mk, tmp_1);  SNK_CHECK(26);
-    // L26: mk, mf = [Q, F]
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(26);
-    q->value = py::stored<Any>(q, tmp_2);  SNK_CHECK(26);
-    // L26: mk, mf = [Q, F]
-    Any tmp_3 = py::dyn::unbound();  SNK_CHECK(26);
-    f->value = py::stored<Any>(f, tmp_3);  SNK_CHECK(26);
-            SNK_ROOTS(mk, q, f, tmp_1, tmp_2, tmp_3, (py::shadow::ErasedWide) held, (Any) tmp_4,
-                    (Any) tmp_5, (py::shadow::ErasedWide) held_2, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (fn<void()>) d1, (fn<void()>) d2, (Any) tmp_10,
-                    (Any) tmp_11, (Any) unpacked41_4, (std::pair<Any, Any>) items41_4, (Any) x,
-                    (Any) rest, (Any) unpacked43_4, (std::pair<Any, Any>) items43_4, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2,
+                    (py::shadow::ErasedWide) held_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (fn<void()>) d1, (fn<void()>) d2, (Any) tmp_7, (Any) tmp_8,
+                    (Any) unpacked41_4, (std::pair<Any, Any>) items41_4, (Any) x, (Any) rest,
+                    (Any) unpacked43_4, (std::pair<Any, Any>) items43_4, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15);
     auto held =
             py::dyn::as_pair(py::dyn::unpacked(
             py::box(list<Any>{py::box(&Q::descriptor), py::box(&F::descriptor)}), 2));
             SNK_KEEP(held); SNK_GC();
-    auto& [mk_value, mf] = held;  SNK_CHECK(26);
-    mk->value = py::stored<Any>(mk, mk_value);
+    auto& [mk, mf] = held;  SNK_CHECK(26);
     // L27: q, f = mk(1), mf(2)
-    Any tmp_4 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    Any tmp_5 = py::dyn::call(mf, {py::box(Int(2))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
-    auto held_2 = std::pair<Any, Any>{tmp_4, tmp_5};  SNK_KEEP(held_2);
-    auto& [q_value, f_value] = held_2;
-    q->value = py::stored<Any>(q, q_value);
-    f->value = py::stored<Any>(f, f_value);
+    Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    Any tmp_2 = py::dyn::call(mf, {py::box(Int(2))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+    auto held_2 = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(held_2);
+    auto& [q, f] = held_2;
     // L28: t(q._replace, 1)
-    Any tmp_6 = py::dyn::getattr(site_replace_1, q->value);  SNK_KEEP(tmp_6); SNK_CHECK(28);
-    dynamic_namedtuple_class::t(tmp_6, tuple_of<Any>{py::box(Int(1))}, dict<str, Any>());
+    Any tmp_3 = py::dyn::getattr(site_replace_1, q);  SNK_KEEP(tmp_3); SNK_CHECK(28);
+    dynamic_namedtuple_class::t(tmp_3, tuple_of<Any>{py::box(Int(1))}, dict<str, Any>());
             SNK_CHECK_GC(28);
     // L29: t(lambda: q._replace(1, a=2))
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_0{q}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_0{q}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(29);
-    dynamic_namedtuple_class::t(tmp_7, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(29);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
+    dynamic_namedtuple_class::t(tmp_4, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(29);
     // L30: t(lambda: setattr(f, "nope", 1))
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_1{f}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_1{f}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(30);
-    dynamic_namedtuple_class::t(tmp_8, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(30);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
+    dynamic_namedtuple_class::t(tmp_5, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(30);
     // L31: t(lambda: setattr(q, "nope", 1))
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_2{q}),
+    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_2{q}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(31);
-    dynamic_namedtuple_class::t(tmp_9, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(31);
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
+    dynamic_namedtuple_class::t(tmp_6, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(31);
 
     fn<void()> d1 = d1_closure_3{f};  SNK_KEEP(d1);
 
     fn<void()> d2 = d2_closure_4{q};  SNK_KEEP(d2);
 
     // L39: t(d1)
-    Any tmp_10 = py::dyn::function(fn<void()>(d1),
+    Any tmp_7 = py::dyn::function(fn<void()>(d1),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.d1", nullptr, 0}; return &info;
             }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
-            });  SNK_KEEP(tmp_10); SNK_CHECK_GC(39);
-    dynamic_namedtuple_class::t(tmp_10, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(39);
+            });  SNK_KEEP(tmp_7); SNK_CHECK_GC(39);
+    dynamic_namedtuple_class::t(tmp_7, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(39);
     // L40: t(d2)
-    Any tmp_11 = py::dyn::function(fn<void()>(d2),
+    Any tmp_8 = py::dyn::function(fn<void()>(d2),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.d2", nullptr, 0}; return &info;
             }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
-            });  SNK_KEEP(tmp_11); SNK_CHECK_GC(40);
-    dynamic_namedtuple_class::t(tmp_11, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(40);
-    Any unpacked41_4 = q->value;  SNK_KEEP(unpacked41_4);
+            });  SNK_KEEP(tmp_8); SNK_CHECK_GC(40);
+    dynamic_namedtuple_class::t(tmp_8, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(40);
+    Any unpacked41_4 = q;  SNK_KEEP(unpacked41_4);
     std::pair<Any, Any> items41_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked41_4}));
             SNK_KEEP(items41_4); SNK_CHECK_GC(41);
     Any x = std::get<0>(items41_4);  SNK_KEEP(x); SNK_GC();
     Any rest = std::get<1>(items41_4);  SNK_KEEP(rest); SNK_GC();
     py::print(x, rest);  SNK_CHECK_GC(42);
-    Any unpacked43_4 = q->value;  SNK_KEEP(unpacked43_4);
+    Any unpacked43_4 = q;  SNK_KEEP(unpacked43_4);
     std::pair<Any, Any> items43_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "0*1", {unpacked43_4}));
             SNK_KEEP(items43_4); SNK_CHECK_GC(43);
@@ -316,65 +280,65 @@ void main()
     x = std::get<1>(items43_4);  SNK_KEEP(x); SNK_GC();
     py::print(x, rest);  SNK_CHECK_GC(44);
     // L45: t(lambda: mk._fields)
-    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_5{mk}),
+    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_5{mk}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(45);
-    dynamic_namedtuple_class::t(tmp_12, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(45);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(45);
+    dynamic_namedtuple_class::t(tmp_9, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(45);
     // L46: t(lambda: Q._fields)
-    Any tmp_13 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+    Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(46);
-    dynamic_namedtuple_class::t(tmp_13, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(46);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(46);
+    dynamic_namedtuple_class::t(tmp_10, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(46);
     // L47: t(lambda: mk._make([1, "c"]))
-    Any tmp_14 = py::dyn::function(fn<Any()>(lambda_closure_7{mk}),
+    Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_7{mk}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(47);
-    dynamic_namedtuple_class::t(tmp_14, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(47);
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(47);
+    dynamic_namedtuple_class::t(tmp_11, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(47);
     // L48: t(lambda: Q._make([1, "c"]))
-    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
+    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(48);
-    dynamic_namedtuple_class::t(tmp_15, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(48);
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(48);
+    dynamic_namedtuple_class::t(tmp_12, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(48);
     // L49: t(lambda: mk._make([1]))
-    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_9{mk}),
+    Any tmp_13 = py::dyn::function(fn<Any()>(lambda_closure_9{mk}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(49);
-    dynamic_namedtuple_class::t(tmp_16, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(49);
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(49);
+    dynamic_namedtuple_class::t(tmp_13, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(49);
     // L50: t(lambda: mk._make([1, 2, 3]))
-    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_10{mk}),
+    Any tmp_14 = py::dyn::function(fn<Any()>(lambda_closure_10{mk}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(50);
-    dynamic_namedtuple_class::t(tmp_17, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(50);
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(50);
+    dynamic_namedtuple_class::t(tmp_14, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(50);
     // L51: t(lambda: Q._make((5, "z"))._replace(a=6))
-    Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
+    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_18); SNK_DROP(d1, d2, f, mk, q, rest, items41_4, items43_4);
-            SNK_DROP(unpacked41_4, unpacked43_4, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9, x); SNK_CHECK_GC(51);
-    dynamic_namedtuple_class::t(tmp_18, tuple_of<Any>(), dict<str, Any>());
-            SNK_DROP(tmp_18); SNK_CHECK_GC(51);
+            SNK_KEEP(tmp_15);
+            SNK_DROP(d1, d2, rest, items41_4, items43_4, unpacked41_4, unpacked43_4, tmp_1);
+            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, x); SNK_CHECK_GC(51);
+    dynamic_namedtuple_class::t(tmp_15, tuple_of<Any>(), dict<str, Any>());
+            SNK_DROP(tmp_15); SNK_CHECK_GC(51);
 }
 
 // dynamic_namedtuple_class.py's top, which the initialisation runs.
@@ -382,17 +346,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(0);
-    dynamic_namedtuple_class::snk_h_set_Zudyncls_QZd_Zufields = false;
+    dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
-
-    dynamic_namedtuple_class::snk_h_set_Zudyncls_QZd_Zufields = true;
 
     dynamic_namedtuple_class::main();  SNK_CHECK(54);
 }
@@ -443,7 +402,9 @@ void F::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(F, "F", "__main__");
+const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, nullptr, false, 0, &F::descriptor};
+const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
+        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>};
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
@@ -495,5 +456,58 @@ void lambda_closure_10::trace_fields(py::Tracer& t) const
 }
 
 void lambda_closure_11::trace_fields(py::Tracer&) const {}
+
+// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Q_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Q*>(o)->a = py::stored<Int>(o, x); }, true},
+    {"b", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Q*>(o)->b = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Q_params0_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_Q_methods_[] = {
+    {"_make", snk_dyn_Q_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Q*>(o)->_make(a[0]); }, true},
+};
+static const py::dyn::Field snk_dyn_Q_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields;
+        },
+        [](Object* , const Any& v) { dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}, {"b", 0, true}};
+static const py::dyn::DataField snk_dyn_Q_data_[] = {
+    {"a", 15},
+    {"b", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
+        snk_dyn_Q_methods_, 1, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_, a1_))); },
+        "Q.__new__", 51, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
+static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
+// the names of class F for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_F_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<F*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<F*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_F_init_[] = {{"x", 0, false}};
+static const py::dyn::DataField snk_dyn_F_data_[] = {
+    {"x", 15},
+};
+static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 1, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_F_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>(), a0_))); },
+        "F.__init__", 167, snk_dyn_F_data_, 1, &py::dyn::clone_object<F>};
+static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 
 }  // namespace snk::dynamic_namedtuple_class

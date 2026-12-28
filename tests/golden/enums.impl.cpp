@@ -60,7 +60,7 @@ SNK_SMALL void Unit::hit()
     if (this->state_ == State::DEAD) {
         return;
     }
-    this->hp -= 1;
+    this->hp = py::counted(this->hp, -1, "Unit.hp");
     this->state_ = this->hp == 0 ? State::DEAD : State::ATTACKING;
 }
 
@@ -226,7 +226,7 @@ void main()
     py::print(snk_u_2, snk_u_3, snk_u_4, static_cast<Color>(member_4));
             SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(137);
     py::print(-enum_value_(Level::HIGH).value(), enum_value_(Level::MID),
-            enum_value_(Level::LOW).value() ^ -1, py::abs_int(enum_value_(Level::LOW)),
+            enum_value_(Level::LOW).value() ^ -1, py::abs64(enum_value_(Level::LOW).value()),
             -enum_value_(Level::MID).value() * 2);  SNK_CHECK_GC(138);
     // L139: print(State(len(sys.argv) + 2))
     Int value_2 = py::len(py::sys::argv).value() + 2;  SNK_KEEP(value_2);
@@ -304,7 +304,10 @@ void Order::trace_fields(py::Tracer& t) const
     py::trace(t, this->mode);
 }
 
-SNK_CLASS_TABLES(Order, "Order", "__main__");
+const py::GcType Order::gc_type{sizeof(Order), &py::trace_object<Order>, nullptr, false, 0,
+        &Order::descriptor};
+const py::Descriptor Order::descriptor{"Order", nullptr, &Order::gc_type, "__main__",
+        py::type_id("__main__", "Order"), py::Kind::Class, 0, py::object_offset_of<Order>};
 
 void Tile::trace_fields(py::Tracer& t) const
 {

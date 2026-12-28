@@ -2,8 +2,6 @@ snakehead-sourcemap 1
 file box.cppm box.py
 53 7 class Box:
 77 29 class Loud(Box):
-g 116
-117 29 class Loud(Box):
 file box.impl.cpp box.py
 28 8 def __init__(self) -> None:
 32 9 self._level: str | None = "a"
@@ -38,6 +36,8 @@ f 97 138 48 row
 141 52 def other(n: int) -> Any:
 145 53 return [n] if n else None
 f 142 146 52 other
+g 188
+189 53 return [n] if n else None
 file dynprop.cppm dynprop.py
 0 86 main()
 68 71 b.anything = lambda x: x

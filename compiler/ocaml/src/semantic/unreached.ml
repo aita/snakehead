@@ -17,12 +17,16 @@ type unit_in = {
   ast : A.module_;
   inferred : bool;  (** a dynamic module whose types are looked for: its functions may be left out *)
   reached : string list;  (** the names of its top that the program reaches *)
+  means : string -> string;  (** what a name of an import is called where it is defined: f of `from m import f as g`, of m.f *)
 }
 
 exception Open   (* a name may be computed *)
 
 (* What gives the names an object or a module has, or takes one that is computed *)
-let listing = [ "dir"; "vars"; "_dyn_vars_of"; "globals"; "locals"; "eval"; "exec"; "__dict__"; "getmembers"; "find_type" ]
+let listing = [ "dir"; "vars"; "_dyn_vars_of"; "_dyn_vars_to_sort"; "globals"; "locals"; "eval"; "exec"; "__dict__"; "getmembers"; "find_type" ]
+(* (those that are built-ins alone: as an attribute, `self.dir`, each is a name of the program's, as no module
+   `builtins` can be imported) *)
+let built_in_listing = [ "dir"; "vars"; "globals"; "locals"; "eval"; "exec" ]
 let by_name = [ "getattr"; "setattr"; "hasattr"; "delattr"; "attrgetter"; "methodcaller" ]
 
 (* Methods that the runtime calls on an object it is given (print(file=o), dict(o)), or CPython's classes on theirs *)
@@ -38,7 +42,8 @@ let words s =
 
 let rec expr use (e : A.expr) =
   (match e.desc with
-   | A.Name n | A.Attribute (_, n) when List.mem n listing -> raise Open
+   | A.Name n when List.mem n listing -> raise Open
+   | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise Open
    | A.Name n | A.Attribute (_, n) -> use n
    | A.Constant (A.Str s) -> List.iter use (words s)
    | A.Call (f, args, _) when (match f.desc with A.Name n | A.Attribute (_, n) -> List.mem n by_name | _ -> false) ->
@@ -60,7 +65,7 @@ let rec pattern use (p : A.pattern) = match p.p with
 
 let defaults (f : A.funcdef) = f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults
 
-type fn = { place : string * A.loc; name : string; cls : string option; body : A.stmt list }
+type fn = { place : string * A.loc; name : string; cls : string option; body : A.stmt list; use : string -> unit }
 
 (* The names that [body] mentions, those of the functions [own] takes left out: [own s f] says whether it does *)
 let rec stmts use own cls (body : A.stmt list) = List.iter (stmt use own cls) body
@@ -104,6 +109,7 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
   let nothing _ _ _ = false in
   try
     List.iter (fun u ->
+        let use n = use n; let m = u.means n in if m <> n then use m in
         if not u.inferred then
           (* another module: all that it may run, and the methods its classes have, which another's may override *)
           List.iter (fun (s : A.stmt) ->
@@ -118,7 +124,7 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
           let own protocol cls (s : A.stmt) (f : A.funcdef) =
             if protocol || special f.fname && f.fname <> "__init__" && cls = None || List.mem f.fname called_by_runtime
                || not (List.for_all plain_decorator f.decorators) then (use f.fname; false)
-            else (fns := { place = (u.path, s.sloc); name = f.fname; cls; body = f.body } :: !fns; true) in
+            else (fns := { place = (u.path, s.sloc); name = f.fname; cls; body = f.body; use } :: !fns; true) in
           List.iter (fun (s : A.stmt) ->
               let protocol = match s.s with
                 | A.ClassDef c -> List.exists (fun (b : A.expr) -> W.exists_expr (fun (e : A.expr) -> match e.desc with
@@ -131,7 +137,7 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
     List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when special fn.name -> c | _ -> fn.name) fn) !fns;
     while not (Queue.is_empty todo) do
       let n = Queue.pop todo in
-      List.iter (fun fn -> stmts use nothing None fn.body) (Hashtbl.find_all by n)
+      List.iter (fun fn -> stmts fn.use nothing None fn.body) (Hashtbl.find_all by n)
     done;
     let functions = Hashtbl.create 16 in
     List.iter (fun fn ->

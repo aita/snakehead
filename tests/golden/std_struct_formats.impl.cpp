@@ -54,13 +54,13 @@ void main()
     std::int64_t part_struct_value3 = -12;
             SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) data,
                     (bytes) part_struct_buffer, (Int) part_struct_at, (bytes) tmp_1,
-                    (py::shadow::ErasedWide) held, (bytes) tmp_4, (bytes) part_struct_buffer_2,
-                    (Int) part_struct_at_3, (bytes) tmp_7, (py::shadow::ErasedWide) held_2,
-                    (bytearray) buf, (bytearray) part_struct_buffer_3,
-                    (bytearray) part_struct_buffer_5, (std::pair<Int, Int>) item33_8,
-                    (bytes) part_struct_buffer_6, (list<std::pair<Int, Int>>) part_struct_all,
-                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (py::shadow::ErasedWide) held, (bytes) tmp_4, (Int) attribute_value_12,
+                    (bytes) part_struct_buffer_2, (Int) part_struct_at_3, (bytes) tmp_7,
+                    (py::shadow::ErasedWide) held_2, (bytearray) buf,
+                    (bytearray) part_struct_buffer_3, (bytearray) part_struct_buffer_5,
+                    (std::pair<Int, Int>) item33_8, (bytes) part_struct_buffer_6,
+                    (list<std::pair<Int, Int>>) part_struct_all, (Int) part_struct_record_from_1,
+                    (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
                     (Int) part_struct_record_big_1,
                     (Iterator<std::pair<Int, Int>>*) part_struct_struct_7,
                     (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held_3,
@@ -108,8 +108,19 @@ void main()
     Int tmp_6 = py::structs::read_int(data, part_struct_at_2 + 8, 4, true);
     std::tuple<bytes, Int, Int> part_struct_struct_3 =
             std::tuple<bytes, Int, Int>{tmp_4, tmp_5, tmp_6};  SNK_DROP(tmp_4);
-    py::print(part_struct_struct_3, std_struct_formats::HEADER->size,
-            std_struct_formats::HEADER->format);  SNK_CHECK_GC(25);
+    ::snk::struct_::Struct* attribute_of_12 = std_struct_formats::HEADER;
+    Int attribute_value_12;  SNK_KEEP(attribute_value_12);
+    if (py::field_is_set(attribute_of_12, &::snk::struct_::Struct::fields_set_, 0)) {
+        SNK_REQUIRE(py::field_set_ok(attribute_of_12, &::snk::struct_::Struct::fields_set_, 0,
+                "size"), 25);
+        attribute_value_12 = py::get_field(attribute_of_12, &::snk::struct_::Struct::size,
+                &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_12);
+    } else {
+        attribute_value_12 = ::snk::struct_::snk_h_class_StructZd_size;
+                SNK_KEEP(attribute_value_12);
+    }
+    py::print(part_struct_struct_3, attribute_value_12, std_struct_formats::HEADER->format);
+            SNK_CHECK_GC(25);
     // L26: m, n, o = HEADER.unpack(data)
     bytes part_struct_buffer_2 = data;  SNK_KEEP(part_struct_buffer_2); SNK_DROP(data);
     Int part_struct_at_3 = ::snk::struct_::_exact(py::len(part_struct_buffer_2), 12);
@@ -238,16 +249,12 @@ void main()
             SNK_KEEP(part_struct_struct_7); SNK_DROP(part_struct_all); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_1 = part_struct_struct_7;
             SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_7);
-    SNK_TRY {
-        while (generator_1->next(item33_8)) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
-            auto held_3 = item33_8;  SNK_KEEP(held_3);
-            auto& [a, b] = held_3;
-            py::print(a + b);  SNK_CHECK(34);
-        }
-                SNK_KEEP(item33_8);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, item33_8); SNK_CHECK(33);
+    while (generator_1->next(item33_8)) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
+        auto held_3 = item33_8;  SNK_KEEP(held_3);
+        auto& [a, b] = held_3;
+        py::print(a + b);  SNK_CHECK(34);
+    }
+            SNK_DROP(generator_1, item33_8); SNK_CHECK(33);
     // L35: print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
     bytearray part_struct_out_2 = bytearray::of_count(6);
             SNK_KEEP(part_struct_out_2); SNK_CHECK_GC(35);
@@ -470,23 +477,19 @@ void snk_h_top()
             SNK_KEEP(part_struct_struct_3); SNK_DROP(part_struct_all); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_1 = part_struct_struct_3;
             SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_3);
-    SNK_TRY {
-        while (generator_1->next(item60_4)) {  SNK_KEEP(item60_4); SNK_GC_POLL(60);
-            // L60: for h, b in PAIR.iter_unpack(b"abcdef"):
-            std::pair<Int, Int> values_1 = item60_4;
-            std_struct_formats::h = py::stored_global<Int>(values_1.first);
-            std_struct_formats::b = py::stored_global<Int>(values_1.second);
-            std_struct_formats::snk_h_set_h = true;
-            std_struct_formats::snk_h_set_b = true;
-            // L61: print(h, b)
-            Int h_1 = std_struct_formats::h;
-            Int b_1 = std_struct_formats::b;
-            py::print(h_1, b_1);  SNK_CHECK(61);
-        }
-                SNK_KEEP(item60_4);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(60);
+    while (generator_1->next(item60_4)) {  SNK_KEEP(item60_4); SNK_GC_POLL(60);
+        // L60: for h, b in PAIR.iter_unpack(b"abcdef"):
+        std::pair<Int, Int> values_1 = item60_4;
+        std_struct_formats::h = py::stored_global<Int>(values_1.first);
+        std_struct_formats::b = py::stored_global<Int>(values_1.second);
+        std_struct_formats::snk_h_set_h = true;
+        std_struct_formats::snk_h_set_b = true;
+        // L61: print(h, b)
+        Int h_1 = std_struct_formats::h;
+        Int b_1 = std_struct_formats::b;
+        py::print(h_1, b_1);  SNK_CHECK(61);
+    }
+            SNK_KEEP(item60_4); SNK_CHECK(60);
 }
 
 // The module's initialisation (std_struct_formats.py's top): it runs once, at the first import of

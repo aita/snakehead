@@ -165,8 +165,8 @@ SNK_SMALL void Body::move(const Vec& by)
     SNK_DEF("move", 94, void);
 
     this->trail.append(this->at);
-    this->last = Optional<Vec>{py::some, this->at};  SNK_ROOTS(this);
-    this->at = this->at + by;  SNK_GC();
+    this->last = Optional<Vec>{py::some, this->at};
+    this->at = this->at.operator+(by);
 }
 
 // L108: def __init__(self) -> None:
@@ -570,7 +570,7 @@ void main()
             (str) print_arg6, (str) _str_2, (str) tmp_2, (str) print_arg7, (str) print_text1_2,
             (Bare) s, (str) tmp_3, (list<list<Vec>>) comp, (list<Vec>) comp_2,
             (list<list<Vec>>) grid, (Vec) item_3, (list<Vec>) row, (const Vec&) p,
-            (dict<str, Vec>) names, (Vec) item_4, (Vec) item_5);
+            (dict<str, Vec>) names, (Vec) item_5);
 
     Body* body = py::init_rooted(py::make<Body>(), value_classes::ORIGIN);
             SNK_KEEP(body); SNK_CHECK_GC(243);
@@ -586,7 +586,6 @@ void main()
     Optional<Vec> print_arg1 = body->last;  SNK_KEEP(print_arg1);
     list<Vec> print_arg2 = body->trail;  SNK_KEEP(print_arg2);
     std::int64_t print_arg3 = py::len(body->trail).value();
-    // L246: print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
     Vec item_1{};
     SNK_REQUIRE(body->trail.item(2, item_1), 246);
     double print_arg4 = item_1.y;
@@ -641,12 +640,10 @@ void main()
     bool print_arg3_2 = a.eq_(c);  SNK_GC();
     bool print_arg4_2 = a.snk_u_ZuZult_Zu(c);
     bool print_arg5 = c.snk_u_ZuZult_Zu(a);
-    // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
     str _str_1 = a.str_();  SNK_KEEP(_str_1); SNK_CHECK(260);
     str tmp_1 = str(py::repr_text(c));  SNK_KEEP(tmp_1); SNK_CHECK_GC(260);
     str print_arg6 = py::format(_str_1, " and ", tmp_1);
             SNK_KEEP(print_arg6); SNK_DROP(_str_1, tmp_1); SNK_GC();
-    // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
     str _str_2 = a.str_();  SNK_KEEP(_str_2); SNK_CHECK(260);
     str tmp_2 = str(py::repr_text(c));  SNK_KEEP(tmp_2); SNK_CHECK_GC(260);
     str print_arg7 = _str_2 + tmp_2;  SNK_KEEP(print_arg7); SNK_DROP(_str_2, tmp_2); SNK_GC();
@@ -721,8 +718,8 @@ void main()
             SNK_KEEP(names); SNK_DROP(b);
     // L274: names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
     Vec item_4{};
-    SNK_REQUIRE(names.item("a", item_4), 274);  SNK_KEEP(item_4);
-    names.set("c", item_4 + Vec{1.0, 1.0, 1.0});  SNK_DROP(item_4); SNK_GC();
+    SNK_REQUIRE(names.item("a", item_4), 274);
+    names.set("c", item_4.operator+(Vec{1.0, 1.0, 1.0}));
     // L275: print(names["c"], len(names))
     Vec item_5{};
     SNK_REQUIRE(names.item("c", item_5), 275);  SNK_KEEP(item_5);

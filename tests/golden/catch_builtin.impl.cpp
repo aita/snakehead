@@ -381,7 +381,7 @@ void Codes::trace_fields(py::Tracer&) const {}
 const py::GcType Codes::gc_type{sizeof(Codes), &py::trace_object<Codes>, nullptr, false, 0,
         &Codes::descriptor};
 const py::Descriptor Codes::descriptor{"Codes", &ValueError::descriptor, &Codes::gc_type,
-        "__main__", py::type_id("__main__", "Codes"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Codes"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Codes>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
 void Manager::trace_fields(py::Tracer& t) const

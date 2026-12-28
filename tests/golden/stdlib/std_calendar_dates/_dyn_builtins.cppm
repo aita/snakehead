@@ -27,7 +27,7 @@ using py::Any, py::BaseException, py::Generator, py::Iterator, py::StopIteration
 
 export namespace snk::_dyn_builtins {
 
-// L145: def delegate_(it):
+// L124: def delegate_(it):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct delegate_ final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -44,21 +44,18 @@ struct delegate_ final : Generator<Any, Any, Any> {
     Any value;
     Any given;
     Any thrown;
-    Any _dyn_value_148_8;
+    Any _dyn_value_127_8;
     StopIteration* stop = nullptr;
     BaseException* e = nullptr;
     Any tmp_1;
     Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    bool tmp_6;
+    bool tmp_3;
     bool and_1;
-    Any tmp_7;
-    bool tmp_8;
-    Iterator<Any>* tmp_9 = nullptr;
-    Any tmp_17;
-    bool tmp_18;
+    Any tmp_4;
+    bool tmp_5;
+    Iterator<Any>* tmp_6 = nullptr;
+    Any tmp_14;
+    bool tmp_15;
     bool returning = false;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -69,10 +66,10 @@ struct delegate_ final : Generator<Any, Any, Any> {
 
     explicit delegate_(Any it);
 
-    // L148: for: the body, to its next yield (false when it ends)
+    // L127: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L168: try (except): the body, to its next yield (false when it ends)
+    // L147: try (except): the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

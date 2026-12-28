@@ -1,8 +1,31 @@
-dynamic_canvas.py:12: def Canvas.__init__(self, w: int = ..., h: int = ...) -> None
-dynamic_canvas.py:18: def Canvas.clear(self, rgb: tuple[int, int, int]) -> None
-dynamic_canvas.py:31: def Canvas.column(self, x: int, top: float, bottom: float, tex: bytes, u: int, shade: float) -> None
-dynamic_canvas.py:52: def Canvas.rect(self, x0: int, y0: int, x1: int, y1: int, rgb: tuple[int, int, int]) -> None
-dynamic_canvas.py:66: def Canvas.blend(self, x: int, y: int, rgb: tuple[int, int, int], a: float) -> None
-dynamic_canvas.py:72: def Canvas.total(self) -> int
+dynamic_canvas.py:5: W: int
+dynamic_canvas.py:6: H: int
+dynamic_canvas.py:12: def Canvas.__init__(self: Canvas, w: int = ..., h: int = ...) -> None
+dynamic_canvas.py:13: self.w: int
+dynamic_canvas.py:14: self.h: int
+dynamic_canvas.py:15: self.buf: bytearray
+dynamic_canvas.py:16: self.depth: list[float]
+dynamic_canvas.py:18: def Canvas.clear(self: Canvas, rgb: tuple[int, int, int]) -> None
+dynamic_canvas.py:31: def Canvas.column(self: Canvas, x: int, top: float, bottom: float, tex: bytes, u: int, shade: float) -> None
+dynamic_canvas.py:32: w: int
+dynamic_canvas.py:33: buf: bytearray
+dynamic_canvas.py:34: y0: int
+dynamic_canvas.py:35: y1: int
+dynamic_canvas.py:38: size: int
+dynamic_canvas.py:39: step: float
+dynamic_canvas.py:40: v: float
+dynamic_canvas.py:41: base: int
+dynamic_canvas.py:43: c: int
+dynamic_canvas.py:52: def Canvas.rect(self: Canvas, x0: int, y0: int, x1: int, y1: int, rgb: tuple[int, int, int]) -> None
+dynamic_canvas.py:59: i: int
+dynamic_canvas.py:66: def Canvas.blend(self: Canvas, x: int, y: int, rgb: tuple[int, int, int], a: float) -> None
+dynamic_canvas.py:67: i: int
+dynamic_canvas.py:69: old: int
+dynamic_canvas.py:72: def Canvas.total(self: Canvas) -> int
+dynamic_canvas.py:73: s: int
 dynamic_canvas.py:79: def main() -> None
+dynamic_canvas.py:80: c: Canvas
+dynamic_canvas.py:81: tex: bytes
+dynamic_canvas.py:84: dist: float
+dynamic_canvas.py:85: half: float
 dynamic_canvas.py: 55 names without hints: 1 are Any (parameters 0 of 18, results 0 of 6, locals 0 of 24, fields 0 of 4, module variables 1 of 3), 0 hold Any items

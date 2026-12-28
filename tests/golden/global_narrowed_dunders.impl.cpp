@@ -665,7 +665,6 @@ Int printed(Int w)
     if (global_narrowed_dunders::cur != none) {
         // L338: print(shown, cur.k)
         Shown* print_arg0 = global_narrowed_dunders::shown;  SNK_KEEP(print_arg0);
-        // L338: print(shown, cur.k)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 338);
         Int print_arg1 = py::not_none(global_narrowed_dunders::cur)->k;  SNK_KEEP(print_arg1);
         py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(338);
@@ -762,7 +761,7 @@ SNK_SMALL Int enum_repr(Int w)
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
             SNK_ROOTS((str) s);
     if (global_narrowed_dunders::cur != none) {
-        str s = str(repr_text(Mode::FAST));  SNK_KEEP(s); SNK_GC();
+        str s = str(repr_text(Mode::FAST));  SNK_KEEP(s); SNK_CHECK_GC(390);
         // L391: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 391);
         return py::not_none(global_narrowed_dunders::cur)->k + py::len(s);
@@ -1217,20 +1216,23 @@ void Sized::trace_fields(py::Tracer&) const {}
 
 const py::GcType Sized::gc_type{sizeof(Sized), nullptr, nullptr, false, 0, &Sized::descriptor};
 const py::Descriptor Sized::descriptor{"Sized", nullptr, &Sized::gc_type, "__main__",
-        py::type_id("__main__", "Sized"), py::Kind::Class, 0, py::object_offset_of<Sized>};
+        py::type_id("__main__", "Sized"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sized>};
 
 void Shown::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0, &Shown::descriptor};
 const py::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
-        py::type_id("__main__", "Shown"), py::Kind::Class, 0, py::object_offset_of<Shown>};
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>};
 
 void Clearing::trace_fields(py::Tracer&) const {}
 
 const py::GcType Clearing::gc_type{sizeof(Clearing), nullptr, nullptr, false, 0,
         &Clearing::descriptor};
 const py::Descriptor Clearing::descriptor{"Clearing", nullptr, &Clearing::gc_type, "__main__",
-        py::type_id("__main__", "Clearing"), py::Kind::Class, 0, py::object_offset_of<Clearing>};
+        py::type_id("__main__", "Clearing"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Clearing>};
 
 void N::trace_fields(py::Tracer& t) const
 {

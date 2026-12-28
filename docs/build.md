@@ -373,7 +373,18 @@ from the module's C++ tree:
   `Toolchain.lto` false) keeps the member functions inside their classes, in the header,
   implicitly inline, as before B4b: there no link inlines a method into another module, and
   release must not get slower at run time. Such a build compiles a module's includers
-  again for a method edit, which matters in dev, not in release.
+  again for a method edit, and each module compiles the methods of all it imports.
+  **`--separate-methods`** (`build(separate_methods=True)`) moves them to the source there too, in a build directory of its own
+  (`gcc-13-linux-release-separate`); with link-time optimisation, and in dev, it changes nothing. A generated program of
+  10,000 lines with hints (`bench/compile_time`), seconds, one build each, and three programs of two or more modules, median of 5 runs, on 4 CPUs:
+
+  | | GCC 13 | with the option | clang 18 without lld | with the option |
+  |---|---:|---:|---:|---:|
+  | build | 62.5 | 24.5 | 27.3 | 17.8 |
+  | build after an edit of one line | 42.6 | 8.4 | 17.3 | 7.2 |
+  | run: `vecbench`, nothing but calls of another module's small methods | 0.98 | 1.14 | 0.34 | 0.94 |
+  | run: bodies that pull each other, a method of 7 lines | 0.37 | 0.40 | 0.42 | 0.43 |
+  | run: a heap of tasks, whose own module has the inner calls | 0.17 | 0.17 | 0.08 | 0.09 |
 - **The includes do not nest with the chain of imports.** A header includes the headers of the
   modules it imports, so a chain of modules nested its includes as deep as the chain, and clang
   stops at 200 (`#include nested too deeply`, with no flag to raise it): the 400-module chain of
@@ -469,13 +480,12 @@ The header form is the default ("The header form", above). Three changes came wi
   `runtime/src/*.cpp` and the collector's `gc.cpp`; module form: the runtime module) are compiled
   once per toolchain, profile, debug information and `SNAKEHEAD_CLANG_FLAGS`, keyed also by the
   runtime's path and newest file and by this Snakehead executable's digest, and copied into a
-  build directory that has none (`Build.runtime_cache_dir`; not with MSVC). Every file is written beside and
+  build directory that has none (`Build.runtime_cache_dir`; with MSVC the header form alone). Every file is written beside and
   renamed into place, so a build that stops halfway publishes nothing the next one trusts; a
   cache entry is used only when every file is there and its `<object>.key` holds this key. The
   build directory's lock still serialises builds into it; two builds that miss the cache at once
   simply compile twice and publish equal files.
-- **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form with
-  clang or GCC): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
+- **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
   is compiled from there, so that its debug information does not name one program's build directory. The
   C++ of most standard modules is the same in every program, so a second program compiles its own
   files alone; the key holds all of the C++ and every option an object is keyed by.
@@ -486,11 +496,17 @@ The header form is the default ("The header form", above). Three changes came wi
   something is put in, at most once a day, entries no build used for 14 days go, then the least recently used
   past 1 GB; none used within a day goes. A build that finds its entry gone makes it again, the
   precompiled header too, which clang refuses once the header it was made from is another file.
+- **MSVC's precompiled header** is a pair, the header and an object that holds its debug information, and each program is
+  linked with the object. The linker takes a unit's debug information only from the object of the very compile whose
+  header the unit used. So each pair has a signature (`snakehead-pch.pch.made`), which is in the keys of the units that used it; a
+  pair is put into the cache and taken from it under a lock; and a standard module's object, which other programs
+  link, is compiled without it. The header form's debug information is in the objects (`/Z7`), as units compiled at once cannot
+  write the header's PDB, and an object of the cache would name another directory's.
 - **To clear the shared cache, delete its directory.** The next build makes what it needs; one already
   built stays up to date.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
   units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
-  `snakehead/class/class.hpp`, about 9,000 lines; one clang `-include-pch` of them, cached by the
+  `snakehead/class/class.hpp`, about 9,000 lines; one precompiled header of them (clang's `-include-pch`, MSVC's `/Yu`), cached by the
   same key as the runtime plus the project's defines (`SNAKEHEAD_DEBUG`,
   `SNAKEHEAD_NO_MODULES`, the project's, shipping's), is loaded by every unit instead. The PCH
   is built with exactly the flags and include directories of the units, so the preprocessed

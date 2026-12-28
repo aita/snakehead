@@ -169,14 +169,7 @@ void main()
     py::load(b->items).sort(false);  SNK_GC();
     // L75: print(b.items == list(range(at)))
     list<Int> tmp_1 = py::load(b->items);  SNK_KEEP(tmp_1); SNK_DROP(b);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
-    for (std::int64_t elt = 0; elt < at; ) {  SNK_GC_POLL(75);
-        const std::int64_t elt_end_1 = py::range_block_end(elt, at, 1);
-        for (; elt < elt_end_1; elt++) {  SNK_GC();
-            comp_2.append(py::small(elt), py::Asked{comp_own_1});
-        }
-    }
+    list<Int> comp_2 = py::range_list(0, at, 1);  SNK_KEEP(comp_2); SNK_GC();
     py::print(py::py_eq(tmp_1, comp_2));  SNK_DROP(comp_2, tmp_1); SNK_GC();
 }
 

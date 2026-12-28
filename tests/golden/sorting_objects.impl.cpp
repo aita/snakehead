@@ -531,12 +531,10 @@ void snk_h_top()
     sorting_objects::xs.sort_less(lambda_closure_5{}, true);  SNK_CHECK_GC(66);
     py::print(sorting_objects::xs);  SNK_CHECK_GC(67);
     // L68: print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
-    // L68: print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
     list<V*> snk_u = list<V*>{py::init(py::make<V>(), 2, ""), py::init(py::make<V>(), 1, ""),
             py::init(py::make<V>(), 3, "")};
     fn<bool(V*, V*)> snk_u_1 = lambda_closure_6{};
     V* print_arg0_2 = py::list_min_less(snk_u, snk_u_1);  SNK_KEEP(print_arg0_2); SNK_CHECK_GC(68);
-    // L68: print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
     list<V*> snk_u_2 = list<V*>{py::init(py::make<V>(), 2, "x"), py::init(py::make<V>(), 2, "y")};
     fn<bool(V*, V*)> snk_u_3 = lambda_closure_7{};
     V* print_arg1_2 = py::list_max_less(snk_u_2, snk_u_3);
@@ -663,12 +661,10 @@ void snk_h_top()
         py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(89);
     } SNK_END_TRY
     // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
-    // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
     list<V*> fresh_4 = sorting_objects::fresh(0);  SNK_KEEP(fresh_4); SNK_CHECK(90);
     fn<bool(V*, V*)> snk_u_12 = lambda_closure_18{};  SNK_KEEP(snk_u_12);
     V* print_arg0_4 = py::list_max_less(fresh_4, snk_u_12, py::init(py::make<V>(), -1, ""));
             SNK_KEEP(print_arg0_4); SNK_DROP(fresh_4, snk_u_12); SNK_CHECK_GC(90);
-    // L90: print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
     list<V*> fresh_5 = sorting_objects::fresh(5);  SNK_KEEP(fresh_5); SNK_CHECK(90);
     fn<bool(V*, V*)> snk_u_13 = lambda_closure_19{};  SNK_KEEP(snk_u_13);
     V* print_arg1_4 = py::list_min_less(fresh_5, snk_u_13, py::init(py::make<V>(), -1, ""));
@@ -684,7 +680,6 @@ void snk_h_top()
             SNK_KEEP(print_arg0_5); SNK_CHECK_GC(92);
     Card* print_arg1_5 = py::list_max_less(sorting_objects::cards, lambda_closure_21{});
             SNK_KEEP(print_arg1_5); SNK_CHECK_GC(92);
-    // L92: print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
     fn<bool(Card*, Card*)> snk_u_14 = lambda_closure_22{};  SNK_KEEP(snk_u_14);
     Card* print_arg2_3 = py::list_min_less(sorting_objects::cards, snk_u_14,
             py::init_rooted(py::make<Card>(), 0, ""));
@@ -767,7 +762,10 @@ void Card::trace_fields(py::Tracer& t) const
     py::trace(t, this->suit);
 }
 
-SNK_CLASS_TABLES(Card, "Card", "__main__");
+const py::GcType Card::gc_type{sizeof(Card), &py::trace_object<Card>, nullptr, false, 0,
+        &Card::descriptor};
+const py::Descriptor Card::descriptor{"Card", nullptr, &Card::gc_type, "__main__",
+        py::type_id("__main__", "Card"), py::Kind::Class, 0, py::object_offset_of<Card>};
 
 void Point::trace_fields(py::Tracer& t) const
 {

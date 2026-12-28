@@ -110,38 +110,6 @@ let map_children (f : expr -> expr) (b : stmt list -> stmt list) (x : expr) : ex
   in
   { x with e }
 
-(* A statement with its own expressions replaced by [f]'s and its blocks by [b]'s. *)
-let map_stmt (f : expr -> expr) (b : stmt list -> stmt list) (s : stmt) : stmt =
-  let sdesc = match s.s with
-    | Assign (v, x) -> Assign (v, f x)
-    | SetField (o, c, fl, x) -> let o = f o in SetField (o, c, fl, f x)
-    | SetIndex (l, i, x) -> let l = f l in let i = f i in SetIndex (l, i, f x)
-    | AugLocal (v, op, x) -> AugLocal (v, op, f x)
-    | AugField (o, c, fl, op, x) -> let o = f o in AugField (o, c, fl, op, f x)
-    | AugIndex (l, i, op, x) -> let l = f l in let i = f i in AugIndex (l, i, op, f x)
-    | Unpack (vs, x) -> Unpack (vs, f x)
-    | ExprStmt x -> ExprStmt (f x)
-    | If (c, x, y) -> let c = f c in let x = b x in If (c, x, b y)
-    | While (c, x) -> let c = f c in While (c, b x)
-    | ForRange (v, lo, hi, step, x) -> let lo = f lo in let hi = f hi in ForRange (v, lo, hi, step, b x)
-    | ForList (v, l, x) -> let l = f l in ForList (v, l, b x)
-    | ForIter (v, g, x) -> let g = f g in ForIter (v, g, b x)
-    | Return x -> Return (Option.map f x)
-    | Raise (x, v) -> Raise (Option.map f x, v)
-    | Try (x, hs, o, fin) ->
-      let x = b x in
-      let hs = List.map (fun h -> { h with hbody = b h.hbody }) hs in
-      let o = b o in
-      Try (x, hs, o, b fin)
-    | With (m, v, enter, exit, x) -> let m = f m in With (m, v, enter, exit, b x)
-    | Yield (x, v) -> Yield (f x, v)
-    | YieldFrom (x, v) -> YieldFrom (f x, v)
-    | Await (x, v) -> Await (f x, v)
-    | BaseInit (m, xs, order) -> BaseInit (m, List.map f xs, order)
-    | Break | Continue | Pass | SuperInit -> s.s
-  in
-  { s with s = sdesc }
-
 (* Whether a read of this type can be taken into a temporary where it is (its guard then runs
    where CPython evaluates it): not a value struct, whose copy a field store or a method would
    change instead of it, nor None, nor a generator, a coroutine or a type. *)

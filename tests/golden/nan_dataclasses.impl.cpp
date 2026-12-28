@@ -239,7 +239,10 @@ void Opt::trace_fields(py::Tracer& t) const
     py::trace(t, this->z);
 }
 
-SNK_CLASS_TABLES(Opt, "Opt", "__main__");
+const py::GcType Opt::gc_type{sizeof(Opt), &py::trace_object<Opt>, nullptr, false, 0,
+        &Opt::descriptor};
+const py::Descriptor Opt::descriptor{"Opt", nullptr, &Opt::gc_type, "__main__",
+        py::type_id("__main__", "Opt"), py::Kind::Class, 0, py::object_offset_of<Opt>};
 
 void Ref::trace_fields(py::Tracer& t) const
 {

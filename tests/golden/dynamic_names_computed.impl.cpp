@@ -18,9 +18,7 @@ import snakehead;
 namespace snk::dynamic_names_computed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
-
-constexpr const char* snk_file_ = "dynamic_names_computed.py";
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 // L6: def __init__(self):
 SNK_SMALL void Board::init_()
@@ -45,76 +43,31 @@ SNK_SMALL Any Board::do_name(Any arg)
     return arg;
 }
 
-// L18: def run(board, command, arg):
-Any run(Any board, Any command, Any arg)
-{
-    SNK_DEF("run", 18, Any);
-
-    Any f = py::dyn::unbound();  SNK_CHECK(19);
-            SNK_ROOTS(board, command, arg, f, (Any) tmp_1, (Any) tmp_2);
-    // L19: f = getattr(board, "do_" + command, None)
-    Any tmp_1 = py::dyn::add(py::box(str("do_")), command);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    f = py::dyn::run(py::dyn::Op(49), "getattr", {board, tmp_1, Any()});
-            SNK_KEEP(f); SNK_DROP(board, tmp_1); SNK_CHECK_GC(19);
-    if (f.is_none()) {
-        // L21: return "no " + command
-        Any tmp_2 = py::dyn::add(py::box(str("no ")), command);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-        return tmp_2;
-    }
-            SNK_DROP(command); SNK_GC();
-    // L22: return f(arg)
-    Any tmp_3 = py::dyn::call(f, {arg});  SNK_CHECK(22);
-    return tmp_3;
-}
-
 // dynamic_names_computed.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Board*) board_1, (Any) held26, (Any) held26_2, (Any) held26_3, (Any) held26_4,
+            (Any) held26_5);
 
-    static constinit const py::dyn::Site site_cells_1{"cells"};
-    static constinit const py::dyn::Site site_name_1{"name"};
-    static constinit const py::dyn::Site site_name_2{"name"};
-    // L0:
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(0);
-    dynamic_names_computed::b = py::stored_global<Any>(tmp_1);  SNK_CHECK(0);
-    dynamic_names_computed::snk_h_set_b = false;
-            SNK_ROOTS(tmp_1, (Board*) board_1, (Any) b_1, (Any) held26, (Any) b_2, (Any) held26_2,
-                    (Any) b_3, (Any) held26_3, (Any) b_4, (Any) held26_4, (Any) b_5, (Any) held26_5,
-                    (Any) b_6, (Any) b_7);
     // L25: b = Board()
 
     Board* board_1 = py::init_rooted(py::make<Board>());  SNK_KEEP(board_1); SNK_CHECK_GC(25);
-    dynamic_names_computed::b = py::stored_global<Any>(py::box(board_1));  SNK_GC();
-
-    dynamic_names_computed::snk_h_set_b = true;
+    dynamic_names_computed::b = py::stored_global<Board*>(board_1);  SNK_CHECK(25);
     // L26: print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
-    Any b_1 = dynamic_names_computed::b;  SNK_KEEP(b_1);
-    Any held26 = dynamic_names_computed::run(b_1, py::box(str("clear")), py::box(str("none")));
-            SNK_KEEP(held26); SNK_CHECK_GC(26);
-    Any b_2 = dynamic_names_computed::b;  SNK_KEEP(b_2);
-    Any held26_2 = py::dyn::is_exactly<Board>(b_2) ? py::dyn::as_a<Board>(b_2)->cells
-            : py::dyn::getattr(site_cells_1, b_2);  SNK_KEEP(held26_2); SNK_CHECK(26);
-    Any b_3 = dynamic_names_computed::b;  SNK_KEEP(b_3);
-    Any held26_3 = dynamic_names_computed::run(b_3, py::box(str("name")), py::box(Int(5)));
-            SNK_KEEP(held26_3); SNK_CHECK_GC(26);
-    Any b_4 = dynamic_names_computed::b;  SNK_KEEP(b_4);
-    Any held26_4 = py::dyn::is_exactly<Board>(b_4) ? py::dyn::as_a<Board>(b_4)->name
-            : py::dyn::getattr(site_name_1, b_4);  SNK_KEEP(held26_4); SNK_CHECK(26);
-    Any b_5 = dynamic_names_computed::b;  SNK_KEEP(b_5);
-    Any held26_5 = dynamic_names_computed::run(b_5, py::box(str("move")), py::box(Int(1)));
-            SNK_KEEP(held26_5); SNK_CHECK_GC(26);
+    Any held26 = dynamic_names_computed::run<str>(dynamic_names_computed::b, "clear", "none");
+            SNK_KEEP(held26); SNK_CHECK(26);
+    Any held26_2 = dynamic_names_computed::b->cells;  SNK_KEEP(held26_2);
+    Any held26_3 = dynamic_names_computed::run<Int>(dynamic_names_computed::b, "name", 5);
+            SNK_KEEP(held26_3); SNK_CHECK(26);
+    Any held26_4 = dynamic_names_computed::b->name;  SNK_KEEP(held26_4);
+    Any held26_5 = dynamic_names_computed::run<Int>(dynamic_names_computed::b, "move", 1);
+            SNK_KEEP(held26_5); SNK_CHECK(26);
     py::print_in_turn(held26, held26_2, held26_3, held26_4, held26_5);  SNK_CHECK_GC(26);
-    // L27: setattr(b, "na" + "me", None)
-    Any b_6 = dynamic_names_computed::b;  SNK_KEEP(b_6);
-    py::dyn::run(py::dyn::Op(49), "setattr", {b_6, py::box(str("na") + str("me")), Any()});
-            SNK_DROP(b_1, b_2, b_3, b_4, b_5, b_6, board_1, held26_2);
-            SNK_DROP(held26_3, held26_4, held26_5, held26, tmp_1); SNK_CHECK_GC(27);
-    // L28: print(b.name)
-    Any b_7 = dynamic_names_computed::b;  SNK_KEEP(b_7);
-    Any tmp_2 = py::dyn::is_exactly<Board>(b_7) ? py::dyn::as_a<Board>(b_7)->name
-            : py::dyn::getattr(site_name_2, b_7);  SNK_DROP(b_7); SNK_CHECK(28);
-    py::print(tmp_2);  SNK_CHECK_GC(28);
+    py::dyn::run(py::dyn::Op(49), "setattr",
+            {py::box(dynamic_names_computed::b), py::box(str("na") + str("me")), Any()});
+            SNK_DROP(board_1, held26_2, held26_3, held26_4, held26_5, held26); SNK_CHECK_GC(27);
+    py::print(dynamic_names_computed::b->name);  SNK_CHECK_GC(28);
 }
 
 // The module's initialisation (dynamic_names_computed.py's top): it runs once, at the first import
@@ -137,13 +90,13 @@ void snk_h_init()
     }
 }
 
-// L0: """Names made when the program runs: every function may be reached by one, and what each
-//         stores counts.""" class Board:
+// L25: b = Board() print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b,
+//         "move", 1)) setattr(b, "na" + "me", None) print(b.name)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_names_computed::snk_h_init();  SNK_CHECK(0);
+    dynamic_names_computed::snk_h_init();  SNK_CHECK(25);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -156,5 +109,30 @@ void Board::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Board, "Board", "__main__");
+// the names of class Board for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Board_fields_[] = {
+    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Board*>(o)->cells; }),
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Board*>(o)->name; }),
+};
+static const py::dyn::Param snk_dyn_Board_params1_[] = {{"arg", 0, false}};
+static const py::dyn::Param snk_dyn_Board_params2_[] = {{"arg", 0, false}};
+static const py::dyn::Method snk_dyn_Board_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Board*>(o)->init_();
+        return Any(); }},
+    {"do_clear", snk_dyn_Board_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Board*>(o)->do_clear(a[0]); return Any(); }},
+    {"do_name", snk_dyn_Board_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Board*>(o)->do_name(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Board_{&Board::descriptor, snk_dyn_Board_fields_, 2,
+        snk_dyn_Board_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Board*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Board>()))); },
+        "Board.__init__", 0, nullptr, 0, &py::dyn::clone_object<Board>};
+static const bool snk_dyn_Board_registered_ = py::dyn::register_class(&snk_dyn_Board_);
 
 }  // namespace snk::dynamic_names_computed

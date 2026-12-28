@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_repr_cycles {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::ValueError, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_repr_cycles.py";
 
@@ -35,9 +36,9 @@ ValueError* f(Int n)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
-    Any xs = py::dyn::unbound();  SNK_CHECK(8);
-    Any d = py::dyn::unbound();  SNK_CHECK(8);
-    Any t = py::dyn::unbound();  SNK_CHECK(8);
+    Any xs = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any t = py::dyn::unbound();
             SNK_ROOTS(n, xs, d, t, (ValueError*) b, (str) tmp_1, (str) tmp_2, (Any) print_arg1,
                     (ValueError*) print_arg1_2, (str) tmp_3, (str) tmp_4);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
@@ -80,30 +81,23 @@ ValueError* f(Int n)
 // dynamic_repr_cycles.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((ValueError*) c_1, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
 
     dynamic_repr_cycles::f(1);  SNK_CHECK_GC(27);
     // L28: e = f(2)
     ValueError* f_1 = dynamic_repr_cycles::f(2);  SNK_CHECK(28);
     dynamic_repr_cycles::e = py::stored_global<ValueError*>(f_1);  SNK_CHECK(28);
-    dynamic_repr_cycles::snk_h_set_e = true;
     dynamic_repr_cycles::c = py::stored_global<ValueError*>(
             py::exception_with<ValueError>(py::box(str("in"))));  SNK_GC();
-    dynamic_repr_cycles::snk_h_set_c = true;
     for (std::int64_t i_i_1 = 0; i_i_1 < 150; i_i_1++) {  SNK_GC();
         dynamic_repr_cycles::i = i_i_1;
         dynamic_repr_cycles::snk_h_set_i = true;
-        // L31: c = ValueError(c)
-        ValueError* c_1 = dynamic_repr_cycles::c;  SNK_KEEP(c_1);
         dynamic_repr_cycles::c = py::stored_global<ValueError*>(
-                py::exception_with<ValueError>(py::box(c_1)));  SNK_DROP(c_1);
-        dynamic_repr_cycles::snk_h_set_c = true;
+                py::exception_with<ValueError>(py::box(dynamic_repr_cycles::c)));
     }
     // L32: print(repr(c), str(c))
-    ValueError* c_2 = dynamic_repr_cycles::c;
-    str tmp_1 = py::exception_own_repr(c_2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    ValueError* c_3 = dynamic_repr_cycles::c;
-    str tmp_2 = py::exception_own_str(c_3);  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
+    str tmp_1 = py::exception_own_repr(dynamic_repr_cycles::c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+    str tmp_2 = py::exception_own_str(dynamic_repr_cycles::c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
     py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(32);
 }
 
@@ -137,14 +131,29 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void X::trace_fields(py::Tracer&) const {}
+void X::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &Exception::descriptor, &X::gc_type, "__main__",
-        py::type_id("__main__", "X"), py::Kind::Class, 0, py::object_offset_of<X>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "X"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<X>, 2, py::ancestors<BaseException, Exception>};
 static const bool X_str_registered_ =
         py::register_exception_str(&X::descriptor,
         [](BaseException* e) -> str { return static_cast<X*>(e)->str_(); });
+// the names of class X for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_X_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<X*>(o)->str_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, snk_dyn_X_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
+        &py::dyn::clone_object<X>};
+static const bool snk_dyn_X_registered_ = py::dyn::register_class(&snk_dyn_X_);
 
 }  // namespace snk::dynamic_repr_cycles

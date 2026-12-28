@@ -20,30 +20,24 @@ import _dyn_collections;
 namespace snk::dynamic_re_any_patterns {
 
 namespace py = snakehead;
-using py::Any, py::list;
+using py::Any, py::list, py::str;
 
 }  // namespace snk::dynamic_re_any_patterns
 
 export namespace snk::dynamic_re_any_patterns {
 
 inline Any cache{};
-inline bool snk_h_set_cache{};
 inline Any r{};
-inline bool snk_h_set_r{};
 inline Any x{};
-inline bool snk_h_set_x{};
 inline ::snk::_dyn_collections::deque* q{};
-inline bool snk_h_set_q{};
 inline ::snk::_dyn_collections::deque* dq{};
-inline bool snk_h_set_dq{};
 inline list<Any> fs = list<Any>::of_object(nullptr);
-inline bool snk_h_set_fs{};
 
 // L5: def rx(p):
 SNK_SMALL Any rx(Any p);
 
 // L8: def f(p, s):
-Any f(Any p, Any s);
+Any f(str p, str s);
 
 // L13: lambda m:
 struct lambda_closure_0 {
