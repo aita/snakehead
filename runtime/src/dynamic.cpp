@@ -1488,7 +1488,7 @@ std::int64_t seen(std::int64_t h) { return detail::hash_seen_word(snk_hash_fix(h
 struct SetSlot {
     Any key;
     std::int64_t hash = 0;
-    bool live() const { return !key.is_none() || hash == snk_hash_none; }
+    bool live() const { return !key.is_none() || hash == detail::hash_of_none; }
     bool empty() const { return key.is_none() && hash == 0; }
     bool dummy() const { return key.is_none() && hash == -1; }
 };
