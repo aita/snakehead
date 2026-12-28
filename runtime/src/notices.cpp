@@ -164,9 +164,38 @@ R"notice(- snakehead/stdlib/re/_casefix.py: Lib/re/_casefix.py. Changes: a type 
 - snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
 - snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
 - snakehead/runtime/native/zlib.cpp: Modules/zlibmodule.c (the loops over deflate() and inflate(), the errors and their messages). Changes: C++; an error is a reply that the Python module raises.
+- snakehead/stdlib/_dyn_xml.py: Lib/xml/etree/ElementTree.py (iterparse() and the queue of XMLPullParser; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a class with __next__ in place of a generator.
+- snakehead/stdlib/xml/etree/ElementTree.py: Lib/xml/etree/ElementTree.py and Modules/_elementtree.c (the messages; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a scanner of XML of its own in place of Expat; the iterators keep a stack of their own; what is written is encoded at once; no warnings.
+- snakehead/stdlib/xml/etree/ElementPath.py: Lib/xml/etree/ElementPath.py (Copyright (c) 2003-2009 by Fredrik Lundh). Changes: the closures of a path are functions of their own; a path's tokens are a list.
 - snakehead/runtime/src/re.cpp: Modules/_sre/sre.c (sre_category; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables; one switch for a category and its negation.
 - snakehead/runtime/include/snakehead/re.hpp: Modules/_sre/sre.c (unicode_iscased; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables.
 - snakehead/tests/re/ (patterns.jsonl, texts.jsonl, calls.jsonl; test data, in no program): Lib/test/test_re.py and Lib/test/re_tests.py (the patterns, texts and calls they use). Changes: recorded as JSON lines.
+  Of ElementTree (stdlib/xml/etree, stdlib/_dyn_xml.py) CPython says:
+  The ElementTree toolkit is
+
+  Copyright (c) 1999-2008 by Fredrik Lundh
+
+  By obtaining, using, and/or copying this software and/or its
+  associated documentation, you agree that you have read, understood,
+  and will comply with the following terms and conditions:
+
+  Permission to use, copy, modify, and distribute this software and
+  its associated documentation for any purpose and without fee is
+  hereby granted, provided that the above copyright notice appears in
+  all copies, and that both that copyright notice and this permission
+  notice appear in supporting documentation, and that the name of
+  Secret Labs AB or the author not be used in advertising or publicity
+  pertaining to distribution of the software without specific, written
+  prior permission.
+
+  SECRET LABS AB AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD
+  TO THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANT-
+  ABILITY AND FITNESS.  IN NO EVENT SHALL SECRET LABS AB OR THE AUTHOR
+  BE LIABLE FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY
+  DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+  WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
+  ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE
+  OF THIS SOFTWARE.
   Of the SRE library (stdlib/re, re.hpp, re.cpp) CPython says: This version of the SRE library can be redistributed under CNRI's Python 1.6 license. For any other use, please contact Secret Labs AB (info@pythonware.com). Portions of this engine have been developed in cooperation with CNRI. Hewlett-Packard provided funding for 1.6 integration and other work.
 
 A. HISTORY OF THE SOFTWARE
@@ -235,7 +264,8 @@ Python Software Foundation License Version 2.
 
 Starting with Python 3.8.6, examples, recipes, and other code in
 the documentation are dual licensed under the PSF License Version 2
-and the Zero-Clause BSD license.
+)notice",
+R"notice(and the Zero-Clause BSD license.
 
 Some software incorporated into Python is under different licenses.
 The licenses are listed with code falling under that license.
@@ -276,8 +306,7 @@ A RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING PYTHON,
 OR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
 
 6. This License Agreement will automatically terminate upon a material
-)notice",
-R"notice(breach of its terms and conditions.
+breach of its terms and conditions.
 
 7. Nothing in this License Agreement shall be deemed to create any
 relationship of agency, partnership, or joint venture between PSF and
@@ -476,7 +505,8 @@ are met:
 
   2. Redistributions in binary form must reproduce the above copyright
  notice, this list of conditions and the following disclaimer in the
- documentation and/or other materials provided with the distribution.
+)notice",
+R"notice( documentation and/or other materials provided with the distribution.
 
   3. The names of its contributors may not be used to endorse or promote
  products derived from this software without specific prior written
@@ -516,8 +546,7 @@ Copyright (c) 2013  Marek Majkowski <marek@popcount.org>
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
-)notice",
-R"notice(to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
@@ -714,7 +743,8 @@ software and any associated documentation (the "Software") to deal in the
 Data Files or Software without restriction, including without limitation
 the rights to use, copy, modify, merge, publish, distribute, and/or sell
 copies of the Data Files or Software, and to permit persons to whom the
-Data Files or Software are furnished to do so, provided that either (a)
+)notice",
+R"notice(Data Files or Software are furnished to do so, provided that either (a)
 this copyright and permission notice appear with all copies of the Data
 Files or Software, or (b) this copyright and permission notice appear in
 associated Documentation.

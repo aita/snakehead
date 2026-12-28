@@ -992,6 +992,7 @@ and load_unit ?(again = false) st (u : unit_) =
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Module_values.module_ ~path:u.path ast else ast in
       let ast = if not dynamic then ast
         else if Stdmods.in_dir u.path then (if u.pyname = "_dyn_re" then Syntax.Module_stores.settable ~md:"re" ~apart:true ast else ast)
         else
@@ -1763,9 +1764,23 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
       let at desc = { A.desc; loc = e.loc } in
       let raises = at (A.Call (at (A.Name Names.module_attribute), [ at (A.Constant (A.Str (if m = "os.path" then "posixpath" else m))); at (A.Constant (A.Str x)) ], [])) in
       List.fold_left (fun acc x -> at (A.Attribute (acc, x))) raises tail)
+  (* the names that OSError had before Python 3.3, and still has *)
+  | A.Name ("EnvironmentError" | "IOError") when (match lookup env (match e.desc with A.Name n -> n | _ -> "") with None -> true | Some _ -> false) ->
+    { e with desc = A.Name "OSError" }
   | A.Name n -> (
     match lookup env n with
     | Some { bind = BKey k; _ } -> check_since env n e.loc; { e with desc = A.Name k }
+    | Some { bind = BMod m; _ } when Hashtbl.mem Types.dynamic_mods u.cname && not (Stdmods.in_dir u.path) && Hashtbl.mem st.units m ->
+      (* (dynamic code has an object for it, in the next load: Module_values) *)
+      let v = Hashtbl.find st.units m in
+      let own = List.filter (fun n -> not (String.contains n '.')) (Hashtbl.fold (fun n _ acc -> n :: acc) v.defs []) in
+      let bound = Hashtbl.fold (fun n (t, _) acc -> if String.contains n '.' then acc else (n, t) :: acc) v.names [] in
+      let hidden n = String.starts_with ~prefix:"_" n || (match all_names v.ast.body with Some names -> not (List.mem n names) | None -> false) in
+      let given = List.filter (fun n -> not (hidden n)) own
+                  @ List.filter_map (fun (n, t) -> match t with Def _ when Hashtbl.mem v.exported n && not (hidden n) -> Some n | _ -> None) bound in
+      let others = List.filter (fun n -> not (List.mem n given || String.starts_with ~prefix:"_snk_" n)) (own @ List.map fst bound) in
+      Module_values.meet ~path:u.path e.loc m ~names:given ~others;
+      { e with desc = A.Constant A.None_ }
     | Some { bind = BMod m; _ } ->
       error e.loc "module %s is used as a value: only %s.name is supported (a module's type, types.ModuleType, says nothing of its names, so the subset cannot type it)"
         (if m = n then n else n ^ " (" ^ m ^ ")") n
@@ -3264,7 +3279,7 @@ let extra_loads = ref 0
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
-  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
+  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
@@ -3309,7 +3324,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     incr runs;
     (* (with the solver's hints an error seldom spreads further than its own names) *)
     Anys.coarse := !runs > (if !Flow.all_names then 60 else 30);
-    Typed_loops.dropped := false;
+    Typed_loops.dropped := false; Module_values.start_load ();
     Late_fields.start_run (); absent_read := None; absent_ended := false;
     let as_before = Anys.kept () in
     let once_more () = as_before (); last_reach := None; last_unreached := None in
@@ -3319,6 +3334,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     (* (what was one name for a field and a method are two in the next) *)
     | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
     | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
+    | exception (Module_values.Load_again | Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Module_values.again () -> go true
+    | exception Syntax.Diag.Error (l, m) when Module_values.refuse l m -> go true
+    | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> Module_values.refuse l m || any) false !Anys.failures -> go true
     | _ when !Typed_loops.dropped -> go again
     | _ when Late_fields.more Anys.trees -> once_more (); go false
     | p ->
@@ -3652,6 +3670,8 @@ and load_program_once ~first ~again ~project source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* (before anything is told of the names whose value is not there yet) *)
+  if Module_values.again () then raise Module_values.Load_again;
   (match project.dynamic with
    | Project.Named ns ->
      List.iter (fun n -> if not (Hashtbl.mem st.units n) then

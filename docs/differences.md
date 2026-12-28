@@ -444,6 +444,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   or reached by one, before its attributes have come is an `UnpicklingError` too, and so is a list that the stream has in two places, one of them typed (`list[int]`) and one not
   a field of that type (another list's or a dict's item among them, `list[list[int]]`): CPython has one list in both. Also refused: an object whose own attribute hides a method, a property or a class of its class,
   by `dumps()` too; on the VM, an object with a `dict[str, int]`.
+- `xml.etree.ElementTree` scans the document itself, and not with Expat. The trees, the errors, their codes and their places are the same, but in a malformed `<!DOCTYPE ...>`, where the code
+  or the place may be another, and a declaration that Expat refuses may pass (a content model, a name that ends in a colon). Names of other characters than ASCII follow the fifth edition of XML 1.0, not the fourth. A
+  target of one's own gets the text between two tags in one `data()` call for what was fed, and a tree is written with one `write()`. A path that ends within a `[` is a `SyntaxError`, where CPython raises a `TypeError`.
 - `pickle.loads()` imports no module: a stream that names one that the program does not hold is a `ModuleNotFoundError`, and one that names a
   function of `builtins` (`eval`, `getattr`) an `UnpicklingError`. A stream calls the types with what a pickle gives them alone: `bytes` of a number or `list` of a
   `range` is a `TypeError`, as a few bytes could ask for all memory so.
@@ -720,7 +723,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
     - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
-    - a module as a value (only `m.name`);
+    - a module as a value (only `m.name`) in typed code. In dynamic code it is an object that gives the module's public names, those that the program
+      writes somewhere, as `m.name` or in a text (`getattr(m, "name")`): another is a `TypeError`, and so are `vars(m)` and a private name or a submodule of it.
+      `m.name = v` on it is an `AttributeError`, and `print(m)` shows no file;
     - another module's private names;
     - an import inside a compound statement or a class body, but `try: import m` with an
       `except ImportError` at a module's top: whether m is there is decided when compiling

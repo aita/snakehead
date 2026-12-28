@@ -1579,7 +1579,11 @@ and is_slice_object fs (i : A.expr) =
 (* The class of dynamic code's slice objects (stdlib/_dyn_slice.py), where a class of the program has one of the
    methods [names], which may take one; the module imports it when the program is loaded again *)
 and slice_maker fs loc names =
-  let takes (c : cls) = not c.cbuiltin && not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> List.mem m.mname names) c.methods in
+  (* (one of the standard library's too, whose module asks for a slice by the name: xml.etree's Element) *)
+  let of_slices md = match Option.bind (Hashtbl.find_opt pctx.module_globals md) (fun g -> Hashtbl.find_opt g "slice") with
+    | Some (GClass c) -> c.cmod = "_dyn_slice"
+    | _ -> false in
+  let takes (c : cls) = not c.cbuiltin && (not (Stdmods.is_std_module c.cmod) || of_slices c.cmod) && List.exists (fun (m : meth) -> List.mem m.mname names) c.methods in
   if Stdmods.in_std_module () || not (!Dynamic.late_names || List.exists takes !all_classes) then None else Some (to_any loc (mk (TypeRef (TClass (dynamic_slice_class loc))) (TType (TClass (dynamic_slice_class loc))) loc))
 and slices_in_use () = Hashtbl.mem pctx.module_globals "_dyn_slice" && not (Stdmods.in_std_module ())
 and dynamic_slice_class loc =

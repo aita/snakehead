@@ -125,7 +125,8 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 - **Scopes as Python's.** A parameter, local, comprehension or lambda variable named like an
   imported module hides the module in its scope (`def f(tools: list[int])` after `import
   tools`): the loader follows Python's rule that a name assigned anywhere in a function is its
-  local. A module itself as a value (`print(m)`, `x = m`, `f(m)`) is rejected: its type,
+  local. A module itself as a value (`print(m)`, `x = m`, `f(m)`) is rejected in typed code
+  (dynamic code has an object for it: [differences.md](differences.md)): its type,
   `types.ModuleType`, says nothing of its names, so the subset cannot type it; use `m.name` or
   `import pkg.m as m`.
 
