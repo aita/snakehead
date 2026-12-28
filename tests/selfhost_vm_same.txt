@@ -37,6 +37,7 @@ big_int_arguments
 big_int_owners
 bigint_exception_args
 bigint_ranges_of_values
+binascii_groups
 bool_arithmetic
 bool_values
 bound_method_of_field
@@ -91,6 +92,7 @@ closure_cells
 closure_default_captures
 closure_defaults
 closure_forward_reference
+closure_reads_later_name
 closure_shared_targets
 closure_varargs
 closures
@@ -261,6 +263,7 @@ dynamic_any_at_one_place
 dynamic_any_of_nested
 dynamic_array
 dynamic_array_ops
+dynamic_array_types
 dynamic_assert_message
 dynamic_bare_hints
 dynamic_bare_hints_inferred
@@ -271,7 +274,9 @@ dynamic_below_dict_rebound
 dynamic_below_json
 dynamic_below_list
 dynamic_below_list_dict
+dynamic_below_namedtuple
 dynamic_bool_in_union
+dynamic_built_ins_rebound
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
@@ -344,6 +349,7 @@ dynamic_except_as_global
 dynamic_except_as_module
 dynamic_except_as_nested
 dynamic_exception_args
+dynamic_exception_cause_text
 dynamic_exception_containers
 dynamic_exception_in_args
 dynamic_exception_notes
@@ -379,6 +385,7 @@ dynamic_globals_read
 dynamic_groupby_nan
 dynamic_groupindex
 dynamic_growing_result
+dynamic_hasattr_every
 dynamic_hasattr_iterators
 dynamic_hash_of_large
 dynamic_hash_secret
@@ -387,9 +394,18 @@ dynamic_hint_fits
 dynamic_hint_guarded
 dynamic_hints_dropped
 dynamic_hints_import
+dynamic_ids
 dynamic_import_dataclasses
 dynamic_in_tuple_of_values
+dynamic_index_apart
+dynamic_index_apart_names
+dynamic_index_apart_places
+dynamic_index_apart_scopes
+dynamic_index_apart_typed
+dynamic_index_bool
 dynamic_index_fast_paths
+dynamic_index_methods
+dynamic_index_texts
 dynamic_init_again
 dynamic_inplace
 dynamic_int_base
@@ -400,6 +416,7 @@ dynamic_isinstance_unions
 dynamic_issubclass
 dynamic_item_equality
 dynamic_iterator_parameter
+dynamic_itertools_any
 dynamic_itertools_given
 dynamic_itertools_held
 dynamic_itertools_of_generators
@@ -427,12 +444,14 @@ dynamic_mul_errors
 dynamic_named_arguments
 dynamic_named_only
 dynamic_namedtuple
+dynamic_namedtuple_asdict
 dynamic_namedtuple_class
 dynamic_namedtuple_eq
 dynamic_namedtuple_hash
 dynamic_namedtuple_values
 dynamic_names_computed
 dynamic_nested_class_names
+dynamic_next_genexp
 dynamic_none
 dynamic_none_lists
 dynamic_none_operands
@@ -446,6 +465,7 @@ dynamic_object_text
 dynamic_operator_defaults
 dynamic_operator_order
 dynamic_override_defaults
+dynamic_override_stars
 dynamic_own_built_ins
 dynamic_packed_arguments
 dynamic_path_open
@@ -469,6 +489,7 @@ dynamic_raising_operations
 dynamic_random_choice
 dynamic_random_sample_given
 dynamic_range_index
+dynamic_range_steps
 dynamic_re_any_patterns
 dynamic_re_global
 dynamic_re_lexer
@@ -519,11 +540,13 @@ dynamic_typed_list_places
 dynamic_typed_list_raises
 dynamic_typed_list_reads
 dynamic_typed_place_keeps
+dynamic_typed_values
 dynamic_types_kept
 dynamic_unassigned_globals
 dynamic_unbound_instances
 dynamic_unhashable_below
 dynamic_union_alias
+dynamic_unpack_texts
 dynamic_vars_order
 dynamic_when_run
 dynamic_when_run_mixed
@@ -730,6 +753,7 @@ generator_generic
 generator_generic_close_raises
 generator_handling
 generator_in_method
+generator_iterable
 generator_kept_by
 generator_kept_elsewhere
 generator_kinds
@@ -746,6 +770,7 @@ generator_send_type
 generator_sources
 generator_stop_iteration
 generator_throw_context
+generator_to_iterable
 generator_value_loops
 generator_values
 generators
@@ -836,6 +861,7 @@ implclash
 import_in_blocks
 importraise
 in_tuple_of_fields
+index_bool
 index_past_64_bits
 index_proofs_broken
 infer_aliases
@@ -1032,6 +1058,10 @@ mmap_unix
 mmap_views_dropped
 module_forms
 module_var_augmented_unassigned
+module_var_declared
+module_var_narrowed
+module_var_narrowed_steps
+module_var_never_assigned
 module_var_paths
 module_var_t
 name_spellings
@@ -1131,6 +1161,7 @@ overload_shadowed
 overloads
 override_default_dropped
 override_defaults
+override_more_forms
 override_wider
 own_mark_text
 own_private_names_dynamic
@@ -1439,6 +1470,7 @@ super_init_skipped_reads
 super_init_skipped_vars
 super_init_skipped_wide
 super_init_skipped_word_edges
+super_two_arguments
 super_view_methods
 super_with_arguments
 suspended_at_end
@@ -1491,6 +1523,7 @@ typesonly
 typestmt
 typevar_generics
 typing_cast
+typing_checker_rules
 typing_forms
 typing_names
 typing_self
@@ -1592,6 +1625,7 @@ vm_dynamic_displays_apart
 vm_dynamic_enum
 vm_dynamic_eq_object
 vm_dynamic_equals_none
+vm_dynamic_except_as_unbound
 vm_dynamic_exception_attributes
 vm_dynamic_exception_values
 vm_dynamic_exit_code
@@ -1719,6 +1753,7 @@ vm_dynamic_whose_method
 vm_dynamic_whose_other_type
 vm_dynamic_whose_proof
 walrus
+walrus_global_read
 while_true_assigns
 with_field
 with_narrowing_kept
