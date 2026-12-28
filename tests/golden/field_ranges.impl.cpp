@@ -494,8 +494,6 @@ void attempt(Halfway* h, Int what)
 // L265: def swapped(e: Edges) -> None:
 SNK_SMALL void swapped(Edges* e)
 {
-    SNK_DEF("swapped", 265, void);
-
     auto [unpacked266, unpacked266_2] = std::pair<Int, Int>{e->low, e->top};
     e->top = py::stored<Int>(e, unpacked266);
     e->low = py::stored<Int>(e, unpacked266_2);
@@ -563,7 +561,7 @@ void main()
     py::print(e->past, e->below, e->past - 1 == e->top, py::floordiv(e->top, Int(-1)),
             py::floordiv(e->low, Int(-1)), e->low % -1, e->top ^ -1, py::int_bit_length(e->top));
             SNK_CHECK_GC(290);
-    field_ranges::swapped(e);  SNK_CHECK(291);
+    field_ranges::swapped(e);
     // L292: print(e.top, e.low, [e.top, e.low], {e.top: e.low}, f"{e.top:,} {e.low:x}", str(e.top),
     //         hash(e.low), e.low == 2**63 - 1, float(e.top))
     Int snk_u = e->top;  SNK_KEEP(snk_u);

@@ -1089,7 +1089,7 @@ get_item reads (dynamic): C_get_item_reads: frame
 get_item reads (dynamic): C_get_item_reads: frame
 get_item_key keeps (dynamic): C_get_item_key_keeps: heap (it escapes: passed to C_get_item_key_keeps.__getitem__, which keeps it at line 50)
 get_item_key keeps (dynamic): C_get_item_key_keeps: frame
-get_item_key reads (dynamic): C_get_item_key_reads: heap (it escapes: passed to C_get_item_key_reads.__getitem__, which keeps it at line 50)
+get_item_key reads (dynamic): C_get_item_key_reads: frame
 get_item_key reads (dynamic): C_get_item_key_reads: frame
 set_item keeps (dynamic): C_set_item_keeps: heap (it escapes: passed to C_set_item_keeps.__setitem__, which keeps it at line 50)
 set_item keeps (dynamic): C_set_item_keeps: frame
@@ -1097,7 +1097,7 @@ set_item reads (dynamic): C_set_item_reads: frame
 set_item reads (dynamic): C_set_item_reads: frame
 set_item_value keeps (dynamic): C_set_item_value_keeps: heap (it escapes: passed to C_set_item_value_keeps.__setitem__, which keeps it at line 50)
 set_item_value keeps (dynamic): C_set_item_value_keeps: frame
-set_item_value reads (dynamic): C_set_item_value_reads: heap (it escapes: passed to C_set_item_value_reads.__setitem__, which keeps it at line 50)
+set_item_value reads (dynamic): C_set_item_value_reads: frame
 set_item_value reads (dynamic): C_set_item_value_reads: frame
 delete_item keeps (dynamic): C_delete_item_keeps: heap (it escapes: passed to C_delete_item_keeps.__delitem__, which keeps it at line 50)
 delete_item keeps (dynamic): C_delete_item_keeps: frame

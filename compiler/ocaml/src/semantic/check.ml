@@ -8714,10 +8714,31 @@ and field_by_name fs loc (b : expr) attr : (ty * (cls * field) list) option =
       (* (no call before this one says the field's type, and what is checked is not put off until one does: an Any) *)
       | exception Implicit.Unfilled _ when not (Implicit.may_wait ()) -> None)
 
+(* The attribute as it is looked up, where read_by_name read it as a number: what stores to it takes any value *)
+and unread_number attr (t : expr) = match t.e with
+  | Call (Builtin { bk = AnyGet _; _ }, [ x ], _) ->
+    let x = match x.e with Call (Builtin { bk = Dyn "builtin:exact"; _ }, x :: _, _) -> x | _ -> x in
+    (match x.e with Call (Builtin { bk = Dyn read; _ }, _, _) when read = "getattr:" ^ attr -> x | _ -> t)
+  | _ -> t
+
+(* b.attr of an Any, or of an object whose class has no such field. What the body of its class alone binds is that class's
+   module variable: no object, no class below it and no other statement of the program has another value for the name *)
 and read_by_name fs loc (b : expr) attr =
   let name = "getattr:" ^ attr in
   match field_by_name fs loc b attr with
-  | None -> dyn name TAny loc [ b ]
+  | None ->
+    let x = dyn name TAny loc [ b ] in
+    (match b.ty with
+     | TClass c when dynamic_now () ->
+       (match class_attr_owner fs c attr with
+        | None -> x
+        | Some var ->
+          let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None
+            then check_expr fs (A.mk (A.Name var) loc) else x in
+          (* (a number where the flow of types proves the read one: arithmetic keeps its type) *)
+          if x.ty <> TAny then x
+          else match List.find_map (fun target -> read_as_proved ~target x) [ TInt; TFloat ] with Some y -> y | None -> x)
+     | _ -> x)
   | Some (t, _) ->
     let x = Anys.unreached (fun () -> dyn name TAny loc [ b ]) in
     if !Implicit.active then { x with ty = t } else checked_by_name loc ~target:t x
@@ -13085,8 +13106,8 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
         | A.Subscript (b, { desc = A.Slice _; _ }) -> Dunders.find (check_expr fs b).ty "__getitem__" <> None
         | A.Subscript (b, _) when Dunders.find (check_expr fs b).ty "__getitem__" <> None -> true
         (* an Any of dynamic code: known when it runs whether += changes it in place (a list's) *)
-        | A.Attribute _ when dynamic_now () ->
-          let t = check_expr_ fs target in
+        | A.Attribute (_, f) when dynamic_now () ->
+          let t = unread_number f (check_expr_ fs target) in
           t.ty = TAny || (match t.e with Call (Builtin { bk = Dyn _ | DynTo _; _ }, _, _) -> true | _ -> false)
         | A.Subscript (b, { desc = d; _ }) when dynamic_now () && (match d with A.Slice _ -> false | _ -> true)
                                                && ((check_expr_ fs b).ty = TAny || (check_expr_ fs target).ty = TAny
@@ -15818,7 +15839,7 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     | NotNone (x, _) | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None, _)
     | Call (Builtin { bk = AnyGet _; _ }, [ ({ e = Field _; _ } as x) ], _) -> x
     | _ -> t in
-  let t = match t.e with Call (Builtin { bk = DynTo _; _ }, [ ({ e = Call (Builtin { bk = Dyn spec; _ }, _, _); _ } as x) ], _) when spec = "getattr:" ^ f -> x | _ -> t in
+  let t = match t.e with Call (Builtin { bk = DynTo _; _ }, [ ({ e = Call (Builtin { bk = Dyn spec; _ }, _, _); _ } as x) ], _) when spec = "getattr:" ^ f -> x | _ -> unread_number f t in
   let prop_set () =
     match t.e with
     | Call (Builtin { bk = Dyn _; _ }, [ obj ], _) ->

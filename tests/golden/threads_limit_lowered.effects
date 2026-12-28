@@ -55,8 +55,8 @@ run (line 676): may raise ValueError, OverflowError, AssertionError, RuntimeErro
 [threads_limit_lowered.py]
 Flag.__init__: noraise; noalloc
 leaf: noraise; may allocate: line 13 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-step: noraise; may allocate: line 17 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 13)
-wait_deep: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-main: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 36 allocates a Event object (it escapes: stored in a literal at line 36)
+step: noraise; may allocate: line 19 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 13)
+wait_deep: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 25 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 39 allocates a Event object (it escapes: stored in a literal at line 39)
 $init: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate: line 2 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

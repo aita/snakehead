@@ -75,9 +75,9 @@ bool one::next(Int& out)
 }
 
 // L10: def stop(x: int) -> int:
-Int stop(Int x)
+SNK_SMALL Int stop(Int x)
 {
-    SNK_DEF("stop", 10, Int);
+    SNK_DEF_LEAF("stop", 10, Int);
 
     if (x == 3) {
         // L12: raise StopIteration
@@ -87,9 +87,9 @@ Int stop(Int x)
 }
 
 // L16: def keep(x: int) -> bool:
-bool keep(Int x)
+SNK_SMALL bool keep(Int x)
 {
-    SNK_DEF("keep", 16, bool);
+    SNK_DEF_LEAF("keep", 16, bool);
 
     if (x == 3) {
         // L18: raise StopIteration

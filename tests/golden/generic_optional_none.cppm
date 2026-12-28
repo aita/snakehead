@@ -129,8 +129,6 @@ template <class T> SNK_SMALL T Cell<T>::get()
 // L45: def swap(self, x: T) -> T | None:
 template <class T> SNK_SMALL Optional<T> Cell<T>::swap(T x)
 {
-    SNK_DEF("swap", 45, Optional<T>);
-
     std::pair<Optional<T>, T> held = std::pair<Optional<T>, T>{this->v, x};
     auto& [unpacked46, unpacked46_2] = held;
     Optional<T> old = unpacked46;

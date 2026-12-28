@@ -33,7 +33,7 @@ void J::init_(Any a, Any t)
 // L13: def f(self):
 Any S::f()
 {
-    SNK_DEF("f", 13, Any);
+    SNK_DEF_LEAF("f", 13, Any);
 
     // L13: def f(self): ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 13);

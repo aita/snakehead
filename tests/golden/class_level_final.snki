@@ -23,7 +23,7 @@ class Low(Mid): heap
 class Shape(abc.ABC): heap
   def unit() -> Self: may raise TypeError, RecursionError; may allocate
   def another() -> Self: may raise TypeError, RecursionError; may allocate
-  def sides() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in class_level_final.Square
+  def sides() -> int: virtual; may raise NotImplementedError; noalloc; overridden in class_level_final.Square
   def $new_1_Shape_0() -> Shape: virtual; may raise TypeError, RecursionError; noalloc; overridden in class_level_final.Square
 class Square(Shape): heap
   def sides() -> int: noalloc

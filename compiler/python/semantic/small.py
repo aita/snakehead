@@ -8,8 +8,10 @@ from hir.callgraph import func_key, meth_key
 from hir.hidden import is_hidden
 from hir.hir import (
     Await,
+    Builtin,
     Call,
     CallValue,
+    CBuiltin,
     CFunc,
     CGeneric,
     CGenericMethod,
@@ -116,6 +118,8 @@ class Small:
     def stmt(self, s: Stmt, count: Count) -> None:
         count.add(1)
         match s.s:
+            case Raise(Expr(Call(CBuiltin(Builtin("runtime")), []))):
+                count.add(CALL_SIZE)
             case While() | ForRange() | ForList() | ForIter() | Try() | With() | Yield() | YieldFrom() | Await() | Raise():
                 raise Large()
             case _:

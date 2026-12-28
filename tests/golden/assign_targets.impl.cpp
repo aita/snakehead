@@ -27,8 +27,6 @@ constexpr const char* snk_file_ = "assign_targets.py";
 // L7: def __init__(self, x: float, y: float) -> None:
 SNK_SMALL void Body::init_(double x, double y)
 {
-    SNK_DEF("__init__", 7, void);
-
     auto [unpacked8, unpacked8_2] = std::pair<double, double>{x, y};
     this->x = unpacked8;
     this->y = unpacked8_2;
@@ -40,8 +38,6 @@ SNK_SMALL void Body::init_(double x, double y)
 // L12: def push(self, d: tuple[float, float]) -> None:
 SNK_SMALL void Body::push(std::pair<double, double> d)
 {
-    SNK_DEF("push", 12, void);
-
     auto [unpacked13, unpacked13_2] = d;
     this->vx = unpacked13;
     this->vy = unpacked13_2;
@@ -131,8 +127,8 @@ void main()
             (py::shadow::ErasedWide) held_15, (py::shadow::ErasedWide) held_16, (list<str>) calls);
 
     py::stack<Body> body_obj;  SNK_KEEP(body_obj);
-    Body* b = py::init(body_obj.make(), 1.0, 2.0);  SNK_KEEP(b); SNK_CHECK_GC(36);
-    b->push(std::pair<double, double>{0.5, -0.5});  SNK_CHECK(37);
+    Body* b = py::init(body_obj.make(), 1.0, 2.0);  SNK_KEEP(b); SNK_GC();
+    b->push(std::pair<double, double>{0.5, -0.5});
     py::print(b->x, b->y, b->vx, b->vy);  SNK_GC();
     list<Int> xs{3, 1, 2};  SNK_KEEP(xs);
     auto held = std::pair<Int, Int>{0, 2};  SNK_KEEP(held);

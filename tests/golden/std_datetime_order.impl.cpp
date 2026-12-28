@@ -104,16 +104,12 @@ bool lambda_closure_8::operator()(::snk::datetime::snk_h_type_time* left,
 bool lambda_closure_9::operator()(::snk::datetime::timedelta* left,
         ::snk::datetime::timedelta* right)
 {
-    SNK_DEF("<lambda>", 16, bool);
-
     return left->snk_u_ZuZult_Zu(right);
 }
 
 bool lambda_closure_10::operator()(::snk::datetime::timedelta* left,
         ::snk::datetime::timedelta* right)
 {
-    SNK_DEF("<lambda>", 16, bool);
-
     return left->snk_u_ZuZugt_Zu(right);
 }
 

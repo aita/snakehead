@@ -8,4 +8,4 @@ dynamic_array_types.py:59: def later(code: str) -> Any
 dynamic_array_types.py:63: def shadowed() -> str
 dynamic_array_types.py:64: array: Callable[[Any, Any], Any]
 dynamic_array_types.py:68: row: Row
-dynamic_array_types.py: 33 names without hints: 19 are Any (parameters 6 of 9, results 5 of 8, locals 8 of 13, fields 0 of 2, module variables 0 of 1), 1 hold Any items
+dynamic_array_types.py: 33 names without hints: 18 are Any (parameters 6 of 9, results 5 of 8, locals 7 of 13, fields 0 of 2, module variables 0 of 1), 1 hold Any items

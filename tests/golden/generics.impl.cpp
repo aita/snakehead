@@ -104,9 +104,9 @@ void main()
             SNK_CHECK(77);
     py::print(snk_u, map_list_4);  SNK_CHECK_GC(77);
     auto held = generics::swap<Int, str>(std::pair<Int, str>{1, "x"});  SNK_KEEP(held);
-    auto& [s1, n1] = held;  SNK_CHECK(78);
+    auto& [s1, n1] = held;
     auto held_2 = generics::swap<str, double>(std::pair<str, double>{"y", 2.5});  SNK_KEEP(held_2);
-    auto& [f2, s2] = held_2;  SNK_CHECK(79);
+    auto& [f2, s2] = held_2;
     py::print(s1, n1, f2, s2);  SNK_CHECK_GC(80);
     dict<str, Int> ages = dict<str, Int>{{"ann", 31}, {"bob", 42}};
     // L82: print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))

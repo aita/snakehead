@@ -24,7 +24,7 @@ using py::Int, py::list;
 export namespace snk::system_exit_zero {
 
 // L5: def check(xs: list[int]) -> int:
-Int check(list<Int> xs);
+SNK_SMALL Int check(list<Int> xs);
 
 // system_exit_zero.py's top, which the initialisation runs.
 void snk_h_top();

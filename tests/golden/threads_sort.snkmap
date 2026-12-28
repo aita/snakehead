@@ -145,40 +145,39 @@ f 101 172 25 reads
 224 49 return len(kept)
 f 185 225 43 churn
 227 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-f 228 232 56 <lambda>
-235 52 def own(shelf: Shelf, rounds: int) -> None:
-245 53 for _ in range(rounds):
-259 54 mine = [Item(i) for i in range(40)]
-268 55 shelf.lists.clear()
-270 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-273 57 churn(200)
-280 54 mine = [Item(i) for i in range(40)]
-291 55 shelf.lists.clear()
-293 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-296 57 churn(200)
-f 236 300 52 own
-303 60 def main() -> None:
-317 61 shelf = Shelf()
-318 62 shelf.items = [Item(i) for i in range(200)]
-328 63 lock = Lock()
-329 64 out: list[int] = []
-330 65 ts = [Thread(target=sorts, args=(shelf.items, 60)) for _ in range(2)]
-345 66 ts += [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
-362 67 for t in ts:
-364 68 t.start()
-366 69 for t in ts:
-368 70 t.join()
-372 71 print(out, all(x.word == f"w{x.n}" for x in shelf.items))
-388 73 other = Shelf()
-390 74 t = Thread(target=own, args=(other, 20))
-394 75 t.start()
-395 76 churn(20000)
-396 77 t.join()
-397 78 churn(20000)
-399 79 last = other.lists[0]
-403 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
-f 304 423 60 main
-426 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
-f 427 431 1 <module>
-446 60 def main() -> None:
-451 84 main()
+233 52 def own(shelf: Shelf, rounds: int) -> None:
+243 53 for _ in range(rounds):
+257 54 mine = [Item(i) for i in range(40)]
+266 55 shelf.lists.clear()
+268 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
+271 57 churn(200)
+278 54 mine = [Item(i) for i in range(40)]
+289 55 shelf.lists.clear()
+291 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
+294 57 churn(200)
+f 234 298 52 own
+301 60 def main() -> None:
+315 61 shelf = Shelf()
+316 62 shelf.items = [Item(i) for i in range(200)]
+326 63 lock = Lock()
+327 64 out: list[int] = []
+328 65 ts = [Thread(target=sorts, args=(shelf.items, 60)) for _ in range(2)]
+343 66 ts += [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
+360 67 for t in ts:
+362 68 t.start()
+364 69 for t in ts:
+366 70 t.join()
+370 71 print(out, all(x.word == f"w{x.n}" for x in shelf.items))
+386 73 other = Shelf()
+388 74 t = Thread(target=own, args=(other, 20))
+392 75 t.start()
+393 76 churn(20000)
+394 77 t.join()
+395 78 churn(20000)
+397 79 last = other.lists[0]
+401 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
+f 302 421 60 main
+424 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
+f 425 429 1 <module>
+444 60 def main() -> None:
+449 84 main()

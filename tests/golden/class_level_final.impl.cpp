@@ -84,7 +84,7 @@ SNK_SMALL Shape* Shape::another()
 // L61: def sides(self) -> int:
 Int Shape::sides()
 {
-    SNK_DEF("sides", 61, Int);
+    SNK_DEF_LEAF("sides", 61, Int);
 
     // L61: def sides(self) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 61);

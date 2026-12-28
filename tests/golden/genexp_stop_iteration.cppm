@@ -28,10 +28,10 @@ inline Int k{};
 inline bool snk_h_set_k{};
 
 // L6: def fail(x: int) -> int:
-Int fail(Int x);
+SNK_SMALL Int fail(Int x);
 
 // L12: def fail_list(n: int) -> list[int]:
-list<Int> fail_list(Int n);
+SNK_SMALL list<Int> fail_list(Int n);
 
 // L18: def runs(k: int) -> str:
 str runs(Int k);

@@ -27,129 +27,127 @@ f 67 86 130 wrapper
 91 136 self.side *= k
 92 137 return self.side
 96 134 @twice_at_most
-100 113 if left == 0:
-101 114 return -1
-103 115 left -= 1
-107 116 return f(s, k)
-f 97 108 134 wrapper
-111 141 @count
-116 143 return 6 * super().area()
-f 112 118 141 area
-121 141 @count
-125 16 n += 1
-128 17 print(f.__name__, "call", n)
-131 18 return f(*args, **kwargs)
-f 122 134 141 wrapper
-141 74 @count
-143 76 return x + y + n
-151 74 @count
-155 16 n += 1
-158 17 print(f.__name__, "call", n)
-159 18 return f(*args, **kwargs)
-f 152 160 74 wrapper
-167 79 @register
-171 82 return s.upper()
-f 168 172 79 shout
-175 80 @count
-179 16 n += 1
-183 17 print(f.__name__, "call", n)
-186 18 return f(*args, **kwargs)
-f 176 188 80 wrapper
-195 79 @register
-200 29 return f(*args, **kwargs)
-f 196 203 79 wrapper
-210 85 @once
-214 87 print("computing", k)
-215 88 return k * k
-f 211 216 85 compute
-223 85 @once
-227 39 if last is None:
-229 40 last = f(*args, **kwargs)
-235 41 return last
-f 224 238 85 wrapper
-245 91 @history(2)
-247 93 return x / 2
-254 57 def note(r: R) -> int:
-256 59 room -= 1
-259 60 results.append(r)
-260 61 return room
-264 91 @history(2)
-268 57 def note(r: R) -> int:
-270 63 r = f(*args, **kwargs)
-271 64 left = note(r)
-272 65 print(first, results[-limit:], left)
-276 66 first = label
-278 67 return r
-f 265 279 91 wrapper
-286 96 @history(limit=1, label="names")
-291 99 return first * results
-f 287 293 96 name
-296 97 @count
-300 16 n += 1
-304 17 print(f.__name__, "call", n)
-307 18 return f(*args, **kwargs)
-f 297 310 97 wrapper
-316 57 def note(r: R) -> int:
-318 59 room -= 1
-321 60 results.append(r)
-322 61 return room
-326 96 @history(limit=1, label="names")
-330 57 def note(r: R) -> int:
-332 63 r = f(*args, **kwargs)
-334 64 left = note(r)
-335 65 print(first, results[-limit:], left)
-339 66 first = label
-341 67 return r
-f 327 342 96 wrapper
-349 102 @count
-353 104 if n > 0:
-354 105 nothing(n - 1)
-f 350 356 102 nothing
-363 102 @count
-367 16 n += 1
-371 17 print(f.__name__, "call", n)
-373 18 return f(*args, **kwargs)
-f 364 374 102 wrapper
-376 111 def wrapper(s: "Shape", k: int) -> int:
-380 113 if left == 0:
-381 114 return -1
-383 115 left -= 1
-385 116 return f(s, k)
-f 377 387 111 wrapper
-390 108 def twice_at_most(f: Callable[["Shape", int], int]) -> Callable[["Shape", int], int]:
-395 109 left = 2
-397 111 def wrapper(s: "Shape", k: int) -> int:
-399 118 return wrapper
-f 391 400 108 twice_at_most
-403 146 def main() -> None:
-409 147 print(order)
-411 148 print(add(1), add(1, y=5), add(x=2, n=10))
-416 149 print(shout("a"), shout(s="b"))
-420 150 print(compute(3), compute(4))
-424 151 print([half(x) for x in (1.0, 2.0, 3.0)])
-434 152 print(name("ab", 2), name(first="c", results=3))
-437 153 nothing(2)
-438 154 a, b = Shape(2), Cube(3)
-442 155 print(a.area(), b.area(), a.area())
-447 157 print(a.label, b.label)
-451 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
-f 404 455 146 main
-457 134 @twice_at_most
-f 458 462 134 <lambda>
-465 5 from functools import wraps
-469 7 order: list[str] = []
-471 74 @count
-472 80 @count
-474 79 @register
-478 85 @once
-481 91 @history(2)
-497 97 @count
-499 96 @history(limit=1, label="names")
-516 102 @count
-518 125 @count
-519 130 @once
-522 134 @twice_at_most
-523 141 @count
-525 161 main()
-f 466 526 1 <module>
-530 5 from functools import wraps
+98 113 if left == 0:
+99 114 return -1
+101 115 left -= 1
+105 116 return f(s, k)
+109 141 @count
+114 143 return 6 * super().area()
+f 110 116 141 area
+119 141 @count
+123 16 n += 1
+126 17 print(f.__name__, "call", n)
+129 18 return f(*args, **kwargs)
+f 120 132 141 wrapper
+139 74 @count
+141 76 return x + y + n
+149 74 @count
+153 16 n += 1
+156 17 print(f.__name__, "call", n)
+157 18 return f(*args, **kwargs)
+f 150 158 74 wrapper
+165 79 @register
+169 82 return s.upper()
+f 166 170 79 shout
+173 80 @count
+177 16 n += 1
+181 17 print(f.__name__, "call", n)
+184 18 return f(*args, **kwargs)
+f 174 186 80 wrapper
+193 79 @register
+198 29 return f(*args, **kwargs)
+f 194 201 79 wrapper
+208 85 @once
+212 87 print("computing", k)
+213 88 return k * k
+f 209 214 85 compute
+221 85 @once
+225 39 if last is None:
+227 40 last = f(*args, **kwargs)
+233 41 return last
+f 222 236 85 wrapper
+243 91 @history(2)
+245 93 return x / 2
+252 57 def note(r: R) -> int:
+254 59 room -= 1
+257 60 results.append(r)
+258 61 return room
+262 91 @history(2)
+266 57 def note(r: R) -> int:
+268 63 r = f(*args, **kwargs)
+269 64 left = note(r)
+270 65 print(first, results[-limit:], left)
+274 66 first = label
+276 67 return r
+f 263 277 91 wrapper
+284 96 @history(limit=1, label="names")
+289 99 return first * results
+f 285 291 96 name
+294 97 @count
+298 16 n += 1
+302 17 print(f.__name__, "call", n)
+305 18 return f(*args, **kwargs)
+f 295 308 97 wrapper
+314 57 def note(r: R) -> int:
+316 59 room -= 1
+319 60 results.append(r)
+320 61 return room
+324 96 @history(limit=1, label="names")
+328 57 def note(r: R) -> int:
+330 63 r = f(*args, **kwargs)
+332 64 left = note(r)
+333 65 print(first, results[-limit:], left)
+337 66 first = label
+339 67 return r
+f 325 340 96 wrapper
+347 102 @count
+351 104 if n > 0:
+352 105 nothing(n - 1)
+f 348 354 102 nothing
+361 102 @count
+365 16 n += 1
+369 17 print(f.__name__, "call", n)
+371 18 return f(*args, **kwargs)
+f 362 372 102 wrapper
+374 111 def wrapper(s: "Shape", k: int) -> int:
+378 113 if left == 0:
+379 114 return -1
+381 115 left -= 1
+383 116 return f(s, k)
+f 375 385 111 wrapper
+388 108 def twice_at_most(f: Callable[["Shape", int], int]) -> Callable[["Shape", int], int]:
+393 109 left = 2
+395 111 def wrapper(s: "Shape", k: int) -> int:
+397 118 return wrapper
+f 389 398 108 twice_at_most
+401 146 def main() -> None:
+407 147 print(order)
+409 148 print(add(1), add(1, y=5), add(x=2, n=10))
+414 149 print(shout("a"), shout(s="b"))
+418 150 print(compute(3), compute(4))
+422 151 print([half(x) for x in (1.0, 2.0, 3.0)])
+432 152 print(name("ab", 2), name(first="c", results=3))
+435 153 nothing(2)
+436 154 a, b = Shape(2), Cube(3)
+440 155 print(a.area(), b.area(), a.area())
+445 157 print(a.label, b.label)
+449 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
+f 402 453 146 main
+455 134 @twice_at_most
+461 5 from functools import wraps
+465 7 order: list[str] = []
+467 74 @count
+468 80 @count
+470 79 @register
+474 85 @once
+477 91 @history(2)
+493 97 @count
+495 96 @history(limit=1, label="names")
+512 102 @count
+514 125 @count
+515 130 @once
+518 134 @twice_at_most
+519 141 @count
+521 161 main()
+f 462 522 1 <module>
+526 5 from functools import wraps

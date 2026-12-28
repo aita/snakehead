@@ -24,9 +24,9 @@ using py::Int, py::RuntimeError, py::StopIteration, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "genexp_stop_iteration.py";
 
 // L6: def fail(x: int) -> int:
-Int fail(Int x)
+SNK_SMALL Int fail(Int x)
 {
-    SNK_DEF("fail", 6, Int);
+    SNK_DEF_LEAF("fail", 6, Int);
 
     if (x == 2) {
         // L8: raise StopIteration
@@ -36,7 +36,7 @@ Int fail(Int x)
 }
 
 // L12: def fail_list(n: int) -> list[int]:
-list<Int> fail_list(Int n)
+SNK_SMALL list<Int> fail_list(Int n)
 {
     SNK_DEF("fail_list", 12, list<Int>);
 

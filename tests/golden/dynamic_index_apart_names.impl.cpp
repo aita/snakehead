@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -26,10 +25,8 @@ void A::init_(Int k)
 {
     SNK_DEF("__init__", 20, void);  SNK_ROOTS(this, k);
 
-    py::set_field(this, &A::v, &A::fields_set_, 0) =
-            py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC();
-    py::set_field(this, &A::text, &A::fields_set_, 1) =
-            py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC();
+    this->v = py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC();
+    this->text = py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC();
     if (k < 5) {
         py::dyn::run(py::dyn::Op(49), "setattr",
                 {py::box(this), py::box(str("late")), py::box(list<Any>{py::box(k)})});
@@ -42,10 +39,8 @@ SNK_SMALL void B::init_(Int k)
 {
     SNK_DEF("__init__", 28, void);  SNK_ROOTS(this, k);
 
-    py::set_field(this, &A::v, &A::fields_set_, 0) = py::stored<Any>(this, py::box(str("b")));
-            SNK_GC();
-    py::set_field(this, &A::text, &A::fields_set_, 1) = py::stored<Any>(this, py::box(str("t")));
-            SNK_GC();
+    this->v = py::stored<Any>(this, py::box(str("b")));  SNK_GC();
+    this->text = py::stored<Any>(this, py::box(str("t")));  SNK_GC();
     if (k < 5) {
         py::dyn::run(py::dyn::Op(49), "setattr",
                 {py::box(this), py::box(str("late")), py::box(str("l"))});  SNK_CHECK_GC(32);
@@ -82,7 +77,8 @@ SNK_SMALL Any which(A* o)
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(37);
         if (tmp_2) {
-            Any x = py::dyn::getattr(site_v_1, part_object);  SNK_CHECK(37);
+            Any x = py::dyn::is_a<A>(part_object) ? py::dyn::as_a<A>(part_object)->v
+                    : py::dyn::getattr(site_v_1, part_object);  SNK_CHECK(37);
             return x;
         }
                 SNK_DROP(part_object);
@@ -122,15 +118,13 @@ void snk_h_top()
     py::print(_getitem_1, _getitem_2);  SNK_CHECK_GC(16);
 
     // L42: print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
-    A* a_1 = py::init_rooted(py::make<A>(), 1);  SNK_KEEP(a_1); SNK_CHECK(42);
-    SNK_REQUIRE(py::field_set_ok(a_1, &A::fields_set_, 0, "v"), 42);  SNK_GC();
-    Any snk_u = py::get_field(a_1, &A::v, &A::fields_set_, 0, "v");  SNK_KEEP(snk_u);
+    A* a_1 = py::init_rooted(py::make<A>(), 1);  SNK_KEEP(a_1); SNK_CHECK_GC(42);
+    Any snk_u = a_1->v;  SNK_KEEP(snk_u);
     Any tmp_2 = py::dyn::getitem(snk_u, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
     Any held42 = py::dyn::add(tmp_2, py::box(Int(1)));  SNK_KEEP(held42); SNK_CHECK_GC(42);
 
-    B* b_1 = py::init_rooted(py::make<B>(), 1);  SNK_KEEP(b_1); SNK_CHECK(42);
-    SNK_REQUIRE(py::field_set_ok(b_1, &A::fields_set_, 0, "v"), 42);  SNK_GC();
-    Any snk_u_1 = py::get_field(b_1, &A::v, &A::fields_set_, 0, "v");  SNK_KEEP(snk_u_1);
+    B* b_1 = py::init_rooted(py::make<B>(), 1);  SNK_KEEP(b_1); SNK_CHECK_GC(42);
+    Any snk_u_1 = b_1->v;  SNK_KEEP(snk_u_1);
     Any held42_2 = py::dyn::add(snk_u_1, py::box(str("c")));  SNK_KEEP(held42_2); SNK_CHECK_GC(42);
 
     B* b_2 = py::init_rooted(py::make<B>(), 1);  SNK_KEEP(b_2); SNK_CHECK_GC(42);
@@ -141,20 +135,15 @@ void snk_h_top()
 
     py::print_in_turn(held42, held42_2, held42_3, held42_4);  SNK_CHECK_GC(42);
     // L43: print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
-    A* a_3 = py::init_rooted(py::make<A>(), 1);  SNK_KEEP(a_3); SNK_CHECK(43);
-    SNK_REQUIRE(py::field_set_ok(a_3, &A::fields_set_, 1, "text"), 43);  SNK_GC();
-    Any snk_u_2 = py::get_field(a_3, &A::text, &A::fields_set_, 1, "text");  SNK_KEEP(snk_u_2);
+    A* a_3 = py::init_rooted(py::make<A>(), 1);  SNK_KEEP(a_3); SNK_CHECK_GC(43);
+    Any snk_u_2 = a_3->text;  SNK_KEEP(snk_u_2);
     Any tmp_3 = py::dyn::getitem(snk_u_2, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
     Any held43 = py::dyn::add(tmp_3, py::box(Int(1)));  SNK_KEEP(held43); SNK_CHECK_GC(43);
-    B* b_3 = py::init_rooted(py::make<B>(), 1);  SNK_KEEP(b_3); SNK_CHECK(43);
-    SNK_REQUIRE(py::field_set_ok(b_3, &A::fields_set_, 1, "text"), 43);  SNK_GC();
-    Any snk_u_3 = py::get_field(b_3, &A::text, &A::fields_set_, 1, "text");  SNK_KEEP(snk_u_3);
+    B* b_3 = py::init_rooted(py::make<B>(), 1);  SNK_KEEP(b_3); SNK_CHECK_GC(43);
+    Any snk_u_3 = b_3->text;  SNK_KEEP(snk_u_3);
     Any held43_2 = py::dyn::add(snk_u_3, py::box(str("c")));  SNK_KEEP(held43_2); SNK_CHECK_GC(43);
     B* arg0 = py::init_rooted(py::make<B>(), 1);  SNK_KEEP(arg0); SNK_CHECK_GC(43);
-    SNK_REQUIRE(py::field_set_ok(arg0, &A::fields_set_, 1, "text"), 43);
-    str tmp_4 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "",
-            {py::get_field(arg0, &A::text, &A::fields_set_, 1, "text")}));
+    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {arg0->text}));
             SNK_KEEP(tmp_4); SNK_DROP(_getitem_1, _getitem_2, a_1, a_2, a_3, b_1, b_2, b_3);
             SNK_DROP(arg0, held42_2, held42_3, held42_4, held42, snk_u, snk_u_1, snk_u_2);
             SNK_DROP(snk_u_3, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(43);
@@ -260,14 +249,8 @@ static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_
 static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_A_fields_[] = {
-    {"v", [](Object* o) -> Any { return static_cast<A*>(o)->v; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<A*>(o), &A::v, &A::fields_set_, 0) =
-        py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<A*>(o), &A::fields_set_, 0); }},
-    {"text", [](Object* o) -> Any { return static_cast<A*>(o)->text; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<A*>(o), &A::text, &A::fields_set_,
-        1) = py::stored<Any>(o, v); }, false, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<A*>(o), &A::fields_set_, 1); }},
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<A*>(o)->v; }),
+    py::dyn::any_field("text", [](Object* o) -> Any* { return &static_cast<A*>(o)->text; }),
 };
 static const py::dyn::Param snk_dyn_A_params0_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_A_methods_[] = {

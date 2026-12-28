@@ -50,7 +50,7 @@ SNK_SMALL str Half::text()
 // L11: def area(self) -> float:
 double Half::area()
 {
-    SNK_DEF("area", 11, double);
+    SNK_DEF_LEAF("area", 11, double);
 
     // L11: def area(self) -> float: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 11);
@@ -62,7 +62,7 @@ void Half::drawn() {}
 // L16: def sides(self) -> int:
 Int Half::sides()
 {
-    SNK_DEF("sides", 16, Int);
+    SNK_DEF_LEAF("sides", 16, Int);
 
     // L16: def sides(self) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 16);
@@ -137,7 +137,7 @@ SNK_SMALL str Words::both()
 // L67: def get(self) -> T:
 str Words::get()
 {
-    SNK_DEF("get", 67, str);
+    SNK_DEF_LEAF("get", 67, str);
 
     // L67: def get(self) -> T: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 67);

@@ -42,12 +42,12 @@ struct Flag : Object {
 SNK_SMALL Int leaf(Int n);
 
 // L16: def step(n: int) -> int:
-SNK_SMALL Int step(Int n);
+Int step(Int n);
 
-// L20: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
+// L23: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
 void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_);
 
-// L35: def main() -> None:
+// L38: def main() -> None:
 void main();
 
 // threads_limit_lowered.py's top, which the initialisation runs.

@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "std_abc.py";
 // L10: def area(self) -> float:
 double Shape::area()
 {
-    SNK_DEF("area", 10, double);
+    SNK_DEF_LEAF("area", 10, double);
 
     // L10: def area(self) -> float: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 10);
@@ -34,7 +34,7 @@ double Shape::area()
 // The shape's name.
 str Shape::name()
 {
-    SNK_DEF("name", 13, str);
+    SNK_DEF_LEAF("name", 13, str);
 
     // L13: def name(self) -> str:
     //          """The shape's name."""
@@ -92,7 +92,7 @@ SNK_SMALL str Circle::name()
 // L45: def label(self) -> str:
 str Named::label()
 {
-    SNK_DEF("label", 45, str);
+    SNK_DEF_LEAF("label", 45, str);
 
     // L45: def label(self) -> str: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 45);

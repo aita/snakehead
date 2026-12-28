@@ -18,35 +18,34 @@ file value_operator_keeps.impl.cpp value_operator_keeps.py
 f 56 61 30 add
 64 35 def hand(v: V, o: Node) -> int:
 68 36 return v + o
-f 65 69 35 hand
 72 39 def handed(k: int) -> int:
 76 40 b = Node(k + 20)
-78 41 return hand(V(k), b)
-f 73 81 39 handed
-84 44 def back(k: int) -> Node:
-88 45 b = Node(k + 40)
-89 46 return V(k) - b
-f 85 90 44 back
-93 49 def read(k: int) -> int:
-98 50 b = Node(k + 60)
-99 51 return V(k) * b
-f 94 100 49 read
-103 54 def fill(k: int) -> int:
-110 55 a = Node(k * 7)
-111 56 b = Node(k * 11)
-112 57 c = Node(k * 13)
-113 58 return a.n + b.n + c.n
-f 104 114 54 fill
-117 61 def main() -> None:
-121 62 total = 0
-122 63 nodes: list[Node] = []
-125 64 for i in range(5):
-129 65 total += add(i) + handed(i) + read(i)
-134 66 nodes.append(back(i))
-137 67 total += fill(i + 100)
-142 68 print(total, [p.n for p in KEPT], [p.n for p in nodes])
-f 118 155 61 main
-158 12 KEPT: list[Node] = []
-164 71 main()
-f 159 165 1 <module>
-169 12 KEPT: list[Node] = []
+77 41 return hand(V(k), b)
+f 73 78 39 handed
+81 44 def back(k: int) -> Node:
+85 45 b = Node(k + 40)
+86 46 return V(k) - b
+f 82 87 44 back
+90 49 def read(k: int) -> int:
+95 50 b = Node(k + 60)
+96 51 return V(k) * b
+f 91 97 49 read
+100 54 def fill(k: int) -> int:
+107 55 a = Node(k * 7)
+108 56 b = Node(k * 11)
+109 57 c = Node(k * 13)
+110 58 return a.n + b.n + c.n
+f 101 111 54 fill
+114 61 def main() -> None:
+118 62 total = 0
+119 63 nodes: list[Node] = []
+122 64 for i in range(5):
+126 65 total += add(i) + handed(i) + read(i)
+131 66 nodes.append(back(i))
+134 67 total += fill(i + 100)
+139 68 print(total, [p.n for p in KEPT], [p.n for p in nodes])
+f 115 152 61 main
+155 12 KEPT: list[Node] = []
+161 71 main()
+f 156 162 1 <module>
+166 12 KEPT: list[Node] = []

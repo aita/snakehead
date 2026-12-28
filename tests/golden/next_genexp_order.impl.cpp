@@ -134,9 +134,9 @@ SNK_SMALL list<Int> items()
 }
 
 // L28: def fail(x: int) -> int:
-Int fail(Int x)
+SNK_SMALL Int fail(Int x)
 {
-    SNK_DEF("fail", 28, Int);
+    SNK_DEF_LEAF("fail", 28, Int);
 
     if (x == 2) {
         // L30: raise StopIteration
@@ -146,7 +146,7 @@ Int fail(Int x)
 }
 
 // L34: def fail_list(n: int) -> list[int]:
-list<Int> fail_list(Int n)
+SNK_SMALL list<Int> fail_list(Int n)
 {
     SNK_DEF("fail_list", 34, list<Int>);
 

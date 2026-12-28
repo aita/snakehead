@@ -96,8 +96,6 @@ template <class T> list<T> keep(list<T> xs, fn<bool(T)> test)
 // L39: def swap[A, B](p: tuple[A, B]) -> tuple[B, A]:
 template <class A, class B> SNK_SMALL std::pair<B, A> swap(std::pair<A, B> p)
 {
-    SNK_DEF("swap", 39, std::pair<B, A>);
-
     auto [a, b] = p;
     return {b, a};
 }

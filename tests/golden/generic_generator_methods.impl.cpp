@@ -246,9 +246,9 @@ void main()
             SNK_DROP(bases);
     Largest<Item*>* big = py::init_rooted(largest_obj.make());  SNK_KEEP(big); SNK_CHECK_GC(142);
     // L143: print(big.offer(Item(3)) is None)
-    Item* offer_1 = big->offer(py::init(py::make<Item>(), 3));  SNK_KEEP(offer_1); SNK_CHECK(143);
+    Item* offer_1 = big->offer(py::init(py::make<Item>(), 3));  SNK_KEEP(offer_1);
     py::print(offer_1 == none);  SNK_DROP(offer_1); SNK_GC();
-    Item* old = big->offer(py::init(py::make<Item>(), 5));  SNK_CHECK(144);
+    Item* old = big->offer(py::init(py::make<Item>(), 5));
     // L145: print(old.n if old is not None else 0, big.best.n if big.best is not None else 0,
     //         len(big.seen))
     Int snk_u = old != none ? old->n : Int(0);  SNK_KEEP(snk_u);

@@ -129,7 +129,7 @@ inline constexpr py::FieldType ObjectDict_types_[] =
 inline constexpr py::Member ObjectDict_members_[] =
         {{0, py::MemberKind::Field, 1038, &ObjectDict_types_[0],
         static_cast<std::uint32_t>(offsetof(ObjectDict, _snk_of) -
-        py::object_offset_of<ObjectDict>), 0, 0, 0, 0, nullptr, 0, -1, 1},
+        py::object_offset_of<ObjectDict>), 0, 0, 0, 0, nullptr},
         {8, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {18, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {29, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
@@ -144,9 +144,7 @@ inline constexpr py::Member ObjectDict_members_[] =
         {85, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t ObjectDict_by_name_[] = {1, 2, 0, 11, 7, 6, 5, 3, 9, 10, 8, 12, 4};
 inline constexpr py::TypeTable ObjectDict_table_{reflect_pool_, ObjectDict_members_,
-        ObjectDict_by_name_, 13, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
-        static_cast<std::int32_t>(offsetof(::snk::_dyn_collections::DictBase, fields_order_) -
-        py::object_offset_of<::snk::_dyn_collections::DictBase>)};
+        ObjectDict_by_name_, 13, nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

@@ -33,9 +33,9 @@ SNK_SMALL void Counter::init_(Int n)
 }
 
 // L13: def step(self) -> int:
-Int Counter::step()
+SNK_SMALL Int Counter::step()
 {
-    SNK_DEF("step", 13, Int);
+    SNK_DEF_LEAF("step", 13, Int);
 
     if (py::small(this->i) >= this->n) {
         // L15: raise StopIteration
@@ -333,7 +333,7 @@ bool counting::snk_h_step(Int& out)
                 }
             } SNK_EXCEPT(StopIteration) {
                 returning = true;
-            } SNK_END_GUARD  SNK_LEAVE_PASS();
+            } SNK_END_GUARD  py::expect_only_exit_left();
             if (returning) {
                 state = -1;
                 return false;
@@ -467,7 +467,7 @@ void main()
         c->step();  SNK_CHECK(91);
     } SNK_EXCEPT(StopIteration) {
         py::print("the counter is done");  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(c); py::expect_none_left(); SNK_GC();
     // L94: print(list(counting(Counter(3))))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);

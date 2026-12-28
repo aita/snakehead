@@ -58,8 +58,6 @@ SNK_SMALL void Body::init_()
 // L28: def step(self) -> None:
 void Body::step()
 {
-    SNK_DEF("step", 28, void);
-
     Vec aug_item29_8 = this->pos;
     aug_item29_8 = aug_item29_8.operator+(this->vel.operator*(2.0));
     this->pos = aug_item29_8;
@@ -85,7 +83,7 @@ void main()
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_POLL(41);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {
-            b->step();  SNK_CHECK(42);
+            b->step();
         }
     }
     py::print(b->pos, b->vel);  SNK_DROP(b); SNK_CHECK_GC(43);

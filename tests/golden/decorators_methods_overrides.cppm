@@ -33,7 +33,7 @@ struct Base : ::snk::abc::ABC {
     virtual str m(Int x);
 
     // L19: @abstractmethod @loud def n(self) -> str:
-    str _decorated_decorators_methods_overrides_4_Base_n();
+    SNK_SMALL str _decorated_decorators_methods_overrides_4_Base_n();
 
     // L20: loud def n(self) -> str:
     virtual str n();

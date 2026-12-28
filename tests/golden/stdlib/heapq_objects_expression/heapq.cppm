@@ -262,25 +262,15 @@ template <class T> T _heappushpop_objects(list<T> heap, T item, fn<bool(T, T)> l
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, less, (T) returnitem);
 
-    // L423: if heap and less(heap[0], item):
-    //           if len(heap) == 0:
-    //               raise IndexError("index out of range")  # emptied by the comparison
-    //           returnitem = heap[0]
-    //           heap[0] = item
-    //           _siftup_objects(heap, 0, less)
-    //           return returnitem
-    if (py::len(heap) != 0) {
-        bool result_1 = less(heap.unchecked(0), item);  SNK_CHECK(423);
-        if (result_1) {
-            if (py::len(heap) == 0) {
-                // L425: raise IndexError("index out of range")  # emptied by the comparison
-                SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 425);
-            }
-            T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
-            heap.set_unchecked(0, item);
-            heapq::_siftup_objects<T>(heap, 0, less);  SNK_CHECK(428);
-            return returnitem;
+    if (py::len(heap) != 0 && less(heap.unchecked(0), item)) {
+        if (py::len(heap) == 0) {
+            // L425: raise IndexError("index out of range")  # emptied by the comparison
+            SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 425);
         }
+        T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
+        heap.set_unchecked(0, item);
+        heapq::_siftup_objects<T>(heap, 0, less);  SNK_CHECK(428);
+        return returnitem;
     }
     return item;
 }
@@ -320,8 +310,7 @@ template <class T> void _siftdown_objects(list<T> heap, Int startpos, Int pos, f
         // L449: before = less(heap[pos], heap[parentpos])
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(pos, item_1), 449);
-        bool result_1 = less(item_1, heap[parentpos]);  SNK_CHECK(449);
-        bool before = result_1;
+        bool before = less(item_1, heap[parentpos]);
         if (py::len(heap) != py::small(size)) {
             // L451: raise RuntimeError("list changed size during iteration")
             SNK_RAISE(py::exception_with<RuntimeError>(
@@ -356,11 +345,10 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
             //           childpos += 1
             T item_1 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_1), 468);  SNK_KEEP(item_1);
-            bool result_1 = less(item_1, heap[childpos.value() + 1]);
-                    SNK_DROP(item_1); SNK_CHECK(468);
-            if (!result_1) {
+            if (!less(item_1, heap[childpos.value() + 1])) {
                 childpos += 1;  SNK_KEEP(childpos);
             }
+                    SNK_DROP(item_1);
             if (py::len(heap) != py::small(endpos)) {
                 // L471: raise RuntimeError("list changed size during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(

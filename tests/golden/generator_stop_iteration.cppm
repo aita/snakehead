@@ -40,7 +40,7 @@ struct Counter : Object {
     SNK_SMALL void init_(Int n);
 
     // L13: def step(self) -> int:
-    Int step();
+    SNK_SMALL Int step();
 
     void trace_fields(py::Tracer& t) const;
 };

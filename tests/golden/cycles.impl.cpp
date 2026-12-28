@@ -40,8 +40,6 @@ Int Deep::visit(Int depth)
 // L20: def visit(self, depth: int) -> int:
 SNK_SMALL Int Shallow::visit(Int depth)
 {
-    SNK_DEF("visit", 20, Int);
-
     return ::snk::walker::leaf(depth);
 }
 
@@ -139,8 +137,7 @@ SNK_SMALL Int caller(Int n)
 
     // L39: return ping(n) + twice(n)
     Int ping_1 = cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK_GC(39);
-    Int twice_1 = ::snk::walker::twice(n);  SNK_CHECK(39);
-    return ping_1 + twice_1;
+    return ping_1 + ::snk::walker::twice(n);
 }
 
 // L65: def main() -> None:

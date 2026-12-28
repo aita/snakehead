@@ -231,6 +231,5 @@ l 355 359
 l 360 365
 f 158 366 69 main
 369 6 import traceback
-f 370 374 1 <module>
-392 69 def main() -> None:
-397 125 main()
+390 69 def main() -> None:
+395 125 main()

@@ -73,8 +73,6 @@ SNK_SMALL double total_area(Shape* s)
 // L41: def dist2(ax: float, ay: float, bx: float, by: float) -> float:
 SNK_SMALL double dist2(double ax, double ay, double bx, double by)
 {
-    SNK_DEF("dist2", 41, double);
-
     py::stack<Vec> vec_obj;
     Vec* d = py::init_rooted(vec_obj.make(), bx - ax, by - ay);
     return d->length2();
@@ -145,9 +143,9 @@ void main()
         }
     }
     // L71: print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-    double dist2_1 = frames::dist2(0.0, 0.0, 3.0, 4.0);  SNK_CHECK(71);
+    double snk_u = frames::dist2(0.0, 0.0, 3.0, 4.0);
     Int depth_1 = frames::depth(5);  SNK_CHECK(71);
-    py::print(shapes, dist2_1, depth_1);  SNK_CHECK_GC(71);
+    py::print(shapes, snk_u, depth_1);  SNK_CHECK_GC(71);
     list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
     Vec* w = py::init_rooted(vec_obj_2.make(), 7.0, 8.0);  SNK_KEEP(w); SNK_GC();
     py::print(w->x, w->length2());  SNK_GC();

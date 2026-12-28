@@ -39,16 +39,16 @@ struct H : Object {
     SNK_SMALL void init_(Int n, str how);
 
     // L33: def __hash__(self) -> int:
-    Int hash_();
+    SNK_SMALL Int hash_();
 
     // L38: def __eq__(self, o: object) -> bool:
-    bool eq_(H* o);
+    SNK_SMALL bool eq_(H* o);
 
     // L43: def __bool__(self) -> bool:
-    bool snk_u_ZuZubool_Zu();
+    SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     // L48: def check(self) -> "H":
-    H* check();
+    SNK_SMALL H* check();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -131,7 +131,7 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* swallow();
 
 // L16: def stop() -> None:
-void stop();
+SNK_SMALL void stop();
 
 // L54: def runs(k: int, hs: list[H], d: dict[H, int]) -> str:
 str runs(Int k, list<H*> hs, dict<H*, Int> d);

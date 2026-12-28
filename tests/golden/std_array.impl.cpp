@@ -337,7 +337,7 @@ void operators()
 
 void set_far_closure_0::operator()()
 {
-    SNK_DEF("set_far", 117, void);
+    SNK_DEF_LEAF("set_far", 117, void);
 
     SNK_REQUIRE(a.put(100, 1), 118);
 }

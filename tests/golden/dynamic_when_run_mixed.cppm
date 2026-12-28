@@ -47,7 +47,7 @@ void b();
 void c();
 
 // L36: def d():
-void d();
+SNK_SMALL void d();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

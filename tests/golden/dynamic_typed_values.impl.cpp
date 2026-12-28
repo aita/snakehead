@@ -69,7 +69,7 @@ void Grid::init_(Int w, Int h)
 // L13: def __getitem__(self, at):
 SNK_SMALL double Grid::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at)
 {
-    SNK_DEF("__getitem__", 13, double);
+    SNK_DEF_LEAF("__getitem__", 13, double);
 
     auto [x, y] = at;
     // L15: return self.rows[y][x]
@@ -83,7 +83,7 @@ SNK_SMALL double Grid::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at)
 // L17: def __setitem__(self, at, v):
 SNK_SMALL void Grid::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> at, double v)
 {
-    SNK_DEF("__setitem__", 17, void);
+    SNK_DEF_LEAF("__setitem__", 17, void);
 
     auto [x, y] = at;
     // L19: self.rows[y][x] = v

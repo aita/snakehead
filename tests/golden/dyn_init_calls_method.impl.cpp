@@ -240,7 +240,7 @@ SNK_SMALL void C::start(bool f)
 // L135: def __init__(self, n):
 SNK_SMALL void A::init_(Int n)
 {
-    SNK_DEF("__init__", 135, void);
+    SNK_DEF_LEAF("__init__", 135, void);
 
     py::set_field(this, &A::n, &A::fields_set_, 1) = py::stored<Int>(this, n);
     setup();  SNK_CHECK(137);

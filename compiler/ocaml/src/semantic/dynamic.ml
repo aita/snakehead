@@ -1135,10 +1135,18 @@ let given ~first ~known cname n =
   || ((Hashtbl.mem loose n || !any_stored) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
   || (Hashtbl.fold (fun d () found -> found || of_class d) any_own false)
 
+(* The statements that store a name, the first two, by their places: a module is read again by each load of the program *)
+let store_places : (string, string * A.loc option) Hashtbl.t = Hashtbl.create 64
+
+(* Whether one statement of the program alone stores the name [n], in the body of a class *)
+let bound_once n =
+  not (!any_stored || !any_own_stored || !late_names || Hashtbl.mem loose n)
+  && Hashtbl.mem class_stored n && List.compare_length_with (Hashtbl.find_all store_places n) 1 = 0
+
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
 
 (* Whether `self` is an object of the class in all of the method [f]: its first parameter, not of a static or class method (or one
    under a decorator that may give it another object), which nothing in it, an inner function, lambda or comprehension, binds again *)
@@ -1168,7 +1176,11 @@ let own_self (f : A.funcdef) =
   && not (rebinds f.body)
 
 let note_stores ~std (body : A.stmt list) =
-  let store n = Hashtbl.replace stored n () in
+  let at = ref None in
+  let store n =
+    Hashtbl.replace stored n ();
+    let places = Hashtbl.find_all store_places n in
+    if List.compare_length_with places 2 < 0 && not (List.mem (!path, !at) places) then Hashtbl.add store_places n (!path, !at) in
   let computed () =
     if std then computed_std := true else any_stored := true;
     if !computed_std && !own_namespace then any_stored := true in
@@ -1200,6 +1212,7 @@ let note_stores ~std (body : A.stmt list) =
       List.iter expr (Ast_walk.children e)
     | _ -> List.iter expr (Ast_walk.children e) in
   let rec stmt ~in_class (s : A.stmt) =
+    at := Some s.sloc;
     let in_body ?(of_ = !own) n = store n; give of_ n; Hashtbl.replace class_stored n () in
     let bind (t : A.expr) = target t; if in_class then List.iter in_body (Ast_walk.target_names t) in
     (match s.s with

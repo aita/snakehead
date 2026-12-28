@@ -480,8 +480,6 @@ SNK_SMALL double Vec::dot(const Vec& a, const Vec& b)
 // L131: def norm2(self) -> float:
 SNK_SMALL double Vec::norm2() const
 {
-    SNK_DEF("norm2", 131, double);
-
     return dot(*this, *this);
 }
 
@@ -759,13 +757,13 @@ void main()
             (Unit*) unit_1, (Shape*) build_1, (Shape*) build_2, (list<Shape*>) shapes, (Shape*) s,
             (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2, (str) describe_3,
             (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2, (Point*) print_arg3,
-            (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2, (Vec) snk_u_3,
-            (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2, (Int) snk_u_5, (Sub*) sub_1,
-            (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
+            (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2,
+            (Counter*) counter_1, (Int) snk_u_3, (Counter*) counter_2, (Int) snk_u_4, (Sub*) sub_1,
+            (Int) snk_u_5, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
             (class_level_methods::Counter_upto*) Counter_upto_1, (list<Int>) comp_4, (Int) v_2,
             (Sub*) sub_3, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3,
-            (class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6),
-            ((str) v_4, (class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
+            (class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6, (str) v_4),
+            ((class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
             (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker, (Shape*) result_1,
             (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2, (Int) print_arg3_2));
 
@@ -886,23 +884,20 @@ void main()
     Int snk_u_2 = py::len(on_axis_2->tags);  SNK_KEEP(snk_u_2); SNK_DROP(on_axis_2);
     py::print(snk_u_1, snk_u_2, Point::dist(py::init_rooted(point_obj.make(), 1, 7, list<str>()),
             py::init_rooted(point_obj_1.make(), 2, 3, list<str>())));  SNK_CHECK_GC(208);
-    // L209: print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
-    Vec snk_u_3 = Vec{}.unit();  SNK_KEEP(snk_u_3);
-    double norm2_1 = Vec{}.unit().norm2();  SNK_CHECK(209);
-    py::print(snk_u_3, norm2_1, Vec::dot(Vec{1.0, 2.0}, Vec{3.0, 4.0}));
-            SNK_DROP(snk_u_3); SNK_CHECK_GC(209);
+    py::print(Vec{}.unit(), Vec{}.unit().norm2(), Vec::dot(Vec{1.0, 2.0}, Vec{3.0, 4.0}));
+            SNK_CHECK_GC(209);
 
     // L211: print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
     Counter* counter_1 = py::init_rooted(counter_obj.make(), -3);
             SNK_KEEP(counter_1); SNK_CHECK_GC(211);
-    Int snk_u_4 = counter_1->start;  SNK_KEEP(snk_u_4); SNK_DROP(counter_1);
+    Int snk_u_3 = counter_1->start;  SNK_KEEP(snk_u_3); SNK_DROP(counter_1);
     Counter* counter_2 = py::init_rooted(counter_obj_1.make(), 3);
             SNK_KEEP(counter_2); SNK_CHECK_GC(211);
-    Int snk_u_5 = counter_2->step;  SNK_KEEP(snk_u_5); SNK_DROP(counter_2);
+    Int snk_u_4 = counter_2->step;  SNK_KEEP(snk_u_4); SNK_DROP(counter_2);
     Sub* sub_1 = py::init_rooted(sub_obj.make(), 5);  SNK_KEEP(sub_1); SNK_CHECK_GC(211);
-    Int snk_u_6 = sub_1->start;  SNK_KEEP(snk_u_6); SNK_DROP(sub_1);
+    Int snk_u_5 = sub_1->start;  SNK_KEEP(snk_u_5); SNK_DROP(sub_1);
     Sub* sub_2 = py::init_rooted(sub_obj_1.make(), 5);  SNK_KEEP(sub_2); SNK_CHECK_GC(211);
-    py::print(snk_u_4, snk_u_5, snk_u_6, sub_2->step);  SNK_DROP(sub_2); SNK_CHECK_GC(211);
+    py::print(snk_u_3, snk_u_4, snk_u_5, sub_2->step);  SNK_DROP(sub_2); SNK_CHECK_GC(211);
     // L212: print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int v;  SNK_KEEP(v);

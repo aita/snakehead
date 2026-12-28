@@ -201,12 +201,12 @@ SNK_SMALL str Leaf::kind()
 // L123: def __init__(self, xs: list[int]) -> None:
 SNK_SMALL void Box::init_(list<Int> xs)
 {
-    SNK_DEF("__init__", 123, void);
+    SNK_DEF_LEAF("__init__", 123, void);
 
     // L124: self.n = xs[0] + grow_list(xs)
     Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 124);  SNK_ROOTS(this, item_1, (Int) grow_list_1);
-    Int grow_list_1 = init_dispatch::grow_list(xs);  SNK_KEEP(grow_list_1); SNK_GC();
+    SNK_REQUIRE(xs.item(0, item_1), 124);  SNK_ROOTS_IN(py::ctx(), this, item_1);
+    Int grow_list_1 = init_dispatch::grow_list(xs);
     this->n = py::stored<Int>(this, item_1 + grow_list_1);
 }
 

@@ -64,8 +64,6 @@ SNK_SMALL str pick_a3(std::variant<A*, Int, std::monostate> x)
 // L34: def up(x: C) -> str:
 SNK_SMALL str up(C* x)
 {
-    SNK_DEF("up", 34, str);
-
     return x->name();
 }
 
@@ -116,7 +114,7 @@ void main()
             (py::stack<C>) c_obj_2, (py::stack<A>) a_obj_3, (py::stack<C>) c_obj_3,
             (py::stack<A>) a_obj_4, (str) pick_a_1, (str) pick_a_2, (str) tmp_1, (str) pick_a3_1,
             (list<std::variant<A*, Int, std::monostate>>) vs,
-            (std::variant<A*, Int, std::monostate>) v, (str) up_1, (str) to_base_1, (str) to_base_2,
+            (std::variant<A*, Int, std::monostate>) v, (str) to_base_1, (str) to_base_2,
             (str) tmp_3, (str) down_1, (str) down_2, (list<std::variant<Base*, Int>>) ws,
             (std::variant<Base*, Int>) w, (str) widen_1, (str) tmp_5);
 
@@ -164,9 +162,7 @@ void main()
         } SNK_END_TRY
     }
             SNK_DROP(vs);
-    // L67: print(up(C()))
-    str up_1 = narrow_unions::up(c_obj_1.make());  SNK_KEEP(up_1); SNK_CHECK_GC(67);
-    py::print(up_1);  SNK_DROP(up_1); SNK_CHECK_GC(67);
+    py::print(narrow_unions::up(c_obj_1.make()));  SNK_CHECK_GC(67);
     // L68: print(to_base(A()), to_base(C()))
     str to_base_1 = narrow_unions::to_base(a_obj_2.make());  SNK_KEEP(to_base_1); SNK_CHECK_GC(68);
     str to_base_2 = narrow_unions::to_base(c_obj_2.make());  SNK_KEEP(to_base_2); SNK_CHECK_GC(68);

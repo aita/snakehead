@@ -94,9 +94,9 @@ void c()
 }
 
 // L37: def d():
-void d()
+SNK_SMALL void d()
 {
-    SNK_DEF("d", 37, void);
+    SNK_DEF_LEAF("d", 37, void);
 
     // L38: raise SystemExit
     SNK_RAISE(py::exception_with<SystemExit>(), 38);

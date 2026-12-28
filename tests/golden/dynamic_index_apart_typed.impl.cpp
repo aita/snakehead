@@ -42,7 +42,7 @@ SNK_SMALL void Flat::init_(Int w, Int h)
 // L14: def __getitem__(self, at):
 double Flat::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at)
 {
-    SNK_DEF("__getitem__", 14, double);
+    SNK_DEF_LEAF("__getitem__", 14, double);
 
     auto [x, y] = at;
     // L16: return self.data[y * self.width + x]
@@ -59,7 +59,7 @@ double Flat::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at)
 // L18: def __setitem__(self, at, v):
 void Flat::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> at, double v)
 {
-    SNK_DEF("__setitem__", 18, void);
+    SNK_DEF_LEAF("__setitem__", 18, void);
 
     auto [x, y] = at;
     // L20: self.data[y * self.width + x] = v
@@ -198,7 +198,7 @@ void Rows::copy_from(Rows* other)
 // L52: def first(self):
 SNK_SMALL double Below::first()
 {
-    SNK_DEF("first", 52, double);
+    SNK_DEF_LEAF("first", 52, double);
 
     // L53: return self[0][0] + self.data[0][1]
     py::array<double> ov240_ZuZugetitem_Zu_1 = snk_h_ov240_ZuZugetitem_Zu(0);  SNK_CHECK(53);
@@ -221,8 +221,6 @@ SNK_SMALL void Early::init_()
 // L61: def __getitem__(self, key):
 SNK_SMALL Int Early::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> key)
 {
-    SNK_DEF("__getitem__", 61, Int);
-
     this->pairs = py::counted(this->pairs, 1, "Early.pairs");
     auto [a, b] = key;
     return py::own::add<1>(a * 100, b);
@@ -301,7 +299,7 @@ void fill(Flat* m, Int w, Int h)
 // L76: def swap(m, i, j):
 SNK_SMALL void swap(Rows* m, Int i, Int j)
 {
-    SNK_DEF("swap", 76, void);
+    SNK_DEF_LEAF("swap", 76, void);
 
     py::array<double> put1 = m->snk_h_ov240_ZuZugetitem_Zu(j);  SNK_CHECK(77);
     py::array<double> put2 = m->snk_h_ov240_ZuZugetitem_Zu(i);  SNK_CHECK(77);
@@ -514,9 +512,8 @@ void snk_h_top()
     str ov240_ZuZugetitem_Zu_6 = dynamic_index_apart_typed::e->snk_h_ov240_ZuZugetitem_Zu(4);
             SNK_CHECK(116);
     Int _getitem_1 = dynamic_index_apart_typed::e->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{5, 6});
-            SNK_CHECK(116);
     Int _getitem_2 = dynamic_index_apart_typed::e->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 2});
-            SNK_KEEP(_getitem_2); SNK_CHECK(116);
+            SNK_KEEP(_getitem_2);
     py::print(ov240_ZuZugetitem_Zu_6, _getitem_1, _getitem_2 + 1,
             dynamic_index_apart_typed::e->pairs, dynamic_index_apart_typed::e->ones);
             SNK_CHECK_GC(116);

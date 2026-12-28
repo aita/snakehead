@@ -44,6 +44,7 @@ let rec body_size ~generic key recursive body : int option =
     let rec s (x : stmt) =
       add 1;
       (match x.s with
+       | Raise (Some { e = Call (Builtin { bk = Runtime; _ }, [], _); _ }, _) -> add call_size
        | While _ | ForRange _ | ForList _ | ForIter _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | Raise _ -> raise Large
        | _ -> ());
       List.iter e (stmt_exprs x);

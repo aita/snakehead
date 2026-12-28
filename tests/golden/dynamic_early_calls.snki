@@ -5,7 +5,7 @@ def tried(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise UnicodeEncodeError
 class Base: heap
   def go() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 class Deep(Base): heap
-  def step() -> int: may raise NameError, RecursionError; may allocate
+  def step() -> int: may raise NameError; may allocate
 def helper(x: int) -> int: may raise NameError; may allocate
 def through(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
 def register(f: Any) -> Any: may raise TypeError; may allocate; escapes f

@@ -37,13 +37,10 @@ struct Row : Object {
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L15: def __init__(self, n):
     SNK_SMALL void init_(Int n);
 
-    // L19: def fill(self, n):
     void fill(Int n);
 
-    // L23: def total(self):
     double total();
 
     void trace_fields(py::Tracer& t) const;

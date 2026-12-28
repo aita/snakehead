@@ -37,6 +37,7 @@ big_int_arguments
 big_int_owners
 bigint_exception_args
 bigint_ranges_of_values
+binascii_groups
 bool_arithmetic
 bool_values
 bound_method_of_field
@@ -258,12 +259,15 @@ dynabstract
 dynamic_abstract_family
 dynamic_and_or_mixed
 dynamic_any_at_one_place
+dynamic_any_of_nested
 dynamic_array
 dynamic_array_ops
+dynamic_array_types
 dynamic_assert_message
 dynamic_bare_hints
 dynamic_bare_hints_inferred
 dynamic_bare_local
+dynamic_base_init_unused
 dynamic_bool_in_union
 dynamic_bytes
 dynamic_bytes_basics
@@ -280,6 +284,8 @@ dynamic_class_as_function
 dynamic_class_call_errors
 dynamic_class_called
 dynamic_class_constant_defaults
+dynamic_class_constants
+dynamic_class_constants_computed
 dynamic_class_functions
 dynamic_class_lambdas
 dynamic_class_named_as_std
@@ -369,6 +375,7 @@ dynamic_globals_read
 dynamic_groupby_nan
 dynamic_groupindex
 dynamic_growing_result
+dynamic_hasattr_every
 dynamic_hasattr_iterators
 dynamic_hash_of_large
 dynamic_hash_secret
@@ -377,9 +384,17 @@ dynamic_hint_fits
 dynamic_hint_guarded
 dynamic_hints_dropped
 dynamic_hints_import
+dynamic_ids
 dynamic_import_dataclasses
 dynamic_in_tuple_of_values
+dynamic_index_apart
+dynamic_index_apart_names
+dynamic_index_apart_places
+dynamic_index_apart_scopes
+dynamic_index_apart_typed
 dynamic_index_fast_paths
+dynamic_index_methods
+dynamic_index_texts
 dynamic_init_again
 dynamic_inplace
 dynamic_int_base
@@ -436,6 +451,7 @@ dynamic_object_text
 dynamic_operator_defaults
 dynamic_operator_order
 dynamic_override_defaults
+dynamic_override_stars
 dynamic_own_built_ins
 dynamic_packed_arguments
 dynamic_path_open
@@ -459,6 +475,7 @@ dynamic_raising_operations
 dynamic_random_choice
 dynamic_random_sample_given
 dynamic_range_index
+dynamic_range_steps
 dynamic_re_any_patterns
 dynamic_re_global
 dynamic_re_lexer
@@ -509,11 +526,13 @@ dynamic_typed_list_places
 dynamic_typed_list_raises
 dynamic_typed_list_reads
 dynamic_typed_place_keeps
+dynamic_typed_values
 dynamic_types_kept
 dynamic_unassigned_globals
 dynamic_unbound_instances
 dynamic_unhashable_below
 dynamic_union_alias
+dynamic_unpack_texts
 dynamic_vars_order
 dynamic_when_run
 dynamic_when_run_mixed
@@ -719,6 +738,7 @@ generator_generic
 generator_generic_close_raises
 generator_handling
 generator_in_method
+generator_iterable
 generator_kept_by
 generator_kept_elsewhere
 generator_kinds
@@ -1021,6 +1041,10 @@ mmap_unix
 mmap_views_dropped
 module_forms
 module_var_augmented_unassigned
+module_var_declared
+module_var_narrowed
+module_var_narrowed_steps
+module_var_never_assigned
 module_var_paths
 module_var_t
 name_spellings
@@ -1120,6 +1144,7 @@ overload_shadowed
 overloads
 override_default_dropped
 override_defaults
+override_more_forms
 override_wider
 own_mark_text
 own_private_names_dynamic
@@ -1255,6 +1280,7 @@ slice_annotation
 slice_big
 slice_objects
 slices_replaced
+small_functions_depth
 snakehead_types
 some_systems
 sort_key_fault
@@ -1480,6 +1506,7 @@ typesonly
 typestmt
 typevar_generics
 typing_cast
+typing_checker_rules
 typing_forms
 typing_names
 typing_self
@@ -1708,6 +1735,7 @@ vm_dynamic_whose_method
 vm_dynamic_whose_other_type
 vm_dynamic_whose_proof
 walrus
+walrus_global_read
 while_true_assigns
 with_field
 with_narrowing_kept

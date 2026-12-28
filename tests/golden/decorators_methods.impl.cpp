@@ -517,15 +517,11 @@ void main()
 
 Int lambda_closure_0::operator()(C* a0, Int a1)
 {
-    SNK_DEF("<lambda>", 52, Int);
-
     return a0->_decorated_decorators_methods_1_C_m(a1);
 }
 
 Int lambda_closure_1::operator()(C* a0, Int a1)
 {
-    SNK_DEF("<lambda>", 58, Int);
-
     return a0->_decorated_decorators_methods_1_C_both(a1);
 }
 
@@ -548,8 +544,6 @@ Int lambda_closure_3::operator()(C* a0, Int a1)
 
 str lambda_closure_4::operator()(C* a0)
 {
-    SNK_DEF("<lambda>", 71, str);
-
     return a0->_decorated_decorators_methods_1_C_plain();
 }
 

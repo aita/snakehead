@@ -489,16 +489,12 @@ template <> str Vec<std::uint8_t>::repr_()
 // L51: def step(self) -> None:
 template <> void Body<double>::step()
 {
-    SNK_DEF("step", 51, void);
-
     this->at->move(this->speed);
 }
 
 // L51: def step(self) -> None:
 template <> void Body<std::int32_t>::step()
 {
-    SNK_DEF("step", 51, void);
-
     this->at->move(this->speed);
 }
 
@@ -594,8 +590,8 @@ void snk_h_top()
     numeric_class::p = py::stored_global<Body<double>*>(
             py::init_rooted(py::make<Body<double>>(), py::init(py::make<Vec<double>>(), 0.0, 0.0),
             py::init(py::make<Vec<double>>(), 1.0, 0.5), 2.0));  SNK_GC();
-    numeric_class::p->step();  SNK_CHECK(86);
-    numeric_class::p->step();  SNK_CHECK(87);
+    numeric_class::p->step();
+    numeric_class::p->step();
     // L88: print(p.at, p.push(), p)
     Vec<double>* print_arg0_3 = numeric_class::p->at;  SNK_KEEP(print_arg0_3);
     Vec<double>* print_arg1_3 = numeric_class::p->push();  SNK_KEEP(print_arg1_3); SNK_CHECK(88);
@@ -608,7 +604,7 @@ void snk_h_top()
             static_cast<std::int32_t>(0)),
             py::init(py::make<Vec<std::int32_t>>(), static_cast<std::int32_t>(1),
             static_cast<std::int32_t>(1)), static_cast<std::int32_t>(3)));  SNK_GC();
-    numeric_class::q->step();  SNK_CHECK(90);
+    numeric_class::q->step();
     // L91: print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
     Vec<std::int32_t>* print_arg0_4 = numeric_class::q->at;  SNK_KEEP(print_arg0_4);
     Vec<std::int32_t>* push_1 = numeric_class::q->push();  SNK_CHECK(91);

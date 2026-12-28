@@ -1661,30 +1661,23 @@ Any lambda_closure_3::operator()()
 // Return a day as a table cell.
 str HTMLCalendar::formatday(Int day, Int weekday)
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), day, weekday, (Any) snk_u, (Any) tmp_3);
 
-    static constinit const py::dyn::Site site_cssclass_noday_1{"cssclass_noday"};
-    static constinit const py::dyn::Site site_cssclasses_1{"cssclasses"};
-            SNK_ROOTS_IN(py::ctx(), this, day, weekday, (Any) snk_u, (Any) snk_u_1, (Any) tmp_4,
-                    (Any) tmp_5);
     if (day == 0) {
         // L493: return '<td class="%s">&nbsp;</td>' % self.cssclass_noday
-        Any snk_u = py::box(str("<td class=\"%s\">&nbsp;</td>"));  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::getattr(site_cssclass_noday_1, py::box(this));  SNK_CHECK(493);
-        Any tmp_2 = py::dyn::mod(snk_u, tmp_1);  SNK_CHECK(493);
-        str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(493);
-        return tmp_3;
+        Any tmp_1 = py::dyn::mod(py::box(str("<td class=\"%s\">&nbsp;</td>")),
+                calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_noday);  SNK_CHECK(493);
+        str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(493);
+        return tmp_2;
     } else {
         // L495: return '<td class="%s">%d</td>' % (self.cssclasses[weekday], day)
-        Any snk_u_1 = py::box(str("<td class=\"%s\">%d</td>"));  SNK_KEEP(snk_u_1);
-        Any tmp_4 = py::dyn::getattr(site_cssclasses_1, py::box(this));
-                SNK_KEEP(tmp_4); SNK_CHECK(495);
-        Any tmp_5 = py::dyn::getitem(tmp_4, py::box(weekday));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(495);
-        Any snk_u_2 = py::box(std::pair<Any, Any>{tmp_5, py::box(day)});  SNK_DROP(tmp_5);
-        Any tmp_6 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_CHECK(495);
-        str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(495);
-        return tmp_7;
+        Any snk_u = py::box(str("<td class=\"%s\">%d</td>"));  SNK_KEEP(snk_u);
+        Any tmp_3 = py::dyn::getitem(calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses,
+                py::box(weekday));  SNK_KEEP(tmp_3); SNK_CHECK(495);
+        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, py::box(day)});  SNK_DROP(tmp_3);
+        Any tmp_4 = py::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(495);
+        str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(495);
+        return tmp_5;
     }
 }
 
@@ -1731,23 +1724,20 @@ str HTMLCalendar::formatweek(Any theweek)
 // Return a weekday name as a table header.
 str HTMLCalendar::formatweekday(Int day)
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, day, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
 
-    static constinit const py::dyn::Site site_cssclasses_weekday_head_1{"cssclasses_weekday_head"};
-            SNK_ROOTS_IN(py::ctx(), this, day, (Any) tmp_1, (Any) tmp_2, (str) tmp_3, (Any) tmp_4);
     // L508: return '<th class="%s">%s</th>' % (
     //           self.cssclasses_weekday_head[day], day_abbr[day])
-    Any tmp_1 = py::dyn::getattr(site_cssclasses_weekday_head_1, py::box(this));
-            SNK_KEEP(tmp_1); SNK_CHECK(509);
-    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(day));  SNK_KEEP(tmp_2); SNK_CHECK(509);
-    str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_2}));
+    Any tmp_1 = py::dyn::getitem(calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclasses_weekday_head,
+            py::box(day));  SNK_KEEP(tmp_1); SNK_CHECK(509);
+    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
+            SNK_KEEP(tmp_2); SNK_CHECK(509);
+    Any tmp_3 = py::dyn::getitem(calendar::day_abbr, py::box(day));
             SNK_KEEP(tmp_3); SNK_CHECK(509);
-    Any tmp_4 = py::dyn::getitem(calendar::day_abbr, py::box(day));
-            SNK_KEEP(tmp_4); SNK_CHECK(509);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_4}));
-            SNK_DROP(day, tmp_1, tmp_2, tmp_4); SNK_CHECK(509);
+    str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));
+            SNK_DROP(day, tmp_1, tmp_3); SNK_CHECK(509);
     return py::format("<th class=\"",
-            py::line_arg(tmp_3), "\">", tmp_5, "</th>");
+            py::line_arg(tmp_2), "\">", tmp_4, "</th>");
 }
 
 // L511: def formatweekheader(self) -> str:
@@ -1786,10 +1776,9 @@ str HTMLCalendar::formatmonthname(Int theyear, Int themonth, bool withyear)
 {
     SNK_LIB_FRAME(str);
 
-    static constinit const py::dyn::Site site_cssclass_month_head_1{"cssclass_month_head"};
     Any s = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, s, (Any) tmp_1, (Any) snk_u,
-                    (Any) tmp_4, (str) tmp_5);
+                    (str) tmp_4);
     calendar::_validate_month(py::box(themonth));  SNK_CHECK(522);
     if (withyear) {
         // L524: s = '%s %s' % (month_name[themonth], theyear)
@@ -1807,14 +1796,14 @@ str HTMLCalendar::formatmonthname(Int theyear, Int themonth, bool withyear)
     }
     // L527: return '<tr><th colspan="7" class="%s">%s</th></tr>' % (
     //           self.cssclass_month_head, s)
-    Any tmp_4 = py::dyn::getattr(site_cssclass_month_head_1, py::box(this));
+    str tmp_4 =
+            py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",
+            {calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month_head}));
             SNK_KEEP(tmp_4); SNK_CHECK(528);
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_CHECK(528);
-    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {s}));
-            SNK_DROP(s, themonth, theyear, tmp_4); SNK_CHECK(528);
+    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {s}));
+            SNK_DROP(s, themonth, theyear); SNK_CHECK(528);
     return py::format("<tr><th colspan=\"7\" class=\"",
-            py::line_arg(tmp_5), "\">", tmp_6, "</th></tr>");
+            py::line_arg(tmp_4), "\">", tmp_5, "</th></tr>");
 }
 
 // L530: def formatmonth(self, theyear: int, themonth: int, withyear: bool = True) -> str:
@@ -1823,26 +1812,22 @@ str HTMLCalendar::formatmonth(Int theyear, Int themonth, bool withyear)
     SNK_LIB_FRAME(str);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_cssclass_month_1{"cssclass_month"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any v = py::dyn::unbound();
     Any a = py::dyn::unbound();
     Any week = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, v, a, week, (Any) snk_u, (Any) tmp_1,
-                    (str) formatmonthname_1, (str) formatweekheader_1,
-                    (list<Any>) monthdays2calendar_1, (Any) _dyn_week_543_8, (str) formatweek_1);
+            SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, v, a, week, (str) formatmonthname_1,
+                    (str) formatweekheader_1, (list<Any>) monthdays2calendar_1,
+                    (Any) _dyn_week_543_8, (str) formatweek_1);
     v = py::box(list<Any>());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(535);
     // L536: a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
     //           self.cssclass_month))
-    Any snk_u =
-            py::box(str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">"));
-            SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::getattr(site_cssclass_month_1, py::box(this));
-            SNK_KEEP(tmp_1); SNK_CHECK(537);
-    Any tmp_2 = py::dyn::mod(snk_u,
-            py::line_arg(tmp_1));  SNK_DROP(snk_u, tmp_1); SNK_CHECK(537);
-    py::dyn::call(a, {tmp_2});  SNK_CHECK(537);
+    Any tmp_1 =
+            py::dyn::mod(
+            py::box(str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">")),
+            calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_month);  SNK_CHECK(536);
+    py::dyn::call(a, {tmp_1});  SNK_CHECK(536);
     py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(538);
     // L539: a(self.formatmonthname(theyear, themonth, withyear=withyear))
     str formatmonthname_1 = formatmonthname(theyear, themonth, withyear);
@@ -1869,9 +1854,9 @@ str HTMLCalendar::formatmonth(Int theyear, Int themonth, bool withyear)
     py::dyn::call(a, {py::box(str("</table>"))});  SNK_CHECK(546);
     py::dyn::call(a, {py::box(str("\n"))});  SNK_DROP(a); SNK_CHECK(547);
     // L548: return ''.join(v)
-    str tmp_3 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
+    str tmp_2 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(548);
-    return tmp_3;
+    return tmp_2;
 }
 
 // L550: def formatyear(self, theyear: int, width: int = 3) -> str:
@@ -1880,46 +1865,37 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
     SNK_LIB_FRAME(str);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_cssclass_year_1{"cssclass_year"};
-    static constinit const py::dyn::Site site_cssclass_year_head_1{"cssclass_year_head"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any v = py::dyn::unbound();
     Any a = py::dyn::unbound();
     Any i = py::dyn::unbound();
     Any months = py::dyn::unbound();
     Any m = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, theyear, width, v, a, i, months, m, (Any) snk_u,
-                    (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u_2, (Any) tmp_5, (Int) part_range_start, (Int) part_range_stop,
+            SNK_ROOTS_IN(py::ctx(), this, theyear, width, v, a, i, months, m, (Any) tmp_1,
+                    (Any) tmp_2, (Int) part_range_start, (Int) part_range_stop,
                     (Int) part_range_step, (Int) part_range_count, (Int) part_range_at_from_1,
                     (Int) part_range_at_to_1, (py::RangeLoop<true>) part_range_at_range_1,
-                    (Int) part_range_at_big_1, (Int) _dyn_i_562_8, (Any) tmp_6, (Any) tmp_7,
+                    (Int) part_range_at_big_1, (Int) _dyn_i_562_8, (Any) tmp_3, (Any) tmp_4,
                     (Any) _dyn_m_566_12, (py::dyn::Loop) loop_1, (str) formatmonth_1);
     v = py::box(list<Any>());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(555);
     width = py::max_of<Int>(width, 1);  SNK_KEEP(width);
     // L557: a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
     //         self.cssclass_year)
-    Any snk_u =
-            py::box(str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">"));
-            SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::getattr(site_cssclass_year_1, py::box(this));
-            SNK_KEEP(tmp_1); SNK_CHECK(558);
-    Any tmp_2 = py::dyn::mod(snk_u,
-            py::line_arg(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(558);
-    py::dyn::call(a, {tmp_2});  SNK_CHECK(558);
+    Any tmp_1 =
+            py::dyn::mod(
+            py::box(str("<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" class=\"%s\">")),
+            calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year);
+            SNK_KEEP(tmp_1); SNK_CHECK(557);
+    py::dyn::call(a, {tmp_1});  SNK_CHECK(557);
     py::dyn::call(a, {py::box(str("\n"))});  SNK_CHECK(559);
     // L560: a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
     //           width, self.cssclass_year_head, theyear))
-    Any snk_u_1 = py::box(str("<tr><th colspan=\"%d\" class=\"%s\">%s</th></tr>"));
-            SNK_KEEP(snk_u_1);
-    Any tmp_3 = py::box(width);  SNK_KEEP(tmp_3);
-    Any tmp_4 = py::dyn::getattr(site_cssclass_year_head_1, py::box(this));
-            SNK_KEEP(tmp_4); SNK_CHECK(561);
-    Any snk_u_2 = py::box(std::tuple<Any, Any, Any>{tmp_3,
-            tmp_4, py::box(theyear)});  SNK_KEEP(snk_u_2);
-    Any tmp_5 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_KEEP(tmp_5); SNK_CHECK(561);
-    py::dyn::call(a, {tmp_5});  SNK_CHECK(561);
+    Any tmp_2 = py::dyn::mod(py::box(str("<tr><th colspan=\"%d\" class=\"%s\">%s</th></tr>")),
+            py::box(std::tuple<Any, Any, Any>{py::box(width),
+            calendar::snk_u_Zudyncls_HTMLCalendarZd_cssclass_year_head, py::box(theyear)}));
+            SNK_KEEP(tmp_2); SNK_CHECK(560);
+    py::dyn::call(a, {tmp_2});  SNK_CHECK(560);
     Int part_range_start = calendar::JANUARY;  SNK_KEEP(part_range_start);
     Int part_range_stop = calendar::JANUARY + 12;  SNK_KEEP(part_range_stop);
     Int part_range_step = width;  SNK_KEEP(part_range_step);
@@ -1968,10 +1944,10 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
                     part_range_at_big_1 * part_range_step);  SNK_KEEP(_dyn_i_562_8);
             i = py::box(_dyn_i_562_8);  SNK_KEEP(i);
             // L564: months = range(i, min(i+width, 13))
-            Any tmp_6 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_6); SNK_CHECK(564);
-            Any tmp_7 = py::dyn::lesser(tmp_6, py::box(Int(13)));  SNK_KEEP(tmp_7); SNK_CHECK(564);
-            months = py::dyn::run(py::dyn::Op(49), "range", {i, tmp_7});
-                    SNK_KEEP(months); SNK_DROP(tmp_6, tmp_7); SNK_CHECK(564);
+            Any tmp_3 = py::dyn::add(i, py::box(width));  SNK_KEEP(tmp_3); SNK_CHECK(564);
+            Any tmp_4 = py::dyn::lesser(tmp_3, py::box(Int(13)));  SNK_KEEP(tmp_4); SNK_CHECK(564);
+            months = py::dyn::run(py::dyn::Op(49), "range", {i, tmp_4});
+                    SNK_KEEP(months); SNK_DROP(tmp_3, tmp_4); SNK_CHECK(564);
             py::dyn::call(a, {py::box(str("<tr>"))});  SNK_CHECK(565);
             Any _dyn_m_566_12;  SNK_KEEP(_dyn_m_566_12);
             // L566: for m in months:
@@ -1983,8 +1959,8 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
                 m = _dyn_m_566_12;  SNK_KEEP(m);
                 py::dyn::call(a, {py::box(str("<td>"))});  SNK_CHECK(567);
                 // L568: a(self.formatmonth(theyear, m, withyear=False))
-                Int tmp_8 = py::dyn::to_int(m);  SNK_CHECK(568);
-                str formatmonth_1 = formatmonth(theyear, tmp_8, false);
+                Int tmp_5 = py::dyn::to_int(m);  SNK_CHECK(568);
+                str formatmonth_1 = formatmonth(theyear, tmp_5, false);
                         SNK_KEEP(formatmonth_1); SNK_CHECK(568);
                 py::dyn::call(a, {py::box(formatmonth_1)});
                         SNK_DROP(formatmonth_1); SNK_CHECK(568);
@@ -1994,13 +1970,12 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
             py::dyn::call(a, {py::box(str("</tr>"))});  SNK_CHECK(570);
         }
     }
-            SNK_DROP(i, m, months, snk_u, snk_u_1, snk_u_2, theyear, tmp_1);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, width);
+            SNK_DROP(i, m, months, theyear, tmp_1, tmp_2, width);
     py::dyn::call(a, {py::box(str("</table>"))});  SNK_DROP(a); SNK_CHECK(571);
     // L572: return ''.join(v)
-    str tmp_9 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
+    str tmp_6 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {v}));
             SNK_CHECK(572);
-    return tmp_9;
+    return tmp_6;
 }
 
 // L574: def formatyearpage(self, theyear: int, width: int = 3, css: str | None = 'calendar.css',

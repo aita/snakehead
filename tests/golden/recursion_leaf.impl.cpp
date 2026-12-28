@@ -90,8 +90,6 @@ SNK_SMALL Int inner(Int n)
 // L17: def caller(n: int) -> int:
 SNK_SMALL Int caller(Int n)
 {
-    SNK_DEF("caller", 17, Int);
-
     return recursion_leaf::inner(n) + 1;
 }
 
@@ -1343,7 +1341,7 @@ Int deepest(Int kind, Point* p, Int depth)
         if (kind == 0) {
             recursion_leaf::leaf(depth);  SNK_GC();
         } else if (kind == 1) {
-            recursion_leaf::caller(depth);  SNK_CHECK_GC(202);
+            recursion_leaf::caller(depth);  SNK_GC();
         } else if (kind == 2) {
             p->total();  SNK_GC();
         } else if (kind == 3) {

@@ -78,7 +78,7 @@ str result(Task* task)
 
 Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 35, Int);
+    SNK_DEF_LEAF("<lambda>", 35, Int);
 
     // L35: index(xs, 2)
     Int index_1 = function_values_in_comprehension::index(xs, 2);  SNK_CHECK(35);
@@ -87,7 +87,7 @@ Int lambda_closure_0::operator()()
 
 Int lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 36, Int);
+    SNK_DEF_LEAF("<lambda>", 36, Int);
 
     // L36: index(xs, 1)
     Int index_1 = function_values_in_comprehension::index(xs, 1);  SNK_CHECK(36);

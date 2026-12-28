@@ -206,7 +206,7 @@ Int Tree::total()
 // L134: def copy(self) -> Self:
 SNK_SMALL Tree* Tree::copy()
 {
-    SNK_DEF("copy", 134, Tree*);  SNK_ROOTS(this);
+    SNK_ROOTS_IN(py::ctx(), this);
 
     return snk_h_new_0_Tree_3(this->value, this->left, this->right);
 }
@@ -667,7 +667,7 @@ void main()
             SNK_KEEP(t); SNK_GC();
     // L160: print(t.total(), t.copy())
     Int print_arg0 = t->total();  SNK_KEEP(print_arg0); SNK_CHECK(160);
-    Tree* print_arg1 = t->copy();  SNK_KEEP(print_arg1); SNK_DROP(t); SNK_CHECK(160);
+    Tree* print_arg1 = t->copy();  SNK_KEEP(print_arg1); SNK_DROP(t);
     py::print(print_arg0, py::text_of(print_arg1));  SNK_DROP(print_arg1); SNK_CHECK_GC(160);
 }
 

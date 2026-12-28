@@ -1,45 +1,45 @@
 snakehead-sourcemap 1
 file dynamic_index_apart_names.cppm dynamic_index_apart_names.py
-27 8 class Own(object):
-38 19 class A(object):
-53 27 class B(A):
+26 8 class Own(object):
+37 19 class A(object):
+51 27 class B(A):
 file dynamic_index_apart_names.impl.cpp dynamic_index_apart_names.py
-25 20 def __init__(self, k):
-29 21 self.v = [k]
-31 22 self.text = [k]
-33 23 if k < 5:
-34 24 self.late = [k]
-f 26 38 20 __init__
-41 28 def __init__(self, k):
-45 29 self.v = "b"
-47 30 self.text = "t"
-49 31 if k < 5:
-50 32 self.late = "l"
-f 42 53 28 __init__
-56 9 def __getitem__(self, i):
-62 10 if isinstance(i, tuple):
-66 11 return "an int"
-68 12 return "no int"
-f 57 69 9 __getitem__
-72 35 def which(o):
-78 37 case B(v=x):
-86 38 return x
-91 39 return "no B"
-f 73 92 35 which
-95 0 
-111 5 tuple = int
-115 15 own = Own()
-117 16 print(own[1], own[1, 2])
-125 42 print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
-144 43 print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
-166 44 print(A(1).late[0] + 1, B(1).late + "c")
-179 45 try:
-181 46 print(B(7).late)
-l 180 185
-187 48 print(e)
-l 186 189
-f 96 190 1 <module>
-194 0 
-g 252
+24 20 def __init__(self, k):
+28 21 self.v = [k]
+29 22 self.text = [k]
+30 23 if k < 5:
+31 24 self.late = [k]
+f 25 35 20 __init__
+38 28 def __init__(self, k):
+42 29 self.v = "b"
+43 30 self.text = "t"
+44 31 if k < 5:
+45 32 self.late = "l"
+f 39 48 28 __init__
+51 9 def __getitem__(self, i):
+57 10 if isinstance(i, tuple):
+61 11 return "an int"
+63 12 return "no int"
+f 52 64 9 __getitem__
+67 35 def which(o):
+73 37 case B(v=x):
+82 38 return x
+87 39 return "no B"
+f 68 88 35 which
+91 0 
+107 5 tuple = int
+111 15 own = Own()
+113 16 print(own[1], own[1, 2])
+121 42 print(A(1).v[0] + 1, B(1).v + "c", which(B(1)), which(A(1)))
+138 43 print(A(1).text[0] + 1, B(1).text + "c", "{0.text}".format(B(1)))
+155 44 print(A(1).late[0] + 1, B(1).late + "c")
+168 45 try:
+170 46 print(B(7).late)
+l 169 174
+176 48 print(e)
+l 175 178
+f 92 179 1 <module>
+183 0 
+g 241
+g 258
 g 275
-g 292

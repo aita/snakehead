@@ -680,7 +680,7 @@ struct BinaryBase_ : IOBase {
 
     virtual Iterator<bytes>* snk_u_ZuZuiter_Zu();
 
-    bytes snk_u_ZuZunext_Zu();
+    SNK_SMALL bytes snk_u_ZuZunext_Zu();
 
     SNK_SMALL Iterator<bytes>* _snk_then_close_first();
 
@@ -960,7 +960,7 @@ struct FileIO : RawIOBase {
     void _end(bool drain);
 
     // L770: def _start_buffer(self, size: int) -> None:
-    void _start_buffer(Int size);
+    SNK_SMALL void _start_buffer(Int size);
 
     // L775: def _pending(self) -> int:
     SNK_SMALL Int _pending();
@@ -1542,7 +1542,7 @@ struct TextIOWrapper : TextIOBase {
 
     SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu() override;
 
-    str snk_u_ZuZunext_Zu() override;
+    SNK_SMALL str snk_u_ZuZunext_Zu() override;
 
     SNK_SMALL void _forget();
 

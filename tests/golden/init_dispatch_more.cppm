@@ -120,8 +120,6 @@ struct Box : Object {
 // L45: def __init__(self, item: T) -> None:
 template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
-    SNK_DEF("__init__", 45, void);
-
     this->item = py::stored<T>(this, item);
     this->text = py::stored<str>(this, "");
     this->text = py::stored<str>(this, show());

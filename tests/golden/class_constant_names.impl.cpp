@@ -51,8 +51,6 @@ void Entry::init_(Int a, Int b)
 // L55: def __init__(self) -> None:
 void Tag::init_()
 {
-    SNK_DEF("__init__", 55, void);
-
     // L56: self.id = type(self).next_id()
     Int next_id_1 = next_id();
     this->id = py::stored<Int>(this, next_id_1);
@@ -72,8 +70,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<IB>) ib_obj, (py::stack<IB>) ib_obj_1, (py::stack<Low>) low_obj,
-            (py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1, (Tag*) tag_1, (Int) snk_u,
-            (Tag*) tag_2);
+            (py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1, (Int) snk_u, (Int) snk_u_1);
 
     py::stack<IB> ib_obj;  SNK_KEEP(ib_obj);
     py::stack<IB> ib_obj_1;  SNK_KEEP(ib_obj_1);
@@ -94,10 +91,8 @@ void snk_h_top()
     class_constant_names::snk_h_class_TagZd_made = 0;
 
     // L64: print(Tag().id, Tag().id)
-    Tag* tag_1 = py::init(tag_obj.make());  SNK_KEEP(tag_1); SNK_CHECK_GC(64);
-    Int snk_u = tag_1->id;  SNK_KEEP(snk_u); SNK_DROP(tag_1);
-    Tag* tag_2 = py::init(tag_obj_1.make());  SNK_KEEP(tag_2); SNK_CHECK_GC(64);
-    Int snk_u_1 = tag_2->id;  SNK_DROP(tag_2);
+    Int snk_u = py::init(tag_obj.make())->id;  SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u_1 = py::init(tag_obj_1.make())->id;  SNK_KEEP(snk_u_1); SNK_GC();
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(64);
 
     py::print(snk_h_type_Own::snk_h_value_Own);  SNK_GC();

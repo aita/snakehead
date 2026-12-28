@@ -13,79 +13,78 @@ file module_var_narrowed_steps.impl.cpp module_var_narrowed_steps.py
 27 8 self.number = number
 31 55 def __enter__(self) -> None:
 34 58 def __exit__(self, kind: object, error: object, trace: object) -> None:
-38 59 put()
-f 35 40 58 __exit__
-55 16 if isinstance(value, int):
-57 17 yield value + 1
-72 18 yield value + 1
-c 46 90 15 steps
-129 22 if isinstance(value, int):
-130 23 while True:
-132 24 yield value + 10
-c 120 143 21 forever
-182 28 if current is not None:
-184 29 yield current.number
-199 30 yield current.number
-c 173 217 27 numbers
-256 35 if isinstance(value, int):
-258 36 yield value + 2
-273 37 yield value + 2
-c 247 291 34 Reader_steps
-318 34 def steps(self) -> Iterator[int]:
-f 319 323 34 steps
-326 40 def put() -> int:
-328 42 value = "put"
-331 43 return 1
-335 46 def resumed() -> int:
-339 48 if isinstance(value, int):
-340 49 first = next(steps())
-343 50 return first + put() + value
-350 51 return 0
-f 336 351 46 resumed
-354 62 def after_with() -> int:
-360 63 if isinstance(value, int):
-361 64 with Putting():
-365 65 print("inside", value + 1)
-l 363 369
-371 64 with Putting():
-373 66 return value + 1
-377 67 return 0
-f 355 378 62 after_with
-381 70 def attempt(f: Callable[[], int]) -> None:
-385 71 try:
-387 72 print(f())
-l 386 389
-390 74 print("TypeError")
-l 390 391
-f 382 392 70 attempt
-394 78 attempt(lambda: next(g))
-f 395 401 78 <lambda>
-404 77 def advance(g: Iterator[int]) -> None:
-408 78 attempt(lambda: next(g))
-f 405 409 77 advance
-412 11 value: int | str = 1
-419 12 current: Node | None = Node(5)
-421 81 one = steps()
-423 82 two = forever()
-429 83 three = Reader().steps()
-432 84 for g in [one, two, three]:
-439 85 advance(g)
-443 86 value = 7
-446 87 advance(two)
-447 88 value = "text"
-450 89 for g in [one, two, three]:
-458 90 advance(g)
-463 92 four = numbers()
-466 93 print(next(four))
-469 94 current = None
-470 95 try:
-472 96 print(next(four))
-l 471 475
-477 98 print(e)
-l 476 479
-481 100 value = 1
-484 101 attempt(resumed)
-485 102 value = 1
-488 103 attempt(after_with)
-f 413 489 1 <module>
-493 11 value: int | str = 1
+36 59 put()
+53 16 if isinstance(value, int):
+55 17 yield value + 1
+70 18 yield value + 1
+c 44 88 15 steps
+127 22 if isinstance(value, int):
+128 23 while True:
+130 24 yield value + 10
+c 118 141 21 forever
+180 28 if current is not None:
+182 29 yield current.number
+197 30 yield current.number
+c 171 215 27 numbers
+254 35 if isinstance(value, int):
+256 36 yield value + 2
+271 37 yield value + 2
+c 245 289 34 Reader_steps
+316 34 def steps(self) -> Iterator[int]:
+f 317 321 34 steps
+324 40 def put() -> int:
+326 42 value = "put"
+329 43 return 1
+333 46 def resumed() -> int:
+337 48 if isinstance(value, int):
+338 49 first = next(steps())
+341 50 return first + put() + value
+348 51 return 0
+f 334 349 46 resumed
+352 62 def after_with() -> int:
+358 63 if isinstance(value, int):
+359 64 with Putting():
+363 65 print("inside", value + 1)
+l 361 367
+369 64 with Putting():
+371 66 return value + 1
+375 67 return 0
+f 353 376 62 after_with
+379 70 def attempt(f: Callable[[], int]) -> None:
+383 71 try:
+385 72 print(f())
+l 384 387
+388 74 print("TypeError")
+l 388 389
+f 380 390 70 attempt
+392 78 attempt(lambda: next(g))
+f 393 399 78 <lambda>
+402 77 def advance(g: Iterator[int]) -> None:
+406 78 attempt(lambda: next(g))
+f 403 407 77 advance
+410 11 value: int | str = 1
+417 12 current: Node | None = Node(5)
+419 81 one = steps()
+421 82 two = forever()
+427 83 three = Reader().steps()
+430 84 for g in [one, two, three]:
+437 85 advance(g)
+441 86 value = 7
+444 87 advance(two)
+445 88 value = "text"
+448 89 for g in [one, two, three]:
+456 90 advance(g)
+461 92 four = numbers()
+464 93 print(next(four))
+467 94 current = None
+468 95 try:
+470 96 print(next(four))
+l 469 473
+475 98 print(e)
+l 474 477
+479 100 value = 1
+482 101 attempt(resumed)
+483 102 value = 1
+486 103 attempt(after_with)
+f 411 487 1 <module>
+491 11 value: int | str = 1

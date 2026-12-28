@@ -48,8 +48,6 @@ struct DictBase : Object {
     static const py::Descriptor descriptor;
     Any _snk_d{};
     Any dyn_attrs_{};
-    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
-    py::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
@@ -124,12 +122,9 @@ struct DictBase : Object {
 #endif
 inline constexpr py::FieldType DictBase_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member DictBase_members_[] =
-        {{0, py::MemberKind::Field, 1166, &DictBase_types_[0],
+        {{0, py::MemberKind::Field, 1038, &DictBase_types_[0],
         static_cast<std::uint32_t>(offsetof(DictBase, _snk_d) - py::object_offset_of<DictBase>), 0,
-        0, 0, 0, nullptr,
-        static_cast<std::uint32_t>(offsetof(DictBase, fields_set_) -
-        py::object_offset_of<DictBase>), 0, 0},
-        {7, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        0, 0, 0, nullptr}, {7, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {17, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {22, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {29, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
@@ -141,9 +136,7 @@ inline constexpr py::Member DictBase_members_[] =
         {68, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t DictBase_by_name_[] = {0, 1, 9, 5, 4, 2, 7, 8, 6, 10, 3};
 inline constexpr py::TypeTable DictBase_table_{reflect_pool_, DictBase_members_, DictBase_by_name_,
-        11, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
-        static_cast<std::int32_t>(offsetof(DictBase, fields_order_) -
-        py::object_offset_of<DictBase>)};
+        11, nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

@@ -129,8 +129,6 @@ SNK_SMALL Int Base::describe()
 // L57: def twice(self) -> int:
 SNK_SMALL Int Derived::twice()
 {
-    SNK_DEF("twice", 57, Int);
-
     return describe() * 2;
 }
 
@@ -153,8 +151,7 @@ void main()
     SNK_DEF("main", 70, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Shelf>) shelf_obj,
             (py::stack<Derived>) derived_obj, (py::stack<Cursor>) cursor_obj, (P) p, (Box*) b,
-            (Int) print_arg0, (Item*) print_arg2, (Shelf*) s, (Box*) item_1, (Int) twice_1,
-            (Cursor*) c);
+            (Int) print_arg0, (Item*) print_arg2, (Shelf*) s, (Box*) item_1, (Cursor*) c);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
@@ -178,9 +175,7 @@ void main()
     Box* item_1 = nullptr;
     SNK_REQUIRE(s->boxes.item(2, item_1), 78);  SNK_KEEP(item_1); SNK_DROP(s);
     py::print(snk_u, item_1->size);  SNK_DROP(item_1); SNK_CHECK_GC(78);
-    // L79: print(Derived(4).twice())
-    Int twice_1 = py::init(derived_obj.make(), 4)->twice();  SNK_KEEP(twice_1); SNK_CHECK_GC(79);
-    py::print(twice_1);  SNK_CHECK_GC(79);
+    py::print(py::init(derived_obj.make(), 4)->twice());  SNK_CHECK_GC(79);
     Cursor* c = py::init(cursor_obj.make());  SNK_KEEP(c); SNK_GC();
     c->move(3);
     // L82: print(c.move(4))

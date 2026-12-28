@@ -78,20 +78,20 @@ let frame_bytes ?(whole = true) (params : param list) (body : stmt list) =
     List.iter (List.iter st) (sub_blocks s) in
   List.iter st body;
   !n
-let has_small_frame params body = frame_bytes ~whole:false params body <= small_frame
 
 (* Whether a body begins no activation, its own aside: it runs nothing but operations on numbers,
    strings and the fields, elements and lengths of what it holds, each of which the runtime does
    without calling the program or a host. Such a function counts no depth, as library
    code does not (SPEC.md 4.3), so a call of it raises no RecursionError. A list of what is known to call nothing, so a new
    kind of expression or statement is not among them until it is added. No loop: it has a
-   safe point, which a function that counts nothing has not (polls). *)
-let begins_nothing (b : stmt list) =
+   safe point, which a function that counts nothing has not (polls). [known]: whether a function called is one that counts
+   nothing itself (find_leaves). *)
+let begins_nothing ~known (b : stmt list) =
   let rec plain = function   (* its comparison, truth and arithmetic call nothing *)
     | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ | TFixed _ -> true
     | TLiteral (t, _) -> plain t
     | _ -> false in
-  let sequence = function TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
+  let sequence = function TList _ | TArray _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
   let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
   (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
   let own (c : cls) = c.chost = None && (match (generic_of c).ckind with CKPlain | CKNamedTuple -> true | _ -> false) in
@@ -118,18 +118,26 @@ let begins_nothing (b : stmt list) =
     | IfExp (c, a, b) -> e c && e a && e b
     | Index (a, i) -> sequence a.ty && e a && e i
     | Call (Ctor (c, _), xs, _) -> own c && generated_ctor c && all e xs
+    | Call (callee, xs, _) when known callee -> all e xs
     | Call (Builtin { bk = Len; _ }, [ a ], _) -> sized a.ty && e a
     | Call (Builtin { bk = Abs; _ }, [ a ], _) -> plain a.ty && e a
     | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
+    | Call (Builtin { bk = AnyGet t; _ }, [ a ], _) -> plain t && e a
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> e a   (* (abs() of an int) *)
     | _ -> false in
-  let list_place (a : expr) i = (match a.ty with TList _ -> true | _ -> false) && e a && e i in
+  let list_place (a : expr) i = (match a.ty with TList _ | TArray _ -> true | _ -> false) && e a && e i in
+  (* (a built-in exception of no arguments, or of numbers and strings) *)
+  let raised (x : expr) = match x.e with
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc f; _ } }, xs, _) ->
+      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> plain a.ty && e a) xs
+    | _ -> false in
   let rec st (s : stmt) = match s.s with
-    | Assign (_, a) | ExprStmt a -> e a
+    | Assign (_, a) | Unpack (_, a) | ExprStmt a -> e a
+    | Raise (Some x, _) -> raised x
     | SetField (o, c, _, a) -> own c && e o && e a
     | AugField (o, c, f, _, a) -> own c && plain f.fty && plain a.ty && e o && e a
     | SetIndex (a, i, v) -> list_place a i && e v
-    | AugIndex (a, i, _, v) -> (match a.ty with TList t -> plain t | _ -> false) && plain v.ty && list_place a i && e v
+    | AugIndex (a, i, _, v) -> (match a.ty with TList t | TArray t -> plain t | _ -> false) && plain v.ty && list_place a i && e v
     | AugLocal (v, _, a) -> plain v.vty && plain a.ty && e a
     | If (c, a, b) -> e c && all st a && all st b
     | Return a -> Option.fold ~none:true ~some:e a
@@ -146,12 +154,36 @@ let find_leaves (p : program) =
   Hashtbl.reset leaves;
   largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
   (* the copies of a constrained generic share its key: a leaf where each of them is one *)
-  let decide key bodies = if List.for_all (fun (ps, b) -> begins_nothing b && has_small_frame ps b) bodies then Hashtbl.replace leaves key () in
+  let bodies = Hashtbl.create 256 in
   let of_func (f : func) = (f.fsig.params, f.body) and of_meth (m : meth) = (m.msig.params, m.mbody) in
   List.iter (fun (f : func) ->
-      if f.extern = None && f.generator = None then decide (func_key f) (of_func f :: List.map (fun (_, g) -> of_func g) f.mono)) (program_funcs p);
+      if f.extern = None && f.generator = None then Hashtbl.replace bodies (func_key f) (of_func f :: List.map (fun (_, g) -> of_func g) f.mono)) (program_funcs p);
   List.iter (fun (m : meth) ->
-      if m.mhost = None && not (is_default_text m) then decide (meth_key m) (of_meth m :: List.map (fun (_, g) -> of_meth g) m.mmono)) (program_meths p)
+      if m.mhost = None && not (is_default_text m) then Hashtbl.replace bodies (meth_key m) (of_meth m :: List.map (fun (_, g) -> of_meth g) m.mmono)) (program_meths p);
+  (* the room of each: its own frame and those of all that it calls. None: it counts, or is being asked about (a recursion counts) *)
+  let rooms = Hashtbl.create 256 in
+  let called = function
+    | Func f -> Some (func_key f)
+    | Method m when not m.mvirtual && m.mhost = None -> Some (meth_key m)
+    | _ -> None in
+  let rec room key = match Hashtbl.find_opt rooms key with
+    | Some r -> r
+    | None ->
+      Hashtbl.replace rooms key None;
+      let r = match Hashtbl.find_opt bodies key with
+        | None -> None
+        | Some all ->
+          List.fold_left (fun most (ps, b) ->
+              let below = ref 0 in
+              let known callee = match Option.bind (called callee) room with Some n -> below := !below + n; true | None -> false in
+              match most with
+              | Some n when begins_nothing ~known b ->
+                let own = frame_bytes ~whole:false ps b + !below in
+                if own <= small_frame then Some (max n own) else None
+              | _ -> None) (Some 0) all in
+      Hashtbl.replace rooms key r;
+      r in
+  Hashtbl.iter (fun key _ -> if room key <> None then Hashtbl.replace leaves key ()) bodies
 
 (* Whether a function or method counts its depth (SPEC.md 4.3, C1 part 4): every
    activation of the program's code does, the module's top and each generator's resumption
@@ -159,7 +191,7 @@ let find_leaves (p : program) =
    one can raise RecursionError. Library code counts nothing (a module of stdlib/, the host's
    functions and methods, what the compiler makes, such as $start), but for a function of
    stdlib/ on a cycle of calls, which counts as before rather than run out of native stack; nor
-   does one that begins no other activation (leaves): no recursion passes through it. *)
+   does one that begins no activation that counts (leaves): no recursion passes through it. *)
 let counts_func (f : func) =
   let r =
     f.extern = None

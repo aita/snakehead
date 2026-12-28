@@ -27,7 +27,7 @@ using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
 // L6: def __call__(self, a: int, b: int) -> int:
 Int Op::snk_u_ZuZucall_Zu(Int a, Int b)
 {
-    SNK_DEF("__call__", 6, Int);
+    SNK_DEF_LEAF("__call__", 6, Int);
 
     // L6: def __call__(self, a: int, b: int) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 6);

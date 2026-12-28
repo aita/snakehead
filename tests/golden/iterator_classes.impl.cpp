@@ -336,7 +336,7 @@ Count* Count::snk_u_ZuZuiter_Zu()
 // L15: def __next__(self) -> int:
 Int Count::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 15, Int);
+    SNK_DEF_LEAF("__next__", 15, Int);
 
     if (py::small(this->i) >= this->stop) {
         // L17: raise StopIteration
