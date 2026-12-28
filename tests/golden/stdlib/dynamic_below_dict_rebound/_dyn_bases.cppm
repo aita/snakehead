@@ -31,7 +31,7 @@ using py::Any, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_bases {
 
-// L11: class DictObject(DictBase):
+// L13: class DictObject(DictBase):
 struct DictObject : ::snk::_dyn_collections::DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -39,52 +39,58 @@ struct DictObject : ::snk::_dyn_collections::DictBase {
     // (object.__str__: its __repr__)
     str str_();
 
-    // L12: def __init__(self, /, *args, **kwds):
-    void init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+    // L14: def __init__(self, /, *args, **kwds):
+    SNK_SMALL void init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L17: def _snk_start(self):
+    // L19: def _snk_own(self) -> dict:
+    // The dict of an object that has one already, whose __init__ is called again, or a new one
+    SNK_SMALL Any _snk_own();
+
+    // L23: def _snk_start(self):
     SNK_SMALL void _snk_start();
 
-    // L20: def _snk_raw(self):
+    // L26: def _snk_raw(self):
     // What dict(x), {**x}, f(**x) and update(x) copy, past a __getitem__ of the class's own
     SNK_SMALL Any _snk_raw();
 
-    // L24: def __repr__(self):
+    // L30: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L27: def __copy__(self):
+    // L33: def __copy__(self):
     void snk_u_ZuZucopy_Zu();
 
-    // L30: def copy(self):
+    // L36: def copy(self):
     // Return a shallow copy of the dict.
     SNK_SMALL Any copy();
 
-    // L35: def fromkeys(cls, iterable, value=None, /):
+    // L41: def fromkeys(cls, iterable, value=None, /):
     Any fromkeys(Any iterable, Any value = Any());
 
-    // L42: def __or__(self, other):
+    // L48: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L49: def __ror__(self, other):
+    // L55: def __ror__(self, other):
     Any snk_u_ZuZuror_Zu(Any other);
 
-    // L56: def __ior__(self, other):
+    // L62: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
 
-    // L60: def __ne__(self, other):
+    // L66: def __ne__(self, other):
     bool ne_(Any other) override;
 
-    // L35: def fromkeys(cls, iterable, value=None, /):
+    // L41: def fromkeys(cls, iterable, value=None, /):
     virtual DictObject* snk_h_new_1_DictObject_0();
 
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any EMPTY_{};
 inline Any snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, EMPTY_);
     py::trace(tracer, snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable);
 }
 

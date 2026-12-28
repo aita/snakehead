@@ -80,7 +80,9 @@ struct L : ::snk::_dyn_bases::ListObject {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::TypeTable L_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
-        nullptr, 0, nullptr, 0, 1};
+        nullptr, 0, nullptr, 0, 1,
+        static_cast<std::int32_t>(offsetof(::snk::_dyn_bases::ListObject, fields_order_) -
+        py::object_offset_of<::snk::_dyn_bases::ListObject>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -101,7 +103,9 @@ struct M : ::snk::_dyn_bases::ListObject {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::TypeTable M_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
-        nullptr, 0, nullptr, 0, 1};
+        nullptr, 0, nullptr, 0, 1,
+        static_cast<std::int32_t>(offsetof(::snk::_dyn_bases::ListObject, fields_order_) -
+        py::object_offset_of<::snk::_dyn_bases::ListObject>)};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

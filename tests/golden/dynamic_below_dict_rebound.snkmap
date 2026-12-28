@@ -146,77 +146,81 @@ g 919
 g 922
 g 925
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-35 11 class DictObject(DictBase):
+35 13 class DictObject(DictBase):
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 g 31
-37 12 def __init__(self, /, *args, **kwds):
-47 13 if not hasattr(self, "_snk_d"):
-53 14 self._snk_d = {}
-61 15 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
-69 17 def _snk_start(self):
-74 18 self._snk_d = {}
-81 20 def _snk_raw(self):
-86 22 return self._snk_d
-93 24 def __repr__(self):
-99 25 return repr(self._snk_d)
-109 27 def __copy__(self):
-115 28 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-122 30 def copy(self):
-127 32 return dict(self._snk_d)
-136 35 def fromkeys(cls, iterable, value=None, /):
-140 36 """Create a new dictionary with keys from iterable and values set to value."""
-145 37 made = cls()
-150 38 for key in iterable:
-154 39 made[key] = value
-157 40 return made
-161 42 def __or__(self, other):
-166 43 if not isinstance(other, dict):
-178 44 return NotImplemented
-182 45 made = dict(self._snk_d)
-188 46 made.update(other)
-189 47 return made
-193 49 def __ror__(self, other):
-199 50 if not isinstance(other, dict):
-211 51 return NotImplemented
-214 52 made = dict(other)
-217 53 made.update(self._snk_d)
-223 54 return made
-227 56 def __ior__(self, other):
-232 57 self._snk_merge(self._snk_d, "update", (other,), {})
-242 58 return self
-247 60 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-251 61 if isinstance(other, DictBase):
-253 62 return self._snk_d != other._snk_held()
-265 63 if isinstance(other, dict):
-274 64 return self._snk_d != other
-283 65 return NotImplemented
-288 35 def fromkeys(cls, iterable, value=None, /):
-304 8 from _dyn_collections import DictBase
-307 0 
-309 82 def __init__(self, iterable=(), /):
-315 8 from _dyn_collections import DictBase
-g 360
-361 8 from _dyn_collections import DictBase
-g 365
-366 8 from _dyn_collections import DictBase
-g 368
-369 8 from _dyn_collections import DictBase
-g 371
-372 8 from _dyn_collections import DictBase
-g 374
-375 8 from _dyn_collections import DictBase
-g 377
-378 8 from _dyn_collections import DictBase
-g 380
-381 8 from _dyn_collections import DictBase
-g 385
-386 8 from _dyn_collections import DictBase
-g 388
-389 8 from _dyn_collections import DictBase
-g 391
-392 8 from _dyn_collections import DictBase
-g 394
-395 8 from _dyn_collections import DictBase
+37 14 def __init__(self, /, *args, **kwds):
+44 16 self._snk_d: dict = self._snk_own()
+48 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+57 19 def _snk_own(self) -> dict:
+62 21 return self._snk_d if hasattr(self, "_snk_d") else {}
+76 23 def _snk_start(self):
+81 24 self._snk_d = self._snk_own()
+88 26 def _snk_raw(self):
+93 28 return self._snk_d
+100 30 def __repr__(self):
+106 31 return repr(self._snk_d)
+116 33 def __copy__(self):
+122 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+129 36 def copy(self):
+134 38 return dict(self._snk_d)
+143 41 def fromkeys(cls, iterable, value=None, /):
+147 42 """Create a new dictionary with keys from iterable and values set to value."""
+152 43 made = cls()
+157 44 for key in iterable:
+161 45 made[key] = value
+164 46 return made
+168 48 def __or__(self, other):
+173 49 if not isinstance(other, dict):
+185 50 return NotImplemented
+189 51 made = dict(self._snk_d)
+195 52 made.update(other)
+196 53 return made
+200 55 def __ror__(self, other):
+206 56 if not isinstance(other, dict):
+218 57 return NotImplemented
+221 58 made = dict(other)
+224 59 made.update(self._snk_d)
+230 60 return made
+234 62 def __ior__(self, other):
+239 63 self._snk_merge(self._snk_d, "update", (other,), {})
+249 64 return self
+254 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+258 67 if isinstance(other, DictBase):
+260 68 return self._snk_d != other._snk_held()
+272 69 if isinstance(other, dict):
+281 70 return self._snk_d != other
+290 71 return NotImplemented
+295 41 def fromkeys(cls, iterable, value=None, /):
+311 10 from _dyn_collections import DictBase
+314 0 
+318 81 _EMPTY = ()   # (what list() is given where nothing is)
+319 95 def __init__(self, iterable=_EMPTY, /):
+325 10 from _dyn_collections import DictBase
+g 370
+371 10 from _dyn_collections import DictBase
+g 375
+376 10 from _dyn_collections import DictBase
+g 378
+379 10 from _dyn_collections import DictBase
+g 381
+382 10 from _dyn_collections import DictBase
+g 384
+385 10 from _dyn_collections import DictBase
+g 387
+388 10 from _dyn_collections import DictBase
+g 390
+391 10 from _dyn_collections import DictBase
+g 393
+394 10 from _dyn_collections import DictBase
+g 398
+399 10 from _dyn_collections import DictBase
+g 401
+402 10 from _dyn_collections import DictBase
+g 404
+405 10 from _dyn_collections import DictBase
+g 407
+408 10 from _dyn_collections import DictBase
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):
@@ -302,26 +306,26 @@ f 273 285 13 h
 382 29 match x:
 f 289 383 28 matched
 386 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-409 5 from collections import defaultdict
-410 0 
-413 21 d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]); print(D({"q": 1}))
-457 34 print(matched(Zero(a=1)), matched({"a": 1}), matched(One(a=1, b=2)), matched({"a": 1, "b": 2, "c": 3}), matched(3), matched([1]))
-480 39 x = X(int); x.update({"a": 1}, b=2); x["c"] += 1; print(dict(x)); defaultdict.update(x, {"q": 1}); dict.update(x, z=1); print(len(x))
-f 387 522 1 <module>
-526 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 612
-613 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 616
-617 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 619
-620 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 622
-623 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 625
-626 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 639
-640 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 655
-656 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 672
-673 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+411 5 from collections import defaultdict
+412 0 
+415 21 d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]); print(D({"q": 1}))
+458 34 print(matched(Zero(a=1)), matched({"a": 1}), matched(One(a=1, b=2)), matched({"a": 1, "b": 2, "c": 3}), matched(3), matched([1]))
+481 39 x = X(int); x.update({"a": 1}, b=2); x["c"] += 1; print(dict(x)); defaultdict.update(x, {"q": 1}); dict.update(x, z=1); print(len(x))
+f 387 523 1 <module>
+527 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 613
+614 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 617
+618 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 620
+621 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 623
+624 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 626
+627 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 640
+641 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 656
+657 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 673
+674 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
