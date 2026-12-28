@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-28). Nothing here is built. It comes after step 1 of [mir.md](mir.md).
+**Status: the direction is decided, the details are proposed** (2026-12-28; SPEC.md 3.8). Nothing here is built. It comes after step 1 of [mir.md](mir.md).
 
 **The aim:** somebody with a language and its tree writes an **interpreter** of it, in plain Python, and gets a compiler ahead of time and a JIT, in the way
 that Graal's Truffle gives one to a language's author. A tool makes from the interpreter the **generator** that writes a program's MIR. All this

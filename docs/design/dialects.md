@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-28). Built is only mini-C++'s system profile ([mini-cpp.md](mini-cpp.md)), which is held by a
+**Status: the direction is decided, the details are proposed** (2026-12-28; SPEC.md 3.8 says which is which). Built is only mini-C++'s system profile ([mini-cpp.md](mini-cpp.md)), which is held by a
 test and not by the compiler.
 
 A **dialect** says which part of the language a piece of code may use, and what the compiler can do with it for that. All of them are Python: CPython

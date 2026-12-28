@@ -260,6 +260,21 @@ A value struct's or an Enum's descriptor is a constant the compiler generates (N
 - **[Proposed]** **R4. What it is not.** No predicate beyond a range and a length (no "sorted", no relation between two parameters), no length of a mutable container (a `list` changes through another reference, and under 5.3 another thread), and no type that depends on a value (dependent types): each would need proofs mypy cannot see, or checks CPython does not make. A refinement the range rules cannot prove is written as a test or a `refine.check`, never assumed.
 - **[Open]** **R5. When.** After Snakehead 0.3 (10). Whether an argument the rules cannot prove is a compile error (recommended: R2, so that every check a program pays is written) or is checked at the call.
 
+### 3.8 Dialects of the language
+
+Nothing of this is built. The design is [docs/design/dialects.md](docs/design/dialects.md), and for L4 [docs/design/frontend.md](docs/design/frontend.md).
+
+- **[Decided]** **L1. A dialect says what a piece of code may use, and so what the compiler can do with it.** There are four: **`program`**, all of this specification and the default; **`system`**, what has a direct form below the runtime (raw memory and machine integers; no heap, exceptions, closures or `Any`, but where a function declares that it allocates or raises); **`kernel`**, a function run for each element of arrays, in no order; **`staged`**, the subset an interpreter is written in for partial evaluation (L4). All of them are Python: CPython runs each and gives the same result (3.1).
+- **[Decided]** **L2. A dialect is not the typing mode.** `# snakehead: dynamic` (3.2) says what a missing hint means; the dialect says what may be written.
+  - **[Proposed]** The line `# snakehead: dialect=staged` near a module's top, or a mark on one function (`@pragma.system`). Dynamic goes with `program` only: the others need every type, and both lines in one module are an error.
+  - **[Proposed]** Who may call whom: `program` calls every other; `system` and `kernel` call no `program` code that is not declared to them; a call from `staged` to `system` is expanded in the program made, one to `program` is a call there.
+- **[Proposed]** **L3. The rules of a dialect are part of the language**, as those of `@noalloc` are (4.5): a compiler accepts neither more nor less, and a rejection names the line and the reason. No option of the build turns them off.
+- **[Decided]** **L4. A generator of MIR is made from an interpreter.** Its author writes an interpreter of a language in `staged` code and marks with `Static[T]` what is known when a program is compiled. A tool, run when the compiler is built and never later, makes from it the generator that writes a program's MIR. The marks are checked, not worked out: a value of the running program used where a static one is asked for is a compile error. Ahead of time, a method JIT and a tracing JIT start from the MIR; a trace follows the program, never its interpreter.
+- **[Decided]** **L5. Marks, hints and claims.** A mark (`Static[T]`, a dialect) is checked. **A hint never changes a result**, only the speed (`promote`, `likely`, `unroll`). A claim (4.5; `pure`, `immutable`) is checked where that can be done. A library can add hints and claims, not marks.
+  - **[Proposed]** A hint is an `op` of MIR whose general form gives back what it was given; a claim that cannot be proved is tested by a debug build; a hint that did nothing is reported.
+- **[Proposed]** **L6. A kernel** writes an array only at its own index, or by a reduction, and calls nothing through a value. It may raise, with the same exception for any number of threads ([docs/design/exceptions.md](docs/design/exceptions.md)).
+- **[Open]** **L7.** How a kernel is started, how arrays reach a device, exceptions on a GPU, and the first target; the names `Static` and `promote`.
+
 ## 4. Errors
 
 **[Decided]** Errors follow CPython. Built, but for `terminate_script()` (4.6), row 23 of 4.3 and what a point below says is not: COMPILER.md describes it; where it and the sources' comments name sections 4.1 to 4.4, they mean this section as it stood before. The points left to this text are **[Proposed]**.
@@ -1078,6 +1093,7 @@ Each is tested against a mock host first (`tests/hosts`).
   2. A build from a recorded run: a run tells which types came to each place, and the next build writes a test and the fast code for them, with today's path for any other. It needs no code made while the program runs, so it serves where a JIT is not allowed or not there (iOS, consoles, WebAssembly, boards).
   3. A JIT for what 1 and 2 leave, an option of the build: modules loaded while the program runs, and places whose types change with the input. It comes with MIR, and uses the tests of 2. Its code must keep the compiled code's rules for the collector's roots, exceptions and stopping threads.
   - **[Open]** How much 3 gains over 1 and 2: to be measured before it is begun.
+- **The dialects `staged`, `system` and `kernel`** (3.8; the direction decided, 2026-12-28; no version is set). The first is `staged`, with a small language: its interpreter, a generator of MIR written by hand, then the tool that makes the same generator. It comes after the first step of MIR ([docs/design/mir.md](docs/design/mir.md)) and needs no JIT. **On hold:** the register VM's instructions written once in this way.
 - **After 0.4: an I/O runtime, and `asyncio` on it** (the direction decided, 2026-12-24; the design is open). Not a port of CPython's event loop: first a runtime for tasks and waits as Go's and tokio's are (a few worker threads that run many tasks; one waiter over epoll, kqueue or IOCP; timers; blocking calls on threads of their own), then `asyncio`'s API over it.
   - Files and other calls that block (decided, 2026-12-24) are part of it, as in Go: a task that waits in one holds up no other task.
   - **[Proposed]** How. Awaited files (`await f.read()`), on io_uring or IOCP where that gains and on a blocking thread elsewhere. And an ordinary `f.read()`, a library's or an ffi call in a task of the runtime's own API: its worker is counted as blocked, as a thread that waits is today, and when that lasts another worker takes over the tasks left. In an `asyncio` loop an ordinary `f.read()` still holds up its loop, as in CPython: no other task may run between two `await`s.
@@ -1096,6 +1112,7 @@ Every point of this text that is not decided, once each, by where it stands. **[
 - 3.1: the type of `x ** n` where the sign of `n` is not known when compiling: an `Any` nobody wrote, against 3.2 (also `BaseException.args`, 4.2).
 - 3.4: `hash()` of a `str`.
 - 3.7: refined types under CPython at a host's entry (R3); when, and an unproven argument an error or a check (R5).
+- 3.8: how kernels are started, their devices, their exceptions on a GPU and their first target; the names `Static` and `promote` (L7).
 - 4.2, 9.4 C2: what a `SystemExit` that leaves a task, or reaches a host entry, asks of the host.
 - 4.4: catching some data races.
 - 4.5: `RecursionError` under `@noraise`; `@inline` and `@pure`.
@@ -1111,6 +1128,7 @@ Every point of this text that is not decided, once each, by where it stands. **[
 - 3.3: interval arithmetic in the range rules (rule 2); a big integer as an ordinary object of the one heap.
 - 3.4: what "proves" means for `typing.cast`; which types `snakehead.types.narrow` takes.
 - 3.7: refined types, `snakehead.refine` (R1 to R4).
+- 3.8: how a dialect is asked for and who may call whom (L2); its rules as part of the language (L3); what a hint is in MIR, and how claims are tested (L5); what a kernel may do (L6).
 - 4.2: the `as` name of an `except` clause after the clause; `sys.exception()`; the supported part of `traceback`; `contextlib` as a module written in Snakehead; `break` / `continue` / `return` inside a `finally`; the number, order and operands of `__eq__` / `__hash__` / `__lt__` calls in sequences and sorts (among keys of equal hash it is decided); reading `AttributeError.obj` and `.name` (with 5.1).
 - 4.3: a change by another thread seen after a synchronisation point; how module code and `stdlib/` count towards the recursion depth; the size above which a request raises `MemoryError`, and the low-memory warning; the messages of the exceptions the table adds; the places beyond the decided rows where a nan is compared by value (row 8a); row 11's other uses; a float an `f32` field would round (row 21); the two kinds of reflective fault.
 - 4.4, 4.8: the output before a fatal error; its report; stdout flushed before a report; a build shipped without its source map.
