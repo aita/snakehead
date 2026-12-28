@@ -144,12 +144,45 @@ case forgotten there. The back ends written today go on; each move is held by th
 
 An operation says what it does (reads, writes, allocates, raises, keeps its operands), as built-ins do today. One that does not say is taken to do all of it: slow, and never wrong.
 
-## 7. Order of work
+## 7. A language's operations in the back ends
+
+**The back ends name no language.** What a rule answers is one of three, and the first two reach C++, the VM and MIR with no change there:
+
+| | example | what is needed |
+|---|---|---|
+| 1. an operation of the core | adding ints, a call, an item of a list | nothing |
+| 2. an operation of the language's own, declared as data | `===`, a table read through a metatable | the declaration below |
+| 3. another shape of code | how a class is laid out, a call with too few arguments, a `switch` that falls through | a pass over the typed HIR that makes 1 and 2 of it. Only if none can: a new form in the core, in every back end |
+
+**Half of 2 is there.** `Builtin` carries its facts, and one of the kind `Runtime` is a C++ function's name with them; the checker names 97 such functions, and the lowering has one case for them all. What is missing: the name is C++'s, the VM has a table of its own
+(`compiler/ocaml/src/vm/natives.def`), and 52 other kinds are cases of the compiler.
+
+An operation is declared once, by a name that is of no back end:
+
+```python
+@operation("js.concat", allocates="a str", raises=[])
+@pragma.system
+def concat(a: Value, b: Value) -> Value: ...
+```
+
+| part | from where |
+|---|---|
+| its meaning | the function's body, in the `system` [dialect](dialects.md): compiled to C++ with the program, to bytecode for the VM, expanded in MIR |
+| a faster one by hand | `implemented(cpp="js::concat")`, `implemented(vm=...)`: beside the body, not in its place |
+| its facts (allocates, raises, writes, keeps, waits) | **found from the body**; what the declaration says is checked against that |
+
+- **The body is always there.** So an operation runs on every back end from the first day, and one by hand is tested against it on the same arguments.
+- **A fact about code by hand is a promise nobody checks when compiling.** One that says "allocates nothing" and does would let an object be collected that is in use. So a build for tests watches it: a call that allocates, raises or writes where it said it would not
+  stops the program with the operation's name. With no fact given, all of them are taken.
+- **Python's own built-ins become declarations of this kind** (step 2 below), those with a form of their own (`print`, literals, checked conversions) last or never. The C++ made for them stays, letter for letter.
+- **Names in the C++** come from the declaration (`js::concat`), so that the output stays readable. How a class or a function is named is the back end's, the same for all.
+
+## 8. Order of work
 
 | | step | done when | version |
 |---|---|---|---|
 | 1 | the untyped HIR, passes, Python's rules behind one interface | Python's typed HIR is the same | 0.5 |
-| 2 | built-in operations as data | the C++ and the bytecode are the same; a built-in is added without a case in the back ends | open |
+| 2 | operations declared as data (section 7), one kind of built-in after another | the C++ and the bytecode are the same; an operation is added without a case in the back ends | open |
 | 3 | **a second language, small and really dynamic,** general operations alone | its programs run on the VM and compiled; nothing in the core or the back ends names it | open |
 | 4 | its rules from the general forms (section 3) | a loop over its numbers compiles to machine arithmetic, with no box | open |
 | 5 | what 3 showed to be Python's still, moved out | | open |
@@ -171,3 +204,5 @@ small enough to finish. JavaScript differs more (prototypes, two nothings, strin
 - **S8. Pointers:** whether the core ever gets them, so that a C-like language could come this way too. Proposed: no; the `system` [dialect](dialects.md) has them, and MIR.
 - **S9. A checker that works another way.** The shared one goes through a function in the order it is written, and again where that was not enough. Types found by unification over a whole definition (ML, Haskell, Rust's locals) are another order of work: such a
   language names a checker of its own. Which of its parts could be shared is seen when one is wanted.
+- **S10. `system` code that raises or allocates** says so and is then a call: how much of a language's general operations can be written in it, and whether the rest is ordinary Python of the runtime (slower to call, but with no facts to promise).
+- **S11. Classes:** one layout for all languages, with a table of functions, or one that a language describes. Proposed: one, until a second language shows what it lacks.
