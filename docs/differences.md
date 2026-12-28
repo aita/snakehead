@@ -617,6 +617,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code a class below `dict` or `list` holds one (`stdlib/_dyn_bases.py`): typed code, which takes a `list[int]`, takes
   no object of it (a TypeError; give it `list(x)`), and a slice of one, `copy.copy()` of one and an `__iter__` of its own are errors.
   A mapping pattern asks `k in x` before `x.get(k)`, where CPython asks `get()` alone. In typed code such a class is an error.
+- Dynamic code gives a class an attribute as it runs, `C.n = v`, `cls.n = v` and `type(self).n = v`. Of a special name
+  (`C.__eq__ = f`), of a name in `__slots__`, the class's or a base's, and over a `cached_property` of a base, it is a TypeError.
 - A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
   (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one, by its name or as a value (`for p in [P, Q]`), reads the
   members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`

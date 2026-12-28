@@ -4105,6 +4105,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         for (auto& [n, c] : linker.classes)
             if (c->descp == d)
                 if (const int g = class_attr_place(c, name, nullptr, true); g >= 0) {
+                    if (find_method(c, "_snk_compute_" + std::string(name)) != nullptr)
+                        return snakehead::dyn::over_cached(d, name);
                     *linker.globals[static_cast<std::size_t>(g)].second = x;
                     shade_word(x);
                     return;
@@ -4134,7 +4136,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
-        if (is_property(c, name)) {
+        if (is_property(c, name) && seen_method(c, name) != nullptr) {   // (not one that a class attribute hides)
             // (its setter: a hidden method, Hir.setter_prefix)
             const Func* f = find_method(c, "$set_" + std::string(name));
             if (f == nullptr)
@@ -7482,6 +7484,10 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             if (!snakehead::dyn::instance_of(to_any(x[1]), t))
                 return throw_text<TypeError>("descriptor '" + std::string(name) + "' for '" + t->name + "' objects doesn't apply to a '"
                                       + any_tp_name(x[1]) + "' object"), Word();
+            if (const Descriptor* const base = snakehead::dyn::held_base(to_any(x[1]), t); base != nullptr)   // dict.get(d, k), d of a class below dict: not d.get()
+                for (const auto& [link, c] : linker.classes)
+                    if (const Func* own = c->descp == base ? find_method(c, name) : nullptr; own != nullptr)
+                        return dyn_call(own, x + 1, n - 1, 1, kws);
             return dyn_callmethod_kw(x + 1, n - 1, name, kws);
         }
         shade_word(x[0] = bound[0]);

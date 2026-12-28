@@ -79,11 +79,17 @@ class DictBase:
     def clear(self):
         self._snk_d.clear()
 
-    def update(self, other=None, /, **kwds):
-        if other is not None:
-            _fill(self._snk_d, other)
+    def update(self, /, *args, **kwds):
+        self._snk_merge(self._snk_d, "update", args, kwds)
+
+    def _snk_merge(self, d, what, args, kwds):
+        """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+        if len(args) > 1:
+            raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+        for other in args:
+            _fill(d, other)
         for key in kwds:
-            self._snk_d[key] = kwds[key]
+            d[key] = kwds[key]
 
 
 def _fill(d, other):

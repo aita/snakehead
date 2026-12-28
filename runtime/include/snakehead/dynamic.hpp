@@ -2617,6 +2617,9 @@ bool subclass_of(const Descriptor* d, const Descriptor* t);
 // Whether a sequence pattern matches a, which is no list and no tuple: a range, a deque of dynamic code
 bool is_sequence(const Any& a);
 bool collections_class(const Any& v, std::string_view base);
+// The class of stdlib/ with the methods that t, which is dict or list, has for v, an object of a class below t; else null
+const Descriptor* held_base(const Any& v, const Descriptor* t);
+void over_cached(const Descriptor* c, std::string_view name);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)

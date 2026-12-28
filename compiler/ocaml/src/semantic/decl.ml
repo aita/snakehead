@@ -2232,6 +2232,7 @@ let make_bridge (cls : cls) (seen : signature) (m : meth) =
 
 let same_default (a : param) (b : param) =
   match (a.pdefault, default_as a.pty b) with
+  | _ when a.pkind = KwArgs && b.pkind = KwArgs -> true   (* (what stands there names the method's `self`) *)
   | None, None -> true
   | Some d, Some d' -> const_same d d'
   | _ -> false
