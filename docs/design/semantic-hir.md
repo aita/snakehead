@@ -21,9 +21,8 @@ dynamic code with caches where they are not, a collector, closures, exceptions, 
 
 ```
 Python ─┐                                               ┌─> C++
-another ┼─> untyped HIR ── types, by rules ──> typed HIR ┼─> register VM ── JIT ─┐
-dynamic ┘        (untyped-hir.md)               (this)   └──────────────────────> MIR ──> LIR
-a static language, checked by itself ────────────────────────> typed HIR
+dynamic ┼─> untyped HIR ── types, by rules ──> typed HIR ┼─> register VM ── JIT ─┐
+static  ┘        (untyped-hir.md)               (this)   └──────────────────────> MIR ──> LIR
 C, mini-C++, a language with an interpreter in staged code ─────────────────────>  MIR
 ```
 
@@ -75,10 +74,22 @@ two are run against each other by a test.
 
 ## 4. Statically typed languages
 
-| where it comes in | it brings | it gets |
-|---|---|---|
-| the untyped HIR | rules (section 3) that name a typed operation for each pair of types, and none for the rest; no general form | the checker's machinery: inference of locals, generics, narrowing; all after it |
-| the typed HIR | a checker of its own | the passes, analyses and back ends |
+**They are checked from the untyped HIR as well** (decided, 2026-12-28): one checker, for every language, and one way in. A language brings no checker of its own. It brings rules, which name a typed operation for each pair of types and refuse the rest, and
+no general form. It gets the machinery (inference of locals, generics, narrowing, messages) and all after it.
+
+What its rules answer besides those that Python's do ([untyped-hir.md](untyped-hir.md), section 4):
+
+| asked | why Python does not ask it |
+|---|---|
+| `declared(hint)`: the type that a written one means | its hints are expressions of Python; `int[]`, `List<? extends T>` are not |
+| `choose(functions, args)`: which of several by one name | `@overload` is the only case, and takes the first that fits |
+| `fits(type, type)`: by name, by structure, with variance | one answer, mypy's |
+| `expects(form, type)`: what a literal, a lambda or a call takes from where it stands | the same machinery, asked less |
+| `infers(place)`: whether a missing type is found or is an error: a local yes, a parameter no | always found where it can be |
+
+What is checked *after* types (what may be borrowed, that a `switch` leaves none out, that a value is used once) is a pass of the language over the typed HIR (untyped-hir.md, section 5), not a second checker.
+
+The typed HIR's JSON stays a door for tools and passes, not for languages.
 
 **What a language says of itself: its mode.**
 
@@ -158,3 +169,5 @@ small enough to finish. JavaScript differs more (prototypes, two nothings, strin
 - **S6. The name** of the general operation, which is `Dyn` today and has Python's names in it.
 - **S7. Interfaces** of a static language: the table of functions in the class, or beside the reference.
 - **S8. Pointers:** whether the core ever gets them, so that a C-like language could come this way too. Proposed: no; the `system` [dialect](dialects.md) has them, and MIR.
+- **S9. How far one machinery goes.** Inference here goes through a function in the order it is written, and again where that was not enough. Types found by unification over a whole definition (ML, Haskell, Rust's locals) are another order of work: a second
+  machinery behind the same rules, or languages this framework does not take. Not asked until one is wanted.

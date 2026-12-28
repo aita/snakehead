@@ -156,7 +156,7 @@ there and an error here, an empty array is true, `number` is a float. Those are 
 |---|---|---|
 | as Snakehead's Python, written out | everything, today | functions for what Python means otherwise; places and messages say Python |
 | here, before the checker | the checker's machinery and all after it | its rules (section 4) |
-| at the typed HIR's JSON ([hir-json.md](hir-json.md)) | all after the checker, today | its own checker |
+| at the typed HIR's JSON ([hir-json.md](hir-json.md)) | all after the checker, today | its own checker; so for an experiment, not the way for a language (decided, 2026-12-28): static ones are checked from the untyped HIR too |
 
 **The first is the way to begin,** with a small typed subset of the language: what it cannot say well is the list of what section 4 and [semantic-hir.md](semantic-hir.md) are for.
 
