@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_class_attributes_given {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::TypeError, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_attributes_given.py";
 
@@ -66,7 +66,7 @@ SNK_SMALL Any M_2::go()
 }
 
 // L34: def add(cls, k):
-const py::Descriptor* Reg_3::add(Any k)
+const py::Descriptor* Reg_3::add(str k)
 {
     SNK_DEF("add", 34, const py::Descriptor*);
 
@@ -81,7 +81,7 @@ const py::Descriptor* Reg_3::add(Any k)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
     Any tmp_2 = py::dyn::getattr(site_items_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-    py::dyn::setitem(tmp_2, k, tmp_1);  SNK_DROP(k, tmp_1, tmp_2); SNK_CHECK(34);
+    py::dyn::setitem(tmp_2, py::box(k), tmp_1);  SNK_DROP(k, tmp_1, tmp_2); SNK_CHECK_GC(34);
     const py::Descriptor* object34_50 = py::type_of(this);  SNK_KEEP(object34_50);
     Any aug_item34_50 = py::dyn::getattr(site_total_1, py::box(object34_50));
             SNK_KEEP(aug_item34_50); SNK_CHECK_GC(34);
@@ -214,51 +214,6 @@ Any lambda_closure_0::operator()(Any self, Any x)
     return py::box(std::pair<Any, Any>{py::box(tmp_1), x});
 }
 
-// L94: def __init_subclass__(cls, name=None, **kw):
-void Plugin_10::_snk_init_subclass_Plugin_10(Any name, dict<str, Any> _dyn_kw)
-{
-    SNK_DEF("__init_subclass__", 94, void);
-
-    static constinit const py::dyn::Site site_name_1{"__name__"};
-    static constinit const py::dyn::Site site_name_2{"__name__"};
-    static constinit const py::dyn::Site site_lower_1{"lower"};
-    static constinit const py::dyn::Site site_name_3{"name"};
-    static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(this, name, _dyn_kw, (Any) kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_5, (Any) tmp_6, (Any) boolop, (Any) tmp_8);
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
-    // L95: super().__init_subclass__(**kw)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});  SNK_KEEP(tmp_2); SNK_CHECK_GC(95);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict/*", {tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(95);
-    bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(95);
-    if (tmp_4) {
-        // L95: super().__init_subclass__(**kw)
-        Any tmp_5 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(95);
-        Any tmp_6 = py::dyn::add(tmp_5,
-                py::box(str(".__init_subclass__() takes no keyword arguments")));
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(95);
-        SNK_RAISE(py::exception_with<TypeError>(tmp_6), 95);
-    }
-            SNK_DROP(_dyn_kw, kw, tmp_1, tmp_2, tmp_3);
-    // L96: cls.name = name or cls.__name__.lower()
-    Any boolop = name;  SNK_KEEP(boolop); SNK_DROP(name);
-    bool tmp_7 = py::dyn::truth(boolop);  SNK_CHECK(96);
-    if (!tmp_7) {
-        Any tmp_8 = py::dyn::getattr(site_name_2, py::box(py::type_of(this)));
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(96);
-        boolop = py::dyn::callmethod(site_lower_1, tmp_8, {});
-                SNK_KEEP(boolop); SNK_DROP(tmp_8); SNK_CHECK(96);
-    }
-    py::dyn::setattr(site_name_3, py::box(py::type_of(this)), boolop);
-            SNK_DROP(boolop); SNK_CHECK_GC(96);
-    py::dyn::callmethod(site_append_1,
-            dynamic_class_attributes_given::snk_u_Zudyncls_Plugin_10Zd_plugins,
-            {py::box(py::type_of(this))});  SNK_CHECK_GC(97);
-}
-
 // L44: def each(cs):
 list<Any> each(list<const py::Descriptor*> cs)
 {
@@ -297,7 +252,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_value_4{"value"};
     static constinit const py::dyn::Site site_value_5{"value"};
     static constinit const py::dyn::Site site_seen_1{"seen"};
-    static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_total_2{"total"};
     static constinit const py::dyn::Site site_total_3{"total"};
@@ -325,30 +279,22 @@ void snk_h_top()
     static constinit const py::dyn::Site site_make_1{"make"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
-            SNK_ROOTS_GROUPS(((py::stack<P_5>) p_5_obj, (Any) tmp_1, (Any) tmp_2, (Any) held9,
-                    (Any) held9_2, (Any) held9_3, (Any) held9_4, (Any) held9_5, (Any) held9_6,
-                    (Any) held9_7, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held18,
-                    (Any) held18_2, (Any) held18_3, (Any) tmp_6, (Any) held21, (Any) held21_2,
-                    (Any) held21_3, (Any) tmp_7, (Any) tmp_8, (Any) held27, (Any) held27_2,
-                    (Any) held27_3, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_14, (const py::Descriptor*) add_1, (Any) snk_u,
-                    (Any) held39, (Any) held39_2, (Any) held39_3, (Any) held39_4, (Any) held39_5,
-                    (Any) held40, (Any) held40_2, (Any) held40_3, (Any) held40_4, (Any) held40_5,
-                    (Any) held40_6, (Any) held40_7, (Any) held41, (Any) held41_2, (Any) held41_3,
-                    (Any) held42, (Any) held42_2, (const py::Descriptor*) object42_57,
-                    (Any) aug_item42_57, (Any) held42_3, (Any) held42_4, (Any) held43,
-                    (Any) held43_2, (list<Any>) each_1, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (const py::Descriptor*) build_1, (Any) held57),
-                    ((const py::Descriptor*) build_2, (Any) held57_2, (Any) held57_3,
-                    (Any) held57_4, (Any) held64, (Any) held64_2, (Any) held64_3, (Any) held64_4,
-                    (Any) held64_5, (Any) tmp_20, (Any) held71, (Any) held71_2, (Any) held71_3,
-                    (Any) held71_4, (Any) held71_5, (Any) held71_6, (Any) tmp_21,
-                    (const py::Descriptor*) object76_0, (Any) aug_item76_0, (Any) held76,
-                    (Any) held76_2, (Any) held76_3, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-                    (Any) held89, (Any) held89_2, (Any) held89_3, (Any) tmp_25, (Any) tmp_26,
-                    (Any) tmp_27, (list<Any>) comp, (Any) p, (Iterator<Any>*) tmp_28,
-                    (Iterator<Any>*) generator_1, (Any) held100, (Any) held100_2, (Any) held100_3,
-                    (Int) held100_4));
+            SNK_ROOTS_GROUPS(((py::stack<P_5>) p_5_obj, (Any) held9, (Any) held9_2, (Any) held9_3,
+                    (Any) held9_4, (Any) held9_5, (Any) held9_6, (Any) held9_7, (Any) held18,
+                    (Any) held18_2, (Any) held18_3, (Any) held21, (Any) held21_2, (Any) held21_3,
+                    (Any) held27, (Any) held27_2, (Any) held27_3, (Any) tmp_1, (Any) held39,
+                    (Any) held39_2, (Any) held39_3, (Any) held39_4, (Any) held39_5, (Any) held40,
+                    (Any) held40_2, (Any) held40_3, (Any) held40_4, (Any) held40_5, (Any) held40_6,
+                    (Any) held40_7, (Any) held41, (Any) held41_2, (Any) held41_3, (Any) held42,
+                    (Any) held42_2, (const py::Descriptor*) object42_57, (Any) aug_item42_57,
+                    (Any) held42_3, (Any) held42_4, (Any) held43, (Any) held43_2,
+                    (list<Any>) each_1, (const py::Descriptor*) build_1, (Any) held57,
+                    (const py::Descriptor*) build_2, (Any) held57_2, (Any) held57_3, (Any) held57_4,
+                    (Any) held64, (Any) held64_2, (Any) held64_3, (Any) held64_4, (Any) held64_5,
+                    (Any) held71, (Any) held71_2, (Any) held71_3, (Any) held71_4, (Any) held71_5,
+                    (Any) held71_6, (const py::Descriptor*) object76_0, (Any) aug_item76_0,
+                    (Any) held76, (Any) held76_2, (Any) held76_3),
+                    ((Any) tmp_2, (Any) tmp_3, (Any) held89, (Any) held89_2, (Any) held89_3));
     py::stack<P_5> p_5_obj;  SNK_KEEP(p_5_obj);
     static constinit const py::dyn::Site site_n_3{"n"};
     static constinit const py::dyn::Site site_n_4{"n"};
@@ -368,33 +314,20 @@ void snk_h_top()
     static constinit const py::dyn::Site site_n_15{"n"};
     static constinit const py::dyn::Site site_z_1{"z"};
     static constinit const py::dyn::Site site_z_2{"z"};
-    static constinit const py::dyn::Site site_name_1{"name"};
-    static constinit const py::dyn::Site site_name_2{"name"};
-    static constinit const py::dyn::Site site_name_3{"name"};
-    dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_a = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_a = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_b = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_attributes_given::snk_u_Zudyncls_Plugin_10Zd_plugins =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_attributes_given::snk_u_Zudyncls_B_10Zd_x = py::stored_global<Any>(Any());
-            SNK_GC();
+    dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_a =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_a =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_b =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_u_Zudyncls_P_0Zd_count =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
-    // L7: pass
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(7);
-    dynamic_class_attributes_given::snk_u_Zudyncls_A_0Zd_count = py::stored_global<Any>(tmp_1);
-            SNK_CHECK(7);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_A_0Zd_count = true;
-    // L8: pass
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(8);
-    dynamic_class_attributes_given::snk_u_Zudyncls_B_0Zd_count = py::stored_global<Any>(tmp_2);
-            SNK_CHECK(8);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_B_0Zd_count = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_A_0Zd_count =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_B_0Zd_count =
+            py::stored_global<Any>(py::dyn::unbound());
     // L9: print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
     Any held9 = py::class_object<A_0>()->inc();  SNK_KEEP(held9); SNK_CHECK_GC(9);
     Any held9_2 = py::class_object<A_0>()->inc();  SNK_KEEP(held9_2); SNK_CHECK_GC(9);
@@ -408,21 +341,12 @@ void snk_h_top()
     Any held9_7 = py::class_object<P_0>()->inc();  SNK_KEEP(held9_7); SNK_CHECK_GC(9);
     py::print_in_turn(held9, held9_2, held9_3, held9_4, held9_5, held9_6, held9_7);
             SNK_CHECK_GC(9);
-    // L14: v
-    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(14);
-    dynamic_class_attributes_given::snk_u_Zudyncls_P_1Zd_value = py::stored_global<Any>(tmp_3);
-            SNK_CHECK(14);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_P_1Zd_value = true;
-    // L15: pass
-    Any tmp_4 = py::dyn::unbound();  SNK_KEEP(tmp_4); SNK_CHECK(15);
-    dynamic_class_attributes_given::snk_u_Zudyncls_A_1Zd_value = py::stored_global<Any>(tmp_4);
-            SNK_CHECK(15);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_A_1Zd_value = true;
-    // L16: pass
-    Any tmp_5 = py::dyn::unbound();  SNK_KEEP(tmp_5); SNK_CHECK(16);
-    dynamic_class_attributes_given::snk_u_Zudyncls_B_1Zd_value = py::stored_global<Any>(tmp_5);
-            SNK_CHECK(16);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_B_1Zd_value = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_P_1Zd_value =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_A_1Zd_value =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_B_1Zd_value =
+            py::stored_global<Any>(py::dyn::unbound());
     py::class_object<A_1>()->setup(1);  SNK_CHECK_GC(17);
     py::class_object<B_1>()->setup(2);  SNK_CHECK_GC(17);
     // L18: print(A_1.value, B_1.value, hasattr(P_1, "value"))
@@ -435,11 +359,8 @@ void snk_h_top()
             SNK_KEEP(held18_3); SNK_CHECK_GC(18);
     py::print_in_turn(held18, held18_2, held18_3);  SNK_CHECK_GC(18);
     py::class_object<P_1>()->setup(3);  SNK_CHECK_GC(19);
-    // L20: pass
-    Any tmp_6 = py::dyn::unbound();  SNK_KEEP(tmp_6); SNK_CHECK(20);
-    dynamic_class_attributes_given::snk_u_Zudyncls_C_1Zd_value = py::stored_global<Any>(tmp_6);
-            SNK_CHECK(20);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_C_1Zd_value = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_C_1Zd_value =
+            py::stored_global<Any>(py::dyn::unbound());
     // L21: print(C_1.value, C_1().value, A_1().value)
     Any held21 = py::dyn::getattr(site_value_3, py::box(&C_1::descriptor));
             SNK_KEEP(held21); SNK_CHECK_GC(21);
@@ -448,16 +369,10 @@ void snk_h_top()
     Any held21_3 = py::dyn::getattr(site_value_5, py::box(py::make<A_1>()));
             SNK_KEEP(held21_3); SNK_CHECK_GC(21);
     py::print_in_turn(held21, held21_2, held21_3);  SNK_CHECK_GC(21);
-    // L25: seen
-    Any tmp_7 = py::dyn::unbound();  SNK_KEEP(tmp_7); SNK_CHECK(25);
-    dynamic_class_attributes_given::snk_u_Zudyncls_M_2Zd_seen = py::stored_global<Any>(tmp_7);
-            SNK_CHECK(25);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_M_2Zd_seen = true;
-    // L26: pass
-    Any tmp_8 = py::dyn::unbound();  SNK_KEEP(tmp_8); SNK_CHECK(26);
-    dynamic_class_attributes_given::snk_u_Zudyncls_N_2Zd_seen = py::stored_global<Any>(tmp_8);
-            SNK_CHECK(26);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_N_2Zd_seen = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_M_2Zd_seen =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_N_2Zd_seen =
+            py::stored_global<Any>(py::dyn::unbound());
     // L27: print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
     Any held27 = py::make<N_2>()->go();  SNK_KEEP(held27); SNK_CHECK(27);
     Any held27_2 = py::dyn::getattr(site_seen_1, py::box(&N_2::descriptor));
@@ -467,44 +382,26 @@ void snk_h_top()
             SNK_KEEP(held27_3); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3);  SNK_CHECK_GC(27);
     // L31: items = {}
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(31);
-    dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items = py::stored_global<Any>(tmp_9);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items = py::stored_global<Any>(tmp_1);
             SNK_CHECK(31);
     dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_total =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
-    // L35:
-    Any tmp_10 = py::dyn::unbound();  SNK_KEEP(tmp_10); SNK_CHECK(35);
-    dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_last = py::stored_global<Any>(tmp_10);
-            SNK_CHECK(35);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_Reg_3Zd_last = true;
-    // L36: pass
-    Any tmp_11 = py::dyn::unbound();  SNK_KEEP(tmp_11); SNK_CHECK(36);
-    dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_fresh = py::stored_global<Any>(tmp_11);
-            SNK_CHECK(36);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_R1_3Zd_fresh = true;
-    // L36: pass
-    Any tmp_12 = py::dyn::unbound();  SNK_KEEP(tmp_12); SNK_CHECK(36);
-    dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_last = py::stored_global<Any>(tmp_12);
-            SNK_CHECK(36);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_R1_3Zd_last = true;
-    // L36: pass
-    Any tmp_13 = py::dyn::unbound();  SNK_KEEP(tmp_13); SNK_CHECK(36);
-    dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_total = py::stored_global<Any>(tmp_13);
-            SNK_CHECK(36);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_R1_3Zd_total = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_last =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_fresh =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_last =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_total =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_total =
             py::stored_global<Any>(py::box(Int(100)));  SNK_GC();
-    // L37: 100
-    Any tmp_14 = py::dyn::unbound();  SNK_KEEP(tmp_14); SNK_CHECK(37);
-    dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_last = py::stored_global<Any>(tmp_14);
-            SNK_CHECK(37);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_R2_3Zd_last = true;
-    // L38: R1_3.add("a").add("b"); R2_3.add("c")
-    const py::Descriptor* add_1 = py::class_object<R1_3>()->add(py::box(str("a")));
-            SNK_KEEP(add_1); SNK_CHECK_GC(38);
-    Any snk_u = py::box(add_1);  SNK_KEEP(snk_u); SNK_GC();
-    py::dyn::callmethod(site_add_1, snk_u, {py::box(str("b"))});  SNK_CHECK_GC(38);
-    py::class_object<R2_3>()->add(py::box(str("c")));  SNK_CHECK_GC(38);
+    dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_last =
+            py::stored_global<Any>(py::dyn::unbound());
+    py::class_object<R1_3>()->add("a");  SNK_CHECK_GC(38);
+    py::class_object<R1_3>()->add("b");  SNK_CHECK_GC(38);
+    py::class_object<R2_3>()->add("c");  SNK_CHECK_GC(38);
     // L39: print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
     Any held39 = dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items;  SNK_KEEP(held39);
     Any held39_2 = py::dyn::getattr(site_total_1, py::box(&Reg_3::descriptor));
@@ -586,37 +483,25 @@ void snk_h_top()
     py::print(py::box(each_1));  SNK_CHECK_GC(45);
     dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_fields = py::stored_global<Any>(Any());
             SNK_GC();
-    // L54: cls
-    Any tmp_15 = py::dyn::unbound();  SNK_KEEP(tmp_15); SNK_CHECK(54);
-    dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_make = py::stored_global<Any>(tmp_15);
-            SNK_CHECK(54);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_Model_4Zd_make = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_make =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_a =
             py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    // L55: 1
-    Any tmp_16 = py::dyn::unbound();  SNK_KEEP(tmp_16); SNK_CHECK(55);
-    dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_fields = py::stored_global<Any>(tmp_16);
-            SNK_CHECK(55);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_U_4Zd_fields = true;
-    // L55: 1
-    Any tmp_17 = py::dyn::unbound();  SNK_KEEP(tmp_17); SNK_CHECK(55);
-    dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_make = py::stored_global<Any>(tmp_17);
-            SNK_CHECK(55);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_U_4Zd_make = true;
+    dynamic_class_attributes_given::snk_h_set_Zudyncls_U_4Zd_a = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_fields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_make =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_a =
             py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
+    dynamic_class_attributes_given::snk_h_set_Zudyncls_V_4Zd_a = true;
     dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_b =
             py::stored_global<Any>(py::box(Int(2)));  SNK_GC();
-    // L56: 2
-    Any tmp_18 = py::dyn::unbound();  SNK_KEEP(tmp_18); SNK_CHECK(56);
-    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_fields = py::stored_global<Any>(tmp_18);
-            SNK_CHECK(56);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_V_4Zd_fields = true;
-    // L56: 2
-    Any tmp_19 = py::dyn::unbound();  SNK_KEEP(tmp_19); SNK_CHECK(56);
-    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_make = py::stored_global<Any>(tmp_19);
-            SNK_CHECK(56);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_V_4Zd_make = true;
+    dynamic_class_attributes_given::snk_h_set_Zudyncls_V_4Zd_b = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_fields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_make =
+            py::stored_global<Any>(py::dyn::unbound());
     // L57: print(U_4.build().fields, V_4.build().fields, Model_4.fields, U_4().make(3))
     const py::Descriptor* build_1 = py::class_object<U_4>()->build();
             SNK_KEEP(build_1); SNK_CHECK_GC(57);
@@ -633,6 +518,7 @@ void snk_h_top()
     py::print_in_turn(held57, held57_2, held57_3, held57_4);  SNK_CHECK_GC(57);
     dynamic_class_attributes_given::snk_u_Zudyncls_P_5Zd_n =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
+    dynamic_class_attributes_given::snk_h_set_Zudyncls_P_5Zd_n = true;
     // L64: print(P_5.inc(), P_5.inc(), P_5.n, P_5().n, P_5().inc())
     Any held64 = py::class_object<P_5>()->inc();  SNK_KEEP(held64); SNK_CHECK_GC(64);
     Any held64_2 = py::class_object<P_5>()->inc();  SNK_KEEP(held64_2); SNK_CHECK_GC(64);
@@ -644,11 +530,9 @@ void snk_h_top()
     py::print_in_turn(held64, held64_2, held64_3, held64_4, held64_5);  SNK_CHECK_GC(64);
     dynamic_class_attributes_given::snk_u_Zudyncls_P_6Zd_n =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
-    // L69: pass
-    Any tmp_20 = py::dyn::unbound();  SNK_KEEP(tmp_20); SNK_CHECK(69);
-    dynamic_class_attributes_given::snk_u_Zudyncls_A_6Zd_n = py::stored_global<Any>(tmp_20);
-            SNK_CHECK(69);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_A_6Zd_n = true;
+    dynamic_class_attributes_given::snk_h_set_Zudyncls_P_6Zd_n = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_A_6Zd_n =
+            py::stored_global<Any>(py::dyn::unbound());
     py::dyn::setattr(site_n_3, py::box(&A_6::descriptor), py::box(Int(5)));  SNK_CHECK_GC(70);
     // L71: print(P_6.n, A_6.n, A_6().n, P_6().n); P_6.n = 7; print(A_6.n, P_6.n)
     Any held71 = py::dyn::getattr(site_n_4, py::box(&P_6::descriptor));
@@ -668,11 +552,9 @@ void snk_h_top()
     py::print_in_turn(held71_5, held71_6);  SNK_CHECK_GC(71);
     dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_n =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
-    // L75: 0
-    Any tmp_21 = py::dyn::unbound();  SNK_KEEP(tmp_21); SNK_CHECK(75);
-    dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_m = py::stored_global<Any>(tmp_21);
-            SNK_CHECK(75);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_P_7Zd_m = true;
+    dynamic_class_attributes_given::snk_h_set_Zudyncls_P_7Zd_n = true;
+    dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_m =
+            py::stored_global<Any>(py::dyn::unbound());
     const py::Descriptor* object76_0 = &P_7::descriptor;  SNK_KEEP(object76_0);
     Any aug_item76_0 = py::dyn::getattr(site_n_11, py::box(object76_0));
             SNK_KEEP(aug_item76_0); SNK_CHECK_GC(76);
@@ -690,21 +572,19 @@ void snk_h_top()
     py::print_in_turn(held76, held76_2, held76_3);  SNK_CHECK_GC(76);
     dynamic_class_attributes_given::f(&P_7::descriptor);  SNK_CHECK(78);
     // L78: print(P_7.n)
-    Any tmp_22 = py::dyn::getattr(site_n_14, py::box(&P_7::descriptor));
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(78);
-    py::print(tmp_22);  SNK_CHECK_GC(78);
+    Any tmp_2 = py::dyn::getattr(site_n_14, py::box(&P_7::descriptor));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(78);
+    py::print(tmp_2);  SNK_CHECK_GC(78);
     dynamic_class_attributes_given::snk_u_Zudyncls_P_8Zd_n =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
+    dynamic_class_attributes_given::snk_h_set_Zudyncls_P_8Zd_n = true;
     py::init_rooted(py::make<P_8>());  SNK_CHECK_GC(84);
     // L84: print(P_8.n)
-    Any tmp_23 = py::dyn::getattr(site_n_15, py::box(&P_8::descriptor));
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(84);
-    py::print(tmp_23);  SNK_CHECK_GC(84);
-    // L88: pass
-    Any tmp_24 = py::dyn::unbound();  SNK_KEEP(tmp_24); SNK_CHECK(88);
-    dynamic_class_attributes_given::snk_u_Zudyncls_P_9Zd_z = py::stored_global<Any>(tmp_24);
-            SNK_CHECK(88);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_P_9Zd_z = true;
+    Any tmp_3 = py::dyn::getattr(site_n_15, py::box(&P_8::descriptor));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
+    py::print(tmp_3);  SNK_CHECK_GC(84);
+    dynamic_class_attributes_given::snk_u_Zudyncls_P_9Zd_z =
+            py::stored_global<Any>(py::dyn::unbound());
     py::dyn::run(py::dyn::Op(49), "setattr",
             {py::box(&P_9::descriptor), py::box(str("z")), py::box(Int(4))});  SNK_CHECK_GC(89);
     // L89: print(P_9.z, P_9().z, getattr(P_9, "z"))
@@ -713,67 +593,19 @@ void snk_h_top()
     Any held89_2 = py::dyn::getattr(site_z_2, py::box(py::make<P_9>()));
             SNK_KEEP(held89_2); SNK_CHECK_GC(89);
     Any held89_3 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(&P_9::descriptor), py::box(str("z"))});  SNK_KEEP(held89_3); SNK_CHECK_GC(89);
-    py::print_in_turn(held89, held89_2, held89_3);  SNK_CHECK_GC(89);
-    dynamic_class_attributes_given::snk_u_Zudyncls_Plugin_10Zd_plugins =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
-    // L97:
-    Any tmp_25 = py::dyn::unbound();  SNK_KEEP(tmp_25); SNK_CHECK(97);
-    dynamic_class_attributes_given::snk_u_Zudyncls_Plugin_10Zd_name =
-            py::stored_global<Any>(tmp_25);  SNK_CHECK(97);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_Plugin_10Zd_name = true;
-    // L98: pass
-    Any tmp_26 = py::dyn::unbound();  SNK_KEEP(tmp_26); SNK_CHECK(98);
-    dynamic_class_attributes_given::snk_u_Zudyncls_A_10Zd_name = py::stored_global<Any>(tmp_26);
-            SNK_CHECK(98);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_A_10Zd_name = true;
-    py::class_object<A_10>()->_snk_init_subclass_Plugin_10(py::box(str("alpha")), dict<str, Any>());
-            SNK_CHECK_GC(98);
-    dynamic_class_attributes_given::snk_u_Zudyncls_B_10Zd_x =
-            py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    // L99: 1
-    Any tmp_27 = py::dyn::unbound();  SNK_KEEP(tmp_27); SNK_CHECK(99);
-    dynamic_class_attributes_given::snk_u_Zudyncls_B_10Zd_name = py::stored_global<Any>(tmp_27);
-            SNK_CHECK(99);
-    dynamic_class_attributes_given::snk_h_set_Zudyncls_B_10Zd_name = true;
-    py::class_object<B_10>()->_snk_init_subclass_Plugin_10(Any(), dict<str, Any>());
-            SNK_CHECK_GC(99);
-    // L100: print([p.name for p in Plugin_10.plugins], A_10.name, B_10().name,
-    //         len(Plugin_10.plugins))
-    list<Any> comp;  SNK_KEEP(comp);
-    Any p;  SNK_KEEP(p);
-    Iterator<Any>* tmp_28 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "",
-            {dynamic_class_attributes_given::snk_u_Zudyncls_Plugin_10Zd_plugins}));
-            SNK_KEEP(tmp_28);
-            SNK_DROP(add_1, build_1, build_2, each_1, aug_item42_57, aug_item76_0, held18_2);
-            SNK_DROP(held18_3, held18, held21_2, held21_3, held21, held27_2, held27_3, held27);
-            SNK_DROP(held39_2, held39_3, held39_4, held39_5, held39, held40_6, held40_7, held40);
-            SNK_DROP(held40_2, held40_3, held40_4, held40_5, held41, held41_2, held41_3, held42);
-            SNK_DROP(held42_2, held42_3, held42_4, held43, held43_2, held57_2, held57_3, held57_4);
-            SNK_DROP(held57, held64_2, held64_3, held64_4, held64_5, held64, held71_2, held71_3);
-            SNK_DROP(held71_4, held71_5, held71_6, held71, held76, held76_2, held76_3, held89);
-            SNK_DROP(held89_2, held89_3, held9_2, held9_3, held9_4, held9_5, held9_6, held9);
-            SNK_DROP(held9_7, object42_57, object76_0, snk_u, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(100);
-    Iterator<Any>* generator_1 = tmp_28;  SNK_KEEP(generator_1); SNK_DROP(tmp_28);
-    while (generator_1->next(p)) {  SNK_KEEP(p); SNK_GC_POLL(100);
-        Any tmp_29 = py::dyn::getattr(site_name_1, p);  SNK_CHECK(100);
-        comp.append(tmp_29);  SNK_CHECK(100);
-    }
-            SNK_DROP(generator_1, p); SNK_CHECK(100);
-    Any held100 = py::box(comp);  SNK_KEEP(held100); SNK_DROP(comp); SNK_GC();
-    Any held100_2 = py::dyn::getattr(site_name_2, py::box(&A_10::descriptor));
-            SNK_KEEP(held100_2); SNK_CHECK_GC(100);
-    Any held100_3 = py::dyn::getattr(site_name_3, py::box(py::make<B_10>()));
-            SNK_KEEP(held100_3); SNK_CHECK_GC(100);
-    Int held100_4 =
-            py::dyn::len(dynamic_class_attributes_given::snk_u_Zudyncls_Plugin_10Zd_plugins);
-            SNK_KEEP(held100_4); SNK_CHECK(100);
-    py::print_in_turn(held100, held100_2, held100_3, held100_4);
-            SNK_DROP(held100_2, held100_3, held100); SNK_CHECK_GC(100);
+            {py::box(&P_9::descriptor), py::box(str("z"))});
+            SNK_KEEP(held89_3);
+            SNK_DROP(build_1, build_2, each_1, aug_item42_57, aug_item76_0, held18_2, held18_3);
+            SNK_DROP(held18, held21_2, held21_3, held21, held27_2, held27_3, held27, held39_2);
+            SNK_DROP(held39_3, held39_4, held39_5, held39, held40_6, held40_7, held40, held40_2);
+            SNK_DROP(held40_3, held40_4, held40_5, held41, held41_2, held41_3, held42, held42_2);
+            SNK_DROP(held42_3, held42_4, held43, held43_2, held57_2, held57_3, held57_4, held57);
+            SNK_DROP(held64_2, held64_3, held64_4, held64_5, held64, held71_2, held71_3, held71_4);
+            SNK_DROP(held71_5, held71_6, held71, held76, held76_2, held76_3, held9_2, held9_3);
+            SNK_DROP(held9_4, held9_5, held9_6, held9, held9_7, object42_57, object76_0, tmp_1);
+            SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(89);
+    py::print_in_turn(held89, held89_2, held89_3);
+            SNK_DROP(held89, held89_2, held89_3); SNK_CHECK_GC(89);
 }
 
 // The module's initialisation (dynamic_class_attributes_given.py's top): it runs once, at the first
@@ -821,8 +653,8 @@ void A_0::trace_fields(py::Tracer& t) const
 const py::GcType A_0::gc_type{sizeof(A_0), &py::trace_object<A_0>, P_0::gc_type.finalize, false, 0,
         &A_0::descriptor};
 const py::Descriptor A_0::descriptor{"A_0", &P_0::descriptor, &A_0::gc_type, "__main__",
-        py::type_id("__main__", "A_0"), py::Kind::Class, 0, py::object_offset_of<A_0>, 1,
-        py::ancestors<P_0>};
+        py::type_id("__main__", "A_0"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A_0>, 1, py::ancestors<P_0>};
 
 void B_0::trace_fields(py::Tracer& t) const
 {
@@ -832,8 +664,8 @@ void B_0::trace_fields(py::Tracer& t) const
 const py::GcType B_0::gc_type{sizeof(B_0), &py::trace_object<B_0>, P_0::gc_type.finalize, false, 0,
         &B_0::descriptor};
 const py::Descriptor B_0::descriptor{"B_0", &P_0::descriptor, &B_0::gc_type, "__main__",
-        py::type_id("__main__", "B_0"), py::Kind::Class, 0, py::object_offset_of<B_0>, 1,
-        py::ancestors<P_0>};
+        py::type_id("__main__", "B_0"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B_0>, 1, py::ancestors<P_0>};
 
 void P_1::trace_fields(py::Tracer& t) const
 {
@@ -850,8 +682,8 @@ void A_1::trace_fields(py::Tracer& t) const
 const py::GcType A_1::gc_type{sizeof(A_1), &py::trace_object<A_1>, P_1::gc_type.finalize, false, 0,
         &A_1::descriptor};
 const py::Descriptor A_1::descriptor{"A_1", &P_1::descriptor, &A_1::gc_type, "__main__",
-        py::type_id("__main__", "A_1"), py::Kind::Class, 0, py::object_offset_of<A_1>, 1,
-        py::ancestors<P_1>};
+        py::type_id("__main__", "A_1"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A_1>, 1, py::ancestors<P_1>};
 
 void B_1::trace_fields(py::Tracer& t) const
 {
@@ -861,8 +693,8 @@ void B_1::trace_fields(py::Tracer& t) const
 const py::GcType B_1::gc_type{sizeof(B_1), &py::trace_object<B_1>, P_1::gc_type.finalize, false, 0,
         &B_1::descriptor};
 const py::Descriptor B_1::descriptor{"B_1", &P_1::descriptor, &B_1::gc_type, "__main__",
-        py::type_id("__main__", "B_1"), py::Kind::Class, 0, py::object_offset_of<B_1>, 1,
-        py::ancestors<P_1>};
+        py::type_id("__main__", "B_1"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B_1>, 1, py::ancestors<P_1>};
 
 void C_1::trace_fields(py::Tracer& t) const
 {
@@ -872,8 +704,8 @@ void C_1::trace_fields(py::Tracer& t) const
 const py::GcType C_1::gc_type{sizeof(C_1), &py::trace_object<C_1>, P_1::gc_type.finalize, false, 0,
         &C_1::descriptor};
 const py::Descriptor C_1::descriptor{"C_1", &P_1::descriptor, &C_1::gc_type, "__main__",
-        py::type_id("__main__", "C_1"), py::Kind::Class, 0, py::object_offset_of<C_1>, 1,
-        py::ancestors<P_1>};
+        py::type_id("__main__", "C_1"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C_1>, 1, py::ancestors<P_1>};
 
 void M_2::trace_fields(py::Tracer& t) const
 {
@@ -890,8 +722,8 @@ void N_2::trace_fields(py::Tracer& t) const
 const py::GcType N_2::gc_type{sizeof(N_2), &py::trace_object<N_2>, M_2::gc_type.finalize, false, 0,
         &N_2::descriptor};
 const py::Descriptor N_2::descriptor{"N_2", &M_2::descriptor, &N_2::gc_type, "__main__",
-        py::type_id("__main__", "N_2"), py::Kind::Class, 0, py::object_offset_of<N_2>, 1,
-        py::ancestors<M_2>};
+        py::type_id("__main__", "N_2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<N_2>, 1, py::ancestors<M_2>};
 
 void Reg_3::trace_fields(py::Tracer& t) const
 {
@@ -908,8 +740,8 @@ void R1_3::trace_fields(py::Tracer& t) const
 const py::GcType R1_3::gc_type{sizeof(R1_3), &py::trace_object<R1_3>, Reg_3::gc_type.finalize,
         false, 0, &R1_3::descriptor};
 const py::Descriptor R1_3::descriptor{"R1_3", &Reg_3::descriptor, &R1_3::gc_type, "__main__",
-        py::type_id("__main__", "R1_3"), py::Kind::Class, 0, py::object_offset_of<R1_3>, 1,
-        py::ancestors<Reg_3>};
+        py::type_id("__main__", "R1_3"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R1_3>, 1, py::ancestors<Reg_3>};
 
 void R2_3::trace_fields(py::Tracer& t) const
 {
@@ -919,8 +751,8 @@ void R2_3::trace_fields(py::Tracer& t) const
 const py::GcType R2_3::gc_type{sizeof(R2_3), &py::trace_object<R2_3>, Reg_3::gc_type.finalize,
         false, 0, &R2_3::descriptor};
 const py::Descriptor R2_3::descriptor{"R2_3", &Reg_3::descriptor, &R2_3::gc_type, "__main__",
-        py::type_id("__main__", "R2_3"), py::Kind::Class, 0, py::object_offset_of<R2_3>, 1,
-        py::ancestors<Reg_3>};
+        py::type_id("__main__", "R2_3"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R2_3>, 1, py::ancestors<Reg_3>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -939,8 +771,8 @@ void U_4::trace_fields(py::Tracer& t) const
 const py::GcType U_4::gc_type{sizeof(U_4), &py::trace_object<U_4>, Model_4::gc_type.finalize, false,
         0, &U_4::descriptor};
 const py::Descriptor U_4::descriptor{"U_4", &Model_4::descriptor, &U_4::gc_type, "__main__",
-        py::type_id("__main__", "U_4"), py::Kind::Class, 0, py::object_offset_of<U_4>, 1,
-        py::ancestors<Model_4>};
+        py::type_id("__main__", "U_4"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<U_4>, 1, py::ancestors<Model_4>};
 
 void V_4::trace_fields(py::Tracer& t) const
 {
@@ -950,8 +782,8 @@ void V_4::trace_fields(py::Tracer& t) const
 const py::GcType V_4::gc_type{sizeof(V_4), &py::trace_object<V_4>, Model_4::gc_type.finalize, false,
         0, &V_4::descriptor};
 const py::Descriptor V_4::descriptor{"V_4", &Model_4::descriptor, &V_4::gc_type, "__main__",
-        py::type_id("__main__", "V_4"), py::Kind::Class, 0, py::object_offset_of<V_4>, 1,
-        py::ancestors<Model_4>};
+        py::type_id("__main__", "V_4"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<V_4>, 1, py::ancestors<Model_4>};
 
 void P_5::trace_fields(py::Tracer& t) const
 {
@@ -975,8 +807,8 @@ void A_6::trace_fields(py::Tracer& t) const
 const py::GcType A_6::gc_type{sizeof(A_6), &py::trace_object<A_6>, P_6::gc_type.finalize, false, 0,
         &A_6::descriptor};
 const py::Descriptor A_6::descriptor{"A_6", &P_6::descriptor, &A_6::gc_type, "__main__",
-        py::type_id("__main__", "A_6"), py::Kind::Class, 0, py::object_offset_of<A_6>, 1,
-        py::ancestors<P_6>};
+        py::type_id("__main__", "A_6"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A_6>, 1, py::ancestors<P_6>};
 
 void P_7::trace_fields(py::Tracer& t) const
 {
@@ -998,34 +830,400 @@ void P_9::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(P_9, "P_9", "__main__");
-
-void Plugin_10::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
-
-SNK_CLASS_TABLES(Plugin_10, "Plugin_10", "__main__");
-
-void A_10::trace_fields(py::Tracer& t) const
-{
-    Plugin_10::trace_fields(t);
-}
-
-const py::GcType A_10::gc_type{sizeof(A_10), &py::trace_object<A_10>, Plugin_10::gc_type.finalize,
-        false, 0, &A_10::descriptor};
-const py::Descriptor A_10::descriptor{"A_10", &Plugin_10::descriptor, &A_10::gc_type, "__main__",
-        py::type_id("__main__", "A_10"), py::Kind::Class, 0, py::object_offset_of<A_10>, 1,
-        py::ancestors<Plugin_10>};
-
-void B_10::trace_fields(py::Tracer& t) const
-{
-    Plugin_10::trace_fields(t);
-}
-
-const py::GcType B_10::gc_type{sizeof(B_10), &py::trace_object<B_10>, Plugin_10::gc_type.finalize,
-        false, 0, &B_10::descriptor};
-const py::Descriptor B_10::descriptor{"B_10", &Plugin_10::descriptor, &B_10::gc_type, "__main__",
-        py::type_id("__main__", "B_10"), py::Kind::Class, 0, py::object_offset_of<B_10>, 1,
-        py::ancestors<Plugin_10>};
+// the names of class P_0 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_P_0_methods_[] = {
+    {"inc", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P_0*>(o)->inc(); },
+        true},
+};
+static const py::dyn::Field snk_dyn_P_0_attrs_[] = {
+    {"count",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_0Zd_count; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_0Zd_count =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_0Zd_count},
+};
+static const py::dyn::ClassTable snk_dyn_P_0_{&P_0::descriptor, nullptr, 0, snk_dyn_P_0_methods_, 1,
+        snk_dyn_P_0_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P_0*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P_0>())); }, "P_0", 0, nullptr, 0,
+        &py::dyn::clone_object<P_0>};
+static const bool snk_dyn_P_0_registered_ = py::dyn::register_class(&snk_dyn_P_0_);
+// the names of class A_0 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_A_0_attrs_[] = {
+    {"count",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_A_0Zd_count; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_A_0Zd_count =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_A_0Zd_count},
+};
+static const py::dyn::ClassTable snk_dyn_A_0_{&A_0::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_A_0_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A_0>())); }, "A_0", 0, nullptr, 0,
+        &py::dyn::clone_object<A_0>};
+static const bool snk_dyn_A_0_registered_ = py::dyn::register_class(&snk_dyn_A_0_);
+// the names of class B_0 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_B_0_attrs_[] = {
+    {"count",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_B_0Zd_count; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_B_0Zd_count =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_B_0Zd_count},
+};
+static const py::dyn::ClassTable snk_dyn_B_0_{&B_0::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_B_0_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B_0>())); }, "B_0", 0, nullptr, 0,
+        &py::dyn::clone_object<B_0>};
+static const bool snk_dyn_B_0_registered_ = py::dyn::register_class(&snk_dyn_B_0_);
+// the names of class P_1 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_P_1_params0_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_P_1_methods_[] = {
+    {"setup", snk_dyn_P_1_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<P_1*>(o)->setup(a0_); return Any(); }, true},
+};
+static const py::dyn::Field snk_dyn_P_1_attrs_[] = {
+    {"value",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_1Zd_value; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_1Zd_value =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_1Zd_value},
+};
+static const py::dyn::ClassTable snk_dyn_P_1_{&P_1::descriptor, nullptr, 0, snk_dyn_P_1_methods_, 1,
+        snk_dyn_P_1_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P_1*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P_1>())); }, "P_1", 0, nullptr, 0,
+        &py::dyn::clone_object<P_1>};
+static const bool snk_dyn_P_1_registered_ = py::dyn::register_class(&snk_dyn_P_1_);
+// the names of class A_1 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_A_1_attrs_[] = {
+    {"value",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_A_1Zd_value; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_A_1Zd_value =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_A_1Zd_value},
+};
+static const py::dyn::ClassTable snk_dyn_A_1_{&A_1::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_A_1_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A_1>())); }, "A_1", 0, nullptr, 0,
+        &py::dyn::clone_object<A_1>};
+static const bool snk_dyn_A_1_registered_ = py::dyn::register_class(&snk_dyn_A_1_);
+// the names of class B_1 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_B_1_attrs_[] = {
+    {"value",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_B_1Zd_value; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_B_1Zd_value =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_B_1Zd_value},
+};
+static const py::dyn::ClassTable snk_dyn_B_1_{&B_1::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_B_1_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<B_1>())); }, "B_1", 0, nullptr, 0,
+        &py::dyn::clone_object<B_1>};
+static const bool snk_dyn_B_1_registered_ = py::dyn::register_class(&snk_dyn_B_1_);
+// the names of class C_1 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_C_1_attrs_[] = {
+    {"value",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_C_1Zd_value; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_C_1Zd_value =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_C_1Zd_value},
+};
+static const py::dyn::ClassTable snk_dyn_C_1_{&C_1::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_C_1_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C_1>())); }, "C_1", 0, nullptr, 0,
+        &py::dyn::clone_object<C_1>};
+static const bool snk_dyn_C_1_registered_ = py::dyn::register_class(&snk_dyn_C_1_);
+// the names of class M_2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_M_2_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<M_2*>(o)->go(); }},
+};
+static const py::dyn::Field snk_dyn_M_2_attrs_[] = {
+    {"seen", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_M_2Zd_seen;
+        },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_M_2Zd_seen =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_M_2Zd_seen},
+};
+static const py::dyn::ClassTable snk_dyn_M_2_{&M_2::descriptor, nullptr, 0, snk_dyn_M_2_methods_, 1,
+        snk_dyn_M_2_attrs_, 1, [](Object* o) -> Any* { return &static_cast<M_2*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<M_2>())); }, "M_2", 0, nullptr, 0,
+        &py::dyn::clone_object<M_2>};
+static const bool snk_dyn_M_2_registered_ = py::dyn::register_class(&snk_dyn_M_2_);
+// the names of class N_2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_N_2_attrs_[] = {
+    {"seen", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_N_2Zd_seen;
+        },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_N_2Zd_seen =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_N_2Zd_seen},
+};
+static const py::dyn::ClassTable snk_dyn_N_2_{&N_2::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_N_2_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<N_2>())); }, "N_2", 0, nullptr, 0,
+        &py::dyn::clone_object<N_2>};
+static const bool snk_dyn_N_2_registered_ = py::dyn::register_class(&snk_dyn_N_2_);
+// the names of class Reg_3 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Reg_3_params0_[] = {{"k", 0, false}};
+static const py::dyn::Method snk_dyn_Reg_3_methods_[] = {
+    {"add", snk_dyn_Reg_3_params0_, 1, nullptr, true},
+    {"bump", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Reg_3*>(o)->bump();
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_Reg_3_attrs_[] = {
+    {"items",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items;
+        },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items},
+    {"total",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_total;
+        },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_total =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_total},
+    {"last",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_last; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_last =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_last},
+};
+static const py::dyn::ClassTable snk_dyn_Reg_3_{&Reg_3::descriptor, nullptr, 0,
+        snk_dyn_Reg_3_methods_, 2, snk_dyn_Reg_3_attrs_, 3,
+        [](Object* o) -> Any* { return &static_cast<Reg_3*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Reg_3>())); }, "Reg_3", 0, nullptr, 0,
+        &py::dyn::clone_object<Reg_3>};
+static const bool snk_dyn_Reg_3_registered_ = py::dyn::register_class(&snk_dyn_Reg_3_);
+// the names of class R1_3 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_R1_3_attrs_[] = {
+    {"fresh",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_fresh; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_fresh =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_fresh},
+    {"last",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_last; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_last =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_last},
+    {"total",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_total; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_total =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_R1_3Zd_total},
+};
+static const py::dyn::ClassTable snk_dyn_R1_3_{&R1_3::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_R1_3_attrs_, 3, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<R1_3>())); }, "R1_3", 0, nullptr, 0,
+        &py::dyn::clone_object<R1_3>};
+static const bool snk_dyn_R1_3_registered_ = py::dyn::register_class(&snk_dyn_R1_3_);
+// the names of class R2_3 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_R2_3_attrs_[] = {
+    {"total",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_total; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_total =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_total},
+    {"last",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_last; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_last =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_last},
+};
+static const py::dyn::ClassTable snk_dyn_R2_3_{&R2_3::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_R2_3_attrs_, 2, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<R2_3>())); }, "R2_3", 0, nullptr, 0,
+        &py::dyn::clone_object<R2_3>};
+static const bool snk_dyn_R2_3_registered_ = py::dyn::register_class(&snk_dyn_R2_3_);
+// the names of class Model_4 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Model_4_methods_[] = {
+    {"build", nullptr, 0, nullptr, true},
+};
+static const py::dyn::Field snk_dyn_Model_4_attrs_[] = {
+    {"fields",
+        [](Object* ) -> Any {
+         return dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_fields; },
+        [](Object* ,
+        const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_fields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_fields},
+    {"make",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_make;
+        },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_make =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_Model_4Zd_make},
+};
+static const py::dyn::ClassTable snk_dyn_Model_4_{&Model_4::descriptor, nullptr, 0,
+        snk_dyn_Model_4_methods_, 1, snk_dyn_Model_4_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<Model_4*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Model_4>())); }, "Model_4", 0, nullptr,
+        0, &py::dyn::clone_object<Model_4>};
+static const bool snk_dyn_Model_4_registered_ = py::dyn::register_class(&snk_dyn_Model_4_);
+// the names of class U_4 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_U_4_attrs_[] = {
+    {"a", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_a; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_a =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_a},
+    {"fields",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_fields; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_fields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_fields},
+    {"make", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_make;
+        },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_make =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_U_4Zd_make},
+};
+static const py::dyn::ClassTable snk_dyn_U_4_{&U_4::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_U_4_attrs_, 3, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<U_4>())); }, "U_4", 0, nullptr, 0,
+        &py::dyn::clone_object<U_4>};
+static const bool snk_dyn_U_4_registered_ = py::dyn::register_class(&snk_dyn_U_4_);
+// the names of class V_4 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_V_4_attrs_[] = {
+    {"a", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_a; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_a =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_a},
+    {"b", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_b; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_b =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_b},
+    {"fields",
+        [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_fields; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_fields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_fields},
+    {"make", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_make;
+        },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_make =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_V_4Zd_make},
+};
+static const py::dyn::ClassTable snk_dyn_V_4_{&V_4::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_V_4_attrs_, 4, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<V_4>())); }, "V_4", 0, nullptr, 0,
+        &py::dyn::clone_object<V_4>};
+static const bool snk_dyn_V_4_registered_ = py::dyn::register_class(&snk_dyn_V_4_);
+// the names of class P_5 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_P_5_methods_[] = {
+    {"inc", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P_5*>(o)->inc(); },
+        true},
+};
+static const py::dyn::Field snk_dyn_P_5_attrs_[] = {
+    {"n", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_5Zd_n; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_5Zd_n =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_5Zd_n},
+};
+static const py::dyn::ClassTable snk_dyn_P_5_{&P_5::descriptor, nullptr, 0, snk_dyn_P_5_methods_, 1,
+        snk_dyn_P_5_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P_5*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P_5>())); }, "P_5", 0, nullptr, 0,
+        &py::dyn::clone_object<P_5>};
+static const bool snk_dyn_P_5_registered_ = py::dyn::register_class(&snk_dyn_P_5_);
+// the names of class P_6 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_6_attrs_[] = {
+    {"n", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_6Zd_n; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_6Zd_n =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_6Zd_n},
+};
+static const py::dyn::ClassTable snk_dyn_P_6_{&P_6::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_P_6_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P_6*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P_6>())); }, "P_6", 0, nullptr, 0,
+        &py::dyn::clone_object<P_6>};
+static const bool snk_dyn_P_6_registered_ = py::dyn::register_class(&snk_dyn_P_6_);
+// the names of class A_6 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_A_6_attrs_[] = {
+    {"n", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_A_6Zd_n; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_A_6Zd_n =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_A_6Zd_n},
+};
+static const py::dyn::ClassTable snk_dyn_A_6_{&A_6::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_A_6_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A_6>())); }, "A_6", 0, nullptr, 0,
+        &py::dyn::clone_object<A_6>};
+static const bool snk_dyn_A_6_registered_ = py::dyn::register_class(&snk_dyn_A_6_);
+// the names of class P_7 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_7_attrs_[] = {
+    {"n", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_n; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_n =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_n},
+    {"m", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_m; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_m =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_7Zd_m},
+};
+static const py::dyn::ClassTable snk_dyn_P_7_{&P_7::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_P_7_attrs_, 2, [](Object* o) -> Any* { return &static_cast<P_7*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P_7>())); }, "P_7", 0, nullptr, 0,
+        &py::dyn::clone_object<P_7>};
+static const bool snk_dyn_P_7_registered_ = py::dyn::register_class(&snk_dyn_P_7_);
+// the names of class P_8 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_P_8_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P_8*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_P_8_attrs_[] = {
+    {"n", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_8Zd_n; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_8Zd_n =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_8Zd_n},
+};
+static const py::dyn::ClassTable snk_dyn_P_8_{&P_8::descriptor, nullptr, 0, snk_dyn_P_8_methods_, 1,
+        snk_dyn_P_8_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P_8*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P_8>()))); },
+        "P_8.__init__", 0, nullptr, 0, &py::dyn::clone_object<P_8>};
+static const bool snk_dyn_P_8_registered_ = py::dyn::register_class(&snk_dyn_P_8_);
+// the names of class P_9 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_9_attrs_[] = {
+    {"z", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_P_9Zd_z; },
+        [](Object* , const Any& v) { dynamic_class_attributes_given::snk_u_Zudyncls_P_9Zd_z =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_attributes_given::snk_u_Zudyncls_P_9Zd_z},
+};
+static const py::dyn::ClassTable snk_dyn_P_9_{&P_9::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_P_9_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P_9*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P_9>())); }, "P_9", 0, nullptr, 0,
+        &py::dyn::clone_object<P_9>};
+static const bool snk_dyn_P_9_registered_ = py::dyn::register_class(&snk_dyn_P_9_);
 
 }  // namespace snk::dynamic_class_attributes_given

@@ -85,47 +85,48 @@ f 163 171 69 handler
 176 76 return len(xs) - 1
 180 4 import operator
 195 0 
-197 79 count = 1
-198 80 rest = [1, 2, 3]
-199 81 del rest[last(rest)]
-201 82 print(rest)
-203 83 t = Tool(2)
-207 84 print(t.n, t.log, count)
-212 85 print(getattr(t, "by_str")("new"), t.log)
-219 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
-229 87 t.size = "large"
-231 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
-241 89 print(len(t), t.n, 5 in t, t.log)
-248 90 print(Sub(1).run_hook(), t.run_hook())
-254 91 table = {"h": handler}
-g 261
-262 91 table = {"h": handler}
-267 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
-278 94 case Tool(hook=h):
-292 95 print(h())
-f 181 296 1 <module>
-300 4 import operator
-g 362
-363 4 import operator
-g 365
-366 4 import operator
-g 368
-369 4 import operator
-g 371
-372 4 import operator
-g 374
-375 4 import operator
-g 377
-378 4 import operator
-g 380
-381 4 import operator
-g 383
-384 4 import operator
-g 386
-387 4 import operator
-g 389
-390 4 import operator
-g 392
-393 4 import operator
-g 411
-412 4 import operator
+196 55 self.log = {x: self.nor_this}
+198 79 count = 1
+199 80 rest = [1, 2, 3]
+200 81 del rest[last(rest)]
+202 82 print(rest)
+204 83 t = Tool(2)
+208 84 print(t.n, t.log, count)
+213 85 print(getattr(t, "by_str")("new"), t.log)
+220 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
+230 87 t.size = "large"
+232 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
+242 89 print(len(t), t.n, 5 in t, t.log)
+249 90 print(Sub(1).run_hook(), t.run_hook())
+255 91 table = {"h": handler}
+g 262
+263 91 table = {"h": handler}
+268 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
+279 94 case Tool(hook=h):
+293 95 print(h())
+f 181 297 1 <module>
+301 4 import operator
+g 363
+364 4 import operator
+g 366
+367 4 import operator
+g 369
+370 4 import operator
+g 372
+373 4 import operator
+g 375
+376 4 import operator
+g 378
+379 4 import operator
+g 381
+382 4 import operator
+g 384
+385 4 import operator
+g 387
+388 4 import operator
+g 390
+391 4 import operator
+g 393
+394 4 import operator
+g 416
+417 4 import operator
