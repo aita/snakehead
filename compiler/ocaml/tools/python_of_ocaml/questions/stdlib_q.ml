@@ -12,6 +12,10 @@ let show_bools l = String.concat "," (List.map (fun b -> if b then "t" else "f")
 let show_opt show = function None -> "-" | Some x -> show x
 let show_pairs l = String.concat "," (List.map (fun (k, v) -> string_of_int k ^ "=" ^ v) l)
 let show_int_pairs l = String.concat "," (List.map (fun (k, v) -> string_of_int k ^ "=" ^ string_of_int v) l)
+
+(* a key of a union and of a nested record: the table's order is Hashtbl.hash's *)
+type skey = K0 | K1 of int | K2 of int * string
+let show_skey = function K0 -> "-" | K1 n -> string_of_int n | K2 (n, s) -> string_of_int n ^ s
 let show_word_pairs l = String.concat "," (List.map (fun (k, v) -> k ^ "=" ^ string_of_int v) l)
 
 module IS = Set.Make (Int)
@@ -288,6 +292,35 @@ let () =
   Hashtbl.replace ua 1 ();
   Hashtbl.iter (Hashtbl.replace ub) ua;
   print_endline ("unit.replace " ^ string_of_int (Hashtbl.length ub));
+
+  (* keys of a union, a list and an option: Hashtbl.hash is caml_hash's, and the order is OCaml's *)
+  print_endline ("hashtbl.hash.keys " ^ string_of_int (Hashtbl.hash (K1 5)) ^ " " ^ string_of_int (Hashtbl.hash [ 1; 2; 3 ])
+                 ^ " " ^ string_of_int (Hashtbl.hash (Some (1, "x"))) ^ " " ^ string_of_int (Hashtbl.hash (K2 (7, "z"))));
+  let sk = Hashtbl.create 4 in
+  List.iter (fun k -> Hashtbl.replace sk k (show_skey k)) [ K1 1; K2 (2, "a"); K0; K1 3; K2 (4, "b") ];
+  let order = ref [] in
+  Hashtbl.iter (fun k _ -> order := show_skey k :: !order) sk;
+  print_endline ("hashtbl.order " ^ String.concat "," (List.rev !order));
+
+  (* Format's boxes and breaks *)
+  print_endline ("format.box " ^ Format.asprintf "@[<hov 2>alpha@ beta@ gamma@]@.");
+  print_endline ("format.vbox " ^ Format.asprintf "x@[<v 1>@,a@,b@]y");
+  print_endline ("format.args " ^ Format.asprintf "@[<hv 3>%d@,%s@]" 42 "abc");
+  Format.printf "@[<hov 2>print@ me@]@.";
+
+  (* a channel read a line at a time, then from the start *)
+  Out_channel.with_open_bin "stdlib_q.tmp2" (fun oc -> output_string oc "line1\nline2\n");
+  let ic2 = open_in_bin "stdlib_q.tmp2" in
+  let l1 = input_line ic2 in
+  seek_in ic2 0;
+  let c1 = input_byte ic2 in
+  let ibuf = Bytes.create 3 in
+  let got = input ic2 ibuf 0 3 in
+  let piece = Bytes.sub_string ibuf 0 got in
+  let rest = really_input_string ic2 (in_channel_length ic2 - 4) in
+  close_in ic2;
+  Sys.remove "stdlib_q.tmp2";
+  print_endline ("channel.api " ^ l1 ^ " " ^ String.make 1 (Char.chr c1) ^ " " ^ piece ^ " " ^ string_of_int (String.length rest));
 
   (* loops, recursion and exceptions, for the forms the library sits in *)
   let rec sum_to n acc = if n = 0 then acc else sum_to (n - 1) (acc + n) in

@@ -38,7 +38,7 @@ or `all`; it lists what it could not translate (`# not translated` in the Python
 | `Queue.t`, `Stack.t` | `Queue[T]`, `Stack[T]` |
 | `in_channel`, `out_channel` | `In_channel`, `Out_channel` (the whole file, in memory) |
 | `Lexing.position`, `Lexing.lexbuf` | `Position`, `Lexbuf` (the fields Menhir's parser reads) |
-| `Format.formatter` | `Formatter` (a bytearray; boxes are no-ops) |
+| `Format.formatter` | `Formatter`, OCaml's queue, boxes and break decisions |
 
 `names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one type, `inline.ml` writes small
 local functions where they are called, `trans.ml` translates,
@@ -55,29 +55,34 @@ calls too. Else it stays a function of Python, whose object and shared variables
 ## What it does not do
 
 - Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; GADTs; first-class modules.
-- `Format`'s layout: its boxes, breaks and indentation are no-ops, and a value printed by `%T` or a custom printer is
-  not written. A format read at run time takes `%s %d %i %u %x %X %o %c %C %b %B %S %f %g %e %%`; an exponent's digits
-  are Python's, as in the format written out.
-- A channel is the whole file in memory: no seeking, no reading a line at a time; `Lexing` is the two positions Menhir's
-  parser reads, not a refilled buffer.
+- A format conversion that calls a printer (`%a`, `%t`, `%T`) is not run, in a format written at run time or out: the
+  runtime cannot call a value of any type; `%F` and `%H` are not read. Every other conversion is, and `Format`'s
+  layout (hov, hv and v boxes, breaks, indentation, the margin, `@[` `@]` `@,` `@ ` `@.` `@?`) is OCaml's, byte for
+  byte against 45 layout cases and 34 format strings. `Format.printf` and `printf` flush the standard formatter at the
+  end of the call, where OCaml leaves the queue until `@.`, `@?` or exit (Snakehead has no `at_exit`): a program that
+  relies on output left pending across calls differs, one whose formats end in `@.` or `@?` does not. A magic size
+  `@<n>` is read and ignored, as tags are.
+- A channel holds its file's bytes in memory (no streaming of a file that changes while it is read); everything the
+  `In_channel` and `Out_channel` API does — seeking, `input_line`, `input_byte`, `really_input_string` — is there.
+  `Lexing`'s buffer is refilled from a string, a channel or a function, as OCaml's is.
 - An index of -1 reads from the end where OCaml raises.
-- A `Hashtbl`'s bucket order is OCaml's where the key is a number, a string, a boolean, or a flat tuple or record of
-  those; a key of another type (a union, a list, a nested record) is hashed by its text, so the order differs, while
-  what a key is equal to is exact. A table of `Hashtbl.Make` is still walked in the order its buckets were first made.
-- A `Hashtbl.hash` in the program of a nested or abstract value comes from its text, not from `caml_hash`.
+- A `Hashtbl`'s bucket order is OCaml's: the hash of every type the translator models (numbers, strings, booleans,
+  records, unions, tuples, lists, options, results, eithers, enums, nested) is written as `caml_hash` walks it. Only
+  a value of a type it does not model (a function, a polymorphic variant, an abstract one) is hashed by its text.
+  A table of `Hashtbl.Make` is still walked in the order its buckets were first made.
 
 ## Where the trial stands
 
 `format_parse.ml`, `bigint.ml`, `lexer.ml` and what they use give the OCaml's answers, under CPython and compiled.
 `questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
-`Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Lexing.position`, channels and the
-modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under CPython and compiled
-too; its 144 lines include a set of another order, 63-bit wraparound, a channel, a format written in a variable, and a
-partly applied `Hashtbl.replace`.
+`Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Format`'s boxes, `Lexing.position`,
+channels and the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under
+CPython and compiled too; its 154 lines include a set of another order, 63-bit wraparound, a channel read a line at a
+time and from the start, four `Format` boxes, `Hashtbl` keys of a union, a list and an option in OCaml's bucket order,
+a format written in a variable, and a partly applied `Hashtbl.replace`.
 
-`format_parse.ml`, `bigint.ml`, `lexer.ml` and the rest: of all of `syntax`, `hir` and `semantic`, nothing is listed
-as not translated. Menhir's parser, `Format`'s printer, `Lexing` and the channels are translated too, though what they
-translate to is the minimal model above.
+Of all of `syntax`, `hir` and `semantic`, nothing is listed as not translated, Menhir's parser and every module of
+the compiler among them, and the 105 modules written are Python that parses.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:
