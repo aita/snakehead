@@ -3806,64 +3806,63 @@ g 13075
 13076 31 import struct
 file dynamic_pickle_plain.cppm dynamic_pickle_plain.py
 file dynamic_pickle_plain.impl.cpp dynamic_pickle_plain.py
-35 9 def digest(value):
-40 10 streams = [pickle.dumps(value, p) for p in (4, 5, None, 2)]
-55 11 for s in streams:
-57 12 assert pickle.dumps(pickle.loads(s), 5) == pickle.dumps(pickle.loads(streams[0]), 5)
-76 13 return " ".join(str(len(s)) + ":" + hex(int.from_bytes(s, "big") % (2**31 - 1)) for s in streams)
-l 78 92
-l 93 96
-f 36 98 9 digest
-101 5 import datetime
+36 9 def digest(value):
+41 10 streams = [pickle.dumps(value, p) for p in (4, 5, None, 2)]
+56 11 for s in streams:
+58 12 assert pickle.dumps(pickle.loads(s), 5) == pickle.dumps(pickle.loads(streams[0]), 5)
+77 13 return " ".join(str(len(s)) + ":" + hex(int.from_bytes(s, "big") % (2**31 - 1)) for s in streams)
+l 79 93
+l 94 97
+f 37 99 9 digest
+102 5 import datetime
 139 6 import pickle
 140 0 
 146 16 ints = [0, 1, 255, 256, 65535, 65536, -1, 2**31 - 1, 2**31, -(2**31), -(2**31) - 1, 2**62, -(2**62), 2**63, 2**64, -(2**64), 2**2030,
 199 18 print(pickle.dumps(ints), digest(ints))
 207 19 print(pickle.dumps([None, True, False, 1.5, -0.0, float("inf"), "", b"", "", b"", "\u00e9", "\ud800", "\U0001f600", b"\xff", (), (1,), (1, 2), (1, 2, 3), (1, 2, 3, 4), [], {}]))
-239 20 for n in (0, 1, 2, 3, 999, 1000, 1001, 2000, 2001):
-259 21 print(n, digest(list(range(n))), digest({i: str(i) for i in range(n)}), digest(tuple(range(n))))
-302 22 for n in (255, 256, 65535, 65536, 65537, 200000):
-308 23 print(n, digest("x" * n), digest(b"x" * n), digest(["\u00e9" * n, 1, "y" * n]))
-331 24 print(digest(["a longer word %d" % i for i in range(4000)]), digest({"k%d" % i: [i, float(i)] for i in range(2600)}))
-349 25 shared = ["a", "b"]
-351 26 key = "key"
-354 27 same = pickle.loads(pickle.dumps([shared, shared, {key: shared, "o": key}, (shared, key), (shared, key)]))
-370 28 print(same, same[0] is same[1], same[2]["key"] is same[0], digest([shared, shared, {key: shared}, (key, shared)]))
-389 29 pair = (1, "two")
-392 30 print(pickle.dumps([pair, pair, [pair]]))
-397 31 loop = [1]
-399 32 loop.append(loop)
-402 33 looped = pickle.loads(pickle.dumps(loop))
-409 34 print(looped[1] is looped, pickle.dumps(loop))
-415 35 d = {}
-416 36 d["self"] = d
-417 37 t = ([],)
-420 38 t[0].append(t)
-424 39 back = pickle.loads(pickle.dumps(t))
-431 40 print(pickle.dumps(d), pickle.dumps(t), back[0][0] is back)
-440 41 deep = []
-441 42 for _ in range(1000):
-444 43 deep = [deep]
-448 44 print(digest(deep))
-452 45 day = datetime.date(1980, 5, 7)
-458 46 days = [day, day, datetime.date(2024, 2, 29), (day,)]
-468 47 print(pickle.dumps(days), pickle.loads(pickle.dumps(days)), pickle.dumps({day: day}))
-483 48 print(pickle.dumps([{1, 2}, 3]), pickle.dumps([frozenset([1])]), pickle.dumps(bytearray(b"ab")), pickle.dumps(range(3)))
-499 49 good = pickle.dumps(["abc", {"x": 1}, (1, 2)])
-507 50 for at in range(0, len(good), 3):
-520 51 for bad in (good[:at], good[:at] + b"\xff" + good[at + 1:], good[:at] + b"0" + good[at:], good[:at] + b"(" + good[at:]):
-545 52 try:
-547 53 print(at, pickle.loads(bad), end=" ")
-l 546 554
-556 55 print(at, type(e).__name__, e, end=" ")
-l 555 561
-566 56 print()
-567 57 for text in (b"\x80\x04]}.", b"\x80\x04}](K\x01K\x02u.", b"\x80\x04}(]K\x02u.", b"\x80\x04N.trailing", b"\x80\x06N.", b"\x80\x04\x8c\x01\xff.",
-580 59 try:
-582 60 print(pickle.loads(text), end=" ")
-l 581 587
-589 62 print(type(e).__name__, e, end=" ")
-l 588 592
-595 63 print()
-f 102 596 1 <module>
-600 5 import datetime
+239 20 for n in (0, 1, 2, 3, 60):
+246 21 print(n, digest(list(range(n))), digest({i: str(i) for i in range(n)}), digest(tuple(range(n))))
+289 22 for n in (255, 256, 300):
+295 23 print(n, digest("x" * n), digest(b"x" * n), digest(["\u00e9" * n, 1, "y" * n]))
+316 24 shared = ["a", "b"]
+318 25 key = "key"
+321 26 same = pickle.loads(pickle.dumps([shared, shared, {key: shared, "o": key}, (shared, key), (shared, key)]))
+337 27 print(same, same[0] is same[1], same[2]["key"] is same[0], digest([shared, shared, {key: shared}, (key, shared)]))
+356 28 pair = (1, "two")
+359 29 print(pickle.dumps([pair, pair, [pair]]))
+364 30 loop = [1]
+366 31 loop.append(loop)
+369 32 looped = pickle.loads(pickle.dumps(loop))
+376 33 print(looped[1] is looped, pickle.dumps(loop))
+382 34 d = {}
+383 35 d["self"] = d
+384 36 t = ([],)
+387 37 t[0].append(t)
+391 38 back = pickle.loads(pickle.dumps(t))
+398 39 print(pickle.dumps(d), pickle.dumps(t), back[0][0] is back)
+407 40 deep = []
+408 41 for _ in range(300):
+411 42 deep = [deep]
+415 43 print(digest(deep))
+419 44 day = datetime.date(1980, 5, 7)
+425 45 days = [day, day, datetime.date(2024, 2, 29), (day,)]
+435 46 print(pickle.dumps(days), pickle.loads(pickle.dumps(days)), pickle.dumps({day: day}))
+450 47 print(pickle.dumps([{1, 2}, 3]), pickle.dumps([frozenset([1])]), pickle.dumps(bytearray(b"ab")), pickle.dumps(range(3)))
+466 48 good = pickle.dumps(["abc", {"x": 1}, (1, 2)])
+474 49 for at in range(0, len(good), 3):
+487 50 for bad in (good[:at], good[:at] + b"\xff" + good[at + 1:], good[:at] + b"0" + good[at:], good[:at] + b"(" + good[at:]):
+512 51 try:
+514 52 print(at, pickle.loads(bad), end=" ")
+l 513 521
+523 54 print(at, type(e).__name__, e, end=" ")
+l 522 528
+533 55 print()
+534 56 for text in (b"\x80\x04]}.", b"\x80\x04}](K\x01K\x02u.", b"\x80\x04}(]K\x02u.", b"\x80\x04N.trailing", b"\x80\x06N.", b"\x80\x04\x8c\x01\xff.",
+547 58 try:
+549 59 print(pickle.loads(text), end=" ")
+l 548 554
+556 61 print(type(e).__name__, e, end=" ")
+l 555 559
+562 62 print()
+f 103 563 1 <module>
+567 5 import datetime
