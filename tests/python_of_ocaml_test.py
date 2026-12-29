@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Modules of the compiler that python_of_ocaml translates (compiler/ocaml/tools/python_of_ocaml) against the OCaml
 they come from: format_parse.ml (the format languages), bigint.ml and lexer.ml, with all that these use; and
-questions/stdlib_q.ml, the standard library and the modules Set.Make, Map.Make and Hashtbl.Make give. The same
+tests/questions/stdlib_q.ml, the standard library and the modules Set.Make, Map.Make and Hashtbl.Make give. The same
 questions and programs are given to both, and the answers must be the same.
 
     dune build ./compiler/ocaml/tools ./compiler/ocaml/tests/tokens ./compiler/ocaml/src/cli/main.exe
@@ -73,20 +73,20 @@ def big_questions(n: int) -> str:
 
 def translate(to: Path) -> bool:
     dirs = [arg for lib in ("syntax", "hir", "semantic") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
-    r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "main.exe"), *dirs, "--runtime", str(TOOL / "ocaml_rt.py"), "-o", str(to), "Format_parse"],
+    r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "src" / "main.exe"), *dirs, "--runtime", str(TOOL / "runtime" / "ocaml_rt.py"), "-o", str(to), "Format_parse"],
                        cwd=ROOT, capture_output=True, text=True)
     # (what is not translated is listed: the parser's own module among them)
     if not (to / "semantic" / "format_parse.py").is_file():
         print(f"FAIL python_of_ocaml: {r.stdout}{r.stderr}")
         return False
-    shutil.copytree(TOOL / "harness", to, dirs_exist_ok=True)
+    shutil.copytree(TOOL / "tests" / "harness", to, dirs_exist_ok=True)
     return True
 
 
 def translate_stdlib(to: Path) -> bool:
     """The standard library's program: a module of its own, so it is written where Python runs it"""
-    objs = next((BUILD / "tools" / "python_of_ocaml" / "questions" / ".stdlib_q.objs").glob("byte"))
-    r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "main.exe"), "-I", f"={objs}", "--runtime", str(TOOL / "ocaml_rt.py"),
+    objs = next((BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / ".stdlib_q.objs").glob("byte"))
+    r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "src" / "main.exe"), "-I", f"={objs}", "--runtime", str(TOOL / "runtime" / "ocaml_rt.py"),
                         "-o", str(to), "Stdlib_q"], cwd=ROOT, capture_output=True, text=True)
     if not (to / "stdlib_q.py").is_file():
         print(f"FAIL python_of_ocaml stdlib_q: {r.stdout}{r.stderr}")
@@ -128,7 +128,7 @@ def main() -> int:
                 return 1
 
         questions = {"run_format": format_questions(args.random), "run_big": big_questions(args.random * 3)}
-        ocaml = {"run_format": BUILD / "tools" / "python_of_ocaml" / "questions" / "format.exe", "run_big": BUILD / "tools" / "python_of_ocaml" / "questions" / "big.exe"}
+        ocaml = {"run_format": BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "format.exe", "run_big": BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "big.exe"}
         for p, text in questions.items():
             (out / p).write_bytes(text.encode())
             subprocess.run([str(ocaml[p]), str(out / p), str(out / f"{p}.ocaml"), "1"], check=True)
@@ -142,7 +142,7 @@ def main() -> int:
                 print(f"{'ok' if same else 'FAIL'} {p} {side}: {len(want) - 1} questions, {len(wrong)} differ {wrong[:3]}{r.stderr[-2000:]}")
 
         # The standard library's program: the same lines printed, by the OCaml and by the Python made from it
-        oracle = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "questions" / "stdlib_q_main.exe")], capture_output=True)
+        oracle = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "stdlib_q_main.exe")], capture_output=True)
         stdlib_sides = {"cpython": [sys.executable, str(stdlib / "stdlib_q.py")]}
         if args.compiled:
             r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--no-cpython-may-diff-warnings", "--runtime", str(ROOT / "runtime"),

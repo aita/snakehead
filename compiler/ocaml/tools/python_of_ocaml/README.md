@@ -14,7 +14,7 @@ dune build ./compiler/ocaml/tools ./compiler/ocaml/tests/tokens ./compiler/ocaml
 python tests/python_of_ocaml_test.py --compiled
 ```
 
-`main.exe -I LIBRARY=DIRECTORY ... --runtime ocaml_rt.py -o OUT MODULE ...` writes the modules and all that they use,
+`src/main.exe -I LIBRARY=DIRECTORY ... --runtime runtime/ocaml_rt.py -o OUT MODULE ...` writes the modules and all that they use,
 or `all`; it lists what it could not translate (`# not translated` in the Python) and then exits with 1.
 
 | OCaml | Python |
@@ -40,9 +40,9 @@ or `all`; it lists what it could not translate (`# not translated` in the Python
 | `Lexing.position`, `Lexing.lexbuf` | `Position`, `Lexbuf` (the fields Menhir's parser reads) |
 | `Format.formatter` | `Formatter`, OCaml's queue, boxes and break decisions |
 
-`names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one type, `inline.ml` writes small
-local functions where they are called, `trans.ml` translates,
-`out.ml` writes, and `ocaml_rt.py` is what is used of OCaml's library (functions come last among the arguments, so that
+The translator is in `src/`: `names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one
+type, `inline.ml` writes small local functions where they are called, `trans.ml` translates and `out.ml` writes.
+`runtime/ocaml_rt.py` is what is used of OCaml's library (functions come last among the arguments, so that
 a lambda's parameters have types). The arguments of a call are worked out from the last to the first, as OCaml does: a
 value that would come too late is kept in a variable first.
 
@@ -74,7 +74,7 @@ calls too. Else it stays a function of Python, whose object and shared variables
 ## Where the trial stands
 
 `format_parse.ml`, `bigint.ml`, `lexer.ml` and what they use give the OCaml's answers, under CPython and compiled.
-`questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
+`tests/questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
 `Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Format`'s boxes, `Lexing.position`,
 channels and the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under
 CPython and compiled too; its 154 lines include a set of another order, 63-bit wraparound, a channel read a line at a
