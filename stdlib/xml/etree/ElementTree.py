@@ -475,7 +475,7 @@ def SubElement(parent, tag, attrib={}, **extra):
         raise TypeError("SubElement() argument 3 must be dict, not %s" % _type_name(attrib))
     if extra:
         attrib = {**attrib, **extra}
-    element = parent.makeelement(tag, attrib)
+    element = Element(tag, attrib)   # (which copies the dict; not the parent's makeelement(), as in C)
     parent.append(element)
     return element
 

@@ -38,3 +38,19 @@ for tag, text, attrib in ((5, None, {}), ("a", 5, {}), ("a", None, {"k": 5}), ("
         except Exception as x:
             print(type(x).__name__, x, end=" ")
 print()
+
+
+class Keeping(ET.Element):
+    kept = []
+
+    def makeelement(self, tag, attrib):
+        Keeping.kept.append(attrib)
+        return ET.Element(tag, attrib)
+
+
+parent = Keeping("p")
+mine = {"a": "1"}
+ET.SubElement(parent, "x", mine)
+ET.SubElement(parent, "y")
+ET.SubElement(parent, "z")
+print([k is mine for k in Keeping.kept], len({id(k) for k in Keeping.kept}))

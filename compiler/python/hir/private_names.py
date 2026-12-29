@@ -125,19 +125,19 @@ NAMES: dict[str, str] = {
     "os.DirEntry": "_kind",
     "os.ScandirIterator": "_entries _next",
     "pathlib.Path": (
-        "_compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts "
-        "_pattern_parts _refuse _selected _starts_with _windows"
+        "_child _compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase "
+        "_of_parts _pattern_parts _refuse _selected _starts_with _windows"
     ),
     "pathlib.PosixPath": (
-        "_compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts "
-        "_pattern_parts _refuse _selected _starts_with _windows"
+        "_child _compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase "
+        "_of_parts _pattern_parts _refuse _selected _starts_with _windows"
     ),
     "pathlib.PurePath": "_compared _folds _is_windows _joined _kind _made _normcase _of_parts _starts_with _windows",
     "pathlib.PurePosixPath": "_compared _folds _is_windows _joined _kind _made _normcase _of_parts _starts_with _windows",
     "pathlib.PureWindowsPath": "_compared _folds _is_windows _joined _kind _made _normcase _of_parts _starts_with _windows",
     "pathlib.WindowsPath": (
-        "_compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase _of_parts "
-        "_pattern_parts _refuse _selected _starts_with _windows"
+        "_child _compared _copy _different _distinct _folds _into _is_windows _joined _kind _made _mode _normcase "
+        "_of_parts _pattern_parts _refuse _selected _starts_with _windows"
     ),
     "queue.SimpleQueue": "_queue _ready",
     "random.Random": (
@@ -167,7 +167,7 @@ NAMES: dict[str, str] = {
     ),
     "snakehead_osbase.Environ": "_key _data",
     "snakehead_osbase.stat_result": "_key",
-    "snakehead_pattern.Pattern": "_fold _pieces _sep",
+    "snakehead_pattern.Pattern": "_after _before _ends _fold _pieces _sep",
     "snakehead_rational.Rational": "_snakehead_ratio",
     "snakehead_slice.slice": "_start _step _stop",
     "string.Template": "_match _substitute",
