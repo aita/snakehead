@@ -74,19 +74,20 @@ BytesObject* new_zero_bytes(std::size_t n)
     return o;
 }
 
-// The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has.
+// The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has (and
+// not const, as there: C code may be given one's bytes and write to them).
 using OneByte = detail::BytesConstant<2>;
 template <std::size_t... I>
 constexpr std::array<OneByte, 256> one_byte_objects(std::index_sequence<I...>)
 {
     return {{OneByte{{&BytesObject::gc_type, 1}, detail::ByteText<2>(static_cast<char>(I))}...}};
 }
-constinit const std::array<OneByte, 256> one_bytes = one_byte_objects(std::make_index_sequence<256>());
+constinit std::array<OneByte, 256> one_bytes = one_byte_objects(std::make_index_sequence<256>());
 
 BytesObject* new_bytes_object(std::string_view raw)
 {
     if (raw.size() == 1)
-        return const_cast<BytesObject*>(&one_bytes[static_cast<unsigned char>(raw[0])].o);
+        return &one_bytes[static_cast<unsigned char>(raw[0])].o;
     BytesObject* o = new_zero_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
