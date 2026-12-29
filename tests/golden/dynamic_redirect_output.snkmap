@@ -2779,7 +2779,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 37 17 SET = 3       # [seq]
 38 18 NOT = 4       # [!seq]
 39 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-41 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+41 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
 46 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module dynamic_xml_written (dynamic_xml_written.py)
+imports _dyn_slice xml xml.etree xml.etree.ElementTree
+def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, AttributeError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, io.UnsupportedOperation, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError, BaseException, SyntaxError, Exception, UnboundLocalError, LookupError, UnicodeDecodeError, OSError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, AttributeError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, io.UnsupportedOperation, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError, BaseException, SyntaxError, Exception, UnboundLocalError, LookupError, UnicodeDecodeError, OSError; may allocate
+cpp-interface 80d4d985babff5416ba806abdfbc1c0f

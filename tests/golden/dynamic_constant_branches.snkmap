@@ -1,123 +1,134 @@
 snakehead-sourcemap 1
 file struct_.cppm ../../stdlib/struct.py
-66 52 class error(Exception):
+69 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
-61 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
-67 63 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
-73 67 def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
-79 71 def _read_bool(buffer: bytes, at: int, /) -> bool: ...
-85 75 def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float: ...
-91 79 def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes: ...
-97 83 def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes: ...
-107 103 def _native_long() -> int: ...
-113 107 def _native_pointer() -> int: ...
-124 158 def _exact(length: int, size: int) -> int:
-128 160 if length != size:
-130 161 raise error(f"unpack requires a buffer of {size} bytes")
-133 162 return 0
-142 221 def _item_size(code: str, native: bool) -> int:
-144 223 if code in "xcbB?sp":
-145 224 return 1
-147 225 if code in "hHe":
-148 226 return 2
-150 227 if code in "iIf":
-151 228 return 4
-153 229 if code in "qQd":
-154 230 return 8
-156 231 if code in "lL":
-157 232 return _native_long() if native else 4
-159 233 if native and code in "nNP":
-160 234 return _native_pointer()
-162 235 return 0
-167 238 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-171 240 groups: list[tuple[str, int, int, int]] = []
-172 241 native = True
-173 242 i = 0
-174 243 n = len(format)
-175 244 if n and format[0] in "@=<>!":
-176 245 native = format[0] == "@"
-177 246 i = 1
-179 247 size = 0
-180 248 while i < n:
-181 249 c = format[i]
-182 250 i += 1
-183 251 if c in " \t\n\r\f\v":
-184 252 continue
-186 253 count = 1
-187 254 if c in "0123456789":
-189 255 count = ord(c) - ord("0")
-192 256 while i < n and format[i] in "0123456789":
-194 257 digit = ord(format[i]) - ord("0")
-197 258 if count > (_MAX - digit) // 10:
-201 259 raise error("total struct size too long")
-204 260 count = count * 10 + digit
-205 261 i += 1
-207 262 if i >= n:
-209 263 raise error("repeat count given without format specifier")
-212 264 c = format[i]
-213 265 i += 1
-215 266 item = _item_size(c, native)
-216 267 if item == 0:
-218 268 raise error("bad char in struct format")
-220 269 if native and item > 1:
-221 270 size = (size + item - 1) // item * item
-226 271 if count > (_MAX - size) // item:
-230 272 raise error("total struct size too long")
-232 273 groups.append((c, count, size, item))
-233 274 size += count * item
-235 275 return groups, size
-240 278 def _text(format: str | bytes) -> str:
-245 280 if isinstance(format, bytes):
-246 281 text = format.decode("latin-1")
-248 283 format.encode("ascii")
-249 284 text = format
-252 285 if "\0" in text:
-254 286 raise error("embedded null character")
-256 287 return text
-265 290 def calcsize(format: str | bytes, /) -> int:
-270 292 return _groups(_text(format))[1]
-281 298 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-289 299 little = not format.startswith((">", "!"))
-290 300 out: list[Any] = []
-309 301 for code, count, offset, size in _groups(format)[0]:
-315 302 at = start + offset
-316 303 if code == "s":
-317 304 out.append(_read_bytes(buffer, at, count))
-318 305 elif code == "p":
-319 306 out.append(_read_pascal(buffer, at, count))
-320 307 elif code != "x":
-332 308 for k in range(count):
-345 309 if code == "c":
-346 310 out.append(_read_bytes(buffer, at + k, 1))
-348 311 elif code == "?":
-349 312 out.append(_read_bool(buffer, at + k))
-351 313 elif code in "efd":
-352 314 out.append(_read_float(buffer, at + k * size, size, little))
-356 315 elif code in "bhilqn":
-357 316 out.append(_read_int(buffer, at + k * size, size, little))
-362 318 out.append(_read_uint(buffer, at + k * size, size, little))
-370 309 if code == "c":
-371 310 out.append(_read_bytes(buffer, at + k, 1))
-373 311 elif code == "?":
-374 312 out.append(_read_bool(buffer, at + k))
-376 313 elif code in "efd":
-377 314 out.append(_read_float(buffer, at + k * size, size, little))
-381 315 elif code in "bhilqn":
-382 316 out.append(_read_int(buffer, at + k * size, size, little))
-387 318 out.append(_read_uint(buffer, at + k * size, size, little))
-397 319 return out
-401 434 def _held(buffer: bytes | bytearray) -> bytes:
-405 435 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-415 438 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-419 440 text = _text(format)
-421 441 size = _groups(text)[1]
-424 442 b = _held(buffer)
-426 443 return tuple(_items(text, b, _exact(len(b), size)))
-432 115 _AS_INT = 0  # its __index__()
-435 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-436 117 _AS_BOOL = 2  # bool() of it, and of any value
-437 118 _TYPE_NAME = 3  # the name of any value's type
-442 115 _AS_INT = 0  # its __index__()
+62 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
+68 63 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
+74 67 def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
+80 71 def _read_bool(buffer: bytes, at: int, /) -> bool: ...
+86 75 def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float: ...
+92 79 def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes: ...
+98 83 def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes: ...
+108 103 def _native_long() -> int: ...
+114 107 def _native_pointer() -> int: ...
+125 158 def _exact(length: int, size: int) -> int:
+129 160 if length != size:
+131 161 raise error(f"unpack requires a buffer of {size} bytes")
+134 162 return 0
+143 221 def _item_size(code: str, native: bool) -> int:
+145 223 if code in "xcbB?sp":
+146 224 return 1
+148 225 if code in "hHe":
+149 226 return 2
+151 227 if code in "iIf":
+152 228 return 4
+154 229 if code in "qQd":
+155 230 return 8
+157 231 if code in "lL":
+158 232 return _native_long() if native else 4
+160 233 if native and code in "nNP":
+161 234 return _native_pointer()
+163 235 return 0
+169 242 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+175 244 known = _known.get(format)
+177 245 if known is None:
+179 246 known = _read_groups(format)
+183 247 if len(_known) >= 100:
+184 248 _known.clear()
+186 249 _known[format] = known
+189 250 return known
+193 253 def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+197 254 groups: list[tuple[str, int, int, int]] = []
+198 255 native = True
+199 256 i = 0
+200 257 n = len(format)
+201 258 if n and format[0] in "@=<>!":
+202 259 native = format[0] == "@"
+203 260 i = 1
+205 261 size = 0
+206 262 while i < n:
+207 263 c = format[i]
+208 264 i += 1
+209 265 if c in " \t\n\r\f\v":
+210 266 continue
+212 267 count = 1
+213 268 if c in "0123456789":
+215 269 count = ord(c) - ord("0")
+218 270 while i < n and format[i] in "0123456789":
+220 271 digit = ord(format[i]) - ord("0")
+223 272 if count > (_MAX - digit) // 10:
+227 273 raise error("total struct size too long")
+230 274 count = count * 10 + digit
+231 275 i += 1
+233 276 if i >= n:
+235 277 raise error("repeat count given without format specifier")
+238 278 c = format[i]
+239 279 i += 1
+241 280 item = _item_size(c, native)
+242 281 if item == 0:
+244 282 raise error("bad char in struct format")
+246 283 if native and item > 1:
+247 284 size = (size + item - 1) // item * item
+252 285 if count > (_MAX - size) // item:
+256 286 raise error("total struct size too long")
+258 287 groups.append((c, count, size, item))
+259 288 size += count * item
+261 289 return groups, size
+266 292 def _text(format: str | bytes) -> str:
+271 294 if isinstance(format, bytes):
+272 295 text = format.decode("latin-1")
+273 296 elif format in _known:
+274 297 return format
+276 299 format.encode("ascii")
+277 300 text = format
+280 301 if "\0" in text:
+282 302 raise error("embedded null character")
+284 303 return text
+293 306 def calcsize(format: str | bytes, /) -> int:
+298 308 return _groups(_text(format))[1]
+309 314 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+317 315 little = not format.startswith((">", "!"))
+318 316 out: list[Any] = []
+337 317 for code, count, offset, size in _groups(format)[0]:
+343 318 at = start + offset
+344 319 if code == "s":
+345 320 out.append(_read_bytes(buffer, at, count))
+346 321 elif code == "p":
+347 322 out.append(_read_pascal(buffer, at, count))
+348 323 elif code != "x":
+360 324 for k in range(count):
+373 325 if code == "c":
+374 326 out.append(_read_bytes(buffer, at + k, 1))
+376 327 elif code == "?":
+377 328 out.append(_read_bool(buffer, at + k))
+379 329 elif code in "efd":
+380 330 out.append(_read_float(buffer, at + k * size, size, little))
+384 331 elif code in "bhilqn":
+385 332 out.append(_read_int(buffer, at + k * size, size, little))
+390 334 out.append(_read_uint(buffer, at + k * size, size, little))
+398 325 if code == "c":
+399 326 out.append(_read_bytes(buffer, at + k, 1))
+401 327 elif code == "?":
+402 328 out.append(_read_bool(buffer, at + k))
+404 329 elif code in "efd":
+405 330 out.append(_read_float(buffer, at + k * size, size, little))
+409 331 elif code in "bhilqn":
+410 332 out.append(_read_int(buffer, at + k * size, size, little))
+415 334 out.append(_read_uint(buffer, at + k * size, size, little))
+425 335 return out
+429 450 def _held(buffer: bytes | bytearray) -> bytes:
+433 451 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+443 454 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+447 456 text = _text(format)
+449 457 size = _groups(text)[1]
+452 458 b = _held(buffer)
+454 459 return tuple(_items(text, b, _exact(len(b), size)))
+460 115 _AS_INT = 0  # its __index__()
+463 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+464 117 _AS_BOOL = 2  # bool() of it, and of any value
+465 118 _TYPE_NAME = 3  # the name of any value's type
+467 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+474 115 _AS_INT = 0  # its __index__()
 file dynamic_constant_branches.cppm dynamic_constant_branches.py
 29 4 class P:
 42 45 class C:

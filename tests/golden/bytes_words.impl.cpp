@@ -713,9 +713,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();
+    ::snk::struct_::snk_h_init();  SNK_GC();
 
-    bytes_words::main();  SNK_CHECK_GC(107);
+    bytes_words::main();  SNK_CHECK(107);
 }
 
 // The module's initialisation (bytes_words.py's top): it runs once, at the first import of the
