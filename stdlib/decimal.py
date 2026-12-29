@@ -720,7 +720,12 @@ class Decimal:
             if value:
                 self._sign = 1 if value < 0 else 0
                 self._int = _to_str(-value if value < 0 else value)
-        elif isinstance(value, str):
+        else:
+            self._take(value, context)
+
+    def _take(self, value: "str | float | Decimal | DecimalTuple | tuple[int, tuple[int, ...], int | str]", context: "Context | None") -> None:
+        """What __init__() was given, other than an int"""
+        if isinstance(value, str):
             made = _parse(value)
             if made is None:
                 if context is None:
