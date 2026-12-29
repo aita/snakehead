@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::_snakehead_pickle {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int, py::bytes;
 
 // L14: def classes() -> Any:
 // The program's classes, and on the register VM those of its library too
@@ -43,6 +43,20 @@ SNK_SMALL Any blank(Any cls)
 SNK_SMALL Any facts(Any cls)
 {
     return py::pickle::facts(cls);
+}
+
+// L31: def plain_dumps(obj: Any, protocol: int, /) -> Any:
+// dumps() of a value of the plain built-in types alone, of protocol 4 or 5. None: another value
+SNK_SMALL Any plain_dumps(Any obj, Int protocol)
+{
+    return py::pickle::plain_dumps(obj, protocol);
+}
+
+// L36: def plain_loads(data: bytes, /) -> Any:
+// [loads() of the stream of such a value]. None: another stream, or one with a fault
+SNK_SMALL Any plain_loads(bytes data)
+{
+    return py::pickle::plain_loads(data);
 }
 
 }  // namespace snk::_snakehead_pickle

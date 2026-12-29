@@ -50,6 +50,8 @@ $init: noraise; noalloc
 classes: noraise; may allocate: line 14 a list
 blank: noraise; may allocate: line 19 an object
 facts: noraise; may allocate: line 25 a list
+plain_dumps: noraise; may allocate: line 31 a bytes object
+plain_loads: noraise; may allocate: line 36 the values
 [../../stdlib/pickle.py]
 _Class.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError; may allocate: line 131 runs a dynamic operation, which may do anything
 _parsed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError; may allocate: line 169 runs a dynamic operation, which may do anything
@@ -196,7 +198,7 @@ Pickler.clear_memo: may raise AttributeError, TypeError, ValueError, IndexError,
 Pickler.dump: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError; may allocate: line 1893 runs a dynamic operation, which may do anything
 dump: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError; may allocate: line 1902 allocates a Pickler object (its __init__ keeps self)
 dumps: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError, BaseException; may allocate: line 1921 calls _protocol, which runs a dynamic operation, which may do anything (line 1851)
-loads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError, EOFError, BaseException; may allocate: line 1940 allocates a bytes
+loads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError, EOFError, BaseException; may allocate: line 1945 allocates a bytes
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError; may allocate: line 41 allocates a list
 [std_pickle.py]
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, PickleError, PicklingError, UnpicklingError, BaseException, EOFError; may allocate: line 10 calls names_of, which allocates a list (line 40)
