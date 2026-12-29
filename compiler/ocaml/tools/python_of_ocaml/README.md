@@ -56,7 +56,7 @@ calls too. Else it stays a function of Python, whose object and shared variables
 
 - Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; GADTs; first-class modules.
 - A format conversion that calls a printer (`%a`, `%t`, `%T`) is not run, in a format written at run time or out: the
-  runtime cannot call a value of any type; `%F` and `%H` are not read. Every other conversion is, and `Format`'s
+  runtime cannot call a value of any type. Every other conversion is, `%F` and `%H` too, and `Format`'s
   layout (hov, hv and v boxes, breaks, indentation, the margin, `@[` `@]` `@,` `@ ` `@.` `@?`) is OCaml's, byte for
   byte against 45 layout cases and 34 format strings. `Format.printf` and `printf` flush the standard formatter at the
   end of the call, where OCaml leaves the queue until `@.`, `@?` or exit (Snakehead has no `at_exit`): a program that
@@ -69,7 +69,7 @@ calls too. Else it stays a function of Python, whose object and shared variables
 - A `Hashtbl`'s bucket order is OCaml's: the hash of every type the translator models (numbers, strings, booleans,
   records, unions, tuples, lists, options, results, eithers, enums, nested) is written as `caml_hash` walks it. Only
   a value of a type it does not model (a function, a polymorphic variant, an abstract one) is hashed by its text.
-  A table of `Hashtbl.Make` is still walked in the order its buckets were first made.
+  A table of `Hashtbl.Make` keeps OCaml's bucket array, and is walked in the order `Hashtbl.iter` walks it.
 
 ## Where the trial stands
 
@@ -81,8 +81,10 @@ CPython and compiled too; its 154 lines include a set of another order, 63-bit w
 time and from the start, four `Format` boxes, `Hashtbl` keys of a union, a list and an option in OCaml's bucket order,
 a format written in a variable, and a partly applied `Hashtbl.replace`.
 
-Of all of `syntax`, `hir` and `semantic`, nothing is listed as not translated, Menhir's parser and every module of
-the compiler among them, and the 105 modules written are Python that parses.
+Of all of `syntax`, `hir` and `semantic`, nothing is listed as not translated and every module of the compiler is
+written, Menhir's parser among them (its `.cmt` is made by the whole `dune build`, not by the targets above), and the
+103 modules written are Python that parses. The whole of it also runs: the translated `semantic.front` checks the
+cases of `tests/cases` that it was tried on, and answers as the OCaml checker does.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:
