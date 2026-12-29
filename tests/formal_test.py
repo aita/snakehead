@@ -242,6 +242,8 @@ UNTYPED = {
        for f in ("std_configparser", "dynamic_paths_files") for m in ("add_section", "_read_inner")},
     **{("tests/cases/dynamic_in_tuple_of_values.py", f"g[{a}, {b}]"): "the parameters of an instance no call of the program makes"
        for a, b in (("Never", "float"), ("Never", "int"), ("float", "Never"), ("float", "int"), ("str", "Never"), ("str", "float"))},
+    **{("tests/cases/dynamic_zip_pairs.py", f"same[{a}, {b}]"): "the parameters of an instance no call of the program makes"
+       for a, b in (("float", "bytes"), ("float", "int"), ("int", "Odd"), ("int", "bytes"), ("str", "Odd"), ("str", "int"))},
     ("tests/cases/dynamic_none.py", "Box.e2"): "no local: a field that is None to it (NARROWER)",
     **{("tests/cases/dynamic_none_lists.py", u): "a list that starts as [None] * n, which a later store says the rest of"
        for u in ("Cells.fill", "Late.go", "Piles.go", "Piles.pop", "Piles.push", "build", "early")},
@@ -303,6 +305,7 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             # (a list display of ints, of strs or of objects that goes where the compiler has Anys)
             ("dynamic_class_called.py", "main"), ("dynamic_list_items_stored.py", "main"), ("dynamic_list_items_stored.py", "tree"),
             ("dynamic_list_of_tuples.py", "nested"), ("dynamic_recursion_displays.py", "$init"),
+            ("dynamic_pickle_plain.py", "$init"), ("dynamic_below_list_field.py", "lambda (value)"), ("dynamic_pickle_pickler.py", "lambda (value)"),
             *(("exception_own_attributes.py", u) for u in ("Early.__init__", "Field.__init__", "outside")),
             # (abstract methods and the defaults of a base, None: the compiler has what the overrides give)
             ("dynamic_abstract_family.py", "Circle.area"), ("dynamic_abstract_family.py", "Shape.area"),
