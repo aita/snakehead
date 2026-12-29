@@ -16,7 +16,11 @@ let rt s = rt_used := SS.add s !rt_used; s
 let std s = std_used := SS.add s !std_used; s
 let rt_defs : (string, unit) Hashtbl.t = Hashtbl.create 200       (* what ocaml_rt.py defines *)
 
-let qualify m n = if m.mname = !out_mod.mname then n else (Hashtbl.replace mods_used m.mname m; py_module m ^ "." ^ n)
+(* A module's name in Python, unless a value of this module is one: then the import gives it another *)
+let module_aliases : (string, string) Hashtbl.t = Hashtbl.create 8
+let module_name m = Option.value (Hashtbl.find_opt module_aliases (py_module m)) ~default:(py_module m)
+
+let qualify m n = if m.mname = !out_mod.mname then n else (Hashtbl.replace mods_used m.mname m; module_name m ^ "." ^ n)
 
 (* The classes of polymorphic variants, of all modules together (poly.py): the tag, and whether it holds a value *)
 let poly : (string, bool) Hashtbl.t = Hashtbl.create 32
@@ -84,11 +88,16 @@ let has_sub s sub =
 let generic_class txt =
   String.contains txt '|' || List.exists (has_sub txt) [ "Cons["; "Ref["; "Lazy["; "Ht["; "Hashtbl["; "Queue["; "Stack[" ]
 
+(* The typed tree's own copies of a function's variables, for the body of an explicitly polymorphic one
+   (`'a.`): a call through a parameter `check : unit -> 'a` returns the caller's value, not nothing *)
+let body_tvars : (int, unit) Hashtbl.t = Hashtbl.create 16
+
 (* a function whose result is a variable of no parameter never returns *)
 let never t = match signature t with
   | [], _ -> false
   | ps, res -> (match T.get_desc res with
-      | T.Tvar _ -> not (Hashtbl.mem tv (T.get_id res)) && not (List.exists (fun p -> not p.fmt && occurs res p.pty) ps)
+      | T.Tvar _ -> not (Hashtbl.mem tv (T.get_id res)) && not (Hashtbl.mem body_tvars (T.get_id res))
+                    && not (List.exists (fun p -> not p.fmt && occurs res p.pty) ps)
       | _ -> false)
 
 let rec union_parts l = List.concat_map (fun s -> split_union s) l |> List.fold_left (fun acc s -> if List.mem s acc then acc else acc @ [ s ]) []
@@ -219,6 +228,10 @@ let vars : (string, var) Hashtbl.t = Hashtbl.create 256
 let lengths : (string, Ident.t) Hashtbl.t = Hashtbl.create 16    (* n, of [let n = String.length s] *)
 let count = ref 0
 let new_scope parent = incr count; { fid = !count; parent; used = Hashtbl.create 16; captured = Hashtbl.create 4; annotated = Hashtbl.create 4; nonlocals = SS.empty }
+
+(* the module's own frame: a helper written above the module's code (a functor's compare) takes its name
+   from it, so that no function's helper is given the name of one of the module's *)
+let module_frame : fscope option ref = ref None
 
 (* a name that is in no scope here, and that this function has given to nothing of another type *)
 let fresh env base ty =
@@ -413,18 +426,27 @@ let functor_defs : block list ref = ref []
 let local_exns : (string, string) Hashtbl.t = Hashtbl.create 8
 let local_exn_count = ref 0
 
+(* a function of a type, made once and written before the module's code. Its name is kept before its body, for
+   a type that holds itself; a body that cannot be made leaves no name behind, for a later use to find. *)
+let registered key prefix build =
+  match Hashtbl.find_opt comparers key with
+  | Some (n, _) -> n
+  | None ->
+    let n = strf "%s_%d" prefix (Hashtbl.length comparers + 1) in
+    Hashtbl.replace comparers key (n, []);
+    let b = try build n with e -> Hashtbl.remove comparers key; raise e in
+    Hashtbl.replace comparers key (n, b);
+    comparer_list := key :: !comparer_list;
+    n
+
 let rec comparer loc t : string =
   match class_of t with
   | Number -> rt "compare_int" | Bytes -> rt "compare_bytes" | Bool -> rt "compare_bool"
   | Unknown -> unsupported loc "compare of values of any type"
   | Pointer ->
     let text = ty t in
-    match Hashtbl.find_opt comparers text with
-    | Some (n, _) -> n
-    | None ->
+    registered text "compare" (fun n ->
       if tvars t [] <> [] then unsupported loc "compare of values with a type that is not known";
-      let n = strf "compare_%d" (Hashtbl.length comparers + 1) in
-      Hashtbl.replace comparers text (n, []);
       let def a b body = [ B (strf "def %s(%s: %s, %s: %s) -> int:" n a text b text, body) ] in
       (* the first of these pairs that differ *)
       let rec first = function
@@ -432,7 +454,7 @@ let rec comparer loc t : string =
         | [ (t, a, b) ] -> [ L (strf "return %s(%s, %s)" (comparer loc t) a b) ]
         | (t, a, b) :: rest -> L (strf "r = %s(%s, %s)" (comparer loc t) a b) :: B ("if r != 0:", [ L "return r" ]) :: first rest in
       let inst params args t = if params = [] then t else (try Ctype.apply Env.empty params t args with _ -> unsupported loc "compare of values of this type") in
-      let b = match desc t with
+      match desc t with
         | T.Ttuple l -> def "a" "b" (first (List.mapi (fun i t -> (t, strf "a[%d]" i, strf "b[%d]" i)) l))
         | T.Tconstr (p, args, _) ->
           (match type_of_path p with
@@ -457,10 +479,7 @@ let rec comparer loc t : string =
                         first (List.map2 (fun f t -> (inst i.params args t, "a." ^ f, "b." ^ f)) c.fields (tuple_args d.cd_args))) ]) cs ds) in
              def "a" "b" (place @ same @ [ L (strf "return %s(rank(a), rank(b))" (rt "compare_int")) ])
            | _ -> unsupported loc "compare of values of this type")
-        | _ -> unsupported loc "compare of values of this type" in
-      Hashtbl.replace comparers text (n, b);
-      comparer_list := text :: !comparer_list;
-      n
+      | _ -> unsupported loc "compare of values of this type")
 
 (* -- a value as bytes, for a dict's key ---------------------------------------------------------- *)
 
@@ -476,16 +495,12 @@ let rec key_text loc t v : string =
 
 and keyer loc t : string =
   let text = ty t in
-  match Hashtbl.find_opt comparers ("key " ^ text) with
-  | Some (n, _) -> n
-  | None ->
+  registered ("key " ^ text) "key" (fun n ->
     if tvars t [] <> [] then unsupported loc "a key with a type that is not known";
-    let n = strf "key_%d" (Hashtbl.length comparers + 1) in
-    Hashtbl.replace comparers ("key " ^ text) (n, []);
     let def body = [ B (strf "def %s(a: %s) -> bytes:" n text, body) ] in
     let all = function [] -> "b\"\"" | l -> String.concat " + " l in
     let inst params args t = if params = [] then t else (try Ctype.apply Env.empty params t args with _ -> unsupported loc "a key of this type") in
-    let b = match desc t with
+    match desc t with
       | T.Ttuple l -> def [ L ("return " ^ all (List.mapi (fun i t -> key_text loc t (strf "a[%d]" i)) l)) ]
       | T.Tvariant row ->
         def [ B ("match a:", List.filter_map (fun (tag, f) -> match T.row_field_repr f with
@@ -509,10 +524,7 @@ and keyer loc t : string =
                B (strf "case %s():" (qualify m c.cls),
                   [ L ("return " ^ all (strf "b\"%s \"" name :: List.map2 (fun f t -> key_text loc (inst i.params args t) ("a." ^ f)) c.fields (tuple_args d.cd_args))) ])) cs ds) ]
          | _ -> unsupported loc "a key of this type")
-      | _ -> unsupported loc "a key of this type" in
-    Hashtbl.replace comparers ("key " ^ text) (n, b);
-    comparer_list := ("key " ^ text) :: !comparer_list;
-    n
+    | _ -> unsupported loc "a key of this type")
 
 (* -- a hash of a value, as Hashtbl.hash makes it -------------------------------------------------- *)
 
@@ -552,20 +564,23 @@ let rec hashable visiting t =
 (* the mix function of a type, made once; its name is reserved before its body, for recursive types *)
 let rec mix_name loc t : string option =
   let text = ty t in
-  match Hashtbl.find_opt comparers ("mix " ^ text) with
+  let key = "mix " ^ text in
+  match Hashtbl.find_opt comparers key with
   | Some (n, _) -> Some n
   | None ->
     if not (hashable [] t) then None
     else begin
       let n = strf "mix_%d" (Hashtbl.length comparers + 1) in
-      Hashtbl.replace comparers ("mix " ^ text) (n, []);
-      comparer_list := ("mix " ^ text) :: !comparer_list;
-      match mix_body loc t with
+      Hashtbl.replace comparers key (n, []);
+      comparer_list := key :: !comparer_list;
+      (* a mix that cannot be made leaves no name behind, which a later hash would take *)
+      let forget () = Hashtbl.remove comparers key; comparer_list := List.filter (fun k -> k <> key) !comparer_list in
+      match (try mix_body loc t with e -> forget (); raise e) with
       | Some body ->
-        Hashtbl.replace comparers ("mix " ^ text)
+        Hashtbl.replace comparers key
           (n, [ B (strf "def %s(v: %s, h: Ref[int], q: list[Callable[[], None]], num: Ref[int]) -> None:" n text, body) ]);
         Some n
-      | None -> Hashtbl.remove comparers ("mix " ^ text); None
+      | None -> forget (); None
     end
 
 and mix_body loc t : block option =
@@ -646,14 +661,8 @@ let hasher loc t : string option =
   match desc t with
   | T.Tconstr (p, _, _) when (match type_of_path p with User (_, _, { kind = Enum _; _ }) -> true | _ -> false) ->
     let text = ty t in
-    (match Hashtbl.find_opt comparers ("hash " ^ text) with
-     | Some (n, _) -> Some n
-     | None ->
-       let n = strf "hash_%d" (Hashtbl.length comparers + 1) in
-       Hashtbl.replace comparers ("hash " ^ text)
-         (n, [ B (strf "def %s(a: %s) -> int:" n text, [ L (strf "return %s(a.value)" (rt "hash_int")) ]) ]);
-       comparer_list := ("hash " ^ text) :: !comparer_list;
-       Some n)
+    Some (registered ("hash " ^ text) "hash" (fun n ->
+        [ B (strf "def %s(a: %s) -> int:" n text, [ L (strf "return %s(a.value)" (rt "hash_int")) ]) ]))
   | _ ->
     match class_of t with
     | Number when fst (head t) = "float" -> Some (rt "hash_float")
@@ -661,24 +670,18 @@ let hasher loc t : string option =
     | Bytes -> Some (rt "hash_bytes")
     | _ ->
       let text = ty t in
-      (match Hashtbl.find_opt comparers ("hash " ^ text) with
-       | Some (n, _) -> Some n
-       | None ->
-         match mix_name loc t with
-         | None -> None
-         | Some m ->
-           let n = strf "hash_%d" (Hashtbl.length comparers + 1) in
-           Hashtbl.replace comparers ("hash " ^ text)
-             (n, [ B (strf "def %s(a: %s) -> int:" n text,
-                      [ L "h: Ref[int] = Ref(0)";
-                        L "q: list[Callable[[], None]] = []";
-                        L "num: Ref[int] = Ref(10)";
-                        L (strf "%s(a, h, q, num)" m);
-                        L "i = 0";
-                        B ("while i < len(q) and num.v > 0:", [ L "q[i]()"; L "i += 1" ]);
-                        L (strf "return %s(h.v)" (rt "hash_final")) ]) ]);
-           comparer_list := ("hash " ^ text) :: !comparer_list;
-           Some n)
+      (match mix_name loc t with
+       | None -> None
+       | Some m ->
+         Some (registered ("hash " ^ text) "hash" (fun n ->
+             [ B (strf "def %s(a: %s) -> int:" n text,
+                  [ L (strf "h: %s[int] = %s(0)" (rt "Ref") (rt "Ref"));
+                    L "q: list[Callable[[], None]] = []";
+                    L (strf "num: %s[int] = %s(10)" (rt "Ref") (rt "Ref"));
+                    L (strf "%s(a, h, q, num)" m);
+                    L "i = 0";
+                    B ("while i < len(q) and num.v > 0:", [ L "q[i]()"; L "i += 1" ]);
+                    L (strf "return %s(h.v)" (rt "hash_final")) ]) ])))
 
 (* -- expressions ------------------------------------------------------------------------------ *)
 
@@ -740,6 +743,25 @@ let const_expr loc = function
     else atom (if String.ends_with ~suffix:"." s then s ^ "0" else s)
   | Const_int64 n -> atom (Int64.to_string n)
   | _ -> unsupported loc "a constant of this type"
+
+(* Can Python write it as a float literal? nan and infinity are names there, not literals *)
+let py_float_literal s =
+  let n = String.length s and i = ref 0 and ok = ref true and digits = ref false in
+  if n > 0 && s.[0] = '-' then incr i;
+  while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do digits := true; incr i done;
+  if !i < n && s.[!i] = '.' then begin
+    incr i;
+    while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do digits := true; incr i done
+  end;
+  if not !digits then ok := false;
+  if !i < n && (s.[!i] = 'e' || s.[!i] = 'E') then begin
+    incr i;
+    if !i < n && (s.[!i] = '+' || s.[!i] = '-') then incr i;
+    let d = ref false in
+    while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do d := true; incr i done;
+    if not !d then ok := false
+  end;
+  !ok && !i = n
 
 (* The class of a constructor: its name, qualified, and its singleton's *)
 let ctor_ref loc (c : T.constructor_description) =
@@ -852,6 +874,9 @@ let rec plain_call e = match e.exp_desc with
     make_function e.exp_loc e.exp_env (List.map (fun p -> (p.lbl, p.pty)) ps) res (fun l -> { e with exp_desc = Texp_apply (f, args @ List.map (fun a -> (Asttypes.Nolabel, Some a)) l) })
   | _ -> e
 
+(* the value None, as an argument a call leaves out gives it *)
+let is_none e = match (plain_call e).exp_desc with Texp_construct (_, { cstr_name = "None"; _ }, _) -> true | _ -> false
+
 (* A function given where the callee's type has a variable that is unit here (Hashtbl.iter (fun k () -> ..)):
    the callee does not know it for a unit and gives a value, so the parameter stays, as a bool *)
 let keep_units callee args =
@@ -887,6 +912,16 @@ let keep_units callee args =
       | _ -> (l, a)) args
 
 let scheme f = match f.exp_desc with Texp_ident (_, _, vd) -> vd.val_type | _ -> f.exp_type
+
+(* A call of the library beside the program: its Python is a runtime function, which does not keep an
+   optional argument's place (a function of the program does) *)
+let library_call f = match f.exp_desc with
+  | Texp_ident (p, _, _) ->
+    let rec first = function
+      | Path.Pident i -> Ident.name i
+      | Path.Pdot (q, _) | Path.Papply (q, _) | Path.Pextra_ty (q, _) -> first q in
+    List.mem (first p) [ "Stdlib"; "Lexing"; "Unix" ]
+  | _ -> false
 
 let is_never e = match (plain_call e).exp_desc with
   | Texp_apply (f, args) -> List.mem (std_ident f) [ Some "raise"; Some "raise_notrace"; Some "failwith"; Some "invalid_arg"; Some "exit" ]
@@ -1141,6 +1176,17 @@ and define env name self e t : block =
       let vs = List.fold_left (fun acc p -> if p.fmt then acc else tvars p.pty acc) [] ps in
       List.mapi (fun i v -> let n = if List.length vs = 1 then "T" else String.make 1 (Char.chr (65 + i)) in Hashtbl.replace tv (T.get_id v) n; n) vs
     end in
+  (* the body's copies of the parameters' variables, which its calls are typed by (a format parameter's
+     are left out: it may hold the variable of the result, which is what `never` looks for) *)
+  let () =
+    let rec go ps fps = match ps, fps with
+      | p :: ps, f :: fps ->
+        (if not p.fmt then match f.pat with
+           | Some q -> List.iter (fun v -> Hashtbl.replace body_tvars (T.get_id v) ()) (tvars q.pat_type [])
+           | None -> ());
+        go ps fps
+      | _ -> () in
+    go ps (fst (peel e)) in
   let inner = { f = new_scope (Some env.f); scope = env.scope; tail = None } in
   let texts, result, body, _ = fn_body inner name self e t ps res in
   ignore result;
@@ -1263,16 +1309,31 @@ and object_list env (vs : pe list) : block * pe =
 
 and apply ?result env f args : block * pe =
   let args = keep_units (scheme f) args in
+  let ps0, _ = signature (scheme f) in
+  (* an optional argument left out (Lexing.from_string "" is from_string ?with_positions:None "") is no
+     argument in Python, where the runtime's function has no such parameter: the typed tree may leave
+     it out of the arguments or give it as None; its place is taken from the parameters either way *)
+  let ps0 = if library_call f then
+      let rec go ps args = match ps, args with
+        | p :: ps, (l, _) :: args when l = p.lbl -> p :: go ps args
+        | { lbl = Asttypes.Optional _; _ } :: ps, _ -> go ps args
+        | ps, _ -> ps in
+      go ps0 args
+    else ps0 in
+  let left_out i = full args && library_call f && (match List.nth_opt ps0 i, List.nth_opt args i with
+      | Some { lbl = Asttypes.Optional _; _ }, Some (_, Some a) -> is_none a
+      | _ -> false) in
+  let args = List.filteri (fun i _ -> not (left_out i)) args in
+  let ps0 = List.filteri (fun i _ -> not (left_out i)) ps0 in
   match std_ident f with
-  | Some n when full args -> stdcall ?result env n f (the args)
+  | Some n when full args -> stdcall ?result ~params:ps0 env n f (the args)
   | _ when full args && (match f.exp_desc with Texp_ident (p, _, _) -> functor_of_path p <> None | _ -> false) ->
     (match f.exp_desc with
      | Texp_ident (p, _, _) ->
        (match functor_of_path p with Some (m, fa, op) -> functor_call ?result env m fa op f (the args) | None -> assert false)
      | _ -> assert false)
   | _ ->
-    let sch = scheme f in
-    let ps, _ = signature sch in
+    let ps = ps0 in
     let np = List.length ps in
     let has_format = List.exists (fun p -> p.fmt) ps in
     let nargs = List.length args in
@@ -1382,7 +1443,7 @@ and functor_call ?result env (m : modinfo) (fa : functor_app) op f args : block 
       let t, home = match functor_elt m fa with Some x -> x | None -> unsupported loc "the type of a functor's argument" in
       (* (the comparison the argument module gives: its order may be another than the type's) *)
       (try
-         let pre, v = functor_fun env fa "compare" ~params:[ t; t ] ~res:Predef.type_int in
+         let pre, v = functor_fun { env with f = Option.value !module_frame ~default:env.f } fa "compare" ~params:[ t; t ] ~res:Predef.type_int in
          if pre <> [] then functor_defs := pre :: !functor_defs;
          (if m.mname = !out_mod.mname then fa.fcmp <- Some v.t);
          v.t
@@ -1510,7 +1571,7 @@ and as_arg a = match a.exp_desc with
   | _ -> a
 
 (* The library: what Python writes itself, else a function of ocaml_rt.py, which takes functions last *)
-and stdcall ?result env n f args : block * pe =
+and stdcall ?result ~params env n f args : block * pe =
   let loc = f.exp_loc in
   let args = if List.mem n [ "Hashtbl.add"; "Hashtbl.replace"; "ref"; "Array.make" ] then List.map as_arg args else args in
   let keyed = List.mem n [ "Hashtbl.add"; "Hashtbl.replace"; "Hashtbl.remove"; "Hashtbl.mem"; "Hashtbl.find"; "Hashtbl.find_opt"; "Hashtbl.find_all" ] in
@@ -1519,8 +1580,7 @@ and stdcall ?result env n f args : block * pe =
   let one g = simple Const (function [ a ] -> g a | _ -> unsupported loc "%s with other arguments" n) in
   let act g = let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in (pre @ [ L (g vs) ], none) in
   let first_type () = class_of (List.hd args).exp_type in
-  let is_none e = match e.exp_desc with Texp_construct (_, { cstr_name = "None"; _ }, _) -> true | _ -> false in
-  let ps = fst (signature (scheme f)) in
+  let ps = params in
   if List.length args < List.length ps && not (String.starts_with ~prefix:"Printf." n) then partial env f (List.map (fun a -> (Asttypes.Nolabel, Some a)) args) ps else
   match n, args with
   (* (OCaml's int is 63 bits: every operation wraps, as it does there) *)
@@ -1864,7 +1924,9 @@ and value env e : block * pe =
         | _ -> unsupported loc "a local module"))
   | Texp_open (_, b) -> value env b
   | Texp_sequence (a, b) -> let pre = stmt env Drop a in let pre', v = value env b in (pre @ pre', v)
-  | Texp_match (s, [ c ], [], Total) when c.c_guard = None && (match split_pattern c.c_lhs with [ (Some p, None) ] -> irrefutable p | _ -> false) ->
+  | Texp_match (s, [ c ], [], Total) when c.c_guard = None && (match split_pattern c.c_lhs with
+      (* an or-pattern is Python's, for each alternative binds what it matched *)
+      [ (Some p, None) ] -> (match p.pat_desc with Tpat_or _ -> false | _ -> irrefutable p) | _ -> false) ->
     let pre, s' = value env s in
     let p = match split_pattern c.c_lhs with [ (Some p, None) ] -> p | _ -> assert false in
     let env, b = destructure env p s' in
@@ -1908,6 +1970,8 @@ and irrefutable (p : pattern) = match p.pat_desc with
   | Tpat_tuple l -> List.for_all irrefutable l
   | Tpat_record (l, _) -> List.for_all (fun (_, _, q) -> irrefutable q) l
   | Tpat_construct (_, { cstr_name = "()"; _ }, _, _) -> true
+  (* one side of an or-pattern that takes everything takes everything *)
+  | Tpat_or (a, b, _) -> irrefutable a || irrefutable b
   | _ -> false
 
 (* the values' pattern and the exceptions' *)
@@ -1993,7 +2057,8 @@ and handlers env d cs : block =
 and cases_ env d loc (s : pe) (cs : (pattern * expression option * expression) list) partial : block =
   let bool_match = List.for_all (fun ((p : pattern), g, _) -> g = None && match p.pat_desc with Tpat_construct (_, { cstr_name = "true" | "false"; _ }, _, _) | Tpat_any -> true | _ -> false) cs in
   match cs with
-  | [ (p, None, e) ] when irrefutable p -> let env', b = destructure { env with tail = None } p s in b @ stmt { env' with tail = env.tail } d e
+  | [ (p, None, e) ] when irrefutable p && (match p.pat_desc with Tpat_or _ -> false | _ -> true) ->
+    let env', b = destructure { env with tail = None } p s in b @ stmt { env' with tail = env.tail } d e
   | [ (p, _, a); (_, _, b) ] when bool_match ->
     let yes = match p.pat_desc with Tpat_construct (_, { cstr_name = "true"; _ }, _, _) -> true | _ -> false in
     let a = stmt env d a and b = stmt env d b in
@@ -2029,9 +2094,15 @@ and cases_ env d loc (s : pe) (cs : (pattern * expression option * expression) l
       let guards = List.map atom !guards @ g' in
       let text = if i = n - 1 && partial = Total && guards = [] && pat_bound_idents p = [] then "_" else text in
       let guard = if guards = [] then "" else " if " ^ (match guards with [ g ] -> g.t | l -> String.concat " and " (List.map (paren 3) l)) in
-      let sure = text = "_" || (irrefutable p && not (String.contains text '(')) in
+      let sure = text = "_" || irrefutable p in
       ((sure && guards = []), [ At (line_of p.pat_loc); B (strf "case %s%s:" text guard, stmt !env' d e) ]) in
     let l = List.mapi one cs in
+    (* what a case that takes everything leaves after it is a case Python cannot see: OCaml warns of it too *)
+    let l = let rec upto acc = function
+        | ((sure, _) as x) :: _ when sure -> List.rev (x :: acc)
+        | x :: r -> upto (x :: acc) r
+        | [] -> List.rev acc in
+      upto [] l in
     let closed = List.exists fst l || (partial = Total && plainly_all cs) in
     ignore loc;
     !before @ [ B ("match " ^ s.t ^ ":", List.concat_map snd l @ (if closed then [] else [ B ("case _:", [ L ("raise " ^ rt "MatchFailure" ^ "()") ]) ])) ]
@@ -2063,10 +2134,14 @@ and pattern env guards (p : pattern) : string =
   | Tpat_var (id, _, _) -> bind_pattern env id p.pat_type
   | Tpat_alias (q, id, _, _) -> let s = sub q in let n = bind_pattern env id p.pat_type in if s = "_" then n else (match q.pat_desc with Tpat_or _ -> "(" ^ s ^ ")" | _ -> s) ^ " as " ^ n
   | Tpat_constant (Const_float _ as c) ->
-    let n = fresh !env "x" "float" in
-    env := enter !env n;
-    guards := !guards @ [ strf "%s == %s" n (const_expr p.pat_loc c).t ];
-    n
+    let e = const_expr p.pat_loc c in
+    (* a float Python can write as a literal is one; nan and infinity are a test *)
+    if py_float_literal e.t then e.t else begin
+      let n = fresh !env "x" "float" in
+      env := enter !env n;
+      guards := !guards @ [ strf "%s == %s" n e.t ];
+      n
+    end
   | Tpat_constant c -> (const_expr p.pat_loc c).t
   | Tpat_tuple l -> "(" ^ String.concat ", " (List.map sub l) ^ ")"
   | Tpat_variant (tag, None, _) -> poly_class tag false ^ "()"
@@ -2077,6 +2152,27 @@ and pattern env guards (p : pattern) : string =
   | Tpat_or (a, b, _) ->
     let rec flat (p : pattern) = match p.pat_desc with Tpat_or (a, b, _) -> flat a @ flat b | _ -> [ p ] in
     let l = flat a @ flat b in
+    (* Python's alternatives bind the same names: the same OCaml name is the same Python name, whichever
+       occurrence the typed tree gave it *)
+    let rec vars_of (p : pattern) acc = match p.pat_desc with
+      | Tpat_var (i, _, _) -> i :: acc
+      | Tpat_alias (q, i, _, _) -> vars_of q (i :: acc)
+      | Tpat_construct (_, _, ps, _) | Tpat_tuple ps | Tpat_array ps ->
+        List.fold_left (fun acc (q : pattern) -> vars_of q acc) acc ps
+      | Tpat_record (fs, _) -> List.fold_left (fun acc (_, _, (q : pattern)) -> vars_of q acc) acc fs
+      | Tpat_variant (_, Some q, _) -> vars_of q acc
+      | Tpat_or (p, q, _) -> vars_of q (vars_of p acc)
+      | _ -> acc in
+    let first = Hashtbl.create 8 in
+    List.iter (fun p -> List.iter (fun i ->
+        if not (Hashtbl.mem first (Ident.name i)) then Hashtbl.replace first (Ident.name i) i) (vars_of p [])) l;
+    let share p =
+      List.iter (fun i -> match Hashtbl.find_opt first (Ident.name i) with
+          | Some f when not (Ident.same f i) ->
+            (match Hashtbl.find_opt vars (Ident.unique_name f) with
+             | Some v -> Hashtbl.replace vars (Ident.unique_name i) v
+             | None -> ())
+          | _ -> ()) (vars_of p []) in
     let codes = List.filter_map (fun (p : pattern) -> match p.pat_desc with Tpat_constant (Const_char c) -> Some (Char.code c) | _ -> None) l in
     if List.length codes = List.length l && List.length l > 5 then begin
       (* ranges of characters *)
@@ -2091,7 +2187,7 @@ and pattern env guards (p : pattern) : string =
       guards := !guards @ [ (match l with [ x ] -> x | l -> "(" ^ String.concat " or " l ^ ")") ];
       n
     end
-    else String.concat " | " (List.map sub l)
+    else String.concat " | " (List.map (fun p -> share p; sub p) l)
   | Tpat_construct (_, c, l, _) ->
     let opt = fst (head p.pat_type) = "option" in
     (match c.cstr_name, l with
@@ -2107,6 +2203,10 @@ and pattern env guards (p : pattern) : string =
        else match l with
          | [ { pat_desc = Tpat_record (fs, _); _ } ] when c.cstr_inlined <> None ->
            cls ^ "(" ^ String.concat ", " (List.filter_map (fun (_, (l : T.label_description), (q : pattern)) -> if q.pat_desc = Tpat_any then None else Some (python_name l.lbl_name ^ "=" ^ sub q)) fs) ^ ")"
+         (* an inline record bound whole (`FTry t`, t.exc) is no positional argument: it is the object *)
+         | [ q ] when c.cstr_inlined <> None ->
+           let s = sub q in
+           cls ^ "()" ^ (if s = "_" then "" else " as " ^ (match q.pat_desc with Tpat_or _ -> "(" ^ s ^ ")" | _ -> s))
          | l -> cls ^ "(" ^ (if all_any l then "" else String.concat ", " (List.map sub l)) ^ ")")
   | _ -> unsupported p.pat_loc "this pattern"
 

@@ -13,7 +13,10 @@ let class_ name params frozen fields =
     B (strf "class %s:" (generic name params), if fields = [] then [ L "pass" ] else fields) ]
 
 let type_decl m (d : type_declaration) : block =
-  let i = Hashtbl.find m.types d.typ_name.txt in
+  (* (a type a module inside this one holds has the module's name too: its declaration is the one its ident gives) *)
+  let i = match Hashtbl.find_opt m.type_ids (Ident.unique_name d.typ_id) with
+    | Some (key, _) -> (match Hashtbl.find_opt m.types key with Some i -> i | None -> Hashtbl.find m.types d.typ_name.txt)
+    | None -> Hashtbl.find m.types d.typ_name.txt in
   Hashtbl.reset tv;
   List.iteri (fun k p -> Hashtbl.replace tv (T.get_id p) (if List.length i.params = 1 then "T" else String.make 1 (Char.chr (65 + k)))) i.params;
   let names = List.map ty i.params in
@@ -56,16 +59,30 @@ let rec module_ ?names m : string =
   out_mod := m; current := Some m;
   let before = !todos in
   rt_used := SS.empty; std_used := SS.empty; Hashtbl.reset mods_used; poly_used := false;
+  (* a module whose name a value of this one has is imported under another name *)
+  Hashtbl.reset module_aliases;
+  (match names with
+   | Some used ->
+     let taken = ref (Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty) in
+     SS.iter (fun n ->
+         let a = if not (SS.mem n !taken) then n else
+             let rec go i = let c = n ^ "_mod" ^ (if i = 1 then "" else string_of_int i) in
+               if SS.mem c !taken then go (i + 1) else c in
+             go 1 in
+         Hashtbl.replace module_aliases n a;
+         taken := SS.add a !taken) used
+   | None -> ());
   if names = None then Mono.run m.str;
   let str = Inline.run m.str in
   Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; Hashtbl.reset local_exns; local_exn_count := 0;
   (* (the module is translated twice: a comparison kept from the first time is made again) *)
   Hashtbl.iter (fun _ f -> f.fcmp <- None) m.functors;
   let f = new_scope None in
+  module_frame := Some f;
   let taken = Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty in
   let taken = SS.union taken (Option.value names ~default:SS.empty) in
   let env = { f; scope = SS.union taken (SS.of_list [ "poly" ]); tail = None } in
-  let guard loc g = try (try g () with Not_found | Assert_failure _ | Failure _ | Invalid_argument _ -> unsupported loc "a form the translator does not know") with Unsupported (l, s) -> todos := ((if l = Location.none then loc else l), s) :: !todos; [ L ""; L ""; L (strf "# not translated (line %d): %s" l.loc_start.pos_lnum s) ] in
+  let guard loc g = try (try g () with (Not_found | Assert_failure _ | Failure _ | Invalid_argument _) as e -> unsupported loc "%s" ("a form the translator does not know: " ^ Printexc.to_string e)) with Unsupported (l, s) -> todos := ((if l = Location.none then loc else l), s) :: !todos; [ L ""; L ""; L (strf "# not translated (line %d): %s" l.loc_start.pos_lnum s) ] in
   let rec item it : block = match it.str_desc with
     | Tstr_type (_, ds) -> List.concat_map (fun d -> guard d.typ_loc (fun () -> type_decl m d)) ds
     | Tstr_exception x -> guard it.str_loc (fun () -> L "" :: L "" :: At (line_of it.str_loc) :: exn m x.tyexn_constructor)
@@ -124,7 +141,10 @@ let rec module_ ?names m : string =
   Buffer.add_string b "\n";
   if !poly_used then Buffer.add_string b "import poly\n";
   from "ocaml_rt" (SS.elements !rt_used);
-  Hashtbl.fold (fun _ m acc -> (m.package, py_module m) :: acc) mods_used [] |> List.sort compare |> List.iter (fun (p, n) -> from p [ n ]);
+  Hashtbl.fold (fun _ m acc -> (m.package, py_module m) :: acc) mods_used [] |> List.sort compare
+  |> List.iter (fun (p, n) ->
+      let a = Option.value (Hashtbl.find_opt module_aliases n) ~default:n in
+      Buffer.add_string b (if a = n then strf "from %s import %s\n" p n else strf "from %s import %s as %s\n" p n a));
   print b comments body;
   (* two blank lines at most *)
   let blank = ref 0 in
@@ -137,7 +157,9 @@ let poly_module () =
   "# SPDX-License-Identifier: MIT\n\"\"\"The polymorphic variants of the program: a class for each tag. Written by compiler/ocaml/tools/python_of_ocaml: do not edit.\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n"
   ^ String.concat "" (List.map (fun (t, h) ->
       let c = class_name t in
-      if h then strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s[T]:\n    a0: T\n" c
+      (* a tag that holds a value in one place is a tag with no value in another (`Key, `Key k): both are
+         the one class, and the tag with no value is its one object too *)
+      if h then strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s[T]:\n    a0: T\n\n\n%s_ = %s[object](None)\n" c c c
       else strf "\n\n@dataclass(slots=True, frozen=True)\nclass %s:\n    pass\n\n\n%s_ = %s()\n" c c c) tags)
 
 let write path s =
