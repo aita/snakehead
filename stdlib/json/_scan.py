@@ -44,7 +44,7 @@ def _plain_end(s: str, at: i64, controls: bool, /) -> i64: ...
 def _at(s: str, at: i64, /) -> i64: ...
 
 
-# part_of(s, a, b), or the same str that `names` has from before: a place of it for each few names
+# part_of(s, a, b), the same str for the same characters: `names` holds them
 @cpp("snakehead::re::json_name", raises=False, allocates="allocates a str")
 def _name(s: str, a: i64, b: i64, names: list[str], /) -> str: ...
 
@@ -76,7 +76,7 @@ class Scanner:
         self.strict = strict
         self.ascii = len(self.data) == len(text)
         self.size = i64(len(self.data))
-        # keys that were read, so that one read again is mostly the same str
+        # each key that was read, so that one read again is the same str (_name's table)
         self.names = [""] * (16 if self.size < 512 else 128)
         # the place after what was scanned last
         self.end = i64(0)

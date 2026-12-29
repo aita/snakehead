@@ -2901,7 +2901,7 @@ constexpr NativeEntry native_table[] = {
     {"re.str_size", NV(x) *r = wi(snakehead::re::str_size(as_str(a[0]))); NE},
     {"re.part_of", NV(x) *r = of_str(snakehead::re::part_of(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value())); NE},
     {"re.byte_or_none", NV(x) *r = wi(snakehead::re::byte_or_none(as_str(a[0]), iv(a[1]).value())); NE},
-    {"re.json_name", NV(x) *r = of_str(snakehead::re::part_of(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value()));   NE},   // (the VM's names stay empty)
+    {"re.json_name", NV(x) *r = of_str(snakehead::re::json_name(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value(), list<Object*>::of_object(static_cast<ListObject<Object*>*>(a[3].p)))); NE},
     {"re.json_put", NV(x) snakehead::re::json_put(ba(a[0]), as_str(a[1])); *r = wp(nullptr); NE},
     {"re.json_quote", NV(x) snakehead::re::json_quote(ba(a[0]), as_str(a[1]), a[2].i != 0); *r = wp(nullptr); NE},
     {"re.json_text", NV(x) *r = of_str(snakehead::re::json_text(ba(a[0]))); NE},
