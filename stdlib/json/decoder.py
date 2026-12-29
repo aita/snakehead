@@ -374,10 +374,14 @@ class JSONDecoder:
         return obj
 
     def scan_once(self, s, idx):
+        if not -sys.maxsize - 1 <= idx <= sys.maxsize:
+            raise OverflowError("Python int too large to convert to C ssize_t")
         if not self._snk_plain:
             return _scan_once(self, s, idx)
         if idx < 0:
             raise ValueError("idx cannot be negative")
+        if idx >= len(s):
+            raise StopIteration(idx)
         scanner = Scanner(s, self.strict)
         try:
             obj = scanner.value_from(idx)
