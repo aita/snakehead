@@ -164,12 +164,16 @@ and builtin n args = match n, args with
   | "exn", _ -> "BaseException"
   | "list", [ a ] -> let a = ty_arg a in strf "%s[%s] | %s" (rt "Cons") a (rt "Nil")
   | "option", [ a ] -> strf "%s[%s] | None" (rt "Some") (ty_arg a)
+  | ("result" | "Stdlib.result"), [ a; b ] -> strf "%s[%s] | %s[%s]" (rt "Ok") (ty_arg a) (rt "Error") (ty_arg b)
+  | ("either" | "Stdlib.Either.t"), [ a; b ] -> strf "%s[%s] | %s[%s]" (rt "Left") (ty_arg a) (rt "Right") (ty_arg b)
   | "array", [ a ] -> strf "list[%s]" (ty_arg a)
   | ("ref" | "Stdlib.ref"), [ a ] -> generic (rt "Ref") [ ty_arg a ]
-  | "Stdlib.Hashtbl.t", [ k; v ] when not (plain_key k) -> ignore (ty k); generic (rt "Hashtbl") [ "bytes"; ty_arg v ]
   | "Stdlib.Hashtbl.t", l -> generic (rt "Hashtbl") (List.map ty_arg l)
   | "Stdlib.Uchar.utf_decode", _ -> rt "UtfDecode"
   | ("Stdlib.Lazy.t" | "lazy_t" | "CamlinternalLazy.t"), l -> generic (rt "Lazy") (List.map ty_arg l)
+  | "Stdlib.Queue.t", [ a ] -> generic (rt "Queue") [ ty_arg a ]
+  | "Stdlib.Stack.t", [ a ] -> generic (rt "Stack") [ ty_arg a ]
+  | "Stdlib.Digest.t", _ -> "bytes"
   | n, _ -> "object" ^ (todos := (Location.none, "the type " ^ n) :: !todos; "")
 
 type class_ = Number | Bytes | Bool | Pointer | Unknown
@@ -370,6 +374,7 @@ let formatted loc s (vals : pe list) : pe =
           | 'b', "" | 'B', "" -> call ~k:Const (rt "string_of_bool") [ v ]
           | 'C', "" -> call ~k:Const (rt "char_quoted") [ v ]
           | ('d' | 'x' | 's' | 'g' | 'f' | 'e' | 'h'), _ -> call ~k:Const (rt ("format_" ^ String.make 1 c)) [ atom (strf "%S" flags); v ]
+          | ('X' | 'o'), _ -> { t = strf "format(%s, %S).encode()" (paren 0 v) (flags ^ String.make 1 c); p = 14; k = v.k }
           | _ -> unsupported loc "%%%s%c in a format" flags c in
         parts := one :: !parts
       end
@@ -384,6 +389,10 @@ let formatted loc s (vals : pe list) : pe =
 
 let comparers : (string, string * block) Hashtbl.t = Hashtbl.create 8
 let comparer_list : string list ref = ref []
+
+(* a let exception's class, by its name: its raise and its patterns name it by the ident the path keeps *)
+let local_exns : (string, string) Hashtbl.t = Hashtbl.create 8
+let local_exn_count = ref 0
 
 let rec comparer loc t : string =
   match class_of t with
@@ -556,8 +565,10 @@ let ctor_ref loc (c : T.constructor_description) =
      | m :: (_ :: _ as l) when Hashtbl.mem units m -> let n = List.nth l (List.length l - 1) in (qualify (load m) (fst (Hashtbl.find (load m).exns n)).cls, None)
      | l ->
        (match List.nth l (List.length l - 1) with
+        | n when Hashtbl.mem local_exns n -> (Hashtbl.find local_exns n, None)
         | "Not_found" -> (rt "NotFound", None) | "Failure" -> (rt "Failure", None) | "Invalid_argument" -> (rt "InvalidArgument", None)
         | "Exit" -> (rt "Exit", None) | "Division_by_zero" -> ("ZeroDivisionError", None) | "End_of_file" -> ("EOFError", None)
+        | "Empty" -> (rt "Empty", None)
         | "Sys_error" -> (rt "SysError", None)
         | n -> unsupported loc "the exception %s" n))
   | _ ->
@@ -566,6 +577,8 @@ let ctor_ref loc (c : T.constructor_description) =
       (match type_of_path p with
        | User (m, _, { kind = Union cs; _ }) -> let k = List.assoc c.cstr_name cs in (qualify m k.cls, Option.map (qualify m) k.singleton)
        | User (m, _, { kind = Enum (e, cs); _ }) -> let n = qualify m e ^ "." ^ List.assoc c.cstr_name cs in (n, Some n)
+       | Other ("result" | "Stdlib.result") -> (rt (if c.cstr_name = "Ok" then "Ok" else "Error"), None)
+       | Other ("either" | "Stdlib.Either.t") -> (rt (if c.cstr_name = "Left" then "Left" else "Right"), None)
        | _ -> unsupported loc "the constructor %s" c.cstr_name)
     | _ -> unsupported loc "the constructor %s" c.cstr_name
 
@@ -573,7 +586,7 @@ let record_of loc t = match desc t with
   | T.Tconstr (p, _, _) -> (match type_of_path p with User (m, _, { kind = Record (c, ls); _ }) -> (qualify m c, ls) | _ -> unsupported loc "a record of another kind")
   | _ -> unsupported loc "a record of another kind"
 
-let field_name loc (l : T.label_description) = List.assoc l.lbl_name (snd (record_of loc l.lbl_res))
+let field_name _loc (l : T.label_description) = python_name l.lbl_name
 
 let is_ref_type t = List.mem (fst (head t)) [ "ref"; "Stdlib.ref" ]
 
@@ -612,7 +625,8 @@ let make_function loc env params res body =
   { b with exp_desc = Texp_function (List.map param ids, Tfunction_body b);
            exp_type = List.fold_right (fun (l, t) r -> Btype.newgenty (T.Tarrow (l, t, r, T.commu_ok))) params res }
 
-let inlined = [ "List.mem"; "List.memq"; "List.assoc_opt"; "List.assq_opt"; "List.assoc"; "List.assq"; "List.mem_assoc"; "List.mem_assq" ]
+let inlined = [ "List.mem"; "List.memq"; "List.assoc_opt"; "List.assq_opt"; "List.assoc"; "List.assq"; "List.mem_assoc"; "List.mem_assq";
+                "List.remove_assoc"; "Array.mem" ]
 let std_defined n =
   not (List.mem n inlined) &&
   let n = match n with "@" -> "append" | "**" -> "power" | n -> n in
@@ -699,6 +713,15 @@ let rec stmt env d e : block =
 
 and stmt_ env d e : block = match e.exp_desc with
   | Texp_let (r, vbs, body) -> let env, b = bindings env r vbs body in b @ stmt env d body
+  | Texp_letexception (c, body) ->
+    incr local_exn_count;
+    let n = strf "%s_%d" (class_name c.ext_name.txt) !local_exn_count in
+    Hashtbl.replace local_exns c.ext_name.txt n;
+    let ps = List.mapi (fun i _ -> strf "a%d" i) (tuple_args c.ext_type.ext_args) in
+    let decl = if ps = [] then [ L "pass" ] else
+        [ B (strf "def __init__(self, %s) -> None:" (String.concat ", " ps),
+             L "super().__init__()" :: List.map (fun p -> L (strf "self.%s = %s" p p)) ps) ] in
+    B (strf "class %s(Exception):" n, decl) :: stmt env d body
   | Texp_open (_, b) -> stmt env d b
   | Texp_sequence (a, b) -> stmt { env with tail = None } Drop a @ stmt env d b
   | Texp_ifthenelse (c, a, b) ->
@@ -862,7 +885,10 @@ and binding env vb body : env * block =
      | _ -> ());
     let t = ty e.exp_type in
     let env', n = bind env id t in
-    let note = match e.exp_desc with Texp_apply (f, _) -> List.mem (std_ident f) [ Some "Hashtbl.create"; Some "ref" ] | Texp_ident _ | Texp_field _ -> false | _ -> true in
+    (* (a call's result is named by its type too where it is a union: the port's checker needs it) *)
+    let note = match e.exp_desc with
+      | Texp_apply (f, _) -> (not (List.mem (std_ident f) [ Some "Hashtbl.create"; Some "ref" ])) && String.contains (ty e.exp_type) '|'
+      | Texp_ident _ | Texp_field _ -> false | _ -> true in
     (env', stmt env (Set (n, t, ref note)) e)
   | Tpat_construct (_, { cstr_name = "()"; _ }, _, _), _ -> (env, stmt env Drop e)
   | Tpat_tuple ps, Texp_tuple es when List.for_all (fun p -> match p.pat_desc with Tpat_var _ | Tpat_any -> true | _ -> false) ps ->
@@ -1031,7 +1057,7 @@ and arguments ?perm env (es : (expression * bool) list) : block * pe list =
 and apply ?result env f args : block * pe =
   let args = keep_units (scheme f) args in
   match std_ident f with
-  | Some n when full args -> stdcall env n f (the args)
+  | Some n when full args -> stdcall ?result env n f (the args)
   | _ when full args && (match f.exp_desc with Texp_ident (p, _, _) -> functor_of_path p <> None | _ -> false) ->
     (match f.exp_desc with
      | Texp_ident (p, _, _) ->
@@ -1222,6 +1248,7 @@ and std_function loc n =
   | "infinity" | "Float.infinity" -> "float(\"inf\")" | "neg_infinity" | "Float.neg_infinity" -> "float(\"-inf\")" | "nan" | "Float.nan" -> "float(\"nan\")"
   | "==" -> rt "physical_equal"
   | "Hashtbl.hash" -> rt "hash_any"
+  | "Sys.executable_name" -> strf "%s()" (rt "sys_executable_name")
   | _ ->
   if Hashtbl.mem rt_defs py then rt py else unsupported loc "the library's %s" n
 
@@ -1237,14 +1264,10 @@ and as_arg a = match a.exp_desc with
   | _ -> a
 
 (* The library: what Python writes itself, else a function of ocaml_rt.py, which takes functions last *)
-and stdcall env n f args : block * pe =
+and stdcall ?result env n f args : block * pe =
   let loc = f.exp_loc in
   let args = if List.mem n [ "Hashtbl.add"; "Hashtbl.replace"; "ref"; "Array.make" ] then List.map as_arg args else args in
-  let key_type = match n, args with
-    | ("Hashtbl.add" | "Hashtbl.replace" | "Hashtbl.remove" | "Hashtbl.mem" | "Hashtbl.find" | "Hashtbl.find_opt"), _ :: k :: _ when not (plain_key k.exp_type) -> Some k.exp_type
-    | ("Hashtbl.iter" | "Hashtbl.fold"), l ->
-      List.iter (fun a -> match desc a.exp_type with T.Tconstr (_, [ k; _ ], _) when fst (head a.exp_type) = "Stdlib.Hashtbl.t" && not (plain_key k) -> unsupported loc "%s over keys of this type" n | _ -> ()) l; None
-    | _ -> None in
+  let keyed = List.mem n [ "Hashtbl.add"; "Hashtbl.replace"; "Hashtbl.remove"; "Hashtbl.mem"; "Hashtbl.find"; "Hashtbl.find_opt"; "Hashtbl.find_all" ] in
   let simple k g = let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in let v = g vs in (pre, { v with k = worse k v.k }) in
   let two g = simple Const (function [ a; b ] -> g a b | _ -> unsupported loc "%s with other arguments" n) in
   let one g = simple Const (function [ a ] -> g a | _ -> unsupported loc "%s with other arguments" n) in
@@ -1335,11 +1358,15 @@ and stdcall env n f args : block * pe =
           atom ~k:(kinds [ s; a; n ]) (strf "%s[%s:%s]" (paren 14 s) (if a.t = "0" then "" else a.t) stop.t)
         | l -> call ~k:Const (rt "string_sub") l)
   | "String.contains", _ -> two (fun s c -> binary "in" 5 c s)
+  | "Queue.create", _ ->
+    let t = match result with Some r -> (match desc r with T.Tconstr (_, [ a ], _) -> ty_arg a | _ -> "object") | None -> "object" in
+    ([], call ~k:Eff (generic (rt "Queue") [ t ]) [ atom "[]" ])
+  | "Stack.create", _ ->
+    let t = match result with Some r -> (match desc r with T.Tconstr (_, [ a ], _) -> ty_arg a | _ -> "object") | None -> "object" in
+    ([], call ~k:Eff (generic (rt "Stack") [ t ]) [ atom "[]" ])
   | "Hashtbl.create", _ ->
     let k = match desc (snd (signature f.exp_type)) with T.Tconstr (_, l, _) -> l | _ -> [] in
-    ([], call ~k:Eff (match k with
-        | [ k; v ] when not (plain_key k) -> generic (rt "Hashtbl") [ "bytes"; ty_arg v ]
-        | _ -> generic (rt "Hashtbl") (List.map ty_arg k)) [ atom "{}"; atom "{}" ])
+    ([], call ~k:Eff (match List.map ty_arg k with [] -> rt "Hashtbl" | l -> generic (rt "Hashtbl") l) [ atom "{}"; atom "0" ])
   | "Array.make", _ -> simple Read (function [ n; x ] -> binary "*" 11 (atom ("[" ^ x.t ^ "]")) n | _ -> assert false)
   | "Char.chr", [ { exp_desc = Texp_constant _; _ } ] -> one (fun a -> a)
   | "Buffer.create", _ -> ([], { (call "bytearray" []) with k = Eff })
@@ -1347,28 +1374,67 @@ and stdcall env n f args : block * pe =
   | "Buffer.add_string", _ -> act (function [ b; s ] -> strf "%s.extend(%s)" (paren 14 b) s.t | _ -> assert false)
   | "Buffer.contents", _ -> simple Read (function [ b ] -> call ~k:Const "bytes" [ b ] | _ -> assert false)
   | "Buffer.clear", _ -> act (function [ b ] -> strf "%s.clear()" (paren 14 b) | _ -> assert false)
-  | ("List.mem" | "List.memq" | "List.assoc_opt" | "List.assq_opt" | "List.assoc" | "List.assq" | "List.mem_assoc" | "List.mem_assq"), [ x; _ ] ->
+  | ("List.mem" | "List.memq" | "List.assoc_opt" | "List.assq_opt" | "List.assoc" | "List.assq" | "List.mem_assoc" | "List.mem_assq" | "List.remove_assoc"), [ x; _ ] ->
     let t = x.exp_type in
     let same = String.ends_with ~suffix:"q" n || String.starts_with ~prefix:"List.assq" n in
-    if (not same) && class_of t = Unknown then unsupported loc "%s of values of any type" n;
     let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in
     let x', l = match vs with [ x; l ] -> (x, l) | _ -> assert false in
     let env, keep, x' = if x'.k = Const && not (String.contains x'.t '(') then (env, [], x') else spill env "x" t x' in
     let name = if x'.t = "y" then "z" else "y" in
     let test = if x'.t = "None" || (same && class_of t = Pointer) then binary "is" 5 (atom name) x' else binary "==" 5 (atom name) x' in
-    let g = match n with "List.mem" | "List.memq" -> "list_exists" | "List.assoc_opt" | "List.assq_opt" -> "list_assoc_opt" | "List.assoc" | "List.assq" -> "list_assoc" | _ -> "list_mem_assoc" in
+    let g = match n with "List.mem" | "List.memq" -> "list_exists" | "List.assoc_opt" | "List.assq_opt" -> "list_assoc_opt" | "List.assoc" | "List.assq" -> "list_assoc" | "List.remove_assoc" -> "list_remove_assoc" | _ -> "list_mem_assoc" in
     (pre @ keep, call ~k:Read (rt g) [ l; { t = strf "lambda %s: %s" name test.t; p = 0; k = Const } ])
+  | ("Result.is_ok" | "Result.is_error"), [ r ] ->
+    let t = r.exp_type in
+    let pre, v = value env r in
+    let env, keep, v = spill env "r" t v in
+    (pre @ keep, { t = strf "isinstance(%s, %s)" (paren 0 v) (rt (if n = "Result.is_ok" then "Ok" else "Error")); p = 14; k = Read })
+  | ("Result.map" | "Result.map_error" | "Result.bind"), [ fn; r ] ->
+    (* (the result is named, with its union's type: that is where the error's type is known from) *)
+    let t = r.exp_type in
+    let pre, vs = arguments env [ (r, false); (fn, true) ] in
+    (match vs with
+     | [ r; fn ] ->
+       let env, keep, r = spill env "r" t r in
+       let g = match n with "Result.map" -> "result_map" | "Result.map_error" -> "result_map_error" | _ -> "result_bind" in
+       (pre @ keep, call ~k:Eff (rt g) [ r; fn ])
+     | _ -> assert false)
+  | "Array.mem", [ x; _ ] ->
+    let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in
+    let x', l = match vs with [ x; l ] -> (x, l) | _ -> assert false in
+    (pre, call ~k:Read (rt "array_mem") [ x'; l; { t = "lambda e, x: e == x"; p = 0; k = Const } ])
   | "Hashtbl.hash", [ x ] ->
     (match desc x.exp_type, first_type () with
      | _, Number -> one (fun a -> call ~k:Const (rt "hash_int") [ a ])
      | _, Bytes -> one (fun a -> call ~k:Const (rt "hash_bytes") [ a ])
      | T.Tconstr (p, _, _), _ when (match type_of_path p with User (_, _, { kind = Enum _; _ }) -> true | _ -> false) ->
        one (fun a -> call ~k:Const (rt "hash_int") [ atom ~k:a.k (paren 14 a ^ ".value") ])
-     | _ -> unsupported loc "the hash of a value of this type")
+     (* a record, a union, a list: a hash of our own, as only equality within one table matters *)
+     | _ -> one (fun a -> call ~k:Const (rt "hash_any") [ a ]))
   | "In_channel.with_open_bin", [ p; g ] when std_ident g = Some "In_channel.input_all" ->
     let pre, p = value env p in (pre, call (rt "read_file") [ p ])
   | "Printf.sprintf", fmt :: rest ->
     let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in (pre, message env fmt vs)
+  | "Printf.eprintf", fmt :: rest ->
+    let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in
+    let msg = message env fmt vs in
+    (pre, { t = strf "%s(%s)" (rt "eprintf_bytes") msg.t; p = 14; k = Eff })
+  | "Out_channel.with_open_bin", [ p; g ] ->
+    let pre, p' = value env p in
+    (match peel g with
+     | [ _ ], Expr body ->
+       (match body.exp_desc with
+        | Texp_apply (f, [ (_, Some _); (_, Some data) ]) when std_ident f = Some "output_string" ->
+          let pd, d = value env data in (pre @ pd, call ~k:Eff (rt "write_file") [ p'; d ])
+        | Texp_apply (f, [ (_, Some _); (_, Some data) ]) when std_ident f = Some "Buffer.output_buffer" ->
+          let pd, d = value env data in (pre @ pd, call ~k:Eff (rt "write_file") [ p'; call "bytes" [ d ] ])
+        | _ -> unsupported loc "Out_channel.with_open_bin with this function")
+     | _ -> unsupported loc "Out_channel.with_open_bin with this function")
+  | "Printf.bprintf", buf :: fmt :: rest ->
+    let pb, b = value env buf in
+    let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in
+    let msg = message env fmt vs in
+    (pb @ pre, { t = strf "%s.extend(%s)" (paren 14 b) msg.t; p = 14; k = Eff })
   | "Printf.ksprintf", k :: fmt :: rest ->
     let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in
     let msg = message env fmt vs in
@@ -1384,12 +1450,19 @@ and stdcall env n f args : block * pe =
     let k = List.length (List.filter not last) in
     let perm = List.mapi (fun i fn -> let before = List.filteri (fun j x -> j < i && x = fn) last in if fn then k + List.length before else List.length before) last in
     let g = std_function loc n in
+    let key_ty = match args with _ :: k :: _ -> k.exp_type | _ -> Predef.type_int in
     let args = List.map (fun a -> match a.exp_desc with Texp_construct (_, { cstr_name = "()"; _ }, _) -> None | _ -> Some a) args in
     if List.mem None args then (let pre, vs = arguments env (List.map (fun a -> (a, false)) (List.filter_map Fun.id args)) in (pre, call g vs))
-    else let pre, vs = arguments ~perm env (List.map (fun a -> (Option.get a, true)) args) in
-    let vs = match key_type, vs with Some t, tbl :: k :: r -> tbl :: { k with t = keyer loc t ^ "(" ^ k.t ^ ")"; p = 14 } :: r | _ -> vs in
-    let quiet = List.exists (fun p -> String.starts_with ~prefix:p n) [ "String."; "Char."; "Uchar."; "Int64."; "List.length"; "List.rev"; "List.mem"; "Filename." ] && not (List.mem true last) in
-    (pre, call ~k:(if quiet then Const else Eff) g vs)
+    else
+      let pre, vs = arguments ~perm env (List.map (fun a -> (Option.get a, true)) args) in
+      (* (a table's key stays as it is, for the keys it gives back; the text it is bucketed by comes beside it) *)
+      let pre, vs = if keyed then match vs with
+        | tbl :: k :: r ->
+          let env, pre, k = if k.k = Const then (env, pre, k) else let env, b, k = spill env "k" key_ty k in (env, pre @ b, k) in
+          (pre, tbl :: k :: atom (key_text loc key_ty k.t) :: r)
+        | _ -> (pre, vs) else (pre, vs) in
+      let quiet = List.exists (fun p -> String.starts_with ~prefix:p n) [ "String."; "Char."; "Uchar."; "Int64."; "List.length"; "List.rev"; "List.mem"; "Filename." ] && not (List.mem true last) in
+      (pre, call ~k:(if quiet then Const else Eff) g vs)
 
 (* -- values ---------------------------------------------------------------------------------- *)
 
@@ -1409,7 +1482,11 @@ and value env e : block * pe =
   | Texp_ident (Path.Pident i, _, _) ->
     (match Hashtbl.find_opt !out_mod.stamps (Ident.unique_name i) with
      | Some n -> ([], atom n)
-     | None -> if Hashtbl.mem !out_mod.valiases (Ident.unique_name i) then named env loc e (vflat (Path.Pident i)) else unsupported loc "the name %s" (Ident.name i))
+     | None ->
+       if Hashtbl.mem !out_mod.valiases (Ident.unique_name i) then named env loc e (vflat (Path.Pident i))
+       else match Hashtbl.find_opt !out_mod.included_values (Ident.name i) with
+         | Some (oi, py) -> ([], atom (qualify oi py))
+         | None -> unsupported loc "the name %s" (Ident.name i))
   | Texp_ident (p, _, _) ->
     (match functor_of_path p with
      | Some (_, fa, "empty") when fa.fkind <> FHt ->
@@ -1477,11 +1554,28 @@ and value env e : block * pe =
   | Texp_function _ -> closure env ~lam:false "fn" e e.exp_type
   | Texp_apply (f, args) when not (std_ident f = Some "Fun.protect" && List.length args = 2) -> apply ~result:e.exp_type env f args
   | Texp_let (r, vbs, b) -> let env, pre = bindings env r vbs b in let pre', v = value env b in (pre @ pre', v)
+  | Texp_letmodule (Some id, _, _, m, b) ->
+    (* let module B = Syntax.Bigint in ..: B is another name, as a module at the top is; a functor's too *)
+    (match (unconstraint m).mod_desc with
+     | Tmod_ident (p, _) ->
+       Hashtbl.replace !out_mod.aliases (Ident.unique_name id) p;
+       Hashtbl.replace !out_mod.aliases (Ident.name id) p;
+       value env b
+     | _ ->
+       (match fkind_of m, functor_arg m with
+        | Some fk, Some farg ->
+          let f = { fkind = fk; farg } in
+          Hashtbl.replace !out_mod.functors (Ident.unique_name id) f;
+          Hashtbl.replace !out_mod.functors (Ident.name id) f;
+          List.iter (fun (d : Typedtree.type_declaration) -> Hashtbl.replace !out_mod.locals (Ident.unique_name d.typ_id) d.typ_type) (argument_types farg);
+          value env b
+        | _ -> unsupported loc "a local module"))
   | Texp_open (_, b) -> value env b
   | Texp_sequence (a, b) -> let pre = stmt env Drop a in let pre', v = value env b in (pre @ pre', v)
-  | Texp_match (s, [ c ], [], Total) when c.c_guard = None && (match split_pattern c.c_lhs with Some p, None -> irrefutable p | _ -> false) ->
+  | Texp_match (s, [ c ], [], Total) when c.c_guard = None && (match split_pattern c.c_lhs with [ (Some p, None) ] -> irrefutable p | _ -> false) ->
     let pre, s' = value env s in
-    let env, b = destructure env (Option.get (fst (split_pattern c.c_lhs))) s' in
+    let p = match split_pattern c.c_lhs with [ (Some p, None) ] -> p | _ -> assert false in
+    let env, b = destructure env p s' in
     let pre', v = value env c.c_rhs in (pre @ b @ pre', v)
   | Texp_lazy a ->
     let t = fresh_temp env "make" "def" in
@@ -1499,10 +1593,14 @@ and value env e : block * pe =
 and named env loc e path = match path with
      | "Stdlib" :: _ when is_arrow e.exp_type && (match e.exp_desc with Texp_ident _ -> not (std_defined (Option.get (std_ident e))) | _ -> false) -> value env (eta e)
      | "Stdlib" :: l -> ([], atom (std_function loc (String.concat "." l)))
-     | l when Hashtbl.mem !out_mod.values (String.concat "." l) -> ([], atom (Hashtbl.find !out_mod.values (String.concat "." l)))
+     (* Unix is the library beside the standard one; its functions are named as the others *)
+     | "Unix" :: (_ :: _ as l) -> ([], atom (std_function loc ("Unix." ^ String.concat "." l)))
+     | l when value_of !out_mod (String.concat "." l) <> None ->
+       let m, py = Option.get (value_of !out_mod (String.concat "." l)) in
+       ([], atom (qualify m py))
      | m :: (_ :: _ as l) when Hashtbl.mem units m ->
        let i = load m and n = String.concat "." l in
-       (match Hashtbl.find_opt i.values n with Some py -> ([], atom (qualify i py)) | None -> unsupported loc "the name %s.%s" m n)
+       (match value_of i n with Some (oi, py) -> ([], atom (qualify oi py)) | None -> unsupported loc "the name %s.%s" m n)
      | l -> unsupported loc "the name %s" (String.concat "." l)
 
 (* Cons or Some of a value that says less than its type (a constructor of several): the type is written *)
@@ -1521,21 +1619,27 @@ and irrefutable (p : pattern) = match p.pat_desc with
   | _ -> false
 
 (* the values' pattern and the exceptions' *)
-and split_pattern (p : computation general_pattern) : pattern option * pattern option = match p.pat_desc with
-  | Tpat_value v -> (Some (v :> pattern), None)
-  | Tpat_exception q -> (None, Some q)
+(* A case of a computation: its value patterns, and its exception patterns (an or-pattern may hold both) *)
+and split_pattern (p : computation general_pattern) : (pattern option * pattern option) list = match p.pat_desc with
+  | Tpat_value v -> [ (Some (v :> pattern), None) ]
+  | Tpat_exception q -> [ (None, Some q) ]
   | Tpat_or (a, b, _) ->
     (match split_pattern a, split_pattern b with
-     | (Some a, None), (Some b, None) -> (Some { a with pat_desc = Tpat_or (a, b, None) }, None)
-     | (None, Some a), (None, Some b) -> (None, Some { a with pat_desc = Tpat_or (a, b, None) })
-     | _ -> unsupported p.pat_loc "values and exceptions in one pattern")
+     | [ (Some a, None) ], [ (Some b, None) ] -> [ (Some { a with pat_desc = Tpat_or (a, b, None) }, None) ]
+     | [ (None, Some a) ], [ (None, Some b) ] -> [ (None, Some { a with pat_desc = Tpat_or (a, b, None) }) ]
+     | l, r -> l @ r)
 
 and match_ env d loc s cs partial =
-  let parts = List.map (fun c -> let v, x = split_pattern c.c_lhs in (v, x, c)) cs in
+  let parts = List.concat_map (fun c -> List.map (fun (v, x) -> (v, x, c)) (split_pattern c.c_lhs)) cs in
   let vals = List.filter_map (fun (v, _, c) -> Option.map (fun v -> (v, c.c_guard, c.c_rhs)) v) parts in
   let excs = List.filter_map (fun (_, x, c) -> Option.map (fun x -> { c_lhs = x; c_cont = None; c_guard = c.c_guard; c_rhs = c.c_rhs }) x) parts in
   if excs = [] then
     let pre, s' = value { env with tail = None } s in
+    (* a union's value is named, with its type: a check of one constructor is not a check of the other *)
+    let pre, s', env' = if String.contains (ty s.exp_type) '|' then
+        let env', keep, v = spill { env with tail = None } "t" s.exp_type s' in (pre @ keep, v, env')
+      else (pre, s', env) in
+    let env = env' in
     (* a call's value whose items the patterns look into: named, for its type to be seen *)
     let nested = List.exists (fun ((p : pattern), _, _) -> match p.pat_desc with
         | Tpat_construct (_, _, l, _) -> List.exists (fun (q : pattern) -> match q.pat_desc with Tpat_construct _ | Tpat_variant _ | Tpat_record _ -> true | _ -> false) l
@@ -1571,13 +1675,23 @@ and handlers env d cs : block =
         | Tpat_or _ -> true | _ -> false in
       if plain && c.c_guard = None then [ B ("except " ^ hd ^ ":", stmt env d c.c_rhs) ]
       else begin
+        let payload env n ps =
+          let env, b = List.fold_left (fun (env, (b, i)) p -> let env, b' = if p.pat_desc = Tpat_any then (env, []) else
+              if irrefutable p then destructure env p (atom (strf "%s.a%d" n i)) else unsupported p.pat_loc "a pattern inside an exception's" in (env, (b @ b', i + 1))) (enter env n, ([], 0)) ps in
+          (env, fst b) in
         let env, n, b = match c.c_lhs.pat_desc with
           | Tpat_var (id, _, _) -> let env, n = bind env id "exn" in (env, n, [])
-          | Tpat_construct (_, _, ps, _) ->
+          | Tpat_construct (_, _, ps, _) -> let n = fresh env "e" "exn" in let env, b = payload env n ps in (env, n, b)
+          (* E _ as e: the name is the exception itself, and its arguments are read too *)
+          | Tpat_alias (q, id, _, _) ->
             let n = fresh env "e" "exn" in
-            let env, b = List.fold_left (fun (env, (b, i)) p -> let env, b' = if p.pat_desc = Tpat_any then (env, []) else
-                if irrefutable p then destructure env p (atom (strf "%s.a%d" n i)) else unsupported p.pat_loc "a pattern inside an exception's" in (env, (b @ b', i + 1))) (enter env n, ([], 0)) ps in
-            (env, n, fst b)
+            Hashtbl.replace vars (Ident.unique_name id) { py = n; owner = env.f; kind = Plain };
+            let env, b = match q.pat_desc with
+              | Tpat_construct (_, _, ps, _) -> payload (enter env n) n ps
+              | _ -> (enter env n, []) in
+            (env, n, b)
+          (* E _ | F _: no alternative binds anything, so the exception itself is enough *)
+          | Tpat_or _ when pat_bound_idents c.c_lhs = [] -> let n = fresh env "e" "exn" in (enter env n, n, [])
           | _ -> unsupported c.c_lhs.pat_loc "this pattern of an exception" in
         let body = stmt env d c.c_rhs in
         let body = match c.c_guard with None -> body | Some g -> let pre, g = value env g in pre @ if_ g body [ L "raise" ] in

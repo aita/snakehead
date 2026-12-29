@@ -52,6 +52,9 @@ type modinfo = {
   aliases : (string, Path.t) Hashtbl.t;              (* module A = Ast, by the ident's unique name and by its name *)
   functors : (string, functor_app) Hashtbl.t;        (* module S = Set.Make (M), by the ident's unique name and by its name *)
   locals : (string, T.type_declaration) Hashtbl.t;   (* type t of a functor's argument, by the ident's unique name *)
+  type_ids : (string, string * tyinfo) Hashtbl.t;    (* every type declaration, by the ident's unique name: its name, its info *)
+  included_values : (string, modinfo * string) Hashtbl.t;  (* include M: a value's name, and the module that gives it *)
+  included_types : (string, modinfo * string) Hashtbl.t;   (* include M: a type's name, and the module that gives it *)
   str : structure;
   source : string;
 }
@@ -127,7 +130,7 @@ let rec inside (e : module_expr) = match e.mod_desc with
 
 let loaded : (string, modinfo) Hashtbl.t = Hashtbl.create 64
 
-let load mname : modinfo =
+let rec load mname : modinfo =
   match Hashtbl.find_opt loaded mname with
   | Some m -> m
   | None ->
@@ -144,6 +147,7 @@ let load mname : modinfo =
       | _ -> failwith (path ^ ": not an implementation") in
     let m = { mname; package; types = Hashtbl.create 16; exns = Hashtbl.create 4; values = Hashtbl.create 64; stamps = Hashtbl.create 64;
               aliases = Hashtbl.create 8; valiases = Hashtbl.create 8; functors = Hashtbl.create 8; locals = Hashtbl.create 16;
+              type_ids = Hashtbl.create 64; included_values = Hashtbl.create 16; included_types = Hashtbl.create 16;
               str; source = Option.value cmt.cmt_sourcefile ~default:"" } in
     let used = Hashtbl.create 64 in
     let fresh s =
@@ -168,6 +172,8 @@ let load mname : modinfo =
         | _ -> Abstract in
       let i = { name = None; params = decl.type_params; kind; decl } in
       Hashtbl.replace m.types (prefix ^ d.typ_name.txt) i;
+      (* (the ident: a type of a module inside this one, whose paths may name no module at all) *)
+      Hashtbl.replace m.type_ids (Ident.unique_name d.typ_id) (prefix ^ d.typ_name.txt, i);
       if prefix <> "" && not (Hashtbl.mem m.types d.typ_name.txt) then Hashtbl.replace m.types d.typ_name.txt i in
     let rec types prefix items = List.iter (fun it -> match it.str_desc with
         | Tstr_type (_, ds) -> List.iter (add_type prefix) ds
@@ -194,10 +200,17 @@ let load mname : modinfo =
         | _ -> ()) items in
     types "" str.str_items;
     (* the names of unions and abbreviations, after all the classes' *)
+    (* (a type a module inside this one holds is under two names, its own and the module's: one class) *)
+    let named_decls = ref [] in
     Hashtbl.filter_map_inplace (fun n i -> match i.kind with
         | (Union _ | Alias _) when i.params = [] ->
-          let n = class_name (List.hd (List.rev (String.split_on_char '.' n))) in
-          Some { i with name = Some (if Hashtbl.mem used n then fresh (n ^ "Type") else fresh n) }
+          (match List.find_opt (fun (d, _) -> d == i.decl) !named_decls with
+           | Some (_, name) -> Some { i with name = Some name }
+           | None ->
+             let n = class_name (List.hd (List.rev (String.split_on_char '.' n))) in
+             let name = if Hashtbl.mem used n then fresh (n ^ "Type") else fresh n in
+             named_decls := (i.decl, name) :: !named_decls;
+             Some { i with name = Some name })
         | _ -> Some i) m.types;
     let rec values prefix items = List.iter (fun it -> match it.str_desc with
         | Tstr_value (Nonrecursive, [ { vb_pat = { pat_desc = Tpat_var (id, _, _); _ }; vb_expr = { exp_desc = Texp_ident (p, _, _); _ }; _ } ]) ->
@@ -211,6 +224,33 @@ let load mname : modinfo =
         | Tstr_module { mb_id = Some id; mb_expr; _ } -> (match inside mb_expr with `Items l -> values (prefix ^ Ident.name id ^ ".") l | _ -> ())
         | _ -> ()) items in
     values "" str.str_items;
+    (* include M: the names it gives, and the module that defines them *)
+    let rec includes items = List.iter (fun it -> match it.str_desc with
+        | Tstr_include { incl_mod; _ } ->
+          (match (unconstraint incl_mod).mod_desc with
+           | Tmod_ident (p, _) ->
+             (* (the last name: a library's wrapper, Semantic, is not one of its modules) *)
+             (match List.rev (path_names p) with
+              | u :: _ when Hashtbl.mem units u ->
+                let i = load u in
+                Hashtbl.iter (fun n py -> if not (String.contains n '.') then Hashtbl.replace m.included_values n (i, py)) i.values;
+                (* (an included name that is another name: runtime = fact) *)
+                Hashtbl.iter (fun n p ->
+                    if not (String.contains n '.') then
+                      match p with
+                      | Path.Pident id -> (match Hashtbl.find_opt i.stamps (Ident.unique_name id) with Some py -> Hashtbl.replace m.included_values n (i, py) | None -> ())
+                      | Pdot (Path.Pident w, name) when Hashtbl.mem units (Ident.name w) ->
+                        let j = load (Ident.name w) in
+                        (match Hashtbl.find_opt j.values name with Some py -> Hashtbl.replace m.included_values n (j, py) | None -> ())
+                      | _ -> ()) i.valiases;
+                Hashtbl.iter (fun n x -> if not (String.contains n '.') then Hashtbl.replace m.included_values n x) i.included_values;
+                Hashtbl.iter (fun n ti -> if not (String.contains n '.') then Hashtbl.replace m.included_types n (i, n)) i.types;
+                Hashtbl.iter (fun n x -> if not (String.contains n '.') then Hashtbl.replace m.included_types n x) i.included_types
+              | _ -> ())
+           | _ -> ())
+        | Tstr_module { mb_expr; _ } -> (match inside mb_expr with `Items l -> includes l | _ -> ())
+        | _ -> ()) items in
+    includes str.str_items;
     Hashtbl.replace loaded mname m;
     m
 
@@ -238,6 +278,20 @@ let rec flat = function
   | Papply (a, b) -> flat a @ flat b
   | Pextra_ty (p, _) -> flat p
 
+(* What the Python name of a value is, and the module it is written in: the module's own, one it includes,
+   or one an included name is another name of *)
+let rec value_of (m : modinfo) (n : string) : (modinfo * string) option =
+  match Hashtbl.find_opt m.values n with
+  | Some py -> Some (m, py)
+  | None ->
+    (match Hashtbl.find_opt m.included_values n with
+     | Some x -> Some x
+     | None ->
+       (match Hashtbl.find_opt m.valiases n with
+        | Some (Path.Pident id) -> Option.map (fun py -> (m, py)) (Hashtbl.find_opt m.stamps (Ident.unique_name id))
+        | Some (Pdot (Path.Pident w, name)) when Hashtbl.mem units (Ident.name w) -> value_of (load (Ident.name w)) name
+        | _ -> None))
+
 (* The module a path's names make with a functor: S, or Worklist.S of this module, or of another *)
 let functor_of_names (names : string list) : (modinfo * functor_app) option =
   let local () = match !current with
@@ -253,19 +307,48 @@ let split_last = function
   | [] -> ([], "")
   | l -> let rev = List.rev l in (List.rev (List.tl rev), List.hd rev)
 
+(* a module of a module inside the one being translated: S, whose ident says which S it is *)
+let functor_by_ident (id : Ident.t) : functor_app option =
+  match !current with Some c -> Hashtbl.find_opt c.functors (Ident.unique_name id) | None -> None
+
 (* S.add, of a module the standard library's functor made: the instance and the operation *)
 let functor_of_path (p : Path.t) : (modinfo * functor_app * string) option =
-  let names, op = split_last (flat p) in
-  match functor_of_names names with Some (m, f) -> Some (m, f, op) | None -> None
+  match p with
+  | Pdot (Path.Pident id, op) when functor_by_ident id <> None && !current <> None ->
+    Some (Option.get !current, Option.get (functor_by_ident id), op)
+  | _ ->
+    let names, op = split_last (flat p) in
+    match functor_of_names names with Some (m, f) -> Some (m, f, op) | None -> None
 
 (* What a type's path names: one of a module of the program, or another's (its flat path) *)
 type tyref = User of modinfo * string * tyinfo | Fun of modinfo * functor_app * string | Other of string
 
 let type_of_path p =
+  let by_id = match p with
+    | Path.Pident id ->
+      (match !current with
+       | Some m when Hashtbl.mem m.type_ids (Ident.unique_name id) ->
+         let n, ti = Hashtbl.find m.type_ids (Ident.unique_name id) in Some (User (m, n, ti))
+       (* (a type of another module, named by its ident: the module that declared it is loaded) *)
+       | _ ->
+         Hashtbl.fold (fun _ mi acc -> match acc with
+             | Some _ -> acc
+             | None -> Option.map (fun (n, ti) -> User (mi, n, ti)) (Hashtbl.find_opt mi.type_ids (Ident.unique_name id)))
+           loaded None)
+    (* S.t of a module inside a module of the one being translated *)
+    | Pdot (Path.Pident id, (("t" | "elt" | "key") as k)) ->
+      (match functor_by_ident id, !current with Some f, Some m -> Some (Fun (m, f, k)) | _ -> None)
+    | _ -> None in
+  match by_id with
+  | Some u -> u
+  | None ->
   match flat p with
   | [ n ] ->
     (match !current with
      | Some m when Hashtbl.mem m.types n && not (Ident.is_predef (Path.head p)) -> User (m, n, Hashtbl.find m.types n)
+     | Some m when Hashtbl.mem m.included_types n ->
+       let i, on = Hashtbl.find m.included_types n in
+       (match Hashtbl.find_opt i.types on with Some t -> User (i, on, t) | None -> Other n)
      | _ -> Other n)
   | l ->
     let names, k = split_last l in
@@ -280,7 +363,12 @@ let type_of_path p =
        | m :: (_ :: _ as rest) when Hashtbl.mem units m && m <> "Stdlib" ->
          let n = String.concat "." rest in
          let i = load m in
-         (match Hashtbl.find_opt i.types n with Some t -> User (i, n, t) | None -> Other (m ^ "." ^ n))
+         (match Hashtbl.find_opt i.types n with
+          | Some t -> User (i, n, t)
+          | None ->
+            (match Hashtbl.find_opt i.included_types n with
+             | Some (oi, on) -> (match Hashtbl.find_opt oi.types on with Some t -> User (oi, on, t) | None -> Other (m ^ "." ^ n))
+             | None -> Other (m ^ "." ^ n)))
        | l -> Other (String.concat "." l))
 
 (* The type of a functor's argument module (its type t), and the module whose names it uses *)

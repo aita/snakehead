@@ -49,7 +49,7 @@ let rec module_ ?names m : string =
   rt_used := SS.empty; std_used := SS.empty; Hashtbl.reset mods_used; poly_used := false;
   if names = None then Mono.run m.str;
   let str = Inline.run m.str in
-  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := [];
+  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; Hashtbl.reset local_exns; local_exn_count := 0;
   let f = new_scope None in
   let taken = Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty in
   let taken = SS.union taken (Option.value names ~default:SS.empty) in
@@ -74,6 +74,8 @@ let rec module_ ?names m : string =
           | Tpat_construct _ | Tpat_any -> [ L ""; at ] @ stmt env Drop vb.vb_expr
           | _ -> unsupported vb.vb_loc "a pattern at the module's level")) vbs
     | Tstr_open _ | Tstr_attribute _ -> []
+    (* include M: its names are the module's, and each is used where it is defined (names.ml) *)
+    | Tstr_include _ -> []
     | Tstr_module { mb_id = Some id; _ } when Hashtbl.mem m.aliases (Ident.unique_name id) -> []
     (* a module that Set.Make, Map.Make or Hashtbl.Make made: its values are the runtime's *)
     | Tstr_module { mb_expr; _ } when fkind_of mb_expr <> None -> []

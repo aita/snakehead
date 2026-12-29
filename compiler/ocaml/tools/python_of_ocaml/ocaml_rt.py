@@ -4,8 +4,12 @@ among the arguments."""
 
 from __future__ import annotations
 
+import hashlib
 import math
+import os
+import struct
 import sys
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -833,74 +837,125 @@ def array_fold_left[A, B](a: A, l: list[B], f: Callable[[A, B], A]) -> A:
 
 @dataclass(slots=True)
 class Hashtbl[K, V]:
-    """[older]: what [add] has hidden, the last first. Keys come in the order they were first added in, not in that of
-    OCaml's buckets."""
+    """A binding's value is the last added, or the one a replace gave; [find_all] gives all of them, the last first.
+    A key is kept as it was (the original is given back by iteration), and its text ([kt], made by the translator)
+    is what the buckets are keyed by, so that a key of any type may be one. The keys come in the order they were
+    first added in, not in that of OCaml's buckets."""
 
-    now: dict[K, V]
-    older: dict[K, Cons[V] | Nil]
-
-
-def hashtbl_add[K, V](t: Hashtbl[K, V], k: K, v: V) -> None:
-    if k in t.now:
-        before: Cons[V] | Nil = t.older[k] if k in t.older else NIL
-        t.older[k] = Cons(t.now[k], before)
-    t.now[k] = v
+    buckets: dict[bytes, list[tuple[K, V]]]
+    count: int
 
 
-def hashtbl_replace[K, V](t: Hashtbl[K, V], k: K, v: V) -> None:
-    t.now[k] = v
+def _hashtbl_entries[K, V](t: Hashtbl[K, V], kt: bytes) -> list[tuple[K, V]]:
+    e = t.buckets.get(kt)
+    return e if e is not None else []
 
 
-def hashtbl_remove[K, V](t: Hashtbl[K, V], k: K) -> None:
-    if k in t.older:
-        l = t.older[k]
-        if isinstance(l, Cons):
-            t.now[k] = l.head
-            t.older[k] = l.tail
-            return
-    if k in t.now:
-        del t.now[k]
+def hashtbl_add[K, V](t: Hashtbl[K, V], k: K, kt: bytes, v: V) -> None:
+    e = t.buckets.get(kt)
+    if e is None:
+        t.buckets[kt] = [(k, v)]
+    else:
+        e.insert(0, (k, v))
+    t.count += 1
 
 
-def hashtbl_mem[K, V](t: Hashtbl[K, V], k: K) -> bool:
-    return k in t.now
+def hashtbl_replace[K, V](t: Hashtbl[K, V], k: K, kt: bytes, v: V) -> None:
+    t.count -= len(_hashtbl_entries(t, kt))
+    t.buckets[kt] = [(k, v)]
+    t.count += 1
 
 
-def hashtbl_find[K, V](t: Hashtbl[K, V], k: K) -> V:
-    if k in t.now:
-        return t.now[k]
-    raise NotFound()
+def hashtbl_remove[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> None:
+    e = _hashtbl_entries(t, kt)
+    if len(e) > 0:
+        e.pop(0)
+        t.count -= 1
 
 
-def hashtbl_find_opt[K, V](t: Hashtbl[K, V], k: K) -> Some[V] | None:
-    return Some(t.now[k]) if k in t.now else None
+def hashtbl_mem[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> bool:
+    return len(_hashtbl_entries(t, kt)) > 0
+
+
+def hashtbl_find[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> V:
+    e = _hashtbl_entries(t, kt)
+    if len(e) == 0:
+        raise NotFound()
+    return e[0][1]
+
+
+def hashtbl_find_opt[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> Some[V] | None:
+    e = _hashtbl_entries(t, kt)
+    return Some(e[0][1]) if len(e) > 0 else None
+
+
+def hashtbl_find_all[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> Cons[V] | Nil:
+    out: list[V] = []
+    for _, v in _hashtbl_entries(t, kt):
+        out.append(v)
+    return of_array(out)
 
 
 def hashtbl_length[K, V](t: Hashtbl[K, V]) -> int:
-    n = len(t.now)
-    for l in t.older.values():
-        n += list_length(l)
-    return n
+    return t.count
 
 
 def hashtbl_reset[K, V](t: Hashtbl[K, V]) -> None:
-    t.now.clear()
-    t.older.clear()
+    t.buckets.clear()
+    t.count = 0
 
 
 def hashtbl_clear[K, V](t: Hashtbl[K, V]) -> None:
     hashtbl_reset(t)
 
 
+def hashtbl_copy[K, V](t: Hashtbl[K, V]) -> Hashtbl[K, V]:
+    r: Hashtbl[K, V] = Hashtbl[K, V]({}, 0)
+    for kt, e in t.buckets.items():
+        r.buckets[kt] = list(e)
+    r.count = t.count
+    return r
+
+
 def hashtbl_iter[K, V](t: Hashtbl[K, V], f: Callable[[K, V], None]) -> None:
-    for k in list(t.now.keys()):
-        f(k, t.now[k])
+    for e in list(t.buckets.values()):
+        for k, v in e:
+            f(k, v)
 
 
 def hashtbl_fold[K, V, A](t: Hashtbl[K, V], a: A, f: Callable[[K, V, A], A]) -> A:
-    for k in list(t.now.keys()):
-        a = f(k, t.now[k], a)
+    for e in list(t.buckets.values()):
+        for k, v in e:
+            a = f(k, v, a)
     return a
+
+
+def hashtbl_filter_map_inplace[K, V](t: Hashtbl[K, V], f: Callable[[K, V], Some[V] | None]) -> None:
+    for kt in list(t.buckets.keys()):
+        e = t.buckets[kt]
+        out: list[tuple[K, V]] = []
+        for k, v in e:
+            r = f(k, v)
+            if isinstance(r, Some):
+                out.append((k, r.v))
+        t.count -= len(e) - len(out)
+        t.buckets[kt] = out
+
+
+def hashtbl_to_seq_keys[K, V](t: Hashtbl[K, V]) -> Cons[K] | Nil:
+    out: list[K] = []
+    for e in t.buckets.values():
+        for k, _ in e:
+            out.append(k)
+    return of_array(out)
+
+
+def hashtbl_to_seq[K, V](t: Hashtbl[K, V]) -> Cons[tuple[K, V]] | Nil:
+    out: list[tuple[K, V]] = []
+    for e in t.buckets.values():
+        for k, v in e:
+            out.append((k, v))
+    return of_array(out)
 
 
 # -- Set.Make, Map.Make and Hashtbl.Make ----------------------------------------
@@ -1821,10 +1876,6 @@ def float_is_integer(x: float) -> bool:
     return float_floor(x) == x and not math.isinf(x)
 
 
-def hashtbl_copy[K, V](t: Hashtbl[K, V]) -> Hashtbl[K, V]:
-    return Hashtbl(t.now.copy(), t.older.copy())
-
-
 def uchar_utf_decode_is_valid(d: UtfDecode) -> bool:
     return d.valid
 
@@ -1938,3 +1989,555 @@ def string_to_seq(s: bytes) -> Cons[int] | Nil:
     for c in reversed(s):
         r = Cons(c, r)
     return r
+
+
+# -- results, File names, Sys, and the rest of List, Array, Bool, Char, Float, bits, Digest, Queue, Stack ----
+
+
+@dataclass(slots=True, frozen=True)
+class Ok[T]:
+    """OCaml's result: the value of a success"""
+
+    v: T
+
+
+@dataclass(slots=True, frozen=True)
+class Error[E]:
+    """OCaml's result: the value of a failure"""
+
+    e: E
+
+
+class Empty(Exception):
+    """OCaml's Queue.Empty and Stack.Empty"""
+
+
+@dataclass(slots=True)
+class Queue[T]:
+    """OCaml's mutable first in first out queue: the front is items[0]"""
+
+    items: list[T]
+
+
+@dataclass(slots=True)
+class Stack[T]:
+    """OCaml's mutable stack: the top is items[-1]"""
+
+    items: list[T]
+
+
+_FILENAME_WINDOWS = os.name == "nt"
+
+
+def _filename_is_dir_sep(c: int) -> bool:
+    """Windows separates on '/', '\\' and ':'; the other systems on '/' only"""
+    if _FILENAME_WINDOWS:
+        return c == 47 or c == 92 or c == 58
+    return c == 47
+
+
+def _filename_dir_sep() -> bytes:
+    return b"\\" if _FILENAME_WINDOWS else b"/"
+
+
+def _filename_has_drive(s: bytes) -> bool:
+    return len(s) >= 2 and (65 <= s[0] <= 90 or 97 <= s[0] <= 122) and s[1] == 58
+
+
+def _filename_drive_and_path(s: bytes) -> tuple[bytes, bytes]:
+    if _FILENAME_WINDOWS and _filename_has_drive(s):
+        return (s[:2], s[2:])
+    return (b"", s)
+
+
+def _filename_generic_basename(name: bytes) -> bytes:
+    """OCaml's Filename.basename, with that system's separators"""
+    n = len(name)
+    if n == 0:
+        return b"."
+    i = n - 1
+    while i >= 0 and _filename_is_dir_sep(name[i]):
+        i -= 1
+    if i < 0:
+        return name[:1]
+    end = i + 1
+    while i >= 0 and not _filename_is_dir_sep(name[i]):
+        i -= 1
+    return name[i + 1 : end]
+
+
+def _filename_generic_dirname(name: bytes) -> bytes:
+    """OCaml's Filename.dirname, with that system's separators"""
+    n = len(name)
+    if n == 0:
+        return b"."
+    i = n - 1
+    while i >= 0 and _filename_is_dir_sep(name[i]):
+        i -= 1
+    if i < 0:
+        return name[:1]
+    while i >= 0 and not _filename_is_dir_sep(name[i]):
+        i -= 1
+    if i < 0:
+        return b"."
+    while i >= 0 and _filename_is_dir_sep(name[i]):
+        i -= 1
+    if i < 0:
+        return name[:1]
+    return name[: i + 1]
+
+
+def _filename_extension_len(name: bytes) -> int:
+    """The last extension's length: with runs of dots it starts at the rightmost dot, as OCaml does"""
+    n = len(name)
+    i = n - 1
+    while i >= 0 and not _filename_is_dir_sep(name[i]):
+        if name[i] == 46:
+            j = i - 1
+            while j >= 0 and name[j] == 46:
+                j -= 1
+            if j < 0 or _filename_is_dir_sep(name[j]):
+                return 0
+            return n - i
+        i -= 1
+    return 0
+
+
+def filename_concat(dir: bytes, name: bytes) -> bytes:
+    l = len(dir)
+    if l == 0 or _filename_is_dir_sep(dir[l - 1]):
+        return dir + name
+    return dir + _filename_dir_sep() + name
+
+
+def filename_basename(path: bytes) -> bytes:
+    return _filename_generic_basename(_filename_drive_and_path(path)[1])
+
+
+def filename_dirname(path: bytes) -> bytes:
+    drive, body = _filename_drive_and_path(path)
+    return drive + _filename_generic_dirname(body)
+
+
+def filename_is_relative(path: bytes) -> bool:
+    if _FILENAME_WINDOWS:
+        if len(path) >= 1 and (path[0] == 47 or path[0] == 92):
+            return False
+        return len(path) < 2 or path[1] != 58
+    return len(path) < 1 or path[0] != 47
+
+
+def filename_remove_extension(path: bytes) -> bytes:
+    l = _filename_extension_len(path)
+    return path if l == 0 else path[: len(path) - l]
+
+
+def sys_file_exists(path: bytes) -> bool:
+    return os.path.exists(path.decode("utf-8", "surrogateescape"))
+
+
+def sys_getcwd() -> bytes:
+    return os.getcwd().encode("utf-8", "surrogateescape")
+
+
+def sys_getenv_opt(name: bytes) -> Some[bytes] | None:
+    v = os.environ.get(name.decode("utf-8", "surrogateescape"))
+    return Some(v.encode("utf-8", "surrogateescape")) if v is not None else None
+
+
+def sys_time() -> float:
+    """OCaml's Sys.time is processor time; the closest here is a monotonic clock"""
+    return time.perf_counter()
+
+
+def list_compare_lengths[A, B](a: Cons[A] | Nil, b: Cons[B] | Nil) -> int:
+    while isinstance(a, Cons) and isinstance(b, Cons):
+        a = a.tail
+        b = b.tail
+    return 1 if isinstance(a, Cons) else -1 if isinstance(b, Cons) else 0
+
+
+def list_compare_length_with[A](a: Cons[A] | Nil, n: int) -> int:
+    while isinstance(a, Cons):
+        if n <= 0:
+            return 1
+        a = a.tail
+        n -= 1
+    return 0 if n == 0 else -1 if n > 0 else 1
+
+
+def list_exists2[A, B](a: Cons[A] | Nil, b: Cons[B] | Nil, f: Callable[[A, B], bool]) -> bool:
+    while isinstance(a, Cons) and isinstance(b, Cons):
+        if f(a.head, b.head):
+            return True
+        a = a.tail
+        b = b.tail
+    if isinstance(a, Cons) or isinstance(b, Cons):
+        raise InvalidArgument(b"List.exists2")
+    return False
+
+
+def list_fold_right2[A, B, C](a: Cons[A] | Nil, b: Cons[B] | Nil, c: C, f: Callable[[A, B, C], C]) -> C:
+    pairs: list[tuple[A, B]] = []
+    while isinstance(a, Cons) and isinstance(b, Cons):
+        pairs.append((a.head, b.head))
+        a = a.tail
+        b = b.tail
+    if isinstance(a, Cons) or isinstance(b, Cons):
+        raise InvalidArgument(b"List.fold_right2")
+    r: C = c
+    for x, y in reversed(pairs):
+        r = f(x, y, r)
+    return r
+
+
+def list_partition_map[A, B, C](l: Cons[A] | Nil, f: Callable[[A], Left[B] | Right[C]]) -> tuple[Cons[B] | Nil, Cons[C] | Nil]:
+    yes: Cons[B] | Nil = NIL
+    no: Cons[C] | Nil = NIL
+    while isinstance(l, Cons):
+        r = f(l.head)
+        if isinstance(r, Left):
+            yes = Cons(r.v, yes)
+        else:
+            no = Cons(r.e, no)
+        l = l.tail
+    return (list_rev(yes), list_rev(no))
+
+
+def list_remove_assoc[A, B](l: Cons[tuple[A, B]] | Nil, is_key: Callable[[A], bool]) -> Cons[tuple[A, B]] | Nil:
+    r: Cons[tuple[A, B]] | Nil = NIL
+    while isinstance(l, Cons):
+        if is_key(l.head[0]):
+            return list_rev_append(list_rev(r), l.tail)
+        r = Cons(l.head, r)
+        l = l.tail
+    return list_rev(r)
+
+
+def option_join[A](o: Some[Some[A] | None] | None) -> Some[A] | None:
+    return o.v if o is not None else None
+
+
+def array_mem[A](x: A, a: list[A], eq: Callable[[A, A], bool]) -> bool:
+    for e in a:
+        if eq(e, x):
+            return True
+    return False
+
+
+def array_for_all[A](a: list[A], f: Callable[[A], bool]) -> bool:
+    for x in a:
+        if not f(x):
+            return False
+    return True
+
+
+def array_fill[A](a: list[A], start: int, n: int, x: A) -> None:
+    for i in range(start, start + n):
+        a[i] = x
+
+
+def bool_to_int(b: bool) -> int:
+    return 1 if b else 0
+
+
+def char_lowercase_ascii(c: int) -> int:
+    return c + 32 if 65 <= c <= 90 else c
+
+
+def char_uppercase_ascii(c: int) -> int:
+    return c - 32 if 97 <= c <= 122 else c
+
+
+def float_is_finite(x: float) -> bool:
+    return math.isfinite(x)
+
+
+def float_ldexp(x: float, n: int) -> float:
+    return math.ldexp(x, n)
+
+
+def int32_float_of_bits(n: int) -> float:
+    return struct.unpack("<f", struct.pack("<I", n & 0xFFFFFFFF))[0]
+
+
+def int64_bits_of_float(x: float) -> int:
+    return struct.unpack("<q", struct.pack("<d", x))[0]
+
+
+_HEX_DIGITS = b"0123456789abcdef"
+
+
+def digest_string(s: bytes) -> bytes:
+    return hashlib.md5(s).digest()
+
+
+def digest_to_hex(d: bytes) -> bytes:
+    out = bytearray()
+    for b in d:
+        out.append(_HEX_DIGITS[b >> 4])
+        out.append(_HEX_DIGITS[b & 15])
+    return bytes(out)
+
+
+def queue_create() -> Queue[Any]:
+    """A queue of any element: Queue.create takes no argument to infer one from"""
+    return Queue[Any]([])
+
+
+def queue_add[T](x: T, q: Queue[T]) -> None:
+    q.items.append(x)
+
+
+def queue_push[T](x: T, q: Queue[T]) -> None:
+    """OCaml's Queue.push is a synonym for add: the new element goes at the back"""
+    q.items.append(x)
+
+
+def queue_take[T](q: Queue[T]) -> T:
+    if not q.items:
+        raise Empty()
+    return q.items.pop(0)
+
+
+def queue_take_opt[T](q: Queue[T]) -> Some[T] | None:
+    if not q.items:
+        return None
+    return Some(q.items.pop(0))
+
+
+def queue_pop[T](q: Queue[T]) -> T:
+    """OCaml's Queue.pop is a synonym for take: it gives the element back"""
+    return queue_take(q)
+
+
+def queue_drop[T](q: Queue[T]) -> None:
+    """OCaml's Queue.drop: take and discard"""
+    if not q.items:
+        raise Empty()
+    q.items.pop(0)
+
+
+def queue_peek[T](q: Queue[T]) -> T:
+    if not q.items:
+        raise Empty()
+    return q.items[0]
+
+
+def queue_peek_opt[T](q: Queue[T]) -> Some[T] | None:
+    if not q.items:
+        return None
+    return Some(q.items[0])
+
+
+def queue_top[T](q: Queue[T]) -> T:
+    return queue_peek(q)
+
+
+def queue_top_opt[T](q: Queue[T]) -> Some[T] | None:
+    return queue_peek_opt(q)
+
+
+def queue_clear[T](q: Queue[T]) -> None:
+    q.items.clear()
+
+
+def queue_copy[T](q: Queue[T]) -> Queue[T]:
+    return Queue[T](q.items.copy())
+
+
+def queue_is_empty[T](q: Queue[T]) -> bool:
+    return len(q.items) == 0
+
+
+def queue_length[T](q: Queue[T]) -> int:
+    return len(q.items)
+
+
+def queue_iter[T](q: Queue[T], f: Callable[[T], None]) -> None:
+    for x in q.items:
+        f(x)
+
+
+def queue_fold[T, A](a: A, q: Queue[T], f: Callable[[A, T], A]) -> A:
+    """OCaml's Queue.fold: the function gets the accumulator first, from the front to the back"""
+    for x in q.items:
+        a = f(a, x)
+    return a
+
+
+def queue_transfer[T](a: Queue[T], b: Queue[T]) -> None:
+    b.items.extend(a.items)
+    a.items.clear()
+
+
+def stack_create() -> Stack[Any]:
+    """A stack of any element: Stack.create takes no argument to infer one from"""
+    return Stack[Any]([])
+
+
+def stack_push[T](x: T, s: Stack[T]) -> None:
+    s.items.append(x)
+
+
+def stack_pop[T](s: Stack[T]) -> T:
+    if not s.items:
+        raise Empty()
+    return s.items.pop()
+
+
+def stack_pop_opt[T](s: Stack[T]) -> Some[T] | None:
+    if not s.items:
+        return None
+    return Some(s.items.pop())
+
+
+def stack_top[T](s: Stack[T]) -> T:
+    if not s.items:
+        raise Empty()
+    return s.items[-1]
+
+
+def stack_top_opt[T](s: Stack[T]) -> Some[T] | None:
+    if not s.items:
+        return None
+    return Some(s.items[-1])
+
+
+def stack_peek[T](s: Stack[T]) -> T:
+    return stack_top(s)
+
+
+def stack_peek_opt[T](s: Stack[T]) -> Some[T] | None:
+    return stack_top_opt(s)
+
+
+def stack_clear[T](s: Stack[T]) -> None:
+    s.items.clear()
+
+
+def stack_copy[T](s: Stack[T]) -> Stack[T]:
+    return Stack[T](s.items.copy())
+
+
+def stack_is_empty[T](s: Stack[T]) -> bool:
+    return len(s.items) == 0
+
+
+def stack_length[T](s: Stack[T]) -> int:
+    return len(s.items)
+
+
+def stack_iter[T](s: Stack[T], f: Callable[[T], None]) -> None:
+    for x in reversed(s.items):
+        f(x)
+
+
+def stack_fold[T, A](a: A, s: Stack[T], f: Callable[[A, T], A]) -> A:
+    """OCaml's Stack.fold: the function gets the accumulator first, from the top to the bottom"""
+    for x in reversed(s.items):
+        a = f(a, x)
+    return a
+
+
+# -- what else the compiler uses of the library --------------------------------
+
+
+@dataclass(slots=True, frozen=True)
+class Left[T]:
+    v: T
+
+
+@dataclass(slots=True, frozen=True)
+class Right[E]:
+    e: E
+
+
+def filename_check_suffix(name: bytes, suffix: bytes) -> bool:
+    return name.endswith(suffix)
+
+
+def int32_bits_of_float(x: float) -> int:
+    return struct.unpack("<i", struct.pack("<f", x))[0]
+
+
+def list_fold_left2[A, B, C](a: C, l: Cons[A] | Nil, m: Cons[B] | Nil, f: Callable[[C, A, B], C]) -> C:
+    while isinstance(l, Cons) and isinstance(m, Cons):
+        a = f(a, l.head, m.head)
+        l = l.tail
+        m = m.tail
+    if isinstance(l, Cons) or isinstance(m, Cons):
+        raise InvalidArgument(b"List.fold_left2")
+    return a
+
+
+def result_is_ok[T, E](r: Ok[T] | Error[E]) -> bool:
+    return isinstance(r, Ok)
+
+
+def result_is_error[T, E](r: Ok[T] | Error[E]) -> bool:
+    return isinstance(r, Error)
+
+
+def result_map[A, B, E](r: Ok[A] | Error[E], f: Callable[[A], B]) -> Ok[B] | Error[E]:
+    if isinstance(r, Ok):
+        return Ok(f(r.v))
+    return r
+
+
+def result_map_error[A, E, F](r: Ok[A] | Error[E], f: Callable[[E], F]) -> Ok[A] | Error[F]:
+    if isinstance(r, Error):
+        return Error(f(r.e))
+    return r
+
+
+def result_bind[A, B, E](r: Ok[A] | Error[E], f: Callable[[A], Ok[B] | Error[E]]) -> Ok[B] | Error[E]:
+    if isinstance(r, Ok):
+        return f(r.v)
+    return r
+
+
+def result_get_ok[A, E](r: Ok[A] | Error[E]) -> A:
+    if isinstance(r, Ok):
+        return r.v
+    raise InvalidArgument(b"Result.get_ok")
+
+
+def result_get_error[A, E](r: Ok[A] | Error[E]) -> E:
+    if isinstance(r, Error):
+        return r.e
+    raise InvalidArgument(b"Result.get_error")
+
+
+def sys_is_directory(path: bytes) -> bool:
+    return os.path.isdir(path.decode("utf-8", "surrogateescape"))
+
+
+def sys_executable_name() -> bytes:
+    return os.path.realpath(sys.argv[0]).encode("utf-8", "surrogateescape")
+
+
+def unix_gettimeofday() -> float:
+    return time.time()
+
+
+def write_file(path: bytes, data: bytes) -> None:
+    try:
+        with open(path.decode("utf-8", "surrogateescape"), "wb") as f:
+            f.write(data)
+    except OSError as e:
+        raise SysError(path) from e
+
+
+def eprintf_bytes(s: bytes) -> None:
+    print(s.decode("utf-8", "surrogateescape"), end="", file=sys.stderr)
+
+
+def sys_readdir(path: bytes) -> list[bytes]:
+    return [name.encode("utf-8", "surrogateescape") for name in os.listdir(path.decode("utf-8", "surrogateescape"))]
+
+
+def filename_chop_suffix(name: bytes, suffix: bytes) -> bytes:
+    if not name.endswith(suffix):
+        raise InvalidArgument(b"Filename.chop_suffix")
+    return name[:len(name) - len(suffix)]

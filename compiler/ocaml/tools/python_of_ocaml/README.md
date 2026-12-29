@@ -60,9 +60,10 @@ calls too. Else it stays a function of Python, whose object and shared variables
 ## Where the trial stands
 
 `format_parse.ml`, `bigint.ml`, `lexer.ml` and what they use give the OCaml's answers, under CPython and compiled.
-`questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Printf`, `Int64`, `Hashtbl`, and
-the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under CPython and
-compiled too; its translation names nothing that is not translated.
+`questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
+`Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, and the modules `Set.Make`, `Map.Make`
+and `Hashtbl.Make` give, prints the same lines as the OCaml, under CPython and compiled too; its translation names
+nothing that is not translated.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:
@@ -74,9 +75,9 @@ was 1.5 times the port:
 | `bigint` | 2.1 | (none: Python's `int`) |
 
 The lexer misses the aim: it keeps the OCaml's algorithm (operators and keywords looked for along a list, a list turned
-round at the end), which the port does not. Of all of `syntax`, `hir` and `semantic`, 263 places are not translated yet
-(the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` make are no longer among them), and the rest of it has not been
-checked or run.
+round at the end), which the port does not. Of all of `syntax`, `hir` and `semantic`, 19 places are not translated yet:
+`Format`, `Lexing`, Menhir's parser and channels, a format written in a variable, a function of a unit, and one key or
+record of a type the translator does not know. The rest of it has not been checked or run.
 
 The table is from before small local functions were written where they are called. On another machine that took specs
 from 1.67 to 0.95 to the OCaml and `bigint` from 1.97 to 1.79; templates, percent formats and the lexer are no slower.
