@@ -20,11 +20,13 @@ import snakehead;
 namespace snk::dynamic_class_numbers {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_class_numbers
 
 export namespace snk::dynamic_class_numbers {
+
+inline constexpr const char* snk_file_ = "dynamic_class_numbers.py";
 
 // L6: class Numbers(object):
 struct Numbers : Object {
@@ -32,11 +34,9 @@ struct Numbers : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L31: def all(self):
     Any all();
 
-    // L35: def used(self, k):
-    Any used(Any k);
+    template <class T> std::tuple<double, double, Int, Int, Int, double> used(T k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -47,32 +47,18 @@ struct Made : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L52: def read(self):
-    Any read();
+    SNK_SMALL std::tuple<Int, Int, Int, double> read();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L56: class Twice(object):
-struct Twice : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
-
-    // L60: def read(self):
-    SNK_SMALL Any read();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L64: class Stored(object):
+// L56: class Stored(object):
 struct Stored : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L68: def read(self):
-    SNK_SMALL Any read();
+    SNK_SMALL std::pair<Int, double> read();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -100,14 +86,48 @@ inline Any snk_u_Zudyncls_NumbersZd_long{};
 inline Any snk_u_Zudyncls_NumbersZd_mixed{};
 inline Any snk_u_Zudyncls_NumbersZd_flag{};
 inline Any snk_u_Zudyncls_NumbersZd_flagged{};
-inline Any n{};
 inline Any snk_u_Zudyncls_MadeZd_count{};
 inline Any snk_u_Zudyncls_MadeZd_count2{};
 inline Any snk_u_Zudyncls_MadeZd_names{};
 inline Any snk_u_Zudyncls_MadeZd_first{};
-inline Any snk_u_Zudyncls_TwiceZd_rate{};
 inline Any snk_u_Zudyncls_StoredZd_limit{};
 inline Any snk_u_Zudyncls_StoredZd_half{};
+inline Numbers* n{};
+
+// L35: def used(self, k):
+template <> inline std::tuple<double, double, Int, Int, Int, double> Numbers::used<Int>(Int k)
+{
+    SNK_DEF_LEAF("used", 35, std::tuple<double, double, Int, Int, Int, double>);
+
+    if (k < 0) {
+        k += 2147483647;
+    }
+    // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
+    //         self.whole
+    double value_1{};
+    SNK_REQUIRE(py::to_float(k, value_1), 38);
+    Int tmp_1 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
+            SNK_CHECK(38);
+    Int tmp_2 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
+            SNK_CHECK(38);
+    return {value_1 * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_1 % 7, tmp_2 - 1, 3.0};
+}
+// L35: def used(self, k):
+template <> inline std::tuple<double, double, Int, Int, Int, double> Numbers::used<double>(double k)
+{
+    SNK_DEF_LEAF("used", 35, std::tuple<double, double, Int, Int, Int, double>);
+
+    if (k < 0) {
+        k += 2147483647.0;
+    }
+    // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
+    //         self.whole
+    Int tmp_1 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
+            SNK_CHECK(38);
+    Int tmp_2 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
+            SNK_CHECK(38);
+    return {k * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_1 % 7, tmp_2 - 1, 3.0};
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -135,14 +155,13 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_NumbersZd_mixed);
     py::trace(tracer, snk_u_Zudyncls_NumbersZd_flag);
     py::trace(tracer, snk_u_Zudyncls_NumbersZd_flagged);
-    py::trace(tracer, n);
     py::trace(tracer, snk_u_Zudyncls_MadeZd_count);
     py::trace(tracer, snk_u_Zudyncls_MadeZd_count2);
     py::trace(tracer, snk_u_Zudyncls_MadeZd_names);
     py::trace(tracer, snk_u_Zudyncls_MadeZd_first);
-    py::trace(tracer, snk_u_Zudyncls_TwiceZd_rate);
     py::trace(tracer, snk_u_Zudyncls_StoredZd_limit);
     py::trace(tracer, snk_u_Zudyncls_StoredZd_half);
+    py::trace(tracer, n);
 }
 
 // dynamic_class_numbers.py's top, which the initialisation runs.

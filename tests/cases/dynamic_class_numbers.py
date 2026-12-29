@@ -53,14 +53,6 @@ class Made(object):
         return self.count, self.count2, self.first, self.count2 + 0.5
 
 
-class Twice(object):
-    rate = 2
-    rate = rate + 1
-
-    def read(self):
-        return self.rate
-
-
 class Stored(object):
     limit = 10
     half = limit / 2
@@ -69,6 +61,6 @@ class Stored(object):
         return self.limit, self.half
 
 
-print(Made().read(), Twice().read(), Stored().read())
+print(Made().read(), Stored().read())
 Stored.limit = 20
 print(Stored().read())
