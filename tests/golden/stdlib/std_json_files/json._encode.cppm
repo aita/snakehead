@@ -40,7 +40,7 @@ str float_text(double o, bool allow_nan);
 
 namespace snk::json::_encode {
 
-// L40: class _Other(Exception):
+// L41: class _Other(Exception):
 // A value json.encoder has to encode.
 struct Other_ : Exception {
     static const py::GcType gc_type;
@@ -53,7 +53,7 @@ struct Other_ : Exception {
 
 export namespace snk::json::_encode {
 
-// L111: class PlainEncoder:
+// L112: class PlainEncoder:
 struct PlainEncoder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -86,39 +86,39 @@ inline Int DEPTH_{};
 
 namespace snk::json::_encode {
 
-// L27: def _put(out: bytearray, s: str, /) -> None:
+// L28: def _put(out: bytearray, s: str, /) -> None:
 SNK_SMALL void _put(bytearray out_, str s);
 
-// L32: def _quote(out: bytearray, s: str, ascii: bool, /) -> None:
+// L33: def _quote(out: bytearray, s: str, ascii: bool, /) -> None:
 SNK_SMALL void _quote(bytearray out_, str s, bool ascii);
 
-// L37: def _text(out: bytearray, /) -> str:
+// L38: def _text(out: bytearray, /) -> str:
 SNK_SMALL str _text(bytearray out_);
 
-// L44: def _escape(c: int) -> str:
+// L45: def _escape(c: int) -> str:
 str _escape(Int c);
 
-// L62: def _plain(s: str) -> bool:
+// L63: def _plain(s: str) -> bool:
 // Whether no character of s needs an escape (False may be wrong: a character that is not
 // printable and needs none).
 SNK_SMALL bool _plain(str s);
 
-// L68: def _plain_ascii(s: str) -> bool:
+// L69: def _plain_ascii(s: str) -> bool:
 SNK_SMALL bool _plain_ascii(str s);
 
 }  // namespace snk::json::_encode
 
 export namespace snk::json::_encode {
 
-// L72: def encode_basestring(s: str) -> str:
+// L73: def encode_basestring(s: str) -> str:
 // Return a JSON representation of a Python string
 str encode_basestring(str s);
 
-// L79: def encode_basestring_ascii(s: str) -> str:
+// L80: def encode_basestring_ascii(s: str) -> str:
 // Return an ASCII-only JSON representation of a Python string
 str encode_basestring_ascii(str s);
 
-// L97: def float_text(o: float, allow_nan: bool) -> str:
+// L98: def float_text(o: float, allow_nan: bool) -> str:
 str float_text(double o, bool allow_nan);
 
 // The module variables that hold references: roots of the collector.

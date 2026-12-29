@@ -309,6 +309,8 @@ file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 24 14 def classes() -> Any:
 33 19 def blank(cls: Any, /) -> Any:
 43 25 def facts(cls: Any, /) -> Any:
+50 31 def plain_dumps(obj: Any, protocol: int, /) -> Any:
+57 36 def plain_loads(data: bytes, /) -> Any:
 file pickle.cppm ../../stdlib/pickle.py
 86 58 class PickleError(Exception):
 107 63 class PicklingError(PickleError):
@@ -1774,360 +1776,369 @@ g 10654
 11573 1855 return proto
 11586 1896 def dump(obj: Any, file: Any, protocol: int | None = None, *, fix_imports: bool = True) -> None:
 11591 1902 Pickler(file, protocol, fix_imports).dump(obj)
-11611 1905 def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
-11619 1921 return _Writer(_protocol(protocol), fix_imports).dump(obj)
-11645 1924 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
-11651 1940 return _Reader(data if isinstance(data, bytes) else bytes(data), fix_imports, encoding, errors).load()
-11661 31 import struct
-11729 34 import _compat_pickle
-11730 0 
-11821 40 format_version = "5.0"                  # File format version we write
-11822 41 compatible_formats = ["1.0",            # Original protocol 0
-11827 52 HIGHEST_PROTOCOL: int = 5
-11829 55 DEFAULT_PROTOCOL: int = 5
-11831 83 _FRAME_SIZE_MIN = 4
-11832 84 _FRAME_SIZE_TARGET = 64 * 1024
-11833 85 _BATCHSIZE = 1000
-11835 88 _INT = 1
-11836 89 _STR = 2
-11837 90 _FLOAT = 3
-11838 91 _BOOL = 4
-11839 92 _NONE = 5
-11840 93 _BYTES = 6
-11841 94 _LIST = 7
-11842 95 _DICT = 8
-11843 96 _TUPLE = 9
-11844 97 _SET = 10
-11845 98 _FROZENSET = 11
-11846 99 _BYTEARRAY = 12
-11847 100 _RANGE = 13
-11848 101 _TYPE = 14
-11854 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-11867 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
-11868 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-11881 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
-11884 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-11886 107 _ITEMS = 1       # the items of a list, a dict or a set, in batches
-11887 108 _ONE_BY_ONE = 2  # the same in protocol 0, which has no batches
-11888 109 _WHOLE = 3       # the items of a tuple or a frozenset, made once they are all written
-11889 110 _ACTIONS = 4     # a list of what to do, two entries each: _SAVE and a value, _WRITE and bytes, _MEMO and a value
-11891 112 _SAVE = 1
-11892 113 _WRITE = 2
-11893 114 _MEMO = 3
-11894 115 _NAME = 4        # and a module with a name, which is not remembered
-11896 119 _program_modules = ""
-11898 122 _special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
-11909 185 _forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
-11924 198 _cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
-11927 207 _known = {}     # each class seen, and its _Class or None
-11931 220 _named = {}     # the program's classes by module and name, once a name was looked for
-11956 1628 _opcodes = {
-11957 1629 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
-11959 1628 _opcodes = {
-11963 1630 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
-11965 1628 _opcodes = {
-11972 1631 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
-11974 1628 _opcodes = {
-11984 1632 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
-11986 1628 _opcodes = {
-11990 1633 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
-11992 1628 _opcodes = {
-11999 1634 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
-12001 1628 _opcodes = {
-12008 1635 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
-12010 1628 _opcodes = {
-12020 1636 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
-12022 1628 _opcodes = {
-12026 1637 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
-12028 1628 _opcodes = {
-12041 1638 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
-12043 1628 _opcodes = {
-12053 1639 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
-12055 1628 _opcodes = {
-12065 1640 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
-12067 1628 _opcodes = {
-12074 1629 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
-12075 1630 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
-12076 1631 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
-12077 1632 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
-12078 1633 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
-12079 1634 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
-12080 1635 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
-12081 1636 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
-12082 1637 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
-12084 1638 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
-12085 1639 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
-12086 1640 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
-12087 1628 _opcodes = {
-12100 1642 _opcodes.update({
-12104 1643 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
-12106 1642 _opcodes.update({
-12113 1644 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
-12115 1642 _opcodes.update({
-12125 1645 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
-12127 1642 _opcodes.update({
-12140 1646 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
-12142 1642 _opcodes.update({
-12149 1647 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
-12151 1642 _opcodes.update({
-12164 1643 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
-12165 1644 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
-12166 1645 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
-12168 1646 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
-12169 1647 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
-12171 1642 _opcodes.update({
-12175 1686 _escapes = {0x5c: 0x5c, 0x27: 0x27, 0x22: 0x22, 0x62: 8, 0x66: 12, 0x74: 9, 0x6e: 10, 0x72: 13, 0x76: 11, 0x61: 7}
-12188 1755 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
-12211 1756 _holders = {list: 1, dict: 1, tuple: 1, set: 1}
-12228 1759 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-12251 1760 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-12252 1759 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-12270 1760 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-12298 1759 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-12302 1764 _other_builtins = (
-12312 31 import struct
-g 12519
-12520 31 import struct
-g 12548
-12549 31 import struct
-g 12551
-12552 31 import struct
-g 12614
-12615 31 import struct
-g 12617
-12618 31 import struct
-g 12620
-12621 31 import struct
-g 12623
-12624 31 import struct
-g 12626
-12627 31 import struct
-g 12629
-12630 31 import struct
-g 12632
-12633 31 import struct
-g 12635
-12636 31 import struct
-g 12638
-12639 31 import struct
-g 12641
-12642 31 import struct
-g 12644
-12645 31 import struct
-g 12647
-12648 31 import struct
-g 12650
-12651 31 import struct
-g 12653
-12654 31 import struct
-g 12656
-12657 31 import struct
-g 12659
-12660 31 import struct
-g 12662
-12663 31 import struct
-g 12665
-12666 31 import struct
-g 12668
-12669 31 import struct
-g 12672
-12673 31 import struct
-g 12675
-12676 31 import struct
-g 12678
-12679 31 import struct
-g 12681
-12682 31 import struct
-g 12754
-12755 31 import struct
-g 12757
-12758 31 import struct
-g 12760
-12761 31 import struct
-g 12763
-12764 31 import struct
-g 12766
-12767 31 import struct
-g 12769
-12770 31 import struct
-g 12772
-12773 31 import struct
-g 12775
-12776 31 import struct
-g 12778
-12779 31 import struct
-g 12781
-12782 31 import struct
-g 12784
-12785 31 import struct
-g 12787
-12788 31 import struct
-g 12790
-12791 31 import struct
-g 12793
-12794 31 import struct
-g 12796
-12797 31 import struct
-g 12799
-12800 31 import struct
-g 12802
-12803 31 import struct
-g 12805
-12806 31 import struct
-g 12808
-12809 31 import struct
-g 12811
-12812 31 import struct
-g 12814
-12815 31 import struct
-g 12817
-12818 31 import struct
-g 12820
-12821 31 import struct
-g 12823
-12824 31 import struct
-g 12826
-12827 31 import struct
-g 12829
-12830 31 import struct
-g 12832
-12833 31 import struct
-g 12835
-12836 31 import struct
-g 12838
-12839 31 import struct
-g 12841
-12842 31 import struct
-g 12844
-12845 31 import struct
-g 12847
-12848 31 import struct
-g 12850
-12851 31 import struct
-g 12853
-12854 31 import struct
-g 12856
-12857 31 import struct
-g 12859
-12860 31 import struct
-g 12862
-12863 31 import struct
-g 12865
-12866 31 import struct
-g 12868
-12869 31 import struct
-g 12871
-12872 31 import struct
-g 12874
-12875 31 import struct
-g 12877
-12878 31 import struct
-g 12880
-12881 31 import struct
-g 12883
-12884 31 import struct
-g 12886
-12887 31 import struct
-g 12889
-12890 31 import struct
-g 12892
-12893 31 import struct
-g 12895
-12896 31 import struct
-g 12898
-12899 31 import struct
-g 12901
-12902 31 import struct
-g 12904
-12905 31 import struct
-g 12907
-12908 31 import struct
-g 12910
-12911 31 import struct
-g 12913
-12914 31 import struct
-g 12916
-12917 31 import struct
-g 12919
-12920 31 import struct
-g 12922
-12923 31 import struct
-g 12925
-12926 31 import struct
-g 12928
-12929 31 import struct
-g 12931
-12932 31 import struct
-g 12934
-12935 31 import struct
-g 12937
-12938 31 import struct
-g 12940
-12941 31 import struct
-g 12943
-12944 31 import struct
-g 12946
-12947 31 import struct
-g 12949
-12950 31 import struct
-g 12952
-12953 31 import struct
-g 12955
-12956 31 import struct
-g 12958
-12959 31 import struct
-g 12961
-12962 31 import struct
-g 12964
-12965 31 import struct
-g 12967
-12968 31 import struct
-g 12970
-12971 31 import struct
-g 12973
-12974 31 import struct
-g 12976
-12977 31 import struct
-g 12979
-12980 31 import struct
-g 12982
-12983 31 import struct
-g 12985
-12986 31 import struct
-g 12988
-12989 31 import struct
-g 12991
-12992 31 import struct
-g 12994
-12995 31 import struct
-g 12997
-12998 31 import struct
-g 13000
-13001 31 import struct
-g 13003
-13004 31 import struct
-g 13006
-13007 31 import struct
-g 13009
-13010 31 import struct
-g 13012
-13013 31 import struct
-g 13015
-13016 31 import struct
-g 13018
-13019 31 import struct
-g 13021
-13022 31 import struct
-g 13024
-13025 31 import struct
-g 13027
-13028 31 import struct
-g 13062
-13063 31 import struct
-g 13070
-13071 31 import struct
-g 13073
-13074 31 import struct
+11597 1905 def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+11604 1906 """Return the pickled representation of the object as a bytes object.
+11606 1921 proto = _protocol(protocol)
+11612 1922 if proto >= 4:
+11615 1923 data = _snakehead_pickle.plain_dumps(obj, proto)
+11617 1924 if data is not None:
+11619 1925 return data
+11625 1926 return _Writer(proto, fix_imports).dump(obj)
+11634 1929 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
+11638 1930 """Read and return an object from the given pickle data.
+11642 1945 stream = data if isinstance(data, bytes) else bytes(data)
+11645 1946 plain = _snakehead_pickle.plain_loads(stream)
+11649 1947 return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()
+11663 31 import struct
+11731 34 import _compat_pickle
+11732 0 
+11823 40 format_version = "5.0"                  # File format version we write
+11824 41 compatible_formats = ["1.0",            # Original protocol 0
+11829 52 HIGHEST_PROTOCOL: int = 5
+11831 55 DEFAULT_PROTOCOL: int = 5
+11833 83 _FRAME_SIZE_MIN = 4
+11834 84 _FRAME_SIZE_TARGET = 64 * 1024
+11835 85 _BATCHSIZE = 1000
+11837 88 _INT = 1
+11838 89 _STR = 2
+11839 90 _FLOAT = 3
+11840 91 _BOOL = 4
+11841 92 _NONE = 5
+11842 93 _BYTES = 6
+11843 94 _LIST = 7
+11844 95 _DICT = 8
+11845 96 _TUPLE = 9
+11846 97 _SET = 10
+11847 98 _FROZENSET = 11
+11848 99 _BYTEARRAY = 12
+11849 100 _RANGE = 13
+11850 101 _TYPE = 14
+11856 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+11869 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
+11870 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+11883 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
+11886 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+11888 107 _ITEMS = 1       # the items of a list, a dict or a set, in batches
+11889 108 _ONE_BY_ONE = 2  # the same in protocol 0, which has no batches
+11890 109 _WHOLE = 3       # the items of a tuple or a frozenset, made once they are all written
+11891 110 _ACTIONS = 4     # a list of what to do, two entries each: _SAVE and a value, _WRITE and bytes, _MEMO and a value
+11893 112 _SAVE = 1
+11894 113 _WRITE = 2
+11895 114 _MEMO = 3
+11896 115 _NAME = 4        # and a module with a name, which is not remembered
+11898 119 _program_modules = ""
+11900 122 _special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
+11911 185 _forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
+11926 198 _cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
+11929 207 _known = {}     # each class seen, and its _Class or None
+11933 220 _named = {}     # the program's classes by module and name, once a name was looked for
+11958 1628 _opcodes = {
+11959 1629 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
+11961 1628 _opcodes = {
+11965 1630 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
+11967 1628 _opcodes = {
+11974 1631 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
+11976 1628 _opcodes = {
+11986 1632 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
+11988 1628 _opcodes = {
+11992 1633 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
+11994 1628 _opcodes = {
+12001 1634 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
+12003 1628 _opcodes = {
+12010 1635 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
+12012 1628 _opcodes = {
+12022 1636 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
+12024 1628 _opcodes = {
+12028 1637 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
+12030 1628 _opcodes = {
+12043 1638 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
+12045 1628 _opcodes = {
+12055 1639 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
+12057 1628 _opcodes = {
+12067 1640 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
+12069 1628 _opcodes = {
+12076 1629 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
+12077 1630 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
+12078 1631 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
+12079 1632 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
+12080 1633 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
+12081 1634 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
+12082 1635 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
+12083 1636 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
+12084 1637 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
+12086 1638 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
+12087 1639 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
+12088 1640 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
+12089 1628 _opcodes = {
+12102 1642 _opcodes.update({
+12106 1643 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
+12108 1642 _opcodes.update({
+12115 1644 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
+12117 1642 _opcodes.update({
+12127 1645 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
+12129 1642 _opcodes.update({
+12142 1646 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
+12144 1642 _opcodes.update({
+12151 1647 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
+12153 1642 _opcodes.update({
+12166 1643 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
+12167 1644 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
+12168 1645 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
+12170 1646 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
+12171 1647 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
+12173 1642 _opcodes.update({
+12177 1686 _escapes = {0x5c: 0x5c, 0x27: 0x27, 0x22: 0x22, 0x62: 8, 0x66: 12, 0x74: 9, 0x6e: 10, 0x72: 13, 0x76: 11, 0x61: 7}
+12190 1755 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
+12213 1756 _holders = {list: 1, dict: 1, tuple: 1, set: 1}
+12230 1759 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+12253 1760 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+12254 1759 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+12272 1760 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+12300 1759 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+12304 1764 _other_builtins = (
+12314 31 import struct
+g 12521
+12522 31 import struct
+g 12550
+12551 31 import struct
+g 12553
+12554 31 import struct
+g 12616
+12617 31 import struct
+g 12619
+12620 31 import struct
+g 12622
+12623 31 import struct
+g 12625
+12626 31 import struct
+g 12628
+12629 31 import struct
+g 12631
+12632 31 import struct
+g 12634
+12635 31 import struct
+g 12637
+12638 31 import struct
+g 12640
+12641 31 import struct
+g 12643
+12644 31 import struct
+g 12646
+12647 31 import struct
+g 12649
+12650 31 import struct
+g 12652
+12653 31 import struct
+g 12655
+12656 31 import struct
+g 12658
+12659 31 import struct
+g 12661
+12662 31 import struct
+g 12664
+12665 31 import struct
+g 12667
+12668 31 import struct
+g 12670
+12671 31 import struct
+g 12674
+12675 31 import struct
+g 12677
+12678 31 import struct
+g 12680
+12681 31 import struct
+g 12683
+12684 31 import struct
+g 12756
+12757 31 import struct
+g 12759
+12760 31 import struct
+g 12762
+12763 31 import struct
+g 12765
+12766 31 import struct
+g 12768
+12769 31 import struct
+g 12771
+12772 31 import struct
+g 12774
+12775 31 import struct
+g 12777
+12778 31 import struct
+g 12780
+12781 31 import struct
+g 12783
+12784 31 import struct
+g 12786
+12787 31 import struct
+g 12789
+12790 31 import struct
+g 12792
+12793 31 import struct
+g 12795
+12796 31 import struct
+g 12798
+12799 31 import struct
+g 12801
+12802 31 import struct
+g 12804
+12805 31 import struct
+g 12807
+12808 31 import struct
+g 12810
+12811 31 import struct
+g 12813
+12814 31 import struct
+g 12816
+12817 31 import struct
+g 12819
+12820 31 import struct
+g 12822
+12823 31 import struct
+g 12825
+12826 31 import struct
+g 12828
+12829 31 import struct
+g 12831
+12832 31 import struct
+g 12834
+12835 31 import struct
+g 12837
+12838 31 import struct
+g 12840
+12841 31 import struct
+g 12843
+12844 31 import struct
+g 12846
+12847 31 import struct
+g 12849
+12850 31 import struct
+g 12852
+12853 31 import struct
+g 12855
+12856 31 import struct
+g 12858
+12859 31 import struct
+g 12861
+12862 31 import struct
+g 12864
+12865 31 import struct
+g 12867
+12868 31 import struct
+g 12870
+12871 31 import struct
+g 12873
+12874 31 import struct
+g 12876
+12877 31 import struct
+g 12879
+12880 31 import struct
+g 12882
+12883 31 import struct
+g 12885
+12886 31 import struct
+g 12888
+12889 31 import struct
+g 12891
+12892 31 import struct
+g 12894
+12895 31 import struct
+g 12897
+12898 31 import struct
+g 12900
+12901 31 import struct
+g 12903
+12904 31 import struct
+g 12906
+12907 31 import struct
+g 12909
+12910 31 import struct
+g 12912
+12913 31 import struct
+g 12915
+12916 31 import struct
+g 12918
+12919 31 import struct
+g 12921
+12922 31 import struct
+g 12924
+12925 31 import struct
+g 12927
+12928 31 import struct
+g 12930
+12931 31 import struct
+g 12933
+12934 31 import struct
+g 12936
+12937 31 import struct
+g 12939
+12940 31 import struct
+g 12942
+12943 31 import struct
+g 12945
+12946 31 import struct
+g 12948
+12949 31 import struct
+g 12951
+12952 31 import struct
+g 12954
+12955 31 import struct
+g 12957
+12958 31 import struct
+g 12960
+12961 31 import struct
+g 12963
+12964 31 import struct
+g 12966
+12967 31 import struct
+g 12969
+12970 31 import struct
+g 12972
+12973 31 import struct
+g 12975
+12976 31 import struct
+g 12978
+12979 31 import struct
+g 12981
+12982 31 import struct
+g 12984
+12985 31 import struct
+g 12987
+12988 31 import struct
+g 12990
+12991 31 import struct
+g 12993
+12994 31 import struct
+g 12996
+12997 31 import struct
+g 12999
+13000 31 import struct
+g 13002
+13003 31 import struct
+g 13005
+13006 31 import struct
+g 13008
+13009 31 import struct
+g 13011
+13012 31 import struct
+g 13014
+13015 31 import struct
+g 13017
+13018 31 import struct
+g 13020
+13021 31 import struct
+g 13023
+13024 31 import struct
+g 13026
+13027 31 import struct
+g 13029
+13030 31 import struct
+g 13064
+13065 31 import struct
+g 13072
+13073 31 import struct
+g 13075
+13076 31 import struct
 file std_pickle.cppm std_pickle.py
 file std_pickle.impl.cpp std_pickle.py
 32 9 def main() -> None:

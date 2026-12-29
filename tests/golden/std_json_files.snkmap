@@ -2582,165 +2582,165 @@ g 1554
 g 1557
 1558 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
-45 40 class _Other(Exception):
-57 111 class PlainEncoder:
+45 41 class _Other(Exception):
+57 112 class PlainEncoder:
 file json._encode.impl.cpp ../../stdlib/json/_encode.py
-37 112 def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None, item_separator: str, key_separator: str) -> None:
-40 113 self.ensure_ascii = ensure_ascii
-41 114 self.allow_nan = allow_nan
-42 115 self.sort_keys = sort_keys
-43 116 self.indent = indent
-44 117 self.item_separator = item_separator
-45 118 self.key_separator = key_separator
-46 119 self.out = bytearray()
-51 121 def encode(self, o: Any) -> str | None:
-57 123 self.out = bytearray()
-58 124 try:
-59 125 self.value(o, 0)
+37 113 def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None, item_separator: str, key_separator: str) -> None:
+40 114 self.ensure_ascii = ensure_ascii
+41 115 self.allow_nan = allow_nan
+42 116 self.sort_keys = sort_keys
+43 117 self.indent = indent
+44 118 self.item_separator = item_separator
+45 119 self.key_separator = key_separator
+46 120 self.out = bytearray()
+51 122 def encode(self, o: Any) -> str | None:
+57 124 self.out = bytearray()
+58 125 try:
+59 126 self.value(o, 0)
 l 59 60
-61 127 return None
+61 128 return None
 l 61 63
-64 124 try:
-66 128 return _text(self.out)
-70 130 def value(self, o: Any, level: int) -> None:
-74 131 out = self.out
-77 132 if isinstance(o, str):
-79 133 _quote(out, o, self.ensure_ascii)
-82 134 elif o is None:
-83 135 _put(out, "null")
-85 136 elif isinstance(o, bool):
-87 137 _put(out, "true" if o else "false")
-90 138 elif isinstance(o, int):
-92 139 _put(out, str(o))
-96 140 elif isinstance(o, float):
-100 141 if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
-116 142 raise _Other   # json.encoder's notes name where it is
-120 143 _put(out, float_text(o, True))
-124 144 elif isinstance(o, list):
-126 145 self.array(o, level)
-130 146 elif isinstance(o, dict):
-133 147 try:
-135 148 items: dict[str, Any] = o
+64 125 try:
+66 129 return _text(self.out)
+70 131 def value(self, o: Any, level: int) -> None:
+74 132 out = self.out
+77 133 if isinstance(o, str):
+79 134 _quote(out, o, self.ensure_ascii)
+82 135 elif o is None:
+83 136 _put(out, "null")
+85 137 elif isinstance(o, bool):
+87 138 _put(out, "true" if o else "false")
+90 139 elif isinstance(o, int):
+92 140 _put(out, str(o))
+96 141 elif isinstance(o, float):
+100 142 if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
+116 143 raise _Other   # json.encoder's notes name where it is
+120 144 _put(out, float_text(o, True))
+124 145 elif isinstance(o, list):
+126 146 self.array(o, level)
+130 147 elif isinstance(o, dict):
+133 148 try:
+135 149 items: dict[str, Any] = o
 l 134 138
-140 150 raise _Other from None
+140 151 raise _Other from None
 l 139 141
-142 151 self.object(items, level)
-145 153 raise _Other
-163 155 def array(self, items: list[Any], level: int) -> None:
-168 156 out = self.out
-171 157 if not items:
-172 158 _put(out, "[]")
-173 159 return
-175 160 if level >= _DEPTH:
-177 161 raise _Other
-179 162 _put(out, "[")
-180 163 separator = self.item_separator
-182 164 indent = self.indent
-183 165 if indent is not None:
-185 166 newline = "\n" + indent * (level + 1)
-187 167 separator += newline
-189 168 _put(out, newline)
-191 169 first = True
-192 170 for o in items:
-193 171 if first:
-194 172 first = False
-196 174 _put(out, separator)
-198 175 self.value(o, level + 1)
-201 176 if indent is not None:
-203 177 _put(out, "\n" + indent * level)
-207 178 _put(out, "]")
-211 180 def object(self, items: dict[str, Any], level: int) -> None:
-216 181 out = self.out
-221 182 if not items:
-222 183 _put(out, "{}")
-223 184 return
-225 185 if level >= _DEPTH:
-227 186 raise _Other
-229 187 _put(out, "{")
-230 188 separator = self.item_separator
-232 189 indent = self.indent
-233 190 if indent is not None:
-235 191 newline = "\n" + indent * (level + 1)
-237 192 separator += newline
-239 193 _put(out, newline)
-241 194 first = True
-242 195 if self.sort_keys:
-243 196 items = {k: items[k] for k in sorted(items)}
-256 197 for k, v in items.items():
-260 198 if first:
-261 199 first = False
-263 201 _put(out, separator)
-265 202 _quote(out, k, self.ensure_ascii)
-266 203 _put(out, self.key_separator)
-267 204 self.value(v, level + 1)
-271 205 if indent is not None:
-273 206 _put(out, "\n" + indent * level)
-277 207 _put(out, "}")
-285 27 def _put(out: bytearray, s: str, /) -> None: ...
-291 32 def _quote(out: bytearray, s: str, ascii: bool, /) -> None: ...
-297 37 def _text(out: bytearray, /) -> str: ...
-303 44 def _escape(c: int) -> str:
-307 45 if c == 34:
-308 46 return '\\"'
-310 47 if c == 92:
-311 48 return "\\\\"
-313 49 if c == 10:
-314 50 return "\\n"
-316 51 if c == 13:
-317 52 return "\\r"
-319 53 if c == 9:
-320 54 return "\\t"
-322 55 if c == 12:
-323 56 return "\\f"
-325 57 if c == 8:
-326 58 return "\\b"
-329 59 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
-349 62 def _plain(s: str) -> bool:
-351 65 return s.isprintable() and '"' not in s and "\\" not in s
-355 68 def _plain_ascii(s: str) -> bool:
-357 69 return s.isascii() and _plain(s)
-366 72 def encode_basestring(s: str) -> str:
-372 74 if _plain(s):
-373 75 return '"' + s + '"'
-377 76 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
-397 79 def encode_basestring_ascii(s: str) -> str:
-402 81 if _plain_ascii(s):
-403 82 return '"' + s + '"'
-405 83 out: list[str] = []
-406 84 for ch in s:
-410 85 n = ord(ch)
-412 86 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
-414 87 out.append(_escape(n))
-416 88 elif n < 127:
-417 89 out.append(ch)
-419 91 n -= 0x10000
-421 92 out.append(_escape(0xD800 | n >> 10))
-425 93 out.append(_escape(0xDC00 | n & 0x3FF))
-430 94 return '"' + "".join(out) + '"'
-434 97 def float_text(o: float, allow_nan: bool) -> str:
-439 98 if o != o:
-440 99 text = "NaN"
-448 100 elif o == float("inf"):
-450 101 text = "Infinity"
-456 102 elif o == float("-inf"):
-458 103 text = "-Infinity"
-460 105 return repr(o)
-464 106 if not allow_nan:
-466 107 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-469 108 return text
-473 19 _HEX = "0123456789abcdef"
-476 22 _DEPTH = 50
-481 19 _HEX = "0123456789abcdef"
+142 152 self.object(items, level)
+145 154 raise _Other
+163 156 def array(self, items: list[Any], level: int) -> None:
+168 157 out = self.out
+171 158 if not items:
+172 159 _put(out, "[]")
+173 160 return
+175 161 if level >= _DEPTH:
+177 162 raise _Other
+179 163 _put(out, "[")
+180 164 separator = self.item_separator
+182 165 indent = self.indent
+183 166 if indent is not None:
+185 167 newline = "\n" + indent * (level + 1)
+187 168 separator += newline
+189 169 _put(out, newline)
+191 170 first = True
+192 171 for o in items:
+193 172 if first:
+194 173 first = False
+196 175 _put(out, separator)
+198 176 self.value(o, level + 1)
+201 177 if indent is not None:
+203 178 _put(out, "\n" + indent * level)
+207 179 _put(out, "]")
+211 181 def object(self, items: dict[str, Any], level: int) -> None:
+216 182 out = self.out
+221 183 if not items:
+222 184 _put(out, "{}")
+223 185 return
+225 186 if level >= _DEPTH:
+227 187 raise _Other
+229 188 _put(out, "{")
+230 189 separator = self.item_separator
+232 190 indent = self.indent
+233 191 if indent is not None:
+235 192 newline = "\n" + indent * (level + 1)
+237 193 separator += newline
+239 194 _put(out, newline)
+241 195 first = True
+242 196 if self.sort_keys:
+243 197 items = {k: items[k] for k in sorted(items)}
+256 198 for k, v in items.items():
+260 199 if first:
+261 200 first = False
+263 202 _put(out, separator)
+265 203 _quote(out, k, self.ensure_ascii)
+266 204 _put(out, self.key_separator)
+267 205 self.value(v, level + 1)
+271 206 if indent is not None:
+273 207 _put(out, "\n" + indent * level)
+277 208 _put(out, "}")
+285 28 def _put(out: bytearray, s: str, /) -> None: ...
+291 33 def _quote(out: bytearray, s: str, ascii: bool, /) -> None: ...
+297 38 def _text(out: bytearray, /) -> str: ...
+303 45 def _escape(c: int) -> str:
+307 46 if c == 34:
+308 47 return '\\"'
+310 48 if c == 92:
+311 49 return "\\\\"
+313 50 if c == 10:
+314 51 return "\\n"
+316 52 if c == 13:
+317 53 return "\\r"
+319 54 if c == 9:
+320 55 return "\\t"
+322 56 if c == 12:
+323 57 return "\\f"
+325 58 if c == 8:
+326 59 return "\\b"
+329 60 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+349 63 def _plain(s: str) -> bool:
+351 66 return s.isprintable() and '"' not in s and "\\" not in s
+355 69 def _plain_ascii(s: str) -> bool:
+357 70 return s.isascii() and _plain(s)
+366 73 def encode_basestring(s: str) -> str:
+372 75 if _plain(s):
+373 76 return '"' + s + '"'
+377 77 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
+397 80 def encode_basestring_ascii(s: str) -> str:
+402 82 if _plain_ascii(s):
+403 83 return '"' + s + '"'
+405 84 out: list[str] = []
+406 85 for ch in s:
+410 86 n = ord(ch)
+412 87 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
+414 88 out.append(_escape(n))
+416 89 elif n < 127:
+417 90 out.append(ch)
+419 92 n -= 0x10000
+421 93 out.append(_escape(0xD800 | n >> 10))
+425 94 out.append(_escape(0xDC00 | n & 0x3FF))
+430 95 return '"' + "".join(out) + '"'
+434 98 def float_text(o: float, allow_nan: bool) -> str:
+439 99 if o != o:
+440 100 text = "NaN"
+448 101 elif o == float("inf"):
+450 102 text = "Infinity"
+456 103 elif o == float("-inf"):
+458 104 text = "-Infinity"
+460 106 return repr(o)
+464 107 if not allow_nan:
+466 108 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+469 109 return text
+473 20 _HEX = "0123456789abcdef"
+476 23 _DEPTH = 50
+481 20 _HEX = "0123456789abcdef"
 g 575
-576 19 _HEX = "0123456789abcdef"
+576 20 _HEX = "0123456789abcdef"
 g 583
-584 19 _HEX = "0123456789abcdef"
+584 20 _HEX = "0123456789abcdef"
 g 586
-587 19 _HEX = "0123456789abcdef"
+587 20 _HEX = "0123456789abcdef"
 g 590
-591 19 _HEX = "0123456789abcdef"
+591 20 _HEX = "0123456789abcdef"
 g 595
-596 19 _HEX = "0123456789abcdef"
+596 20 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 77 25 class JSONEncoder:
 118 194 class _Writer:
