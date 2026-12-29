@@ -396,7 +396,7 @@ SUITES: dict[str, Suite] = {
             "deepcopy_inst_getinitargs", "deepcopy_inst_getstate", "deepcopy_inst_setstate", "deepcopy_inst_getstate_setstate")},
         **{f"TestCopy.test_{t}": "derives a class from a built-in type" for t in (
             "copy_inst_getnewargs", "copy_inst_getnewargs_ex", "deepcopy_inst_getnewargs", "deepcopy_inst_getnewargs_ex", "reduce_4tuple", "reduce_5tuple",
-            "deepcopy_dict_subclass", "copy_list_subclass", "deepcopy_list_subclass", "copy_tuple_subclass", "deepcopy_tuple_subclass")},
+            "copy_list_subclass", "copy_tuple_subclass", "deepcopy_tuple_subclass")},
         **{f"TestCopy.test_{t}": "weak references" for t in (
             "copy_weakref", "deepcopy_weakref", "copy_weakkeydict", "copy_weakvaluedict", "deepcopy_weakkeydict", "deepcopy_weakvaluedict")},
         **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reduce_6tuple",)},
@@ -891,8 +891,6 @@ class Pieces:
         "ContextInputValidation.test_invalid_context": "setattr()",
     }),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
-        **{name: "dynamic code cannot pass an Any to a typed parameter of list[float] | None (weights)" for name in (
-            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights")},
         **{name: "Decimal or Fraction data" for name in (
             "TestFMean.test_basics", "TestGeometricMean.test_various_input_types",
             "TestLinearRegression.test_float_output")},
@@ -1189,7 +1187,7 @@ class Pieces:
             "MersenneTwister_TestBasicOps.test_bug_31478", "MersenneTwister_TestBasicOps.test_bug_31482",
             "MersenneTwister_TestBasicOps.test_getrandbits_4G_bits", "MersenneTwister_TestBasicOps.test_randbytes_256M",
             "MersenneTwister_TestBasicOps.test_autoseed", "MersenneTwister_TestBasicOps.test_seedargs",
-            "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018", "MersenneTwister_TestBasicOps.test_choice_with_numpy",
+            "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018",
             "MersenneTwister_TestBasicOps.test_sample_on_seqsets",
             "MersenneTwister_TestBasicOps.test_pickling", "TestRandomSubclassing.test_subclasses_overriding_methods", "TestModule.test__all__",
         ), "a form of the test's own code Snakehead does not take"),

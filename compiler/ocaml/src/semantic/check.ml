@@ -1579,7 +1579,11 @@ and is_slice_object fs (i : A.expr) =
 (* The class of dynamic code's slice objects (stdlib/_dyn_slice.py), where a class of the program has one of the
    methods [names], which may take one; the module imports it when the program is loaded again *)
 and slice_maker fs loc names =
-  let takes (c : cls) = not c.cbuiltin && not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> List.mem m.mname names) c.methods in
+  (* (one of the standard library's too, whose module asks for a slice by the name: xml.etree's Element) *)
+  let of_slices md = match Option.bind (Hashtbl.find_opt pctx.module_globals md) (fun g -> Hashtbl.find_opt g "slice") with
+    | Some (GClass c) -> c.cmod = "_dyn_slice"
+    | _ -> false in
+  let takes (c : cls) = not c.cbuiltin && (not (Stdmods.is_std_module c.cmod) || of_slices c.cmod) && List.exists (fun (m : meth) -> List.mem m.mname names) c.methods in
   if Stdmods.in_std_module () || not (!Dynamic.late_names || List.exists takes !all_classes) then None else Some (to_any loc (mk (TypeRef (TClass (dynamic_slice_class loc))) (TType (TClass (dynamic_slice_class loc))) loc))
 and slices_in_use () = Hashtbl.mem pctx.module_globals "_dyn_slice" && not (Stdmods.in_std_module ())
 and dynamic_slice_class loc =
@@ -5419,6 +5423,17 @@ and call_builtin_fn_ fs loc n args kws =
     (match Stdmods.defines m x with
      | Ok b -> mk (Bool b) TBool loc
      | Error why -> error loc "hasattr() of module %s: %s" m why)
+  (* hasattr(self, "f") of dynamic code, f a field of the class: whether it is set, with nothing else that could answer *)
+  | "hasattr", [ ({ desc = A.Name "self"; _ } as o); { desc = A.Constant (A.Str f); _ } ]
+    when kws = [] && dynamic_now () && not !Implicit.active && builtin_name fs n
+         && (match check_expr_ fs o with
+             | { ty = TClass c; e = Self; _ } ->
+               find_field c f <> None && not (has_class_value c f) && class_attr_owner fs c f = None && not (own_class_attr c f)
+               && find_method c f = None && find_method c "__getattr__" = None && find_method c "__getattribute__" = None
+             | _ -> false) ->
+    (match check_expr_ fs o with
+     | { ty = TClass c; _ } as x -> mk (HasField (x, Option.get (find_field c f), false)) TBool loc
+     | _ -> assert false)
   (* (Front's, no name that a program can write) *)
   | _, [ m; x ] when n = Names.module_attribute ->
     dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]
