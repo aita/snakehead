@@ -215,6 +215,57 @@ let () =
   print_endline ("hashtbl.fold " ^ string_of_int (Hashtbl.fold (fun _ v acc -> acc + v) t 0));
   print_endline ("hashtbl.hash " ^ string_of_int (Hashtbl.hash 12345) ^ " " ^ string_of_int (Hashtbl.hash "abc"));
 
+  (* a built-in table whose keys are pairs: iteration gives the keys back *)
+  let t2 = Hashtbl.create 8 in
+  List.iter (fun (k, v) -> Hashtbl.add t2 k v) [ ((1, "a"), 10); ((1, "b"), 20); ((2, "c"), 30) ];
+  Hashtbl.add t2 (1, "a") 99;
+  print_endline ("hashtbl.find_all " ^ show_ints (Hashtbl.find_all t2 (1, "a")));
+  print_endline ("hashtbl.find " ^ string_of_int (Hashtbl.find t2 (1, "b")));
+  Hashtbl.remove t2 (1, "a");
+  print_endline ("hashtbl.remove2 " ^ show_ints (Hashtbl.find_all t2 (1, "a")) ^ " " ^ string_of_int (Hashtbl.length t2));
+  print_endline ("hashtbl.fold2 " ^ string_of_int (Hashtbl.fold (fun _ v acc -> acc + v) t2 0));
+  let keys = ref IS.empty in
+  Hashtbl.iter (fun k _ -> keys := IS.add (fst k) !keys) t2;
+  print_endline ("hashtbl.iter2 " ^ show_ints (IS.elements !keys));
+  Hashtbl.filter_map_inplace (fun _ v -> if v > 10 then Some (v + 1) else None) t2;
+  print_endline ("hashtbl.filter_map " ^ string_of_int (Hashtbl.length t2) ^ " " ^ string_of_int (Hashtbl.fold (fun _ v acc -> acc + v) t2 0));
+
+  (* the rest of the library: lists, options, arrays, the standard modules *)
+  print_endline ("list.compare_lengths " ^ string_of_int (List.compare_lengths [ 1; 2 ] [ 1; 2; 3 ]) ^ string_of_int (List.compare_length_with [ 1; 2; 3 ] 2));
+  print_endline ("list.exists2 " ^ show_bools [ List.exists2 (fun a b -> a = b) [ 1; 2 ] [ 3; 2 ]; List.exists2 (fun a b -> a = b) [ 1 ] [ 2 ] ]);
+  print_endline ("list.fold_right2 " ^ string_of_int (List.fold_right2 (fun a b acc -> a * b + acc) [ 1; 2 ] [ 3; 4 ] 0));
+  let lefts, rights = List.partition_map (fun x -> if x mod 2 = 0 then Either.Left x else Either.Right x) ints in
+  print_endline ("list.partition_map " ^ show_ints lefts ^ "|" ^ show_ints rights);
+  print_endline ("list.remove_assoc " ^ show_int_pairs (List.remove_assoc 3 [ (1, 10); (3, 30); (3, 31) ]));
+  print_endline ("option.join " ^ show_opt string_of_int (Option.join (Some (Some 7))));
+  print_endline ("array.mem " ^ show_bools [ Array.mem 11 b; Array.mem 70 b ] ^ " " ^ show_bools [ Array.for_all (fun x -> x > 0) b ]);
+  let fx = Array.make 3 0 in
+  Array.fill fx 1 2 5;
+  print_endline ("array.fill " ^ show_ints (Array.to_list fx));
+  print_endline ("filename " ^ Filename.concat "a" "b" ^ " " ^ Filename.basename "a/b/c.ml" ^ " " ^ Filename.dirname "a/b/c.ml" ^ " " ^ Filename.remove_extension "a/b/c.ml" ^ " " ^ show_bools [ Filename.is_relative "a/b"; Filename.is_relative "/a/b"; Filename.check_suffix "x.ml" ".ml" ]);
+  print_endline ("digest " ^ Digest.to_hex (Digest.string "abc"));
+
+  (* queues and stacks *)
+  let q = Queue.create () in
+  Queue.add 1 q;
+  Queue.push 2 q;
+  let qa = Queue.take q and qb = Queue.pop q in
+  print_endline ("queue " ^ string_of_int qa ^ string_of_int qb ^ " " ^ string_of_int (Queue.length q) ^ " " ^ show_bools [ Queue.is_empty q ]);
+  let st = Stack.create () in
+  Stack.push 1 st;
+  Stack.push 2 st;
+  let sb = Stack.pop st in
+  print_endline ("stack " ^ string_of_int sb ^ " " ^ show_opt string_of_int (Stack.top_opt st) ^ " " ^ string_of_int (Stack.length st));
+
+  (* result and either *)
+  let mapped = Result.map (fun x -> x + 1) (Ok 3) in
+  print_endline ("result " ^ show_opt string_of_int (match mapped with Ok x -> Some x | Error _ -> None) ^ " " ^ show_bools [ Result.is_ok (Ok 1); Result.is_ok (Error "e") ]);
+  let l, r = match Either.Left 4 with Either.Left x -> (x, 0) | Either.Right _ -> (0, 0) in
+  print_endline ("either " ^ string_of_int l ^ string_of_int r);
+
+  (* the bits of floats *)
+  print_endline ("bits " ^ Int64.to_string (Int64.bits_of_float 1.0) ^ " " ^ Printf.sprintf "%.3f" (Int32.float_of_bits (Int32.bits_of_float 1.5)) ^ " " ^ show_bools [ Float.is_finite 1.5; Float.is_finite infinity ] ^ " " ^ Printf.sprintf "%.3f" (Float.ldexp 1.5 3));
+
   (* loops, recursion and exceptions, for the forms the library sits in *)
   let rec sum_to n acc = if n = 0 then acc else sum_to (n - 1) (acc + n) in
   print_endline ("rec " ^ string_of_int (sum_to 100 0));
