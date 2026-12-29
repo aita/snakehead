@@ -3030,12 +3030,12 @@ g 508
 509 14 ANY = 0       # ?
 g 519
 520 14 ANY = 0       # ?
-g 557
-558 14 ANY = 0       # ?
-g 563
-564 14 ANY = 0       # ?
-g 597
-598 14 ANY = 0       # ?
+g 546
+547 14 ANY = 0       # ?
+g 552
+553 14 ANY = 0       # ?
+g 586
+587 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 35 2 """Filename matching with shell patterns.
@@ -3816,88 +3816,86 @@ g 3337
 3338 17 import ntpath
 g 3346
 3347 17 import ntpath
-g 3465
-3466 17 import ntpath
-g 3468
-3469 17 import ntpath
-g 3471
-3472 17 import ntpath
-g 3476
-3477 17 import ntpath
-g 3479
-3480 17 import ntpath
-g 3484
-3485 17 import ntpath
-g 3489
-3490 17 import ntpath
-g 3494
-3495 17 import ntpath
-g 3497
-3498 17 import ntpath
-g 3500
-3501 17 import ntpath
-g 3503
-3504 17 import ntpath
-g 3506
-3507 17 import ntpath
-g 3509
-3510 17 import ntpath
-g 3512
-3513 17 import ntpath
-g 3515
-3516 17 import ntpath
-g 3520
-3521 17 import ntpath
-g 3523
-3524 17 import ntpath
-g 3537
-3538 17 import ntpath
-g 3549
-3550 17 import ntpath
-g 3553
-3554 17 import ntpath
-g 3566
-3567 17 import ntpath
-g 3570
-3571 17 import ntpath
-g 3573
-3574 17 import ntpath
-g 3582
-3583 17 import ntpath
-g 3592
-3593 17 import ntpath
+g 3464
+3465 17 import ntpath
+g 3467
+3468 17 import ntpath
+g 3470
+3471 17 import ntpath
+g 3475
+3476 17 import ntpath
+g 3478
+3479 17 import ntpath
+g 3483
+3484 17 import ntpath
+g 3488
+3489 17 import ntpath
+g 3493
+3494 17 import ntpath
+g 3496
+3497 17 import ntpath
+g 3499
+3500 17 import ntpath
+g 3502
+3503 17 import ntpath
+g 3505
+3506 17 import ntpath
+g 3508
+3509 17 import ntpath
+g 3511
+3512 17 import ntpath
+g 3514
+3515 17 import ntpath
+g 3519
+3520 17 import ntpath
+g 3522
+3523 17 import ntpath
+g 3536
+3537 17 import ntpath
+g 3548
+3549 17 import ntpath
+g 3552
+3553 17 import ntpath
+g 3565
+3566 17 import ntpath
+g 3568
+3569 17 import ntpath
+g 3577
+3578 17 import ntpath
+g 3587
+3588 17 import ntpath
+g 3590
+3591 17 import ntpath
 g 3595
 3596 17 import ntpath
-g 3600
-3601 17 import ntpath
-g 3603
-3604 17 import ntpath
-g 3609
-3610 17 import ntpath
-g 3617
-3618 17 import ntpath
+g 3598
+3599 17 import ntpath
+g 3604
+3605 17 import ntpath
+g 3612
+3613 17 import ntpath
+g 3616
+3617 17 import ntpath
 g 3621
 3622 17 import ntpath
-g 3626
-3627 17 import ntpath
+g 3624
+3625 17 import ntpath
 g 3629
 3630 17 import ntpath
 g 3634
 3635 17 import ntpath
-g 3639
-3640 17 import ntpath
-g 3648
-3649 17 import ntpath
+g 3643
+3644 17 import ntpath
+g 3652
+3653 17 import ntpath
 g 3657
 3658 17 import ntpath
 g 3662
 3663 17 import ntpath
-g 3667
-3668 17 import ntpath
+g 3669
+3670 17 import ntpath
 g 3674
 3675 17 import ntpath
-g 3679
-3680 17 import ntpath
 file glob.cppm ../../stdlib/glob.py
 file glob.impl.cpp ../../stdlib/glob.py
 31 10 import os

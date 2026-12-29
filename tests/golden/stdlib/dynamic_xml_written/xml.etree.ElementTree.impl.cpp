@@ -333,7 +333,7 @@ void TreeBuilder::_snk_flush()
             bool tmp_3 = py::dyn::truth(this->_snk_tail);  SNK_CHECK(1481);
             if (tmp_3) {
                 // L1482: assert self._snk_last.tail is None, "internal error (tail)"
-                Any tmp_4 = py::dyn::is_exactly<Element>(this->_snk_last)
+                Any tmp_4 = py::dyn::is_a<Element>(this->_snk_last)
                         ? py::dyn::as_a<Element>(this->_snk_last)->tail
                         : py::dyn::getattr(site_tail_1, this->_snk_last);
                         SNK_KEEP(tmp_4); SNK_CHECK(1482);
@@ -341,7 +341,7 @@ void TreeBuilder::_snk_flush()
                     py::raise_assertion(str("internal error (tail)"));  SNK_CHECK(1482);
                 }
                         SNK_DROP(tmp_4);
-                static_cast<void>(py::dyn::is_exactly<Element>(this->_snk_last)
+                static_cast<void>(py::dyn::is_a<Element>(this->_snk_last)
                         ? static_cast<void>(py::dyn::as_a<Element>(this->_snk_last)->tail =
                         py::stored<Any>(py::dyn::as_a<Element>(this->_snk_last), text))
                         : py::dyn::setattr(site_tail_2, this->_snk_last, text));  SNK_CHECK(1483);
@@ -371,7 +371,7 @@ SNK_SMALL void TreeBuilder::data(Any data)
             SNK_ROOTS_IN(py::ctx(), this, data);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_snk_data)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_data)->append(data) , Any())
-            : py::dyn::is_exactly_plainly<Element>(this->_snk_data)
+            : py::dyn::is_a_plainly<Element>(this->_snk_data)
             ? (py::dyn::as_a<Element>(this->_snk_data)->append(data) , Any())
             : py::dyn::callmethod(site_append_1, this->_snk_data, {data}));
             SNK_KEEP(data); SNK_CHECK(1491);
@@ -402,7 +402,7 @@ Any TreeBuilder::start(Any tag, Any attrs)
                 SNK_KEEP(tmp_2); SNK_CHECK(1503);
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_2)
                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_2)->append(elem) , Any())
-                : py::dyn::is_exactly_plainly<Element>(tmp_2)
+                : py::dyn::is_a_plainly<Element>(tmp_2)
                 ? (py::dyn::as_a<Element>(tmp_2)->append(elem) , Any())
                 : py::dyn::callmethod(site_append_1, tmp_2, {elem}));
                 SNK_KEEP(elem); SNK_DROP(tmp_2); SNK_CHECK(1503);
@@ -411,7 +411,7 @@ Any TreeBuilder::start(Any tag, Any attrs)
     }
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_snk_elem)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_elem)->append(elem) , Any())
-            : py::dyn::is_exactly_plainly<Element>(this->_snk_elem)
+            : py::dyn::is_a_plainly<Element>(this->_snk_elem)
             ? (py::dyn::as_a<Element>(this->_snk_elem)->append(elem) , Any())
             : py::dyn::callmethod(site_append_2, this->_snk_elem, {elem}));
             SNK_KEEP(elem); SNK_DROP(chained1501_8); SNK_CHECK(1506);
@@ -440,7 +440,7 @@ Any TreeBuilder::end(Any tag)
     // L1518: assert self._snk_last.tag == tag,\ (end of line)
     //               "end tag mismatch (expected %s, got %s)" % (
     //                   self._snk_last.tag, tag)
-    Any tmp_2 = py::dyn::is_exactly<Element>(this->_snk_last)
+    Any tmp_2 = py::dyn::is_a<Element>(this->_snk_last)
             ? py::dyn::as_a<Element>(this->_snk_last)->tag
             : py::dyn::getattr(site_tag_1, this->_snk_last);  SNK_KEEP(tmp_2); SNK_CHECK(1518);
     bool tmp_3 = py::dyn::eq(tmp_2, tag);  SNK_CHECK(1518);
@@ -448,7 +448,7 @@ Any TreeBuilder::end(Any tag)
         // L1518: assert self._snk_last.tag == tag,\ (end of line)
         //               "end tag mismatch (expected %s, got %s)" % (
         //                   self._snk_last.tag, tag)
-        Any tmp_4 = py::dyn::is_exactly<Element>(this->_snk_last)
+        Any tmp_4 = py::dyn::is_a<Element>(this->_snk_last)
                 ? py::dyn::as_a<Element>(this->_snk_last)->tag
                 : py::dyn::getattr(site_tag_2, this->_snk_last);  SNK_KEEP(tmp_4); SNK_CHECK(1520);
         str tmp_5 = py::dyn::as_str(py::dyn::str_text(tmp_4));  SNK_KEEP(tmp_5); SNK_CHECK(1520);
@@ -530,7 +530,7 @@ Any TreeBuilder::_snk_handle_single(Any factory, Any insert, tuple_of<Any> _dyn_
                     SNK_KEEP(tmp_5); SNK_CHECK(1547);
             static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_5)
                     ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_5)->append(elem) , Any())
-                    : py::dyn::is_exactly_plainly<Element>(tmp_5)
+                    : py::dyn::is_a_plainly<Element>(tmp_5)
                     ? (py::dyn::as_a<Element>(tmp_5)->append(elem) , Any())
                     : py::dyn::callmethod(site_append_1, tmp_5, {elem}));
                     SNK_KEEP(elem); SNK_DROP(tmp_5); SNK_CHECK(1547);
@@ -781,7 +781,7 @@ void XMLParser::_snk_run()
             Any tmp_9 = py::dyn::getattr(site_text_1, scanner);  SNK_KEEP(tmp_9); SNK_CHECK(1616);
             static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_8)
                     ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_8)->append(tmp_9) , Any())
-                    : py::dyn::is_exactly_plainly<Element>(tmp_8)
+                    : py::dyn::is_a_plainly<Element>(tmp_8)
                     ? (py::dyn::as_a<Element>(tmp_8)->append(tmp_9) , Any())
                     : py::dyn::callmethod(site_append_2, tmp_8, {tmp_9}));
                     SNK_DROP(tmp_8, tmp_9); SNK_CHECK(1616);
@@ -844,7 +844,7 @@ void XMLParser::_snk_run()
                     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(queue)
                             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(queue)->append(
                             py::box(std::pair<Any, Any>{py::box(str("start")), made})) , Any())
-                            : py::dyn::is_exactly_plainly<Element>(queue)
+                            : py::dyn::is_a_plainly<Element>(queue)
                             ? (py::dyn::as_a<Element>(queue)->append(
                             py::box(std::pair<Any, Any>{py::box(str("start")), made})) , Any())
                             : py::dyn::callmethod(site_append_3, queue,
@@ -880,7 +880,7 @@ void XMLParser::_snk_run()
                                 queue)
                                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(queue)->append(
                                 py::box(std::pair<Any, Any>{py::box(str("end")), made})) , Any())
-                                : py::dyn::is_exactly_plainly<Element>(queue)
+                                : py::dyn::is_a_plainly<Element>(queue)
                                 ? (py::dyn::as_a<Element>(queue)->append(
                                 py::box(std::pair<Any, Any>{py::box(str("end")), made})) , Any())
                                 : py::dyn::callmethod(site_append_4, queue,
@@ -987,7 +987,7 @@ void XMLParser::_snk_other(Any kind, Any scanner)
                         this->_snk_queue)
                         ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_queue)->append(
                         py::box(std::pair<Any, Any>{py::box(str("comment")), made})) , Any())
-                        : py::dyn::is_exactly_plainly<Element>(this->_snk_queue)
+                        : py::dyn::is_a_plainly<Element>(this->_snk_queue)
                         ? (py::dyn::as_a<Element>(this->_snk_queue)->append(
                         py::box(std::pair<Any, Any>{py::box(str("comment")), made})) , Any())
                         : py::dyn::callmethod(site_append_1, this->_snk_queue,
@@ -1040,7 +1040,7 @@ void XMLParser::_snk_other(Any kind, Any scanner)
                             this->_snk_queue)
                             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_queue)->append(
                             py::box(std::pair<Any, Any>{py::box(str("pi")), made})) , Any())
-                            : py::dyn::is_exactly_plainly<Element>(this->_snk_queue)
+                            : py::dyn::is_a_plainly<Element>(this->_snk_queue)
                             ? (py::dyn::as_a<Element>(this->_snk_queue)->append(
                             py::box(std::pair<Any, Any>{py::box(str("pi")), made})) , Any())
                             : py::dyn::callmethod(site_append_2, this->_snk_queue,
@@ -1092,7 +1092,7 @@ void XMLParser::_snk_other(Any kind, Any scanner)
                             this->_snk_queue)
                             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_queue)->append(
                             py::box(std::pair<Any, Any>{py::box(str("start-ns")), made})) , Any())
-                            : py::dyn::is_exactly_plainly<Element>(this->_snk_queue)
+                            : py::dyn::is_a_plainly<Element>(this->_snk_queue)
                             ? (py::dyn::as_a<Element>(this->_snk_queue)->append(
                             py::box(std::pair<Any, Any>{py::box(str("start-ns")), made})) , Any())
                             : py::dyn::callmethod(site_append_3, this->_snk_queue,
@@ -1137,7 +1137,7 @@ void XMLParser::_snk_other(Any kind, Any scanner)
                                 this->_snk_queue)
                                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_queue)->append(
                                 py::box(std::pair<Any, Any>{py::box(str("end-ns")), made})) , Any())
-                                : py::dyn::is_exactly_plainly<Element>(this->_snk_queue)
+                                : py::dyn::is_a_plainly<Element>(this->_snk_queue)
                                 ? (py::dyn::as_a<Element>(this->_snk_queue)->append(
                                 py::box(std::pair<Any, Any>{py::box(str("end-ns")), made})) , Any())
                                 : py::dyn::callmethod(site_append_4, this->_snk_queue,
@@ -1416,7 +1416,7 @@ bool Element_iter::snk_h_step(Any& out)
             //           yield e
             or_2 = tag.is_none();
             if (!or_2) {
-                tmp_10 = py::dyn::is_exactly<Element>(e) ? py::dyn::as_a<Element>(e)->tag
+                tmp_10 = py::dyn::is_a<Element>(e) ? py::dyn::as_a<Element>(e)->tag
                         : py::dyn::getattr(site_tag_1, e);  SNK_LEAVE_PASS();
                 tmp_11 = py::dyn::eq(tmp_10, tag);  SNK_LEAVE_PASS();
                 or_2 = tmp_11;
@@ -1432,22 +1432,22 @@ bool Element_iter::snk_h_step(Any& out)
             // L436: if e._snk_children:
             //           lists.append(e._snk_children)
             //           places.append(0)
-            tmp_12 = py::dyn::is_exactly<Element>(e) ? py::dyn::as_a<Element>(e)->_snk_children
+            tmp_12 = py::dyn::is_a<Element>(e) ? py::dyn::as_a<Element>(e)->_snk_children
                     : py::dyn::getattr(site_snk_children_1, e);  SNK_LEAVE_PASS();
             tmp_13 = py::dyn::truth(tmp_12);  SNK_LEAVE_PASS();
             if (tmp_13) {
                 // L437: lists.append(e._snk_children)
                 tmp_14 = py::dyn::method_there(site_append_1, lists);  SNK_LEAVE_PASS();
-                tmp_15 = py::dyn::is_exactly<Element>(e) ? py::dyn::as_a<Element>(e)->_snk_children
+                tmp_15 = py::dyn::is_a<Element>(e) ? py::dyn::as_a<Element>(e)->_snk_children
                         : py::dyn::getattr(site_snk_children_2, e);  SNK_LEAVE_PASS();
                 static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_14)
                         ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_14)->append(tmp_15) , Any())
-                        : py::dyn::is_exactly_plainly<Element>(tmp_14)
+                        : py::dyn::is_a_plainly<Element>(tmp_14)
                         ? (py::dyn::as_a<Element>(tmp_14)->append(tmp_15) , Any())
                         : py::dyn::callmethod(site_append_2, tmp_14, {tmp_15}));  SNK_LEAVE_PASS();
                 static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(places)
                         ? (py::dyn::as_a<::snk::_dyn_xml::Events>(places)->append(py::box(Int(0))) ,
-                        Any()) : py::dyn::is_exactly_plainly<Element>(places)
+                        Any()) : py::dyn::is_a_plainly<Element>(places)
                         ? (py::dyn::as_a<Element>(places)->append(py::box(Int(0))) , Any())
                         : py::dyn::callmethod(site_append_3, places, {py::box(Int(0))}));
                         SNK_LEAVE_PASS();
@@ -1486,7 +1486,7 @@ bool Element_itertext::body_1(Any& out)
         while (generator_1->next(_dyn_e_453_8)) {
             e = _dyn_e_453_8;
             // L454: yield from e.itertext()
-            tmp_3 = py::dyn::is_exactly_plainly<Element>(e)
+            tmp_3 = py::dyn::is_a_plainly<Element>(e)
                     ? py::dyn::from_generator(py::dyn::as_a<Element>(e)->itertext())
                     : py::dyn::callmethod(site_itertext_1, e, {});
             if (py::raised()) {
@@ -1523,7 +1523,7 @@ bool Element_itertext::body_1(Any& out)
                 return false;
             }
             // L455: t = e.tail
-            tmp_6 = py::dyn::is_exactly<Element>(e) ? py::dyn::as_a<Element>(e)->tail
+            tmp_6 = py::dyn::is_a<Element>(e) ? py::dyn::as_a<Element>(e)->tail
                     : py::dyn::getattr(site_tail_1, e);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -1927,11 +1927,11 @@ Any Element::snk_u_ZuZucopy_Zu()
     Any elem = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, elem);
     elem = makeelement(this->tag, this->attrib);  SNK_KEEP(elem); SNK_CHECK(207);
     py::dyn::setattr(site_text_1, elem, this->text);  SNK_CHECK(208);
-    static_cast<void>(py::dyn::is_exactly<Element>(elem)
+    static_cast<void>(py::dyn::is_a<Element>(elem)
             ? static_cast<void>(py::dyn::as_a<Element>(elem)->tail =
             py::stored<Any>(py::dyn::as_a<Element>(elem), this->tail))
             : py::dyn::setattr(site_tail_1, elem, this->tail));  SNK_CHECK(209);
-    static_cast<void>(py::dyn::is_exactly_plainly<Element>(elem)
+    static_cast<void>(py::dyn::is_a_plainly<Element>(elem)
             ? (py::dyn::as_a<Element>(elem)->extend(py::box(this)) , Any())
             : py::dyn::callmethod(site_extend_1, elem, {py::box(this)}));  SNK_CHECK(210);
     return elem;
@@ -2086,7 +2086,7 @@ void Element::append(Any subelement)
     }
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_snk_children)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_children)->append(subelement) ,
-            Any()) : py::dyn::is_exactly_plainly<Element>(this->_snk_children)
+            Any()) : py::dyn::is_a_plainly<Element>(this->_snk_children)
             ? (py::dyn::as_a<Element>(this->_snk_children)->append(subelement) , Any())
             : py::dyn::callmethod(site_append_1, this->_snk_children, {subelement}));
             SNK_KEEP(subelement); SNK_CHECK(248);
@@ -2118,7 +2118,7 @@ void Element::extend(Any elements)
         }
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_snk_children)
                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_children)->append(element) ,
-                Any()) : py::dyn::is_exactly_plainly<Element>(this->_snk_children)
+                Any()) : py::dyn::is_a_plainly<Element>(this->_snk_children)
                 ? (py::dyn::as_a<Element>(this->_snk_children)->append(element) , Any())
                 : py::dyn::callmethod(site_append_1, this->_snk_children, {element}));
                 SNK_KEEP(element); SNK_CHECK(259);
@@ -2144,7 +2144,7 @@ void Element::insert(Any index, Any subelement)
         Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_DROP(snk_u); SNK_CHECK(264);
         SNK_RAISE(py::exception_with<TypeError>(tmp_1), 264);
     }
-    static_cast<void>(py::dyn::is_exactly_plainly<Element>(this->_snk_children)
+    static_cast<void>(py::dyn::is_a_plainly<Element>(this->_snk_children)
             ? (py::dyn::as_a<Element>(this->_snk_children)->insert(index, subelement) , Any())
             : py::dyn::callmethod(site_insert_1, this->_snk_children, {index, subelement}));
             SNK_KEEP(index, subelement); SNK_CHECK(265);
@@ -2167,7 +2167,7 @@ void Element::remove(Any subelement)
     static constinit const py::dyn::Site site_remove_1{"remove"};
             SNK_ROOTS_IN(py::ctx(), this, subelement);
     SNK_TRY {
-        static_cast<void>(py::dyn::is_exactly_plainly<Element>(this->_snk_children)
+        static_cast<void>(py::dyn::is_a_plainly<Element>(this->_snk_children)
                 ? (py::dyn::as_a<Element>(this->_snk_children)->remove(subelement) , Any())
                 : py::dyn::callmethod(site_remove_1, this->_snk_children, {subelement}));
                 SNK_KEEP(subelement); SNK_CHECK(281);
@@ -2207,7 +2207,7 @@ Any Element::find(Any path, Any namespaces)
                 e = _dyn_e_297_12;  SNK_KEEP(e);
                 // L298: if e.tag == path:
                 //           return e
-                Any tmp_2 = py::dyn::is_exactly<Element>(e) ? py::dyn::as_a<Element>(e)->tag
+                Any tmp_2 = py::dyn::is_a<Element>(e) ? py::dyn::as_a<Element>(e)->tag
                         : py::dyn::getattr(site_tag_1, e);  SNK_CHECK(298);
                 bool tmp_3 = py::dyn::eq(tmp_2, path);  SNK_CHECK(298);
                 if (tmp_3) {
@@ -2254,7 +2254,7 @@ Any Element::findtext(Any path, Any default_, Any namespaces)
                 e = _dyn_e_317_12;  SNK_KEEP(e);
                 // L318: if e.tag == path:
                 //           return "" if e.text is None else e.text
-                Any tmp_2 = py::dyn::is_exactly<Element>(e) ? py::dyn::as_a<Element>(e)->tag
+                Any tmp_2 = py::dyn::is_a<Element>(e) ? py::dyn::as_a<Element>(e)->tag
                         : py::dyn::getattr(site_tag_1, e);  SNK_CHECK(318);
                 bool tmp_3 = py::dyn::eq(tmp_2, path);  SNK_CHECK(318);
                 if (tmp_3) {
@@ -2307,7 +2307,7 @@ Any Element::findall(Any path, Any namespaces)
             py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_children);
                     SNK_KEEP(loop_1); SNK_CHECK(334);
             while (loop_1.next(e)) {  SNK_KEEP(e);
-                Any tmp_2 = py::dyn::is_exactly<Element>(e) ? py::dyn::as_a<Element>(e)->tag
+                Any tmp_2 = py::dyn::is_a<Element>(e) ? py::dyn::as_a<Element>(e)->tag
                         : py::dyn::getattr(site_tag_1, e);  SNK_CHECK(334);
                 bool tmp_3 = py::dyn::eq(tmp_2, path);  SNK_CHECK(334);
                 if (tmp_3) {
@@ -2354,7 +2354,7 @@ void Element::clear()
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS_IN(py::ctx(), this);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->attrib)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->attrib)->clear() , Any())
-            : py::dyn::is_exactly_plainly<Element>(this->attrib)
+            : py::dyn::is_a_plainly<Element>(this->attrib)
             ? (py::dyn::as_a<Element>(this->attrib)->clear() , Any())
             : py::dyn::callmethod(site_clear_1, this->attrib, {}));  SNK_CHECK(356);
     this->_snk_children = py::stored<Any>(this, py::box(list<Any>()));
@@ -2378,7 +2378,7 @@ Any Element::get(Any key, Any default_)
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS_IN(py::ctx(), this, key, default_);
     // L371: return self.attrib.get(key, default)
-    Any tmp_1 = py::dyn::is_exactly_plainly<Element>(this->attrib)
+    Any tmp_1 = py::dyn::is_a_plainly<Element>(this->attrib)
             ? py::dyn::as_a<Element>(this->attrib)->get(key, default_)
             : py::dyn::callmethod(site_get_1, this->attrib, {key, default_});
             SNK_KEEP(key, default_); SNK_CHECK(371);
@@ -2409,7 +2409,7 @@ Any Element::keys()
 
     static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS_IN(py::ctx(), this);
     // L390: return self.attrib.keys()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Element>(this->attrib)
+    Any tmp_1 = py::dyn::is_a_plainly<Element>(this->attrib)
             ? py::dyn::as_a<Element>(this->attrib)->keys()
             : py::dyn::callmethod(site_keys_1, this->attrib, {});  SNK_CHECK(390);
     return tmp_1;
@@ -2428,7 +2428,7 @@ Any Element::items()
 
     static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS_IN(py::ctx(), this);
     // L401: return self.attrib.items()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Element>(this->attrib)
+    Any tmp_1 = py::dyn::is_a_plainly<Element>(this->attrib)
             ? py::dyn::as_a<Element>(this->attrib)->items()
             : py::dyn::callmethod(site_items_1, this->attrib, {});  SNK_CHECK(401);
     return tmp_1;
@@ -2613,10 +2613,10 @@ Any ElementTree::iter(Any tag)
 
     static constinit const py::dyn::Site site_iter_1{"iter"};  SNK_ROOTS_IN(py::ctx(), this, tag);
     // L644: return self._snk_root.iter(tag)
-    Any tmp_1 = py::dyn::is_exactly_plainly<Element>(this->_snk_root)
-            ? py::dyn::from_generator(py::dyn::as_a<Element>(this->_snk_root)->iter(tag))
-            : py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
+    Any tmp_1 = py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
             ? py::dyn::as_a<ElementTree>(this->_snk_root)->iter(tag)
+            : py::dyn::is_a_plainly<Element>(this->_snk_root)
+            ? py::dyn::from_generator(py::dyn::as_a<Element>(this->_snk_root)->iter(tag))
             : py::dyn::callmethod(site_iter_1, this->_snk_root, {tag});
             SNK_KEEP(tag); SNK_CHECK(644);
     return tmp_1;
@@ -2647,10 +2647,10 @@ Any ElementTree::find(Any path, Any namespaces)
         path = py::dyn::add(py::box(str(".")), path);  SNK_KEEP(path); SNK_CHECK(660);
     }
     // L661: return self._snk_root.find(path, namespaces)
-    Any tmp_3 = py::dyn::is_exactly_plainly<Element>(this->_snk_root)
-            ? py::dyn::as_a<Element>(this->_snk_root)->find(path, namespaces)
-            : py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
+    Any tmp_3 = py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
             ? py::dyn::as_a<ElementTree>(this->_snk_root)->find(path, namespaces)
+            : py::dyn::is_a_plainly<Element>(this->_snk_root)
+            ? py::dyn::as_a<Element>(this->_snk_root)->find(path, namespaces)
             : py::dyn::callmethod(site_find_1, this->_snk_root, {path, namespaces});
             SNK_KEEP(path, namespaces); SNK_CHECK(661);
     return tmp_3;
@@ -2681,10 +2681,10 @@ Any ElementTree::findtext(Any path, Any default_, Any namespaces)
         path = py::dyn::add(py::box(str(".")), path);  SNK_KEEP(path); SNK_CHECK(677);
     }
     // L678: return self._snk_root.findtext(path, default, namespaces)
-    Any tmp_3 = py::dyn::is_exactly_plainly<Element>(this->_snk_root)
-            ? py::dyn::as_a<Element>(this->_snk_root)->findtext(path, default_, namespaces)
-            : py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
+    Any tmp_3 = py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
             ? py::dyn::as_a<ElementTree>(this->_snk_root)->findtext(path, default_, namespaces)
+            : py::dyn::is_a_plainly<Element>(this->_snk_root)
+            ? py::dyn::as_a<Element>(this->_snk_root)->findtext(path, default_, namespaces)
             : py::dyn::callmethod(site_findtext_1, this->_snk_root, {path, default_, namespaces});
             SNK_KEEP(path, default_, namespaces); SNK_CHECK(678);
     return tmp_3;
@@ -2715,10 +2715,10 @@ Any ElementTree::findall(Any path, Any namespaces)
         path = py::dyn::add(py::box(str(".")), path);  SNK_KEEP(path); SNK_CHECK(694);
     }
     // L695: return self._snk_root.findall(path, namespaces)
-    Any tmp_3 = py::dyn::is_exactly_plainly<Element>(this->_snk_root)
-            ? py::dyn::as_a<Element>(this->_snk_root)->findall(path, namespaces)
-            : py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
+    Any tmp_3 = py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
             ? py::dyn::as_a<ElementTree>(this->_snk_root)->findall(path, namespaces)
+            : py::dyn::is_a_plainly<Element>(this->_snk_root)
+            ? py::dyn::as_a<Element>(this->_snk_root)->findall(path, namespaces)
             : py::dyn::callmethod(site_findall_1, this->_snk_root, {path, namespaces});
             SNK_KEEP(path, namespaces); SNK_CHECK(695);
     return tmp_3;
@@ -2748,10 +2748,10 @@ Any ElementTree::iterfind(Any path, Any namespaces)
         path = py::dyn::add(py::box(str(".")), path);  SNK_KEEP(path); SNK_CHECK(710);
     }
     // L711: return self._snk_root.iterfind(path, namespaces)
-    Any tmp_3 = py::dyn::is_exactly_plainly<Element>(this->_snk_root)
-            ? py::dyn::as_a<Element>(this->_snk_root)->iterfind(path, namespaces)
-            : py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
+    Any tmp_3 = py::dyn::is_exactly_plainly<ElementTree>(this->_snk_root)
             ? py::dyn::as_a<ElementTree>(this->_snk_root)->iterfind(path, namespaces)
+            : py::dyn::is_a_plainly<Element>(this->_snk_root)
+            ? py::dyn::as_a<Element>(this->_snk_root)->iterfind(path, namespaces)
             : py::dyn::callmethod(site_iterfind_1, this->_snk_root, {path, namespaces});
             SNK_KEEP(path, namespaces); SNK_CHECK(711);
     return tmp_3;
@@ -3094,8 +3094,7 @@ void XMLPullParser::feed(Any data)
             static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(
                     this->_events_queue)
                     ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_events_queue)->append(
-                    py::box(exc)) , Any())
-                    : py::dyn::is_exactly_plainly<Element>(this->_events_queue)
+                    py::box(exc)) , Any()) : py::dyn::is_a_plainly<Element>(this->_events_queue)
                     ? (py::dyn::as_a<Element>(this->_events_queue)->append(py::box(exc)) , Any())
                     : py::dyn::callmethod(site_append_1, this->_events_queue, {py::box(exc)}));
                     SNK_CHECK(1334);
@@ -3240,8 +3239,7 @@ void C14NWriterTarget::init_(Any write, Any with_comments, Any strip_text, Any r
                 SNK_KEEP(tmp_11); SNK_CHECK(1796);
         SNK_REQUIRE(py::var_is_set(::snk::xml::etree::ElementTree::snk_h_set_Zunamespace_map,
                 py::FaultKind::NameError, "name '_namespace_map' is not defined"), 1796);
-        Any tmp_12 = py::dyn::is_exactly_plainly<Element>(
-                ::snk::xml::etree::ElementTree::_namespace_map)
+        Any tmp_12 = py::dyn::is_a_plainly<Element>(::snk::xml::etree::ElementTree::_namespace_map)
                 ? py::dyn::as_a<Element>(::snk::xml::etree::ElementTree::_namespace_map)->items()
                 : py::dyn::callmethod(site_items_1, ::snk::xml::etree::ElementTree::_namespace_map,
                 {});  SNK_KEEP(tmp_12); SNK_CHECK(1796);
@@ -3249,7 +3247,7 @@ void C14NWriterTarget::init_(Any write, Any with_comments, Any strip_text, Any r
                 SNK_KEEP(tmp_13); SNK_CHECK(1796);
         Any tmp_14 = py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_11)
                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_11)->append(
-                py::dyn::hand(tmp_13, 1)) , Any()) : py::dyn::is_exactly_plainly<Element>(tmp_11)
+                py::dyn::hand(tmp_13, 1)) , Any()) : py::dyn::is_a_plainly<Element>(tmp_11)
                 ? (py::dyn::as_a<Element>(tmp_11)->append(py::dyn::hand(tmp_13, 1)) , Any())
                 : py::dyn::callmethod(site_append_2, tmp_11, {py::dyn::hand(tmp_13, 1)});
                 SNK_DROP(tmp_11, tmp_12, tmp_13); SNK_CHECK(1796);
@@ -3259,7 +3257,7 @@ void C14NWriterTarget::init_(Any write, Any with_comments, Any strip_text, Any r
     Any tmp_15 = py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_ns_stack)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_ns_stack)->append(
             py::dyn::hand(py::box(list<Any>()), 100)) , Any())
-            : py::dyn::is_exactly_plainly<Element>(this->_ns_stack)
+            : py::dyn::is_a_plainly<Element>(this->_ns_stack)
             ? (py::dyn::as_a<Element>(this->_ns_stack)->append(
             py::dyn::hand(py::box(list<Any>()), 100)) , Any())
             : py::dyn::callmethod(site_append_3, this->_ns_stack,
@@ -3478,7 +3476,7 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_13)
                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_13)->append(
                 py::box(std::pair<Any, Any>{uri, prefix})) , Any())
-                : py::dyn::is_exactly_plainly<Element>(tmp_13)
+                : py::dyn::is_a_plainly<Element>(tmp_13)
                 ? (py::dyn::as_a<Element>(tmp_13)->append(
                 py::box(std::pair<Any, Any>{uri, prefix})) , Any())
                 : py::dyn::callmethod(site_append_1, tmp_13,
@@ -3528,7 +3526,7 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
                 static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_19)
                         ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_19)->append(
                         py::box(std::pair<Any, Any>{uri, prefix})) , Any())
-                        : py::dyn::is_exactly_plainly<Element>(tmp_19)
+                        : py::dyn::is_a_plainly<Element>(tmp_19)
                         ? (py::dyn::as_a<Element>(tmp_19)->append(
                         py::box(std::pair<Any, Any>{uri, prefix})) , Any())
                         : py::dyn::callmethod(site_append_2, tmp_19,
@@ -3590,7 +3588,7 @@ void C14NWriterTarget::data(Any data)
     if (!tmp_1) {
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_snk_data)
                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_data)->append(data) , Any())
-                : py::dyn::is_exactly_plainly<Element>(this->_snk_data)
+                : py::dyn::is_a_plainly<Element>(this->_snk_data)
                 ? (py::dyn::as_a<Element>(this->_snk_data)->append(data) , Any())
                 : py::dyn::callmethod(site_append_1, this->_snk_data, {data}));
                 SNK_KEEP(data); SNK_CHECK(1856);
@@ -3695,7 +3693,7 @@ void C14NWriterTarget::start_ns(Any prefix, Any uri)
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_3)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_3)->append(
             py::box(std::pair<Any, Any>{uri, prefix})) , Any())
-            : py::dyn::is_exactly_plainly<Element>(tmp_3)
+            : py::dyn::is_a_plainly<Element>(tmp_3)
             ? (py::dyn::as_a<Element>(tmp_3)->append(py::box(std::pair<Any, Any>{uri, prefix})) ,
             Any()) : py::dyn::callmethod(site_append_1, tmp_3,
             {py::box(std::pair<Any, Any>{uri, prefix})}));  SNK_CHECK(1878);
@@ -3740,8 +3738,7 @@ void C14NWriterTarget::start(Any tag, Any attrs)
     new_namespaces = py::box(list<Any>());  SNK_KEEP(new_namespaces);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_declared_ns_stack)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_declared_ns_stack)->append(
-            new_namespaces) , Any())
-            : py::dyn::is_exactly_plainly<Element>(this->_declared_ns_stack)
+            new_namespaces) , Any()) : py::dyn::is_a_plainly<Element>(this->_declared_ns_stack)
             ? (py::dyn::as_a<Element>(this->_declared_ns_stack)->append(new_namespaces) , Any())
             : py::dyn::callmethod(site_append_1, this->_declared_ns_stack, {new_namespaces}));
             SNK_KEEP(new_namespaces); SNK_CHECK(1889);
@@ -3815,7 +3812,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
             // L1899: attrs = {k: v for k, v in attrs.items() if k not in self._exclude_attrs}
             Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK(1899);
             Any item1899_30;  SNK_KEEP(item1899_30);
-            Any tmp_2 = py::dyn::is_exactly_plainly<Element>(attrs)
+            Any tmp_2 = py::dyn::is_a_plainly<Element>(attrs)
                     ? py::dyn::as_a<Element>(attrs)->items()
                     : py::dyn::callmethod(site_items_1, attrs, {});  SNK_CHECK(1899);
             py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(1899);
@@ -3980,8 +3977,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
         //            attr_qname, attr_name, uri = parsed_qnames[k]
         //            # No prefix for attributes in default ('') namespace.
         //            attr_list.append((attr_qname if uri else attr_name, v))
-        Any tmp_14 = py::dyn::is_exactly_plainly<Element>(attrs)
-                ? py::dyn::as_a<Element>(attrs)->items()
+        Any tmp_14 = py::dyn::is_a_plainly<Element>(attrs) ? py::dyn::as_a<Element>(attrs)->items()
                 : py::dyn::callmethod(site_items_2, attrs, {});  SNK_KEEP(tmp_14); SNK_CHECK(1939);
         Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_14});
                 SNK_KEEP(tmp_15); SNK_CHECK(1939);
@@ -4023,7 +4019,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
             static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_21)
                     ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_21)->append(
                     py::box(std::pair<Any, Any>{tmp_22 ? attr_qname : attr_name, v})) , Any())
-                    : py::dyn::is_exactly_plainly<Element>(tmp_21)
+                    : py::dyn::is_a_plainly<Element>(tmp_21)
                     ? (py::dyn::as_a<Element>(tmp_21)->append(
                     py::box(std::pair<Any, Any>{tmp_22 ? attr_qname : attr_name, v})) , Any())
                     : py::dyn::callmethod(site_append_2, tmp_21,
@@ -4054,7 +4050,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
     }
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(tmp_23)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(tmp_23)->append(value_2) , Any())
-            : py::dyn::is_exactly_plainly<Element>(tmp_23)
+            : py::dyn::is_a_plainly<Element>(tmp_23)
             ? (py::dyn::as_a<Element>(tmp_23)->append(value_2) , Any())
             : py::dyn::callmethod(site_append_4, tmp_23, {value_2}));
             SNK_KEEP(value_2); SNK_CHECK(1950);
@@ -4105,7 +4101,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
     Any tmp_36 = py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(this->_ns_stack)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_ns_stack)->append(
             py::dyn::hand(py::box(list<Any>()), 100)) , Any())
-            : py::dyn::is_exactly_plainly<Element>(this->_ns_stack)
+            : py::dyn::is_a_plainly<Element>(this->_ns_stack)
             ? (py::dyn::as_a<Element>(this->_ns_stack)->append(
             py::dyn::hand(py::box(list<Any>()), 100)) , Any())
             : py::dyn::callmethod(site_append_5, this->_ns_stack,
@@ -4399,7 +4395,7 @@ Any SubElement(Any parent, Any tag, Any attrib, dict<str, Any> _dyn_extra)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), parent, tag, attrib, _dyn_extra, (Any) extra, (Any) element,
-            (Any) snk_u, (Any) snk_u_1, (Element*) tmp_6, (Element*) tmp_7);
+            (Any) snk_u, (Any) snk_u_1, (Element*) tmp_6);
 
     Any extra = py::box(_dyn_extra);  SNK_KEEP(extra);
     Any element = py::dyn::unbound();  SNK_KEEP(element);
@@ -4447,12 +4443,14 @@ Any SubElement(Any parent, Any tag, Any attrib, dict<str, Any> _dyn_extra)
         attrib = py::dyn::run(py::dyn::Op(49), "dict*11", {attrib, extra});
                 SNK_KEEP(attrib); SNK_CHECK(477);
     }
-    // L478: element = parent.makeelement(tag, attrib)
-    Element* tmp_6 = py::unbox_object<Element>(parent, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK(478);
-    element = tmp_6->makeelement(tag, attrib);  SNK_KEEP(element); SNK_DROP(tmp_6); SNK_CHECK(478);
+    // L478: element = Element(tag, attrib)   # (which copies the dict; not the parent's
+    //         makeelement(), as in C)
+    Element* element_1 = py::init_rooted(py::make<Element>(), tag, attrib, dict<str, Any>());
+            SNK_CHECK(478);
+    element = py::box(element_1);  SNK_KEEP(element);
     // L479: parent.append(element)
-    Element* tmp_7 = py::unbox_object<Element>(parent, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK(479);
-    tmp_7->append(element);  SNK_CHECK(479);
+    Element* tmp_6 = py::unbox_object<Element>(parent, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK(479);
+    tmp_6->append(element);  SNK_CHECK(479);
     return element;
 }
 
@@ -4736,7 +4734,7 @@ Any _namespaces(Any elem, Any default_namespace)
             SNK_KEEP(_snk_elements_1); SNK_CHECK(837);
     py::dyn::Loop loop_1 = py::dyn::loop(_snk_elements_1);  SNK_KEEP(loop_1); SNK_CHECK(837);
     while (loop_1.next(elem)) {  SNK_KEEP(elem);
-        tag = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
+        tag = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
                 : py::dyn::getattr(site_tag_1, elem);  SNK_KEEP(tag); SNK_CHECK(838);
         if (py::any_is_object<QName>(tag)) {
             // L840: if tag.text not in qnames:
@@ -4790,8 +4788,7 @@ Any _namespaces(Any elem, Any default_namespace)
         //               add_qname(key)
         //           if isinstance(value, QName) and value.text not in qnames:
         //               add_qname(value.text)
-        Any tmp_11 = py::dyn::is_exactly_plainly<Element>(elem)
-                ? py::dyn::as_a<Element>(elem)->items()
+        Any tmp_11 = py::dyn::is_a_plainly<Element>(elem) ? py::dyn::as_a<Element>(elem)->items()
                 : py::dyn::callmethod(site_items_1, elem, {});  SNK_CHECK(847);
         py::dyn::Loop loop_2 = py::dyn::loop(tmp_11);  SNK_KEEP(loop_2); SNK_CHECK(847);
         while (loop_2.next(item847_12)) {  SNK_KEEP(item847_12);
@@ -5133,7 +5130,7 @@ void _snk_write_plain(list<str> out_, Element* elem, Any qnames, Any namespaces,
                     //           if k:
                     //               k = ":" + k
                     //           out.append(" xmlns%s=\"%s\"" % (k, _escape_attrib(v)))
-                    Any tmp_12 = py::dyn::is_exactly_plainly<Element>(namespaces)
+                    Any tmp_12 = py::dyn::is_a_plainly<Element>(namespaces)
                             ? py::dyn::as_a<Element>(namespaces)->items()
                             : py::dyn::callmethod(site_items_1, namespaces, {});
                             SNK_KEEP(tmp_12); SNK_CHECK(901);
@@ -5193,7 +5190,7 @@ void _snk_write_plain(list<str> out_, Element* elem, Any qnames, Any namespaces,
                     //           elif not (isinstance(v, str) and _snk_plain(v, True)):
                     //               v = _escape_attrib(v)
                     //           out.append(f" {qnames[k]}=\"{v}\"")
-                    Any tmp_19 = py::dyn::is_exactly_plainly<Element>(items)
+                    Any tmp_19 = py::dyn::is_a_plainly<Element>(items)
                             ? py::dyn::as_a<Element>(items)->items()
                             : py::dyn::callmethod(site_items_2, items, {});  SNK_CHECK(907);
                     py::dyn::Loop loop_2 = py::dyn::loop(tmp_19);
@@ -5336,7 +5333,7 @@ Any _snk_elements(Any root)
         }
         found.append(elem);  SNK_CHECK(938);
         // L939: children: list[Any] = elem._snk_children
-        Any tmp_7 = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->_snk_children
+        Any tmp_7 = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->_snk_children
                 : py::dyn::getattr(site_snk_children_1, elem);  SNK_KEEP(tmp_7); SNK_CHECK(939);
         list<Any> children = py::dyn::to_list(tmp_7);  SNK_KEEP(children); SNK_CHECK(939);
         at = py::box(py::len(children));  SNK_KEEP(at);
@@ -5416,7 +5413,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
     Any items = py::dyn::unbound();  SNK_KEEP(items);
     Any v = py::dyn::unbound();  SNK_KEEP(v);
     Any k = py::dyn::unbound();  SNK_KEEP(k);
-    tag = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
+    tag = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
             : py::dyn::getattr(site_tag_1, elem);  SNK_KEEP(tag); SNK_CHECK(949);
     text = py::dyn::getattr(site_text_1, elem);  SNK_KEEP(text); SNK_CHECK(950);
     // L951: if tag is Comment:
@@ -5565,7 +5562,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                         SNK_KEEP(tmp_8); SNK_CHECK_GC(964);
                 py::dyn::call(write, {tmp_8});  SNK_CHECK(964);
                 // L965: items = list(elem.items())
-                Any tmp_9 = py::dyn::is_exactly_plainly<Element>(elem)
+                Any tmp_9 = py::dyn::is_a_plainly<Element>(elem)
                         ? py::dyn::as_a<Element>(elem)->items()
                         : py::dyn::callmethod(site_items_1, elem, {});
                         SNK_KEEP(tmp_9); SNK_CHECK(965);
@@ -5616,7 +5613,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                         //               k,
                         //               _escape_attrib(v)
                         //               ))
-                        Any tmp_13 = py::dyn::is_exactly_plainly<Element>(namespaces)
+                        Any tmp_13 = py::dyn::is_a_plainly<Element>(namespaces)
                                 ? py::dyn::as_a<Element>(namespaces)->items()
                                 : py::dyn::callmethod(site_items_2, namespaces, {});
                                 SNK_KEEP(tmp_13); SNK_CHECK(968);
@@ -5766,12 +5763,12 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
             SNK_DROP(tmp_1);
     // L994: if elem.tail:
     //           write(_escape_cdata(elem.tail))
-    Any tmp_30 = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
+    Any tmp_30 = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
             : py::dyn::getattr(site_tail_1, elem);  SNK_CHECK(994);
     bool tmp_31 = py::dyn::truth(tmp_30);  SNK_CHECK(994);
     if (tmp_31) {
         // L995: write(_escape_cdata(elem.tail))
-        Any tmp_32 = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
+        Any tmp_32 = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
                 : py::dyn::getattr(site_tail_2, elem);  SNK_CHECK(995);
         Any _escape_cdata_3 = ::snk::xml::etree::ElementTree::_escape_cdata(tmp_32);
                 SNK_CHECK(995);
@@ -5828,7 +5825,7 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
     Any v = py::dyn::unbound();  SNK_KEEP(v);
     Any k = py::dyn::unbound();  SNK_KEEP(k);
     Any ltag = py::dyn::unbound();  SNK_KEEP(ltag);
-    tag = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
+    tag = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
             : py::dyn::getattr(site_tag_1, elem);  SNK_KEEP(tag); SNK_CHECK(1005);
     text = py::dyn::getattr(site_text_1, elem);  SNK_KEEP(text); SNK_CHECK(1006);
     // L1007: if tag is Comment:
@@ -5981,7 +5978,7 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                         SNK_KEEP(tmp_8); SNK_CHECK_GC(1019);
                 py::dyn::call(write, {tmp_8});  SNK_CHECK(1019);
                 // L1020: items = list(elem.items())
-                Any tmp_9 = py::dyn::is_exactly_plainly<Element>(elem)
+                Any tmp_9 = py::dyn::is_a_plainly<Element>(elem)
                         ? py::dyn::as_a<Element>(elem)->items()
                         : py::dyn::callmethod(site_items_1, elem, {});
                         SNK_KEEP(tmp_9); SNK_CHECK(1020);
@@ -6033,7 +6030,7 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                         //                k,
                         //                _escape_attrib(v)
                         //                ))
-                        Any tmp_13 = py::dyn::is_exactly_plainly<Element>(namespaces)
+                        Any tmp_13 = py::dyn::is_a_plainly<Element>(namespaces)
                                 ? py::dyn::as_a<Element>(namespaces)->items()
                                 : py::dyn::callmethod(site_items_2, namespaces, {});
                                 SNK_KEEP(tmp_13); SNK_CHECK(1023);
@@ -6181,12 +6178,12 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
             SNK_DROP(tmp_1);
     // L1051: if elem.tail:
     //            write(_escape_cdata(elem.tail))
-    Any tmp_29 = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
+    Any tmp_29 = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
             : py::dyn::getattr(site_tail_1, elem);  SNK_CHECK(1051);
     bool tmp_30 = py::dyn::truth(tmp_29);  SNK_CHECK(1051);
     if (tmp_30) {
         // L1052: write(_escape_cdata(elem.tail))
-        Any tmp_31 = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
+        Any tmp_31 = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
                 : py::dyn::getattr(site_tail_2, elem);  SNK_CHECK(1052);
         Any _escape_cdata_5 = ::snk::xml::etree::ElementTree::_escape_cdata(tmp_31);
                 SNK_CHECK(1052);
@@ -6207,7 +6204,7 @@ void _serialize_text(Any write, Any elem)
             SNK_ROOTS_IN(py::ctx(), write, elem, part, _dyn_part_1055_4, (py::dyn::Loop) loop_1);
     // L1055: for part in elem.itertext():
     //            write(part)
-    Any tmp_1 = py::dyn::is_exactly_plainly<Element>(elem)
+    Any tmp_1 = py::dyn::is_a_plainly<Element>(elem)
             ? py::dyn::from_generator(py::dyn::as_a<Element>(elem)->itertext())
             : py::dyn::callmethod(site_itertext_1, elem, {});  SNK_CHECK(1055);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(1055);
@@ -6218,12 +6215,12 @@ void _serialize_text(Any write, Any elem)
             SNK_KEEP(_dyn_part_1055_4); SNK_DROP(loop_1); SNK_CHECK(1055);
     // L1057: if elem.tail:
     //            write(elem.tail)
-    Any tmp_2 = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
+    Any tmp_2 = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
             : py::dyn::getattr(site_tail_1, elem);  SNK_CHECK(1057);
     bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(1057);
     if (tmp_3) {
         // L1058: write(elem.tail)
-        Any tmp_4 = py::dyn::is_exactly<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
+        Any tmp_4 = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tail
                 : py::dyn::getattr(site_tail_2, elem);  SNK_CHECK(1058);
         py::dyn::call(write, {tmp_4});  SNK_CHECK(1058);
     }
@@ -6261,7 +6258,7 @@ void register_namespace(Any prefix, Any uri)
     //                del _namespace_map[k]
     SNK_REQUIRE(py::var_is_set(::snk::xml::etree::ElementTree::snk_h_set_Zunamespace_map,
             py::FaultKind::NameError, "name '_namespace_map' is not defined"), 1083);
-    Any tmp_2 = py::dyn::is_exactly_plainly<Element>(::snk::xml::etree::ElementTree::_namespace_map)
+    Any tmp_2 = py::dyn::is_a_plainly<Element>(::snk::xml::etree::ElementTree::_namespace_map)
             ? py::dyn::as_a<Element>(::snk::xml::etree::ElementTree::_namespace_map)->items()
             : py::dyn::callmethod(site_items_1, ::snk::xml::etree::ElementTree::_namespace_map, {});
             SNK_KEEP(tmp_2); SNK_CHECK(1083);
@@ -6596,7 +6593,7 @@ void dump(Any elem)
     Any tmp_2 = py::dyn::is_exactly_plainly<ElementTree>(elem)
             ? py::dyn::as_a<ElementTree>(elem)->getroot()
             : py::dyn::callmethod(site_getroot_1, elem, {});  SNK_KEEP(tmp_2); SNK_CHECK(1210);
-    tail = py::dyn::is_exactly<Element>(tmp_2) ? py::dyn::as_a<Element>(tmp_2)->tail
+    tail = py::dyn::is_a<Element>(tmp_2) ? py::dyn::as_a<Element>(tmp_2)->tail
             : py::dyn::getattr(site_tail_1, tmp_2);
             SNK_KEEP(tail); SNK_DROP(tmp_2); SNK_CHECK(1210);
     // L1211: if not tail or tail[-1] != "\n":
@@ -6650,8 +6647,7 @@ void _indent_children_closure_9::operator()(Any elem, Any level)
         child_indentation = tmp_3;  SNK_KEEP(child_indentation);
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(indentations->value)
                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(indentations->value)->append(
-                child_indentation) , Any())
-                : py::dyn::is_exactly_plainly<Element>(indentations->value)
+                child_indentation) , Any()) : py::dyn::is_a_plainly<Element>(indentations->value)
                 ? (py::dyn::as_a<Element>(indentations->value)->append(child_indentation) , Any())
                 : py::dyn::callmethod(site_append_1, indentations->value, {child_indentation}));
                 SNK_KEEP(child_indentation); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(1247);
@@ -6692,19 +6688,19 @@ void _indent_children_closure_9::operator()(Any elem, Any level)
         }
         // L1255: if not child.tail or not child.tail.strip():
         //            child.tail = child_indentation
-        Any tmp_10 = py::dyn::is_exactly<Element>(child) ? py::dyn::as_a<Element>(child)->tail
+        Any tmp_10 = py::dyn::is_a<Element>(child) ? py::dyn::as_a<Element>(child)->tail
                 : py::dyn::getattr(site_tail_1, child);  SNK_CHECK(1255);
         bool tmp_11 = py::dyn::truth(tmp_10);  SNK_CHECK(1255);
         bool or_2 = !tmp_11;
         if (!or_2) {
-            Any tmp_12 = py::dyn::is_exactly<Element>(child) ? py::dyn::as_a<Element>(child)->tail
+            Any tmp_12 = py::dyn::is_a<Element>(child) ? py::dyn::as_a<Element>(child)->tail
                     : py::dyn::getattr(site_tail_2, child);  SNK_CHECK(1255);
             Any tmp_13 = py::dyn::callmethod(site_strip_2, tmp_12, {});  SNK_CHECK(1255);
             bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(1255);
             or_2 = !tmp_14;
         }
         if (or_2) {
-            static_cast<void>(py::dyn::is_exactly<Element>(child)
+            static_cast<void>(py::dyn::is_a<Element>(child)
                     ? static_cast<void>(py::dyn::as_a<Element>(child)->tail =
                     py::stored<Any>(py::dyn::as_a<Element>(child), child_indentation))
                     : py::dyn::setattr(site_tail_3, child, child_indentation));  SNK_CHECK(1256);
@@ -6715,7 +6711,7 @@ void _indent_children_closure_9::operator()(Any elem, Any level)
     // L1259: if not child.tail.strip():
     //            child.tail = indentations[level]
     Any tmp_15 = py::dyn::bound(child, "child");  SNK_KEEP(tmp_15); SNK_CHECK(1259);
-    Any tmp_16 = py::dyn::is_exactly<Element>(tmp_15) ? py::dyn::as_a<Element>(tmp_15)->tail
+    Any tmp_16 = py::dyn::is_a<Element>(tmp_15) ? py::dyn::as_a<Element>(tmp_15)->tail
             : py::dyn::getattr(site_tail_4, tmp_15);  SNK_DROP(tmp_15); SNK_CHECK(1259);
     Any tmp_17 = py::dyn::callmethod(site_strip_3, tmp_16, {});  SNK_CHECK(1259);
     bool tmp_18 = py::dyn::truth(tmp_17);  SNK_CHECK(1259);
@@ -6724,7 +6720,7 @@ void _indent_children_closure_9::operator()(Any elem, Any level)
         Any tmp_19 = py::dyn::getitem(indentations->value, level);
                 SNK_KEEP(tmp_19); SNK_CHECK(1260);
         Any tmp_20 = py::dyn::bound(child, "child");  SNK_KEEP(tmp_20); SNK_CHECK(1260);
-        static_cast<void>(py::dyn::is_exactly<Element>(tmp_20)
+        static_cast<void>(py::dyn::is_a<Element>(tmp_20)
                 ? static_cast<void>(py::dyn::as_a<Element>(tmp_20)->tail =
                 py::stored<Any>(py::dyn::as_a<Element>(tmp_20), tmp_19))
                 : py::dyn::setattr(site_tail_5, tmp_20, tmp_19));  SNK_CHECK(1260);
@@ -7769,7 +7765,7 @@ static const py::dyn::Method snk_dyn_Element_methods_[] = {
          return py::box(static_cast<Element*>(o)->repr_()); }},
     {"makeelement", snk_dyn_Element_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Element*>(o)->makeelement(a[0], a[1]); }},
+         return static_cast<Element*>(o)->Element::makeelement(a[0], a[1]); }},
     {"__copy__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Element*>(o)->snk_u_ZuZucopy_Zu(); }},

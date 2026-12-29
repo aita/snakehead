@@ -3442,30 +3442,29 @@ static const py::dyn::Param snk_dyn_Path_params17_[] =
 static const py::dyn::Param snk_dyn_Path_params18_[] = {{"data", 0, false}};
 static const py::dyn::Param snk_dyn_Path_params19_[] =
         {{"data", 0, false}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true}};
-static const py::dyn::Param snk_dyn_Path_params20_[] = {{"name", 0, false}};
+static const py::dyn::Param snk_dyn_Path_params21_[] =
+        {{"pattern", 0, false}, {"case_sensitive", 2, true}, {"recurse_symlinks", 2, true}};
 static const py::dyn::Param snk_dyn_Path_params22_[] =
         {{"pattern", 0, false}, {"case_sensitive", 2, true}, {"recurse_symlinks", 2, true}};
 static const py::dyn::Param snk_dyn_Path_params23_[] =
-        {{"pattern", 0, false}, {"case_sensitive", 2, true}, {"recurse_symlinks", 2, true}};
-static const py::dyn::Param snk_dyn_Path_params24_[] =
         {{"top_down", 0, true}, {"on_error", 0, true}, {"follow_symlinks", 0, true}};
-static const py::dyn::Param snk_dyn_Path_params26_[] = {{"strict", 0, true}};
-static const py::dyn::Param snk_dyn_Path_params28_[] = {{"mode", 0, true}, {"exist_ok", 0, true}};
-static const py::dyn::Param snk_dyn_Path_params29_[] =
+static const py::dyn::Param snk_dyn_Path_params25_[] = {{"strict", 0, true}};
+static const py::dyn::Param snk_dyn_Path_params27_[] = {{"mode", 0, true}, {"exist_ok", 0, true}};
+static const py::dyn::Param snk_dyn_Path_params28_[] =
         {{"mode", 0, true}, {"parents", 0, true}, {"exist_ok", 0, true}};
-static const py::dyn::Param snk_dyn_Path_params30_[] = {{"mode", 0, false}};
-static const py::dyn::Param snk_dyn_Path_params31_[] = {{"missing_ok", 0, true}};
+static const py::dyn::Param snk_dyn_Path_params29_[] = {{"mode", 0, false}};
+static const py::dyn::Param snk_dyn_Path_params30_[] = {{"missing_ok", 0, true}};
+static const py::dyn::Param snk_dyn_Path_params32_[] = {{"target", 0, false}};
 static const py::dyn::Param snk_dyn_Path_params33_[] = {{"target", 0, false}};
-static const py::dyn::Param snk_dyn_Path_params34_[] = {{"target", 0, false}};
-static const py::dyn::Param snk_dyn_Path_params35_[] =
+static const py::dyn::Param snk_dyn_Path_params34_[] =
         {{"target", 0, false}, {"follow_symlinks", 2, true}, {"preserve_metadata", 2, true}};
-static const py::dyn::Param snk_dyn_Path_params36_[] =
+static const py::dyn::Param snk_dyn_Path_params35_[] =
         {{"target_dir", 0, false}, {"follow_symlinks", 2, true}, {"preserve_metadata", 2, true}};
-static const py::dyn::Param snk_dyn_Path_params37_[] = {{"target", 0, false}};
-static const py::dyn::Param snk_dyn_Path_params38_[] = {{"target_dir", 0, false}};
-static const py::dyn::Param snk_dyn_Path_params39_[] =
+static const py::dyn::Param snk_dyn_Path_params36_[] = {{"target", 0, false}};
+static const py::dyn::Param snk_dyn_Path_params37_[] = {{"target_dir", 0, false}};
+static const py::dyn::Param snk_dyn_Path_params38_[] =
         {{"target", 0, false}, {"target_is_directory", 0, true}};
-static const py::dyn::Param snk_dyn_Path_params40_[] = {{"target", 0, false}};
+static const py::dyn::Param snk_dyn_Path_params39_[] = {{"target", 0, false}};
 static const py::dyn::Method snk_dyn_Path_methods_[] = {
     {"cwd", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -3568,14 +3567,10 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[3], "str | None")); if (py::raised()) return Any();
         return py::box(static_cast<Path*>(o)->write_text(a0_, a1_, a2_, a3_)); }},
-    {"_child", snk_dyn_Path_params20_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Path*>(o)->_child(a0_)); }},
     {"iterdir", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::from_iterator(static_cast<Path*>(o)->iterdir()); }},
-    {"glob", snk_dyn_Path_params22_, 3,
+    {"glob", snk_dyn_Path_params21_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = (py::dyn::missing(a[1])
@@ -3584,7 +3579,7 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
         return py::dyn::from_iterator(static_cast<Path*>(o)->glob(a0_, a1_, a2_)); }},
-    {"rglob", snk_dyn_Path_params23_, 3,
+    {"rglob", snk_dyn_Path_params22_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = (py::dyn::missing(a[1])
@@ -3593,11 +3588,11 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
         return py::dyn::from_iterator(static_cast<Path*>(o)->rglob(a0_, a1_, a2_)); }},
-    {"walk", snk_dyn_Path_params24_, 3, nullptr},
+    {"walk", snk_dyn_Path_params23_, 3, nullptr},
     {"absolute", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Path*>(o)->absolute()); }},
-    {"resolve", snk_dyn_Path_params26_, 1,
+    {"resolve", snk_dyn_Path_params25_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
@@ -3605,13 +3600,13 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
     {"readlink", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Path*>(o)->readlink()); }},
-    {"touch", snk_dyn_Path_params28_, 2,
+    {"touch", snk_dyn_Path_params27_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(438) : py::dyn::to_int(a[0]));
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(true)
         : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
         static_cast<Path*>(o)->touch(a0_, a1_); return Any(); }},
-    {"mkdir", snk_dyn_Path_params29_, 3,
+    {"mkdir", snk_dyn_Path_params28_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(511) : py::dyn::to_int(a[0]));
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
@@ -3619,11 +3614,11 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         (py::dyn::missing(a[2]) ? static_cast<bool>(false) : py::dyn::to_bool(a[2]));
         if (py::raised()) return Any(); static_cast<Path*>(o)->mkdir(a0_, a1_, a2_); return Any();
         }},
-    {"chmod", snk_dyn_Path_params30_, 1,
+    {"chmod", snk_dyn_Path_params29_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Path*>(o)->chmod(a0_); return Any(); }},
-    {"unlink", snk_dyn_Path_params31_, 1,
+    {"unlink", snk_dyn_Path_params30_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[0])); if (py::raised()) return Any();
@@ -3631,17 +3626,17 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
     {"rmdir", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Path*>(o)->rmdir();
         return Any(); }},
-    {"rename", snk_dyn_Path_params33_, 1,
+    {"rename", snk_dyn_Path_params32_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str"); if (py::raised()) return Any();
         return py::box(static_cast<Path*>(o)->rename(a0_)); }},
-    {"replace", snk_dyn_Path_params34_, 1,
+    {"replace", snk_dyn_Path_params33_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str"); if (py::raised()) return Any();
         return py::box(static_cast<Path*>(o)->replace(a0_)); }},
-    {"copy", snk_dyn_Path_params35_, 3,
+    {"copy", snk_dyn_Path_params34_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str");
@@ -3650,7 +3645,7 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         (py::dyn::missing(a[2]) ? static_cast<bool>(false) : py::dyn::to_bool(a[2]));
         if (py::raised()) return Any(); return py::box(static_cast<Path*>(o)->copy(a0_, a1_, a2_));
         }},
-    {"copy_into", snk_dyn_Path_params36_, 3,
+    {"copy_into", snk_dyn_Path_params35_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str");
@@ -3659,24 +3654,24 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         (py::dyn::missing(a[2]) ? static_cast<bool>(false) : py::dyn::to_bool(a[2]));
         if (py::raised()) return Any();
         return py::box(static_cast<Path*>(o)->copy_into(a0_, a1_, a2_)); }},
-    {"move", snk_dyn_Path_params37_, 1,
+    {"move", snk_dyn_Path_params36_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str"); if (py::raised()) return Any();
         return py::box(static_cast<Path*>(o)->move(a0_)); }},
-    {"move_into", snk_dyn_Path_params38_, 1,
+    {"move_into", snk_dyn_Path_params37_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str"); if (py::raised()) return Any();
         return py::box(static_cast<Path*>(o)->move_into(a0_)); }},
-    {"symlink_to", snk_dyn_Path_params39_, 2,
+    {"symlink_to", snk_dyn_Path_params38_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str");
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
         static_cast<Path*>(o)->symlink_to(a0_, a1_); return Any(); }},
-    {"hardlink_to", snk_dyn_Path_params40_, 1,
+    {"hardlink_to", snk_dyn_Path_params39_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str>>(
         py::dyn::fspath(a[0]), "PathLike | str"); if (py::raised()) return Any();
@@ -3692,7 +3687,7 @@ static const py::dyn::Field snk_dyn_Path_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Path_init_[] = {{"args", 3, false}};
 static const py::dyn::ClassTable snk_dyn_Path_{&Path::descriptor, nullptr, 0, snk_dyn_Path_methods_,
-        42, snk_dyn_Path_attrs_, 1, nullptr, snk_dyn_Path_init_, 1,
+        41, snk_dyn_Path_attrs_, 1, nullptr, snk_dyn_Path_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ =
         py::dyn::to_tuple_by<std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>(a[0],

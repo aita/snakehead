@@ -538,17 +538,6 @@ static const py::dyn::ClassTable snk_dyn_Piece_{&Piece::descriptor, snk_dyn_Piec
         &py::dyn::clone_object<Piece>};
 static const bool snk_dyn_Piece_registered_ = py::dyn::register_class(&snk_dyn_Piece_);
 // the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Pattern_fields_[] = {
-    {"_ends", [](Object* o) -> Any { return py::box(static_cast<Pattern*>(o)->_ends); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<Pattern*>(o)->_ends = x; }, true},
-    {"_before", [](Object* o) -> Any { return py::box(static_cast<Pattern*>(o)->_before); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Pattern*>(o)->_before = py::stored<str>(o, x); }, true},
-    {"_after", [](Object* o) -> Any { return py::box(static_cast<Pattern*>(o)->_after); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Pattern*>(o)->_after = py::stored<str>(o, x); }, true},
-};
 static const py::dyn::Param snk_dyn_Pattern_params0_[] =
         {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
 static const py::dyn::Param snk_dyn_Pattern_params1_[] = {{"name", 0, false}};
@@ -566,7 +555,7 @@ static const py::dyn::Method snk_dyn_Pattern_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Pattern_init_[] =
         {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
-static const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, snk_dyn_Pattern_fields_, 3,
+static const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, nullptr, 0,
         snk_dyn_Pattern_methods_, 2, nullptr, 0, nullptr, snk_dyn_Pattern_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]);

@@ -163,7 +163,7 @@ struct Element : Object {
 
     SNK_SMALL str repr_();
 
-    SNK_SMALL Any makeelement(Any tag, Any attrib);
+    virtual Any makeelement(Any tag, Any attrib);
 
     Any snk_u_ZuZucopy_Zu();
 

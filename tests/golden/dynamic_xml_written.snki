@@ -1,6 +1,8 @@
 snakehead-interface 1
 module dynamic_xml_written (dynamic_xml_written.py)
 imports _dyn_slice xml xml.etree xml.etree.ElementTree
+class Keeping(xml.etree.ElementTree.Element): heap
+  def makeelement(tag: Any, attrib: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, re.PatternError, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError; may allocate; escapes tag, attrib
 def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, AttributeError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, io.UnsupportedOperation, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError, BaseException, SyntaxError, Exception, UnboundLocalError, LookupError, UnicodeDecodeError, OSError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, AttributeError, ZeroDivisionError, StopIteration, NameError, NotImplementedError, io.UnsupportedOperation, _snakehead_xml.XMLError, _snakehead_xml._Wrong, _snakehead_xml._Cut, xml.etree.ElementTree.ParseError, BaseException, SyntaxError, Exception, UnboundLocalError, LookupError, UnicodeDecodeError, OSError; may allocate
-cpp-interface 80d4d985babff5416ba806abdfbc1c0f
+cpp-interface 797fac3b1749d566bdc867f528c19d92
