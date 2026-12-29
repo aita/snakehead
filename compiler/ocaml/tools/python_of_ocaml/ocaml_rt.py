@@ -1267,7 +1267,9 @@ def set_filter_map[A](s: list[A], f: Callable[[A], Some[A] | None], cmp: Callabl
 def set_concat[A](ll: Cons[Cons[A] | Nil] | Nil, cmp: Callable[[A, A], int]) -> list[A]:
     a: list[A] = []
     for s in _sequence(ll):
-        a.extend(s)
+        while isinstance(s, Cons):
+            a.append(s.head)
+            s = s.tail
     return set_of_list(of_array(a), cmp)
 
 
@@ -1671,7 +1673,7 @@ def physical_equal(a, b) -> bool:
     return False
 
 
-def _hash_any(x, depth: int, seen: set) -> int:
+def _hash_any(x, depth: int, seen: set[int]) -> int:
     if x is None:
         return 0
     if isinstance(x, bool):
@@ -1858,16 +1860,106 @@ def format_x(flags: str, n: int) -> bytes:
     return format(n if n >= 0 else n + (1 << 63), _format_spec(flags, "x")).encode()
 
 
+def _host_exponent(s: str) -> str:
+    """The C library of this host writes an exponent of an e or g conversion with at least three digits on Windows
+    ("1.5e+000") and two elsewhere ("1.5e+00"); Python writes two everywhere, so pad on Windows."""
+    if os.name != "nt":
+        return s
+    i = 0
+    n = len(s)
+    while i < n and s[i] != "e" and s[i] != "E":
+        i += 1
+    if i >= n:
+        return s
+    j = i + 1
+    if j < n and (s[j] == "+" or s[j] == "-"):
+        j += 1
+    k = j
+    while k < n and "0" <= s[k] <= "9":
+        k += 1
+    digits = k - j
+    return s[:j] + "0" * (3 - digits) + s[j:] if digits < 3 else s
+
+
+def _ocaml_string_of_float(x: float) -> bytes:
+    """OCaml's string_of_float: "%.12g", then a point where the text is only digits and signs ('1' is '1.';
+    'inf' and 'nan' are left as they are)"""
+    s = _host_exponent(format(x, ".12g"))
+    digits = True
+    for ch in s:
+        if not ("0" <= ch <= "9" or ch == "-" or ch == "+"):
+            digits = False
+    if digits:
+        s += "."
+    return s.encode()
+
+
+def _float_conv(flags: str, conv: str, x: float) -> str:
+    """A float by C's printf rules: the flags, width and precision are all in [flags] (as the translator writes a
+    format out). The width is applied after the exponent has its host's digits, as OCaml's fix_padding does;
+    OCaml's float flags have no '#', so it is ignored."""
+    i = 0
+    while i < len(flags) and flags[i] in "-+ #0":
+        i += 1
+    f = flags[:i]
+    minus = "-" in f
+    zero = "0" in f and not minus
+    j = i
+    while j < len(flags) and "0" <= flags[j] <= "9":
+        j += 1
+    width = int(flags[i:j]) if j > i else 0
+    prec = -1
+    if j < len(flags) and flags[j] == ".":
+        j += 1
+        k = j
+        while k < len(flags) and "0" <= flags[k] <= "9":
+            k += 1
+        prec = int(flags[j:k]) if k > j else 0
+    spec = ""
+    if "+" in f:
+        spec += "+"
+    elif " " in f:
+        spec += " "
+    if prec >= 0:
+        spec += "." + str(prec)
+    spec += conv
+    if math.isnan(x) or math.isinf(x):
+        # ("inf" and "nan" are lower case whatever the conversion, and + and space add no sign, as the C library
+        # of this host writes them; zero padding still goes after a minus)
+        if math.isnan(x):
+            s = "nan"
+        elif x < 0.0:
+            s = "-inf"
+        else:
+            s = "inf"
+    else:
+        s = format(x, spec)
+        if conv == "e" or conv == "E" or conv == "g" or conv == "G":
+            s = _host_exponent(s)
+    if width > len(s):
+        pad = width - len(s)
+        if minus:
+            s = s + " " * pad
+        elif zero:
+            if len(s) > 0 and (s[0] == "+" or s[0] == "-" or s[0] == " "):
+                s = s[0] + "0" * pad + s[1:]
+            else:
+                s = "0" * pad + s
+        else:
+            s = " " * pad + s
+    return s
+
+
 def format_g(flags: str, x: float) -> bytes:
-    return format(x, _format_spec(flags, "g")).encode()
+    return _float_conv(flags, "g", x).encode()
 
 
 def format_f(flags: str, x: float) -> bytes:
-    return format(x, _format_spec(flags, "f")).encode()
+    return _float_conv(flags, "f", x).encode()
 
 
 def format_e(flags: str, x: float) -> bytes:
-    return format(x, _format_spec(flags, "e")).encode()
+    return _float_conv(flags, "e", x).encode()
 
 
 def format_s(flags: str, s: bytes) -> bytes:
@@ -1882,6 +1974,15 @@ def prerr_endline(s: bytes) -> None:
 
 def print_endline(s: bytes) -> None:
     print(s.decode("utf-8", "surrogateescape"))
+
+
+def print_bytes(s: bytes) -> None:
+    """Stdlib.print_bytes, and print_string: the bytes, no newline after them"""
+    print(s.decode("utf-8", "surrogateescape"), end="")
+
+
+def print_string(s: bytes) -> None:
+    print_bytes(s)
 
 
 def read_file(path: bytes) -> bytes:
@@ -2076,7 +2177,11 @@ def ocaml_hash(x: int | float | bytes | bytearray | None) -> int:
         return _hash_final(_hash_mix_intnat(0, 2 * int_wrap(x) + 1))
     if isinstance(x, float):
         return hash_float(x)
-    return _hash_final(_hash_mix_string(0, bytes(x)))
+    if isinstance(x, bytes):
+        return _hash_final(_hash_mix_string(0, x))
+    if isinstance(x, bytearray):
+        return _hash_final(_hash_mix_string(0, bytes(x)))
+    return 0
 
 
 def float_rem(x: float, y: float) -> float:
@@ -2121,8 +2226,10 @@ def list_of_seq[A](l: Cons[A] | Nil) -> Cons[A] | Nil:
 
 def string_to_seq(s: bytes) -> Cons[int] | Nil:
     r: Cons[int] | Nil = NIL
-    for c in reversed(s):
-        r = Cons(c, r)
+    i = len(s) - 1
+    while i >= 0:
+        r = Cons(s[i], r)
+        i -= 1
     return r
 
 
@@ -2678,7 +2785,7 @@ def filename_chop_suffix(name: bytes, suffix: bytes) -> bytes:
     return name[:len(name) - len(suffix)]
 
 
-# -- channels: what the compiler's parse.ml uses of In_channel and Out_channel -
+# -- channels: the whole Stdlib API over the bytes of a file held in memory ----
 
 
 @dataclass(slots=True)
@@ -2691,6 +2798,7 @@ class In_channel:
 class Out_channel:
     path: bytes
     data: bytearray
+    pos: int
 
 
 def open_in_bin(path: bytes) -> In_channel:
@@ -2711,20 +2819,120 @@ def really_input_string(ic: In_channel, n: int) -> bytes:
     return s
 
 
+def really_input(ic: In_channel, buf: bytearray, ofs: int, n: int) -> None:
+    if n < 0 or ofs < 0 or ofs + n > len(buf):
+        raise InvalidArgument(b"really_input")
+    if ic.pos + n > len(ic.data):
+        raise EOFError()
+    buf[ofs : ofs + n] = ic.data[ic.pos : ic.pos + n]
+    ic.pos += n
+
+
+def input_char(ic: In_channel) -> int:
+    if ic.pos >= len(ic.data):
+        raise EOFError()
+    c = ic.data[ic.pos]
+    ic.pos += 1
+    return c
+
+
+def input_byte(ic: In_channel) -> int:
+    return input_char(ic)
+
+
+def input(ic: In_channel, buf: bytearray, ofs: int, length: int) -> int:
+    """Stdlib.input: at most [length] bytes into [buf] at [ofs], giving how many; 0 at the end"""
+    if ofs < 0 or length < 0 or ofs + length > len(buf):
+        raise InvalidArgument(b"input")
+    n = len(ic.data) - ic.pos
+    if n > length:
+        n = length
+    if n > 0:
+        buf[ofs : ofs + n] = ic.data[ic.pos : ic.pos + n]
+        ic.pos += n
+    return n
+
+
+def input_line(ic: In_channel) -> bytes:
+    if ic.pos >= len(ic.data):
+        raise EOFError()
+    end = ic.data.find(b"\n", ic.pos)
+    if end < 0:
+        s = ic.data[ic.pos:]
+        ic.pos = len(ic.data)
+        return s
+    s = ic.data[ic.pos:end]
+    ic.pos = end + 1
+    return s
+
+
+def seek_in(ic: In_channel, n: int) -> None:
+    if n < 0 or n > len(ic.data):
+        raise SysError(b"seek_in")
+    ic.pos = n
+
+
+def pos_in(ic: In_channel) -> int:
+    return ic.pos
+
+
 def close_in(ic: In_channel) -> None:
     pass
 
 
 def open_out_bin(path: bytes) -> Out_channel:
-    return Out_channel(path, bytearray())
+    return Out_channel(path, bytearray(), 0)
+
+
+def _out_write(oc: Out_channel, s: bytes) -> None:
+    if oc.pos > len(oc.data):
+        oc.data.extend(b"\x00" * (oc.pos - len(oc.data)))
+    end = oc.pos + len(s)
+    if oc.pos == len(oc.data):
+        oc.data.extend(s)
+    else:
+        oc.data[oc.pos:end] = s
+    oc.pos = end
+
+
+def output_char(oc: Out_channel, c: int) -> None:
+    _out_write(oc, bytes([c & 0xFF]))
+
+
+def output_byte(oc: Out_channel, b: int) -> None:
+    _out_write(oc, bytes([b & 0xFF]))
 
 
 def output_string(oc: Out_channel, s: bytes) -> None:
-    oc.data.extend(s)
+    _out_write(oc, s)
+
+
+def output_bytes(oc: Out_channel, b: bytes) -> None:
+    _out_write(oc, b)
+
+
+def output(oc: Out_channel, buf: bytearray, ofs: int, n: int) -> None:
+    if ofs < 0 or n < 0 or ofs + n > len(buf):
+        raise InvalidArgument(b"output")
+    _out_write(oc, bytes(buf[ofs : ofs + n]))
+
+
+def seek_out(oc: Out_channel, n: int) -> None:
+    if n < 0:
+        raise SysError(b"seek_out")
+    oc.pos = n
+
+
+def pos_out(oc: Out_channel) -> int:
+    return oc.pos
+
+
+def out_channel_length(oc: Out_channel) -> int:
+    return len(oc.data)
 
 
 def buffer_output_buffer(oc: Out_channel, b: bytearray) -> None:
-    oc.data.extend(b)
+    _out_write(oc, bytes(b))
 
 
 def flush(oc: Out_channel) -> None:
@@ -2735,7 +2943,17 @@ def close_out(oc: Out_channel) -> None:
     write_file(oc.path, bytes(oc.data))
 
 
-# -- lexing: the two fields of a lexbuf that Menhir's generated parser touches --
+def bytes_create(n: int) -> bytearray:
+    return bytearray(n)
+
+
+def bytes_sub_string(b: bytearray, ofs: int, n: int) -> bytes:
+    if ofs < 0 or n < 0 or ofs + n > len(b):
+        raise InvalidArgument(b"Bytes.sub_string")
+    return bytes(b[ofs : ofs + n])
+
+
+# -- lexing: the lexbuf of a generated lexer ------------------------------------
 
 
 @dataclass(slots=True)
@@ -2748,78 +2966,645 @@ class Position:
 
 @dataclass(slots=True)
 class Lexbuf:
+    refill_buff: Callable[[Lexbuf], None]
+    lex_buffer: bytes
+    lex_buffer_len: int
+    lex_curr_pos: int
     lex_start_p: Position
     lex_curr_p: Position
+    lex_abs_pos: int
+    lex_mem: list[int]
+    lex_start_pos: int
+
+
+def _lexbuf_no_refill(lb: Lexbuf) -> None:
+    pass
+
+
+def _lexbuf_zero_pos() -> Position:
+    return Position(b"", 1, 0, 0)
 
 
 def lexing_from_string(s: bytes) -> Lexbuf:
-    """Lexing.from_string: no file name, first line, at the start of it"""
-    return Lexbuf(Position(b"", 1, 0, 0), Position(b"", 1, 0, 0))
+    """Lexing.from_string: the whole string, no refill, the first line's start"""
+    return Lexbuf(_lexbuf_no_refill, s, len(s), 0, _lexbuf_zero_pos(), _lexbuf_zero_pos(), 0, [], 0)
 
 
-# -- Format: what parse.ml uses, and the common functions ----------------------
+def lexing_from_channel(ic: In_channel) -> Lexbuf:
+    """Lexing.from_channel: the bytes the channel has left, from where it is"""
+    return Lexbuf(_lexbuf_no_refill, ic.data[ic.pos:], len(ic.data) - ic.pos, 0, _lexbuf_zero_pos(), _lexbuf_zero_pos(), ic.pos, [], 0)
+
+
+def lexing_from_function(f: Callable[[bytearray], int]) -> Lexbuf:
+    """Lexing.from_function, simplified: f fills a bytearray and gives how many bytes it put there (0 is the
+    end). OCaml's f is given the bytes and the room left; a bytes cannot be filled here, so the buffer is a
+    bytearray and the count is all the function gives."""
+    lb = Lexbuf(_lexbuf_no_refill, b"", 0, 0, _lexbuf_zero_pos(), _lexbuf_zero_pos(), 0, [], 0)
+
+    def refill(l: Lexbuf) -> None:
+        buf = bytearray(4096)
+        k = f(buf)
+        if k < 0:
+            k = 0
+        if k > 4096:
+            k = 4096
+        l.lex_buffer = l.lex_buffer + bytes(buf[:k])
+        l.lex_buffer_len = len(l.lex_buffer)
+
+    lb.refill_buff = refill
+    return lb
+
+
+def lexeme(lb: Lexbuf) -> bytes:
+    return lb.lex_buffer[lb.lex_start_pos : lb.lex_curr_pos]
+
+
+def lexeme_char(lb: Lexbuf, i: int) -> int:
+    return lb.lex_buffer[lb.lex_start_pos + i]
+
+
+def lexeme_length(lb: Lexbuf) -> int:
+    return lb.lex_curr_pos - lb.lex_start_pos
+
+
+def lexing_lexeme(lb: Lexbuf) -> bytes:
+    return lexeme(lb)
+
+
+def lexing_lexeme_char(lb: Lexbuf, i: int) -> int:
+    return lexeme_char(lb, i)
+
+
+def lexing_lexeme_length(lb: Lexbuf) -> int:
+    return lexeme_length(lb)
+
+
+def lexing_set_filename(lb: Lexbuf, fname: bytes) -> None:
+    p = lb.lex_curr_p
+    lb.lex_curr_p = Position(fname, p.pos_lnum, p.pos_bol, p.pos_cnum)
+
+
+def lexing_set_curr_p(lb: Lexbuf, p: Position) -> None:
+    lb.lex_curr_p = p
+
+
+def lexing_new_line(lb: Lexbuf) -> None:
+    """Lexing.new_line: the line after the one the buffer is at; only where positions are tracked"""
+    p = lb.lex_curr_p
+    if p.pos_cnum >= 0:
+        lb.lex_curr_p = Position(p.pos_fname, p.pos_lnum + 1, p.pos_cnum, p.pos_cnum)
+
+
+# -- Format: OCaml's pretty-printer, after stdlib/format.ml --------------------
+#
+# Material is queued, not written as it comes: a box's width is known only when the box closes, and each break in
+# it then decides between its spaces and a newline indented by the box's width plus the break's offset. The margin
+# is 78 and the greatest indentation 68, as OCaml's. A break or a box keeps a negative total as its size until it
+# closes, when the totals' difference gives the width it held.
+
+_FMT_INFINITY = 1000000010
+_FMT_UNKNOWN = -1
+
+_FMT_TEXT = 0
+_FMT_BREAK = 1
+_FMT_BEGIN = 2
+_FMT_END = 3
+_FMT_NEWLINE = 4
+_FMT_IF_NEWLINE = 5
+
+_PP_HBOX = 0
+_PP_VBOX = 1
+_PP_HVBOX = 2
+_PP_HOVBOX = 3
+_PP_BOX = 4
+_PP_FITS = 5
+
+_FMT_STDOUT = 1
+_FMT_STDERR = 2
+
+
+@dataclass(slots=True)
+class FmtElem:
+    """One queued thing to print: a size (negative while its box is open, -1 unknown), a kind, and what a text
+    or a break needs. A break's width is what it prints on the same line, its offset what a newline adds."""
+
+    size: int
+    kind: int
+    length: int
+    text: bytes
+    width: int
+    offset: int
+    box_type: int
+    indent: int
+
+
+@dataclass(slots=True)
+class FmtScan:
+    """Where a break or an open box was queued, to give it its size when the next one comes"""
+    left_total: int
+    elem: FmtElem
+
+
+@dataclass(slots=True)
+class FmtFormat:
+    """An open box: how it breaks, and the width its new lines are indented by"""
+    box_type: int
+    width: int
 
 
 @dataclass(slots=True)
 class Formatter:
     data: bytearray
+    dest: int
+    margin: int
+    min_space_left: int
+    max_indent: int
+    space_left: int
+    current_indent: int
+    is_new_line: bool
+    left_total: int
+    right_total: int
+    curr_depth: int
+    max_boxes: int
+    ellipsis: bytes
+    queue: list[FmtElem]
+    qhead: int
+    scan_stack: list[FmtScan]
+    format_stack: list[FmtFormat]
 
 
-def format_pp_print_string(f: Formatter, s: bytes) -> None:
-    f.data.extend(s)
+def _fmt_elem(size: int, kind: int, length: int) -> FmtElem:
+    return FmtElem(size, kind, length, b"", 0, 0, 0, 0)
 
 
-def format_pp_print_bytes(f: Formatter, s: bytes) -> None:
-    f.data.extend(s)
+def _fmt_init_scan(f: Formatter) -> None:
+    f.scan_stack.clear()
+    f.scan_stack.append(FmtScan(-1, _fmt_elem(_FMT_UNKNOWN, _FMT_TEXT, 0)))
 
 
-def format_pp_print_int(f: Formatter, n: int) -> None:
-    f.data.extend(string_of_int(n))
+def _fmt_make(dest: int) -> Formatter:
+    """OCaml's pp_make_formatter: the queue holds the system's box, one always open, and the scan stack its
+    place"""
+    queue: list[FmtElem] = []
+    scan: list[FmtScan] = []
+    stack: list[FmtFormat] = []
+    f = Formatter(bytearray(), dest, 78, 10, 68, 78, 0, True, 1, 1, 1, 0x3FFFFFFFFFFFFFFF, b".", queue, 0, scan, stack)
+    sys_tok = FmtElem(_FMT_UNKNOWN, _FMT_BEGIN, 0, b"", 0, 0, _PP_HOVBOX, 0)
+    f.queue.append(sys_tok)
+    _fmt_init_scan(f)
+    f.scan_stack.append(FmtScan(1, sys_tok))
+    return f
 
 
-def format_pp_print_bool(f: Formatter, b: bool) -> None:
-    f.data.extend(string_of_bool(b))
+_STD_FORMATTER = _fmt_make(_FMT_STDOUT)
+_ERR_FORMATTER = _fmt_make(_FMT_STDERR)
 
 
-def format_pp_print_char(f: Formatter, c: int) -> None:
-    f.data.append(c)
+def _fmt_write(f: Formatter, s: bytes) -> None:
+    if len(s) == 0:
+        return
+    if f.dest == _FMT_STDOUT:
+        print(s.decode("utf-8", "surrogateescape"), end="")
+    elif f.dest == _FMT_STDERR:
+        print(s.decode("utf-8", "surrogateescape"), end="", file=sys.stderr)
+    else:
+        f.data.extend(s)
 
 
-def format_pp_print_newline(f: Formatter) -> None:
-    f.data.extend(b"\n")
+def _fmt_peek(f: Formatter) -> FmtElem | None:
+    if f.qhead < len(f.queue):
+        return f.queue[f.qhead]
+    return None
 
 
-def format_pp_print_endline(f: Formatter) -> None:
-    f.data.extend(b"\n")
+def _fmt_take(f: Formatter) -> FmtElem | None:
+    if f.qhead < len(f.queue):
+        e = f.queue[f.qhead]
+        f.qhead += 1
+        return e
+    return None
 
 
-def format_pp_print_flush(f: Formatter) -> None:
-    pass
+def _fmt_enqueue(f: Formatter, e: FmtElem) -> None:
+    f.right_total += e.length
+    f.queue.append(e)
 
 
-def format_pp_print_space(f: Formatter) -> None:
-    f.data.extend(b" ")
+def _fmt_clear_queue(f: Formatter) -> None:
+    f.left_total = 1
+    f.right_total = 1
+    f.queue.clear()
+    f.qhead = 0
 
 
-def format_pp_print_cut(f: Formatter) -> None:
-    f.data.extend(b" ")
+def _fmt_set_size(f: Formatter, ty: bool) -> None:
+    if not f.scan_stack:
+        return
+    top = f.scan_stack[-1]
+    size = top.elem.size
+    if top.left_total < f.left_total:
+        _fmt_init_scan(f)
+        return
+    if top.elem.kind == _FMT_BREAK:
+        if ty:
+            top.elem.size = f.right_total + size
+            f.scan_stack.pop()
+    elif top.elem.kind == _FMT_BEGIN:
+        if not ty:
+            top.elem.size = f.right_total + size
+            f.scan_stack.pop()
 
 
-def format_pp_print_break(f: Formatter, n: int, k: int = 0) -> None:
-    if n > 0:
-        f.data.extend(b" ")
+def _fmt_scan_push(f: Formatter, b: bool, e: FmtElem) -> None:
+    _fmt_enqueue(f, e)
+    if b:
+        _fmt_set_size(f, True)
+    f.scan_stack.append(FmtScan(f.right_total, e))
 
 
-def format_pp_open_box(f: Formatter, n: int) -> None:
-    pass
+def _fmt_format_text(f: Formatter, size: int, text: bytes) -> None:
+    f.space_left -= size
+    _fmt_write(f, text)
+    f.is_new_line = False
+
+
+def _fmt_break_new_line(f: Formatter, width: int, offset: int) -> None:
+    _fmt_write(f, b"\n")
+    f.is_new_line = True
+    indent = f.margin - width + offset
+    real_indent = f.max_indent if indent > f.max_indent else indent
+    f.current_indent = real_indent
+    f.space_left = f.margin - f.current_indent
+    _fmt_write(f, b" " * f.current_indent)
+
+
+def _fmt_break_line(f: Formatter, width: int) -> None:
+    _fmt_break_new_line(f, width, 0)
+
+
+def _fmt_break_same_line(f: Formatter, width: int) -> None:
+    f.space_left -= width
+    _fmt_write(f, b" " * width)
+
+
+def _fmt_force_break_line(f: Formatter) -> None:
+    if not f.format_stack:
+        _fmt_write(f, b"\n")
+        return
+    top = f.format_stack[-1]
+    if top.width > f.space_left:
+        if top.box_type == _PP_FITS or top.box_type == _PP_HBOX:
+            return
+        _fmt_break_line(f, top.width)
+
+
+def _fmt_skip_token(f: Formatter) -> None:
+    e = _fmt_take(f)
+    if e is None:
+        return
+    f.left_total -= e.length
+    f.space_left += e.size
+
+
+def _fmt_format_token(f: Formatter, size: int, e: FmtElem) -> None:
+    if e.kind == _FMT_TEXT:
+        _fmt_format_text(f, size, e.text)
+    elif e.kind == _FMT_BEGIN:
+        insertion_point = f.margin - f.space_left
+        if insertion_point > f.max_indent:
+            _fmt_force_break_line(f)
+        width = f.space_left - e.indent
+        box_type = e.box_type
+        if box_type != _PP_VBOX:
+            if size > f.space_left:
+                box_type = e.box_type
+            else:
+                box_type = _PP_FITS
+        f.format_stack.append(FmtFormat(box_type, width))
+    elif e.kind == _FMT_END:
+        if f.format_stack:
+            f.format_stack.pop()
+    elif e.kind == _FMT_NEWLINE:
+        if f.format_stack:
+            _fmt_break_line(f, f.format_stack[-1].width)
+        else:
+            _fmt_write(f, b"\n")
+    elif e.kind == _FMT_IF_NEWLINE:
+        if f.current_indent != f.margin - f.space_left:
+            _fmt_skip_token(f)
+    elif e.kind == _FMT_BREAK:
+        if not f.format_stack:
+            return
+        top = f.format_stack[-1]
+        if top.box_type == _PP_HOVBOX:
+            if size > f.space_left:
+                _fmt_break_new_line(f, top.width, e.offset)
+            else:
+                _fmt_break_same_line(f, e.width)
+        elif top.box_type == _PP_BOX:
+            if f.is_new_line:
+                _fmt_break_same_line(f, e.width)
+            elif size > f.space_left:
+                _fmt_break_new_line(f, top.width, e.offset)
+            elif f.current_indent > f.margin - top.width + e.offset:
+                _fmt_break_new_line(f, top.width, e.offset)
+            else:
+                _fmt_break_same_line(f, e.width)
+        elif top.box_type == _PP_HVBOX:
+            _fmt_break_new_line(f, top.width, e.offset)
+        elif top.box_type == _PP_FITS:
+            _fmt_break_same_line(f, e.width)
+        elif top.box_type == _PP_VBOX:
+            _fmt_break_new_line(f, top.width, e.offset)
+        else:
+            _fmt_break_same_line(f, e.width)
+
+
+def _fmt_advance_left(f: Formatter) -> None:
+    while True:
+        e = _fmt_peek(f)
+        if e is None:
+            return
+        pending = f.right_total - f.left_total
+        if e.size >= 0 or pending >= f.space_left:
+            _fmt_take(f)
+            size = e.size if e.size >= 0 else _FMT_INFINITY
+            _fmt_format_token(f, size, e)
+            f.left_total += e.length
+        else:
+            return
+
+
+def _fmt_enqueue_string_as(f: Formatter, size: int, s: bytes) -> None:
+    e = FmtElem(size, _FMT_TEXT, size, s, 0, 0, 0, 0)
+    _fmt_enqueue(f, e)
+    _fmt_advance_left(f)
+
+
+def _fmt_enqueue_string(f: Formatter, s: bytes) -> None:
+    _fmt_enqueue_string_as(f, len(s), s)
+
+
+def format_pp_open_box_gen(f: Formatter, indent: int, br_ty: int) -> None:
+    f.curr_depth += 1
+    if f.curr_depth < f.max_boxes:
+        e = FmtElem(-f.right_total, _FMT_BEGIN, 0, b"", 0, 0, br_ty, indent)
+        _fmt_scan_push(f, False, e)
+    elif f.curr_depth == f.max_boxes:
+        _fmt_enqueue_string(f, f.ellipsis)
+
+
+def format_pp_open_hbox(f: Formatter) -> None:
+    format_pp_open_box_gen(f, 0, _PP_HBOX)
+
+
+def format_pp_open_vbox(f: Formatter, indent: int) -> None:
+    format_pp_open_box_gen(f, indent, _PP_VBOX)
+
+
+def format_pp_open_hvbox(f: Formatter, indent: int) -> None:
+    format_pp_open_box_gen(f, indent, _PP_HVBOX)
+
+
+def format_pp_open_hovbox(f: Formatter, indent: int) -> None:
+    format_pp_open_box_gen(f, indent, _PP_HOVBOX)
+
+
+def format_pp_open_box(f: Formatter, indent: int) -> None:
+    format_pp_open_box_gen(f, indent, _PP_BOX)
 
 
 def format_pp_close_box(f: Formatter) -> None:
-    pass
+    if f.curr_depth > 1:
+        if f.curr_depth < f.max_boxes:
+            _fmt_enqueue(f, _fmt_elem(0, _FMT_END, 0))
+            _fmt_set_size(f, True)
+            _fmt_set_size(f, False)
+        f.curr_depth -= 1
+
+
+def format_pp_print_string(f: Formatter, s: bytes) -> None:
+    if f.curr_depth < f.max_boxes:
+        _fmt_enqueue_string_as(f, len(s), s)
+
+
+def format_pp_print_bytes(f: Formatter, s: bytes) -> None:
+    if f.curr_depth < f.max_boxes:
+        _fmt_enqueue_string_as(f, len(s), s)
+
+
+def format_pp_print_int(f: Formatter, n: int) -> None:
+    format_pp_print_string(f, string_of_int(n))
+
+
+def format_pp_print_bool(f: Formatter, b: bool) -> None:
+    format_pp_print_string(f, string_of_bool(b))
+
+
+def format_pp_print_char(f: Formatter, c: int) -> None:
+    if f.curr_depth < f.max_boxes:
+        _fmt_enqueue_string_as(f, 1, bytes([c]))
+
+
+def format_pp_print_float(f: Formatter, x: float) -> None:
+    format_pp_print_string(f, _ocaml_string_of_float(x))
+
+
+def format_pp_print_break(f: Formatter, n: int, k: int = 0) -> None:
+    if f.curr_depth < f.max_boxes:
+        _fmt_scan_push(f, True, FmtElem(-f.right_total, _FMT_BREAK, n, b"", n, k, 0, 0))
+
+
+def format_pp_print_space(f: Formatter) -> None:
+    format_pp_print_break(f, 1, 0)
+
+
+def format_pp_print_cut(f: Formatter) -> None:
+    format_pp_print_break(f, 0, 0)
+
+
+def format_pp_force_newline(f: Formatter) -> None:
+    if f.curr_depth < f.max_boxes:
+        _fmt_enqueue(f, _fmt_elem(0, _FMT_NEWLINE, 0))
+        _fmt_advance_left(f)
+
+
+def format_pp_print_if_newline(f: Formatter) -> None:
+    if f.curr_depth < f.max_boxes:
+        _fmt_enqueue(f, _fmt_elem(0, _FMT_IF_NEWLINE, 0))
+        _fmt_advance_left(f)
+
+
+def _fmt_rinit(f: Formatter) -> None:
+    _fmt_clear_queue(f)
+    _fmt_init_scan(f)
+    f.format_stack.clear()
+    f.current_indent = 0
+    f.curr_depth = 0
+    f.space_left = f.margin
+    format_pp_open_box_gen(f, 0, _PP_HOVBOX)
+
+
+def _fmt_flush_queue(f: Formatter, end_with_newline: bool) -> None:
+    while f.curr_depth > 1:
+        format_pp_close_box(f)
+    f.right_total = _FMT_INFINITY
+    _fmt_advance_left(f)
+    if end_with_newline:
+        _fmt_write(f, b"\n")
+    _fmt_rinit(f)
+
+
+def format_pp_print_flush(f: Formatter) -> None:
+    _fmt_flush_queue(f, False)
+
+
+def format_pp_print_newline(f: Formatter) -> None:
+    _fmt_flush_queue(f, True)
+
+
+def format_pp_print_endline(f: Formatter) -> None:
+    _fmt_write(f, b"\n")
 
 
 def format_pp_print_string_if_newline(f: Formatter, s: bytes, a: int, b: int) -> None:
-    f.data.extend(s)
+    _fmt_write(f, s)
+
+
+def _fmt_limit(n: int) -> int:
+    return n if n < _FMT_INFINITY else _FMT_INFINITY - 1
+
+
+def format_pp_set_min_space_left(f: Formatter, n: int) -> None:
+    if n >= 1:
+        f.min_space_left = _fmt_limit(n)
+        f.max_indent = f.margin - f.min_space_left
+        _fmt_rinit(f)
+
+
+def format_pp_set_max_indent(f: Formatter, n: int) -> None:
+    if n > 1:
+        format_pp_set_min_space_left(f, f.margin - n)
+
+
+def format_pp_get_max_indent(f: Formatter) -> int:
+    return f.max_indent
+
+
+def format_pp_set_margin(f: Formatter, n: int) -> None:
+    if n >= 1:
+        f.margin = _fmt_limit(n)
+        if f.max_indent <= f.margin:
+            new_max_indent = f.max_indent
+        else:
+            a = f.margin - f.min_space_left
+            b = f.margin // 2
+            m = a if a > b else b
+            new_max_indent = m if m > 1 else 1
+        format_pp_set_max_indent(f, new_max_indent)
+
+
+def format_pp_get_margin(f: Formatter) -> int:
+    return f.margin
+
+
+# -- the same, on the standard formatter --------------------------------------
+
+
+def format_open_box(indent: int) -> None:
+    format_pp_open_box(_STD_FORMATTER, indent)
+
+
+def format_open_hbox() -> None:
+    format_pp_open_hbox(_STD_FORMATTER)
+
+
+def format_open_vbox(indent: int) -> None:
+    format_pp_open_vbox(_STD_FORMATTER, indent)
+
+
+def format_open_hvbox(indent: int) -> None:
+    format_pp_open_hvbox(_STD_FORMATTER, indent)
+
+
+def format_open_hovbox(indent: int) -> None:
+    format_pp_open_hovbox(_STD_FORMATTER, indent)
+
+
+def format_close_box() -> None:
+    format_pp_close_box(_STD_FORMATTER)
+
+
+def format_print_string(s: bytes) -> None:
+    format_pp_print_string(_STD_FORMATTER, s)
+
+
+def format_print_bytes(b: bytes) -> None:
+    format_pp_print_bytes(_STD_FORMATTER, b)
+
+
+def format_print_int(n: int) -> None:
+    format_pp_print_int(_STD_FORMATTER, n)
+
+
+def format_print_float(x: float) -> None:
+    format_pp_print_float(_STD_FORMATTER, x)
+
+
+def format_print_bool(b: bool) -> None:
+    format_pp_print_bool(_STD_FORMATTER, b)
+
+
+def format_print_char(c: int) -> None:
+    format_pp_print_char(_STD_FORMATTER, c)
+
+
+def format_print_newline() -> None:
+    format_pp_print_newline(_STD_FORMATTER)
+
+
+def format_print_flush() -> None:
+    format_pp_print_flush(_STD_FORMATTER)
+
+
+def format_print_space() -> None:
+    format_pp_print_space(_STD_FORMATTER)
+
+
+def format_print_cut() -> None:
+    format_pp_print_cut(_STD_FORMATTER)
+
+
+def format_print_break(n: int, k: int) -> None:
+    format_pp_print_break(_STD_FORMATTER, n, k)
+
+
+def format_print_if_newline() -> None:
+    format_pp_print_if_newline(_STD_FORMATTER)
+
+
+def format_force_newline() -> None:
+    format_pp_force_newline(_STD_FORMATTER)
+
+
+def format_print_endline() -> None:
+    format_pp_print_endline(_STD_FORMATTER)
+
+
+def format_set_margin(n: int) -> None:
+    format_pp_set_margin(_STD_FORMATTER, n)
+
+
+def format_get_margin() -> int:
+    return format_pp_get_margin(_STD_FORMATTER)
+
+
+def format_set_max_indent(n: int) -> None:
+    format_pp_set_max_indent(_STD_FORMATTER, n)
+
+
+def format_get_max_indent() -> int:
+    return format_pp_get_max_indent(_STD_FORMATTER)
 
 
 # -- printf: a format read at run time (Printf.sprintf with a format variable) --
@@ -2879,21 +3664,12 @@ def _printf_int(conv: str, v: int, flags: str, width: int, prec: int) -> bytes:
 def _printf_float(conv: str, x: float, flags: str, width: int, prec: int) -> bytes:
     if conv == "h":
         return _printf_pad(format_h(flags, x), width, "-" in flags)
-    spec = "<" if "-" in flags else ""
-    if "+" in flags:
-        spec += "+"
-    elif " " in flags:
-        spec += " "
-    if "#" in flags:
-        spec += "#"
-    if "0" in flags and "-" not in flags:
-        spec += "0"
+    spec = flags
     if width > 0:
         spec += str(width)
     if prec >= 0:
         spec += "." + str(prec)
-    spec += conv
-    return format(x, spec).encode()
+    return _float_conv(spec, conv, x).encode()
 
 
 def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
@@ -2978,7 +3754,7 @@ def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
                 out.extend(_printf_int(conv, a, flags, width, prec))
             else:
                 raise InvalidArgument(b"printf")
-        elif conv == "f" or conv == "g" or conv == "e" or conv == "h":
+        elif conv == "f" or conv == "g" or conv == "e" or conv == "h" or conv == "E" or conv == "G":
             if isinstance(a, float):
                 out.extend(_printf_float(conv, a, flags, width, prec))
             else:
@@ -2990,6 +3766,243 @@ def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
 
 def printf_one(fmt: bytes, a: object) -> bytes:
     return printf_bytes(fmt, [a])
+
+
+# -- Format's format strings, read at run time ---------------------------------
+#
+# The bytes of a Format format value: its @ directives drive the boxes and breaks of the formatter, and its %
+# conversions take values from the list. `@[` opens the box its <...> names ("hov", "hv", "v", "h", "b", or none
+# for the box type) with the indent after it; `@]` closes it; `@,` and `@ ` are a cut and a space; `@;` is a
+# break of one space (or `@;<w o>`); `@.` flushes with a newline; `@?` flushes; `@\n` forces a newline; `@@` and
+# `@%` are a literal @ and %. %a, %t and %T would have to call a printer, which a value of any type cannot be
+# here, so they raise Invalid_argument.
+
+
+def _fmt_int_of_bytes(s: bytes) -> int:
+    neg = s[:1] == b"-"
+    t = s[1:] if neg else s
+    v = 0
+    for c in t:
+        v = v * 10 + (c - 48)
+    return -v if neg else v
+
+
+def _fmt_open_box_of_string(spec: bytes) -> tuple[int, int]:
+    """open_box_of_string: the text between @[ and its >, as the box type and the indent"""
+    n = len(spec)
+    if n == 0:
+        return (0, _PP_BOX)
+    i = 0
+    while i < n and (spec[i] == 32 or spec[i] == 9):
+        i += 1
+    wstart = i
+    while i < n and 97 <= spec[i] <= 122:
+        i += 1
+    box_name = spec[wstart:i]
+    while i < n and (spec[i] == 32 or spec[i] == 9):
+        i += 1
+    nstart = i
+    if i < n and spec[i] == 45:
+        i += 1
+    while i < n and 48 <= spec[i] <= 57:
+        i += 1
+    indent = _fmt_int_of_bytes(spec[nstart:i]) if nstart < i else 0
+    while i < n and (spec[i] == 32 or spec[i] == 9):
+        i += 1
+    if i != n:
+        raise Failure(b"invalid box description")
+    if box_name == b"" or box_name == b"b":
+        box_type = _PP_BOX
+    elif box_name == b"h":
+        box_type = _PP_HBOX
+    elif box_name == b"v":
+        box_type = _PP_VBOX
+    elif box_name == b"hv":
+        box_type = _PP_HVBOX
+    elif box_name == b"hov":
+        box_type = _PP_HOVBOX
+    else:
+        raise Failure(b"invalid box description")
+    return (indent, box_type)
+
+
+def _fmt_break_of_bytes(spec: bytes) -> tuple[int, int]:
+    """the width and offset of @;<w o>, or one space and none"""
+    parts: list[bytes] = []
+    i = 0
+    n = len(spec)
+    while i < n and len(parts) < 2:
+        while i < n and (spec[i] == 32 or spec[i] == 9):
+            i += 1
+        start = i
+        if i < n and spec[i] == 45:
+            i += 1
+        while i < n and 48 <= spec[i] <= 57:
+            i += 1
+        if start < i:
+            parts.append(spec[start:i])
+        else:
+            break
+    if len(parts) == 0:
+        return (1, 0)
+    if len(parts) == 1:
+        return (_fmt_int_of_bytes(parts[0]), 0)
+    return (_fmt_int_of_bytes(parts[0]), _fmt_int_of_bytes(parts[1]))
+
+
+def _fmt_emit(f: Formatter, fmt: bytes, args: list[object]) -> None:
+    """A Format format value's bytes, read at run time"""
+    i = 0
+    ai = 0
+    n = len(fmt)
+    text = bytearray()
+    while i < n:
+        c = fmt[i]
+        if c == 37:
+            if len(text) > 0:
+                format_pp_print_string(f, bytes(text))
+                text.clear()
+            i += 1
+            start = i
+            while i < n and fmt[i] in b"-+ #0":
+                i += 1
+            while i < n and 48 <= fmt[i] <= 57:
+                i += 1
+            if i < n and fmt[i] == 46:
+                i += 1
+                while i < n and 48 <= fmt[i] <= 57:
+                    i += 1
+            if i >= n:
+                raise InvalidArgument(b"printf")
+            conv = chr(fmt[i])
+            i += 1
+            if conv == "%":
+                text.append(37)
+                continue
+            if conv == "!":
+                continue
+            if conv == "a" or conv == "t" or conv == "T":
+                raise InvalidArgument(b"printf")
+            if ai >= len(args):
+                raise InvalidArgument(b"printf")
+            a = args[ai]
+            ai += 1
+            format_pp_print_string(f, printf_bytes(b"%" + fmt[start:i], [a]))
+        elif c == 64:
+            if len(text) > 0:
+                format_pp_print_string(f, bytes(text))
+                text.clear()
+            i += 1
+            if i >= n:
+                text.append(64)
+                break
+            d = fmt[i]
+            if d == 91:
+                i += 1
+                indent = 0
+                box_type = _PP_BOX
+                if i < n and fmt[i] == 60:
+                    j = i + 1
+                    while j < n and fmt[j] != 62:
+                        j += 1
+                    if j < n:
+                        indent, box_type = _fmt_open_box_of_string(fmt[i + 1 : j])
+                        i = j + 1
+                format_pp_open_box_gen(f, indent, box_type)
+            elif d == 93:
+                i += 1
+                format_pp_close_box(f)
+            elif d == 59:
+                i += 1
+                if i < n and fmt[i] == 60:
+                    j = i + 1
+                    while j < n and fmt[j] != 62:
+                        j += 1
+                    if j < n:
+                        w, k = _fmt_break_of_bytes(fmt[i + 1 : j])
+                        i = j + 1
+                        format_pp_print_break(f, w, k)
+                    else:
+                        format_pp_print_break(f, 1, 0)
+                else:
+                    format_pp_print_break(f, 1, 0)
+            elif d == 44:
+                i += 1
+                format_pp_print_break(f, 0, 0)
+            elif d == 32:
+                i += 1
+                format_pp_print_break(f, 1, 0)
+            elif d == 46:
+                i += 1
+                format_pp_print_newline(f)
+            elif d == 63:
+                i += 1
+                format_pp_print_flush(f)
+            elif d == 10:
+                i += 1
+                format_pp_force_newline(f)
+            elif d == 64:
+                i += 1
+                text.append(64)
+            elif d == 37:
+                if i + 1 < n and fmt[i + 1] == 37:
+                    i += 2
+                    text.append(37)
+                else:
+                    i += 1
+                    text.append(64)
+            elif d == 123:
+                i += 1
+                if i < n and fmt[i] == 60:
+                    j = i + 1
+                    while j < n and fmt[j] != 62:
+                        j += 1
+                    if j < n:
+                        i = j + 1
+            elif d == 125:
+                i += 1
+            elif d == 60:
+                i += 1
+                j = i
+                while j < n and fmt[j] != 62:
+                    j += 1
+                if j < n:
+                    i = j + 1
+                else:
+                    text.append(64)
+                    text.append(60)
+            else:
+                i += 1
+                text.append(64)
+                text.append(d)
+        else:
+            text.append(c)
+            i += 1
+    if len(text) > 0:
+        format_pp_print_string(f, bytes(text))
+
+
+def format_printf(fmt: bytes, args: list[object]) -> None:
+    """OCaml's Format.printf, with the queue flushed at the end of the call: Snakehead has no at_exit, so
+    output left pending would be lost. A format ending in @. / @? (the usual case) is the same as OCaml's."""
+    _fmt_emit(_STD_FORMATTER, fmt, args)
+    format_pp_print_flush(_STD_FORMATTER)
+
+
+def format_eprintf(fmt: bytes, args: list[object]) -> None:
+    _fmt_emit(_ERR_FORMATTER, fmt, args)
+    format_pp_print_flush(_ERR_FORMATTER)
+
+
+def format_fprintf(f: Formatter, fmt: bytes, args: list[object]) -> None:
+    _fmt_emit(f, fmt, args)
+
+
+def format_asprintf(fmt: bytes, args: list[object]) -> bytes:
+    f = _fmt_make(0)
+    _fmt_emit(f, fmt, args)
+    format_pp_print_flush(f)
+    return bytes(f.data)
 
 
 # -- OCaml's 63-bit int arithmetic ----------------------------------------------
