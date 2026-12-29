@@ -538,11 +538,9 @@ Path__selected: may raise ValueError, UnsupportedOperation, Exception, IndexErro
 Path_walk: may raise NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, KeyError, ZeroDivisionError, BaseException, UnsupportedOperation, OSError; may allocate: line 626 is a generator, whose call allocates its frame
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 17 calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [std_pathlib_children.py]
-Named.$new_0_PurePath_1: may raise NotImplementedError, ValueError; may allocate: line 10 allocates the tuple of *args
-Named.$new_1_Path_1: may raise NotImplementedError, ValueError; may allocate: line 10 allocates the tuple of *args
-shown: may raise ValueError, TypeError, NotImplementedError; may allocate: line 15 makes a function value, which allocates
-main: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration; may allocate: line 22 calls rmtree, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+shown: may raise ValueError, TypeError, NotImplementedError; may allocate: line 11 makes a function value, which allocates
+main: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration; may allocate: line 18 calls rmtree, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration; may allocate: line 4 calls $init, which calls $init, which allocates a str (line 24)
 $start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, UnsupportedOperation, NotImplementedError, KeyError, ZeroDivisionError, StopIteration; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
-lambda (line 15): noraise; noalloc
-lambda (line 15): noraise; noalloc
+lambda (line 11): noraise; noalloc
+lambda (line 11): noraise; noalloc

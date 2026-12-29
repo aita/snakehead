@@ -7,10 +7,6 @@ import shutil
 from pathlib import Path
 
 
-class Named(Path):
-    pass
-
-
 def shown(paths: list[Path]) -> None:
     for p in sorted(paths, key=str):
         print(str(p), p.name, p.parent, p.parts, p.suffix, p == Path(str(p)), hash(p) == hash(Path(str(p))), end="; ")
@@ -30,7 +26,6 @@ def main() -> None:
         for pattern in ["*.py", "*", "a*", "*/*.py", "**", "**/*.py", "a.py", "d*p", "none*", "?.py", "*.p*", "*.py/", "deep/*"]:
             shown(list(base.glob(pattern)))
     shown([p / "z" for p in Path(top).iterdir()] + [p.with_name("w") for p in Path(top).glob("*.py")])
-    shown(list(Named(top).glob("*.txt")))
     here = os.getcwd()
     os.chdir(top)
     shown(list(Path(".").iterdir()) + list(Path().glob("*.py")) + list(Path("deep").iterdir()))

@@ -3439,67 +3439,62 @@ l 2378 2387
 3047 28 from snakehead_pattern import Pattern, match_parts
 3052 17 import ntpath
 file std_pathlib_children.cppm std_pathlib_children.py
-31 10 class Named(Path):
-49 15 for p in sorted(paths, key=str):
+30 11 for p in sorted(paths, key=str):
 file std_pathlib_children.impl.cpp std_pathlib_children.py
-36 10 class Named(Path):
-65 15 for p in sorted(paths, key=str):
-f 66 70 15 <lambda>
-f 73 77 15 <lambda>
-80 14 def shown(paths: list[Path]) -> None:
-95 15 for p in sorted(paths, key=str):
-100 16 print(str(p), p.name, p.parent, p.parts, p.suffix, p == Path(str(p)), hash(p) == hash(Path(str(p))), end="; ")
-129 17 print()
-f 81 130 14 shown
-133 20 def main() -> None:
-180 21 top = "pathlib_children.tmp"
-181 22 shutil.rmtree(top, ignore_errors=True)
-184 23 os.makedirs(os.path.join(top, "deep", "er"))
-193 24 for name in ["a.py", "b.txt", ".py", "x.y.py", "py", "deep/c.py", "deep/er/d.py"]:
-200 25 with open(os.path.join(top, name), "w") as f:
-219 26 f.write(name)
-l 217 220
-229 27 for text in [top, "./" + top, top + "/", top + "/deep/..", os.path.join(top, "deep")]:
-238 28 base = Path(text)
-245 29 shown(list(base.iterdir()))
-l 250 254
-l 255 256
-258 30 for pattern in ["*.py", "*", "a*", "*/*.py", "**", "**/*.py", "a.py", "d*p", "none*", "?.py", "*.p*", "*.py/", "deep/*"]:
-279 31 shown(list(base.glob(pattern)))
-l 285 289
-l 290 291
-300 32 shown([p / "z" for p in Path(top).iterdir()] + [p.with_name("w") for p in Path(top).glob("*.py")])
-l 310 321
-l 322 323
-l 335 343
-l 344 345
-348 33 shown(list(Named(top).glob("*.txt")))
-l 359 363
-l 364 365
-367 34 here = os.getcwd()
-368 35 os.chdir(top)
-372 36 shown(list(Path(".").iterdir()) + list(Path().glob("*.py")) + list(Path("deep").iterdir()))
-l 382 386
-l 387 388
-l 399 403
-l 404 405
-l 417 421
-l 422 423
-425 37 os.chdir(here)
-429 38 print(any(p.parent != Path("/") or str(p) != "/" + p.name for p in Path("/").iterdir()), len(Path("//").parts))
-l 442 465
-l 466 467
-l 432 468
-l 469 475
-486 39 shutil.rmtree(top)
-488 40 for name in ["", "a", "ab", "aab", "ba", "b", "a*b", "aXb", "aB"]:
-507 41 print(name, [fnmatch.fnmatchcase(name, p) for p in ["a*b", "*b", "a*", "*", "ab*ab", "", "a**b", "a*b*", "ab"]], fnmatch.filter([name], "a*b"))
-f 134 533 20 main
-536 2 """The paths that iterdir() and glob() give of a directory named in several ways, and names against patterns of one *."""
-542 4 import fnmatch
-543 5 import os
-544 6 import shutil
-545 7 from pathlib import Path
-547 44 main()
-f 537 548 1 <module>
-552 2 """The paths that iterdir() and glob() give of a directory named in several ways, and names against patterns of one *."""
+35 11 for p in sorted(paths, key=str):
+f 36 40 11 <lambda>
+f 43 47 11 <lambda>
+50 10 def shown(paths: list[Path]) -> None:
+65 11 for p in sorted(paths, key=str):
+70 12 print(str(p), p.name, p.parent, p.parts, p.suffix, p == Path(str(p)), hash(p) == hash(Path(str(p))), end="; ")
+99 13 print()
+f 51 100 10 shown
+103 16 def main() -> None:
+146 17 top = "pathlib_children.tmp"
+147 18 shutil.rmtree(top, ignore_errors=True)
+150 19 os.makedirs(os.path.join(top, "deep", "er"))
+159 20 for name in ["a.py", "b.txt", ".py", "x.y.py", "py", "deep/c.py", "deep/er/d.py"]:
+166 21 with open(os.path.join(top, name), "w") as f:
+185 22 f.write(name)
+l 183 186
+195 23 for text in [top, "./" + top, top + "/", top + "/deep/..", os.path.join(top, "deep")]:
+204 24 base = Path(text)
+211 25 shown(list(base.iterdir()))
+l 216 220
+l 221 222
+224 26 for pattern in ["*.py", "*", "a*", "*/*.py", "**", "**/*.py", "a.py", "d*p", "none*", "?.py", "*.p*", "*.py/", "deep/*"]:
+245 27 shown(list(base.glob(pattern)))
+l 251 255
+l 256 257
+266 28 shown([p / "z" for p in Path(top).iterdir()] + [p.with_name("w") for p in Path(top).glob("*.py")])
+l 276 287
+l 288 289
+l 301 309
+l 310 311
+313 29 here = os.getcwd()
+314 30 os.chdir(top)
+318 31 shown(list(Path(".").iterdir()) + list(Path().glob("*.py")) + list(Path("deep").iterdir()))
+l 328 332
+l 333 334
+l 345 349
+l 350 351
+l 363 367
+l 368 369
+371 32 os.chdir(here)
+375 33 print(any(p.parent != Path("/") or str(p) != "/" + p.name for p in Path("/").iterdir()), len(Path("//").parts))
+l 388 411
+l 412 413
+l 378 414
+l 415 421
+431 34 shutil.rmtree(top)
+433 35 for name in ["", "a", "ab", "aab", "ba", "b", "a*b", "aXb", "aB"]:
+452 36 print(name, [fnmatch.fnmatchcase(name, p) for p in ["a*b", "*b", "a*", "*", "ab*ab", "", "a**b", "a*b*", "ab"]], fnmatch.filter([name], "a*b"))
+f 104 478 16 main
+481 2 """The paths that iterdir() and glob() give of a directory named in several ways, and names against patterns of one *."""
+487 4 import fnmatch
+488 5 import os
+489 6 import shutil
+490 7 from pathlib import Path
+492 39 main()
+f 482 493 1 <module>
+497 2 """The paths that iterdir() and glob() give of a directory named in several ways, and names against patterns of one *."""

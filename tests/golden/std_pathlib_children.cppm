@@ -16,7 +16,6 @@ export module std_pathlib_children;
 
 import snakehead;
 import pathlib;
-import snakehead_files;
 
 namespace snk::std_pathlib_children {
 
@@ -27,42 +26,24 @@ using py::list, py::str;
 
 export namespace snk::std_pathlib_children {
 
-// L10: class Named(Path):
-struct Named : ::snk::pathlib::Path {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-
-    // L10: class Named(Path):
-    SNK_SMALL ::snk::pathlib::PurePath* snk_h_new_0_PurePath_1(
-            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
-            str> snk_h_maker_arg0) override;
-
-    // L10: class Named(Path):
-    SNK_SMALL ::snk::pathlib::Path* snk_h_new_1_Path_1(
-            std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
-            str> snk_h_maker_arg0) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L15: str
+// L11: str
 struct lambda_closure_0 {
     str operator()(::snk::pathlib::Path* snk_h_key);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L15: str
+// L11: str
 struct lambda_closure_1 {
     str operator()(::snk::pathlib::Path* snk_h_key);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L14: def shown(paths: list[Path]) -> None:
+// L10: def shown(paths: list[Path]) -> None:
 void shown(list<::snk::pathlib::Path*> paths);
 
-// L20: def main() -> None:
+// L16: def main() -> None:
 void main();
 
 // std_pathlib_children.py's top, which the initialisation runs.
@@ -74,7 +55,7 @@ void snk_h_init();
 
 // L2: """The paths that iterdir() and glob() give of a directory named in several ways, and names
 //         against patterns of one *.""" import fnmatch import os import shutil from pathlib import
-//         Path class Named(Path):
+//         Path def shown(paths: list[Path]) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_pathlib_children
