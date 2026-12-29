@@ -36,16 +36,6 @@ using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::bytearray, 
 inline constexpr char reflect_pool_[] =
         "ensure_ascii\000allow_nan\000sort_keys\000indent\000item_separator\000key_separator\000out\000encode\000value\000array\000object\000";
 
-}  // namespace snk::json::_encode
-
-export namespace snk::json::_encode {
-
-str float_text(double o, bool allow_nan);
-
-}  // namespace snk::json::_encode
-
-namespace snk::json::_encode {
-
 // L41: class _Other(Exception):
 // A value json.encoder has to encode.
 struct Other_ : Exception {

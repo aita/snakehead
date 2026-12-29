@@ -73,8 +73,9 @@ void PlainEncoder::value(Any o, Int level)
     SNK_LIB_DEF_RECURSIVE(void);
 
     bytearray out_ = this->out_;
-            SNK_ROOTS(this, o, level, out_, (str) tmp_1, (Int) tmp_3, (str) tmp_4,
-                    (list<Any>) tmp_12, (dict<str, Any>) items, (dict<str, Any>) tmp_13);
+            SNK_ROOTS(this, o, level, out_, (str) tmp_1, (Int) tmp_3, (str) tmp_4, (str) value_1,
+                    (str) value_2, (str) value_3, (list<Any>) tmp_18, (dict<str, Any>) items,
+                    (dict<str, Any>) tmp_19);
     if (py::any_is_str(o)) {
         // L134: _quote(out, o, self.ensure_ascii)
         str tmp_1 = py::unbox_str(o, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
@@ -117,33 +118,57 @@ void PlainEncoder::value(Any o, Int level)
                                 SNK_RAISE(py::make<Other_>(), 143);
                             }
                         }
-                        // L144: _put(out, float_text(o, True))
-                        double tmp_11 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(144);
-                        str float_text_1 = _encode::float_text(tmp_11, true);  SNK_CHECK(144);
-                        py::re::json_put(out_, float_text_1);  SNK_GC();
+                        // L145: _put(out, "NaN" if o != o else "Infinity" if o == float("inf") else
+                        //         "-Infinity" if o == float("-inf") else repr(o))
+                        double tmp_11 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                        double tmp_12 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                        str value_1;  SNK_KEEP(value_1);
+                        if (tmp_11 != tmp_12) {
+                            value_1 = "NaN";  SNK_KEEP(value_1);
+                        } else {
+                            double tmp_13 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                            double tmp_14 = py::parse_float("inf");  SNK_CHECK_GC(145);
+                            str value_2;  SNK_KEEP(value_2);
+                            if (tmp_13 == tmp_14) {
+                                value_2 = "Infinity";  SNK_KEEP(value_2);
+                            } else {
+                                double tmp_15 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                                double tmp_16 = py::parse_float("-inf");  SNK_CHECK_GC(145);
+                                str value_3;  SNK_KEEP(value_3);
+                                if (tmp_15 == tmp_16) {
+                                    value_3 = "-Infinity";  SNK_KEEP(value_3);
+                                } else {
+                                    double tmp_17 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                                    value_3 = py::to_str(tmp_17);  SNK_KEEP(value_3); SNK_GC();
+                                }
+                                value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+                            }
+                            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                        }
+                        py::re::json_put(out_, value_1);  SNK_DROP(value_1); SNK_GC();
                     } else {
                         if (py::any_is_list(o)) {
-                            // L146: self.array(o, level)
-                            list<Any> tmp_12 = py::unbox_list(o, nullptr);
-                                    SNK_KEEP(tmp_12); SNK_CHECK_GC(146);
-                            array(tmp_12, level);  SNK_DROP(tmp_12); SNK_CHECK(146);
+                            // L147: self.array(o, level)
+                            list<Any> tmp_18 = py::unbox_list(o, nullptr);
+                                    SNK_KEEP(tmp_18); SNK_CHECK_GC(147);
+                            array(tmp_18, level);  SNK_DROP(tmp_18); SNK_CHECK(147);
                         } else {
                             if (py::any_is_dict(o)) {
                                 dict<str, Any> items = py::unset<dict<str, Any>>();
                                         SNK_KEEP(items);
                                 SNK_TRY {
-                                    // L149: items: dict[str, Any] = o
-                                    dict<str, Any> tmp_13 = py::unbox_dict(o, nullptr);
-                                            SNK_KEEP(tmp_13); SNK_CHECK_GC(149);
-                                    items = tmp_13;  SNK_KEEP(items); SNK_DROP(tmp_13);
+                                    // L150: items: dict[str, Any] = o
+                                    dict<str, Any> tmp_19 = py::unbox_dict(o, nullptr);
+                                            SNK_KEEP(tmp_19); SNK_CHECK_GC(150);
+                                    items = tmp_19;  SNK_KEEP(items); SNK_DROP(tmp_19);
                                 } SNK_EXCEPT(TypeError) {
-                                    // L151: raise _Other from None
-                                    SNK_RAISE(py::with_cause(py::make<Other_>(), nullptr), 151);
+                                    // L152: raise _Other from None
+                                    SNK_RAISE(py::with_cause(py::make<Other_>(), nullptr), 152);
                                 } SNK_END_TRY
-                                object(items, level);  SNK_DROP(items); SNK_CHECK_GC(152);
+                                object(items, level);  SNK_DROP(items); SNK_CHECK_GC(153);
                             } else {
-                                // L154: raise _Other
-                                SNK_RAISE(py::make<Other_>(), 154);
+                                // L155: raise _Other
+                                SNK_RAISE(py::make<Other_>(), 155);
                             }
                                     SNK_GC();
                         }
@@ -160,7 +185,7 @@ void PlainEncoder::value(Any o, Int level)
             SNK_DROP(level, o, out_); SNK_GC();
 }
 
-// L156: def array(self, items: list[Any], level: int) -> None:
+// L157: def array(self, items: list[Any], level: int) -> None:
 void PlainEncoder::array(list<Any> items, Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
@@ -174,41 +199,41 @@ void PlainEncoder::array(list<Any> items, Int level)
         return;
     }
     if (level >= _encode::DEPTH_) {
-        // L162: raise _Other
-        SNK_RAISE(py::make<Other_>(), 162);
+        // L163: raise _Other
+        SNK_RAISE(py::make<Other_>(), 163);
     }
     py::re::json_put(out_, "[");  SNK_GC();
     separator_room = 0;
     str separator = this->item_separator;  SNK_KEEP(separator);
     Optional<str> indent = this->indent;  SNK_KEEP(indent);
     if (indent != none) {
-        // L167: newline = "\n" + indent * (level + 1)
-        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(167);
+        // L168: newline = "\n" + indent * (level + 1)
+        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(168);
         str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = py::own::append(separator, separator_room, newline);
                 SNK_KEEP(separator); SNK_GC();
         py::re::json_put(out_, newline);  SNK_DROP(newline); SNK_GC();
     }
     bool first = true;
-    for (Any o : items) {  SNK_KEEP(o); SNK_GC_POLL(171);
+    for (Any o : items) {  SNK_KEEP(o); SNK_GC_POLL(172);
         if (first) {
             first = false;
         } else {
             py::re::json_put(out_, py::own::share(separator, separator_room));
         }
-        value(o, level + 1);  SNK_CHECK(176);
+        value(o, level + 1);  SNK_CHECK(177);
     }
             SNK_DROP(items, separator);
     if (indent != none) {
-        // L178: _put(out, "\n" + indent * level)
-        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(178);
+        // L179: _put(out, "\n" + indent * level)
+        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(179);
         py::re::json_put(out_, "\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
             SNK_DROP(indent, level);
     py::re::json_put(out_, "]");  SNK_DROP(out_); SNK_GC();
 }
 
-// L181: def object(self, items: dict[str, Any], level: int) -> None:
+// L182: def object(self, items: dict[str, Any], level: int) -> None:
 void PlainEncoder::object(dict<str, Any> items, Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
@@ -224,16 +249,16 @@ void PlainEncoder::object(dict<str, Any> items, Int level)
         return;
     }
     if (level >= _encode::DEPTH_) {
-        // L187: raise _Other
-        SNK_RAISE(py::make<Other_>(), 187);
+        // L188: raise _Other
+        SNK_RAISE(py::make<Other_>(), 188);
     }
     py::re::json_put(out_, "{");  SNK_GC();
     separator_room = 0;
     str separator = this->item_separator;  SNK_KEEP(separator);
     Optional<str> indent = this->indent;  SNK_KEEP(indent);
     if (indent != none) {
-        // L192: newline = "\n" + indent * (level + 1)
-        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(192);
+        // L193: newline = "\n" + indent * (level + 1)
+        str value_1 = *indent * (level + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(193);
         str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = py::own::append(separator, separator_room, newline);
                 SNK_KEEP(separator); SNK_GC();
@@ -244,20 +269,20 @@ void PlainEncoder::object(dict<str, Any> items, Int level)
         dict<str, Any> comp;  SNK_KEEP(comp);
         {
             auto&& held = py::sorted(items.keys_view().list(), false);  SNK_KEEP(held); SNK_GC();
-            for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(197);
-                // L197: {k: items[k] for k in sorted(items)}
+            for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(198);
+                // L198: {k: items[k] for k in sorted(items)}
                 Any item_1{};
-                SNK_REQUIRE(items.item(k_2, item_1), 197);
+                SNK_REQUIRE(items.item(k_2, item_1), 198);
                 comp.set(k_2, item_1);
             }
         }
         items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     }
-    // L198: for k, v in items.items():
+    // L199: for k, v in items.items():
     {
         auto&& held_2 = items.items();  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
-            auto& [k, v] = held_3;  SNK_POLL(198);
+            auto& [k, v] = held_3;  SNK_POLL(199);
             if (first) {
                 first = false;
             } else {
@@ -265,13 +290,13 @@ void PlainEncoder::object(dict<str, Any> items, Int level)
             }
             py::re::json_quote(out_, k, this->ensure_ascii);
             py::re::json_put(out_, this->key_separator);
-            value(v, level + 1);  SNK_CHECK(205);
+            value(v, level + 1);  SNK_CHECK(206);
         }
     }
-            SNK_DROP(separator); SNK_CHECK(198);
+            SNK_DROP(separator); SNK_CHECK(199);
     if (indent != none) {
-        // L207: _put(out, "\n" + indent * level)
-        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(207);
+        // L208: _put(out, "\n" + indent * level)
+        str value_2 = *indent * level;  SNK_KEEP(value_2); SNK_CHECK_GC(208);
         py::re::json_put(out_, "\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
             SNK_DROP(indent, level);

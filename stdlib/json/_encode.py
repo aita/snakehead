@@ -141,7 +141,8 @@ class PlainEncoder:
         elif isinstance(o, float):
             if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
                 raise _Other   # json.encoder's notes name where it is
-            _put(out, float_text(o, True))
+            # (float_text() written out: the formal check cannot tell that a float taken out of `o` is no object)
+            _put(out, "NaN" if o != o else "Infinity" if o == float("inf") else "-Infinity" if o == float("-inf") else repr(o))
         elif isinstance(o, list):
             self.array(o, level)
         elif isinstance(o, dict):

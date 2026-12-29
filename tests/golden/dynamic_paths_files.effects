@@ -633,8 +633,8 @@ float_text: may raise ValueError; may allocate: line 106 allocates a str
 PlainEncoder.__init__: noraise; may allocate: line 120 allocates a bytearray
 PlainEncoder.encode: may raise TypeError, AttributeError, ValueError, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 124 allocates a bytearray
 PlainEncoder.value: may raise TypeError, AttributeError, ValueError, _Other, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 134 grows the text
-PlainEncoder.array: may raise _Other, MemoryError, OverflowError, TypeError, AttributeError, ValueError, KeyError, RuntimeError; may allocate: line 159 grows the text
-PlainEncoder.object: may raise _Other, MemoryError, OverflowError, KeyError, RuntimeError, TypeError, AttributeError, ValueError; may allocate: line 184 grows the text
+PlainEncoder.array: may raise _Other, MemoryError, OverflowError, TypeError, AttributeError, ValueError, KeyError, RuntimeError; may allocate: line 160 grows the text
+PlainEncoder.object: may raise _Other, MemoryError, OverflowError, KeyError, RuntimeError, TypeError, AttributeError, ValueError; may allocate: line 185 grows the text
 $init: noraise; noalloc
 [../../stdlib/json/encoder.py]
 JSONEncoder.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, Error, SameFileError, SpecialFileError, ScanError, JSONDecodeError, _Other, PatternError, Error, Error, NoSectionError, DuplicateSectionError, DuplicateOptionError, NoOptionError, ParsingError, MissingSectionHeaderError, MultilineContinuationError, InvalidWriteError; may allocate: line 108 runs a dynamic operation, which may do anything

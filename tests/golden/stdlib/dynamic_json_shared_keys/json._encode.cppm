@@ -30,16 +30,6 @@ namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::bytearray, py::dict, py::list,
         py::str;
 
-}  // namespace snk::json::_encode
-
-export namespace snk::json::_encode {
-
-str float_text(double o, bool allow_nan);
-
-}  // namespace snk::json::_encode
-
-namespace snk::json::_encode {
-
 // L41: class _Other(Exception):
 // A value json.encoder has to encode.
 struct Other_ : Exception {

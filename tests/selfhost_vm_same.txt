@@ -295,6 +295,7 @@ dynamic_chained_assignment
 dynamic_class_as_function
 dynamic_class_attributes_given
 dynamic_class_attributes_over
+dynamic_class_body_rebound
 dynamic_class_call_errors
 dynamic_class_called
 dynamic_class_constant_defaults
@@ -448,6 +449,7 @@ dynamic_itertools_any
 dynamic_itertools_given
 dynamic_itertools_held
 dynamic_itertools_of_generators
+dynamic_json_raw_index
 dynamic_json_shared_keys
 dynamic_lambda_defaults
 dynamic_len_large
