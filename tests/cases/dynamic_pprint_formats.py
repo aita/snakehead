@@ -40,3 +40,8 @@ for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (
     except TypeError as e:
         print(e)
 print(str(5), repr("a'b"), f"{x}{'s'}{5}{None}{1.5}", str(2**70), f"{2**70}", f"{True}", repr(False), str(None))
+
+p = pprint.PrettyPrinter()
+print(p.pformat([1, "a"]), p.isreadable([1]))
+p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
+print(p.pformat([1, "a"]), p.isreadable([1]), p._safe_repr([1, "a"], {}, None, 0))
