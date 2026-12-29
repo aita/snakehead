@@ -1024,8 +1024,7 @@ def hashtbl_to_seq[K, V](t: Hashtbl[K, V]) -> Cons[tuple[K, V]] | Nil:
 # -- Set.Make, Map.Make and Hashtbl.Make ----------------------------------------
 #
 # A set and a map are sorted Python lists, ordered by the comparison their element or key type gives; a functor's
-# hash table keeps the hash and the equality its argument module gave. Iteration of a table is in the order its
-# buckets were first made, which is not OCaml's order (README.md).
+# hash table keeps the hash and the equality its argument module gave, and walks its buckets in hashtbl.ml's order.
 
 
 def _sequence[A](l: Cons[A] | Nil) -> list[A]:
@@ -1540,25 +1539,28 @@ def map_compare[K, V](m1: list[tuple[K, V]], m2: list[tuple[K, V]], cmp_value: C
     return compare_int(len(m1), len(m2))
 
 
+_HT_INITIAL_SIZE = 16
+
+
 class Ht[K, V]:
-    """A hash table of Hashtbl.Make: the hash and the equality its argument module gave"""
+    """A hash table of Hashtbl.Make: the hash and the equality its argument module gave, and OCaml 5.3's bucket
+    array. The translator has no room for the size a create was given, so the array starts at 16 entries, which is
+    what power_2_above 16 gives every size up to 16; a later resize follows hashtbl.ml."""
 
     __slots__ = ("hash", "equal", "buckets", "count")
 
     def __init__(self, hash: Callable[[K], int], equal: Callable[[K, K], bool]) -> None:
         self.hash = hash
         self.equal = equal
-        self.buckets: dict[int, list[tuple[K, V]]] = {}
+        self.buckets: list[list[tuple[K, V]]] = []
+        for _ in range(_HT_INITIAL_SIZE):
+            self.buckets.append([])
         self.count = 0
 
 
-def _ht_bucket[K, V](t: Ht[K, V], k: K) -> list[tuple[K, V]]:
-    h = t.hash(k)
-    b = t.buckets.get(h)
-    if b is None:
-        b = []
-        t.buckets[h] = b
-    return b
+def _ht_slot[K, V](t: Ht[K, V], k: K) -> list[tuple[K, V]]:
+    """key_index: H.hash key land (length - 1), the bucket the key is in"""
+    return t.buckets[t.hash(k) & (len(t.buckets) - 1)]
 
 
 def _ht_index[K, V](b: list[tuple[K, V]], k: K, equal: Callable[[K, K], bool]) -> int:
@@ -1568,25 +1570,43 @@ def _ht_index[K, V](b: list[tuple[K, V]], k: K, equal: Callable[[K, K], bool]) -
     return -1
 
 
+def _ht_resize[K, V](t: Ht[K, V]) -> None:
+    """OCaml's resize: twice the buckets, each old chain walked in order and appended in order, so that a bucket
+    keeps the order it had"""
+    nsize = len(t.buckets) * 2
+    if nsize >= 0x3FFFFFFFFFFFFF:
+        return
+    ndata: list[list[tuple[K, V]]] = []
+    for _ in range(nsize):
+        ndata.append([])
+    for b in t.buckets:
+        for k, v in b:
+            ndata[t.hash(k) & (nsize - 1)].append((k, v))
+    t.buckets = ndata
+
+
 def ht_add[K, V](t: Ht[K, V], k: K, v: V) -> None:
-    b = _ht_bucket(t, k)
-    if _ht_index(b, k, t.equal) < 0:
-        b.append((k, v))
-        t.count += 1
+    """Hashtbl.Make.add: prepended, even when the key is there (find_all gives the many)"""
+    _ht_slot(t, k).insert(0, (k, v))
+    t.count += 1
+    if t.count > len(t.buckets) * 2:
+        _ht_resize(t)
 
 
 def ht_replace[K, V](t: Ht[K, V], k: K, v: V) -> None:
-    b = _ht_bucket(t, k)
+    b = _ht_slot(t, k)
     i = _ht_index(b, k, t.equal)
     if i < 0:
-        b.append((k, v))
+        b.insert(0, (k, v))
         t.count += 1
+        if t.count > len(t.buckets) * 2:
+            _ht_resize(t)
     else:
         b[i] = (k, v)
 
 
 def ht_remove[K, V](t: Ht[K, V], k: K) -> None:
-    b = _ht_bucket(t, k)
+    b = _ht_slot(t, k)
     i = _ht_index(b, k, t.equal)
     if i >= 0:
         del b[i]
@@ -1594,11 +1614,11 @@ def ht_remove[K, V](t: Ht[K, V], k: K) -> None:
 
 
 def ht_mem[K, V](t: Ht[K, V], k: K) -> bool:
-    return _ht_index(_ht_bucket(t, k), k, t.equal) >= 0
+    return _ht_index(_ht_slot(t, k), k, t.equal) >= 0
 
 
 def ht_find[K, V](t: Ht[K, V], k: K) -> V:
-    b = _ht_bucket(t, k)
+    b = _ht_slot(t, k)
     i = _ht_index(b, k, t.equal)
     if i < 0:
         raise NotFound()
@@ -1606,9 +1626,17 @@ def ht_find[K, V](t: Ht[K, V], k: K) -> V:
 
 
 def ht_find_opt[K, V](t: Ht[K, V], k: K) -> Some[V] | None:
-    b = _ht_bucket(t, k)
+    b = _ht_slot(t, k)
     i = _ht_index(b, k, t.equal)
     return Some(b[i][1]) if i >= 0 else None
+
+
+def ht_find_all[K, V](t: Ht[K, V], k: K) -> Cons[V] | Nil:
+    out: list[V] = []
+    for key, v in _ht_slot(t, k):
+        if t.equal(key, k):
+            out.append(v)
+    return of_array(out)
 
 
 def ht_length[K, V](t: Ht[K, V]) -> int:
@@ -1616,30 +1644,48 @@ def ht_length[K, V](t: Ht[K, V]) -> int:
 
 
 def ht_clear[K, V](t: Ht[K, V]) -> None:
-    t.buckets.clear()
-    t.count = 0
+    """OCaml's clear: the same bucket array, emptied"""
+    if t.count > 0:
+        t.count = 0
+        for b in t.buckets:
+            b.clear()
 
 
 def ht_reset[K, V](t: Ht[K, V]) -> None:
-    t.buckets.clear()
+    """OCaml's reset: back to a bucket array of the initial size"""
     t.count = 0
+    if len(t.buckets) == _HT_INITIAL_SIZE:
+        for b in t.buckets:
+            b.clear()
+    else:
+        t.buckets = []
+        for _ in range(_HT_INITIAL_SIZE):
+            t.buckets.append([])
 
 
 def ht_copy[K, V](t: Ht[K, V]) -> Ht[K, V]:
     r: Ht[K, V] = Ht[K, V](t.hash, t.equal)
-    r.buckets = { h: list(b) for h, b in t.buckets.items() }
+    r.buckets = [list(b) for b in t.buckets]
     r.count = t.count
     return r
 
 
 def ht_iter[K, V](t: Ht[K, V], f: Callable[[K, V], None]) -> None:
-    for b in t.buckets.values():
+    d = t.buckets
+    i = 0
+    while i < len(d):
+        b = list(d[i])
+        i += 1
         for k, v in b:
             f(k, v)
 
 
 def ht_fold[K, V, A](t: Ht[K, V], a: A, f: Callable[[K, V, A], A]) -> A:
-    for b in t.buckets.values():
+    d = t.buckets
+    i = 0
+    while i < len(d):
+        b = list(d[i])
+        i += 1
         for k, v in b:
             a = f(k, v, a)
     return a
@@ -1894,16 +1940,114 @@ def _ocaml_string_of_float(x: float) -> bytes:
     return s.encode()
 
 
+def _fix_pad(flags: str, width: int, s: str) -> str:
+    """OCaml's fix_padding: the string [s] in a field of [width], left, space or zero padded. A zero pad goes
+    after a sign, and after the 0x of a hexadecimal float."""
+    if width <= len(s):
+        return s
+    pad = width - len(s)
+    if "-" in flags:
+        return s + " " * pad
+    if "0" in flags:
+        if len(s) > 0 and (s[0] == "+" or s[0] == "-" or s[0] == " "):
+            return s[0] + "0" * pad + s[1:]
+        if len(s) > 1 and s[0] == "0" and (s[1] == "x" or s[1] == "X"):
+            return s[:2] + "0" * pad + s[2:]
+        return "0" * pad + s
+    return " " * pad + s
+
+
+def _drop_zeros(s: str) -> str:
+    j = len(s)
+    while j > 0 and s[j - 1] == "0":
+        j -= 1
+    return s[:j]
+
+
+def _host_g(x: float, prec: int, sign: str, upper: bool) -> str:
+    """C's %g as this host's C library writes it. A precision above 17 significant digits (the most it converts)
+    keeps 17 and pads or trims them: the digits of %e and %f are zero after the 17th, and %g's choice between the
+    two forms still counts the precision asked for. [prec] below 0 is the default 6, and 0 is 1."""
+    p = 6 if prec < 0 else 1 if prec == 0 else prec
+    if p <= 17:
+        s = _host_exponent(format(x, sign + "." + str(p) + "g"))
+    else:
+        if x == 0.0:
+            s = "0"
+        else:
+            sci = format(abs(x), ".16e")
+            k = 0
+            while sci[k] != "e":
+                k += 1
+            mant = sci[:k]
+            d = mant[0] + mant[2:]
+            e = int(sci[k + 1:])
+            if e < -4 or e >= p:
+                frac = _drop_zeros(d[1:])
+                s = d[0] + ("." + frac if frac != "" else "")
+                ae = abs(e)
+                s += "e" + ("+" if e >= 0 else "-") + "0" * (3 - len(str(ae))) + str(ae)
+            elif e >= 0:
+                whole = d[: e + 1]
+                if len(whole) < e + 1:
+                    whole += "0" * (e + 1 - len(whole))
+                frac = _drop_zeros(d[e + 1:])
+                s = whole + ("." + frac if frac != "" else "")
+            else:
+                frac = _drop_zeros("0" * (-e - 1) + d)
+                s = "0." + frac if frac != "" else "0"
+        if math.copysign(1.0, x) < 0.0:
+            s = "-" + s
+        elif sign == "+":
+            s = "+" + s
+        elif sign == " ":
+            s = " " + s
+    return s.upper() if upper else s
+
+
+def _hexstring_of_float(x: float, prec: int, sign_style: str) -> str:
+    """caml_hexstring_of_float: "0x1.8p+0", the exponent decimal. A positive value takes the sign [sign_style]
+    ('+', ' ' or none). A precision below 13 rounds the mantissa, ties to even; a negative precision writes as
+    many digits as the value needs."""
+    bits = struct.unpack("<Q", struct.pack("<d", x))[0]
+    sign = bits >> 63
+    exp = (bits >> 52) & 0x7FF
+    m = bits & ((1 << 52) - 1)
+    out = "-" if sign else ("+" if sign_style == "+" else " " if sign_style == " " else "")
+    if exp == 0x7FF:
+        return out + ("infinity" if m == 0 else "nan")
+    out += "0x"
+    if exp == 0:
+        e = -1022 if m != 0 else 0
+    else:
+        e = exp - 1023
+        m = m | (1 << 52)
+    if 0 <= prec < 13:
+        unit = 1 << (52 - prec * 4)
+        half = unit >> 1
+        frac = m & (unit - 1)
+        m = m & ~(unit - 1)
+        if frac > half or (frac == half and (m & unit) != 0):
+            m += unit
+    out += "0123456789abcdef"[m >> 52]
+    m = (m << 4) & ((1 << 56) - 1)
+    if prec > 0 or (prec < 0 and m != 0):
+        out += "."
+        while prec > 0 or (prec < 0 and m != 0):
+            out += "0123456789abcdef"[m >> 52]
+            m = (m << 4) & ((1 << 56) - 1)
+            prec -= 1
+    return out + "p" + ("+" if e >= 0 else "-") + str(abs(e))
+
+
 def _float_conv(flags: str, conv: str, x: float) -> str:
     """A float by C's printf rules: the flags, width and precision are all in [flags] (as the translator writes a
-    format out). The width is applied after the exponent has its host's digits, as OCaml's fix_padding does;
-    OCaml's float flags have no '#', so it is ignored."""
+    format out). The width is applied after the exponent has its host's digits, as OCaml's fix_padding does.
+    [conv] is one of f e E g G h H F (and #F, OCaml's hexadecimal float with "infinity" for infinities)."""
     i = 0
     while i < len(flags) and flags[i] in "-+ #0":
         i += 1
     f = flags[:i]
-    minus = "-" in f
-    zero = "0" in f and not minus
     j = i
     while j < len(flags) and "0" <= flags[j] <= "9":
         j += 1
@@ -1915,6 +2059,32 @@ def _float_conv(flags: str, conv: str, x: float) -> str:
         while k < len(flags) and "0" <= flags[k] <= "9":
             k += 1
         prec = int(flags[j:k]) if k > j else 0
+    if conv == "h" or conv == "H" or (conv == "F" and "#" in f):
+        # caml_hexstring_of_float; %H uppercases it, %#F keeps "infinity" and "nan" for the special values
+        sign_style = "+" if "+" in f else " " if " " in f else ""
+        s = _hexstring_of_float(x, prec, sign_style)
+        if conv == "F":
+            if math.isnan(x):
+                s = "nan"
+            elif math.isinf(x):
+                s = "neg_infinity" if x < 0.0 else "infinity"
+        elif conv == "H":
+            s = s.upper()
+        return _fix_pad(f, width, s)
+    if conv == "F":
+        # OCaml's %F: the "OCaml float format", %.12g (or the precision given), a trailing point where the text
+        # would otherwise read back as an integer, and infinity / neg_infinity / nan for the special values
+        p = 12 if prec < 0 else prec
+        if math.isnan(x):
+            s = "nan"
+        elif math.isinf(x):
+            s = "neg_infinity" if x < 0.0 else "infinity"
+        else:
+            sign_flags = "+" if "+" in f else " " if " " in f else ""
+            s = _host_g(x, p, sign_flags, False)
+            if "." not in s and "e" not in s and "E" not in s:
+                s += "."
+        return _fix_pad(f, width, s)
     spec = ""
     if "+" in f:
         spec += "+"
@@ -1933,21 +2103,14 @@ def _float_conv(flags: str, conv: str, x: float) -> str:
         else:
             s = "inf"
     else:
-        s = format(x, spec)
-        if conv == "e" or conv == "E" or conv == "g" or conv == "G":
-            s = _host_exponent(s)
-    if width > len(s):
-        pad = width - len(s)
-        if minus:
-            s = s + " " * pad
-        elif zero:
-            if len(s) > 0 and (s[0] == "+" or s[0] == "-" or s[0] == " "):
-                s = s[0] + "0" * pad + s[1:]
-            else:
-                s = "0" * pad + s
+        sign_flags = "+" if "+" in f else " " if " " in f else ""
+        if conv == "g" or conv == "G":
+            s = _host_g(x, prec, sign_flags, conv == "G")
         else:
-            s = " " * pad + s
-    return s
+            s = format(x, spec)
+            if conv == "e" or conv == "E":
+                s = _host_exponent(s)
+    return _fix_pad(f, width, s)
 
 
 def format_g(flags: str, x: float) -> bytes:
@@ -2013,21 +2176,19 @@ def int64_to_int32(n: int) -> int:
 
 
 def format_h(flags: str, x: float) -> bytes:
-    """C's %h"""
-    sign = b"-" if math.copysign(1.0, x) < 0.0 else b""
-    x = abs(x)
-    if math.isnan(x):
-        return b"nan"
-    if math.isinf(x):
-        return sign + b"infinity"
-    if x == 0.0:
-        return sign + b"0x0p+0"
-    m, e = math.frexp(x)
-    e -= 1
-    bits = int((m * 2.0 - 1.0) * 4503599627370496.0)
-    digits = format(bits, "013x").rstrip("0")
-    tail = "." + digits if digits != "" else ""
-    return sign + f"0x1{tail}p{'+' if e >= 0 else '-'}{abs(e)}".encode()
+    """C's %h: a hexadecimal float, as many digits as the value needs unless a precision says otherwise"""
+    return _float_conv(flags, "h", x).encode()
+
+
+def format_H(flags: str, x: float) -> bytes:
+    """OCaml's %H: %h in upper case, INFINITY and NAN too"""
+    return _float_conv(flags, "H", x).encode()
+
+
+def format_F(flags: str, x: float) -> bytes:
+    """OCaml's %F: the OCaml float format (%.12g, then a point unless the text has one or an exponent);
+    infinity, neg_infinity and nan for the special values. A '#' flag makes it %#F, a hexadecimal float."""
+    return _float_conv(flags, "F", x).encode()
 
 
 def char_quoted(c: int) -> bytes:
@@ -3662,8 +3823,6 @@ def _printf_int(conv: str, v: int, flags: str, width: int, prec: int) -> bytes:
 
 
 def _printf_float(conv: str, x: float, flags: str, width: int, prec: int) -> bytes:
-    if conv == "h":
-        return _printf_pad(format_h(flags, x), width, "-" in flags)
     spec = flags
     if width > 0:
         spec += str(width)
@@ -3754,7 +3913,7 @@ def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
                 out.extend(_printf_int(conv, a, flags, width, prec))
             else:
                 raise InvalidArgument(b"printf")
-        elif conv == "f" or conv == "g" or conv == "e" or conv == "h" or conv == "E" or conv == "G":
+        elif conv == "f" or conv == "g" or conv == "e" or conv == "h" or conv == "E" or conv == "G" or conv == "F" or conv == "H":
             if isinstance(a, float):
                 out.extend(_printf_float(conv, a, flags, width, prec))
             else:
