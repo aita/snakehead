@@ -1719,7 +1719,7 @@ str part_of(const str& s, std::int64_t a, std::int64_t b)
 
 // (of the VM's list[str] too, whose items are the objects)
 template <class T>
-str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names)
+str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names, std::int64_t largest)
 {
     const auto held = [&](std::int64_t i) {
         if constexpr (std::is_same_v<T, str>)
@@ -1736,7 +1736,9 @@ str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names)
     const std::string_view text = s.view().substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a));
     const auto start = static_cast<std::int64_t>(snk_hash_key_bytes(text.data(), text.size()) >> 8);
     for (;;) {
-        const std::int64_t n = names.size().value(), most = (std::min)(n, std::int64_t{8});
+        // (as large as it may be, the table is looked through further, and a name that finds no place there is not kept: names
+        // chosen to have one place each cost no more than so many looks)
+        const std::int64_t n = names.size().value(), most = (std::min)(n, std::int64_t{n < largest ? 8 : 64});
         for (std::int64_t k = 0; k < most; k++) {
             const std::int64_t at = (start + k) & (n - 1);
             const str before = held(at);
@@ -1748,6 +1750,8 @@ str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names)
                 return made;
             }
         }
+        if (n >= largest)
+            return snakehead::part_of(s, text);
         // no room near its place: twice the places, each name put at its own again
         std::vector<str> all;
         for (std::int64_t k = 0; k < n; k++) {
@@ -1758,11 +1762,11 @@ str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names)
             names.append(item(str("")));
         for (const str& name : all)
             if (!name.view().empty())
-                (void)name_in(name, 0, static_cast<std::int64_t>(name.view().size()), names);
+                (void)name_in(name, 0, static_cast<std::int64_t>(name.view().size()), names, largest);
     }
 }
-str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names) { return name_in(s, a, b, names); }
-str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names) { return name_in(s, a, b, names); }
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names) { return name_in(s, a, b, names, static_cast<std::int64_t>(s.view().size() / 2)); }
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names) { return name_in(s, a, b, names, static_cast<std::int64_t>(s.view().size() / 2)); }
 
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
 {
