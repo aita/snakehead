@@ -205,14 +205,16 @@ class PrettyPrinter:
         self._compact = bool(compact)
         self._sort_dicts = sort_dicts
         self._underscore_numbers = underscore_numbers
-        self._snk_plain: bool = type(self) is PrettyPrinter
+        self._snk_plain: bool = False   # (asked at each beginning: _snk_unchanged)
 
     def pprint(self, object: Any) -> None:
+        self._snk_plain = self._snk_unchanged()
         self._format(object, self._stream, 0, 0, {}, 0)
         self._stream.write("\n")
 
     def pformat(self, object: Any) -> str:
         sio = _Text()
+        self._snk_plain = self._snk_unchanged()
         self._format(object, sio, 0, 0, {}, 0)
         return sio.getvalue()
 
@@ -419,7 +421,12 @@ class PrettyPrinter:
         return rep, readable, recursive
 
     def _safe_repr(self, object, context, maxlevels, level):
+        self._snk_plain = self._snk_unchanged()
         return self._snk_safe_repr(object, context, maxlevels, level)
+
+    def _snk_unchanged(self) -> bool:
+        "Whether format() is the one here: of no class below this one, and of no value set on the object"
+        return type(self) is PrettyPrinter and "format" not in vars(self)
 
     def _snk_safe_repr(self, object: Any, context: Any, maxlevels: Any, level: Any) -> tuple[Any, Any, Any]:
         # Return triple (repr_string, isreadable, isrecursive).
