@@ -55,23 +55,23 @@ let docstring_text s =
       else (if s.[i] = '\\' then Buffer.add_string b "\\\\" else Buffer.add_char b s.[i]; go (i + 1)) in
   go 0; Buffer.contents b
 
+(* a module whose name a value of this one has is imported under another name *)
+let import_names m used =
+  let taken = ref (Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty) in
+  SS.iter (fun n ->
+      let a = if not (SS.mem n !taken) then n else
+          let rec go i = let c = n ^ "_mod" ^ (if i = 1 then "" else string_of_int i) in
+            if SS.mem c !taken then go (i + 1) else c in
+          go 1 in
+      Hashtbl.replace module_aliases n a;
+      taken := SS.add a !taken) used
+
 let rec module_ ?names m : string =
   out_mod := m; current := Some m;
   let before = !todos in
   rt_used := SS.empty; std_used := SS.empty; Hashtbl.reset mods_used; poly_used := false;
-  (* a module whose name a value of this one has is imported under another name *)
   Hashtbl.reset module_aliases;
-  (match names with
-   | Some used ->
-     let taken = ref (Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty) in
-     SS.iter (fun n ->
-         let a = if not (SS.mem n !taken) then n else
-             let rec go i = let c = n ^ "_mod" ^ (if i = 1 then "" else string_of_int i) in
-               if SS.mem c !taken then go (i + 1) else c in
-             go 1 in
-         Hashtbl.replace module_aliases n a;
-         taken := SS.add a !taken) used
-   | None -> ());
+  Option.iter (import_names m) names;
   if names = None then Mono.run m.str;
   let str = Inline.run m.str in
   Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; Hashtbl.reset local_exns; local_exn_count := 0;
