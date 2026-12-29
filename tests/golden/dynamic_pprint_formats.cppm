@@ -10,6 +10,8 @@
 // values of no known type.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -26,6 +28,9 @@ namespace snk::dynamic_pprint_formats {
 namespace py = snakehead;
 using py::Any;
 
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "format\000";
+
 }  // namespace snk::dynamic_pprint_formats
 
 export namespace snk::dynamic_pprint_formats {
@@ -40,6 +45,21 @@ struct Loud : ::snk::pprint::PrettyPrinter {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Loud's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::Member Loud_members_[] =
+        {{0, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Loud_by_name_[] = {0};
+inline constexpr py::MemberRef Loud_vars_[] =
+        {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}};
+inline constexpr py::TypeTable Loud_table_{reflect_pool_, Loud_members_, Loud_by_name_, 1, nullptr,
+        nullptr, nullptr, 0, Loud_vars_, 9, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L16: class Other(pprint.PrettyPrinter):
 struct Other : ::snk::pprint::PrettyPrinter {
@@ -48,6 +68,18 @@ struct Other : ::snk::pprint::PrettyPrinter {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Other's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::MemberRef Other_vars_[] =
+        {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}};
+inline constexpr py::TypeTable Other_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, Other_vars_, 9, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline Any loop{};
 inline Any x{};
@@ -59,7 +91,6 @@ inline Any c{};
 inline bool snk_h_set_c{};
 inline Any data{};
 inline ::snk::pprint::PrettyPrinter* p{};
-inline bool snk_h_set_p{};
 inline Any _dyn_f_37_0{};
 inline Any _dyn_a_37_0{};
 inline Any _dyn_c_37_0{};
@@ -68,10 +99,17 @@ inline bool snk_h_set_Zudyn_a_37_0{};
 inline bool snk_h_set_Zudyn_c_37_0{};
 
 // L29: def bad(x, c):
-SNK_SMALL bool bad(Any x, Any c);
+SNK_SMALL Any bad(Any x, Any c);
 
 // L33: def bad_not(x, c):
-SNK_SMALL bool bad_not(Any x, Any c);
+SNK_SMALL Any bad_not(Any x, Any c);
+
+// L46: lambda object, context, maxlevels, level:
+struct lambda_closure_0 {
+    Any operator()(Any object, Any context, Any maxlevels, Any level);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
