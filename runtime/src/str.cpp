@@ -1717,28 +1717,52 @@ str part_of(const str& s, std::int64_t a, std::int64_t b)
     return snakehead::part_of(s, t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
 }
 
-str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names)
+// (of the VM's list[str] too, whose items are the objects)
+template <class T>
+str name_in(const str& s, std::int64_t a, std::int64_t b, const list<T>& names)
 {
+    const auto held = [&](std::int64_t i) {
+        if constexpr (std::is_same_v<T, str>)
+            return names[Int(i)];
+        else
+            return str::of_object(static_cast<StrObject*>(names[Int(i)]));
+    };
+    const auto item = [](const str& x) -> T {
+        if constexpr (std::is_same_v<T, str>)
+            return x;
+        else
+            return x.object();
+    };
     const std::string_view text = s.view().substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a));
-    std::uint64_t mix = text.size();
-    if (text.size() >= 8) {   // (its first and last eight bytes, which tell the names of a document apart mostly)
-        std::uint64_t x, y;
-        std::memcpy(&x, text.data(), 8);
-        std::memcpy(&y, text.data() + text.size() - 8, 8);
-        mix += x ^ (y << 7 | y >> 57);
-    } else {
-        for (const char c : text)
-            mix = mix << 8 | static_cast<unsigned char>(c);
+    const auto start = static_cast<std::int64_t>(snk_hash_key_bytes(text.data(), text.size()) >> 8);
+    for (;;) {
+        const std::int64_t n = names.size().value(), most = (std::min)(n, std::int64_t{8});
+        for (std::int64_t k = 0; k < most; k++) {
+            const std::int64_t at = (start + k) & (n - 1);
+            const str before = held(at);
+            if (before.view() == text)
+                return before;
+            if (before.view().empty()) {
+                const str made = text.size() == s.view().size() ? s : snakehead::part_of(s, text);   // (a name put at its place again: itself)
+                names.set(Int(at), item(made));
+                return made;
+            }
+        }
+        // no room near its place: twice the places, each name put at its own again
+        std::vector<str> all;
+        for (std::int64_t k = 0; k < n; k++) {
+            all.push_back(held(k));
+            names.set(Int(k), item(str("")));
+        }
+        for (std::int64_t k = 0; k < n; k++)
+            names.append(item(str("")));
+        for (const str& name : all)
+            if (!name.view().empty())
+                (void)name_in(name, 0, static_cast<std::int64_t>(name.view().size()), names);
     }
-    mix *= 0x9E3779B97F4A7C15u;
-    const Int at(static_cast<std::int64_t>((mix >> 32) & (static_cast<std::uint64_t>(names.size().value()) - 1)));
-    const str before = names[at];
-    if (before.view() == text)
-        return before;
-    const str made = snakehead::part_of(s, text);
-    names.set(at, made);
-    return made;
 }
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names) { return name_in(s, a, b, names); }
+str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names) { return name_in(s, a, b, names); }
 
 std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
 {
