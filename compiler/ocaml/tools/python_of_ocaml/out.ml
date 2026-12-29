@@ -85,8 +85,11 @@ let split_list s =
     done;
     if !start < 0 || String.contains (String.sub s !start (n - !start)) '"' && String.contains (String.sub s !start (n - !start)) '\\' then None
     else
+      let inside = String.sub s (!start + 1) (last - !start - 1) in
       let h = String.sub s 0 !start in
-      if String.ends_with ~suffix:"= " h || String.ends_with ~suffix:"of_array(" h then Some (h, Str_find.split_top (String.sub s (!start + 1) (last - !start - 1)), String.sub s (last + 1) (n - last - 1))
+      (* (an empty list stays on its line: it has no item to put on one) *)
+      if String.trim inside = "" then None
+      else if String.ends_with ~suffix:"= " h || String.ends_with ~suffix:"of_array(" h then Some (h, Str_find.split_top inside, String.sub s (last + 1) (n - last - 1))
       else None
   end
 
@@ -94,10 +97,15 @@ let print buf (comments : (int * string list) list ref) (b : block) =
   (* a long def, with a line for each parameter *)
   let wrapped pad h =
     let start = String.index h '(' and stop = String.rindex_from h (Str_find.last h ") -> ") ')' in
+    let inside = String.sub h (start + 1) (stop - start - 1) in
     let add s = Buffer.add_string buf (pad ^ s ^ "\n") in
-    add (String.sub h 0 (start + 1));
-    List.iter (fun s -> add ("    " ^ s ^ ",")) (Str_find.split_top (String.sub h (start + 1) (stop - start - 1)));
-    add (String.sub h stop (String.length h - stop)) in
+    (* (a function of no parameter keeps its one line: there is none to put on one) *)
+    if String.trim inside = "" then add h
+    else begin
+      add (String.sub h 0 (start + 1));
+      List.iter (fun s -> add ("    " ^ s ^ ",")) (Str_find.split_top inside);
+      add (String.sub h stop (String.length h - stop))
+    end in
   let rec go ind b =
     let pad = String.make (4 * ind) ' ' in
     let text s =

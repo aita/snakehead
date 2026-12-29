@@ -43,6 +43,15 @@ let exn m (c : extension_constructor) = match Hashtbl.find_opt m.exns c.ext_name
          else [ B (strf "def __init__(self, %s) -> None:" (String.concat ", " (List.map (fun (n, t) -> n ^ ": " ^ t) ps)),
                    L "super().__init__()" :: List.map (fun (n, _) -> L (strf "self.%s = %s" n n)) ps) ]) ]
 
+(* a comment's text, as a docstring: its backslashes and triple quotes stay in it *)
+let docstring_text s =
+  let b = Buffer.create (String.length s + 16) and n = String.length s in
+  let rec go i =
+    if i < n then
+      if i + 2 < n && s.[i] = '"' && s.[i + 1] = '"' && s.[i + 2] = '"' then (Buffer.add_string b "\\\"\\\"\\\""; go (i + 3))
+      else (if s.[i] = '\\' then Buffer.add_string b "\\\\" else Buffer.add_char b s.[i]; go (i + 1)) in
+  go 0; Buffer.contents b
+
 let rec module_ ?names m : string =
   out_mod := m; current := Some m;
   let before = !todos in
@@ -101,7 +110,7 @@ let rec module_ ?names m : string =
   let comments = ref (if Sys.file_exists m.source then comments_of m.source else []) in
   let doc = match !comments with (n, c) :: rest when n <= 3 -> comments := rest; c | _ -> [] in
   Buffer.add_string b "# SPDX-License-Identifier: MIT\n";
-  Buffer.add_string b (strf "\"\"\"%s\n\nWritten by compiler/ocaml/tools/python_of_ocaml from %s: do not edit.\"\"\"\n\n" (String.concat "\n" doc) m.source);
+  Buffer.add_string b (strf "\"\"\"%s\n\nWritten by compiler/ocaml/tools/python_of_ocaml from %s: do not edit.\"\"\"\n\n" (docstring_text (String.concat "\n" doc)) m.source);
   Buffer.add_string b "from __future__ import annotations\n\n";
   let from m l =
     let s = strf "from %s import %s" m (String.concat ", " l) in

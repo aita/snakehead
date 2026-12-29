@@ -514,59 +514,171 @@ and keyer loc t : string =
     comparer_list := ("key " ^ text) :: !comparer_list;
     n
 
-(* A hash of a value as Hashtbl.hash makes it: a flat record or tuple's fields, in order. A nested or abstract
-   type's key is hashed by its text instead. *)
-let hash_atomic t = match class_of t with Number | Bytes | Bool -> true | _ -> false
+(* -- a hash of a value, as Hashtbl.hash makes it -------------------------------------------------- *)
 
-let mix_hash loc t v =
-  match class_of t, fst (head t) with
-  | Bytes, _ -> strf "%s(h, %s)" (rt "hash_mix_string") v
-  | Number, "float" -> strf "%s(h, %s)" (rt "hash_mix_double") v
-  | (Number | Bool), _ -> strf "%s(h, %s)" (rt "hash_mix_int") v
-  | _ -> unsupported loc "a hash of a value of this type"
+(* [caml_hash 10 100 0] walks a value breadth first: a block mixes its header and queues its fields; an
+   immediate, a string or a double is mixed when it is taken, and ten of them are. A function is written for
+   each type, with a queue of thunks, so that the runtime needs to look into no value itself. *)
 
-let rec hasher loc t : string option =
+let rec hashable visiting t =
   let text = ty t in
-  match Hashtbl.find_opt comparers ("hash " ^ text) with
+  if List.mem text visiting then true
+  else match class_of t with
+    | Number | Bytes | Bool -> true
+    | Unknown -> false
+    | Pointer ->
+      (match desc t with
+       | T.Ttuple l -> List.for_all (hashable (text :: visiting)) l
+       | T.Tconstr (p, args, _) ->
+         let inst params t = if params = [] then t else (try Ctype.apply Env.empty params t args with _ -> t) in
+         (match type_of_path p with
+          | Other "list" | Other "option" ->
+            (match args with [ e ] -> hashable (text :: visiting) e | _ -> false)
+          | Other ("result" | "Stdlib.result" | "either" | "Stdlib.Either.t") ->
+            (match args with [ a; b ] -> hashable (text :: visiting) a && hashable (text :: visiting) b | _ -> false)
+          | User (_, _, { kind = Enum _; _ }) -> true
+          | User (_, _, { kind = Record (_, _); decl; params; _ }) ->
+            (match decl.type_kind with
+             | T.Type_record (ds, _) -> List.for_all (fun (d : T.label_declaration) -> hashable (text :: visiting) (inst params d.ld_type)) ds
+             | _ -> false)
+          | User (_, _, { kind = Union cs; decl; params; _ }) ->
+            let ds = match decl.type_kind with T.Type_variant (l, _) -> l | _ -> [] in
+            List.length cs = List.length ds &&
+            List.for_all2 (fun (_, _) (d : T.constructor_declaration) ->
+                List.for_all (fun t -> hashable (text :: visiting) (inst params t)) (tuple_args d.cd_args)) cs ds
+          | _ -> false)
+       | _ -> false)
+
+(* the mix function of a type, made once; its name is reserved before its body, for recursive types *)
+let rec mix_name loc t : string option =
+  let text = ty t in
+  match Hashtbl.find_opt comparers ("mix " ^ text) with
   | Some (n, _) -> Some n
   | None ->
-    let make (body : block) =
-      let n = strf "hash_%d" (Hashtbl.length comparers + 1) in
-      Hashtbl.replace comparers ("hash " ^ text) (n, [ B (strf "def %s(a: %s) -> int:" n text, body) ]);
-      comparer_list := ("hash " ^ text) :: !comparer_list;
-      Some n in
-    let header size = L (strf "h = %s(h, %d)" (rt "hash_mix_intnat") (size lsl 10)) in
-    let finish = L (strf "return %s(h)" (rt "hash_final")) in
+    if not (hashable [] t) then None
+    else begin
+      let n = strf "mix_%d" (Hashtbl.length comparers + 1) in
+      Hashtbl.replace comparers ("mix " ^ text) (n, []);
+      comparer_list := ("mix " ^ text) :: !comparer_list;
+      match mix_body loc t with
+      | Some body ->
+        Hashtbl.replace comparers ("mix " ^ text)
+          (n, [ B (strf "def %s(v: %s, h: Ref[int], q: list[Callable[[], None]], num: Ref[int]) -> None:" n text, body) ]);
+        Some n
+      | None -> Hashtbl.remove comparers ("mix " ^ text); None
+    end
+
+and mix_body loc t : block option =
+  let atomic name v = Some [ L (strf "h.v = %s(h.v, %s)" name v); L "num.v -= 1" ] in
+  match desc t with
+  | T.Tconstr (p, _, _) when (match type_of_path p with User (_, _, { kind = Enum _; _ }) -> true | _ -> false) ->
+    atomic (rt "hash_mix_int") "v.value"
+  | _ ->
+    match class_of t with
+    | Number when fst (head t) = "float" -> atomic (rt "hash_mix_double") "v"
+    | Number | Bool -> atomic (rt "hash_mix_int") "v"
+    | Bytes -> atomic (rt "hash_mix_string") "v"
+    | Unknown -> None
+    | Pointer ->
+      let header size tag = L (strf "h.v = %s(h.v, %d)" (rt "hash_mix_intnat") ((size lsl 10) + tag)) in
+      let queue loc (et : T.type_expr) e =
+        match mix_name loc et with
+        | Some m -> [ B ("if len(q) < 100:", [ L (strf "q.append(lambda: %s(%s, h, q, num))" m e) ]) ]
+        | None -> [] in
+      (match desc t with
+       | T.Ttuple l ->
+         Some ([ header (List.length l) 0 ] @ List.concat (List.mapi (fun i et -> queue loc et (strf "v[%d]" i)) l))
+       | T.Tconstr (p, args, _) ->
+         let inst params t = if params = [] then t else (try Ctype.apply Env.empty params t args with _ -> t) in
+         (match type_of_path p with
+          | Other "list" ->
+            (match args with
+             | [ e ] -> Some [ B (strf "if isinstance(v, %s):" (rt "Cons"), [ header 2 0; L "head = v.head"; L "tail = v.tail" ] @ queue loc e "head" @ queue loc t "tail");
+                               B ("else:", [ L (strf "h.v = %s(h.v, 0)" (rt "hash_mix_int")); L "num.v -= 1" ]) ]
+             | _ -> None)
+          | Other "option" ->
+            (match args with
+             | [ e ] -> Some [ B ("if v is not None:", [ header 1 0; L "x = v.v" ] @ queue loc e "x");
+                               B ("else:", [ L (strf "h.v = %s(h.v, 0)" (rt "hash_mix_int")); L "num.v -= 1" ]) ]
+             | _ -> None)
+          | Other ("result" | "Stdlib.result") ->
+            (match args with
+             | [ a; b ] -> Some [ B ("match v:", [
+                   B (strf "case %s(x):" (rt "Ok"), [ header 1 0 ] @ queue loc a "x");
+                   B (strf "case %s(e):" (rt "Error"), [ header 1 1 ] @ queue loc b "e") ]) ]
+             | _ -> None)
+          | Other ("either" | "Stdlib.Either.t") ->
+            (match args with
+             | [ a; b ] -> Some [ B ("match v:", [
+                   B (strf "case %s(x):" (rt "Left"), [ header 1 0 ] @ queue loc a "x");
+                   B (strf "case %s(e):" (rt "Right"), [ header 1 1 ] @ queue loc b "e") ]) ]
+             | _ -> None)
+          | User (_, _, { kind = Record (_, ls); decl; params; _ }) ->
+            (match decl.type_kind with
+             | T.Type_record (ds, _) ->
+               Some ([ header (List.length ds) 0 ]
+                     @ List.concat (List.map2 (fun (_, n) (d : T.label_declaration) -> queue loc (inst params d.ld_type) ("v." ^ n)) ls ds))
+             | _ -> None)
+          | User (m, _, { kind = Union cs; decl; params; _ }) ->
+            let ds = match decl.type_kind with T.Type_variant (l, _) -> l | _ -> [] in
+            if List.length cs <> List.length ds then None
+            else begin
+              let pairs = List.combine cs ds in
+              let consts = List.filter (fun ((_, c), _) -> c.fields = []) pairs in
+              let blocks = List.filter (fun ((_, c), _) -> c.fields <> []) pairs in
+              let cases =
+                List.mapi (fun i ((_, c), _) ->
+                    B (strf "case %s():" (qualify m c.cls),
+                       [ L (strf "h.v = %s(h.v, %d)" (rt "hash_mix_int") i); L "num.v -= 1" ])) consts
+                @ List.mapi (fun i ((_, c), (d : T.constructor_declaration)) ->
+                    let binders = List.mapi (fun k _ -> strf "b%d" k) c.fields in
+                    B (strf "case %s(%s):" (qualify m c.cls) (String.concat ", " binders),
+                       [ header (List.length c.fields) i ]
+                       @ List.concat (List.map2 (fun f et -> queue loc (inst params et) f)
+                                        binders (tuple_args d.cd_args)))) blocks in
+              Some [ B ("match v:", cases) ]
+            end
+          | _ -> None)
+       | _ -> None)
+
+(* a hash of a value: the queue of caml_hash, run in its order *)
+let hasher loc t : string option =
+  match desc t with
+  | T.Tconstr (p, _, _) when (match type_of_path p with User (_, _, { kind = Enum _; _ }) -> true | _ -> false) ->
+    let text = ty t in
+    (match Hashtbl.find_opt comparers ("hash " ^ text) with
+     | Some (n, _) -> Some n
+     | None ->
+       let n = strf "hash_%d" (Hashtbl.length comparers + 1) in
+       Hashtbl.replace comparers ("hash " ^ text)
+         (n, [ B (strf "def %s(a: %s) -> int:" n text, [ L (strf "return %s(a.value)" (rt "hash_int")) ]) ]);
+       comparer_list := ("hash " ^ text) :: !comparer_list;
+       Some n)
+  | _ ->
     match class_of t with
     | Number when fst (head t) = "float" -> Some (rt "hash_float")
     | Number | Bool -> Some (rt "hash_int")
     | Bytes -> Some (rt "hash_bytes")
     | _ ->
-      (match desc t with
-       | T.Ttuple l when List.for_all hash_atomic l ->
-         make ([ L "h = 0"; header (List.length l) ]
-               @ List.mapi (fun i ft -> L (mix_hash loc ft (strf "a[%d]" i))) l
-               @ [ finish ])
-       | T.Tconstr (p, args, _) ->
-         (match type_of_path p with
-          | Other "list" ->
-            (match args with
-             | [ e ] when hash_atomic e ->
-               make ([ L "h = 0";
-                       B (strf "while isinstance(a, %s):" (rt "Cons"),
-                          [ header 2; L (mix_hash loc e "a.head"); L "a = a.tail" ]);
-                       L (strf "h = %s(h, 1)" (rt "hash_mix_intnat"));
-                       finish ])
-             | _ -> None)
-          | User (_, _, { kind = Record (_, ls); decl; _ }) ->
-            (match decl.type_kind with
-             | T.Type_record (ds, _) when List.for_all (fun (d : T.label_declaration) -> hash_atomic d.ld_type) ds ->
-               make ([ L "h = 0"; header (List.length ds) ]
-                     @ List.map2 (fun (_, n) (d : T.label_declaration) -> L (mix_hash loc d.ld_type ("a." ^ n))) ls ds
-                     @ [ finish ])
-             | _ -> None)
-          | _ -> None)
-       | _ -> None)
+      let text = ty t in
+      (match Hashtbl.find_opt comparers ("hash " ^ text) with
+       | Some (n, _) -> Some n
+       | None ->
+         match mix_name loc t with
+         | None -> None
+         | Some m ->
+           let n = strf "hash_%d" (Hashtbl.length comparers + 1) in
+           Hashtbl.replace comparers ("hash " ^ text)
+             (n, [ B (strf "def %s(a: %s) -> int:" n text,
+                      [ L "h: Ref[int] = Ref(0)";
+                        L "q: list[Callable[[], None]] = []";
+                        L "num: Ref[int] = Ref(10)";
+                        L (strf "%s(a, h, q, num)" m);
+                        L "i = 0";
+                        B ("while i < len(q) and num.v > 0:", [ L "q[i]()"; L "i += 1" ]);
+                        L (strf "return %s(h.v)" (rt "hash_final")) ]) ]);
+           comparer_list := ("hash " ^ text) :: !comparer_list;
+           Some n)
 
 (* -- expressions ------------------------------------------------------------------------------ *)
 
@@ -977,7 +1089,7 @@ and binding env vb body : env * block =
     let env', n = bind env id t in
     (* (a call's result is named by its type too where it is a union: the port's checker needs it) *)
     let note = match e.exp_desc with
-      | Texp_apply (f, _) -> (not (List.mem (std_ident f) [ Some "Hashtbl.create"; Some "ref" ])) && String.contains (ty e.exp_type) '|'
+      | Texp_apply (f, _) -> (not (List.mem (std_ident f) [ Some "Hashtbl.create" ])) && String.contains (ty e.exp_type) '|'
       | Texp_ident _ | Texp_field _ -> false | _ -> true in
     (env', stmt env (Set (n, t, ref note)) e)
   | Tpat_construct (_, { cstr_name = "()"; _ }, _, _), _ -> (env, stmt env Drop e)
@@ -1143,6 +1255,11 @@ and arguments ?perm env (es : (expression * bool) list) : block * pe list =
       (place i, pre, v, e.exp_type)) in
   ignore n;
   arrange !env items
+
+(* the values of a format read at run time, as a list of values of any type *)
+and object_list env (vs : pe list) : block * pe =
+  let b = fresh_temp env "args" "list[object]" in
+  ([ L (strf "%s: list[object] = []" b) ] @ List.map (fun v -> L (strf "%s.append(%s)" b (paren 0 v))) vs, atom b)
 
 and apply ?result env f args : block * pe =
   let args = keep_units (scheme f) args in
@@ -1589,6 +1706,29 @@ and stdcall ?result env n f args : block * pe =
        let env, b = destructure env p msg in
        if is_never body then (pre @ b @ stmt env Drop body, none) else let pre', v = value env body in (pre @ b @ pre', v)
      | _ -> let pk, k = value env k in (pk @ pre, call (paren 14 k) [ msg ]))
+  | "Printf.printf", fmt :: rest ->
+    let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in
+    let pm, msg = match format_text fmt with Some _ -> ([], message env fmt vs) | None -> dynamic_message env fmt vs in
+    (pre @ pm, call ~k:Eff (rt "print_bytes") [ msg ])
+  (* Format's own formats: boxes and breaks are directives in the text, read at run time *)
+  | ("Format.asprintf" | "Format.printf" | "Format.eprintf" | "Format.fprintf"), _ ->
+    let out, fmt, rest = match n, args with
+      | "Format.fprintf", out :: fmt :: rest -> (Some out, fmt, rest)
+      | _, fmt :: rest -> (None, fmt, rest)
+      | _ -> unsupported loc "%s without a format" n in
+    (match format_text fmt with
+     | None -> unsupported loc "%s with a format that is not written out" n
+     | Some text ->
+       let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in
+       let pl, l = object_list env vs in
+       let f = atom (bytes_literal text) in
+       (match out with
+        | Some out ->
+          let po, o = value env out in
+          (po @ pre @ pl, call ~k:Eff (rt "format_fprintf") [ o; f; l ])
+        | None ->
+          let g = match n with "Format.asprintf" -> rt "format_asprintf" | "Format.printf" -> rt "format_printf" | _ -> rt "format_eprintf" in
+          (pre @ pl, call ~k:Eff g [ f; l ])))
   | ("string_of_int" | "Int.to_string"), _ -> one (fun a -> call ~k:Const (rt "string_of_int") [ a ])
   | _ ->
     (* functions last, so that the values before them give a lambda its types *)
