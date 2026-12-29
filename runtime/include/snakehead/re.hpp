@@ -166,7 +166,7 @@ SNAKEHEAD_INLINE std::int64_t byte_or_none(const str& s, std::int64_t at)
     return static_cast<std::uint64_t>(at) < t.size() ? static_cast<unsigned char>(t[static_cast<std::size_t>(at)]) : 0;
 }
 // The str of those bytes that `names` holds; else a new one, put there. (`names`: a hash table of a power of 2 places, ""
-// where one is free, which grows)
+// where one is free, which grows to as many places as s has bytes)
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<str>& names);
 str json_name(const str& s, std::int64_t a, std::int64_t b, const list<Object*>& names);   // (the VM's list[str])
 // The first byte of s from `at` on that ends a run of a JSON string's plain characters: a quote, a backslash or, with
