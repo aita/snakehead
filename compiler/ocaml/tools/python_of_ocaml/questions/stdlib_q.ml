@@ -44,6 +44,12 @@ module PT = Hashtbl.Make (struct
     let hash (r : int ref) = !r land 3
   end)
 
+(* a set whose order is its own: the argument module's compare, not the type's *)
+module RSet = Set.Make (struct
+    type t = int
+    let compare a b = Int.compare b a
+  end)
+
 let show_set s = "{" ^ show_ints (IS.elements s) ^ "}"
 
 let () =
@@ -265,6 +271,23 @@ let () =
 
   (* the bits of floats *)
   print_endline ("bits " ^ Int64.to_string (Int64.bits_of_float 1.0) ^ " " ^ Printf.sprintf "%.3f" (Int32.float_of_bits (Int32.bits_of_float 1.5)) ^ " " ^ show_bools [ Float.is_finite 1.5; Float.is_finite infinity ] ^ " " ^ Printf.sprintf "%.3f" (Float.ldexp 1.5 3));
+
+  (* a comparison of its own, 63-bit ints, records and channels of the library *)
+  print_endline ("set.rev " ^ show_ints (RSet.elements (RSet.of_list [ 1; 2; 3; 4 ])));
+  print_endline ("wrap " ^ string_of_int (max_int + 1) ^ " " ^ string_of_int (1 lsl 62) ^ " " ^ string_of_int (min_int - 1));
+  let pos = { Lexing.pos_fname = "f"; pos_lnum = 3; pos_bol = 10; pos_cnum = 15 } in
+  print_endline ("position " ^ string_of_int pos.Lexing.pos_lnum ^ " " ^ string_of_int pos.Lexing.pos_cnum);
+  Out_channel.with_open_bin "stdlib_q.tmp" (fun oc -> output_string oc "hello channels");
+  let ic = open_in_bin "stdlib_q.tmp" in
+  let written = really_input_string ic (in_channel_length ic) in
+  close_in ic;
+  Sys.remove "stdlib_q.tmp";
+  print_endline ("channel " ^ written);
+  print_endline ("dynamic " ^ Printf.sprintf (if String.length "ab" > 1 then "dyn %d!" else "other %d?") 42);
+  let ua = Hashtbl.create 4 and ub = Hashtbl.create 4 in
+  Hashtbl.replace ua 1 ();
+  Hashtbl.iter (Hashtbl.replace ub) ua;
+  print_endline ("unit.replace " ^ string_of_int (Hashtbl.length ub));
 
   (* loops, recursion and exceptions, for the forms the library sits in *)
   let rec sum_to n acc = if n = 0 then acc else sum_to (n - 1) (acc + n) in
