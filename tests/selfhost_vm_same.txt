@@ -306,6 +306,8 @@ dynamic_class_functions_read
 dynamic_class_lambdas
 dynamic_class_named_as_std
 dynamic_class_names
+dynamic_class_numbers
+dynamic_class_numbers_named
 dynamic_class_scope
 dynamic_class_value_methods
 dynamic_codec_name_surrogate
@@ -387,6 +389,7 @@ dynamic_flow_wider
 dynamic_fraction_args
 dynamic_free_unbound
 dynamic_from_number
+dynamic_frozenset_ints
 dynamic_function_attributes
 dynamic_functools_wraps
 dynamic_generator_as_iterator
@@ -445,6 +448,7 @@ dynamic_itertools_any
 dynamic_itertools_given
 dynamic_itertools_held
 dynamic_itertools_of_generators
+dynamic_json_shared_keys
 dynamic_lambda_defaults
 dynamic_len_large
 dynamic_library_names
@@ -506,7 +510,11 @@ dynamic_path_open
 dynamic_paths
 dynamic_paths_files
 dynamic_percent_huge_width
+dynamic_percent_plain
 dynamic_pickle_pickler
+dynamic_pickle_plain
+dynamic_plain_keys
+dynamic_pprint_formats
 dynamic_print_keywords
 dynamic_print_starred
 dynamic_print_stderr
@@ -557,6 +565,7 @@ dynamic_slots
 dynamic_slots_family
 dynamic_sort_calls
 dynamic_sort_changed
+dynamic_sort_plain
 dynamic_special_results
 dynamic_spread_order
 dynamic_star_of_failed
@@ -575,6 +584,7 @@ dynamic_struct_parameters
 dynamic_struct_scopes
 dynamic_struct_unset
 dynamic_subclass_hook
+dynamic_submodule_value
 dynamic_super_class_attr
 dynamic_tee_again
 dynamic_text_in_order
@@ -609,6 +619,7 @@ dynamic_xml_etree_module
 dynamic_xml_etree_parse
 dynamic_yield_from
 dynamic_yield_from_mixed
+dynamic_zip_pairs
 dynamic_zip_strict
 dynbaseinit
 dynbelownames
@@ -969,6 +980,7 @@ int_eager_jobs
 int_float_overflow
 int_from_bytes
 int_huge_positions
+int_large_products
 int_low_bits
 int_machine_ops
 int_negate_constants
@@ -1040,6 +1052,7 @@ lines_of_operations
 list_asks_length
 list_display_add
 list_display_compare
+list_joined_parts
 list_of_containers
 list_of_containers_search
 list_of_generator_method
@@ -1438,6 +1451,7 @@ std_islice_stop_min
 std_itertools
 std_itertools_inline
 std_json
+std_json_escapes
 std_json_files
 std_keyword
 std_logging
