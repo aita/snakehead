@@ -54,7 +54,9 @@ calls too. Else it stays a function of Python, whose object and shared variables
 
 ## What it does not do
 
-- Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; GADTs; first-class modules.
+- Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; user-defined functors, module types and
+  first-class modules; recursive modules; GADTs; OCaml objects and classes; let-operators (`let*`); extensible
+  variant types (`type t = ..`); `external` declarations.
 - A format conversion that calls a printer (`%a`, `%t`, `%T`) is not run, in a format written at run time or out: the
   runtime cannot call a value of any type. Every other conversion is, `%F` and `%H` too, and `Format`'s
   layout (hov, hv and v boxes, breaks, indentation, the margin, `@[` `@]` `@,` `@ ` `@.` `@?`) is OCaml's, byte for
