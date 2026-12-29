@@ -58,7 +58,7 @@ type modinfo = {
   str : structure;
   source : string;
 }
-and functor_app = { fkind : fkind; farg : module_expr }
+and functor_app = { fkind : fkind; farg : module_expr; mutable fcmp : string option }
 
 let py_module m = String.lowercase_ascii m.mname
 
@@ -184,6 +184,8 @@ let rec load mname : modinfo =
              let k = exn_ctor c.ext_name.txt args in
              Hashtbl.replace m.exns c.ext_name.txt ({ k with cls = fresh k.cls }, args)
            | _ -> ())
+        | Tstr_include { incl_mod; _ } ->
+          (match inside incl_mod with `Items l -> types prefix l | _ -> ())
         | Tstr_module { mb_id = Some id; mb_expr; _ } ->
           (match inside mb_expr with
            | `Alias p -> Hashtbl.replace m.aliases (Ident.unique_name id) p; Hashtbl.replace m.aliases (Ident.name id) p
@@ -191,7 +193,7 @@ let rec load mname : modinfo =
            | `Other ->
              (match fkind_of mb_expr, functor_arg mb_expr with
               | Some fk, Some farg ->
-                let f = { fkind = fk; farg } in
+                let f = { fkind = fk; farg; fcmp = None } in
                 Hashtbl.replace m.functors (Ident.unique_name id) f;
                 Hashtbl.replace m.functors (prefix ^ Ident.name id) f;
                 List.iter (fun (d : Typedtree.type_declaration) ->
@@ -221,12 +223,24 @@ let rec load mname : modinfo =
               let py = fresh (python_name (String.lowercase_ascii (String.map (fun c -> if c = '.' then '_' else c) prefix) ^ Ident.name id)) in
               Hashtbl.replace m.stamps (Ident.unique_name id) py;
               Hashtbl.replace m.values (prefix ^ Ident.name id) py) (let_bound_idents vbs)
+        | Tstr_include { incl_mod; _ } ->
+          (match inside incl_mod with `Items l -> values prefix l | _ -> ())
         | Tstr_module { mb_id = Some id; mb_expr; _ } -> (match inside mb_expr with `Items l -> values (prefix ^ Ident.name id ^ ".") l | _ -> ())
         | _ -> ()) items in
     values "" str.str_items;
     (* include M: the names it gives, and the module that defines them *)
     let rec includes items = List.iter (fun it -> match it.str_desc with
         | Tstr_include { incl_mod; _ } ->
+          (* (a structure's names: its own items are written here, under the same names) *)
+          (match inside incl_mod with
+           | `Items l ->
+             includes l;
+             List.iter (fun it -> match it.str_desc with
+                 | Tstr_value (_, vbs) ->
+                   List.iter (fun id -> let n = Ident.name id in
+                       match Hashtbl.find_opt m.values n with Some py -> Hashtbl.replace m.included_values n (m, py) | None -> ()) (let_bound_idents vbs)
+                 | _ -> ()) l
+           | _ -> ());
           (match (unconstraint incl_mod).mod_desc with
            | Tmod_ident (p, _) ->
              (* (the last name: a library's wrapper, Semantic, is not one of its modules) *)
@@ -246,7 +260,19 @@ let rec load mname : modinfo =
                 Hashtbl.iter (fun n x -> if not (String.contains n '.') then Hashtbl.replace m.included_values n x) i.included_values;
                 Hashtbl.iter (fun n ti -> if not (String.contains n '.') then Hashtbl.replace m.included_types n (i, n)) i.types;
                 Hashtbl.iter (fun n x -> if not (String.contains n '.') then Hashtbl.replace m.included_types n x) i.included_types
-              | _ -> ())
+              (* a module of this very file: its names are here, under the module's prefix *)
+              | u :: _ ->
+                let prefix = u ^ "." in
+                let rest n = String.sub n (String.length prefix) (String.length n - String.length prefix) in
+                Hashtbl.iter (fun n py -> if String.starts_with ~prefix n then Hashtbl.replace m.included_values (rest n) (m, py)) m.values;
+                Hashtbl.iter (fun n x -> if String.starts_with ~prefix n then Hashtbl.replace m.included_values (rest n) x) m.included_values;
+                Hashtbl.iter (fun n ti -> if String.starts_with ~prefix n then Hashtbl.replace m.included_types (rest n) (m, rest n)) m.types;
+                Hashtbl.iter (fun n x -> if String.starts_with ~prefix n then Hashtbl.replace m.included_types (rest n) x) m.included_types;
+                Hashtbl.iter (fun n p -> if String.starts_with ~prefix n then
+                                  match p with
+                                  | Path.Pident id -> (match Hashtbl.find_opt m.stamps (Ident.unique_name id) with Some py -> Hashtbl.replace m.included_values (rest n) (m, py) | None -> ())
+                                  | _ -> ()) m.valiases
+              | [] -> ())
            | _ -> ())
         | Tstr_module { mb_expr; _ } -> (match inside mb_expr with `Items l -> includes l | _ -> ())
         | _ -> ()) items in

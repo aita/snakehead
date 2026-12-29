@@ -29,10 +29,16 @@ or `all`; it lists what it could not translate (`# not translated` in the Python
 | a function that calls itself last | a loop; any other recursion stays (`sys.setrecursionlimit` at the entry) |
 | a small local function that is only called | its body where it is called |
 | `match` | `match`, with a last `case _` that raises where Python's checkers do not see that nothing is left |
-| a format | bytes joined where the format is written; `msg: bytes` for a function that takes one |
+| a format | bytes joined where the format is written, or read at run time where it is written in a variable; `msg: bytes` for a function that takes one |
 | `=`, `compare`, a key of a `Hashtbl` | `==`; a function made for the type |
-| `Set.Make (M)`, `Map.Make (M)` | sorted lists, ordered by the comparison of the element or key type (`M.compare` is not translated: the type's order is its own) |
+| `Set.Make (M)`, `Map.Make (M)` | sorted lists, ordered by `M.compare`, which is translated |
 | `Hashtbl.Make (M)` | `Ht`, a table of `M.hash` and `M.equal` |
+| `Hashtbl.t` | `Hashtbl`, a table of OCaml's bucket array and `Hashtbl.hash`; a key is kept as it is, and its text says whether a key is the one looked for |
+| `'a result`, `('a, 'b) Either.t` | `Ok[T] \| Error[E]`, `Left[T] \| Right[E]` |
+| `Queue.t`, `Stack.t` | `Queue[T]`, `Stack[T]` |
+| `in_channel`, `out_channel` | `In_channel`, `Out_channel` (the whole file, in memory) |
+| `Lexing.position`, `Lexing.lexbuf` | `Position`, `Lexbuf` (the fields Menhir's parser reads) |
+| `Format.formatter` | `Formatter` (a bytearray; boxes are no-ops) |
 
 `names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one type, `inline.ml` writes small
 local functions where they are called, `trans.ml` translates,
@@ -48,22 +54,30 @@ calls too. Else it stays a function of Python, whose object and shared variables
 
 ## What it does not do
 
-- Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; GADTs, first-class modules, `Format`, and some of the
-  library; Menhir's parser (the harness has a `parse.py` in its place).
-- `int` does not wrap at 63 bits (`lsl`, `+`), and an index of -1 reads from the end where OCaml raises.
-- A `Hashtbl` is walked in the order of its keys' first insertion, not in that of OCaml's buckets; a table of
-  `Hashtbl.Make` in the order its buckets were first made.
-- A key of a `Hashtbl` that is no string, number or `Enum` is given as bytes that say it, so such a table is not walked.
-- A set or map orders its elements by the comparison of their type, not by `M.compare`: an argument module's comparison
-  that is not the type's own order (a reversed one, say) would be lost.
+- Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; GADTs; first-class modules.
+- `Format`'s layout: its boxes, breaks and indentation are no-ops, and a value printed by `%T` or a custom printer is
+  not written. A format read at run time takes `%s %d %i %u %x %X %o %c %C %b %B %S %f %g %e %%`; an exponent's digits
+  are Python's, as in the format written out.
+- A channel is the whole file in memory: no seeking, no reading a line at a time; `Lexing` is the two positions Menhir's
+  parser reads, not a refilled buffer.
+- An index of -1 reads from the end where OCaml raises.
+- A `Hashtbl`'s bucket order is OCaml's where the key is a number, a string, a boolean, or a flat tuple or record of
+  those; a key of another type (a union, a list, a nested record) is hashed by its text, so the order differs, while
+  what a key is equal to is exact. A table of `Hashtbl.Make` is still walked in the order its buckets were first made.
+- A `Hashtbl.hash` in the program of a nested or abstract value comes from its text, not from `caml_hash`.
 
 ## Where the trial stands
 
 `format_parse.ml`, `bigint.ml`, `lexer.ml` and what they use give the OCaml's answers, under CPython and compiled.
 `questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
-`Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, and the modules `Set.Make`, `Map.Make`
-and `Hashtbl.Make` give, prints the same lines as the OCaml, under CPython and compiled too; its translation names
-nothing that is not translated.
+`Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Lexing.position`, channels and the
+modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under CPython and compiled
+too; its 144 lines include a set of another order, 63-bit wraparound, a channel, a format written in a variable, and a
+partly applied `Hashtbl.replace`.
+
+`format_parse.ml`, `bigint.ml`, `lexer.ml` and the rest: of all of `syntax`, `hir` and `semantic`, nothing is listed
+as not translated. Menhir's parser, `Format`'s printer, `Lexing` and the channels are translated too, though what they
+translate to is the minimal model above.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:
@@ -75,9 +89,8 @@ was 1.5 times the port:
 | `bigint` | 2.1 | (none: Python's `int`) |
 
 The lexer misses the aim: it keeps the OCaml's algorithm (operators and keywords looked for along a list, a list turned
-round at the end), which the port does not. Of all of `syntax`, `hir` and `semantic`, 19 places are not translated yet:
-`Format`, `Lexing`, Menhir's parser and channels, a format written in a variable, a function of a unit, and one key or
-record of a type the translator does not know. The rest of it has not been checked or run.
+round at the end), which the port does not. The rest of the compiler's `syntax`, `hir` and `semantic` translates, but
+most of it has not been run.
 
 The table is from before small local functions were written where they are called. On another machine that took specs
 from 1.67 to 0.95 to the OCaml and `bigint` from 1.97 to 1.79; templates, percent formats and the lexer are no slower.

@@ -49,7 +49,9 @@ let rec module_ ?names m : string =
   rt_used := SS.empty; std_used := SS.empty; Hashtbl.reset mods_used; poly_used := false;
   if names = None then Mono.run m.str;
   let str = Inline.run m.str in
-  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; Hashtbl.reset local_exns; local_exn_count := 0;
+  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; Hashtbl.reset local_exns; local_exn_count := 0;
+  (* (the module is translated twice: a comparison kept from the first time is made again) *)
+  Hashtbl.iter (fun _ f -> f.fcmp <- None) m.functors;
   let f = new_scope None in
   let taken = Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty in
   let taken = SS.union taken (Option.value names ~default:SS.empty) in
@@ -74,7 +76,9 @@ let rec module_ ?names m : string =
           | Tpat_construct _ | Tpat_any -> [ L ""; at ] @ stmt env Drop vb.vb_expr
           | _ -> unsupported vb.vb_loc "a pattern at the module's level")) vbs
     | Tstr_open _ | Tstr_attribute _ -> []
-    (* include M: its names are the module's, and each is used where it is defined (names.ml) *)
+    (* include M: its names are the module's; a structure's items are written here *)
+    | Tstr_include { incl_mod; _ } when (match inside incl_mod with `Items _ -> true | _ -> false) ->
+      (match inside incl_mod with `Items l -> L "" :: L "" :: At (line_of it.str_loc) :: List.concat_map item l | _ -> [])
     | Tstr_include _ -> []
     | Tstr_module { mb_id = Some id; _ } when Hashtbl.mem m.aliases (Ident.unique_name id) -> []
     (* a module that Set.Make, Map.Make or Hashtbl.Make made: its values are the runtime's *)
@@ -85,7 +89,7 @@ let rec module_ ?names m : string =
     | _ -> guard it.str_loc (fun () -> unsupported it.str_loc "this item") in
   let body = List.concat_map item str.str_items in
   (* (the comparisons and keys made for a type are written before the module's code, which may use one) *)
-  let body = List.concat_map (fun t -> L "" :: L "" :: snd (Hashtbl.find comparers t)) (List.rev !comparer_list) @ body in
+  let body = List.concat !functor_defs @ List.concat_map (fun t -> L "" :: L "" :: snd (Hashtbl.find comparers t)) (List.rev !comparer_list) @ body in
   match names with
   | None ->
     (* again, now that the modules it uses are known: their names are taken *)

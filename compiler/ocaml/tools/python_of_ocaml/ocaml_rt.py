@@ -833,66 +833,111 @@ def array_fold_left[A, B](a: A, l: list[B], f: Callable[[A, B], A]) -> A:
 
 
 # -- hash tables ---------------------------------------------------------------
+#
+# OCaml 5.3's Hashtbl.t (stdlib/hashtbl.ml): an array of buckets, each a chain of bindings, the newest first. A key
+# is hashed with Hashtbl.hash (caml_hash, runtime/hash.c), so that the bucket a binding goes to, the order iteration
+# gives, and when the table grows are OCaml's. The key's text [kt], made by the translator, is no longer needed.
 
 
 @dataclass(slots=True)
 class Hashtbl[K, V]:
-    """A binding's value is the last added, or the one a replace gave; [find_all] gives all of them, the last first.
-    A key is kept as it was (the original is given back by iteration), and its text ([kt], made by the translator)
-    is what the buckets are keyed by, so that a key of any type may be one. The keys come in the order they were
-    first added in, not in that of OCaml's buckets."""
+    """OCaml 5.3's table: count bindings, the bucket array, and the size it started at. A binding is (key, its hash,
+    its text, value): the hash places it, the text (bytes, which a key of any type is written as) says whether a key
+    is the one looked for, and the key itself is what iteration gives back."""
 
-    buckets: dict[bytes, list[tuple[K, V]]]
     count: int
+    buckets: list[list[tuple[K, int, bytes, V]]]
+    initial_size: int
 
 
-def _hashtbl_entries[K, V](t: Hashtbl[K, V], kt: bytes) -> list[tuple[K, V]]:
-    e = t.buckets.get(kt)
-    return e if e is not None else []
+def _power_2_above(x: int, n: int) -> int:
+    if x >= n:
+        return x
+    if x * 2 > 0x3FFFFFFFFFFFFFFF:
+        return x
+    return _power_2_above(x * 2, n)
 
 
-def hashtbl_add[K, V](t: Hashtbl[K, V], k: K, kt: bytes, v: V) -> None:
-    e = t.buckets.get(kt)
-    if e is None:
-        t.buckets[kt] = [(k, v)]
+def hashtbl_size(n: int) -> int:
+    """Hashtbl.create n: the bucket array has power_2_above 16 n entries"""
+    return _power_2_above(16, n)
+
+
+def _hashtbl_bucket[K, V](t: Hashtbl[K, V], h: int) -> list[tuple[K, int, bytes, V]]:
+    return t.buckets[h & (len(t.buckets) - 1)]
+
+
+def _hashtbl_index[K, V](b: list[tuple[K, int, bytes, V]], kt: bytes) -> int:
+    for i in range(len(b)):
+        if b[i][2] == kt:
+            return i
+    return -1
+
+
+def _hashtbl_resize[K, V](t: Hashtbl[K, V]) -> None:
+    """OCaml's resize: twice the buckets, the old chains appended in order, so newest first stays"""
+    nsize = len(t.buckets) * 2
+    if nsize >= 0x3FFFFFFFFFFFFFFF:
+        return
+    ndata: list[list[tuple[K, int, bytes, V]]] = []
+    for _ in range(nsize):
+        ndata.append([])
+    for b in t.buckets:
+        for entry in b:
+            ndata[entry[1] & (nsize - 1)].append(entry)
+    t.buckets = ndata
+
+
+def hashtbl_add[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> None:
+    _hashtbl_bucket(t, h).insert(0, (k, h, kt, v))
+    t.count += 1
+    if t.count > len(t.buckets) * 2:
+        _hashtbl_resize(t)
+
+
+def hashtbl_replace[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> None:
+    b = _hashtbl_bucket(t, h)
+    i = _hashtbl_index(b, kt)
+    if i >= 0:
+        b[i] = (k, h, kt, v)
     else:
-        e.insert(0, (k, v))
-    t.count += 1
+        b.insert(0, (k, h, kt, v))
+        t.count += 1
+        if t.count > len(t.buckets) * 2:
+            _hashtbl_resize(t)
 
 
-def hashtbl_replace[K, V](t: Hashtbl[K, V], k: K, kt: bytes, v: V) -> None:
-    t.count -= len(_hashtbl_entries(t, kt))
-    t.buckets[kt] = [(k, v)]
-    t.count += 1
-
-
-def hashtbl_remove[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> None:
-    e = _hashtbl_entries(t, kt)
-    if len(e) > 0:
-        e.pop(0)
+def hashtbl_remove[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> None:
+    b = _hashtbl_bucket(t, h)
+    i = _hashtbl_index(b, kt)
+    if i >= 0:
+        del b[i]
         t.count -= 1
 
 
-def hashtbl_mem[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> bool:
-    return len(_hashtbl_entries(t, kt)) > 0
+def hashtbl_mem[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> bool:
+    return _hashtbl_index(_hashtbl_bucket(t, h), kt) >= 0
 
 
-def hashtbl_find[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> V:
-    e = _hashtbl_entries(t, kt)
-    if len(e) == 0:
+def hashtbl_find[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> V:
+    b = _hashtbl_bucket(t, h)
+    i = _hashtbl_index(b, kt)
+    if i < 0:
         raise NotFound()
-    return e[0][1]
+    return b[i][3]
 
 
-def hashtbl_find_opt[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> Some[V] | None:
-    e = _hashtbl_entries(t, kt)
-    return Some(e[0][1]) if len(e) > 0 else None
+def hashtbl_find_opt[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Some[V] | None:
+    b = _hashtbl_bucket(t, h)
+    i = _hashtbl_index(b, kt)
+    return Some(b[i][3]) if i >= 0 else None
 
 
-def hashtbl_find_all[K, V](t: Hashtbl[K, V], k: K, kt: bytes) -> Cons[V] | Nil:
+def hashtbl_find_all[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Cons[V] | Nil:
     out: list[V] = []
-    for _, v in _hashtbl_entries(t, kt):
-        out.append(v)
+    for entry in _hashtbl_bucket(t, h):
+        if entry[2] == kt:
+            out.append(entry[3])
     return of_array(out)
 
 
@@ -900,60 +945,78 @@ def hashtbl_length[K, V](t: Hashtbl[K, V]) -> int:
     return t.count
 
 
-def hashtbl_reset[K, V](t: Hashtbl[K, V]) -> None:
-    t.buckets.clear()
-    t.count = 0
-
-
 def hashtbl_clear[K, V](t: Hashtbl[K, V]) -> None:
-    hashtbl_reset(t)
+    """OCaml's clear: the same bucket array, emptied"""
+    if t.count > 0:
+        t.count = 0
+        for b in t.buckets:
+            b.clear()
+
+
+def hashtbl_reset[K, V](t: Hashtbl[K, V]) -> None:
+    """OCaml's reset: back to a bucket array of initial_size entries"""
+    t.count = 0
+    if len(t.buckets) == t.initial_size:
+        for b in t.buckets:
+            b.clear()
+    else:
+        t.buckets = []
+        for _ in range(t.initial_size):
+            t.buckets.append([])
 
 
 def hashtbl_copy[K, V](t: Hashtbl[K, V]) -> Hashtbl[K, V]:
-    r: Hashtbl[K, V] = Hashtbl[K, V]({}, 0)
-    for kt, e in t.buckets.items():
-        r.buckets[kt] = list(e)
-    r.count = t.count
-    return r
+    return Hashtbl[K, V](t.count, [list(b) for b in t.buckets], t.initial_size)
 
 
 def hashtbl_iter[K, V](t: Hashtbl[K, V], f: Callable[[K, V], None]) -> None:
-    for e in list(t.buckets.values()):
-        for k, v in e:
+    d = t.buckets
+    i = 0
+    while i < len(d):
+        b = list(d[i])
+        i += 1
+        for k, _, _, v in b:
             f(k, v)
 
 
 def hashtbl_fold[K, V, A](t: Hashtbl[K, V], a: A, f: Callable[[K, V, A], A]) -> A:
-    for e in list(t.buckets.values()):
-        for k, v in e:
+    d = t.buckets
+    i = 0
+    while i < len(d):
+        b = list(d[i])
+        i += 1
+        for k, _, _, v in b:
             a = f(k, v, a)
     return a
 
 
 def hashtbl_filter_map_inplace[K, V](t: Hashtbl[K, V], f: Callable[[K, V], Some[V] | None]) -> None:
-    for kt in list(t.buckets.keys()):
-        e = t.buckets[kt]
-        out: list[tuple[K, V]] = []
-        for k, v in e:
+    d = t.buckets
+    i = 0
+    while i < len(d):
+        out: list[tuple[K, int, bytes, V]] = []
+        for k, h, kt, v in list(d[i]):
             r = f(k, v)
             if isinstance(r, Some):
-                out.append((k, r.v))
-        t.count -= len(e) - len(out)
-        t.buckets[kt] = out
+                out.append((k, h, kt, r.v))
+            else:
+                t.count -= 1
+        d[i] = out
+        i += 1
 
 
 def hashtbl_to_seq_keys[K, V](t: Hashtbl[K, V]) -> Cons[K] | Nil:
     out: list[K] = []
-    for e in t.buckets.values():
-        for k, _ in e:
-            out.append(k)
+    for b in t.buckets:
+        for entry in b:
+            out.append(entry[0])
     return of_array(out)
 
 
 def hashtbl_to_seq[K, V](t: Hashtbl[K, V]) -> Cons[tuple[K, V]] | Nil:
     out: list[tuple[K, V]] = []
-    for e in t.buckets.values():
-        for k, v in e:
+    for b in t.buckets:
+        for k, _, _, v in b:
             out.append((k, v))
     return of_array(out)
 
@@ -1944,6 +2007,78 @@ def hash_bytes(s: bytes) -> int:
     return _hash_final(h ^ n & 0xFFFFFFFF)
 
 
+def _hash_mix_intnat(h: int, d: int) -> int:
+    """caml_hash_mix_intnat: the immediate ([d] is the tagged value, as the runtime gives it)"""
+    n = (d >> 32) ^ (d >> 63) ^ d
+    return _hash_mix(h, n & 0xFFFFFFFF)
+
+
+def _hash_mix_string(h: int, s: bytes) -> int:
+    """caml_hash_mix_string: 32-bit little-endian blocks, then the rest, then the length"""
+    n = len(s)
+    i = 0
+    while i + 4 <= n:
+        h = _hash_mix(h, s[i] | s[i + 1] << 8 | s[i + 2] << 16 | s[i + 3] << 24)
+        i += 4
+    if n & 3 != 0:
+        w = 0
+        for k in range(n & 3):
+            w |= s[i + k] << 8 * k
+        h = _hash_mix(h, w)
+    return h ^ n & 0xFFFFFFFF
+
+
+def _hash_mix_double(h: int, x: float) -> int:
+    """caml_hash_mix_double: the two 32-bit halves, low first; every NaN and -0.0 made one"""
+    bits = struct.unpack("<Q", struct.pack("<d", x))[0]
+    lo = bits & 0xFFFFFFFF
+    hi = bits >> 32
+    if (hi & 0x7FF00000) == 0x7FF00000 and (lo | (hi & 0xFFFFF)) != 0:
+        hi = 0x7FF00000
+        lo = 1
+    elif hi == 0x80000000 and lo == 0:
+        hi = 0
+    return _hash_mix(_hash_mix(h, lo), hi)
+
+
+def hash_mix_intnat(h: int, n: int) -> int:
+    return _hash_mix_intnat(h, n)
+
+
+def hash_mix_int(h: int, n: int) -> int:
+    """an immediate: 2 n + 1"""
+    return _hash_mix_intnat(h, 2 * int_wrap(n) + 1)
+
+
+def hash_mix_string(h: int, s: bytes) -> int:
+    return _hash_mix_string(h, bytes(s))
+
+
+def hash_mix_double(h: int, x: float) -> int:
+    return _hash_mix_double(h, x)
+
+
+def hash_final(h: int) -> int:
+    return _hash_final(h)
+
+
+def hash_float(x: float) -> int:
+    return _hash_final(_hash_mix_double(0, x))
+
+
+def ocaml_hash(x: int | float | bytes | bytearray | None) -> int:
+    """Hashtbl.hash of a value that is a number, a string, or nothing. A value of a type of the program is hashed
+    by a function the translator writes for it (hash_mix_int and the others below), since this runtime cannot look
+    into a class it is not told of."""
+    if x is None:
+        return _hash_final(_hash_mix_intnat(0, 1))
+    if isinstance(x, int):
+        return _hash_final(_hash_mix_intnat(0, 2 * int_wrap(x) + 1))
+    if isinstance(x, float):
+        return hash_float(x)
+    return _hash_final(_hash_mix_string(0, bytes(x)))
+
+
 def float_rem(x: float, y: float) -> float:
     return math.fmod(x, y)
 
@@ -2541,3 +2676,368 @@ def filename_chop_suffix(name: bytes, suffix: bytes) -> bytes:
     if not name.endswith(suffix):
         raise InvalidArgument(b"Filename.chop_suffix")
     return name[:len(name) - len(suffix)]
+
+
+# -- channels: what the compiler's parse.ml uses of In_channel and Out_channel -
+
+
+@dataclass(slots=True)
+class In_channel:
+    data: bytes
+    pos: int
+
+
+@dataclass(slots=True)
+class Out_channel:
+    path: bytes
+    data: bytearray
+
+
+def open_in_bin(path: bytes) -> In_channel:
+    return In_channel(read_file(path), 0)
+
+
+def in_channel_length(ic: In_channel) -> int:
+    return len(ic.data)
+
+
+def really_input_string(ic: In_channel, n: int) -> bytes:
+    if n < 0:
+        raise InvalidArgument(b"really_input_string")
+    if ic.pos + n > len(ic.data):
+        raise EOFError()
+    s = ic.data[ic.pos : ic.pos + n]
+    ic.pos += n
+    return s
+
+
+def close_in(ic: In_channel) -> None:
+    pass
+
+
+def open_out_bin(path: bytes) -> Out_channel:
+    return Out_channel(path, bytearray())
+
+
+def output_string(oc: Out_channel, s: bytes) -> None:
+    oc.data.extend(s)
+
+
+def buffer_output_buffer(oc: Out_channel, b: bytearray) -> None:
+    oc.data.extend(b)
+
+
+def flush(oc: Out_channel) -> None:
+    pass
+
+
+def close_out(oc: Out_channel) -> None:
+    write_file(oc.path, bytes(oc.data))
+
+
+# -- lexing: the two fields of a lexbuf that Menhir's generated parser touches --
+
+
+@dataclass(slots=True)
+class Position:
+    pos_fname: bytes
+    pos_lnum: int
+    pos_bol: int
+    pos_cnum: int
+
+
+@dataclass(slots=True)
+class Lexbuf:
+    lex_start_p: Position
+    lex_curr_p: Position
+
+
+def lexing_from_string(s: bytes) -> Lexbuf:
+    """Lexing.from_string: no file name, first line, at the start of it"""
+    return Lexbuf(Position(b"", 1, 0, 0), Position(b"", 1, 0, 0))
+
+
+# -- Format: what parse.ml uses, and the common functions ----------------------
+
+
+@dataclass(slots=True)
+class Formatter:
+    data: bytearray
+
+
+def format_pp_print_string(f: Formatter, s: bytes) -> None:
+    f.data.extend(s)
+
+
+def format_pp_print_bytes(f: Formatter, s: bytes) -> None:
+    f.data.extend(s)
+
+
+def format_pp_print_int(f: Formatter, n: int) -> None:
+    f.data.extend(string_of_int(n))
+
+
+def format_pp_print_bool(f: Formatter, b: bool) -> None:
+    f.data.extend(string_of_bool(b))
+
+
+def format_pp_print_char(f: Formatter, c: int) -> None:
+    f.data.append(c)
+
+
+def format_pp_print_newline(f: Formatter) -> None:
+    f.data.extend(b"\n")
+
+
+def format_pp_print_endline(f: Formatter) -> None:
+    f.data.extend(b"\n")
+
+
+def format_pp_print_flush(f: Formatter) -> None:
+    pass
+
+
+def format_pp_print_space(f: Formatter) -> None:
+    f.data.extend(b" ")
+
+
+def format_pp_print_cut(f: Formatter) -> None:
+    f.data.extend(b" ")
+
+
+def format_pp_print_break(f: Formatter, n: int, k: int = 0) -> None:
+    if n > 0:
+        f.data.extend(b" ")
+
+
+def format_pp_open_box(f: Formatter, n: int) -> None:
+    pass
+
+
+def format_pp_close_box(f: Formatter) -> None:
+    pass
+
+
+def format_pp_print_string_if_newline(f: Formatter, s: bytes, a: int, b: int) -> None:
+    f.data.extend(s)
+
+
+# -- printf: a format read at run time (Printf.sprintf with a format variable) --
+
+
+def _printf_pad(data: bytes, width: int, minus: bool) -> bytes:
+    if len(data) >= width:
+        return data
+    pad = b" " * (width - len(data))
+    return data + pad if minus else pad + data
+
+
+def _printf_int(conv: str, v: int, flags: str, width: int, prec: int) -> bytes:
+    """%d %i %u %x %X %o, by C's rules: %u and the unsigned ones see the 63-bit pattern as unsigned"""
+    if conv in ("d", "i"):
+        neg = v < 0
+        mag = -v if neg else v
+    else:
+        neg = False
+        mag = v if v >= 0 else v + (1 << 63)
+    if conv == "x":
+        digits = format(mag, "x")
+    elif conv == "X":
+        digits = format(mag, "X")
+    elif conv == "o":
+        digits = format(mag, "o")
+    else:
+        digits = str(mag)
+    if prec >= 0 and len(digits) < prec:
+        digits = "0" * (prec - len(digits)) + digits
+    prefix = ""
+    if "#" in flags:
+        if conv == "x" and mag != 0:
+            prefix = "0x"
+        elif conv == "X" and mag != 0:
+            prefix = "0X"
+        elif conv == "o" and not digits.startswith("0"):
+            digits = "0" + digits
+    if neg:
+        sign = "-"
+    elif "+" in flags:
+        sign = "+"
+    elif " " in flags:
+        sign = " "
+    else:
+        sign = ""
+    body = sign + prefix + digits
+    if len(body) >= width:
+        return body.encode()
+    if "-" in flags:
+        return (body + " " * (width - len(body))).encode()
+    if "0" in flags and prec < 0:
+        return (sign + prefix + "0" * (width - len(body)) + digits).encode()
+    return (" " * (width - len(body)) + body).encode()
+
+
+def _printf_float(conv: str, x: float, flags: str, width: int, prec: int) -> bytes:
+    if conv == "h":
+        return _printf_pad(format_h(flags, x), width, "-" in flags)
+    spec = "<" if "-" in flags else ""
+    if "+" in flags:
+        spec += "+"
+    elif " " in flags:
+        spec += " "
+    if "#" in flags:
+        spec += "#"
+    if "0" in flags and "-" not in flags:
+        spec += "0"
+    if width > 0:
+        spec += str(width)
+    if prec >= 0:
+        spec += "." + str(prec)
+    spec += conv
+    return format(x, spec).encode()
+
+
+def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
+    """A format read at run time: flags -+ #0, width, .precision, and the usual conversions"""
+    out = bytearray()
+    i = 0
+    ai = 0
+    n = len(fmt)
+    while i < n:
+        c = fmt[i]
+        if c != 37:
+            out.append(c)
+            i += 1
+            continue
+        i += 1
+        if i >= n:
+            raise InvalidArgument(b"printf")
+        start = i
+        while i < n and fmt[i] in b"-+ #0":
+            i += 1
+        flags = fmt[start:i].decode()
+        width = 0
+        while i < n and 48 <= fmt[i] <= 57:
+            width = width * 10 + fmt[i] - 48
+            i += 1
+        prec = -1
+        if i < n and fmt[i] == 46:
+            i += 1
+            prec = 0
+            while i < n and 48 <= fmt[i] <= 57:
+                prec = prec * 10 + fmt[i] - 48
+                i += 1
+        if i >= n:
+            raise InvalidArgument(b"printf")
+        conv = chr(fmt[i])
+        i += 1
+        if conv == "%":
+            out.append(37)
+            continue
+        if conv == "!":
+            continue
+        if ai >= len(args):
+            raise InvalidArgument(b"printf")
+        a = args[ai]
+        ai += 1
+        if conv == "s" or conv == "S":
+            if isinstance(a, bytes):
+                s = a[:prec] if prec >= 0 else a
+                if conv == "S":
+                    s = string_quoted(s)
+                out.extend(_printf_pad(s, width, "-" in flags))
+            elif isinstance(a, bytearray):
+                s = bytes(a[:prec]) if prec >= 0 else bytes(a)
+                if conv == "S":
+                    s = string_quoted(s)
+                out.extend(_printf_pad(s, width, "-" in flags))
+            else:
+                raise InvalidArgument(b"printf")
+        elif conv == "c":
+            if isinstance(a, bool):
+                raise InvalidArgument(b"printf")
+            elif isinstance(a, int):
+                out.extend(_printf_pad(string_of_char(a), width, "-" in flags))
+            else:
+                raise InvalidArgument(b"printf")
+        elif conv == "C":
+            if isinstance(a, bool):
+                raise InvalidArgument(b"printf")
+            elif isinstance(a, int):
+                out.extend(_printf_pad(char_quoted(a), width, "-" in flags))
+            else:
+                raise InvalidArgument(b"printf")
+        elif conv == "b" or conv == "B":
+            if isinstance(a, bool):
+                out.extend(_printf_pad(string_of_bool(a), width, "-" in flags))
+            else:
+                raise InvalidArgument(b"printf")
+        elif conv == "d" or conv == "i" or conv == "u" or conv == "x" or conv == "X" or conv == "o":
+            if isinstance(a, bool):
+                raise InvalidArgument(b"printf")
+            elif isinstance(a, int):
+                out.extend(_printf_int(conv, a, flags, width, prec))
+            else:
+                raise InvalidArgument(b"printf")
+        elif conv == "f" or conv == "g" or conv == "e" or conv == "h":
+            if isinstance(a, float):
+                out.extend(_printf_float(conv, a, flags, width, prec))
+            else:
+                raise InvalidArgument(b"printf")
+        else:
+            raise InvalidArgument(b"printf")
+    return bytes(out)
+
+
+def printf_one(fmt: bytes, a: object) -> bytes:
+    return printf_bytes(fmt, [a])
+
+
+# -- OCaml's 63-bit int arithmetic ----------------------------------------------
+
+
+def int_wrap(n: int) -> int:
+    n &= (1 << 63) - 1
+    return n - (1 << 63) if n >= (1 << 62) else n
+
+
+def int_add(a: int, b: int) -> int:
+    return int_wrap(a + b)
+
+
+def int_sub(a: int, b: int) -> int:
+    return int_wrap(a - b)
+
+
+def int_mul(a: int, b: int) -> int:
+    return int_wrap(a * b)
+
+
+def int_lsl(a: int, n: int) -> int:
+    return int_wrap(a << (n & 63))
+
+
+def int_asr(a: int, n: int) -> int:
+    return int_wrap(a) >> (n & 63)
+
+
+def int_neg(a: int) -> int:
+    return int_wrap(-a)
+
+
+def int_abs(a: int) -> int:
+    return a if a >= 0 else int_wrap(-a)
+
+
+def int_succ(a: int) -> int:
+    return int_wrap(a + 1)
+
+
+def int_pred(a: int) -> int:
+    return int_wrap(a - 1)
+
+
+def sys_remove(path: bytes) -> None:
+    try:
+        os.remove(path.decode("utf-8", "surrogateescape"))
+    except OSError as e:
+        raise SysError(path) from e
