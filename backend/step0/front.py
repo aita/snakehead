@@ -9,7 +9,7 @@ from step0.code import (
     PY_ADD, PY_AND, PY_I2F, PY_MASK, PY_MUL, PY_OR, PY_SUB, PY_XOR, W, Block, State, Unit,
 )  # fmt: skip
 
-# the opcodes, by runtime/vm/opcodes.def (tests/step0_ops.py compares them)
+# the opcodes, by runtime/vm/opcodes.def (written by hand: nothing compares them)
 NOP = 0
 MOV = 1
 LOADK = 2

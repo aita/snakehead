@@ -63,6 +63,7 @@ extern "C" [[gnu::visibility("default")]] long snkmir_compile(const std::uint32_
         for (long i = 0; i < n; i++)
             out[i] = r.unchecked(i).value();
     });
+    snakehead::collect_step();   // (this heap's: nothing else would collect it)
     *ns = now() - t0;
     if (raised) {
         std::fprintf(stderr, "mir0: the compiler raised %s\n", snakehead::fault_name());

@@ -164,7 +164,7 @@ class Runner:
         if mir != "":
             env["SNAKEHEAD_VM_MIR"] = mir + ",stats"
         try:
-            r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=20, cwd=cwd, stdin=subprocess.DEVNULL)
+            r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=5, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return -999, "", "", (0, 0, 0, 0)
         err = r.stderr.decode(errors="replace")

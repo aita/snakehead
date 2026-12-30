@@ -80,7 +80,7 @@ class X86:
         return v >= 0 and self.u.vals[v].op == KI
 
     def uses(self) -> None:
-        """Which values something but one branch reads."""
+        """Which values something reads, but the branch right behind them."""
         u = self.u
         read = self.read_again
         for b in u.blocks:
@@ -96,6 +96,11 @@ class X86:
             if b.state >= 0 and b.end == LEAVE:
                 for w in u.states[b.state].vals:
                     read[w] = True
+            if b.end >= ICMP and b.end != LEAVE:
+                last = b.insts[-1] if len(b.insts) > 0 else -1
+                for w in (b.a, b.b):
+                    if w >= 0 and w != last:
+                        read[w] = True
             for w in b.args0:
                 read[w] = True
             for w in b.args1:
@@ -207,9 +212,9 @@ class X86:
         last = [-1] * len(u.blocks)
         for n, b in enumerate(u.blocks):
             if 0 < b.to0 <= n:
-                last[b.to0] = ends[n]
+                last[b.to0] = n
             if 0 < b.to1 <= n:
-                last[b.to1] = ends[n]
+                last[b.to1] = n
             for k, p in enumerate(u.blocks[b.to0].params if b.to0 > 0 else []):
                 self.near(p, b.args0[k])
             for k, p in enumerate(u.blocks[b.to1].params if b.to1 > 0 else []):
@@ -217,9 +222,15 @@ class X86:
         for n in range(len(u.blocks) - 1, 0, -1):
             if last[n] < 0:
                 continue
+            # (a loop within may go on behind this one's last edge back: its body comes after its way out)
+            m = n + 1
+            while m <= last[n]:
+                last[n] = max(last[n], last[m])
+                m += 1
+            end = ends[last[n]]
             for v in range(len(self.start)):
-                if 0 <= self.start[v] < begins[n] <= self.end[v] < last[n]:
-                    self.end[v] = last[n]
+                if 0 <= self.start[v] < begins[n] <= self.end[v] < end:
+                    self.end[v] = end
 
     def near(self, p: int, v: int) -> None:
         """p and v are best in one register."""
