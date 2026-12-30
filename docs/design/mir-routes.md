@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: the direction is the owner's, the details are [Proposed]** (2026-12-30). Nothing here is built. It adds to `mir.md` (sections 5 to 7, O1), `frontend.md`
-(F5) and `dialects.md`, drafts that are not in this tree yet. It changes nothing in SPEC.md or in [jit.md](jit.md) 9.10; where it touches them, section 5 says so.
+(F5) and `dialects.md`, drafts that are not in this tree yet. It changes nothing in SPEC.md or in [jit.md](jit.md) 9.10; where it touches them, section 5 (V3) says so.
 
 What the owner said, as passed on by the session that coordinates the work:
 
@@ -106,7 +106,7 @@ No step belongs to step 1 of MIR, and none is begun. Each is useful if the next 
 
 | | step | done when | needs |
 |---|---|---|---|
-| 1 | `system` from Python: its operations, structs with a said layout | a function gives the same under CPython, by C++ and by MIR's interpreter (`dialects.md`, step 3) | |
+| 1 | (0.5, after self-hosting) `system` from Python: its operations, structs with a said layout | a function gives the same under CPython, by C++ and by MIR's interpreter (`dialects.md`, step 3) | |
 | 2 | the JIT's translator and passes in Python, in the tree | step 3 of `mir.md`: `bench/vm_jit/typed.py`'s functions on MIR's interpreter give the VM's results | |
 | 3 | **a trial of the VM's loop**: some 20 instructions with calls, in `system`, through C++ | it runs `bench/vm_jit/typed.py` at today's interpreter's speed within 5%, or it is known what is missing for that | 1 |
 | 4 | the frame, the calls, handlers, roots and barriers | the VM's tests pass with that part in Snakehead, also under the stress collector | 3 |
@@ -118,11 +118,13 @@ No step belongs to step 1 of MIR, and none is begun. Each is useful if the next 
 
 C++ stays the way in which a VM in Snakehead is built, at first: a program's VM is compiled today on whatever has a C++ compiler, small boards included, and that must not be lost.
 
-## 5. To be decided by the owner
+## 5. The owner's answers
 
-- **V1. What "the VM" in 0.6 covers.** All of section 4 to step 7, or that it *can* be written so (steps 1, 3 and 4)? 17,500 lines with the natives are a different size of work. Proposed: steps 1 to 4 in 0.6.
-- **V2. The baseline JIT** (section 2): part of R2, or left in C++ until the core has tail calls and holes? Proposed: left.
-- **V3. The order in SPEC.md 10 and [jit.md](jit.md) 9.10.** They put the optimising JIT behind the native back end, the build from a recorded run and threads in the VM. "0.6" does not say whether those are all to be done by then. Nothing is
-  changed here; the versions of the parts would have to be written down there.
-- **V4. F5** is taken up with step 4, or stays on hold. Proposed: on hold until step 3 has its answer.
-- **V5. The OCaml compiler** makes the C++ of such a VM until the compiler in Python compiles itself (0.5). `system` would then be built once in each, or wait for the second. Proposed: it waits.
+Asked as five points on 2026-12-30, and answered: 「3まで、4は保留、5はせるふほすとしてから、0.5でやりたい」. Read here as: the first three as proposed, the fourth on hold, the fifth in 0.5, once the compiler compiles itself.
+
+- **V1. What "the VM" in 0.6 covers: decided.** The loop, calls, handlers, and the border to the collector: steps 1 to 4 of section 4. The natives (step 7) come later.
+- **V2. The baseline JIT: decided.** It stays in C++.
+- **V3. The order in SPEC.md 10 and [jit.md](jit.md) 9.10: to be confirmed.** They put the optimising JIT behind the native back end, the build from a recorded run and threads in the VM. The question was whether
+  those are all to be done by 0.6, and it had no proposal to agree to. Until it is answered that order stands, and nothing is changed there.
+- **V4. F5** (an instruction written once, for the VM and for the JIT): **decided, on hold** until step 3 of section 4 has its answer.
+- **V5. The dialect `system`: decided.** It is built in the compiler in Python alone, **in 0.5, after that compiler compiles itself**. The OCaml one does not get it. So step 1 of section 4 is 0.5's, and steps 3 and 4 follow it.
