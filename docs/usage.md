@@ -123,7 +123,7 @@ CPython runs the same files, from `greet.py`.
   - a class that is `@final`, generic, a `NamedTuple`, a Protocol, or a frozen dataclass whose objects are values; one of another loaded module that derives from none of the program's; a second base, `__new__`;
   - `@dataclass` with `frozen`, `slots` or `unsafe_hash`, or on a class that derives from a dataclass of the program's with a `__post_init__` or an `InitVar`. Else it is there, and gives
     what CPython's does, the program's fields first;
-  - another version of a static or class method, a property with a setter, a method claimed `@noalloc`, one of a type that dynamic code has no form for, or, in a class below a dataclass, the `__repr__` that
+  - a method claimed `@noalloc`, one of a type that dynamic code has no form for, or, in a class below a dataclass, the `__repr__` that
     `@dataclass` wrote for that; and another default value for a parameter: the program gives its own where a call leaves the argument out;
   - an `__init__` that does not call `super().__init__()` where the program's class has one, and what the class above has before that call.
 

@@ -191,11 +191,14 @@ let class_ other (c : cls) =
      (match parameters ~factory ?def:(match from with `Own m -> Some m.mast | `Gen _ -> None) other ~take:reads (Semantic.Decl.ctor_params c) with
       | def, pass, lists -> put "__init__" ([ Printf.sprintf "def __init__(self%s) -> None:" def ] @ lists @ [ Printf.sprintf "    super().__init__(%s)" pass ])
       | exception Cannot why -> (match from with `Own _ when not exception_ -> () | _ -> cannot "it has an __init__ %s" why)));
-  let asked ?(prop = false) ?(lists = []) n def ret first rest =
+  let asked ?(prop = false) ?(level = false) ?(lists = []) n def ret first rest =
     if prop then fact "p %s" n else fact "m %s" n;
+    (* (a static one too has the class here: what is called on the class, or on an object, runs on one of that class) *)
+    let self = if level then "cls" else "self" in
+    if level then fact "s %s" n;
     if prop then
       put n [ "@property"; Printf.sprintf "def %s(self) -> %s:" n ret; Printf.sprintf "    _v = _over_value(self, %S, _none)" n; "    if _v is _none:"; "        " ^ first; "    return _v" ]
-    else put n ([ Printf.sprintf "def %s(self%s) -> %s:" n def ret ] @ lists @ [ Printf.sprintf "    _f = _over(self, %S)" n; "    if _f is None:"; "        " ^ first ] @ rest) in
+    else put n ((if level then [ "@classmethod" ] else []) @ [ Printf.sprintf "def %s(%s%s) -> %s:" n self def ret ] @ lists @ [ Printf.sprintf "    _f = _over(%s, %S)" self n; "    if _f is None:"; "        " ^ first ] @ rest) in
   List.iter (fun (m : meth) ->
       let n = m.mname in
       let key = Semantic.Stdmods.abstract_key m.mcls n in
@@ -206,14 +209,12 @@ let class_ other (c : cls) =
           if String.starts_with ~prefix:"_" n && not (String.starts_with ~prefix:"__" n) && Semantic.Stdmods.is_std_module m.mcls.cmod && not (String.ends_with ~suffix:"HelpFormatter" m.mcls.cname) then
             cannot "it is private to the standard library";
           if m.mcls.cmod = "struct" && n = "iter_unpack" then cannot "its result is an iterator";   (* (known here, or the library is compiled twice for it) *)
-          if is_class_level m then cannot "it is a static or a class method";
           if Hashtbl.mem Semantic.Decl.final_methods key then cannot "it is final";
           if m.mnoalloc <> None || m.mnoraise <> None then cannot "it is claimed @noalloc or @noraise";
           if m.mast.is_async then cannot "it is a coroutine method";
           if m.mast.type_params <> [] || m.mmono <> [] || Semantic.Decl.is_bridge m || Semantic.Check.method_overloads c m <> None then cannot "it is generic or overloaded";
           if m.mhost <> None then cannot "it is the host's";
           let prop = is_user_property m in
-          if prop && property_setter m <> None then cannot "it is a property with a setter";
           (* (typed code's `other: object` is the class: Decl) *)
           let ps = match n, m.msig.params with "__eq__", [ { pty = TClass _; _ } as p ] -> [ { p with pty = TAny } ] | _, ps -> ps in
           let def, pass, lists = parameters ~def:m.mast ~kinds:(match Hashtbl.find_opt Syntax.Read_params.of_def (m.mcls.cmod, m.mloc) with Some d -> d.params | None -> []) other ~take:boxes ps in
@@ -232,11 +233,17 @@ let class_ other (c : cls) =
               | _ -> ()) m.msig.params;
           let up = if prop then Printf.sprintf "super().%s" n else Printf.sprintf "super().%s(%s)" n pass in
           let call = Printf.sprintf "_f(%s)" pass in
+          let asked = asked ~level:(is_class_level m) in
           if steps && not prop then asked ~lists n def ret ("for _x in " ^ up ^ ":") [ "            yield _x"; "    else:"; "        for _y in " ^ call ^ ":"; "            yield _y" ]   (* (a generator, of the values of either) *)
           else if List.mem n [ "__eq__"; "__ne__" ] then
             asked ~lists n def ret ("return " ^ up) [ "    _r: Any = " ^ call; "    if _r is NotImplemented:"; "        return NotImplemented"; "    return _r" ]
           else if m.msig.ret = TNone then asked ~prop ~lists n def ret up [ "        return"; "    " ^ call ]
-          else asked ~prop ~lists n def ret ("return " ^ up) [ "    return " ^ call ]
+          else begin
+            asked ~prop ~lists n def ret ("return " ^ up) [ "    return " ^ call ];
+            if prop && property_setter m <> None then
+              put n [ Printf.sprintf "@%s.setter" n; Printf.sprintf "def %s(self, value: %s) -> None:" n ret; Printf.sprintf "    _f = _over(self, \"$set_%s\")" n; "    if _f is None:";
+                      Printf.sprintf "        super()._snk_set_%s(value)" n; "        return"; "    _f(value)" ]
+          end
         | exception Cannot why ->
           if Hashtbl.mem Semantic.Stdmods.abstract key then fact "a %s" n;
           fact "x %s %s" n (if String.starts_with ~prefix:"whose " why then "it is a method " ^ why else why)) all;

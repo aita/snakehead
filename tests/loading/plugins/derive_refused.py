@@ -9,8 +9,7 @@ from derive_more import Outer
 
 def static():
     class C(api.Shape):
-        @staticmethod
-        def unit():
+        def unit(self):
             return "mm"
 
 

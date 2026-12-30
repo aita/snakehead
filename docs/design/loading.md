@@ -310,6 +310,10 @@ class attribute is. A class that comes later would make all of that false. So th
    other dataclasses too (and none of reflection's other facts), for `fields()`, `asdict()` and the like on either side. The `==` and the `repr()` of the program's dataclasses are in their
    adapters, so that typed code asks the class below.
 
+9. **Static and class methods** run on an object, in typed code too: that of the call, or one that no `__init__` ran on where they are called on the class. So the adapter's are
+   class methods, whose `cls` is the loaded module's class, and `cls(...)` in one of the program's makes an object of it (`Decl.add_makers`).
+10. **A property's setter** is a hidden method, which the adapter has as any other. A class with the property and no setter has none, as in CPython.
+
 The cost to a program that loads modules: a call of a method of an exported class is virtual. An object of the program's own classes never asks.
 
 ## 12. What a module gives to typed parameters

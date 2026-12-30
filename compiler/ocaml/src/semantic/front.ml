@@ -1040,6 +1040,13 @@ and load_unit ?(again = false) st (u : unit_) =
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       Dynamic.adapters := Class_consts.is_adapter u.pyname;
+      (* (super().$set_x(v): the setter of the class above, which Python has no name for: Driver.Adapters) *)
+      let ast = if not !Dynamic.adapters then ast else
+          let setter = "_snk_set_" in
+          { A.body = List.map (Syntax.Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
+                | A.Attribute (o, n) when String.starts_with ~prefix:setter n ->
+                  let k = String.length setter in { e with desc = A.Attribute (o, setter_prefix ^ String.sub n k (String.length n - k)) }
+                | _ -> e)) ast.body } in
       if not !Dynamic.adapters then Dynamic.note_bases ~dynamic ast.body;
       Whose.note ast.body;
       let ast =

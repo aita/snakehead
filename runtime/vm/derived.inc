@@ -18,6 +18,7 @@ struct Derivable {
     bool init = false;   // an __init__ that has to run
     std::vector<std::string> abstract, methods, properties, constants, fields;
     std::vector<std::pair<std::string, std::string>> refused;
+    std::vector<std::string> class_level;   // (of the methods)
     struct Default {
         std::string method, at, value;
     };
@@ -110,6 +111,7 @@ void derivable_facts(const str& module, const str& facts, const Handed& get)
         case 'i': d->init = true; break;
         case 'a': d->abstract.push_back(name); break;
         case 'm': d->methods.push_back(name); break;
+        case 's': d->class_level.push_back(name); break;
         case 'p': d->properties.push_back(name); break;
         case 'v': d->constants.push_back(name); break;
         case 'f': d->fields.push_back(name); break;
@@ -181,6 +183,11 @@ std::string default_text(const Func::Param& p)
     }
 }
 
+bool is_class_level(const VClass* c, std::string_view name)
+{
+    return std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 6 && m.first == name; });
+}
+
 // Whether what `own` binds may be there in a class below d's; false: a TypeError is pending
 bool members_fit(const VClass* own, const std::string& cls, const Derivable& d)
 {
@@ -202,6 +209,8 @@ bool members_fit(const VClass* own, const std::string& cls, const Derivable& d)
             return false;
         if (property ? among(d.methods, name) : among(d.properties, name))
             return no(name, property ? "it is a method there, and a property here" : "it is a property there, and a method here");
+        if (among(d.methods, name) && among(d.class_level, name) != is_class_level(own, name))
+            return no(name, is_class_level(own, name) ? "it is a method there, and a static or a class method here" : "it is a static or a class method there, and a method here");
         if (among(d.constants, name) || among(d.fields, name))
             return no(name, "it is an attribute there, and a method or a property here");
         // (compiled code gives an argument that a call leaves out itself)
@@ -232,6 +241,13 @@ bool members_fit(const VClass* own, const std::string& cls, const Derivable& d)
     return true;
 }
 
+const Func* find_own(const Derived* k, std::string_view name)
+{
+    for (const auto& [n, m] : k->own->methods)
+        if (n == name)
+            return m;
+    return nullptr;
+}
 // The first of `own`'s functions and class attributes that has the name, from k up; the class it is in
 const VClass* own_member(const Derived* k, std::string_view name, const Func** f, Word** attr)
 {
@@ -475,6 +491,56 @@ Word blank_of(const Derived* k)
     return wp(new_object(const_cast<VClass*>(&k->vc)));
 }
 
+// The class as an object that no __init__ ran on, which its static and class methods run on when they are called on it
+Word class_object_of(const Derived* k)
+{
+    const Word o = blank_of(k);
+    if (raised() || o.p == nullptr)
+        return raised() ? Word() : (throw_refused<TypeError>("a method of the class '" + k->vc.name + "' cannot be called on it by a loaded module (Snakehead)"), Word());
+    retype(o.p, &k->vc.gctype);
+    return o;
+}
+// self, or what stands for it where it is such a class (the `cls` of a class method)
+Word object_or_class(Word self)
+{
+    const Derived* const k = is_typebox(self) ? derived_of(type_of_box(self)) : nullptr;
+    return k == nullptr ? self : class_object_of(k);
+}
+const Derived* derived_or_class(Word self) { return is_typebox(self) ? derived_of(type_of_box(self)) : any_kind(self) == A_OBJ ? derived_of(self.p) : nullptr; }
+
+#if SNAKEHEAD_VM_BORDER
+// What the class k (v), below one compiled to C++, has from that one: C.name
+bool theirs_type_attr(const Derived* k, Word v, std::string_view name, Word* out)
+{
+    if (!theirs(k->adapter))
+        return false;
+    if (among(k->of->class_level, name))
+        return *out = new_native_bound(v, name), true;
+    const Word above = box_type(k->adapter->base);
+    if (const Word there = defer(DOp::Builtin, "hasattr", {above, of_str(str(name))}); raised() || there.u != anyw::true_)
+        return *out = Word(), raised();
+    return *out = defer(DOp::GetAttr, name, {above}), true;
+}
+// ... and C.name(x[1]...) of its static or class method, on the class k; false: it is none of those
+bool theirs_class_call(const Descriptor* t, std::string_view name, Word* x, std::uint32_t n, const Names& kws, Word* out)
+{
+    const Derived* const k = derived_of(t);
+    const Func* f = nullptr;
+    Word* attr = nullptr;
+    if (k == nullptr || !theirs(k->adapter) || !among(k->of->class_level, name) || own_member(k, name, &f, &attr) != nullptr)
+        return false;
+    *out = Word();
+    Few<Word> all(n);
+    all[0] = class_object_of(k);
+    if (raised())
+        return true;
+    SNAKEHEAD_VM_HOLD(all[0].p);
+    for (std::uint32_t i = 1; i < n; i++)
+        all[i] = x[i];
+    return program_call(k->adapter->base, name, &all[0], n, kws, out);
+}
+#endif
+
 // C(x[1]...)
 Word make_derived(Derived* k, Word* x, std::uint32_t n, const Names& kws)
 {
@@ -509,7 +575,7 @@ Derived* class_of_super(Word cls, Word self)
 {
     Derived* k = is_typebox(cls) ? derived_of(type_of_box(cls)) : nullptr;
     const VClass* const own = k == nullptr && is_typebox(cls) ? class_named(type_of_box(cls)) : nullptr;
-    Derived* o = any_kind(self) == A_OBJ ? derived_of(self.p) : nullptr;
+    auto* o = const_cast<Derived*>(derived_or_class(self));
     while (o != nullptr && o != k && (own == nullptr || o->own != own))
         o = o->above;
     k = k == nullptr ? o : k;
@@ -535,6 +601,12 @@ Word above_get(Word cls, Word self, const std::string& name)
         return Word();
     if (name == "$class")   // (__class__)
         return box_type(&k->vc.desc);
+    if (is_typebox(self)) {
+        self = object_or_class(self);
+        if (raised())
+            return Word();
+    }
+    SNAKEHEAD_VM_HOLD(self.p);
     const Func* f = nullptr;
     Word* attr = nullptr;
     if (const VClass* const in = own_member(k->above, name, &f, &attr); in != nullptr)
@@ -601,6 +673,12 @@ Word above_call(Word cls, Word self, const std::string& name, Word args, Word kw
         return Word();
     if (!is_tuple_w(args))
         return throw_refused<TypeError>("super()." + name + "(...): its arguments are no tuple (Snakehead)"), Word();
+    if (is_typebox(self)) {
+        self = object_or_class(self);
+        if (raised())
+            return Word();
+    }
+    SNAKEHEAD_VM_HOLD(self.p);
     const auto given = static_cast<std::uint32_t>(tuple_size(args.p));
     const Word names = dyn_aslist(kws);
     if (raised())
@@ -662,14 +740,28 @@ Word above_call(Word cls, Word self, const std::string& name, Word args, Word kw
 // -- what compiled code asks --------------------------------------------------------------------------
 
 // What the class of `self` has for the program's method or property `name`: a function of its arguments; None: nothing
-Word over_member(Object* self, std::string_view name)
+// ("$set_x": a property's setter, Hir.setter_prefix; a class that has the property without one is asked no further)
+// ("$class": the class itself, for the cls(...) of a class method of the program's, Decl.add_makers)
+Word over_member(Word self, std::string_view name)
 {
-    const Derived* const k = derived_of(self);
+    const Derived* const k = derived_or_class(self);
+    if (k != nullptr && name == "$class")
+        return box_type(&k->vc.desc);
+    if (name.starts_with("$set_"))
+        for (const Derived* c = k; c != nullptr && find_own(c, name) == nullptr; c = c->above)
+            if (find_own(c, name.substr(5)) != nullptr)
+                return snakehead::dyn::no_setter(to_any(self), name.substr(5)), Word();
     const Func* f = nullptr;
     Word* attr = nullptr;
     if (k == nullptr || own_member(k, name, &f, &attr) == nullptr)
         return wp(nullptr);
-    return f != nullptr ? wp(new_fn(f, self, 0)) : of_class(wp(self), *attr);
+    if (f == nullptr)
+        return of_class(self, *attr);
+    self = object_or_class(self);
+    if (raised())
+        return Word();
+    SNAKEHEAD_VM_HOLD(self.p);
+    return wp(new_fn(f, self.p, 0));
 }
 Word over_value(Object* self, std::string_view name, Word value)
 {

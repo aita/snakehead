@@ -269,7 +269,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (default_of_param p))) ps in
       let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
       (* (the class's own, whose subclass may have another: C.m(o), and an object's is found in its class first) *)
-      let own = if me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "" in
+      let own = if me.mvirtual && not c.value then cn ^ "::" else "" in
       let call = Printf.sprintf "%s->%s%s(%s)" cast own (cpp_name me) given in
       let body =
         if pointers then

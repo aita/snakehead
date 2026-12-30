@@ -5,10 +5,11 @@ import sys
 
 import derive_api
 import derive_data_api  # noqa: F401  (for the modules)
+import derive_level_api  # noqa: F401
 
 sys.path.insert(0, sys.argv[1])
 
-for name in sys.argv[2:] or ["derive_shapes", "derive_plugins", "derive_errors", "derive_more", "derive_std", "derive_star", "derive_data"]:
+for name in sys.argv[2:] or ["derive_shapes", "derive_plugins", "derive_errors", "derive_more", "derive_std", "derive_star", "derive_data", "derive_level"]:
     print("--", name)
     importlib.import_module(name).main()
 

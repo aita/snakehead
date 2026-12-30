@@ -4072,6 +4072,9 @@ bool refused_slot([[maybe_unused]] const VClass* c, [[maybe_unused]] std::string
 #endif
     return false;
 }
+#if SNAKEHEAD_VM_BORDER && SNAKEHEAD_VM_LOADING
+bool theirs_type_attr(const Derived* k, Word v, std::string_view name, Word* out);   // (derived.inc)
+#endif
 bool type_getattr(Word v, std::string_view name, Word* out)
 {
     const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
@@ -4115,6 +4118,10 @@ bool type_getattr(Word v, std::string_view name, Word* out)
                 *out = new_native_bound(v, name);
                 return true;
             }
+#if SNAKEHEAD_VM_BORDER && SNAKEHEAD_VM_LOADING
+            if (c->derived != nullptr && theirs_type_attr(c->derived, v, name, out))
+                return true;
+#endif
         }
     // a built-in type's method (str.upper): called with the value as its first argument
     if (const char* n = snakehead::type_short_name(d); snakehead::dyn::builtin_type(n) == d && snakehead::dyn::has_builtin_method(n, name)) {
@@ -7882,6 +7889,10 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
 
 #if SNAKEHEAD_VM_LOADING
 const VClass* derived_class(const Descriptor* d);   // (derived.inc)
+Word class_object_of(const Derived* k);
+#if SNAKEHEAD_VM_BORDER
+bool theirs_class_call(const Descriptor* t, std::string_view name, Word* x, std::uint32_t n, const Names& kws, Word* out);
+#endif
 Word make_derived(Derived* k, Word* x, std::uint32_t n, const Names& kws);
 #endif
 // x[0](x[1]...), the last arguments by the keywords kws
@@ -7895,13 +7906,22 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
         const std::string_view name = as_str(bound[1]).view();
         if (is_typebox(bound[0])) {   // str.upper(s)
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
+#if SNAKEHEAD_VM_BORDER && SNAKEHEAD_VM_LOADING
+            if (Word r; theirs_class_call(t, name, x, n, kws, &r))
+                return r;
+#endif
             for (const auto& [link, c] : linker.classes)
                 if (const Func* own = c->descp == t && !(c->namedtuple && name == "_make") ? find_method(c, name) : nullptr; own != nullptr) {   // C.m(o, ...), C a class of the program
                     const bool class_level = std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 6 && m.first == name; });
-                    if (class_level && !c->exception) {   // (on an object of the class that no __init__ ran on, as C.m() by name)
+                    if (class_level && (!c->exception || c->derived != nullptr)) {   // (on an object of the class that no __init__ ran on, as C.m() by name)
                         Few<Word> all(n);
-                        // (of a class below one of the program's it is not read: Syntax.Loaded.derived)
-                        all[0] = c->derived != nullptr ? wp(nullptr) : wp(new_object(const_cast<VClass*>(c)));
+#if SNAKEHEAD_VM_LOADING
+                        all[0] = c->derived != nullptr ? class_object_of(c->derived) : wp(new_object(const_cast<VClass*>(c)));
+#else
+                        all[0] = wp(new_object(const_cast<VClass*>(c)));
+#endif
+                        if (raised())
+                            return Word();
                         for (std::uint32_t i = 1; i < n; i++)
                             all[i] = x[i];
                         return dyn_call(own, &all[0], n, 1, kws);

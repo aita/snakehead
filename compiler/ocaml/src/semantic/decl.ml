@@ -1225,7 +1225,7 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__post_init__" && msig.ret <> TNone then
     error s.sloc "__post_init__ must be annotated -> None";
   if f.fname = "__post_init__" && cls.frozen then error s.sloc "__post_init__ in a frozen dataclass is not supported yet";
-  if f.fname = "__eq__" && (List.length msig.params <> 1 || (msig.ret <> TBool && not (String.starts_with ~prefix:Syntax.Diag.own_class (List.hd (List.rev (String.split_on_char '.' cls.cname)))))) then
+  if f.fname = "__eq__" && (List.length msig.params <> 1 || (msig.ret <> TBool && not (Syntax.Diag.is_own_class cls.cname))) then
     error s.sloc "__eq__ must be `def __eq__(self, other: object) -> bool`";
   if f.fname = "__hash__" && (msig.params <> [] || msig.ret <> TInt) then
     error s.sloc "__hash__ must be `def __hash__(self) -> int`";
@@ -2399,7 +2399,7 @@ let overrides classes =
               | Some bm when bm.mcls.chost = None && is_user_property bm <> is_user_property m ->
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname
                   (if is_user_property bm then "property" else "method") (if is_user_property m then "property" else "method")
-              | Some bm when bm.mcls.chost = None && (is_static_method bm <> is_static_method m || is_class_method bm <> is_class_method m) ->
+              | Some bm when bm.mcls.chost = None && not (Class_consts.is_adapter m.mcls.cmod && is_class_level bm && is_class_level m) && (is_static_method bm <> is_static_method m || is_class_method bm <> is_class_method m) ->
                 let kind x = if is_static_method x then "static method" else if is_class_method x then "class method" else "method" in
                 error m.mloc "%s overrides %s.%s, a %s, with a %s: not supported" m.mname bm.mcls.cname m.mname (kind bm) (kind m)
               | Some bm when bm.mcls.chost = None ->
@@ -2870,7 +2870,10 @@ let add_makers menv classes =
           let made nones =
             let arg i = if List.mem i nones then e (A.Constant A.None_) else arg i in
             let kw = List.mapi (fun i k -> { A.arg = Some k; value = arg (npos + i); kloc = loc }) kws in
-            [ stmt (A.Return (Some (e (A.Call (e (A.Name cls.cname), List.init npos arg, kw))))) ] in
+            (* (an adapter's: the class of the loaded module that the method is called on, Driver.Adapters) *)
+            let made = if not (Class_consts.is_adapter cls.cmod) then e (A.Name cls.cname)
+              else e (A.Call (e (A.Name "_over"), [ e (A.Name "cls"); e (A.Constant (A.Str "$class")) ], [])) in
+            [ stmt (A.Return (Some (e (A.Call (made, List.init npos arg, kw))))) ] in
           (* each argument of a type the __init__'s parameter takes, tested where only the value
              tells; another raises TypeError before the object is made *)
           let owner = match init_source cls with `Own m -> m.mcls.cname | `Gen d -> d.cname | `None -> cls.cname in

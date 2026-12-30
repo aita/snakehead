@@ -51,7 +51,7 @@ HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
-DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused")
+DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py")
 
@@ -82,7 +82,7 @@ nested read 1
 {'tea': 3} {'a': ['b']} {'a': 1} {}
 """
 DERIVE_REFUSED = """\
-static: class C: 'unit' of the class 'Shape' cannot be overridden by a loaded module: it is a static or a class method
+static: class C: 'unit' of the class 'Shape' cannot be overridden by a loaded module: it is a static or a class method there, and a method here
 field: class C: 'name' of the class 'Shape' cannot be overridden by a loaded module: it is an attribute there, and a method or a property here
 default: class C: 'label' of the class 'Shape' cannot be overridden by a loaded module: its parameter prefix has another default value there: write the same one
 data_repr: class C: '__repr__' of the class 'Labelled' cannot be overridden by a loaded module: @dataclass wrote the class's

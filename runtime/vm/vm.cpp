@@ -2487,7 +2487,7 @@ void derivable_classes(const str& module, const str& facts, Word get);
 Word derive_class(Word own, Word base, const std::string& name, const std::string& abstract);
 Word above_get(Word cls, Word self, const std::string& name);
 Word above_call(Word cls, Word self, const std::string& name, Word args, Word kws);
-Word over_member(Object* self, std::string_view name);
+Word over_member(Word self, std::string_view name);
 Word over_value(Object* self, std::string_view name, Word value);
 std::string plain_object_text(Object* o);
 Object* search_path();
@@ -3060,7 +3060,7 @@ constexpr NativeEntry native_table[] = {
     {"import.derive", NV(x) *r = derive_class(a[0], a[1], as_str(a[2]).text(), as_str(a[3]).text()); NE},
     {"import.above", NV(x) *r = above_get(a[0], a[1], as_str(a[2]).text()); NE},
     {"import.above_call", NV(x) *r = above_call(a[0], a[1], as_str(a[2]).text(), a[3], a[4]); NE},
-    {"import.over", NV(x) *r = over_member(a[0].p, as_str(a[1]).view()); NE},
+    {"import.over", NV(x) *r = over_member(a[0], as_str(a[1]).view()); NE},
     {"import.over_value", NV(x) *r = over_value(a[0].p, as_str(a[1]).view(), a[2]); NE},
     {"import.plain_repr", NV(x) *r = of_str(str(std::string_view(plain_object_text(a[0].p)))); NE},
     {"import.keep", NV(x) *r = wp(nullptr); NE},
@@ -9856,11 +9856,11 @@ snakehead::Any import_module(const str& name)
 void derivable(const str& module, const str& facts, const Any& get) { derivable_facts(module, facts, get); }
 Any over_of(const Any& self, const str& name)
 {
-    Object* const o = self.object();
-    if (derived_of(o) == nullptr)
+    const Word x = self.kind() == Kind::Type ? box_type(self.type_value()) : wp(self.object());
+    if (derived_or_class(x) == nullptr)
         return Any();
     const Entered entered;
-    const Word f = over_member(o, name.view());
+    const Word f = over_member(x, name.view());
     return raised() || any_kind(f) == A_NONE ? Any() : over(f);
 }
 Any over_value_of(const Any& self, const str& name, const Any& value)

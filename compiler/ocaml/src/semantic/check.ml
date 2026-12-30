@@ -2349,7 +2349,11 @@ and check_name fs loc n =
       error loc "module variable %s is used before it is assigned: CPython raises NameError here" n
     else if Hashtbl.mem fs.local_names n && not (List.mem n fs.unbound) then error loc "local variable %s is used before it is assigned" n
     else if Hashtbl.mem fs.local_names n && fs.function_scope then clause_ended loc n
-    else if class_name fs n then type_of_object loc (class_receiver fs loc)
+    else if class_name fs n then
+      let o = class_receiver fs loc in
+      (* (what a class that derives from a program's is compiled as, Syntax.Loaded.derived: its methods take an object of any class) *)
+      let own = match o.ty with TClass c -> Syntax.Diag.is_own_class c.cname | _ -> false in
+      if own then dyn "builtin:type" TAny loc [ to_any loc o ] else type_of_object loc o
     else if n = Hidden.class_object && fctx.binding = Class None then class_receiver fs loc
     else if n = "self" && fs.self_cls <> None && fctx.binding = Instance then begin
       (* (what an inner function reads is the variable, which the method may bind again before the call) *)

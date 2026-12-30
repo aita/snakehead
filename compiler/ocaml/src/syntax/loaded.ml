@@ -338,15 +338,15 @@ let derived (c : A.classdef) at =
     let expr (e : A.expr) = match e.desc with
       | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, args, []); _ }, n) when List.length args <> 1 -> (
           match kind, first with
-          | `Object, Some self -> A.mk (A.Call (name above e.loc, [ own e.loc; name self e.loc; text (given n) e.loc ], [])) e.loc
-          | _ -> no "super() in a static or a class method" e.loc)
+          | (`Object | `Class), Some self -> A.mk (A.Call (name above e.loc, [ own e.loc; name self e.loc; text (given n) e.loc ], [])) e.loc
+          | _ -> no "super() in a static method" e.loc)
       (* (the attribute was made before the call it is in) *)
       | A.Call ({ desc = A.Call ({ desc = A.Name f; _ }, [ c; self; n ], []); _ }, args, kws) when f = above ->
         let keys = List.map (fun (k : A.keyword) -> Option.map (fun n -> text n k.kloc) k.arg) kws and values = List.map (fun (k : A.keyword) -> k.value) kws in
         A.mk (A.Call (name above_call e.loc, [ c; self; n; A.mk (A.Tuple args) e.loc; A.mk (A.Dict (keys, values)) e.loc ], [])) e.loc
       | A.Name "__class__" -> (
           match kind, first with
-          | `Object, Some self -> A.mk (A.Call (name above e.loc, [ own e.loc; name self e.loc; text "$class" e.loc ], [])) e.loc
+          | (`Object | `Class), Some self -> A.mk (A.Call (name above e.loc, [ own e.loc; name self e.loc; text "$class" e.loc ], [])) e.loc
           | _ -> cls e.loc)
       | _ -> e in
     let plain (e : A.expr) = match e.desc with A.Call ({ desc = A.Name "super"; _ }, _, _) -> no "super() without an attribute" e.loc | _ -> e in
@@ -361,7 +361,7 @@ let derived (c : A.classdef) at =
     let at = match f.body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> s.sloc in
     let bind = match first with
       | None -> []
-      | Some _ -> [ { A.s = A.Assign ([ name mine at ], if kind = `Class then cls at else call same [ name known at ] at); sloc = at } ] in
+      | Some _ -> [ { A.s = A.Assign ([ name mine at ], if kind = `Class then name known at else call same [ name known at ] at); sloc = at } ] in
     { s with s = A.FunctionDef { f with fargs; body = bind @ body } } in
   let slots (s : A.stmt) = match s.s with
     | A.Assign ([ { desc = A.Name "__slots__"; _ } ], _) | A.AnnAssign ({ desc = A.Name "__slots__"; _ }, _, _, _) -> true

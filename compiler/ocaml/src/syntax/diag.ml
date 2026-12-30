@@ -9,6 +9,7 @@ let shown_names : (string, string) Hashtbl.t = Hashtbl.create 8
 
 (* (a class of a module that is loaded while the program runs, and its functions: Loaded.derived) *)
 let own_class = "_snk_own_"
+let is_own_class cname = String.starts_with ~prefix:own_class (List.hd (List.rev (String.split_on_char '.' cname)))   (* (f.<locals>._snk_own_C) *)
 let without_own_class msg =
   let k = String.length own_class and n = String.length msg in
   let b = Buffer.create n in
