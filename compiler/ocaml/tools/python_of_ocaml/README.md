@@ -72,9 +72,13 @@ calls too. Else it stays a function of Python, whose object and shared variables
   `In_channel` and `Out_channel` API does — seeking, `input_line`, `input_byte`, `really_input_string` — is there.
   `Lexing`'s buffer is refilled from a string, a channel or a function, as OCaml's is.
 - An index of -1 reads from the end where OCaml raises.
-- A table whose keys are of any type, in a function used with several, asks the runtime for the key's text (`any_key`):
-  under CPython alone, for Snakehead takes no generic class out of an Any. A function that the program uses with one type
-  is written with that type.
+- A function of any type that compares, orders or looks up its values, or that is given one that returns `unit`, is written
+  once for each type the program uses it with, up to 16. Beyond those a table asks the runtime for its key's text
+  (`any_key`), under CPython alone: Snakehead takes no generic class out of an Any. The checker has none.
+- A key of a union some of whose constructors hold what no key is made of (a function, what can change) raises
+  `Invalid_argument` for those, where OCaml may hash them.
+- A function that takes a format and puts its values in itself, and a function whose result is a function given where any
+  type may be (`List.map (fun x y -> ..)`), are refused.
 - A `Seq.t` is the list of its items, all worked out at once.
 - A `Hashtbl`'s bucket order is OCaml's: the hash of every type the translator models (numbers, strings, booleans,
   records, unions, tuples, lists, options, results, eithers, enums, nested) is written as `caml_hash` walks it. Only
@@ -96,8 +100,8 @@ checker also runs, under CPython: `tests/questions/check_q.ml`, translated with 
 program (each function's result and exceptions, the place and type of every expression, or the error), and the test asks it
 of programs of `tests/cases` and `tests/rejects`, where the answer and the warnings are the OCaml's. It is some hundred
 times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
-time; those are counted, not compared. The whole checker is not compiled by Snakehead yet: `format_parse`, `bigint`,
-`lexer` (with the parser beside it) and `stdlib_q` are.
+time; those are counted, not compared. `snakehead check` takes the whole checker, in some five minutes; its C++ has not been
+compiled yet: `format_parse`, `bigint`, `lexer` (with the parser beside it) and `stdlib_q` are.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:

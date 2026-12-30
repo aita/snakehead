@@ -103,7 +103,7 @@ let given : (string, string) Hashtbl.t = Hashtbl.create 4
 let never t = match signature t with
   | [], _ -> false
   | ps, res -> (match T.get_desc res with
-      | T.Tvar _ -> not (Hashtbl.mem tv (T.get_id res)) && not (Hashtbl.mem body_tvars (T.get_id res))
+      | T.Tvar _ | Tunivar _ -> not (Hashtbl.mem tv (T.get_id res)) && not (Hashtbl.mem body_tvars (T.get_id res))
                     && not (List.exists (fun p -> not p.fmt && occurs res p.pty) ps)
       | _ -> false)
 
@@ -453,8 +453,9 @@ let functor_compares : (functor_app * string) list ref = ref []
 let generic_var t = match T.get_desc t with T.Tvar _ -> T.get_level t = Btype.generic_level | _ -> false
 
 (* what each variable of the scheme [s] is in its instance [i] *)
-let rec matches acc s i =
-  if generic_var s then (if List.exists (fun (v, _) -> T.get_id v = T.get_id s) !acc then () else acc := (s, i) :: !acc)
+let rec matches ?(univ = false) acc s i =
+  let matches = matches ~univ in
+  if generic_var s || univ && (match T.get_desc s with T.Tunivar _ -> true | _ -> false) then (if List.exists (fun (v, _) -> T.get_id v = T.get_id s) !acc then () else acc := (s, i) :: !acc)
   else match desc s, desc i with
     | T.Tarrow (_, a, b, _), T.Tarrow (_, c, d, _) -> matches acc a c; matches acc b d
     | Ttuple l, Ttuple m when List.length l = List.length m -> List.iter2 (matches acc) l m
@@ -1096,6 +1097,10 @@ let keep_units callee args =
   let params, _ = signature callee in
   List.mapi (fun i (l, a) -> match a, List.nth_opt params i with
       | Some a, Some p when is_arrow p.pty && is_arrow a.exp_type ->
+        (match a.exp_desc, signature p.pty with
+         | Texp_function (fps, _), (asked, r) when List.length fps > List.length asked && (match desc r with T.Tvar _ -> true | _ -> false) ->
+           unsupported a.exp_loc "a function whose result is a function, given where any type may be"
+         | _ -> ());
         let marks, t = held p.pty a.exp_type in
         if not (List.mem true marks) then (l, Some a)
         else (match a.exp_desc with
@@ -1399,6 +1404,9 @@ and binding env vb body : env * block =
     let env', n = bind env id ("def " ^ ty vb.vb_pat.pat_type) in
     (env', define ~named:true env n None e vb.vb_pat.pat_type)
   | Tpat_any, _ -> (env, stmt env Drop e)
+  | Tpat_var (id, _, _), _ when is_unit e.exp_type ->
+    Hashtbl.replace vars (Ident.unique_name id) { py = "True"; owner = env.f; kind = Unit };
+    (env, stmt env Drop e)
   | Tpat_var (id, _, _), _ ->
     (match e.exp_desc with
      | Texp_apply (f, [ (_, Some { exp_desc = Texp_ident (Path.Pident s, _, _); _ }) ]) when std_ident f = Some "String.length" -> Hashtbl.replace lengths (Ident.unique_name id) s
@@ -1472,7 +1480,13 @@ and define ?(named = false) env name self e t : block =
     let rec go ps fps = match ps, fps with
       | p :: ps, f :: fps ->
         (if not p.fmt then match f.pat with
-           | Some q -> List.iter (fun v -> Hashtbl.replace body_tvars (T.get_id v) ()) (tvars q.pat_type [])
+           | Some q ->
+             List.iter (fun v -> Hashtbl.replace body_tvars (T.get_id v) ()) (tvars q.pat_type []);
+             let l = ref [] in
+             matches ~univ:true l p.pty q.pat_type;
+             List.iter (fun (v, i) -> match T.get_desc i, Hashtbl.find_opt tv (T.get_id v) with
+                 | (T.Tvar _ | Tunivar _), Some n when top && not (Hashtbl.mem tv (T.get_id i)) -> Hashtbl.replace tv (T.get_id i) n
+                 | _ -> ()) !l
            | None -> ());
         go ps fps
       | _ -> () in
@@ -1619,6 +1633,13 @@ and object_list env (vs : pe list) : block * pe =
 
 and apply ?result env f args : block * pe =
   let args = keep_units (scheme f) args in
+  (* (what one constructor gives a parameter of any type is named with the union's: the other arguments' types are to be it) *)
+  if std_ident f = None then begin
+    let open_params = List.map (fun p -> match T.get_desc p.pty with T.Tvar _ -> true | _ -> false) (fst (signature (scheme f))) in
+    List.iteri (fun i (_, a) -> match a, List.nth_opt open_params i with
+        | Some ({ exp_desc = Texp_construct _ | Texp_tuple _; _ } as a), Some true when narrow a && String.contains (ty a.exp_type) '|' && not (List.memq a !starts) -> starts := a :: !starts
+        | _ -> ()) args
+  end;
   let ps0, args = library_params f args in
   note_start f args;
   match std_ident f with
@@ -2315,7 +2336,7 @@ and value env e : block * pe =
   | Texp_constant c -> ([], const_expr loc c)
   | Texp_construct (_, c, args) -> value_construct env e c args
   | Texp_variant (tag, None) -> ([], atom (poly_class tag false ^ "_"))
-  | Texp_variant (tag, Some a) -> let pre, vs = arguments env [ (a, false) ] in (pre, call ~k:Const (poly_class tag true) vs)
+  | Texp_variant (tag, Some a) -> let pre, vs = arguments env [ (a, false) ] in (pre, call ~k:Const (if narrow a then generic (poly_class tag true) [ ty_arg a.exp_type ] else poly_class tag true) vs)
   | Texp_tuple l ->
     let pre, vs = arguments env (List.map (fun a -> (a, false)) l) in
     (pre, { t = "(" ^ String.concat ", " (List.map (paren 0) vs) ^ ")"; p = 14; k = kinds vs })
@@ -2526,6 +2547,8 @@ and cases_ ?otherwise env d loc (s : pe) (cs : (pattern * expression option * ex
   let few e = let n = ref 0 in iter_exprs (fun _ -> incr n; true) e; !n <= 100 in
   let rec apart ((p : pattern), g, e) = match p.pat_desc with
     | Tpat_or (({ pat_desc = Tpat_tuple _ | Tpat_or _; _ } as a), ({ pat_desc = Tpat_tuple _ | Tpat_or _; _ } as b), _) when pat_bound_idents p <> [] && few e -> apart (a, g, e) @ apart (b, g, e)
+    (* (nor does it read a field of two exceptions' classes in one case) *)
+    | Tpat_or (a, b, _) when fst (head p.pat_type) = "exn" && pat_bound_idents p <> [] -> apart (a, g, e) @ apart (b, g, e)
     | _ -> [ (p, g, e) ] in
   let cs = List.concat_map apart cs in
   let bool_match = List.for_all (fun ((p : pattern), g, _) -> g = None && match p.pat_desc with Tpat_construct (_, { cstr_name = "true" | "false"; _ }, _, _) | Tpat_any -> true | _ -> false) cs in
@@ -2543,7 +2566,7 @@ and cases_ ?otherwise env d loc (s : pe) (cs : (pattern * expression option * ex
       let env' = ref env and guards = ref [] in
       (* (what the cases above leave of a union is a type of its own to Snakehead, and so is the name for it) *)
       let text = match p.pat_desc with
-        | Tpat_var (id, _, _) when i > 0 && String.contains (ty p.pat_type) '|' -> bind_pattern ~part:(strf " but %d" (line_of p.pat_loc)) env' id p.pat_type
+        | Tpat_var (id, _, _) when i > 0 && has_union (ty p.pat_type) -> bind_pattern ~part:(incr count; strf " but %d" !count) env' id p.pat_type
         | _ -> pattern env' guards p in
       let own, g' = match g with
         | None -> ([], [])

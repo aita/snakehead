@@ -46,7 +46,7 @@ let is_unit_type t = match T.get_desc t with T.Tconstr (p, [], _) -> Path.last p
 let unit_given t uses =
   let ps, res = Trans.signature t in
   (* (one whose result no parameter says never returns) *)
-  generic res && List.exists (fun (p : Trans.param) -> Trans.occurs res p.pty) ps && List.exists (fun u -> let l = ref [] in matches l t u; List.exists (fun (_, i) -> is_unit_type i) !l) uses
+  generic res && List.exists (fun (p : Trans.param) -> not p.fmt && Trans.occurs res p.pty) ps && List.exists (fun u -> let l = ref [] in matches l t u; List.exists (fun (_, i) -> is_unit_type i) !l) uses
 
 (* What the other modules use a module's values as: "Module.value", its types *)
 let elsewhere : (string, Names.modinfo * T.type_expr) Hashtbl.t Lazy.t = lazy (
@@ -97,8 +97,8 @@ let run (str : structure) =
       | first :: rest ->
         List.iter (fun (v, i) ->
             let others = List.filter_map (fun m -> List.find_opt (fun (w, _) -> w == v || T.get_id w = T.get_id v) m) rest |> List.map snd in
-            let others = List.filter (fun o -> T.get_id o <> T.get_id v) others in
-            if T.get_id i <> T.get_id v && generic v
+            let others = List.filter (fun o -> not (T.eq_type o v)) others in
+            if not (T.eq_type i v) && generic v
                (* (a unit that the result only holds is a bool there: the function does not know it) *)
                && not (top && is_unit_type i && T.get_id (snd (Trans.signature t)) <> T.get_id v) && List.for_all (fun o -> (try Ctype.is_equal Env.empty false [ o ] [ i ] with _ -> false)
                                                                                   (* (an abbreviation of the module's, and what it stands for) *)
@@ -114,21 +114,55 @@ let variants (m : Names.modinfo) =
       (match e.exp_desc with Texp_ident (Path.Pident i, _, _) -> Hashtbl.add uses (Ident.unique_name i) (m, e.exp_type) | _ -> ());
       Tast_iterator.default_iterator.expr self e) } in
   it.structure it m.str;
+  (* (what a function that is written for a unit calls is so used too: the later ones first) *)
+  List.iter (fun it -> match it.str_desc with
+      | Tstr_value (_, vbs) ->
+        List.iter (fun vb -> match vb.vb_pat.pat_desc, vb.vb_expr.exp_desc with
+            | Tpat_var (id, _, _), Texp_function _ ->
+              let t = vb.vb_pat.pat_type in
+              let all = Hashtbl.find_all uses (Ident.unique_name id) @ Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id) in
+              if unit_given t (List.map snd all) then
+                List.iter (fun (_, u) ->
+                    let l = ref [] in
+                    matches l t u;
+                    if unit_given t [ u ] && List.for_all (fun (_, b) -> Trans.tvars b [] = []) !l then
+                      Trans.iter_exprs (fun e -> (match e.exp_desc with
+                          | Texp_ident (Path.Pident i, _, _) when Trans.tvars e.exp_type [] <> [] ->
+                            (match Ctype.apply Env.empty (List.map fst !l) e.exp_type (List.map snd !l) with
+                             | u when Trans.tvars u [] = [] -> Hashtbl.add uses (Ident.unique_name i) (m, u)
+                             | _ | exception _ -> ())
+                          | _ -> ()); true) vb.vb_expr) all
+            | _ -> ()) vbs
+      | _ -> ()) (List.rev m.str.str_items);
   let ordering = Hashtbl.create 8 in
   List.iter (fun it -> match it.str_desc with
       | Tstr_value (_, vbs) ->
         List.iter (fun vb -> match vb.vb_pat.pat_desc, vb.vb_expr.exp_desc with
             | Tpat_var (id, _, _), Texp_function _ when orders_any ordering vb.vb_expr || keys_any vb.vb_expr || result_alone vb.vb_pat.pat_type
                                                         || unit_given vb.vb_pat.pat_type (List.map snd (Hashtbl.find_all uses (Ident.unique_name id) @ Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id))) ->
-              Hashtbl.replace ordering (Ident.unique_name id) ();
               let t = vb.vb_pat.pat_type in
+              let of_each = orders_any ordering vb.vb_expr || keys_any vb.vb_expr || result_alone t in
+              if of_each then Hashtbl.replace ordering (Ident.unique_name id) ();
               let all = Hashtbl.find_all uses (Ident.unique_name id) @ Hashtbl.find_all (Lazy.force elsewhere) (m.mname ^ "." ^ Ident.name id) in
               let instances = List.filter_map (fun (u, i) ->
                   let l = ref [] in
                   matches l t i;
                   (* (its own call of itself is of its own type) *)
-                  if List.for_all (fun (a, b) -> T.get_id a = T.get_id b) !l then None else Some (u, !l)) all in
-              if instances <> [] && List.for_all (fun (_, l) -> List.for_all (fun (_, b) -> Trans.tvars b [] = []) l) instances then begin
+                  if List.for_all (fun (a, b) -> T.eq_type a b) !l then None else Some (u, !l)) all in
+              let ground (_, l) = List.for_all (fun (_, b) -> Trans.tvars b [] = []) l in
+              if not (List.for_all ground instances) && not of_each then begin
+                (* (used by a function of any type too: that one stays, and the units' are beside it) *)
+                let l = List.fold_left (fun acc (u, types) ->
+                    let key = Trans.within u (fun () -> Trans.type_key types) in
+                    if List.mem_assoc key acc then acc else (key, types) :: acc) []
+                    (List.filter (fun (u, l) -> ground (u, l) && List.exists (fun (_, b) -> is_unit_type b) l) instances) in
+                if l <> [] then
+                  Option.iter (fun py ->
+                      Hashtbl.replace Trans.variants (m.mname ^ "." ^ py)
+                        (t, ("any", [], py) :: List.mapi (fun i (key, types) -> (key, types, Trans.helper_name py (i + 2))) (List.rev l)))
+                    (Hashtbl.find_opt m.stamps (Ident.unique_name id))
+              end
+              else if instances <> [] && List.for_all (fun (_, l) -> List.for_all (fun (_, b) -> Trans.tvars b [] = []) l) instances then begin
                 let l = List.fold_left (fun acc (u, types) ->
                     let key = Trans.within u (fun () -> Trans.type_key types) in
                     if List.mem_assoc key acc then acc else (key, types) :: acc) [] instances in

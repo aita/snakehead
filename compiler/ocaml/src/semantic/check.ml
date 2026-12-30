@@ -10069,7 +10069,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   if vararg = None && List.length args > npos then error loc "%s takes %d argument(s), not %d" name npos (List.length args);
   (* each argument with its parameter, in source order: a value for it, one item of *args
      (`Item) or a list or tuple spread into *args (`Spread) *)
-  let positional = List.mapi (fun j (a : A.expr) ->
+  let positional : (int * A.expr * [ `Item | `One | `Spread ]) list = List.mapi (fun j (a : A.expr) ->
       match a.desc with
       | A.Starred s when j >= npos && vararg <> None -> (Option.get vararg, s, `Spread)
       | A.Starred s -> error s.loc "a * argument filling parameters by position in a call of the generic function %s is not supported yet" name
@@ -10178,7 +10178,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   (* a lambda whose parameter types are still open, or a generic function given as a value, is
      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
      arguments keep their order otherwise *)
-  let pt_of i how =
+  let pt_of i (how : [ `Item | `One | `Spread ]) =
     let p = List.nth params i in
     match rename (if how = `One then p.pty else item_ty p.pty) with
     | TVar m when tower_param m -> TVar m   (* stays open: a later argument may widen it *)
@@ -10615,8 +10615,8 @@ and percent_format fs loc (fmt : string) (b : expr) : expr =
   (* the arguments: a tuple's items (written out, or read from a tuple value evaluated once), a
      dict's for %(name) conversions, or the one value *)
   let keyed = ref false and positional = ref false in
-  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
-      if c.key <> None then keyed := true else positional := true));
+  ignore (Format_parse.percent loc fmt ~lit:(fun _ -> false) ~conversion:(fun (c : Format_parse.conversion) ->
+      if c.key <> None then keyed := true else positional := true; false));
   if !keyed && !positional then error loc "%%(name) conversions mixed with positional ones are not supported";
   let pre = ref [] in
   let mapping, args = match (b.e, b.ty) with
@@ -10634,8 +10634,8 @@ and percent_format fs loc (fmt : string) (b : expr) : expr =
   (* a * width or precision takes an argument before the value: the arguments are evaluated
      first, in order, as CPython builds the tuple before formatting *)
   let stars = ref false in
-  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
-      if c.star_width || c.star_precision then stars := true));
+  ignore (Format_parse.percent loc fmt ~lit:(fun _ -> false) ~conversion:(fun (c : Format_parse.conversion) ->
+      if c.star_width || c.star_precision then stars := true; false));
   (* so are they where the text of one that is not the last may run the program's code, but for a format that CPython
      compiles as an f-string *)
   let in_turn = match b.e with TupleLit xs -> Format_parse.as_fstring fmt = Some (List.length xs) | _ -> false in
@@ -13047,7 +13047,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     no_host_shadow loc c f;
     let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
     (match find_field c f with
-    | Some fld when !mono_init && (generic_of c).fields |> List.memq fld && equal_ty (member_ty c fld.fty) ty ->
+    | Some fld when !mono_init && List.memq fld (generic_of c).fields && equal_ty (member_ty c fld.fty) ty ->
       (* a combination of a constrained generic class's __init__: the class's field *)
       one (SetField (mk Self (TClass c) b.loc, c, fld, x))
     | Some fld when !Implicit.active && mixed_now () && equal_ty (member_ty c fld.fty) ty ->

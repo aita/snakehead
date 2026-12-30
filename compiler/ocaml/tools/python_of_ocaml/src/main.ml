@@ -184,6 +184,10 @@ let () =
           | None -> raise (Arg.Bad "--copy PATH=FILE")), "PATH=FILE  a file of Python that a given module needs, written at PATH");
       ("--runtime", Arg.Set_string runtime, "FILE  ocaml_rt.py") ]
     (fun m -> mods := m :: !mods) "python_of_ocaml -I LIB=DIR ... --runtime FILE -o DIR MODULE ...";
+  (* (the idents and the types made here are told from the program's by their numbers, which the .cmt files give those:
+     these begin above any of theirs) *)
+  for _ = 1 to 20_000_000 do ignore (Ident.create_local "") done;
+  for _ = 1 to 20_000_000 do ignore (Btype.newgenty (T.Tnil)) done;
   scan ();
   let src = In_channel.with_open_bin !runtime In_channel.input_all in
   List.iter (fun l -> if String.starts_with ~prefix:"def " l then
