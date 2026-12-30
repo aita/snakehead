@@ -23,12 +23,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 - **It leaves** where a guard fails, where the loop ends, before an instruction it has no code for, and at a loop's head if the VM wants a safe point.
 - **It calls nothing and makes no object.** So it needs no word with the collector, and no exception can start in it.
 - **What an `Any` is taken to be** is what the register holds when the loop is compiled. That stands in for the record of types, which is not built. An `Any` from a list has nothing of the kind, so such an instruction ends the unit.
-- **After 200 failed guards the code is dropped**, and the loop is compiled again for what it holds then, three times at most.
+- **After 200 failed guards, or as many instructions that it has no code for, the code is dropped**, and the loop is compiled again for what it holds then, three times at most.
 - The compiler and a runtime of its own are one object in the VM that shows two functions, as in step 0 (`backend/vm/build.py`).
 
 **It is made ready for a thread** ([mir-thread.md](mir-thread.md)): numbers go in and come out, no pointer of the VM's is followed, and the code cache's lock is held only while the code is put in place. The thread, and the count of what changed meanwhile, are not built.
 
 ## 2. How fast
+
+Whole programs, beside CPython and PyPy: [mir-bench.md](mir-bench.md).
 
 Milliseconds, the fastest of 7, two runs on a noisy machine, compiling included (`bench/vm_jit/typed.py 3`, `anys.py 20`):
 

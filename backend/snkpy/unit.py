@@ -52,7 +52,7 @@ class Way:
         self.block = block
         self.env = env
         self.kinds = kinds
-        self.counts = counts  # a guard that failed
+        self.counts = counts  # a guard that failed, or an instruction that is not taken
 
 
 class Unit(Front):
@@ -349,7 +349,8 @@ class Unit(Front):
             self.pc = pc
             self.failed = None
             if self.stop[pc]:
-                self.b.go(self.leaves(pc, self.regs, False).block, [])
+                # (it counts as a guard does: code that is left all the time is slower than none)
+                self.b.go(self.leaves(pc, self.regs, True).block, [])
                 return
             was = list(self.regs)
             self.step(pc)
