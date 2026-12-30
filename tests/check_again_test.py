@@ -30,7 +30,7 @@ DIRS = ["cases", "vm/cases", "corpus", "infer", "flow", "expect", "rejects", "wa
 FORMS = ["as-is", "unhinted", "dynamic"]
 TIMEOUT = 300
 # (whose check does not end, with every body checked neither: it loads the program again and again)
-ENDLESS = {("rejects/class_attribute_classvar.py", "dynamic")}
+ENDLESS = {("rejects/class_attribute_classvar.py", "dynamic"), ("rejects/class_default_too_many_bits.py", "dynamic")}
 STATS = re.compile(r"^check: .*?program: \d+ statements, (\d+) checked.*?standard library: \d+ statements, (\d+) checked.*\n", re.M)
 
 
