@@ -896,6 +896,18 @@ public:
     {
         if constexpr (atomic_operations)
             if (detail::shared_now(o_)) {
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+                // (one whose lock is lent to this thread, with room for it: the steps of append_shared() that are left then)
+                if constexpr (detail::one_word<typename Slot::type>) {
+                    (void)stored(o_, value);   // (published before the lock is taken)
+                    if (detail::HeldLock lent{&o_->lock_word}; detail::use_lent(lent)) [[likely]] {
+                        const bool room = o_->items.append_room(typename Slot::type(value));
+                        detail::lock_drop(lent, room ? detail::lock_count : 0);
+                        if (room) [[likely]]
+                            return;
+                    }
+                }
+#endif
                 append_shared(std::move(value));
                 return;
             }
@@ -924,6 +936,19 @@ public:
     }
     SNAKEHEAD_NOINLINE T pop_shared() const
     {
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+        if constexpr (detail::one_word<typename Slot::type>)
+            if (detail::HeldLock lent{&o_->lock_word}; o_->type.may_be_shared() && detail::use_lent(lent)) [[likely]] {
+                // (no cycle marks: nobody has to be told what goes)
+                if (const std::size_t n = o_->items.size(); n != 0) [[likely]] {
+                    T v = Slot::get(o_->items[n - 1]);
+                    o_->items.write_size(n - 1);
+                    detail::lock_drop(lent);
+                    return v;
+                }
+                detail::lock_drop_unchanged(lent);
+            }
+#endif
         {
             const Locked hold(o_);
             if (!o_->items.empty()) [[likely]] {
@@ -1665,6 +1690,12 @@ public:
                     return filled_ = true;
                 }
                 const bool there = next_apart();
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+                // (a loop's first step, mostly: the elements to come count at once, lock.hpp, "Open")
+                const std::size_t left = o_->items.size_now() - i_;
+                if (there && (detail::until_open -= static_cast<std::int32_t>(std::min<std::size_t>(left, detail::until_open_look))) < 0) [[unlikely]]
+                    list(o_, detail::Adopt{}).open_sometimes();
+#endif
                 seen_ = list(o_, detail::Adopt{}).look_again();
                 return there;
             }

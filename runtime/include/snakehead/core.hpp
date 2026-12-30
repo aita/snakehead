@@ -1935,6 +1935,16 @@ public:
         ::new (static_cast<void*>(data_ + size_)) T(v);
         ++size_;
     }
+    // One more at the end of a shared one, published already, if there is room (the lock held)
+    SNAKEHEAD_INLINE bool append_room(const T& v)
+    {
+        const std::size_t n = size();
+        if (n >= capacity()) [[unlikely]]
+            return false;
+        write_item(data_ + n, v);
+        write_size(n + 1);
+        return true;
+    }
     void pop_back_unshared() { --size_; }
     void pop_back() { write_size(size() - 1); }
     void clear() { write_size(0); }

@@ -1076,7 +1076,7 @@ Times of `bench/host_frames`, whose host says it, a second thread there, us a fr
 | it has ended, before | 1.03 | 1.28 | 2.47 | 2.86 | 1.54 |
 | after | 1.00 | 1.14 | 1.14 | 2.84 | 1.24 |
 
-With nothing shared the times are the same. `churn` and `pool` make their lists longer and shorter all the time.
+With nothing shared the times are the same. `churn` and `pool` make some of their lists longer and shorter all the time. (These runs have 300 frames, 2 ms of `pool`, so that its figures say how it starts: section 19 has longer ones.)
 
 **Tested.**
 
@@ -1112,3 +1112,23 @@ about 80 ns, half of which are the two ends of the object's lock. An object whos
 
 **Tested:** `tests/cases/threads_republish.py`: lists of shared objects, new ones and None by turns, stored where another thread walks all that is below them; also with a whole collection at every safe point and freed cells poisoned. With new
 elements passed over as well each run fails.
+
+## 19. One more at the end of a list, and one less
+
+**The question.** `pool` keeps the free places of its bullets in a list, `free.append(i)` and `free.pop()`. Of what sharing still cost it, three quarters were these two: an append of a shared list went through four functions, which
+asked for the length and the room again and again.
+
+**Built.**
+
+- *Where the lock is lent to this thread* (section 14), and there is room, `append` and `pop` of a list whose elements are one word are done in the first function that is called (`append_full`, `pop_shared`, `HeapVec::append_room`). They raise the count as
+  before, by which a loop's note of the list holds no more.
+- *A list that is only walked,* `for x in xs`, is opened too (section 17): the first step of a loop counts the elements to come.
+
+**Measured** (clang 18, `--release`, all data shared, a second thread there):
+
+| | no threads | section 16 | section 18 | now |
+|---|---|---|---|---|
+| `pool` as a program of its own, us a frame of 300,000 | 3.91 | 6.05 | 5.04 | 4.72 |
+| `for x in xs` over 1,000 ints, us | | | 1.39 | 0.80 |
+
+**Tested:** by the programs of sections 14 to 17. Without the count of either operation `tests/cases/threads_noted.py` fails in each run.
