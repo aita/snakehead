@@ -1898,6 +1898,27 @@ let class_attrs (body : A.stmt list) =
         let file = !Syntax.Diag.file in
         Hashtbl.filter_map_inplace (fun (f, k, _) loc -> if f = file && k = c.cname then None else Some loc) attr_places;
         Hashtbl.filter_map_inplace (fun (f, k, _) v -> if f = file && k = c.cname then None else Some v) attr_values;
+        (* a statement of the body that is more than a name's value (for i in ...: table[i] = i, a, b = 1, 2, if DEBUG: level = 2) runs where the
+           values are given, over the variables that hold them; the names that such statements alone bind begin unbound *)
+        let runs (b : A.stmt) = match b.s with
+          | A.For _ | A.While _ | A.If _ | A.With _ | A.Try _ | A.AugAssign _ | A.Assign (([] | _ :: _ :: _ | [ { desc = A.Tuple _ | A.List _ | A.Subscript _ | A.Attribute _; _ } ]), _)
+          | A.Expr { desc = A.Call _; _ } | A.Delete _ | A.Assert _ ->
+            let rec defines (x : A.stmt) = match x.s with
+              | A.FunctionDef _ | A.ClassDef _ | A.Import _ | A.ImportFrom _ -> true
+              | _ -> List.exists (List.exists defines) (Ast_walk.blocks x) in
+            not (defines b) && Hashtbl.length (Ast_walk.handler_names [ b ]) = 0
+          | _ -> false in
+        let runs b = c.cdecorators = [] && Syntax.Nested.kind c = None && runs b in
+        let ran = List.filter runs c.cbody in
+        let cbody = List.filter (fun (b : A.stmt) -> not (runs b) && (match b.s with
+            (* (a text that is no docstring) *)
+            | A.Expr { desc = A.Constant _; _ } -> b == List.hd c.cbody
+            | _ -> true)) c.cbody in
+        let plain = List.filter_map (fun (b : A.stmt) -> match b.s with A.Assign ([ { desc = A.Name n; _ } ], _) -> Some n | _ -> None) cbody in
+        let begun = List.concat_map (fun (b : A.stmt) ->
+            Hashtbl.fold (fun n () l -> if List.mem n plain then l else (n, A.mk (A.Name unbound_name) b.sloc, b.sloc) :: l) (Ast_walk.assigned_names [ b ]) []) ran
+                    |> List.sort_uniq (fun (a, _, _) (b, _, _) -> compare a b) in
+        let c = { c with cbody = (if cbody = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else cbody) } in
         let attrs, rest = List.partition_map (fun (b : A.stmt) ->
             match b.s with
             (* (looked up as a method it would not be found, and the operation go on without it) *)
@@ -1910,13 +1931,14 @@ let class_attrs (body : A.stmt list) =
             | _ -> Right b) c.cbody in
         let rest = slots_of c @ rest in
         let late = List.map (fun n -> (n, A.mk (A.Name unbound_name) s.sloc, { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col })) (given_names c.cname) in
-        let attrs = attrs @ late in
+        let late = List.filter (fun (n, _, _) -> not (List.exists (fun (m, _, _) -> m = n) begun)) late in
+        let attrs = begun @ attrs @ late in
         List.iter (fun (n, _, (at : A.loc)) ->
             List.iter (fun (b : A.stmt) -> match b.s with
                 | A.FunctionDef f when f.fname = n && compare (b.sloc.line, b.sloc.col) (at.line, at.col) < 0 ->
                   Syntax.Diag.error at "%s, a method of the class, given another value in its body is not supported yet" n
                 | _ -> ()) rest) attrs;
-        if attrs = [] then [ s ]
+        if attrs = [] && ran = [] then [ { s with s = A.ClassDef c } ]
         else
           let made = List.filter_map (fun (n, _, loc) -> special_def loc n) attrs in
           let rest = rest @ made in
@@ -1942,10 +1964,24 @@ let class_attrs (body : A.stmt list) =
           let set n v sloc =
             let var = A.mk (A.Name (class_attr_global c.cname n)) sloc in
             { A.s = (if is_given n then A.AnnAssign (var, any_ann sloc, Some v, true) else A.Assign ([ var ], v)); sloc } in
-          { s with s = A.ClassDef { c with cbody } }
-          :: List.concat_map (fun (n, v, sloc) ->
+          let names = List.map (fun (n, _, _) -> n) attrs in
+          let placed (b : A.stmt) =
+            (* (not in a lambda's or a comprehension's own scope: the body's names are not seen there) *)
+            let var (e : A.expr) = Ast_walk.replace_names (fun n l -> if List.mem n names then Some (A.mk (A.Name (class_attr_global c.cname n)) l) else None) e in
+            Ast_walk.map_own_exprs var b in
+          let ran = ref ran in
+          let before (at : A.loc) =
+            let now, rest = List.partition (fun (b : A.stmt) -> compare (b.sloc.line, b.sloc.col) (at.line, at.col) < 0) !ran in
+            ran := rest;
+            List.map placed now in
+          let first = ref (List.length begun) in
+          let sets = List.concat_map (fun (n, v, sloc) ->
+              let runs_first = if !first > 0 then (decr first; []) else before sloc in
+              runs_first @
               set n v sloc
-              :: (if special_def sloc n = None then [] else [ set (special_attr n) (A.mk (A.Name (class_attr_global c.cname n)) sloc) sloc ])) attrs
+              :: (if special_def sloc n = None then [] else [ set (special_attr n) (A.mk (A.Name (class_attr_global c.cname n)) sloc) sloc ])) attrs in
+          let last = before { s.sloc with line = max_int } in
+          { s with s = A.ClassDef { c with cbody } } :: sets @ last
       | _ -> [ s ]) body
 
 (* The names of attributes that dynamic code of the program stores: o.m = v of any o, m = v in a class, setattr(o, "m", v). A

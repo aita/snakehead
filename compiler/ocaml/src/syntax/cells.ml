@@ -78,6 +78,10 @@ let convert x (f : A.funcdef) : A.funcdef =
     | A.Import _ | A.ImportFrom _ -> if List.mem x (W.import_names s) then raise Stays else [ s ]
     | A.Delete ts -> if List.exists (fun (t : A.expr) -> List.mem x (W.target_names t)) ts then raise Stays else one (A.Delete (List.map expr ts))
     | A.Return v -> one (A.Return (eo v))
+    (* (x = yield ..., whose value goes to a name alone) *)
+    | A.Assign ([ { desc = A.Name n; loc } ], ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v)) when n = x ->
+      let held = A.mk (A.Name ("_snk_given_" ^ x)) loc in
+      [ { s with s = A.Assign ([ held ], expr v) }; { A.s = A.Assign ([ value loc ], held); sloc = { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col } } ]
     | A.Assign (ts, v) -> one (A.Assign (List.map expr ts, expr v))
     | A.AugAssign (t, o, v) -> one (A.AugAssign (expr t, o, expr v))
     | A.AnnAssign ({ desc = A.Name n; loc }, _, v, _) when n = x -> (match v with Some v -> one (A.Assign ([ value loc ], expr v)) | None -> [])
