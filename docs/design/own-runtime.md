@@ -12,8 +12,12 @@ What the owner said, as passed on by the session that coordinates the work:
 
 Pages on other branches: `ir-layers.md` (`claude/05-bytecode-design`), `mir-routes.md` (`claude/05-mir-step1` and later). "Counted" and "measured" are of `827bbb5d0` (0.4), Linux x86-64, clang 18.1.3 and GCC 13.3. *Est.* is a guess.
 
+The owner later, passed on in the same way: 「ABIが理由でc++をランタイムに入れるのを避けようとしてるが諦めるも選択肢」: C++ is kept out of the runtime because of its ABI, but giving that up is an option too. Section 13 weighs it, and changed what is recommended.
+
 ## 1. In short
 
+- **The ABI alone is no reason to leave C++** (section 13). Where it hurts is narrow, and a C border at those places mends it. **Recommended: K1**, C++ inside and C at the border, now; the runtime moves to our own languages part by part, where that part gains by it, and not as a goal with a date.
+  Sections 3 to 9 say what the whole way (K3) is and costs.
 - **To link without libstdc++ is near.** A program calls 23 functions of it. With those written in one file, three programs were linked by the C driver and gave the same output (**measured**).
 - **To need no C++ library's headers is the real work**, and it is nearly all in the runtime, not in the generated code. That uses `std::variant`, `std::pair`, `std::tuple` and fixed-width integers, and hardly anything else.
 - **The runtime is far from mini-C++ in one respect above all: templates.** 61% of the lines of its headers are in one. Lists, dicts and sets are among them.
@@ -313,6 +317,8 @@ Each can be the last and leaves something of use. The condition that holds for a
 
 ## 10. Versions
 
+This is for the whole way, K3. With K1 the table at the end of section 13 holds instead.
+
 | | proposed | why |
 |---|---|---|
 | **0.5**, at any time | S0, S1 | the runtime alone: nothing that the port of the compiler waits for or that changes the generated code |
@@ -327,6 +333,8 @@ Each can be the last and leaves something of use. The condition that holds for a
 **This moves one thing back.** mini-cpp.md has the reader and the interpreter in 0.5. Here the reader comes when `system` exists, since it writes that dialect's tree.
 
 ## 11. For the owner to decide
+
+**W0 comes first**: K0, K1, K2 or K3 of section 13. The others are asked for K3, and for the parts of it that are taken. Recommended: K1.
 
 | | question | recommended |
 |---|---|---|
@@ -347,3 +355,106 @@ are used as they are.
 - How much a release build's time falls, and whether instances by representation make programs smaller: S4 and S5 measure it.
 - What a debugger shows of a container that is plain functions; today's pretty printers know the templates' names.
 - What the lock-free reads of shared lists and dicts need of `system` beyond the atomics.
+
+## 13. Or keep C++: what the ABI really stands in the way of
+
+Four ways, each with all of the one before it:
+
+| | |
+|---|---|
+| **K0** | as today: the runtime is C++, and what calls it is C++ compiled in the same build |
+| **K1** | C++ inside, **C at the border**: what is called from anything but our own C++ has C linkage, plain structs and no type of `std::`. libstdc++ stays, linked statically where a program is shipped |
+| **K2** | K1, and libstdc++ is not linked and not named in the generated code: S1 and S2 |
+| **K3** | the runtime in mini-C++ and Python: this page's sections 4 to 9 |
+
+### What was looked at
+
+**How values are passed**, from the object code of `T f(const T*)` with the runtime's own types, x86-64 Linux, clang and GCC (**measured**):
+
+| | |
+|---|---|
+| `Int`, `str`, `bytes`, `list<T>`, `dict<K, V>`, `fn<...>` | in one register, as a C struct of one word |
+| `Any`, `Optional<Int>`, `Optional<double>`, `std::variant<Int, str>`, `std::pair<str, Int>` | in two registers, as a C struct of the same fields |
+| **`std::tuple<...>`**, even of one float | **in memory**, by a hidden pointer; and `tuple<bool, i64, double>` lies backwards, the float at 0 and the bool at 16 |
+
+So **on Linux all of the runtime's own types are C structs already**, as far as a caller can tell. With other targets, by clang's code for a struct with constructors and the same without (**measured**, on models of `Int` and `Any`; MSVC itself was not tried):
+
+| target | a one-word class with constructors, returned | a C struct of one word |
+|---|---|---|
+| Linux and macOS on x86-64 and arm64, WebAssembly, Cortex-M, MIPS | as the C struct | |
+| **Windows**, x64 and arm64 | **by a hidden pointer** | in a register |
+
+There the class differs from its C struct. It also costs: on Windows each function that is not inlined and returns an `Int`, a `str` or a list does so through memory.
+
+**Names.** The runtime's objects export 1,468 functions, 1,320 with C++ names. 187 of these have a type of `std::` in them, 158 times a `string_view`.
+
+### Where the ABI is met
+
+| place | is it a problem today | what exactly |
+|---|---|---|
+| **hosts**, compiled in the same build | no | one compiler, one library |
+| **hosts** with a compiler or library of their own | yes | clang with GCC on Linux works. libc++ against libstdc++ does not link (`std::__1::string_view` is another name). On Windows MSVC and MinGW do not mix, nor MSVC's debug and release libraries. A host in C, Rust, Swift or Kotlin has only `host.h` |
+| **plug-ins as bytecode** | no | an image has no ABI; that is the way that was decided |
+| **plug-ins as compiled code** | does not arise | [loading.md](loading.md), sections 4 and 5: none are shipped, and a development build's use the same toolchain, checked by a key. If they were shipped, K1 would not do: layouts of objects would have to stay the same between versions, in any language |
+| **the VM's JIT** | no | it calls helpers `uint64_t (*)(Word*, ...)` by address, and `runtime/vm/jit/abi.hpp` has the layouts as plain structs, held to the C++ by `static_assert`. This *is* K1, and it works |
+| **MIR, ahead of time and in the JIT** | will be | see below |
+| **several compilers** for one program's parts | no | the build uses one. Between clang and GCC the types above are passed alike |
+| **boards** | no | one toolchain compiles all. Their trouble is the library, not the ABI, and `bare/libstdcxx.cpp` mended it |
+| **an older system** | yes, small | the shared libstdc++ has to be as new as the build's: `print("hi")` asks for `GLIBCXX_3.4.31`, which GCC 13 brought. `--static-cxx` mends it, for 123 KB |
+| **CPython's bridge, `snakehead.ffi`** | no | C on both sides |
+
+**MIR is the only place where it will hurt**, in five points:
+
+1. **Names**: a mangled name can be written down, but by two schemes (Itanium's, MSVC's), and those with `std::` differ between libraries. *C linkage mends it.*
+2. **Values**: `std::tuple` everywhere, and one-word classes on Windows. *Plain structs mend it.*
+3. **Layouts of `std::variant` and `std::tuple`** in lists and fields belong to the library, and another library may choose otherwise. *Our own structs mend it (S2), or a rule that MIR leaves such functions to C++.*
+4. **Virtual calls** (iterators, function values): the place of the table's entries is the ABI's. *A C function for each (`next`, `call`) mends it.*
+5. **Templates have no code to call.** MIR needs `list<Node*>::append`, and unless C++ made that instance there is nothing. **This is no question of the ABI, and no border mends it.** Either instances are made beforehand for the common representations (words, floats, references, `Any`, bools), or C++ writes for each program those that MIR asks for, or a container is
+   written once in `system` (sections 5 and 6).
+   In the goldens' list types, `Int`, `str`, `Any`, references, floats and bools are the bulk (counted by program); records and tuples are the tail.
+
+MIR has a sixth wish that is about speed: the bodies of small operations, to take them in. It has them by its own `py::..` ops, whatever the runtime is written in.
+
+### What each way solves
+
+| | K0 | K1 | K2 | K3 |
+|---|---|---|---|---|
+| hosts with another compiler or language | no | **yes**, by thunks | yes | yes |
+| MIR's calls of what is not a template | only on one platform at a time | **yes** | yes | yes |
+| MIR and unions, tuples | no | functions with them go by C++ | **yes** | yes |
+| MIR and containers | no | made beforehand, the tail by C++ | the same | **yes** |
+| older systems | by `--static-cxx` | the same | **yes** | yes |
+| boards | done | done | without the board's own file | the same |
+| the user needs **no C++ compiler** | no | **yes, with runtimes compiled beforehand** for each target, for programs that MIR can take whole | the same | yes, for any target MIR has |
+| time to compile the generated C++ | | | **unions and tuples** | containers too |
+| Snakehead's own checker over the collector | no | no | no | **yes** |
+| dynamic operations written once, for the VM and compiled code | no | no | no | **yes** |
+| shipped compiled plug-ins | no | no | no | no: they need layouts that are frozen |
+
+**What it takes** (lines, *est.*):
+
+| | |
+|---|---|
+| K1 | 2,000 to 4,000: C entries for the functions that MIR calls (585 natives have names today, a part is enough at first), made from the one table of `ir-layers.md` (its step 2) and not by hand; layouts as in `jit/abi.hpp` |
+| K2 | 5,500 to 9,500 more (S1, S2) |
+| K3 | 35,000 to 50,000 more, with the collector and dynamic operations |
+
+**What stays with K1**: a C++ compiler builds the runtime, on our side or the user's; full C++ in it, read by clang alone; the pending question of the containers' tail; containers and dynamic operations written twice, for C++ and the VM.
+
+### Recommended: K1, and parts of K3 where they pay
+
+- **The ABI's problems are few and are solved by K1** at about a tenth of K3's work or less. The JIT shows the form. So "because of the ABI" should not be the reason for K3.
+- **What K3 alone gives** is other things: one source for the VM's operations and compiled ones, the checking interpreter over the collector, containers that MIR can make for any type. Each is worth its own decision, and each has its own trial (S4, S8).
+- **What is decided already fits K1**: the VM in Snakehead (V1, V2), `system` (V5), the core in mini-C++. The core is a C border already.
+- **S2 is worth doing in any case**: it mends points 2 and 3, and its trial gave the clearest gain in compile time.
+- **S1 loses its hurry.** A static libstdc++ costs 123 KB, and nothing else depends on it. Its text builder is still worth having for boards.
+
+| | with K1 | with K3 (section 10) |
+|---|---|---|
+| **0.5** | S0, as a list of what the border may name; the one table of built-ins (`ir-layers.md`, step 2, decided) carries the C names | S0, S1, S3 |
+| **0.6** | C entries for what the optimising JIT calls; S2; S4's trial, as the VM's loop wants `system` measured anyway | S2, S4 |
+| **0.7 and later** | what S4 and then S8 say | S5 to S9 |
+
+**If S4 fails**, K1 is where it stays: C++ containers with instances made beforehand. **If it succeeds**, containers go to `system` for MIR's sake, and the rest of K3 is open as before.
+
+**What would change my mind towards K3 at once**: a wish to compile for targets for which no runtime can be compiled beforehand and no C++ compiler is at hand, or the wish that all of the runtime be read by Snakehead, for its own sake. The second is what the owner's first sentences say, so it is the owner's to weigh.
