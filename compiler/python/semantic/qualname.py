@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from hir.hir import Assign, Closure, Expr, Func, Meth, Module, Stmt, children, stmt_exprs, sub_blocks
-from syntax.made import CLASS_ATTR, parts_of
+from syntax.made import CLASS_ATTR, parts_of, written_name
 
 
 OF_CLASS = "<class>"  # what the name of a function that makes a method starts with (Made.of_class)
@@ -96,4 +96,4 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
             parts.append(outers[at])
         # (or a class attribute's of dynamic code by its class)
         of_class = classes[at] + "." if (at not in outers or outers[at] == "$init") and at in classes else ""
-        out[f.index] = of_class + ".<locals>.".join(reversed(parts))
+        out[f.index] = written_name(of_class + ".<locals>.".join(reversed(parts)))

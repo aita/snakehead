@@ -205,7 +205,7 @@ from vm.vm_types import (
     Gen,
     base_ty,
     classref,
-    dict_key_ok,
+    dict_typed,
     elt_of,
     enum_of,
     fixed_width,
@@ -1233,7 +1233,7 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
                 vm_dyn.bytes_native(g, code, line, "b.mul", [b, a], [1, 0], d)
             else:
                 vm_dyn.bytes_native(g, code, line, "b.mul", [a, b], [0, 1], d)
-        case TDict(k_ty, _) if op == "bitor" and dict_key_ok(k_ty):
+        case TDict(k_ty, v_ty) if op == "bitor" and dict_typed(k_ty, v_ty):
             # d | e: a copy of d, e merged into it
             ra = expr(g, code, a)
             base = code.temps(2, line)
@@ -1770,11 +1770,12 @@ def unbox(x: Expr) -> Expr:
 
 
 def any_box(x: Expr) -> Expr:
+    """x as an Any. (A list of typed tuples stays as it is, "held": the set's or the dict's type says what it holds.)"""
     match base_ty(x.ty):
         case TAny():
             return x
         case _:
-            return Expr(Call(CBuiltin(Builtin("any_box", "", None, "form", "", False, False)), [x], [0]), ANY, x.line)
+            return Expr(Call(CBuiltin(Builtin("any_box", "held", None, "form", "", False, False)), [x], [0]), ANY, x.line)
 
 
 def new_exception(g: Gen, code: Code, line: int, c: Cls, args: list[Expr], order: list[int], d: int) -> None:

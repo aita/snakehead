@@ -245,7 +245,7 @@ test_close_fail same
 test_close_on_collect rejected
 test_delegating_close rejected
 test_delegating_throw rejected
-test_delegating_throw_to_non_generator rejected
+test_delegating_throw_to_non_generator same
 test_exc_info_in_generator rejected
 test_exc_info_in_generator_2 rejected
 test_exc_info_in_generator_3 rejected
@@ -390,7 +390,7 @@ test_context_once_removed rejected
 test_context_preexisting_cycle same
 test_context_reraise_cycle_broken rejected
 test_context_setter_ignored part
-test_context_with_suppressed part
+test_context_with_suppressed same
 test_control_flow same
 test_instance_context rejected
 test_internal_exception rejected
@@ -404,7 +404,7 @@ test_normalize_exception_subclasscheck rejected
 test_obscure_bases part
 test_pop_exception_value same
 test_raise_cls same
-test_raise_cls_catch part
+test_raise_cls_catch same
 test_raise_with___traceback__ rejected
 test_raise_wrong same
 test_reraise_1 rejected
@@ -976,9 +976,9 @@ test_format_unicode_subclass rejected
 test_formatting_not_tuple part
 test_formatting_uchr same
 test_formatting_unicode__repr__ same
-test_formatting_unicode__str__0 rejected
+test_formatting_unicode__str__0 same
 test_formatting_unicode__str__2 same
-test_formatting_unicode__str__3 part
+test_formatting_unicode__str__3 same
 test_formatting_unicode__str__4 same
 test_getitem part
 test_getitem_slice part

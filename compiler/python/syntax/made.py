@@ -33,3 +33,21 @@ def parts_of(kind: str, name: str) -> list[str]:
     if not name.startswith(kind):
         return []
     return [p.replace("$S", "$") for p in name[len(kind) :].split("$_")]
+
+
+def written_name(s: str) -> str:
+    """A name, or a text with names in it, as the program wrote it: without the number that a definition has where there are
+    several (`f$1`)."""
+    if "$" not in s:
+        return s
+    out: list[str] = []
+    i = 0
+    while i < len(s):
+        if s[i] == "$" and i > 0 and i + 1 < len(s) and s[i + 1] in "0123456789":
+            i += 1
+            while i < len(s) and s[i] in "0123456789":
+                i += 1
+        else:
+            out.append(s[i])
+            i += 1
+    return "".join(out)
