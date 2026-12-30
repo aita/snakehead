@@ -2912,13 +2912,19 @@ and members_text u depth (l : atom list) =
      | None -> None)
   (* (a few built-in types, or some and objects: an int | str) *)
   (* (a bool is an int to isinstance(): no union of the two) *)
-  | _ when unions_kept && of_dynamic_code u && not !with_contexts && List.length l <= 4 && not (List.mem Bool l && List.mem Int l) && List.for_all (function
-      | Int | Float | Bool | Str | Bytes -> true
-      (* (one that says what it prints may raise there, which the runtime's print of a union has no place for) *)
-      | Obj (c, _) -> not (List.exists (fun b -> List.exists (Hashtbl.mem (cls_of b).methods) [ "__str__"; "__repr__"; "__format__" ]) (cls_of c).mro)
+  | _ when unions_kept && of_dynamic_code u && not !with_contexts && not (List.mem Bool l && List.mem Int l)
+           && List.length (List.filter (function Lst _ -> false | _ -> true) l) <= (if List.exists (function Lst _ -> true | _ -> false) l then 3 else 4)
+           && List.exists (function Lst _ -> false | _ -> true) l
+           && List.for_all (function
+      | Int | Float | Bool | Str | Bytes | Obj _ -> true
+      (* (a list that everything put into is seen of: an Any made of the union holds that one, Types.held_as_it_is) *)
+      | Lst g -> depth = 0 && made_as g = None && not (Hashtbl.mem (s ()).leaky (Sites (whole_site g)))
       | _ -> false) l ->
-    let objects, plain = List.partition (function Obj _ -> true | _ -> false) l in
-    let texts = List.map (fun a -> members_text u depth [ a ]) plain @ (if objects = [] then [] else [ members_text u depth objects ]) in
+    let lists, rest = List.partition (function Lst _ -> true | _ -> false) l in
+    let objects, plain = List.partition (function Obj _ -> true | _ -> false) rest in
+    let flat = function Some t -> String.starts_with ~prefix:"list[" t && not (String.contains_from t 5 '[') && not (String.contains t '|') | None -> false in
+    let texts = List.map (fun a -> members_text u depth [ a ]) plain @ (if objects = [] then [] else [ members_text u depth objects ])
+                @ (if lists = [] then [] else let t = members_text u depth lists in [ (if flat t then t else None) ]) in
     if List.for_all (fun t -> t <> None) texts then Some (String.concat " | " (List.filter_map Fun.id texts)) else None
   | _ when all fn_of_atom ->
     if !with_contexts then None else
@@ -3046,9 +3052,12 @@ let proves ~contents = (fun cname loc t ->
                   | _ -> false)
               | TUnion ts -> let ts = List.map of_type ts in (fun a -> List.exists (fun f -> f a) ts)
               | TClass c -> is_a c | TOptional (TClass c) -> (fun a -> a = None_ || is_a c a)
+              | TOptional t when contents -> let f = of_type t in (fun a -> a = None_ || f a)
               | TList e when contents -> (function
                   | Lst g ->
-                    not (Hashtbl.mem s.leaky (Sites (Option.value (Hashtbl.find_opt s.site_orig g) ~default:g)))
+                    (* (the sets are merged by the places of the source: project; a value may still name a copy's) *)
+                    let g = Option.value (Hashtbl.find_opt s.site_orig g) ~default:g in
+                    not (Hashtbl.mem s.leaky (Sites g))
                     && (match Hashtbl.find_opt s.places (Elem g) with
                         | None -> true
                         | Some { v = Top; _ } -> false

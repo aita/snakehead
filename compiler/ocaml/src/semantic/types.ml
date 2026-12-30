@@ -1478,9 +1478,13 @@ let note_temp (v : var) (from : expr) =
 (* Whether the flow of types has proved that all that is ever put into the list which the expression at a place gives, by whatever
    name, is of its items' type (Flow): an Any then holds that very list, by reference, and what dynamic code puts in it fits *)
 let contents_proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
-let held_as_it_is (e : expr) = match e.ty with
-  | TList t -> t <> TAny && unboxable t = None && !contents_proved !cur_mod e.loc e.ty
+(* (list[int] | None and list[int] | str: the member that it holds, the list by reference) *)
+let list_member = function TList t -> t <> TAny && unboxable t = None | _ -> false
+let with_lists (t : ty) = match t with
+  | TOptional t -> list_member t
+  | TUnion ts -> List.exists list_member ts && List.for_all (fun t -> list_member t || t = TNone || unboxable t = None) ts
   | _ -> false
+let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty) && !contents_proved !cur_mod e.loc e.ty
 
 let to_any loc (e : expr) =
   (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
@@ -1527,6 +1531,7 @@ let to_any loc (e : expr) =
   (* (made here, of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn (if fresh e then "boxlist" else "reflist")) TAny loc [ e ]
+  | _, t when dynamic_now () && with_lists t -> Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
   (* a typed dict or set, or a list of them, whose type a hint gives: the one it is. (Of another its type is the compiler's
      guess, which what dynamic code puts in it may prove wrong.) *)
   | _, (TDict _ | TSet _ | TFrozenSet _ | TList (TDict _ | TSet _ | TFrozenSet _))
@@ -1630,7 +1635,11 @@ let of_dynamic_class (x : expr) =
 (* Whether dynamic code can run an operation on these typed values as Anys (one the types
    refuse, as CPython's TypeError when it runs): each can be boxed. *)
 let dyn_boxable (xs : expr list) =
-  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> with_lists t || unboxable t = None) xs
+
+(* Whether an Any made of a list, a dict or a set (or of a union with a list) holds the very one *)
+let by_reference (x : expr) =
+  dynamic_now () && (held_as_it_is x || hinted_value x && (list_member x.ty || with_lists x.ty || (match x.ty with TDict _ | TSet _ | TFrozenSet _ -> table x.ty | _ -> false)))
 
 (* The class of dynamic code beside a typed module's Enum (Enum_twins), and the Enum of such a class *)
 let twin_class (en : enum_) : cls option =

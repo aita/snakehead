@@ -4275,7 +4275,7 @@ and compare_checked fs loc ops xs =
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
     let other = if x.ty = TAny then y else x in
-    if (match other.ty with TNone | TClass _ | TOptional _ | TType _ -> false | _ -> dyn_boxable [ other ]) then dyn (dyn_cmpop op) TBool loc [ x; y ] else begin
+    if by_reference other || (match other.ty with TNone | TClass _ | TOptional _ | TType _ -> false | _ -> dyn_boxable [ other ]) then dyn (dyn_cmpop op) TBool loc [ x; y ] else begin
     (match other.ty with
      | TClass c | TOptional (TClass c) when not c.value -> ()
      | TType _ | TOptional (TType _) -> ()   (* a type object (step 2) *)
@@ -4518,7 +4518,7 @@ and compare_checked fs loc ops xs =
     mk (Compare ((if op = A.Is then A.Eq else A.NotEq), x, y)) TBool loc
   (* dynamic code: of two ints, strs and the like as of two Anys (a list or a tuple would be copied for it) *)
   | [ (A.Is | A.IsNot) as op ], [ x; y ]
-    when dynamic_now () && List.for_all (fun (x : expr) -> number_or_none x.ty || List.mem x.ty [ TBool; TStr; TBytes; TNone ]) xs && dyn_boxable xs ->
+    when dynamic_now () && List.for_all (fun (x : expr) -> number_or_none x.ty || List.mem x.ty [ TBool; TStr; TBytes; TNone; TAny ] || by_reference x) xs ->
     dyn (dyn_cmpop op) TBool loc [ to_any x.loc x; to_any y.loc y ]
   | _ ->
     List.iter (fun op -> match op with
