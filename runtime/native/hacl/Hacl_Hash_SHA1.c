@@ -24,6 +24,8 @@
 
 
 #include "internal/Hacl_Hash_SHA1.h"
+#define SNAKEHEAD_SHA_1
+#include "snakehead_sha_x86.h"   /* (Snakehead: README.md) */
 
 #include "Hacl_Streaming_Types.h"
 #include "internal/Hacl_Streaming_Types.h"
@@ -143,6 +145,7 @@ void Hacl_Hash_SHA1_finish(uint32_t *s, uint8_t *dst)
 
 void Hacl_Hash_SHA1_update_multi(uint32_t *s, uint8_t *blocks, uint32_t n_blocks)
 {
+  if (snakehead_sha1(s, blocks, n_blocks)) return;
   for (uint32_t i = 0U; i < n_blocks; i++)
   {
     uint32_t sz = 64U;
