@@ -8874,9 +8874,7 @@ and class_number fs var loc : A.expr option =
     match k with
     | W.CInt n when n <> Int64.min_int -> signed (n < 0L) (A.mk (A.Constant (A.Int (Int64.to_string (Int64.abs n)))) loc)
     | W.CFloat f when Float.is_finite f ->
-      let text = Printf.sprintf "%.17g" (Float.abs f) in
-      let text = if String.exists (fun c -> c = '.' || c = 'e') text then text else text ^ ".0" in
-      signed (Float.sign_bit f) (A.mk (A.Constant (A.Float (Float.abs f, text))) loc)
+      signed (Float.sign_bit f) (A.mk (A.Constant (A.Float (Float.abs f, Syntax.Float_text.literal (Float.abs f)))) loc)
     | _ -> None in
   if not !Syntax.Int_mode.bigint then None else Option.bind (value var) (literal loc)
 

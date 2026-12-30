@@ -1639,8 +1639,7 @@ let rec divided (x : expr) : expr =
   match x.e with
   | Arith (Syntax.Ast.Div, { ty = TInt | TBool; _ }, _) when float_value x <> None ->
     let v = Option.get (float_value x) in
-    let text = Printf.sprintf "%.17g" v in
-    { x with e = Float (v, if String.contains text '.' || String.contains text 'e' then text else text ^ ".0") }
+    { x with e = Float (v, Syntax.Float_text.literal v) }
   | _ -> Semantic.Guards.map_children divided (fun b -> b) x
 
 let lower_const (k : const) : C.decl =
