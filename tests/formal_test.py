@@ -279,6 +279,7 @@ UNTYPED = {
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
 DISPLAYS = {# (a lambda that a name or a parameter of the program's holds has its types; its result is an Any where the holder gives one)
             *((f"dynamic_{f}.py", "lambda") for f in ("bytes_errors", "early_reads", "exception_texts", "own_names", "replaced_methods", "slice_objects", "special_results")),
+            ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"),
             ("dynamic_unicode_errors.py", "lambda"), ("dynamic_unicode_errors.py", "lambda (value)"),
             # (called through a name that another function has too, which gives None)
             ("dynamic_optional_text_raises.py", "f"), ("dynamic_optional_text_raises.py", "f (value)"),
