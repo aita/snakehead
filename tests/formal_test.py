@@ -186,6 +186,10 @@ INTERP_GAPS = {
 UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
+    ("tests/cases/dynamic_int_or_float_more.py", "first_over"): "xs, lists of ints and floats",
+    ("tests/cases/dynamic_number_unions_quick.py", "weights"): "u, a list of ints, then of ints and floats",
+    **{("tests/cases/dynamic_number_unions_quick.py", u): "self.things, a list of tuples of objects of two classes" for u in ("Scene.__init__", "Scene.clear")},
+    ("tests/cases/dynamic_replaced_methods_of_base.py", "Flat.copy_from"): "other, of a method that every class below replaces: no call gives it",
     ("tests/cases/dynamic_translate_once.py", "Counting.__getitem__"): "the character that str.translate() asks its table for",
     ("tests/cases/dynamic_quick_loops.py", "Grid.__setitem__"): "the items of data, a list of None at first",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
@@ -301,6 +305,9 @@ UNTYPED = {
 DISPLAYS = {# (list displays: of values of several types, and of tuples of narrower items than the hint of the list they go to)
             ("dynamic_star_calls.py", "$init"), ("dynamic_tuples_put.py", "main"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
+            # (sum() from a start of another type; what a base's method gives, which every class below replaces; lambdas whose holder gives an Any)
+            ("dynamic_sum_start.py", "total[float]"), ("dynamic_replaced_methods_of_base.py", "Flat.__getitem__"),
+            *((f"dynamic_{f}.py", n) for f in ("collections_int_float", "number_unions_quick") for n in ("lambda", "lambda (value)")),
             ("dynamic_enum_isinstance.py", "e"),   # (the base that the first two of its values have)
             ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)

@@ -313,6 +313,7 @@ dynamic_class_scope
 dynamic_class_unions
 dynamic_class_value_methods
 dynamic_codec_name_surrogate
+dynamic_collections_int_float
 dynamic_collections_types
 dynamic_compare_types
 dynamic_computed_names
@@ -329,6 +330,7 @@ dynamic_cpp_functions
 dynamic_dataclass_attributes
 dynamic_dataclass_eq
 dynamic_dataclass_functions
+dynamic_dataclass_super_init
 dynamic_dataclass_text
 dynamic_declared_only
 dynamic_declined_by_name
@@ -337,6 +339,7 @@ dynamic_decorated_methods
 dynamic_decorated_names
 dynamic_decorated_qualnames
 dynamic_deepcopy_fields
+dynamic_deepcopy_reduce
 dynamic_default_calls_later
 dynamic_default_factories
 dynamic_default_text_names
@@ -424,6 +427,7 @@ dynamic_hash_of_large
 dynamic_hash_secret
 dynamic_heap_lists
 dynamic_heapq_no_list
+dynamic_held_ranges
 dynamic_hint_fits
 dynamic_hint_guarded
 dynamic_hints_dropped
@@ -461,6 +465,7 @@ dynamic_json_shared_keys
 dynamic_lambda_defaults
 dynamic_len_large
 dynamic_lent_pairs
+dynamic_lent_typed_pairs
 dynamic_list_from_itself
 dynamic_list_items_stored
 dynamic_list_narrowed
@@ -473,6 +478,7 @@ dynamic_lists_of_tuples_held
 dynamic_local_class_attribute
 dynamic_local_classes
 dynamic_log_enums
+dynamic_loop_else_jumps
 dynamic_loops_within_bounds
 dynamic_mapping_views
 dynamic_match_args
@@ -504,6 +510,7 @@ dynamic_none_lists
 dynamic_none_operands
 dynamic_none_updates
 dynamic_not_iterable
+dynamic_number_unions_quick
 dynamic_object_dict
 dynamic_object_dict_kinds
 dynamic_object_identity
@@ -534,6 +541,7 @@ dynamic_property_called
 dynamic_protocol_classes
 dynamic_protocol_modules
 dynamic_protocol_none_member
+dynamic_protocol_special_inherited
 dynamic_protocol_values
 dynamic_protocols
 dynamic_protocols_import
@@ -548,11 +556,14 @@ dynamic_range_index
 dynamic_range_steps
 dynamic_reached_end
 dynamic_recursion_displays
+dynamic_recursive_of_two_types
 dynamic_refusal_texts
 dynamic_replaced_methods
+dynamic_replaced_methods_of_base
 dynamic_repr_cycles
 dynamic_repr_holds_itself
 dynamic_return_print
+dynamic_same_items
 dynamic_same_tuple
 dynamic_seen_dels
 dynamic_self_by_name
@@ -585,6 +596,7 @@ dynamic_struct_parameters
 dynamic_struct_scopes
 dynamic_struct_unset
 dynamic_subclass_hook
+dynamic_sum_start
 dynamic_super_class_attr
 dynamic_tables_held
 dynamic_target_types
@@ -622,6 +634,7 @@ dynamic_union_fields
 dynamic_union_texts
 dynamic_unpack_texts
 dynamic_unreached_attribute
+dynamic_unread_table
 dynamic_vars_order
 dynamic_ways_at_once
 dynamic_when_run

@@ -42,6 +42,7 @@ dynamic_redirect_output
 dynamic_shadowed_builtins
 dynamic_statistics
 dynamic_statistics_ints
+dynamic_statistics_kept
 dynamic_statistics_means
 dynamic_std_functions
 dynamic_std_typed
