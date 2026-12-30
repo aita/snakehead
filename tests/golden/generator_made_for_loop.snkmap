@@ -19,11 +19,11 @@ c 38 65 6 gen
 c 69 103 6 gen
 152 61 yield 1
 162 62 yield 2
-c 146 174 59 local_gen
+c 146 174 59 local
 189 60 try:
 197 64 print("local closed")
 198 60 try:
-c 178 207 59 local_gen
+c 178 207 59 local
 247 29 def items(self) -> Iterator[int]:
 251 30 return gen(3)
 f 248 252 29 items

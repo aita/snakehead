@@ -580,8 +580,8 @@ f 75 82 12 __missing__
 97 14 def __init__(self, a, b): self.a = a; self.append(b)
 f 98 105 14 __init__
 121 53 show(lambda: L(x * 2 for x in range(3)))
-c 115 150 53 _genexpr_53_14_gen
-c 154 185 53 _genexpr_53_14_gen
+c 115 150 53 <genexpr>
+c 154 185 53 <genexpr>
 223 15 def show(f):
 227 16 try: print(f())
 l 228 231
@@ -648,7 +648,7 @@ f 808 832 44 <lambda>
 834 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
 f 835 866 52 <lambda>
 868 53 show(lambda: L(x * 2 for x in range(3)))
-f 869 873 53 _genexpr_53_14
+f 869 873 53 <genexpr>
 f 876 895 53 <lambda>
 897 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
 f 898 906 54 <lambda>

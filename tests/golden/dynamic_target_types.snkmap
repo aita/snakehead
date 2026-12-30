@@ -22,8 +22,8 @@ f 38 47 23 grow
 55 31 self.kind = Kind.NONE
 f 51 56 29 __init__
 72 115 for t in (x for x in shapes):
-c 66 95 115 _genexpr_115_13_gen
-c 99 130 115 _genexpr_115_13_gen
+c 66 95 115 <genexpr>
+c 99 130 115 <genexpr>
 168 34 def chain(n):
 182 35 prev, first, last = None, None, None
 206 36 for i in range(n):
@@ -88,7 +88,7 @@ f 426 512 86 swapped
 554 105 print(Late.COUNT, Late().COUNT)
 f 516 558 98 numbers
 560 115 for t in (x for x in shapes):
-f 561 565 115 _genexpr_115_13
+f 561 565 115 <genexpr>
 568 108 def items(shapes):
 578 109 for s in shapes:
 592 110 s.grow()

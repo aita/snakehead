@@ -427,11 +427,11 @@ f 115 154 106 __init__
 189 14 super().__init__(items)
 f 173 191 11 __init__
 207 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-c 201 236 33 _genexpr_33_57_gen
-c 240 271 33 _genexpr_33_57_gen
+c 201 236 33 <genexpr>
+c 240 271 33 <genexpr>
 314 36 r.extend(x for x in (7, 8))
-c 308 337 36 _genexpr_36_8_gen
-c 341 372 36 _genexpr_36_8_gen
+c 308 337 36 <genexpr>
+c 341 372 36 <genexpr>
 410 25 def tried(f, *args):
 420 26 try:
 422 27 return f(*args)
@@ -441,9 +441,9 @@ l 431 439
 440 26 try:
 f 411 443 25 tried
 445 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-f 446 450 33 _genexpr_33_57
+f 446 450 33 <genexpr>
 452 36 r.extend(x for x in (7, 8))
-f 453 457 36 _genexpr_36_8
+f 453 457 36 <genexpr>
 459 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
 f 460 470 47 <lambda>
 f 473 483 47 <lambda>

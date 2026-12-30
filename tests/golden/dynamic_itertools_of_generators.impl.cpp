@@ -165,7 +165,7 @@ _genexpr_104_13_gen::_genexpr_104_13_gen(Any _gen_iter) : _gen_iter(_gen_iter) {
 // L104: for: the body, to its next yield (false when it ends)
 bool _genexpr_104_13_gen::body_1(Any& out)
 {
-    SNK_PART_OF("_genexpr_104_13_gen", 104);
+    SNK_PART_OF("<genexpr>", 104);
 
     switch (tstate_1) {
     case 0:
@@ -204,7 +204,7 @@ bool _genexpr_104_13_gen::body_1(Any& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _genexpr_104_13_gen::snk_h_step(Any& out)
 {
-    SNK_PART_OF("_genexpr_104_13_gen", 104);
+    SNK_PART_OF("<genexpr>", 104);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -325,7 +325,7 @@ Any lambda_closure_3::operator()(Any x)
 
 Iterator<Any>* _genexpr_104_13_closure_4::operator()(Any _gen_iter)
 {
-    SNK_DEF("_genexpr_104_13", 104, Iterator<Any>*);
+    SNK_DEF("<genexpr>", 104, Iterator<Any>*);
 
     return py::make<dynamic_itertools_of_generators::_genexpr_104_13_gen>(_gen_iter);
 }

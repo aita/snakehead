@@ -84,9 +84,9 @@ c 545 558 47 chained
 582 51 yield 1
 c 562 597 47 chained
 645 106 expr = (x * 2 for x in [1, 2, 3])
-c 639 674 106 _genexpr_106_11_gen
-c 678 709 106 _genexpr_106_11_gen
-f 747 751 106 _genexpr_106_11
+c 639 674 106 <genexpr>
+c 678 709 106 <genexpr>
+f 747 751 106 <genexpr>
 754 54 def main():
 781 55 g = loop()
 799 56 print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")), g.throw(TypeError))

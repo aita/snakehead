@@ -6366,6 +6366,24 @@ constexpr BytesHost bytes_host{
         return number ? eval(Op::Float, "", {a}) : Any();
     }};
 
+// The exception [made], of a class without an __init__ of its own, given its args
+Any exception_of_args(Any made, const Any* args, std::size_t n)
+{
+    if (raised())
+        return Any();
+    tuple_of<Any> given;
+    for (std::size_t i = 0; i < n; i++)
+        given.append(args[i]);
+    BaseException* const e = static_cast<BaseException*>(made.object());
+    if (n >= 2 && n <= 5 && is_instance(e, &OSError::descriptor))
+        os_error_of_args(e, given);
+    else
+        e->args_ = stored(e, static_cast<Object*>(given.object()));
+    if (n == 5 && is_instance(e, &UnicodeError::descriptor))
+        snakehead::detail::unicode_error_of_args(static_cast<UnicodeError*>(e), given);
+    return made;
+}
+
 Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
     const LargeFrame frame(s.nkw != 0 ? 1 : 0);   // (by keywords through eval(), as well)
@@ -6391,11 +6409,27 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
                 return raise_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + type_attr_qualname(f.type_value()).text(); }), Any();
             return m;
         }
+        if (t == nullptr && is_subtype(f.type_value(), &BaseException::descriptor) && s.nkw == 0) {
+            if (f.type_value() == &OSError::descriptor && s.npos >= 2 && s.npos <= 5) {   // (of the class its errno has)
+                tuple_of<Any> given;
+                for (std::size_t i = 0; i < s.npos; i++)
+                    given.append(args[i]);
+                return box(static_cast<const Object*>(os_error_for(given)));
+            }
+            if (BaseException* const e = make_built_in_exception(f.type_value()); e != nullptr)
+                return exception_of_args(box(static_cast<const Object*>(e)), args, s.npos);
+        }
         if (t == nullptr || t->make == nullptr)
             return not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object"), Any();
         const std::string_view shown = t->init_name;
-        if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__"))
-            return type_error(std::string(shown) + "() takes no arguments"), Any();
+        if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__")) {
+            if (!is_subtype(f.type_value(), &BaseException::descriptor))
+                return type_error(std::string(shown) + "() takes no arguments"), Any();
+            if (s.nkw != 0)
+                return type_error(std::string(shown) + "() takes no keyword arguments"), Any();
+            const Unrooted unrooted(held);
+            return exception_of_args(t->make(nullptr), args, s.npos);
+        }
         if (s.nkw == 0 && s.npos == t->ninit && plain_params(t->init_params, t->ninit)) [[likely]] {
             const Unrooted unrooted(held);   // (as call_bound's)
             return t->make(args);

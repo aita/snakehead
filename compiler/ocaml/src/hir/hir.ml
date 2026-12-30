@@ -679,11 +679,12 @@ let class_module (c : cls) =
 let built_ins_module = "_dyn_builtins"
 let func_shown (f : func) =
   let n = String.length f.name in
-  if f.fmod = built_ins_module && n > 1 && f.name.[n - 1] = '_' then String.sub f.name 0 (n - 1) else f.name
+  if f.fmod = built_ins_module && n > 1 && f.name.[n - 1] = '_' then String.sub f.name 0 (n - 1) else Syntax.Redefined.written_name f.name
 
 (* A class's name as CPython prints an uncaught exception of it. *)
 let exc_type_name (c : cls) =
-  match class_module c with Some p -> p ^ "." ^ c.cname | None -> c.cname
+  let n = Syntax.Redefined.written_name c.cname in
+  match class_module c with Some p -> p ^ "." ^ n | None -> n
 
 (* Each host class's Python module (its stub's), by its C++ name. Lifetime: the process (a
    stub is read once). *)
@@ -1626,6 +1627,7 @@ let closure_qualnames (m : module_) : (func * string) list =
             let n = String.length Syntax.Made.of_class in String.sub p n (String.length p - n) ^ "." ^ own c
           | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
           | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
+        let q = Syntax.Redefined.written_name q in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

@@ -244,12 +244,12 @@ Any counted(Int i)
     return result_1;
 }
 
-Int n_closure_6::operator()()
+Int snk_u_nZd2_closure_6::operator()()
 {
     return 1;
 }
 
-Int n_closure_7::operator()()
+Int snk_u_nZd1_closure_7::operator()()
 {
     return 2;
 }
@@ -261,9 +261,11 @@ Int either(Int i)
 
     py::fn<Int()> n;
     if (i != 0) {
-        n = n_closure_6{};
+        py::fn<Int()> snk_u_nZd2 = snk_u_nZd2_closure_6{};
+        n = snk_u_nZd2;
     } else {
-        n = n_closure_7{};
+        py::fn<Int()> snk_u_nZd1 = snk_u_nZd1_closure_7{};
+        n = snk_u_nZd1;
     }
             SNK_ROOTS(n, (Int) result_1);
     // L70: return n()
@@ -645,9 +647,9 @@ void n_closure_5::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_is_set_n);
 }
 
-void n_closure_6::trace_fields(py::Tracer&) const {}
+void snk_u_nZd2_closure_6::trace_fields(py::Tracer&) const {}
 
-void n_closure_7::trace_fields(py::Tracer&) const {}
+void snk_u_nZd1_closure_7::trace_fields(py::Tracer&) const {}
 
 void a_closure_8::trace_fields(py::Tracer& t) const
 {

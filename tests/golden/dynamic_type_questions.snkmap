@@ -1514,8 +1514,8 @@ g 407
 408 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
 c 116 467 34 values
 507 60 g = (i for i in range(3))
-c 501 530 60 _genexpr_60_8_gen
-c 534 565 60 _genexpr_60_8_gen
+c 501 530 60 <genexpr>
+c 534 565 60 <genexpr>
 603 41 def asked(x):
 607 42 answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x, set), isinstance(x, frozenset)]
 635 43 answers += [isinstance(x, range), isinstance(x, bytes), isinstance(x, bytearray), isinstance(x, type), isinstance(x, object)]
@@ -1538,7 +1538,7 @@ f 604 695 41 asked
 797 53 return t.__name__, found
 f 699 799 48 exactly
 801 60 g = (i for i in range(3))
-f 802 806 60 _genexpr_60_8
+f 802 806 60 <genexpr>
 809 56 def main():
 815 57 for x in values():
 832 58 name, found = exactly(x)
