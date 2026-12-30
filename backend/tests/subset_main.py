@@ -18,22 +18,16 @@ from snkbe.verify import verify
 from snkbe.wasm.module import write_wasm
 
 TEXT = """
-struct Pair { i64 a, f32 b }
-global $pairs : [2 x Pair] = { { 5, 1.5 }, zero }
-export fn $sum_to(i64 %n) -> i64 {
-@entry:
-    %p = addr [2 x Pair], $pairs[0].a
-    %first = load i64 %p
-    br @loop(0, %first)
-@loop(i64 %i, i64 %acc):
-    %done = icmp sge %i, %n
-    brif %done, @exit(%acc), @body
-@body:
-    %acc2 = sat.add %acc, %i
-    %i2 = add %i, 1
-    br @loop(%i2, %acc2)
-@exit(i64 %r):
-    ret %r
+use sat;
+struct Pair { a: i64, b: f32 }
+static pairs: [Pair; 2] = [{ a: 5, b: 1.5 }, zero];
+pub fn sum_to(n: i64) -> i64 {
+    first: i64 = load(addr::<[Pair; 2]>(&pairs[0].a));
+    br 'loop(0, first);
+    'loop(i: i64, acc: i64) {
+        if ge_s(i, n) { return acc; }
+        br 'loop(add(i, 1), sat::add(acc, i));
+    }
 }
 """
 

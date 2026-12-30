@@ -21,9 +21,9 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE.parent / "tests")]
 
 from gen import random_module
+from harness import full_table
 from snkbe.cfg import Cfg
 from snkbe.cgen import COptions, write_c
-from snkbe.ext import full_table
 from snkbe.parser import parse
 from snkbe.passes import run_passes
 from snkbe.printer import show_module

@@ -14,27 +14,28 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from snkbe import bits
-from snkbe.ir import Inst, type_of
+from snkbe.ir import Function, Generic, Inst, Module, Sig, Value, type_of
+from snkbe.lexer import Token
 from snkbe.layout import Array, Layout, Layouts, MirError, Named, show_layout
 from snkbe.machine import Machine, Ptr, Scalar, Trap, Undefined
-from snkbe.ty import Type, is_float, is_int, is_ptr, is_scalar, show_type
+from snkbe.ty import Kind, Type, core_type, is_float, is_int, is_ptr, is_scalar, show_type
 
 
 class Part(Enum):
     """One piece of an instruction's text."""
 
-    TYPE = "type"  # T, where the operands do not give it
+    TYPE = "type"  # T, where the operands do not give it: on the result, or `::<i64>`
     ARG = "arg"  # the next operand
-    ARGS = "args"  # `(a, b)`: the rest of the operands
-    LIST = "list"  # `a, b`: the same, bare
-    PRED = "pred"
-    ALIGN = "align"  # `align 1`, left out where natural
-    LAYOUT = "layout"
-    CHAIN = "chain"  # a base and its path: `%p[%i].x`
-    CALLEE = "callee"  # `$name`
-    SIG = "sig"  # `(i64) -> i64`
-    TARGET = "target"  # `@block(a, b)`
-    CASES = "cases"  # `[0: @a, 1: @b], @other`
+    ARGS = "args"  # the rest of the operands
+    LIST = "list"  # the same, bare, behind `return`
+    PRED = "pred"  # the name says it: `lt_s`
+    ALIGN = "align"  # `align: 1`, left out where natural
+    LAYOUT = "layout"  # `::<Point>`
+    CHAIN = "chain"  # an address and its path: `p[i].x`
+    CALLEE = "callee"  # `call name`
+    SIG = "sig"  # `::<fn(i64) -> i64>`
+    TARGET = "target"  # `'block(a, b)`
+    CASES = "cases"  # `0 => { .. } _ => { .. }`
 
 
 class Arg(Enum):
@@ -65,6 +66,42 @@ class Effect(Enum):
     END = "end"  # ends a block
 
 
+# what an op may do: the words of its attributes. `reads(x)` and `writes(x)` name the memory, `any` is all of it
+FLAGS = ["allocates", "collects", "raises", "runs"]
+
+
+@dataclass
+class Effects:
+    """What an instruction does beside its results; nothing: it may be moved, repeated or left out."""
+
+    reads: list[str] = field(default_factory=list)
+    writes: list[str] = field(default_factory=list)
+    flags: list[str] = field(default_factory=list)  # of FLAGS: may allocate, collect, raise, run the program's code
+
+    def pure(self) -> bool:
+        return not self.reads and not self.writes and not self.flags
+
+    def add(self, other: Effects) -> None:
+        for have, more in [(self.reads, other.reads), (self.writes, other.writes), (self.flags, other.flags)]:
+            for x in more:
+                if x not in have:
+                    have.append(x)
+
+    def covers(self, other: Effects) -> bool:
+        for have, more in [(self.reads, other.reads), (self.writes, other.writes)]:
+            if "any" not in have and any(x not in have for x in more):
+                return False
+        return all(x in self.flags for x in other.flags)
+
+    def show(self) -> str:
+        words = [f"{word}({', '.join(names)})" for word, names in [("reads", self.reads), ("writes", self.writes)] if names]
+        return ", ".join(words + self.flags) or "pure"
+
+
+def anything() -> Effects:
+    return Effects(["any"], ["any"], list(FLAGS))
+
+
 Meaning = Callable[[Machine, Inst, list[Scalar]], list[Scalar]]
 Choose = Callable[[Inst, list[Scalar]], int]
 Rule = Callable[[Layouts, Inst, list[Type]], str]
@@ -93,18 +130,68 @@ class InstDef:
     preds: list[str] = field(default_factory=list)
     rule: Rule | None = None  # what the types above do not say: "" or what is wrong
     library: Callable[[Inst], LibFn | None] | None = None
+    settings: list[str] = field(default_factory=list)  # the names of those a use may have, `mem: items`
+    op: Op | None = None  # it is defined in MIR: its signature and its body are there
+
+
+@dataclass
+class Bound:
+    """One of an op's generics: a type of a class, or a number of a type."""
+
+    name: str
+    of: Class | None
+    number: Type | None
+
+
+@dataclass
+class Op:
+    """An operation defined in MIR (docs/design/mir-ops.md). The body is kept as words, and read for each
+    choice of its generics: so it is checked with the types it has (`instance`, in `parser.py`)."""
+
+    name: str  # `sat::add`
+    home: str  # `sat`
+    bounds: list[Bound]
+    params: list[Value]  # a generic type is a Kind.PARAM
+    results: list[Type]
+    effects: Effects
+    commutes: bool
+    text: str  # all of the definition, as written
+    body: list[Token]
+    scope: Module  # the module it is defined in: what its names mean
+    said: bool  # its effects are written, and not found from its body
+    # what the names of its body mean, as the parser has them: types, the linker's names, signatures
+    symbols: dict[str, Type] = field(default_factory=dict)
+    linked: dict[str, str] = field(default_factory=dict)
+    sigs: dict[str, Sig] = field(default_factory=dict)
+    made: dict[str, Function] = field(default_factory=dict)  # the body, by the choice of generics
+
+
+def bind(t: Type, env: dict[str, Generic]) -> Type:
+    """A type of an op's signature, its generics being these."""
+    if t.kind == Kind.PARAM and t.name in env:
+        bound = env[t.name]
+        if isinstance(bound, Type):
+            return bound
+    return t
+
+
+def bindings(op: Op, inst: Inst) -> dict[str, Generic]:
+    env: dict[str, Generic] = {}
+    for i in range(min(len(op.bounds), len(inst.generics))):
+        env[op.bounds[i].name] = inst.generics[i]
+    return env
 
 
 def in_class(t: Type, c: Class) -> bool:
     match c:
         case Class.INT:
-            return is_int(t)
+            return is_int(t) and not t.lang
         case Class.FLOAT:
-            return is_float(t)
+            return is_float(t) and not t.lang
         case Class.PTR:
-            return is_ptr(t)
+            return is_ptr(t) and not t.lang
         case Class.INT_PTR:
-            return is_int(t) or is_ptr(t)
+            return (is_int(t) or is_ptr(t)) and not t.lang
         case Class.SCALAR:
             return is_scalar(t)
 
@@ -112,6 +199,8 @@ def in_class(t: Type, c: Class) -> bool:
 class Table:
     def __init__(self, defs: list[InstDef]) -> None:
         self.defs: dict[str, InstDef] = {}
+        self.types: dict[str, Type] = {}  # the language types of the modules that were read
+        self.modules: dict[str, Module] = {}  # ... and those that define ops or types, by name
         for d in defs:
             self.add(d)
 
@@ -420,7 +509,7 @@ def mean_addr(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
 
 def mean_slot(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
     p = m.layouts.place(layout_of(inst))
-    return [m.allocate(f"slot %{inst.results[0].name}", t_of(inst).name, p.size, p.align, True)]
+    return [m.allocate(f"slot {inst.results[0].name}", t_of(inst).name, p.size, p.align, True)]
 
 
 def mean_trap(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
@@ -448,33 +537,22 @@ def same(m: Machine, source: Type, to: Type, v: Scalar) -> Scalar:
 
 def mul_library(inst: Inst) -> LibFn | None:
     t = show_type(t_of(inst))
-    if inst.op == "mul.ovf":
+    if inst.op == "mul_ovf":
         name = f"snkbe_mul_ovf_{t}"
-        neg = f"""
-@some:
-    %minus = icmp eq %a, -1
-    brif %minus, @flip, @divide
-@flip:
-    %least = icmp eq %b, {bits.least(t_of(inst).bits)}
-    ret %r, %least"""
-        first, div = "@some", "sdiv"
+        least = bits.least(t_of(inst).bits)
+        minus = f"if eq(a, -1) {{ least = eq(b, {least}); return r, least; }}"
+        div = "sdiv"
     else:
         name = f"snkbe_mul_ovfu_{t}"
-        neg, first, div = "", "@divide", "udiv"
+        minus, div = "", "udiv"
     return LibFn(
         name,
         f"""
-fn ${name}({t} %a, {t} %b) -> ({t}, i8) fast {{
-@entry:
-    %r = mul %a, %b
-    %none = icmp eq %a, 0
-    brif %none, @fits, {first}
-@fits:
-    ret %r, 0{neg}
-@divide:
-    %q = {div} %r, %a
-    %over = icmp ne %q, %b
-    ret %r, %over
+fn {name}(a: {t}, b: {t}) -> ({t}, i8) {{
+    r = mul(a, b);
+    if eq(a, 0) {{ return r, 0; }}
+    {minus}
+    return r, ne({div}(r, a), b);
 }}
 """,
     )
@@ -508,34 +586,34 @@ def arithmetic() -> list[InstDef]:
         int_unary("ctz", "trailing zeros; the width for 0", bits.ctz),
         int_unary("popcnt", "ones", bits.popcnt),
         with_overflow(
-            "add.ovf",
+            "add_ovf",
             "and whether the signed sum wrapped",
             lambda a, b: a + b,
             lambda a, b, r, n: bits.add_overflows(a, b, r),
         ),
         with_overflow(
-            "sub.ovf",
+            "sub_ovf",
             "and whether the signed difference wrapped",
             lambda a, b: a - b,
             lambda a, b, r, n: bits.sub_overflows(a, b, r),
         ),
         with_overflow(
-            "mul.ovf", "and whether the signed product wrapped", lambda a, b: a * b, bits.mul_overflows
+            "mul_ovf", "and whether the signed product wrapped", lambda a, b: a * b, bits.mul_overflows
         ),
         with_overflow(
-            "add.ovfu",
+            "add_ovfu",
             "and the carry",
             lambda a, b: a + b,
             lambda a, b, r, n: bits.ult(r, a, n),
         ),
         with_overflow(
-            "sub.ovfu",
+            "sub_ovfu",
             "and the borrow",
             lambda a, b: a - b,
             lambda a, b, r, n: bits.ult(a, b, n),
         ),
         with_overflow(
-            "mul.ovfu",
+            "mul_ovfu",
             "and whether the unsigned product wrapped",
             lambda a, b: a * b,
             bits.umul_overflows,
@@ -553,7 +631,7 @@ def arithmetic() -> list[InstDef]:
         float_unary("fnearest", "ties to even", bits.fnearest),
     ]
     for d in out:
-        if d.name in ["mul.ovf", "mul.ovfu"]:
+        if d.name in ["mul_ovf", "mul_ovfu"]:
             d.library = mul_library
     return out
 
@@ -631,6 +709,10 @@ def conversions() -> list[InstDef]:
             lambda m, s, t, v: bits.wrap(ptr_of(v).addr, t.bits),
         ),
         conversion(
+            "reinterpret", "the same bits as a language's type, or as what it is made of", Class.SCALAR, Class.SCALAR,
+            lambda lay, inst, types: "" if core_type(t_of(inst)) == core_type(types[0]) else "the types are not made of the same", same,
+        ),
+        conversion(
             "itop", "the pointer at an address", i, p,
             lambda lay, inst, types: pointer_width(lay, inst, types),
             lambda m, s, t, v: m.find(t.name, int_of(v) & ((1 << s.bits) - 1)),
@@ -650,6 +732,7 @@ def memory() -> list[InstDef]:
         mean_load,
     )
     load.rule = alignment
+    load.settings = ["mem"]
     store = InstDef(
         "store",
         "the first operand at the second; out of bounds, unaligned: undefined",
@@ -661,6 +744,7 @@ def memory() -> list[InstDef]:
         mean_store,
     )
     store.rule = alignment
+    store.settings = ["mem"]
     slot = InstDef(
         "slot",
         "memory of the call's own, of a layout; only in the entry block",
@@ -762,3 +846,21 @@ def natural(lay: Layouts, inst: Inst) -> int:
     return inst.align if inst.align else lay.data.size(t_of(inst))
 
 
+def effects_of(table: Table, module: Module, inst: Inst) -> Effects:
+    """What this use of an instruction may do."""
+    d = table.get(inst.op)
+    if d.op is not None:
+        return d.op.effects
+    if inst.op == "call":
+        f = module.function(inst.callee)
+        return Effects() if f is not None and "pure" in f.attrs else anything()
+    if inst.op == "call_indirect":
+        return anything()
+    where = [inst.settings["mem"]] if "mem" in inst.settings else ["any"]
+    match d.effect:
+        case Effect.READ:
+            return Effects(where)
+        case Effect.WRITE:
+            return Effects([], where)
+        case _:
+            return Effects([], [], ["raises"]) if inst.op == "trap" else Effects()

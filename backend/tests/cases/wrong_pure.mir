@@ -1,0 +1,4 @@
+// wrong: a pure function has no effects
+static count: i32;
+#[pure]
+fn f() -> i32 { return load::<i32>(&count); }

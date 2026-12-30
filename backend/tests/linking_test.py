@@ -24,9 +24,8 @@ from pathlib import Path
 
 import harness  # which puts the package on the path
 from gen import random_module
-from harness import HERE, run_node
+from harness import HERE, full_table, run_node
 from snkbe.cgen import write_c
-from snkbe.ext import full_table
 from snkbe.parser import parse
 from snkbe.table import Table
 from snkbe.wasm.module import Options, write_wasm
@@ -34,66 +33,47 @@ from snkbe.wasm.module import Options, write_wasm
 ALLOWED = ["__future__", "collections", "dataclasses", "enum", "math", "snkbe", "typing"]
 
 RUNTIME = """
-global $count : i32 = zero
-export global $shared : [4 x i32] = { 1, 2, 3, 4 }
-export fn $twice(i32 %n) -> i32 {
-@entry:
-    %old = load i32 $count
-    %new = add %old, 1
-    store %new, $count
-    %r = mul %n, 2
-    ret %r
+static count: i32;
+pub static shared: [i32; 4] = [1, 2, 3, 4];
+pub fn twice(n: i32) -> i32 {
+    store(add(load::<i32>(&count), 1), &count);
+    return mul(n, 2);
 }
-export fn $apply(ptr<code> %f, i32 %n) -> i32 {
-@entry:
-    %cell = slot [4 x i32]
-    store %n, %cell
-    %r = call_indirect (ptr) -> i32 %f(%cell)
-    ret %r
+pub fn apply(f: ptr<code>, n: i32) -> i32 {
+    cell = slot::<[i32; 4]>();
+    store(n, cell);
+    return call_ptr::<fn(ptr) -> i32>(f, cell);
 }
-export fn $calls() -> i32 {
-@entry:
-    %n = load i32 $count
-    ret %n
-}
+pub fn calls() -> i32 { return load::<i32>(&count); }
 """
 
 PROGRAM = """
-import fn $twice(i32) -> i32 c
-import fn $apply(ptr<code>, i32) -> i32 c
-import fn $calls() -> i32 c
-import global $shared : [4 x i32]
-global $own : i32 = 100
-fn $callback(ptr %p) -> i32 {
-@entry:
-    %v = load i32 %p
-    %base = load i32 $own
-    %r = add %v, %base
-    ret %r
+extern "C" {
+    fn twice(n: i32) -> i32;
+    fn apply(f: ptr<code>, n: i32) -> i32;
+    fn calls() -> i32;
+    static shared: [i32; 4];
 }
-export fn $main() -> (i32, i32, i32) {
-@entry:
-    %a = call $twice(21)
-    %b = call $apply($callback, %a)
-    %p = addr [4 x i32], $shared[2]
-    %c = load i32 %p
-    %n = call $calls()
-    %d = add %c, %n
-    ret %a, %b, %d
+static own: i32 = 100;
+fn callback(p: ptr) -> i32 {
+    return add(load::<i32>(p), load::<i32>(&own));
+}
+pub fn main() -> (i32, i32, i32) {
+    a = call twice(21);
+    b = call apply(&callback, a);
+    c: i32 = load(addr::<[i32; 4]>(&shared[2]));
+    return a, b, add(c, call calls());
 }
 """
 
 TRAPS = """
-export fn $main(i32 %n) -> i32 {
-@entry:
-    %a = add %n, 1 !10
-    %c = icmp sgt %a, 3 !11
-    brif %c, @bad, @good !12
-@bad:
-    trap !13
-@good:
-    %b = mul %a, 2 !14
-    ret %b !15
+pub fn main(n: i32) -> i32 {
+    a = add(n, 1) @10;
+    if gt_s(a, 3) @11 {
+        trap @13;
+    }
+    b = mul(a, 2) @14;
+    return b @15;
 }
 """
 
@@ -143,20 +123,12 @@ def check_lines(table: Table, folder: Path) -> None:
 
 
 DEEP = """
-export global $data : i32 = 7
-export fn $main(i32 %n) -> i32 {
-@entry:
-    %frame = slot [1000 x i32]
-    memset %frame, i8 1, 4000
-    %last = icmp eq %n, 0
-    brif %last, @out, @again
-@again:
-    %less = sub %n, 1
-    %r = call $main(%less)
-    ret %r
-@out:
-    %v = load i32 $data
-    ret %v
+pub static data: i32 = 7;
+pub fn main(n: i32) -> i32 {
+    frame = slot::<[i32; 1000]>();
+    memset(frame, 1i8, 4000);
+    if eq(n, 0) { return load::<i32>(&data); }
+    return call main(sub(n, 1));
 }
 """
 
@@ -172,23 +144,25 @@ def check_stack(table: Table, folder: Path) -> None:
 
 def long_function(n: int, nested: bool) -> str:
     """n conditions in a row, or n loops inside each other; it returns n."""
-    lines = ["export fn $main(i32 %k) -> i32 {", "@entry:", "    br @a0(0)"]
+    lines = ["pub fn main(k: i32) -> i32 {", "br 'a0(0);"]
     for i in range(n):
-        following = f"@a{i + 1}" if i + 1 < n else "@out"
-        lines += [f"@a{i}(i32 %x{i}):", f"    %y{i} = add %x{i}, 1"]
-        if nested:
-            lines += [f"    br {following}(%y{i})"]
-        else:
-            lines += [f"    %c{i} = icmp eq %k, {i}", f"    brif %c{i}, @b{i}, {following}(%y{i})"]
-            lines += [f"@b{i}:", f"    br {following}(%y{i})"]
-    lines += ["@out(i32 %r):"]
+        following = f"'a{i + 1}" if i + 1 < n else "'out"
+        lines += [f"'a{i}(x{i}: i32) {{", f"y{i} = add(x{i}, 1);"]
+        if not nested:
+            lines += [f"if eq(k, {i}) {{ br 'b{i}; }}"]
+        lines += [f"br {following}(y{i});"]
+        if not nested:
+            lines += [f"'b{i} {{ br {following}(y{i}); }}", "}"]
+    lines += ["'out(r: i32) {"]
     if nested:
-        lines += ["    br @z0"]
+        lines += ["br 'z0;"]
         for i in range(n):
-            following = f"@z{i + 1}" if i + 1 < n else "@end"
-            lines += [f"@z{i}:", f"    brif i8 0, @a{n - 1 - i}(%r), {following}"]
-        lines += ["@end:"]
-    return "\n".join([*lines, "    ret %r", "}"])
+            following = f"'z{i + 1}" if i + 1 < n else "'end"
+            lines += [f"'z{i} {{", f"if 0 {{ br 'a{n - 1 - i}(r); }}", f"br {following};", "}"]
+        lines += ["'end { return r; }", *["}"] * n]
+    else:
+        lines += ["return r;"]
+    return "\n".join([*lines, "}", "}"])
 
 
 def check_long(table: Table, folder: Path) -> None:

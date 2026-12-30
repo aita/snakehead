@@ -7,7 +7,7 @@ keys everywhere. Integers have no sign: the instruction says how it reads them.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 
@@ -16,6 +16,7 @@ class Kind(Enum):
     FLOAT = "float"
     PTR = "ptr"
     HANDLE = "handle"
+    PARAM = "parameter"  # an op's `T`, in its signature alone
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,8 @@ class Type:
     bits: int = 0  # an int's or a float's width; a pointer's is its space's, in the data layout
     name: str = ""  # a pointer's address space, or a handle's name
     lanes: int = 1  # more than 1: a vector
+    lang: str = ""  # a language's type, `py::any`, whose bits are those of the rest of this record
+    ref: bool = False  # ... an object of its collector's
 
 
 # the default address space, of the stack, of globals and of the heap; it prints as plain `ptr`
@@ -59,7 +62,14 @@ def ptr(space: str) -> Type:
     return Type(Kind.PTR, 0, space)
 
 
+def core_type(t: Type) -> Type:
+    """What a language's type is made of."""
+    return t if t.lang == "" else replace(t, lang="", ref=False)
+
+
 def show_type(t: Type) -> str:
+    if t.lang:
+        return t.lang
     if t.lanes > 1:
         return f"v{t.lanes}{show_type(Type(t.kind, t.bits, t.name))}"
     match t.kind:
@@ -69,7 +79,7 @@ def show_type(t: Type) -> str:
             return f"f{t.bits}"
         case Kind.PTR:
             return "ptr" if t.name == DATA else f"ptr<{t.name}>"
-        case Kind.HANDLE:
+        case Kind.HANDLE | Kind.PARAM:
             return t.name
 
 

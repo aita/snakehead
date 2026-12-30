@@ -95,6 +95,13 @@ class Cfg:
         return False
 
 
+def drop_unreached(fn: Function) -> None:
+    """Takes out the blocks no path leads to: the verifier refuses them, and the text has no place for them."""
+    cfg = Cfg(fn)
+    if len(cfg.order) < len(fn.blocks):
+        fn.blocks = [fn.blocks[i] for i in range(len(fn.blocks)) if cfg.rank[i] >= 0]
+
+
 def components(succs: list[list[int]], inside: list[int]) -> list[list[int]]:
     """The strongly connected components of the graph's part `inside` (Kosaraju), each sorted."""
     member = [False] * len(succs)
