@@ -593,46 +593,46 @@ g 275
 f 260 280 26 _snk_function_dynamic_enum_mixed_values_T_snk_as_text
 287 3 import enum
 301 0 
-387 5 class S(str, Enum):
-392 6 A = auto()
-402 7 B = 1
-412 8 C = "c"
-427 9 class N(int, Enum):
-432 10 A = 7
-443 11 B = auto()
-459 12 C = "3"
-470 13 D = 2.5
-483 14 E = True
-494 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
-514 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
-539 20 K = "k"
-541 26 @loud
-556 21 class T(str, enum.Enum):
-561 22 LOW = K
-576 23 NEG = -3
-587 24 P = f"x{K}"
-602 25 Q = enum.auto() if False else "q"
-618 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
-644 29 class A2(int, enum.Enum):
-670 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
-733 31 print([m.value for m in A2], A2.W > A2.Z)
+362 5 class S(str, Enum):
+367 6 A = auto()
+378 7 B = 1
+389 8 C = "c"
+405 9 class N(int, Enum):
+410 10 A = 7
+421 11 B = auto()
+437 12 C = "3"
+448 13 D = 2.5
+461 14 E = True
+472 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
+497 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
+525 20 K = "k"
+527 26 @loud
+542 21 class T(str, enum.Enum):
+547 22 LOW = K
+563 23 NEG = -3
+575 24 P = f"x{K}"
+590 25 Q = enum.auto() if False else "q"
+606 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
+634 29 class A2(int, enum.Enum):
+664 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
+731 31 print([m.value for m in A2], A2.W > A2.Z)
 f 288 747 1 <module>
 751 3 import enum
 g 834
 835 3 import enum
 g 837
 838 3 import enum
-g 874
-875 3 import enum
 g 877
 878 3 import enum
-g 922
-923 3 import enum
-g 925
-926 3 import enum
-g 928
-929 3 import enum
-g 973
-974 3 import enum
-g 976
-977 3 import enum
+g 880
+881 3 import enum
+g 930
+931 3 import enum
+g 933
+934 3 import enum
+g 936
+937 3 import enum
+g 985
+986 3 import enum
+g 988
+989 3 import enum

@@ -72,7 +72,7 @@ struct Vec : Object {
     SNK_SMALL Vec* scaled(Int k);
 
     // L8: class Vec:
-    str repr_();
+    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -99,7 +99,7 @@ struct U : T {
     static const py::Descriptor descriptor;
 
     // L42: def many(self, k):
-    Any many(Int k);
+    Any many(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };

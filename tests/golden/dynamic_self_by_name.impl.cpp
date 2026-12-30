@@ -204,12 +204,14 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held, (Any) g_item_1, (Any) g_1, (Any) g_2, (Any) g_3,
                     (Any) g_4, (C*) c_1, (Any) held56, (B*) b_1, (Any) held56_2, (Any) held56_3,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (py::shadow::ErasedWide) held_2,
-                    (Any) call_item_1);
+                    (Any) _dyn_call_57_0_item_1);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     dynamic_self_by_name::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_self_by_name::f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_self_by_name::snk_h_set_f = false;
+    dynamic_self_by_name::call = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_self_by_name::snk_h_set_call = false;
 
     dynamic_self_by_name::says(py::box(&B::descriptor), dict<str, Any>{{"self", py::box(Int(1))}});
             SNK_CHECK_GC(48);
@@ -304,8 +306,11 @@ void snk_h_top()
             SNK_CHECK_GC(57);
     {
         auto&& held_2 = list<Any>{tmp_8, tmp_9, tmp_10};  SNK_KEEP(held_2);
-        for (Any call_item_1 : held_2) {  SNK_KEEP(call_item_1); SNK_GC();
-            dynamic_self_by_name::call = call_item_1;  SNK_POLL(57);
+        for (Any _dyn_call_57_0_item_1 : held_2) {  SNK_KEEP(_dyn_call_57_0_item_1); SNK_GC();
+            dynamic_self_by_name::_dyn_call_57_0 = _dyn_call_57_0_item_1;  SNK_POLL(57);
+            dynamic_self_by_name::snk_h_set_Zudyn_call_57_0 = true;
+            Any _dyn_call_57_0_1 = dynamic_self_by_name::_dyn_call_57_0;
+            dynamic_self_by_name::call = py::stored_global<Any>(_dyn_call_57_0_1);
             dynamic_self_by_name::snk_h_set_call = true;
             SNK_TRY {
                 // L59: print(call())

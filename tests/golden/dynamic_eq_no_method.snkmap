@@ -40,16 +40,16 @@ f 94 100 54 ne
 149 67 print(row)
 154 68 print(eq(p, p), eq(p, q), ne(p, q), eq(p, r), eq(p, loud), eq(loud, p), [p, q].index(q), q in [p, r], p in [q, p])
 168 69 print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] == [x], [p] == [q])
-f 104 184 58 main
-187 72 main()
-f 188 192 1 <module>
-g 311
-312 72 main()
-g 343
-344 72 main()
-g 347
-348 72 main()
-g 373
-374 72 main()
-g 387
-388 72 main()
+f 104 179 58 main
+182 72 main()
+f 183 187 1 <module>
+g 306
+307 72 main()
+g 338
+339 72 main()
+g 342
+343 72 main()
+g 368
+369 72 main()
+g 382
+383 72 main()

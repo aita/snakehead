@@ -479,80 +479,80 @@ f 298 302 90 <lambda>
 312 131 def __iter__(self):
 f 313 317 131 __iter__
 320 13 def simple(n):
-325 28 c = C(n)
-328 29 return c, c.twice().a, C.kind, C.__name__, C.__qualname__, c == C(n), C(1) == 1
-f 321 337 13 simple
-340 36 def reduces():
-350 48 c = C()
-358 49 c.a = 7
-365 50 d = copy.deepcopy(c)
-367 51 return d.a, d.b, d.b is c.b, type(d) is C
-f 341 388 36 reduces
-391 57 def raises(v):
-402 66 try:
-403 67 if v:
-405 68 raise Worse(v)
-411 69 raise Wrong(v)
-l 403 415
-417 71 return "worse", e.what, str(e), repr(e)
-l 416 426
-428 73 return "wrong", e.what, str(e), repr(e)
-l 427 437
-438 66 try:
-f 392 442 57 raises
-444 112 def inner():
-446 117 return Deep()
-450 111 def outer(k):
-455 112 def inner():
-459 119 return inner().get(k), inner().__class__.__qualname__
-f 451 465 111 outer
-468 125 def walk(n):
-472 137 top = None
-475 138 for i in range(n):
-489 139 top = Node(i, top)
-503 140 return list(top)
-f 469 507 125 walk
-510 4 import copy
-532 0 
-542 17 kind = "c"
-545 32 c, *rest = simple(5)
-570 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
-582 54 print(reduces())
-586 76 print(raises(0), raises(3))
-591 82 __slots__ = ("v",)
-596 105 items, zero, cls = Outer().make("ab")
-612 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
-638 107 p, q = Outer.points()
-646 108 print(p, q)
-651 122 print(outer(4))
-655 143 print(walk(4))
-f 511 657 1 <module>
-661 4 import copy
-g 872
-873 4 import copy
-g 891
-892 4 import copy
-g 896
-897 4 import copy
-g 899
-900 4 import copy
-g 936
-937 4 import copy
-g 939
-940 4 import copy
-g 942
-943 4 import copy
-g 997
-998 4 import copy
-g 1000
-1001 4 import copy
-g 1077
-1078 4 import copy
-g 1080
-1081 4 import copy
-g 1095
-1096 4 import copy
-g 1124
-1125 4 import copy
-g 1129
-1130 4 import copy
+328 28 c = C(n)
+331 29 return c, c.twice().a, C.kind, C.__name__, C.__qualname__, c == C(n), C(1) == 1
+f 321 341 13 simple
+344 36 def reduces():
+354 48 c = C()
+362 49 c.a = 7
+369 50 d = copy.deepcopy(c)
+371 51 return d.a, d.b, d.b is c.b, type(d) is C
+f 345 392 36 reduces
+395 57 def raises(v):
+406 66 try:
+407 67 if v:
+409 68 raise Worse(v)
+415 69 raise Wrong(v)
+l 407 419
+421 71 return "worse", e.what, str(e), repr(e)
+l 420 430
+432 73 return "wrong", e.what, str(e), repr(e)
+l 431 441
+442 66 try:
+f 396 446 57 raises
+448 112 def inner():
+450 117 return Deep()
+454 111 def outer(k):
+459 112 def inner():
+463 119 return inner().get(k), inner().__class__.__qualname__
+f 455 469 111 outer
+472 125 def walk(n):
+476 137 top = None
+479 138 for i in range(n):
+493 139 top = Node(i, top)
+507 140 return list(top)
+f 473 511 125 walk
+514 4 import copy
+536 0 
+546 17 kind = "c"
+549 32 c, *rest = simple(5)
+574 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
+586 54 print(reduces())
+590 76 print(raises(0), raises(3))
+595 82 __slots__ = ("v",)
+600 105 items, zero, cls = Outer().make("ab")
+616 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
+642 107 p, q = Outer.points()
+650 108 print(p, q)
+655 122 print(outer(4))
+659 143 print(walk(4))
+f 515 661 1 <module>
+665 4 import copy
+g 876
+877 4 import copy
+g 895
+896 4 import copy
+g 900
+901 4 import copy
+g 903
+904 4 import copy
+g 940
+941 4 import copy
+g 943
+944 4 import copy
+g 946
+947 4 import copy
+g 1001
+1002 4 import copy
+g 1004
+1005 4 import copy
+g 1081
+1082 4 import copy
+g 1084
+1085 4 import copy
+g 1099
+1100 4 import copy
+g 1128
+1129 4 import copy
+g 1133
+1134 4 import copy

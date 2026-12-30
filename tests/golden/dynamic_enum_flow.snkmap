@@ -594,21 +594,21 @@ f 154 161 24 show
 170 38 return x.shout("!")
 f 165 174 37 heard
 177 3 import enum
-186 0 
-226 16 @twice
-243 12 class Kind(enum.Enum):
-249 13 A = "a"
-259 14 B = "b"
-272 28 class Loud(enum.Enum):
-279 33 Animal = Loud("Animal", "ant bee")
-319 34 Plant = Loud("Plant", names=["oak"])
-349 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
-382 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
-f 178 403 1 <module>
-407 3 import enum
-g 490
-491 3 import enum
-g 495
-496 3 import enum
-g 530
-531 3 import enum
+184 0 
+219 16 @twice
+236 12 class Kind(enum.Enum):
+242 13 A = "a"
+253 14 B = "b"
+267 28 class Loud(enum.Enum):
+274 33 Animal = Loud("Animal", "ant bee")
+318 34 Plant = Loud("Plant", names=["oak"])
+341 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
+375 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
+f 178 413 1 <module>
+417 3 import enum
+g 500
+501 3 import enum
+g 505
+506 3 import enum
+g 542
+543 3 import enum

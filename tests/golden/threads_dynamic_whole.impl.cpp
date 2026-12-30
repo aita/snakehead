@@ -204,13 +204,15 @@ void look(Any done, Any torn)
     static constinit const py::dyn::Site site_is_set_1{"is_set"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(done, torn, (Any) tmp_1, (Any) tmp_3, (Int) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Int) tmp_7, (Any) tmp_8, (Any) tmp_9, (Int) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Int) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Int) tmp_18, (Any) tmp_19, (Any) tmp_20, (Int) tmp_21, (Any) tmp_22,
-                    (list<Any>) sizes, (list<Any>) comp_2, (Any) n, (Any) elt, (Any) tmp_25,
-                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (Any) tmp_31, (Any) tmp_32, (py::shadow::ErasedWide) held, (Any) read);
+    Any sizes = py::dyn::unbound();
+            SNK_ROOTS(done, torn, sizes, (Any) tmp_1, (Any) tmp_3, (Int) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Int) tmp_7, (Any) tmp_8, (Any) tmp_9, (Int) tmp_10, (Any) tmp_11,
+                    (Any) tmp_12, (Int) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_17, (Int) tmp_18, (Any) tmp_19, (Any) tmp_20, (Int) tmp_21,
+                    (Any) tmp_22, (list<Any>) comp_2, (Any) n, (py::dyn::Loop) loop_1, (Any) elt,
+                    (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
+                    (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (py::shadow::ErasedWide) held,
+                    (Any) read);
     // L50: while not done.is_set():
     //          sizes = [len(list(ONES)), len(ONES[:]), len(ONES + []), len(ONES * 1), sum(ONES),
     //         ONES.count(1), len([*ONES]), len(sorted(ONES))]
@@ -254,16 +256,19 @@ void look(Any done, Any torn)
                 {py::load_global(threads_dynamic_whole::ONES)});  SNK_KEEP(tmp_20); SNK_CHECK(51);
         Int tmp_21 = py::dyn::len(tmp_20);  SNK_KEEP(tmp_21); SNK_CHECK(51);
         Any tmp_22 = py::box(tmp_21);  SNK_KEEP(tmp_22);
-        list<Any> sizes{tmp_5, tmp_8, tmp_11, tmp_14, tmp_15, tmp_16, tmp_19, tmp_22};
+        sizes = py::box(list<Any>{tmp_5, tmp_8, tmp_11, tmp_14, tmp_15, tmp_16, tmp_19, tmp_22});
                 SNK_KEEP(sizes);
         // L52: if any([n % 64 for n in sizes]):
         //          torn.append(sizes)
         bool comp = false;
         list<Any> comp_2;  SNK_KEEP(comp_2);
-        for (Any n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(52);
+        Any n;  SNK_KEEP(n);
+        py::dyn::Loop loop_1 = py::dyn::loop(sizes);  SNK_KEEP(loop_1); SNK_CHECK(52);
+        while (loop_1.next(n)) {  SNK_KEEP(n); SNK_GC_POLL(52);
             Any tmp_23 = py::dyn::mod(n, py::box(Int(64)));  SNK_CHECK(52);
             comp_2.append(tmp_23);  SNK_CHECK(52);
         }
+                SNK_KEEP(n); SNK_CHECK(52);
         for (Any elt : comp_2) {  SNK_KEEP(elt); SNK_GC_POLL(52);
             bool tmp_24 = py::dyn::truth(elt);  SNK_CHECK(52);
             if (tmp_24) {
@@ -272,7 +277,7 @@ void look(Any done, Any torn)
             }
         }
         if (comp) {
-            py::dyn::callmethod(site_append_1, torn, {py::box(sizes)});  SNK_CHECK(53);
+            py::dyn::callmethod(site_append_1, torn, {sizes});  SNK_CHECK(53);
         }
         // L54: for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {},
         //         lambda d: list(d.items())]:
@@ -323,9 +328,9 @@ void look(Any done, Any torn)
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
                 });
                 SNK_KEEP(tmp_32);
-                SNK_DROP(sizes, comp_2, tmp_1, tmp_11, tmp_12, tmp_14, tmp_15, tmp_16);
-                SNK_DROP(tmp_17, tmp_19, tmp_20, tmp_22, tmp_3, tmp_5, tmp_6, tmp_8);
-                SNK_DROP(tmp_9); SNK_CHECK(54);
+                SNK_DROP(loop_1, comp_2, n, tmp_1, tmp_11, tmp_12, tmp_14, tmp_15);
+                SNK_DROP(tmp_16, tmp_17, tmp_19, tmp_20, tmp_22, tmp_3, tmp_5, tmp_6);
+                SNK_DROP(tmp_8, tmp_9); SNK_CHECK(54);
         {
             auto held = list<Any>{tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32};
                     SNK_KEEP(held);

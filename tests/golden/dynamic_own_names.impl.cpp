@@ -259,6 +259,24 @@ Any lambda_closure_1::operator()()
     return py::box(tmp_1);
 }
 
+Any lambda_closure_2::operator()()
+{
+    SNK_DEF("<lambda>", 12, Any);
+
+    // L12: int("x")
+    Int tmp_1 = py::parse_int("x");  SNK_CHECK(12);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_3::operator()()
+{
+    SNK_DEF("<lambda>", 12, Any);
+
+    // L12: int("x")
+    Int tmp_1 = py::parse_int("x");  SNK_CHECK(12);
+    return py::box(tmp_1);
+}
+
 // dynamic_own_names.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -270,7 +288,7 @@ void snk_h_top()
                     (list<Any>) log_2, (list<Any>) log_3, (py::str) tmp_1, (Any) held41,
                     (Any) held41_2, (Any) held41_3);
     dynamic_own_names::run(lambda_closure_0{}, &KeyError::descriptor);  SNK_CHECK_GC(11);
-    dynamic_own_names::run(lambda_closure_1{}, &KeyError::descriptor);  SNK_CHECK(12);
+    dynamic_own_names::run(lambda_closure_3{}, &KeyError::descriptor);  SNK_CHECK(12);
     ::snk::_dyn_builtins::print_(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))},
             py::box(py::str("-")), py::box(py::str("\n")), Any(), py::box(false));
             SNK_CHECK_GC(13);
@@ -401,6 +419,10 @@ SNK_CLASS_TABLES(Pt, "Pt", "__main__");
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 // the names of class BaseException for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_BaseException_{&BaseException::descriptor, nullptr, 0,

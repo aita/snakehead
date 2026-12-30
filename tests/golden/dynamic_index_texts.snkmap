@@ -123,44 +123,45 @@ f 39 44 17 __getitem__
 f 48 52 23 keys
 55 28 def __getitem__(self, i):
 57 29 return i
-61 33 def __getitem__(self, i):
-66 34 return i + 1
-f 62 68 33 __getitem__
-71 36 def __repr__(self):
-73 37 return "Shown"
-77 40 def put(text, o):
-82 41 return text % o
-f 78 85 40 put
-88 5 import string
-99 0 
-102 44 k = Key()
-104 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
-109 46 c = Counted()
-110 47 text = "<%(k)s>"
-112 48 text %= c
-116 49 print(c[1], text, c.asked)
-121 50 n = Named()
-123 51 print(n[2] + 1, string.Template("$a").substitute(n))
-131 52 late = Later()
-133 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
-142 54 s = Shown()
-144 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
-153 56 made = "{0[a]}".format
-157 57 print(k[5] + 1, made({"a": "of a dict"}))
-169 58 print(k[6] + 1, made(k))
-f 89 174 1 <module>
-178 5 import string
-g 252
-253 5 import string
-g 269
-270 5 import string
-g 272
-273 5 import string
-g 285
-286 5 import string
-g 298
-299 5 import string
-g 312
-313 5 import string
-g 315
-316 5 import string
+g 61
+67 33 def __getitem__(self, i):
+72 34 return i + 1
+f 68 74 33 __getitem__
+77 36 def __repr__(self):
+79 37 return "Shown"
+83 40 def put(text, o):
+88 41 return text % o
+f 84 91 40 put
+94 5 import string
+105 0 
+107 44 k = Key()
+109 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
+114 46 c = Counted()
+115 47 text = "<%(k)s>"
+117 48 text %= c
+121 49 print(c[1], text, c.asked)
+126 50 n = Named()
+128 51 print(n[2] + 1, string.Template("$a").substitute(n))
+136 52 late = Later()
+138 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
+147 54 s = Shown()
+149 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
+155 56 made = "{0[a]}".format
+159 57 print(k[5] + 1, made({"a": "of a dict"}))
+170 58 print(k[6] + 1, made(k))
+f 95 175 1 <module>
+179 5 import string
+g 253
+254 5 import string
+g 270
+271 5 import string
+g 273
+274 5 import string
+g 286
+287 5 import string
+g 299
+300 5 import string
+g 313
+314 5 import string
+g 316
+317 5 import string

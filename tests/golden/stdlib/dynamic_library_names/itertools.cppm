@@ -44,8 +44,8 @@ import snakehead;
 namespace snk::itertools {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::Optional, py::TypeError, py::ValueError, py::list,
-        py::none, py::str, py::tuple_of;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::Optional, py::TypeError,
+        py::ValueError, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 template <class T> bool _advance(Iterator<T>* it);
@@ -88,6 +88,150 @@ struct count final : Generator<Int, py::NoneType, py::NoneType> {
 
     void trace_fields(py::Tracer& t) const;
 };
+
+// L156: def chain[T](*iterables: Iterable[T]) -> Iterator[T]:
+// Return a chain object whose .__next__() method returns elements from the
+// first iterable until it is exhausted, then elements from the next
+// iterable, until all of the iterables are exhausted.
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class T>
+struct chain final : Generator<T, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    using py::Generator<T, py::NoneType, py::NoneType>::state;
+    using py::Generator<T, py::NoneType, py::NoneType>::sent;
+    using py::Generator<T, py::NoneType, py::NoneType>::returned;
+    tuple_of<Iterator<T>*> iterables;
+    Iterator<T>* it = nullptr;
+    T element = snakehead::unset<T>();
+    list<Iterator<T>*> it_seq_1;
+    py::iterator_of<list<Iterator<T>*>> it_it_1;
+    Iterator<T>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit chain(tuple_of<Iterator<T>*> iterables);
+
+    // L162: for: the body, to its next yield (false when it ends)
+    bool body_1(T& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(T& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class T> chain<T>::chain(tuple_of<Iterator<T>*> iterables) : iterables(iterables) {}
+
+// L162: for: the body, to its next yield (false when it ends)
+template <class T> bool chain<T>::body_1(T& out)
+{
+    switch (tstate_1) {
+    case 0:
+        while (generator_1->next(element)) {
+            // L163: yield element
+            out = element;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+        if (py::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool chain<T>::snk_h_step(T& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        it_seq_1 = iterables;
+        it_it_1 = it_seq_1.begin();
+        while (it_it_1 != it_seq_1.end()) {
+            it = *it_it_1;
+            ++it_it_1;
+            // L162: for element in it:
+            generator_1 = it;
+        case 1:;
+            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                state = 1;
+                return true;
+            }
+                    SNK_LEAVE_PASS();
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool chain<T>::snk_h_next(T& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool chain<T>::next(T& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void chain<T>::snk_h_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+}
+
+template <class T> void chain<T>::trace_fields(py::Tracer& t) const
+{
+    Generator<T, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->iterables);
+    py::trace(t, this->it);
+    py::trace(t, this->element);
+    py::trace(t, this->it_seq_1);
+    py::trace(t, this->it_it_1);
+    py::trace(t, this->generator_1);
+    py::trace(t, this->tstate_1);
+    py::trace(t, this->hexc_1);
+}
+
+template <class T> const py::GcType chain<T>::gc_type{sizeof(chain<T>), &py::trace_object<chain<T>>,
+        nullptr, true, 0, &chain<T>::descriptor, nullptr, false, nullptr,
+        &py::keep_suspended<chain<T>>};
+template <class T> const py::Descriptor chain<T>::descriptor{"chain", nullptr, &chain<T>::gc_type,
+        nullptr, 0, py::Kind::Class, 0, py::object_offset_of<chain<T>>};
 
 }  // namespace snk::itertools
 

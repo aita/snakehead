@@ -71,22 +71,10 @@ SNK_SMALL Any which(A* o)
 {
     SNK_DEF("which", 35, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};
-            SNK_ROOTS(o, (Any) part_object, (Any) tmp_1);
     if (py::is<B>(o)) {
-        Any part_object = py::box(static_cast<B*>(o));  SNK_KEEP(part_object); SNK_GC();
-        // L37: B(v=x)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("v"))});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(37);
-        if (tmp_2) {
-            Any x = py::dyn::is_a<A>(part_object) ? py::dyn::as_a<A>(part_object)->v
-                    : py::dyn::getattr(site_v_1, part_object);  SNK_CHECK(37);
-            return x;
-        }
-                SNK_DROP(part_object);
+        Any x = static_cast<B*>(o)->v;
+        return x;
     }
-            SNK_DROP(o);
     return py::box(str("no B"));
 }
 

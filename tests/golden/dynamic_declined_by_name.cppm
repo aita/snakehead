@@ -81,7 +81,7 @@ struct M : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L64: def __lt__(self, o):
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(M* o);
 
     // L67: def __ne__(self, o):
     SNK_SMALL bool ne_(Any o);

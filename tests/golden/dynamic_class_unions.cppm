@@ -63,6 +63,9 @@ struct Vector : Object {
     std::variant<double, Int> y{};
     Any dyn_attrs_{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     SNK_SMALL void init_(std::variant<double, Int> x, std::variant<double, Int> y);
 
     std::variant<Point*, Vector*> operator+(std::variant<Point*, Vector*> o);
@@ -89,6 +92,9 @@ struct Point : Object {
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
     Any dyn_attrs_{};
+
+    // (object.__str__: its __repr__)
+    str str_();
 
     // L42: def __init__(self, x, y):
     SNK_SMALL void init_(std::variant<double, Int> x, std::variant<double, Int> y);
@@ -206,6 +212,33 @@ struct lambda_closure_0 {
 
 // L133: lambda:
 struct lambda_closure_1 {
+    Point* p;
+    Vector* v;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L133: lambda:
+struct lambda_closure_2 {
+    Point* p;
+    Vector* v;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L133: lambda:
+struct lambda_closure_3 {
+    Point* p;
+    Vector* v;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L133: lambda:
+struct lambda_closure_4 {
     Vector* v;
     Point* p;
     Any operator()();
@@ -214,7 +247,7 @@ struct lambda_closure_1 {
 };
 
 // L134: lambda:
-struct lambda_closure_2 {
+struct lambda_closure_5 {
     Vector* v;
     Any operator()();
 
@@ -222,7 +255,7 @@ struct lambda_closure_2 {
 };
 
 // L149: lambda:
-struct lambda_closure_3 {
+struct lambda_closure_6 {
     py::Cell<Any>* some;
     Any operator()();
 

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_target_types {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object;
+using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::str;
 
 }  // namespace snk::dynamic_target_types
 
@@ -53,6 +53,8 @@ struct Shape : Object {
     SNK_SMALL void init_(Any name);
 
     SNK_SMALL Any grow();
+
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

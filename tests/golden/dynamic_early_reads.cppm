@@ -37,8 +37,8 @@ struct K : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline K* k{};
 inline Any fs{};
+inline K* k{};
 inline Int LATER{};
 inline bool snk_h_set_LATER{};
 inline Int ADDED{};
@@ -52,7 +52,7 @@ inline bool snk_h_set_GIVEN{};
 SNK_SMALL Any apply(Any f, tuple_of<Any> _dyn_a);
 
 // L10: def g():
-SNK_SMALL Int g();
+SNK_SMALL Any g();
 
 // L25: def tried(f, *a):
 void tried(Any f, tuple_of<Any> _dyn_a);
@@ -64,15 +64,29 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L35: lambda a:
+// L33: lambda:
 struct lambda_closure_1 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L33: lambda:
+struct lambda_closure_2 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L35: lambda a:
+struct lambda_closure_3 {
     Any operator()(Any a);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L45: lambda a:
-struct lambda_closure_2 {
+struct lambda_closure_4 {
     Any operator()(Any a);
 
     void trace_fields(py::Tracer&) const;
@@ -81,8 +95,8 @@ struct lambda_closure_2 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, k);
     py::trace(tracer, fs);
+    py::trace(tracer, k);
     py::trace(tracer, LATER);
     py::trace(tracer, ADDED);
     py::trace(tracer, SHOWN);

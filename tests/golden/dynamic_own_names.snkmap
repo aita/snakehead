@@ -78,28 +78,30 @@ f 192 240 36 m
 f 243 251 11 <lambda>
 253 12 run(lambda: int("x"), KeyError)
 f 254 260 12 <lambda>
-263 0 
-272 11 run(lambda: {}["a"], KeyError)
-273 12 run(lambda: int("x"), KeyError)
-274 13 print(*[1, 2], sep="-")
-277 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
-284 21 try: print(*[Bad("a"), Bad(None)], 3)
-l 285 290
-291 22 except RuntimeError as e: print("|", e)
-l 291 292
-293 23 log = []
-296 27 print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
-307 30 log.clear(); print(1, *[2, "x"], file=W(), sep="-"); print(log)
-314 31 try: print(*[1], sep=3)
-l 315 317
-319 32 except TypeError as e: print(e)
-l 318 321
-322 34 __match_args__ = ("x",)
-325 41 print(m(Pt(1)), m(Pt(5)), m(3))
-f 264 332 1 <module>
-336 0 
-g 424
-g 428
-g 444
-g 457
-g 475
+f 263 269 12 <lambda>
+f 272 278 12 <lambda>
+281 0 
+290 11 run(lambda: {}["a"], KeyError)
+291 12 run(lambda: int("x"), KeyError)
+292 13 print(*[1, 2], sep="-")
+295 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
+302 21 try: print(*[Bad("a"), Bad(None)], 3)
+l 303 308
+309 22 except RuntimeError as e: print("|", e)
+l 309 310
+311 23 log = []
+314 27 print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
+325 30 log.clear(); print(1, *[2, "x"], file=W(), sep="-"); print(log)
+332 31 try: print(*[1], sep=3)
+l 333 335
+337 32 except TypeError as e: print(e)
+l 336 339
+340 34 __match_args__ = ("x",)
+343 41 print(m(Pt(1)), m(Pt(5)), m(3))
+f 282 350 1 <module>
+354 0 
+g 446
+g 450
+g 466
+g 479
+g 497

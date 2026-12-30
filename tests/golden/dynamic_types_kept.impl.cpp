@@ -290,15 +290,15 @@ void snk_h_top()
                     (Any) held54_6, (Any) held54_7, (Any) held55_2, (Int) held55_3, (str) held55_7,
                     (Int) held56, (Any) held56_2, (Any) held56_3, (Any) held56_4, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (Int) x, (Any) held56_5, (Int) tmp_1,
-                    (std::pair<Int, Int>) tmp_3, (std::pair<double, double>) tmp_4, (Any) held58,
-                    (Any) held58_2, (Any) held58_3, (list<Int>) comp_2, (list<Int>) held58_4,
-                    (py::shadow::ErasedWide) held_2, (Int) elt, (str) held58_6, (str) held58_7,
-                    (Int) tmp_5, (str) held58_9, (bytes) held59, (bytes) held59_2,
-                    (list<Int>) comp_4, (bytes) held59_3, (bytearray) held59_4, (Any) held59_5,
-                    (list<Any>) comp_5, (list<std::variant<double, Int>>) comp_6, (Any) held64,
-                    (list<std::variant<double, Int>>) held64_2, (list<Any>) comp_7, (Any) held64_3,
-                    (Any) held68, (list<std::variant<double, Int>>) held68_2, (Any) held68_3,
-                    (Any) held68_4, (list<list<Int>>) comp_8, (list<Int>) comp_9,
+                    (std::pair<Int, Int>) tmp_3, (std::pair<double, double>) tmp_4,
+                    (list<Int>) held58, (Any) held58_2, (Any) held58_3, (list<Int>) comp_2,
+                    (list<Int>) held58_4, (py::shadow::ErasedWide) held_2, (Int) elt,
+                    (str) held58_6, (str) held58_7, (Int) tmp_5, (str) held58_9, (bytes) held59,
+                    (bytes) held59_2, (list<Int>) comp_4, (bytes) held59_3, (bytearray) held59_4,
+                    (Any) held59_5, (list<Any>) comp_5, (list<std::variant<double, Int>>) comp_6,
+                    (Any) held64, (list<std::variant<double, Int>>) held64_2, (list<Any>) comp_7,
+                    (Any) held64_3, (Any) held68, (list<std::variant<double, Int>>) held68_2,
+                    (Any) held68_3, (Any) held68_4, (list<list<Int>>) comp_8, (list<Int>) comp_9,
                     (py::shadow::ErasedWide) held_3, (list<Int>) row_item_1, (list<Any>) comp_10,
                     (py::shadow::ErasedWide) held_4, (str) n, (std::variant<double, Int>) total_1,
                     (std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3,
@@ -431,9 +431,7 @@ void snk_h_top()
     py::print(tmp_1, tmp_2, 7, tmp_3, tmp_4, 8, fpow_1, fpow_2);  SNK_CHECK_GC(57);
     // L58: print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0,
     //         1]), all([]), str(True), chr(97), ord("a"), hex(255))
-    Any held58 = py::dyn::run(py::dyn::Op(49), "sorted",
-            {py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(held58); SNK_CHECK_GC(58);
+    list<Int> held58 = py::sorted(list<Int>{3, 1, 2}, false);  SNK_KEEP(held58); SNK_GC();
     Any held58_2 = py::dyn::run(py::dyn::Op(49), "sorted",
             {py::box(list<Any>{py::box(Int(2)), py::box(1.5), py::box(true)})});
             SNK_KEEP(held58_2); SNK_CHECK_GC(58);

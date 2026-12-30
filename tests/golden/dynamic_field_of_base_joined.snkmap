@@ -22,16 +22,16 @@ f 51 60 18 __init__
 63 25 def check(given: int) -> bool:
 65 26 return given > 0
 69 29 x = [1, "a", None]
-80 30 b = Block(None, State(), x[0])
-85 31 c = Block(b, State().with_pending(), x[1])
-91 32 print(b.pending, c.pending, c.link is b, check(3))
-f 70 97 1 <module>
-101 29 x = [1, "a", None]
-g 156
-157 29 x = [1, "a", None]
-g 159
-160 29 x = [1, "a", None]
-g 162
-163 29 x = [1, "a", None]
-g 183
-184 29 x = [1, "a", None]
+79 30 b = Block(None, State(), x[0])
+84 31 c = Block(b, State().with_pending(), x[1])
+89 32 print(b.pending, c.pending, c.link is b, check(3))
+f 70 92 1 <module>
+96 29 x = [1, "a", None]
+g 151
+152 29 x = [1, "a", None]
+g 154
+155 29 x = [1, "a", None]
+g 157
+158 29 x = [1, "a", None]
+g 178
+179 29 x = [1, "a", None]

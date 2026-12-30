@@ -1,5 +1,9 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+101 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
+108 607 for x in iterable:
+110 608 start = start * x
+113 609 return start
 file math.impl.cpp ../../stdlib/math.py
 60 320 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
 65 329 ps = list(p)
@@ -131,7 +135,7 @@ file dynamic_math_prod.cppm dynamic_math_prod.py
 file dynamic_math_prod.impl.cpp dynamic_math_prod.py
 28 4 def p(xs): return math.prod(xs)
 f 29 36 4 p
-39 3 import math
-48 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
-f 40 66 1 <module>
-70 3 import math
+39 0 
+47 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
+f 40 64 1 <module>
+68 0 

@@ -243,9 +243,9 @@ l 190 191
 208 46 f = None
 209 47 for _ in range(200):
 210 48 f = {"f": f}
-213 49 log.info("deep", f=f)
-225 50 x: log.Logger = log.bind(who=P(1))
-230 51 x.warning("bound", more={"a": [P(2)]})
+214 49 log.info("deep", f=f)
+226 50 x: log.Logger = log.bind(who=P(1))
+231 51 x.warning("bound", more={"a": [P(2)]})
 245 52 log.configure(sink=keep, values={"v": P(9)})
 250 53 x.info("kept", n=1)
 261 54 x.debug("off")

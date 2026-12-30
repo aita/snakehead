@@ -628,8 +628,10 @@ and as_ordinary : 'a. fscope -> (unit -> 'a) -> 'a option = fun fs f ->
 (* An object of a class of dynamic code's own standard modules (its Counter, its deque): what is done with it is found when it runs *)
 and of_dynamic_std (t : ty) =
   let own (c : cls) = Hashtbl.mem dynamic_mods c.cmod && Stdmods.is_std_module c.cmod && c.cmod <> Dynamic.enum_module || Dynamic.is_value_enum c in
+  (* (a dataclass with a field that is an Any: its text, its == and its hash are of its fields) *)
+  let holds_any (c : cls) = (c.dataclass || is_namedtuple c) && List.exists (fun (f : field) -> mentions_any f.fty) (generic_of c).fields in
   let rec go = function
-    | TClass c -> own c || List.exists own (strict_ancestors c)
+    | TClass c -> own c || holds_any c || List.exists (fun k -> own k || holds_any k) (strict_ancestors c)
     | TOptional t | TMaybe t | TList t | TSet t | TFrozenSet t | TTupleOf t | TIter t -> go t
     | TDict (k, v) -> go k || go v
     | TTuple ts | TUnion ts -> List.exists go ts
@@ -11940,7 +11942,9 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
         | None ->
           let other = List.find_map (fun (inst : Implicit.inst) ->
               if inst.done_ then
-                match List.nth_opt inst.args i with Some (_, (TList _ | TDict _ | TSet _ as t)) -> Some t | _ -> None
+                match List.nth_opt inst.args i with
+                | Some (_, (TList _ | TDict _ | TSet _ as t)) when !Implicit.local || not (runs_on () && Implicit.mentions_placeholder t) -> Some t
+                | _ -> None
               else None) (Option.value (Hashtbl.find_opt Implicit.done_of fkey) ~default:[]) in
           match other with
           (* (a type that names one not known yet: its number is of this run alone, so what follows is that of starting over) *)
@@ -12137,6 +12141,8 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
        (match ex with Syntax.Diag.Error _ -> Syntax.Diag.file := file | _ -> ());
        raise ex);
     restore ();
+    (* (one that failed in an attempt whose error was caught is checked again: its error, at its place, is told of there) *)
+    let error loc = if runs_on () then Hashtbl.remove Implicit.instances key; error loc in
     if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
     let result = match gen with
       | Some _ -> (match i.yields with Some y -> TIter y | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)

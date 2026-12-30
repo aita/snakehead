@@ -781,11 +781,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_rfind_1{"rfind"};
     static constinit const py::dyn::Site site_title_1{"title"};
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
-    static constinit const py::dyn::Site site_to_bytes_2{"to_bytes"};
             SNK_ROOTS((str) print_arg1, (Any) print_arg2, (Int) item_1, (Any) held171,
                     (Any) held171_2, (bytes) held171_3, (bytearray) held171_4, (bytes) held171_5,
-                    (Any) held173, (Any) held173_2);
+                    (bytes) tmp_1, (bytes) tmp_2);
     ::snk::copy::snk_h_init();  SNK_GC();
 
     dynamic_bytes::run(py::box(py::bytes_literal<"abcd">()));  SNK_CHECK_GC(161);
@@ -827,11 +825,10 @@ void snk_h_top()
             SNK_DROP(held171_2, held171_3, held171_4, held171, held171_5); SNK_CHECK_GC(171);
     dynamic_bytes::n = 258;
     // L173: print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-    Any held173 = py::dyn::callmethod(site_to_bytes_1, py::box(Int(258)),
-            {py::box(Int(2)), py::box(str("big"))});  SNK_KEEP(held173); SNK_CHECK_GC(173);
-    Any held173_2 = py::dyn::callmethod(site_to_bytes_2, py::box(dynamic_bytes::n),
-            {py::box(Int(2)), py::box(str("little"))});  SNK_KEEP(held173_2); SNK_CHECK_GC(173);
-    py::print_in_turn(held173, held173_2);  SNK_DROP(held173_2, held173); SNK_CHECK_GC(173);
+    bytes tmp_1 = py::int_to_bytes(258, 2, "big", false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(173);
+    bytes tmp_2 = py::int_to_bytes(dynamic_bytes::n, 2, "little", false);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(173);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
 }
 
 // The module's initialisation (dynamic_bytes.py's top): it runs once, at the first import of the

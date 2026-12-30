@@ -114,9 +114,9 @@ bool gen::next(Any& out)
 }
 
 // L6: def loop(n):
-Any loop(Any n)
+Int loop(Any n)
 {
-    SNK_DEF("loop", 6, Any);
+    SNK_DEF("loop", 6, Int);
 
     Int v;
     bool is_set_v = false;
@@ -160,7 +160,7 @@ Any loop(Any n)
                 9);
     }
     Int read9 = v;
-    return py::box(read9);
+    return read9;
 }
 
 // L12: def walrus(xs):
@@ -261,7 +261,7 @@ void with_(Any b)
     std::int64_t w;
     bool is_set_w = false;
     ::snk::io::snk_h_init();
-            SNK_ROOTS(b, m, (::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) _dyn_as_35_30,
+            SNK_ROOTS(b, m, (::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) f,
                     (str) tmp_2, (str) tmp_3, (str) tmp_4);
     // L34: if b:
     //          with io.StringIO() as f:
@@ -278,9 +278,8 @@ void with_(Any b)
         ::snk::io::StringIO* stringio_1 =
                 py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
                 Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(35);
-        SNK_WITH(stringio_1, 35, ::snk::io::StringIO* _dyn_as_35_30) {
-                    SNK_KEEP(_dyn_as_35_30);
-            ::snk::io::StringIO* f = _dyn_as_35_30;
+        SNK_WITH(stringio_1, 35, ::snk::io::StringIO* f) {
+                    SNK_KEEP(f);
             w = 3;
             is_set_w = true;
         } SNK_END_WITH  SNK_PASS();
@@ -330,9 +329,9 @@ void with_(Any b)
 }
 
 // L52: def aug(n):
-Any aug(Any n)
+Int aug(Any n)
 {
-    SNK_DEF("aug", 52, Any);
+    SNK_DEF("aug", 52, Int);
 
     std::int64_t t;
     bool is_set_t = false;  SNK_ROOTS(n);
@@ -359,7 +358,7 @@ Any aug(Any n)
                 56);
     }
     std::int64_t read56 = t;
-    return py::box(Int(read56));
+    return py::small(read56);
 }
 
 // L59: def many(n):
@@ -439,16 +438,18 @@ void snk_h_top()
 
     dynamic_unset_typed::f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unset_typed::snk_h_set_f = false;
-    dynamic_unset_typed::args = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_unset_typed::snk_h_set_args = false;
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
-                    (py::shadow::ErasedWide) held, (Any) item81_4, (std::pair<Any, Any>) values_1,
-                    (Any) _dyn_f_81_0_1, (Any) _dyn_args_81_0_1, (Any) args_1,
-                    (py::dyn::Loop) loop_1, (Any) f_1, (Any) a_1, (Any) tmp_17, (Any) f_2,
-                    (Any) tmp_18, (Any) value_1, (Any) r_1, (Any) f_3, (Any) value_2,
-                    (str) print_arg0, (Any) loop_2, (Any) held88, (Any) aug_1, (Any) held88_2);
+    dynamic_unset_typed::r = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_unset_typed::snk_h_set_r = false;
+            SNK_ROOTS((Any) tmp_1, (std::pair<Any, Any>) tmp_2, (Any) tmp_3,
+                    (std::pair<Any, Any>) tmp_4, (Any) tmp_5, (std::pair<Any, Any>) tmp_6,
+                    (Any) tmp_7, (std::pair<Any, Any>) tmp_8, (Any) tmp_9,
+                    (std::pair<Any, Any>) tmp_10, (Any) tmp_11, (std::pair<Any, Any>) tmp_12,
+                    (Any) tmp_13, (std::pair<Any, Any>) tmp_14, (Any) tmp_15,
+                    (std::pair<Any, Any>) tmp_16, (py::shadow::ErasedWide) held,
+                    (std::pair<Any, Any>) item81_4, (std::pair<Any, Any>) values_1,
+                    (Any) _dyn_f_81_0_1, (Any) args_1, (py::dyn::Loop) loop_1, (Any) f_1, (Any) a_1,
+                    (Any) tmp_17, (Any) f_2, (Any) tmp_18, (Any) value_1, (Any) r_1, (Any) f_3,
+                    (Any) value_2, (str) print_arg0, (Int) loop_2, (Int) aug_1);
     // L81: for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_,
     //         (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
     //          for a in args:
@@ -460,15 +461,14 @@ void snk_h_top()
 
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::loop>,
-            fn<Any(Any)>>(dynamic_unset_typed::loop,
+            fn<Int(Any)>>(dynamic_unset_typed::loop,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"loop", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-    Any tmp_2 =
-            py::box(std::pair<Any, Any>{tmp_1,
-            py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(0))})});
+            [](const fn<Int(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0])); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+    std::pair<Any, Any> tmp_2 = std::pair<Any, Any>{tmp_1,
+            py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(0))})};
             SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::walrus>,
@@ -478,10 +478,9 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"walrus", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(81);
-    Any tmp_4 =
-            py::box(std::pair<Any, Any>{tmp_3,
+    std::pair<Any, Any> tmp_4 = std::pair<Any, Any>{tmp_3,
             py::box(std::tuple<Any, Any, Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(5))}),
-            py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>())})});
+            py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>())})};
             SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::closed>,
@@ -491,9 +490,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"closed", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(81);
-    Any tmp_6 =
-            py::box(std::pair<Any, Any>{tmp_5,
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))})});
+    std::pair<Any, Any> tmp_6 = std::pair<Any, Any>{tmp_5,
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))})};
             SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::with_>,
@@ -503,21 +501,19 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"with_", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
             return Any(); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(81);
-    Any tmp_8 =
-            py::box(std::pair<Any, Any>{tmp_7,
-            py::box(std::pair<Any, Any>{py::box(true), py::box(false)})});
+    std::pair<Any, Any> tmp_8 = std::pair<Any, Any>{tmp_7,
+            py::box(std::pair<Any, Any>{py::box(true), py::box(false)})};
             SNK_KEEP(tmp_8); SNK_GC();
     Any tmp_9 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::aug>, fn<Any(Any)>>(
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::aug>, fn<Int(Any)>>(
             dynamic_unset_typed::aug,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"aug", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(81);
-    Any tmp_10 =
-            py::box(std::pair<Any, Any>{tmp_9,
-            py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(0))})});
+            [](const fn<Int(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0])); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(81);
+    std::pair<Any, Any> tmp_10 = std::pair<Any, Any>{tmp_9,
+            py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(0))})};
             SNK_KEEP(tmp_10); SNK_GC();
     Any tmp_11 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::many>,
@@ -527,9 +523,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"many", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_11); SNK_CHECK_GC(81);
-    Any tmp_12 =
-            py::box(std::pair<Any, Any>{tmp_11,
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))})});
+    std::pair<Any, Any> tmp_12 = std::pair<Any, Any>{tmp_11,
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))})};
             SNK_KEEP(tmp_12); SNK_GC();
     Any tmp_13 =
             py::dyn::module_function<dynamic_unset_typed::gen, fn<Generator<Any, Any, Any>*(Any)>>(
@@ -540,9 +535,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"gen", ps, 1}; return &info; }(),
             [](const fn<Generator<Any, Any, Any>*(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return py::dyn::from_generator(f(a[0])); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(81);
-    Any tmp_14 =
-            py::box(std::pair<Any, Any>{tmp_13,
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))})});
+    std::pair<Any, Any> tmp_14 = std::pair<Any, Any>{tmp_13,
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))})};
             SNK_KEEP(tmp_14); SNK_GC();
     Any tmp_15 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::wh>, fn<Any(Any)>>(
@@ -552,38 +546,31 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"wh", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_15); SNK_CHECK_GC(81);
-    Any tmp_16 =
-            py::box(std::pair<Any, Any>{tmp_15,
-            py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(0))})});
+    std::pair<Any, Any> tmp_16 = std::pair<Any, Any>{tmp_15,
+            py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(0))})};
             SNK_KEEP(tmp_16); SNK_GC();
     {
-        auto&& held = list<Any>{tmp_2, tmp_4, tmp_6, tmp_8, tmp_10, tmp_12, tmp_14, tmp_16};
-                SNK_KEEP(held);
+        auto&& held = list<std::pair<Any, Any>>{tmp_2, tmp_4, tmp_6, tmp_8, tmp_10, tmp_12, tmp_14,
+                tmp_16};  SNK_KEEP(held);
 
-        for (Any item81_4 : held) {  SNK_KEEP(item81_4); SNK_GC_POLL(81);
+        for (std::pair<Any, Any> item81_4 : held) {  SNK_KEEP(item81_4); SNK_GC_POLL(81);
 
 
             // L81: for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)),
             //         (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh,
             //         (2, 0))]:
-            std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item81_4, 2));
-                    SNK_KEEP(values_1); SNK_CHECK(81);
+            std::pair<Any, Any> values_1 = item81_4;  SNK_KEEP(values_1);
             dynamic_unset_typed::_dyn_f_81_0 = py::stored_global<Any>(values_1.first);
-            dynamic_unset_typed::_dyn_args_81_0 = py::stored_global<Any>(values_1.second);
+            dynamic_unset_typed::args = py::stored_global<Any>(values_1.second);
 
             dynamic_unset_typed::snk_h_set_Zudyn_f_81_0 = true;
 
-            dynamic_unset_typed::snk_h_set_Zudyn_args_81_0 = true;
+            dynamic_unset_typed::snk_h_set_args = true;
 
             Any _dyn_f_81_0_1 = dynamic_unset_typed::_dyn_f_81_0;  SNK_KEEP(_dyn_f_81_0_1);
             dynamic_unset_typed::f = py::stored_global<Any>(_dyn_f_81_0_1);
 
             dynamic_unset_typed::snk_h_set_f = true;
-
-            Any _dyn_args_81_0_1 = dynamic_unset_typed::_dyn_args_81_0;  SNK_KEEP(_dyn_args_81_0_1);
-            dynamic_unset_typed::args = py::stored_global<Any>(_dyn_args_81_0_1);
-
-            dynamic_unset_typed::snk_h_set_args = true;
             // L82: for a in args:
             //          try:
             //              r = f(a)
@@ -655,19 +642,14 @@ void snk_h_top()
                             SNK_DROP(print_arg0); SNK_CHECK(87);
                 } SNK_END_TRY
             }
-                    SNK_DROP(_dyn_args_81_0_1, _dyn_f_81_0_1, args_1, loop_1, values_1);
-                    SNK_CHECK(82);
+                    SNK_DROP(_dyn_f_81_0_1, args_1, loop_1, values_1); SNK_CHECK(82);
         }
     }
             SNK_DROP(tmp_1, tmp_11, tmp_13, tmp_15, tmp_3, tmp_5, tmp_7, tmp_9);
     // L88: print(loop(4) + 1, aug(5) + 1)
-    Any loop_2 = dynamic_unset_typed::loop(py::box(Int(4)));  SNK_KEEP(loop_2); SNK_CHECK_GC(88);
-    Any held88 = py::dyn::add(loop_2, py::box(Int(1)));
-            SNK_KEEP(held88); SNK_DROP(loop_2); SNK_CHECK_GC(88);
-    Any aug_1 = dynamic_unset_typed::aug(py::box(Int(5)));  SNK_KEEP(aug_1); SNK_CHECK_GC(88);
-    Any held88_2 = py::dyn::add(aug_1, py::box(Int(1)));
-            SNK_KEEP(held88_2); SNK_DROP(aug_1); SNK_CHECK_GC(88);
-    py::print_in_turn(held88, held88_2);  SNK_DROP(held88_2, held88); SNK_CHECK_GC(88);
+    Int loop_2 = dynamic_unset_typed::loop(py::box(Int(4)));  SNK_KEEP(loop_2); SNK_CHECK_GC(88);
+    Int aug_1 = dynamic_unset_typed::aug(py::box(Int(5)));  SNK_KEEP(aug_1); SNK_CHECK_GC(88);
+    py::print(loop_2 + 1, aug_1 + 1);  SNK_CHECK_GC(88);
 }
 
 // The module's initialisation (dynamic_unset_typed.py's top): it runs once, at the first import of

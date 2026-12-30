@@ -82,6 +82,9 @@ struct N : Object {
     // L28: def __init__(self, v, nx):
     SNK_SMALL void init_(Int v, N* nx);
 
+    // L27: class N:
+    SNK_SMALL str repr_();
+
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -123,11 +126,11 @@ struct Asked : Object {
 
 inline Any snk_u_Zudyncls_IEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_IEZd_A{};
-inline bool snk_h_set_Zudyncls_IEZd_A{};
 inline Any snk_u_Zudyncls_SEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_SEZd_A{};
+inline IE* snk_u_Zudyncls_IEZd_A{};
+inline bool snk_h_set_Zudyncls_IEZd_A{};
+inline SE* snk_u_Zudyncls_SEZd_A{};
 inline bool snk_h_set_Zudyncls_SEZd_A{};
 inline list<Other*> others = list<Other*>::of_object(nullptr);
 inline Box* none{};
@@ -179,8 +182,8 @@ Any through_an_else(Int k);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_IEZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_IEZd_A);
     py::trace(tracer, snk_u_Zudyncls_SEZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_IEZd_A);
     py::trace(tracer, snk_u_Zudyncls_SEZd_A);
     py::trace(tracer, others);
     py::trace(tracer, none);

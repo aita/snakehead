@@ -62,7 +62,8 @@ void f(Any x)
 // dynamic_exception_in_args.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((L*) print_arg0, (Any) print_arg1, (str) print_arg2);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((L*) print_arg0, (list<L*>) print_arg1, (str) print_arg2);
 
     dynamic_exception_in_args::f(py::box(py::exception_with<L>(py::box(str("a")))));
             SNK_CHECK_GC(17);
@@ -77,8 +78,7 @@ void snk_h_top()
             SNK_CHECK_GC(20);
     // L21: print(L("c"), [L("c")], repr(L("c")))
     L* print_arg0 = py::exception_with<L>(py::box(str("c")));  SNK_KEEP(print_arg0); SNK_GC();
-    Any print_arg1 = py::box(list<Any>{py::box(py::exception_with<L>(py::box(str("c"))))});
-            SNK_KEEP(print_arg1); SNK_GC();
+    list<L*> print_arg1{py::exception_with<L>(py::box(str("c")))};  SNK_KEEP(print_arg1); SNK_GC();
     str print_arg2 = py::exception_with<L>(py::box(str("c")))->repr_();
             SNK_KEEP(print_arg2); SNK_GC();
     py::print_in_turn(py::text_of(print_arg0), print_arg1, print_arg2);

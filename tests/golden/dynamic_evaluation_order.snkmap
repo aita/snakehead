@@ -42,95 +42,94 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 430 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
 449 239 return values
 file dynamic_evaluation_order.cppm dynamic_evaluation_order.py
-32 5 class Square:
-51 13 class Tile(Square):
-65 46 class Row:
-78 51 class Wide(Row):
-89 71 class Bag:
-106 65 def gen(n):
-134 72 def __iter__(self):
-172 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+33 5 class Square:
+52 13 class Tile(Square):
+66 46 class Row:
+79 51 class Wide(Row):
+90 71 class Bag:
+107 65 def gen(n):
+135 72 def __iter__(self):
+173 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
 file dynamic_evaluation_order.impl.cpp dynamic_evaluation_order.py
-30 6 def __init__(self, n):
-32 7 self.n = n
-36 9 def label(self, sep="=", end="."):
-41 10 return "sq" + sep + str(self.n) + end
-f 37 43 9 label
-46 9 def label(self, sep="=", end="."):
-66 14 def label(self, sep="~", end="!"):
-71 15 return "tile" + sep + str(self.n) + end
-f 67 73 14 label
-76 14 def label(self, sep="~", end="!"):
-94 47 def __init__(self, *cells, last=""):
-101 48 self.cells = list(cells) + [last]
-f 95 106 47 __init__
-109 52 def __init__(self, names):
-113 53 super().__init__(*names, last=grow(names, "s"))
-f 110 148 52 __init__
-163 66 for i in range(n):
-167 67 print("gen", i, end="; ")
-169 68 yield i
-c 154 178 65 gen
-217 73 print("yield", end="; ")
-219 74 yield 1
-c 208 231 72 Bag___iter__
-258 72 def __iter__(self):
-f 259 263 72 __iter__
-266 18 def show(s):
-271 19 print(s.label(), s.label(":"), s.label(end="?"))
-f 267 276 18 show
-279 27 def grow(xs, x):
-284 28 xs.append(x)
-285 29 return "g" + x
-f 280 286 27 grow
-289 32 def only(*a, start="", end=""):
-298 33 return start + ",".join(a) + end
-f 290 304 32 only
-307 36 def ended(first, *a, end=""):
-316 37 return first + ",".join(a) + end
-f 308 322 36 ended
-325 60 def tr(n, x):
-329 61 print("tr", n, end="; ")
-330 62 return x
-f 326 331 60 tr
-333 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-f 334 340 83 <lambda>
-f 343 349 83 <lambda>
-352 0 
-378 22 for s in [Square(1), Tile(2)]:
-388 23 show(s)
-391 24 print(s.label())
-397 40 names = ["a", "b"]
-401 41 print(only(*names, end=grow(names, "p")), names)
-g 411
-412 41 print(only(*names, end=grow(names, "p")), names)
-424 42 print(ended("x", *names, end=grow(names, "q")), names)
-g 431
-432 42 print(ended("x", *names, end=grow(names, "q")), names)
-450 43 print(only(*names, grow(names, "r")), names)
-g 457
-458 43 print(only(*names, grow(names, "r")), names)
-475 56 names = ["a"]
-478 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
-495 77 b = Bag()
-497 78 print(max(gen(2), default=tr(1, 9)))
-518 79 print(max(b, default=tr(2, 9)))
-524 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
-541 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
-l 545 560
-l 561 567
-573 82 print(max((x for x in b), default=tr(6, 1)))
-l 578 586
-l 587 593
-600 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 610
-611 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-618 84 print(list(enumerate(b, tr(9, 1))))
-f 353 633 1 <module>
-637 0 
-g 746
-g 750
-g 770
-g 790
-g 809
-g 822
+31 6 def __init__(self, n):
+33 7 self.n = n
+37 9 def label(self, sep="=", end="."):
+42 10 return "sq" + sep + str(self.n) + end
+f 38 44 9 label
+47 9 def label(self, sep="=", end="."):
+67 14 def label(self, sep="~", end="!"):
+72 15 return "tile" + sep + str(self.n) + end
+f 68 74 14 label
+77 14 def label(self, sep="~", end="!"):
+95 47 def __init__(self, *cells, last=""):
+102 48 self.cells = list(cells) + [last]
+f 96 107 47 __init__
+110 52 def __init__(self, names):
+114 53 super().__init__(*names, last=grow(names, "s"))
+f 111 149 52 __init__
+164 66 for i in range(n):
+168 67 print("gen", i, end="; ")
+170 68 yield i
+c 155 179 65 gen
+218 73 print("yield", end="; ")
+220 74 yield 1
+c 209 232 72 Bag___iter__
+259 72 def __iter__(self):
+f 260 264 72 __iter__
+267 18 def show(s):
+272 19 print(s.label(), s.label(":"), s.label(end="?"))
+f 268 277 18 show
+280 27 def grow(xs, x):
+285 28 xs.append(x)
+286 29 return "g" + x
+f 281 287 27 grow
+290 32 def only(*a, start="", end=""):
+299 33 return start + ",".join(a) + end
+f 291 305 32 only
+308 36 def ended(first, *a, end=""):
+317 37 return first + ",".join(a) + end
+f 309 323 36 ended
+326 60 def tr(n, x):
+330 61 print("tr", n, end="; ")
+331 62 return x
+f 327 332 60 tr
+334 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+f 335 339 83 <lambda>
+f 342 346 83 <lambda>
+f 349 353 83 <lambda>
+f 356 362 83 <lambda>
+f 365 371 83 <lambda>
+374 0 
+408 22 for s in [Square(1), Tile(2)]:
+418 23 show(s)
+421 24 print(s.label())
+427 40 names = ["a", "b"]
+431 41 print(only(*names, end=grow(names, "p")), names)
+g 441
+442 41 print(only(*names, end=grow(names, "p")), names)
+454 42 print(ended("x", *names, end=grow(names, "q")), names)
+g 461
+462 42 print(ended("x", *names, end=grow(names, "q")), names)
+480 43 print(only(*names, grow(names, "r")), names)
+g 487
+488 43 print(only(*names, grow(names, "r")), names)
+505 56 names = ["a"]
+508 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
+525 77 b = Bag()
+527 78 print(max(gen(2), default=tr(1, 9)))
+548 79 print(max(b, default=tr(2, 9)))
+571 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
+596 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
+617 82 print(max((x for x in b), default=tr(6, 1)))
+641 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 661
+662 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+677 84 print(list(enumerate(b, tr(9, 1))))
+f 375 692 1 <module>
+696 0 
+g 811
+g 815
+g 835
+g 855
+g 874
+g 887

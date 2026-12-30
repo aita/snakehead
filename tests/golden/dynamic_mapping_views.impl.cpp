@@ -60,25 +60,24 @@ void ordered()
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_isdisjoint_1{"isdisjoint"};
     static constinit const py::dyn::Site site_isdisjoint_2{"isdisjoint"};
-    Any k = py::dyn::unbound();
-            SNK_ROOTS_GROUPS((k, (::snk::_dyn_collections::OrderedDict*) od, (Any) keys_1,
-                    (Any) values_1, (Any) items_1, (std::tuple<Any, Any, Any>) values_2, (Any) v,
-                    (Any) i, (Any) held45, (Any) held45_2, (Any) held45_3, (Int) held45_4,
-                    (Int) held45_5, (Any) held47, (Any) held47_2, (list<Any>) comp, (Any) x,
-                    (py::dyn::Loop) loop_1, (Any) held47_3, (Any) held47_4, (Any) held47_5,
-                    (Any) tmp_1, (Any) held47_6, (Any) tmp_2, (Any) held48, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) held48_6, (Any) tmp_10, (Any) held48_7, (Any) tmp_11, (Any) held49,
-                    (Any) tmp_12, (Any) held49_2, (Any) tmp_13, (Any) tmp_14, (Any) held49_3,
-                    (str) held49_4, (Any) item50_8, (Any) a, (Any) b, (Any) items_2,
-                    (py::dyn::Loop) loop_2, (Int) count51_21, (Any) counted51_21, (Any) items_3,
-                    (py::dyn::Loop) loop_3, (py::shadow::ErasedWide) held, (Int) n, (Any) values_5,
-                    (Any) held52, (Any) values_6, (Any) held52_2, (Any) keys_2, (Any) values_7,
-                    (Any) tmp_15, (Any) held52_3, (Any) tmp_16, (Any) tmp_17),
-                    ((Any) held53, (Any) tmp_18, (Any) held53_2, (Any) tmp_19, (Any) tmp_20,
-                    (Any) held53_4, (str) held53_5, (Any) tmp_21, (Any) tmp_22, (Any) held53_6,
-                    (Any) items_4, (std::tuple<Any, Any, Any>) values_8, (Any) c, (Any) tmp_23,
-                    (Any) tmp_24, (Any) tmp_25, (Any) held55_2));
+            SNK_ROOTS_GROUPS(((::snk::_dyn_collections::OrderedDict*) od, (Any) keys_1,
+                    (Any) values_1, (Any) items_1, (std::tuple<Any, Any, Any>) held, (Any) held45,
+                    (Any) held45_2, (Any) held45_3, (Int) held45_4, (Int) held45_5, (Any) held47,
+                    (Any) held47_2, (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1,
+                    (Any) held47_3, (Any) held47_4, (Any) held47_5, (Any) tmp_1, (Any) held47_6,
+                    (Any) tmp_2, (Any) held48, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) held48_6, (Any) tmp_10,
+                    (Any) held48_7, (Any) tmp_11, (Any) held49, (Any) tmp_12, (Any) held49_2,
+                    (Any) tmp_13, (Any) tmp_14, (Any) held49_3, (str) held49_4, (Any) item50_8,
+                    (Any) a, (Any) b, (Any) items_2, (py::dyn::Loop) loop_2, (Int) count51_21,
+                    (Any) counted51_21, (Any) items_3, (py::dyn::Loop) loop_3,
+                    (py::shadow::ErasedWide) held_2, (Int) n, (Any) values_4, (Any) held52,
+                    (Any) values_5, (Any) held52_2, (Any) keys_2, (Any) values_6, (Any) tmp_15,
+                    (Any) held52_3, (Any) tmp_16, (Any) tmp_17, (Any) held53, (Any) tmp_18,
+                    (Any) held53_2), ((Any) tmp_19, (Any) tmp_20, (Any) held53_4, (str) held53_5,
+                    (Any) tmp_21, (Any) tmp_22, (Any) held53_6, (Any) items_4,
+                    (std::tuple<Any, Any, Any>) values_7, (Any) c, (Any) tmp_23, (Any) tmp_24,
+                    (Any) tmp_25, (Any) held55_2));
     ::snk::_dyn_collections::OrderedDict* od =
             py::init_rooted(py::make<::snk::_dyn_collections::OrderedDict>(),
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("a")), py::box(Int(1))}),
@@ -88,11 +87,9 @@ void ordered()
     Any keys_1 = od->keys();  SNK_KEEP(keys_1); SNK_CHECK(44);
     Any values_1 = od->values();  SNK_KEEP(values_1); SNK_CHECK(44);
     Any items_1 = od->items();  SNK_KEEP(items_1); SNK_CHECK(44);
-    std::tuple<Any, Any, Any> values_2 = std::tuple<Any, Any, Any>{keys_1, values_1, items_1};
-            SNK_KEEP(values_2);
-    k = std::get<0>(values_2);  SNK_KEEP(k); SNK_GC();
-    Any v = std::get<1>(values_2);  SNK_KEEP(v); SNK_GC();
-    Any i = std::get<2>(values_2);  SNK_KEEP(i); SNK_GC();
+    std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{keys_1, values_1, items_1};
+            SNK_KEEP(held);
+    auto& [k, v, i] = held;
     // L45: print(k, v, i, len(k), len(v), 'a' in k, 2 in v, ('a', 1) in i, ('a', 2) in i)
     Any held45 = k;  SNK_KEEP(held45);
     Any held45_2 = v;  SNK_KEEP(held45_2);
@@ -191,10 +188,10 @@ void ordered()
     py::dyn::Loop loop_2 = py::dyn::loop(items_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(50);
     while (loop_2.next(item50_8)) {  SNK_KEEP(item50_8); SNK_GC_POLL(50);
         // L50: for a, b in od.items(): print(a, b)
-        std::pair<Any, Any> values_3 = py::dyn::as_pair(py::dyn::unpacked(item50_8, 2));
+        std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item50_8, 2));
                 SNK_CHECK(50);
-        a = values_3.first;  SNK_KEEP(a);
-        b = values_3.second;  SNK_KEEP(b);
+        a = values_2.first;  SNK_KEEP(a);
+        b = values_2.second;  SNK_KEEP(b);
         py::print_in_turn(a, b);  SNK_CHECK(50);
     }
             SNK_KEEP(item50_8); SNK_CHECK_GC(50);
@@ -204,29 +201,29 @@ void ordered()
     Any items_3 = od->items();  SNK_KEEP(items_3); SNK_CHECK(51);
     py::dyn::Loop loop_3 = py::dyn::loop(items_3);  SNK_KEEP(loop_3); SNK_CHECK_GC(51);
     while (loop_3.next(counted51_21)) {  SNK_KEEP(counted51_21); SNK_GC_POLL(51);
-        auto held = std::pair<Int, Any>{count51_21, counted51_21};  SNK_KEEP(held);
-        auto& [unpacked51, unpacked51_2] = held;
+        auto held_2 = std::pair<Int, Any>{count51_21, counted51_21};  SNK_KEEP(held_2);
+        auto& [unpacked51, unpacked51_2] = held_2;
         Int n = unpacked51;  SNK_KEEP(n);
         // L51: for n, (a, b) in enumerate(od.items()): print(n, a, b)
-        std::pair<Any, Any> values_4 = py::dyn::as_pair(py::dyn::unpacked(unpacked51_2, 2));
+        std::pair<Any, Any> values_3 = py::dyn::as_pair(py::dyn::unpacked(unpacked51_2, 2));
                 SNK_CHECK(51);
-        a = values_4.first;  SNK_KEEP(a);
-        b = values_4.second;  SNK_KEEP(b);
+        a = values_3.first;  SNK_KEEP(a);
+        b = values_3.second;  SNK_KEEP(b);
         count51_21 += 1;  SNK_KEEP(count51_21);
         py::print_in_turn(n, a, b);  SNK_CHECK(51);
     }
             SNK_KEEP(counted51_21); SNK_CHECK_GC(51);
     // L52: print(max(od.values()), sum(od.values()), list(zip(od.keys(), od.values())), od ==
     //         {'a':1,'b':2,'c':3})
-    Any values_5 = od->values();  SNK_KEEP(values_5); SNK_CHECK(52);
-    Any held52 = py::dyn::run(py::dyn::Op(49), "max", {values_5});
+    Any values_4 = od->values();  SNK_KEEP(values_4); SNK_CHECK(52);
+    Any held52 = py::dyn::run(py::dyn::Op(49), "max", {values_4});
             SNK_KEEP(held52); SNK_CHECK_GC(52);
-    Any values_6 = od->values();  SNK_KEEP(values_6); SNK_CHECK(52);
-    Any held52_2 = py::dyn::run(py::dyn::Op(49), "sum", {values_6});
+    Any values_5 = od->values();  SNK_KEEP(values_5); SNK_CHECK(52);
+    Any held52_2 = py::dyn::run(py::dyn::Op(49), "sum", {values_5});
             SNK_KEEP(held52_2); SNK_CHECK_GC(52);
     Any keys_2 = od->keys();  SNK_KEEP(keys_2); SNK_CHECK(52);
-    Any values_7 = od->values();  SNK_KEEP(values_7); SNK_CHECK(52);
-    Any tmp_15 = py::dyn::zip_of(keys_2, values_7);  SNK_KEEP(tmp_15); SNK_CHECK(52);
+    Any values_6 = od->values();  SNK_KEEP(values_6); SNK_CHECK(52);
+    Any tmp_15 = py::dyn::zip_of(keys_2, values_6);  SNK_KEEP(tmp_15); SNK_CHECK(52);
     Any held52_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_15});
             SNK_KEEP(held52_3); SNK_CHECK_GC(52);
     Any tmp_16 = py::box(od);  SNK_KEEP(tmp_16); SNK_CHECK_GC(52);
@@ -258,13 +255,13 @@ void ordered()
     py::print_in_turn(held53, held53_2, held53_3, held53_4, held53_5, held53_6);  SNK_CHECK_GC(53);
     // L54: a, b, c = od.items(); print(a, b, c)
     Any items_4 = od->items();  SNK_KEEP(items_4); SNK_CHECK(54);
-    std::tuple<Any, Any, Any> values_8 =
+    std::tuple<Any, Any, Any> values_7 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
             py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(items_4, 3));
-            SNK_KEEP(values_8); SNK_CHECK_GC(54);
-    a = std::get<0>(values_8);  SNK_KEEP(a); SNK_GC();
-    b = std::get<1>(values_8);  SNK_KEEP(b); SNK_GC();
-    Any c = std::get<2>(values_8);  SNK_KEEP(c); SNK_GC();
+            SNK_KEEP(values_7); SNK_CHECK_GC(54);
+    a = std::get<0>(values_7);  SNK_KEEP(a); SNK_GC();
+    b = std::get<1>(values_7);  SNK_KEEP(b); SNK_GC();
+    Any c = std::get<2>(values_7);  SNK_KEEP(c); SNK_GC();
     py::print_in_turn(a, b, c);  SNK_CHECK_GC(54);
     // L55: print(k <= {'a','b','c','d'}, k.isdisjoint({'q'}), k == ['a'], v == v, i == i)
     Any tmp_23 = py::dyn::run(py::dyn::Op(49), "set_ofc",
@@ -281,13 +278,13 @@ void ordered()
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
             SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, values_1);
-            SNK_DROP(values_2, values_5, values_6, values_7, values_8); SNK_CHECK_GC(55);
+            SNK_DROP(values_4, values_5, values_6, values_7); SNK_CHECK_GC(55);
     Any held55_2 = py::dyn::callmethod(site_isdisjoint_2, tmp_24, {tmp_25});
             SNK_KEEP(held55_2); SNK_DROP(tmp_24, tmp_25); SNK_CHECK(55);
     bool held55_3 = py::dyn::eq(k, py::box(list<Any>{py::box(str("a"))}));
-            SNK_DROP(a, k); SNK_CHECK_GC(55);
-    bool held55_4 = py::dyn::eq(v, v);  SNK_DROP(v); SNK_CHECK(55);
-    bool held55_5 = py::dyn::eq(i, i);  SNK_DROP(i); SNK_CHECK(55);
+            SNK_DROP(a); SNK_CHECK_GC(55);
+    bool held55_4 = py::dyn::eq(v, v);  SNK_CHECK(55);
+    bool held55_5 = py::dyn::eq(i, i);  SNK_CHECK(55);
     py::print_in_turn(held55, held55_2, held55_3, held55_4, held55_5);
             SNK_DROP(held55_2); SNK_CHECK_GC(55);
 }

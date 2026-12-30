@@ -132,8 +132,7 @@ void snk_h_top()
     Any tmp_4 = py::dyn::bit_or(snk_u, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(29);
     bool held29_2 = py::dyn::eq(dynamic_type_union::x, tmp_4);  SNK_CHECK(29);
     std::int64_t part_asked = 3;
-    bool part_asked_result = py::any_is_int(py::box(Int(part_asked))) ||
-            py::box(Int(part_asked)).is_none();  SNK_GC();
+    bool part_asked_result = true;
     bool held29_3 = part_asked_result;
     str part_asked_2 = "a";  SNK_KEEP(part_asked_2);
     bool part_asked_result_2 = py::any_is_int(py::box(part_asked_2)) ||

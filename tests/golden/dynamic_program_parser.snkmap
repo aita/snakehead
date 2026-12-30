@@ -4046,74 +4046,76 @@ g 1934
 g 1937
 g 1940
 file dynamic_program_parser.cppm dynamic_program_parser.py
-33 4 class Token:
-51 7 class Lexer:
-65 14 class Parser:
-93 11 def __iter__(self):
-144 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+60 4 class Token:
+78 7 class Lexer:
+92 14 class Parser:
+120 11 def __iter__(self):
+171 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
 file dynamic_program_parser.impl.cpp dynamic_program_parser.py
-34 5 def __init__(self, kind, val, pos): self.kind, self.val, self.pos = kind, val, pos
-f 35 44 5 __init__
-47 6 def __repr__(self): return f"Token({self.kind!r}, {self.val!r})"
-f 48 56 6 __repr__
-59 17 def __init__(self, s): self.toks = collections.deque(Lexer(s)); self.env = {}
-f 60 72 17 __init__
-75 18 def peek(self): return self.toks[0] if self.toks else None
-f 76 90 18 peek
-93 19 def expr(self, p=0):
+37 5 def __init__(self, kind, val, pos): self.kind, self.val, self.pos = kind, val, pos
+f 38 47 5 __init__
+50 6 def __repr__(self): return f"Token({self.kind!r}, {self.val!r})"
+f 51 59 6 __repr__
+62 17 def __init__(self, s): self.toks = collections.deque(Lexer(s)); self.env = {}
+f 63 75 17 __init__
+78 18 def peek(self): return self.toks[0] if self.toks else None
+f 79 96 18 peek
+99 19 def expr(self, p=0):
 115 20 t = self.toks.popleft()
-125 21 if t.val == "(": left = self.expr(); self.toks.popleft()
-135 22 elif t.val == "-": left = -self.expr(3)
-144 23 elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
-167 24 else: left = self.env.get(t.val, 0)
-183 25 while (n := self.peek()) and n.kind == "OP" and self.PREC.get(n.val, -1) > p:
-208 26 self.toks.popleft(); left = self.OPS[n.val](left, self.expr(self.PREC[n.val]))
-222 27 return left
-f 94 223 19 expr
-235 12 for m in self.RX.finditer(self.s):
-240 13 if m.lastgroup != "WS": yield Token(m.lastgroup, m.group(), m.start())
-c 229 296 11 Lexer___iter__
-310 12 for m in self.RX.finditer(self.s):
-c 300 349 11 Lexer___iter__
-383 10 def __init__(self, s): self.s = s
-389 11 def __iter__(self):
-f 390 394 11 __iter__
-396 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-f 397 403 16 <lambda>
-f 406 412 16 <lambda>
-f 415 421 16 <lambda>
-f 424 430 16 <lambda>
-433 3 import sys, re, collections, itertools, functools
-446 0 
-453 8 SPEC = [("NUM", r"\d+(\.\d+)?"), ("ID", r"[A-Za-z_]\w*"), ("OP", r"[-+*/()=]"), ("WS", r"\s+")]
-461 9 RX = re.compile("|".join(f"(?P<{n}>{p})" for n, p in SPEC))
-l 464 476
-l 477 483
-489 15 PREC = {"+": 1, "-": 1, "*": 2, "/": 2}
-497 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+122 21 if t.val == "(": left = self.expr(); self.toks.popleft()
+130 22 elif t.val == "-": left = -self.expr(3)
+137 23 elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
+152 24 else: left = self.env.get(t.val, 0)
+166 25 while (n := self.peek()) and n.kind == "OP" and self.PREC.get(n.val, -1) > p:
+186 26 self.toks.popleft(); left = self.OPS[n.val](left, self.expr(self.PREC[n.val]))
+200 27 return left
+f 100 201 19 expr
+213 12 for m in self.RX.finditer(self.s):
+218 13 if m.lastgroup != "WS": yield Token(m.lastgroup, m.group(), m.start())
+c 207 274 11 Lexer___iter__
+288 12 for m in self.RX.finditer(self.s):
+c 278 327 11 Lexer___iter__
+361 10 def __init__(self, s): self.s = s
+367 11 def __iter__(self):
+f 368 372 11 __iter__
+374 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+f 375 381 16 <lambda>
+f 384 390 16 <lambda>
+f 393 399 16 <lambda>
+f 402 408 16 <lambda>
+411 3 import sys, re, collections, itertools, functools
+425 0 
+432 8 SPEC = [("NUM", r"\d+(\.\d+)?"), ("ID", r"[A-Za-z_]\w*"), ("OP", r"[-+*/()=]"), ("WS", r"\s+")]
+440 9 RX = re.compile("|".join(f"(?P<{n}>{p})" for n, p in SPEC))
+l 443 455
+l 456 462
+468 15 PREC = {"+": 1, "-": 1, "*": 2, "/": 2}
+476 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+g 481
+482 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+g 488
+489 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+g 495
+496 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
 g 502
 503 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-g 509
-510 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-g 516
-517 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-g 523
-524 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-530 28 for s in ["1 + 2 * 3", "(1 + 2) * 3 - 4 / 2", "-2 * (3 + 1.5)", "10 - 3 - 2"]: print(s, "=", Parser(s).expr())
-547 29 print(list(Lexer("a = 1")))
-f 434 550 1 <module>
-554 3 import sys, re, collections, itertools, functools
-g 654
-655 3 import sys, re, collections, itertools, functools
-g 657
-658 3 import sys, re, collections, itertools, functools
-g 680
-681 3 import sys, re, collections, itertools, functools
-g 684
-685 3 import sys, re, collections, itertools, functools
-g 720
-721 3 import sys, re, collections, itertools, functools
-g 724
-725 3 import sys, re, collections, itertools, functools
-g 727
-728 3 import sys, re, collections, itertools, functools
+509 28 for s in ["1 + 2 * 3", "(1 + 2) * 3 - 4 / 2", "-2 * (3 + 1.5)", "10 - 3 - 2"]: print(s, "=", Parser(s).expr())
+525 29 print(list(Lexer("a = 1")))
+l 531 535
+l 536 537
+f 412 539 1 <module>
+543 3 import sys, re, collections, itertools, functools
+g 643
+644 3 import sys, re, collections, itertools, functools
+g 646
+647 3 import sys, re, collections, itertools, functools
+g 669
+670 3 import sys, re, collections, itertools, functools
+g 673
+674 3 import sys, re, collections, itertools, functools
+g 709
+710 3 import sys, re, collections, itertools, functools
+g 713
+714 3 import sys, re, collections, itertools, functools
+g 716
+717 3 import sys, re, collections, itertools, functools

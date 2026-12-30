@@ -23,8 +23,8 @@ import snakehead;
 namespace snk::dynamic_callee_keeps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::ValueError, py::dict, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::Object, py::ValueError, py::dict, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_callee_keeps.py";
 
@@ -440,39 +440,22 @@ Any raises(str name)
     return tmp_1;
 }
 
-Any lambda_closure_4::operator()(Any n)
+str lambda_closure_4::operator()(Node* n)
 {
-    SNK_DEF("<lambda>", 159, Any);
+    SNK_DEF("<lambda>", 159, str);  SNK_ROOTS(n, (Int) churn_1);
 
-    static constinit const py::dyn::Site site_name_1{"name"};
-            SNK_ROOTS(n, (Int) churn_1, (Any) tmp_1);
     // L159: (churn(20), n.name)[1]
     Int churn_1 = dynamic_callee_keeps::churn(20);  SNK_KEEP(churn_1); SNK_CHECK_GC(159);
-    Any tmp_1 = py::dyn::is_exactly<Node>(n) ? py::box(py::dyn::as_a<Node>(n)->name)
-            : py::dyn::getattr(site_name_1, n);  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(159);
-    return std::get<1>(std::pair<Int, Any>{churn_1, tmp_1});
+    return std::get<1>(std::pair<Int, str>{churn_1, n->name});
 }
 
-Any lambda_closure_5::operator()(Any n)
+Node* lambda_closure_5::operator()(Node* n)
 {
-    SNK_DEF("<lambda>", 159, Any);
-
-    static constinit const py::dyn::Site site_name_1{"name"};
-            SNK_ROOTS(n, (Int) churn_1, (Any) tmp_1);
-    // L159: (churn(20), n.name)[1]
-    Int churn_1 = dynamic_callee_keeps::churn(20);  SNK_KEEP(churn_1); SNK_CHECK_GC(159);
-    Any tmp_1 = py::dyn::is_exactly<Node>(n) ? py::box(py::dyn::as_a<Node>(n)->name)
-            : py::dyn::getattr(site_name_1, n);  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(159);
-    return std::get<1>(std::pair<Int, Any>{churn_1, tmp_1});
-}
-
-Any lambda_closure_6::operator()(Any n)
-{
-    SNK_DEF("<lambda>", 160, Any);  SNK_ROOTS(n, (Int) churn_1);
+    SNK_DEF("<lambda>", 160, Node*);  SNK_ROOTS(n, (Int) churn_1);
 
     // L160: (churn(20), n)[1]
     Int churn_1 = dynamic_callee_keeps::churn(20);  SNK_KEEP(churn_1); SNK_CHECK_GC(160);
-    return std::get<1>(std::pair<Int, Any>{churn_1, n});
+    return std::get<1>(std::pair<Int, Node*>{churn_1, n});
 }
 
 // L121: def main():
@@ -510,13 +493,11 @@ void main()
                     (Any) tmp_40, (Holder*) armed_1, (Holder*) h,
                     (fn<str(Holder*, Node*)>) part_none_called_151_31,
                     (Node*) part_none_argument1_151_31, (Any) raises_1, (Any) tmp_42,
-                    (Node*) node_33, (Node*) node_34, (Any) tmp_44, (Node*) node_35, (Any) snk_u_9,
-                    (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (list<Any>) comp,
-                    (Any) v, (Any) tmp_49, (Node*) node_36, (Any) tmp_50, (Node*) node_37,
-                    (Any) tmp_51, (py::dyn::Loop) loop_1));
+                    (Node*) node_33, (Node*) node_34, (Node*) node_35, (list<Node*>) tmp_44,
+                    (Node*) item_1, (list<str>) comp, (Node*) v, (fn<Node*(Node*)>) snk_u_11,
+                    (Node*) node_36, (Node*) node_37, (Iterator<Node*>*) snk_u_12,
+                    (Iterator<Node*>*) tmp_45, (Iterator<Node*>*) generator_1));
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    static constinit const py::dyn::Site site_name_1{"name"};
-    static constinit const py::dyn::Site site_name_2{"name"};
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(122);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
@@ -804,47 +785,30 @@ void main()
     }
     // L159: print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
     Node* node_34 = py::init_rooted(py::make<Node>(), "b");  SNK_KEEP(node_34); SNK_CHECK_GC(159);
-    Any tmp_44 = py::box(node_34);  SNK_KEEP(tmp_44); SNK_GC();
     Node* node_35 = py::init_rooted(py::make<Node>(), "a");  SNK_KEEP(node_35); SNK_CHECK_GC(159);
-    Any snk_u_9 = py::box(list<Any>{tmp_44, py::box(node_35)});  SNK_KEEP(snk_u_9); SNK_GC();
-    Any tmp_45 = py::dyn::function(fn<Any(Any)>(lambda_closure_5{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
-            }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_45); SNK_CHECK_GC(159);
-    Any tmp_46 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u_9, tmp_45});
-            SNK_KEEP(tmp_46); SNK_CHECK_GC(159);
-    Any tmp_47 = py::dyn::getitem(tmp_46, py::box(Int(0)));  SNK_KEEP(tmp_47); SNK_CHECK_GC(159);
-    Any tmp_48 = py::dyn::is_exactly<Node>(tmp_47) ? py::box(py::dyn::as_a<Node>(tmp_47)->name)
-            : py::dyn::getattr(site_name_1, tmp_47);  SNK_KEEP(tmp_48); SNK_CHECK_GC(159);
-    py::print(tmp_48);  SNK_CHECK_GC(159);
+    list<Node*> snk_u_9 = list<Node*>{node_34, node_35};  SNK_DROP(node_34, node_35);
+    fn<str(Node*)> snk_u_10 = lambda_closure_4{};
+    list<Node*> tmp_44 = py::sorted_by(snk_u_9, snk_u_10, false);
+            SNK_KEEP(tmp_44); SNK_CHECK_GC(159);
+    Node* item_1 = nullptr;
+    SNK_REQUIRE(tmp_44.item(0, item_1), 159);  SNK_KEEP(item_1); SNK_DROP(tmp_44);
+    py::print(item_1->name);  SNK_DROP(item_1); SNK_CHECK_GC(159);
     // L160: print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-    list<Any> comp;  SNK_KEEP(comp);
-    Any v;  SNK_KEEP(v);
-    Any tmp_49 = py::dyn::function(fn<Any(Any)>(lambda_closure_6{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
-            }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_49); SNK_CHECK_GC(160);
+    list<str> comp;  SNK_KEEP(comp);
+    Node* v = nullptr;
+    fn<Node*(Node*)> snk_u_11 = lambda_closure_5{};  SNK_KEEP(snk_u_11);
     Node* node_36 = py::init_rooted(py::make<Node>(), "p");  SNK_KEEP(node_36); SNK_CHECK_GC(160);
-    Any tmp_50 = py::box(node_36);  SNK_KEEP(tmp_50); SNK_GC();
     Node* node_37 = py::init_rooted(py::make<Node>(), "q");  SNK_KEEP(node_37); SNK_CHECK_GC(160);
-    Any tmp_51 = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_49, py::box(list<Any>{tmp_50, py::box(node_37)})});
-            SNK_KEEP(tmp_51);
-            SNK_DROP(node_34, node_35, node_36, node_37, snk_u_9, tmp_44, tmp_45, tmp_46);
-            SNK_DROP(tmp_47, tmp_48, tmp_49, tmp_50); SNK_CHECK_GC(160);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_51);
-            SNK_KEEP(loop_1); SNK_DROP(tmp_51); SNK_CHECK_GC(160);
-    while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(160);
-        Any tmp_52 = py::dyn::is_exactly<Node>(v) ? py::box(py::dyn::as_a<Node>(v)->name)
-                : py::dyn::getattr(site_name_2, v);  SNK_CHECK(160);
-        comp.append(tmp_52);  SNK_CHECK(160);
+    Iterator<Node*>* snk_u_12 = py::iter_list(list<Node*>{node_36, node_37});
+            SNK_KEEP(snk_u_12); SNK_DROP(node_36, node_37); SNK_GC();
+    Iterator<Node*>* tmp_45 = py::map_iter(snk_u_11, snk_u_12);
+            SNK_KEEP(tmp_45); SNK_DROP(snk_u_11, snk_u_12); SNK_CHECK_GC(160);
+    Iterator<Node*>* generator_1 = tmp_45;  SNK_KEEP(generator_1); SNK_DROP(tmp_45);
+    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(160);
+        comp.append(v->name);
     }
-            SNK_DROP(loop_1, v); SNK_CHECK_GC(160);
-    py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(160);
+            SNK_DROP(generator_1, v); SNK_CHECK(160);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(160);
 }
 
 // dynamic_callee_keeps.py's top, which the initialisation runs.
@@ -935,8 +899,6 @@ void run_closure_3::trace_fields(py::Tracer& t) const
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Node_fields_[] = {

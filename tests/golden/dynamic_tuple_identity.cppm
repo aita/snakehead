@@ -36,7 +36,7 @@ struct P : Object {
 };
 
 inline Any p{};
-inline P* b{};
+inline Any b{};
 inline P* c{};
 inline list<Any> xs = list<Any>::of_object(nullptr);
 

@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_unset_typed {
 
 namespace py = snakehead;
-using py::Any, py::Generator;
+using py::Any, py::Generator, py::Int;
 
 }  // namespace snk::dynamic_unset_typed
 
@@ -27,16 +27,14 @@ export namespace snk::dynamic_unset_typed {
 
 inline Any f{};
 inline bool snk_h_set_f{};
-inline Any args{};
-inline bool snk_h_set_args{};
-inline Any _dyn_f_81_0{};
-inline Any _dyn_args_81_0{};
-inline bool snk_h_set_Zudyn_f_81_0{};
-inline bool snk_h_set_Zudyn_args_81_0{};
-inline Any a{};
-inline bool snk_h_set_a{};
 inline Any r{};
 inline bool snk_h_set_r{};
+inline Any _dyn_f_81_0{};
+inline Any args{};
+inline bool snk_h_set_Zudyn_f_81_0{};
+inline bool snk_h_set_args{};
+inline Any a{};
+inline bool snk_h_set_a{};
 
 // L65: def gen(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -67,7 +65,7 @@ struct gen final : Generator<Any, Any, Any> {
 };
 
 // L6: def loop(n):
-Any loop(Any n);
+Int loop(Any n);
 
 // L12: def walrus(xs):
 Any walrus(Any xs);
@@ -88,7 +86,7 @@ Any closed(Any n);
 void with_(Any b);
 
 // L52: def aug(n):
-Any aug(Any n);
+Int aug(Any n);
 
 // L59: def many(n):
 Any many(Any n);
@@ -100,11 +98,10 @@ Any wh(Any n);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, f);
-    py::trace(tracer, args);
-    py::trace(tracer, _dyn_f_81_0);
-    py::trace(tracer, _dyn_args_81_0);
-    py::trace(tracer, a);
     py::trace(tracer, r);
+    py::trace(tracer, _dyn_f_81_0);
+    py::trace(tracer, args);
+    py::trace(tracer, a);
 }
 
 // dynamic_unset_typed.py's top, which the initialisation runs.

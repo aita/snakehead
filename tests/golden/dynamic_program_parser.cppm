@@ -8,8 +8,11 @@
 // A lexer and a precedence parser without hints: re, a deque, a table of lambdas.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_program_parser;
@@ -21,6 +24,30 @@ namespace snk::dynamic_program_parser {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_program_parser
 
@@ -73,10 +100,10 @@ struct Parser : Object {
     SNK_SMALL void init_(str s);
 
     // L18: def peek(self):
-    SNK_SMALL Any peek();
+    SNK_SMALL Token* peek();
 
     // L19: def expr(self, p=0):
-    Any expr(Any p = py::box(Int(0)));
+    std::variant<double, Int> expr(Int p = 0);
 
     void trace_fields(py::Tracer& t) const;
 };

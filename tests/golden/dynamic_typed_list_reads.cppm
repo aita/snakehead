@@ -63,7 +63,7 @@ inline T* t{};
 void use(Any l, Int n);
 
 // L51: def nums(l):
-void nums(Any l);
+void nums(list<Int> l);
 
 // L62: def fail(l):
 void fail(Any l);

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dyn_operator (dyn_operator.py)
-imports functools _dyn_functools operator_ _dyn_operator _dyn_builtins
+imports functools operator_ _dyn_functools _dyn_operator _dyn_builtins
 class V: heap
   field x: Any
   def __init__(x: Any) -> None: noalloc; escapes x

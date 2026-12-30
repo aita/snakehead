@@ -143,38 +143,38 @@ Generator<Any, Any, Any>* Yields::snk_u_ZuZugetitem_Zu(Any i)
 }
 
 // L35: def tried(f):
-void tried(fn<Any()> f)
+void tried(fn<Int()> f)
 {
-    SNK_DEF("tried", 35, void);  SNK_ROOTS(f, (Any) result_1);
+    SNK_DEF("tried", 35, void);  SNK_ROOTS(f, (Int) result_1);
 
     SNK_TRY {
         // L37: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(37);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(37);
+        Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(37);
+        py::print(result_1);  SNK_CHECK_GC(37);
     } SNK_EXCEPT(NameError, e) {
         py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(39);
     } SNK_END_TRY
 }
 
-Any lambda_closure_0::operator()()
+Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Int) _getitem_1);
+    SNK_DEF("<lambda>", 43, Int);  SNK_ROOTS((Int) _getitem_1);
 
     // L43: binds[1, 2]
     Int _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(43);
-    return py::box(_getitem_1);
+    return _getitem_1;
 }
 
-Any lambda_closure_1::operator()()
+Int lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((Int) _getitem_1);
+    SNK_DEF("<lambda>", 44, Int);  SNK_ROOTS((Int) _getitem_1);
 
     // L44: binds[1]
     Int _getitem_1 = dynamic_index_apart_scopes::binds->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(44);
-    return py::box(_getitem_1);
+    return _getitem_1;
 }
 
 // dynamic_index_apart_scopes.py's top, which the initialisation runs.

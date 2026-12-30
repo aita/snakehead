@@ -26,6 +26,11 @@
 // (element, order) entries kept as indices on merge()'s sifts, sorted at the end through float
 //         ranks
 // (an element not equal to itself, a nan, keyed by a nan); no key=.
+module;
+
+#include <cstdint>
+#include "snakehead/check.hpp"
+
 module heapq;
 
 import snakehead;

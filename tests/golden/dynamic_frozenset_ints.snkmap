@@ -6,24 +6,24 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_frozenset_ints.cppm dynamic_frozenset_ints.py
 28 6 class Dice(object):
 file dynamic_frozenset_ints.impl.cpp dynamic_frozenset_ints.py
-28 7 def __init__(self, seed):
-30 8 self.seed = seed
-34 10 def roll(self, n):
-38 11 self.seed = (self.seed * 1103515245 + 12345) % 2147483648
-42 12 return self.seed // 65536 % n
-f 35 45 10 roll
-48 15 def some(d, n, top):
-52 16 return [d.roll(top) for _ in range(n)]
-f 49 85 15 some
-88 19 def told(a, b):
-95 20 out = [list(a & b), list(a - b), list(b - a), list(b & a), a <= b, a < b, a >= b, a > b, a == b, a.issubset(b), a.issuperset(b), a.isdisjoint(b)]
-131 21 c = a - b
-133 22 e = c - (a & b)
-137 23 out += [list(c & e), list(c | b), list(frozenset(c)), list(set(c) | {70, 3}), len(c), len(e), e == c, hash(c) == hash(frozenset(list(c)))]
-172 24 out += [min(c), max(c), sorted(c)[:3]] if c else ["empty"]
-193 25 return out
-f 89 194 19 told
-197 0 
+29 7 def __init__(self, seed):
+31 8 self.seed = seed
+35 10 def roll(self, n):
+39 11 self.seed = (self.seed * 1103515245 + 12345) % 2147483648
+43 12 return self.seed // 65536 % n
+f 36 46 10 roll
+49 15 def some(d, n, top):
+53 16 return [d.roll(top) for _ in range(n)]
+f 50 86 15 some
+89 19 def told(a, b):
+96 20 out = [list(a & b), list(a - b), list(b - a), list(b & a), a <= b, a < b, a >= b, a > b, a == b, a.issubset(b), a.issuperset(b), a.isdisjoint(b)]
+132 21 c = a - b
+134 22 e = c - (a & b)
+138 23 out += [list(c & e), list(c | b), list(frozenset(c)), list(set(c) | {70, 3}), len(c), len(e), e == c, hash(c) == hash(frozenset(list(c)))]
+173 24 out += [min(c), max(c), sorted(c)[:3]] if c else ["empty"]
+194 25 return out
+f 90 195 19 told
+198 0 
 240 28 d = Dice(7)
 242 29 total = 0
 243 30 for top in (8, 20, 40, 50, 64, 70, 200):
@@ -63,8 +63,8 @@ g 491
 l 568 574
 575 61 print("ValueError", e)
 l 575 576
-579 62 print(frozenset([1, 2]) <= frozenset([1, 2, 3]) <= frozenset(range(9)), {frozenset([1, 2]): 5}[frozenset([1, 2, 3]) - frozenset([3])])
-f 198 615 1 <module>
-619 0 
-g 665
-g 669
+582 62 print(frozenset([1, 2]) <= frozenset([1, 2, 3]) <= frozenset(range(9)), {frozenset([1, 2]): 5}[frozenset([1, 2, 3]) - frozenset([3])])
+f 199 597 1 <module>
+601 0 
+g 647
+g 651

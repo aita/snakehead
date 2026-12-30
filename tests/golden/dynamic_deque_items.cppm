@@ -19,7 +19,8 @@ import _dyn_collections;
 namespace snk::dynamic_deque_items {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::set, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::list, py::set,
+        py::str;
 
 }  // namespace snk::dynamic_deque_items
 
@@ -40,7 +41,7 @@ struct Q : Object {
 
     template <class T> Q* push(T x);
 
-    SNK_SMALL Iterator<Any>* bfs(Any g, Int s);
+    SNK_SMALL Iterator<Any>* bfs(dict<Int, list<Int>> g, Int s);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,24 +59,21 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_get_1{"get"};
     Q* self = nullptr;
-    Any g;
+    dict<Int, list<Int>> g;
     Int s;
-    Any n;
-    Any m;
     ::snk::_dyn_collections::deque* q = nullptr;
     set<Int> seen;
-    Any _dyn_m_28_12;
+    Any n;
+    Int m;
     ::snk::_dyn_collections::deque* deque_1 = nullptr;
     Int _len_1;
     Any popleft_1;
-    Any tmp_1;
-    py::dyn::Loop loop_1;
-    Int tmp_2;
-    Int tmp_3;
+    Int tmp_1;
+    list<Int> m_seq_1;
+    py::iterator_of<list<Int>> m_it_1;
 
-    Q_bfs(Q* self, Any g, Int s);
+    Q_bfs(Q* self, dict<Int, list<Int>> g, Int s);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);

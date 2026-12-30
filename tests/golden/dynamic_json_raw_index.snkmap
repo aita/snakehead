@@ -1031,9 +1031,7 @@ f 34 66 8 of
 80 15 for text in ("1", "\u00e9[1]", "", "\u00e9\u00e9 "):
 90 16 print([of(text, i) for i in (0, 1, 2, 3, 4, 5, -1, 2**62, 2**63 - 1, 2**63, 2**64, 2**64 + 1, -(2**63), -(2**63) - 1, -(2**64))])
 127 17 few = "[" + ",".join('{"%s":%d}' % (chr(97 + i % 26) + (chr(97 + i // 26) if i >= 26 else ""), i) for i in range(300)) + "]"
-l 129 144
-l 145 148
-152 18 twice = json.loads("[" + few + "," + few + "]")
-159 19 print(len({id(k) for half in twice for d in half for k in d}), twice[0] == twice[1])
-f 70 185 1 <module>
-189 5 import json
+143 18 twice = json.loads("[" + few + "," + few + "]")
+150 19 print(len({id(k) for half in twice for d in half for k in d}), twice[0] == twice[1])
+f 70 176 1 <module>
+180 5 import json

@@ -17,7 +17,7 @@ import copy;
 namespace snk::field_counters_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "field_counters_dynamic.py";
 
@@ -84,24 +84,22 @@ void read(Hits* o)
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }());
     Int held31_4 = py::small(o->left) * py::small(o->left);
             SNK_ROOTS(o, held31_3, held31_4, (str) held31_5, (Any) held31_6, (Any) held31_7,
-                    (Any) tmp_1, (Any) snk_u, (str) tmp_2);
+                    (dict<Int, str>) snk_u, (list<Int>) snk_u_1, (str) tmp_1);
     str held31_5 = py::type_attr_name(&py::int_type);  SNK_KEEP(held31_5); SNK_GC();
     Any held31_6 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(o), py::box(str("seen"))});
             SNK_KEEP(held31_6); SNK_CHECK_GC(31);
     Any held31_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("seen"))});
             SNK_KEEP(held31_7); SNK_CHECK_GC(31);
     py::print_in_turn(held31, held31_2, held31_3, held31_4, held31_5, held31_6, held31_7);
-            SNK_CHECK_GC(31);
+            SNK_DROP(held31_7, held31_5, held31_6); SNK_CHECK_GC(31);
     // L32: print({o.seen: "k"}, [o.left], o.seen == 3, o.seen in (3, 4), f"{o.left:>20}")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(Int(o->seen)), py::box(str("k"))});
-            SNK_KEEP(tmp_1); SNK_DROP(held31_7, held31_5, held31_6); SNK_CHECK_GC(32);
-    Any snk_u = py::box(list<Any>{py::box(Int(o->left))});  SNK_KEEP(snk_u); SNK_GC();
-    bool snk_u_1 = o->seen == 3;
-    bool snk_u_2 = o->seen == 3 || o->seen == 4;
-    str tmp_2 = py::format_int(o->left, ">20");  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(32);
-    py::print(tmp_1, snk_u, snk_u_1, snk_u_2, py::format(tmp_2));
-            SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(32);
+    dict<Int, str> snk_u = dict<Int, str>{{o->seen, "k"}};  SNK_KEEP(snk_u);
+    list<Int> snk_u_1 = list<Int>{o->left};  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = o->seen == 3;
+    bool snk_u_3 = o->seen == 3 || o->seen == 4;
+    str tmp_1 = py::format_int(o->left, ">20");  SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(32);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, py::format(tmp_1));
+            SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(32);
 }
 
 // L35: def poke(o):

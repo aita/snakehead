@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_lists_by_reference {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_lists_by_reference
 
@@ -225,7 +225,8 @@ struct walk_closure_2 {
 
 // L87: def back(l):
 struct back_closure_3 {
-    Any operator()(Any l);
+    std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>, list<Int>,
+            tuple_of<Int>, list<std::pair<Int, Int>>> operator()(list<Int> l);
 
     void trace_fields(py::Tracer&) const;
 };

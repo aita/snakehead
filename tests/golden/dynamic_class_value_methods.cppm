@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_class_value_methods {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_class_value_methods
 
@@ -33,7 +33,7 @@ struct Shape : Object {
     SNK_SMALL void init_(Any size);
 
     // L11: def register(cls, kind):
-    SNK_SMALL Any register_(Any kind);
+    SNK_SMALL const py::Descriptor* register_(Any kind);
 
     // L16: def create(cls, *sizes, scale=1):
     virtual Any create(tuple_of<Any> _dyn_sizes, Any scale = py::box(Int(1)));
@@ -84,9 +84,13 @@ struct Cube : Square {
 inline Any snk_u_Zudyncls_ShapeZd_kinds{};
 inline Any snk_u_Zudyncls_ShapeZd_made{};
 inline Any kind{};
-inline Any shape{};
 inline bool snk_h_set_kind{};
+inline str _dyn_kind_43_0{};
+inline const py::Descriptor* shape{};
+inline bool snk_h_set_Zudyn_kind_43_0{};
 inline bool snk_h_set_shape{};
+inline Any _dyn_kind_45_0{};
+inline bool snk_h_set_Zudyn_kind_45_0{};
 
 // L49: def first(k):
 SNK_SMALL Any first(Any k);
@@ -97,7 +101,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_kinds);
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_made);
     py::trace(tracer, kind);
-    py::trace(tracer, shape);
+    py::trace(tracer, _dyn_kind_43_0);
+    py::trace(tracer, _dyn_kind_45_0);
 }
 
 // dynamic_class_value_methods.py's top, which the initialisation runs.

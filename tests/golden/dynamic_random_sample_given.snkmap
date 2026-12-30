@@ -67,6 +67,9 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 303 383 c = None if cum_weights is None else list(cum_weights)
 318 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+369 671 def sample[T](population: Iterable[T], k: int) -> list[T]:
+374 673 pool = list(population)
+383 674 return [pool[j] for j in _inst._sample_indices(len(pool), k)]
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -599,6 +602,7 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 260 11 import math
 file dynamic_random_sample_given.cppm dynamic_random_sample_given.py
 27 5 def gen():
+55 26 f("map", map(str, [1, 2]))
 file dynamic_random_sample_given.impl.cpp dynamic_random_sample_given.py
 39 6 yield 1
 49 7 yield 2
@@ -618,17 +622,21 @@ l 122 128
 129 34 print("TypeError", e)
 l 129 130
 f 118 131 30 g
-134 2 import random
-142 18 f("gen", gen())
-145 19 f("list", [1, 2, 3])
-148 20 f("tuple", (1, 2, 3))
-152 21 f("set", {1, 2, 3})
-157 22 f("iter", iter([1, 2]))
-161 23 f("range", range(5))
-164 24 f("str", "abc")
-166 25 f("dict", {1: 2, 3: 4})
-171 26 f("map", map(str, [1, 2]))
-177 27 f("int", 5)
-179 37 g()
-f 135 180 1 <module>
-184 2 import random
+133 26 f("map", map(str, [1, 2]))
+f 134 140 26 <lambda>
+f 143 149 26 <lambda>
+152 0 
+158 2 import random
+160 18 f("gen", gen())
+163 19 f("list", [1, 2, 3])
+166 20 f("tuple", (1, 2, 3))
+170 21 f("set", {1, 2, 3})
+175 22 f("iter", iter([1, 2]))
+179 23 f("range", range(5))
+182 24 f("str", "abc")
+184 25 f("dict", {1: 2, 3: 4})
+189 26 f("map", map(str, [1, 2]))
+195 27 f("int", 5)
+197 37 g()
+f 153 198 1 <module>
+202 0 

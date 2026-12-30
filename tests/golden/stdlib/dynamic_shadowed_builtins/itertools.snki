@@ -1,4 +1,5 @@
 snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
-cpp-interface 1e6d9998e6de5c214b3c848f0312cde3
+def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes predicate, iterable
+cpp-interface 16b104c17666928d3e893a36353463ed

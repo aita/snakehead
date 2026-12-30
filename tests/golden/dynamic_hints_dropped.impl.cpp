@@ -8,7 +8,10 @@
 // Hints that count as none: of a type that cannot be made here.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_hints_dropped;
@@ -18,8 +21,8 @@ import snakehead;
 namespace snk::dynamic_hints_dropped {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::RuntimeError, py::StopIteration, py::bytes,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::RuntimeError,
+        py::StopIteration, py::bytes, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_hints_dropped.py";
 
@@ -84,7 +87,7 @@ bool Tray::any_big(Any xs)
 gen::gen(list<Int> xs) : xs(xs) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(Any& out)
+bool gen::snk_h_step(Optional<Int>& out)
 {
     SNK_PART_OF("gen", 33);
 
@@ -100,12 +103,7 @@ bool gen::snk_h_step(Any& out)
             x = *x_it_1;
             ++x_it_1;  SNK_LEAVE_POLL();
             // L35: yield x or None
-            snk_h_boolop_35_14 = py::box(x);
-            tmp_1 = py::dyn::truth(snk_h_boolop_35_14);  SNK_LEAVE_CHECK(35);
-            if (!tmp_1) {
-                snk_h_boolop_35_14 = Any();
-            }
-            out = snk_h_boolop_35_14;  SNK_KEEP(out);
+            out = x != 0 ? Optional<Int>{py::some, x} : Optional<Int>{py::nothing};  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(35);
@@ -117,7 +115,7 @@ bool gen::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(Optional<Int>& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -130,7 +128,7 @@ SNK_ALWAYS_INLINE bool gen::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(Any& out)
+bool gen::next(Optional<Int>& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -234,7 +232,8 @@ void snk_h_top()
             SNK_ROOTS((Any) held48, (Any) held48_2, (Any) tmp_1, (Any) half_1, (Any) tmp_2,
                     (Any) snk_u_1, (Any) snk_u, (Any) tmp_3, (Any) snk_u_2, (Tray*) tray_1,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_12,
-                    (Any) tmp_13, (Any) tmp_14, (Any) held55_2, (Any) held55_3, (Any) again_1,
+                    (Any) tmp_13, (list<Optional<Int>>) comp, (Optional<Int>) elt,
+                    (dynamic_hints_dropped::gen*) gen_1, (Optional<Int>) tmp_15, (Any) again_1,
                     (Any) again_2);
     // L48: print(grouped([1, 2]), grouped([1, 2, 3, 4]))
 
@@ -261,17 +260,17 @@ void snk_h_top()
     Any snk_u_1 = py::box(dynamic_hints_dropped::r);  SNK_KEEP(snk_u_1); SNK_GC();
     Any snk_u = py::box(dynamic_hints_dropped::r);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_3); SNK_DROP(half_1, held48_2, held48, tmp_1, tmp_2); SNK_CHECK_GC(52);
     Any snk_u_2 =
             py::box(py::init_rooted(py::make<Row>(), "a", tmp_3,
             py::box(list<Any>{py::box(str("x")), Any()}), list<Any>{py::box(Int(1))}));
-            SNK_KEEP(snk_u_2); SNK_GC();
-    bool tmp_4 = py::dyn::eq(snk_u, snk_u_2);  SNK_CHECK(52);
-    py::print(snk_u_1, tmp_4);  SNK_CHECK_GC(52);
+            SNK_KEEP(snk_u_2); SNK_DROP(tmp_3); SNK_GC();
+    bool tmp_4 = py::dyn::eq(snk_u, snk_u_2);  SNK_DROP(snk_u, snk_u_2); SNK_CHECK(52);
+    py::print(snk_u_1, tmp_4);  SNK_DROP(snk_u_1); SNK_CHECK_GC(52);
     // L53: t = Tray([1, 5])
     Tray* tray_1 = py::init_rooted(py::make<Tray>(), list<Int>{1, 5});
             SNK_KEEP(tray_1); SNK_CHECK_GC(53);
-    dynamic_hints_dropped::t = py::stored_global<Any>(py::box(tray_1));  SNK_GC();
+    dynamic_hints_dropped::t = py::stored_global<Any>(py::box(tray_1));  SNK_DROP(tray_1); SNK_GC();
     // L54: print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
     Any tmp_5 = py::dyn::is_exactly<Tray>(dynamic_hints_dropped::t)
             ? py::dyn::as_a<Tray>(dynamic_hints_dropped::t)->span
@@ -286,35 +285,38 @@ void snk_h_top()
     Any tmp_8 = py::dyn::is_exactly_plainly<Tray>(tmp_6)
             ? py::box(py::dyn::as_a<Tray>(tmp_6)->any_big(tmp_7))
             : py::dyn::callmethod(site_any_big_2, tmp_6, {tmp_7});
-            SNK_KEEP(tmp_8, tmp_7); SNK_CHECK_GC(54);
-    bool tmp_9 = py::dyn::to_bool(tmp_8);  SNK_CHECK(54);
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(54);
+    bool tmp_9 = py::dyn::to_bool(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(54);
     Any tmp_10 = py::dyn::is_exactly_plainly<Tray>(dynamic_hints_dropped::t)
             ? py::box(py::dyn::as_a<Tray>(dynamic_hints_dropped::t)->any_big(
             py::box(list<Any>{Any(), py::box(Int(1))})))
             : py::dyn::callmethod(site_any_big_3, dynamic_hints_dropped::t,
             {py::box(list<Any>{Any(), py::box(Int(1))})});  SNK_KEEP(tmp_10); SNK_CHECK_GC(54);
-    bool tmp_11 = py::dyn::to_bool(tmp_10);  SNK_CHECK(54);
+    bool tmp_11 = py::dyn::to_bool(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(54);
     Any tmp_12 = py::dyn::method_there(site_any_big_4, dynamic_hints_dropped::t);
             SNK_KEEP(tmp_12); SNK_CHECK(54);
-    Any tmp_13 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(4))}));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(54);
-    Any tmp_14 = py::dyn::is_exactly_plainly<Tray>(tmp_12)
-            ? py::box(py::dyn::as_a<Tray>(tmp_12)->any_big(tmp_13))
-            : py::dyn::callmethod(site_any_big_5, tmp_12, {tmp_13});
-            SNK_KEEP(tmp_14, tmp_13); SNK_CHECK_GC(54);
-    bool tmp_15 = py::dyn::to_bool(tmp_14);  SNK_CHECK(54);
-    py::print(tmp_5, tmp_9, tmp_11, tmp_15);  SNK_CHECK_GC(54);
+    Any tmp_13 = py::dyn::is_exactly_plainly<Tray>(tmp_12)
+            ? py::box(py::dyn::as_a<Tray>(tmp_12)->any_big(
+            py::dyn::from_iterator(py::iter_list(list<Int>{4}))))
+            : py::dyn::callmethod(site_any_big_5, tmp_12,
+            {py::dyn::from_iterator(py::iter_list(list<Int>{4}))});
+            SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK_GC(54);
+    bool tmp_14 = py::dyn::to_bool(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK(54);
+    py::print(tmp_5, tmp_9, tmp_11, tmp_14);  SNK_DROP(tmp_5); SNK_CHECK_GC(54);
     // L55: print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
-    double held55 = dynamic_hints_dropped::kept(2.5, 1);
-    Any held55_2 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::dyn::from_iterator(py::make<dynamic_hints_dropped::gen>(list<Int>{0, 1}))});
-            SNK_KEEP(held55_2);
-            SNK_DROP(half_1, held48_2, held48, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10);
-            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_2, tmp_3, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tray_1); SNK_CHECK_GC(55);
-    Any held55_3 = py::next_or_stop(py::make<dynamic_hints_dropped::gen>(list<Int>{7}));
-            SNK_KEEP(held55_3); SNK_CHECK_GC(55);
-    py::print_in_turn(held55, held55_2, held55_3);  SNK_DROP(held55_2, held55_3); SNK_CHECK_GC(55);
+    double snk_u_3 = dynamic_hints_dropped::kept(2.5, 1);
+    list<Optional<Int>> comp;  SNK_KEEP(comp);
+    Optional<Int> elt;  SNK_KEEP(elt);
+    dynamic_hints_dropped::gen* gen_1 = py::make<dynamic_hints_dropped::gen>(list<Int>{0, 1});
+            SNK_KEEP(gen_1);
+    while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(55);
+        comp.append(elt);
+    }
+            SNK_DROP(gen_1, elt); SNK_CHECK(55);
+    Optional<Int> tmp_15 = py::next_or_stop(py::make<dynamic_hints_dropped::gen>(list<Int>{7}));
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(55);
+    py::print(snk_u_3, comp, dynamic_hints_dropped::union_text_(tmp_15));
+            SNK_DROP(comp, tmp_15); SNK_CHECK_GC(55);
 
     // L66: print(again(5), again(6, 7, k=8))
     Any again_1 = dynamic_hints_dropped::again(py::box(Int(5)), tuple_of<Any>(), py::box(Int(2)));
@@ -380,13 +382,11 @@ SNK_CLASS_TABLES(Tray, "Tray", "__main__");
 
 void gen::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Optional<Int>, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->xs);
     py::trace(t, this->x);
-    py::trace(t, this->snk_h_boolop_35_14);
     py::trace(t, this->x_seq_1);
     py::trace(t, this->x_it_1);
-    py::trace(t, this->tmp_1);
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");

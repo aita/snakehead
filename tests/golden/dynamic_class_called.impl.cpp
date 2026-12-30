@@ -339,9 +339,9 @@ void main()
     static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS((py::stack<Bare>) bare_obj, (py::stack<Pair>) pair_obj,
-                    (py::stack<Pair>) pair_obj_1, (Any) late, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (py::stack<Pair>) pair_obj_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) make, (Any) made,
-                    (str) held114, (Any) held114_2, (Any) tmp_5, (Failed*) tcall_value,
+                    (str) held114, (Any) held114_2, (Any) late, (Any) tmp_5, (Failed*) tcall_value,
                     (const py::Descriptor*) tcall_type, (str) tcall_arg0, (Failed*) failed,
                     (Any) print_arg1, (Any) print_arg2, (Bare*) tcall_value_2,
                     (const py::Descriptor*) tcall_type_2, (Bare*) bare, (list<str>) comp,
@@ -360,7 +360,6 @@ void main()
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
     static constinit const py::dyn::Site site_x_7{"x"};
-    Any late = py::dyn::unbound();  SNK_KEEP(late);
     // L110: print(type(K0)([N(9)][0]).x.n)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 110);  SNK_GC();
@@ -387,7 +386,7 @@ void main()
             py::print_in_turn(held114, held114_2);  SNK_DROP(held114, held114_2); SNK_CHECK(114);
         }
     }
-    late = py::dyn::run(py::dyn::Op(37), "/key",
+    Any late = py::dyn::run(py::dyn::Op(37), "/key",
             {list<Any>{py::box(&Late::descriptor)}.unchecked(0), py::box(Int(1)), py::box(Int(2)),
             py::box(Int(3)), py::box(list<Any>{py::box(Int(4))})});
             SNK_KEEP(late); SNK_CHECK_GC(115);

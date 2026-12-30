@@ -343,26 +343,25 @@ void main()
     static constinit const py::dyn::Site site_items_5{"items"};
     static constinit const py::dyn::Site site_n_1{"n"};
     shop->value = py::stored<Any>(shop, py::dyn::unbound());
-    Any d = py::dyn::unbound();
     s->value = py::stored<Any>(s, py::dyn::unbound());
     Any keys = py::dyn::unbound();
     Any items = py::dyn::unbound();
     steps->value = py::stored<Any>(steps, py::dyn::unbound());
-            SNK_ROOTS_GROUPS((shop, s, steps, d, keys, items, (Shop*) shop_1, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) snk_u, (Any) tmp_12,
+            SNK_ROOTS_GROUPS((shop, s, steps, keys, items, (Shop*) shop_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) snk_u, (Any) tmp_12,
                     (Any) snk_u_1, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
                     (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
-                    (Any) tmp_22, (std::pair<Any, Any>) values_1, (Any) s_value, (Any) tmp_23,
-                    (Any) tmp_24, (Any) held136_3, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
-                    (std::tuple<Any, Any, Any>) values_2, (Any) steps_value, (Int) held140,
-                    (Any) held140_2, (Any) held140_3, (Any) tmp_32, (Any) held140_4,
-                    (Int) held140_6, (Any) tmp_33, (str) result_2, (Any) each, (Any) tmp_34,
-                    (str) result_3, (Any) tmp_35, (Any) tmp_36, (Any) held146, (Any) tmp_37,
-                    (Any) held146_2, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40),
-                    ((Any) tmp_41, (Any) tmp_42, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45,
-                    (Any) tmp_46, (Any) tmp_47, (Any) held146_5));
+                    (Any) tmp_22, (py::shadow::ErasedWide) held, (Any) tmp_23, (Any) tmp_24,
+                    (Any) held136_3, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (std::tuple<Any, Any, Any>) values_1,
+                    (Any) steps_value, (Int) held140, (Any) held140_2, (Any) held140_3,
+                    (Any) tmp_32, (Any) held140_4, (Int) held140_6, (Any) tmp_33, (str) result_2,
+                    (Any) each, (Any) tmp_34, (str) result_3, (Any) tmp_35, (Any) tmp_36,
+                    (Any) held146, (Any) tmp_37, (Any) held146_2, (Any) tmp_38, (Any) tmp_39,
+                    (Any) tmp_40, (Any) tmp_41, (Any) tmp_42),
+                    ((Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47,
+                    (Any) held146_5));
     // L124: shop = Shop()
     Shop* shop_1 = py::init_rooted(py::make<Shop>());  SNK_KEEP(shop_1); SNK_CHECK_GC(124);
     shop->value = py::stored<Any>(shop, py::box(shop_1));  SNK_GC();
@@ -453,9 +452,8 @@ void main()
     Any tmp_22 = py::dyn::is_exactly<Shop>(shop->value)
             ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nums)
             : py::dyn::getattr(site_nums_1, shop->value);  SNK_KEEP(tmp_22); SNK_CHECK_GC(135);
-    std::pair<Any, Any> values_1 = std::pair<Any, Any>{tmp_21, tmp_22};  SNK_KEEP(values_1);
-    d = values_1.first;  SNK_KEEP(d);
-    Any s_value = values_1.second;  SNK_KEEP(s_value);
+    auto held = std::pair<Any, Any>{tmp_21, tmp_22};  SNK_KEEP(held);
+    auto& [d, s_value] = held;
     s->value = py::stored<Any>(s, s_value);
     // L136: print(shop.words is d, shop.nums is s, shop.same(d), id(shop.words) == id(d), d is
     //         shop.empty)
@@ -484,11 +482,11 @@ void main()
     Any tmp_29 = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(tmp_29); SNK_CHECK(137);
     Any tmp_30 = py::dyn::callmethod(site_items_2, d, {});  SNK_KEEP(tmp_30); SNK_CHECK(137);
     Any tmp_31 = py::dyn::iterator_of(d);  SNK_KEEP(tmp_31); SNK_CHECK_GC(137);
-    std::tuple<Any, Any, Any> values_2 = std::tuple<Any, Any, Any>{tmp_29, tmp_30, tmp_31};
-            SNK_KEEP(values_2);
-    keys = std::get<0>(values_2);  SNK_KEEP(keys); SNK_GC();
-    items = std::get<1>(values_2);  SNK_KEEP(items); SNK_GC();
-    Any steps_value = std::get<2>(values_2);  SNK_KEEP(steps_value); SNK_GC();
+    std::tuple<Any, Any, Any> values_1 = std::tuple<Any, Any, Any>{tmp_29, tmp_30, tmp_31};
+            SNK_KEEP(values_1);
+    keys = std::get<0>(values_1);  SNK_KEEP(keys); SNK_GC();
+    items = std::get<1>(values_1);  SNK_KEEP(items); SNK_GC();
+    Any steps_value = std::get<2>(values_1);  SNK_KEEP(steps_value); SNK_GC();
     steps->value = py::stored<Any>(steps, steps_value);
     py::dyn::run(py::dyn::Op(42), "", {steps->value});  SNK_CHECK_GC(138);
     static_cast<void>(py::dyn::is_exactly_plainly<Shop>(shop->value)
@@ -525,13 +523,13 @@ void main()
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_34); SNK_DROP(d, each, items, keys, result_2, s, s_value, shop_1);
-            SNK_DROP(held136_3, held140_2, held140_3, held140_4, snk_u, snk_u_1, steps);
-            SNK_DROP(steps_value, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
-            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3);
-            SNK_DROP(tmp_30, tmp_31, tmp_32, tmp_33, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, values_1, values_2); SNK_CHECK_GC(143);
+            SNK_KEEP(tmp_34);
+            SNK_DROP(each, items, keys, result_2, s, shop_1, held136_3, held140_2);
+            SNK_DROP(held140_3, held140_4, snk_u, snk_u_1, steps, steps_value, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
+            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
+            SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32);
+            SNK_DROP(tmp_33, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, values_1); SNK_CHECK_GC(143);
     str result_3 = dyn_typed_dict_reads::result(tmp_34, tuple_of<Any>());
             SNK_KEEP(result_3); SNK_DROP(tmp_34); SNK_CHECK_GC(143);
     py::print(result_3);  SNK_DROP(result_3); SNK_CHECK_GC(143);
@@ -715,7 +713,7 @@ Any lambda_closure_13::operator()(Any d)
     SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS(d);
 
     // L100: (0, 1) in d
-    bool tmp_1 = py::dyn::is_in(py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(1))}), d);
+    bool tmp_1 = py::dyn::is_in(py::box(std::pair<Int, Int>{0, 1}), d);
             SNK_DROP(d); SNK_CHECK_GC(100);
     return py::box(tmp_1);
 }
@@ -891,8 +889,7 @@ Any lambda_closure_30::operator()(Any d)
 
     static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS(d, (Any) snk_u);
     // L104: ("a", 1) in d.items()
-    Any snk_u = py::box(std::pair<Any, Any>{py::box(str("a")), py::box(Int(1))});
-            SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(std::pair<str, Int>{"a", 1});  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_DROP(d); SNK_CHECK(104);
     bool tmp_2 = py::dyn::is_in(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(104);
     return py::box(tmp_2);

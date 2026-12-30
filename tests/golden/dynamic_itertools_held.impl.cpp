@@ -1011,12 +1011,12 @@ void snk_h_init()
     }
 }
 
-// L3: import functools import heapq import itertools import operator def gen(n=6):
+// L0: import functools import heapq import itertools import operator def gen(n=6):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_itertools_held::snk_h_init();  SNK_CHECK(3);
+    dynamic_itertools_held::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

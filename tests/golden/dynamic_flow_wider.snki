@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_flow_wider (dynamic_flow_wider.py)
-imports copy functools _dyn_functools operator_ _dyn_operator _dyn_builtins
+imports functools operator_ copy _dyn_functools _dyn_operator _dyn_builtins
 class Num: heap
   field n: Any
   field met: Any
@@ -47,4 +47,4 @@ def buffers() -> None: may raise IndexError, UnicodeDecodeError, MemoryError, Va
 def Bag___iter__(self: Bag) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, BaseException, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
-cpp-interface fc7acd7bd138d2f2c03957f019234c35
+cpp-interface 68c71ce612d57bf00f52f42c4f798977

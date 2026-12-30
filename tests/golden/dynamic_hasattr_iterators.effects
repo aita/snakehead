@@ -3,4 +3,6 @@ f: noraise; may allocate: line 7 allocates a list
 _genexpr_22_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 is a generator, whose call allocates its frame
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 creates a generator, which allocates its frame
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 calls $init, which creates a generator, which allocates its frame (line 17)
+lambda (line 19): noraise; may allocate: line 19 allocates a str
+lambda (line 19): noraise; may allocate: line 19 allocates a str
 _genexpr_22_12 (line 22): noraise; may allocate: line 22 creates a generator, which allocates its frame

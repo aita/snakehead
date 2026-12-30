@@ -71,7 +71,7 @@ struct N : Object {
 };
 
 // L35: class R:
-struct R : Object {
+struct snk_h_type_R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
@@ -81,16 +81,16 @@ struct R : Object {
     SNK_SMALL void init_(Any x);
 
     // L39: def __rmul__(self, o):
-    SNK_SMALL R* snk_u_ZuZurmul_Zu(Any o);
+    SNK_SMALL snk_h_type_R* snk_u_ZuZurmul_Zu(Any o);
 
     // L42: def __mul__(self, o):
-    SNK_SMALL R* operator*(Any o);
+    SNK_SMALL snk_h_type_R* operator*(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L46: class T:
-struct T : Object {
+struct snk_h_type_T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
@@ -100,7 +100,7 @@ struct T : Object {
     SNK_SMALL void init_(Any x);
 
     // L50: def __add__(self, o):
-    SNK_SMALL T* operator+(Any o);
+    SNK_SMALL snk_h_type_T* operator+(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -138,7 +138,7 @@ struct L : Object {
 };
 
 // L70: class A:
-struct A : Object {
+struct snk_h_type_A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
@@ -148,7 +148,7 @@ struct A : Object {
     SNK_SMALL void init_(Any x);
 
     // L74: def __add__(self, o):
-    SNK_SMALL A* operator+(Any o);
+    SNK_SMALL snk_h_type_A* operator+(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -231,7 +231,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import functools import itertools import math import operator class V:
+// L0: import functools import itertools import math import operator class V:
 void snk_h_start();
 
 }  // namespace snk::dynamic_flow_containers_leave

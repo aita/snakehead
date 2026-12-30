@@ -1586,31 +1586,31 @@ f 48 62 5 __format__
 f 66 80 7 __str__
 f 84 98 7 __format__
 101 18 def hex(self): return {1: "f00", 2: "0f0", 3: "00f"}[self.value]
-f 102 114 18 hex
-117 20 def parse(cls, s): return cls[s.upper()]
-f 118 127 20 parse
-130 3 from enum import Enum
-165 4 import enum, json
-166 0 
-191 5 class S(str, Enum):
-196 6 OK = "ok"; BAD = "bad"
-216 7 class N(int, enum.Enum):
-221 8 ONE = 1; TWO = 2
-242 9 print(S.OK, repr(S.OK), S.OK == "ok", S("bad").name, f"{S.OK}|{S.OK!r}|{S.OK:>8}", S.OK.value, S.OK.upper(), "%s" % S.OK, isinstance(S.OK, str), {"ok": 1}[S.OK], json.dumps({"s": S.OK, "n": N.TWO}), "-".join(["a", S.BAD]))
-291 10 print(N.ONE, N.TWO + 1, N(2), [N.ONE], N.ONE < N.TWO, f"{N.TWO}", [10, 20, 30][N.ONE], sorted([N.TWO, N.ONE]), list(S), len(N), N["ONE"] is N.ONE, str(N.TWO), int(N.TWO))
-347 12 print(P.R | P.X, P.R in (P.R | P.W), bool(P.R & P.W), P(6))
-362 15 class Color(enum.Enum):
-368 16 RED = 1; GREEN = 2; BLUE = 3
-400 21 print(Color.RED, Color.parse("blue").hex, list(Color), Color(2).name, Color.RED in Color, len(Color))
-f 131 435 1 <module>
-439 3 from enum import Enum
-g 509
-510 3 from enum import Enum
-g 512
-513 3 from enum import Enum
-g 544
-545 3 from enum import Enum
-g 547
-548 3 from enum import Enum
-g 579
-580 3 from enum import Enum
+f 102 112 18 hex
+115 20 def parse(cls, s): return cls[s.upper()]
+f 116 125 20 parse
+128 3 from enum import Enum
+170 4 import enum, json
+171 0 
+182 5 class S(str, Enum):
+187 6 OK = "ok"; BAD = "bad"
+209 7 class N(int, enum.Enum):
+214 8 ONE = 1; TWO = 2
+237 9 print(S.OK, repr(S.OK), S.OK == "ok", S("bad").name, f"{S.OK}|{S.OK!r}|{S.OK:>8}", S.OK.value, S.OK.upper(), "%s" % S.OK, isinstance(S.OK, str), {"ok": 1}[S.OK], json.dumps({"s": S.OK, "n": N.TWO}), "-".join(["a", S.BAD]))
+295 10 print(N.ONE, N.TWO + 1, N(2), [N.ONE], N.ONE < N.TWO, f"{N.TWO}", [10, 20, 30][N.ONE], sorted([N.TWO, N.ONE]), list(S), len(N), N["ONE"] is N.ONE, str(N.TWO), int(N.TWO))
+355 12 print(P.R | P.X, P.R in (P.R | P.W), bool(P.R & P.W), P(6))
+370 15 class Color(enum.Enum):
+376 16 RED = 1; GREEN = 2; BLUE = 3
+411 21 print(Color.RED, Color.parse("blue").hex, list(Color), Color(2).name, Color.RED in Color, len(Color))
+f 129 452 1 <module>
+456 3 from enum import Enum
+g 526
+527 3 from enum import Enum
+g 529
+530 3 from enum import Enum
+g 563
+564 3 from enum import Enum
+g 566
+567 3 from enum import Enum
+g 600
+601 3 from enum import Enum

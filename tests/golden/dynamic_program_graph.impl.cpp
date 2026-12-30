@@ -445,12 +445,12 @@ void snk_h_init()
     }
 }
 
-// L3: import collections
+// L0: """Shortest paths and the containers of collections without hints.""" import collections
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_program_graph::snk_h_init();  SNK_CHECK(3);
+    dynamic_program_graph::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

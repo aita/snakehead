@@ -1,10 +1,10 @@
 snakehead-interface 1
 module dynamic_sort_changed (dynamic_sort_changed.py)
 imports _dyn_builtins
-def grow(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes xs
-def clear(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes xs
+def grow(xs: list[int]) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes xs
+def clear(xs: list[int]) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes xs
 def bad(x: int) -> int: may raise KeyError, RecursionError; noalloc; escapes x
-def main() -> None: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, ValueError; may allocate
-def $init() -> None: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, ValueError; may allocate
-def $start() -> None: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, ValueError; may allocate
-cpp-interface bc24ec340a9799e9f0a003d34515442f
+def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface be4ceb53e03ee08fb1fe0b9ee350c669

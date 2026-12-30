@@ -819,7 +819,7 @@ void snk_h_top()
     W* w_3 = dynamic_getattr_method::w;  SNK_KEEP(w_3);
     Any held97 = w_3->inner;  SNK_KEEP(held97);
     W* w_4 = dynamic_getattr_method::w;  SNK_KEEP(w_4);
-    Int held97_2 = py::dyn::len(py::box(w_4));  SNK_KEEP(held97_2); SNK_CHECK_GC(97);
+    Int held97_2 = py::len_result(w_4->snk_u_ZuZulen_Zu());  SNK_KEEP(held97_2); SNK_CHECK_GC(97);
     W* w_5 = dynamic_getattr_method::w;  SNK_KEEP(w_5);
     Any held97_3 = py::dyn::callmethod(site_index_1, py::box(w_5), {py::box(Int(9))});
             SNK_KEEP(held97_3); SNK_CHECK_GC(97);
