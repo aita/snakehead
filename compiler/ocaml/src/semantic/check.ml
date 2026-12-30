@@ -12148,9 +12148,10 @@ and parse_ty ~at menv text =
 and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (args : A.expr list) (kws : A.keyword list) : ty list =
   (* *args and **kwargs: a tuple and a dict of the type a hint gives their items, which are checked here *)
   let is k p = p.pkind = k in
+  let firsts = List.length (List.filter (fun p -> not (is VarArgs p || is KwArgs p || is KwOnly p)) params) in
   List.iter (fun p ->
       if (is VarArgs p || is KwArgs p) && Implicit.open_param p
-         && (fkey = "" || List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args || List.exists (fun (k : A.keyword) -> k.arg = None) kws) then begin
+         && (fkey = "" || List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) (List.filteri (fun i _ -> i < firsts) args) || List.exists (fun (k : A.keyword) -> k.arg = None) kws) then begin
         into ?who:(param p.pvar) false suspect;
         error loc "the types of the arguments in %s of %s are not inferred: add a hint to it" p.pname name
       end) params;
@@ -12163,10 +12164,20 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
     | _ when Implicit.open_param p -> Hashtbl.add gathered p.pname (unwiden (check_expr fs a)).ty
     | TTupleOf t | TDict (_, t) -> ignore (expect_ty a.loc ~target:t (check_expr fs ~expected:t a))
     | _ -> () in
+  let spread_items p (xs : A.expr) =
+    match (as_bound (check_expr fs xs)).ty with
+    | TList t | TTupleOf t -> Hashtbl.add gathered p.pname t
+    | TTuple ts -> List.iter (Hashtbl.add gathered p.pname) ts
+    | t -> error xs.loc "*%s: only a list or a tuple can be spread into arguments" (ty_name t) in
   (match vararg with
-   | Some p -> List.iteri (fun i (a : A.expr) -> if i >= n then match a.desc with A.Starred _ -> () | _ -> item p a) args
+   | Some p -> List.iteri (fun i (a : A.expr) -> if i >= n then match a.desc with
+       (* (f( *xs): the items of a list or a tuple) *)
+       | A.Starred xs when Implicit.open_param p -> spread_items p xs
+       | A.Starred _ -> ()
+       | _ -> item p a) args
    | None -> if List.length args > n then error loc "%s takes %d argument(s), not %d" name n (List.length args));
-  List.iter (fun (a : A.expr) -> match a.desc with
+  List.iteri (fun i (a : A.expr) -> match a.desc with
+      | A.Starred _ when i >= n && vararg <> None && not (List.exists (fun (k : A.keyword) -> List.exists (fun p -> Some p.pname = k.arg) positional) kws) -> ()
       | A.Starred _ -> error a.loc "a * argument in a call of %s, whose types are inferred, is not supported: add hints to %s" name name
       | _ -> ()) args;
   List.iter (fun (k : A.keyword) -> match k.arg with
