@@ -192,4 +192,7 @@ only when an exception passes.
 - **The corpora found an error that the random programs had not**: an argument `x if c else y`, whose two ways meet right before the call. Such arguments were then added to the random programs: 43 of 100 showed it, and none of 700 once it was mended.
 - **Not tried on a real board**, nor under AddressSanitizer.
 
+**The place of an instruction taken in** can be had to the line only: the function it is of, the line in it and the lines of the calls. When the JIT's record is written out (step P1 of `bytecode-aot.md` 5.1, on
+`claude/05-bytecode-design`), a place there is a line from the function's start, a column and an operation, so the marks need the column and the operation too. Not done.
+
 **Left for later**: methods by a class's table (`CALLV`); the port of the compiler in Python (`compiler/python/vm`), which makes the same images as long as this is off, and has to follow when it is on by default.
