@@ -23,8 +23,8 @@ and by three options named after mechanisms (`dynamic`, `ignore-hints`, `open-co
   runs only where no build could decide: at the border to what is bound later (a module that is loaded, a plug-in, a host) or to a module of the other mode. An integer literal takes the type of its place.
 - **`cpython`**: CPython's behaviour. A hint is a comment, a name takes any value, nothing is converted, and no `TypeError` comes from a hint. Types are still inferred, for speed alone, and cannot be seen.
 
-A module says its mode in its text; a build only gives the default (`snakehead`) to files that say nothing. The REPL has a mode of its own (`cpython` unless told) and runs what it loads in that mode,
-whichever an image was built in, for which an image keeps its tree. Options of speed and of diagnostics change no meaning.
+A module says its mode in its text; a build only gives the default (`snakehead`) to files that say nothing. What is typed in the REPL has a mode of its own (`cpython` unless told); a module that it loads runs in the
+mode it was built in, as everywhere (section 9). Options of speed and of diagnostics change no meaning.
 
 `dynamic`, `ignore-hints`, `open-containers`, `--open-exports`, `repl --typed`, the record `snakehead.hints`, the warning `any-container`, and the special rules for hints at the prompt and in loaded modules go
 (section 11).
@@ -99,7 +99,7 @@ whichever an image was built in, for which an image keeps its tree. Options of s
   value that a hint refuses; the one listed exception is section 6's literal. A `cpython` module gives what CPython gives. Neither goes on in silence with a value that CPython would not have. (The differences
   that are not about types, SPEC.md 8.1, are not this note's.)
 - **P2. The mode is the module's.** It says in which language a text is read. It is no property of a build, a command or a way of running: the same module means the same compiled to C++, on the VM, in a
-  library built beforehand and loaded as a plug-in. The REPL is the one place that reads a text in another mode than it was built in, and it does so by building it again (section 9).
+  library built beforehand, loaded as a plug-in and imported in the REPL (section 9).
 - **P3. In `snakehead`, types bind when compiling and are not tested as the program runs.** A hint is the name's type; without one the inferred type is. Inside one build no test for a hint is left in the code.
 - **P4. In `cpython`, inference cannot be seen.** It decides how a value is held and which code is written; never whether a program is accepted, and never a result. What it proves is used without a way back;
   what it only expects is behind a test, with the general operation beside it.
@@ -226,37 +226,25 @@ check.**
   a fault of that hint, to be mended there.
 - `register=` stays, with one meaning: these names can be reached from outside what is compiled. `refuse=` is not about types and stays.
 
-## 9. The REPL: what it loads runs in its mode
+## 9. The REPL: a module keeps the mode it was built in
 
-**[Decided]** (lines 7, 13): whichever mode an image was built in, in the REPL it behaves as the REPL's mode; the REPL alone does this, and a program on the VM and its plug-ins each keep their mode, with
-section 8 between; an image carries its tree; an image that does not pass as `snakehead` is not imported into a `snakehead` REPL.
+**[Decided]** A module has one mode, wherever it runs. The REPL's mode is that of what is typed at its prompt. Between the two is section 8's border, as between any two modules.
 
-**Why an image's code cannot simply be run the other way.**
+The owner had asked first that the REPL run everything in its own mode (section 12, lines 7 and 13), for which an image was to carry its tree and be lowered again. Then: 「バイトコードは共通にできない？」, and 「共通化を調べて、だめならモジュールのビルドに合わせる」. The study is
+[shared-bytecode.md](shared-bytecode.md): one bytecode for both modes would have to be the `cpython` one, and `snakehead` modules would take 2.3 times as long on the VM. So the second half of that line holds.
 
-- *Built `snakehead`, REPL in `cpython`.* The code holds an `int` as a machine word, calls a method by its slot, reads a field at its place. A str given to `def f(n: int)` must now run the body as CPython
-  would, and the code has no form for it. A test at the entry would refuse it, which is the `TypeError` that this mode must not give.
-- *Built `cpython`, REPL in `snakehead`.* The code is right for any value, but the mode asks that misfits be failures and that names have types. The hints are comments to that code, and whether the text is a
-  `snakehead` program at all was never asked.
+| Image | Prompt | What happens |
+|---|---|---|
+| the prompt's mode | | the code as it is. At a `snakehead` prompt what is typed is checked against the image's shape as each line is compiled |
+| `snakehead` | `cpython` | the code as it is. Its functions refuse what their hints refuse, a `TypeError`; its lists refuse a misfit. What it gives back is used freely |
+| `cpython` | `snakehead` | the code as it is, never checked as `snakehead`: the import does not fail for its types. A result has the type of its hint and is tested as it comes back; without a hint it is an `Any`, which the prompt narrows |
 
-**What an image carries**: the **tree** of its modules as they were read, hints included, with names resolved and not yet checked (the H1 of `hir-check.md`), which does not depend on the mode; beside it the
-code of the mode it was built in. The REPL, which has the compiler, checks and lowers the tree in its own mode at the first import and keeps the second code beside the image.
-
-| Image | REPL | At `import` | Then |
-|---|---|---|---|
-| `snakehead` | `snakehead` | the code as it is | what is typed at the prompt is checked against the image's shape as each line is compiled |
-| `cpython` | `cpython` | the code as it is | |
-| `snakehead` | `cpython` | lowered again from the tree as `cpython` | **always possible**: what was accepted runs, and more is accepted. Results are the `cpython` mode's, which differ only where an int literal stood for a float: `0` is then `0`. Slower: names are held as what is proved or seen, not as what was written |
-| `cpython` | `snakehead` | checked as a `snakehead` program | it passes: it runs as `snakehead` code. **It does not pass: the import fails**, an `ImportError` that carries the build's errors, as a build of that text would fail |
-| either, **without its tree** (a firmware's bundle, an image made with the tree left out on purpose) | the other mode | an `ImportError` that says the image was built for the other mode and has no tree | |
-
-- **The cost**: the tree in every image unless it is left out (not measured; of the order of the source's size); the first import in the other mode compiles; the compiler must be in the process, which the
-  REPL's is.
-- **Not taken**: both codes in every image (images and builds twice as large for every user, and a text that is no `snakehead` program has no second code anyway); a second, general body for each function,
-  entered where a test fails (the same size, and two layouts of one class alive at once).
-- State is never carried over: the choice is made when a module is first imported, so no object of one form meets code of the other.
-- **[Decided]** (line 15) **The standard library keeps its modules' modes in the REPL**, as built-in functions are what they are: the library is shipped once for each of two configurations
-  (check-cache.md, decided), not once more for each mode. It is the one exception to line 7.
-- A program compiled to C++ that holds the VM to load modules (loading.md, 10) is no REPL: its images keep their mode.
+- **An image carries no tree**, and nothing is lowered a second time. The tree (H1) is a part of layer 1 alone (10.2), which the compiler reads.
+- **The standard library** keeps its modules' modes (line 15). That is this rule now, and no exception.
+- **A program on the VM, its plug-ins, and a program compiled to C++ that holds the VM** ([loading.md](loading.md), 10) follow the same rule.
+- **What is given up**: trying a `snakehead` module at a `cpython` prompt with values that its hints refuse. Its source can be built as `cpython` for that, where its text does not say `mode=snakehead`.
+- **[Proposed]** The `TypeError` says that the module is `snakehead`, and the REPL shows a module's mode when asked.
+- Open (section 13, 10 and 11): the mode of a source that says none and that the REPL itself builds; an integer literal given to a `snakehead` module's `float`.
 
 ## 10. Libraries and the build
 
@@ -276,7 +264,7 @@ the owner decided the same day, and SC under it. Where they speak of the same th
 | Layer | Holds | Depends on |
 |---|---|---|
 | 1. **checked** | the tree as read (H1); the unit's shape; the checked bodies (H2); facts; **every finding** with its tag, before any level is applied | the unit's sources, the shapes of what it imports, each module's mode, `int=`, threads, the target where it decides an import, the compiler |
-| 2. **image** | the VM's code, with the tree for the REPL (section 9) | layer 1 |
+| 2. **image** | the VM's code, without the tree (section 9) | layer 1 |
 | 3. **native** | C++ and objects | layer 1, the profile, the toolchain, the collector, the build options; in release, the program |
 
 - Diagnostics options are in no key: `pedantic` and the tags' levels choose which kept findings are shown and which stop the build (P7). A library checked once answers every program and every level.
@@ -379,6 +367,8 @@ In the order they came, as relayed (words that the dictation got wrong are writt
 14. On check-cache.md's section 11: when the C++ is made is the mixture (10.3), dev at most 10% slower; the standard library's kept units are shipped for two configurations; third parties' packages as
     source alone; `snakehead prebuild`; `check`'s comparison with `ast` off by default; `app.exports` finds errors alone in 0.5.
 15. On the standard library in a `cpython` REPL: 「snakehead のまま」.
+16. On one bytecode for both modes: 「バイトコードは共通にできない？」, then 「共通化を調べて、だめならモジュールのビルドに合わせる」. The study says no ([shared-bytecode.md](shared-bytecode.md)), so a module keeps the mode of its build. **This replaces the last sentence of line 7, and of line 13 the
+    parts on building an image again, on a `cpython` image that does not pass, and on trees in images.**
 
 How the earlier lines read now: 1 and 4 are the `cpython` mode, 4 word for word. 2, 3 and 5 are the `snakehead` mode, with line 8 saying that its `TypeError` is the border's alone, and line 5's "dynamic
 library" a module that is loaded. An earlier form of this note had one language with a switch for hints (`hints=checked|cpython`) and a group of diagnostics (`typed`), with tests as the program runs wherever
@@ -386,7 +376,7 @@ an unknown value met a hint; lines 6 to 8 replaced it.
 
 ## 13. Still open, with what is proposed
 
-None is urgent, and the owner confirms them together before anything is built. The first five are this note's; the rest belong to notes it leans on.
+None is urgent, and the owner confirms them together before anything is built. The first five and the last two are this note's; the rest belong to notes it leans on.
 
 | | Question | Proposed |
 |---|---|---|
@@ -399,6 +389,8 @@ None is urgent, and the owner confirms them together before anything is built. T
 | 7 | Fixed widths as hints (section 7) | left as a declaration that wraps in `snakehead` and fails a `cpython` module's build; whether they become values of a type is integers.md's |
 | 8 | The unit is a directory (SC 12.2) | yes; with section 8 it is also what decides which names must have written hints, so it should be settled before those errors are built |
 | 9 | A unit built beforehand is always open (10.3) | yes, if check-cache.md's step 1 finds the library's text to be one for all programs |
+| 10 | A module that the REPL finds as source and that says no mode (section 9) | the order of 5.2 as it is: the project file, then `--mode`, which is `cpython` in the REPL. With the owner |
+| 11 | An integer literal that `cpython` code gives to a `float` parameter of a `snakehead` module, `geometry.area(2)` | the literal is a float where the compiler knows the callee; an int value stays a `TypeError`. It touches line 10. With the owner |
 
 Settled by section 8, and no longer open in SC: its 12.1 (an unhinted public class) and its 6 (instances of unhinted public functions on the using side).
 
@@ -412,7 +404,7 @@ Not changed by this note.
 - **docs/**: options.md and source-options.md (the tables of options; the order for the mode), no-hints.md (dynamic code becomes the `cpython` mode), differences.md (the rows on bools, ints and lists that cross
   between typed and dynamic code; the REPL's hints), usage.md (loaded modules, `--open-containers`), build.md (the cache).
 - **Design notes**: loading.md 9 and 13 (a loaded module has a mode and its hints; open containers), trust-hints.md 1, 5 and 7, SC 3, 6 and 12, pedantic.md 2.7, 2.8 and 4 (the two tags), check-cache.md
-  3, 4, 6 and 12 (done on its branch with this).
+  3, 4, 6 and 12 (done on its branch with this), and since section 9 changed its 3 (no H1 in an image) and 8 (a loaded module in the REPL), which is not done.
 
 ## 15. The questions of `claude/05-loading`
 

@@ -2,14 +2,14 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a study, nothing built** (2026-12-30). It answers the owner's question on section 9 of [types-and-options.md](types-and-options.md) (*TO* below), which has the REPL build an image again from its tree where the two modes differ:
-「バイトコードは共通にできない？」, and the instruction 「共通化を調べて、だめならモジュールのビルドに合わせる」. What is recommended here is **[Proposed]** until the owner confirms it; TO is not changed by this page.
+**Status: [Decided], a module keeps the mode of its build; nothing built** (2026-12-30). It answers the owner's question on section 9 of [types-and-options.md](types-and-options.md) (*TO* below), which had the REPL build an image again from its tree where the two modes differed:
+「バイトコードは共通にできない？」, and the instruction 「共通化を調べて、だめならモジュールのビルドに合わせる」. The answer is no, so the second half of that line decides it. TO's section 9 says so now; "TO 9 as it stood" below is the form before. Questions 1 and 2 of section 7 are with the owner, and its point 3 is **[Proposed]**.
 
 Marks: **measured** (for this page, section 9 says how), **read** (in the code at `b3a50e65`), *est.* (a guess). Pages without a link are on other branches.
 
 ## 1. In short
 
-**No. The recommendation is that a module runs in the mode it was built in, in the REPL as everywhere.**
+**No. So a module runs in the mode it was built in, in the REPL as everywhere [Decided].**
 
 - **It can be done in one way only: with the `cpython` code.** Code that is right for any value is right for a `snakehead` module too, once its literals are marked and its hints are tested at the border. The reverse is not so: typed code has dropped what the other mode needs.
 - **The price falls on `snakehead` modules, which gain nothing by it.** On the VM they would take **2.3 times as long**, with the JIT and without (geometric mean of 14 programs; from the same time up to 7 times), and up to 28 times where ints are longer than 48 bits (**measured**). Boards pay too, and never have a REPL of the other mode.
@@ -107,7 +107,7 @@ This is the box itself and not something to be tuned. A word of 64 bits cannot h
 | instructions alone, five of the benchmark files | | | 1.4 to 1.8 times |
 | 303 programs that import nothing, bytes a line of source | 86 | 100 | |
 
-A tree is some 71 bytes a line (`check-cache.md`, 2.2: 0.12 MB for `json`'s 1,685 lines, by OCaml's `Marshal`). So TO 9's image would be about 1.8 times today's, and one with both codes about 2.2 times (*est.*, from these). For a board the size counts, and 256 registers a function: three of the test programs exceed that only in the shared form.
+A tree is some 71 bytes a line (`check-cache.md`, 2.2: 0.12 MB for `json`'s 1,685 lines, by OCaml's `Marshal`). So the image of TO 9 as it stood would be about 1.8 times today's, and one with both codes about 2.2 times (*est.*, from these). For a board the size counts, and 256 registers a function: three of the test programs exceed that only in the shared form.
 
 ### 4.3 Results
 
@@ -141,24 +141,24 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 | **S2** | typed instructions with a way back, on boxed values | the same | 1.26 at the very best in an interpreter; ints of 48 bits. It is S1 with another order of tests | no |
 | **S3** | typed code turned into general code when the image is loaded | not met: section 3, what is thrown away | a table for 585 natives and most of the 157 instructions, in C++ | no |
 | **S4** | both codes in an image, one chosen at import | met for a `snakehead` image at a `cpython` prompt, which is the usual case, and without the compiler; the reverse needs the check | every image 2.2 times as large | no; better than the tree if the requirement is wanted after all |
-| **S5** | the tree in the image, lowered again (TO 9 as it stands) | met | 1.8 times the size; the compiler; 30 to 50 ms for a module of 50 to 140 lines (**measured**, `vm --module` from source, the process's start included); two results for one image | no |
-| **B** | **a module keeps the mode it was built in** | **given up** for built modules | `TypeError`s of a `snakehead` module at a `cpython` prompt | **recommended** |
+| **S5** | the tree in the image, lowered again (TO 9 as it stood) | met | 1.8 times the size; the compiler; 30 to 50 ms for a module of 50 to 140 lines (**measured**, `vm --module` from source, the process's start included); two results for one image | no |
+| **B** | **a module keeps the mode it was built in** | **given up** for built modules | `TypeError`s of a `snakehead` module at a `cpython` prompt | **decided** |
 
-## 7. The recommendation: B, the mode it was built in
+## 7. Decided: B, the mode it was built in
 
 **The rule**: *a module has one mode, wherever it runs.* The REPL's mode is that of what is typed. Between the two is TO 8's border, as between any two modules.
 
 | Image | Prompt | What happens |
 |---|---|---|
-| the prompt's mode | | as TO 9 |
+| the prompt's mode | | the image's code as it is |
 | `snakehead` | `cpython` | the image's code as it is. Its functions refuse what their hints refuse, a `TypeError` that names the parameter; its lists refuse a misfit. What it gives back is used freely |
 | `cpython` | `snakehead` | the image's code as it is; it is never checked as `snakehead`, so **the import no longer fails**. A result has the type of its hint and is tested as it comes back; without a hint it is an `Any`, which the prompt narrows |
 
-**What gets simpler in TO**: P2 holds without "the REPL is the one place"; the four rows about rebuilding, the `ImportError`s for an image without a tree or of a text that does not pass, and the exception for the standard library all go; an image has no tree (`check-cache.md`'s H1 stays in the compiler's cache alone); the REPL needs no second code beside an image.
+**What got simpler in TO**: P2 holds without "the REPL is the one place"; the four rows about rebuilding, the `ImportError`s for an image without a tree or of a text that does not pass, and the exception for the standard library all go; an image has no tree (`check-cache.md`'s H1 stays in the compiler's cache alone); the REPL needs no second code beside an image.
 
 **What the user loses**: trying a `snakehead` module with values that it was not written for. The way to do that is to build the source as `cpython`, where its text does not say `mode=snakehead`.
 
-**Three things to settle with it:**
+**Three things to settle with it** (1 and 2 are TO 13's questions 10 and 11):
 
 1. **A module found as source, not as an image, that says no mode.** There the REPL is what builds it, and TO 5.2 has the order already: the file, the project file, `--mode`, whose default in the REPL is `cpython`. **Proposed: leave it so.** A script without hints can then be imported at a `cpython` prompt as in CPython, which keeps most of line 7. The other answer, `snakehead` as in
    `run`, gives a file one mode in both, but refuses such scripts at a prompt that is there for them.
@@ -170,10 +170,9 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 
 ## 8. What would change elsewhere
 
-If the owner confirms B. Not changed by this page.
 
-- **types-and-options.md**: 1 (the REPL's sentence), P2, 5.2, section 9 (replaced by section 7 here), 10.2 (layer 2 without the tree), 12 (lines 7, 13 and 15 get a note that the instruction at the top of this page came after them), 6 and 8 for the literal, if taken.
-- **`check-cache.md`**: H1 is kept in no image (its section 3), and its section 8 loses "in the REPL it runs in the REPL's mode".
+- **types-and-options.md**: changed with this page (1, P2, 9, 10.2, 12, 13, 14). Its sections 6 and 8 wait for the answer on the literal, and 5.2 for the one on sources.
+- **On its own branch, not changed**: **`check-cache.md`**: H1 is kept in no image (its section 3), and its section 8 loses "in the REPL it runs in the REPL's mode".
 
 ## 9. How it was measured
 
