@@ -12,12 +12,14 @@ from _snakehead_load import _snk_above_call
 __all__ = ["_snk_data_compare", "_snk_data_fields", "_snk_data_init", "_snk_data_repr"]
 
 
-def _snk_data_fields(cls, base, own):
-    """The class, which has the fields that its body names, checked as dataclass() does."""
+def _snk_data_fields(cls, base, own, of=None):
+    """The class, which has the fields that its body names, checked as dataclass() does. (of: what has their values, where cls is the second form of it.)"""
     fields = []
     for name, options, kind, value in own:
-        if kind == 1:
-            value = getattr(cls, name)
+        if kind == 4:
+            kind = 1
+        elif kind == 1:
+            value = getattr(cls if of is None else of, name)
             if isinstance(value, (list, dict, set)):
                 raise ValueError(f"mutable default {type(value)} for field {name} is not allowed: use default_factory")
         fields.append((name, options, kind, value))

@@ -230,7 +230,7 @@ let no_derived (c : A.classdef) what loc =
    run; and what gives the class, once it is made, its fields *)
 let data = "_snakehead_data"
 let data_used : (string, unit) Hashtbl.t = Hashtbl.create 4   (* what of it the module being compiled uses *)
-let data_class ~at (c : A.classdef) (base : A.expr) (d : A.expr) : A.classdef * (A.expr -> A.expr) =
+let data_class ~at ?of_ (c : A.classdef) (base : A.expr) (d : A.expr) : A.classdef * (A.expr -> A.expr) =
   let no what loc = no_derived c what loc in
   let flag (k : A.keyword) = match k.value.desc with A.Constant (A.Bool b) -> b | _ -> no "@dataclass with an option that is no constant" k.value.loc in
   let options = match d.desc with A.Call (_, [], kws) -> List.filter_map (fun (k : A.keyword) -> Option.map (fun n -> (n, (flag k, k.kloc))) k.arg) kws | _ -> [] in
@@ -257,7 +257,10 @@ let data_class ~at (c : A.classdef) (base : A.expr) (d : A.expr) : A.classdef * 
                | _ -> no "a field() with such an argument" k.kloc) kws
          | _ -> ());
         let e desc = A.mk desc loc in
-        let kind, given = match !value, !factory with Some _, _ -> ("1", e (A.Constant A.None_)) | None, Some f -> ("2", f) | None, None -> ("0", e (A.Constant A.None_)) in
+        let kind, given = match !value, !factory with
+          (* (the class has the value; a second form, whose class has it and may not say it, evaluates again what does nothing) *)
+          | Some { desc = A.Constant _ | A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) | A.UnaryOp (_, { desc = A.Constant _; _ }) | A.Tuple []; _ } as v, _ when of_ <> None -> ("4", Option.get v)
+          | Some _, _ -> ("1", e (A.Constant A.None_)) | None, Some f -> ("2", f) | None, None -> ("0", e (A.Constant A.None_)) in
         fields := e (A.Tuple [ text n loc; e (A.Constant (A.Int (string_of_int !opts))); e (A.Constant (A.Int kind)); given ]) :: !fields;
         match !value with Some v -> [ { s with s = A.Assign ([ t ], v) } ] | None -> []
       end
@@ -279,21 +282,27 @@ let data_class ~at (c : A.classdef) (base : A.expr) (d : A.expr) : A.classdef * 
   let assign n v = { A.s = A.Assign ([ name n at ], v); sloc = at } in
   (* (the first is the mark that derived.inc looks for; what gives the fields then is no constant, which a class in a function may not have) *)
   ({ c with cbody = body @ List.map (fun n -> assign n (A.mk (A.Constant A.None_) at)) [ "_snk_own_fields"; "_snk_data_base"; "_snk_data_all" ] @ methods; cdecorators = List.filter (fun x -> x != d) c.cdecorators },
-   fun cls -> call "_snk_data_fields" [ cls; base; A.mk (A.Tuple (List.rev !fields)) at ] at)
+   fun cls -> call "_snk_data_fields" ([ cls; base; A.mk (A.Tuple (List.rev !fields)) at ] @ Option.to_list of_) at)
 
-(* The class [c], whose base is made while the program runs: the class that is compiled, and what makes the class of it *)
-let derived (c : A.classdef) at =
+(* The class [c], whose base is made while the program runs: the class that is compiled, and what makes the class of it.
+   [twin]: [c] itself derives from nothing of the kind, and this is its second form ([twins]) *)
+let derived ?(twin = false) (c : A.classdef) at =
   let no what loc = no_derived c what loc in
   (* (typing.Generic and abc.ABC mean nothing there) *)
-  let base = match List.filter (fun b -> not (List.mem (last b) [ "ABC"; "Generic"; "object" ])) c.bases with
-    | [ b ] -> b
-    | _ :: b :: _ -> no "a second base" b.loc
-    | [] -> no "no other base" at in
-  let base = match base.desc with A.Subscript (b, _) -> b | _ -> base in
+  let bases = List.filter (fun b -> not (List.mem (last b) [ "ABC"; "Generic"; "object" ])) c.bases in
+  let bases = List.map (fun (b : A.expr) -> match b.desc with A.Subscript (b, _) -> b | _ -> b) bases in
+  let base = if twin then name c.cname at else match bases with [ b ] -> b | _ -> A.mk (A.Tuple bases) at in
   List.iter (fun (k : A.keyword) -> if not (k.arg = Some "metaclass" && last k.value = "ABCMeta") then no "a keyword beside the base" k.value.loc) c.keywords;
   let c, data = match List.find_opt (fun (d : A.expr) -> last (match d.desc with A.Call (f, _, _) -> f | _ -> d) = "dataclass") c.cdecorators with
     | None -> (c, Fun.id)
-    | Some d -> data_class ~at c base d in
+    | Some d ->
+      data_class ~at ?of_:(if twin then Some (name c.cname at) else None) c (if not twin then base else match bases with [ b ] -> b | [] -> A.mk (A.Constant A.None_) at | _ -> no "@dataclass and several bases" at) d in
+  (* (a second form's class attributes are the first's) *)
+  let c = if not twin then c else
+      { c with cbody = List.filter (fun (s : A.stmt) -> match s.s with
+            | A.FunctionDef _ -> true
+            | A.Assign ([ { desc = A.Name n; _ } ], _) -> String.starts_with ~prefix:"_snk_" n
+            | _ -> false) c.cbody } in
   (* (the compiler knows __post_init__ of its own dataclasses alone) *)
   let given n = if n = "__post_init__" then "_snk_post_init" else n in
   (* (the class that the statement makes, and what it is compiled as, by which super() finds that one: a class in a function reads no variable of it) *)
@@ -371,15 +380,80 @@ let derived (c : A.classdef) at =
   (* (on the class's line, but a place of its own: Ast_walk.top_uses) *)
   let after = { at with col = at.col + 1 } in
   let st s = { A.s; sloc = after } in
-  let made = call derive [ name (own_class c.cname) at; base; text c.cname at; text (String.concat " " (List.rev !abstract)) at ] at in
-  let made = data made in
+  let made = call derive [ name (own_class c.cname) at; base; text (if twin then "" else c.cname) at; text (String.concat " " (List.rev !abstract)) at ] at in
+  let made = if twin then made else data made in
   let decorated = List.fold_right (fun (d : A.expr) x -> if last d = "final" then x else A.mk (A.Call (d, [ x ], [])) d.loc) c.cdecorators (cls at) in
   [ { A.s = A.ClassDef { cname = own_class c.cname; bases = []; keywords = []; cbody; cdecorators = []; ctype_params = [] }; sloc = at };
-    st (A.Assign ([ name (made_class c.cname) at ], made));
-    st (A.Assign ([ name c.cname at ], decorated)) ]
+    st (if twin then A.Expr made else A.Assign ([ name (made_class c.cname) at ], made)) ]
+  @ if twin then (if data == Fun.id then [] else [ st (A.Expr (data (own at))) ]) else [ st (A.Assign ([ name c.cname at ], decorated)) ]
+
+(* -- the second form of a class ------------------------------------------------------- *)
+
+(* A class of a module that is loaded is compiled for its own objects, whose fields and methods the compiler knows. A class of another such
+   module may derive from it, and one of this module may have it beside a class of the program's. So it is there a second time, its methods as
+   those of a derived one, which take any object; the runtime has it from a call of _snk_derive without a name (runtime/vm/derived.inc).
+   A class with something that is not supported there has none, and none derives from it elsewhere. *)
+
+(* The classes, by file, that an error in the second form was found in, or all: "" (Cli.Vm_cmd compiles again without them) *)
+let without : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+(* The lines of those that have one *)
+let twins : (string * string * int * int) list ref = ref []
+
+let exceptions = List.filter (fun n -> String.ends_with ~suffix:"Error" n || String.ends_with ~suffix:"Warning" n || List.mem n [ "BaseException"; "Exception"; "StopIteration"; "SystemExit"; "KeyboardInterrupt"; "GeneratorExit" ]) builtins
+
+(* Places of its own, on the same lines: what is found out of the code is kept by place, and is another of each form *)
+let far (l : A.loc) = if A.in_second_form l then l else A.copied A.second_forms l
+let rec moved (s : A.stmt) : A.stmt =
+  let args (a : A.arguments) =
+    let one (x : A.arg) = { x with aloc = far x.aloc } in
+    { a with posonlyargs = List.map one a.posonlyargs; args = List.map one a.args; vararg = Option.map one a.vararg; kwonlyargs = List.map one a.kwonlyargs; kwarg = Option.map one a.kwarg } in
+  let own (s : A.stmt) = { A.sloc = far s.sloc; s = match s.s with
+      | A.FunctionDef f -> A.FunctionDef { f with fargs = args f.fargs; body = List.map moved f.body }
+      | A.ClassDef c -> A.ClassDef { c with cbody = List.map moved c.cbody }
+      | A.Try (b, hs, o, f) -> A.Try (b, List.map (fun (h : A.handler) -> { h with hloc = far h.hloc }) hs, o, f)
+      | x -> x } in
+  Ctxmgr.map_stmt (fun (e : A.expr) -> { A.loc = far e.loc; desc = match e.desc with A.Lambda (a, b) -> A.Lambda (args a, b) | d -> d }) (Ast_walk.map_blocks (List.map moved) (own s))
+
+(* The first form of a class below object alone, whose methods may call one that it has beside another base: super().m, an AttributeError here *)
+let mixin (c : A.classdef) : A.classdef =
+  if not (List.for_all (fun b -> List.mem (last b) [ "ABC"; "Generic"; "object" ]) c.bases) then c
+  else
+    let method_ (f : A.funcdef) = match f.fargs.posonlyargs @ f.fargs.args with
+      | first :: _ when not (List.exists (fun d -> last d = "staticmethod") f.decorators) ->
+        let expr (e : A.expr) = match e.desc with
+          | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, n) when not (String.starts_with ~prefix:"__" n) ->
+            A.mk (A.Call (name above e.loc, [ name c.cname e.loc; name first.name e.loc; text n e.loc ], [])) e.loc
+          | _ -> e in
+        { f with body = List.map (Ctxmgr.map_stmt expr) f.body }
+      | _ -> f in
+    { c with cbody = List.map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> { s with s = A.FunctionDef (method_ f) } | _ -> s) c.cbody }
+
+(* [known]: the names of the classes before it that have one *)
+let twin_of ~known (c : A.classdef) at =
+  let plain (b : A.expr) = match b.desc with
+    | A.Name n -> List.mem n known || List.mem n exceptions || List.mem n [ "object"; "ABC"; "Generic" ]
+    | A.Subscript ({ desc = A.Name "Generic"; _ }, _) | A.Attribute ({ desc = A.Name "abc"; _ }, "ABC") -> true
+    | _ -> false in
+  let decorator (d : A.expr) = List.mem (last (match d.desc with A.Call (f, _, _) -> f | _ -> d)) [ "dataclass"; "final"; "total_ordering" ] in
+  let bound = Hashtbl.create 8 in
+  List.iter (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef _ -> ()
+      | _ -> List.iter (fun n -> Hashtbl.replace bound n ()) (List.of_seq (Hashtbl.to_seq_keys (Ast_walk.assigned_names [ s ])))) c.cbody;
+  let of_method (f : A.funcdef) =
+    List.for_all (fun (d : A.expr) -> match d.desc with
+        | A.Name ("property" | "staticmethod" | "classmethod" | "abstractmethod" | "override" | "final") | A.Attribute (_, ("setter" | "abstractmethod" | "override" | "final")) -> true
+        | _ -> false) f.decorators
+    && not (List.exists (names_one bound) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)) in
+  let data = List.exists (fun d -> last (match d.A.desc with A.Call (f, _, _) -> f | _ -> d) = "dataclass") c.cdecorators in
+  if List.for_all plain c.bases && List.for_all decorator c.cdecorators
+     && List.for_all (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> of_method f | A.ClassDef _ -> false | _ -> true) c.cbody then
+    let cbody = List.filter (fun (s : A.stmt) -> match s.s with A.FunctionDef _ -> true | A.AnnAssign _ -> data | _ -> false) c.cbody in
+    let cdecorators = List.filter (fun d -> last (match d.A.desc with A.Call (f, _, _) -> f | _ -> d) = "dataclass") c.cdecorators in
+    try Some (List.map moved (derived ~twin:true { c with cbody; cdecorators } at)) with Diag.Error _ -> None
+  else None
 
 (* [standard]: whether a name is a module of the standard library that Snakehead has; [given]: one that the program gives (Given_std) *)
-let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : string -> bool) ~(absolute : A.stmt -> string option -> int -> string) (m : A.module_) : A.module_ =
+let module_ ~file ~twins:(wanted : bool) ~(own : string -> bool) ~(standard : string -> bool) ~(given : string -> bool) ~(absolute : A.stmt -> string option -> int -> string) (m : A.module_) : A.module_ =
   let m : A.module_ = { A.body = with_decorators m.body } in
   let used = ref false in
   let names = imported ~own ~absolute m.body in
@@ -388,6 +462,43 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
   List.iter (fun n -> Hashtbl.replace names n ()) free;
   with_derived names m.body;
   let derives = ref false in
+  (* the classes that have a second form, and the exceptions among them, whose handlers ask isinstance(): one derived from it elsewhere is none
+     to compiled code *)
+  let second = ref [] and errors = ref [] in
+  if wanted && not (Hashtbl.mem without (file, "")) then begin
+    twins := List.filter (fun (f, _, _, _) -> f <> file) !twins;
+    (* (`case C(...):` is compiled for objects of C) *)
+    let matched = Hashtbl.create 4 in
+    let rec pattern (p : A.pattern) = match p.p with
+      | A.MatchClass (c, ps, _, kps) -> Hashtbl.replace matched (last c) (); List.iter pattern (ps @ kps)
+      | A.MatchSequence ps | A.MatchOr ps | A.MatchMapping (_, ps, _) -> List.iter pattern ps
+      | A.MatchAs (p, _) -> Option.iter pattern p
+      | _ -> () in
+    let rec patterns (s : A.stmt) =
+      (match s.s with
+       | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> pattern c.pattern) cases
+       | A.FunctionDef { body; _ } | A.ClassDef { cbody = body; _ } -> List.iter patterns body
+       | _ -> ());
+      List.iter (List.iter patterns) (Ast_walk.blocks s) in
+    List.iter patterns m.body;
+    List.iter (fun (s : A.stmt) -> match s.s with
+        | A.ClassDef c when not (Hashtbl.mem without (file, c.cname) || Hashtbl.mem names c.cname || List.exists (names_one names) c.bases)
+                         && not (Hashtbl.mem matched c.cname) && twin_of ~known:!second c s.sloc <> None ->
+          second := c.cname :: !second;
+          twins := (file, c.cname, s.sloc.line, List.fold_left (fun n (s : A.stmt) -> max n s.sloc.end_line) s.sloc.line c.cbody) :: !twins;
+          if List.exists (fun b -> List.mem (last b) !errors || List.mem (last b) exceptions) c.bases then errors := c.cname :: !errors
+        | _ -> ()) m.body
+  end;
+  let caught = Hashtbl.copy names in
+  (* (isinstance(x, C) as it runs: x may be of a class that derives from C elsewhere) *)
+  let seconds = Hashtbl.create 8 in
+  List.iter (fun n -> Hashtbl.replace seconds n ()) !second;
+  let asked (e : A.expr) = match e.desc with
+    | A.Call ({ desc = A.Name ("isinstance" | "issubclass"); _ } as f, [ x; t ], []) when names_one seconds t ->
+      used := true; derives := true;
+      { e with desc = A.Call (f, [ x; call same [ t ] t.loc ], []) }
+    | _ -> e in
+  List.iter (fun n -> Hashtbl.replace caught n ()) !errors;
   let scope = ref m.body in
   let within body f = let outer = !scope in scope := body; Fun.protect ~finally:(fun () -> scope := outer) f in
   let outside at m =
@@ -447,11 +558,16 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
       end
       else List.map (fun (a : A.alias) ->
           assign (Option.value a.asname ~default:a.aname) (call import_from [ text from a.alias_loc; text a.aname a.alias_loc ] at)) names
-    | A.Try (b, hs, orelse, finally) when Hashtbl.length names > 0 ->
-      [ Ast_walk.map_blocks (block ~fields:false) { s with s = A.Try (b, handlers ~scope:!scope names hs, orelse, finally) } ]
+    | A.Try (b, hs, orelse, finally) when Hashtbl.length caught > 0 ->
+      [ Ast_walk.map_blocks (block ~fields:false) { s with s = A.Try (b, handlers ~scope:!scope caught hs, orelse, finally) } ]
     | _ -> [ Ast_walk.map_blocks (block ~fields:false) s ] in
   Hashtbl.reset data_used;
-  let body = List.concat_map (stmt ~fields:false) m.body in
+  let body = List.concat_map (fun (s : A.stmt) ->
+      match if !second = [] then stmt ~fields:false s else List.map (Ctxmgr.map_stmt asked) (stmt ~fields:false s) with
+      | [ { s = A.ClassDef c; _ } as made ] when List.mem c.cname !second ->
+        used := true; derives := true;
+        { made with s = A.ClassDef (mixin c) } :: Option.value (twin_of ~known:!second c s.sloc) ~default:[]
+      | made -> made) m.body in
   let body = Hashtbl.fold (fun n () body -> Implicit_import.add ~m:data n body) data_used body in
   if not !used then { A.body }
   else { A.body = List.fold_left (fun body n -> Implicit_import.add ~m:helper n body) body

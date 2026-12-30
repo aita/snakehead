@@ -7634,6 +7634,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[1].kind() != Kind::Type)
             return type_error("issubclass() arg 2 must be a class, a tuple of classes, or a union"), Any();
         const Descriptor* const d = x[0].type_value();
+        if (const auto stands = stands_for.load(std::memory_order_relaxed); stands != nullptr && stands(d, x[1].type_value())) [[unlikely]]
+            return Any::of_bool(true);
         if (is_protocol(x[1].type_value()) && !subclass_of(d, x[1].type_value()))
             return refusal("issubclass() with a Protocol is not supported in dynamic code yet"), Any();
         return Any::of_bool(subclass_of(d, x[1].type_value()) || (x[1].type_value() == &tuple_type && namedtuple_of(d) != nullptr));
@@ -8494,6 +8496,8 @@ bool instance_of(const Any& a, const Descriptor* t)
     if (noted_protocols.load(std::memory_order_relaxed) != nullptr) [[unlikely]]
         if (const NotedProtocol* const p = noted_protocol(t))
             return conforms(a, p);
+    if (const auto stands = stands_for.load(std::memory_order_relaxed); stands != nullptr) [[unlikely]]
+        return stands(d, t);
     return false;
 }
 

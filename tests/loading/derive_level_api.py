@@ -72,3 +72,18 @@ class Unit:
 
 def units(u: Unit) -> str:
     return " ".join(f"{type(x).__name__} {x.n} {x.name}" for x in [u, u.of(1), u.again(), *u.pair(1, 2)]) + f" {u.total(1.0)} {u.factor()} {u.factor(5)}"
+
+
+class Shape:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def area(self) -> float:
+        return 1.0
+
+    def text(self) -> str:
+        return f"{self.name} {self.area()}"
+
+
+def shape(s: Shape) -> str:
+    return s.text() + "!"

@@ -9,7 +9,7 @@ import derive_level_api  # noqa: F401
 
 sys.path.insert(0, sys.argv[1])
 
-for name in sys.argv[2:] or ["derive_shapes", "derive_plugins", "derive_errors", "derive_more", "derive_std", "derive_star", "derive_data", "derive_level"]:
+for name in sys.argv[2:] or ["derive_shapes", "derive_plugins", "derive_errors", "derive_more", "derive_std", "derive_star", "derive_data", "derive_level", "derive_base", "derive_line"]:
     print("--", name)
     importlib.import_module(name).main()
 

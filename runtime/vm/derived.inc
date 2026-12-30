@@ -36,6 +36,9 @@ bool among(const std::vector<std::string>& names, std::string_view name) { retur
 struct Derived {
     VClass vc, before;
     const VClass* own = nullptr;
+    const VClass* first = nullptr;          // (line_of) the first form of the class, whose attributes it has; null: `own` has them
+    const Descriptor* is = nullptr;         // the class that Python code sees: this one, or the one that it stands for in another line
+    const Descriptor* base = nullptr;       // the program's class at the line's end; null: object
     Derived* above = nullptr;               // the loaded module's class it derives from, or null
     const Descriptor* adapter = nullptr;
     const Derivable* of = nullptr;
@@ -188,13 +191,16 @@ bool is_class_level(const VClass* c, std::string_view name)
     return std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 6 && m.first == name; });
 }
 
+bool no_override(const std::string& cls, std::string_view name, const Derivable& d, const std::string& why)
+{
+    throw_refused<TypeError>("class " + cls + ": '" + std::string(name) + "' of the class '" + d.name + "' cannot be overridden by a loaded module: " + why + " (Snakehead)");
+    return false;
+}
+bool attributes_fit(const VClass* own, const std::string& cls, const Derivable& d);
 // Whether what `own` binds may be there in a class below d's; false: a TypeError is pending
 bool members_fit(const VClass* own, const std::string& cls, const Derivable& d)
 {
-    const auto no = [&](std::string_view name, const std::string& why) {
-        throw_refused<TypeError>("class " + cls + ": '" + std::string(name) + "' of the class '" + d.name + "' cannot be overridden by a loaded module: " + why + " (Snakehead)");
-        return false;
-    };
+    const auto no = [&](std::string_view name, const std::string& why) { return no_override(cls, name, d, why); };
     const auto refused = [&](std::string_view name) {
         for (const auto& [n, why] : d.refused)
             if (n == name)
@@ -228,6 +234,10 @@ bool members_fit(const VClass* own, const std::string& cls, const Derivable& d)
                 return no(name, "its parameter " + std::string(p->name) + " has another default value there: write the same one");
         }
     }
+    return attributes_fit(own, cls, d);
+}
+bool attributes_fit(const VClass* own, const std::string& cls, const Derivable& d)
+{
     for (const std::string& name : attribute_names_of(own)) {
         if (name == "_snk_own_fields")   // (@dataclass is on it: Syntax.Loaded.data_class)
             for (const auto& [n, why] : d.refused)
@@ -235,8 +245,9 @@ bool members_fit(const VClass* own, const std::string& cls, const Derivable& d)
                     return throw_refused<TypeError>("class " + cls + ": @dataclass is not supported yet on a class that derives from '" + d.name + "': " + why + " (Snakehead)"), false;
         if (!shown_member(name))
             continue;
-        if (refused(name))
-            return false;
+        for (const auto& [n, why] : d.refused)
+            if (n == name)
+                return no_override(cls, name, d, why);
     }
     return true;
 }
@@ -255,7 +266,7 @@ const VClass* own_member(const Derived* k, std::string_view name, const Func** f
         for (const auto& [n, m] : k->own->methods)
             if (n == name)
                 return *f = m, k->own;
-        if (const int g = class_attr_place(k->own, name, nullptr, true); g >= 0 && !not_given(*linker.globals[static_cast<std::size_t>(g)].second))
+        if (const int g = class_attr_place(k->first != nullptr && !name.starts_with("_snk_") ? k->first : k->own, name, nullptr, true); g >= 0 && !not_given(*linker.globals[static_cast<std::size_t>(g)].second))
             return *attr = linker.globals[static_cast<std::size_t>(g)].second, k->own;
     }
     return nullptr;
@@ -299,47 +310,275 @@ void name_class(VClass& c, const std::string& name, const VClass* own, const Des
 
 void retype(Object* o, const snakehead::gc::Type* t) { snakehead::store(o->type, t); }
 
-// class NAME(base): `own`
-Word derive_class(Word own_type, Word base, const std::string& name, const std::string& abstract)
+// -- several bases, and classes of other loaded modules ------------------------------------------------
+//
+// A loaded module's class that derives from nothing of the program's is compiled as any other: its methods take its own objects alone, whose
+// fields have their places. So it has a second form (Syntax.Loaded, twin), whose methods take any object, for the classes that derive
+// from it elsewhere, or beside one of the program's. An object of such a class is none of the first form's to compiled code (is_subtype); isinstance()
+// and issubclass() ask `stands` too.
+//
+// The classes of a class statement are put in one line, as CPython's __mro__ has them: those of loaded modules, each with what its own body
+// binds, and then one of the program's or the library's (_snakehead_plain.Plain where there is none).
+
+// A class of a loaded module in that line
+struct Entry {
+    const VClass* own;     // the methods
+    const VClass* first;   // the first form, which has the class attributes; null: `own` has them
+    const Descriptor* is;  // the class that Python code sees
+    const std::vector<std::string>* abstract;
+    bool operator==(const Entry& o) const { return is == o.is; }
+};
+struct Twin {
+    const VClass* own;
+    std::vector<std::string> abstract;
+};
+std::unordered_map<const Descriptor*, Twin>& twins()
+{
+    static std::unordered_map<const Descriptor*, Twin> all;
+    return all;
+}
+struct Line {
+    std::vector<Entry> loaded;
+    const Descriptor* program = nullptr;   // the class after them, or null
+};
+
+bool own_form(const VClass* own)
 {
     // (an image from outside may say anything: only a class whose methods the check takes as those of any object, verify.cpp's takes_any)
-    const VClass* const own = is_typebox(own_type) ? class_named(type_of_box(own_type)) : nullptr;
-    if (own == nullptr || own->derived != nullptr || own->image == nullptr || !own->image->loaded || !std::string_view(own->link).substr(own->link.rfind('.') + 1).starts_with("_snk_own_"))
-        return throw_refused<TypeError>("class " + name + ": it has no body of its own (Snakehead)"), Word();
-    if (!is_typebox(base))
-        return throw_refused<TypeError>("class " + name + ": its base is a '" + any_type_name(base) + "', no class"), Word();
-    const Descriptor* const b = type_of_box(base);
-    Derived* const above = derived_of(b);
-    const std::string of = snakehead::type_attr_qualname(b).text(), module = snakehead::type_attr_module(b).text();
-    const Derivable* d = above != nullptr ? above->of : nullptr;
-    if (above == nullptr)
+    return own != nullptr && own->derived == nullptr && own->image != nullptr && own->image->loaded && std::string_view(own->link).substr(own->link.rfind('.') + 1).starts_with("_snk_own_");
+}
+bool loaded_class(const Descriptor* b)
+{
+    const VClass* const c = class_named(b);
+    return c != nullptr && c->image != nullptr && c->image->loaded && !own_form(c);
+}
+Derived* node_of(const Descriptor* d, const VClass* own)
+{
+    Derived* k = derived_of(d);
+    while (k != nullptr && k->own != own)
+        k = k->above;
+    return k;
+}
+// The line of the class b; false: a TypeError is pending
+bool line_of(const std::string& name, const Descriptor* b, Line& line)
+{
+    if (Derived* const k = derived_of(b); k != nullptr) {
+        for (const Derived* n = k; n != nullptr; n = n->above)
+            line.loaded.push_back({n->own, n->first, n->is, &n->abstract});
+        line.program = k->base;
+        return true;
+    }
+    if (!loaded_class(b)) {
+        line.program = b;
+        return true;
+    }
+    for (const Descriptor* d = b; d != nullptr; d = d->base) {
+        if (!loaded_class(d)) {
+            line.program = d == &snakehead::dyn::PlainObject::descriptor ? nullptr : d;
+            return true;
+        }
+        const auto at = twins().find(d);
+        if (at == twins().end())
+            return throw_refused<TypeError>("class " + name + ": a loaded module cannot derive from the class '" + snakehead::type_attr_module(d).text() + "." + snakehead::type_attr_qualname(d).text()
+                                            + "' of another one, or beside another base: it has something that is not supported there yet (Snakehead)"), false;
+        line.loaded.push_back({at->second.own, class_named(d), d, &at->second.abstract});
+    }
+    return true;
+}
+// The lines of a class statement's bases as one (C3); false: a TypeError is pending
+bool merged(const std::string& name, const std::vector<const Descriptor*>& bases, Line& out)
+{
+    std::vector<std::vector<Entry>> rest;
+    std::vector<Entry> order;
+    for (const Descriptor* const b : bases) {
+        Line l;
+        if (!line_of(name, b, l))
+            return false;
+        if (!l.loaded.empty() && b == l.loaded.front().is)
+            order.push_back(l.loaded.front());
+        if (l.program != nullptr) {
+            if (out.program == nullptr || is_subtype(l.program, out.program))
+                out.program = l.program;
+            else if (!is_subtype(out.program, l.program))
+                return throw_refused<TypeError>("class " + name + ": two bases of the program's or the standard library's, '" + snakehead::type_attr_qualname(out.program).text() + "' and '"
+                                                + snakehead::type_attr_qualname(l.program).text() + "', are not supported yet (Snakehead)"), false;
+        }
+        // (the program's class comes last in the line: one written before a loaded module's has its methods first in CPython)
+        if (l.loaded.empty() && b != bases.back() && l.program != nullptr)
+            for (std::size_t i = static_cast<std::size_t>(std::find(bases.begin(), bases.end(), b) - bases.begin()) + 1; i < bases.size(); i++)
+                if (derived_of(bases[i]) != nullptr || loaded_class(bases[i]))
+                    return throw_refused<TypeError>("class " + name + ": its base '" + snakehead::type_attr_qualname(b).text() + "' is not supported before '"
+                                                    + snakehead::type_attr_qualname(bases[i]).text() + "', a loaded module's class, yet: write that one first (Snakehead)"), false;
+        rest.push_back(std::move(l.loaded));
+    }
+    rest.push_back(std::move(order));
+    for (;;) {
+        bool any = false;
+        const Entry* next = nullptr;
+        for (const auto& l : rest) {
+            if (l.empty())
+                continue;
+            any = true;
+            const Entry& e = l.front();
+            if (std::none_of(rest.begin(), rest.end(), [&](const auto& o) { return !o.empty() && std::find(o.begin() + 1, o.end(), e) != o.end(); })) {
+                next = &e;
+                break;
+            }
+        }
+        if (!any)
+            return true;
+        if (next == nullptr) {
+            std::string text;
+            for (const Descriptor* const b : bases)
+                text += (text.empty() ? "" : ", ") + snakehead::type_attr_name(b).text();
+            return throw_text<TypeError>("Cannot create a consistent method resolution order (MRO) for bases " + text), false;
+        }
+        const Entry e = *next;
+        out.loaded.push_back(e);
+        for (auto& l : rest)
+            if (!l.empty() && l.front() == e)
+                l.erase(l.begin());
+    }
+}
+
+// What says of the class b; null: object
+const Derivable* derivable_of(const Descriptor* b)
+{
+    const auto named = [](const std::string& module, const std::string& name) {
+        const Derivable* d = nullptr;
         for (const Derivable* x : derivables())
-            if (x->name == of && x->module == module)
+            if (x->name == name && x->module == module)
                 d = x;
-    if (d == nullptr || !d->why.empty())
-        return throw_refused<TypeError>("class " + name + ": a loaded module cannot derive from the class '" + module + "." + of + "'"
-                                        + (d != nullptr ? ": " + d->why : class_named(b) != nullptr && class_named(b)->image != nullptr && class_named(b)->image->table != nullptr && module_named(module) != nullptr && !module_named(module)->file.empty()
-                                                                 ? ", which is another loaded module's" : ": it is none of those that the program and the standard library have ready for that") + " (Snakehead)"), Word();
+        return d;
+    };
+    const std::string of = b == nullptr ? "Plain" : snakehead::type_attr_qualname(b).text(), module = b == nullptr ? "" : snakehead::type_attr_module(b).text();
+    if (const Derivable* const d = named(module, of); d != nullptr)
+        return d;
+    if (b != nullptr && module != "builtins")
+        return nullptr;
+    // (of a library's module, which has a class below each built-in exception)
+    if (const Word made = import_module("_snakehead_plain", false); raised() || made.p == nullptr)
+        return nullptr;
+    return named("_snakehead_plain", b == nullptr ? of : of + "_");
+}
+
+// -- what isinstance() and C.name of a first form ask -----------------------------------------------
+
+bool stands(const Descriptor* d, const Descriptor* t)
+{
+    for (const Derived* k = derived_of(d); k != nullptr; k = k->above)
+        if (k->is == t || (k->first != nullptr && is_subtype(k->is, t)))
+            return true;
+    return false;
+}
+// The compiler's own attribute `name` of the second form of the class d, or of a class above it
+Word* own_form_attr(const Descriptor* d, std::string_view name)
+{
+    const Func* f = nullptr;
+    Word* attr = nullptr;
+    if (const Derived* const k = derived_of(d); k != nullptr)
+        return own_member(k, name, &f, &attr) != nullptr ? attr : nullptr;
+    for (; d != nullptr; d = d->base)
+        if (const auto at = twins().find(d); at != twins().end())
+            if (const int g = class_attr_place(at->second.own, name, nullptr, true); g >= 0)
+                return linker.globals[static_cast<std::size_t>(g)].second;
+    return nullptr;
+}
+// t.name for the object o, of a class that stands for t; null: o is no such object
+const Func* own_form_method(Word o, const Descriptor* t, std::string_view name)
+{
+    const Derived* k = any_kind(o) == A_OBJ ? derived_of(o.p) : nullptr;
+    while (k != nullptr && k->is != t)
+        k = k->above;
+    const Func* f = nullptr;
+    Word* attr = nullptr;
+    return k != nullptr && own_member(k, name, &f, &attr) != nullptr ? f : nullptr;
+}
+Derived* made_class(const VClass* own, const VClass* first, const Descriptor* is, Derived* above, const Descriptor* program, const Descriptor* adapter, const Derivable* d, const std::string& name, const std::vector<std::string>& abstract);
+
+// The class e.is in a line with `above` and the program's class after it: itself, or one that stands for it there
+Derived* placed(const Entry& e, Derived* above, const Descriptor* program, const Descriptor* adapter, const Derivable* d)
+{
+    for (const auto& [desc, k] : derived_types())
+        if (k->is == e.is && k->above == above && k->adapter == adapter)
+            return k;
+    return made_class(e.own, e.first, e.is, above, program, adapter, d, snakehead::type_attr_name(e.is).text(), *e.abstract);
+}
+
+// class NAME(base): `own`. (A tuple: several bases. NAME "": the second form of the class `base`)
+Word derive_class(Word own_type, Word base, const std::string& name, const std::string& abstract)
+{
+    const VClass* const own = is_typebox(own_type) ? class_named(type_of_box(own_type)) : nullptr;
+    if (!own_form(own))
+        return throw_refused<TypeError>("class " + name + ": it has no body of its own (Snakehead)"), Word();
+    std::vector<std::string> missing;
+    for (std::size_t i = 0; i < abstract.size();) {
+        const std::size_t end = std::min(abstract.find(' ', i), abstract.size());
+        missing.push_back(abstract.substr(i, end - i));
+        i = end + 1;
+    }
+    if (name.empty()) {
+        if (is_typebox(base) && loaded_class(type_of_box(base)) && class_named(type_of_box(base))->image == own->image)
+            twins().insert_or_assign(type_of_box(base), Twin{own, missing});
+        return base;
+    }
+    std::vector<const Descriptor*> bases;
+    for (std::int64_t i = 0, n = is_tuple_w(base) ? tuple_size(base.p) : 1; i < n; i++) {
+        const Word b = is_tuple_w(base) ? fields_of(base.p)[i] : base;
+        if (!is_typebox(b))
+            return throw_refused<TypeError>("class " + name + ": its base is a '" + any_type_name(b) + "', no class"), Word();
+        if (type_of_box(b) != &snakehead::dyn::PlainObject::descriptor)
+            bases.push_back(type_of_box(b));
+    }
+    Line line;
+    if (!merged(name, bases, line))
+        return Word();
+    const Derivable* const d = derivable_of(line.program);
+    if (raised())
+        return Word();
+    if (d == nullptr || !d->why.empty()) {
+        const Descriptor* const b = line.program == nullptr ? &snakehead::dyn::PlainObject::descriptor : line.program;
+        return throw_refused<TypeError>("class " + name + ": a loaded module cannot derive from the class '" + snakehead::type_attr_module(b).text() + "." + snakehead::type_attr_qualname(b).text() + "'"
+                                        + (d != nullptr ? ": " + d->why : ": it is none of those that the program and the standard library have ready for that") + " (Snakehead)"), Word();
+    }
     if (!members_fit(own, name, *d))
         return Word();
-    for (const Derived* k = above; k != nullptr; k = k->above)   // (super() goes by the statement: class_of_super)
-        if (k->own == own)
+    for (const Entry& e : line.loaded) {
+        if (e.own == own)   // (super() goes by the statement: class_of_super)
             return throw_refused<TypeError>("class " + name + ": it derives from a class that the same statement made (Snakehead)"), Word();
-    const Descriptor* adapter = above != nullptr ? above->adapter : nullptr;
+        if (!members_fit(e.own, snakehead::type_attr_name(e.is).text(), *d) || (e.first != nullptr && !attributes_fit(e.first, snakehead::type_attr_name(e.is).text(), *d)))
+            return Word();
+    }
+    const Descriptor* adapter = nullptr;
+    for (const auto& [desc, k] : derived_types())
+        if (k->of == d)
+            adapter = k->adapter;
     if (adapter == nullptr) {
         Word x[] = {handed(d->get), of_str(str(std::string_view(d->name)))};
         const Word made = dyn_call_any(x, 2, no_names);
         if (raised())
             return Word();
         if (!is_typebox(made))
-            return throw_refused<TypeError>("class " + name + ": the program has no class below '" + of + "' for it (Snakehead)"), Word();
+            return throw_refused<TypeError>("class " + name + ": the program has no class below '" + d->name + "' for it (Snakehead)"), Word();
         adapter = type_of_box(made);
     }
+    snakehead::dyn::stands_for.store(&stands, std::memory_order_relaxed);
+    Derived* above = nullptr;
+    for (std::size_t i = line.loaded.size(); i-- > 0;)
+        above = placed(line.loaded[i], above, line.program, adapter, d);
+    Derived* const k = made_class(own, nullptr, nullptr, above, line.program, adapter, d, name, missing);
+    return box_type(&k->vc.desc);
+}
+Derived* made_class(const VClass* own, const VClass* first, const Descriptor* is, Derived* above, const Descriptor* program, const Descriptor* adapter, const Derivable* d, const std::string& name, const std::vector<std::string>& abstract)
+{
     auto* const k = new Derived;   // (as long as the program)
     k->own = own;
     k->above = above;
     k->adapter = adapter;
     k->of = d;
+    k->first = first;
+    k->is = is != nullptr ? is : &k->vc.desc;
+    k->base = program;
     const Descriptor* const base_desc = above != nullptr ? above->vc.descp : adapter;
     VClass& c = k->vc;
     if (theirs(adapter)) {
@@ -364,6 +603,12 @@ Word derive_class(Word own_type, Word base, const std::string& name, const std::
         members.insert(members.end(), above->vc.members.begin(), above->vc.members.end());
     c.members = std::move(members);
     name_class(c, name, own, base_desc);
+    if (first != nullptr) {   // (whose class attributes are its: attrs_prefix)
+        c.link = first->link;
+        c.name = first->name;
+        c.qualname = first->qualname;
+        c.module = first->module;
+    }
     const auto described = [&](VClass& v, const Descriptor* up) {
         v.desc = Descriptor{v.qualname.c_str(), up, &v.gctype, v.module.c_str(), 0, Kind::Class, adapter->flags, adapter->object_offset,
                             static_cast<std::uint32_t>(v.display.size()), v.display.empty() ? nullptr : v.display.data()};
@@ -389,12 +634,8 @@ Word derive_class(Word own_type, Word base, const std::string& name, const std::
 
     // the methods without an implementation
     const std::vector<std::string>& before = above != nullptr ? above->abstract : d->abstract;
-    for (std::size_t i = 0; i < abstract.size();) {
-        const std::size_t end = std::min(abstract.find(' ', i), abstract.size());
-        k->abstract.push_back(abstract.substr(i, end - i));
-        i = end + 1;
-    }
-    const std::vector<std::string> given = attribute_names_of(own);
+    k->abstract = abstract;
+    const std::vector<std::string> given = attribute_names_of(first != nullptr ? first : own);
     for (const std::string& n : before)
         if (!among(k->abstract, n) && !among(given, n) && std::none_of(own->methods.begin(), own->methods.end(), [&](const auto& m) { return m.first == n; }))
             k->abstract.push_back(n);
@@ -430,7 +671,7 @@ Word derive_class(Word own_type, Word base, const std::string& name, const std::
         snakehead::register_object_str(&c.desc, vm_object_str);
         snakehead::register_object_repr(&c.desc, vm_object_repr);
     }
-    return box_type(&c.desc);
+    return k;
 }
 
 // -- its objects ------------------------------------------------------------------------------------
@@ -571,7 +812,7 @@ Word make_derived(Derived* k, Word* x, std::uint32_t n, const Names& kws)
 
 // super() of the class `cls` (what its statement was compiled as, or the class itself) with the object self: the class above, or null with
 // an exception pending
-Derived* class_of_super(Word cls, Word self)
+Derived* class_of_super(Word cls, Word self, std::string_view name)
 {
     Derived* k = is_typebox(cls) ? derived_of(type_of_box(cls)) : nullptr;
     const VClass* const own = k == nullptr && is_typebox(cls) ? class_named(type_of_box(cls)) : nullptr;
@@ -579,6 +820,8 @@ Derived* class_of_super(Word cls, Word self)
     while (o != nullptr && o != k && (own == nullptr || o->own != own))
         o = o->above;
     k = k == nullptr ? o : k;
+    if (k == nullptr && own != nullptr && !own_form(own) && own->image != nullptr && own->image->loaded)   // (Syntax.Loaded.mixin)
+        return throw_text<AttributeError>("'super' object has no attribute '" + std::string(name) + "'"), nullptr;
     if (k == nullptr || o == nullptr)
         return throw_text<TypeError>("super(type, obj): obj (instance of " + std::string(any_type_name(self)) + ") is not an instance or subtype of type ("
                                      + (k == nullptr ? "?" : k->vc.name) + ")."), nullptr;
@@ -596,11 +839,11 @@ void no_super_attribute(const std::string& name) { throw_text<AttributeError>("'
 // super().name
 Word above_get(Word cls, Word self, const std::string& name)
 {
-    const Derived* const k = class_of_super(cls, self);
+    const Derived* const k = class_of_super(cls, self, name);
     if (k == nullptr)
         return Word();
     if (name == "$class")   // (__class__)
-        return box_type(&k->vc.desc);
+        return box_type(k->is);
     if (is_typebox(self)) {
         self = object_or_class(self);
         if (raised())
@@ -668,7 +911,7 @@ bool object_method(const std::string& name, Word* x, std::uint32_t n, Word* out)
 // super().name(*args, **kws)
 Word above_call(Word cls, Word self, const std::string& name, Word args, Word kws)
 {
-    const Derived* const k = class_of_super(cls, self);
+    const Derived* const k = class_of_super(cls, self, name);
     if (k == nullptr)
         return Word();
     if (!is_tuple_w(args))

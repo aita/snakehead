@@ -237,15 +237,31 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
       else None);
   Semantic.Dynamic.forced := List.map snd files;
   (* (build(register=...) is the program's: what it exports is known when it runs) *)
-  match Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root with
-  | p ->
-      ignore (Opt.run ~vm:true p);
-    (match Vmgen.compile_loaded ~name p with
-     | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
-     | image ->
+  (* (a class whose second form does not compile has none; and an error anywhere else may be of what they change there) *)
+  let compile () = let p = Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root in
+    ignore (Opt.run ~vm:true p);
+    Vmgen.compile_loaded ~name p in
+  let rec go () =
+    let again (l : Syntax.Ast.loc) e =
+      let at = !Syntax.Diag.file in
+      let same f = f = at || within dir (Filename.basename f) = at || Filename.basename f = Filename.basename at in
+      match List.filter (fun (f, _, first, last) -> same f && Syntax.Ast.in_second_form l && first <= l.line && l.line <= last) !Syntax.Loaded.twins with
+      | (f, c, _, _) :: _ -> Hashtbl.replace Syntax.Loaded.without (f, c) (); go ()
+      | [] when !Syntax.Loaded.twins <> [] ->
+        List.iter (fun (f, _, _, _) -> Hashtbl.replace Syntax.Loaded.without (f, "") ()) !Syntax.Loaded.twins;
+        Syntax.Loaded.twins := [];
+        go ()
+      | [] -> raise e in
+    match compile () with
+    | exception (Syntax.Diag.Error (l, _) as e) -> again l e
+    | exception (Vmgen.Unsupported (l, _) as e) -> again l e
+    | image -> image in
+  match go () with
+  | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
+  | image ->
        let out = match out with Some o -> o | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
-       print_endline out)
+       print_endline out
 
 (* `snakehead vm --standard`: the image of the standard modules that a program gives those that it loads (Semantic.Given_std).
    Driver.Standard runs this, once for each version. *)

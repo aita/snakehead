@@ -20,7 +20,7 @@ module A = Syntax.Ast
 (* The modules, but those that need a C library (Stdmods.native_modules and what is made of them), which only a program that
    imports them itself has *)
 let alone = [
-  "abc"; "argparse"; "base64"; "binascii"; "bisect"; "calendar"; "collections"; "colorsys"; "configparser"; "contextlib"; "copy"; "csv"; "datetime"; "decimal";
+  "_snakehead_plain";   "abc"; "argparse"; "base64"; "binascii"; "bisect"; "calendar"; "collections"; "colorsys"; "configparser"; "contextlib"; "copy"; "csv"; "datetime"; "decimal";
   "difflib"; "errno"; "fnmatch"; "fractions"; "functools"; "gc"; "getopt"; "glob"; "graphlib"; "hashlib"; "heapq"; "hmac"; "html"; "html.entities"; "html.parser"; "http"; "io";
   "ipaddress"; "itertools"; "json"; "json.decoder"; "json.encoder"; "keyword"; "logging"; "math"; "mimetypes"; "mmap"; "ntpath"; "operator"; "os"; "os.path";
   "pathlib"; "pickle"; "posixpath"; "pprint"; "quopri"; "random"; "re"; "shlex"; "shutil"; "stat"; "statistics"; "string"; "struct"; "subprocess"; "tempfile";

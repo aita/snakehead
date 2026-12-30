@@ -2775,6 +2775,9 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// Whether an object of the class d is one of the class t too, which compiled code takes for none: of a class of a loaded module that
+// derives from t, another one's, or that has it beside another base (runtime/vm/derived.inc). Null until there is one
+inline constinit std::atomic<bool (*)(const Descriptor* d, const Descriptor* t)> stands_for{nullptr};
 // Whether divmod(a, b) of values with no __divmod__ of their own is of two numbers; else CPython's TypeError
 bool divmod_takes(const Any& a, const Any& b);
 // issubclass(d, t), d a class whose objects are no tuples (a NamedTuple is the caller's question)

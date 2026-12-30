@@ -120,9 +120,12 @@ CPython runs the same files, from `greet.py`.
   `csv.Dialect`, `datetime`'s, `random.Random`, `configparser`'s, `io`'s and every exception. The program calls the methods that such a class has, `super()` works, and an object of it is one of
   the program's class to both sides. What the program's typed code gets of a method or a class attribute (`kind = "star"`) is converted to the type of its
   hint, a `TypeError` where it is of another. Not yet, each a `TypeError` of the class statement that says so, or an error of `vm --module`:
-  - a class that is `@final`, generic, a `NamedTuple`, a Protocol, or a frozen dataclass whose objects are values; one of another loaded module that derives from none of the program's; a second base, `__new__`;
+  - a class that is `@final`, generic, a `NamedTuple`, a Protocol, or a frozen dataclass whose objects are values; `__new__`;
   - `@dataclass` with `frozen`, `slots` or `unsafe_hash`, or on a class that derives from a dataclass of the program's with a `__post_init__` or an `InitVar`. Else it is there, and gives
     what CPython's does, the program's fields first;
+  - of several bases, two that are the program's or the library's, or one of those written before a loaded module's class (`class Star(Mixin, api.Shape)` is there);
+    a class of another loaded module, or one beside another base, that is an `Enum`, a `NamedTuple`, defined in a function or a class, named in a `case C(...):`, or that has a class or a
+    decorator other than the usual ones (`@property`, `@staticmethod`, `@classmethod`, `@abstractmethod`) in its body;
   - a method claimed `@noalloc`, one of a type that dynamic code has no form for, or, in a class below a dataclass, the `__repr__` that
     `@dataclass` wrote for that; and another default value for a parameter: the program gives its own where a call leaves the argument out;
   - an `__init__` that does not call `super().__init__()` where the program's class has one, and what the class above has before that call.

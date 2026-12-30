@@ -4075,9 +4075,17 @@ bool refused_slot([[maybe_unused]] const VClass* c, [[maybe_unused]] std::string
 #if SNAKEHEAD_VM_BORDER && SNAKEHEAD_VM_LOADING
 bool theirs_type_attr(const Derived* k, Word v, std::string_view name, Word* out);   // (derived.inc)
 #endif
+#if SNAKEHEAD_VM_LOADING
+Word* own_form_attr(const Descriptor* d, std::string_view name);   // (derived.inc)
+#endif
 bool type_getattr(Word v, std::string_view name, Word* out)
 {
     const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+#if SNAKEHEAD_VM_LOADING
+    if (name.starts_with("_snk_")) [[unlikely]]
+        if (const Word* const slot = own_form_attr(d, name); slot != nullptr)
+            return *out = *slot, true;
+#endif
     if (name == "__name__" || name == "__qualname__") {
         *out = of_str(name == "__name__" ? snakehead::type_attr_name(d) : snakehead::type_attr_qualname(d));
         return true;
@@ -7372,7 +7380,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             for (const auto& [n, k] : linker.classes)
                 if (k->descp == d && k->namedtuple)
                     return wi(1);
-        const bool below = snakehead::dyn::subclass_of(d, t);
+        const auto stands = snakehead::dyn::stands_for.load(std::memory_order_relaxed);
+        const bool below = snakehead::dyn::subclass_of(d, t) || (stands != nullptr && stands(d, t));
         if (!below && snakehead::dyn::is_protocol(t))
             return throw_refused<TypeError>("issubclass() with a Protocol is not supported in dynamic code yet"), Word();
         return wi(below ? 1 : 0);
@@ -7890,6 +7899,7 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
 #if SNAKEHEAD_VM_LOADING
 const VClass* derived_class(const Descriptor* d);   // (derived.inc)
 Word class_object_of(const Derived* k);
+const Func* own_form_method(Word o, const Descriptor* t, std::string_view name);
 #if SNAKEHEAD_VM_BORDER
 bool theirs_class_call(const Descriptor* t, std::string_view name, Word* x, std::uint32_t n, const Names& kws, Word* out);
 #endif
@@ -7930,6 +7940,11 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                             return throw_refused<TypeError>("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Word();
                     if (n - 1 <= kws.size())
                         return throw_text<TypeError>(std::string(own->qualname) + "() missing 1 required positional argument: 'self'"), Word();
+#if SNAKEHEAD_VM_LOADING
+                    // (an object of a class that stands for this one: by the form that takes it)
+                    if (const Func* const f = own_form_method(x[1], t, name); f != nullptr)
+                        return dyn_call(f, x + 1, n - 1, 1, kws);
+#endif
                     if (!snakehead::dyn::instance_of(to_any(x[1]), t))
                         return throw_refused<TypeError>(std::string(snakehead::type_attr_qualname(t).view()) + "." + std::string(name) + "() of a '" + any_tp_name(x[1])
                                                      + "', which is no object of the class, is not supported in dynamic code yet"), Word();

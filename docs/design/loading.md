@@ -314,6 +314,14 @@ class attribute is. A class that comes later would make all of that false. So th
    class methods, whose `cls` is the loaded module's class, and `cls(...)` in one of the program's makes an object of it (`Decl.add_makers`).
 10. **A property's setter** is a hidden method, which the adapter has as any other. A class with the property and no setter has none, as in CPython.
 
+11. **A class of another loaded module, and several bases.** A loaded module's own class is compiled for its own objects, whose fields and methods the compiler knows; that is four times as
+    fast as the form of section 2 above. So a class that derives from nothing of the program's is compiled twice (`Syntax.Loaded.twin_of`): as itself, and as a derived class is, without its class
+    attributes, for those that derive from it in another image or have it beside another base. What the second form cannot have leaves the class without one, and `vm --module` compiles again
+    without it where an error is found in it. When a class statement runs, its bases are put in one line, as CPython's `__mro__` (`merged` in `derived.inc`): the loaded modules' classes, and
+    then one of the program's or the library's, or `_snakehead_plain.Plain`. A class that another line has already gets a new one that stands for it.
+    An object of the class below is **none** of the first form's to compiled code, which would read its fields where they are not. `isinstance()`, `issubclass()` and `except` ask
+    further (`dyn::stands_for`), and a loaded module asks them as it runs.
+
 The cost to a program that loads modules: a call of a method of an exported class is virtual. An object of the program's own classes never asks.
 
 ## 12. What a module gives to typed parameters

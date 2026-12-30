@@ -153,6 +153,7 @@ let with_import (tree : A.module_) =
 (* Classes of the standard library that a loaded module may derive from, beside the exceptions: those that programs derive from. (Each more makes
    every call of its methods one that asks, and the image longer to compile.) *)
 let derived_from = [
+  ("_snakehead_plain", [ "Plain" ]);
   ("argparse", [ "Action"; "ArgumentParser"; "HelpFormatter"; "RawDescriptionHelpFormatter"; "RawTextHelpFormatter"; "ArgumentDefaultsHelpFormatter"; "Namespace" ]);
   ("calendar", [ "Calendar"; "TextCalendar"; "HTMLCalendar" ]); ("configparser", [ "RawConfigParser"; "ConfigParser"; "Interpolation"; "BasicInterpolation" ]);
   ("contextlib", [ "ContextDecorator" ]); ("csv", [ "Dialect"; "excel"; "DictReader"; "DictWriter" ]); ("datetime", [ "date"; "datetime"; "time"; "timedelta"; "tzinfo" ]);
