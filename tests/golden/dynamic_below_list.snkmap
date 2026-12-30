@@ -1250,30 +1250,32 @@ l 726 736
 952 149 if not isinstance(option, str):
 953 150 return None
 960 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-969 152 self.item_separator, self.key_separator).encode(o)
-970 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-973 152 self.item_separator, self.key_separator).encode(o)
-974 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-978 154 def encode(self, o: Any) -> str:
-983 155 """Return a JSON string representation of a Python data structure.
-985 162 text = self._snk_plain(o)
-986 163 if text is None:
-988 164 text = ''.join(self._snk_chunks(o, True))
-995 165 return text
-1000 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1006 181 def _snk_chunks(self, o, whole):
-1012 182 writer = _Writer(self, whole)
-1018 183 writer.value(o, 0)
-1025 184 return writer.out
-1038 187 def _size(x):
-1047 189 if isinstance(x, dict):
-1056 190 return dict.__len__(x)
-1061 191 return list.__len__(x) if isinstance(x, list) else len(x)
-1085 19 from json._encode import PlainEncoder, float_text
-1088 0 
-1094 19 from json._encode import PlainEncoder, float_text
-g 1206
-1207 19 from json._encode import PlainEncoder, float_text
+966 152 self.item_separator, self.key_separator).encode(o)
+967 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+970 152 self.item_separator, self.key_separator).encode(o)
+971 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+975 154 def encode(self, o: Any) -> str:
+980 155 """Return a JSON string representation of a Python data structure.
+982 162 text = self._snk_plain(o)
+983 163 if text is None:
+985 164 text = ''.join(self._snk_chunks(o, True))
+992 165 return text
+997 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1003 181 def _snk_chunks(self, o, whole):
+1009 182 writer = _Writer(self, whole)
+1015 183 writer.value(o, 0)
+1022 184 return writer.out
+1035 187 def _size(x):
+1044 189 if isinstance(x, dict):
+1053 190 return dict.__len__(x)
+1058 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1082 19 from json._encode import PlainEncoder, float_text
+1085 0 
+1091 19 from json._encode import PlainEncoder, float_text
+g 1203
+1204 19 from json._encode import PlainEncoder, float_text
+g 1219
+1220 19 from json._encode import PlainEncoder, float_text
 g 1222
 1223 19 from json._encode import PlainEncoder, float_text
 g 1225
@@ -1282,10 +1284,10 @@ g 1228
 1229 19 from json._encode import PlainEncoder, float_text
 g 1231
 1232 19 from json._encode import PlainEncoder, float_text
-g 1234
-1235 19 from json._encode import PlainEncoder, float_text
-g 1239
-1240 19 from json._encode import PlainEncoder, float_text
+g 1236
+1237 19 from json._encode import PlainEncoder, float_text
+g 1286
+1287 19 from json._encode import PlainEncoder, float_text
 g 1289
 1290 19 from json._encode import PlainEncoder, float_text
 g 1292
@@ -1300,8 +1302,6 @@ g 1304
 1305 19 from json._encode import PlainEncoder, float_text
 g 1307
 1308 19 from json._encode import PlainEncoder, float_text
-g 1310
-1311 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -1365,46 +1365,46 @@ f 57 65 9 total
 68 10 def append(self, x): super().append(x * 2); return None
 f 69 75 10 append
 91 34 while xs: v = xs.pop(0); yield v
-c 81 106 33 grow
-133 22 def f(*args, **kw): return args, kw
-f 134 140 22 f
-143 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-194 0 
-198 11 a = L(); a.append(3); a.append(1); a.extend([2, 5])
-217 12 print(a, len(a), sorted(a), a[-1], 5 in a, list(a), [x for x in a], a == [3, 1, 2, 5], [3, 1, 2, 5] == a, type(a).__name__)
-247 13 a.sort(); print(a, a.index(5), a.pop(), a.pop(0), a, a + [9], [9] + a, a * 2, bool(a), bool(L()))
-274 14 print(isinstance(a, list), isinstance(a, L), isinstance([1], L), issubclass(L, list), max(a), sum(a), ",".join(map(str, a)))
-303 15 m = M(4); m.append(10); print(m, m.total(), m.n, len(m), str(m), repr(m), f"{m}")
-328 16 x, y = L([1, 2]); print(x, y, [0, *L([4, 5])])
-346 17 for i, v in enumerate(L("ab")): print(i, v)
-366 18 del m[0]; m[0] = 7; print(m); m += [1]; print(m, type(m).__name__)
-378 19 d = D(a=1); d["b"] = 2; d.update({"c": 3})
-390 20 print(d, len(d), d["a"], d.get("z"), "b" in d, list(d), dict(d), d == {"a": 1, "b": 2, "c": 3}, {**d}, sorted(d.items()), isinstance(d, dict))
-423 21 print(tuple(L([1, 2])), set(L([1, 1])), L([1]) < L([2]), L([1]) != [1], [L([1])], {"k": D()}, any(L([0])), list(reversed(L([1, 2]))), list(zip(L([1]), L([2]))))
-488 23 print(f(*L([1, 2]), **D(x=1)))
-g 496
-497 23 print(f(*L([1, 2]), **D(x=1)))
-513 24 try: {L(): 1}
-l 514 520
-522 25 except TypeError as e: print(e)
-l 521 524
-525 26 try: L([1])[4]
-l 526 530
-532 27 except IndexError as e: print(e)
+c 81 110 33 grow
+137 22 def f(*args, **kw): return args, kw
+f 138 144 22 f
+147 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+200 0 
+204 11 a = L(); a.append(3); a.append(1); a.extend([2, 5])
+223 12 print(a, len(a), sorted(a), a[-1], 5 in a, list(a), [x for x in a], a == [3, 1, 2, 5], [3, 1, 2, 5] == a, type(a).__name__)
+253 13 a.sort(); print(a, a.index(5), a.pop(), a.pop(0), a, a + [9], [9] + a, a * 2, bool(a), bool(L()))
+280 14 print(isinstance(a, list), isinstance(a, L), isinstance([1], L), issubclass(L, list), max(a), sum(a), ",".join(map(str, a)))
+309 15 m = M(4); m.append(10); print(m, m.total(), m.n, len(m), str(m), repr(m), f"{m}")
+334 16 x, y = L([1, 2]); print(x, y, [0, *L([4, 5])])
+352 17 for i, v in enumerate(L("ab")): print(i, v)
+374 18 del m[0]; m[0] = 7; print(m); m += [1]; print(m, type(m).__name__)
+386 19 d = D(a=1); d["b"] = 2; d.update({"c": 3})
+398 20 print(d, len(d), d["a"], d.get("z"), "b" in d, list(d), dict(d), d == {"a": 1, "b": 2, "c": 3}, {**d}, sorted(d.items()), isinstance(d, dict))
+431 21 print(tuple(L([1, 2])), set(L([1, 1])), L([1]) < L([2]), L([1]) != [1], [L([1])], {"k": D()}, any(L([0])), list(reversed(L([1, 2]))), list(zip(L([1]), L([2]))))
+498 23 print(f(*L([1, 2]), **D(x=1)))
+g 506
+507 23 print(f(*L([1, 2]), **D(x=1)))
+523 24 try: {L(): 1}
+l 524 530
+532 25 except TypeError as e: print(e)
 l 531 534
-535 28 try: L([1]).remove(4)
-l 536 540
-542 29 except ValueError as e: print(e)
-l 541 544
-546 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
-557 31 import json
-559 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
-571 35 print(list(grow(L([1, 2, 3]))))
-f 144 592 1 <module>
-596 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 710
-711 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 714
-715 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 717
-718 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+535 26 try: L([1])[4]
+l 536 545
+547 27 except IndexError as e: print(e)
+l 546 549
+550 28 try: L([1]).remove(4)
+l 551 555
+557 29 except ValueError as e: print(e)
+l 556 559
+561 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
+572 31 import json
+574 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
+586 35 print(list(grow(L([1, 2, 3]))))
+f 148 606 1 <module>
+610 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 724
+725 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 728
+729 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 731
+732 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""

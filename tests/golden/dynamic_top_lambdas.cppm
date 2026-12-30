@@ -32,7 +32,7 @@ struct C : Object {
     Any dyn_attrs_{};
 
     // L8: def go(self, n: Any) -> Any:
-    SNK_SMALL Any go(Any n);
+    SNK_SMALL std::pair<str, Int> go(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };

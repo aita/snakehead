@@ -13,6 +13,7 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_index_methods;
@@ -259,11 +260,12 @@ SNK_SMALL Any Added::snk_u_ZuZugetitem_Zu(Any at)
 }
 
 // L102: def __setitem__(self, at, v):
-SNK_SMALL void Added::snk_u_ZuZusetitem_Zu(Any at, Any v)
+SNK_SMALL void Added::snk_u_ZuZusetitem_Zu(Any at, std::variant<double, Int> v)
 {
-    SNK_DEF("__setitem__", 102, void);  SNK_ROOTS(this);
+    SNK_DEF("__setitem__", 102, void);  SNK_ROOTS(this, at, v);
 
-    py::dyn::setitem(this->held, at, v);  SNK_CHECK_GC(103);
+    py::dyn::setitem(this->held, at, std::visit([](const auto& v) { return py::box(v); }, v));
+            SNK_DROP(at, v); SNK_CHECK_GC(103);
 }
 
 // L110: def index_any(box, k):
@@ -317,12 +319,13 @@ void snk_h_top()
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS((py::stack<ByStr>) bystr_obj, (py::stack<ByInt>) byint_obj, (Added*) added_1,
-                    (Any) aug_item137_0, (Any) aug_item138_0, (Any) tmp_1, (Any) tmp_2,
-                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held141,
-                    (Any) held141_2, (Any) held141_3, (Any) held141_4, (Any) held141_5,
-                    (Any) held141_6, (Any) held141_7, (Any) held141_8, (Any) elt,
-                    (py::dyn::Loop) loop_2, (Any) elt_2, (py::dyn::Loop) loop_3, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) held142_3, (std::pair<Any, Any>) values_1,
+                    (Added*) object137_0, (Any) aug_item137_0, (std::variant<double, Int>) tmp_1,
+                    (Added*) object138_0, (Any) aug_item138_0, (std::variant<double, Int>) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4, (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1,
+                    (Any) held141, (Any) held141_2, (Any) held141_3, (Any) held141_4,
+                    (Any) held141_5, (Any) held141_6, (Any) held141_7, (Any) held141_8, (Any) elt,
+                    (py::dyn::Loop) loop_2, (Any) elt_2, (py::dyn::Loop) loop_3, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) held142_3, (std::pair<Any, Any>) values_1,
                     (Any) held144, (Any) held144_2, (Any) held144_3, (Any) held144_4,
                     (Any) held144_6, (Any) held144_7, (Any) held145, (Any) held145_2,
                     (Any) held145_3, (Any) held145_4, (Seen*) seen_1, (Any) held148,
@@ -359,25 +362,31 @@ void snk_h_top()
     // L136: added = Added()
     Added* added_1 = py::init_rooted(py::make<Added>());  SNK_KEEP(added_1); SNK_CHECK_GC(136);
     dynamic_index_methods::added = py::stored_global<Added*>(added_1);  SNK_CHECK(136);
-    Any aug_item137_0 = dynamic_index_methods::added->snk_u_ZuZugetitem_Zu(py::box(str("n")));
+    Added* object137_0 = dynamic_index_methods::added;  SNK_KEEP(object137_0);
+    Any aug_item137_0 = object137_0->snk_u_ZuZugetitem_Zu(py::box(str("n")));
             SNK_KEEP(aug_item137_0); SNK_CHECK_GC(137);
     aug_item137_0 = py::dyn::iadd(aug_item137_0, py::box(Int(1)));
             SNK_KEEP(aug_item137_0); SNK_CHECK_GC(137);
-    dynamic_index_methods::added->snk_u_ZuZusetitem_Zu(py::box(str("n")), aug_item137_0);
-            SNK_CHECK_GC(137);
-    Any aug_item138_0 = dynamic_index_methods::added->snk_u_ZuZugetitem_Zu(py::box(Int(4)));
+    // L137: added["n"] += 1
+    std::variant<double, Int> tmp_1 = py::num::read(aug_item137_0);
+            SNK_KEEP(tmp_1); SNK_CHECK(137);
+    object137_0->snk_u_ZuZusetitem_Zu(py::box(str("n")), tmp_1);  SNK_CHECK_GC(137);
+    Added* object138_0 = dynamic_index_methods::added;  SNK_KEEP(object138_0);
+    Any aug_item138_0 = object138_0->snk_u_ZuZugetitem_Zu(py::box(Int(4)));
             SNK_KEEP(aug_item138_0); SNK_CHECK_GC(138);
     aug_item138_0 = py::dyn::iadd(aug_item138_0, py::box(2.5));
             SNK_KEEP(aug_item138_0); SNK_CHECK_GC(138);
-    dynamic_index_methods::added->snk_u_ZuZusetitem_Zu(py::box(Int(4)), aug_item138_0);
-            SNK_CHECK_GC(138);
+    // L138: added[4] += 2.5
+    std::variant<double, Int> tmp_2 = py::num::read(aug_item138_0);
+            SNK_KEEP(tmp_2); SNK_CHECK(138);
+    object138_0->snk_u_ZuZusetitem_Zu(py::box(Int(4)), tmp_2);  SNK_CHECK_GC(138);
     // L139: update = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
-    dynamic_index_methods::update = py::stored_global<Any>(tmp_1);  SNK_CHECK(139);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(139);
+    dynamic_index_methods::update = py::stored_global<Any>(tmp_3);  SNK_CHECK(139);
     // L140: update.update(Keyed())
-    Any tmp_2 = py::dyn::method_there(site_update_1, dynamic_index_methods::update);
-            SNK_KEEP(tmp_2); SNK_CHECK(140);
-    py::dyn::callmethod(site_update_2, tmp_2, {py::box(py::make<Keyed>())});  SNK_CHECK_GC(140);
+    Any tmp_4 = py::dyn::method_there(site_update_1, dynamic_index_methods::update);
+            SNK_KEEP(tmp_4); SNK_CHECK(140);
+    py::dyn::callmethod(site_update_2, tmp_4, {py::box(py::make<Keyed>())});  SNK_CHECK_GC(140);
     // L141: print([x for x in ByInt()], ByStr()["a"], both[1, 2], both[3], both.last, both.value,
     //         kept.last, kept.value)
     list<Any> comp;  SNK_KEEP(comp);
@@ -411,8 +420,8 @@ void snk_h_top()
     py::dyn::Loop loop_2 = py::dyn::loop(py::box(py::make<Asked>()));
             SNK_KEEP(loop_2); SNK_CHECK_GC(142);
     while (loop_2.next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(142);
-        bool tmp_3 = py::dyn::truth(elt);  SNK_CHECK(142);
-        if (tmp_3) {
+        bool tmp_5 = py::dyn::truth(elt);  SNK_CHECK(142);
+        if (tmp_5) {
             comp_2 = true;
             break;
         }
@@ -424,26 +433,26 @@ void snk_h_top()
     py::dyn::Loop loop_3 = py::dyn::loop(py::box(py::make<Asked>()));
             SNK_KEEP(loop_3); SNK_CHECK_GC(142);
     while (loop_3.next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(142);
-        bool tmp_4 = py::dyn::truth(elt_2);  SNK_CHECK(142);
-        if (!tmp_4) {
+        bool tmp_6 = py::dyn::truth(elt_2);  SNK_CHECK(142);
+        if (!tmp_6) {
             comp_3 = false;
             break;
         }
     }
             SNK_KEEP(elt_2); SNK_CHECK_GC(142);
     bool held142_2 = comp_3;
-    Any tmp_5 =
+    Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_index_methods::takes>,
             fn<Any(Any, Any)>>(dynamic_index_methods::takes,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}};
             static constexpr py::dyn::FuncInfo info{"takes", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(142);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "args*1", {py::box(py::make<Spread>())});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(142);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(142);
-    Any held142_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_5, tmp_6, tmp_7});
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(142);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "args*1", {py::box(py::make<Spread>())});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(142);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(142);
+    Any held142_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_7, tmp_8, tmp_9});
             SNK_KEEP(held142_3); SNK_CHECK_GC(142);
     py::print_in_turn(held142, held142_2, held142_3);  SNK_CHECK_GC(142);
     // L143: first, second = Unpacked()
@@ -488,8 +497,9 @@ void snk_h_top()
             SNK_DROP(added_1, loop_1, loop_2, loop_3, seen_1, aug_item137_0, aug_item138_0, comp);
             SNK_DROP(elt_2, elt, held141_2, held141_3, held141_4, held141_5, held141, held141_6);
             SNK_DROP(held141_7, held141_8, held142_3, held144_2, held144_3, held144_4, held144);
-            SNK_DROP(held144_6, held144_7, held145_2, held145_3, held145_4, held145, x, tmp_1);
-            SNK_DROP(tmp_2, tmp_5, tmp_6, tmp_7, values_1); SNK_CHECK_GC(148);
+            SNK_DROP(held144_6, held144_7, held145_2, held145_3, held145_4, held145, object137_0);
+            SNK_DROP(object138_0, x, tmp_1, tmp_2, tmp_3, tmp_4, tmp_7, tmp_8);
+            SNK_DROP(tmp_9, values_1); SNK_CHECK_GC(148);
     bool held148_2 = py::dyn::is_in(py::box(Int(1)), dynamic_index_methods::seen);
             SNK_CHECK_GC(148);
     Any held148_3 = py::dyn::is_exactly<Seen>(dynamic_index_methods::seen)
@@ -853,7 +863,9 @@ static const py::dyn::Method snk_dyn_Added_methods_[] = {
          return static_cast<Added*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
     {"__setitem__", snk_dyn_Added_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Added*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
+         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+        if (py::raised()) return Any(); static_cast<Added*>(o)->snk_u_ZuZusetitem_Zu(a[0], a1_);
+        return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Added_{&Added::descriptor, snk_dyn_Added_fields_, 1,
         snk_dyn_Added_methods_, 3, nullptr, 0,

@@ -4,7 +4,7 @@ nodes: may raise TypeError; may allocate: line 33 allocates a list
 Counter.__init__: noraise; may allocate: line 42 allocates a list
 Counter.step: noraise; may allocate: line 45 makes an int that has no range (`self.items[-1]` is an element of plain int), which may be a big int, which allocates
 ints: noraise; may allocate: line 49 allocates a list
-numbers: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 allocates a list
+numbers: may raise TypeError; may allocate: line 57 allocates a list
 halves: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 allocates a list
 later: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 allocates a list
 flags: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 83 allocates a list

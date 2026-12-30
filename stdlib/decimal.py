@@ -376,6 +376,46 @@ def _make(sign: int, digits: str, exp: int, special: str) -> "Decimal":
     return d
 
 
+def _take(d: "Decimal", value: "str | float | Decimal | DecimalTuple | tuple[int, tuple[int, ...], int | str]", context: "Context | None") -> None:
+    """What Decimal() was given, other than an int, as d"""
+    if isinstance(value, str):
+        made = _parse(value)
+        if made is None:
+            if context is None:
+                context = getcontext()
+            context._signal(_INVALID, "ConversionSyntax")
+            context._check()
+            made = _nan()
+        d._sign = made._sign
+        d._int = made._int
+        d._exp = made._exp
+        d._special = made._special
+    elif isinstance(value, float):
+        if context is None:
+            context = getcontext()
+        context._signal(_FLOAT, "FloatOperation")
+        context._check()
+        exact = _exact_float(value)
+        d._sign = exact._sign
+        d._int = exact._int
+        d._exp = exact._exp
+        d._special = exact._special
+    elif isinstance(value, Decimal):
+        d._sign = value._sign
+        d._int = value._int
+        d._exp = value._exp
+        d._special = value._special
+    else:
+        if isinstance(value, DecimalTuple):
+            parts = _from_parts(value.sign, value.digits, value.exponent)
+        else:
+            parts = _from_parts(value[0], value[1], value[2])
+        d._sign = parts._sign
+        d._int = parts._int
+        d._exp = parts._exp
+        d._special = parts._special
+
+
 def _nan() -> "Decimal":
     return _make(0, "", 0, "n")
 
@@ -720,42 +760,8 @@ class Decimal:
             if value:
                 self._sign = 1 if value < 0 else 0
                 self._int = _to_str(-value if value < 0 else value)
-        elif isinstance(value, str):
-            made = _parse(value)
-            if made is None:
-                if context is None:
-                    context = getcontext()
-                context._signal(_INVALID, "ConversionSyntax")
-                context._check()
-                made = _nan()
-            self._sign = made._sign
-            self._int = made._int
-            self._exp = made._exp
-            self._special = made._special
-        elif isinstance(value, float):
-            if context is None:
-                context = getcontext()
-            context._signal(_FLOAT, "FloatOperation")
-            context._check()
-            exact = _exact_float(value)
-            self._sign = exact._sign
-            self._int = exact._int
-            self._exp = exact._exp
-            self._special = exact._special
-        elif isinstance(value, Decimal):
-            self._sign = value._sign
-            self._int = value._int
-            self._exp = value._exp
-            self._special = value._special
         else:
-            if isinstance(value, DecimalTuple):
-                parts = _from_parts(value.sign, value.digits, value.exponent)
-            else:
-                parts = _from_parts(value[0], value[1], value[2])
-            self._sign = parts._sign
-            self._int = parts._int
-            self._exp = parts._exp
-            self._special = parts._special
+            _take(self, value, context)
 
     @classmethod
     def from_float(cls, f: "int | float") -> "Decimal":

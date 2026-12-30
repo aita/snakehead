@@ -403,12 +403,12 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 Piece.__init__: noraise; noalloc
 Piece.takes: noraise; noalloc
 _set: may raise IndexError, KeyError; may allocate: line 49 allocates a str
-Pattern.__init__: may raise IndexError, KeyError; may allocate: line 94 allocates a list
-Pattern.matches: may raise IndexError; may allocate: line 127 allocates a str
+Pattern.__init__: may raise ValueError, IndexError, KeyError; may allocate: line 94 allocates a list
+Pattern.matches: may raise IndexError; may allocate: line 132 allocates a str
 $init: noraise; noalloc
 [../../stdlib/fnmatch.py]
 _normcase: noraise; may allocate: line 27 allocates a str
-filter: may raise IndexError, KeyError, ValueError, UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, ZeroDivisionError, BaseException; may allocate: line 51 calls _normcase, which allocates a str (line 27)
+filter: may raise ValueError, IndexError, KeyError, UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, ZeroDivisionError, BaseException; may allocate: line 51 calls _normcase, which allocates a str (line 27)
 $init: noraise; may allocate: line 2 calls $init, which allocates a str (line 24)
 [../../stdlib/stat.py]
 S_IMODE: noraise; noalloc
@@ -441,7 +441,7 @@ get_terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError,
 _access_check: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError; may allocate: line 500 calls exists, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
 which: may raise MemoryError, OverflowError, KeyError, ValueError, Exception, IndexError, RuntimeError, TypeError, LookupError, UnicodeEncodeError; may allocate: line 516 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
 $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 2 calls $init, which allocates a str (line 24)
-_ignore_patterns (line 193): may raise IndexError, KeyError, ValueError, UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, ZeroDivisionError, BaseException; may allocate: line 194 allocates a set
+_ignore_patterns (line 193): may raise ValueError, IndexError, KeyError, UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, ZeroDivisionError, BaseException; may allocate: line 194 allocates a set
 [std_shutil.py]
 write: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, OSError, UnsupportedOperation; may allocate: line 13 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
 tree: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, UnsupportedOperation, OSError, BaseException, ZeroDivisionError; may allocate: line 19 allocates a list

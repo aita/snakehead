@@ -1124,6 +1124,7 @@ MINI_ARENA = 256 << 10
 
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
+    "dynamic_pickle_plain_sizes": "containers of thousands of items, as vm_dynamic_pickle_batches; dynamic_pickle_plain has small ones",
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
     "vm_dynamic_pickle_batches": "containers of thousands of items, marked at every collection: more than ten minutes",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",

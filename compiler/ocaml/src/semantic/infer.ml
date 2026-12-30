@@ -427,6 +427,14 @@ let apply (r : result) (u : unit_in) : A.module_ =
           let a = f.fargs in
           let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
                                kwonlyargs = List.map arg a.kwonlyargs } in
+          (* (a default that no call takes: Anys.unused_defaults. Those before it go too, or it stays) *)
+          let unused (x : A.arg) = Hashtbl.mem Anys.unused_defaults (u.cname, x.aloc) && List.mem_assoc x.aloc fm.params && x.annotation = None in
+          let fargs =
+            let ps = a.posonlyargs @ a.args in
+            let skip = List.length ps - List.length a.defaults in
+            let rec left ps ds = match ps, ds with p :: ps, _ :: ds when unused p -> left ps ds | _ -> ds in
+            { fargs with defaults = left (List.filteri (fun i _ -> i >= skip) ps) a.defaults;
+                         kw_defaults = List.map2 (fun p d -> if unused p then None else d) a.kwonlyargs a.kw_defaults } in
           let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           blocks (A.FunctionDef { f with fargs; returns; type_params = f.type_params @ tps; body = stmts f.body })

@@ -52,16 +52,15 @@ SNK_SMALL Int Rng::randrange(Int k)
 }
 
 // L18: def choice(self, xs):
-SNK_SMALL Any Rng::choice(Any xs)
+SNK_SMALL std::variant<double, Int> Rng::choice(list<std::variant<double, Int>> xs)
 {
-    SNK_DEF("choice", 18, Any);  SNK_ROOTS(this, xs, (Int) tmp_1, (Int) randrange_1, (Any) tmp_2);
+    SNK_DEF_LEAF("choice", 18, std::variant<double, Int>);
 
     // L19: return xs[self.randrange(len(xs))]
-    Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    Int randrange_1 = randrange(tmp_1);  SNK_KEEP(randrange_1); SNK_CHECK(19);
-    Any tmp_2 = py::dyn::getitem(xs, py::box(randrange_1));
-            SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(19);
-    return tmp_2;
+    Int randrange_1 = randrange(py::len(xs));  SNK_CHECK(19);
+    std::variant<double, Int> item_1{};
+    SNK_REQUIRE(xs.item(randrange_1, item_1), 19);
+    return item_1;
 }
 
 // L23: def __init__(self, n):
@@ -332,7 +331,8 @@ void snk_h_top()
                     (Any) held108_3, (Any) held108_4, (Any) tmp_24, (Any) held112, (Any) held112_2,
                     (Any) held112_3), ((Any) held112_4, (Any) held112_5, (list<Any>) comp_7,
                     (Any) held113, (Any) held113_2, (Any) held113_3, (Any) n, (Any) tmp_25,
-                    (Any) held113_4, (str) tmp_26, (list<Any>) comp_8, (Any) tmp_28, (Any) tmp_29,
+                    (Any) held113_4, (str) tmp_26, (list<Any>) comp_8,
+                    (std::variant<double, Int>) choice_1, (Any) tmp_28, (Any) tmp_29,
                     (list<std::pair<Int, Int>>) comp_9, (list<std::pair<Int, Int>>) tmp_30,
                     (list<std::pair<Int, Int>>) snk_u, (list<std::pair<Int, Int>>) tmp_31,
                     (list<std::pair<Int, Int>>) snk_u_1, (list<Any>) comp_10, (Int) randrange_3,
@@ -626,11 +626,18 @@ void snk_h_top()
         const std::int64_t ZuZu126_5_end_1 = py::range_block_end(ZuZu126_5, 40, 1);
         for (; ZuZu126_5 < ZuZu126_5_end_1; ZuZu126_5++) {  SNK_GC();
             // L126: [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
-            Any choice_1 = dynamic_sort_calls::rng->choice(
-                    py::box(list<Any>{py::box(1.5), py::box(dynamic_sort_calls::nan),
-                    py::box(Int(2)), py::box(0.5), py::box(Int(-3)), py::box(7.25)}));
-                    SNK_CHECK(126);
-            comp_8.append(choice_1);  SNK_CHECK(126);
+            std::variant<double, Int> choice_1 =
+                    dynamic_sort_calls::rng->choice(
+                    list<std::variant<double, Int>>{
+                    std::variant<double, Int>{std::in_place_index<0>, 1.5},
+                    std::variant<double, Int>{std::in_place_index<0>, dynamic_sort_calls::nan},
+                    std::variant<double, Int>{std::in_place_index<1>, 2},
+                    std::variant<double, Int>{std::in_place_index<0>, 0.5},
+                    std::variant<double, Int>{std::in_place_index<1>, -3},
+                    std::variant<double, Int>{std::in_place_index<0>, 7.25}});
+                    SNK_KEEP(choice_1); SNK_CHECK(126);
+            comp_8.append(std::visit([](const auto& v) { return py::box(v); }, choice_1));
+                    SNK_DROP(choice_1); SNK_CHECK(126);
         }
     }
     dynamic_sort_calls::xs = py::stored_global<Any>(py::box(comp_8));  SNK_GC();
@@ -902,7 +909,11 @@ static const py::dyn::Method snk_dyn_Rng_methods_[] = {
         return py::box(static_cast<Rng*>(o)->randrange(a0_)); }},
     {"choice", snk_dyn_Rng_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Rng*>(o)->choice(a[0]); }},
+         const auto a0_ = py::dyn::to_list_by<std::variant<double, Int>>(a[0], "list[float | int]",
+        [](const Any& x) -> std::variant<double, Int> {
+         return py::dyn::to_union<std::variant<double, Int>>(x, "float | int"); });
+        if (py::raised()) return Any(); return py::dyn::boxed(static_cast<Rng*>(o)->choice(a0_));
+        }},
 };
 static const py::dyn::Param snk_dyn_Rng_init_[] = {{"seed", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Rng_{&Rng::descriptor, snk_dyn_Rng_fields_, 1,

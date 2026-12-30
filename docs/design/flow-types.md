@@ -561,3 +561,89 @@ what was put apart. A traceback, an error and `--show-inferred` have the names a
 | fft | 17.5 | 16.9 | 16.8 |
 
 `tests/index_apart_random_test.py` runs random families of such classes against CPython.
+
+## 13. A name that holds an int or a float
+
+Where the solver's set is an int and a float and nothing else, the hint is `int | float`, the union of SPEC.md 3.2, in place of
+none. In dynamic code a union that a hint writes has the same arithmetic; typed code refuses it as before (SPEC.md 8.1, item 23). `SNAKEHEAD_NUMBERS=0` is without the hints of the solver.
+
+- **An int stays an int.** With a float beside it the result of `+ - * // %` is a float; of two that may be ints it is an
+  `int | float`; `/` gives a float; `**` an `int | float` where the exponent is a constant that is not negative, and is dynamic
+  code's operation otherwise.
+- **In the tree** an operation is dynamic code's on the two boxed, read as the type it is known to have (`Types.known_as`), so the VM
+  runs what it ran. The lowering to C++ puts `snakehead::num`'s in its place (`Lexpr.number_operation`, dynamic.hpp): two
+  floats first, inline; then a float beside what the compiler knows for an int (`1 - x`); the rest, big ints and errors, out of line.
+- **An `Any` read as one** is tested for the two types; another value is a TypeError.
+
+What had to be followed before a set was one of numbers, since one open parameter opens the fields it reaches:
+
+- `__call__` of an object, where the object is called; it was open to anything once an object of the class was made.
+- `**kwargs`: one dict for each function, with what each name is given (`kw.get("size", 1)`), and `f(**kwargs)` that passes it on.
+- `f(*t)` of a tuple, by its items; `math.pi` and other constants of a standard module.
+- A default that no call takes and whose type the parameter has not (`x=0` of a float) is left out of the def; a call that would take it
+  is an error where it is checked, and the name an `Any` again.
+- What a function that nothing reaches gives is read as the type that is wanted, with the test when it runs.
+
+The same holds of other sets of a few types:
+
+- Objects of up to four classes with no class above them all: their union, `Vector | Point`. A method or a field is the one of the member
+  held; a member that has none is dynamic code's call, with CPython's error.
+- Tuples of one length: a tuple of what each place holds, so `(0, 0)` and `(0.5, 1.5)` are `tuple[int | float, int | float]`. A tuple of
+  floats becomes one as a copy, where the program asks for no tuple's identity.
+- An `int | float` that may be None too is a number where it is used as one; None is the TypeError of dynamic code.
+
+And `a op b` of dynamic code is a direct call of the method where that is all it can be (`Check.calls_own_operator`): the classes a and b may
+be of are the program's, no method in reach says NotImplemented or gives an Any, and b's classes have no reflected one.
+
+**What the collector sees**: a union's slot is copied whole and traced by the member it holds, as every union's was; a big int in it is
+an edge as in an int. An operation of `snakehead::num` that may allocate ends with a safe point of its own, its result in a root, so it
+counts as an operation of dynamic code does (`Shadow.is_dyn_operation`), and none is written after it. No check was left out for the unions.
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call, before and after in the same turns): pyperformance's chaos 4.7 to 2.5 (the solver's
+part alone: 3.4; PyPy 3.11: 6.5), its raytrace 31.8 to 25.3 (PyPy: 11). What is left in raytrace is the objects it makes and the
+roots of its functions more than its numbers; the `Point - Point` that is always a Vector is a `Vector | Point` to the solver.
+
+Tests: `tests/cases/dynamic_int_or_float.py`, `dynamic_int_or_float_more.py`, `dynamic_class_unions.py`, `union_numbers.py`; `tests/flow/shape_keywords.py`.
+
+## 14. `Any` as a hint
+
+In dynamic code a name whose hint is `Any` (a parameter, a result, a local, a field, a module's variable) is one without a hint to the
+inference, where the program is seen whole, is no ordinary one, and does not ask for its hints when it runs (`Bare_hints`, as a `list`
+with no arguments is). Where no type is found the name is the `Any` that it says. A container's `list[Any]` stays as it is written.
+`SNAKEHEAD_ANY_HINTS=0` is without this.
+
+**What compiles does not change**: the program is loaded as it is written first, and its errors and warnings are those; only one that passes is
+loaded again without the hints (`Front.load_program`), and as it is written once more should that fail. So `check` of such a program takes
+about twice as long (raytrace with every name an `Any`: 1.2 s, 2.2 s).
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call): with `Any` for every parameter and result, pyperformance's chaos 6.9 to 2.6 and its
+raytrace 56.5 to 25.0, the figures of the programs without hints.
+
+Test: `tests/cases/dynamic_any_hints.py`.
+
+## 15. What comes out of a class below `list`
+
+A class of dynamic code below `list` holds its list in a field (`stdlib/_dyn_bases.py`), a list of Anys whatever is put in. What kept its items'
+types from the names around it, and what is done now:
+
+- **The solver takes an object of such a class for a list** (`Flow.below_list`), whose items are one place for each context of the class (section 7), so a
+  list of variables and one of constraints are two. A class with a special method or a list's method of its own is not followed, as before.
+- **The hints of names use the sets with contexts too**, where those without have no one type (`Flow.apart_hint_of`). This is what section 7 tried and
+  took out again; since section 10 the `Any` that comes out of a container is read as the proved type. No union of classes that nothing joins is
+  taken this way: to test which member an `Any` is cost CD and Havlak more than the `Any`, 6% and 16%.
+- **A name with no assignment of its own to hang a hint on**, a for's variable and a name in a tuple of targets (`prev, first = None, None`), asks the
+  solver where it is declared (`Types.target_objects`): the class of all that it ever holds.
+- **A local that may be read before it is assigned keeps its type**, with the flag that a local with a written hint has (`Unset_locals`). Only one
+  that stays an `Any` needs to be declared as one.
+- **`len(xs)`, a loop, `xs[i]` of an int, `append` and `pop`** go to the list that the object holds, with no call between (`Check.held_list`), where no class of
+  its line has another method for them, in its body or stored later.
+- **A method that the static class has not** (`c.execute()` of a `Constraint` that is one of four below it) asks for up to four classes, those below the static one
+  alone (`Known_classes.families`): three was the limit, over the whole program.
+- **A number that a class holds** and is read by the class's name (`Direction.FORWARD`) is an int or a float where that is proved.
+
+In C++ the read of an `int | None` and of an int in a program with Enums tests the value's type in place; both went through the evaluator.
+
+**Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms, before and after in the same turns): pyperformance's deltablue 1.07 to 0.23 (PyPy 3.11: 0.29 to
+0.52 from run to run), are-we-fast-yet's CD 66 to 42 (PyPy: 113) and Havlak 404 to 384 (PyPy: 470 to 570); the others of both within 2%.
+
+Tests: `tests/flow/shape_below_list.py`, `tests/cases/dynamic_below_list_direct.py`, `dynamic_target_types.py`, `dynamic_unset_typed.py`.

@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_pickle_plain_sizes (dynamic_pickle_plain_sizes.py)
+imports pickle
+def digest(value: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, KeyboardInterrupt, EOFError; may allocate; escapes value
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, MemoryError, KeyboardInterrupt, BaseException, EOFError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, MemoryError, KeyboardInterrupt, BaseException, EOFError, UnicodeEncodeError; may allocate
+cpp-interface 9d00f497b9484b9c9db98b01ba78b3ff

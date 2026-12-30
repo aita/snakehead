@@ -7,14 +7,14 @@ class P: heap
   def m() -> str: noalloc
 class Q(P): heap
 class R(P): heap
-def of(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+def of(o: P) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
 class T(Q): heap
 class Set: heap
   def a() -> Any: may raise RecursionError; noalloc
   def $set_a(v: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
 class Plain(Set): heap
 class Body(Set): heap
-def store(o: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+def store(o: Set) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
 class Shown: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
@@ -26,4 +26,4 @@ class S: heap
   field a: Any
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 1032069bb939eeb25941062189a3714f
+cpp-interface d255742165cc2e47ef8d296151e0922e

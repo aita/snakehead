@@ -309,6 +309,10 @@ let flow_operand : (key -> string -> bool) ref = ref (fun _ _ -> false)   (* (wh
 let flow_plain : (key -> bool) ref = ref (fun _ -> false)
 let upgrading = ref false
 (* (the solver comes first: its hints are there from the first load, and names are added beside them) *)
+(* The parameters whose default no call of the program takes and whose hint it does not fit (`x=0` of an x that every call
+   gives a float): by the module's C++ name and the place. They are written without it, so a call that would take it is
+   an error where it is checked, and the names go back to Anys *)
+let unused_defaults : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
 let flow_first = ref false
 (* (the names that an Any reached beside their hint: without it in the next load, and tried again at the end) *)
 let flow_postponed : key list ref = ref []

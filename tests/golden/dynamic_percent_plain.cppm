@@ -43,7 +43,7 @@ inline str text{};
 inline bool snk_h_set_text{};
 
 // L11: def of(text, args):
-Any of(str text, Any args);
+str of(str text, Any args);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

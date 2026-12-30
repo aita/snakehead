@@ -148,94 +148,94 @@ f 227 235 83 show
 276 7 import math
 277 0 
 280 87 show((V(1) + 2.5).x)
-285 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-g 291
-292 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-299 89 show((S(1) + 2).x)
-304 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-g 310
-311 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-319 91 show((N(1) - 2).x)
-324 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-g 332
-333 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-l 341 346
-l 347 348
-351 93 show((2 * R(1)).x)
-356 94 show((R(1) * 2).x)
-361 95 show(math.prod([R(4)], start=2.5).x)
-367 96 show((T(1) + 2.5).x)
-372 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-g 378
-379 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-386 98 show((D(1) + 2.5).x)
-390 99 held = {"k": [D(1), 2]}
-396 100 show(functools.reduce(operator.add, held["k"]).x)
-g 402
-403 100 show(functools.reduce(operator.add, held["k"]).x)
-411 101 show((L(1) + 2.5).x)
-415 102 box = Box([L(1)])
-418 103 box.xs.append(2)
+284 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+g 290
+291 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+298 89 show((S(1) + 2).x)
+302 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+g 308
+309 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+317 91 show((N(1) - 2).x)
+321 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+g 329
+330 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+l 338 343
+l 344 345
+348 93 show((2 * R(1)).x)
+353 94 show((R(1) * 2).x)
+357 95 show(math.prod([R(4)], start=2.5).x)
+363 96 show((T(1) + 2.5).x)
+367 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+g 373
+374 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+381 98 show((D(1) + 2.5).x)
+384 99 held = {"k": [D(1), 2]}
+390 100 show(functools.reduce(operator.add, held["k"]).x)
+g 396
+397 100 show(functools.reduce(operator.add, held["k"]).x)
+405 101 show((L(1) + 2.5).x)
+408 102 box = Box([L(1)])
+411 103 box.xs.append(2)
+414 104 show(functools.reduce(operator.add, box.xs).x)
+g 420
 421 104 show(functools.reduce(operator.add, box.xs).x)
-g 427
-428 104 show(functools.reduce(operator.add, box.xs).x)
-434 105 show((A(1) + 2.5).x)
-438 106 mixed = [A(1), 2]
-443 107 mixed = mixed if len(mixed) > 1 else 3
-449 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-g 457
-458 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-l 463 469
-l 470 471
-481 130 print((Kept(1) + 2.5).x)
-485 131 d = Dropper()
-486 132 del d[Kept(4)]
-488 133 try:
-490 134 raise Own(Kept(5))
-l 489 492
-494 136 print(e.n, operator.add(e.args[0], 2).x)
-l 493 504
-f 239 505 1 <module>
-509 5 import functools
-g 643
-644 5 import functools
-g 646
-647 5 import functools
-g 665
-666 5 import functools
-g 668
-669 5 import functools
-g 687
-688 5 import functools
-g 690
-691 5 import functools
-g 710
-711 5 import functools
-g 713
-714 5 import functools
-g 716
-717 5 import functools
-g 735
-736 5 import functools
-g 738
-739 5 import functools
-g 757
-758 5 import functools
-g 760
-761 5 import functools
-g 779
-780 5 import functools
-g 782
-783 5 import functools
-g 801
-802 5 import functools
-g 804
-805 5 import functools
-g 822
-823 5 import functools
-g 841
-842 5 import functools
-g 844
-845 5 import functools
-g 859
-860 5 import functools
+427 105 show((A(1) + 2.5).x)
+430 106 mixed = [A(1), 2]
+435 107 mixed = mixed if len(mixed) > 1 else 3
+441 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+g 449
+450 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+l 455 461
+l 462 463
+472 130 print((Kept(1) + 2.5).x)
+475 131 d = Dropper()
+476 132 del d[Kept(4)]
+478 133 try:
+480 134 raise Own(Kept(5))
+l 479 482
+484 136 print(e.n, operator.add(e.args[0], 2).x)
+l 483 494
+f 239 495 1 <module>
+499 5 import functools
+g 633
+634 5 import functools
+g 636
+637 5 import functools
+g 655
+656 5 import functools
+g 658
+659 5 import functools
+g 677
+678 5 import functools
+g 680
+681 5 import functools
+g 700
+701 5 import functools
+g 703
+704 5 import functools
+g 706
+707 5 import functools
+g 725
+726 5 import functools
+g 728
+729 5 import functools
+g 747
+748 5 import functools
+g 750
+751 5 import functools
+g 769
+770 5 import functools
+g 772
+773 5 import functools
+g 791
+792 5 import functools
+g 794
+795 5 import functools
+g 812
+813 5 import functools
+g 831
+832 5 import functools
+g 834
+835 5 import functools
+g 849
+850 5 import functools

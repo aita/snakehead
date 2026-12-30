@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_fall_off;
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_fall_off {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_fall_off.py";
 
@@ -117,16 +118,22 @@ Any inner_closure_0::operator()(Int m)
 }
 
 // L34: def outer(n):
-list<Any> outer(Int n)
+list<Optional<Int>> outer(Int n)
 {
-    SNK_DEF("outer", 34, list<Any>);
+    SNK_DEF("outer", 34, list<Optional<Int>>);
 
-    fn<Any(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner, (Any) result_1, (Any) result_2);
+    fn<Any(Int)> inner = inner_closure_0{n};
+            SNK_ROOTS(inner, (Any) result_1, (Optional<Int>) tmp_1, (Any) result_2,
+                    (Optional<Int>) tmp_2);
     // L39: return [inner(0), inner(1)]
 
     Any result_1 = inner(Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(39);
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(result_1, "int | None");
+            SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(39);
     Any result_2 = inner(Int(1));  SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(39);
-    return list<Any>{result_1, result_2};
+    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(result_2, "int | None");
+            SNK_KEEP(tmp_2); SNK_DROP(result_2); SNK_CHECK_GC(39);
+    return list<Optional<Int>>{tmp_1, tmp_2};
 }
 
 // dynamic_fall_off.py's top, which the initialisation runs.
@@ -134,7 +141,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Any) held44, (Any) held44_2,
-            (Any) held45, (Any) held45_2, (Any) held45_3);
+            (Any) get_1, (Any) get_2);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -153,12 +160,10 @@ void snk_h_top()
     Any held44_2 = dynamic_fall_off::tried("x");  SNK_KEEP(held44_2); SNK_CHECK(44);
     py::print_in_turn(held44, held44_2);  SNK_DROP(held44_2, held44); SNK_CHECK_GC(44);
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
-    Any held45 = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(held45); SNK_CHECK_GC(45);
-    Any held45_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(held45_2); SNK_CHECK_GC(45);
-    list<Any> outer_1 = dynamic_fall_off::outer(3);  SNK_CHECK(45);
-    Any held45_3 = py::box(outer_1);  SNK_KEEP(held45_3); SNK_GC();
-    py::print_in_turn(held45, held45_2, held45_3);
-            SNK_DROP(held45_2, held45_3, held45); SNK_CHECK_GC(45);
+    Any get_1 = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(get_1); SNK_CHECK_GC(45);
+    Any get_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(get_2); SNK_CHECK_GC(45);
+    list<Optional<Int>> outer_1 = dynamic_fall_off::outer(3);  SNK_CHECK(45);
+    py::print(get_1, get_2, outer_1);  SNK_DROP(get_1, get_2); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (dynamic_fall_off.py's top): it runs once, at the first import of the

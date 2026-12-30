@@ -5373,22 +5373,22 @@ void t23()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::struct_::Struct*) struct_1, (::snk::struct_::Struct*) struct_2,
+            (::snk::struct_::Struct*) struct_3, (::snk::struct_::Struct*) struct_4,
+            (::snk::struct_::Struct*) struct_5, (::snk::struct_::Struct*) struct_6,
+            (::snk::struct_::Struct*) struct_7, (::snk::struct_::Struct*) struct_8,
+            (::snk::struct_::Struct*) struct_9, (::snk::struct_::Struct*) struct_10,
+            (::snk::struct_::Struct*) struct_11, (::snk::struct_::Struct*) struct_12,
+            (::snk::struct_::Struct*) struct_13, (::snk::struct_::Struct*) struct_14,
+            (::snk::struct_::Struct*) struct_15, (::snk::struct_::Struct*) struct_16,
+            (::snk::struct_::Struct*) struct_17, (::snk::struct_::Struct*) struct_18,
+            (::snk::struct_::Struct*) struct_19, (::snk::struct_::Struct*) struct_20,
+            (::snk::struct_::Struct*) struct_21, (::snk::struct_::Struct*) struct_22,
+            (::snk::struct_::Struct*) struct_23, (::snk::struct_::Struct*) struct_24);
 
-    ::snk::struct_::snk_h_init();
-            SNK_ROOTS((::snk::struct_::Struct*) struct_1, (::snk::struct_::Struct*) struct_2,
-                    (::snk::struct_::Struct*) struct_3, (::snk::struct_::Struct*) struct_4,
-                    (::snk::struct_::Struct*) struct_5, (::snk::struct_::Struct*) struct_6,
-                    (::snk::struct_::Struct*) struct_7, (::snk::struct_::Struct*) struct_8,
-                    (::snk::struct_::Struct*) struct_9, (::snk::struct_::Struct*) struct_10,
-                    (::snk::struct_::Struct*) struct_11, (::snk::struct_::Struct*) struct_12,
-                    (::snk::struct_::Struct*) struct_13, (::snk::struct_::Struct*) struct_14,
-                    (::snk::struct_::Struct*) struct_15, (::snk::struct_::Struct*) struct_16,
-                    (::snk::struct_::Struct*) struct_17, (::snk::struct_::Struct*) struct_18,
-                    (::snk::struct_::Struct*) struct_19, (::snk::struct_::Struct*) struct_20,
-                    (::snk::struct_::Struct*) struct_21, (::snk::struct_::Struct*) struct_22,
-                    (::snk::struct_::Struct*) struct_23, (::snk::struct_::Struct*) struct_24);
+    ::snk::struct_::snk_h_init();  SNK_GC();
+
     // L5: S0 = struct.Struct('@ b2sH2Q0x')
-
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "@ b2sH2Q0x"});

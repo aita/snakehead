@@ -1025,7 +1025,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if dynamic || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       let ast = Super_args.module_ ast in
-      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ u.path ast else ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ ~any:((dynamic || !Flow.all_names) && !Flow.solved) u.path ast else ast in
       let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
@@ -3370,6 +3370,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | _ when Late_fields.more Anys.trees -> once_more (); go false
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
+      (* (... and the parameters with the solver's hint that a call by name reaches, which does not convert to their type. A field
+         set by its name tests the value) *)
+      else if (Anys.flow_postponed := List.filter (function Anys.Local _ -> true | _ -> false) !Anys.flow_postponed; lay_back None) then go false
       else if !Anys.trial then (Anys.trial := false; go false)
       else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
       else if Whose.disproved () then go false
@@ -4039,5 +4042,21 @@ and load_program_once ~first ~again ~project source : program =
   Anys.finish_run ();
   enter_mod root_m.mod_name;
   p
+
+(* The program as it is written, and once more without its Any hints where it has such and the solver sees it whole (Bare_hints): what
+   compiles, and what is warned of, is what the first load says *)
+let load_program ?(project : Project.t = Project.empty) source : program =
+  let ids = !next_id, !next_site, Context.pctx.var_count in
+  let from_start () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id () in
+  let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
+  Bare_hints.any_seen := false;
+  let p = as_written () in
+  if not !Bare_hints.any_seen then p
+  else
+    Syntax.Diag.already_said (fun () ->
+        from_start ();
+        match load_program ~project source with
+        | p -> p
+        | exception (Syntax.Diag.Error _ | Failure _) -> from_start (); as_written ())
 
 let load ?project file : module_ = (load_program ?project file).root

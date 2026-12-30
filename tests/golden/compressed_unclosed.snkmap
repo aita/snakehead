@@ -3277,13 +3277,14 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1797 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 1804 19 from io import open as fdopen
 file struct_.cppm ../../stdlib/struct.py
-59 52 class error(Exception):
+61 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
-55 115 _AS_INT = 0  # its __index__()
-58 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-59 117 _AS_BOOL = 2  # bool() of it, and of any value
-60 118 _TYPE_NAME = 3  # the name of any value's type
-65 115 _AS_INT = 0  # its __index__()
+57 115 _AS_INT = 0  # its __index__()
+60 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+61 117 _AS_BOOL = 2  # bool() of it, and of any value
+62 118 _TYPE_NAME = 3  # the name of any value's type
+64 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+71 115 _AS_INT = 0  # its __index__()
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 37 59 def time() -> float:
@@ -4065,34 +4066,34 @@ l 220 223
 305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
 310 201 if text:
 313 202 return as_text(file, encoding, errors, newline)
-323 203 return file
-335 21 import io
-339 25 from _lzma import (
-340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-341 0 
-347 21 import io
-g 428
-429 21 import io
-g 434
-435 21 import io
-g 439
-440 21 import io
-g 442
-443 21 import io
-g 445
-446 21 import io
-g 448
-449 21 import io
-g 451
-452 21 import io
-g 485
-486 21 import io
-g 503
-504 21 import io
+324 203 return file
+331 21 import io
+335 25 from _lzma import (
+336 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+337 0 
+343 21 import io
+g 424
+425 21 import io
+g 430
+431 21 import io
+g 435
+436 21 import io
+g 438
+439 21 import io
+g 441
+442 21 import io
+g 444
+445 21 import io
+g 447
+448 21 import io
+g 481
+482 21 import io
+g 499
+500 21 import io
+g 502
+503 21 import io
 g 506
 507 21 import io
-g 510
-511 21 import io
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 32 14 ANY = 0       # ?
@@ -4101,7 +4102,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 37 17 SET = 3       # [seq]
 38 18 NOT = 4       # [!seq]
 39 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-41 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+41 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
 46 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py

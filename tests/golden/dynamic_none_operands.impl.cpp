@@ -18,8 +18,8 @@ import snakehead;
 namespace snk::dynamic_none_operands {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::Optional, py::fn,
-        py::list, py::str;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::Optional,
+        py::UnboundLocalError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_none_operands.py";
 
@@ -138,14 +138,15 @@ SNK_SMALL Any by_object(Any q)
 }
 
 // L42: def by_unset(q):
-SNK_SMALL Any by_unset(Any q)
+Any by_unset(Any q)
 {
     SNK_DEF("by_unset", 42, Any);
 
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     static constinit const py::dyn::Site site_xs_3{"xs"};
-    Any i = py::dyn::unbound();  SNK_ROOTS(q, i, (Any) tmp_1, (Int) tmp_3);
+    std::int64_t i;
+    bool is_set_i = false;  SNK_ROOTS(q, (Any) tmp_1, (Any) tmp_4, (Any) tmp_5);
     // L43: if q.xs is not None and len(q.xs) > 5:
     //          i = 1
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
@@ -153,18 +154,26 @@ SNK_SMALL Any by_unset(Any q)
     if (!tmp_1.is_none()) {
         Any tmp_2 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
                 : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(43);
-        Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(43);
+        Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(43);
         if (tmp_3 > 5) {
-            i = py::box(Int(1));  SNK_KEEP(i); SNK_GC();
+            i = 1;
+            is_set_i = true;
         }
     }
             SNK_DROP(tmp_1); SNK_GC();
     // L45: return q.xs[i]
     Any tmp_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
-            : py::dyn::getattr(site_xs_3, q);  SNK_DROP(q); SNK_CHECK(45);
-    Any tmp_5 = py::dyn::bound(i, "i");  SNK_DROP(i); SNK_CHECK(45);
-    Any tmp_6 = py::dyn::getitem(tmp_4, tmp_5);  SNK_CHECK(45);
-    return tmp_6;
+            : py::dyn::getattr(site_xs_3, q);  SNK_KEEP(tmp_4); SNK_DROP(q); SNK_CHECK(45);
+    if (!is_set_i) {
+        SNK_RAISE(py::exception_with<UnboundLocalError>(
+                py::box(
+                str("cannot access local variable 'i' where it is not associated with a value"))),
+                45);
+    }
+    std::int64_t read45 = i;
+    Any tmp_5 = py::dyn::getitem(tmp_4, py::box(Int(read45)));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(45);
+    return tmp_5;
 }
 
 // L48: def by_slice(q, a="a", b=2):

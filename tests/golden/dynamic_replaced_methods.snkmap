@@ -146,61 +146,61 @@ g 507
 522 24 f = a.total
 526 25 print(f())
 530 48 print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
-585 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-g 588
-589 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-g 603
-604 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-617 87 print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
-643 106 k = Kinds()
-645 107 k.plain = lambda: 11
-g 648
-649 107 k.plain = lambda: 11
-652 108 k.named = lambda: 12
-g 655
-656 108 k.named = lambda: 12
-659 109 print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
-667 124 p = Kept()
-668 125 put(p, "tot" + "als", 2)
-671 126 print(p.go(), p.totals)
-676 134 def __repr__(self): return "inner"
-680 144 class K3(Base): take = str
-686 145 print(go(A()), go(B()), go(E(lambda: "field")))
-g 692
-693 145 print(go(A()), go(B()), go(E(lambda: "field")))
-698 146 print(Base().go(), K2().go(), K3().go())
-708 155 print(go(Field(lambda: "held")))
-g 711
-712 155 print(go(Field(lambda: "held")))
-f 427 723 1 <module>
-727 0 
-g 930
-g 934
+587 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 590
+591 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 605
+606 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+619 87 print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
+645 106 k = Kinds()
+647 107 k.plain = lambda: 11
+g 650
+651 107 k.plain = lambda: 11
+654 108 k.named = lambda: 12
+g 657
+658 108 k.named = lambda: 12
+661 109 print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
+671 124 p = Kept()
+672 125 put(p, "tot" + "als", 2)
+675 126 print(p.go(), p.totals)
+682 134 def __repr__(self): return "inner"
+686 144 class K3(Base): take = str
+692 145 print(go(A()), go(B()), go(E(lambda: "field")))
+g 698
+699 145 print(go(A()), go(B()), go(E(lambda: "field")))
+704 146 print(Base().go(), K2().go(), K3().go())
+715 155 print(go(Field(lambda: "held")))
+g 718
+719 155 print(go(Field(lambda: "held")))
+f 427 730 1 <module>
+734 0 
 g 937
-g 953
-g 957
+g 941
+g 944
 g 960
-g 963
-g 979
-g 994
-g 997
-g 1000
-g 1003
-g 1023
-g 1027
-g 1042
-g 1045
-g 1059
-g 1062
-g 1065
-g 1068
-g 1081
-g 1084
-g 1097
-g 1112
-g 1115
-g 1146
-g 1159
-g 1162
-g 1178
-g 1208
+g 964
+g 967
+g 970
+g 986
+g 1001
+g 1004
+g 1007
+g 1010
+g 1030
+g 1034
+g 1049
+g 1052
+g 1066
+g 1069
+g 1072
+g 1075
+g 1088
+g 1091
+g 1104
+g 1119
+g 1122
+g 1153
+g 1166
+g 1169
+g 1185
+g 1215

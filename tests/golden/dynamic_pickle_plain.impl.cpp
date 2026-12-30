@@ -6,8 +6,9 @@
 // does not read like the Python.
 //
 // pickle of plain values, whose stream is written and read at once: its bytes at the sizes where an
-//         opcode, a batch or a
-// frame changes, values met again, values that hold themselves, and streams with a fault.
+//         opcode changes
+// (a batch or a frame: dynamic_pickle_plain_sizes), values met again, values that hold themselves,
+//         and streams with a fault.
 module;
 
 #include <cstdint>
@@ -116,24 +117,23 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_2, (Int) n_item_2, (Int) n_5, (Int) n_6,
                     (str) value_1, (str) digest_5, (bytes) tmp_27, (Int) n_7, (bytes) value_2,
                     (str) digest_6, (Int) n_8, (Any) tmp_28, (Any) tmp_29, (Int) n_9, (str) value_4,
-                    (list<Any>) comp_3, (str) digest_8, (Any) comp_4, (Any) tmp_31, (str) digest_9,
-                    (Any) tmp_32, (bytes) dumps_3),
-                    ((Any) loads_1, (Any) tmp_33, (Any) tmp_34, (Any) tmp_36, (Any) tmp_37,
-                    (Any) tmp_38, (Any) tmp_40, (str) digest_10, (bytes) dumps_4, (bytes) dumps_5,
-                    (Any) loads_2, (Any) tmp_41, (bytes) dumps_6, (Any) tmp_43, (bytes) dumps_7,
-                    (Any) loads_3, (bytes) dumps_8, (bytes) dumps_9, (Any) tmp_44, (Any) tmp_45,
-                    (str) digest_11, (::snk::datetime::snk_h_type_date*) date_1, (Any) tmp_47,
-                    (Any) tmp_48, (::snk::datetime::snk_h_type_date*) date_2, (Any) tmp_49,
-                    (bytes) held47, (bytes) dumps_10, (Any) held47_2, (Any) tmp_50,
-                    (bytes) held47_3, (Any) tmp_51, (bytes) dumps_11, (Any) tmp_52,
-                    (bytes) dumps_12, (bytes) dumps_13, (Any) tmp_53, (bytes) dumps_14,
-                    (Any) tmp_54, (Any) tmp_55, (bytes) dumps_15, (Int) at_from_1, (Int) at_to_1,
-                    (py::RangeLoop<true>) at_range_1, (Int) at_1, (bytes) tmp_56, (Int) at_2,
-                    (bytes) tmp_57, (Int) at_3, (bytes) tmp_58, (Int) at_4, (bytes) tmp_59,
-                    (Int) at_5, (bytes) tmp_60, (Int) at_6, (bytes) tmp_61, (Int) at_7,
-                    (py::shadow::ErasedWide) held_3, (bytes) bad_item_1, (Int) held53,
-                    (bytes) bad_1, (Any) held53_2, (Int) print_arg0, (str) print_arg1),
-                    ((py::shadow::ErasedWide) held_4, (bytes) text_item_1, (bytes) text_1,
+                    (Any) tmp_30, (bytes) dumps_3, (Any) loads_1, (Any) tmp_31, (Any) tmp_32,
+                    (Any) tmp_34, (Any) tmp_35),
+                    ((Any) tmp_36, (Any) tmp_38, (str) digest_8, (bytes) dumps_4, (bytes) dumps_5,
+                    (Any) loads_2, (Any) tmp_39, (bytes) dumps_6, (Any) tmp_41, (bytes) dumps_7,
+                    (Any) loads_3, (bytes) dumps_8, (bytes) dumps_9, (Any) tmp_42, (Any) tmp_43,
+                    (str) digest_9, (::snk::datetime::snk_h_type_date*) date_1, (Any) tmp_45,
+                    (Any) tmp_46, (::snk::datetime::snk_h_type_date*) date_2, (Any) tmp_47,
+                    (bytes) held46, (bytes) dumps_10, (Any) held46_2, (Any) tmp_48,
+                    (bytes) held46_3, (Any) tmp_49, (bytes) dumps_11, (Any) tmp_50,
+                    (bytes) dumps_12, (bytes) dumps_13, (Any) tmp_51, (bytes) dumps_14,
+                    (Any) tmp_52, (Any) tmp_53, (bytes) dumps_15, (Int) at_from_1, (Int) at_to_1,
+                    (py::RangeLoop<true>) at_range_1, (Int) at_1, (bytes) tmp_54, (Int) at_2,
+                    (bytes) tmp_55, (Int) at_3, (bytes) tmp_56, (Int) at_4, (bytes) tmp_57,
+                    (Int) at_5, (bytes) tmp_58, (Int) at_6, (bytes) tmp_59, (Int) at_7,
+                    (py::shadow::ErasedWide) held_3, (bytes) bad_item_1, (Int) held52,
+                    (bytes) bad_1, (Any) held52_2, (Int) print_arg0, (str) print_arg1,
+                    (py::shadow::ErasedWide) held_4, (bytes) text_item_1, (bytes) text_1,
                     (str) print_arg0_2));
     ::snk::datetime::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::pickle::snk_h_init();  SNK_CHECK(6);
@@ -237,20 +237,7 @@ void snk_h_top()
             tmp_22}), Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_2); SNK_CHECK_GC(19);
     py::print(dumps_2);  SNK_GC();
     {
-        auto&& held = [] {
-            static constexpr std::int32_t snk_rows_[] = {
-                0,
-                1,
-                2,
-                3,
-                999,
-                1000,
-                1001,
-                2000,
-                2001,
-            };
-            return py::of_rows<list<Int>>(snk_rows_);
-        }();  SNK_KEEP(held);
+        auto&& held = list<Int>{0, 1, 2, 3, 60};  SNK_KEEP(held);
         for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             dynamic_pickle_plain::n = n_item_1;  SNK_POLL(20);
             dynamic_pickle_plain::snk_h_set_n = true;
@@ -300,7 +287,7 @@ void snk_h_top()
         }
     }
     {
-        auto&& held_2 = list<Int>{255, 256, 65535, 65536, 65537, 200000};  SNK_KEEP(held_2);
+        auto&& held_2 = list<Int>{255, 256, 300};  SNK_KEEP(held_2);
         for (Int n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
             dynamic_pickle_plain::n = n_item_2;  SNK_POLL(22);
             dynamic_pickle_plain::snk_h_set_n = true;
@@ -326,238 +313,218 @@ void snk_h_top()
             py::print(n_5, digest_5, digest_6, digest_7);  SNK_CHECK(23);
         }
     }
-    // L24: print(digest(["a longer word %d" % i for i in range(4000)]), digest({"k%d" % i: [i,
-    //         float(i)] for i in range(2600)}))
-    list<Any> comp_3;  SNK_KEEP(comp_3);
-    for (std::int64_t i_2 = 0; i_2 < 4000; i_2++) {  SNK_GC();
-        Any tmp_30 = py::dyn::mod(py::box(str("a longer word %d")), py::box(Int(i_2)));
-                SNK_CHECK(24);
-        comp_3.append(tmp_30);  SNK_CHECK(24);
-    }
-    str digest_8 = dynamic_pickle_plain::digest(py::box(comp_3));
-            SNK_KEEP(digest_8); SNK_CHECK_GC(24);
-    Any comp_4 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_4); SNK_CHECK_GC(24);
-    for (std::int64_t i_3 = 0; i_3 < 2600; i_3++) {  SNK_GC();
-        Any tmp_31 = py::dyn::mod(py::box(str("k%d")), py::box(Int(i_3)));
-                SNK_KEEP(tmp_31); SNK_CHECK(24);
-        py::dyn::setitem(comp_4, tmp_31,
-                py::box(list<Any>{py::box(Int(i_3)), py::box(static_cast<double>(i_3))}));
-                SNK_CHECK(24);
-    }
-    str digest_9 = dynamic_pickle_plain::digest(comp_4);  SNK_KEEP(digest_9); SNK_CHECK(24);
-    py::print(digest_8, digest_9);  SNK_CHECK_GC(24);
     dynamic_pickle_plain::shared = py::stored_global<Any>(
             py::box(list<Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
     dynamic_pickle_plain::key = py::stored_global<str>("key");
-    // L27: same = pickle.loads(pickle.dumps([shared, shared, {key: shared, "o": key}, (shared,
+    // L26: same = pickle.loads(pickle.dumps([shared, shared, {key: shared, "o": key}, (shared,
     //         key), (shared, key)]))
-    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(dynamic_pickle_plain::key), dynamic_pickle_plain::shared, py::box(str("o")),
-            py::box(dynamic_pickle_plain::key)});  SNK_KEEP(tmp_32); SNK_CHECK_GC(27);
+            py::box(dynamic_pickle_plain::key)});  SNK_KEEP(tmp_30); SNK_CHECK_GC(26);
     bytes dumps_3 = ::snk::pickle::dumps(
-            py::box(list<Any>{dynamic_pickle_plain::shared, dynamic_pickle_plain::shared, tmp_32,
+            py::box(list<Any>{dynamic_pickle_plain::shared, dynamic_pickle_plain::shared, tmp_30,
             py::box(std::pair<Any, Any>{dynamic_pickle_plain::shared,
             py::box(dynamic_pickle_plain::key)}),
             py::box(std::pair<Any, Any>{dynamic_pickle_plain::shared,
             py::box(dynamic_pickle_plain::key)})}), Optional<Int>{py::nothing}, true);
-            SNK_KEEP(dumps_3); SNK_CHECK_GC(27);
+            SNK_KEEP(dumps_3); SNK_CHECK_GC(26);
     Any loads_1 = ::snk::pickle::loads(
             std::variant<bytearray, bytes>{std::in_place_index<1>, dumps_3}, true, "ASCII",
-            "strict");  SNK_KEEP(loads_1); SNK_CHECK(27);
-    dynamic_pickle_plain::same = py::stored_global<Any>(loads_1);  SNK_CHECK(27);
-    // L28: print(same, same[0] is same[1], same[2]["key"] is same[0], digest([shared, shared, {key:
+            "strict");  SNK_KEEP(loads_1); SNK_CHECK(26);
+    dynamic_pickle_plain::same = py::stored_global<Any>(loads_1);  SNK_CHECK(26);
+    // L27: print(same, same[0] is same[1], same[2]["key"] is same[0], digest([shared, shared, {key:
     //         shared}, (key, shared)]))
-    Any tmp_33 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(0)));
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(28);
-    Any tmp_34 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(1)));
-            SNK_KEEP(tmp_34); SNK_CHECK_GC(28);
-    bool tmp_35 = py::dyn::is_same(tmp_33, tmp_34);  SNK_CHECK_GC(28);
-    Any tmp_36 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(2)));
-            SNK_KEEP(tmp_36); SNK_CHECK_GC(28);
-    Any tmp_37 = py::dyn::getitem(tmp_36, py::box(str("key")));  SNK_KEEP(tmp_37); SNK_CHECK_GC(28);
-    Any tmp_38 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(0)));
-            SNK_KEEP(tmp_38); SNK_CHECK_GC(28);
-    bool tmp_39 = py::dyn::is_same(tmp_37, tmp_38);  SNK_CHECK_GC(28);
-    Any tmp_40 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_31 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(0)));
+            SNK_KEEP(tmp_31); SNK_CHECK_GC(27);
+    Any tmp_32 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(1)));
+            SNK_KEEP(tmp_32); SNK_CHECK_GC(27);
+    bool tmp_33 = py::dyn::is_same(tmp_31, tmp_32);  SNK_CHECK_GC(27);
+    Any tmp_34 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(2)));
+            SNK_KEEP(tmp_34); SNK_CHECK_GC(27);
+    Any tmp_35 = py::dyn::getitem(tmp_34, py::box(str("key")));  SNK_KEEP(tmp_35); SNK_CHECK_GC(27);
+    Any tmp_36 = py::dyn::getitem(dynamic_pickle_plain::same, py::box(Int(0)));
+            SNK_KEEP(tmp_36); SNK_CHECK_GC(27);
+    bool tmp_37 = py::dyn::is_same(tmp_35, tmp_36);  SNK_CHECK_GC(27);
+    Any tmp_38 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(dynamic_pickle_plain::key), dynamic_pickle_plain::shared});
-            SNK_KEEP(tmp_40); SNK_CHECK_GC(28);
-    str digest_10 = dynamic_pickle_plain::digest(
-            py::box(list<Any>{dynamic_pickle_plain::shared, dynamic_pickle_plain::shared, tmp_40,
+            SNK_KEEP(tmp_38); SNK_CHECK_GC(27);
+    str digest_8 = dynamic_pickle_plain::digest(
+            py::box(list<Any>{dynamic_pickle_plain::shared, dynamic_pickle_plain::shared, tmp_38,
             py::box(std::pair<Any, Any>{py::box(dynamic_pickle_plain::key),
-            dynamic_pickle_plain::shared})}));  SNK_KEEP(digest_10); SNK_CHECK_GC(28);
-    py::print(dynamic_pickle_plain::same, tmp_35, tmp_39, digest_10);  SNK_CHECK_GC(28);
+            dynamic_pickle_plain::shared})}));  SNK_KEEP(digest_8); SNK_CHECK_GC(27);
+    py::print(dynamic_pickle_plain::same, tmp_33, tmp_37, digest_8);  SNK_CHECK_GC(27);
     dynamic_pickle_plain::pair = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("two"))}));  SNK_GC();
-    // L30: print(pickle.dumps([pair, pair, [pair]]))
+    // L29: print(pickle.dumps([pair, pair, [pair]]))
     bytes dumps_4 = ::snk::pickle::dumps(
             py::box(list<Any>{dynamic_pickle_plain::pair, dynamic_pickle_plain::pair,
             py::box(list<Any>{dynamic_pickle_plain::pair})}), Optional<Int>{py::nothing}, true);
-            SNK_KEEP(dumps_4); SNK_CHECK_GC(30);
+            SNK_KEEP(dumps_4); SNK_CHECK_GC(29);
     py::print(dumps_4);  SNK_GC();
     dynamic_pickle_plain::loop = py::stored_global<Any>(py::box(list<Any>{py::box(Int(1))}));
             SNK_GC();
     py::dyn::callmethod(site_append_1, dynamic_pickle_plain::loop, {dynamic_pickle_plain::loop});
-            SNK_CHECK(32);
-    // L33: looped = pickle.loads(pickle.dumps(loop))
+            SNK_CHECK(31);
+    // L32: looped = pickle.loads(pickle.dumps(loop))
     bytes dumps_5 = ::snk::pickle::dumps(dynamic_pickle_plain::loop, Optional<Int>{py::nothing},
-            true);  SNK_KEEP(dumps_5); SNK_CHECK(33);
+            true);  SNK_KEEP(dumps_5); SNK_CHECK(32);
     Any loads_2 = ::snk::pickle::loads(
             std::variant<bytearray, bytes>{std::in_place_index<1>, dumps_5}, true, "ASCII",
-            "strict");  SNK_KEEP(loads_2); SNK_CHECK(33);
-    dynamic_pickle_plain::looped = py::stored_global<Any>(loads_2);  SNK_CHECK(33);
-    // L34: print(looped[1] is looped, pickle.dumps(loop))
-    Any tmp_41 = py::dyn::getitem(dynamic_pickle_plain::looped, py::box(Int(1)));
-            SNK_KEEP(tmp_41); SNK_CHECK_GC(34);
-    bool tmp_42 = py::dyn::is_same(tmp_41, dynamic_pickle_plain::looped);  SNK_CHECK_GC(34);
+            "strict");  SNK_KEEP(loads_2); SNK_CHECK(32);
+    dynamic_pickle_plain::looped = py::stored_global<Any>(loads_2);  SNK_CHECK(32);
+    // L33: print(looped[1] is looped, pickle.dumps(loop))
+    Any tmp_39 = py::dyn::getitem(dynamic_pickle_plain::looped, py::box(Int(1)));
+            SNK_KEEP(tmp_39); SNK_CHECK_GC(33);
+    bool tmp_40 = py::dyn::is_same(tmp_39, dynamic_pickle_plain::looped);  SNK_CHECK_GC(33);
     bytes dumps_6 = ::snk::pickle::dumps(dynamic_pickle_plain::loop, Optional<Int>{py::nothing},
-            true);  SNK_KEEP(dumps_6); SNK_CHECK(34);
-    py::print(tmp_42, dumps_6);  SNK_GC();
+            true);  SNK_KEEP(dumps_6); SNK_CHECK(33);
+    py::print(tmp_40, dumps_6);  SNK_GC();
     dynamic_pickle_plain::d = py::stored_global<dict<str, Any>>(dict<str, Any>());  SNK_GC();
     dynamic_pickle_plain::d.set("self", py::box(dynamic_pickle_plain::d));  SNK_GC();
     dynamic_pickle_plain::t = py::stored_global<Any>(
             py::box(std::tuple<Any>{py::box(list<Any>())}));  SNK_GC();
-    // L38: t[0].append(t)
-    Any tmp_43 = py::dyn::getitem(dynamic_pickle_plain::t, py::box(Int(0)));
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(38);
-    py::dyn::callmethod(site_append_2, tmp_43, {dynamic_pickle_plain::t});  SNK_CHECK(38);
-    // L39: back = pickle.loads(pickle.dumps(t))
+    // L37: t[0].append(t)
+    Any tmp_41 = py::dyn::getitem(dynamic_pickle_plain::t, py::box(Int(0)));
+            SNK_KEEP(tmp_41); SNK_CHECK_GC(37);
+    py::dyn::callmethod(site_append_2, tmp_41, {dynamic_pickle_plain::t});  SNK_CHECK(37);
+    // L38: back = pickle.loads(pickle.dumps(t))
     bytes dumps_7 = ::snk::pickle::dumps(dynamic_pickle_plain::t, Optional<Int>{py::nothing}, true);
-            SNK_KEEP(dumps_7); SNK_CHECK(39);
+            SNK_KEEP(dumps_7); SNK_CHECK(38);
     Any loads_3 = ::snk::pickle::loads(
             std::variant<bytearray, bytes>{std::in_place_index<1>, dumps_7}, true, "ASCII",
-            "strict");  SNK_KEEP(loads_3); SNK_CHECK(39);
-    dynamic_pickle_plain::back = py::stored_global<Any>(loads_3);  SNK_CHECK(39);
-    // L40: print(pickle.dumps(d), pickle.dumps(t), back[0][0] is back)
+            "strict");  SNK_KEEP(loads_3); SNK_CHECK(38);
+    dynamic_pickle_plain::back = py::stored_global<Any>(loads_3);  SNK_CHECK(38);
+    // L39: print(pickle.dumps(d), pickle.dumps(t), back[0][0] is back)
     bytes dumps_8 = ::snk::pickle::dumps(py::box(dynamic_pickle_plain::d),
-            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_8); SNK_CHECK_GC(40);
+            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_8); SNK_CHECK_GC(39);
     bytes dumps_9 = ::snk::pickle::dumps(dynamic_pickle_plain::t, Optional<Int>{py::nothing}, true);
-            SNK_KEEP(dumps_9); SNK_CHECK(40);
-    Any tmp_44 = py::dyn::getitem(dynamic_pickle_plain::back, py::box(Int(0)));
-            SNK_KEEP(tmp_44); SNK_CHECK_GC(40);
-    Any tmp_45 = py::dyn::getitem(tmp_44, py::box(Int(0)));  SNK_KEEP(tmp_45); SNK_CHECK_GC(40);
-    bool tmp_46 = py::dyn::is_same(tmp_45, dynamic_pickle_plain::back);  SNK_CHECK_GC(40);
-    py::print(dumps_8, dumps_9, tmp_46);  SNK_GC();
+            SNK_KEEP(dumps_9); SNK_CHECK(39);
+    Any tmp_42 = py::dyn::getitem(dynamic_pickle_plain::back, py::box(Int(0)));
+            SNK_KEEP(tmp_42); SNK_CHECK_GC(39);
+    Any tmp_43 = py::dyn::getitem(tmp_42, py::box(Int(0)));  SNK_KEEP(tmp_43); SNK_CHECK_GC(39);
+    bool tmp_44 = py::dyn::is_same(tmp_43, dynamic_pickle_plain::back);  SNK_CHECK_GC(39);
+    py::print(dumps_8, dumps_9, tmp_44);  SNK_GC();
     dynamic_pickle_plain::deep = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
-    for (std::int64_t _i_1 = 0; _i_1 < 1000; _i_1++) {  SNK_GC();
+    for (std::int64_t _i_1 = 0; _i_1 < 300; _i_1++) {  SNK_GC();
         dynamic_pickle_plain::_ = _i_1;
         dynamic_pickle_plain::snk_h_set_Zu = true;
         dynamic_pickle_plain::deep = py::stored_global<list<Any>>(
                 list<Any>{py::box(dynamic_pickle_plain::deep)});
     }
-    // L44: print(digest(deep))
-    str digest_11 = dynamic_pickle_plain::digest(py::box(dynamic_pickle_plain::deep));
-            SNK_KEEP(digest_11); SNK_CHECK_GC(44);
-    py::print(digest_11);  SNK_CHECK_GC(44);
-    // L45: day = datetime.date(1980, 5, 7)
+    // L43: print(digest(deep))
+    str digest_9 = dynamic_pickle_plain::digest(py::box(dynamic_pickle_plain::deep));
+            SNK_KEEP(digest_9); SNK_CHECK_GC(43);
+    py::print(digest_9);  SNK_CHECK_GC(43);
+    // L44: day = datetime.date(1980, 5, 7)
     ::snk::datetime::snk_h_type_date* date_1 =
             py::init(py::make<::snk::datetime::snk_h_type_date>(), 1980, 5, 7);
-            SNK_KEEP(date_1); SNK_CHECK(45);
+            SNK_KEEP(date_1); SNK_CHECK(44);
     dynamic_pickle_plain::day = py::stored_global<::snk::datetime::snk_h_type_date*>(date_1);
-            SNK_CHECK(45);
-    // L46: days = [day, day, datetime.date(2024, 2, 29), (day,)]
-    Any tmp_47 = py::box(dynamic_pickle_plain::day);  SNK_KEEP(tmp_47); SNK_GC();
-    Any tmp_48 = py::box(dynamic_pickle_plain::day);  SNK_KEEP(tmp_48); SNK_GC();
+            SNK_CHECK(44);
+    // L45: days = [day, day, datetime.date(2024, 2, 29), (day,)]
+    Any tmp_45 = py::box(dynamic_pickle_plain::day);  SNK_KEEP(tmp_45); SNK_GC();
+    Any tmp_46 = py::box(dynamic_pickle_plain::day);  SNK_KEEP(tmp_46); SNK_GC();
     ::snk::datetime::snk_h_type_date* date_2 =
             py::init(py::make<::snk::datetime::snk_h_type_date>(), 2024, 2, 29);
-            SNK_KEEP(date_2); SNK_CHECK(46);
-    Any tmp_49 = py::box(date_2);  SNK_KEEP(tmp_49); SNK_GC();
+            SNK_KEEP(date_2); SNK_CHECK(45);
+    Any tmp_47 = py::box(date_2);  SNK_KEEP(tmp_47); SNK_GC();
     dynamic_pickle_plain::days = py::stored_global<list<Any>>(
-            list<Any>{tmp_47, tmp_48, tmp_49,
+            list<Any>{tmp_45, tmp_46, tmp_47,
             py::box(std::tuple<Any>{py::box(dynamic_pickle_plain::day)})});  SNK_GC();
-    // L47: print(pickle.dumps(days), pickle.loads(pickle.dumps(days)), pickle.dumps({day: day}))
-    bytes held47 = ::snk::pickle::dumps(py::box(dynamic_pickle_plain::days),
-            Optional<Int>{py::nothing}, true);  SNK_KEEP(held47); SNK_CHECK_GC(47);
+    // L46: print(pickle.dumps(days), pickle.loads(pickle.dumps(days)), pickle.dumps({day: day}))
+    bytes held46 = ::snk::pickle::dumps(py::box(dynamic_pickle_plain::days),
+            Optional<Int>{py::nothing}, true);  SNK_KEEP(held46); SNK_CHECK_GC(46);
     bytes dumps_10 = ::snk::pickle::dumps(py::box(dynamic_pickle_plain::days),
-            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_10); SNK_CHECK_GC(47);
-    Any held47_2 = ::snk::pickle::loads(
+            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_10); SNK_CHECK_GC(46);
+    Any held46_2 = ::snk::pickle::loads(
             std::variant<bytearray, bytes>{std::in_place_index<1>, dumps_10}, true, "ASCII",
-            "strict");  SNK_KEEP(held47_2); SNK_CHECK(47);
-    Any tmp_50 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            "strict");  SNK_KEEP(held46_2); SNK_CHECK(46);
+    Any tmp_48 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(dynamic_pickle_plain::day), py::box(dynamic_pickle_plain::day)});
-            SNK_KEEP(tmp_50); SNK_CHECK_GC(47);
-    bytes held47_3 = ::snk::pickle::dumps(tmp_50, Optional<Int>{py::nothing}, true);
-            SNK_KEEP(held47_3); SNK_CHECK(47);
-    py::print_in_turn(held47, held47_2, held47_3);  SNK_CHECK_GC(47);
-    // L48: print(pickle.dumps([{1, 2}, 3]), pickle.dumps([frozenset([1])]),
+            SNK_KEEP(tmp_48); SNK_CHECK_GC(46);
+    bytes held46_3 = ::snk::pickle::dumps(tmp_48, Optional<Int>{py::nothing}, true);
+            SNK_KEEP(held46_3); SNK_CHECK(46);
+    py::print_in_turn(held46, held46_2, held46_3);  SNK_CHECK_GC(46);
+    // L47: print(pickle.dumps([{1, 2}, 3]), pickle.dumps([frozenset([1])]),
     //         pickle.dumps(bytearray(b"ab")), pickle.dumps(range(3)))
-    Any tmp_51 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(48);
-    bytes dumps_11 = ::snk::pickle::dumps(py::box(list<Any>{tmp_51, py::box(Int(3))}),
-            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_11); SNK_CHECK_GC(48);
-    Any tmp_52 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(Int(1))})});
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(48);
-    bytes dumps_12 = ::snk::pickle::dumps(py::box(list<Any>{tmp_52}), Optional<Int>{py::nothing},
-            true);  SNK_KEEP(dumps_12); SNK_CHECK_GC(48);
+    Any tmp_49 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(tmp_49); SNK_CHECK_GC(47);
+    bytes dumps_11 = ::snk::pickle::dumps(py::box(list<Any>{tmp_49, py::box(Int(3))}),
+            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_11); SNK_CHECK_GC(47);
+    Any tmp_50 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(Int(1))})});
+            SNK_KEEP(tmp_50); SNK_CHECK_GC(47);
+    bytes dumps_12 = ::snk::pickle::dumps(py::box(list<Any>{tmp_50}), Optional<Int>{py::nothing},
+            true);  SNK_KEEP(dumps_12); SNK_CHECK_GC(47);
     bytes dumps_13 = ::snk::pickle::dumps(py::box(bytearray::of_view(py::bytes_literal<"ab">())),
-            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_13); SNK_CHECK_GC(48);
-    Any tmp_53 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
-            SNK_KEEP(tmp_53); SNK_CHECK_GC(48);
-    bytes dumps_14 = ::snk::pickle::dumps(tmp_53, Optional<Int>{py::nothing}, true);
-            SNK_KEEP(dumps_14); SNK_CHECK(48);
+            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_13); SNK_CHECK_GC(47);
+    Any tmp_51 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
+            SNK_KEEP(tmp_51); SNK_CHECK_GC(47);
+    bytes dumps_14 = ::snk::pickle::dumps(tmp_51, Optional<Int>{py::nothing}, true);
+            SNK_KEEP(dumps_14); SNK_CHECK(47);
     py::print(dumps_11, dumps_12, dumps_13, dumps_14);  SNK_GC();
-    // L49: good = pickle.dumps(["abc", {"x": 1}, (1, 2)])
-    Any tmp_54 = py::box(str("abc"));  SNK_KEEP(tmp_54); SNK_GC();
-    Any tmp_55 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("x")), py::box(Int(1))});
-            SNK_KEEP(tmp_55); SNK_CHECK_GC(49);
+    // L48: good = pickle.dumps(["abc", {"x": 1}, (1, 2)])
+    Any tmp_52 = py::box(str("abc"));  SNK_KEEP(tmp_52); SNK_GC();
+    Any tmp_53 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("x")), py::box(Int(1))});
+            SNK_KEEP(tmp_53); SNK_CHECK_GC(48);
     bytes dumps_15 = ::snk::pickle::dumps(
-            py::box(list<Any>{tmp_54, tmp_55,
+            py::box(list<Any>{tmp_52, tmp_53,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})}),
-            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_15); SNK_CHECK_GC(49);
-    dynamic_pickle_plain::good = py::stored_global<bytes>(dumps_15);  SNK_CHECK(49);
+            Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_15); SNK_CHECK_GC(48);
+    dynamic_pickle_plain::good = py::stored_global<bytes>(dumps_15);  SNK_CHECK(48);
     Int at_from_1 = Int(0);  SNK_KEEP(at_from_1);
     Int at_to_1 = py::len(dynamic_pickle_plain::good);  SNK_KEEP(at_to_1);
     py::RangeLoop<true> at_range_1 = py::RangeLoop<true>(at_from_1, at_to_1, 3);
             SNK_KEEP(at_range_1); SNK_GC();
     for (; at_range_1.next(dynamic_pickle_plain::at); ) {
-                SNK_KEEP_MOVED(at_range_1); SNK_GC_POLL(50);
+                SNK_KEEP_MOVED(at_range_1); SNK_GC_POLL(49);
         dynamic_pickle_plain::snk_h_set_at = true;
-        // L51: for bad in (good[:at], good[:at] + b"\xff" + good[at + 1:], good[:at] + b"0" +
+        // L50: for bad in (good[:at], good[:at] + b"\xff" + good[at + 1:], good[:at] + b"0" +
         //         good[at:], good[:at] + b"(" + good[at:]):
         //          try:
         //              print(at, pickle.loads(bad), end=" ")
         //          except Exception as e:
         //              print(at, type(e).__name__, e, end=" ")
         Int at_1 = dynamic_pickle_plain::at;  SNK_KEEP(at_1);
-        bytes tmp_56 = dynamic_pickle_plain::good.slice(0, at_1);  SNK_KEEP(tmp_56);
+        bytes tmp_54 = dynamic_pickle_plain::good.slice(0, at_1);  SNK_KEEP(tmp_54);
         Int at_2 = dynamic_pickle_plain::at;  SNK_KEEP(at_2);
-        bytes tmp_57 = dynamic_pickle_plain::good.slice(0, at_2) + py::bytes_literal<"\377">();
-                SNK_KEEP(tmp_57);
+        bytes tmp_55 = dynamic_pickle_plain::good.slice(0, at_2) + py::bytes_literal<"\377">();
+                SNK_KEEP(tmp_55);
         Int at_3 = dynamic_pickle_plain::at;  SNK_KEEP(at_3);
-        bytes tmp_58 = tmp_57 + dynamic_pickle_plain::good.slice(at_3.value() + 1,
-                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_58);
+        bytes tmp_56 = tmp_55 + dynamic_pickle_plain::good.slice(at_3.value() + 1,
+                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_56);
         Int at_4 = dynamic_pickle_plain::at;  SNK_KEEP(at_4);
-        bytes tmp_59 = dynamic_pickle_plain::good.slice(0, at_4) + py::bytes_literal<"0">();
-                SNK_KEEP(tmp_59);
+        bytes tmp_57 = dynamic_pickle_plain::good.slice(0, at_4) + py::bytes_literal<"0">();
+                SNK_KEEP(tmp_57);
         Int at_5 = dynamic_pickle_plain::at;  SNK_KEEP(at_5);
-        bytes tmp_60 = tmp_59 + dynamic_pickle_plain::good.slice(at_5,
-                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_60);
+        bytes tmp_58 = tmp_57 + dynamic_pickle_plain::good.slice(at_5,
+                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_58);
         Int at_6 = dynamic_pickle_plain::at;  SNK_KEEP(at_6);
-        bytes tmp_61 = dynamic_pickle_plain::good.slice(0, at_6) + py::bytes_literal<"(">();
-                SNK_KEEP(tmp_61);
+        bytes tmp_59 = dynamic_pickle_plain::good.slice(0, at_6) + py::bytes_literal<"(">();
+                SNK_KEEP(tmp_59);
         Int at_7 = dynamic_pickle_plain::at;  SNK_KEEP(at_7);
         {
-            auto&& held_3 = list<bytes>{tmp_56, tmp_58, tmp_60,
-                    tmp_61 + dynamic_pickle_plain::good.slice(at_7,
+            auto&& held_3 = list<bytes>{tmp_54, tmp_56, tmp_58,
+                    tmp_59 + dynamic_pickle_plain::good.slice(at_7,
                     py::int_constant<std::int64_t{9223372036854775807}>())};  SNK_KEEP(held_3);
             for (bytes bad_item_1 : held_3) {  SNK_KEEP(bad_item_1); SNK_GC();
-                dynamic_pickle_plain::bad = bad_item_1;  SNK_POLL(51);
+                dynamic_pickle_plain::bad = bad_item_1;  SNK_POLL(50);
                 dynamic_pickle_plain::snk_h_set_bad = true;
                 SNK_TRY {
-                    // L53: print(at, pickle.loads(bad), end=" ")
+                    // L52: print(at, pickle.loads(bad), end=" ")
                     Int at_8 = dynamic_pickle_plain::at;
-                    Int held53 = at_8;  SNK_KEEP(held53);
+                    Int held52 = at_8;  SNK_KEEP(held52);
                     bytes bad_1 = dynamic_pickle_plain::bad;  SNK_KEEP(bad_1);
-                    Any held53_2 = ::snk::pickle::loads(
+                    Any held52_2 = ::snk::pickle::loads(
                             std::variant<bytearray, bytes>{std::in_place_index<1>, bad_1}, true,
-                            "ASCII", "strict");  SNK_KEEP(held53_2); SNK_CHECK(53);
-                    py::print_in_turn_with(" ", " ", held53, held53_2);  SNK_CHECK(53);
+                            "ASCII", "strict");  SNK_KEEP(held52_2); SNK_CHECK(52);
+                    py::print_in_turn_with(" ", " ", held52, held52_2);  SNK_CHECK(52);
                 } SNK_EXCEPT(Exception, e) {
-                    // L55: print(at, type(e).__name__, e, end=" ")
+                    // L54: print(at, type(e).__name__, e, end=" ")
                     Int at_9 = dynamic_pickle_plain::at;
                     Int print_arg0 = at_9;  SNK_KEEP(print_arg0);
                     str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
                     py::print_with(" ", " ", print_arg0, print_arg1, py::own_text_of_exception(e));
-                            SNK_CHECK(55);
+                            SNK_CHECK(54);
                 } SNK_END_TRY
             }
         }
@@ -575,20 +542,20 @@ void snk_h_top()
                 py::bytes_literal<"\200\004}K\001K\002s.">(), py::bytes_literal<"\200\004h\000.">(),
                 py::bytes_literal<"">()};  SNK_KEEP(held_4); SNK_GC();
         for (bytes text_item_1 : held_4) {  SNK_KEEP(text_item_1); SNK_GC();
-            dynamic_pickle_plain::text = text_item_1;  SNK_POLL(57);
+            dynamic_pickle_plain::text = text_item_1;  SNK_POLL(56);
             dynamic_pickle_plain::snk_h_set_text = true;
             SNK_TRY {
-                // L60: print(pickle.loads(text), end=" ")
+                // L59: print(pickle.loads(text), end=" ")
                 bytes text_1 = dynamic_pickle_plain::text;  SNK_KEEP(text_1);
                 Any loads_4 = ::snk::pickle::loads(
                         std::variant<bytearray, bytes>{std::in_place_index<1>, text_1}, true,
-                        "ASCII", "strict");  SNK_CHECK(60);
-                py::print_with(" ", " ", loads_4);  SNK_CHECK(60);
+                        "ASCII", "strict");  SNK_CHECK(59);
+                py::print_with(" ", " ", loads_4);  SNK_CHECK(59);
             } SNK_EXCEPT(Exception, e) {
-                // L62: print(type(e).__name__, e, end=" ")
+                // L61: print(type(e).__name__, e, end=" ")
                 str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2);
                 py::print_with(" ", " ", print_arg0_2, py::own_text_of_exception(e));
-                        SNK_CHECK(62);
+                        SNK_CHECK(61);
             } SNK_END_TRY
         }
     }

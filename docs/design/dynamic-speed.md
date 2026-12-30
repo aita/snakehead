@@ -334,7 +334,8 @@ can hold. The analyses, and the VM, have it as the loop it is.
 ### A test of the class where the compiler knows the few
 
 `lower/known_classes.ml`, on the C++ path. At `x.step(k)`, `x.link` or `x.link = v` of an `Any`, the classes of the program that are the first of their
-line to have the name are known. Where they are three at most, the place asks for each and does the thing itself; any other value takes the way by name:
+line to have the name are known. Where they are three at most (four, of those that an object of a known class may be of), the place asks for each and does the thing
+itself; any other value takes the way by name:
 
 ```c++
 Any r = py::dyn::is_exactly_plainly<Ball>(ball) ? py::box(py::dyn::as_a<Ball>(ball)->step()) : py::dyn::callmethod(site_step_1, ball, {});

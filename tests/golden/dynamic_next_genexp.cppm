@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -25,6 +27,38 @@ using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Obje
 export namespace snk::dynamic_next_genexp {
 
 inline constexpr const char* snk_file_ = "dynamic_next_genexp.py";
+
+}  // namespace snk::dynamic_next_genexp
+
+namespace snk::dynamic_next_genexp {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::dynamic_next_genexp
+
+export namespace snk::dynamic_next_genexp {
 
 struct T;
 
@@ -470,7 +504,7 @@ struct _genexpr_17_9_closure_5 {
 };
 
 // L16: def f(xs, k):
-Any f(Any xs, Int k);
+Optional<Int> f(Any xs, Int k);
 
 // L8: (i for i, x in enumerate(t.xs) if x == 2.5)
 struct _genexpr_8_63_closure_0 {

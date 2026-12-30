@@ -13,6 +13,7 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_index_methods;
@@ -211,7 +212,7 @@ struct Added : Object {
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
     // L102: def __setitem__(self, at, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, std::variant<double, Int> v);
 
     void trace_fields(py::Tracer& t) const;
 };

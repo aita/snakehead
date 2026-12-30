@@ -381,5 +381,5 @@ $init: noraise; may allocate: line 12 calls $init, which allocates a excel objec
 [../../stdlib/csv/__init__.py]
 $init: noraise; may allocate: line 20 calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
 [dynamic_class_named_as_std.py]
-$init: may raise AttributeError; may allocate: line 4 calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
-$start: may raise AttributeError; may allocate: line 4 calls $init, which calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+$init: may raise AttributeError, TypeError; may allocate: line 4 calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+$start: may raise AttributeError, TypeError; may allocate: line 4 calls $init, which calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)

@@ -54,8 +54,10 @@ import snakehead;
 namespace snk::struct_ {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::OverflowError, py::TypeError,
-        py::bytearray, py::bytes, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::OverflowError,
+        py::TypeError, py::bytearray, py::bytes, py::dict, py::list, py::none, py::str,
+        py::tuple_of;
+using py::operator*;
 
 // L59: def _snapshot(buffer: bytearray, /) -> bytearray:
 SNK_SMALL bytearray _snapshot(bytearray buffer)
@@ -234,9 +236,34 @@ Int _item_size(str code, bool native)
     return 0;
 }
 
-// L238: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-// The groups of a format, (code, count, offset, size of one item), and its size
-std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
+// L242: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+// The groups of a format, (code, count, offset, size of one item), and its size; the list is not to
+//         be changed
+SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
+{
+    SNK_LIB_FRAME(std::pair<list<std::tuple<str, Int, Int, Int>>, Int>);
+    SNK_ROOTS_IN(py::ctx(), format,
+            (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
+
+    Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> known =
+            py::load_global(struct_::_known).get_or_none(format);  SNK_KEEP(known);
+    if (known == none) {
+        // L246: known = _read_groups(format)
+        std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups_1 =
+                struct_::_read_groups(format);  SNK_CHECK(246);
+        known = Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>{py::some,
+                _read_groups_1};  SNK_KEEP(known);
+        if (py::len(py::load_global(struct_::_known)) >= 100) {
+            py::load_global(struct_::_known).clear();
+        }
+        py::load_global(struct_::_known).set(format, *known);
+    }
+            SNK_DROP(format);
+    return *known;
+}
+
+// L253: def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
 {
     SNK_LIB_FRAME(std::pair<list<std::tuple<str, Int, Int, Int>>, Int>);
 
@@ -259,50 +286,50 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
         }
         Int count = 1;  SNK_KEEP(count);
         if (py::text_has("0123456789", c)) {
-            // L255: count = ord(c) - ord("0")
-            Int tmp_1 = py::ord(c);  SNK_CHECK(255);
-            Int tmp_2 = py::ord("0");  SNK_CHECK(255);
+            // L269: count = ord(c) - ord("0")
+            Int tmp_1 = py::ord(c);  SNK_CHECK(269);
+            Int tmp_2 = py::ord("0");  SNK_CHECK(269);
             count = py::small(tmp_1.value() - tmp_2.value());  SNK_KEEP(count);
             while (i < n && py::text_has("0123456789", format.code_unchecked(i))) {
-                // L257: digit = ord(format[i]) - ord("0")
-                Int tmp_3 = py::ord(format.unchecked(i));  SNK_CHECK(257);
-                Int tmp_4 = py::ord("0");  SNK_CHECK(257);
+                // L271: digit = ord(format[i]) - ord("0")
+                Int tmp_3 = py::ord(format.unchecked(i));  SNK_CHECK(271);
+                Int tmp_4 = py::ord("0");  SNK_CHECK(271);
                 std::int64_t digit = tmp_3.value() - tmp_4.value();
                 if (count >
                         py::small(py::floordiv64(py::Wide(std::int64_t{9223372036854775807}) -
                         digit, 10))) {
-                    // L259: raise error("total struct size too long")
+                    // L273: raise error("total struct size too long")
                     SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))),
-                            259);
+                            273);
                 }
                 count = py::own::add<1>(count * 10, py::small(digit));  SNK_KEEP(count);
                 i += 1;
             }
             if (i >= n) {
-                // L263: raise error("repeat count given without format specifier")
+                // L277: raise error("repeat count given without format specifier")
                 SNK_RAISE(py::exception_with<error>(
-                        py::box(str("repeat count given without format specifier"))), 263);
+                        py::box(str("repeat count given without format specifier"))), 277);
             }
             c = format.unchecked(i);  SNK_KEEP(c);
             i += 1;
         }
         Int item = struct_::_item_size(c, native);  SNK_KEEP(item);
         if (item == 0) {
-            // L268: raise error("bad char in struct format")
-            SNK_RAISE(py::exception_with<error>(py::box(str("bad char in struct format"))), 268);
+            // L282: raise error("bad char in struct format")
+            SNK_RAISE(py::exception_with<error>(py::box(str("bad char in struct format"))), 282);
         }
         if (native && item > 1) {
             size = py::own::mul<1>(py::own::floordiv<1>(py::own::sub<1>(size + item, Int(1)), item),
                     item);  SNK_KEEP(size, item);
         }
-        // L271: if count > (_MAX - size) // item:
+        // L285: if count > (_MAX - size) // item:
         //           raise error("total struct size too long")
         Int floordiv_1{};
-        SNK_REQUIRE(py::own::floordiv<1>(py::int_constant<MAX_>() - size, item, floordiv_1), 271);
+        SNK_REQUIRE(py::own::floordiv<1>(py::int_constant<MAX_>() - size, item, floordiv_1), 285);
                 SNK_KEEP(floordiv_1);
         if (count > floordiv_1) {
-            // L272: raise error("total struct size too long")
-            SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))), 272);
+            // L286: raise error("total struct size too long")
+            SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))), 286);
         }
         groups.append(std::tuple<str, Int, Int, Int>{c, count, size, item});  SNK_DROP(c);
         size += count * item;  SNK_KEEP(size);
@@ -310,7 +337,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
     return {groups, size};
 }
 
-// L278: def _text(format: str | bytes) -> str:
+// L292: def _text(format: str | bytes) -> str:
 // A format as a str, which its errors before its first character are of
 str _text(std::variant<bytes, str> format)
 {
@@ -319,19 +346,21 @@ str _text(std::variant<bytes, str> format)
     str text;  SNK_ROOTS_IN(py::ctx(), format, text);
     if (format.index() == 0) {
         text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text);
+    } else if (py::load_global(struct_::_known).contains(*std::get_if<1>(&format))) {
+        return *std::get_if<1>(&format);
     } else {
-        py::encode_ascii(*std::get_if<1>(&format));  SNK_CHECK(283);
+        py::encode_ascii(*std::get_if<1>(&format));  SNK_CHECK(299);
         text = *std::get_if<1>(&format);  SNK_KEEP(text);
     }
             SNK_DROP(format);
     if (text.contains(str(std::string_view("\000", 1)))) {
-        // L286: raise error("embedded null character")
-        SNK_RAISE(py::exception_with<error>(py::box(str("embedded null character"))), 286);
+        // L302: raise error("embedded null character")
+        SNK_RAISE(py::exception_with<error>(py::box(str("embedded null character"))), 302);
     }
     return text;
 }
 
-// L298: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+// L314: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
 list<Any> _items(str format, bytes buffer, Int start)
 {
     SNK_LIB_FRAME(list<Any>);
@@ -342,7 +371,7 @@ list<Any> _items(str format, bytes buffer, Int start)
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     list<Any> out_;  SNK_KEEP(out_);
-    // L301: for code, count, offset, size in _groups(format)[0]:
+    // L317: for code, count, offset, size in _groups(format)[0]:
     //           at = start + offset
     //           if code == "s":
     //               out.append(_read_bytes(buffer, at, count))
@@ -361,7 +390,7 @@ list<Any> _items(str format, bytes buffer, Int start)
     //                   else:
     //                       out.append(_read_uint(buffer, at + k * size, size, little))
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
-            SNK_KEEP(_groups_1); SNK_DROP(format); SNK_CHECK(301);
+            SNK_KEEP(_groups_1); SNK_DROP(format); SNK_CHECK(317);
     {
         auto held = std::get<0>(_groups_1);  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -372,7 +401,7 @@ list<Any> _items(str format, bytes buffer, Int start)
             } else if (code == "p") {
                 out_.append(py::box(py::structs::read_pascal(buffer, at, count)));
             } else if (code != "x") {
-                // L308: for k in range(count):
+                // L324: for k in range(count):
                 //           if code == "c":
                 //               out.append(_read_bytes(buffer, at + k, 1))
                 //           elif code == "?":
@@ -441,7 +470,7 @@ list<Any> _items(str format, bytes buffer, Int start)
     return out_;
 }
 
-// L434: def _held(buffer: bytes | bytearray) -> bytes:
+// L450: def _held(buffer: bytes | bytearray) -> bytes:
 SNK_SMALL bytes _held(std::variant<bytearray, bytes> buffer)
 {
     SNK_ROOTS_IN(py::ctx(), buffer);
@@ -454,7 +483,7 @@ SNK_SMALL bytes _held(std::variant<bytearray, bytes> buffer)
 
 namespace snk::struct_ {
 
-// L446: def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) ->
+// L462: def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) ->
 //         tuple[Any, ...]:
 // Return a tuple containing values unpacked according to the format string.
 tuple_of<Any> unpack_from(std::variant<bytes, str> format, std::variant<bytearray, bytes> buffer,
@@ -464,23 +493,23 @@ tuple_of<Any> unpack_from(std::variant<bytes, str> format, std::variant<bytearra
     SNK_ROOTS_IN(py::ctx(), format, buffer, offset, (str) text,
             (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1, (Int) size, (Int) at);
 
-    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(448);
-    // L449: size = _groups(text)[1]
+    str text = struct_::_text(format);  SNK_KEEP(text); SNK_CHECK(464);
+    // L465: size = _groups(text)[1]
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(text);
-            SNK_KEEP(_groups_1); SNK_CHECK(449);
+            SNK_KEEP(_groups_1); SNK_CHECK(465);
     Int size = std::get<1>(_groups_1);  SNK_KEEP(size);
-    Int at = struct_::_index(offset);  SNK_KEEP(at); SNK_CHECK(450);
+    Int at = struct_::_index(offset);  SNK_KEEP(at); SNK_CHECK(466);
     if (!((-std::int64_t{9223372036854775807} - 1) <= at &&
             at <= std::int64_t{9223372036854775807})) {
-        // L452: raise OverflowError("Python int too large to convert to C ssize_t")
+        // L468: raise OverflowError("Python int too large to convert to C ssize_t")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("Python int too large to convert to C ssize_t"))), 452);
+                py::box(str("Python int too large to convert to C ssize_t"))), 468);
     }
             SNK_DROP(_groups_1, format, offset);
     bytes b = struct_::_held(buffer);  SNK_DROP(buffer);
-    // L454: return tuple(_items(text, b, _start(len(b), at, size)))
-    Int _start_1 = struct_::_start(py::len(b), at, size);  SNK_CHECK(454);
-    list<Any> _items_1 = struct_::_items(text, b, _start_1);  SNK_DROP(text); SNK_CHECK(454);
+    // L470: return tuple(_items(text, b, _start(len(b), at, size)))
+    Int _start_1 = struct_::_start(py::len(b), at, size);  SNK_CHECK(470);
+    list<Any> _items_1 = struct_::_items(text, b, _start_1);  SNK_DROP(text); SNK_CHECK(470);
     return py::to_tuple(_items_1);
 }
 
@@ -491,6 +520,10 @@ void snk_h_top()
     py::store_global(struct_::AS_FLOAT_, 1);
     py::store_global(struct_::AS_BOOL_, 2);
     py::store_global(struct_::TYPE_NAME_, 3);
+
+    py::store_global(struct_::_known,
+            py::stored_global<dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>>(
+            dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>()));
 }
 
 // The module's initialisation (../../stdlib/struct.py's top): it runs once, at the first import of

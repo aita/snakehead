@@ -19,7 +19,7 @@ import abc;
 namespace snk::dynamic_import_dataclasses {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_import_dataclasses
 
@@ -62,7 +62,7 @@ struct S : ::snk::abc::ABC {
     Any dyn_attrs_{};
 
     // L13: def f(self):
-    virtual Any f();
+    virtual Int f();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -73,7 +73,7 @@ struct T : S {
     static const py::Descriptor descriptor;
 
     // L15: def f(self) -> "typing.Any":
-    SNK_SMALL Any f() override;
+    SNK_SMALL Int f() override;
 
     void trace_fields(py::Tracer& t) const;
 };

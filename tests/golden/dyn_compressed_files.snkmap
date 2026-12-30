@@ -2997,13 +2997,14 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1905 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 1912 19 from io import open as fdopen
 file struct_.cppm ../../stdlib/struct.py
-59 52 class error(Exception):
+61 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
-55 115 _AS_INT = 0  # its __index__()
-58 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-59 117 _AS_BOOL = 2  # bool() of it, and of any value
-60 118 _TYPE_NAME = 3  # the name of any value's type
-65 115 _AS_INT = 0  # its __index__()
+57 115 _AS_INT = 0  # its __index__()
+60 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+61 117 _AS_BOOL = 2  # bool() of it, and of any value
+62 118 _TYPE_NAME = 3  # the name of any value's type
+64 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+71 115 _AS_INT = 0  # its __index__()
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 37 59 def time() -> float:
@@ -3785,34 +3786,34 @@ l 220 223
 305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
 310 201 if text:
 313 202 return as_text(file, encoding, errors, newline)
-323 203 return file
-335 21 import io
-339 25 from _lzma import (
-340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-341 0 
-347 21 import io
-g 428
-429 21 import io
-g 434
-435 21 import io
-g 439
-440 21 import io
-g 442
-443 21 import io
-g 445
-446 21 import io
-g 448
-449 21 import io
-g 451
-452 21 import io
-g 485
-486 21 import io
-g 503
-504 21 import io
+324 203 return file
+331 21 import io
+335 25 from _lzma import (
+336 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+337 0 
+343 21 import io
+g 424
+425 21 import io
+g 430
+431 21 import io
+g 435
+436 21 import io
+g 438
+439 21 import io
+g 441
+442 21 import io
+g 444
+445 21 import io
+g 447
+448 21 import io
+g 481
+482 21 import io
+g 499
+500 21 import io
+g 502
+503 21 import io
 g 506
 507 21 import io
-g 510
-511 21 import io
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 32 14 ANY = 0       # ?
@@ -3821,7 +3822,7 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 37 17 SET = 3       # [seq]
 38 18 NOT = 4       # [!seq]
 39 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-41 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+41 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
 46 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
@@ -4315,36 +4316,36 @@ l 174 177
 356 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
 361 196 if text:
 364 197 return as_text(binary, encoding, errors, newline)
-374 198 return binary
-385 14 import io
-389 18 from _zstd import (
-390 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-391 0 
-397 14 import io
-g 480
-481 14 import io
-g 489
-490 14 import io
+375 198 return binary
+382 14 import io
+386 18 from _zstd import (
+387 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+388 0 
+394 14 import io
+g 477
+478 14 import io
+g 486
+487 14 import io
+g 491
+492 14 import io
 g 494
 495 14 import io
 g 497
 498 14 import io
 g 500
 501 14 import io
-g 503
-504 14 import io
-g 542
-543 14 import io
+g 539
+540 14 import io
+g 558
+559 14 import io
 g 561
 562 14 import io
-g 564
-565 14 import io
+g 565
+566 14 import io
 g 568
 569 14 import io
-g 571
-572 14 import io
-g 577
-578 14 import io
+g 574
+575 14 import io
 file dyn_compressed_files.cppm dyn_compressed_files.py
 42 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
 51 41 attempt("newline", lambda: open_(path, "rb", newline=""))
@@ -4428,13 +4429,13 @@ l 591 600
 l 266 612
 f 110 613 20 main
 620 33 for open_ in (gzip.open, bz2.open, lzma.open):
-796 4 import bz2
-801 5 import gzip
-802 6 import io
-803 7 import lzma
-804 8 import os
-805 9 import tempfile
-806 10 from compression import zstd
-808 58 main()
-f 797 809 1 <module>
-813 4 import bz2
+748 4 import bz2
+753 5 import gzip
+754 6 import io
+755 7 import lzma
+756 8 import os
+757 9 import tempfile
+758 10 from compression import zstd
+760 58 main()
+f 749 761 1 <module>
+765 4 import bz2

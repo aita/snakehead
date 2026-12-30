@@ -67,7 +67,7 @@ void attempt(fn<Any()> f);
 
 // L41: lambda:
 struct lambda_closure_0 {
-    Any a;
+    A* a;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -82,7 +82,7 @@ struct lambda_closure_1 {
 
 // L43: lambda:
 struct lambda_closure_2 {
-    Any a;
+    A* a;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

@@ -9,6 +9,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_index_apart_typed;
@@ -399,26 +400,25 @@ double picks(Rows* m, bool up)
     // L98: t = sum([c * 2 for c in m[k]])
     list<Any> comp;
     py::array<double> ov240_ZuZugetitem_Zu_1 = m->snk_h_ov240_ZuZugetitem_Zu(py::small(k));
-            SNK_CHECK(98);
-            SNK_ROOTS(m, comp, ov240_ZuZugetitem_Zu_1, (Any) t, (py::array<double>) value_1,
-                    (Any) tmp_1, (Any) tmp_2);
+            SNK_CHECK(98);  SNK_ROOTS(m, comp, ov240_ZuZugetitem_Zu_1, (Any) tmp_1);
     for (double c : ov240_ZuZugetitem_Zu_1) {  SNK_GC_POLL(98);
         comp.append(py::box(c * 2.0));  SNK_CHECK(98);
     }
-    Any t = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
-            SNK_KEEP(t); SNK_DROP(comp, ov240_ZuZugetitem_Zu_1); SNK_CHECK_GC(98);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
+            SNK_KEEP(tmp_1); SNK_DROP(comp, ov240_ZuZugetitem_Zu_1); SNK_CHECK_GC(98);
+    std::variant<double, Int> t = py::num::read(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(98);
     // L99: return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
-    py::array<double> value_1;  SNK_KEEP(value_1);
+    double tmp_2 = py::num::to_float(t);  SNK_CHECK(99);
+    py::array<double> value_1;
     if (up) {
         py::array<double> ov240_ZuZugetitem_Zu_2 = m->snk_h_ov240_ZuZugetitem_Zu(0);  SNK_CHECK(99);
-        value_1 = ov240_ZuZugetitem_Zu_2;  SNK_KEEP(value_1);
+        value_1 = ov240_ZuZugetitem_Zu_2;
     } else {
         py::array<double> ov240_ZuZugetitem_Zu_3 = m->snk_h_ov240_ZuZugetitem_Zu(1);  SNK_CHECK(99);
-        value_1 = ov240_ZuZugetitem_Zu_3;  SNK_KEEP(value_1);
+        value_1 = ov240_ZuZugetitem_Zu_3;
     }
     double item_1{};
-    SNK_REQUIRE(value_1.item(0, item_1), 99);  SNK_DROP(value_1);
-    Any tmp_1 = py::dyn::add(t, py::box(item_1));  SNK_KEEP(tmp_1); SNK_DROP(t); SNK_CHECK_GC(99);
+    SNK_REQUIRE(value_1.item(0, item_1), 99);
     double value_2;
     if (up) {
         double _getitem_1 = m->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{k, 0});  SNK_CHECK(99);
@@ -426,11 +426,7 @@ double picks(Rows* m, bool up)
     } else {
         value_2 = 0.0;
     }
-            SNK_DROP(m);
-    Any tmp_2 = py::dyn::add(tmp_1, py::box(value_2));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(99);
-    double tmp_3 = py::unbox_float(tmp_2, nullptr);  SNK_DROP(tmp_2); SNK_CHECK_GC(99);
-    return tmp_3;
+    return tmp_2 + item_1 + value_2;
 }
 
 // dynamic_index_apart_typed.py's top, which the initialisation runs.

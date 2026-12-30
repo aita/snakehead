@@ -54,7 +54,10 @@ import snakehead;
 namespace snk::struct_ {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::bytearray, py::bytes, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str,
+        py::tuple_of;
+
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format);
 
 constexpr std::int64_t MAX_ = std::int64_t{9223372036854775807};
 
@@ -74,6 +77,8 @@ inline Int AS_INT_{};
 inline Int AS_FLOAT_{};
 inline Int AS_BOOL_{};
 inline Int TYPE_NAME_{};
+inline dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> _known =
+        dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>::of_object(nullptr);
 
 // L59: def _snapshot(buffer: bytearray, /) -> bytearray:
 SNK_SMALL bytearray _snapshot(bytearray buffer);
@@ -131,25 +136,29 @@ namespace snk::struct_ {
 // the size of one item of code (0: no such code here)
 Int _item_size(str code, bool native);
 
-// L238: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-// The groups of a format, (code, count, offset, size of one item), and its size
-std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
+// L242: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+// The groups of a format, (code, count, offset, size of one item), and its size; the list is not to
+//         be changed
+SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
 
-// L278: def _text(format: str | bytes) -> str:
+// L253: def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format);
+
+// L292: def _text(format: str | bytes) -> str:
 // A format as a str, which its errors before its first character are of
 str _text(std::variant<bytes, str> format);
 
-// L298: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+// L314: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
 list<Any> _items(str format, bytes buffer, Int start);
 
-// L434: def _held(buffer: bytes | bytearray) -> bytes:
+// L450: def _held(buffer: bytes | bytearray) -> bytes:
 SNK_SMALL bytes _held(std::variant<bytearray, bytes> buffer);
 
 }  // namespace snk::struct_
 
 export namespace snk::struct_ {
 
-// L446: def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) ->
+// L462: def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) ->
 //         tuple[Any, ...]:
 // Return a tuple containing values unpacked according to the format string.
 tuple_of<Any> unpack_from(std::variant<bytes, str> format, std::variant<bytearray, bytes> buffer,
@@ -162,6 +171,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, AS_FLOAT_);
     py::trace(tracer, AS_BOOL_);
     py::trace(tracer, TYPE_NAME_);
+    py::trace(tracer, _known);
 }
 
 // ../../stdlib/struct.py's top, which the initialisation runs.

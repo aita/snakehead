@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_fall_off;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_fall_off {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::dynamic_fall_off
 
@@ -55,7 +56,7 @@ struct inner_closure_0 {
 };
 
 // L34: def outer(n):
-list<Any> outer(Int n);
+list<Optional<Int>> outer(Int n);
 
 // dynamic_fall_off.py's top, which the initialisation runs.
 void snk_h_top();

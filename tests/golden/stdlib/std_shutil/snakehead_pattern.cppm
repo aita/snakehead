@@ -17,6 +17,7 @@
 // Changes: a pattern is a list of pieces, not a regular expression.
 module;
 
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -60,6 +61,9 @@ struct Pattern : Object {
     str _sep{};
     bool _fold{};
     list<Piece*> _pieces{};
+    bool _ends{};
+    str _before{};
+    str _after{};
 
     void init_(str pattern, bool fold, str sep = "");
 

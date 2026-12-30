@@ -940,7 +940,7 @@ let enums (body : A.stmt list) =
                   | self :: more, args -> (self, args, Some more)
                   | [], self :: args -> (self, args, None)
                   | [], [] -> Syntax.Diag.error b.sloc "__init__ takes self" in
-                let arg n = { self with A.name = n; annotation = None } in
+                let arg n = { self with A.name = n; annotation = Some (any_ann self.aloc) } in   (* (what makes the member gives Anys) *)
                 let name n = mk (A.Name n) b.sloc in
                 let call f args = mk (A.Call (f, args, [])) b.sloc in
                 let base = { A.s = A.Expr (call (mk (A.Attribute (call (name "super") [], "__init__")) b.sloc) [ name "member_name_"; name "member_value_" ]); sloc = b.sloc } in
@@ -979,7 +979,9 @@ let enums (body : A.stmt list) =
                 (* __init__ takes a tuple's items, or the value *)
                 let held = var n l in
                 let args = match v.desc with
-                  | A.Tuple es -> List.mapi (fun i (e : A.expr) -> mk (A.Subscript (held, mk (A.Constant (A.Int (string_of_int i))) e.loc)) e.loc) es
+                  | A.Tuple es -> List.mapi (fun i (e : A.expr) -> match e.desc with
+                      | A.Constant _ | A.UnaryOp (A.USub, { desc = A.Constant _; _ }) -> e   (* (of the type it is) *)
+                      | _ -> mk (A.Subscript (held, mk (A.Constant (A.Int (string_of_int i))) e.loc)) e.loc) es
                   | A.Constant _ | A.UnaryOp _ | A.BinOp _ | A.List _ | A.Dict _ | A.Set _ | A.JoinedStr _ -> [ held ]
                   | _ -> Syntax.Diag.error l "a member of an Enum with an __init__ is written as a literal here: whether %s is a tuple, whose items __init__ takes, is not known" n in
                 [ assign n l v; make held args ] in

@@ -9,6 +9,8 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -42,9 +44,9 @@ SNK_SMALL void Shape::init_(Any sides)
 }
 
 // L15: def grow(self, more):
-SNK_SMALL Any Shape::grow(Any more)
+std::variant<double, Int> Shape::grow(Any more)
 {
-    SNK_DEF("grow", 15, Any);
+    SNK_DEF("grow", 15, std::variant<double, Int>);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
             SNK_ROOTS(this, more, (Any) tmp_1);
@@ -52,11 +54,12 @@ SNK_SMALL Any Shape::grow(Any more)
     // L17: return sum(self.lengths)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(this->lengths)});
             SNK_KEEP(tmp_1); SNK_DROP(more); SNK_CHECK_GC(17);
-    return tmp_1;
+    std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(17);
+    return tmp_2;
 }
 
 // L37: def __init__(self, w, h, data=None):
-SNK_SMALL void Grid::init_(Int w, Int h, Optional<list<Any>> data)
+SNK_SMALL void Grid::init_(Int w, Int h, Optional<list<std::variant<double, Int>>> data)
 {
     SNK_DEF("__init__", 37, void);
 
@@ -74,7 +77,7 @@ SNK_SMALL void Grid::init_(Int w, Int h, Optional<list<Any>> data)
 }
 
 // L43: def fill(self, data):
-void Grid::fill(list<Any> data)
+void Grid::fill(list<std::variant<double, Int>> data)
 {
     SNK_DEF("fill", 43, void);
 
@@ -82,7 +85,8 @@ void Grid::fill(list<Any> data)
     //          self.data[i] = data[i]
     Int i_from_1 = Int(0);
             SNK_ROOTS(this, data, i_from_1, (Int) tmp_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) item_1, (Any) item_2);
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (std::variant<double, Int>) item_1, (std::variant<double, Int>) item_2);
     Int tmp_1 = py::dyn::len(this->data);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
@@ -97,9 +101,10 @@ void Grid::fill(list<Any> data)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(44);
             // L45: self.data[i] = data[i]
-            Any item_1{};
+            std::variant<double, Int> item_1{};
             SNK_REQUIRE(data.item(i_big_1, item_1), 45);  SNK_KEEP(item_1);
-            py::dyn::setitem(this->data, py::box(i_big_1), item_1);
+            py::dyn::setitem(this->data, py::box(i_big_1),
+                    std::visit([](const auto& v) { return py::box(v); }, item_1));
                     SNK_DROP(item_1); SNK_CHECK(45);
         }
                 SNK_GC();
@@ -108,9 +113,10 @@ void Grid::fill(list<Any> data)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L45: self.data[i] = data[i]
-                Any item_2{};
+                std::variant<double, Int> item_2{};
                 SNK_REQUIRE(data.item(i, item_2), 45);  SNK_KEEP(item_2);
-                py::dyn::setitem(this->data, py::box(Int(i)), item_2);
+                py::dyn::setitem(this->data, py::box(Int(i)),
+                        std::visit([](const auto& v) { return py::box(v); }, item_2));
                         SNK_DROP(item_2); SNK_CHECK(45);
             }
         }
@@ -147,7 +153,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Shape>) shape_obj, (py::array<Int>) canvas_1, (Shape*) shape_1,
-            (Any) held24, (Any) held24_2, (py::array<double>) held24_3,
+            (std::variant<double, Int>) grow_1, (std::variant<double, Int>) grow_2,
             (py::shadow::ErasedWide) held, (Any) wrong_item_1, (Any) wrong_1, (Shape*) shape_2,
             (str) tmp_1, (Grid*) grid_1, (Grid*) grid_2, (std::pair<Grid*, Grid*>) values_1,
             (Grid*) h_1, (Grid*) h_2, (Any) object53_0, (Any) aug_item53_0, (Any) snk_u_1,
@@ -174,13 +180,13 @@ void snk_h_top()
             SNK_KEEP(shape_1); SNK_CHECK_GC(23);
     dynamic_array::s = py::stored_global<Shape*>(shape_1);  SNK_CHECK(23);
     // L24: print(s.grow((4, 5)), s.grow([0.5]), s.lengths)
-    Any held24 = dynamic_array::s->grow(
-            py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
-            SNK_KEEP(held24); SNK_CHECK_GC(24);
-    Any held24_2 = dynamic_array::s->grow(py::box(list<Any>{py::box(0.5)}));
-            SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    py::array<double> held24_3 = dynamic_array::s->lengths;  SNK_KEEP(held24_3);
-    py::print_in_turn(held24, held24_2, held24_3);  SNK_CHECK_GC(24);
+    std::variant<double, Int> grow_1 =
+            dynamic_array::s->grow(py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
+            SNK_KEEP(grow_1); SNK_CHECK_GC(24);
+    std::variant<double, Int> grow_2 = dynamic_array::s->grow(py::box(list<Any>{py::box(0.5)}));
+            SNK_KEEP(grow_2); SNK_CHECK_GC(24);
+    py::print(dynamic_array::union_text_(grow_1), dynamic_array::union_text_(grow_2),
+            dynamic_array::s->lengths);  SNK_CHECK_GC(24);
     {
         auto&& held = list<Any>{py::box(str("abc")), Any(), py::box(Int(5))};
                 SNK_KEEP(held); SNK_GC();
@@ -208,9 +214,14 @@ void snk_h_top()
 
     // L51: g, h = Grid(2, 2, [1, 2.5, 3, 4]), Grid(2, 2)
     Grid* grid_1 = py::init_rooted(py::make<Grid>(), 2, 2,
-            Optional<list<Any>>{py::some, list<Any>{py::box(Int(1)), py::box(2.5), py::box(Int(3)),
-            py::box(Int(4))}});  SNK_KEEP(grid_1); SNK_CHECK_GC(51);
-    Grid* grid_2 = py::init_rooted(py::make<Grid>(), 2, 2, Optional<list<Any>>{py::nothing});
+            Optional<list<std::variant<double, Int>>>{py::some,
+            list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<0>, 2.5},
+            std::variant<double, Int>{std::in_place_index<1>, 3},
+            std::variant<double, Int>{std::in_place_index<1>, 4}}});
+            SNK_KEEP(grid_1); SNK_CHECK_GC(51);
+    Grid* grid_2 = py::init_rooted(py::make<Grid>(), 2, 2,
+            Optional<list<std::variant<double, Int>>>{py::nothing});
             SNK_KEEP(grid_2); SNK_CHECK_GC(51);
     std::pair<Grid*, Grid*> values_1 = std::pair<Grid*, Grid*>{grid_1, grid_2};  SNK_KEEP(values_1);
     dynamic_array::g = py::stored_global<Grid*>(values_1.first);
@@ -305,10 +316,10 @@ void snk_h_top()
     Any item_2{};
     SNK_REQUIRE(dynamic_array::kept.item("b", item_2), 64);  SNK_KEEP(item_2);
     str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {item_2}));
-            SNK_KEEP(tmp_6); SNK_DROP(canvas_1, grid_1, grid_2, h_1, h_2, h_3, h_4, h_5);
-            SNK_DROP(item_1, item_2, shape_1, aug_item53_0, comp, held24_2, held24_3, held24);
-            SNK_DROP(object53_0, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_5);
-            SNK_DROP(values_1); SNK_CHECK_GC(64);
+            SNK_KEEP(tmp_6); SNK_DROP(canvas_1, grid_1, grid_2, grow_1, grow_2, h_1, h_2, h_3);
+            SNK_DROP(h_4, h_5, item_1, item_2, shape_1, aug_item53_0, comp, object53_0);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_5, values_1);
+            SNK_CHECK_GC(64);
     py::print(snk_u_6, snk_u_7, tmp_6);  SNK_DROP(snk_u_6, tmp_6); SNK_CHECK_GC(64);
 }
 
@@ -376,7 +387,7 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
         return Any(); }},
     {"grow", snk_dyn_Shape_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Shape*>(o)->grow(a[0]); }},
+         return py::dyn::boxed(static_cast<Shape*>(o)->grow(a[0])); }},
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"sides", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 2,
@@ -403,14 +414,26 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
-        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
+        ? static_cast<Optional<list<std::variant<double, Int>>>>(
+        Optional<list<std::variant<double, Int>>>{py::nothing})
+        : py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> Optional<list<std::variant<double, Int>>> {
+         return [](const Any& o) -> Optional<list<std::variant<double, Int>>> { return o.is_none()
+        ? Optional<list<std::variant<double, Int>>>(std::monostate{})
+        : Optional<list<std::variant<double, Int>>>(
+        py::dyn::to_list_by<std::variant<double, Int>>(o, "list[float | int]",
+        [](const Any& x) -> std::variant<double, Int> {
+         return py::dyn::to_union<std::variant<double, Int>>(x, "float | int"); })); }(v); }));
         if (py::raised()) return Any(); static_cast<Grid*>(o)->init_(a0_, a1_, a2_); return Any();
         }},
     {"fill", snk_dyn_Grid_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_list(a[0]); if (py::raised()) return Any();
-        static_cast<Grid*>(o)->fill(a0_); return Any(); }},
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<std::variant<double, Int>> {
+         return py::dyn::to_list_by<std::variant<double, Int>>(v, "list[float | int]",
+        [](const Any& x) -> std::variant<double, Int> {
+         return py::dyn::to_union<std::variant<double, Int>>(x, "float | int"); }); });
+        if (py::raised()) return Any(); static_cast<Grid*>(o)->fill(a0_); return Any(); }},
     {"copy_from", snk_dyn_Grid_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Grid>(a[0], false); if (py::raised()) return Any();
@@ -424,8 +447,16 @@ static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_f
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
-        : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
+        ? static_cast<Optional<list<std::variant<double, Int>>>>(
+        Optional<list<std::variant<double, Int>>>{py::nothing})
+        : py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> Optional<list<std::variant<double, Int>>> {
+         return [](const Any& o) -> Optional<list<std::variant<double, Int>>> { return o.is_none()
+        ? Optional<list<std::variant<double, Int>>>(std::monostate{})
+        : Optional<list<std::variant<double, Int>>>(
+        py::dyn::to_list_by<std::variant<double, Int>>(o, "list[float | int]",
+        [](const Any& x) -> std::variant<double, Int> {
+         return py::dyn::to_union<std::variant<double, Int>>(x, "float | int"); })); }(v); }));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Grid>(), a0_, a1_, a2_))); }, "Grid.__init__", 0, nullptr, 0,
