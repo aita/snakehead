@@ -21,18 +21,12 @@ class Some[T]:
     v: T
 
 
-@dataclass(slots=True, frozen=True)
-class Nil:
-    pass
-
-
-NIL = Nil()
-
-
-@dataclass(slots=True, frozen=True)
+@dataclass(slots=True)
 class Cons[T]:
+    """A list: [] is None. (Only the functions below write a tail, of a list they are making, as OCaml's own do.)"""
+
     head: T
-    tail: Cons[T] | Nil
+    tail: Cons[T] | None
 
 
 @dataclass(slots=True)
@@ -242,10 +236,10 @@ def string_make(n: int, c: int) -> bytes:
     return bytes([c]) * n
 
 
-def string_concat(sep: bytes, l: Cons[bytes] | Nil) -> bytes:
+def string_concat(sep: bytes, l: Cons[bytes] | None) -> bytes:
     b = bytearray()
     first = True
-    while isinstance(l, Cons):
+    while l is not None:
         if not first:
             b.extend(sep)
         first = False
@@ -303,8 +297,8 @@ def string_ends_with(suffix: bytes, s: bytes) -> bool:
     return len(s) >= len(suffix) and s[len(s) - len(suffix) :] == suffix
 
 
-def string_split_on_char(c: int, s: bytes) -> Cons[bytes] | Nil:
-    r: Cons[bytes] | Nil = NIL
+def string_split_on_char(c: int, s: bytes) -> Cons[bytes] | None:
+    r: Cons[bytes] | None = None
     for part in reversed(s.split(bytes([c]))):
         r = Cons(part, r)
     return r
@@ -406,8 +400,8 @@ def option_fold[A, B](none: B, o: Some[A] | None, some: Callable[[A], B]) -> B:
     return some(o.v) if o is not None else none
 
 
-def option_to_list[A](o: Some[A] | None) -> Cons[A] | Nil:
-    return Cons(o.v, NIL) if o is not None else NIL
+def option_to_list[A](o: Some[A] | None) -> Cons[A] | None:
+    return Cons(o.v, None) if o is not None else None
 
 
 def option_is_some[A](o: Some[A] | None) -> bool:
@@ -421,59 +415,67 @@ def option_is_none[A](o: Some[A] | None) -> bool:
 # -- lists ---------------------------------------------------------------------
 
 
-def of_array[A](a: list[A]) -> Cons[A] | Nil:
-    r: Cons[A] | Nil = NIL
+def of_array[A](a: list[A]) -> Cons[A] | None:
+    r: Cons[A] | None = None
     for x in reversed(a):
         r = Cons(x, r)
     return r
 
 
-def list_rev[T](l: Cons[T] | Nil) -> Cons[T] | Nil:
-    r: Cons[T] | Nil = NIL
-    while isinstance(l, Cons):
+def list_rev[T](l: Cons[T] | None) -> Cons[T] | None:
+    r: Cons[T] | None = None
+    while l is not None:
         r = Cons(l.head, r)
         l = l.tail
     return r
 
 
-def list_rev_append[T](l: Cons[T] | Nil, r: Cons[T] | Nil) -> Cons[T] | Nil:
-    while isinstance(l, Cons):
+def list_rev_append[T](l: Cons[T] | None, r: Cons[T] | None) -> Cons[T] | None:
+    while l is not None:
         r = Cons(l.head, r)
         l = l.tail
     return r
 
 
-def append[T](a: Cons[T] | Nil, b: Cons[T] | Nil) -> Cons[T] | Nil:
+def append[T](a: Cons[T] | None, b: Cons[T] | None) -> Cons[T] | None:
     """a @ b"""
-    if isinstance(b, Nil):
-        return a
-    return list_rev_append(list_rev(a), b)
+    if a is None or b is None:
+        return b if a is None else a
+    first = Cons(a.head, b)
+    last = first
+    a = a.tail
+    while a is not None:
+        c = Cons(a.head, b)
+        last.tail = c
+        last = c
+        a = a.tail
+    return first
 
 
-def list_length[A](l: Cons[A] | Nil) -> int:
+def list_length[A](l: Cons[A] | None) -> int:
     n = 0
-    while isinstance(l, Cons):
+    while l is not None:
         n += 1
         l = l.tail
     return n
 
 
-def list_hd[A](l: Cons[A] | Nil) -> A:
-    if isinstance(l, Cons):
+def list_hd[A](l: Cons[A] | None) -> A:
+    if l is not None:
         return l.head
     raise Failure(b"hd")
 
 
-def list_tl[A](l: Cons[A] | Nil) -> Cons[A] | Nil:
-    if isinstance(l, Cons):
+def list_tl[A](l: Cons[A] | None) -> Cons[A] | None:
+    if l is not None:
         return l.tail
     raise Failure(b"tl")
 
 
-def list_nth[A](l: Cons[A] | Nil, n: int) -> A:
+def list_nth[A](l: Cons[A] | None, n: int) -> A:
     if n < 0:
         raise InvalidArgument(b"List.nth")
-    while isinstance(l, Cons):
+    while l is not None:
         if n == 0:
             return l.head
         n -= 1
@@ -481,10 +483,10 @@ def list_nth[A](l: Cons[A] | Nil, n: int) -> A:
     raise Failure(b"nth")
 
 
-def list_nth_opt[A](l: Cons[A] | Nil, n: int) -> Some[A] | None:
+def list_nth_opt[A](l: Cons[A] | None, n: int) -> Some[A] | None:
     if n < 0:
         raise InvalidArgument(b"List.nth")
-    while isinstance(l, Cons):
+    while l is not None:
         if n == 0:
             return Some(l.head)
         n -= 1
@@ -492,134 +494,158 @@ def list_nth_opt[A](l: Cons[A] | Nil, n: int) -> Some[A] | None:
     return None
 
 
-def list_init[A](n: int, f: Callable[[int], A]) -> Cons[A] | Nil:
-    r: Cons[A] | Nil = NIL
-    for i in range(n):
-        r = Cons(f(i), r)
-    return list_rev(r)
+def list_init[A](n: int, f: Callable[[int], A]) -> Cons[A] | None:
+    if n <= 0:
+        return None
+    first = Cons(f(0), None)
+    last = first
+    for i in range(1, n):
+        c = Cons(f(i), None)
+        last.tail = c
+        last = c
+    return first
 
 
-def list_map[A, B](l: Cons[A] | Nil, f: Callable[[A], B]) -> Cons[B] | Nil:
-    r: Cons[B] | Nil = NIL
-    while isinstance(l, Cons):
-        r = Cons(f(l.head), r)
+def list_map[A, B](l: Cons[A] | None, f: Callable[[A], B]) -> Cons[B] | None:
+    if l is None:
+        return None
+    first = Cons(f(l.head), None)
+    last = first
+    l = l.tail
+    while l is not None:
+        c = Cons(f(l.head), None)
+        last.tail = c
+        last = c
         l = l.tail
-    return list_rev(r)
+    return first
 
 
-def list_rev_map[A, B](l: Cons[A] | Nil, f: Callable[[A], B]) -> Cons[B] | Nil:
-    r: Cons[B] | Nil = NIL
-    while isinstance(l, Cons):
+def list_rev_map[A, B](l: Cons[A] | None, f: Callable[[A], B]) -> Cons[B] | None:
+    r: Cons[B] | None = None
+    while l is not None:
         r = Cons(f(l.head), r)
         l = l.tail
     return r
 
 
-def list_mapi[A, B](l: Cons[A] | Nil, f: Callable[[int, A], B]) -> Cons[B] | Nil:
-    r: Cons[B] | Nil = NIL
-    i = 0
-    while isinstance(l, Cons):
-        r = Cons(f(i, l.head), r)
+def list_mapi[A, B](l: Cons[A] | None, f: Callable[[int, A], B]) -> Cons[B] | None:
+    if l is None:
+        return None
+    first = Cons(f(0, l.head), None)
+    last = first
+    i = 1
+    l = l.tail
+    while l is not None:
+        c = Cons(f(i, l.head), None)
+        last.tail = c
+        last = c
         i += 1
         l = l.tail
-    return list_rev(r)
+    return first
 
 
-def list_map2[A, B, C](l: Cons[A] | Nil, m: Cons[B] | Nil, f: Callable[[A, B], C]) -> Cons[C] | Nil:
-    r: Cons[C] | Nil = NIL
-    while isinstance(l, Cons) and isinstance(m, Cons):
-        r = Cons(f(l.head, m.head), r)
+def list_map2[A, B, C](l: Cons[A] | None, m: Cons[B] | None, f: Callable[[A, B], C]) -> Cons[C] | None:
+    first: Cons[C] | None = None
+    if l is not None and m is not None:
+        first = Cons(f(l.head, m.head), None)
+        last = first
         l = l.tail
         m = m.tail
-    if isinstance(l, Cons) or isinstance(m, Cons):
+        while l is not None and m is not None:
+            c = Cons(f(l.head, m.head), None)
+            last.tail = c
+            last = c
+            l = l.tail
+            m = m.tail
+    if l is not None or m is not None:
         raise InvalidArgument(b"List.map2")
-    return list_rev(r)
+    return first
 
 
-def list_iter[A](l: Cons[A] | Nil, f: Callable[[A], None]) -> None:
-    while isinstance(l, Cons):
+def list_iter[A](l: Cons[A] | None, f: Callable[[A], None]) -> None:
+    while l is not None:
         f(l.head)
         l = l.tail
 
 
-def list_iteri[A](l: Cons[A] | Nil, f: Callable[[int, A], None]) -> None:
+def list_iteri[A](l: Cons[A] | None, f: Callable[[int, A], None]) -> None:
     i = 0
-    while isinstance(l, Cons):
+    while l is not None:
         f(i, l.head)
         i += 1
         l = l.tail
 
 
-def list_iter2[A, B](l: Cons[A] | Nil, m: Cons[B] | Nil, f: Callable[[A, B], None]) -> None:
-    while isinstance(l, Cons) and isinstance(m, Cons):
+def list_iter2[A, B](l: Cons[A] | None, m: Cons[B] | None, f: Callable[[A, B], None]) -> None:
+    while l is not None and m is not None:
         f(l.head, m.head)
         l = l.tail
         m = m.tail
-    if isinstance(l, Cons) or isinstance(m, Cons):
+    if l is not None or m is not None:
         raise InvalidArgument(b"List.iter2")
 
 
-def list_fold_left[A, B](a: A, l: Cons[B] | Nil, f: Callable[[A, B], A]) -> A:
-    while isinstance(l, Cons):
+def list_fold_left[A, B](a: A, l: Cons[B] | None, f: Callable[[A, B], A]) -> A:
+    while l is not None:
         a = f(a, l.head)
         l = l.tail
     return a
 
 
-def list_fold_right[A, B](l: Cons[A] | Nil, b: B, f: Callable[[A, B], B]) -> B:
+def list_fold_right[A, B](l: Cons[A] | None, b: B, f: Callable[[A, B], B]) -> B:
     m = list_rev(l)
-    while isinstance(m, Cons):
+    while m is not None:
         b = f(m.head, b)
         m = m.tail
     return b
 
 
-def list_exists[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> bool:
-    while isinstance(l, Cons):
+def list_exists[A](l: Cons[A] | None, f: Callable[[A], bool]) -> bool:
+    while l is not None:
         if f(l.head):
             return True
         l = l.tail
     return False
 
 
-def list_for_all[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> bool:
-    while isinstance(l, Cons):
+def list_for_all[A](l: Cons[A] | None, f: Callable[[A], bool]) -> bool:
+    while l is not None:
         if not f(l.head):
             return False
         l = l.tail
     return True
 
 
-def list_for_all2[A, B](l: Cons[A] | Nil, m: Cons[B] | Nil, f: Callable[[A, B], bool]) -> bool:
-    while isinstance(l, Cons) and isinstance(m, Cons):
+def list_for_all2[A, B](l: Cons[A] | None, m: Cons[B] | None, f: Callable[[A, B], bool]) -> bool:
+    while l is not None and m is not None:
         if not f(l.head, m.head):
             return False
         l = l.tail
         m = m.tail
-    if isinstance(l, Cons) or isinstance(m, Cons):
+    if l is not None or m is not None:
         raise InvalidArgument(b"List.for_all2")
     return True
 
 
-def list_find_opt[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> Some[A] | None:
-    while isinstance(l, Cons):
+def list_find_opt[A](l: Cons[A] | None, f: Callable[[A], bool]) -> Some[A] | None:
+    while l is not None:
         if f(l.head):
             return Some(l.head)
         l = l.tail
     return None
 
 
-def list_find[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> A:
-    while isinstance(l, Cons):
+def list_find[A](l: Cons[A] | None, f: Callable[[A], bool]) -> A:
+    while l is not None:
         if f(l.head):
             return l.head
         l = l.tail
     raise NotFound()
 
 
-def list_find_index[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> Some[int] | None:
+def list_find_index[A](l: Cons[A] | None, f: Callable[[A], bool]) -> Some[int] | None:
     i = 0
-    while isinstance(l, Cons):
+    while l is not None:
         if f(l.head):
             return Some(i)
         i += 1
@@ -627,8 +653,8 @@ def list_find_index[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> Some[int] | 
     return None
 
 
-def list_find_map[A, B](l: Cons[A] | Nil, f: Callable[[A], Some[B] | None]) -> Some[B] | None:
-    while isinstance(l, Cons):
+def list_find_map[A, B](l: Cons[A] | None, f: Callable[[A], Some[B] | None]) -> Some[B] | None:
+    while l is not None:
         r = f(l.head)
         if r is not None:
             return r
@@ -636,19 +662,27 @@ def list_find_map[A, B](l: Cons[A] | Nil, f: Callable[[A], Some[B] | None]) -> S
     return None
 
 
-def list_filter[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> Cons[A] | Nil:
-    r: Cons[A] | Nil = NIL
-    while isinstance(l, Cons):
-        if f(l.head):
-            r = Cons(l.head, r)
+def list_filter[A](l: Cons[A] | None, f: Callable[[A], bool]) -> Cons[A] | None:
+    while l is not None and not f(l.head):
         l = l.tail
-    return list_rev(r)
+    if l is None:
+        return None
+    first = Cons(l.head, None)
+    last = first
+    l = l.tail
+    while l is not None:
+        if f(l.head):
+            c = Cons(l.head, None)
+            last.tail = c
+            last = c
+        l = l.tail
+    return first
 
 
-def list_filteri[A](l: Cons[A] | Nil, f: Callable[[int, A], bool]) -> Cons[A] | Nil:
-    r: Cons[A] | Nil = NIL
+def list_filteri[A](l: Cons[A] | None, f: Callable[[int, A], bool]) -> Cons[A] | None:
+    r: Cons[A] | None = None
     i = 0
-    while isinstance(l, Cons):
+    while l is not None:
         if f(i, l.head):
             r = Cons(l.head, r)
         i += 1
@@ -656,36 +690,64 @@ def list_filteri[A](l: Cons[A] | Nil, f: Callable[[int, A], bool]) -> Cons[A] | 
     return list_rev(r)
 
 
-def list_filter_map[A, B](l: Cons[A] | Nil, f: Callable[[A], Some[B] | None]) -> Cons[B] | Nil:
-    r: Cons[B] | Nil = NIL
-    while isinstance(l, Cons):
+def list_filter_map[A, B](l: Cons[A] | None, f: Callable[[A], Some[B] | None]) -> Cons[B] | None:
+    first: Cons[B] | None = None
+    last: Cons[B] | None = None
+    while l is not None:
         x = f(l.head)
         if x is not None:
-            r = Cons(x.v, r)
+            c = Cons(x.v, None)
+            if last is None:
+                first = c
+            else:
+                last.tail = c
+            last = c
         l = l.tail
-    return list_rev(r)
+    return first
 
 
-def list_concat_map[A, B](l: Cons[A] | Nil, f: Callable[[A], Cons[B] | Nil]) -> Cons[B] | Nil:
-    r: Cons[B] | Nil = NIL
-    while isinstance(l, Cons):
-        r = list_rev_append(f(l.head), r)
+def list_concat_map[A, B](l: Cons[A] | None, f: Callable[[A], Cons[B] | None]) -> Cons[B] | None:
+    first: Cons[B] | None = None
+    last: Cons[B] | None = None
+    while l is not None:
+        m = f(l.head)
         l = l.tail
-    return list_rev(r)
+        if l is None and last is None:
+            return m
+        while m is not None:
+            c = Cons(m.head, None)
+            if last is None:
+                first = c
+            else:
+                last.tail = c
+            last = c
+            m = m.tail
+    return first
 
 
-def list_concat[A](l: Cons[Cons[A] | Nil] | Nil) -> Cons[A] | Nil:
-    r: Cons[A] | Nil = NIL
-    while isinstance(l, Cons):
-        r = list_rev_append(l.head, r)
+def list_concat[A](l: Cons[Cons[A] | None] | None) -> Cons[A] | None:
+    first: Cons[A] | None = None
+    last: Cons[A] | None = None
+    while l is not None:
+        m = l.head
         l = l.tail
-    return list_rev(r)
+        if l is None and last is None:
+            return m
+        while m is not None:
+            c = Cons(m.head, None)
+            if last is None:
+                first = c
+            else:
+                last.tail = c
+            last = c
+            m = m.tail
+    return first
 
 
-def list_partition[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> tuple[Cons[A] | Nil, Cons[A] | Nil]:
-    yes: Cons[A] | Nil = NIL
-    no: Cons[A] | Nil = NIL
-    while isinstance(l, Cons):
+def list_partition[A](l: Cons[A] | None, f: Callable[[A], bool]) -> tuple[Cons[A] | None, Cons[A] | None]:
+    yes: Cons[A] | None = None
+    no: Cons[A] | None = None
+    while l is not None:
         if f(l.head):
             yes = Cons(l.head, yes)
         else:
@@ -694,21 +756,28 @@ def list_partition[A](l: Cons[A] | Nil, f: Callable[[A], bool]) -> tuple[Cons[A]
     return (list_rev(yes), list_rev(no))
 
 
-def list_combine[A, B](l: Cons[A] | Nil, m: Cons[B] | Nil) -> Cons[tuple[A, B]] | Nil:
-    r: Cons[tuple[A, B]] | Nil = NIL
-    while isinstance(l, Cons) and isinstance(m, Cons):
-        r = Cons((l.head, m.head), r)
+def list_combine[A, B](l: Cons[A] | None, m: Cons[B] | None) -> Cons[tuple[A, B]] | None:
+    first: Cons[tuple[A, B]] | None = None
+    if l is not None and m is not None:
+        first = Cons((l.head, m.head), None)
+        last = first
         l = l.tail
         m = m.tail
-    if isinstance(l, Cons) or isinstance(m, Cons):
+        while l is not None and m is not None:
+            c = Cons((l.head, m.head), None)
+            last.tail = c
+            last = c
+            l = l.tail
+            m = m.tail
+    if l is not None or m is not None:
         raise InvalidArgument(b"List.combine")
-    return list_rev(r)
+    return first
 
 
-def list_split[A, B](l: Cons[tuple[A, B]] | Nil) -> tuple[Cons[A] | Nil, Cons[B] | Nil]:
-    a: Cons[A] | Nil = NIL
-    b: Cons[B] | Nil = NIL
-    while isinstance(l, Cons):
+def list_split[A, B](l: Cons[tuple[A, B]] | None) -> tuple[Cons[A] | None, Cons[B] | None]:
+    a: Cons[A] | None = None
+    b: Cons[B] | None = None
+    while l is not None:
         x, y = l.head
         a = Cons(x, a)
         b = Cons(y, b)
@@ -716,8 +785,8 @@ def list_split[A, B](l: Cons[tuple[A, B]] | Nil) -> tuple[Cons[A] | Nil, Cons[B]
     return (list_rev(a), list_rev(b))
 
 
-def list_assoc_opt[A, B](l: Cons[tuple[A, B]] | Nil, is_key: Callable[[A], bool]) -> Some[B] | None:
-    while isinstance(l, Cons):
+def list_assoc_opt[A, B](l: Cons[tuple[A, B]] | None, is_key: Callable[[A], bool]) -> Some[B] | None:
+    while l is not None:
         a, b = l.head
         if is_key(a):
             return Some(b)
@@ -725,8 +794,8 @@ def list_assoc_opt[A, B](l: Cons[tuple[A, B]] | Nil, is_key: Callable[[A], bool]
     return None
 
 
-def list_assoc[A, B](l: Cons[tuple[A, B]] | Nil, is_key: Callable[[A], bool]) -> B:
-    while isinstance(l, Cons):
+def list_assoc[A, B](l: Cons[tuple[A, B]] | None, is_key: Callable[[A], bool]) -> B:
+    while l is not None:
         a, b = l.head
         if is_key(a):
             return b
@@ -734,8 +803,8 @@ def list_assoc[A, B](l: Cons[tuple[A, B]] | Nil, is_key: Callable[[A], bool]) ->
     raise NotFound()
 
 
-def list_mem_assoc[A, B](l: Cons[tuple[A, B]] | Nil, is_key: Callable[[A], bool]) -> bool:
-    while isinstance(l, Cons):
+def list_mem_assoc[A, B](l: Cons[tuple[A, B]] | None, is_key: Callable[[A], bool]) -> bool:
+    while l is not None:
         if is_key(l.head[0]):
             return True
         l = l.tail
@@ -764,18 +833,18 @@ def _sorted[A](a: list[A], compare: Callable[[A, A], int]) -> list[A]:
     return r
 
 
-def list_sort[A](l: Cons[A] | Nil, compare: Callable[[A, A], int]) -> Cons[A] | Nil:
+def list_sort[A](l: Cons[A] | None, compare: Callable[[A, A], int]) -> Cons[A] | None:
     return of_array(_sorted(array_of_list(l), compare))
 
 
-def list_stable_sort[A](l: Cons[A] | Nil, compare: Callable[[A, A], int]) -> Cons[A] | Nil:
+def list_stable_sort[A](l: Cons[A] | None, compare: Callable[[A, A], int]) -> Cons[A] | None:
     return list_sort(l, compare)
 
 
-def list_sort_uniq[A](l: Cons[A] | Nil, compare: Callable[[A, A], int]) -> Cons[A] | Nil:
-    r: Cons[A] | Nil = NIL
+def list_sort_uniq[A](l: Cons[A] | None, compare: Callable[[A, A], int]) -> Cons[A] | None:
+    r: Cons[A] | None = None
     for x in reversed(_sorted(array_of_list(l), compare)):
-        if isinstance(r, Cons) and compare(x, r.head) == 0:
+        if r is not None and compare(x, r.head) == 0:
             r = r.tail
         r = Cons(x, r)
     return r
@@ -784,15 +853,15 @@ def list_sort_uniq[A](l: Cons[A] | Nil, compare: Callable[[A, A], int]) -> Cons[
 # -- arrays --------------------------------------------------------------------
 
 
-def array_of_list[A](l: Cons[A] | Nil) -> list[A]:
+def array_of_list[A](l: Cons[A] | None) -> list[A]:
     r: list[A] = []
-    while isinstance(l, Cons):
+    while l is not None:
         r.append(l.head)
         l = l.tail
     return r
 
 
-def array_to_list[A](a: list[A]) -> Cons[A] | Nil:
+def array_to_list[A](a: list[A]) -> Cons[A] | None:
     return of_array(a)
 
 
@@ -848,14 +917,26 @@ def array_fold_left[A, B](a: A, l: list[B], f: Callable[[A, B], A]) -> A:
 
 
 @dataclass(slots=True)
+class Binding[K, V]:
+    """A binding, and the next of its bucket. The hash places it (its low 30 bits, which are OCaml's); the hash and the
+    text (bytes, which a key of any type is written as) say whether a key is the one looked for; the key itself is what
+    iteration gives back."""
+
+    key: K
+    hash: int
+    text: bytes
+    value: V
+    next: Binding[K, V] | None
+
+
+@dataclass(slots=True)
 class Hashtbl[K, V]:
-    """OCaml 5.3's table: count bindings, the bucket array, and the size it started at. A binding is (key, its hash,
-    its text, value): the hash places it, the text (bytes, which a key of any type is written as) says whether a key
-    is the one looked for, and the key itself is what iteration gives back."""
+    """OCaml 5.3's table: count bindings, the bucket array, and the size it started at."""
 
     count: int
-    buckets: list[list[tuple[K, int, bytes, V]]]
+    buckets: list[Binding[K, V] | None]
     initial_size: int
+    walks: int = 0   # the walks (iter, fold) under way: they go on over the chains they started on
 
 
 def _power_2_above(x: int, n: int) -> int:
@@ -871,81 +952,110 @@ def hashtbl_size(n: int) -> int:
     return _power_2_above(16, n)
 
 
-def _hashtbl_bucket[K, V](t: Hashtbl[K, V], h: int) -> list[tuple[K, int, bytes, V]]:
-    return t.buckets[h & (len(t.buckets) - 1)]
+def int_key(n: int) -> int:
+    """The hash of a table's integer key: OCaml's 30 bits, and above them the integer, so that no text is needed"""
+    return hash_int(n) | (n & 0xFFFFFFFF) << 30
 
 
-def _hashtbl_index[K, V](b: list[tuple[K, int, bytes, V]], kt: bytes) -> int:
-    for i in range(len(b)):
-        if b[i][2] == kt:
-            return i
-    return -1
+def int_key_text(n: int) -> bytes:
+    """The text beside int_key: only for an integer that does not fit there"""
+    return b"" if -0x80000000 <= n <= 0x7FFFFFFF else string_of_int(n)
+
+
+def _hashtbl_entry[K, V](t: Hashtbl[K, V], h: int, kt: bytes) -> Binding[K, V] | None:
+    e = t.buckets[h & (len(t.buckets) - 1)]
+    while e is not None:
+        if e.hash == h and e.text == kt:
+            return e
+        e = e.next
+    return None
 
 
 def _hashtbl_resize[K, V](t: Hashtbl[K, V]) -> None:
-    """OCaml's resize: twice the buckets, the old chains appended in order, so newest first stays"""
+    """OCaml's resize: twice the buckets, the old chains appended in order, so newest first stays. (A walk under way goes
+    on over the old chains, which are copied then.)"""
     nsize = len(t.buckets) * 2
     if nsize >= 0x3FFFFFFFFFFFFFFF:
         return
-    ndata: list[list[tuple[K, int, bytes, V]]] = []
-    for _ in range(nsize):
-        ndata.append([])
+    ndata: list[Binding[K, V] | None] = [None] * nsize
+    ends: list[Binding[K, V] | None] = [None] * nsize
     for b in t.buckets:
-        for entry in b:
-            ndata[entry[1] & (nsize - 1)].append(entry)
+        e = b
+        while e is not None:
+            after = e.next
+            c = e if t.walks == 0 else Binding(e.key, e.hash, e.text, e.value, None)
+            c.next = None
+            i = c.hash & (nsize - 1)
+            last = ends[i]
+            if last is None:
+                ndata[i] = c
+            else:
+                last.next = c
+            ends[i] = c
+            e = after
     t.buckets = ndata
 
 
-def hashtbl_add[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> None:
-    _hashtbl_bucket(t, h).insert(0, (k, h, kt, v))
+def _hashtbl_put[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> None:
+    i = h & (len(t.buckets) - 1)
+    t.buckets[i] = Binding(k, h, kt, v, t.buckets[i])
     t.count += 1
     if t.count > len(t.buckets) * 2:
         _hashtbl_resize(t)
 
 
+def hashtbl_add[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> None:
+    _hashtbl_put(t, k, h, kt, v)
+
+
 def hashtbl_replace[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> None:
-    b = _hashtbl_bucket(t, h)
-    i = _hashtbl_index(b, kt)
-    if i >= 0:
-        b[i] = (k, h, kt, v)
+    e = _hashtbl_entry(t, h, kt)
+    if e is None:
+        _hashtbl_put(t, k, h, kt, v)
     else:
-        b.insert(0, (k, h, kt, v))
-        t.count += 1
-        if t.count > len(t.buckets) * 2:
-            _hashtbl_resize(t)
+        e.key = k
+        e.value = v
 
 
 def hashtbl_remove[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> None:
-    b = _hashtbl_bucket(t, h)
-    i = _hashtbl_index(b, kt)
-    if i >= 0:
-        del b[i]
-        t.count -= 1
+    i = h & (len(t.buckets) - 1)
+    before: Binding[K, V] | None = None
+    e = t.buckets[i]
+    while e is not None:
+        if e.hash == h and e.text == kt:
+            if before is None:
+                t.buckets[i] = e.next
+            else:
+                before.next = e.next
+            t.count -= 1
+            return
+        before = e
+        e = e.next
 
 
 def hashtbl_mem[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> bool:
-    return _hashtbl_index(_hashtbl_bucket(t, h), kt) >= 0
+    return _hashtbl_entry(t, h, kt) is not None
 
 
 def hashtbl_find[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> V:
-    b = _hashtbl_bucket(t, h)
-    i = _hashtbl_index(b, kt)
-    if i < 0:
+    e = _hashtbl_entry(t, h, kt)
+    if e is None:
         raise NotFound()
-    return b[i][3]
+    return e.value
 
 
 def hashtbl_find_opt[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Some[V] | None:
-    b = _hashtbl_bucket(t, h)
-    i = _hashtbl_index(b, kt)
-    return Some(b[i][3]) if i >= 0 else None
+    e = _hashtbl_entry(t, h, kt)
+    return Some(e.value) if e is not None else None
 
 
-def hashtbl_find_all[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Cons[V] | Nil:
+def hashtbl_find_all[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Cons[V] | None:
     out: list[V] = []
-    for entry in _hashtbl_bucket(t, h):
-        if entry[2] == kt:
-            out.append(entry[3])
+    e = t.buckets[h & (len(t.buckets) - 1)]
+    while e is not None:
+        if e.hash == h and e.text == kt:
+            out.append(e.value)
+        e = e.next
     return of_array(out)
 
 
@@ -957,44 +1067,70 @@ def hashtbl_clear[K, V](t: Hashtbl[K, V]) -> None:
     """OCaml's clear: the same bucket array, emptied"""
     if t.count > 0:
         t.count = 0
-        for b in t.buckets:
-            b.clear()
+        for i in range(len(t.buckets)):
+            t.buckets[i] = None
 
 
 def hashtbl_reset[K, V](t: Hashtbl[K, V]) -> None:
     """OCaml's reset: back to a bucket array of initial_size entries"""
-    t.count = 0
     if len(t.buckets) == t.initial_size:
-        for b in t.buckets:
-            b.clear()
+        hashtbl_clear(t)
     else:
-        t.buckets = []
-        for _ in range(t.initial_size):
-            t.buckets.append([])
+        t.count = 0
+        empty: list[Binding[K, V] | None] = [None] * t.initial_size
+        t.buckets = empty
+
+
+def _hashtbl_chain[K, V](e: Binding[K, V] | None) -> Binding[K, V] | None:
+    """A copy of a bucket"""
+    if e is None:
+        return None
+    first = Binding(e.key, e.hash, e.text, e.value, None)
+    last = first
+    e = e.next
+    while e is not None:
+        c = Binding(e.key, e.hash, e.text, e.value, None)
+        last.next = c
+        last = c
+        e = e.next
+    return first
 
 
 def hashtbl_copy[K, V](t: Hashtbl[K, V]) -> Hashtbl[K, V]:
-    return Hashtbl[K, V](t.count, [list(b) for b in t.buckets], t.initial_size)
+    return Hashtbl[K, V](t.count, [_hashtbl_chain(b) for b in t.buckets], t.initial_size)
+
+
+def _hashtbl_entries[K, V](t: Hashtbl[K, V]) -> list[Binding[K, V]]:
+    out: list[Binding[K, V]] = []
+    for b in t.buckets:
+        e = b
+        while e is not None:
+            out.append(e)
+            e = e.next
+    return out
 
 
 def hashtbl_iter[K, V](t: Hashtbl[K, V], f: Callable[[K, V], None]) -> None:
-    d = t.buckets
-    i = 0
-    while i < len(d):
-        b = list(d[i])
-        i += 1
-        for k, _, _, v in b:
-            f(k, v)
+    """OCaml's iter: the bucket array and the chains as they were when the walk comes to them"""
+    t.walks += 1
+    for b in t.buckets:
+        e = b
+        while e is not None:
+            after = e.next
+            f(e.key, e.value)
+            e = after
+    t.walks -= 1
 
 
 def hashtbl_fold[K, V, A](t: Hashtbl[K, V], a: A, f: Callable[[K, V, A], A]) -> A:
-    d = t.buckets
-    i = 0
-    while i < len(d):
-        b = list(d[i])
-        i += 1
-        for k, _, _, v in b:
-            a = f(k, v, a)
+    t.walks += 1
+    for b in t.buckets:
+        e = b
+        while e is not None:
+            after = e.next
+            a = f(e.key, e.value, a)
+            e = after
+    t.walks -= 1
     return a
 
 
@@ -1002,39 +1138,38 @@ def hashtbl_filter_map_inplace[K, V](t: Hashtbl[K, V], f: Callable[[K, V], Some[
     d = t.buckets
     i = 0
     while i < len(d):
-        out: list[tuple[K, int, bytes, V]] = []
-        for k, h, kt, v in list(d[i]):
-            r = f(k, v)
-            if isinstance(r, Some):
-                out.append((k, h, kt, r.v))
+        first: Binding[K, V] | None = None
+        last: Binding[K, V] | None = None
+        e = d[i]
+        while e is not None:
+            after = e.next
+            r = f(e.key, e.value)
+            if r is not None:
+                e.value = r.v
+                if last is None:
+                    first = e
+                else:
+                    last.next = e
+                last = e
             else:
                 t.count -= 1
-        d[i] = out
+            e = after
+        if last is not None:
+            last.next = None
+        d[i] = first
         i += 1
 
 
-def hashtbl_to_seq_values[K, V](t: Hashtbl[K, V]) -> Cons[V] | Nil:
-    out: list[V] = []
-    for b in t.buckets:
-        for entry in b:
-            out.append(entry[3])
-    return of_array(out)
+def hashtbl_to_seq_values[K, V](t: Hashtbl[K, V]) -> Cons[V] | None:
+    return of_array([e.value for e in _hashtbl_entries(t)])
 
 
-def hashtbl_to_seq_keys[K, V](t: Hashtbl[K, V]) -> Cons[K] | Nil:
-    out: list[K] = []
-    for b in t.buckets:
-        for entry in b:
-            out.append(entry[0])
-    return of_array(out)
+def hashtbl_to_seq_keys[K, V](t: Hashtbl[K, V]) -> Cons[K] | None:
+    return of_array([e.key for e in _hashtbl_entries(t)])
 
 
-def hashtbl_to_seq[K, V](t: Hashtbl[K, V]) -> Cons[tuple[K, V]] | Nil:
-    out: list[tuple[K, V]] = []
-    for b in t.buckets:
-        for k, _, _, v in b:
-            out.append((k, v))
-    return of_array(out)
+def hashtbl_to_seq[K, V](t: Hashtbl[K, V]) -> Cons[tuple[K, V]] | None:
+    return of_array([(e.key, e.value) for e in _hashtbl_entries(t)])
 
 
 # -- Set.Make, Map.Make and Hashtbl.Make ----------------------------------------
@@ -1043,9 +1178,9 @@ def hashtbl_to_seq[K, V](t: Hashtbl[K, V]) -> Cons[tuple[K, V]] | Nil:
 # hash table keeps the hash and the equality its argument module gave, and walks its buckets in hashtbl.ml's order.
 
 
-def _sequence[A](l: Cons[A] | Nil) -> list[A]:
+def _sequence[A](l: Cons[A] | None) -> list[A]:
     out: list[A] = []
-    while isinstance(l, Cons):
+    while l is not None:
         out.append(l.head)
         l = l.tail
     return out
@@ -1091,7 +1226,7 @@ def set_cardinal[A](s: list[A]) -> int:
     return len(s)
 
 
-def set_of_list[A](l: Cons[A] | Nil, cmp: Callable[[A, A], int]) -> list[A]:
+def set_of_list[A](l: Cons[A] | None, cmp: Callable[[A, A], int]) -> list[A]:
     a = _sorted(_sequence(l), cmp)
     out = []
     for x in a:
@@ -1100,7 +1235,7 @@ def set_of_list[A](l: Cons[A] | Nil, cmp: Callable[[A, A], int]) -> list[A]:
     return out
 
 
-def set_elements[A](s: list[A]) -> Cons[A] | Nil:
+def set_elements[A](s: list[A]) -> Cons[A] | None:
     return of_array(s)
 
 
@@ -1292,7 +1427,7 @@ def set_filter_map[A](s: list[A], f: Callable[[A], Some[A] | None], cmp: Callabl
     return set_of_list(of_array(out), cmp)
 
 
-def set_concat[A](ll: Cons[Cons[A] | Nil] | Nil, cmp: Callable[[A, A], int]) -> list[A]:
+def set_concat[A](ll: Cons[Cons[A] | None] | None, cmp: Callable[[A, A], int]) -> list[A]:
     a: list[A] = []
     for s in _sequence(ll):
         while isinstance(s, Cons):
@@ -1353,19 +1488,19 @@ def map_cardinal[K, V](m: list[tuple[K, V]]) -> int:
     return len(m)
 
 
-def map_bindings[K, V](m: list[tuple[K, V]]) -> Cons[tuple[K, V]] | Nil:
+def map_bindings[K, V](m: list[tuple[K, V]]) -> Cons[tuple[K, V]] | None:
     return of_array(list(m))
 
 
-def map_to_list[K, V](m: list[tuple[K, V]]) -> Cons[tuple[K, V]] | Nil:
+def map_to_list[K, V](m: list[tuple[K, V]]) -> Cons[tuple[K, V]] | None:
     return of_array(list(m))
 
 
-def map_keys[K, V](m: list[tuple[K, V]]) -> Cons[K] | Nil:
+def map_keys[K, V](m: list[tuple[K, V]]) -> Cons[K] | None:
     return of_array([k for k, _ in m])
 
 
-def map_values[K, V](m: list[tuple[K, V]]) -> Cons[V] | Nil:
+def map_values[K, V](m: list[tuple[K, V]]) -> Cons[V] | None:
     return of_array([v for _, v in m])
 
 
@@ -1399,7 +1534,7 @@ def map_choose_opt[K, V](m: list[tuple[K, V]]) -> Some[tuple[K, V]] | None:
     return Some(m[0]) if m else None
 
 
-def map_of_list[K, V](l: Cons[tuple[K, V]] | Nil, cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
+def map_of_list[K, V](l: Cons[tuple[K, V]] | None, cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
     a = _sorted(_sequence(l), lambda p, q: cmp(p[0], q[0]))
     out: list[tuple[K, V]] = []
     for p in a:
@@ -1576,159 +1711,116 @@ class Ht[K, V]:
     array. The translator has no room for the size a create was given, so the array starts at 16 entries, which is
     what power_2_above 16 gives every size up to 16; a later resize follows hashtbl.ml."""
 
-    __slots__ = ("hash", "equal", "buckets", "count")
+    __slots__ = ("hash", "equal", "table")
 
     def __init__(self, hash: Callable[[K], int], equal: Callable[[K, K], bool]) -> None:
         self.hash = hash
         self.equal = equal
-        self.buckets: list[list[tuple[K, V]]] = []
-        for _ in range(_HT_INITIAL_SIZE):
-            self.buckets.append([])
-        self.count = 0
+        buckets: list[Binding[K, V] | None] = [None] * _HT_INITIAL_SIZE
+        self.table = Hashtbl[K, V](0, buckets, _HT_INITIAL_SIZE)
 
 
-def _ht_slot[K, V](t: Ht[K, V], k: K) -> list[tuple[K, V]]:
-    """key_index: H.hash key land (length - 1), the bucket the key is in"""
-    return t.buckets[t.hash(k) & (len(t.buckets) - 1)]
-
-
-def _ht_index[K, V](b: list[tuple[K, V]], k: K, equal: Callable[[K, K], bool]) -> int:
-    for i in range(len(b)):
-        if equal(b[i][0], k):
-            return i
-    return -1
-
-
-def _ht_resize[K, V](t: Ht[K, V]) -> None:
-    """OCaml's resize: twice the buckets, each old chain walked in order and appended in order, so that a bucket
-    keeps the order it had"""
-    nsize = len(t.buckets) * 2
-    if nsize >= 0x3FFFFFFFFFFFFF:
-        return
-    ndata: list[list[tuple[K, V]]] = []
-    for _ in range(nsize):
-        ndata.append([])
-    for b in t.buckets:
-        for k, v in b:
-            ndata[t.hash(k) & (nsize - 1)].append((k, v))
-    t.buckets = ndata
+def _ht_entry[K, V](t: Ht[K, V], k: K) -> Binding[K, V] | None:
+    e = t.table.buckets[t.hash(k) & (len(t.table.buckets) - 1)]
+    while e is not None:
+        if t.equal(e.key, k):
+            return e
+        e = e.next
+    return None
 
 
 def ht_add[K, V](t: Ht[K, V], k: K, v: V) -> None:
     """Hashtbl.Make.add: prepended, even when the key is there (find_all gives the many)"""
-    _ht_slot(t, k).insert(0, (k, v))
-    t.count += 1
-    if t.count > len(t.buckets) * 2:
-        _ht_resize(t)
+    _hashtbl_put(t.table, k, t.hash(k), b"", v)
 
 
 def ht_replace[K, V](t: Ht[K, V], k: K, v: V) -> None:
-    b = _ht_slot(t, k)
-    i = _ht_index(b, k, t.equal)
-    if i < 0:
-        b.insert(0, (k, v))
-        t.count += 1
-        if t.count > len(t.buckets) * 2:
-            _ht_resize(t)
+    e = _ht_entry(t, k)
+    if e is None:
+        ht_add(t, k, v)
     else:
-        b[i] = (k, v)
+        e.key = k
+        e.value = v
 
 
 def ht_remove[K, V](t: Ht[K, V], k: K) -> None:
-    b = _ht_slot(t, k)
-    i = _ht_index(b, k, t.equal)
-    if i >= 0:
-        del b[i]
-        t.count -= 1
+    b = t.table.buckets
+    i = t.hash(k) & (len(b) - 1)
+    before: Binding[K, V] | None = None
+    e = b[i]
+    while e is not None:
+        if t.equal(e.key, k):
+            if before is None:
+                b[i] = e.next
+            else:
+                before.next = e.next
+            t.table.count -= 1
+            return
+        before = e
+        e = e.next
 
 
 def ht_mem[K, V](t: Ht[K, V], k: K) -> bool:
-    return _ht_index(_ht_slot(t, k), k, t.equal) >= 0
+    return _ht_entry(t, k) is not None
 
 
 def ht_find[K, V](t: Ht[K, V], k: K) -> V:
-    b = _ht_slot(t, k)
-    i = _ht_index(b, k, t.equal)
-    if i < 0:
+    e = _ht_entry(t, k)
+    if e is None:
         raise NotFound()
-    return b[i][1]
+    return e.value
 
 
 def ht_find_opt[K, V](t: Ht[K, V], k: K) -> Some[V] | None:
-    b = _ht_slot(t, k)
-    i = _ht_index(b, k, t.equal)
-    return Some(b[i][1]) if i >= 0 else None
+    e = _ht_entry(t, k)
+    return Some(e.value) if e is not None else None
 
 
-def ht_find_all[K, V](t: Ht[K, V], k: K) -> Cons[V] | Nil:
+def ht_find_all[K, V](t: Ht[K, V], k: K) -> Cons[V] | None:
     out: list[V] = []
-    for key, v in _ht_slot(t, k):
-        if t.equal(key, k):
-            out.append(v)
+    e = t.table.buckets[t.hash(k) & (len(t.table.buckets) - 1)]
+    while e is not None:
+        if t.equal(e.key, k):
+            out.append(e.value)
+        e = e.next
     return of_array(out)
 
 
 def ht_length[K, V](t: Ht[K, V]) -> int:
-    return t.count
+    return t.table.count
 
 
 def ht_clear[K, V](t: Ht[K, V]) -> None:
-    """OCaml's clear: the same bucket array, emptied"""
-    if t.count > 0:
-        t.count = 0
-        for b in t.buckets:
-            b.clear()
+    hashtbl_clear(t.table)
 
 
 def ht_reset[K, V](t: Ht[K, V]) -> None:
-    """OCaml's reset: back to a bucket array of the initial size"""
-    t.count = 0
-    if len(t.buckets) == _HT_INITIAL_SIZE:
-        for b in t.buckets:
-            b.clear()
-    else:
-        t.buckets = []
-        for _ in range(_HT_INITIAL_SIZE):
-            t.buckets.append([])
+    hashtbl_reset(t.table)
 
 
 def ht_copy[K, V](t: Ht[K, V]) -> Ht[K, V]:
     r: Ht[K, V] = Ht[K, V](t.hash, t.equal)
-    r.buckets = [list(b) for b in t.buckets]
-    r.count = t.count
+    r.table = hashtbl_copy(t.table)
     return r
 
 
 def ht_iter[K, V](t: Ht[K, V], f: Callable[[K, V], None]) -> None:
-    d = t.buckets
-    i = 0
-    while i < len(d):
-        b = list(d[i])
-        i += 1
-        for k, v in b:
-            f(k, v)
+    hashtbl_iter(t.table, f)
 
 
 def ht_fold[K, V, A](t: Ht[K, V], a: A, f: Callable[[K, V, A], A]) -> A:
-    d = t.buckets
-    i = 0
-    while i < len(d):
-        b = list(d[i])
-        i += 1
-        for k, v in b:
-            a = f(k, v, a)
-    return a
+    return hashtbl_fold(t.table, a, f)
 
 
-def ht_replace_seq[K, V](t: Ht[K, V], seq: Cons[tuple[K, V]] | Nil) -> None:
-    while isinstance(seq, Cons):
+def ht_replace_seq[K, V](t: Ht[K, V], seq: Cons[tuple[K, V]] | None) -> None:
+    while seq is not None:
         k, v = seq.head
         ht_replace(t, k, v)
         seq = seq.tail
 
 
-def ht_add_seq[K, V](t: Ht[K, V], seq: Cons[tuple[K, V]] | Nil) -> None:
-    while isinstance(seq, Cons):
+def ht_add_seq[K, V](t: Ht[K, V], seq: Cons[tuple[K, V]] | None) -> None:
+    while seq is not None:
         k, v = seq.head
         ht_add(t, k, v)
         seq = seq.tail
@@ -1810,7 +1902,7 @@ def any_key(x: Any) -> bytes:
     if isinstance(x, Some):
         return b"+" + any_key(x.v)
     out = bytearray()
-    if isinstance(x, (Cons, Nil)):
+    if isinstance(x, Cons):
         while isinstance(x, Cons):
             out += b";" + any_key(x.head)
             x = x.tail
@@ -2362,7 +2454,7 @@ def hash_bytes(s: bytes) -> int:
     h = 0
     i = 0
     while i + 4 <= n:
-        h = _hash_mix(h, s[i] | s[i + 1] << 8 | s[i + 2] << 16 | s[i + 3] << 24)
+        h = _hash_mix(h, struct.unpack_from("<I", s, i)[0])
         i += 4
     if n & 3 != 0:
         w = 0
@@ -2383,7 +2475,7 @@ def _hash_mix_string(h: int, s: bytes) -> int:
     n = len(s)
     i = 0
     while i + 4 <= n:
-        h = _hash_mix(h, s[i] | s[i + 1] << 8 | s[i + 2] << 16 | s[i + 3] << 24)
+        h = _hash_mix(h, struct.unpack_from("<I", s, i)[0])
         i += 4
     if n & 3 != 0:
         w = 0
@@ -2472,24 +2564,24 @@ def int64_succ(n: int) -> int:
     return int64_wrap(n + 1)
 
 
-def list_to_seq[A](l: Cons[A] | Nil) -> Cons[A] | Nil:
+def list_to_seq[A](l: Cons[A] | None) -> Cons[A] | None:
     return l
 
 
-def string_of_seq(l: Cons[int] | Nil) -> bytes:
+def string_of_seq(l: Cons[int] | None) -> bytes:
     b = bytearray()
-    while isinstance(l, Cons):
+    while l is not None:
         b.append(l.head)
         l = l.tail
     return bytes(b)
 
 
-def list_of_seq[A](l: Cons[A] | Nil) -> Cons[A] | Nil:
+def list_of_seq[A](l: Cons[A] | None) -> Cons[A] | None:
     return l
 
 
-def string_to_seq(s: bytes) -> Cons[int] | Nil:
-    r: Cons[int] | Nil = NIL
+def string_to_seq(s: bytes) -> Cons[int] | None:
+    r: Cons[int] | None = None
     i = len(s) - 1
     while i >= 0:
         r = Cons(s[i], r)
@@ -2656,15 +2748,15 @@ def sys_time() -> float:
     return time.perf_counter()
 
 
-def list_compare_lengths[A, B](a: Cons[A] | Nil, b: Cons[B] | Nil) -> int:
-    while isinstance(a, Cons) and isinstance(b, Cons):
+def list_compare_lengths[A, B](a: Cons[A] | None, b: Cons[B] | None) -> int:
+    while a is not None and b is not None:
         a = a.tail
         b = b.tail
-    return 1 if isinstance(a, Cons) else -1 if isinstance(b, Cons) else 0
+    return 1 if a is not None else -1 if b is not None else 0
 
 
-def list_compare_length_with[A](a: Cons[A] | Nil, n: int) -> int:
-    while isinstance(a, Cons):
+def list_compare_length_with[A](a: Cons[A] | None, n: int) -> int:
+    while a is not None:
         if n <= 0:
             return 1
         a = a.tail
@@ -2672,24 +2764,24 @@ def list_compare_length_with[A](a: Cons[A] | Nil, n: int) -> int:
     return 0 if n == 0 else -1 if n > 0 else 1
 
 
-def list_exists2[A, B](a: Cons[A] | Nil, b: Cons[B] | Nil, f: Callable[[A, B], bool]) -> bool:
-    while isinstance(a, Cons) and isinstance(b, Cons):
+def list_exists2[A, B](a: Cons[A] | None, b: Cons[B] | None, f: Callable[[A, B], bool]) -> bool:
+    while a is not None and b is not None:
         if f(a.head, b.head):
             return True
         a = a.tail
         b = b.tail
-    if isinstance(a, Cons) or isinstance(b, Cons):
+    if a is not None or b is not None:
         raise InvalidArgument(b"List.exists2")
     return False
 
 
-def list_fold_right2[A, B, C](a: Cons[A] | Nil, b: Cons[B] | Nil, c: C, f: Callable[[A, B, C], C]) -> C:
+def list_fold_right2[A, B, C](a: Cons[A] | None, b: Cons[B] | None, c: C, f: Callable[[A, B, C], C]) -> C:
     pairs: list[tuple[A, B]] = []
-    while isinstance(a, Cons) and isinstance(b, Cons):
+    while a is not None and b is not None:
         pairs.append((a.head, b.head))
         a = a.tail
         b = b.tail
-    if isinstance(a, Cons) or isinstance(b, Cons):
+    if a is not None or b is not None:
         raise InvalidArgument(b"List.fold_right2")
     r: C = c
     for x, y in reversed(pairs):
@@ -2697,10 +2789,10 @@ def list_fold_right2[A, B, C](a: Cons[A] | Nil, b: Cons[B] | Nil, c: C, f: Calla
     return r
 
 
-def list_partition_map[A, B, C](l: Cons[A] | Nil, f: Callable[[A], Left[B] | Right[C]]) -> tuple[Cons[B] | Nil, Cons[C] | Nil]:
-    yes: Cons[B] | Nil = NIL
-    no: Cons[C] | Nil = NIL
-    while isinstance(l, Cons):
+def list_partition_map[A, B, C](l: Cons[A] | None, f: Callable[[A], Left[B] | Right[C]]) -> tuple[Cons[B] | None, Cons[C] | None]:
+    yes: Cons[B] | None = None
+    no: Cons[C] | None = None
+    while l is not None:
         r = f(l.head)
         if isinstance(r, Left):
             yes = Cons(r.v, yes)
@@ -2710,9 +2802,9 @@ def list_partition_map[A, B, C](l: Cons[A] | Nil, f: Callable[[A], Left[B] | Rig
     return (list_rev(yes), list_rev(no))
 
 
-def list_remove_assoc[A, B](l: Cons[tuple[A, B]] | Nil, is_key: Callable[[A], bool]) -> Cons[tuple[A, B]] | Nil:
-    r: Cons[tuple[A, B]] | Nil = NIL
-    while isinstance(l, Cons):
+def list_remove_assoc[A, B](l: Cons[tuple[A, B]] | None, is_key: Callable[[A], bool]) -> Cons[tuple[A, B]] | None:
+    r: Cons[tuple[A, B]] | None = None
+    while l is not None:
         if is_key(l.head[0]):
             return list_rev_append(list_rev(r), l.tail)
         r = Cons(l.head, r)
@@ -2983,12 +3075,12 @@ def int32_bits_of_float(x: float) -> int:
     return struct.unpack("<i", struct.pack("<f", x))[0]
 
 
-def list_fold_left2[A, B, C](a: C, l: Cons[A] | Nil, m: Cons[B] | Nil, f: Callable[[C, A, B], C]) -> C:
-    while isinstance(l, Cons) and isinstance(m, Cons):
+def list_fold_left2[A, B, C](a: C, l: Cons[A] | None, m: Cons[B] | None, f: Callable[[C, A, B], C]) -> C:
+    while l is not None and m is not None:
         a = f(a, l.head, m.head)
         l = l.tail
         m = m.tail
-    if isinstance(l, Cons) or isinstance(m, Cons):
+    if l is not None or m is not None:
         raise InvalidArgument(b"List.fold_left2")
     return a
 
@@ -4351,8 +4443,17 @@ def int_sub(a: int, b: int) -> int:
 
 
 def int_mul(a: int, b: int) -> int:
-    r = a * b
-    return r if -0x4000000000000000 <= r <= 0x3FFFFFFFFFFFFFFF else int_wrap(r)
+    if -0x40000000 <= a <= 0x40000000 and -0x40000000 <= b <= 0x40000000:
+        return a * b
+    # (the low 63 bits of the product, from parts of 21 bits: no integer here has more than 64)
+    a0, a1, a2 = a & 0x1FFFFF, a >> 21 & 0x1FFFFF, a >> 42 & 0x1FFFFF
+    b0, b1, b2 = b & 0x1FFFFF, b >> 21 & 0x1FFFFF, b >> 42 & 0x1FFFFF
+    middle = a0 * b1 + a1 * b0
+    low = a0 * b0 + ((middle & 0x1FFFFF) << 21)
+    high = a0 * b2 + a1 * b1 + a2 * b0 + (middle >> 21) + (low >> 42) & 0x1FFFFF
+    if high >= 0x100000:
+        high -= 0x200000
+    return (high << 42) + (low & 0x3FFFFFFFFFF)
 
 
 def int_lsl(a: int, n: int) -> int:

@@ -17,7 +17,7 @@ let reserved =
     "False None True and as assert async await break class continue def del elif else except finally for from global if import in is \
      lambda nonlocal not or pass raise return try while with yield match case type len str int bytes bytearray list dict set tuple bool \
      float isinstance print min max ord range abs object super repr hash id input open sorted reversed enumerate zip map filter any all \
-     sum chr hex next iter vars dir replace dataclass Enum Callable NoReturn Some Cons Nil NIL Ref annotations self mro"
+     sum chr hex next iter vars dir replace dataclass Enum Callable NoReturn Some Cons Binding Ref annotations self mro"
 
 let python_name s =
   let b = Buffer.create 16 in

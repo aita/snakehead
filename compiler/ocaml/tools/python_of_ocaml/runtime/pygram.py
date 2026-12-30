@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ocaml_rt import NIL, Cons, Nil, Ref, Some
+from ocaml_rt import Cons, Ref, Some
 from syntax import ast as A
 from syntax import polypact_pygram as G
 
@@ -32,13 +32,13 @@ class Loc:
 class Syntax_error:
     loc: Loc
     message: bytes
-    expected: Cons[bytes] | Nil
+    expected: Cons[bytes] | None
     found: bytes
 
 
 @dataclass(slots=True, frozen=True)
 class Parse_error:
-    errors: Cons[Syntax_error] | Nil
+    errors: Cons[Syntax_error] | None
 
 
 class Parse_error_2(Exception):
@@ -47,7 +47,7 @@ class Parse_error_2(Exception):
         self.a0 = a0
 
 
-type Value = bytes | A.ConstantType | A.Expr | Cons[A.Expr] | Nil | A.Binop | None
+type Value = bytes | A.ConstantType | A.Expr | Cons[A.Expr] | A.Binop | None
 
 
 @dataclass(slots=True, frozen=True)
@@ -166,8 +166,8 @@ def optional_text(s: str | None) -> Some[bytes] | None:
     return None if s is None else Some(text(s))
 
 
-def texts(xs: list[str]) -> Cons[bytes] | Nil:
-    r: Cons[bytes] | Nil = NIL
+def texts(xs: list[str]) -> Cons[bytes] | None:
+    r: Cons[bytes] | None = None
     for x in reversed(xs):
         r = Cons(text(x), r)
     return r
@@ -246,9 +246,10 @@ class Parser:
             value = G.V_str(v.decode("latin-1"))
         elif t.kind == tok_fstring:
             parts: list[G.Expr] = []
-            while isinstance(v, Cons):
-                parts.append(self.given(v.head))
-                v = v.tail
+            items = v if isinstance(v, Cons) else None
+            while items is not None:
+                parts.append(self.given(items.head))
+                items = items.tail
             value = G.V_list_Expr(parts)
         elif t.kind == tok_type:
             # `type X = T` is held as `X: TypeAlias = T`, whose annotation has a place of its own (Ast.type_statement)
@@ -264,7 +265,7 @@ class Parser:
             value = G.Value()
         return G.Token(t.kind, value, loc, "")
 
-    def tokens(self, ts: Cons[Token] | Nil) -> list[G.Token]:
+    def tokens(self, ts: Cons[Token] | None) -> list[G.Token]:
         out: list[G.Token] = []
         while isinstance(ts, Cons):
             out.append(self.token(ts.head))
@@ -281,14 +282,14 @@ class Parser:
     def optional(self, x: G.Expr | None) -> Some[A.Expr] | None:
         return None if x is None else Some(self.expr(x))
 
-    def exprs(self, xs: list[G.Expr]) -> Cons[A.Expr] | Nil:
-        r: Cons[A.Expr] | Nil = NIL
+    def exprs(self, xs: list[G.Expr]) -> Cons[A.Expr] | None:
+        r: Cons[A.Expr] | None = None
         for x in reversed(xs):
             r = Cons(self.expr(x), r)
         return r
 
-    def options(self, xs: list[G.Expr | None]) -> Cons[Some[A.Expr] | None] | Nil:
-        r: Cons[Some[A.Expr] | None] | Nil = NIL
+    def options(self, xs: list[G.Expr | None]) -> Cons[Some[A.Expr] | None] | None:
+        r: Cons[Some[A.Expr] | None] | None = None
         for x in reversed(xs):
             r = Cons[Some[A.Expr] | None](self.optional(x), r)
         return r
@@ -312,7 +313,7 @@ class Parser:
             case G.BinOp(a, op, b):
                 return A.BinOp(self.expr(a), BINOPS[op.name], self.expr(b))
             case G.Compare(a, ops, bs):
-                cmpops: Cons[A.Cmpop] | Nil = NIL
+                cmpops: Cons[A.Cmpop] | None = None
                 for o in reversed(ops):
                     cmpops = Cons(CMPOPS[o.name], cmpops)
                 return A.Compare(self.expr(a), cmpops, self.exprs(bs))
@@ -355,14 +356,14 @@ class Parser:
             case _:
                 raise ValueError("an expression of no kind")
 
-    def gens(self, gs: list[G.Comprehension]) -> Cons[A.Comprehension] | Nil:
-        r: Cons[A.Comprehension] | Nil = NIL
+    def gens(self, gs: list[G.Comprehension]) -> Cons[A.Comprehension] | None:
+        r: Cons[A.Comprehension] | None = None
         for g in reversed(gs):
             r = Cons(A.Comprehension(self.expr(g.target), self.expr(g.iter), self.exprs(g.ifs)), r)
         return r
 
-    def keywords(self, ks: list[G.Keyword]) -> Cons[A.Keyword] | Nil:
-        r: Cons[A.Keyword] | Nil = NIL
+    def keywords(self, ks: list[G.Keyword]) -> Cons[A.Keyword] | None:
+        r: Cons[A.Keyword] | None = None
         for k in reversed(ks):
             r = Cons(A.Keyword(optional_text(k.arg), self.expr(k.value), place(k.kloc)), r)
         return r
@@ -373,8 +374,8 @@ class Parser:
     def optional_arg(self, a: G.Arg | None) -> Some[A.Arg] | None:
         return None if a is None else Some(self.arg(a))
 
-    def args(self, xs: list[G.Arg]) -> Cons[A.Arg] | Nil:
-        r: Cons[A.Arg] | Nil = NIL
+    def args(self, xs: list[G.Arg]) -> Cons[A.Arg] | None:
+        r: Cons[A.Arg] | None = None
         for x in reversed(xs):
             r = Cons(self.arg(x), r)
         return r
@@ -390,20 +391,20 @@ class Parser:
             self.exprs(a.defaults),
         )
 
-    def type_params(self, ps: list[G.TypeParam]) -> Cons[A.Type_param] | Nil:
-        r: Cons[A.Type_param] | Nil = NIL
+    def type_params(self, ps: list[G.TypeParam]) -> Cons[A.Type_param] | None:
+        r: Cons[A.Type_param] | None = None
         for p in reversed(ps):
             r = Cons(A.Type_param(text(p.tname), self.optional(p.tbound), place(p.tloc)), r)
         return r
 
-    def aliases(self, xs: list[G.Alias]) -> Cons[A.Alias] | Nil:
-        r: Cons[A.Alias] | Nil = NIL
+    def aliases(self, xs: list[G.Alias]) -> Cons[A.Alias] | None:
+        r: Cons[A.Alias] | None = None
         for x in reversed(xs):
             r = Cons(A.Alias(text(x.aname), optional_text(x.asname), place(x.alias_loc)), r)
         return r
 
-    def patterns(self, ps: list[G.Pattern]) -> Cons[A.Pattern] | Nil:
-        r: Cons[A.Pattern] | Nil = NIL
+    def patterns(self, ps: list[G.Pattern]) -> Cons[A.Pattern] | None:
+        r: Cons[A.Pattern] | None = None
         for p in reversed(ps):
             r = Cons(self.pattern(p), r)
         return r
@@ -432,26 +433,26 @@ class Parser:
             case _:
                 raise ValueError("a pattern of no kind")
 
-    def stmts(self, xs: list[G.Stmt]) -> Cons[A.Stmt] | Nil:
-        r: Cons[A.Stmt] | Nil = NIL
+    def stmts(self, xs: list[G.Stmt]) -> Cons[A.Stmt] | None:
+        r: Cons[A.Stmt] | None = None
         for x in reversed(xs):
             r = Cons(A.Stmt(self.stmt_desc(x), place(x.loc)), r)
         return r
 
-    def items(self, xs: list[G.Withitem]) -> Cons[A.Withitem] | Nil:
-        r: Cons[A.Withitem] | Nil = NIL
+    def items(self, xs: list[G.Withitem]) -> Cons[A.Withitem] | None:
+        r: Cons[A.Withitem] | None = None
         for x in reversed(xs):
             r = Cons(A.Withitem(self.expr(x.context_expr), self.optional(x.optional_vars)), r)
         return r
 
-    def handlers(self, hs: list[G.Handler]) -> Cons[A.Handler] | Nil:
-        r: Cons[A.Handler] | Nil = NIL
+    def handlers(self, hs: list[G.Handler]) -> Cons[A.Handler] | None:
+        r: Cons[A.Handler] | None = None
         for h in reversed(hs):
             r = Cons(A.Handler(self.optional(h.htype), optional_text(h.hname), self.stmts(h.hbody), place(h.hloc)), r)
         return r
 
-    def cases(self, cs: list[G.Case]) -> Cons[A.Match_case] | Nil:
-        r: Cons[A.Match_case] | Nil = NIL
+    def cases(self, cs: list[G.Case]) -> Cons[A.Match_case] | None:
+        r: Cons[A.Match_case] | None = None
         for c in reversed(cs):
             r = Cons(A.Match_case(self.pattern(c.pattern), self.optional(c.guard), self.stmts(c.mbody)), r)
         return r
@@ -529,16 +530,16 @@ class Parser:
 
 def refused(e: G.SyntaxErrorInfo) -> Parse_error_2:
     at = Loc(Pos(e.loc.start.offset, e.loc.start.line, e.loc.start.col), Pos(e.loc.end.offset, e.loc.end.line, e.loc.end.col))
-    return Parse_error_2(Parse_error(Cons(Syntax_error(at, e.message.encode(), NIL, e.found.encode()), NIL)))
+    return Parse_error_2(Parse_error(Cons(Syntax_error(at, e.message.encode(), None, e.found.encode()), None)))
 
 
 # [reports] and more errors than the first are not asked for by parse.py
 def parse_file_input_tokens(
     max_errors: Some[int] | None,
     max_depth: Some[int] | None,
-    reports: Some[Ref[Nil]] | None,
-    tokens: Cons[Token] | Nil,
-) -> Cons[A.Stmt] | Nil:
+    reports: Some[Ref[Cons[Syntax_error] | None]] | None,
+    tokens: Cons[Token] | None,
+) -> Cons[A.Stmt] | None:
     p = Parser()
     try:
         return p.stmts(G.parse_file_input_tokens(p.tokens(tokens), 1000 if max_depth is None else max_depth.v))
@@ -549,8 +550,8 @@ def parse_file_input_tokens(
 def parse_expr_input_tokens(
     max_errors: Some[int] | None,
     max_depth: Some[int] | None,
-    reports: Some[Ref[Nil]] | None,
-    tokens: Cons[Token] | Nil,
+    reports: Some[Ref[Cons[Syntax_error] | None]] | None,
+    tokens: Cons[Token] | None,
 ) -> A.Expr:
     p = Parser()
     try:

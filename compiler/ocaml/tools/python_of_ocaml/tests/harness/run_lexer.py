@@ -4,7 +4,7 @@ from __future__ import annotations
 import sys
 from time import perf_counter
 
-from ocaml_rt import Cons, Nil, list_length, read_file
+from ocaml_rt import Cons, list_length, read_file
 from syntax import ast, diag, lexer, token
 
 FIELDS: list[list[lexer.Tok]] = []
@@ -205,7 +205,7 @@ def show(out: list[str], toks: list[lexer.Tok]) -> None:
             out.append(f"{name} {at} {what} {text}")
 
 
-def parts(out: list[str], ps: Cons[ast.Expr] | Nil) -> None:
+def parts(out: list[str], ps: Cons[ast.Expr] | None) -> None:
     while isinstance(ps, Cons):
         d = ps.head.desc
         if isinstance(d, ast.Constant):

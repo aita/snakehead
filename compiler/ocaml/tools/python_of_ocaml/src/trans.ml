@@ -98,6 +98,7 @@ let body_tvars : (int, unit) Hashtbl.t = Hashtbl.create 16
 
 (* the modules that are not translated, for a file of Python is given in their place (--given) *)
 let given : (string, string) Hashtbl.t = Hashtbl.create 4
+let given_modules = given
 
 (* a function whose result is a variable of no parameter never returns *)
 let never t = match signature t with
@@ -192,7 +193,7 @@ and builtin n args = match n, args with
   | ("bytes" | "Stdlib.Buffer.t" | "Stdlib.Bytes.t"), _ -> "bytearray"
   | "bool", _ -> "bool" | "unit", _ -> "None" | "float", _ -> "float"
   | "exn", _ -> "Exception"
-  | "list", [ a ] -> let a = ty_arg a in strf "%s[%s] | %s" (rt "Cons") a (rt "Nil")
+  | "list", [ a ] -> let a = ty_arg a in strf "%s[%s] | None" (rt "Cons") a
   | "option", [ a ] -> strf "%s[%s] | None" (rt "Some") (ty_arg a)
   | ("result" | "Stdlib.result"), [ a; b ] -> strf "%s[%s] | %s[%s]" (rt "Ok") (ty_arg a) (rt "Error") (ty_arg b)
   | ("either" | "Stdlib.Either.t"), [ a; b ] -> strf "%s[%s] | %s[%s]" (rt "Left") (ty_arg a) (rt "Right") (ty_arg b)
@@ -210,7 +211,7 @@ and builtin n args = match n, args with
   | ("Stdlib.Lexing.lexbuf" | "Lexing.lexbuf"), _ -> rt "Lexbuf"
   | ("Stdlib.Format.formatter" | "Format.formatter"), _ -> rt "Formatter"
   (* a sequence is the list of its items, all worked out *)
-  | ("Stdlib.Seq.t" | "Stdlib.Seq.node"), [ a ] -> strf "%s[%s] | %s" (rt "Cons") (ty_arg a) (rt "Nil")
+  | ("Stdlib.Seq.t" | "Stdlib.Seq.node"), [ a ] -> strf "%s[%s] | None" (rt "Cons") (ty_arg a)
   (* what a module that is given holds as a value of any type: its class Value *)
   | ("Obj.t" | "Stdlib.Obj.t"), _ when Hashtbl.length given > 0 -> qualify (load (Hashtbl.fold (fun m _ _ -> m) given "")) "Value"
   (* a type the translator knows no class of: any value is one, in a hint *)
@@ -611,7 +612,7 @@ and keyer loc t : string =
         (match type_of_path p with
          | Other "option" -> def [ L (strf "return b\"-\" if a is None else b\"+\" + %s" (key_text loc (List.hd args) "a.v")) ]
          | Other "list" ->
-           def [ L "b = bytearray()"; B (strf "while isinstance(a, %s):" (rt "Cons"), [ L (strf "b.extend(b\";\" + %s)" (key_text loc (List.hd args) "a.head")); L "a = a.tail" ]);
+           def [ L "b = bytearray()"; B (strf "while a is not None:", [ L (strf "b.extend(b\";\" + %s)" (key_text loc (List.hd args) "a.head")); L "a = a.tail" ]);
                  L "return bytes(b) + b\".\"" ]
          | User (_, _, ({ kind = Record (_, ls); _ } as i)) ->
            let ds = match i.decl.type_kind with T.Type_record (l, _) -> l | _ -> [] in
@@ -734,7 +735,6 @@ let rec same_object t : string option =
          List.map2 (fun s ((_, c), (d : T.constructor_declaration)) ->
              (s, if c.fields = [] then "True" else if within m (fun () -> List.for_all (held_by_value []) (tuple_args d.cd_args)) then "a == b" else "a is b"))
            (split_union (union_text m i cs args)) (List.combine cs ds)
-       | Other "list" -> [ (rt "Cons", "a is b"); (rt "Nil", "True") ]
        | _ -> [])
     | _ -> [] in
   match desc t with
@@ -1318,7 +1318,7 @@ and stmt_ env d e : block = match e.exp_desc with
     t.used_ := true;
     let moved = List.filter (fun (n, v) -> n <> v.t) (List.combine t.names vs) in
     (* (None and [] on lines of their own, after the others: in a tuple they have no type) *)
-    let empty, moved = List.partition (fun (_, v) -> v.t = "None" || v.t = "NIL") moved in
+    let empty, moved = List.partition (fun (_, v) -> v.t = "None") moved in
     pre @ (if moved = [] then [] else [ L (String.concat ", " (List.map fst moved) ^ " = " ^ String.concat ", " (List.map (fun (_, v) -> paren 1 v) moved)) ])
     @ List.map (fun (n, v) -> L (n ^ " = " ^ v.t)) empty @ [ L "continue" ]
   | Texp_apply (f, args) when full args && std_ident f = Some ":=" ->
@@ -1721,6 +1721,17 @@ and apply ?result env f args : block * pe =
       List.iteri (fun i a -> if (List.nth ps i).unit then match (plain_call a).exp_desc with Texp_construct _ | Texp_ident _ -> () | _ -> unsupported a.exp_loc "a unit argument that does something") (the args);
       let items = List.map2 (fun a p -> (a, tvars p.pty [] = [])) given kept in
       let pre, vs = arguments env items in
+      (* (a list or an option that a given module takes as a value of any type: Snakehead widens no `C | None` to a
+         union of more classes, so its None and its class go one by one) *)
+      let vs = match f.exp_desc with
+        | Texp_ident (path, _, _) when List.exists (Hashtbl.mem given_modules) (flat path) ->
+          List.map2 (fun v ((a, _), p) ->
+              let text = ty a.exp_type in
+              if (match T.get_desc p.pty with T.Tvar _ -> true | _ -> false) && text <> "None" && List.mem "None" (split_union text) then
+                call ~k:v.k (registered ("any of " ^ text) "any_of" (fun n ->
+                    [ B (strf "def %s(v: %s) -> %s:" n text (builtin "Obj.t" []), [ B ("if v is None:", [ L "return None" ]); L "return v" ]) ])) [ v ]
+              else v) vs (List.combine items kept)
+        | _ -> vs in
       let pf, f' = value env f in
       (* (a field that holds a function is no method: called by a name of its own) *)
       let pf, f' = match f.exp_desc with
@@ -1996,10 +2007,11 @@ and stdcall ?result ~params env n f args : block * pe =
        (pre, if n = "=" then c else { c with t = "not " ^ c.t; p = 4 })
      | _ -> assert false)
   (* (whether a list is empty needs no comparison of its items) *)
-  | ("=" | "<>"), [ a; { exp_desc = Texp_construct (_, { cstr_name = "[]"; _ }, []); _ } ] when (match a.exp_desc with Texp_construct _ -> false | _ -> true) ->
+  | ("=" | "<>"), [ a; { exp_desc = Texp_construct (_, { cstr_name = "[]"; _ }, []); _ } ] when (match a.exp_desc with Texp_construct (_, { cstr_name = "::"; _ }, _) -> false | _ -> true) ->
     let pre, v = value env a in
-    let is = call ~k:v.k "isinstance" [ v; atom (rt "Nil") ] in
-    (pre, if n = "=" then is else { t = "not " ^ is.t; p = 4; k = is.k })
+    (match a.exp_desc with
+     | Texp_construct (_, { cstr_name = "[]"; _ }, _) -> (pre, atom (if n = "=" then "True" else "False"))
+     | _ -> (pre, binary (if n = "=" then "is" else "is not") 5 v none))
   (* (an option against None, or against one just made) *)
   | ("=" | "<>"), ([ a; { exp_desc = Texp_construct (_, { cstr_name = "None"; _ }, []); _ } ] | [ { exp_desc = Texp_construct (_, { cstr_name = "None"; _ }, []); _ }; a ])
     when fst (head (List.hd args).exp_type) = "option" ->
@@ -2021,7 +2033,7 @@ and stdcall ?result ~params env n f args : block * pe =
     two (fun a b -> call ~k:Read (Option.get (same_object (List.hd args).exp_type)) [ a; b ])
   | "String.equal", _ -> two (binary "==" 5)
   | "List.length", [ { exp_desc = Texp_construct (_, { cstr_name = "[]"; _ }, []); _ } ] -> ([], atom "0")
-  (* (a variable that was just emptied is a Nil to Snakehead, which says no type of items: it goes through a function that does) *)
+  (* (a variable that was just emptied is None to Snakehead, which says no type of items: it goes through a function that does) *)
   | ("List.rev" | "List.length"), [ { exp_desc = Texp_field (_, _, { lbl_mut = Mutable; _ }); _ } as a ]
   | ("List.rev" | "List.length"), [ { exp_desc = Texp_apply ({ exp_desc = Texp_ident (Path.Pdot (_, "!"), _, _); _ }, _); _ } as a ]
     when tvars a.exp_type [] = [] ->
@@ -2038,7 +2050,9 @@ and stdcall ?result ~params env n f args : block * pe =
     let cls s = match String.index_opt s '[' with Some i -> String.sub s 0 i | None -> s in
     let f = registered ("cast " ^ text) "cast" (fun n ->
         [ B (strf "def %s(v: %s) -> %s:" n any text,
-             [ B (strf "if isinstance(v, %s):" (match split_union whole with [ c ] -> cls c | l -> "(" ^ String.concat ", " (List.map cls l) ^ ")"), [ L "return v" ]);
+             (if List.mem "None" (split_union whole) then [ B ("if v is None:", [ L "return None" ]) ] else [])
+             @ [ B (strf "if isinstance(v, %s):"
+                    (match List.filter (( <> ) "None") (split_union whole) with [ c ] -> cls c | l -> "(" ^ String.concat ", " (List.map cls l) ^ ")"), [ L "return v" ]);
                L ("raise " ^ rt "Unreachable" ^ "()") ]) ]) in
     one (fun v -> call ~k:Const f [ v ])
   | "==", _ -> two (binary (if first_type () = Pointer then "is" else "==") 5)
@@ -2124,9 +2138,11 @@ and stdcall ?result ~params env n f args : block * pe =
           (* (the OCaml hash of the key, or its text where its type is only known at run time; the text says
              whether two keys are the same, the key itself is what iteration gives back) *)
           (* (a string is its own text: nothing is made to look it up) *)
-          let kt = if class_of key_ty = Bytes then k.t
+          (* (an integer is in the hash, above OCaml's bits, and has no text but where it is too long for that) *)
+          let whole = class_of key_ty = Number && fst (head key_ty) <> "float" in
+          let kt = if class_of key_ty = Bytes then k.t else if whole then strf "%s(%s)" (rt "int_key_text") k.t
             else try key_text loc key_ty k.t with Unsupported _ -> try part_key_text loc key_ty k.t with Unsupported _ -> strf "%s(%s)" (rt "any_key_text") k.t in
-          let h = match hasher loc key_ty with
+          let h = if whole then call ~k:Const (rt "int_key") [ k ] else match hasher loc key_ty with
             | Some n -> call ~k:Const n [ k ]
             | None -> call ~k:Const (rt "hash_bytes") [ atom kt ] in
           (pre, tbl :: k :: h :: atom kt :: r)
@@ -2203,10 +2219,9 @@ and std_collections ?result env loc n f args : block * pe =
     let ky, vy = match k with [ a; b ] -> (ty_arg a, ty_arg b) | _ -> ("object", "object") in
     let pre, v = value env n in
     let s = fresh_temp env "size" "int" in
-    let b = fresh_temp env "buckets" (strf "list[list[tuple[%s, int, bytes, %s]]]" ky vy) in
+    let b = fresh_temp env "buckets" (strf "list[%s[%s, %s] | None]" (rt "Binding") ky vy) in
     (pre @ [ L (strf "%s = %s(%s)" s (rt "hashtbl_size") v.t);
-             L (strf "%s: list[list[tuple[%s, int, bytes, %s]]] = []" b ky vy);
-             B (strf "for %s in range(%s):" (fresh env "_" "int") s, [ L (strf "%s.append([])" b) ]) ],
+             L (strf "%s: list[%s[%s, %s] | None] = [None] * %s" b (rt "Binding") ky vy s) ],
      call ~k:Eff (generic (rt "Hashtbl") [ ky; vy ]) [ atom "0"; atom b; atom s ])
   | "Array.make", _ -> simple Read (function [ n; x ] -> binary "*" 11 (atom ("[" ^ x.t ^ "]")) n | _ -> assert false)
   | "Buffer.create", _ -> ([], { (call "bytearray" []) with k = Eff })
@@ -2266,7 +2281,7 @@ and value_construct env e (c : T.constructor_description) args : block * pe =
      | "()", [] -> ([], none)
      | "true", [] -> ([], atom "True") | "false", [] -> ([], atom "False")
      | "None", [] when fst (head e.exp_type) = "option" -> ([], none)
-     | "[]", [] -> ([], atom (rt "NIL"))
+     | "[]", [] -> ([], none)
      | "Some", [ a ] when fst (head e.exp_type) = "option" -> let pre, vs = arguments env [ (as_arg a, false) ] in (pre, call ~k:Const (of_union "Some" e.exp_type a) vs)
      | "::", _ when (match items e with Some (_ :: _ :: _) -> true | _ -> false) ->
        let l = Option.get (items e) in
@@ -2276,7 +2291,7 @@ and value_construct env e (c : T.constructor_description) args : block * pe =
          let n = fresh_temp env "items" "list" in
          (pre @ [ L (strf "%s: list[%s] = %s" n (ty_arg (List.hd l).exp_type) whole.t) ], call ~k:Const (rt "of_array") [ atom n ])
        else (pre, call ~k:Const (rt "of_array") [ whole ])
-     | "Nil", [] when fst (head e.exp_type) = "Stdlib.Seq.node" -> ([], atom (rt "NIL"))
+     | "Nil", [] when fst (head e.exp_type) = "Stdlib.Seq.node" -> ([], none)
      | "Cons", [ a; _ ] when fst (head e.exp_type) = "Stdlib.Seq.node" ->
        let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in (pre, call ~k:Const (of_union "Cons" e.exp_type a) vs)
      | "::", l -> let pre, vs = arguments env (List.map (fun a -> (a, false)) l) in (pre, call ~k:Const (of_union "Cons" e.exp_type (List.hd l)) vs)
@@ -2674,7 +2689,7 @@ and pattern env guards (p : pattern) : string =
      | "true", [] -> "True" | "false", [] -> "False"
      | "None", [] when opt -> "None"
      | "Some", [ q ] when opt -> rt "Some" ^ "(" ^ (if all_any [ q ] then "" else sub q) ^ ")"
-     | "[]", [] -> rt "Nil" ^ "()"
+     | "[]", [] -> "None"
      | "::", l -> rt "Cons" ^ "(" ^ (if all_any l then "" else String.concat ", " (List.map sub l)) ^ ")"
      | _ ->
        let cls, single = ctor_ref p.pat_loc c in

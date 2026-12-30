@@ -5,7 +5,7 @@ import sys
 
 import poly
 from hir import hir
-from ocaml_rt import Cons, Nil, Some
+from ocaml_rt import Cons, Some
 from semantic import format_parse
 from syntax import ast, diag
 
@@ -31,7 +31,7 @@ def lit(s: bytes) -> bytes:
     return b"'" + hexed(s) + b"'"
 
 
-def joined(l: Cons[bytes] | Nil) -> bytes:
+def joined(l: Cons[bytes] | None) -> bytes:
     out: list[bytes] = []
     while isinstance(l, Cons):
         out.append(l.head)
@@ -63,7 +63,7 @@ def template(text: bytes) -> bytes:
         a.ask(s)
         return x + s
 
-    def field(x: bytes, conv: int, spec: poly.Lit_of[bytes] | poly.None_ | poly.Dyn_of[Cons[bytes] | Nil]) -> bytes:
+    def field(x: bytes, conv: int, spec: poly.Lit_of[bytes] | poly.None_ | poly.Dyn_of[Cons[bytes] | None]) -> bytes:
         match spec:
             case poly.None_():
                 s = b""
