@@ -21,6 +21,9 @@ What the owner said, as passed on by the session that coordinates the work:
   HIR --> C++                      (stays; it is what ships)
 ```
 
+**Decided** (2026-12-30, passed on by the session that coordinates the work): the route ahead of time starts from the **HIR**, and the VM and the JIT from bytecode. The owner's measure was 「設計が上がって大きなメリットがなければhirからmirを変換する」, and the comparison
+(`bytecode-aot.md`, section 9, on the branch `claude/05-bytecode-design`) found no great advantage in starting from bytecode there too.
+
 The two meet in the dialect `py`. What is above it differs, and what is below it is written once.
 
 **Shared**
