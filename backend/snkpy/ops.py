@@ -18,6 +18,7 @@ TYPES = """#![mir(1)]
 #![layout(ptr = 64, code = 64)]
 module py;
 pub type int: i64;
+pub type any: i64;
 #[reference] pub type ref: ptr;
 """
 
@@ -88,6 +89,7 @@ extern "C" {
     #[allocates] fn snk_int_and(a: py::int, b: py::int) -> py::int;
     #[allocates] fn snk_int_or(a: py::int, b: py::int) -> py::int;
     #[allocates] fn snk_int_xor(a: py::int, b: py::int) -> py::int;
+    #[allocates, raises] fn snk_int_floordiv(a: py::int, b: py::int) -> (py::int, i8);
     #[allocates, raises] fn snk_int_mod(a: py::int, b: py::int) -> (py::int, i8);
     #[raises] fn snk_int_to_f64(a: py::int) -> (f64, i8);
 }
@@ -101,6 +103,39 @@ extern "C" {
     + compared("eq", "eq")
     + compared("lt", "lt_s")
     + """
+// a // b, of small ints where b is not 0
+#[pure]
+pub op try_floordiv(a: py::int, b: py::int) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    y: i64 = reinterpret(b);
+    if ne(and(or(x, y), 1), 0) { return a, 1; }
+    if eq(y, 0) { return a, 1; }
+    if eq(y, -2) { return a, 1; }
+    q = sdiv(x, y);
+    r = srem(x, y);
+    other = and(ne(r, 0), lt_s(xor(r, y), 0));
+    return reinterpret::<py::int>(shl(select(other, sub(q, 1), q), 1)), 0;
+}
+
+#[allocates, raises]
+pub op floordiv(a: py::int, b: py::int) -> (py::int, i8) {
+    r, failed = py::int::try_floordiv(a, b);
+    if failed {
+        q, raised = call snk_int_floordiv(a, b);
+        return q, raised;
+    }
+    return r, 0;
+}
+
+// an int as a float, where that is exactly it
+#[pure]
+pub op try_exact(a: py::int) -> (f64, i8) {
+    x: i64 = reinterpret(a);
+    if ne(and(x, 1), 0) { return 0.0, 1; }
+    if gt_u(add(x, 18014398509481984), 36028797018963968) { return 0.0, 1; }
+    return stof::<f64>(ashr(x, 1)), 0;
+}
+
 // a % b with b's sign, of small ints where b is not 0
 #[pure]
 pub op try_mod(a: py::int, b: py::int) -> (py::int, i8) {
@@ -204,7 +239,178 @@ pub op set<T: Scalar>(xs: py::ref, k: i64, v: T) {
 """
 
 
+ANY = """#![mir(1)]
+#![layout(ptr = 64, code = 64)]
+module py::any;
+use py;
+use py::int;
+
+// the VM's word of an Any (runtime/vm/vm.cpp, anyw): an int of 48 bits under 0xffff, a float's bits and 2^49,
+// None 0, False 6, True 7, else an object's address
+extern "C" {
+    #[allocates] fn snk_box_int(a: py::int) -> py::any;
+    fn snk_dyn(which: i32, a: py::any, b: py::any) -> (py::any, i8);
+    fn snk_to_float(a: py::any) -> (f64, i8);
+    fn snk_to_int(a: py::any) -> (py::int, i8);
+    fn snk_dyn_test(which: i32, a: py::any, b: py::any) -> (i8, i8);
+}
+
+#[pure]
+pub op try_int(a: py::any) -> (py::int, i8) {
+    w: i64 = reinterpret(a);
+    if ne(lshr(w, 48), 0xffff) { return reinterpret::<py::int>(0i64), 1; }
+    return reinterpret::<py::int>(ashr(shl(w, 16), 15)), 0;
+}
+
+#[pure]
+pub op try_float(a: py::any) -> (f64, i8) {
+    w: i64 = reinterpret(a);
+    if lt_u(w, 0x2000000000000) { return 0.0, 1; }
+    if ge_u(w, 0xffff000000000000) { return 0.0, 1; }
+    return fbits::<f64>(sub(w, 0x2000000000000)), 0;
+}
+
+// a float, or an int as one
+#[pure]
+pub op try_number(a: py::any) -> (f64, i8) {
+    f, no = py::any::try_float(a);
+    if no {
+        w: i64 = reinterpret(a);
+        if ne(lshr(w, 48), 0xffff) { return 0.0, 1; }
+        return stof::<f64>(ashr(shl(w, 16), 16)), 0;
+    }
+    return f, 0;
+}
+
+// the object, if it is one whose first word is `head`
+#[reads(any)]
+pub op try_object<const HEAD: i64>(a: py::any) -> (py::ref, i8) {
+    w: i64 = reinterpret(a);
+    if le_u(w, 7) { return null::<py::ref>, 1; }
+    if ge_u(w, 0x1000000000000) { return null::<py::ref>, 1; }
+    p: ptr = itop(w);
+    if ne(load::<i64>(p), HEAD) { return null::<py::ref>, 1; }
+    return reinterpret::<py::ref>(p), 0;
+}
+
+#[allocates]
+pub op of_int(a: py::int) -> py::any {
+    x: i64 = reinterpret(a);
+    if eq(and(x, 1), 0) {
+        if lt_u(add(x, 0x1000000000000), 0x2000000000000) {
+            return reinterpret::<py::any>(or(and(ashr(x, 1), 0xffffffffffff), 0xffff000000000000));
+        }
+        br 'large;
+    }
+    br 'large;
+    'large { return call snk_box_int(a); }
+}
+
+#[pure]
+pub op of_float(a: f64) -> py::any {
+    w = add(bitsf::<i64>(a), 0x2000000000000);
+    reinterpret::<py::any>(select(eq(a, a), w, 0x7ffa000000000000))
+}
+
+#[pure]
+pub op of_bool(a: i8) -> py::any {
+    reinterpret::<py::any>(or(zext::<i64>(ne(a, 0)), 6))
+}
+
+#[pure]
+pub op of_object(a: py::ref) -> py::any {
+    reinterpret::<py::any>(ptoi::<i64>(reinterpret::<ptr>(a)))
+}
+""" + "".join(
+    f"""
+pub op {name}(a: py::any, b: py::any) -> (py::any, i8) {{
+    x, no = py::any::try_int(a);
+    if no {{ br 'floats; }}
+    y, no2 = py::any::try_int(b);
+    if no2 {{ br 'floats; }}
+    r, no3 = py::int::try_{name}(x, y);
+    if no3 {{ br 'other; }}
+    return py::any::of_int(r), 0;
+    'floats {{
+        f, no4 = py::any::try_number(a);
+        if no4 {{ br 'other; }}
+        g, no5 = py::any::try_number(b);
+        if no5 {{ br 'other; }}
+        return py::any::of_float(f{name}(f, g)), 0;
+    }}
+    'other {{
+        q, raised = call snk_dyn({number}, a, b);
+        return q, raised;
+    }}
+}}
+"""
+    for number, name in enumerate(["add", "sub", "mul"])
+) + "".join(
+    f"""
+pub op {name}(a: py::any, b: py::any) -> (i8, i8) {{
+    x, no = py::any::try_int(a);
+    if no {{ br 'floats; }}
+    y, no2 = py::any::try_int(b);
+    if no2 {{ br 'floats; }}
+    return {name if number < 15 else name + "_s"}(reinterpret::<i64>(x), reinterpret::<i64>(y)), 0;
+    'floats {{
+        f, no4 = py::any::try_number(a);
+        if no4 {{ br 'other; }}
+        g, no5 = py::any::try_number(b);
+        if no5 {{ br 'other; }}
+        return {name if number < 15 else name + "_f"}(f, g), 0;
+    }}
+    'other {{
+        q, raised = call snk_dyn_test({number}, a, b);
+        return q, raised;
+    }}
+}}
+"""
+    for number, name in [(13, "eq"), (14, "ne"), (15, "lt"), (16, "le"), (17, "gt"), (18, "ge")]
+) + """
+pub op to_float(a: py::any) -> (f64, i8) {
+    f, no = py::any::try_float(a);
+    if no {
+        q, raised = call snk_to_float(a);
+        return q, raised;
+    }
+    return f, 0;
+}
+
+pub op to_int(a: py::any) -> (py::int, i8) {
+    x, no = py::any::try_int(a);
+    if no {
+        q, raised = call snk_to_int(a);
+        return q, raised;
+    }
+    return x, 0;
+}
+"""
+
+FLOAT = """#![mir(1)]
+#![layout(ptr = 64, code = 64)]
+module py::float;
+extern "C" { #[raises] fn snk_raise_zero(); }
+
+#[pure]
+pub op try_div(a: f64, b: f64) -> (f64, i8) {
+    if eq(b, 0.0) { return 0.0, 1; }
+    return fdiv(a, b), 0;
+}
+
+#[raises]
+pub op div(a: f64, b: f64) -> (f64, i8) {
+    r, failed = py::float::try_div(a, b);
+    if failed {
+        call snk_raise_zero();
+        return 0.0, 1;
+    }
+    return r, 0;
+}
+"""
+
+
 def extend(table: Table) -> None:
     """Adds the extension to a table: its modules, and nothing else."""
-    for text in [TYPES, INT, LIST]:
+    for text in [TYPES, INT, LIST, ANY, FLOAT]:
         parse(text, table)

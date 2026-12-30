@@ -39,6 +39,7 @@ class Image:
     funcrefs: list[str] = field(default_factory=list)
     classrefs: list[str] = field(default_factory=list)
     natives: list[str] = field(default_factory=list)
+    raw: dict[int, int] = field(default_factory=dict)  # the bits of a float constant: it may be an Any's word
 
 
 class Reader:
@@ -173,7 +174,9 @@ def read_image(data: bytes) -> Image:
         if kind == 0:
             im.constants.append(r.i64())
         elif kind == 1:
-            im.constants.append(bits_float(r.i64(), 64))
+            n = r.i64()
+            im.raw[len(im.constants)] = n
+            im.constants.append(bits_float(n, 64))
         else:
             im.constants.append(r.text() if kind == 2 else r.raw())
     im.types = [read_type(r) for _ in range(r.u32())]

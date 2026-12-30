@@ -52,7 +52,7 @@ It is better than the second column where a sum may grow in a loop, and a little
 | `fib(30)` | 3.9 | 3.9 | 4.3 |
 
 The slow paths that a guard takes away are never run here, and a test that always goes the same way costs a processor next to nothing. So **for typed ints `ranges` gains, and guards on top of it do not**, with a compiler like clang behind them. With a simple
-back end of a JIT, which moves nothing and keeps fewer values in registers, it may differ; that was not measured. What guards are for is still to come: an `Any` whose type is taken for granted, a small function put in the place of its call.
+back end of a JIT, which moves nothing and keeps fewer values in registers, it may differ; that was not measured. What guards are for is an `Any` whose type is taken for granted: [mir-any.md](mir-any.md).
 
 ## 3. What was tested
 
@@ -64,8 +64,7 @@ One fault of judgement was found so: `%` by a negative number was not among the 
 
 ## 4. Not done
 
-- `Any`, and types that a run recorded; functions put in the place of their calls (then an exit has two frames to write).
+- Functions put in the place of their calls (then an exit has two frames to write).
 - **Leaving to the VM itself**: writing its registers and its pc.
 - Guards that fail again and again. The VM gives up after some number; here nothing counts.
 - **Size**: the general form from each exit on is a function of its own, 37 of them for `matmul`. In a VM they are the interpreter; ahead of time they would have to be one function with several ways in.
-- `thread` works out the flow graph again after each change, and is slow on long functions.

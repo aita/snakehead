@@ -251,6 +251,8 @@ class Verifier:
         match o:
             case IntConst(t, n):
                 if is_int(t):
+                    if t.lang:
+                        self.wrong(f"a number is no {show_type(t)}: `reinterpret` makes one")
                     if not is_signed(n, t.bits):
                         self.wrong(f"{n} is no signed {show_type(t)}")
                 elif not is_ptr(t) or n != 0:

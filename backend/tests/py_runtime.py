@@ -6,12 +6,30 @@ A list is laid out as the VM's, since the ops read it; the rest are objects whos
 
 from __future__ import annotations
 
+import operator
+import struct
+from collections.abc import Callable
+from typing import Any
+
 from snkbe.interp import Host
 from snkbe.machine import Machine, Ptr, Scalar
 from snkbe.ty import DATA, F64, I8, I64, PTR, Type
 
 SMALL = 1 << 62
-SIZES = {1: 8, 2: 8, 3: 1, 4: 8}  # by the kind of a list (image_format.hpp)
+HEAD = 100  # the first word of a list, and its kind on top (front.py, LIST_OF_ANYS)
+OFFSET = 1 << 49  # of a float in an Any
+SIZES = {0: 8, 1: 8, 2: 8, 3: 1, 4: 8}  # by the kind of a list (image_format.hpp)
+
+
+DYNAMIC: dict[int, Callable[[Any, Any], Any]] = {
+    0: operator.add, 1: operator.sub, 2: operator.mul, 4: operator.truediv, 5: operator.floordiv, 6: operator.mod,
+    13: operator.eq, 14: operator.ne, 15: operator.lt, 16: operator.le, 17: operator.gt, 18: operator.ge, 38: operator.getitem,
+}  # fmt: skip
+
+
+def signed(w: int) -> int:
+    w &= (1 << 64) - 1
+    return w - (1 << 64) if w >> 63 else w
 
 
 class Runtime:
@@ -22,6 +40,7 @@ class Runtime:
         self.objects: dict[int, object] = {}
         self.calls: dict[str, int] = {}
         self.raised = ""
+        self.seen: dict[int, dict[int, list[str]]] = {}  # by function, pc and operand: the kinds of Anys
 
     # an int's word
 
@@ -38,6 +57,7 @@ class Runtime:
     def object(self, m: Machine, what: object) -> Ptr:
         p = m.allocate("an object", DATA, 16, 8, True)
         self.objects[p.addr] = what
+        m.store(I64, 1, p, 0)
         return p
 
     def key(self, v: Scalar) -> object:
@@ -46,12 +66,106 @@ class Runtime:
     def back(self, m: Machine, k: object) -> Scalar:
         return self.object(m, k) if isinstance(k, str) else self.word(int(str(k)))
 
+    # Anys
+
+    def box(self, m: Machine, x: object) -> int:
+        """A value as an Any's word."""
+        if x is None or isinstance(x, bool):
+            return 0 if x is None else 6 + x
+        if isinstance(x, int) and -(1 << 47) <= x < 1 << 47:
+            return signed(0xFFFF << 48 | x & (1 << 48) - 1)
+        if isinstance(x, float):
+            return signed((0x7FF8 << 48 if x != x else struct.unpack("<Q", struct.pack("<d", x))[0]) + OFFSET)
+        if isinstance(x, list):
+            p = self.new_list(m, 0, 0)
+            for item in x:
+                self.append(m, p, I64, self.box(m, item))
+            return p.addr
+        return self.object(m, x).addr
+
+    def unbox(self, m: Machine, v: Scalar) -> object:
+        assert isinstance(v, int)
+        w = v & (1 << 64) - 1
+        if w >> 48 == 0xFFFF:
+            n = w & (1 << 48) - 1
+            return n - (1 << 48) if n >> 47 else n
+        if w >= OFFSET:
+            return struct.unpack("<d", struct.pack("<Q", w - OFFSET))[0]
+        if w <= 7:
+            return None if w == 0 else w == 7
+        if w in self.objects:
+            return self.objects[w]
+        p = m.find(DATA, w)
+        data = self.at(m, PTR, p, 8)
+        assert isinstance(data, Ptr)
+        return [self.unbox(m, self.at(m, I64, data, 8 * i)) for i in range(self.size(m, p, 16))]
+
+    def snk_record(self, m: Machine, key: int, v: Scalar) -> list[Scalar]:
+        x = self.unbox(m, v) if not isinstance(v, int) or not 7 < v < 1 << 48 or v in self.objects else []
+        kind = type(x).__name__
+        have = self.seen.setdefault(key >> 32, {}).setdefault(key & 0xFFFFFFFF, [])
+        if kind not in have:
+            have.append(kind)
+        return []
+
+    def snk_box_int(self, m: Machine, v: Scalar) -> list[Scalar]:
+        return [self.box(m, self.number(v))]
+
+    def attempt(self, m: Machine, does: Callable[[], object], other: Scalar) -> list[Scalar]:
+        """What an operation gives as an Any, and whether it raised."""
+        try:
+            return [self.box(m, does()), 0]
+        except (TypeError, ZeroDivisionError, IndexError, OverflowError) as e:
+            self.raised = type(e).__name__
+            return [other, 1]
+
+    def snk_dyn(self, m: Machine, which: int, a: Scalar, b: Scalar) -> list[Scalar]:
+        x, y = self.unbox(m, a), self.unbox(m, b)
+        return self.attempt(m, lambda: DYNAMIC[which](x, y), 0)
+
+    def snk_dyn_test(self, m: Machine, which: int, a: Scalar, b: Scalar) -> list[Scalar]:
+        x, y = self.unbox(m, a), self.unbox(m, b)
+        word, raised = self.attempt(m, lambda: DYNAMIC[which](x, y), 6)
+        return [int(word == 7), raised]
+
+    def snk_dyn_len(self, m: Machine, a: Scalar) -> list[Scalar]:
+        x: Any = self.unbox(m, a)
+        try:
+            return [self.word(len(x)), 0]
+        except TypeError:
+            self.raised = "TypeError"
+            return [0, 1]
+
+    def snk_dyn_builtin(self, m: Machine, name: int) -> list[Scalar]:
+        return [0]  # (the mark of a variable that is not set: nothing here reads one)
+
+    def snk_to_float(self, m: Machine, a: Scalar) -> list[Scalar]:
+        x = self.unbox(m, a)
+        if isinstance(x, float):
+            return [x, 0]
+        self.raised = "TypeError"
+        return [0.0, 1]
+
+    def snk_to_int(self, m: Machine, a: Scalar) -> list[Scalar]:
+        x = self.unbox(m, a)
+        if isinstance(x, int):
+            return [self.word(x), 0]
+        self.raised = "TypeError"
+        return [0, 1]
+
+    def snk_compare(self, m: Machine, which: int, a: Scalar, b: float) -> list[Scalar]:
+        return [int(DYNAMIC[13 + which](self.number(a), b))]
+
+    def snk_raise_zero(self, m: Machine) -> list[Scalar]:
+        self.raised = "ZeroDivisionError"
+        return []
+
     # lists: the type, the data, the size, the capacity
 
     def new_list(self, m: Machine, kind: int, size: int) -> Ptr:
         p = m.allocate("a list", DATA, 32, 8, True)
         room = max(size, 4)
-        self.put(m, I64, kind, p, 0)
+        self.put(m, I64, kind + HEAD, p, 0)
         self.put(m, PTR, m.allocate("a list's items", DATA, room * SIZES[kind], 8, True), p, 8)
         self.put(m, I64, size, p, 16)
         self.put(m, I64, room, p, 24)
@@ -83,7 +197,7 @@ class Runtime:
         self.put(m, I64, n + 1, p, 16)
 
     def repeat(self, m: Machine, p: Ptr, times: int) -> Ptr:
-        kind, n = self.size(m, p, 0), self.size(m, p, 16)
+        kind, n = self.size(m, p, 0) - HEAD, self.size(m, p, 16)
         out = self.new_list(m, kind, n * max(times, 0))
         old, new = self.at(m, PTR, p, 8), self.at(m, PTR, out, 8)
         assert isinstance(old, Ptr) and isinstance(new, Ptr)
@@ -96,7 +210,7 @@ class Runtime:
         for name in dir(self):
             if name.startswith("snk_"):
                 out[name] = self.counted(name)
-        for op in ["add", "sub", "mul", "and", "or", "xor", "mod", "eq", "lt"]:
+        for op in ["add", "sub", "mul", "and", "or", "xor", "mod", "floordiv", "eq", "lt"]:
             out[f"snk_int_{op}"] = self.arithmetic(op)
         return out
 
@@ -115,11 +229,11 @@ class Runtime:
             name = f"snk_int_{op}"
             self.calls[name] = self.calls.get(name, 0) + 1
             x, y = self.number(a[0]), self.number(a[1])
-            if op == "mod":
+            if op in ["mod", "floordiv"]:
                 if y == 0:
                     self.raised = "ZeroDivisionError"
                     return [0, 1]
-                return [self.word(x % y), 0]
+                return [self.word(x % y if op == "mod" else x // y), 0]
             if op in ["eq", "lt"]:
                 return [int(x == y if op == "eq" else x < y)]
             gives = {"add": x + y, "sub": x - y, "and": x & y, "or": x | y, "xor": x ^ y, "mul": x * y}

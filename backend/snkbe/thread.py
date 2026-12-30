@@ -50,18 +50,20 @@ class Threader:
         return f"{word}_{k}"
 
     def run(self) -> None:
-        cfg = Cfg(self.fn)
         changed = True
         while changed:
             changed = False
-            k = 1
-            while k < len(self.fn.blocks):
-                if self.one(cfg, k):
-                    cfg = Cfg(self.fn)
+            # One graph for a sweep: what dominated a block still does when ways are taken out. Only the
+            # blocks at a change have other neighbours than it says, and wait for the next sweep.
+            cfg = Cfg(self.fn)
+            touched = [False] * len(self.fn.blocks)
+            for k in range(1, len(self.fn.blocks)):
+                near = [k] + cfg.preds[k] + cfg.succs[k]
+                if not any(touched[i] for i in near) and self.one(cfg, k):
                     changed = True
-                else:
-                    k += 1
-        drop_unreached(self.fn)
+                    for i in near:
+                        touched[i] = True
+            drop_unreached(self.fn)
 
     def one(self, cfg: Cfg, k: int) -> bool:
         blocks = self.fn.blocks
@@ -114,7 +116,6 @@ class Threader:
             t.block = after[s].block
         b.params = []
         b.insts = [Inst("unreachable")]
-        drop_unreached(self.fn)
         return True
 
 
