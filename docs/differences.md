@@ -730,7 +730,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   - Not supported yet:
     - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time, cycles compile as one C++ unit, and `snakehead check` accepts them;
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
-    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
+    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then), another module's only where that module sets it again; a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
     - a module as a value (only `m.name`) in typed code. In dynamic code it is an object that gives the module's public names, those that the program
