@@ -77,10 +77,38 @@ let replace at e =
   let m = { Tast_mapper.default with expr } in
   m.expr m e
 
+(* The parameters and the body of a function with names of their own, for each place they are written: one call may
+   stand in an argument of another (mk (Call (mk x))), and the two are not the same variable. *)
+let copy (pats : pattern list) body =
+  let own = Hashtbl.create 8 in
+  let note i = if not (Hashtbl.mem own (Ident.unique_name i)) then Hashtbl.replace own (Ident.unique_name i) (Ident.create_local (Ident.name i)) in
+  let pat : type k. Tast_iterator.iterator -> k general_pattern -> unit = fun self p ->
+    (match p.pat_desc with Tpat_var (i, _, _) -> note i | Tpat_alias (_, i, _, _) -> note i | _ -> ());
+    Tast_iterator.default_iterator.pat self p in
+  let expr self e = (match e.exp_desc with Texp_for (i, _, _, _, _, _) -> note i | _ -> ()); Tast_iterator.default_iterator.expr self e in
+  let it = { Tast_iterator.default_iterator with pat; expr } in
+  List.iter (it.pat it) pats; it.expr it body;
+  let named i = Option.value (Hashtbl.find_opt own (Ident.unique_name i)) ~default:i in
+  let pat : type k. Tast_mapper.mapper -> k general_pattern -> k general_pattern = fun self p ->
+    let p = Tast_mapper.default.pat self p in
+    match p.pat_desc with
+    | Tpat_var (i, s, u) -> { p with pat_desc = Tpat_var (named i, s, u) }
+    | Tpat_alias (q, i, s, u) -> { p with pat_desc = Tpat_alias (q, named i, s, u) }
+    | _ -> p in
+  let expr self e =
+    let e = Tast_mapper.default.expr self e in
+    match e.exp_desc with
+    | Texp_ident (Path.Pident i, l, d) -> { e with exp_desc = Texp_ident (Path.Pident (named i), l, d) }
+    | Texp_for (i, p, a, b, dir, body) -> { e with exp_desc = Texp_for (named i, p, a, b, dir, body) }
+    | _ -> e in
+  let m = { Tast_mapper.default with pat; expr } in
+  (List.map (m.pat m) pats, m.expr m body)
+
 (* [body] after its parameters are given [args]: a [let] for each, the last argument's outermost, for OCaml
    works them out from the last to the first. A name or a constant goes in the parameter's place. [vb] is the
    function's binding, whose other fields the new ones take. *)
 let rec given vb pats args body =
+  let pats, body = copy pats body in
   List.fold_left2 (fun body (p : pattern) (a : expression) ->
       let trivial = match a.exp_desc with
         | Texp_ident (Path.Pident _, _, _) | Texp_constant _ | Texp_construct (_, _, []) -> true

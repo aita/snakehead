@@ -180,7 +180,7 @@ and builtin n args = match n, args with
   | ("string" | "String.t" | "Stdlib.String.t"), _ -> "bytes"
   | ("bytes" | "Stdlib.Buffer.t" | "Stdlib.Bytes.t"), _ -> "bytearray"
   | "bool", _ -> "bool" | "unit", _ -> "None" | "float", _ -> "float"
-  | "exn", _ -> "BaseException"
+  | "exn", _ -> "Exception"
   | "list", [ a ] -> let a = ty_arg a in strf "%s[%s] | %s" (rt "Cons") a (rt "Nil")
   | "option", [ a ] -> strf "%s[%s] | None" (rt "Some") (ty_arg a)
   | ("result" | "Stdlib.result"), [ a; b ] -> strf "%s[%s] | %s[%s]" (rt "Ok") (ty_arg a) (rt "Error") (ty_arg b)
@@ -233,21 +233,27 @@ let new_scope parent = incr count; { fid = !count; parent; used = Hashtbl.create
    from it, so that no function's helper is given the name of one of the module's *)
 let module_frame : fscope option ref = ref None
 
-(* a name that is in no scope here, and that this function has given to nothing of another type *)
+(* a name that is in no scope here, that the runtime has not, and that this function has given to nothing of another type *)
 let fresh env base ty =
   let base = python_name base in
   let rec go i =
     let n = if i = 1 then base else strf "%s_%d" base i in
-    if SS.mem n env.scope || Hashtbl.mem env.f.captured n || (match Hashtbl.find_opt env.f.used n with Some t -> t <> ty | None -> false) then go (i + 1) else n in
+    if SS.mem n env.scope || Hashtbl.mem rt_defs n || Hashtbl.mem env.f.captured n || (match Hashtbl.find_opt env.f.used n with Some t -> t <> ty | None -> false) then go (i + 1) else n in
   let n = go 1 in
   Hashtbl.replace env.f.used n ty;
   n
 
+(* The name of a helper written above the module's code (a type's compare, key or hash): two underscores, which no name
+   that [fresh] makes has, for a function's own name would hide it *)
+let helper_name base i = strf "%s__%d" base i
+let naming_helper = ref false
+
 (* a name that this function has given to nothing *)
 let fresh_temp env base ty =
   let rec go i =
-    let n = if i = 1 then base else strf "%s_%d" base i in
-    if SS.mem n env.scope || Hashtbl.mem env.f.captured n || Hashtbl.mem env.f.used n then go (i + 1) else n in
+    let n = if !naming_helper && (match !module_frame with Some f -> f == env.f | None -> false) then helper_name base i
+      else if i = 1 then base else strf "%s_%d" base i in
+    if SS.mem n env.scope || Hashtbl.mem rt_defs n || Hashtbl.mem env.f.captured n || Hashtbl.mem env.f.used n then go (i + 1) else n in
   let n = go 1 in
   Hashtbl.replace env.f.used n ty;
   n
@@ -388,7 +394,11 @@ let formatted loc s (vals : pe list) : pe =
       incr i;
       while !i < n && String.contains "-+ #0123456789." s.[!i] do incr i done;
       let flags = String.sub s (start + 1) (!i - start - 1) in
-      if s.[!i] = 'L' || s.[!i] = 'l' || s.[!i] = 'n' && !i + 1 < n && s.[!i + 1] = 'd' then incr i;
+      (* the bits that x, X and o show of a negative number: 63 of an int *)
+      let mask = match s.[!i] with
+        | 'L' -> "0xFFFFFFFFFFFFFFFF" | 'l' -> "0xFFFFFFFF"
+        | 'n' when !i + 1 < n && String.contains "diuxXo" s.[!i + 1] -> "0xFFFFFFFFFFFFFFFF" | _ -> "0x7FFFFFFFFFFFFFFF" in
+      if mask <> "0x7FFFFFFFFFFFFFFF" then incr i;
       let c = s.[!i] in
       incr i;
       if c = '%' || c = '!' then (if c = '%' then Buffer.add_char text '%')
@@ -402,8 +412,9 @@ let formatted loc s (vals : pe list) : pe =
           | 'S', "" -> call ~k:Const (rt "string_quoted") [ v ]
           | 'b', "" | 'B', "" -> call ~k:Const (rt "string_of_bool") [ v ]
           | 'C', "" -> call ~k:Const (rt "char_quoted") [ v ]
+          | 'x', _ when mask <> "0x7FFFFFFFFFFFFFFF" -> call ~k:Const (rt "format_x") [ atom (strf "%S" flags); binary "&" 8 v (atom mask) ]
           | ('d' | 'x' | 's' | 'g' | 'f' | 'e' | 'h'), _ -> call ~k:Const (rt ("format_" ^ String.make 1 c)) [ atom (strf "%S" flags); v ]
-          | ('X' | 'o'), _ -> { t = strf "format(%s, %S).encode()" (paren 0 v) (flags ^ String.make 1 c); p = 14; k = v.k }
+          | ('X' | 'o'), _ -> { t = strf "format(%s, %S).encode()" (binary "&" 8 v (atom mask)).t (flags ^ String.make 1 c); p = 14; k = v.k }
           | _ -> unsupported loc "%%%s%c in a format" flags c in
         parts := one :: !parts
       end
@@ -432,7 +443,7 @@ let registered key prefix build =
   match Hashtbl.find_opt comparers key with
   | Some (n, _) -> n
   | None ->
-    let n = strf "%s_%d" prefix (Hashtbl.length comparers + 1) in
+    let n = helper_name prefix (Hashtbl.length comparers + 1) in
     Hashtbl.replace comparers key (n, []);
     let b = try build n with e -> Hashtbl.remove comparers key; raise e in
     Hashtbl.replace comparers key (n, b);
@@ -570,7 +581,7 @@ let rec mix_name loc t : string option =
   | None ->
     if not (hashable [] t) then None
     else begin
-      let n = strf "mix_%d" (Hashtbl.length comparers + 1) in
+      let n = helper_name "mix" (Hashtbl.length comparers + 1) in
       Hashtbl.replace comparers key (n, []);
       comparer_list := key :: !comparer_list;
       (* a mix that cannot be made leaves no name behind, which a later hash would take *)
@@ -741,6 +752,9 @@ let const_expr loc = function
       let s = List.find (fun s -> float_of_string s = f) [ Printf.sprintf "%.15g" f; Printf.sprintf "%.16g" f; s ] in
       atom (if String.contains s '.' || String.contains s 'e' then s else s ^ ".0")
     else atom (if String.ends_with ~suffix:"." s then s ^ "0" else s)
+  | Const_int32 n when n >= 0l -> atom (Int32.to_string n)
+  | Const_int32 n -> { t = Int32.to_string n; p = 12; k = Const }
+  | Const_int64 n when n < 0L -> { t = Int64.to_string n; p = 12; k = Const }
   | Const_int64 n -> atom (Int64.to_string n)
   | _ -> unsupported loc "a constant of this type"
 
@@ -1022,8 +1036,8 @@ and stmt_ env d e : block = match e.exp_desc with
     let run d f = match peel f with
       | [ _ ], Expr b -> stmt env' d b
       | _ -> let pre, f = value env' f in pre @ finish env' d (call (paren 14 f) []) in
-    let d = if d = Done then Drop else d in
-    [ B ("try:", run d body); B ("finally:", run Drop last) ]
+    let b = run (if d = Done then Drop else d) body in
+    [ B ("try:", b); B ("finally:", run Drop last) ] @ leave env d b
   | Texp_apply (f, args) when is_never e -> never_call env f args
   | Texp_assert (c, _) when is_never e -> ignore c; [ L ("raise " ^ rt "Unreachable" ^ "()") ]
   | Texp_apply (f, args) when full args && (match std_ident f, d with Some ("&&" | "||"), Ret -> true | _ -> false) ->
@@ -1249,9 +1263,10 @@ and fn_body env name self e t ps res =
   let env, texts, late, extra = params env ps fps in
   let short = List.length fps < List.length ps in
   let used_ = ref false in
+  let given = List.map (fun f -> f.id) fps @ List.concat_map (fun f -> Option.fold ~none:[] ~some:pat_bound_idents f.pat) fps in
   let loops = match self, body with
-    | Some id, Expr b when not short && tail_calls id b && not (keeps_bound (List.map (fun f -> f.id) fps @ List.filter_map (fun f -> Option.bind f.pat var_of) fps) b) -> true
-    | Some id, Cases (cs, _) when not short && List.exists (fun c -> tail_calls id c.c_rhs) cs && not (List.exists (fun c -> keeps_bound (List.map (fun f -> f.id) fps) c.c_rhs) cs) -> true
+    | Some id, Expr b when not short && tail_calls id b && not (keeps_bound given b) -> true
+    | Some id, Cases (cs, _) when not short && List.exists (fun c -> tail_calls id c.c_rhs) cs && not (List.exists (fun c -> keeps_bound given c.c_rhs) cs) -> true
     | _ -> false in
   let env = if loops then { env with tail = Some { self = Ident.unique_name (Option.get self); names = List.map fst texts; used_ } } else env in
   let env, pro = List.fold_left (fun (env, b) (n, q, default) ->
@@ -1269,7 +1284,8 @@ and fn_body env name self e t ps res =
     | Cases (cs, partial) ->
       let n = fst (List.nth texts (List.length texts - 1)) in
       cases_ env d e.exp_loc (atom n) (List.map (fun c -> (c.c_lhs, c.c_guard, c.c_rhs)) cs) partial in
-  let body = pro @ (if !used_ then [ B ("while True:", body) ] else body) in
+  (* (what a parameter is taken apart into, and what a default gives, is worked out again at every turn) *)
+  let body = if !used_ then [ B ("while True:", pro @ body) ] else pro @ body in
   (texts, d, body, env)
 
 (* A function as a value: a lambda where one will do *)
@@ -1446,7 +1462,9 @@ and functor_call ?result env (m : modinfo) (fa : functor_app) op f args : block 
       let t, home = match functor_elt m fa with Some x -> x | None -> unsupported loc "the type of a functor's argument" in
       (* (the comparison the argument module gives: its order may be another than the type's) *)
       (try
-         let pre, v = functor_fun { env with f = Option.value !module_frame ~default:env.f } fa "compare" ~params:[ t; t ] ~res:Predef.type_int in
+         let pre, v = Fun.protect ~finally:(fun () -> naming_helper := false) (fun () ->
+             naming_helper := true;
+             functor_fun { env with f = Option.value !module_frame ~default:env.f } fa "compare" ~params:[ t; t ] ~res:Predef.type_int) in
          if pre <> [] then functor_defs := pre :: !functor_defs;
          (if m.mname = !out_mod.mname then fa.fcmp <- Some v.t);
          v.t
@@ -2031,7 +2049,7 @@ and match_ env d loc s cs partial =
     let pre, s' = value { env with tail = None } s in
     (* a union's value is named, with its type: a check of one constructor is not a check of the other *)
     let pre, s', env' = if String.contains (ty s.exp_type) '|' then
-        let env', keep, v = spill { env with tail = None } "t" s.exp_type s' in (pre @ keep, v, env')
+        let env', keep, v = spill { env with tail = None } "t" s.exp_type s' in (pre @ keep, v, { env' with tail = env.tail })
       else (pre, s', env) in
     let env = env' in
     (* a call's value whose items the patterns look into: named, for its type to be seen *)
@@ -2050,24 +2068,34 @@ and match_ env d loc s cs partial =
     [ B ("try:", stmt env' (Set (n, t, ref true)) s) ] @ handlers env_t d excs @ [ B ("else:", cases_ env_t d loc (atom n) vals partial) ]
   end
 
-and try_ env d b cs = B ("try:", stmt { env with tail = None } d b) :: handlers env d cs
+and try_ env d b cs =
+  let body = stmt { env with tail = None } d b in
+  B ("try:", body) :: handlers env d cs @ leave env d body
 
-and handlers env d cs : block =
-  List.concat_map (fun c ->
-      let rec classes (p : pattern) = match p.pat_desc with
-        | Tpat_or (a, b, _) -> classes a @ classes b
-        | Tpat_construct (_, k, _, _) ->
-          let n = fst (ctor_ref p.pat_loc k) in if k.cstr_name = "Invalid_argument" then [ n; "IndexError" ] else [ n ]
-        | Tpat_any | Tpat_var _ -> [ "Exception" ]
-        | Tpat_alias (q, _, _, _) -> classes q
-        | _ -> unsupported p.pat_loc "this pattern of an exception" in
+(* The end of a body that was written as if in no loop (a `try`'s: a call there is not the last thing done): a function
+   that returns nothing still has to leave its loop there *)
+and leave env d body = if d = Done && not (exits body) then finish env d none else []
+
+(* the classes of the exceptions a pattern takes *)
+and exn_classes (p : pattern) : string list = match p.pat_desc with
+  | Tpat_or (a, b, _) -> exn_classes a @ exn_classes b
+  | Tpat_construct (_, k, _, _) ->
+    let n = fst (ctor_ref p.pat_loc k) in if k.cstr_name = "Invalid_argument" then [ n; "IndexError" ] else [ n ]
+  | Tpat_any | Tpat_var _ -> [ "Exception" ]
+  | Tpat_alias (q, _, _, _) -> exn_classes q
+  | _ -> unsupported p.pat_loc "this pattern of an exception"
+
+and handlers env d cs : block = match cs with
+  | [] -> []
+  | c :: later ->
+      let classes = exn_classes in
       let l = classes c.c_lhs in
       let hd = match l with [ x ] -> x | l -> "(" ^ String.concat ", " l ^ ")" in
       let plain = match c.c_lhs.pat_desc with
         | Tpat_any -> true
         | Tpat_construct (_, _, ps, _) -> List.for_all (fun p -> p.pat_desc = Tpat_any) ps
         | Tpat_or _ -> true | _ -> false in
-      if plain && c.c_guard = None then [ B ("except " ^ hd ^ ":", stmt env d c.c_rhs) ]
+      (if plain && c.c_guard = None then [ B ("except " ^ hd ^ ":", stmt env d c.c_rhs) ]
       else begin
         let payload env n ps =
           let env, b = List.fold_left (fun (env, (b, i)) p -> let env, b' = if p.pat_desc = Tpat_any then (env, []) else
@@ -2088,9 +2116,18 @@ and handlers env d cs : block =
           | Tpat_or _ when pat_bound_idents c.c_lhs = [] -> let n = fresh env "e" "exn" in (enter env n, n, [])
           | _ -> unsupported c.c_lhs.pat_loc "this pattern of an exception" in
         let body = stmt env d c.c_rhs in
-        let body = match c.c_guard with None -> body | Some g -> let pre, g = value env g in pre @ if_ g body [ L "raise" ] in
+        let body = match c.c_guard with
+          | None -> body
+          | Some g ->
+            let pre, g = value { env with tail = None } g in
+            (* where the condition does not hold, OCaml goes on to the later cases; Python's `raise` would pass them by *)
+            let takes c = let l' = exn_classes c.c_lhs in List.mem "Exception" l || List.exists (fun k -> k = "Exception" || List.mem k l) l' in
+            let otherwise = match List.filter takes later with
+              | [] -> [ L "raise" ]
+              | later -> B ("try:", [ L "raise" ]) :: handlers env d later in
+            pre @ if_ g body otherwise in
         [ B (strf "except %s as %s:" hd n, b @ body) ]
-      end) cs
+      end) @ handlers env d later
 
 and cases_ env d loc (s : pe) (cs : (pattern * expression option * expression) list) partial : block =
   let bool_match = List.for_all (fun ((p : pattern), g, _) -> g = None && match p.pat_desc with Tpat_construct (_, { cstr_name = "true" | "false"; _ }, _, _) | Tpat_any -> true | _ -> false) cs in
@@ -2207,6 +2244,9 @@ and pattern env guards (p : pattern) : string =
          | [ q ] when c.cstr_inlined <> None ->
            let s = sub q in
            cls ^ "()" ^ (if s = "_" then "" else " as " ^ (match q.pat_desc with Tpat_or _ -> "(" ^ s ^ ")" | _ -> s))
+         (* (an exception's class is no dataclass: its values are taken by their names) *)
+         | l when fst (head p.pat_type) = "exn" ->
+           cls ^ "(" ^ String.concat ", " (List.concat (List.mapi (fun i (q : pattern) -> if q.pat_desc = Tpat_any then [] else [ strf "a%d=%s" i (sub q) ]) l)) ^ ")"
          | l -> cls ^ "(" ^ (if all_any l then "" else String.concat ", " (List.map sub l)) ^ ")")
   | _ -> unsupported p.pat_loc "this pattern"
 

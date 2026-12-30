@@ -16,6 +16,32 @@ let show_int_pairs l = String.concat "," (List.map (fun (k, v) -> string_of_int 
 (* a key of a union and of a nested record: the table's order is Hashtbl.hash's *)
 type skey = K0 | K1 of int | K2 of int * string
 let show_skey = function K0 -> "-" | K1 n -> string_of_int n | K2 (n, s) -> string_of_int n ^ s
+
+(* the union's constructors again, under another name: the same type *)
+type again = skey = K0 | K1 of int | K2 of int * string
+let again_is (a : again) (k : skey) = a = k
+
+(* a call to itself at the end becomes a loop, which every other way through the function has to leave *)
+let seen = Buffer.create 16
+let rec visit ?(mark = "") (e : skey option) (depth, name) =
+  match Option.map (fun k -> (k, depth)) e with
+  | Some (K1 n, _) when n > 0 -> visit ~mark:(mark ^ "+") (Some (K1 (n - 1))) (depth + 1, name ^ "i")
+  | Some (K2 (n, s), d) -> (match n with 0 -> Buffer.add_string seen s | _ -> if d > n then Buffer.add_char seen '!')
+  | Some _ -> (try Buffer.add_string seen (mark ^ name ^ string_of_int depth) with Not_found -> ())
+  | None -> ()
+
+exception Coded of int * string
+
+(* a condition that does not hold goes on to the next case *)
+let caught f = match f () with
+  | s -> s
+  | exception Coded (n, _) when n > 10 -> "large"
+  | exception Coded (n, s) when n > 5 -> s
+  | exception Not_found -> "none"
+  | exception _ -> "any"
+let result_of f = match (try Ok (f ()) with e -> Error e) with
+  | Ok s -> s | Error (Coded (_, s)) -> "coded " ^ s | Error _ -> "error"
+
 let show_word_pairs l = String.concat "," (List.map (fun (k, v) -> k ^ "=" ^ string_of_int v) l)
 
 module IS = Set.Make (Int)
@@ -331,4 +357,20 @@ let () =
   print_endline ("try " ^ (try "got " ^ List.assoc 3 [ (1, "a") ] with Not_found -> "not_found"));
   print_endline ("try2 " ^ (try string_of_int (IS.min_elt IS.empty) with Not_found -> "empty" | _ -> "other"));
   print_endline ("try3 " ^ (try string_of_int (IM.find 9 IM.empty) with Not_found -> "absent"));
-  print_endline ("try4 " ^ (try string_of_int (HT.find (HT.create 1) "x") with Not_found -> "absent"))
+  print_endline ("try4 " ^ (try string_of_int (HT.find (HT.create 1) "x") with Not_found -> "absent"));
+
+  visit (Some (K1 3)) (0, "n");
+  visit (Some (K2 (0, "z"))) (0, "");
+  visit (Some (K2 (1, "z"))) (2, "");
+  visit None (0, "");
+  print_endline ("loop.left " ^ Buffer.contents seen);
+  let raising n () = if n = 0 then raise Not_found else raise (Coded (n, "c" ^ string_of_int n)) in
+  print_endline ("exception.when " ^ String.concat "," (List.map (fun n -> caught (raising n)) [ 20; 7; 3; 0 ]));
+  print_endline ("exception.value " ^ result_of (raising 4) ^ " " ^ result_of (raising 0));
+  print_endline ("type.again " ^ string_of_bool (again_is (K1 2) (K1 2)) ^ " " ^ string_of_bool (again_is K0 (K1 2)));
+  (* a small function in an argument of its own call; a name that the runtime has *)
+  let wrap (l, r) = let both = l ^ r in both ^ "|" ^ both in
+  print_endline ("inline.nested " ^ wrap (wrap ("a", "b"), wrap ("c", "d")));
+  let append = [ 1 ] in
+  print_endline ("name.append " ^ show_ints (append @ [ 2 ] @ append));
+  print_endline (Printf.sprintf "printf.sizes %Ld %Lx %lx %x %X" (-5L) (-1L) (-1l) (-1) (-2))

@@ -4,7 +4,11 @@ they come from: format_parse.ml (the format languages), bigint.ml and lexer.ml, 
 tests/questions/stdlib_q.ml, the standard library and the modules Set.Make, Map.Make and Hashtbl.Make give. The same
 questions and programs are given to both, and the answers must be the same.
 
-    dune build ./compiler/ocaml/tools ./compiler/ocaml/tests/tokens ./compiler/ocaml/src/cli/main.exe
+And the whole checker (syntax, hir and semantic: every module is translated, with nothing left out), under CPython: what it
+says of programs of tests/cases and tests/rejects, down to the place and type of every expression, or the error, and the
+warnings (tests/questions/check_q.ml).
+
+    dune build @default ./compiler/ocaml/tools
     python tests/python_of_ocaml_test.py               # the Python under CPython
     python tests/python_of_ocaml_test.py --compiled    # and compiled by Snakehead (the release profile)
 """
@@ -71,9 +75,12 @@ def big_questions(n: int) -> str:
     return "".join(f"{rng.choice(OPS)} {number()} {rng.choice([number(), number(), 0])}\n" for _ in range(n))
 
 
+def libraries() -> list[str]:
+    return [arg for lib in ("syntax", "hir", "semantic") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
+
+
 def translate(to: Path) -> bool:
-    dirs = [arg for lib in ("syntax", "hir", "semantic") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
-    r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "src" / "main.exe"), *dirs, "--runtime", str(TOOL / "runtime" / "ocaml_rt.py"), "-o", str(to), "Format_parse"],
+    r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "src" / "main.exe"), *libraries(), "--runtime", str(TOOL / "runtime" / "ocaml_rt.py"), "-o", str(to), "Format_parse"],
                        cwd=ROOT, capture_output=True, text=True)
     # (what is not translated is listed: the parser's own module among them)
     if not (to / "semantic" / "format_parse.py").is_file():
@@ -97,11 +104,51 @@ def translate_stdlib(to: Path) -> bool:
     return True
 
 
+def checker(to: Path, count: int, seconds: float, pool: ThreadPoolExecutor) -> bool:
+    """All of the checker: translated whole, and asked of [count] programs of tests/cases and as many of tests/rejects."""
+    questions = BUILD / "tools" / "python_of_ocaml" / "tests" / "questions"
+    r = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "src" / "main.exe"), *libraries(), "-I", f"={questions / '.check_q.objs' / 'byte'}",
+                        "--runtime", str(TOOL / "runtime" / "ocaml_rt.py"), "-o", str(to), "all"], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"FAIL python_of_ocaml of the whole checker, not translated: {r.stdout}{r.stderr}")
+        return False
+    shutil.copy(TOOL / "tests" / "harness" / "run_check.py", to)
+    modules = [p for p in to.rglob("*.py")]
+    for p in modules:
+        compile(p.read_bytes(), str(p), "exec")
+    env = {**os.environ, "SNAKEHEAD_STDLIB": str(ROOT / "stdlib")}
+
+    def ask(program: str) -> str:
+        want = subprocess.run([str(questions / "check_q_main.exe"), program], cwd=ROOT, env=env, capture_output=True)
+        try:
+            got = subprocess.run([sys.executable, str(to / "run_check.py"), program], cwd=ROOT, env=env, capture_output=True, timeout=seconds)
+        except subprocess.TimeoutExpired:
+            return "slow"
+        if (want.returncode, want.stdout, want.stderr) == (got.returncode, got.stdout, got.stderr):
+            return ""
+        a, b = (want.stdout, got.stdout) if want.stdout != got.stdout else (want.stderr, got.stderr)
+        first = next((f"{x!r} {y!r}" for x, y in zip(a.splitlines(), b.splitlines()) if x != y), f"{len(a)} and {len(b)} bytes")
+        return f"{program}: {first[:300]} {got.stderr[-300:].decode(errors='replace') if got.returncode else ''}"
+
+    programs = []
+    for where in ("cases", "rejects"):
+        every = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests" / where).glob("*.py"))
+        programs += random.Random(5).sample(every, min(count, len(every)))
+    said = list(pool.map(ask, programs))
+    slow, wrong = said.count("slow"), [s for s in said if s not in ("", "slow")]
+    # (one that is too slow under CPython is not an answer: most of them must be)
+    good = not wrong and slow * 5 <= len(programs)
+    print(f"{'ok' if good else 'FAIL'} checker cpython: {len(modules)} modules, {len(programs)} programs, {len(wrong)} differ, {slow} not done in {seconds:g} s {wrong[:3]}")
+    return good
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--compiled", action="store_true", help="the Python compiled by Snakehead as well")
     ap.add_argument("--random", type=int, default=10_000, metavar="N", help="how many random questions of each kind")
     ap.add_argument("--damaged", type=int, default=1000, metavar="N", help="how many damaged programs the lexers read")
+    ap.add_argument("--checked", type=int, default=60, metavar="N", help="how many programs of tests/cases, and of tests/rejects, the whole checker is asked of")
+    ap.add_argument("--seconds", type=float, default=20, metavar="S", help="how long the checker may take for one, under CPython")
     args = ap.parse_args()
     ok = True
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -180,6 +227,7 @@ def main() -> int:
             differ = [i for i in range(len(programs)) if not (out / f"{i}.{side}").exists() or not same_number((out / f"{i}.{side}").read_bytes(), (out / f"{i}.ocaml").read_bytes())]
             ok &= failed == "" and not differ
             print(f"{'ok' if failed == '' and not differ else 'FAIL'} run_lexer {side}: {len(programs)} programs, {len(differ)} differ {[programs[i][:80] for i in differ[:3]]}{failed}")
+        ok &= checker(out / "checker", args.checked, args.seconds, pool)
     return 0 if ok else 1
 
 

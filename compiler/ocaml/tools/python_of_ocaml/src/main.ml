@@ -23,6 +23,7 @@ let type_decl m (d : type_declaration) : block =
   let alias n t = [ L ""; L ""; L (strf "type %s = %s" n t) ] in
   L "" :: L "" :: At (line_of d.typ_loc) ::
   match i.kind, i.decl.type_kind with
+  | _ when again i.decl <> None -> []
   | Record (c, _), Type_record (ls, _) ->
     class_ c names (List.for_all (fun (l : T.label_declaration) -> l.ld_mutable = Immutable) ls)
       (List.concat_map (fun (l : T.label_declaration) -> [ At (line_of l.ld_loc); L (python_name (Ident.name l.ld_id) ^ ": " ^ ty l.ld_type) ]) ls)

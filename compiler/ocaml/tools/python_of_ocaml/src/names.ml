@@ -349,7 +349,22 @@ let functor_of_path (p : Path.t) : (modinfo * functor_app * string) option =
 (* What a type's path names: one of a module of the program, or another's (its flat path) *)
 type tyref = User of modinfo * string * tyinfo | Fun of modinfo * functor_app * string | Other of string
 
-let type_of_path p =
+(* A type that is another with its constructors or labels again (type level = Hir.level = Pure | ..): the other *)
+let again (d : T.type_declaration) = match d.type_kind, d.type_manifest with
+  | (T.Type_record _ | Type_variant _), Some t -> (match T.get_desc t with T.Tconstr (p, _, _) -> Some p | _ -> None)
+  | _ -> None
+
+let rec type_of_path p = match declared_type p with
+  | User (m, _, i) as u ->
+    (match again i.decl with
+     | Some q ->
+       let here = !current in
+       current := Some m;
+       Fun.protect ~finally:(fun () -> current := here) (fun () -> type_of_path q)
+     | None -> u)
+  | u -> u
+
+and declared_type p =
   let by_id = match p with
     | Path.Pident id ->
       (match !current with

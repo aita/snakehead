@@ -3778,14 +3778,14 @@ def _printf_pad(data: bytes, width: int, minus: bool) -> bytes:
     return data + pad if minus else pad + data
 
 
-def _printf_int(conv: str, v: int, flags: str, width: int, prec: int) -> bytes:
-    """%d %i %u %x %X %o, by C's rules: %u and the unsigned ones see the 63-bit pattern as unsigned"""
+def _printf_int(conv: str, v: int, flags: str, width: int, prec: int, bits: int) -> bytes:
+    """%d %i %u %x %X %o, by C's rules: %u and the unsigned ones see the pattern of so many bits as unsigned"""
     if conv in ("d", "i"):
         neg = v < 0
         mag = -v if neg else v
     else:
         neg = False
-        mag = v if v >= 0 else v + (1 << 63)
+        mag = v if v >= 0 else v + (1 << bits)
     if conv == "x":
         digits = format(mag, "x")
     elif conv == "X":
@@ -3861,6 +3861,11 @@ def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
             while i < n and 48 <= fmt[i] <= 57:
                 prec = prec * 10 + fmt[i] - 48
                 i += 1
+        # (an int64's, int32's or nativeint's conversion: %Ld, %lx, %nd)
+        bits = 63
+        if i + 1 < n and fmt[i] in b"Lln" and fmt[i + 1] in b"diuxXo":
+            bits = 32 if fmt[i] == 108 else 64
+            i += 1
         if i >= n:
             raise InvalidArgument(b"printf")
         conv = chr(fmt[i])
@@ -3910,7 +3915,7 @@ def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
             if isinstance(a, bool):
                 raise InvalidArgument(b"printf")
             elif isinstance(a, int):
-                out.extend(_printf_int(conv, a, flags, width, prec))
+                out.extend(_printf_int(conv, a, flags, width, prec, bits))
             else:
                 raise InvalidArgument(b"printf")
         elif conv == "f" or conv == "g" or conv == "e" or conv == "h" or conv == "E" or conv == "G" or conv == "F" or conv == "H":
@@ -4031,6 +4036,8 @@ def _fmt_emit(f: Formatter, fmt: bytes, args: list[object]) -> None:
                 i += 1
                 while i < n and 48 <= fmt[i] <= 57:
                     i += 1
+            if i + 1 < n and fmt[i] in b"Lln" and fmt[i + 1] in b"diuxXo":
+                i += 1
             if i >= n:
                 raise InvalidArgument(b"printf")
             conv = chr(fmt[i])

@@ -7,7 +7,7 @@ the OCaml is the source of truth the Python is made again from it, and is not ed
 OCaml it can become the source, and be made better by hand.
 
 ```bash
-dune build ./compiler/ocaml/tools ./compiler/ocaml/tests/tokens ./compiler/ocaml/src/cli/main.exe
+dune build @default ./compiler/ocaml/tools
 ```
 
 ```bash
@@ -79,14 +79,18 @@ calls too. Else it stays a function of Python, whose object and shared variables
 `tests/questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
 `Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Format`'s boxes, `Lexing.position`,
 channels and the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under
-CPython and compiled too; its 154 lines include a set of another order, 63-bit wraparound, a channel read a line at a
+CPython and compiled too; its 161 lines include a set of another order, 63-bit wraparound, a channel read a line at a
 time and from the start, four `Format` boxes, `Hashtbl` keys of a union, a list and an option in OCaml's bucket order,
-a format written in a variable, and a partly applied `Hashtbl.replace`.
+a format written in a variable, a partly applied `Hashtbl.replace`, and exceptions whose `when` does not hold.
 
 Of all of `syntax`, `hir` and `semantic`, nothing is listed as not translated and every module of the compiler is
-written, Menhir's parser among them (its `.cmt` is made by the whole `dune build`, not by the targets above), and the
-103 modules written are Python that parses. The whole of it also runs: the translated `semantic.front` checks the
-cases of `tests/cases` that it was tried on, and answers as the OCaml checker does.
+written, Menhir's parser among them (its `.cmt` is made by `@default`, not by `./compiler/ocaml/tools`). The whole
+checker also runs, under CPython: `tests/questions/check_q.ml`, translated with it, writes what the checker says of a
+program (each function's result and exceptions, the place and type of every expression, or the error), and the test asks it
+of programs of `tests/cases` and `tests/rejects`, where the answer and the warnings are the OCaml's. It is some hundred
+times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
+time; those are counted, not compared. The whole checker is not compiled by Snakehead yet: `format_parse`, `bigint`,
+`lexer` and `stdlib_q` are.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:
@@ -98,8 +102,7 @@ was 1.5 times the port:
 | `bigint` | 2.1 | (none: Python's `int`) |
 
 The lexer misses the aim: it keeps the OCaml's algorithm (operators and keywords looked for along a list, a list turned
-round at the end), which the port does not. The rest of the compiler's `syntax`, `hir` and `semantic` translates, but
-most of it has not been run.
+round at the end), which the port does not.
 
 The table is from before small local functions were written where they are called. On another machine that took specs
 from 1.67 to 0.95 to the OCaml and `bigint` from 1.97 to 1.79; templates, percent formats and the lexer are no slower.
