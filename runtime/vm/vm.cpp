@@ -2460,6 +2460,8 @@ bool foreign_to_typed(Word fn);
 // importlib.import_module and what stands for a module (loading.inc)
 Word import_module(const std::string& name, bool first);
 Word import_from(const std::string& module, const std::string& name);
+void import_star(const std::string& module, const std::string& taken);
+bool star_has(const std::string& module, const std::string& name);
 // The classes of a loaded module that derive from the program's (derived.inc)
 const VClass* derived_class(const Descriptor* d);
 void derivable_classes(const str& module, const str& facts, Word get);
@@ -3043,6 +3045,8 @@ constexpr NativeEntry native_table[] = {
     {"import.over_value", NV(x) *r = over_value(a[0].p, as_str(a[1]).view(), a[2]); NE},
     {"import.plain_repr", NV(x) *r = of_str(str(std::string_view(plain_object_text(a[0].p)))); NE},
     {"import.same", NV(x) *r = a[0]; NE},
+    {"import.star", NV(x) import_star(as_str(a[0]).text(), as_str(a[1]).text()); *r = wp(nullptr); NE},
+    {"import.star_has", NV(x) *r = wi(star_has(as_str(a[0]).text(), as_str(a[1]).text()) ? 1 : 0); NE},
     {"import.refused", NV(x) *r = of_str(snakehead::loading::refused()); NE},
 #endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},

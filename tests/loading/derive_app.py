@@ -7,7 +7,7 @@ import derive_api
 
 sys.path.insert(0, sys.argv[1])
 
-for name in sys.argv[2:] or ["derive_shapes", "derive_plugins", "derive_errors", "derive_more", "derive_std"]:
+for name in sys.argv[2:] or ["derive_shapes", "derive_plugins", "derive_errors", "derive_more", "derive_std", "derive_star"]:
     print("--", name)
     importlib.import_module(name).main()
 

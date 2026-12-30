@@ -141,6 +141,8 @@ CPython runs the same files, from `greet.py`.
     is always refused.
   - Not yet: `f.writelines()` of a list (write `"".join(lines)`); `gc.collect()` gives 0;
     `pickle` of a `datetime.date` where a program compiled to C++ imports `datetime`.
+- **`from M import *`** gives the names that the module itself reads. One that would give a built-in it reads, or a name that it has bound before, another value
+  (`from os import *` and `open`) is an `ImportError`. Another module does not find such a name in it.
 - **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
   module of the program is an `ImportError` that says so.
 - **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than

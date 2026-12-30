@@ -556,6 +556,34 @@ Word import_from(const std::string& module, const std::string& name)
                                    + (n != nullptr && n->kind == 5 ? ": a loaded module cannot use it" + why_unused(e, n) + " (Snakehead)" : "")), Word();
 }
 
+// Whether `from module import *` gives the name: one of its __all__, or any that is public
+bool star_has(const std::string& module, const std::string& name)
+{
+    const Word m = import_module(module, false);
+    if (raised())
+        return false;
+    Word all{}, out{};
+    if (module_getattr(m, "__all__", &all) && !raised()) {
+        const Word names = dyn_aslist(all);
+        for (std::int64_t i = 0; !raised() && i < list_size(names.p); i++)
+            if (const Word n = any_of_element(names.p, i); any_kind(n) == A_OBJ && n.p != nullptr && n.p->type == &StrObject::gc_type && as_str(n).view() == name)
+                return true;   // (CPython's error where it has none: import_from's)
+        return false;
+    }
+    return !raised() && name[0] != '_' && module_getattr(m, name, &out) && !raised();
+}
+// from module import *: `taken`, the names that it would bind over what the module reads by them already
+void import_star(const std::string& module, const std::string& taken)
+{
+    (void)import_module(module, false);
+    for (std::size_t i = 0; !raised() && i < taken.size();) {
+        const std::size_t end = std::min(taken.find(' ', i), taken.size());
+        if (const std::string name = taken.substr(i, end - i); star_has(module, name))
+            return throw_refused<ImportError>("from " + module + " import *: it gives '" + name + "' another value, a built-in or a name that this module has bound before: name what this module uses (Snakehead)");
+        i = end + 1;
+    }
+}
+
 // -- what dynamic code gives ----------------------------------------------------------------------
 
 // A module, `names` what a loaded module may ask of it: "KIND LINE NAME ABOUT;" each (Driver.Exports, Semantic.Given_std)

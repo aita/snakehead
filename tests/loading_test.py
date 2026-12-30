@@ -51,7 +51,7 @@ HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
-DERIVE = ("shapes", "plugins", "errors", "more", "std", "refused")
+DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE))
 
@@ -78,7 +78,6 @@ attribute: expected str, got int
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
-    "star": ("from api import *\n", "import *: what api defines is known when it is imported"),
     "standard": ("import queue\n", "import of queue: a module that is loaded while the program runs cannot have it yet"),
     "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
                     "e is the exception of this except clause, and a variable of the same function too"),
@@ -370,6 +369,11 @@ class Suite:
         g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), "derive_refused"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
         for says in DERIVE_REFUSED:
             self.expect("derive_refused", g.stdout + g.stderr, says)
+        # an import of every name that would give a built-in another value
+        (self.out / "star_taken.py").write_text("from os import *\n\n\ndef main():\n    print(open)\n", encoding="utf-8")
+        self.module(self.out / "star_taken.py", images / "star_taken.shbc")
+        g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), "star_taken"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        self.expect("star_taken", g.stdout + g.stderr, "ImportError: from os import *: it gives 'open' another value, a built-in or a name that this module has bound before")
         # the standard modules that the program refuses (std.build), and those that it would have to import itself
         for name, says in [("std_refused", "ImportError the program does not let the modules that it loads import 'xml' (refuse= in its snakehead.build)"),
                            ("std_library", "ModuleNotFoundError No module named 'bz2' (it needs a C library: a program that imports it itself gives it to the modules that it loads)")]:

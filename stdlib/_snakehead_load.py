@@ -8,7 +8,7 @@ from typing import Any
 
 from snakehead.pragma import cpp
 
-__all__ = ["_snk_above", "_snk_above_call", "_snk_derive", "_snk_import", "_snk_import_as", "_snk_import_from", "_snk_same"]
+__all__ = ["_snk_above", "_snk_above_call", "_snk_derive", "_snk_import", "_snk_import_as", "_snk_import_from", "_snk_same", "_snk_star", "_snk_star_has"]
 
 
 @cpp("snakehead::loading::import_first", allocates="runs a module, which may do anything")
@@ -21,6 +21,15 @@ def _snk_import_as(name: str, /) -> Any: ...
 
 @cpp("snakehead::loading::import_from", allocates="runs a module, which may do anything")
 def _snk_import_from(module: str, name: str, /) -> Any: ...
+
+
+# from module import *: the import, which must have none of the names `taken`, a space between; and whether it gives one
+@cpp("snakehead::loading::star", allocates="runs a module, which may do anything")
+def _snk_star(module: str, taken: str, /) -> None: ...
+
+
+@cpp("snakehead::loading::star_has", allocates="a str")
+def _snk_star_has(module: str, name: str, /) -> bool: ...
 
 
 # A class that derives from one of such a module: `own` has what its body binds, `abstract` its methods without an

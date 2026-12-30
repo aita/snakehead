@@ -18,6 +18,12 @@
                                                           if isinstance(x, json.JSONDecodeError): (e is x) ...
                                                           else: raise
 
+   - an import of every name gives those of the module's names that this one reads and does not bind itself. What it cannot give, a
+     name of a built-in or of what was bound before, is an ImportError when it runs:
+
+       from json import *             -->    _snk_star("json", "len print")
+                                            if _snk_star_has("json", "dumps"): dumps = _snk_import_from("json", "dumps")
+
    - a class that derives from something of such a module (docs/design/loading.md, 11) becomes a class of its own that derives
      from nothing, of which the VM makes the class when the statement runs. Its methods take any object, and
      super() is a function that finds what the class above has:
@@ -77,6 +83,7 @@ let with_decorators (body : A.stmt list) =
 let helper = "_snakehead_load"
 let import_ = "_snk_import" and import_as = "_snk_import_as" and import_from = "_snk_import_from"
 
+let star = "_snk_star" and star_has = "_snk_star_has"
 let same = "_snk_same" and derive = "_snk_derive" and above = "_snk_above" and above_call = "_snk_above_call"
 let own_class c = Diag.own_class ^ c and made_class c = "_snk_class_" ^ c   (* (derived.inc knows the first) *)
 
@@ -128,6 +135,37 @@ let rec with_derived names (body : A.stmt list) =
     List.iter (List.iter go) (Ast_walk.blocks s) in
   List.iter go body;
   if !more then with_derived names body
+
+(* CPython's built-in names *)
+let builtins = String.split_on_char ' ' (String.concat " " (List.map String.trim (String.split_on_char '\n' "
+  ArithmeticError AssertionError AttributeError BaseException BaseExceptionGroup BlockingIOError BrokenPipeError BufferError BytesWarning
+  ChildProcessError ConnectionAbortedError ConnectionError ConnectionRefusedError ConnectionResetError DeprecationWarning EOFError Ellipsis
+  EncodingWarning EnvironmentError Exception ExceptionGroup False FileExistsError FileNotFoundError FloatingPointError FutureWarning GeneratorExit
+  IOError ImportError ImportWarning IndentationError IndexError InterruptedError IsADirectoryError KeyError KeyboardInterrupt LookupError MemoryError
+  ModuleNotFoundError NameError None NotADirectoryError NotImplemented NotImplementedError OSError OverflowError PendingDeprecationWarning
+  PermissionError ProcessLookupError PythonFinalizationError RecursionError ReferenceError ResourceWarning RuntimeError RuntimeWarning
+  StopAsyncIteration StopIteration SyntaxError SyntaxWarning SystemError SystemExit TabError TimeoutError True TypeError UnboundLocalError
+  UnicodeDecodeError UnicodeEncodeError UnicodeError UnicodeTranslateError UnicodeWarning UserWarning ValueError Warning ZeroDivisionError abs aiter all
+  anext any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex copyright credits delattr dict dir divmod enumerate eval
+  exec exit filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len license list locals map max
+  memoryview min next object oct open ord pow print property quit range repr reversed round set setattr slice sorted staticmethod str sum super tuple
+  type vars zip")))
+             |> List.filter (( <> ) "")
+
+(* What `from M import *` may bind here: the names that the module reads and does not bind at its top; and those that it must not: the
+   built-ins that it reads, and what the statement at [at] would bind again *)
+let star_names (body : A.stmt list) =
+  let read = Hashtbl.create 64 in
+  List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) -> (match e.desc with A.Name n -> Hashtbl.replace read n () | _ -> ()); e) s)) body;
+  let read = List.sort compare (Hashtbl.fold (fun n () l -> if String.starts_with ~prefix:"_" n then l else n :: l) read []) in
+  let bound, free = List.partition (fun n -> Implicit_import.binds n body) read in
+  let taken, free = List.partition (fun n -> List.mem n builtins) free in
+  (free, fun (at : A.loc) -> taken @ List.filter (fun n -> Implicit_import.binds n (List.filter (fun (s : A.stmt) -> s.sloc.line < at.line) body)) bound)
+let has_star ~own ~absolute (body : A.stmt list) =
+  let rec go (s : A.stmt) = (match s.s with
+      | A.ImportFrom (from, [ { A.aname = "*"; _ } ], level) -> not (own (absolute s from level))
+      | _ -> false) || List.exists (List.exists go) (Ast_walk.blocks s) in
+  List.exists go body
 
 let tries = ref 0
 
@@ -271,6 +309,9 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
   let m : A.module_ = { A.body = with_decorators m.body } in
   let used = ref false in
   let names = imported ~own ~absolute m.body in
+  let stars = has_star ~own ~absolute m.body in
+  let free, taken = if stars then star_names m.body else ([], fun _ -> []) in
+  List.iter (fun n -> Hashtbl.replace names n ()) free;
   with_derived names m.body;
   let derives = ref false in
   let scope = ref m.body in
@@ -319,9 +360,12 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
     | A.ImportFrom (from, names, level) when not (own (absolute s from level)) ->
       let from = absolute s from level in
       outside s.sloc from;
-      List.map (fun (a : A.alias) ->
-          if a.aname = "*" then
-            Diag.error a.alias_loc "from %s import *: what %s defines is known when it is imported, while the program runs: name what this module uses" from from;
+      if List.exists (fun (a : A.alias) -> a.aname = "*") names then begin
+        used := true;
+        let one n = { s with A.s = A.If (call star_has [ text from at; text n at ] at, [ assign n (call import_from [ text from at; text n at ] at) ], []) } in
+        { s with s = A.Expr (call star [ text from at; text (String.concat " " (taken at)) at ] at) } :: List.map one free
+      end
+      else List.map (fun (a : A.alias) ->
           assign (Option.value a.asname ~default:a.aname) (call import_from [ text from a.alias_loc; text a.aname a.alias_loc ] at)) names
     | A.Try (b, hs, orelse, finally) when Hashtbl.length names > 0 ->
       [ Ast_walk.map_blocks (block ~fields:false) { s with s = A.Try (b, handlers ~scope:!scope names hs, orelse, finally) } ]
@@ -329,4 +373,4 @@ let module_ ~(own : string -> bool) ~(standard : string -> bool) ~(given : strin
   let body = List.concat_map (stmt ~fields:false) m.body in
   if not !used then { A.body }
   else { A.body = List.fold_left (fun body n -> Implicit_import.add ~m:helper n body) body
-             ((if !derives then [ same; above; above_call; derive ] else []) @ [ import_from; import_as; import_ ]) }
+             ((if !derives then [ same; above; above_call; derive ] else []) @ (if stars then [ star_has; star ] else []) @ [ import_from; import_as; import_ ]) }
