@@ -1365,6 +1365,7 @@ set_eq_changes_table
 set_of_objects_hashes
 set_order
 set_text
+severalbases
 shadow
 shadow_math
 shadow_quiet
@@ -1670,6 +1671,13 @@ vm_dynamic_aliases
 vm_dynamic_assignment_expr
 vm_dynamic_augmented
 vm_dynamic_bare_return
+vm_dynamic_bases_alone
+vm_dynamic_bases_dataclass
+vm_dynamic_bases_diamond
+vm_dynamic_bases_dict
+vm_dynamic_bases_errors
+vm_dynamic_bases_mixin
+vm_dynamic_bases_old_style
 vm_dynamic_basics
 vm_dynamic_below_dict_own_len
 vm_dynamic_bigint
@@ -1776,6 +1784,7 @@ vm_dynamic_namedtuple_frozen
 vm_dynamic_nested
 vm_dynamic_nested_classes
 vm_dynamic_nested_over_method
+vm_dynamic_none_item_store
 vm_dynamic_numbers
 vm_dynamic_objects
 vm_dynamic_one_tuple

@@ -1,7 +1,7 @@
 # Several base classes
 
-**Status: a proposal** (2026-12-30), for 0.5. Nothing of it is built or tried. SPEC.md 3.4 has multiple inheritance as out of scope until that is
-decided otherwise. The part on exception classes is section 4 of [typing-steps.md](typing-steps.md); this page has the rest.
+**Status: decided for 0.5** (2026-12-30); steps 1 and 2 are built in the main, as a trial. The part on exception classes is section 4 of
+[typing-steps.md](typing-steps.md); this page has the rest.
 
 ## What programs do
 
@@ -19,32 +19,37 @@ Classes with two or more bases in CPython 3.14's own library (`Lib`, without tes
 
 ## The design
 
-- **The order** of the classes (`__mro__`) is CPython's C3, computed by the compiler; bases that have no such order are refused with CPython's text.
-- **The layout** is a chain, as today: the first base is the C++ base, and the VM's. The fields of the other bases are fields of the class itself.
-- **Methods.** What the order finds in a class outside the chain is compiled again, as a method of the derived class. So a class below two
-  others has code of its own for the second one's methods, and calls stay direct.
-- **`super()`** goes to the next class in the order of the object's class, not to the base of the class it is written in. In
-  `class D(B, C)`, with B and C below A, B's `super().f()` is C's `f`. So a method of the chain that uses `super()` is compiled again too, where the next
-  class differs.
-- **`isinstance`, `issubclass`, `except`**: the ancestors' display is asked first. A class with more bases has a flag and a list of the others, read
-  only where the display says no and the flag is set.
-- **A value typed as the second base** is the open point: an object of D is no `C*` in C++. Dynamic code holds an `Any`, and has no such pointer
-  unless a hint asks for one. Typed code could pass it as a Protocol's value is passed; that has to be tried.
+A pass on the syntax tree (`syntax/several_bases.ml`) makes a chain of classes with one base each, so the checker and both generators see nothing new.
+
+- **The order** of a class's ancestors is CPython's C3, computed by the compiler. Bases that have no such order are an error.
+- **The chain.** The longest end of the order that is the whole order of one of the ancestors is a chain that there is already: that class is the
+  base. What stands before it is copied, each copy below the next. With `D(B, C)`, B and C below A, the order is D, B, C, A: C and A
+  stay, and D is below a copy of B whose base is C.
+- **So `super()`**, the fields and `__init__` go by the order of the object's class, diamonds included, and calls stay direct. A program without
+  several bases is not changed.
+- **Whether an object is a B**: a D is a copy of B and no B, so `isinstance`, `issubclass`, `except` and a `match` on a class ask for the copies too, in
+  other modules as well (the program is loaded again when a module has such a class). `B.f(self)` in D calls the copy's `f`.
+- **A mixin alone** may call a `super().f()` that only a class below it has: CPython's AttributeError when it runs.
+- **A class attribute** made when the class is (a list, a call) is one object for the class and its copies.
+
+## What is refused
+
+An error that names the class, never another result:
+
+- the copied class as a value (`kinds = [B]`, B the first base), but for `B(...)`, `B.x` and `type(x) is B`; an attribute set on it (`B.n = 3`);
+- a class of another module, or a built-in one, that is not the last of the order: `class T(TestCase, Mixin)`; two exception classes;
+- a base with type arguments beside another; a decorator on a copied class, but for `@dataclass`, `@final` and `@total_ordering`; `__init_subclass__` in one;
+- `import *` of a module with a copied class.
+
+A hint that names a copied class is left out.
 
 ## Steps
 
 | Step | What | Size |
 |---|---|---|
-| 1 | Dynamic code; the other bases have methods and class attributes, no fields and no `__init__` | medium |
-| 2 | Dynamic code; fields and `__init__` in the other bases, diamonds, `super()` through the order | medium to large |
+| 1, 2 | (built in the main) Dynamic code: methods, class attributes, fields, `__init__`, diamonds, other modules | |
+| 2b | What is refused above, `B` as a value first | medium |
 | 3 | Exception classes (typing-steps.md, section 4) | medium to large |
-| 4 | Typed code, with a value typed as any of the bases | large |
+| 4 | Typed code, with a value typed as any of the bases: an object of D is no `C*` in C++ | large |
 
-A step refuses what a later one brings, with a message that names it. Each has cases against CPython on the VM and in C++, and leaves the golden files of
-programs without the feature as they are.
-
-## To be tried first
-
-1. Whether the copies can be made on the syntax tree, in a pass of its own, so that the checker and both generators see one base each.
-2. What `type(x).__mro__`, `__bases__` and a traceback's method names say of a method compiled again.
-3. How much code the copies add to a program with a wide mixin.
+To be measured: how much code the copies add to a program with a wide mixin.

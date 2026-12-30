@@ -7,7 +7,7 @@ pass over those parts.
 
 | Supported | Not supported |
 |---|---|
-| classes with one base, `super()`, abstract classes | multiple inheritance, metaclasses |
+| classes with one base, `super()`, abstract classes; several bases in dynamic code ([what is left](design/multiple-inheritance.md)) | several bases in typed code, metaclasses |
 | `@dataclass`, `@property`, `@classmethod`, `@staticmethod`, class attributes, `__slots__` | a property's deleter |
 | `__str__`, `__repr__`, `__eq__`, comparisons, arithmetic, `__len__`, `__getitem__`, `__call__`, `with` | `__setattr__`, `__del__`; `__getattr__` and `__init_subclass__` but in dynamic code |
 | exceptions of your own | printing an object that has no `__repr__` or `__str__` |
