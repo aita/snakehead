@@ -2564,10 +2564,11 @@ bool view_compare(DOp op, Word a, Word b)
 }
 
 // a op b, and a op= b (inplace: only its error's text differs; dyn_inplace has what changes a)
-Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
+// (`asked`: whose methods have declined already, operator_result: 1 a's, 2 b's, the only one there is)
+Word dyn_binary(DOp op, Word a, Word b, bool inplace = false, int asked = 0)
 {
     SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer(op, {}, {a, b}))
-    if (op == DOp::Mul && any_kind(a) == A_OBJ && a.p->type == &ListObject<Word>::gc_type && anyw::is_int48(b)) {   // [x] * n
+    if (asked == 0 && op == DOp::Mul && any_kind(a) == A_OBJ && a.p->type == &ListObject<Word>::gc_type && anyw::is_int48(b)) {   // [x] * n
         SNAKEHEAD_VM_HOLD(a.p);
         return wp((list_at<Word>(a.p) * any_Int(b)).object());
     }
@@ -2586,10 +2587,10 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
                                               map ? &member : nullptr));
     }
     snakehead::Any x = to_any(a), y = to_any(b), r;
-    if (snakehead::dyn::binary(op, x, y, r, inplace))
+    if (asked == 0 && snakehead::dyn::binary(op, x, y, r, inplace))
         return from_any(r);
     Word out;
-    if (binary_dunder_call(op, a, b, &out))
+    if (asked == 0 ? binary_dunder_call(op, a, b, &out) : asked == 1 && script_class(a) != script_class(b) && dunder(b, binary_dunder(op, true), &a, 1, &out))
         return out;
     SNAKEHEAD_VM_OWN(own_container, a);
     SNAKEHEAD_VM_OWN(own_container, b);
@@ -2719,6 +2720,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     return snakehead::dyn::binary_error(op, x, y, inplace), Word();
 }
 
+constexpr const char* inplace_dunders[] = {"__iadd__", "__isub__", "__imul__", "__imatmul__", "__itruediv__", "__ifloordiv__", "__imod__",
+                                          "__ipow__", "__ilshift__", "__irshift__", "__iand__", "__ior__", "__ixor__"};
 // a op= b: a list, a set or a dict changed in place (another name of it sees the change), an
 // object's __iadd__ and the rest, else a op b
 Word dyn_inplace(DOp op, Word a, Word b)
@@ -2771,12 +2774,11 @@ Word dyn_inplace(DOp op, Word a, Word b)
         (void)dyn_callmethod(args, 2, "update");
         return a;
     }
-    static const char* const names[] = {"__iadd__", "__isub__", "__imul__", "__imatmul__", "__itruediv__", "__ifloordiv__", "__imod__",
-                                        "__ipow__", "__ilshift__", "__irshift__", "__iand__", "__ior__", "__ixor__"};
-    if (Word out; dunder(a, names[static_cast<int>(op)], &b, 1, &out))
+    if (Word out; dunder(a, inplace_dunders[static_cast<int>(op)], &b, 1, &out))
         return out;
     return dyn_binary(op, a, b, true);
 }
+
 
 // a == b of two ranges, or of dict views (one may be a set): 1 or 0; -1 for others
 int ranges_or_views_equal(Word a, Word b)
@@ -4527,6 +4529,53 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
         flags |= D_BOX;
     return flags;
 }
+
+#if SNAKEHEAD_VM_JIT
+// The method that a op b (op up to IXor) of an object calls first, for compiled code to push its frame (h_oper, jit/jit.inc) rather than
+// run it in a loop of its own as dunder() does: a's own, or for a number a, b's reflected one (`self` then b). Null where that
+// is not all there is to it: b may be first, the class is an enum's, a dict's or of a module whose methods decline by an exception,
+// the method is a generator or needs more than its two arguments converted. `flags`: direct_flags', D_BOX and D_CONVERT
+const Func* operator_method(DOp op, Word a, Word b, std::uint8_t* flags, bool* own_inplace)
+{
+    SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), nullptr)
+    const bool in = op >= DOp::IAdd, reflected = script_class(a) == nullptr;
+    const DOp plain = in ? static_cast<DOp>(static_cast<int>(op) - static_cast<int>(DOp::IAdd)) : op;
+    const Word self = reflected ? b : a;
+    const VClass* const c = script_class(self);
+    if (c == nullptr || (reflected && any_kind(a) != A_INT && any_kind(a) != A_FLOAT) || c->image == nullptr || snakehead::dyn::of_declining_module(c->descp))
+        return nullptr;
+    if (Word x; enum_prim(self, false, &x) || enum_prim(self, true, &x) || is_dict_w(self) || is_set(self))
+        return nullptr;
+    const Func* f = in && !reflected ? seen_method(c, inplace_dunders[static_cast<int>(plain)]) : nullptr;
+    *own_inplace = f != nullptr;
+    if (f == nullptr)
+        f = seen_method(c, binary_dunder(plain, reflected));
+    if (f == nullptr)
+        return nullptr;
+    *flags = direct_flags(f, 2, 1);
+    if ((*flags & ~(D_BOX | D_CONVERT)) != D_DIRECT)
+        return nullptr;
+    for (std::uint32_t pc = 0; pc < f->ncode; pc += 1 + words_after(static_cast<Op>(f->code[pc] & 0xff)))
+        if ((f->code[pc] & 0xff) == GEN)
+            return nullptr;
+    return f;
+}
+// What a op b is where the method f that was called so (mode: the frame's) has returned v: v as an Any, or, that being
+// NotImplemented, what the operation comes to without it
+Word operator_result(const Func* f, ResumeMode mode, Word v, DOp op, Word a, Word b)
+{
+    if (f->rtype != 0) {
+        v = box_dynamic(v, f->image, f->rtype - 1);
+        if (raised())
+            return Word();
+    }
+    if (!is_typebox(v) || reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p) != &snakehead::dyn::not_implemented)
+        return v;
+    const bool in = op >= DOp::IAdd;
+    const DOp plain = in ? static_cast<DOp>(static_cast<int>(op) - static_cast<int>(DOp::IAdd)) : op;
+    return dyn_binary(plain, a, b, in, mode == M_OPERIN ? 0 : script_class(a) != nullptr ? 1 : 2);
+}
+#endif
 
 // A parameter's constant default as an Any (bind_args's)
 Word default_word(const Func::Param& p, const Image* im)

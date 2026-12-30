@@ -81,6 +81,9 @@ struct CallCell {
     const Target* target[ways];    // a method's, never null (a target of no class at first)
 };
 
+// Where a page of the heap has its cells and which of them are taken (gc.hpp, PageHeader)
+constexpr std::size_t gc_page_header = 1584, gc_page_alloc = 40;
+
 // How a function's result becomes the Any that dynamic code expects, by its return type
 enum Boxes : std::uint8_t { box_int_ = 1, box_bool_, box_float_, box_same, box_asked };   // (box_asked: by the VM's function)
 

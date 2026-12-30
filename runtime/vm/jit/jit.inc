@@ -215,6 +215,7 @@ using Helper = std::uint64_t (*)(Word* R, std::uint32_t ins, const Image* im, co
 
 #define JH(name) std::uint64_t name([[maybe_unused]] Word* R, [[maybe_unused]] std::uint32_t ins, [[maybe_unused]] const Image* im, \
                                     [[maybe_unused]] const std::uint32_t* ip, [[maybe_unused]] Cell* cell)
+JH(h_dyn);
 JH(h_calln)
 {
     Word out;
@@ -300,8 +301,17 @@ JH(h_box)
     R[opA(ins)] = v;
     return 0;
 }
+void learn(Cell* cell, std::uint64_t place);
 JH(h_dynto)
 {
+    // (an object of the class, or a str: itself, which the cell knows by its type from then on)
+    if (Word v; cell != nullptr && plain_word(im, ip[1], R[opB(ins)], &v)) {
+        cache.asked++;
+        if (anyw::is_ref(v))
+            learn(cell, reinterpret_cast<std::uint64_t>(v.p->type));
+        R[opA(ins)] = v;
+        return 0;
+    }
     const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr, static_cast<Given>(opC(ins)));
     if (raised())
         return 1;
@@ -526,6 +536,37 @@ JH(h_callm)
     }
     return pushed(f, R + a, a, ip + 2, M_NEXT, nullptr, cell);
 }
+// What a class has for an operation or a call: looked up by name once, and remembered here by the class, the operation (DOp::Call: __call__) and
+// the number of the arguments (an operator's: 1, or 2 of a reflected one). Null: h_oper and h_fill ask the runtime
+struct Found {
+    const VClass* c = nullptr;
+    const Func* f = nullptr;
+    std::uint32_t n = 0;
+    DOp op = DOp::Add;
+    ResumeMode mode = M_NEXT;
+    std::uint8_t flags = 0;
+};
+Found found[256];
+Found& found_at(const VClass* c, DOp op, std::uint32_t n)
+{
+    return found[(reinterpret_cast<std::uintptr_t>(c) / 64 + static_cast<std::uint32_t>(op) * 5 + n) % std::size(found)];
+}
+// The __call__ of an object that is called, as a method of it is, or null (dyn_exec's then)
+const Func* call_method(Word self, std::uint32_t n, std::uint8_t* flags)
+{
+    SNAKEHEAD_VM_DEFER(foreign(self), nullptr)
+    const VClass* const c = script_class(self);
+    if (c == nullptr)
+        return nullptr;
+    Found& e = found_at(c, DOp::Call, n);
+    if (e.c != c || e.op != DOp::Call || e.n != n) {
+        const Func* const f = find_method(c, "__call__");
+        const std::uint8_t how = f != nullptr ? direct_flags(f, n, 1) : std::uint8_t{0};
+        e = Found{c, (how & D_DIRECT) != 0 ? f : nullptr, n, DOp::Call, M_NEXT, how};
+    }
+    *flags = e.flags;
+    return e.f;
+}
 // FILL's: a call of dynamic code (stencils.cpp has its answers), as the interpreter's case makes it: the frame of a
 // function of the program pushed, its arguments converted in their window, and anything else done here
 std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCell* cell, void* cont, void* boxed)
@@ -548,6 +589,10 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
         learn(cell, to);
         if (to != &no_target)
             return 1;
+    }
+    if (f == nullptr && op == DOp::Call && (w >> 8) == 0 && (f = call_method(x[0], n, &flags)) != nullptr) {
+        skip = 1;
+        fn_value = false;
     }
     FnObj* o = f != nullptr && fn_value ? static_cast<FnObj*>(x[0].p) : nullptr;
     // (a bound method's object first, where the value was)
@@ -601,6 +646,97 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
         (void)boxes_of(f);
     frames[nframes - 1].jret = box ? boxed : cont;
     return counted(f) && f->jit_code != nullptr ? reinterpret_cast<std::uint64_t>(f->jit_code) : 3;
+}
+// Where OPERS and OPERATED, which are in the cache once for all (shared_code), go on, and what t holds there
+struct Going {
+    std::uint64_t code, t;
+};
+std::uint64_t shared_code(StencilId id);
+// ... out of compiled code, with the answer `r` for the dispatch loop
+Going leaves(std::uint64_t r) { return {shared_code(ST_LEAVES), r}; }
+Going raises(const Frame& fr, const std::uint32_t* ip) { return leaves(raised_bit | static_cast<std::uint64_t>(ip - fr.fn->code)); }
+// ... with the instruction at ip of the frame fr, the top one
+Going goes_to(const Frame& fr, const std::uint32_t* ip)
+{
+    const auto pc = static_cast<std::uint32_t>(ip - fr.fn->code);
+    const FnCode* const code = fr.fn->jit;   // (none any more where the function was defined anew meanwhile)
+    if (code != nullptr)
+        if (const FnCode::Entry e = code->entries[pc]; e.at != 0 && e.f < 0) [[likely]]
+            return {reinterpret_cast<std::uint64_t>(cache.base + e.at), e.t >= 0 ? fr.base[e.t].u : 0};
+    return leaves(pc);
+}
+double as_float(Word w) { return anyw::is_float(w) ? any_float(w) : static_cast<double>(static_cast<std::int64_t>(w.u << 16) >> 16); }
+// OPERS': the operation of dynamic code at ip on two values that its stencil does not take. Where one is an object whose class has a method
+// for it, the method's frame, above this one's registers, so that the operands stay for operated()
+Going h_oper(Word* R, const std::uint32_t* ip)
+{
+    Frame& fr = frames[nframes - 1];
+    fr.ip = ip;
+    const Image* const im = fr.fn->image;
+    const std::uint32_t ins = *ip;
+    const auto op = static_cast<DOp>(dyn_word(im, ip) & 0xff);
+    const Word a = R[opB(ins)], b = R[(ins & 0xff) == DYN2 ? opC(ins) : opB(ins) + 1];
+    if (anyw::is_ref(a) || anyw::is_ref(b)) {
+        const VClass *c = script_class(a), *const cb = script_class(b);
+        const bool reflected = c == nullptr;
+        if (reflected ? (c = cb) != nullptr && (anyw::is_int48(a) || anyw::is_float(a)) : cb == nullptr || cb == c) {
+            const std::uint32_t n = reflected ? 2 : 1;
+            Found e = found_at(c, op, n);
+            if (e.c != c || e.op != op || e.n != n || snakehead::load(c->hides) || hidden_methods(c)) {
+                bool own_inplace = false;
+                std::uint8_t flags = 0;
+                const Func* const f = operator_method(op, a, b, &flags, &own_inplace);
+                e = Found{c, f, n, op, own_inplace ? M_OPERIN : M_OPER, flags};
+                found_at(c, op, n) = e;
+            }
+            Word* const base = R + fr.fn->nregs;
+            if (const Func* const f = e.f; f != nullptr && base + f->nregs <= regs + SNAKEHEAD_VM_REGISTERS) {
+                Word other = reflected ? a : b;
+                if ((e.flags & D_CONVERT) != 0) {
+                    other = dyn_convert(other, f->image, f->ptypes[1] - 1, nullptr, lent_to(f, 1));
+                    if (raised())
+                        return raises(fr, ip);
+                }
+                base[0] = reflected ? b : a;
+                base[1] = other;
+                fr.ip = ip + 2;
+                if (!push_frame(f, base, fr.fn->nregs, e.mode)) {
+                    fr.ip = ip;
+                    return raises(fr, ip);
+                }
+                frames[nframes - 1].jret = reinterpret_cast<void*>(shared_code(ST_OPERATED));
+                return counted(f) && f->jit_code != nullptr ? Going{reinterpret_cast<std::uint64_t>(f->jit_code), 0} : leaves(0);
+            }
+        }
+    } else if ((op == DOp::Pow || op == DOp::IPow) && (anyw::is_float(a) || anyw::is_float(b)) && (anyw::is_float(a) || anyw::is_int48(a))
+               && (anyw::is_float(b) || anyw::is_int48(b))) {
+        const double r = fpow(as_float(a), as_float(b));
+        if (raised())
+            return raises(fr, ip);
+        R[opA(ins)] = box_float(r);
+        return goes_to(fr, ip + 2);
+    }
+    return h_dyn(R, ins, im, ip, nullptr) != 0 ? raises(fr, ip) : goes_to(fr, ip + 2);
+}
+// The value of the DYN or the DYN2 at ip whose method f returned v (RET, and OPERATED of compiled code); an exception may be pending
+void operated(Word* R, const std::uint32_t* ip, const Func* f, ResumeMode mode, Word v)
+{
+    const std::uint32_t ins = *ip;
+    if (f->rtype != 0 || is_typebox(v))
+        v = operator_result(f, mode, v, static_cast<DOp>(dyn_word(frames[nframes - 1].fn->image, ip) & 0xff), R[opB(ins)],
+                            R[(ins & 0xff) == DYN2 ? opC(ins) : opB(ins) + 1]);
+    if (!raised())
+        R[opA(ins)] = v;
+}
+// OPERATED's: the frame above the top one has just returned v
+Going h_operated(Word v)
+{
+    Frame& fr = frames[nframes - 1];
+    const Frame& was = frames[nframes];
+    const std::uint32_t* const ip = fr.ip - 2;
+    fr.ip = ip;
+    operated(fr.base, ip, was.fn, was.mode, v);
+    return raised() ? raises(fr, ip) : goes_to(fr, ip + 2);
 }
 // The arguments at base of a call that `to` says are converted, as h_fill does it; 1 with an exception pending
 std::uint64_t h_convert(Word* base, const Target* to)
@@ -783,6 +919,14 @@ JH(h_range)
         if (!anyw::is_int48(R[opB(ins) + i]))
             return h_dyn(R, ins, im, ip, cell);
     const Word v = dyn_range(R + opB(ins), n);
+    if (raised())
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+JH(h_iter)
+{
+    const Word v = dyn_iter(R[opB(ins)], true);
     if (raised())
         return 1;
     R[opA(ins)] = v;
@@ -990,7 +1134,7 @@ std::uint64_t h_holds(Word* R, std::uint32_t ins)
 // iterator; a suspended or a new generator whose function has compiled code; and one that ended, which a
 // loop asks again or lets go of. All the rest (one that runs already, is closed or thrown into) is the
 // interpreter's.
-std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void* on)
+[[gnu::noinline]] std::uint64_t h_resume_any(Word* R, std::uint32_t ins, const std::uint32_t* ip, void* on)
 {
     Object* o = R[opB(ins)].p;
     auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
@@ -1051,9 +1195,40 @@ std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void
     frames[nframes++] = Frame{f, f->code + g->pc, base, static_cast<std::uint16_t>(a), mode, g, on};
     return reinterpret_cast<std::uint64_t>(cache.base + e.at);
 }
+// ... and of these what nearly all are, a for loop of typed code over a suspended generator that handles no exception:
+// a function that calls none, so that it saves no registers
+std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void* on)
+{
+    Object* const o = R[opB(ins)].p;
+    auto* const g = static_cast<GenObj*>(o);
+    if ((ip[1] & 0x1ff) != M_FOR || o->type == &dyniter_class.gctype || g->state != G_SUSPENDED || g->exc != nullptr) [[unlikely]]
+        return h_resume_any(R, ins, ip, on);
+    const Func* const f = g->fn;
+    if (f->countdown != 1 || f->jit == nullptr || nframes >= frame_limit) [[unlikely]]
+        return h_resume_any(R, ins, ip, on);
+    const FnCode::Entry e = f->jit->entries[g->pc];
+    Frame* const fr = &frames[nframes - 1];
+    Word* const base = R + fr->fn->nregs;
+    const std::uint32_t n = g->nregs;
+    Word* const end = base + n;
+    if (e.at == 0 || (e.t & e.f) >= 0 || end > regs + SNAKEHEAD_VM_REGISTERS) [[unlikely]]
+        return h_resume_any(R, ins, ip, on);
+    copy_words(base, g->regs(), n);
+    if (g->send_reg != 0xffff)
+        base[g->send_reg] = R[opC(ins)];
+    g->resumed_none = true;
+    if (end > regs_used)
+        regs_used = end;
+    g->state = G_RUNNING;
+    g->caller_exc = ctx().handling;
+    fr->ip = ip + 2;
+    nframes++;
+    fr[1] = Frame{f, f->code + g->pc, base, static_cast<std::uint16_t>(opA(ins)), M_FOR, g, on};
+    return reinterpret_cast<std::uint64_t>(cache.base + e.at);
+}
 std::uint64_t left = 0;   // (h_suspend's)
 // SUSPEND's: YIELD, GEN and a generator's end in a loop as the interpreter's, back to compiled code
-std::uint64_t h_suspend(Word* R, Frame* fr)
+[[gnu::noinline]] std::uint64_t h_suspend_any(Word* R, Frame* fr)
 {
     const ResumeMode mode = fr->mode;
     if (fr->jret == nullptr || (mode != M_FOR && mode != M_FORANY && mode != M_NEXT && mode != M_SEND))
@@ -1106,12 +1281,38 @@ std::uint64_t h_suspend(Word* R, Frame* fr)
         r[1] = wi(0);
     return reinterpret_cast<std::uint64_t>(fr->jret);
 }
+// ... a YIELD in such a loop, as above
+std::uint64_t h_suspend(Word* R, Frame* fr)
+{
+    const std::uint32_t ins = *fr->ip;
+    GenObj* const g = fr->gen;
+    if ((ins & 0xff) != YIELD || fr->mode != M_FOR || fr->jret == nullptr || g == nullptr) [[unlikely]]
+        return h_suspend_any(R, fr);
+    const Word v = R[opA(ins)];
+    copy_words(g->regs(), R, g->nregs);
+    g->pc = static_cast<std::uint32_t>(fr->ip + 1 - fr->fn->code);
+    g->state = G_SUSPENDED;
+    g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
+    if (g->caller_exc != ctx().handling || g->caller_exc != vm_handling) [[unlikely]]
+        set_handling(g->caller_exc);
+    g->caller_exc = nullptr;
+    nframes--;
+    Word* const r = fr[-1].base + fr->ret;
+    r[0] = v;
+    r[1] = wi(0);
+    return reinterpret_cast<std::uint64_t>(fr->jret);
+}
 std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
 
 #if defined(SNAKEHEAD_GC_MINI)
 #define SNAKEHEAD_VM_STORES(piece, how) static_cast<void>(piece)
 #else
 #define SNAKEHEAD_VM_STORES(piece, how) (piece).slow = how
+static_assert(gc_page_header == snakehead::gc::detail::page_header && gc_page_alloc == offsetof(snakehead::gc::detail::PageHeader, alloc)
+              && snakehead::gc::page_size == 0x10000);
+static_assert(offsetof(snakehead::gc::detail::State, sweeping) == offsetof(snakehead::gc::detail::State, marking) + 1);
+static_assert(offsetof(snakehead::gc::detail::SizeClass, limit) == 8 && offsetof(snakehead::gc::detail::SizeClass, free) == 16);
+static_assert(sizeof(VObj) == 16 && offsetof(VObj, nfields) == 8 && sizeof(VTuple) == 16 && offsetof(VTuple, tref) == 12);
 // The stores while the collector marks (the stencils' BARRIER): the VM's own, which tell it. 1: the interpreter does
 // the instruction (an index out of range, a list with no room)
 template <class T>
@@ -1150,6 +1351,30 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 
 // -- one function's compile ---------------------------------------------------------------------------
 
+// Whether the stencils take the cells of small objects themselves
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG)
+#define SNAKEHEAD_VM_JIT_CELLS 1
+#else
+#define SNAKEHEAD_VM_JIT_CELLS 0
+#endif
+// The type of a list of fixed-width items, by the kind that its instruction names; null: a kind that is none of these
+const GcType* narrow_type([[maybe_unused]] std::uint32_t kind)
+{
+#if SNAKEHEAD_VM_NARROW_LISTS
+    switch (kind) {
+    case K_I8: return &ListObject<std::int8_t>::gc_type;
+    case K_U8: return &ListObject<std::uint8_t>::gc_type;
+    case K_I16: return &ListObject<std::int16_t>::gc_type;
+    case K_U16: return &ListObject<std::uint16_t>::gc_type;
+    case K_I32: return &ListObject<std::int32_t>::gc_type;
+    case K_U32: return &ListObject<std::uint32_t>::gc_type;
+    case K_F32: return &ListObject<float>::gc_type;
+    default: break;
+    }
+#endif
+    return nullptr;
+}
+
 // A stencil to copy, with what fills its holes
 struct Piece {
     StencilId id;
@@ -1161,6 +1386,15 @@ struct Piece {
     bool boxed = false;                      // ... and a third, BOXED (J_BOXED)
     std::uint32_t at = 0, cold = 0, more_at = 0, slow_at = 0, boxed_at = 0;
 };
+
+static_assert(sizeof(StrObject) == 24);   // (stencils.cpp's S: its type, its size and its hash, then the text)
+
+// What fixed.op is asked for (vmgen's fixed_call: the operation * 16 + the width), where the stencils do it: + - * & | ^ and a value cut, of 8, 16 or 32 bits
+inline bool fixed_known(std::uint32_t what)
+{
+    const std::uint32_t op = what >> 4, width = what & 15;
+    return width < 7 && width != 3 && (op <= 2 || (op >= 5 && op <= 7) || op == 11);
+}
 
 struct Compiler {
     const Func* fn;
@@ -1205,6 +1439,52 @@ struct Compiler {
         p.v[H_RAISED] = raised_bit | pc;
         pieces.push_back(p);
         return pieces.back();
+    }
+    // a stencil that takes a cell of `bytes` itself (TAKE_CELL), for an object of the class c
+    Piece& in_cell(StencilId id, std::uint32_t pc, [[maybe_unused]] std::size_t bytes, const VClass* c)
+    {
+        Piece& p = emit(id, pc);
+#if !defined(SNAKEHEAD_GC_MINI)
+        const std::size_t pairs = (bytes - 1) / snakehead::gc::alignment, cell = (pairs + 1) * snakehead::gc::alignment;
+        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[pairs]);
+        p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
+        p.v[H_N] = cell;
+        p.v[H_M] = bytes;
+        p.v[H_SH] = ((std::uint64_t{1} << 32) + cell - 1) / cell;   // (init_page's)
+#endif
+        return p;
+    }
+    void make_object(VClass* c, std::uint32_t pc)
+    {
+#if SNAKEHEAD_VM_JIT_CELLS
+        static constexpr StencilId sizes[] = {ST_NEW_0, ST_NEW_1, ST_NEW_2, ST_NEW_3, ST_NEW_4};
+        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), pairs = (bytes - 1) / snakehead::gc::alignment;
+        if (!c->exception && !c->gctype.rescan && c->gctype.finalize == nullptr && pairs < std::size(sizes)) {
+            Piece& p = in_cell(sizes[pairs], pc, bytes, c);
+            p.slow = ST_NEW;
+            p.v[H_OFS] = c->fields.size();
+            return;
+        }
+#endif
+        emit(ST_NEW, pc).v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
+    }
+    void make_tuple(std::uint32_t pc, std::uint32_t tref)
+    {
+        const std::uint32_t ins = fn->code[pc], a = opA(ins);
+#if SNAKEHEAD_VM_JIT_CELLS
+        static constexpr StencilId sizes[] = {ST_TUPLE_1, ST_TUPLE_2, ST_TUPLE_3, ST_TUPLE_4};
+        if (const std::uint32_t n = opC(ins); n >= 1 && n <= std::size(sizes)) {
+            init_tuple_class();
+            Piece& p = in_cell(sizes[n - 1], pc, sizeof(VTuple) + n * sizeof(Word), &tuple_class);
+            kept(p, &h_newtup);
+            p.v[H_IM2] = n | std::uint64_t{tref} << 32;
+            now = Cached{};
+            forget_from(a);
+            now.set_t(a);
+            return;
+        }
+#endif
+        helper(pc, &h_newtup, a);
     }
     // the interpreter's: whatever it writes, nothing is known after it
     void leave(std::uint32_t pc)
@@ -1301,6 +1581,31 @@ struct Compiler {
         p.v[H_KI] = value[c];
         return p;
     }
+    // fixed.op of R[a] and R[a + 1], its operation and width known (fixed_known); of a big int, the native's
+    void fixed(std::uint32_t pc, std::uint32_t a, std::uint32_t what)
+    {
+        static constexpr StencilId ops[][2] = {{ST_FIX_ADD_M, ST_FIX_ADD_T}, {ST_FIX_SUB_M, ST_FIX_SUB_T}, {ST_FIX_MUL_M, ST_FIX_MUL_T}, {}, {}, {ST_FIX_AND_M, ST_FIX_AND_T},
+                                               {ST_FIX_OR_M, ST_FIX_OR_T}, {ST_FIX_XOR_M, ST_FIX_XOR_T}, {}, {}, {}, {ST_FIX_IS_M, ST_FIX_IS_T}};
+        static constexpr StencilId cuts[] = {ST_CUT_I8, ST_CUT_I16, ST_CUT_I32, ST_CUT_I32, ST_CUT_U8, ST_CUT_U16, ST_CUT_U32};   // (by the width; 3, 64 bits, is not asked)
+        const std::uint32_t op = what >> 4;
+        std::uint32_t b = a, c = a + 1;
+        if (op != 1 && op != 11 && now.in_t(c) && !now.in_t(b))
+            std::swap(b, c);
+        Piece& p = kept(emit(ops[op][now.in_t(b) ? 1 : 0], pc), &h_calln);
+        p.v[H_B] = reg(b);
+        p.v[H_C] = reg(c);
+        emit(cuts[what & 15], pc);
+        wrote_t(a);
+        forget_from(a + 1);
+    }
+    // R[B] by the constant k, 2 to 2**31 - 1 (over_const, stencils.cpp)
+    Piece& by_const(StencilId id, std::uint32_t pc, std::uint64_t k)
+    {
+        Piece& p = emit(id, pc);
+        p.v[H_KI] = k;
+        p.v[H_P] = UINT64_MAX / k + 1;   // (2**64 / k rounded up: exact for a power of two, else one more than what is cut off)
+        return p;
+    }
     // table: MM MF FM FF
     Piece& fbinary(std::uint32_t pc, const StencilId (&table)[4], std::uint32_t b, std::uint32_t c)
     {
@@ -1322,6 +1627,13 @@ struct Compiler {
         p.v[H_P] = ki ? k.u << 16 : kf ? std::bit_cast<std::uint64_t>(any_float(k)) : 0;
         by_dyn(p);
         return p;
+    }
+    // an operation that an object's class may have a method for: what its stencil does not take is OPER's (h_oper), which may run other code
+    void by_oper(Piece& p)
+    {
+        if (p.id != ST_OPER)
+            p.slow = ST_OPER;
+        now = Cached{};
     }
     // (what the stencil does not take, by h_dyn)
     static void by_dyn(Piece& p)
@@ -1402,19 +1714,34 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     const std::uint32_t c = two ? opC(ins) : b + 1;
     if (c > 255)
         return false;
+#define DO(OPS, N) OPS { static constexpr StencilId t[] = T8(N); by_oper(dbinary(pc, t, b, c)); wrote_t(a); return true; }
 #define DB(OPS, N) OPS { static constexpr StencilId t[] = T8(N); dbinary(pc, t, b, c); wrote_t(a); return true; }
     switch (static_cast<DOp>(w & 0xff)) {
-    DB(case DOp::Add: case DOp::IAdd:, DADD)
-    DB(case DOp::Sub: case DOp::ISub:, DSUB)
-    DB(case DOp::Mul: case DOp::IMul:, DMUL)
-    DB(case DOp::TrueDiv: case DOp::ITrueDiv:, DTRUEDIV)
-    DB(case DOp::Mod: case DOp::IMod:, DMOD)
-    DB(case DOp::FloorDiv: case DOp::IFloorDiv:, DFLOORDIV)
-    DB(case DOp::And: case DOp::IAnd:, DAND)
-    DB(case DOp::Or: case DOp::IOr:, DOR)
-    DB(case DOp::Xor: case DOp::IXor:, DXOR)
-    DB(case DOp::LShift: case DOp::ILShift:, DSHL)
-    DB(case DOp::RShift: case DOp::IRShift:, DSHR)
+    DO(case DOp::Add: case DOp::IAdd:, DADD)
+    DO(case DOp::Sub: case DOp::ISub:, DSUB)
+    DO(case DOp::Mul: case DOp::IMul:, DMUL)
+    DO(case DOp::TrueDiv: case DOp::ITrueDiv:, DTRUEDIV)
+    case DOp::Mod: case DOp::IMod: case DOp::FloorDiv: case DOp::IFloorDiv: {
+        const auto o = static_cast<DOp>(w & 0xff);
+        const bool mod = o == DOp::Mod || o == DOp::IMod;
+        Word k;
+        k.u = known[c] ? value[c] : 0;
+        const std::uint64_t by = known[c] && anyw::is_int48(k) ? k.u & 0xffffffffffff : 0;
+        if (by >= 2 && by <= INT32_MAX) {
+            const bool tb = now.in_t(b);
+            by_oper(by_const(mod ? tb ? ST_DMOD_C_T : ST_DMOD_C_M : tb ? ST_DFLOORDIV_C_T : ST_DFLOORDIV_C_M, pc, by));
+        } else {
+            static constexpr StencilId m[] = T8(DMOD), d[] = T8(DFLOORDIV);
+            by_oper(dbinary(pc, mod ? m : d, b, c));
+        }
+        wrote_t(a);
+        return true;
+    }
+    DO(case DOp::And: case DOp::IAnd:, DAND)
+    DO(case DOp::Or: case DOp::IOr:, DOR)
+    DO(case DOp::Xor: case DOp::IXor:, DXOR)
+    DO(case DOp::LShift: case DOp::ILShift:, DSHL)
+    DO(case DOp::RShift: case DOp::IRShift:, DSHR)
     case DOp::Eq:
     case DOp::Ne: {
         static constexpr StencilId eq[] = T8(DEQ), ne[] = T8(DNE);
@@ -1524,11 +1851,19 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         helper(pc, two ? &h_dyn : builtin_helper(name, opC(ins)), a);
         return true;
     }
+    case DOp::Iter:
+        helper(pc, two ? &h_dyn : &h_iter, a);
+        return true;
+    case DOp::Pow: case DOp::IPow: case DOp::MatMul: case DOp::IMatMul:
+        by_oper(emit(ST_OPER, pc));
+        wrote_t(a);
+        return true;
     default:
         helper(pc, &h_dyn, a);
         return true;
     }
 #undef DB
+#undef DO
 }
 
 void Compiler::instruction(std::uint32_t pc)
@@ -1603,7 +1938,7 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case SETG: emit(now.in_t(a) ? ST_SETG_T : ST_SETG_M, pc).v[H_P] = reinterpret_cast<std::uint64_t>(im->globals[opBx(ins)]); break;
-    IC(ADDI) IB(SUBI, b, c) IC(MULI) IB(FDIVI, b, c) IC(BAND) IC(BOR) IC(BXOR) IB(SHL, b, c) IB(SHR, b, c)
+    IC(ADDI) IB(SUBI, b, c) IC(MULI) IC(BAND) IC(BOR) IC(BXOR) IB(SHL, b, c) IB(SHR, b, c)
     case MODI: {
         const std::uint64_t k = known[c] ? value[c] : 1;
         if ((k & 1) == 0 && static_cast<std::int64_t>(k) > 0 && std::has_single_bit(k)) {
@@ -1613,6 +1948,8 @@ void Compiler::instruction(std::uint32_t pc)
             Piece& p = emit(imm32(mask) ? (t ? ST_MODI_P32_T : ST_MODI_P32_M) : t ? ST_MODI_P64_T : ST_MODI_P64_M, pc);
             p.v[H_M] = mask;
             p.v[H_P] = mask;
+        } else if (const_int(c) && value[c] > 0) {
+            by_const(now.in_t(b) ? ST_MODI_C_T : ST_MODI_C_M, pc, value[c]).slow = ST_ARITH;
         } else {
             static constexpr StencilId t[] = T6(MODI);
             binary(pc, t, b, c).slow = ST_ARITH;
@@ -1620,6 +1957,15 @@ void Compiler::instruction(std::uint32_t pc)
         wrote_t(a);
         break;
     }
+    case FDIVI:
+        if (const_int(c) && value[c] > 0) {
+            by_const(now.in_t(b) ? ST_FDIVI_C_T : ST_FDIVI_C_M, pc, value[c]).slow = ST_ARITH;
+        } else {
+            static constexpr StencilId t[] = T6(FDIVI);
+            binary(pc, t, b, c).slow = ST_ARITH;
+        }
+        wrote_t(a);
+        break;
     UI(NEGI) UI(INVI) UI(ABSI) UI(NOT)
     IB(EQI, b, c) IB(NEI, b, c) IB(LTI, b, c) IB(LEI, b, c) IB(GTI, b, c) IB(GEI, b, c)
     FB(ADDF) FB(SUBF) FB(MULF) FB(DIVF)
@@ -1693,13 +2039,28 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     case CALLN: {
         static const Image::Native sqrt_native = native_named("math.sqrt"), get_native = native_named("b.get"), set_native = native_named("b.set");
-        if (im->natives[w] == sqrt_native) {
+        static const Image::Native fixed_native = native_named("fixed.op"), f32_native = native_named("fixed.f32");
+        if (im->natives[w] == fixed_native && b == 3 && known[a + 2] && fixed_known(static_cast<std::uint32_t>(value[a + 2] >> 1))) {
+            fixed(pc, a, static_cast<std::uint32_t>(value[a + 2] >> 1));
+        } else if (im->natives[w] == f32_native) {
+            kept(emit(now.in_f(a) ? ST_F32_F : ST_F32_M, pc), &h_calln, ST_KEEPF).v[H_B] = reg(a);
+            wrote_f(a);
+        } else if (im->natives[w] == sqrt_native) {
             emit(now.in_f(a) ? ST_SQRT_F : ST_SQRT_M, pc);
             wrote_f(a);
         } else if (im->natives[w] == get_native || im->natives[w] == set_native) {
             kept(emit(im->natives[w] == get_native ? ST_BGET : ST_BSET, pc), &h_calln);
             forget_from(a);
             wrote_t(a);
+        } else if (const auto apart = reinterpret_cast<std::int64_t>(im->natives[w]) - reinterpret_cast<std::int64_t>(cache.base); apart > -INT64_C(0x70000000) && apart < INT64_C(0x70000000)) {
+            Piece& p = emit(ST_NATIVE, pc);
+            p.v[H_native] = reinterpret_cast<std::uint64_t>(im->natives[w]);
+            p.v[H_N] = b;
+            p.v[H_P] = reinterpret_cast<std::uint64_t>(&ctx().raised);
+            now = Cached{};
+            forget_from(a);
+            now.set_t(a);
+            cache.helpers++;
         } else {
             helper(pc, &h_calln, a);
         }
@@ -1717,7 +2078,7 @@ void Compiler::instruction(std::uint32_t pc)
             leave(pc);
             break;
         }
-        emit(ST_NEW, pc).v[H_P] = reinterpret_cast<std::uint64_t>(im->classrefs[opBx(ins)].vc);
+        make_object(im->classrefs[opBx(ins)].vc, pc);
         now = Cached{};
         wrote_t(a);
         break;
@@ -1761,7 +2122,16 @@ void Compiler::instruction(std::uint32_t pc)
     case LAPPEND: kept(emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc), &h_append, ST_KEEPS); break;
     case LAPPENDI: case LAPPENDR: case LAPPENDF: kept(emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc), &h_append, ST_KEEPS); break;
     case LAPPENDB: kept(emit(ST_LAPPENDB_M, pc), &h_append, ST_KEEPS); break;
-    case LAPPENDV: helper(pc, &h_append, 256); break;
+    case LAPPENDV: {
+        static constexpr StencilId s[] = {ST_LAPPEND_8, ST_LAPPEND_8, ST_LAPPEND_16, ST_LAPPEND_16, ST_LAPPEND_32, ST_LAPPEND_32, ST_LAPPEND_F32};
+        const GcType* const type = narrow_type(w);
+        if (type == nullptr) {
+            helper(pc, &h_append, 256);
+            break;
+        }
+        kept(emit(s[w - K_I8], pc), &h_append, ST_KEEPS).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        break;
+    }
     case GETFC: case SETFS: {
         const std::uint32_t field = op == GETFC ? c : b;
         Piece& p = kept(emit(op == SETFS ? ST_SETFS : now.in_t(b) ? ST_GETFC_T : ST_GETFC_M, pc), op == GETFC ? &h_getfc : &h_setfs);
@@ -1847,17 +2217,39 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
-    case LGETV: helper(pc, &h_lgetv, a); break;
-    case LSETV: helper(pc, &h_lsetv, 256); break;
+    case LGETV: {
+        static constexpr StencilId s[] = {ST_LGET_I8, ST_LGET_U8, ST_LGET_I16, ST_LGET_U16, ST_LGET_I32, ST_LGET_U32, ST_LGET_F32};
+        const GcType* const type = narrow_type(w);
+        if (type == nullptr) {
+            helper(pc, &h_lgetv, a);
+            break;
+        }
+        kept(emit(s[w - K_I8], pc), &h_lgetv, w == K_F32 ? ST_KEEPF : ST_KEEP).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        if (w == K_F32)
+            wrote_f(a);
+        else
+            wrote_t(a);
+        break;
+    }
+    case LSETV: {
+        static constexpr StencilId s[] = {ST_LSET_8, ST_LSET_8, ST_LSET_16, ST_LSET_16, ST_LSET_32, ST_LSET_32, ST_LSET_F32};
+        const GcType* const type = narrow_type(w);
+        if (type == nullptr) {
+            helper(pc, &h_lsetv, 256);
+            break;
+        }
+        kept(emit(s[w - K_I8], pc), &h_lsetv, ST_KEEPS).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        break;
+    }
     case DGET: helper(pc, &h_dget, a); break;
     case DSET: helper(pc, &h_dset, 256); break;
     case DIN: helper(pc, &h_din, a); break;
-    case EQS: helper(pc, &h_eqs, a); break;
-    case NES: helper(pc, &h_nes, a); break;
+    case EQS: kept(emit(ST_EQS_MM, pc), &h_eqs); wrote_t(a); break;
+    case NES: kept(emit(ST_NES_MM, pc), &h_nes); wrote_t(a); break;
     case STRLEN: helper(pc, &h_strlen, a); break;
     case SGET: helper(pc, &h_sget, a); break;
     case CONCAT: helper(pc, &h_concat, a); break;
-    case NEWTUP: helper(pc, &h_newtup, a); break;
+    case NEWTUP: make_tuple(pc, tref_of(im, w)); break;
     case LTS: case LES: case GTS: case GES: case STRMUL: case SLICE: case SIN: case JOIN: case TOSTR: case REPR:
     case FIXED: case NEWLIST: case LSLICE: case NEWDICT: case DLEN: case TRUTH: case FUNC:
         helper(pc, &h_more, a);
@@ -1894,6 +2286,25 @@ void Compiler::instruction(std::uint32_t pc)
         switch (im->types[w].tag) {
         case T_INT: kept(emit(now.in_t(b) ? ST_TO_INT_T : ST_TO_INT_M, pc), &h_dynto); wrote_t(a); break;
         case T_FLOAT: kept(emit(now.in_t(b) ? ST_TO_FLOAT_T : ST_TO_FLOAT_M, pc), &h_dynto, ST_KEEPF); wrote_f(a); break;
+        case T_BOOL: kept(emit(now.in_t(b) ? ST_UNBOX_BOOL_T : ST_UNBOX_BOOL_M, pc), &h_dynto); wrote_t(a); break;
+        case T_STR:
+            kept(emit(now.in_t(b) ? ST_UNBOX_TYPE_T : ST_UNBOX_TYPE_M, pc), &h_dynto).v[H_P] = reinterpret_cast<std::uint64_t>(&StrObject::gc_type);
+            wrote_t(a);
+            break;
+        case T_OPT:
+            if (const TypeTag of = im->types[im->types[w].a].tag; of != T_CLASS && of != T_STR) {
+                helper(pc, &h_dynto, a);
+                break;
+            }
+            [[fallthrough]];
+        case T_CLASS: {
+            const bool t = now.in_t(b), none = im->types[w].tag == T_OPT;
+            Piece& p = kept(emit(none ? (t ? ST_UNBOX_OPT_T : ST_UNBOX_OPT_M) : t ? ST_UNBOX_CELL_T : ST_UNBOX_CELL_M, pc), &h_dynto);
+            p.v[H_CELL] = new_cell();
+            p.more = ST_UNBOX_MORE;
+            wrote_t(a);
+            break;
+        }
         default: helper(pc, &h_dynto, a); break;
         }
         break;
@@ -2009,6 +2420,7 @@ bool Compiler::run(FnCode* out)
             case H_nframes: v = reinterpret_cast<std::uint64_t>(&nframes); break;
             case H_interrupt: v = reinterpret_cast<std::uint64_t>(&snakehead::detail::interrupt_state); break;
             case H_return_count: v = reinterpret_cast<std::uint64_t>(&return_count); break;
+            case H_native_image: v = reinterpret_cast<std::uint64_t>(&native_image); break;
             case H_regs_used: v = reinterpret_cast<std::uint64_t>(&regs_used); break;
             case H_regs_end: v = reinterpret_cast<std::uint64_t>(regs + SNAKEHEAD_VM_REGISTERS); break;
             case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
@@ -2029,6 +2441,7 @@ bool Compiler::run(FnCode* out)
             case H_left: v = reinterpret_cast<std::uint64_t>(&left); break;
 #if !defined(SNAKEHEAD_GC_MINI)   // (the VM's thread has the first heap, which is near)
             case H_marking: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.marking); break;
+            case H_phases: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.marking); break;
 #if defined(SNAKEHEAD_GC_STRESS)
             case H_to_step: v = reinterpret_cast<std::uint64_t>(&always_due); break;
 #else
@@ -2037,6 +2450,7 @@ bool Compiler::run(FnCode* out)
             case H_store: v = reinterpret_cast<std::uint64_t>(&h_store); break;
 #endif
             case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;
+            case H_OPERS_AT: v = shared_code(ST_OPERS); break;
             case H_boxed: v = reinterpret_cast<std::uint64_t>(&h_boxed); break;
             case H_convert: v = reinterpret_cast<std::uint64_t>(&h_convert); break;
             default: v = p.v[h.sym];
@@ -2127,10 +2541,52 @@ bool layout_ok()
 
 bool asked = false;   // SNAKEHEAD_VM_JIT is set: that the JIT cannot run is worth a line then
 
+// The stencils that are in the cache once, after the constants: what the cold code of many instructions goes on to
+constexpr StencilId shared[] = {ST_OPERS, ST_OPERATED, ST_LEAVES};
+std::uint32_t shared_at[std::size(shared)];
+std::uint64_t shared_code(StencilId id)
+{
+    std::size_t i = 0;
+    while (shared[i] != id)
+        i++;
+    return reinterpret_cast<std::uint64_t>(cache.base) + shared_at[i];
+}
+bool put_shared()
+{
+    for (std::size_t i = 0; i < std::size(shared); i++) {
+        const Stencil& st = stencils[shared[i]];
+        const std::size_t at = (cache.top + 15) & ~std::size_t{15}, n = std::size_t{st.hot} + st.cold;
+        std::vector<unsigned char> code(stencil_code + st.at, stencil_code + st.at + n);
+        const std::uint64_t home = reinterpret_cast<std::uint64_t>(cache.base) + at;
+        for (std::uint32_t k = st.hole; k < st.hole + std::uint32_t{st.holes}; k++) {
+            const Hole& h = holes[k];
+            std::uint64_t v;
+            switch (h.sym) {
+            case H_HOT: v = home; break;
+            case H_COLD: v = home + st.hot; break;
+            case H_oper: v = reinterpret_cast<std::uint64_t>(&h_oper); break;
+            case H_operated: v = reinterpret_cast<std::uint64_t>(&h_operated); break;
+            case H_nframes: v = reinterpret_cast<std::uint64_t>(&nframes); break;
+            case H_frames: v = reinterpret_cast<std::uint64_t>(&frames); break;
+            default: return false;
+            }
+            const auto x = static_cast<std::int64_t>(v + static_cast<std::uint64_t>(static_cast<std::int64_t>(h.add)) - (home + h.at));
+            if (h.kind != PC32 || x < INT32_MIN || x > INT32_MAX)
+                return false;
+            const auto x32 = static_cast<std::int32_t>(x);
+            std::memcpy(code.data() + h.at, &x32, 4);
+        }
+        if (!put(at, code.data(), n))
+            return false;
+        shared_at[i] = static_cast<std::uint32_t>(at);
+    }
+    return true;
+}
+
 // The code cache, before the first function is compiled; false: this system gives no memory for code
 bool make_cache()
 {
-    if (!layout_ok() || !reserve() || !put(0, stencil_rodata, sizeof stencil_rodata)) {
+    if (!layout_ok() || !reserve() || !put(0, stencil_rodata, sizeof stencil_rodata) || !put_shared()) {
         if (asked)
             snakehead::write_line(snakehead::Stream::err, "shvm: the JIT cannot run here; interpreting");
         return false;

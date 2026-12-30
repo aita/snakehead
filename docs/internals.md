@@ -379,6 +379,7 @@ python tests/stop_model_test.py                     # the stop of all threads, a
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
 python tests/vm_inline_test.py --seeds 200          # small functions in the place of their calls (docs/design/bytecode-opt.md, 7): random programs with and without
 python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled
+python tests/vm_fixed_test.py [--shvm SHVM]         # ... on fixed widths and strs compared, random programs against CPython
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 python tools/module_names.py --check                # the modules' names are what CPython 3.14 on Linux (or Windows, for its own) gives

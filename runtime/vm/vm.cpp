@@ -8101,6 +8101,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             im = fr->fn->image;
             VM_JIT_HERE();
             if (g == nullptr || mode == M_FOR || mode == M_FORANY) {
+#if SNAKEHEAD_VM_JIT
+                if (mode == M_OPER || mode == M_OPERIN) [[unlikely]] {   // (a frame of compiled code's: h_oper)
+                    fr->ip = ip - 2;   // the DYN or the DYN2
+                    jit::operated(R, fr->ip, frames[done].fn, mode, v);
+                    if (raised())
+                        return {false, {}};
+                } else
+#endif
                 R[ret] = mode == M_BOXRET ? box_dynamic(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (raised()) [[unlikely]] {   // (a typed dict that no Any holds)
                     fr->ip = ip - 2;   // the DYN
@@ -8403,9 +8411,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #undef SH_LIST_OPS
 #undef SH_SHARED_LIST
         // a list of any kind, found from its object (a fixed-width type's at its width)
-        VM_CASE(LGETV) { const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
-        VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); VM_NEXT;
-        VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); VM_NEXT;
+        VM_CASE(LGETV) { const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; ip++; } VM_NEXT;
+        VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); ip++; VM_NEXT;
+        VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); ip++; VM_NEXT;
         VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); VM_NEXT;
         VM_CASE(LIN)
             if (!op_lin(R, ins, ip, im)) [[unlikely]]

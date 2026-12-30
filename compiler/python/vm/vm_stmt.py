@@ -25,6 +25,7 @@ from hir.hir import (
     Handler,
     If,
     Index,
+    Items,
     Leaf,
     Local,
     Meth,
@@ -436,7 +437,7 @@ def set_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, x: Expr) -> None:
 def store_item(line: int, code: Code, t: Ty, rc: int, ri: int, rv: int) -> None:
     match base_ty(t):
         case TList(e):
-            code.abc(lset(e), rc, ri, rv)
+            lset(code, e, rc, ri, rv)
         case TDict():
             code.abc(DSET, rc, ri, rv)
         case _:
@@ -476,7 +477,10 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
     ri = expr(g, code, i)
     key_there(g, code, line, c.ty, rc, ri)
     t = code.temp(line)
-    code.abc(lget(elt) if is_list(c.ty) else DGET, t, rc, ri)
+    if is_list(c.ty):
+        lget(code, elt, t, rc, ri)
+    else:
+        code.abc(DGET, t, rc, ri)
     cur = code.named_reg(-1000 - t, t, elt, line)
     r = code.temp(line)
     aug_value(g, code, line, op, cur, x, t, r)
@@ -484,6 +488,17 @@ def aug_index(g: Gen, code: Code, line: int, c: Expr, i: Expr, op: str, x: Expr)
 
 
 def unpack(g: Gen, code: Code, line: int, vs: list[Var], x: Expr) -> None:
+    match x.e:
+        case Items(xs, False, _) if len(xs) == len(vs):
+            # a, b = b, a + b: the values in registers, and no tuple made
+            base = code.temps(len(xs), line)
+            for i, y in enumerate(xs):
+                into(g, code, y, base + i)
+            for i, v in enumerate(vs):
+                step_var(g, code, line, v, base + i)
+            return
+        case _:
+            pass
     r = expr(g, code, x)
     whole = code.temp(line)
     code.abc(MOV, whole, r, 0)
@@ -495,7 +510,7 @@ def unpack(g: Gen, code: Code, line: int, vs: list[Var], x: Expr) -> None:
             case TList(e) | TTupleOf(e):
                 k = code.temp(line)
                 code.abx(LOADI, k, i + BIAS)
-                code.abc(lget(e), t, whole, k)
+                lget(code, e, t, whole, k)
             case _:
                 raise Unsupported("unpacking this in the VM", line)
         step_var(g, code, line, v, t)
@@ -617,6 +632,13 @@ def for_bytearray(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stm
     code.patch_here(loop.breaks)
 
 
+def for_get(code: Code, elt: Ty | None, d: int, seq: int, i: int) -> None:
+    if elt is None:
+        code.abc(SGET, d, seq, i)
+    else:
+        lget(code, elt, d, seq, i)
+
+
 def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -> None:
     walked = dict_walked(x)
     if walked is not None:
@@ -630,19 +652,18 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
         how = Builtin("runtime", "", None, "method", "to_list", True, False)
         for_list(g, code, line, v, Expr(Call(CBuiltin(how), [x], [0]), TList(INT), x.line), body)
         return
-    text = False
-    get = SGET
+    elt: Ty | None = None   # (none: a str)
     of = x
     if is_adict(x.ty):
         of = adict_view(line, "keys", x)
     match base_ty(of.ty):
         case TDictView():
-            get = lget(elt_of(line, of.ty))
+            elt = elt_of(line, of.ty)
             of = view_list(of)
         case TList(e) | TTupleOf(e):
-            get = lget(e)
+            elt = e
         case TStr():
-            text = True
+            pass
         case _:
             raise Unsupported("a for loop over this in the VM", line)
     seq = code.temp(line)
@@ -654,13 +675,13 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
     n = code.temp(line)
     t = code.temp(line)
     top = code.here()
-    code.abc(STRLEN if text else LLEN, n, seq, 0)
+    code.abc(STRLEN if elt is None else LLEN, n, seq, 0)
     jf = code.jump_words(JFLTI, i, n, 0)
     if v.is_global:
-        code.abc(get, t, seq, i)
+        for_get(code, elt, t, seq, i)
         code.abx(SETG, t, global_index(g, v, line))
     else:
-        code.abc(get, code.reg_of(v, line), seq, i)
+        for_get(code, elt, code.reg_of(v, line), seq, i)
     loop = open_loop(code)
     stmts(g, code, body)
     code.patch_here(loop.conts)

@@ -1780,6 +1780,7 @@ vm_dynamic_nested_over_method
 vm_dynamic_numbers
 vm_dynamic_objects
 vm_dynamic_one_tuple
+vm_dynamic_operator_methods
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_pickle_batches

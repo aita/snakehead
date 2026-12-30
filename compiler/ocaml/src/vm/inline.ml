@@ -21,7 +21,7 @@ type handler = { mutable hs : ins; mutable he : ins option; mutable ht : ins; hc
 (* -- what an instruction reads and writes (runtime/vm/opcodes.def) -- *)
 
 let set s = let t = Hashtbl.create 64 in List.iter (fun x -> if x <> "" then Hashtbl.replace t x ()) (String.split_on_char ' ' (String.concat " " (String.split_on_char '\n' s))); Hashtbl.mem t
-let one_word = set "EQT ORD LFIND CMPIF CALL CALLV CALLM CALLN NOTNONE FUNC BIND BINDV RESUME NEWLIST LIN DITEMS NEWTUP TOSTR REPR TRUTH NEWEXC ISINST ECHO BOX ANYIS DYN DYN2 QDYN
+let one_word = set "LGETV LSETV LAPPENDV EQT ORD LFIND CMPIF CALL CALLV CALLM CALLN NOTNONE FUNC BIND BINDV RESUME NEWLIST LIN DITEMS NEWTUP TOSTR REPR TRUTH NEWEXC ISINST ECHO BOX ANYIS DYN DYN2 QDYN
 DYNTO JFEQI JFNEI JFLTI JFLEI JFGTI JFGEI JFEQF JFNEF JFLTF JFLEF JFGTF JFGEF FORLT FORGT"
 let short = set "JMP JT JF LOOP"
 let wide = set "JFEQI JFNEI JFLTI JFLEI JFGTI JFGEI JFEQF JFNEF JFLTF JFLEF JFGTF JFGEF FORLT FORGT"
