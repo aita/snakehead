@@ -153,6 +153,9 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/str_equal.py::maybe": NARROWED_UNIONS,
+    "tests/cases/str_equal.py::three": NARROWED_UNIONS,
+    "tests/cases/str_equal.py::optionals": NARROWED_UNIONS,
     "tests/cases/dynamic_equal_raises.py": "the module imports the name Iterator for a hint that is not used in the end",
     "tests/cases/infer_empty_for_optional.py::count": NARROWED_UNIONS,
     "tests/cases/infer_empty_for_optional.py::first": NARROWED_UNIONS,
@@ -170,7 +173,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dynamic_any_items.py::fill": ANY_LOOKED_FOR,
     "tests/cases/dynamic_any_items.py::maybe": ANY_LOOKED_FOR,
     "tests/cases/dynamic_any_items.py::never": ANY_LOOKED_FOR,
-    "tests/cases/dynamic_list_of_tuples.py::annotated": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_union_alias.py::k": ALIAS_OF_NAMED_TYPE,
     "tests/cases/dynamic_packed_arguments.py": "the parameter `*rest` has another name in the C++ where its function has a wrapper for dynamic calls",
     "tests/cases/std_re_walrus.py::words": "what a match's group gives (`m[1]`) is a str or None, for which the hint says str",
@@ -1880,12 +1882,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dyn_typed_dict_reads.py::Shop.__init__:self.empty": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_reads.py::Shop.same": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_steps.py::keep": DYNAMIC_MODULE,
-    "tests/cases/dyn_typed_dict_taken.py::Names.__init__": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_taken.py::total": DYNAMIC_MODULE,
-    "tests/cases/dyn_typed_dict_taken.py::order": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_taken.py::fill": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_taken.py::drop": DYNAMIC_MODULE,
-    "tests/cases/dyn_typed_dict_taken.py::grow": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_taken.py::mean": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_taken.py::maybe": DYNAMIC_MODULE,
     "tests/cases/dyn_typed_dict_taken.py::frozen": DYNAMIC_MODULE,

@@ -279,6 +279,12 @@ UNTYPED = {
     ("tests/cases/infer_nested_empties.py", "comp"): "its parameters or its locals",
     ("tests/cases/infer_nested_empties.py", "group"): "its parameters or its locals",
     ("tests/cases/infer_nested_empties.py", "h"): "its parameters or its locals",
+    # (what it does not know: a container that a later statement fills, a method that the runtime alone calls)
+    ("tests/cases/dynamic_abstract_family.py", "Shape.twice"): "its parameters or its locals",
+    ("tests/cases/dynamic_method_family_results.py", "Node.put"): "its parameters or its locals",
+    ("tests/cases/threads_dynamic_list_store.py", "work (value)"): "its parameters or its locals",
+    ("tests/cases/with_no_hints.py", "M.__exit__"): "its parameters or its locals",
+    ("tests/cases/with_no_hints.py", "Swallow.__exit__"): "its parameters or its locals",
 }
 
 
@@ -292,6 +298,8 @@ UNTYPED = {
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
 DISPLAYS = {# (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
+            ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"),
+            # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
             ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_protocol_classes.py", "either"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_early.py", "field"), ("dynamic_struct_early.py", "field (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
             # (a lambda that a name or a parameter of the program's holds has its types; its result is an Any where the holder gives one)
             *((f"dynamic_{f}.py", "lambda") for f in ("bytes_errors", "early_reads", "exception_texts", "own_names", "replaced_methods", "slice_objects", "special_results")),
@@ -338,7 +346,7 @@ DISPLAYS = {# (the flow of types sees what the calls and the paths give; the ver
             ("dynamic_pickle_plain.py", "$init"), ("dynamic_below_list_field.py", "lambda (value)"), ("dynamic_pickle_pickler.py", "lambda (value)"),
             *(("exception_own_attributes.py", u) for u in ("Early.__init__", "Field.__init__", "outside")),
             # (abstract methods and the defaults of a base, None: the compiler has what the overrides give)
-            ("dynamic_abstract_family.py", "Circle.area"), ("dynamic_abstract_family.py", "Shape.area"),
+            ("dynamic_abstract_family.py", "Shape.area"),
             ("dynamic_methods_give_family.py", "Value.as_object"),
             # (what a later store, or another call, makes wider)
             ("dynamic_callee_keeps.py", "Holder.__init__"), 
@@ -976,7 +984,9 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
 # typing.cast, which the HIR does not keep (the value is one already), so that the verified
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
 # the narrower one; a __repr__ or a __hash__ that only raises or exits, which the compiler takes to give a str, an int.
-NARROWER = {("dynamic_bare_hints.py", "pick"), ("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
+NARROWER = {# a field, a local or a parameter that starts as None or empty, whose later values the verified inference does not see
+            ("dynamic_any_hints.py", "Vec.__init__"), ("generator_kinds.py", "main"), ("heapq_objects_expression.py", "H.__init__"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"), ("threads_opt.py", "Counter.__init__"), ("threads_unshared.py", "Later.__init__"),
+            ("dynamic_bare_hints.py", "pick"), ("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
             ("class_level_final.py", "Shape.another"), ("override_wider.py", "Square.__add__"), ("eq_declined_super.py", "Named.__eq__"),
             ("eq_declined_dropped.py", "Dropped.__eq__"), ("eq_declined_dropped.py", "Asking.__eq__"), ("eq_declined_dropped.py", "Asking.ask"),
             ("eq_declined_dropped.py", "Chosen.__eq__"), ("eq_declined_dropped.py", "Last.__eq__"), ("exception_in_args_text.py", "Bad.__repr__"),

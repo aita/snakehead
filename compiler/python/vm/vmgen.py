@@ -53,7 +53,7 @@ from hir.hir import (
 from syntax.made import written_name
 from vm.image import Unsupported
 from vm.vm_class import compile_dc_init, emit_class, ordered_classes
-from vm.vm_code import Code, Frame, Locals, emit_func
+from vm.vm_code import SENT, Code, Frame, Locals, emit_func
 from vm.vm_expr import func_link
 from vm.vm_layout import link_name, meth_link, note_own, note_std, refuse_hosts
 from vm.vm_ops import GEN, LOADNIL, NEWTUP, RET0
@@ -347,6 +347,7 @@ def compile_program(p: Program) -> bytearray:
     note_std(p)
     note_own(p)
     SHARED.clear()
+    SENT.clear()
     for m in p.modules:
         if m.main is not None:
             shared_of(m.main.body)
