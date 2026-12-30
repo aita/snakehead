@@ -41,13 +41,12 @@ class Wide(Row):
     pass
 
 
-# has the method's name for its own attribute
 class Other:
     def __init__(self):
-        self.put_in = str
+        self.text = str(1)
 
     def take(self, x):
-        return self.put_in(x)
+        return self.text + str(x)
 
 
 def rowed(x):

@@ -3618,10 +3618,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
     Fun.protect ~finally:(fun () -> Flow.gave_up := false) (fun () -> extra_loads := loads; load_program ~project source) end in
   (* (from the start, with the copies of functions for the types that calls pass: Type_copies. A program that does not pass so, or
-     only with every name of a module an Any, is loaded without them. Not one that passed as an ordinary program, which is the same
+     only with more Anys, is loaded without them. Not one that passed as an ordinary program, which is the same
      without the marker) *)
   let finish p =
-    if !Type_copies.on then (if whole_any () then raise Type_copies.Gave_up else finish p)
+    if !Type_copies.on then (if whole_any () || Type_copies.worse () then raise Type_copies.Gave_up else finish p)
     else if !hints_wait || Type_copies.off () || !Types.typed_rules || whole_any () || not (!more_copies ()) then finish p
     else begin
       let was = !Flow.gave_up in
@@ -3630,10 +3630,14 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
         Flow.gave_up := false; flag := true;
         Fun.protect ~finally:(fun () -> flag := false; Const_params.keep := false; Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
+      Type_copies.note_anys ();
+      (* (what is told is of the program as it is written) *)
+      ignore (finish p);
       Const_params.keep := true;
-      try again Type_copies.on with Syntax.Diag.Error _ | Failure _ | Type_copies.Gave_up as e ->
-        if !Dynamic.why then prerr_endline ("copies for types: given up, for: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d: %s" l.line m | e -> Printexc.to_string e));
-        again Type_copies.barred
+      Syntax.Diag.already_said (fun () ->
+          try again Type_copies.on with Syntax.Diag.Error _ | Failure _ | Type_copies.Gave_up | Not_found | Invalid_argument _ as e ->
+            if !Dynamic.why then prerr_endline ("copies for types: given up, for: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d: %s" l.line m | e -> Printexc.to_string e));
+            again Type_copies.barred)
     end in
   match go false with
   | exception Class_consts.Together -> together ()

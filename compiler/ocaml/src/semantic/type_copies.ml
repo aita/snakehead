@@ -2,15 +2,15 @@
 (* Types through a call (docs/design/dynamic-speed.md, 2): `size(3)` and `size("abc")` of a function without hints.
 
    A parameter of dynamic code that some calls give an int and others a str is an `int | str`, tested wherever it is
-   used, or an Any where the body does not check so. Each call whose argument has one built-in type by the solver's sets (Flow) calls a copy of the function for that
-   type, in which isinstance() of the parameter is known. A call whose argument may be of several types, None or an object of
-   a class calls the function as it is written.
+   used, or an Any where the body does not check so. Each call whose argument has one built-in type by the solver's sets
+   (Flow) calls a copy of the function for that type, in which isinstance() of the parameter is known. A call whose
+   argument may be of several types, None or an object of a class calls the function as it is written.
 
    The copies are those of Const_params: beside their function, with its name in a traceback. Which functions have such a
    parameter is known once the types are found, so the program is then loaded from the start with the copies ([on]), where the
    solver tells more: what a copy passes on has the types of its own parameters. A program without such a function, or
-   without a call that has a copy, is loaded no more than before. One that does not pass so is loaded a last time
-   without them ([barred]).
+   without a call that has a copy, is loaded no more than before. One that does not pass so, or in which
+   another name is an Any that was none, is loaded a last time without them ([barred]).
 
    A copy is made of a function whose body has nothing that tells the two apart: no def, class or lambda in it, no yield or
    await, no global statement; that is only ever called, by the one name its def gives it; and that assigns none of the parameters. *)
@@ -26,7 +26,8 @@ let barred = ref false
 exception Gave_up
 let off () = !barred || !C.off || Sys.getenv_opt "SNAKEHEAD_TYPE_COPIES" = Some "off"
 
-(* The functions with a parameter of several types, a union in its hint or an Any that isinstance() tests, by the file and the def's place: those parameters. Lifetime: one program *)
+(* The functions with a parameter of several types, a union in its hint or an Any that isinstance() tests, by the file and
+   the def's place: those parameters. Lifetime: one program *)
 let wanted : (string * A.loc, string list) Hashtbl.t = Hashtbl.create 4
 let round = ref 0
 let reset () = if not !on then (Hashtbl.reset wanted; round := 0)
@@ -107,6 +108,19 @@ let known_at file (l : A.loc) =
       else match List.find_opt (fun (c : C.copy) -> c.types <> [] && A.constant_copy (A.copied c.k def) = k) cs with
         | Some c -> c.types
         | None -> acc) C.copies []
+
+(* The Anys of the program without the copies; and whether some other name is one with them, but for those of the copies and of the
+   functions that have some. Lifetime: one program *)
+let anys_before : (Anys.key, unit) Hashtbl.t = Hashtbl.create 16
+let note_anys () = Hashtbl.reset anys_before; Hashtbl.iter (fun k () -> Hashtbl.replace anys_before k ()) Anys.names
+let worse () =
+  let copied = Hashtbl.fold (fun ((_, l) : string * A.loc) _ acc -> Anys.at l :: acc) C.copies [] in
+  let other (_, col as at) = col < A.copy_columns && not (List.mem at copied) in
+  Hashtbl.fold (fun (k : Anys.key) () any ->
+      any || not (Hashtbl.mem anys_before k)
+             && (let found = (match k with Local (_, at, _) | Result (_, at) -> other at | Global _ | Field _ -> true | Ends _ | Display _ -> false) in
+                 if found && !Dynamic.why then prerr_endline ("copies for types: an Any that was none: " ^ Anys.text k);
+                 found)) Anys.names false
 
 (* What the call gives those parameters of [fn] whose type is known there *)
 let given cname known (fn : C.fn) (args : A.expr list) (kws : A.keyword list) =

@@ -211,7 +211,8 @@ At most four copies of a function, 64 of a program with those for constants.
 
 - The program is then loaded from the start with the copies, so the solver sees them: what a copy passes on has the types of its own
   parameters, and its locals and result have theirs. That is about twice the loads for a program with such a function and such a call, and
-  nothing for any other. One that does not pass with the copies, or only with every name of a module an `Any`, is loaded without them.
+  nothing for any other. One that does not pass with the copies, or where a name
+  outside them is an `Any` that was none, is loaded once more without them. What is warned of is of the program as it is written.
 - Which functions: one of a module's top, called by its name, and a method whose name one class alone defines. Not one that is
   used as a value, bound twice, decorated (but `staticmethod` and `classmethod`), async or a generator; nor one with a def, a class, a lambda, an import,
   `global` or `nonlocal` in it, that assigns the parameter, or has a default that is neither a literal nor a name.
@@ -220,7 +221,8 @@ At most four copies of a function, 64 of a program with those for constants.
 - `SNAKEHEAD_TYPE_COPIES=off` leaves them out. `snakehead annotate` writes no hint from one.
 
 Measured (2026-12-30, release, clang, 300,000 calls of ten rounds each): `poly(x, n)` of an `int | float`, 32 ms to 10.7 for its int calls, its
-float calls the same; `size(x, k)` with an `isinstance()` in the loop, 3.5 ms to 1.9 for the int, the same for the str. The programs of
+float calls the same; `size(x, k)` with an `isinstance()` in the loop, 3.5 ms to 1.9 for the int, the same for the str; `scaled(x, k)` of three
+types that `isinstance()` tells apart, 3,000,000 calls of each, 14 ms to 2.8 for the int, 14 to 6 for the str, the float the same. Of 30 golden programs that have copies the C++ is 13% longer. The programs of
 are-we-fast-yet and four of pyperformance are the same, instruction for instruction, with and without: no call of theirs has a copy.
 
 **What may be None** (`Types.may_be_none`). A field that starts as None and gets an object later is a `T | None`. In a
