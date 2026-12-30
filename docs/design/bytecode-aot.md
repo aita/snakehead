@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided in part (section 11: B1 to B6), nothing is built** (2026-12-30). What is not named there is **[Proposed]**, where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
+**Status: decided in part (section 11: B1 to B4 and B6), nothing is built** (2026-12-30). What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
 He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6).
 The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 9 and 11 name proposed texts on other pages that this changes; they are not edited here.
 
@@ -155,7 +155,7 @@ In the full image the type table says most of this itself (`FIXED`, `GEN`, `FUNC
 ### 4.4 Instructions and records
 
 - **`FIX`**, the arithmetic of fixed widths as one instruction, from `typed-ops.md`. It says the width where it is needed, and makes the interpreter 1.2 to 2.4 times as fast at it.
-  The only new instruction, and not a condition for ahead of time: the constant before `fixed.op` says the same. The JIT has most of the gain without it by now (`claude/05-baseline-jit`), so it is for the interpreter and boards. It makes image version 35, in 0.5 (B5).
+  The only new instruction, and not a condition for ahead of time: the constant before `fixed.op` says the same. The JIT has most of the gain without it by now (`claude/05-baseline-jit`), so it is for the interpreter and boards. It would make image version 35 (B5).
 - **`self`'s type** of a generated `__init__`, in the table of registers' types, where that of every other method is.
 - **A generic's origin** (the source function and the type arguments): in the full image's records.
 - **No range in an instruction, and no "unchecked" form of `LGETI`.** The interpreter would have to believe it.
@@ -402,7 +402,7 @@ The VM's images stay as they are. For the size of the facts in the full ones: th
 
 So **2 to 4% of the image's size with everything** (*est.*), without the types and signatures of 6.1, and nothing of it is shipped. `FIX` makes images smaller. The inlining of `bytecode-opt.md` costs 11%, for comparison. A profile's size is not estimated.
 
-**Versions.** The VM and ahead of time take images of their own version alone, as today: 34 once `claude/05-baseline-jit` is in. **Nothing on this page needs another**, but `FIX`, which would be 35, in 0.5 (B5), together with the marks of `bytecode-opt.md` if these are taken.
+**Versions.** The VM and ahead of time take images of their own version alone, as today: 34 once `claude/05-baseline-jit` is in. **Nothing on this page needs another**, but `FIX`, which would be 35, (B5), together with the marks of `bytecode-opt.md` if these are taken.
 The full image has the same version and another form. Each kind of facts has a version of its own, so claims can be tried without breaking an image that somebody has. The hash of the instructions' names, which loaded modules have, is to cover the natives' signatures and be in every image. A profile names things by the source and outlives them all.
 
 **No promise that an old image can be compiled.** Java and .NET promise it, and pay with formats that they can never mend. The natives' names, 585 of them, change with the runtime. Who ships a plug-in as an image compiles it again for a new version, as for the VM today.
@@ -444,7 +444,7 @@ Each is useful if the next is never taken. Step 0 serves the JIT and the VM's ch
 | | step | when | measured | goes on if |
 |---|---|---|---|---|
 | 0 | **The table of 4.4**: instructions and natives with types and effects, read by `verify.cpp`, the JIT's front end and a test. `self`'s type. `for` over bytes without a list | 0.5 | reads with their full type (90.1% now), by section 12's walk; natives without a rule (some 350 of 585 now) | over 94% (the rest needs `TYPE`), no native without a rule that a typed program uses |
-| 1 | **The full image**: the generator's second mode, the type table, natives by name for sets, dicts, threads, `ffi`, hosts, the prefix for registers, `TYPE`. The list of 6.3, point 2. Apart from it `FIX`, image version 35 (B5) | 0.5 | reads with their full type; programs that pass `check` and give a full image (92.6% give the VM's now); functions of typed programs with dynamic operations (3.6% now) | **all programs give one**; typed code has no dynamic operation that C++ does not have; over 99% of reads typed and the rest named; the VM's images byte for byte as before (but for `FIX`, by section 7's rule); each constructor of the HIR has its row |
+| 1 | **The full image**: the generator's second mode, the type table, natives by name for sets, dicts, threads, `ffi`, hosts, the prefix for registers, `TYPE`. The list of 6.3, point 2. Apart from it, if it is wanted, `FIX`, image version 35 (B5) | 0.5 | reads with their full type; programs that pass `check` and give a full image (92.6% give the VM's now); functions of typed programs with dynamic operations (3.6% now) | **all programs give one**; typed code has no dynamic operation that C++ does not have; over 99% of reads typed and the rest named; the VM's images byte for byte as before (but for `FIX`, by section 7's rule); each constructor of the HIR has its row |
 | 2 | **The check in Python** for full images, from the table | 0.5 or 0.6 | images of the corpora accepted; those broken on purpose refused (the fuzzing of `tests/loading_test.py`); its time | all accepted, 100,000 broken ones neither crash nor pass and misbehave |
 | 3 | **Ahead of time without claims**: bytecode, MIR, then C by `snkbe/cgen.py`, so without waiting for the native back end. First functions on numbers, lists, fields and calls, then handlers and generators | 0.6 | the corpus's output against the VM and C++; the share of functions translated; time beside C++ on section 3's ten programs and are-we-fast-yet with hints; the ledger for the kinds that are found again | the same output and tracebacks for each program translated; **the gate**, below |
 | 4 | **Claims**, one kind at a time, in the order of their gain: ranges, effects, certificates, `keeps`. The analyses done again; thread facts. **Beside them the profile**, once jit.md's step 1 has the record | 0.6 | the ledger; each kind's gain and cost; ranges by a claim against a test at the entry | **the ledger has no weaker or missing entry over the corpora**, no row of 6.2 is open, and time beside C++: 1.05 as the mean and no program above 1.15 |
@@ -466,14 +466,14 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work:
 - **B2. Claims for ahead of time alone, each with its check: decided.** When it was asked they stood in the image; where they stand is B7.
 - **B3. Ahead of time checks every image, its own compiler's too: decided.**
 - **B4. No promise for old images: decided.** They are compiled again for each version, as today.
-- **B5. `FIX` and its image version in 0.5: decided.** 34 is taken by `claude/05-baseline-jit`, so it is 35, in one change with the marks of `bytecode-opt.md` if these are taken. It was asked before that branch gave the JIT most of the gain; what is left is the interpreter's and the boards', and section 7's rule holds for it.
 - **B6. Typed sets and dicts in the VM after the gate: decided.**
 
 **Open:**
 
 - **B7. Where the information is.** I recommend: what has to be believed in the **full image**, a file that only ahead of time reads (4.2, 6.1), and the recorded run's **profile** as a second file, of hints (section 5). Before the requirement I had recommended a file of facts beside the VM's image. That
   is not enough any more: a file beside the image can say more about its code, but the code itself has to be other code for a set or a thread.
-- **B5 again**, though it is noted as decided. The requirement does not need `FIX`: the constant before `fixed.op` says the width. So it is for the interpreter and boards alone, and I would take it only for these.
+- **B5. `FIX` in 0.5?** Asked again, since the ground for it changed: 34 is taken by `claude/05-baseline-jit`, so it would be image version 35, and that branch gave the JIT most of the gain. The requirement does not need it either: the constant before `fixed.op` says the width. What is left is the
+  interpreter's and the boards' gain, and I recommend it only if that is wanted, in one change with the marks of `bytecode-opt.md`, under section 7's rule.
 - **B6 stays as decided**: the VM gets typed sets and dicts after the gate. Their names, signatures and types come in step 1, for the full image.
 
 No step is begun.
