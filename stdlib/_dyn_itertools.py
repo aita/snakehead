@@ -9,7 +9,24 @@ Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Ri
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 """
 
+from typing import Any
+
+from snakehead.pragma import cpp
+
 _missing = object()
+
+
+# The runtime's own iterators; None on the register VM, where the generators below do it
+@cpp("snakehead::dyn::starmap_of", allocates="allocates")
+def _starmap(function: Any, iterable: Any, /) -> Any: ...
+
+
+@cpp("snakehead::dyn::chain_of", allocates="allocates")
+def _chain(iterables: Any, /) -> Any: ...
+
+
+@cpp("snakehead::dyn::zip_longest_of", allocates="allocates")
+def _zip_longest(iterables: Any, fillvalue: Any, /) -> Any: ...
 
 
 def accumulate(iterable, func=None, *, initial=None):
@@ -33,13 +50,13 @@ class chain:
     """
 
     def __init__(self, *iterables):
-        self._snk_items = _chained(iterables)
+        self._snk_items = _chain(iterables) or _chained(iterables)
 
     @staticmethod
     def from_iterable(iterable):
         """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
         c = chain()
-        c._snk_items = _chained(iterable)
+        c._snk_items = _chain(iterable) or _chained(iterable)
         return c
 
     def __iter__(self):
@@ -159,6 +176,10 @@ def groupby(iterable, key=None):
 
 def starmap(function, iterable, /):
     """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
+    return _starmap(function, iterable) or _starred(function, iterable)
+
+
+def _starred(function, iterable):
     for args in iterable:
         yield function(*args)
 
@@ -167,7 +188,10 @@ def zip_longest(*iterables, fillvalue=None):
     """Return a zip_longest object whose .__next__() method returns a tuple where
     the i-th element comes from the i-th iterable argument, until all the iterables are exhausted.
     """
-    its = [iter(it) for it in iterables]
+    return _zip_longest(iterables, fillvalue) or _longest([iter(it) for it in iterables], fillvalue)
+
+
+def _longest(its, fillvalue):
     if len(its) == 2:   # (the most asked for)
         a, b = its
         while True:

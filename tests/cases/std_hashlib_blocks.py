@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""sha1() and sha256() of every length about their blocks, at once and in parts: the processor's instructions
-for them (runtime/native/hacl/snakehead_sha_x86.h) give what the C does."""
+"""The digests of every length about the blocks, at once and in parts: the processor's instructions for SHA-1 and SHA-256
+(runtime/native/hacl/snakehead_sha_x86.h) and the steps of the others (snakehead_blocks.h) give what CPython does."""
 
 import hashlib
 
@@ -20,6 +20,8 @@ def all_of(name: str) -> str:
     return total.hexdigest()
 
 
-for name in ("sha1", "sha224", "sha256", "sha384", "sha512", "md5"):
+for name in ("sha1", "sha224", "sha256", "sha384", "sha512", "md5", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"):
     print(name, all_of(name))
 print(hashlib.sha256(b"").hexdigest(), hashlib.sha1(b"").hexdigest(), hashlib.sha256(b"abc").hexdigest())
+for size in (1, 135, 136, 137, 400):
+    print(hashlib.shake_128(DATA[:size]).hexdigest(size)[-40:], hashlib.shake_256(DATA[: 3 * size]).hexdigest(size)[-40:])

@@ -26,6 +26,8 @@
 #include "internal/Hacl_Hash_SHA2.h"
 #define SNAKEHEAD_SHA_256
 #include "snakehead_sha_x86.h"   /* (Snakehead: README.md) */
+#define SNAKEHEAD_SHA_512
+#include "snakehead_blocks.h"
 
 #include "Hacl_Streaming_Types.h"
 
@@ -247,6 +249,8 @@ void Hacl_Hash_SHA2_sha512_init(uint64_t *hash)
 
 static inline void sha512_update(uint8_t *b, uint64_t *hash)
 {
+  if (snakehead_sha512(hash, b, 1U))
+    return;
   uint64_t hash_old[8U] = { 0U };
   uint64_t ws[16U] = { 0U };
   memcpy(hash_old, hash, 8U * sizeof (uint64_t));
@@ -354,6 +358,8 @@ static inline void sha512_update(uint8_t *b, uint64_t *hash)
 void Hacl_Hash_SHA2_sha512_update_nblocks(uint32_t len, uint8_t *b, uint64_t *st)
 {
   uint32_t blocks = len / 128U;
+  if (snakehead_sha512(st, b, blocks))
+    return;
   for (uint32_t i = 0U; i < blocks; i++)
   {
     uint8_t *b0 = b;

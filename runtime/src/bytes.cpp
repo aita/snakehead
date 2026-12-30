@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
@@ -1126,31 +1127,159 @@ constexpr ValueTable hex_values = [] {
 }();
 }  // namespace
 
+// (eight digits at a time, each in a byte of a word: sums that carry into no other byte)
 bytes hex_text(const bytes& data)
 {
+    constexpr std::uint64_t ones = 0x0101010101010101u;
     const std::string_view s = data.view();
-    std::string out(2 * s.size(), '\0');
-    char* o = out.data();
-    for (const char c : s) {
-        const auto b = static_cast<std::uint8_t>(c);
-        *o++ = "0123456789abcdef"[b >> 4];
-        *o++ = "0123456789abcdef"[b & 15];
+    BytesObject* const made = new_zero_bytes(2 * s.size());
+    unsigned char* o = made->data();
+    std::size_t i = 0;
+    if constexpr (std::endian::native == std::endian::little)
+        for (; s.size() - i >= 4; i += 4, o += 8) {
+            std::uint32_t four;
+            std::memcpy(&four, s.data() + i, 4);
+            std::uint64_t x = four;
+            x = (x | x << 16) & 0x0000FFFF0000FFFFu;
+            x = (x | x << 8) & 0x00FF00FF00FF00FFu;
+            x = (x >> 4 | x << 8) & (ones * 15);
+            x += ones * '0' + ((x + ones * 6) >> 4 & ones) * ('a' - '0' - 10);
+            std::memcpy(o, &x, 8);
+        }
+    for (; i < s.size(); ++i) {
+        const auto b = static_cast<std::uint8_t>(s[i]);
+        *o++ = static_cast<unsigned char>("0123456789abcdef"[b >> 4]);
+        *o++ = static_cast<unsigned char>("0123456789abcdef"[b & 15]);
     }
-    return bytes(out);
+    return bytes::of_object(made);
 }
 
 bytes hex_data(const bytes& text)
 {
+    constexpr std::uint64_t ones = 0x0101010101010101u;
     const std::string_view s = text.view();
-    std::string out(s.size() / 2, '\0');
+    const std::size_t size = s.size() / 2;
+    BytesObject* const made = new_zero_bytes(size);
+    unsigned char* const out = made->data();
     std::size_t n = 0;
-    for (; n < out.size(); ++n) {
+    if constexpr (std::endian::native == std::endian::little)
+        for (; size - n >= 4; n += 4) {
+            std::uint64_t x;
+            std::memcpy(&x, s.data() + 2 * n, 8);
+            if ((x & ones * 0x80) != 0)
+                break;
+            const std::uint64_t lower = x | ones * 32;
+            const std::uint64_t digit = (x + ones * (0x80 - '0')) & ~(x + ones * (0x80 - '9' - 1));   // (in the top bit of each)
+            const std::uint64_t letter = (lower + ones * (0x80 - 'a')) & ~(lower + ones * (0x80 - 'f' - 1));
+            if (((digit | letter) & ones * 0x80) != ones * 0x80)
+                break;
+            x = (x & ones * 15) + (letter >> 7 & ones) * 9;
+            x = (x << 4 | x >> 8) & 0x00FF00FF00FF00FFu;
+            x = (x | x >> 8) & 0x0000FFFF0000FFFFu;
+            const auto four = static_cast<std::uint32_t>(x | x >> 16);
+            std::memcpy(out + n, &four, 4);
+        }
+    for (; n < size; ++n) {
         const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(s[2 * n])], low = hex_values.of[static_cast<std::uint8_t>(s[2 * n + 1])];
         if ((high | low) > 15)
-            break;
-        out[n] = static_cast<char>(high << 4 | low);
+            return bytes(std::string_view(reinterpret_cast<const char*>(out), n));
+        out[n] = static_cast<unsigned char>(high << 4 | low);
     }
-    return bytes(std::string_view(out).substr(0, n));
+    return bytes::of_object(made);
+}
+
+// Quoted-printable, as CPython's Modules/binascii.c has it
+bytes qp_data(const bytes& data, bool header)
+{
+    const std::string_view s = data.view();
+    const std::size_t n = s.size();
+    std::string out;
+    out.reserve(n);
+    for (std::size_t at = 0; at < n;) {
+        const char c = s[at];
+        if (c == '=') {
+            if (++at >= n)
+                break;
+            const char d = s[at];
+            if (d == '\n' || d == '\r') {   // a soft line break
+                if (d != '\n')
+                    at = std::min(s.find('\n', at), n);
+                if (at < n)
+                    ++at;
+            } else if (d == '=') {   // (a broken case from a broken qp)
+                out += '=';
+                ++at;
+            } else {
+                const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(d)], low = at + 1 < n ? hex_values.of[static_cast<std::uint8_t>(s[at + 1])] : 255;
+                if ((high | low) > 15) {
+                    out += '=';
+                } else {
+                    out += static_cast<char>(high << 4 | low);
+                    at += 2;
+                }
+            }
+        } else if (header) {
+            out += c == '_' ? ' ' : c;
+            ++at;
+        } else {
+            const std::size_t end = std::min(s.find('=', at), n);
+            out.append(s, at, end - at);
+            at = end;
+        }
+    }
+    return bytes(out);
+}
+
+bytes qp_text(const bytes& data, bool quotetabs, bool istext, bool header)
+{
+    constexpr std::size_t longest = 76;
+    const std::string_view s = data.view();
+    const std::size_t n = s.size(), first = s.find('\n');
+    const bool crlf = first != std::string_view::npos && first > 0 && s[first - 1] == '\r';   // the line ends follow the first one's
+    std::string out;
+    out.reserve(n + n / 8 + 16);
+    std::size_t length = 0;   // of the line under way
+    const auto quoted = [&](char x) {
+        const auto b = static_cast<std::uint8_t>(x);
+        out += '=';
+        out += "0123456789ABCDEF"[b >> 4];
+        out += "0123456789ABCDEF"[b & 15];
+    };
+    const auto soft_break = [&] {
+        out += crlf ? "=\r\n" : "=\n";
+        length = 0;
+    };
+    for (std::size_t at = 0; at < n;) {
+        const auto c = static_cast<std::uint8_t>(s[at]);
+        const bool last = at + 1 == n;
+        const char next = last ? '\0' : s[at + 1];
+        if (c > 126 || c == '=' || (header && c == '_') || (c == '.' && length == 0 && (last || next == '\n' || next == '\r' || next == '\0'))
+            || (!istext && (c == '\r' || c == '\n')) || ((c == '\t' || c == ' ') && last)
+            || (c < 33 && c != '\r' && c != '\n' && (quotetabs || (c != '\t' && c != ' ')))) {
+            if (length + 3 >= longest)
+                soft_break();
+            quoted(s[at]);
+            ++at;
+            length += 3;
+        } else if (istext && (c == '\n' || (!last && c == '\r' && next == '\n'))) {
+            length = 0;
+            // protect against whitespace at the end of a line
+            if (!out.empty() && (out.back() == ' ' || out.back() == '\t')) {
+                const char x = out.back();
+                out.pop_back();
+                quoted(x);
+            }
+            out += crlf ? "\r\n" : "\n";
+            at += c == '\r' ? 2 : 1;
+        } else {
+            if (!last && next != '\n' && length + 1 >= longest)
+                soft_break();
+            ++length;
+            out += header && c == ' ' ? '_' : s[at];
+            ++at;
+        }
+    }
+    return bytes(out);
 }
 
 bytes base64_text(const bytes& data, bool newline)

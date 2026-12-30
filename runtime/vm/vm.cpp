@@ -2538,6 +2538,8 @@ constexpr NativeEntry native_table[] = {
     {"b.copy", NV(x) *r = wbytes(ba(a[0]).copy()); NE},
     {"binascii.hex_text", NV(x) *r = wbytes(snakehead::binascii::hex_text(as_bytes(a[0]))); NE},
     {"binascii.hex_data", NV(x) *r = wbytes(snakehead::binascii::hex_data(as_bytes(a[0]))); NE},
+    {"binascii.qp_data", NV(x) *r = wbytes(snakehead::binascii::qp_data(as_bytes(a[0]), a[1].u != 0)); NE},
+    {"binascii.qp_text", NV(x) *r = wbytes(snakehead::binascii::qp_text(as_bytes(a[0]), a[1].u != 0, a[2].u != 0, a[3].u != 0)); NE},
     {"binascii.base64_text", NV(x) *r = wbytes(snakehead::binascii::base64_text(as_bytes(a[0]), a[1].i != 0)); NE},
     {"binascii.base64_data", NV(x) *r = wbytes(snakehead::binascii::base64_data(as_bytes(a[0]))); NE},
     {"b.erase_slice", NV(x)
@@ -2658,6 +2660,10 @@ constexpr NativeEntry native_table[] = {
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
     {"dyn.bump", NV(x) snakehead::dyn::bump(to_any(a[0]), to_any(a[1]), to_any(a[2])); *r = wp(nullptr); NE},
+    // (None: stdlib/_dyn_itertools.py does it)
+    {"dyn.starmap", NV(x) *r = wp(nullptr); NE},
+    {"dyn.chain", NV(x) *r = wp(nullptr); NE},
+    {"dyn.zip_longest", NV(x) *r = wp(nullptr); NE},
     {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
     {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
     {"list.own", NV(x) if (a[0].p != nullptr) (void)snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},

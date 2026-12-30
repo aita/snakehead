@@ -1175,6 +1175,8 @@ namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)
 bytes hex_text(const bytes& data);
 // the bytes of the pairs of hexadecimal digits before the first that is none
 bytes hex_data(const bytes& text);
+bytes qp_data(const bytes& data, bool header);
+bytes qp_text(const bytes& data, bool quotetabs, bool istext, bool header);
 // data as Base64 text, "=" at its end and a line's end with [newline]
 bytes base64_text(const bytes& data, bool newline);
 // the bytes of the groups of four characters of the alphabet that text begins with, before the first group with any other

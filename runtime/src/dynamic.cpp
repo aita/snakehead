@@ -1707,6 +1707,40 @@ struct MapIter final : DynIterator {
 const GcType MapIter::gc_type = heap_type<MapIter>();
 const Descriptor MapIter::descriptor = iter_descriptor<MapIter>("map");
 
+// itertools' starmap(f, xs), chain(*xs) and zip_longest(*xs, fillvalue=v) (stdlib/_dyn_itertools.py)
+struct StarIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any f, it;
+    Object* stop = nullptr;   // as MapIter's
+    bool next(Any& out) override;
+    Object* stop_args() override { return stop; }
+    void trace_fields(Tracer& t) const { trace(t, f); trace(t, it); t.edge(stop); }
+};
+const GcType StarIter::gc_type = heap_type<StarIter>();
+const Descriptor StarIter::descriptor = iter_descriptor<StarIter>("starmap");
+
+struct ChainIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any its, now;   // the iterator over the iterables, and that of the one under way (None: between two)
+    bool next(Any& out) override;
+    void trace_fields(Tracer& t) const { trace(t, its); trace(t, now); }
+};
+const GcType ChainIter::gc_type = heap_type<ChainIter>();
+const Descriptor ChainIter::descriptor = iter_descriptor<ChainIter>("chain");
+
+struct LongestIter final : DynIterator {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any its, fill;   // a list of iterators, None in the place of one that ended
+    std::int64_t left = 0;   // how many have not
+    bool next(Any& out) override;
+    void trace_fields(Tracer& t) const { trace(t, its); trace(t, fill); }
+};
+const GcType LongestIter::gc_type = heap_type<LongestIter>();
+const Descriptor LongestIter::descriptor = iter_descriptor<LongestIter>("zip_longest");
+
 struct FilterIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -4477,6 +4511,15 @@ bool MapIter::next(Any& out)
 {
     stop = nullptr;
     const list<Any> l = list_of(its);
+    if (l.size() == 1) {
+        Any v;
+        if (!next_of(l[Int(0)], v))
+            return false;
+        out = call_value(f, "", &v, 1);
+        if (raised_is<StopIteration>())
+            return detail::function_stopped(this, stop);
+        return !raised();
+    }
     list<Any> args;
     for (const Any& i : l) {
         Any v;
@@ -4757,6 +4800,18 @@ Any next_iter(const Any& v)
     return iter_any(it);
 }
 
+// The iterator r for a loop, which nobody sees: of an itertools.chain that whose items its __next__ gives
+Any steps_within(const Any& r)
+{
+    const ClassTable* const t = r.kind() == Kind::Class ? table_of(r.type()) : nullptr;
+    if (t != nullptr && r.type()->module != nullptr && std::string_view(r.type()->module) == "itertools")
+        for (std::uint16_t i = 0; i < t->nfields; i++)
+            if (std::string_view(t->fields[i].name) == "_snk_items")
+                if (const Any held = field_get(&t->fields[i], r.object()); is_iter(held))
+                    return held;
+    return next_iter(r);
+}
+
 Any make_iter(const Any& v, bool stepped = true)
 {
     if (v.type() == list_desc() || is_plain_tuple(v)) [[likely]]
@@ -4804,7 +4859,9 @@ Any make_iter(const Any& v, bool stepped = true)
             return Any();
         if (!is_iter(r) && !has_method(r, "__next__"_site))
             return type_error(std::string("iter() returned non-iterator of type '") + tp_name(r) + "'"), Any();
-        return stepped && !is_iter(r) ? next_iter(r) : r;
+        if (stepped && !is_iter(r))
+            return steps_within(r);
+        return r;
     }
     if (has_method(v, "__getitem__"_site)) {
         GetItemIter* it = make<GetItemIter>();
@@ -6545,6 +6602,64 @@ Any exception_of_args(Any made, const Any* args, std::size_t n)
     return made;
 }
 
+// stdlib/_dyn_functools.py's partial: the places of its attributes, once an object of it was called
+struct PartialClass {
+    const Descriptor* type;
+    const Field *func, *args, *keywords;
+};
+const PartialClass* partial_class(const Descriptor* type)
+{
+    static std::atomic<const PartialClass*> known = nullptr;
+    if (const PartialClass* const c = known.load(std::memory_order_acquire); c != nullptr)
+        return c->type == type ? c : nullptr;
+    if (type->module == nullptr || std::string_view(type->module) != "functools" || std::string_view(type_short_name(type)) != "partial")
+        return nullptr;
+    static const PartialClass made{type, find_field(type, "func"), find_field(type, "args"), find_field(type, "keywords")};
+    if (made.func == nullptr || made.args == nullptr || made.keywords == nullptr)
+        return nullptr;
+    known.store(&made, std::memory_order_release);
+    return &made;
+}
+Any call_spec(const Any& f, const Spec& s, const Any* args, bool held);
+// f(args...) of such an f, as its __call__() has it; false: too many arguments for the places here
+bool call_partial(const PartialClass& c, const Any& f, const Spec& s, const Any* args, bool held, Any& out)
+{
+    const Any func = field_get(c.func, f.object()), first = field_get(c.args, f.object()), named = field_get(c.keywords, f.object());
+    const AnyTable* const t = own_table(named);
+    if (first.type() != &tuple_type || t == nullptr)
+        return false;
+    const auto& before = static_cast<const ListObject<Any>*>(first.object_unchecked())->items;
+    const std::size_t npos = before.size() + s.npos;
+    Any all[max_params];
+    if (npos + static_cast<std::size_t>(t->used) + s.nkw > max_params)
+        return false;
+    std::copy(before.begin(), before.end(), all);
+    std::copy(args, args + s.npos, all + before.size());
+    Spec given;
+    given.npos = npos;
+    for (std::size_t i = 0, n = static_cast<std::size_t>(t->used); n != 0; i++)   // (a keyword of the call's instead of the same one of f's, in its place)
+        if (const auto& e = t->entries[i]; e.live) {
+            n--;
+            if (e.key.a.type() != &StrObject::descriptor)
+                return false;
+            given.kw.push_back(str_of(e.key.a).view());
+            all[npos + given.nkw++] = e.value;
+        }
+    const std::size_t own = given.nkw;
+    for (std::size_t k = 0; k < s.nkw; k++) {
+        std::size_t i = 0;
+        while (i < own && given.kw[i] != s.kw[k])
+            i++;
+        if (i == own) {
+            given.kw.push_back(s.kw[k]);
+            i = given.nkw++;
+        }
+        all[npos + i] = args[s.npos + k];
+    }
+    out = call_spec(func, given, all, held);
+    return true;
+}
+
 Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
     const LargeFrame frame(s.nkw != 0 ? 1 : 0);   // (by keywords through eval(), as well)
@@ -6657,6 +6772,11 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
                                     : call_with_self(b->func, b->self, s, args, held);
     }
     if (has_table(f)) {
+        if (const PartialClass* const c = partial_class(f.type())) {
+            Any out;
+            if (call_partial(*c, f, s, args, held, out))
+                return out;
+        }
         if (const Method* const own = method_at(f, "__call__"_site))
             return call_bound(f, own, args, s.npos, s.kw.data(), s.nkw, held);
         return not_callable(f), Any();
@@ -11048,6 +11168,100 @@ void aug_item(Op op, Any o, Any key, Any v)
     item = op == Op::IAdd ? iadd(item, v) : op == Op::ISub ? isub(item, v) : arith(op, item, v);
     if (!raised())
         setitem(o, key, item);
+}
+namespace {
+bool StarIter::next(Any& out)
+{
+    stop = nullptr;
+    Any given;
+    if (!next_of(it, given))
+        return false;
+    // (a list may be changed by what is called: its items now)
+    const list<Any> own = given.type() == &tuple_type ? list_of(given) : values_of(given);
+    if (raised())
+        return false;
+    Spec s;
+    s.npos = own.object()->items.size();
+    out = call_spec(f, s, items_of(own));
+    if (raised_is<StopIteration>())
+        return detail::function_stopped(this, stop);
+    return !raised();
+}
+
+bool ChainIter::next(Any& out)
+{
+    while (!its.is_none()) {
+        if (now.is_none()) {
+            Any x;
+            if (!next_of(its, x)) {
+                its = Any();
+                return false;
+            }
+            const Any made = make_iter(x);
+            if (raised())
+                return false;
+            now = stored(this, made);
+        }
+        if (next_of(now, out))
+            return true;
+        if (raised())
+            return false;
+        now = Any();
+    }
+    return false;
+}
+
+bool LongestIter::next(Any& out)
+{
+    if (left == 0)
+        return false;
+    const list<Any> l = list_of(its);
+    list<Any> values;
+    const std::int64_t n = l.size().value();
+    for (std::int64_t i = 0; i < n; i++) {
+        Any v = fill;
+        if (const Any it = l[Int(i)]; !it.is_none() && !next_of(it, v)) {
+            if (raised()) {
+                left = 0;
+                return false;
+            }
+            l.set(Int(i), Any());
+            v = fill;
+            if (--left == 0)
+                return false;
+        }
+        values.append(v);
+    }
+    out = tuple_any(values);
+    return true;
+}
+}  // namespace
+Any starmap_of(Any f, Any xs)
+{
+    StarIter* const it = make<StarIter>();
+    it->f = stored_new(it, f);
+    it->it = stored_new(it, make_iter(xs));
+    return settled(raised() ? Any() : iter_any(it));
+}
+Any chain_of(Any xs)
+{
+    ChainIter* const it = make<ChainIter>();
+    it->its = stored_new(it, make_iter(xs));
+    return settled(raised() ? Any() : iter_any(it));
+}
+Any zip_longest_of(Any xs, Any fill)
+{
+    list<Any> its;
+    for (const Any& x : list_of(xs)) {
+        its.append(make_iter(x));
+        if (raised())
+            return settled(Any());
+    }
+    LongestIter* const it = make<LongestIter>();
+    it->its = stored_new(it, list_any(its));
+    it->fill = stored_new(it, fill);
+    it->left = its.size().value();
+    return settled(iter_any(it));
 }
 void bump(Any d, Any key, Any v)
 {

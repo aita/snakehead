@@ -102,6 +102,8 @@ binascii.base64_data = snakehead::binascii::base64_data
 binascii.base64_text = snakehead::binascii::base64_text
 binascii.hex_data = snakehead::binascii::hex_data
 binascii.hex_text = snakehead::binascii::hex_text
+binascii.qp_data = snakehead::binascii::qp_data
+binascii.qp_text = snakehead::binascii::qp_text
 bit_count = enum_bit_count_
 bytearray.fromhex
 bytearray.new = snakehead::bytearray
@@ -137,8 +139,11 @@ dict.setdefault
 dict.update
 divmod_f
 dyn.bump = snakehead::dyn::bump
+dyn.chain = snakehead::dyn::chain_of
 dyn.hand = snakehead::dyn::hand
 dyn.handed = snakehead::dyn::handed_over
+dyn.starmap = snakehead::dyn::starmap_of
+dyn.zip_longest = snakehead::dyn::zip_longest_of
 encode_ascii = snakehead::encode_ascii
 encode_latin1 = snakehead::encode_latin1
 encode_named = snakehead::encode_named
