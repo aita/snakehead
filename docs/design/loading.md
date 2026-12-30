@@ -340,3 +340,18 @@ The cost to a program that loads modules: a call of a method of an exported clas
   it calls the module's and converts. The module's own function comes back where one crosses again, and tracebacks do not show the one between.
 - **A generic function** is exported as its instance for `Any`. One that compares values of its type parameter has none: what `==` of two `Any`s runs is not in what the compiler
   worked out of its body.
+
+## 13. What a module puts into the program's containers
+
+**[Decided]** by the owner (2026-12-30): a container without a hint behaves as CPython's; one with a hint refuses a value of another type, and an option makes it behave as CPython's too.
+Built for 0.5; the names and the reach of the option are **[Proposed]**.
+
+- **Without a hint** the types were those that the program itself puts in, which a loaded module cannot know. Such a container of a registered module (`Syntax.Open_containers.of_module`: public names at the
+  module's top, in a class's body, and what methods give `self`) makes that module dynamic code, where the inference already takes a name that a loaded module reaches as an `Any`. The hints of the module
+  stay and are checked. A typed module that then does not compile, because it uses an element without narrowing it, is dynamic code too; if nothing helps the program is compiled as before, with a note
+  (`Driver.Exports.or_as_it_is`). The other way, an `Any` element in typed code, would make every use of one an error.
+- **`--open-containers[=NAME,...]`**, `build(open_containers=...)`: the hints of such containers alone are read as `Any` (`without_hints`), also those of a dataclass's fields.
+- **`--ignore-hints`** ([trust-hints.md](trust-hints.md), 7) is another question: it takes away every hint of a module, so that all of its types are inferred, for programs whose hints are wrong. This option trusts
+  the hints of parameters, results and scalars, and opens what a loaded module changes in place, which no call checks. With both, `--ignore-hints` leaves nothing for this one to do in its modules, whose
+  containers then have no hint.
+- A program that loads nothing, or that registers nothing, is loaded once and compiled as before: the option is an error there.

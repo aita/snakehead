@@ -53,7 +53,7 @@ ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py")
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py")
 
 # what tests/loading/plugins/derive_refused.py prints
 # What given_wrong.py prints: a dict that typed code holds takes no key and no value of another type
@@ -114,6 +114,21 @@ two: class C: two bases of the program's or the standard library's, 'Shape' and 
 before: class C: its base 'Shape' is not supported before 'Mixin', a loaded module's class, yet: write that one first
 order: Cannot create a consistent method resolution order (MRO) for bases Outer, A
 """.splitlines()
+
+OPEN_HINTED = """\
+hinted TypeError a dict[str, int] takes no str
+cells TypeError a list[int] takes no str
+row TypeError expected list[int], got list
+Row(cells=[1], names={}, n=0) 1 {}
+""".splitlines()
+# (what an exported module has, and what is said of it)
+OPENED = [
+    ("a list", "names = ['a']\n", "opened_api.py:1:1: warning: holds any type: names has no type hint, "),
+    ("a field", "class A:\n    def __init__(self) -> None:\n        self.xs = [1]\n", "opened_api.py:3:9: warning: holds any type: A.xs has no type hint, "),
+    ("hints", "names: list[str] = ['a']\n_own = [1]\nn = 1\n", ""),
+    ("typed code alone", "from typing import Generic, TypeVar\n\nT = TypeVar('T')\nnames = ['a']\n\n\nclass Box(Generic[T]):\n    def __init__(self, v: T) -> None:\n        self.v = v\n\n\n"
+     "def f() -> int:\n    return Box(3).v + len(names)\n", "note: a module that this program loads can put only values of the types that they have now in opened_api.names: "),
+]
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -413,7 +428,8 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions"))]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions")),
+                                    ("open_app", "open.build", ["open_bare"]), ("open_all_app", "open_all.build", ["open_bare", "open_hinted"])]:
             if self.wraps and name == "std_app":   # (it imports decimal, which needs ints of any size)
                 continue
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
@@ -423,6 +439,17 @@ class Suite:
         g = subprocess.run([*self.program(HERE, "given_app", "given.build"), str(images), "wrong"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
         if (g.returncode, g.stdout) != (0, GIVEN_WRONG):
             self.fail("given_app.py wrong", f"wanted:\n{GIVEN_WRONG}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # a container with a hint takes what the hint says; one that has none makes its module dynamic code, which is said
+        g = subprocess.run([*self.program(HERE, "open_app", "open.build"), str(images), "open_hinted"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        for says in OPEN_HINTED:
+            self.expect("open_hinted", g.stdout, says)
+        (self.out / "opened").mkdir()
+        for name, source, want in OPENED:
+            (self.out / "opened" / "opened_api.py").write_text(source, encoding="utf-8")
+            (self.out / "opened" / "opened.py").write_text("import importlib\n\nimport opened_api\n\nimportlib.import_module('x')\n", encoding="utf-8")
+            r = subprocess.run([str(self.snakehead), "vm", "opened.py", "--project", str(HERE / "opened.build"), "-o", str(self.out / "opened.shbc")], cwd=self.out / "opened", capture_output=True, text=True, encoding="utf-8", timeout=120)
+            if (r.returncode, want in r.stderr) != (0, True) or (want == "" and "opened_api" in r.stderr):
+                self.fail(f"opened: {name}", f"  wanted: {want}\n  got:    {r.stderr}")
         # a class of a module that derives from the program's: what it cannot have
         for name, refused in (*(() if self.wraps else (("derive_refused", DERIVE_REFUSED),)), ("derive_data_refused", DATA_REFUSED), ("derive_line_refused", LINE_REFUSED)):
             g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)

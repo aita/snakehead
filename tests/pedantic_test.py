@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "pedantic"
 
-TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore", "untyped", "unchecked-any", "never-called"]
+TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore", "untyped", "unchecked-any", "never-called", "any-container"]
 
 # What is done with an Any (x, the items of xs and of d; s a str, i an int, li a list[int]): refused in typed code, and by
 # --unchecked-any-warnings=error in dynamic code

@@ -122,6 +122,11 @@ options:
                      code (SPEC.md 3.2), as if each had the line `# snakehead: dynamic`, the standard
                      library and installed packages excepted; with names, those modules alone (as
                      Python imports them). Also build(dynamic=True) or build(dynamic=["NAME", ...])
+  --open-containers[=NAME,...]
+                     build, run, vm: a program that loads modules (importlib.import_module): the lists,
+                     dicts and sets of the modules that build(register=...) names take what a loaded
+                     module puts in them, whatever their hints say, as in CPython. Without it a value of
+                     another type than the hint's is a TypeError. Also build(open_containers=True or a list)
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
   --hash-seed N      build, run: the seed of the hashes of strs and bytes (0 to 4294967295) is a constant of
@@ -255,6 +260,7 @@ type opts = {
   mutable typed_repl : bool;  (** repl --typed *)
   mutable libs : string option;  (** --libs=...; the project's build(libs=...) otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
+  mutable open_containers : Semantic.Project.dynamic option;  (** --open-containers; the project's build(open_containers=...) otherwise *)
   mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's build(dynamic=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
@@ -269,12 +275,12 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 (* --dynamic, --dynamic=NAME[,NAME] *)
-let dynamic_option x =
-  let p = "--dynamic=" in
-  if x = "--dynamic" then Some Semantic.Project.Every
+let dynamic_option ?(name = "--dynamic") x =
+  let p = name ^ "=" in
+  if x = name then Some Semantic.Project.Every
   else if String.starts_with ~prefix:p x then
     match Semantic.Project.dynamic_named (String.sub x (String.length p) (String.length x - String.length p)) with
-    | Named [] -> prerr_endline "--dynamic= takes the names of modules: --dynamic=NAME[,NAME]"; exit 2
+    | Named [] -> prerr_endline (Printf.sprintf "%s= takes the names of modules: %s=NAME[,NAME]" name name); exit 2
     | d -> Some d
   else None
 
@@ -317,6 +323,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "no-bigint" -> o.int_size <- with_size o.int_size Syntax.Int_mode.Native
   | "native-bits" -> Syntax.Int_mode.native_bits := int_of_string text
   | "dynamic" -> o.dynamic <- dynamic_option ("--" ^ Syntax.Options.shown option.name value)
+  | "open-containers" -> o.open_containers <- dynamic_option ~name:"--open-containers" ("--" ^ Syntax.Options.shown option.name value)
   | "threads" -> if text = "always" then Syntax.Threads.always := true else Syntax.Threads.racy := text = "racy"   (* (always: a test's) *)
   | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
   | "hash-seed" ->
@@ -375,7 +382,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
 let parse_opts ?tests args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
+            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_containers = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
   let rec go args =
     match args with
@@ -698,6 +705,7 @@ let () =
           | _ -> true);
     let project = Semantic.Project.load ?project:o.project file in
     let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
+    let project = match o.open_containers with Some d -> { project with open_containers = d } | None -> project in
     Syntax.Diag.project.pedantic <- Some project.pedantic;
     Syntax.Diag.project.modes <- project.warnings;
     if program = None then begin
@@ -799,6 +807,7 @@ let () =
     | "vm" ->
       (* (a module's image is one for every size of int: the program's that loads it. The library's has the modules that fit that) *)
       if o.vm_module then begin
+        Syntax.Options.of_loaded := true;
         Semantic.Given_std.for_fixed := not !Syntax.Int_mode.bigint;
         Syntax.Int_mode.set Syntax.Int_mode.Big
       end;

@@ -227,6 +227,54 @@ let first_load ~project ~view file =
   Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
   Front.load_program ~project file
 
+(* ... with the project to load it with: where a loaded module may reach a container that has no hint, its module is dynamic code, as the one
+   that loads is, so that it takes what CPython's does. [opened]: the modules that are too, as they do not compile otherwise; None: none is *)
+let first_opened ~opened ~(project : Semantic.Project.t) ~view file =
+  Front.opened := []; Syntax.Open_containers.files := [];
+  let first = match first_load ~project ~view file with p -> Ok p | exception (Syntax.Diag.Error _ as e) -> Error (e, !Syntax.Diag.file) in
+  let as_it_is () = match first with Ok p -> (project, p) | Error (e, file) -> Syntax.Diag.file := file; raise e in
+  match opened with
+  | None -> as_it_is ()
+  | Some more ->
+    let loads = match first with Ok _ -> !Front.loads | Error _ -> Front.may_load () in
+    if project.register = Reg_none || !Semantic.Context.test_names <> None || not loads then begin
+      if project.open_containers <> Marked && Result.is_ok first then
+        failwith "--open-containers (open_containers= in snakehead.build) is of a program that loads modules (importlib.import_module), and of what they may import: build(register=[...])";
+      as_it_is ()
+    end
+    else match Front.open_containers project with
+      | [] -> as_it_is ()
+      | found ->
+        Syntax.Open_containers.files := List.filter_map (function (_, path, `Option) -> Some path | _ -> None) found;
+        Front.opened := List.filter_map (function (m, _, `Found f) -> Some (m, f) | _ -> None) found;
+        let names = more @ List.map (fun (m, _, _) -> m) found in
+        let project = { project with dynamic = (match project.dynamic with Marked -> Named names | Named ns -> Named (ns @ names) | Every -> Every) } in
+        (project, first_load ~project ~view file)
+
+(* [load], of a program whose modules may be opened so. An error in a typed module, which uses what such a container holds without narrowing it,
+   makes that one dynamic code too; a program that does not compile so at all stays as it is *)
+let or_as_it_is ~(project : Semantic.Project.t) load =
+  let rec go more =
+    match load ~opened:(Some more) with
+    | result ->
+      if more <> [] && not !Syntax.Diag.quiet then
+        prerr_endline ("note: compiled as dynamic code too, as what such containers hold is used there without narrowing it: " ^ String.concat ", " (List.sort compare more));
+      result
+    | exception (Syntax.Diag.Error (l, why) as e) when !Front.opened <> [] || !Syntax.Open_containers.files <> [] ->
+      let at = !Syntax.Diag.file and bare = List.concat_map (fun (m, (_, cs)) -> List.map (fun (n, _) -> m ^ "." ^ n) cs) !Front.opened in
+      (match Front.typed_module { project with dynamic = Named (more @ List.map fst !Front.opened) } at with
+       | Some m when not (List.mem at !Syntax.Open_containers.files) && List.length more < 50 -> go (m :: more)
+       | _ when project.open_containers <> Marked -> raise e
+       | _ ->
+         match load ~opened:None with
+         | result ->
+           if not !Syntax.Diag.quiet then
+             prerr_endline (Printf.sprintf "note: a module that this program loads can put only values of the types that they have now in %s: they have no hint, but the program does not compile with them as containers of anything (%s:%d: %s)"
+                              (String.concat ", " bare) at l.line why);
+           result
+         | exception Syntax.Diag.Error _ -> Syntax.Diag.file := at; raise e) in
+  go []
+
 (* On the VM: a generator for each T of an Iterator[T] that typed code takes of a loaded module, and a function for each Callable[...], in the
    program's modules that it gives or in the standard modules [library]: parameters, variables, fields, what a method that a class overrides
    returns. What the module gives there goes through it, so that typed code gets values of the type (steps_of and typed_function in
@@ -302,9 +350,9 @@ let derivable = function
   | adapters -> "\n\nfrom importlib import _derivable\n" ^ Adapters.given adapters
 
 (* The program of [file]; one that loads modules, with that module *)
-let load ~project file =
+let load ~project file = or_as_it_is ~project @@ fun ~opened ->
   let view = !Syntax.Diag.warning_view in
-  let p = first_load ~project ~view file in
+  let project, p = first_opened ~opened ~project ~view file in
   Lowering.Dyn_conv.callables := !Front.loads;
   if not !Front.loads then p
   else begin
@@ -321,9 +369,9 @@ let load ~project file =
 
 (* The program of [file] for the register VM, which finds the names of its own modules itself, and the image and the names of the
    standard ones beside it (Vmgen.beside): [settable module name] says which variables a loaded module may set *)
-let load_vm ~project file =
+let load_vm ~project file = or_as_it_is ~project @@ fun ~opened ->
   let view = !Syntax.Diag.warning_view in
-  let p = first_load ~project ~view file in
+  let project, p = first_opened ~opened ~project ~view file in
   if not !Front.loads then (p, fun _ _ -> false)
   else
     let shares = !Front.shares in
