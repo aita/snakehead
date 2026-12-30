@@ -3844,7 +3844,7 @@ and load_program_once ~first ~again ~project source : program =
     if not !fresh then begin
       let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
-      reset_by_id ();
+      reset_by_id (); Effects.runtime_text := [];
       Context.pctx.instances <- []; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];

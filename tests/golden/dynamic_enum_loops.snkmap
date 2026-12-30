@@ -1,0 +1,19 @@
+snakehead-sourcemap 1
+file dynamic_enum_loops.cppm dynamic_enum_loops.py
+95 17 def gen():
+file dynamic_enum_loops.impl.cpp dynamic_enum_loops.py
+42 18 for s in S:
+48 19 yield s.value
+c 33 57 17 gen
+84 13 def names(cls):
+88 14 return [m.name for m in cls]
+f 85 96 13 S_names
+99 22 for s in S:
+119 23 if s is S.B:
+121 24 continue
+124 25 print(s, s.value)
+129 27 print("end")
+131 28 print([s.value for s in S], {s: s.name for s in S}, list(gen()), S.names())
+155 29 print([(a.name, b.name) for a in S for b in S if a is not b], any(s is S.A for s in S))
+f 100 180 1 <module>
+184 22 for s in S:

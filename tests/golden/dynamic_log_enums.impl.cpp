@@ -357,13 +357,11 @@ static const py::dyn::Field snk_dyn_Color_attrs_[] = {
     {"RED",
         [](Object* ) -> Any { return py::box(
         static_cast<Color*>(dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Color>(v, false);
-        if (py::raised()) return; dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
     {"BLUE",
         [](Object* ) -> Any { return py::box(
         static_cast<Color*>(dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Color>(v, false);
-        if (py::raised()) return; dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("BLUE"); }},
 };
 static const py::dyn::Param snk_dyn_Color_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -384,8 +382,7 @@ static const py::dyn::Field snk_dyn_Level_attrs_[] = {
     {"LOW",
         [](Object* ) -> Any { return py::box(
         static_cast<Level*>(dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Level>(v, false);
-        if (py::raised()) return; dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("LOW"); }},
 };
 static const py::dyn::Param snk_dyn_Level_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -406,8 +403,7 @@ static const py::dyn::Field snk_dyn_Kind_attrs_[] = {
     {"A",
         [](Object* ) -> Any { return py::box(
         static_cast<Kind*>(dynamic_log_enums::snk_u_Zudyncls_KindZd_A)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Kind>(v, false);
-        if (py::raised()) return; dynamic_log_enums::snk_u_Zudyncls_KindZd_A = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
 };
 static const py::dyn::Param snk_dyn_Kind_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -436,8 +432,7 @@ static const py::dyn::Field snk_dyn_Own_attrs_[] = {
     {"X",
         [](Object* ) -> Any { return py::box(
         static_cast<Own*>(dynamic_log_enums::snk_u_Zudyncls_OwnZd_X)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Own>(v, false);
-        if (py::raised()) return; dynamic_log_enums::snk_u_Zudyncls_OwnZd_X = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("X"); }},
 };
 static const py::dyn::Param snk_dyn_Own_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

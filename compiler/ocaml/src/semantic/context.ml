@@ -98,6 +98,7 @@ module Hidden = struct
      once and in Python's order before the setter is called *)
   let host_container (loc : A.loc) = h (Printf.sprintf "container%d_%d" loc.line loc.col)
   let host_index (loc : A.loc) = h (Printf.sprintf "index%d_%d" loc.line loc.col)
+  let enum_item (loc : A.loc) = h (Printf.sprintf "member%d_%d" loc.line loc.col)   (* ... and an Enum's member, an Any still *)
   let host_sought (loc : A.loc) = h (Printf.sprintf "sought%d_%d" loc.line loc.col)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 

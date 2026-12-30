@@ -333,22 +333,20 @@ void colours()
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
     Int total = 0;
-            SNK_ROOTS(total, (Colour*) c, (Any) tmp_1, (list<Colour*>) tmp_2, (Colour*) c_item_1,
+            SNK_ROOTS(total, (Colour*) c, (Any) tmp_1, (list<Any>) tmp_2, (Any) member40_13,
                     (Any) tmp_4, (str) print_arg2, (Any) value_2, (Int) tmp_5, (Int) print_arg3,
                     (Int) print_arg4, (Any) tmp_6, (Any) tmp_7, (dict<Colour*, Int>) tmp_8,
                     (Int) item_1, (Int) print_arg6, (list<Any>) comp, (Any) tmp_9,
-                    (list<Mixed*>) tmp_10, (Mixed*) m, (Any) held44, (Any) held44_2, (Int) tmp_11,
-                    (Int) held44_3);
+                    (list<Any>) tmp_10, (Any) member44_28, (Any) held44, (Any) held44_2,
+                    (Int) tmp_11, (Int) held44_3);
     Colour* c;
     // L40: for c in Colour:
     //          total += c.value
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Colour::descriptor)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-    list<Colour*> tmp_2 = py::dyn::to_list_by<Colour*>(tmp_1, "list[Colour]",
-            [](const Any& x) -> Colour* { return py::dyn::to_object<Colour>(x, false); });
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
-    for (Colour* c_item_1 : tmp_2) {  SNK_KEEP(c_item_1); SNK_GC();
-        c = c_item_1;  SNK_KEEP(c); SNK_POLL(40);
+    list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
+    for (Any member40_13 : tmp_2) {  SNK_KEEP(member40_13); SNK_GC_POLL(40);
+        c = py::dyn::to_object<Colour>(member40_13, false);  SNK_KEEP(c); SNK_CHECK(40);
         // L41: total += c.value
         Any value_1 = c->value();  SNK_CHECK(41);
         Int tmp_3 = py::dyn::to_int(value_1);  SNK_CHECK(41);
@@ -388,12 +386,12 @@ void colours()
     // L44: print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Mixed::descriptor)});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(44);
-    list<Mixed*> tmp_10 = py::dyn::to_list_by<Mixed*>(tmp_9, "list[Mixed]",
-            [](const Any& x) -> Mixed* { return py::dyn::to_object<Mixed>(x, false); });
-            SNK_KEEP(tmp_10); SNK_DROP(c, print_arg2, tmp_1, tmp_2, tmp_4, tmp_6, tmp_7, tmp_8);
-            SNK_DROP(tmp_9, value_2); SNK_CHECK_GC(44);
-    for (Mixed* m : tmp_10) {  SNK_KEEP(m); SNK_GC_POLL(44);
+            SNK_KEEP(tmp_9); SNK_DROP(c, print_arg2, tmp_1, tmp_2, tmp_4, tmp_6, tmp_7, tmp_8);
+            SNK_DROP(value_2); SNK_CHECK_GC(44);
+    list<Any> tmp_10 = py::dyn::to_list(tmp_9);
+            SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK_GC(44);
+    for (Any member44_28 : tmp_10) {  SNK_KEEP(member44_28); SNK_GC_POLL(44);
+        Mixed* m = py::dyn::to_object<Mixed>(member44_28, false);  SNK_CHECK(44);
         Any value_3 = m->value();  SNK_CHECK(44);
         comp.append(value_3);  SNK_CHECK(44);
     }
@@ -1008,13 +1006,11 @@ static const py::dyn::Field snk_dyn_Colour_attrs_[] = {
     {"RED",
         [](Object* ) -> Any { return py::box(
         static_cast<Colour*>(dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Colour>(v, false);
-        if (py::raised()) return; dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
     {"BLUE",
         [](Object* ) -> Any { return py::box(
         static_cast<Colour*>(dynamic_beside_any::snk_u_Zudyncls_ColourZd_BLUE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Colour>(v, false);
-        if (py::raised()) return; dynamic_beside_any::snk_u_Zudyncls_ColourZd_BLUE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("BLUE"); }},
 };
 static const py::dyn::Param snk_dyn_Colour_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -1035,13 +1031,11 @@ static const py::dyn::Field snk_dyn_Mixed_attrs_[] = {
     {"ONE",
         [](Object* ) -> Any { return py::box(
         static_cast<Mixed*>(dynamic_beside_any::snk_u_Zudyncls_MixedZd_ONE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Mixed>(v, false);
-        if (py::raised()) return; dynamic_beside_any::snk_u_Zudyncls_MixedZd_ONE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("ONE"); }},
     {"TWO",
         [](Object* ) -> Any { return py::box(
         static_cast<Mixed*>(dynamic_beside_any::snk_u_Zudyncls_MixedZd_TWO)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Mixed>(v, false);
-        if (py::raised()) return; dynamic_beside_any::snk_u_Zudyncls_MixedZd_TWO = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("TWO"); }},
 };
 static const py::dyn::Param snk_dyn_Mixed_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

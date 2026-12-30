@@ -10,52 +10,42 @@
 // base's own calls find it.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 module generic_base_override_bare;
 
 import snakehead;
-import queue;
 
 namespace snk::generic_base_override_bare {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::list, py::str;
+using py::Int, py::list, py::str;
 
-// L24: def _put(self, item):
+// L23: def _put(self, item):
 SNK_SMALL void Numbers::_put(Int item)
 {
-    SNK_DEF("_put", 24, void);  SNK_ROOTS(this, item);
+    SNK_DEF("_put", 23, void);  SNK_ROOTS(this, item);
 
     Base<Int>::_put(item + 1);  SNK_DROP(item); SNK_GC();
 }
 
-// L29: def _put(self, item):
+// L28: def _put(self, item):
 SNK_SMALL void Texts::_put(str item)
 {
-    SNK_DEF("_put", 29, void);  SNK_ROOTS(this, item);
+    SNK_DEF("_put", 28, void);  SNK_ROOTS(this, item);
 
     Base<str>::_put(item + "!");  SNK_DROP(item); SNK_GC();
 }
 
-// L42: def shown(self, key, value):
+// L41: def shown(self, key, value):
 SNK_SMALL str Own::shown(str key, Int value)
 {
-    SNK_DEF("shown", 42, str);  SNK_ROOTS(key, value, (str) value_1);
+    SNK_DEF("shown", 41, str);  SNK_ROOTS(key, value, (str) value_1);
 
-    // L43: return key.upper() + str(value + 1)
+    // L42: return key.upper() + str(value + 1)
     str value_1 = py::format(key.upper(), value + 1);
-            SNK_KEEP(value_1); SNK_DROP(key, value); SNK_CHECK_GC(43);
+            SNK_KEEP(value_1); SNK_DROP(key, value); SNK_CHECK_GC(42);
     return value_1;
-}
-
-// L47: def _put(self, item):
-SNK_SMALL void Queue::_put(Int item)
-{
-    SNK_DEF("_put", 47, void);  SNK_ROOTS(this, item);
-
-    ::snk::queue::Queue<Int>::_put(item * 2);  SNK_DROP(item); SNK_CHECK_GC(48);
 }
 
 // generic_base_override_bare.py's top, which the initialisation runs.
@@ -63,64 +53,54 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Own>) own_obj, (Numbers*) numbers_1, (Texts*) texts_1, (list<Int>) snk_u,
-            (list<str>) snk_u_1, (str) text_1, (Queue*) queue_1);
+            (list<str>) snk_u_1, (str) text_1);
 
     py::stack<Own> own_obj;  SNK_KEEP(own_obj);
-    ::snk::queue::snk_h_init();  SNK_GC();
 
-    // L51: n = Numbers()
+    // L45: n = Numbers()
     Numbers* numbers_1 = py::init_rooted(py::make<Numbers>());
-            SNK_KEEP(numbers_1); SNK_CHECK_GC(51);
-    py::store_global(generic_base_override_bare::n, py::stored_own_global<Numbers*>(numbers_1));
-            SNK_DROP(numbers_1); SNK_CHECK(51);
-    py::load_own_global(generic_base_override_bare::n)->put(1);  SNK_CHECK(52);
-    // L53: t = Texts()
-    Texts* texts_1 = py::init_rooted(py::make<Texts>());  SNK_KEEP(texts_1); SNK_CHECK_GC(53);
-    py::store_global(generic_base_override_bare::t, py::stored_own_global<Texts*>(texts_1));
-            SNK_DROP(texts_1); SNK_CHECK(53);
-    py::load_own_global(generic_base_override_bare::t)->put("a");  SNK_CHECK(54);
-    // L55: print(n.xs, t.xs, Own().text("k", 1))
-    list<Int> snk_u = py::load(py::load_own_global(generic_base_override_bare::n)->xs);
-            SNK_KEEP(snk_u);
-    list<str> snk_u_1 = py::load(py::load_own_global(generic_base_override_bare::t)->xs);
-            SNK_KEEP(snk_u_1);
-    str text_1 = own_obj.make()->text("k", 1);  SNK_KEEP(text_1); SNK_CHECK_GC(55);
-    py::print(snk_u, snk_u_1, text_1);  SNK_DROP(snk_u, snk_u_1, text_1); SNK_CHECK_GC(55);
-    // L56: q = Queue()
-    Queue* queue_1 = py::init_rooted(py::make<Queue>(), 0);  SNK_KEEP(queue_1); SNK_CHECK_GC(56);
-    py::store_global(generic_base_override_bare::q, py::stored_own_global<Queue*>(queue_1));
-            SNK_DROP(queue_1); SNK_CHECK(56);
-    py::load_own_global(generic_base_override_bare::q)->put(4, true, Optional<double>{py::nothing});
-            SNK_CHECK(57);
-    // L58: print(q.get())
-    Int get_1 = py::load_own_global(generic_base_override_bare::q)->get(true,
-            Optional<double>{py::nothing});  SNK_CHECK(58);
-    py::print(get_1);  SNK_CHECK_GC(58);
+            SNK_KEEP(numbers_1); SNK_CHECK_GC(45);
+    generic_base_override_bare::n = py::stored_global<Numbers*>(numbers_1);
+            SNK_DROP(numbers_1); SNK_CHECK(45);
+    generic_base_override_bare::n->put(1);  SNK_CHECK(46);
+    // L47: t = Texts()
+    Texts* texts_1 = py::init_rooted(py::make<Texts>());  SNK_KEEP(texts_1); SNK_CHECK_GC(47);
+    generic_base_override_bare::t = py::stored_global<Texts*>(texts_1);
+            SNK_DROP(texts_1); SNK_CHECK(47);
+    generic_base_override_bare::t->put("a");  SNK_CHECK(48);
+    // L49: print(n.xs, t.xs, Own().text("k", 1))
+    list<Int> snk_u = generic_base_override_bare::n->xs;  SNK_KEEP(snk_u);
+    list<str> snk_u_1 = generic_base_override_bare::t->xs;  SNK_KEEP(snk_u_1);
+    str text_1 = own_obj.make()->text("k", 1);  SNK_KEEP(text_1); SNK_CHECK_GC(49);
+    py::print(snk_u, snk_u_1, text_1);  SNK_DROP(snk_u, snk_u_1, text_1); SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (generic_base_override_bare.py's top): it runs once, at the first
 //         import of the module (again after one that raised).
 void snk_h_init()
 {
-    static constinit py::threading::Import done;
-    if (!done.begin()) {
+    static bool done = false;
+    if (done) {
         return;
     }
+    done = true;
     static bool rooted = false;
     if (!rooted) {
         rooted = true;
-        py::add_own_roots(&snk_h_trace_own, nullptr);
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    done.end(!py::raised());
+    if (py::raised()) {
+        done = false;
+    }
 }
 
-// L5: import queue class Base[T]:
+// L45: n = Numbers() n.put(1) t = Texts() t.put("a") print(n.xs, t.xs, Own().text("k", 1))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    generic_base_override_bare::snk_h_init();  SNK_CHECK(5);
+    generic_base_override_bare::snk_h_init();  SNK_CHECK(45);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -157,17 +137,5 @@ const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>,
 const py::Descriptor Own::descriptor{"Own", &Pairs<str, Int>::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Own>, 1, py::ancestors<Pairs<str, Int>>};
-
-void Queue::trace_fields(py::Tracer& t) const
-{
-    ::snk::queue::Queue<Int>::trace_fields(t);
-}
-
-const py::GcType Queue::gc_type{sizeof(Queue), &py::trace_object<Queue>,
-        ::snk::queue::Queue<Int>::gc_type.finalize, false, 0, &Queue::descriptor};
-const py::Descriptor Queue::descriptor{"Queue", &::snk::queue::Queue<Int>::descriptor,
-        &Queue::gc_type, "__main__", py::type_id("__main__", "Queue"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Queue>, 1,
-        py::ancestors<::snk::queue::Queue<Int>>};
 
 }  // namespace snk::generic_base_override_bare

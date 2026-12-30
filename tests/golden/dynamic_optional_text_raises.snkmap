@@ -1,0 +1,43 @@
+snakehead-sourcemap 1
+file dynamic_optional_text_raises.cppm dynamic_optional_text_raises.py
+55 6 class Bad(Exception):
+64 10 class C:
+file dynamic_optional_text_raises.impl.cpp dynamic_optional_text_raises.py
+30 11 def __init__(self, v):
+32 12 self.v = v
+36 14 def __repr__(self):
+41 15 if self.v > 5:
+43 16 raise Bad("v")
+46 17 return "c" + str(self.v)
+f 37 48 14 __repr__
+51 20 def f(n):
+55 21 p = C(n)
+58 22 x = p if n else None
+60 23 return f"{x}"
+f 52 63 20 f
+66 29 def g(n):
+70 30 x = C(n) if n else None
+74 31 print(x)
+76 32 print(str(x), repr(x), "%s" % x, "{}".format(x))
+83 33 y = C(n) if n else "no"
+86 34 print(f"{y}", y, str(y))
+f 67 93 29 g
+96 26 print(f(1), f(0))
+109 37 g(1)
+110 38 g(0)
+116 39 for h in (f, g):
+g 122
+123 39 for h in (f, g):
+g 131
+132 39 for h in (f, g):
+139 40 try:
+141 41 h(7)
+l 140 143
+144 43 print("Bad", e)
+l 144 145
+f 97 148 1 <module>
+152 26 print(f(1), f(0))
+g 214
+215 26 print(f(1), f(0))
+g 218
+219 26 print(f(1), f(0))

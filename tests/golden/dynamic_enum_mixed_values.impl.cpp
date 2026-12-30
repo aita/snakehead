@@ -850,18 +850,15 @@ static const py::dyn::Field snk_dyn_S_attrs_[] = {
     {"A",
         [](Object* ) -> Any { return py::box(
         static_cast<S*>(dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_A)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<S>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_A = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
     {"B",
         [](Object* ) -> Any { return py::box(
         static_cast<S*>(dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_B)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<S>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_B = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("B"); }},
     {"C",
         [](Object* ) -> Any { return py::box(
         static_cast<S*>(dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_C)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<S>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_SZd_C = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("C"); }},
 };
 static const py::dyn::Param snk_dyn_S_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -893,28 +890,23 @@ static const py::dyn::Field snk_dyn_N_attrs_[] = {
     {"A",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_A)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_A = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
     {"B",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_B)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_B = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("B"); }},
     {"C",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_C)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_C = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("C"); }},
     {"D",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_D)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_D = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("D"); }},
     {"E",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_E)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_NZd_E = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("E"); }},
 };
 static const py::dyn::Param snk_dyn_N_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -953,23 +945,19 @@ static const py::dyn::Field snk_dyn_T_attrs_[] = {
     {"LOW",
         [](Object* ) -> Any { return py::box(
         static_cast<T*>(dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_LOW)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<T>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_LOW = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("LOW"); }},
     {"NEG",
         [](Object* ) -> Any { return py::box(
         static_cast<T*>(dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_NEG)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<T>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_NEG = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("NEG"); }},
     {"P",
         [](Object* ) -> Any { return py::box(
         static_cast<T*>(dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_P)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<T>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_P = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("P"); }},
     {"Q",
         [](Object* ) -> Any { return py::box(
         static_cast<T*>(dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_Q)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<T>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_TZd_Q = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("Q"); }},
 };
 static const py::dyn::Param snk_dyn_T_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -1001,23 +989,19 @@ static const py::dyn::Field snk_dyn_A2_attrs_[] = {
     {"X",
         [](Object* ) -> Any { return py::box(
         static_cast<A2*>(dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_X)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<A2>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_X = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("X"); }},
     {"Y",
         [](Object* ) -> Any { return py::box(
         static_cast<A2*>(dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_Y)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<A2>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_Y = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("Y"); }},
     {"Z",
         [](Object* ) -> Any { return py::box(
         static_cast<A2*>(dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_ZZ)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<A2>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_ZZ = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("Z"); }},
     {"W",
         [](Object* ) -> Any { return py::box(
         static_cast<A2*>(dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_W)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<A2>(v, false);
-        if (py::raised()) return; dynamic_enum_mixed_values::snk_u_Zudyncls_A2Zd_W = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("W"); }},
 };
 static const py::dyn::Param snk_dyn_A2_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

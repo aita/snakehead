@@ -1259,8 +1259,7 @@ static const py::dyn::Field snk_dyn_Colour_attrs_[] = {
     {"RED",
         [](Object* ) -> Any { return py::box(
         static_cast<Colour*>(dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Colour>(v, false);
-        if (py::raised()) return; dynamic_type_questions::snk_u_Zudyncls_ColourZd_RED = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
 };
 static const py::dyn::Param snk_dyn_Colour_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -1282,8 +1281,7 @@ static const py::dyn::Field snk_dyn_Word_attrs_[] = {
     {"YES",
         [](Object* ) -> Any { return py::box(
         static_cast<Word*>(dynamic_type_questions::snk_u_Zudyncls_WordZd_YES)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Word>(v, false);
-        if (py::raised()) return; dynamic_type_questions::snk_u_Zudyncls_WordZd_YES = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("YES"); }},
 };
 static const py::dyn::Param snk_dyn_Word_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

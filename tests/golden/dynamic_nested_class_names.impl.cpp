@@ -436,9 +436,7 @@ static const py::dyn::Field snk_dyn_snk_u_OuterZpColor_attrs_[] = {
         [](Object* ) -> Any { return py::box(
         static_cast<snk_u_OuterZpColor*>(
         dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED)); },
-        [](Object* , const Any& v) { const auto x =
-        py::dyn::to_object<snk_u_OuterZpColor>(v, false); if (py::raised()) return;
-        dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
 };
 static const py::dyn::Param snk_dyn_snk_u_OuterZpColor_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -465,9 +463,7 @@ static const py::dyn::Field snk_dyn_snk_u_OuterZpNum_attrs_[] = {
         [](Object* ) -> Any { return py::box(
         static_cast<snk_u_OuterZpNum*>(
         dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<snk_u_OuterZpNum>(v, false);
-        if (py::raised()) return; dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE = x;
-        }},
+        [](Object*, const Any&) { py::dyn::over_member("ONE"); }},
 };
 static const py::dyn::Param snk_dyn_snk_u_OuterZpNum_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

@@ -539,13 +539,11 @@ static const py::dyn::Field snk_dyn_S_attrs_[] = {
     {"OK",
         [](Object* ) -> Any { return py::box(
         static_cast<S*>(dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<S>(v, false);
-        if (py::raised()) return; dynamic_enum_mixins::snk_u_Zudyncls_SZd_OK = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("OK"); }},
     {"BAD",
         [](Object* ) -> Any { return py::box(
         static_cast<S*>(dynamic_enum_mixins::snk_u_Zudyncls_SZd_BAD)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<S>(v, false);
-        if (py::raised()) return; dynamic_enum_mixins::snk_u_Zudyncls_SZd_BAD = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("BAD"); }},
 };
 static const py::dyn::Param snk_dyn_S_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -576,13 +574,11 @@ static const py::dyn::Field snk_dyn_N_attrs_[] = {
     {"ONE",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_enum_mixins::snk_u_Zudyncls_NZd_ONE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_enum_mixins::snk_u_Zudyncls_NZd_ONE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("ONE"); }},
     {"TWO",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_enum_mixins::snk_u_Zudyncls_NZd_TWO)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_enum_mixins::snk_u_Zudyncls_NZd_TWO = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("TWO"); }},
 };
 static const py::dyn::Param snk_dyn_N_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -612,18 +608,15 @@ static const py::dyn::Field snk_dyn_Color_attrs_[] = {
     {"RED",
         [](Object* ) -> Any { return py::box(
         static_cast<Color*>(dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_RED)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Color>(v, false);
-        if (py::raised()) return; dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_RED = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
     {"GREEN",
         [](Object* ) -> Any { return py::box(
         static_cast<Color*>(dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_GREEN)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Color>(v, false);
-        if (py::raised()) return; dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_GREEN = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("GREEN"); }},
     {"BLUE",
         [](Object* ) -> Any { return py::box(
         static_cast<Color*>(dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_BLUE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Color>(v, false);
-        if (py::raised()) return; dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_BLUE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("BLUE"); }},
 };
 static const py::dyn::Param snk_dyn_Color_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

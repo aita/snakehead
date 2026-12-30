@@ -8501,6 +8501,11 @@ bool below_list(const Descriptor* d)
 }
 
 // C.n = x where a cached_property n is above C (or of C): an object may hold the value of its own already, which CPython reads first
+void over_member(std::string_view name)
+{
+    raise_built(FaultKind::AttributeError, [&] { return "cannot reassign member '" + std::string(name) + "'"; });
+}
+
 void over_cached(const Descriptor* c, std::string_view name)
 {
     type_error("setting '" + std::string(name) + "' of the class '" + type_attr_qualname(c).text() + "' over a cached_property is not supported in dynamic code yet");

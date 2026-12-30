@@ -1660,9 +1660,9 @@ g 526
 527 3 from enum import Enum
 g 529
 530 3 from enum import Enum
-g 563
-564 3 from enum import Enum
-g 566
-567 3 from enum import Enum
-g 600
-601 3 from enum import Enum
+g 561
+562 3 from enum import Enum
+g 564
+565 3 from enum import Enum
+g 596
+597 3 from enum import Enum

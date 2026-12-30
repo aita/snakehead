@@ -789,8 +789,7 @@ static const py::dyn::Field snk_dyn_S_attrs_[] = {
     {"A",
         [](Object* ) -> Any { return py::box(
         static_cast<S*>(dynamic_import_names::snk_u_Zudyncls_SZd_A)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<S>(v, false);
-        if (py::raised()) return; dynamic_import_names::snk_u_Zudyncls_SZd_A = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
 };
 static const py::dyn::Param snk_dyn_S_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -821,8 +820,7 @@ static const py::dyn::Field snk_dyn_N_attrs_[] = {
     {"ONE",
         [](Object* ) -> Any { return py::box(
         static_cast<N*>(dynamic_import_names::snk_u_Zudyncls_NZd_ONE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<N>(v, false);
-        if (py::raised()) return; dynamic_import_names::snk_u_Zudyncls_NZd_ONE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("ONE"); }},
 };
 static const py::dyn::Param snk_dyn_N_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
