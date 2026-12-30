@@ -11,55 +11,55 @@ file dynamic_class_numbers.impl.cpp dynamic_class_numbers.py
 65 33 self.lowest, self.power, self.root, self.tiny, self.big, self.exact, self.whole, self.long, self.mixed, self.flag, self.flagged]
 f 31 66 31 all
 69 35 def used(self, k):
-76 36 if k < 0:
-78 37 k += self.top
-82 38 return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1, self.whole
-f 70 88 35 used
-91 52 def read(self):
-110 53 return self.count, self.count2, self.first, self.count2 + 0.5
-f 92 119 52 read
-122 60 def read(self):
-129 61 return self.limit, self.half
-f 123 134 60 read
-137 0 
-202 7 bits = 32
-204 8 one = 1
-207 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
-221 10 scale = 1.0 / float(top)
-228 11 third = one / 3
-232 12 down = -7 // 2
-234 13 rest = -7 % 5
-236 14 halves = -7.5 // 2
-238 15 left = -7.5 % 2
-240 16 zero = -0.0
-243 17 minus = -bits
-247 18 huge = one << 80
-251 19 lowest = -(1 << 63)
-254 20 power = 2 ** 10
-257 21 root = 2 ** 0.5
-261 22 tiny = 5e-324
-263 23 big = 1e308 * 10
-265 24 exact = 0.1 + 0.2
-267 25 whole = float(3)
-270 26 long = float((1 << 53) + 1)
-273 27 mixed = 3 + 0.5
-275 28 flag = True
-278 29 flagged = flag + 1
-283 41 n = Numbers()
-285 42 print([repr(v) for v in n.all()])
-296 43 print(n.used(-5), n.used(5), n.used(0.25))
-306 47 count = 0
-308 48 count2 = len("abc")
-310 49 names = [1, 2]
-313 50 first = names[0]
-317 57 limit = 10
-320 58 half = limit / 2
-326 64 print(Made().read(), Stored().read())
-330 65 Stored.limit = 20
-333 66 print(Stored().read())
-f 138 335 1 <module>
-339 0 
-g 392
-g 395
-g 506
+221 36 if k < 0:
+223 37 k += self.top
+227 38 return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1, self.whole
+f 70 233 35 used
+236 52 def read(self):
+255 53 return self.count, self.count2, self.first, self.count2 + 0.5
+f 237 264 52 read
+267 60 def read(self):
+274 61 return self.limit, self.half
+f 268 279 60 read
+282 0 
+347 7 bits = 32
+349 8 one = 1
+352 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
+366 10 scale = 1.0 / float(top)
+373 11 third = one / 3
+377 12 down = -7 // 2
+379 13 rest = -7 % 5
+381 14 halves = -7.5 // 2
+383 15 left = -7.5 % 2
+385 16 zero = -0.0
+388 17 minus = -bits
+392 18 huge = one << 80
+396 19 lowest = -(1 << 63)
+399 20 power = 2 ** 10
+402 21 root = 2 ** 0.5
+406 22 tiny = 5e-324
+408 23 big = 1e308 * 10
+410 24 exact = 0.1 + 0.2
+412 25 whole = float(3)
+415 26 long = float((1 << 53) + 1)
+418 27 mixed = 3 + 0.5
+420 28 flag = True
+423 29 flagged = flag + 1
+428 41 n = Numbers()
+430 42 print([repr(v) for v in n.all()])
+441 43 print(n.used(-5), n.used(5), n.used(0.25))
+451 47 count = 0
+453 48 count2 = len("abc")
+455 49 names = [1, 2]
+458 50 first = names[0]
+462 57 limit = 10
+465 58 half = limit / 2
+471 64 print(Made().read(), Stored().read())
+475 65 Stored.limit = 20
+478 66 print(Stored().read())
+f 283 480 1 <module>
+484 0 
 g 537
+g 540
+g 651
+g 682

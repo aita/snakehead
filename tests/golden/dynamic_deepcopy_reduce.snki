@@ -1,0 +1,25 @@
+snakehead-interface 1
+module dynamic_deepcopy_reduce (dynamic_deepcopy_reduce.py)
+imports copy _dyn_vars
+class Kept: heap
+  field a: Any
+  field b: Any
+  def __init__() -> None: may raise RecursionError; may allocate
+  def __reduce__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Exception; may allocate; escapes self
+  def __setstate__(state: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Exception; may allocate; escapes self, state
+class Flat: heap
+  field a: Any
+  field b: Any
+  def __init__(a: Any) -> None: may raise RecursionError; noalloc; escapes a
+  def __reduce__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Exception; may allocate; escapes self
+class Bare: heap
+  field n: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+  def __reduce__() -> Any: may raise RecursionError; may allocate
+class Slotted: heap
+  field x: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+def main() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
+cpp-interface ae4f9328daac3c52afa680d92adfce4b

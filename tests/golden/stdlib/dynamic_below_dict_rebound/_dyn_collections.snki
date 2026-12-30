@@ -1,6 +1,7 @@
 snakehead-interface 1
 module _dyn_collections (../../stdlib/_dyn_collections.py)
 imports 
+class _Nothing: heap
 class DictBase: heap
   field _snk_d: Any
   def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
@@ -40,4 +41,4 @@ class defaultdict(DictBase): heap
   def __ror__(other: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
   def __ior__(other: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
 def $init() -> None: may allocate
-cpp-interface ae299d2d89ee2aabb5e571fffc9c30ae
+cpp-interface 183d66bd6f8317045901b74c95ddf4e3

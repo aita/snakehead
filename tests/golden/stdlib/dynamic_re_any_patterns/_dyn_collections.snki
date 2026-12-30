@@ -2,6 +2,7 @@ snakehead-interface 1
 module _dyn_collections (../../stdlib/_dyn_collections.py)
 imports 
 def _bump(d: Any, key: Any, n: Any) -> None: may raise Exception; may allocate
+class _Nothing: heap
 class DictBase: heap
   field _snk_d: Any
   def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
@@ -110,4 +111,4 @@ class deque: heap
   def __ge__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
 def Counter_elements(self: Counter) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface aa07b5779a89ee1fc0f44ceec77b7a6c
+cpp-interface 4b6812c067386c46369647969d476df7

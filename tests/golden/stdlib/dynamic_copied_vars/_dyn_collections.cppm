@@ -37,11 +37,30 @@ inline constexpr char reflect_pool_[] =
         "_snk_d\000_snk_held\000keys\000values\000items\000get\000setdefault\000pop\000popitem\000clear\000update\000_snk_merge\000";
 void _fill(Any d, Any other);
 
+// L24: class _Nothing:
+struct Nothing_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    void trace_fields(py::Tracer& t) const;
+};
+// _Nothing's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Nothing_Zutable_{reflect_pool_, nullptr, nullptr, 0, nullptr,
+        nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
 }  // namespace snk::_dyn_collections
 
 export namespace snk::_dyn_collections {
 
-// L24: class DictBase:
+// L31: class DictBase:
 // What a dict subclass has of dict: the methods, on the dict held.
 struct DictBase : Object {
     static const py::GcType gc_type;
@@ -53,67 +72,46 @@ struct DictBase : Object {
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
-    // L27: def __init__(self):
     SNK_SMALL void init_();
 
-    // L30: def _snk_held(self):
     virtual Any _snk_held();
 
-    // L33: def __len__(self):
     virtual Int snk_u_ZuZulen_Zu();
 
-    // L36: def __iter__(self):
     virtual Any snk_u_ZuZuiter_Zu();
 
-    // L39: def __reversed__(self):
     virtual Any snk_u_ZuZureversed_Zu();
 
-    // L42: def __contains__(self, key):
     virtual bool snk_u_ZuZucontains_Zu(Any key);
 
-    // L45: def __getitem__(self, key):
     virtual Any snk_u_ZuZugetitem_Zu(Any key);
 
-    // L48: def __missing__(self, key) -> object:
     Any snk_u_ZuZumissing_Zu(Any key);
 
-    // L51: def __setitem__(self, key, value):
     virtual void snk_u_ZuZusetitem_Zu(Any key, Any value);
 
-    // L54: def __delitem__(self, key):
     virtual void snk_u_ZuZudelitem_Zu(Any key);
 
-    // L57: def __eq__(self, other):
     virtual bool eq_(Any other);
 
-    // L64: def keys(self):
     virtual Any keys();
 
-    // L67: def values(self):
     virtual Any values();
 
-    // L70: def items(self):
     virtual Any items();
 
-    // L73: def get(self, key, default=None):
     virtual Any get(Any key, Any default_ = Any());
 
-    // L76: def setdefault(self, key, default=None):
     virtual Any setdefault(Any key, Any default_ = Any());
 
-    // L79: def pop(self, key, *default):
     virtual Any pop(Any key, tuple_of<Any> _dyn_default);
 
-    // L84: def popitem(self):
     virtual Any popitem();
 
-    // L87: def clear(self):
     virtual void clear();
 
-    // L90: def update(self, /, *args, **kwds):
     virtual void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L93: def _snk_merge(self, d, what, args, kwds):
     void _snk_merge(Any d, Any what, Any args, Any kwds);
 
     void trace_fields(py::Tracer& t) const;
@@ -145,13 +143,14 @@ inline constexpr py::TypeTable DictBase_table_{reflect_pool_, DictBase_members_,
 #pragma GCC diagnostic pop
 #endif
 
+inline Any _nothing{};
 inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 }  // namespace snk::_dyn_collections
 
 namespace snk::_dyn_collections {
 
-// L103: def _fill(d, other):
+// L111: def _fill(d, other):
 // dict.update()'s part for its positional argument: a mapping, or (key, value) pairs
 SNK_SMALL void _fill(Any d, Any other);
 
@@ -162,6 +161,7 @@ export namespace snk::_dyn_collections {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _nothing);
     py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
 }
 

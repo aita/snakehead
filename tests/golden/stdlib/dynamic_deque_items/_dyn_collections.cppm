@@ -37,11 +37,20 @@ Any _place(Any i);
 Any _bad_index(Any i);
 void _move(Any a, Any b, Any n);
 
+// L24: class _Nothing:
+struct Nothing_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 }  // namespace snk::_dyn_collections
 
 export namespace snk::_dyn_collections {
 
-// L890: class deque:
+// L900: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
@@ -137,13 +146,14 @@ struct deque : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any _nothing{};
 inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 }  // namespace snk::_dyn_collections
 
 namespace snk::_dyn_collections {
 
-// L862: def _deque_items(d, state):
+// L872: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -176,7 +186,7 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L873: def _deque_items_reversed(d, state):
+// L883: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -209,21 +219,21 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L111: def _new(cls, *args):
+// L119: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L843: def _size(n):
+// L853: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L850: def _place(i):
+// L860: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L857: def _bad_index(i):
+// L867: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L884: def _move(a, b, n):
+// L894: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections
@@ -233,6 +243,7 @@ export namespace snk::_dyn_collections {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _nothing);
     py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
 }
 

@@ -227,6 +227,26 @@ let lent_pairs cx (b : stmt list) =
        | _ -> None)
     | Call ((Builtin { bk = IterOp "borrow" | Dyn "iter"; _ } as c), [ y ], order) -> Option.map (fun y -> { x with e = Call (c, [ y ], order) }) (lent y)
     | _ -> None in
+  (* (... of lists that have a type, whose items the pair then has: they are lent as the Anys that the key is made of) *)
+  let typed_part (x : expr) =
+    let any (y : expr) = Semantic.Builtin_facts.call AnyBox TAny y.loc [ y ] and held (y : expr) = Semantic.Builtin_facts.call (Dyn "reflist") TAny y.loc [ y ] in
+    let list (y : expr) = match y.ty with TList (TInt | TStr | TBytes | TFloat) -> there y | _ -> false in
+    let bound (y : expr) = match y.e with Int n when Int64.equal n Int64.max_int -> none y.loc | _ -> any y in
+    match x.e with
+    | Call (Builtin { bk = IterOp "iter"; _ }, [ { e = Call (Builtin { bk = Runtime; info = { bcall = CMethod "slice"; _ } }, [ o; lo; hi ], _); _ } ], _)
+      when list o && there lo && there hi && lo.ty = TInt && hi.ty = TInt -> Some [ held o; any lo; bound hi ]
+    | Call (Builtin { bk = IterOp "iter"; _ }, [ o ], _) when list o -> Some [ held o; none x.loc; none x.loc ]
+    | _ -> None in
+  let typed_lent (v : var) (x : expr) = match v.vty, x.e with
+    | TTuple [ _; _ ], Call (Builtin { bk = IterOp "zip"; _ }, [ x1; x2 ], _) ->
+      (match typed_part x1, typed_part x2 with
+       | Some a, Some b ->
+         let pairs = Semantic.Builtin_facts.call (Dyn "builtin:loop_pairs") TAny x.loc (a @ b) in
+         let iterator = Semantic.Builtin_facts.call (Dyn "iter") (TIter TAny) x.loc [ pairs ] in
+         Some (Semantic.Builtin_facts.call (IterOp "borrow") (TIter TAny) x.loc [ iterator ])
+       | _ -> None)
+    | _ -> None in
+  let is_boxed (v : var) (x : expr) = match x.e with Call (Builtin { bk = AnyBox; _ }, [ { e = Local w; _ } ], _) -> w.vid = v.vid | _ -> false in
   let only (body : stmt list) = List.for_all (fun (s : stmt) -> match s.s with
       | ExprStmt { e = Call (Builtin { bk = Dyn op; _ }, args, _); _ } ->
         String.starts_with ~prefix:"builtin:aug_item+" op
@@ -235,7 +255,11 @@ let lent_pairs cx (b : stmt list) =
   let pairs (s : stmt) = match s.s with
     | ForIter (v, x, body) when plain v && only body -> Option.map (fun x -> (v, x, body)) (lent x)
     | _ -> None in
-  if !Fuse.for_vm || !Syntax.Threads.on || not (List.exists (exists_stmt (fun s -> pairs s <> None)) b) || Semantic.Cpp_shape.has_yield b then b
+  let typed_pairs (s : stmt) = match s.s with
+    | ForIter (v, x, body) when plain v && only body -> Option.map (fun x -> (v, x, body)) (typed_lent v x)
+    | _ -> None in
+  let pairs_at s = pairs s <> None || typed_pairs s <> None in
+  if !Fuse.for_vm || !Syntax.Threads.on || not (List.exists (exists_stmt pairs_at) b) || Semantic.Cpp_shape.has_yield b then b
   else
     let is (v : var) (x : expr) = match x.e with Local w -> w.vid = v.vid | _ -> false in
     (* the places that only look at it, or give it a value of its own *)
@@ -255,7 +279,56 @@ let lent_pairs cx (b : stmt list) =
         candidate cx ~at:s.sloc ~what:"a loop over pairs" ~keep:s (fun () ->
             if mentions v b <> looks v then refuse "the pair is read in another way";
             { s with s = ForIter (v, x, body) })
-      | None -> s in
+      | None ->
+        match typed_pairs s with
+        | None -> s
+        | Some (v, x, body) ->
+          candidate cx ~at:s.sloc ~what:"a loop over pairs" ~keep:s (fun () ->
+              let boxed = ref 0 in
+              iter_exprs (fun x -> if is_boxed v x then incr boxed) body;
+              if mentions v b <> !boxed + 1 then refuse "the pair is read in another way";
+              let lent = hidden "lent" ~of_:v TAny in
+              let rec expr (x : expr) = if is_boxed v x then { x with e = Local lent } else map_children expr Fun.id x in
+              { s with s = ForIter (lent, x, List.map (map_stmt expr Fun.id) body) }) in
     List.map stmt b
 
-let rewrite = { name = "simplify"; body = (fun cx b -> lent_pairs cx (unread cx (body cx b))) }
+(* The question that a method asks first of all, where it does nothing more if the answer is no: `if self.on(): ...`, its whole body *)
+let asks_first (me : meth) =
+  let rec asked (x : expr) = match x.e with
+    | Truth y -> asked y
+    | Call (Method m, [ { e = Self; _ } ], _) when m.mcls == me.mcls && m.msig.params = [] && m.msig.ret = TBool && not m.mvirtual && m.mhost = None && m.mmono = [] -> Some m
+    | _ -> None in
+  match me.mbody with
+  | [ { s = If (x, _, ([] | [ { s = Pass; _ } ])); _ } ] when me.msig.ret = TNone -> asked x
+  | _ -> None
+
+(* `log.debug("...", x)`, a statement: `if log.on(): log.debug("...", x)`, so that a call that is to do nothing makes no tuple of *args and
+   no dict of **kwargs for it (stdlib/logging; the lowering has the same of an Any, Known_classes.skipped).
+   Lemma: the arguments are locals, constants and displays of those, whose evaluation runs nothing and raises nothing, so it is not missed; the
+   question has no parameters and is the first thing that the call does, on the same object; asked twice, it has the same answer, as nothing runs between. *)
+let asked_first cx (b : stmt list) =
+  let rec there (x : expr) = match x.e with
+    | Local v -> (not v.boxed) && not v.vmaybe && v.vforward = None
+    | Self | Int _ | Float _ | Str _ | Bool _ | None_ | Const _ -> true
+    | TupleLit xs | ListLit xs | Call (Builtin { bk = AnyBox | DictLit; _ }, xs, _) -> List.for_all there xs
+    | Widen y -> there y
+    | Pack xs -> List.for_all (fun (x, spread) -> not spread && there x) xs
+    | _ -> false in
+  (* (something is made for the call: without that there is nothing to save, only a second question) *)
+  let made (x : expr) = match x.e with TupleLit _ | Pack _ | Call (Builtin { bk = DictLit; _ }, _, _) -> true | _ -> false in
+  let question (s : stmt) = match s.s with
+    | ExprStmt { e = Call (Method me, (({ e = Local _ | Self; ty = TClass c; _ } as o) :: args), _); _ }
+      when List.exists made args && Semantic.Stdmods.is_std_module me.mcls.cmod && not me.mvirtual && me.mmono = [] && me.mhost = None && not c.value ->
+      Option.map (fun m -> (o, me, m)) (asks_first me)
+    | _ -> None in
+  if !Fuse.for_vm || not (List.exists (exists_stmt (fun s -> question s <> None)) b) || Semantic.Cpp_shape.has_yield b then b
+  else
+    let rec stmt (s : stmt) = match question s, s.s with
+      | Some (o, me, m), ExprStmt ({ e = Call (_, args, _); _ } as call) ->
+        candidate cx ~at:s.sloc ~what:("a call of " ^ me.mname ^ "()") ~keep:s (fun () ->
+            if not (List.for_all there args) then refuse "an argument may do something";
+            { s with s = If (mk (Call (Method m, [ o ], [ 0 ])) TBool call.loc, [ s ], []) })
+      | _ -> map_stmt Fun.id (List.map stmt) s in
+    List.map stmt b
+
+let rewrite = { name = "simplify"; body = (fun cx b -> asked_first cx (lent_pairs cx (unread cx (body cx b)))) }

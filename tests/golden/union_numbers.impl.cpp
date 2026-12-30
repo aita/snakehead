@@ -80,8 +80,43 @@ Vec* Vec::scale(std::variant<double, Int> k)
 // L18: def grow(self) -> None:
 SNK_SMALL void Vec::grow()
 {
-    SNK_DEF("grow", 18, void);  SNK_ROOTS(this, (std::variant<double, Int>) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_2 = py::dyn::quick_boxed(this->x);
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(x_2, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(1);
+            const Any y_1 = py::dyn::quick_boxed(this->y);
+            double real_5 = 0.0;
+            if (!py::dyn::quick_real(y_1, real_5))
+                break;
+            const double real_6 = real_5 * 0.5;
+            py::quick_store<std::variant<double, Int>>(this, this->x, py::dyn::quick_num(real_4));
+            py::quick_store<std::variant<double, Int>>(this, this->y, py::dyn::quick_num(real_6));
+            return;
+        }
+        while (true) {
+            const Any x_3 = py::dyn::quick_boxed(this->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_3, py::box(Int(1)), sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_2 = py::dyn::quick_boxed(this->y);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_real(y_2, real_7))
+                break;
+            const double real_8 = real_7 * 0.5;
+            py::quick_store<std::variant<double, Int>>(this, this->x, py::dyn::quick_num(sum_1));
+            py::quick_store<std::variant<double, Int>>(this, this->y, py::dyn::quick_num(real_8));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"grow", snk_file_, 18};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS(this, (std::variant<double, Int>) tmp_1);
     // L19: self.x += 1
     std::variant<double, Int> tmp_1 = py::num::add(this->x, 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     this->x = py::stored<std::variant<double, Int>>(this, tmp_1);  SNK_DROP(tmp_1);

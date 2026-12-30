@@ -181,6 +181,17 @@ let known env v = match v with
   | v -> v
 let learn env c v = { env with facts = (c, v) :: env.facts }
 
+(* An int | float, perhaps None too, and a number or None: they are gone through as an Any is, whose class is asked *)
+let number_type t = Semantic.Types.num_union t
+(* (one of the two or None) *)
+let optional_number t = match t with
+  | TOptional (TInt | TFloat as n) | TUnion [ (TInt | TFloat as n); TNone ] | TUnion [ TNone; (TInt | TFloat as n) ] -> Some n
+  | _ -> None
+let any_or_none t = match t with TUnion ts -> List.length ts = 3 && Semantic.Types.number_or_none t | _ -> false
+let maybe_number t = any_or_none t || optional_number t <> None
+let is_a_number c = dyn "quick_number" [ c ]
+let object_union t = match t with TUnion (_ :: _ :: _ as ts) -> List.for_all (function TClass q -> plain_class q | _ -> false) ts | _ -> false
+
 (* The C++ value [c] of the type [t] *)
 let rec of_type st env stem (t : ty) (c : C.expr) k =
   match t with
@@ -197,6 +208,9 @@ let rec of_type st env stem (t : ty) (c : C.expr) k =
       | t :: ts -> of_type st env stem t (C.Call (id (Printf.sprintf "std::get<%d>" i), [ c ])) (fun env v -> parts env (i + 1) ts (v :: done_)) in
     parts env 0 ts []
   | TStr | TBytes | TList _ -> hold st env (cty t) stem c (fun env c -> k env (As_is (c, t)))
+  | t when object_union t -> hold st env (cty t) stem c (fun env c -> k env (As_is (c, t)))
+  | t when number_type t -> hold st env "snakehead::Any" stem (dyn "quick_boxed" [ c ]) (fun env c -> k (learn env (is_a_number c) (Boo (id "true"))) (Dyn c))
+  | t when maybe_number t -> hold st env "snakehead::Any" stem (dyn "quick_boxed" [ c ]) (fun env c -> k env (Dyn c))
   | _ -> raise No
 
 (* A str, where [c] is a literal of C++ *)
@@ -253,6 +267,19 @@ and as_type st env (t : ty) (v : value) : C.expr =
   | TTuple ts, Tup vs when List.length ts = List.length vs -> C.Braced (Some (cty t), List.map2 (as_type st env) ts vs)
   | TStr, As_is (c, TStr) -> text c
   | t, As_is (c, u) when equal_ty t u -> c
+  (* (an Any here was asked: [convert]) *)
+  | t, (Num _ | Flo _ | Dyn _) when number_type t -> dyn "quick_num" [ (match v with Num c -> C.Call (rt "Int", [ c ]) | Flo c | Dyn c -> c | _ -> raise No) ]
+  | t, (Num _ | Flo _ | Dyn _ | Nil) when any_or_none t ->
+    dyn "quick_maybe_num" [ (match v with Num c -> C.Call (rt "Int", [ c ]) | Flo c | Dyn c -> c | _ -> C.Call (rt "Any", [])) ]
+  | t, v when optional_number t <> None ->
+    let some c = C.Braced (Some (cty t), [ id "snakehead::some"; c ]) and nothing = C.Braced (Some (cty t), [ id "snakehead::nothing" ]) in
+    let n = Option.get (optional_number t) in
+    (match n, v with
+     | _, Nil -> nothing
+     | TFloat, Flo c -> some c
+     | TInt, Num c -> some (C.Call (rt "Int", [ c ]))
+     | _, Dyn c -> C.Cond (C.Call (C.Dot (c, "is_none"), []), nothing, some (C.Call (C.Dot (c, (if n = TFloat then "float_value" else "int_value")), [])))
+     | _ -> raise No)
   | _ -> raise No
 
 (* -- numbers ---------------------------------------------------------------------- *)
@@ -420,6 +447,22 @@ let rec convert st env (t : ty) (v : value) k =
   | TFloat, Dyn c -> st.worth <- true; float_given st env "real" (id "snakehead::dyn::quick_real") [ c ] k
   | TInt, Dyn c -> st.worth <- true; int_given st env "n" (id "snakehead::dyn::quick_small") [ c ] (fun env v -> k (learn env c v) v)
   | TBool, Dyn c -> st.worth <- true; bool_given st env "is" (id "snakehead::dyn::quick_bool") [ c ] (fun env v -> k (learn env c v) v)
+  | t, (Num _ | Flo _ | Real _ as v) when number_type t || any_or_none t -> k env v
+  | t, Nil when maybe_number t -> k env Nil
+  | t, (Dyn c as v) when number_type t ->
+    (match List.assoc_opt (is_a_number c) env.facts with
+     | Some (Boo (C.Id "true")) -> k env v
+     | _ -> test st env (C.Un ("!", is_a_number c)) (fun env -> k (learn env (is_a_number c) (Boo (id "true"))) v))
+  | t, (Dyn c as v) when any_or_none t -> test st env (C.Un ("!", C.Bin ("||", C.Call (C.Dot (c, "is_none"), []), is_a_number c))) (fun env -> k env v)
+  | t, v when optional_number t <> None ->
+    let n = Option.get (optional_number t) in
+    (match n, v with
+     | TFloat, Flo _ | TInt, Num _ -> k env v
+     | TFloat, Real c -> k env (Flo c)
+     | _, Dyn c ->
+       let of_kind = C.Bin ("==", C.Call (C.Dot (c, "type"), []), id (if n = TFloat then "&snakehead::float_type" else "&snakehead::int_type")) in
+       test st env (C.Un ("!", C.Bin ("||", C.Call (C.Dot (c, "is_none"), []), of_kind))) (fun env -> k env v)
+     | _ -> raise No)
   | TClass q, (Ref { cls; _ } | Made (_, cls) as v) when q == cls || List.memq q (above cls) -> k env v
   | TOptional (TClass q), (Ref { cls; _ } | Made (_, cls) | Opt (_, cls) as v) when q == cls || List.memq q (above cls) -> k env v
   | TOptional _, Nil -> k env Nil
@@ -500,6 +543,24 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
   | Const { kvalue = { e = Int _ | Float _ | Bool _; _ } as v; kruntime = None; _ } -> eval st env v k
   | Field (o, _, f) -> eval st env o (fun env o -> read st env o f.fname k)
   | TupleLit xs -> each st env xs (fun env vs -> k env (Tup vs))
+  | (Widen a | ToUnion (_, a) | WidenUnion a) when number_type x.ty || maybe_number x.ty -> eval st env a (fun env v -> convert st env x.ty v k)
+  | Widen a -> eval st env a (fun env v -> convert st env x.ty v k)
+  (* (a union of classes: which one it holds, and the object) *)
+  | IsInstance (a, i) when object_union a.ty -> eval st env a (fun env v -> match v with
+      | As_is (c, _) -> k env (Boo (C.Bin ("==", C.Call (C.Dot (c, "index"), []), id (string_of_int i))))
+      | _ -> raise No)
+  | UnionGet (a, i) when object_union a.ty -> eval st env a (fun env v -> match v, a.ty with
+      | As_is (c, _), TUnion ts -> (match List.nth ts i with
+          | TClass q -> named st q; pointer st env q "object" (C.Un ("*", C.Call (id (Printf.sprintf "std::get_if<%d>" i), [ C.Un ("&", c) ]))) (fun env c -> k env (object_ q c))
+          | _ -> raise No)
+      | _ -> raise No)
+  (* (a number out of what may be None too, after its test) *)
+  | UnionGet (a, _) when maybe_number a.ty || number_type a.ty -> eval st env a (fun env v -> match x.ty, known env v with
+      | TFloat, (Flo _ as v) | TInt, (Num _ as v) -> k env v
+      | TFloat, Dyn c -> float_given st env "real" (id "snakehead::dyn::quick_float") [ c ] (fun env v -> k (learn env c v) v)
+      | TInt, Dyn c -> int_given st env "n" (id "snakehead::dyn::quick_small") [ c ] (fun env v -> k (learn env c v) v)
+      | t, v when number_type t -> convert st env t v k
+      | _ -> raise No)
   | ToFloat a -> eval st env a (fun env v -> match v with
       | Num c when is_const c -> k env (Flo (C.Call (id "static_cast<double>", [ c ])))
       | Num c -> float_of st env "real" (C.Call (id "static_cast<double>", [ c ])) k
@@ -537,6 +598,7 @@ and argument st env stem (t : ty) c next = match t with
   | TClass q when plain_class q -> named st q; next env (object_ q c)
   | TOptional (TClass q) when plain_class q -> named st q; next env (Opt (c, q))
   | TInt -> int_given st env stem (rt "quick_int") [ c ] next
+  | t when number_type t || maybe_number t -> of_type st env stem t c next
   | t -> next env (As_is (c, t))
 
 and each st env xs k =
@@ -725,6 +787,7 @@ and builtin st env (x : expr) (b : builtin) args k =
         | AnyGet TFloat, Dyn c -> float_given st env "real" (id "snakehead::dyn::quick_float") [ c ] (fun env v -> k (learn env c v) v)
         | AnyGet TFloat, (Num _ | Real _) -> raise No
         | _ -> convert st env t v k)
+  | DynTo (t, _), [ a ] when number_type t || maybe_number t -> eval st env a (fun env v -> convert st env t v k)
   | AnyIs (TClass q), [ a ] when plain_class q -> eval st env a (fun env v -> match known env v with
       | Dyn c -> named st q; k env (Boo (dyn (Printf.sprintf "is_a<%s>" (cls_cpp q)) [ c ]))
       | Made (_, c) -> k env (Boo (id (string_of_bool (c == q || List.memq q (above c)))))

@@ -152,32 +152,22 @@ std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::mo
 }
 
 // L28: def first_over(xs, least):
-std::variant<double, Int, std::monostate> first_over(Any xs, std::variant<double, Int> least)
+std::variant<double, Int, std::monostate> first_over(list<std::variant<double, Int>> xs,
+        std::variant<double, Int> least)
 {
     SNK_DEF("first_over", 28, std::variant<double, Int, std::monostate>);
+    SNK_ROOTS(xs, least, (std::variant<double, Int>) x);
 
-    Any x;  SNK_ROOTS(xs, least, x, (py::dyn::Loop) loop_1);
-    // L29: for x in xs:
-    //          if x > least:
-    //              return x
-    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(29);
-    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(29);
+    for (std::variant<double, Int> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(29);
         // L30: if x > least:
         //          return x
-        bool tmp_1 = py::dyn::gt(x, std::visit([](const auto& v) { return py::box(v); }, least));
-                SNK_CHECK(30);
+        bool tmp_1 = py::num::gt(x, least);  SNK_CHECK(30);
         if (tmp_1) {
-            // L31: return x
-            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-                    {x, py::box(str("float | int | None")), py::box(&py::float_type),
-                    py::box(&py::int_type), py::box(&py::none_type)});  SNK_CHECK(31);
-            std::variant<double, Int, std::monostate> tmp_3 =
-                    py::dyn::to_union<std::variant<double, Int, std::monostate>>(tmp_2,
-                    "float | int | None");  SNK_CHECK(31);
-            return tmp_3;
+            return std::visit([](const auto& x) {
+                     return std::variant<double, Int, std::monostate>{
+                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, x);
         }
     }
-            SNK_DROP(least, loop_1, x, xs); SNK_CHECK_GC(29);
     return std::variant<double, Int, std::monostate>{std::in_place_index<2>};
 }
 
@@ -376,17 +366,22 @@ void main()
     py::print(py::box(comp));  SNK_CHECK_GC(86);
     // L87: print(first_over([1, 2.5], 1), first_over([1, 2.5], 7), first_over([3], 0.5))
     std::variant<double, Int, std::monostate> first_over_1 =
-            dynamic_int_or_float_more::first_over(py::box(list<Any>{py::box(Int(1)), py::box(2.5)}),
+            dynamic_int_or_float_more::first_over(
+            list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<0>, 2.5}},
             std::variant<double, Int>{std::in_place_index<1>, 1});
-            SNK_KEEP(first_over_1); SNK_CHECK_GC(87);
+            SNK_KEEP(first_over_1); SNK_CHECK(87);
     std::variant<double, Int, std::monostate> first_over_2 =
-            dynamic_int_or_float_more::first_over(py::box(list<Any>{py::box(Int(1)), py::box(2.5)}),
+            dynamic_int_or_float_more::first_over(
+            list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<0>, 2.5}},
             std::variant<double, Int>{std::in_place_index<1>, 7});
-            SNK_KEEP(first_over_2); SNK_CHECK_GC(87);
+            SNK_KEEP(first_over_2); SNK_CHECK(87);
     std::variant<double, Int, std::monostate> first_over_3 =
-            dynamic_int_or_float_more::first_over(py::box(list<Any>{py::box(Int(3))}),
+            dynamic_int_or_float_more::first_over(
+            list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 3}},
             std::variant<double, Int>{std::in_place_index<0>, 0.5});
-            SNK_KEEP(first_over_3); SNK_CHECK_GC(87);
+            SNK_KEEP(first_over_3); SNK_CHECK(87);
     py::print(dynamic_int_or_float_more::union_text_(first_over_1),
             dynamic_int_or_float_more::union_text_(first_over_2),
             dynamic_int_or_float_more::union_text_(first_over_3));  SNK_CHECK_GC(87);

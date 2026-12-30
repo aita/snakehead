@@ -125,7 +125,7 @@ void snk_h_top()
     SNK_ROOTS((Any) held14, (Any) v_1, (Any) held14_3, (Any) held14_4, (Any) held15,
             (Any) object_dict_1, (Any) held15_2);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::box(Int(0)));
             SNK_GC();

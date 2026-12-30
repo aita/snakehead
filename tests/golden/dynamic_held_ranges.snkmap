@@ -1,0 +1,75 @@
+snakehead-sourcemap 1
+file time.cppm ../../stdlib/time.py
+file time.impl.cpp ../../stdlib/time.py
+36 23 def perf_counter() -> float:
+file dynamic_held_ranges.cppm dynamic_held_ranges.py
+30 26 class I:
+60 50 def inner():
+file dynamic_held_ranges.impl.cpp dynamic_held_ranges.py
+30 27 def __index__(self): return 3
+36 5 def a(n):
+43 6 r = range(n)
+45 7 t = time.perf_counter()
+46 8 k = 0
+49 9 for i in r:
+62 10 k += i
+73 11 return k
+f 37 74 5 a
+77 12 def b(n):
+82 13 r = range(0, n)
+84 14 k = []
+88 15 for i in r:
+91 16 k.append(i)
+96 17 return k, list(r)
+f 78 100 12 b
+103 18 def c(n):
+107 19 t = 0
+110 20 for j in range(2):
+114 21 r = range(n)
+118 22 n = "x" if j else 5
+122 23 for i in r:
+135 24 t += i
+147 25 return t
+f 104 148 18 c
+151 35 def shown(n):
+155 36 r = range(n)
+162 37 for i in r:
+168 39 return r, i
+f 152 170 35 shown
+173 42 def twice(n):
+179 43 r = range(n)
+182 44 return [i for i in r], [i * 2 for i in r]
+f 174 200 42 twice
+202 50 def inner():
+207 51 return len(r)
+f 203 209 50 inner
+212 47 def closed(n):
+217 48 r = range(n)
+220 50 def inner():
+224 52 for i in r:
+229 54 return inner()
+f 213 231 47 closed
+234 57 def later(n):
+238 58 r = range(n)
+239 59 n = 0
+240 60 out = []
+244 61 for i in r:
+255 62 out.append((i, n))
+256 63 n -= 1
+263 62 out.append((i, n))
+264 63 n -= 1
+268 64 return out
+f 235 269 57 later
+272 4 import time
+281 28 print(a(5), b(3), c(4), a(I()), a(True), a(-2))
+291 29 for x in ("a", None, 1.5):
+296 30 try: a(x)
+l 297 300
+302 31 except TypeError as e: print(e, e.__traceback__.tb_next.tb_lineno)
+l 301 308
+312 32 print(a(10**6))
+316 67 print(shown(3), twice(3), closed(4), later(3), a(2 ** 3))
+f 273 325 1 <module>
+329 4 import time
+g 372
+373 4 import time

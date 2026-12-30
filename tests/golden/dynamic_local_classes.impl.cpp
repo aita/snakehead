@@ -590,7 +590,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_1{"name"};
 
     ::snk::copy::snk_h_init();  SNK_GC();
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_local_classes::c = py::stored_global<Any>(py::dyn::unbound());

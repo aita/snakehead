@@ -4,16 +4,52 @@
 writes them where they are, in the object's fields.
 """
 
+from typing import Any
+
 from _dyn_collections import DictBase
+from snakehead.pragma import cpp
+
+
+# whether of's class was found to give its objects a __dict__, and that it was
+@cpp("snakehead::dyn::has_vars", raises=False, allocates=None)
+def _has_vars(of: Any, /) -> bool: ...
+@cpp("snakehead::dyn::note_vars", raises=False, allocates=None)
+def _note_vars(of: Any, /) -> None: ...
+
+
+# vars(of) of an object whose class was found to have its attributes in a known order (_note_ordered); None of another
+@cpp("snakehead::dyn::known_vars", allocates="allocates")
+def _known_vars(of: Any, /) -> Any: ...
+@cpp("snakehead::dyn::note_ordered", raises=False, allocates=None)
+def _note_ordered(of: Any, /) -> None: ...
+
+
+# setattr(of, key, d[key]) for each key of a dict; False where that has to be done one by one
+@cpp("snakehead::dyn::set_vars", allocates="allocates")
+def _set_vars(of: Any, d: Any, /) -> bool: ...
+
+
+# whether a key of vars() is not the attribute's name: a cached_property's value, what a class below dict holds
+@cpp("snakehead::dyn::own_names", raises=False, allocates=None)
+def _own_names(d: Any, /) -> bool: ...
+
+
+_no_items = {}   # (what the base holds, which nothing here reads: one for all)
 
 
 class ObjectDict(DictBase):
     def __init__(self, of):
         self._snk_of = of
-        self._snk_d = {}
+        self._snk_d = _no_items
 
     def _snk_held(self):
+        known = _known_vars(self._snk_of)
+        if known is not None:
+            return known
         d = vars(self._snk_of)   # (a TypeError where the order of the attributes is not known)
+        if not _own_names(d):
+            _note_ordered(self._snk_of)
+            return d
         # (a cached_property's value by its own name; without the dict or the list that a class below one holds)
         held = "_snk_d" if isinstance(self._snk_of, dict) else "_snk_l" if isinstance(self._snk_of, list) else ""
         return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
@@ -107,6 +143,8 @@ class ObjectDict(DictBase):
             del self[key]
 
     def update(self, /, *args, **kwds):
+        if len(args) == 1 and not kwds and type(args[0]) is dict and _set_vars(self._snk_of, args[0]):
+            return
         d = {}
         self._snk_merge(d, "update", args, kwds)
         for key in d:
@@ -120,11 +158,14 @@ def attributes_to_sort(of):
 
 
 def object_dict(of):
+    if _has_vars(of):
+        return ObjectDict(of)
     if isinstance(of, type):
         raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
     _vars_in_any_order(of)   # (or its TypeError)
     if hasattr(type(of), "__slots__"):
         raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+    _note_vars(of)
     return ObjectDict(of)
 
 

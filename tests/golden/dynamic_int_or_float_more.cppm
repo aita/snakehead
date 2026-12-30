@@ -98,7 +98,8 @@ struct steps final : Generator<std::variant<double, Int>, py::NoneType, py::None
 std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::monostate> x);
 
 // L28: def first_over(xs, least):
-std::variant<double, Int, std::monostate> first_over(Any xs, std::variant<double, Int> least);
+std::variant<double, Int, std::monostate> first_over(list<std::variant<double, Int>> xs,
+        std::variant<double, Int> least);
 
 // L35: def with_none(x):
 std::variant<double, Int, str> with_none(std::variant<double, Int, std::monostate> x);

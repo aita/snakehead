@@ -5758,6 +5758,7 @@ and call_builtin_fn_ fs loc n args kws =
   (* (Front's, no name that a program can write) *)
   | _, [ m; x ] when n = Names.module_attribute ->
     dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]
+  | _, [ x ] when n = Syntax.Held_ranges.bound -> int_arg fs x "range() takes ints"
   | _, [ x; t ] when n = Names.protocol_instance -> dyn "builtin:isinstance" TBool loc [ check_any fs x; check_any fs t ]
   | _, p :: what when n = Names.protocol ->
     dyn "builtin:protocol" TAny loc (check_any fs p :: List.map (fun x -> to_any loc (check_expr fs x)) what)

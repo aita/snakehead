@@ -1,0 +1,510 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+51 24 class _Nothing:
+65 31 class DictBase:
+132 124 class defaultdict(DictBase):
+165 417 class Counter(DictBase):
+235 455 def elements(self):
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+g 37
+51 457 for elem, count in self._snk_d.items():
+60 458 for _ in range(count):
+78 459 yield elem
+107 456 """Iterator over elements repeating each as many times as its count."""
+111 457 for elem, count in self._snk_d.items():
+157 34 def __init__(self):
+162 35 self._snk_d = {}
+168 37 def _snk_held(self):
+173 38 return self._snk_d
+178 40 def __len__(self):
+192 41 return len(self._snk_d)
+201 43 def __iter__(self):
+206 44 return iter(self._snk_d)
+215 46 def __reversed__(self):
+220 47 return reversed(self._snk_d)
+229 49 def __contains__(self, key):
+243 50 return key in self._snk_d
+252 52 def __getitem__(self, key):
+257 53 value = self._snk_d.get(key, _nothing)
+265 54 return value if value is not _nothing else getattr(self, "__missing__")(key)
+280 56 def __missing__(self, key) -> object:   # (a subclass may give any value)
+285 57 raise KeyError(key)
+289 59 def __setitem__(self, key, value):
+294 60 self._snk_d[key] = value
+301 62 def __delitem__(self, key):
+306 63 del self._snk_d[key]
+313 65 def __eq__(self, other):
+336 66 if isinstance(other, DictBase):
+338 67 return self._snk_d == other._snk_held()
+348 68 if isinstance(other, dict):
+357 69 return self._snk_d == other
+364 70 return NotImplemented
+369 72 def keys(self):
+375 73 return self._snk_d.keys()
+384 75 def values(self):
+390 76 return self._snk_d.values()
+399 78 def items(self):
+405 79 return self._snk_d.items()
+414 81 def get(self, key, default=None):
+420 82 return self._snk_d.get(key, default)
+429 84 def setdefault(self, key, default=None):
+435 85 return self._snk_d.setdefault(key, default)
+444 87 def pop(self, key, *default):
+456 88 if default:
+459 89 return self._snk_d.pop(key, default[0])
+470 90 return self._snk_d.pop(key)
+478 92 def popitem(self):
+484 93 return self._snk_d.popitem()
+493 95 def clear(self):
+499 96 self._snk_d.clear()
+507 98 def update(self, /, *args, **kwds):
+515 99 self._snk_merge(self._snk_d, "update", args, kwds)
+521 101 def _snk_merge(self, d, what, args, kwds):
+525 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+532 103 if len(args) > 1:
+535 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+545 105 for other in args:
+548 106 _fill(d, other)
+554 107 for key in kwds:
+558 108 d[key] = kwds[key]
+565 134 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+572 135 if default_factory is not None and not callable(default_factory):
+580 136 raise TypeError("first argument must be callable or None")
+586 137 self._snk_d = {}
+589 138 self.default_factory = default_factory
+590 139 self._snk_in_repr = False
+591 140 if iterable is not None:
+593 141 _fill(self._snk_d, iterable)
+601 142 for key in kwds:
+605 143 self._snk_d[key] = kwds[key]
+614 145 def __getitem__(self, key):
+619 146 value = self._snk_d.get(key, _nothing)
+627 147 return value if value is not _nothing else getattr(self, "__missing__")(key)
+642 149 def __missing__(self, key):
+649 150 if self.default_factory is None:
+651 151 raise KeyError(key)
+654 153 return self._snk_d.setdefault(key, self.default_factory())
+667 155 def update(self, other=None, /, **kwds):
+673 156 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+680 158 def __repr__(self):
+690 159 if self._snk_in_repr:   # it holds itself
+693 160 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+698 161 self._snk_in_repr = True
+699 162 try:
+701 163 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 700 710
+711 165 self._snk_in_repr = False
+l 711 712
+713 162 try:
+718 167 def copy(self):
+723 169 return _new(type(self), self.default_factory, self)
+732 171 def __copy__(self):
+737 172 return self.copy()
+742 174 def __or__(self, other):
+747 175 if not isinstance(other, dict):
+759 176 return NotImplemented
+762 177 new = self.copy()
+764 178 _fill(new._snk_d, other)
+766 179 return new
+770 181 def __ror__(self, other):
+777 182 if not isinstance(other, dict):
+789 183 return NotImplemented
+792 184 new = _new(type(self), self.default_factory, other)
+796 185 new._snk_d.update(self._snk_d)
+802 186 return new
+806 188 def __ior__(self, other):
+811 189 _fill(self._snk_d, other)
+816 190 return self
+821 423 def __init__(self, iterable=None, /, **kwds):
+829 424 self._snk_d = {}
+833 425 self.update(iterable, **kwds)
+841 427 def __getitem__(self, key):
+846 428 value = self._snk_d.get(key, _nothing)
+854 429 return value if value is not _nothing else getattr(self, "__missing__")(key)
+869 432 def _snk_bump(self, key, n) -> None:
+874 433 _bump(self._snk_d, key, n)
+882 435 def __missing__(self, key) -> object:
+884 437 return 0   # (and it is not added)
+889 439 def __delitem__(self, elem):
+906 441 if elem in self._snk_d:
+913 442 del self._snk_d[elem]
+921 444 def total(self):
+927 446 return sum(self._snk_d.values())
+937 448 def most_common(self, n=None):
+942 449 """List the n most common elements and their counts from the most
+944 452 items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
+g 956
+957 452 items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
+961 453 return items if n is None else items[:max(n, 0)]
+974 455 def elements(self):
+980 461 def update(self, iterable=None, /, **kwds):
+993 462 """Like dict.update() but add counts instead of replacing them."""
+998 463 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+1008 464 if iterable is not None:
+1017 465 if isinstance(iterable, dict) and not self._snk_d:
+1034 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
+1044 467 elif isinstance(iterable, dict):
+1055 468 for elem, count in iterable.items():
+1065 469 counts[elem] = count + counts.get(elem, 0)
+1077 471 for elem in iterable:
+1083 472 counts[elem] = counts.get(elem, 0) + 1
+1098 473 if kwds:
+1100 474 self.update(kwds)
+1105 476 def subtract(self, iterable=None, /, **kwds):
+1119 477 """Like dict.update() but subtracts counts instead of replacing them.
+1124 481 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+1134 482 if iterable is not None:
+1141 483 if isinstance(iterable, dict):
+1152 484 for elem, count in iterable.items():
+1162 485 counts[elem] = counts.get(elem, 0) - count
+1174 487 for elem in iterable:
+1178 488 counts[elem] = counts.get(elem, 0) - 1
+1192 489 for elem in kwds:
+1196 490 counts[elem] = counts.get(elem, 0) - kwds[elem]
+1209 492 def copy(self):
+1214 494 return _new(type(self), self)
+1222 496 def __copy__(self):
+1227 497 return self.copy()
+1232 499 def __repr__(self):
+1237 500 if not self._snk_d:
+1246 501 return f"{type(self).__name__}()"
+1248 502 try:
+1251 503 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
+l 1249 1255
+1257 505 d = self._snk_d                    # handle case where values are not orderable
+l 1256 1260
+1262 506 return f"{type(self).__name__}({d!r})"
+1268 508 def __eq__(self, other):
+1274 509 "True if all counts agree. Missing counts are treated as zero."
+1279 510 if not isinstance(other, Counter):
+1282 511 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
+1290 512 for c in (self, other):
+1299 513 for e in c._snk_d:
+1305 514 if self[e] != other[e]:
+1312 515 return False
+1318 516 return True
+1322 518 def __le__(self, other):
+1327 519 "True if all counts in self are a subset of those in other."
+1332 520 if not isinstance(other, Counter):
+1334 521 return NotImplemented
+1342 522 for c in (self, other):
+1351 523 for e in c._snk_d:
+1357 524 if self[e] > other[e]:
+1364 525 return False
+1370 526 return True
+1375 528 def __lt__(self, other):
+1382 530 if not isinstance(other, Counter):
+1384 531 return NotImplemented
+1389 532 return self <= other and self != other
+1408 534 def __ge__(self, other):
+1412 536 if not isinstance(other, Counter):
+1414 537 return NotImplemented
+1419 538 return other <= self
+1429 540 def __gt__(self, other):
+1435 542 if not isinstance(other, Counter):
+1437 543 return NotImplemented
+1442 544 return other <= self and self != other
+1460 546 def __add__(self, other):
+1467 547 """Add counts from two counters."""
+1475 548 if not isinstance(other, Counter):
+1477 549 return NotImplemented
+1481 550 result = Counter()
+1489 551 for elem, count in self._snk_d.items():
+1500 552 newcount = count + other[elem]
+1506 553 if newcount > 0:
+1508 554 result[elem] = newcount
+1516 555 for elem, count in other._snk_held().items():
+1530 556 if elem not in self._snk_d and count > 0:
+1537 557 result[elem] = count
+1542 558 return result
+1546 560 def __sub__(self, other):
+1553 561 """Subtract count, but keep only results with positive counts."""
+1561 562 if not isinstance(other, Counter):
+1563 563 return NotImplemented
+1567 564 result = Counter()
+1575 565 for elem, count in self._snk_d.items():
+1586 566 newcount = count - other[elem]
+1592 567 if newcount > 0:
+1594 568 result[elem] = newcount
+1602 569 for elem, count in other._snk_held().items():
+1616 570 if elem not in self._snk_d and count < 0:
+1624 571 result[elem] = 0 - count
+1630 572 return result
+1634 574 def __or__(self, other):
+1640 575 """Union is the maximum of value in either of the input counters."""
+1649 576 if not isinstance(other, Counter):
+1651 577 return NotImplemented
+1655 578 result = Counter()
+1664 579 for elem, count in self._snk_d.items():
+1675 580 other_count = other[elem]
+1680 581 newcount = other_count if count < other_count else count
+1684 582 if newcount > 0:
+1686 583 result[elem] = newcount
+1694 584 for elem, count in other._snk_held().items():
+1708 585 if elem not in self._snk_d and count > 0:
+1715 586 result[elem] = count
+1720 587 return result
+1724 589 def __and__(self, other):
+1729 590 """Intersection is the minimum of corresponding counts."""
+1737 591 if not isinstance(other, Counter):
+1739 592 return NotImplemented
+1743 593 result = Counter()
+1752 594 for elem, count in self._snk_d.items():
+1763 595 other_count = other[elem]
+1768 596 newcount = count if count < other_count else other_count
+1772 597 if newcount > 0:
+1774 598 result[elem] = newcount
+1778 599 return result
+1782 601 def __pos__(self):
+1787 602 "Adds an empty counter, effectively stripping negative and zero counts"
+1793 603 result = Counter()
+1800 604 for elem, count in self._snk_d.items():
+1812 605 if count > 0:
+1814 606 result[elem] = count
+1818 607 return result
+1822 609 def __neg__(self):
+1827 610 """Subtracts from an empty counter.  Strips positive and zero counts,
+1833 613 result = Counter()
+1840 614 for elem, count in self._snk_d.items():
+1852 615 if count < 0:
+1855 616 result[elem] = 0 - count
+1860 617 return result
+1864 619 def _keep_positive(self):
+1869 620 """Internal method to strip elements with a negative or zero count"""
+1872 621 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
+1893 622 del self._snk_d[elem]
+1899 623 return self
+1904 625 def __iadd__(self, other):
+1909 626 "Inplace add from another counter, keeping only positive counts."
+1916 627 for elem, count in other.items():
+1924 628 self[elem] += count
+1931 629 return self._keep_positive()
+1936 631 def __isub__(self, other):
+1941 632 "Inplace subtract counter, but keep only results with positive counts."
+1948 633 for elem, count in other.items():
+1956 634 self[elem] -= count
+1963 635 return self._keep_positive()
+1968 637 def __ior__(self, other):
+1973 638 "Inplace union is the maximum of value from either counter."
+1983 639 for elem, other_count in other.items():
+1991 640 count = self[elem]
+1994 641 if other_count > count:
+1996 642 self[elem] = other_count
+2001 643 return self._keep_positive()
+2006 645 def __iand__(self, other):
+2011 646 "Inplace intersection is the minimum of corresponding counts."
+2019 647 for elem, count in list(self._snk_d.items()):
+2032 648 other_count = other[elem]
+2035 649 if other_count < count:
+2037 650 self[elem] = other_count
+2042 651 return self._keep_positive()
+2051 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
+2060 111 def _fill(d, other):
+2068 113 if isinstance(other, DictBase):
+2070 114 d.update(other._snk_held())
+2075 116 d.update(other)
+2080 119 def _new(cls, *args):
+2087 121 return cls(*args)
+2094 413 def _count_of(item):
+2109 414 return item[1]
+2118 0 
+2124 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+2126 822 def update(self, other=(), /, **kwds):
+2132 0 
+g 2269
+g 2272
+g 2275
+g 2278
+g 2281
+g 2284
+g 2287
+g 2290
+g 2293
+g 2296
+g 2299
+g 2302
+g 2305
+g 2308
+g 2311
+g 2315
+g 2319
+g 2323
+g 2326
+g 2329
+g 2334
+g 2362
+g 2368
+g 2371
+g 2374
+g 2379
+g 2382
+g 2385
+g 2388
+g 2391
+g 2394
+g 2437
+g 2442
+g 2445
+g 2448
+g 2451
+g 2454
+g 2457
+g 2461
+g 2464
+g 2469
+g 2474
+g 2477
+g 2480
+g 2483
+g 2486
+g 2489
+g 2492
+g 2495
+g 2498
+g 2501
+g 2504
+g 2507
+g 2510
+g 2513
+g 2516
+g 2519
+g 2522
+g 2525
+g 2528
+file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
+35 13 class DictObject(DictBase):
+file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
+32 14 def __init__(self, /, *args, **kwds):
+39 16 self._snk_d: dict = self._snk_own()
+43 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+52 19 def _snk_own(self) -> dict:
+57 21 return self._snk_d if hasattr(self, "_snk_d") else {}
+71 23 def _snk_start(self):
+76 24 self._snk_d = self._snk_own()
+83 26 def _snk_raw(self):
+88 28 return self._snk_d
+95 30 def __repr__(self):
+101 31 return repr(self._snk_d)
+111 33 def __copy__(self):
+117 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+124 36 def copy(self):
+129 38 return dict(self._snk_d)
+138 41 def fromkeys(cls, iterable, value=None, /):
+142 42 """Create a new dictionary with keys from iterable and values set to value."""
+147 43 made = cls()
+152 44 for key in iterable:
+156 45 made[key] = value
+159 46 return made
+163 48 def __or__(self, other):
+168 49 if not isinstance(other, dict):
+180 50 return NotImplemented
+184 51 made = dict(self._snk_d)
+190 52 made.update(other)
+191 53 return made
+195 55 def __ror__(self, other):
+201 56 if not isinstance(other, dict):
+213 57 return NotImplemented
+216 58 made = dict(other)
+219 59 made.update(self._snk_d)
+225 60 return made
+229 62 def __ior__(self, other):
+234 63 self._snk_merge(self._snk_d, "update", (other,), {})
+244 64 return self
+249 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+272 67 if isinstance(other, DictBase):
+274 68 return self._snk_d != other._snk_held()
+286 69 if isinstance(other, dict):
+295 70 return self._snk_d != other
+304 71 return NotImplemented
+309 41 def fromkeys(cls, iterable, value=None, /):
+325 10 from _dyn_collections import DictBase
+328 0 
+332 81 _EMPTY = ()   # (what list() is given where nothing is)
+333 95 def __init__(self, iterable=_EMPTY, /):
+339 10 from _dyn_collections import DictBase
+g 384
+385 10 from _dyn_collections import DictBase
+g 389
+390 10 from _dyn_collections import DictBase
+g 392
+393 10 from _dyn_collections import DictBase
+g 395
+396 10 from _dyn_collections import DictBase
+g 398
+399 10 from _dyn_collections import DictBase
+g 401
+402 10 from _dyn_collections import DictBase
+g 404
+405 10 from _dyn_collections import DictBase
+g 407
+408 10 from _dyn_collections import DictBase
+g 412
+413 10 from _dyn_collections import DictBase
+g 415
+416 10 from _dyn_collections import DictBase
+g 418
+419 10 from _dyn_collections import DictBase
+g 421
+422 10 from _dyn_collections import DictBase
+file dynamic_lent_typed_pairs.cppm dynamic_lent_typed_pairs.py
+58 26 class Loud(dict):
+87 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
+file dynamic_lent_typed_pairs.impl.cpp dynamic_lent_typed_pairs.py
+34 27 def __missing__(self, key):
+39 28 lists[0].append(len(self))
+46 29 return 0
+f 35 47 27 __missing__
+50 26 class Loud(dict):
+65 7 def count(words: list[list[bytes]]):
+71 8 stats = Counter()
+74 9 for piece in words:
+78 10 for pair in zip(piece[:-1], piece[1:]):
+82 11 stats[pair] += 1
+90 12 return stats
+f 66 91 7 count
+94 15 def spread(xs: list[int], ys: list[str]):
+104 16 d = defaultdict(int)
+112 17 for pair in zip(xs, ys):
+115 18 d[pair] += 2
+125 19 for pair in zip(xs[1:3], ys[-2:]):
+130 20 d[pair] += 10
+140 21 for pair in zip(xs[5:], ys):
+145 22 d[pair] += 100
+154 23 return dict(d)
+f 95 160 15 spread
+163 35 def changed(xs: list[int]):
+170 36 d = Loud()
+177 37 for pair in zip(xs, xs[1:]):
+182 38 d[pair] += 1
+190 39 if len(d) > 6:
+193 40 break
+198 41 return list(d.items())
+f 164 202 35 changed
+205 44 def plain(xs: list[int]):
+211 45 d = {}
+214 46 try:
+218 47 for pair in zip(xs, xs):
+223 48 d[pair] += 1
+l 215 232
+234 50 return repr(e)
+l 233 237
+238 46 try:
+f 206 241 44 plain
+243 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
+f 244 252 55 <lambda>
+f 255 264 55 <lambda>
+267 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
+278 4 from collections import Counter, defaultdict
+280 32 lists: list[list[int]] = [[1, 2, 3]]
+283 53 words = [[bytes([b]) for b in w.encode()] for w in ("hello", "yellow", "", "a", "lol")]
+310 54 stats = count(words)
+317 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
+g 327
+328 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
+334 56 print(spread([1, 2, 3, 1], ["a", "b", "c", "a"]))
+338 57 print(changed(lists[0]), lists)
+344 58 print(plain([4, 5]))
+f 268 347 1 <module>
+351 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
+g 400
+401 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""

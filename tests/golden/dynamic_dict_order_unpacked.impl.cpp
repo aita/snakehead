@@ -134,7 +134,7 @@ void snk_h_top()
     SNK_ROOTS((R*) print_arg0, (R*) print_arg2, (S*) print_arg4, (S*) s_1, (Any) object_dict_1,
             (Any) tmp_1, (R*) r_1, (Any) object_dict_2, (py::dyn::Loop) loop_1);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
 
     // L22: print(R(1, 2), "|", R(0), "|", S(1, (2, 3), 4, 5))
     R* print_arg0 = py::init(py::make<R>(), 1, Optional<Int>{py::some, 2});

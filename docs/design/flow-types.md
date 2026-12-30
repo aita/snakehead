@@ -693,6 +693,7 @@ A name of dynamic code that holds an `int` here and a `str` there was an `Any`, 
 - **An operation that a union has not** (`x + 1` of an `int | str`, `len(x)`, `x.upper()`, a loop) is dynamic code's, with that operand alone made an `Any` there
   (`Check.boxed_unions`): the result, or CPython's error, is as for an `Any`, and the name keeps its type. This is done where the check of an expression
   fails and one of its operands is a union; an error that no operand of it is the cause of is not looked at again by the expressions around it.
+- **A list of ints and one of floats** under one name are a `list[int | float]` (`Flow.members_text`), as one list with both in it is.
 - **A list beside other values** is a member too, `int | list[int]`, where the solver sees everything that is put into it and all of it is of one
   built-in type or class, or a tuple of numbers, strs and bytes. An `Any` made of the union, or of such a list alone, holds that very list, by reference (`Types.held_as_it_is`): what dynamic
   code puts into it there is among what the solver saw, so it fits (`Flow.proves`). A list that has gone where the solver does not follow stays a list

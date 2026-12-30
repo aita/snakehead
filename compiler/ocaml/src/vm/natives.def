@@ -139,6 +139,13 @@ divmod_f
 dyn.bump = snakehead::dyn::bump
 dyn.hand = snakehead::dyn::hand
 dyn.handed = snakehead::dyn::handed_over
+dyn.has_vars = snakehead::dyn::has_vars
+dyn.known_vars = snakehead::dyn::known_vars
+dyn.module_is = snakehead::dyn::module_is
+dyn.note_ordered = snakehead::dyn::note_ordered
+dyn.note_vars = snakehead::dyn::note_vars
+dyn.own_names = snakehead::dyn::own_names
+dyn.set_vars = snakehead::dyn::set_vars
 encode_ascii = snakehead::encode_ascii
 encode_latin1 = snakehead::encode_latin1
 encode_named = snakehead::encode_named

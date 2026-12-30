@@ -140,7 +140,7 @@ void snk_h_top()
                     (Any) held49_2, (K*) k_1, (Any) snk_u, (Any) k_3, (Any) held52, (Any) held52_2,
                     (py::dyn::Loop) loop_1, (py::dyn::Loop) loop_2, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) bad_item_1);
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dyn_vars_loop::snk_u_Zudyncls_MZd_z = py::stored_global<Any>(py::dyn::unbound());
     dyn_vars_loop::n = py::stored_global<Any>(py::dyn::unbound());
     dyn_vars_loop::snk_h_set_n = false;

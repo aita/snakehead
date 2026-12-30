@@ -55,11 +55,15 @@ void use(Int n, str name)
 {
     SNK_DEF("use", 28, void);  SNK_ROOTS(n, name);
 
-    std_logging::log->debug(py::box(str("not shown %s")), tuple_of<Any>{py::box(n)},
-            dict<str, Any>());  SNK_CHECK_GC(29);
-    std_logging::log->info(py::box(str("n=%s name=%r pi=%.3f")),
-            tuple_of<Any>{py::box(n), py::box(name), py::box(3.14159)}, dict<str, Any>());
-            SNK_CHECK_GC(30);
+    if (std_logging::log->_snk_debug_on()) {
+        std_logging::log->debug(py::box(str("not shown %s")), tuple_of<Any>{py::box(n)},
+                dict<str, Any>());  SNK_CHECK_GC(29);
+    }
+    if (std_logging::log->_snk_info_on()) {
+        std_logging::log->info(py::box(str("n=%s name=%r pi=%.3f")),
+                tuple_of<Any>{py::box(n), py::box(name), py::box(3.14159)}, dict<str, Any>());
+                SNK_CHECK_GC(30);
+    }
     std_logging::log->warning(py::box(str("point %s and %d%%")),
             tuple_of<Any>{py::box(py::init(py::make<Point>(), n)), py::box(Int(50))},
             dict<str, Any>());  SNK_CHECK_GC(31);
