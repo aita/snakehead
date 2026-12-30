@@ -115,6 +115,19 @@ class LibFn:
     text: str
 
 
+@dataclass(frozen=True)
+class Range:
+    """What is known of an integer: its least and greatest value (signed), and how many low bits are 0."""
+
+    lo: int
+    hi: int
+    zeros: int = 0
+
+
+Facts = Callable[[Inst, list[Range]], list[Range]]
+Choice = Callable[[Inst, list[Range]], str]
+
+
 @dataclass
 class InstDef:
     name: str
@@ -132,6 +145,10 @@ class InstDef:
     library: Callable[[Inst], LibFn | None] | None = None
     settings: list[str] = field(default_factory=list)  # the names of those a use may have, `mem: items`
     op: Op | None = None  # it is defined in MIR: its signature and its body are there
+    # what an extension may tell the pass `ranges` of its op (the core's are in ranges.py)
+    facts: Facts | None = None  # its results' ranges, from its operands'; None: nothing is known
+    cheaper: Choice | None = None  # the op that does the same for such operands, or ""
+    order: Choice | None = None  # the predicate of `icmp` that its result is of such operands, or ""
 
 
 @dataclass
@@ -846,6 +863,27 @@ def natural(lay: Layouts, inst: Inst) -> int:
     return inst.align if inst.align else lay.data.size(t_of(inst))
 
 
+def effect_word(word: str) -> bool:
+    """Whether a function's attribute is one of its effects: `pure`, `allocates`, `reads(items)`."""
+    return word == "pure" or word in FLAGS or word.startswith("reads(") or word.startswith("writes(")
+
+
+def declared(f: Function) -> Effects | None:
+    """What a function says it may do; None: it says nothing."""
+    words = [a for a in f.attrs if effect_word(a)]
+    if not words:
+        return None
+    out = Effects()
+    for w in words:
+        if w in FLAGS:
+            out.flags.append(w)
+        elif w != "pure":
+            kind, _, names = w.removesuffix(")").partition("(")
+            some = out.reads if kind == "reads" else out.writes
+            some += names.split(", ")
+    return out
+
+
 def effects_of(table: Table, module: Module, inst: Inst) -> Effects:
     """What this use of an instruction may do."""
     d = table.get(inst.op)
@@ -853,7 +891,8 @@ def effects_of(table: Table, module: Module, inst: Inst) -> Effects:
         return d.op.effects
     if inst.op == "call":
         f = module.function(inst.callee)
-        return Effects() if f is not None and "pure" in f.attrs else anything()
+        said = None if f is None else declared(f)
+        return said if said is not None else anything()
     if inst.op == "call_indirect":
         return anything()
     where = [inst.settings["mem"]] if "mem" in inst.settings else ["any"]

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Works out what is constant, and takes out what nobody uses. It names no instruction but the branches.
+"""Works out what is constant, takes out what nobody uses, and joins blocks that follow each other. It
+names no instruction but the branches and `select`.
 
 Requires `core-types`; keeps every property. Whether an instruction may be worked out, and what it
 then gives, is its entry's effect and meaning, the ones the interpreter runs: a new entry is folded
@@ -9,7 +10,7 @@ with nothing written here. What would be undefined is left where it is.
 from __future__ import annotations
 
 from snkbe.cfg import drop_unreached
-from snkbe.ir import Copier, FloatConst, Function, Inst, IntConst, Module, Operand, Value
+from snkbe.ir import Block, Copier, FloatConst, Function, Inst, IntConst, Module, Operand, Value
 from snkbe.machine import Machine, Scalar, Undefined
 from snkbe.passes import Pass
 from snkbe.table import Effect, Table, effects_of
@@ -59,11 +60,44 @@ def constants(fn: Function, machine: Machine, table: Table) -> None:
                     known.values[inst.results[i].name] = got[i]
                 continue
             on = inst.args[0] if inst.args else None
+            if inst.op == "select" and isinstance(on, IntConst):
+                known.values[inst.results[0].name] = inst.args[1 if on.value else 2]
+                continue
             choose = table.get(inst.op).choose
             if len(inst.targets) > 1 and choose is not None and isinstance(on, IntConst):
                 inst = Inst("br", targets=[inst.targets[choose(inst, [on.value])]], line=inst.line)
             kept.append(inst)
         b.insts = kept
+
+
+def join_blocks(fn: Function) -> None:
+    """A block that one `br` alone goes to is the rest of the block with the `br`."""
+    ways: dict[str, int] = {}
+    by_name: dict[str, Block] = {}
+    for b in fn.blocks:
+        by_name[b.name] = b
+        for t in b.insts[-1].targets:
+            ways[t.block] = ways.get(t.block, 0) + 1
+    c = Copier()
+    gone: dict[str, bool] = {}
+    for b in fn.blocks:
+        if b.name in gone:
+            continue
+        while b.insts[-1].op == "br" and ways[b.insts[-1].targets[0].block] == 1:
+            to = b.insts[-1].targets[0]
+            rest = by_name[to.block]
+            for i in range(len(rest.params)):
+                o = to.args[i]
+                while isinstance(o, Value) and o.name in c.values:
+                    o = c.values[o.name]
+                c.values[rest.params[i].name] = o
+            b.insts = b.insts[:-1] + rest.insts
+            gone[rest.name] = True
+    if gone:
+        fn.blocks = [b for b in fn.blocks if b.name not in gone]
+        if c.values:
+            for b in fn.blocks:
+                b.insts = [c.inst(i) for i in b.insts]
 
 
 def unused(fn: Function, module: Module, table: Table) -> None:
@@ -96,6 +130,7 @@ def run(module: Module, table: Table) -> None:
         if fn.blocks:
             constants(fn, machine, table)
             drop_unreached(fn)
+            join_blocks(fn)
             unused(fn, module, table)
 
 

@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: MIT
+"""Reads the register VM's image (compiler/ocaml/src/vm/vmgen.ml, write_image; version 33)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from snkbe.bits import bits_float
+
+VERSION = 33
+# a type's tag (runtime/vm/image_format.hpp)
+INT, FLOAT, BOOL, NONE, STR, LIST, DICT, CLASS, OPT, TUPLE = range(10)
+
+
+@dataclass
+class Func:
+    name: str
+    nregs: int
+    params: list[int]  # each one's type, by its number in the image; -1: it says none
+    result: int
+    code: list[int]
+    lines: list[tuple[int, int]]  # from which word on, the source line
+    handlers: int
+    declared: dict[int, int]  # a variable's register: its type
+
+
+@dataclass
+class Class:
+    name: str
+    fields: list[tuple[str, int]]  # and each one's type
+
+
+@dataclass
+class Image:
+    constants: list[int | float | str | bytes] = field(default_factory=list)
+    types: list[list[int]] = field(default_factory=list)  # a tag, and what belongs to it
+    functions: dict[str, Func] = field(default_factory=dict)
+    classes: dict[str, Class] = field(default_factory=dict)
+    funcrefs: list[str] = field(default_factory=list)
+    classrefs: list[str] = field(default_factory=list)
+    natives: list[str] = field(default_factory=list)
+
+
+class Reader:
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+        self.at = 0
+
+    def number(self, size: int) -> int:
+        n = 0
+        for i in range(size):
+            n |= self.data[self.at + i] << (8 * i)
+        self.at += size
+        return n
+
+    def u8(self) -> int:
+        return self.number(1)
+
+    def u32(self) -> int:
+        return self.number(4)
+
+    def i64(self) -> int:
+        n = self.number(8)
+        return n - (1 << 64) if n >> 63 else n
+
+    def raw(self) -> bytes:
+        n = self.u32()
+        self.at += n
+        return self.data[self.at - n : self.at]
+
+    def text(self) -> str:
+        return self.raw().decode("utf-8", "surrogateescape")
+
+    def ztext(self) -> str:
+        s = self.text()
+        self.at += 1
+        return s
+
+    def words(self) -> list[int]:
+        return [self.u32() for _ in range(self.u32())]
+
+
+def read_type(r: Reader) -> list[int]:
+    kind = r.u8()
+    if kind == LIST:
+        return [kind, r.u32(), r.u8()]
+    if kind in [DICT, 16]:
+        return [kind, r.u32(), r.u32()]
+    if kind in [CLASS, OPT, 14]:
+        return [kind, r.u32()]
+    if kind in [TUPLE, 18, 21]:
+        return [kind] + r.words()
+    if kind == 15:
+        head = [kind, r.u32(), r.u32()]
+        for _ in range(2 * r.u32() + 3):
+            r.u32()
+        return head
+    if kind == 22:
+        return [kind, r.u32()] + r.words()
+    if kind in [19, 20]:
+        return [kind, r.u8()]
+    return [kind]
+
+
+def read_function(r: Reader) -> Func:
+    name = r.ztext()
+    for _ in range(3):
+        r.ztext()
+    r.u32()
+    nparams, nregs = r.number(2), r.number(2)
+    types = [r.u32() - 1 for _ in range(nparams + 3)]
+    for _ in range(nparams):
+        r.text()
+        r.u8()
+        default = r.u8()
+        if default in [4, 5, 9]:
+            r.at += 8
+        elif default == 6:
+            r.text()
+    size = r.u32()
+    r.at += -r.at % 4
+    code = [r.u32() for _ in range(size)]
+    lines = [(r.u32(), r.u32()) for _ in range(r.u32())]
+    handlers = r.u32()
+    r.at += 20 * handlers
+    declared: dict[int, int] = {}
+    for _ in range(r.u32()):
+        reg = r.number(2)
+        r.number(2)
+        declared[reg] = r.u32() - 1
+    params = [types[i] if types[i] >= 0 else declared.get(i, -1) for i in range(nparams)]
+    return Func(name, nregs, params, types[nparams], code, lines, handlers, declared)
+
+
+def read_class(r: Reader) -> Class:
+    name = r.text()
+    for _ in range(4):
+        r.text()
+    fields: list[tuple[str, int]] = []
+    for _ in range(r.u32()):
+        f = r.ztext()
+        fields.append((f, r.u32()))
+    flags = r.u8()
+    if flags & 128:
+        raise ValueError(f"the class {name} has facts for reflection, which are not read here")
+    for bit in [1, 2]:
+        if flags & bit:
+            n = r.u32() & 0xFFFFFFF
+            r.at += 4 * n
+    if flags & 16:
+        r.words()
+    for _ in range(r.u32()):
+        r.text()
+        if r.u8() in [2, 3]:
+            r.at += 8
+    n = r.u32()
+    r.at += 8 * n
+    for _ in range(r.u32()):
+        r.text()
+    r.text()
+    r.text()
+    return Class(name, fields)
+
+
+def read_image(data: bytes) -> Image:
+    r = Reader(data)
+    if r.u32() != 0x43424853 or r.number(2) != VERSION:
+        raise ValueError(f"no image of version {VERSION}")
+    r.number(2)
+    im = Image()
+    for _ in range(r.u32()):
+        kind = r.u8()
+        if kind == 0:
+            im.constants.append(r.i64())
+        elif kind == 1:
+            im.constants.append(bits_float(r.i64(), 64))
+        else:
+            im.constants.append(r.text() if kind == 2 else r.raw())
+    im.types = [read_type(r) for _ in range(r.u32())]
+    for _ in range(r.u32()):
+        f = read_function(r)
+        im.functions[f.name] = f
+    for _ in range(r.u32()):
+        c = read_class(r)
+        im.classes[c.name] = c
+    im.funcrefs = [r.text() for _ in range(r.u32())]
+    im.classrefs = [r.text() for _ in range(r.u32())]
+    for _ in range(r.u32()):
+        r.text()
+        r.u32()
+    im.natives = [r.text() for _ in range(r.u32())]
+    return im

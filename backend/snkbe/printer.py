@@ -278,7 +278,8 @@ class Printer:
         head = self.attributes(fn.name, fn.attrs)
         conv = "" if fn.conv == "fast" else f'extern "{fn.conv.upper() if fn.conv == "c" else fn.conv}" '
         if not fn.blocks:
-            return f"{head}{conv or 'extern '}{{ {self.signature(fn)}; }}\n"
+            inside = head.replace("\n", " ") + self.signature(fn)
+            return f"{conv or 'extern '}{{ {inside}; }}\n"
         head += ("pub " if fn.linkage == "export" else "") + conv + self.signature(fn)
         return f"{head} {{\n{Body(self, fn).write()}}}\n"
 

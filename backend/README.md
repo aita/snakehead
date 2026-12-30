@@ -16,9 +16,11 @@ says what it found, and [another](../docs/design/mir-step1.md) how ops and types
 | `snkbe/cfg.py`, `passes.py` | the flow graph; the pass manager |
 | `snkbe/expand.py` | ops become their bodies, a language's types what they are made of |
 | `snkbe/simplify.py` | constants worked out, what is unused taken out; no back end runs it by itself |
+| `snkbe/ranges.py`, `params.py` | what integers a value can be, and the tests this decides; needless block parameters |
 | `snkbe/lower.py`, `split.py`, `reducible.py` | the other passes |
 | `snkbe/wasm/` | the WebAssembly writer |
 | `snkbe/cgen.py` | the C writer |
+| `snkpy/` | an extension: Python's operations, and the VM's bytecode to MIR ([report](../docs/design/mir-step3.md)). `snkbe` knows nothing of it |
 
 The tool (CPython 3.14, from this directory):
 
@@ -38,9 +40,10 @@ python tests/conformance.py         # every computing instruction, type and edge
 python tests/fuzz.py --seeds 0:400  # random programs: interpreter, WebAssembly and C agree
 python tests/reduce.py SEED         # makes a random program that fails small
 python tests/ops_test.py            # ops and types defined in MIR: names, passes, what is refused
+python tests/py_test.py --table     # the VM's bytecode through `snkpy`, against the VM (needs the compiler built)
 python tests/linking_test.py        # layering, two modules, line table, deep graphs, same bytes
 python bench/measure.py             # sizes and times
-mypy --strict -p snkbe
+mypy --strict -p snkbe -p snkpy
 ```
 
 `tests/subset_main.py` is the library as one program of Snakehead's subset. With `snkbe/` copied

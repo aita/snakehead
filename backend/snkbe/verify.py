@@ -37,7 +37,7 @@ from snkbe.ir import (
 )
 from snkbe.layout import Array, Layout, Layouts, Leaf, MirError, Named, show_layout
 from snkbe.printer import Printer, arg_kind
-from snkbe.table import Arg, Effect, Op, Part, Table, bind, bindings, effects_of, in_class
+from snkbe.table import Arg, Effect, Op, Part, Table, bind, bindings, declared, effect_word, effects_of, in_class
 from snkbe.ty import CODE, FNPTR, I8, Type, is_int, is_ptr, is_type, ptr, show_type
 
 
@@ -145,7 +145,7 @@ class Verifier:
         if fn.conv not in CONVENTIONS:
             self.wrong(f"no calling convention '{fn.conv}'")
         for a in fn.attrs:
-            if a not in ATTRIBUTES:
+            if a not in ATTRIBUTES and not effect_word(a):
                 self.wrong(f"no attribute '{a}'")
         for t in [p.type for p in fn.params] + fn.results:
             self.known(t)
@@ -183,7 +183,7 @@ class Verifier:
             if cfg.rank[i] < 0:
                 self.wrong(f"nothing reaches '{fn.blocks[i].name}")
                 return
-        pure = "pure" in fn.attrs
+        said = declared(fn)
         home: dict[str, int] = {}  # a value's block
         types: dict[str, Type] = {}
         for p in fn.params:
@@ -205,8 +205,10 @@ class Verifier:
                 if len(self.errors) == before:
                     try:
                         self.inst(fn, i, inst, blocks)
-                        if pure and not effects_of(self.table, self.module, inst).pure():
-                            self.wrong("a pure function has no effects")
+                        if said is not None:
+                            done = effects_of(self.table, self.module, inst)
+                            if not said.covers(done):
+                                self.wrong(f"the function says '{said.show()}', and this may do '{done.show()}'")
                     except MirError as e:
                         self.wrong(str(e))
                 if len(self.errors) > before:

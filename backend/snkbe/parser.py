@@ -54,6 +54,7 @@ from snkbe.table import (
     Part,
     Table,
     bind,
+    effect_word,
     effects_of,
     in_class,
 )
@@ -291,6 +292,8 @@ class Parser:
             if self.eat("extern"):
                 conv = self.convention()
                 if self.peek("{"):
+                    if attrs:
+                        raise self.fail("an attribute is written before what it is of, inside the braces")
                     self.imports(conv)
                     continue
                 self.need("fn")
@@ -424,8 +427,9 @@ class Parser:
         params = self.params()
         fn = Function(self.link_name(name, attrs), params, self.results(), [], linkage, conv)
         for a in attrs:
-            if a.name in ATTRIBUTES:
-                fn.attrs.append(a.name)
+            word = f"{a.name}({', '.join(a.args)})" if a.args else a.name
+            if a.name in ATTRIBUTES or (a.name != "symbol" and effect_word(word)):
+                fn.attrs.append(word)
             elif a.name != "symbol":
                 raise MirError(f"no attribute '{a.name}' of a function")
         self.declare(name, FNPTR)

@@ -30,7 +30,7 @@ from snkbe.parser import parse
 from snkbe.table import Table
 from snkbe.wasm.module import Options, write_wasm
 
-ALLOWED = ["__future__", "collections", "dataclasses", "enum", "math", "snkbe", "typing"]
+ALLOWED = ["__future__", "collections", "dataclasses", "enum", "math", "snkbe", "snkpy", "typing"]
 
 RUNTIME = """
 static count: i32;
@@ -79,7 +79,7 @@ pub fn main(n: i32) -> i32 {
 
 
 def check_imports() -> None:
-    for path in sorted((HERE.parent / "snkbe").rglob("*.py")):
+    for path in sorted([*(HERE.parent / "snkbe").rglob("*.py"), *(HERE.parent / "snkpy").rglob("*.py")]):
         if path.name == "__main__.py":  # the tool, not the library
             continue
         for node in ast.walk(ast.parse(path.read_text())):
