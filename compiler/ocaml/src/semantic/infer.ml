@@ -1376,7 +1376,7 @@ let signature_text (ff : fn_fill) (fm : form) =
   let tps = List.map (fun (t : A.type_param) -> t.tname ^ (match t.tbound with Some b -> ": " ^ expr_text b | None -> "")) f.type_params
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
-  let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
+  let qual = String.concat "." (List.map (fun n -> Syntax.Redefined.written_name (Option.value (Const_params.written n) ~default:n)) (String.split_on_char '.' ff.qual)) in
   Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw @ (match a.kwarg with Some x -> [ "**" ^ x.name ^ ann x ] | None -> []))) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)

@@ -18392,7 +18392,9 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
            List.iter (fun (v : var) -> if not (definite v || v.vmaybe || Def_defaults.is_hidden v.vname) && read_later ~line v.vname then v.vmaybe <- true) vars
          | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
          (* (who = "": a comprehension's of the statement itself, whose reads are Defassign's too) *)
-         | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) && unbound v -> v.vmaybe <- true
+         (* (dynamic code: the NameError when it runs) *)
+         | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned)
+                        && (unbound v || Hashtbl.mem dynamic_mods mod_name || Hashtbl.mem mixed_mods mod_name) -> v.vmaybe <- true
          | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) ->
            note (Printf.sprintf "%s reads module variable %s, which is assigned only later in the module's top: CPython raises NameError here (assign %s before this line)"
                    who v.vname v.vname)

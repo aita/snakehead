@@ -682,7 +682,17 @@ and widen_at (file, (l : A.loc), (msg : string)) =
       params fn @ result fn
       @ List.filter_map (fun n -> if has_param fn.f n then None else Some (Local (fn.path, at fn.sloc, n)))
         (Hashtbl.fold (fun n () acc -> n :: acc) (W.assigned_names fn.f.body) []) in
-    let steps = match find path None [] m.body l with
+    (* an error at a default is about its parameter (the statement there may be one that makes the default: Def_defaults) *)
+    let of_default = List.concat_map (fun fn ->
+        if fn.path <> path then [] else
+          let a = fn.f.fargs in
+          let ps = a.posonlyargs @ a.args in
+          let skip = List.length ps - List.length a.defaults in
+          let own = List.mapi (fun i d -> (List.nth ps (i + skip), Some d)) a.defaults @ List.combine a.kwonlyargs a.kw_defaults in
+          List.filter_map (fun ((p : A.arg), d) -> match d with
+              | Some (d : A.expr) when at d.loc = at l && p.annotation = None -> Some (Local (path, at fn.sloc, p.name))
+              | _ -> None) own) all in
+    let steps = of_default :: match find path None [] m.body l with
       (* "cannot infer the result of f", which has no place *)
       | None when at l = at A.no_loc && String.starts_with ~prefix:no_result msg ->
         let after = String.length no_result in

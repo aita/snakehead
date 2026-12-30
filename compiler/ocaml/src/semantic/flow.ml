@@ -2690,7 +2690,8 @@ let show () =
          | None -> ())
       | _ -> ()) (Hashtbl.copy s.places);
   for c = 0 to s.ncls - 1 do if s.classes.(c).opaque then out "o %s\t*" (short s.classes.(c).cdef.cname) done;
-  List.iter print_endline (List.sort compare !lines);
+  (* (`A$2`, the second class A of a module: A) *)
+  List.iter print_endline (List.sort compare (List.map Syntax.Redefined.written_name !lines));
   (* (the objects of the attributes and method calls, by what they can be: one class, one or None, up to four, more, anything) *)
   let n = Array.make 5 0 in
   Hashtbl.iter (fun _ v -> match v with
