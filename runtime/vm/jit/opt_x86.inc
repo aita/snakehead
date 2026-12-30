@@ -16,6 +16,7 @@ struct X86 {
     std::vector<double> weight;
     std::vector<int> pos, block_from, block_to;
     int slots = 0;
+    bool allocates = false;
     std::vector<int> saved;
 
     struct Fix { std::size_t at; int kind; std::int64_t to; int tail; };   // kind 0 a block, 1 a label, 2 an address
@@ -135,6 +136,13 @@ struct X86 {
             return;
         const auto k = static_cast<std::size_t>(v);
         to[k] = std::max(to[k], p);
+        if (u.tracing) {   // (what an exit out of the loop reads, in a block of its own, lives through it too)
+            std::uint64_t on_the_way = u.through[static_cast<std::size_t>(block)];
+            for (int l = u.blocks[static_cast<std::size_t>(val(v).block)].loop; l >= 0; l = u.loops[static_cast<std::size_t>(l)].parent)
+                on_the_way &= ~(std::uint64_t{1} << l);
+            for (; on_the_way != 0; on_the_way &= on_the_way - 1)
+                to[k] = std::max(to[k], loop_to[static_cast<std::size_t>(std::countr_zero(on_the_way))]);
+        }
         double w = 1;
         for (int l = u.blocks[static_cast<std::size_t>(block)].loop; l >= 0; l = u.loops[static_cast<std::size_t>(l)].parent) {
             w *= 10;
@@ -148,10 +156,20 @@ struct X86 {
         if (s < 0)
             return;
         for (const auto& [r, v] : u.states[static_cast<std::size_t>(s)].regs) {
+            if (val(v).op == V::obj)
+                continue;
             const double w = weight[static_cast<std::size_t>(v)];
             use(u.same_bits(v), p, block);
             weight[static_cast<std::size_t>(v)] = w;   // (cold)
         }
+        for (const Kept& o : u.states[static_cast<std::size_t>(s)].objects)
+            for (const int v : o.fields) {
+                if (val(v).op == V::obj)
+                    continue;
+                const double w = weight[static_cast<std::size_t>(u.same_bits(v))];
+                use(u.same_bits(v), p, block);
+                weight[static_cast<std::size_t>(u.same_bits(v))] = w;
+            }
     }
     std::vector<int> loop_to;
     void intervals()
@@ -210,7 +228,7 @@ struct X86 {
     static bool nothing(V op)   // (no value of its own: a test, a store, or one that is read as what it tested)
     {
         return op == V::ki || op == V::small || op == V::nn || op == V::ltype || op == V::cls || op == V::hasbit || op == V::exact || op == V::fmov || op == V::notzero || op == V::fnotzero || op == V::ne4 || op == V::stop || op == V::ste || op == V::stf
-               || op == V::stg || op == V::app;
+               || op == V::stg || op == V::app || op == V::obj;
     }
     void allocate()
     {
@@ -767,7 +785,41 @@ struct X86 {
             rip(false, 0x83, 7, &snakehead::detail::interrupt_state, 1);
             byte(0);
             leave_if(NEq, v.state);
+#if !defined(SNAKEHEAD_GC_MINI)
+            if (allocates) {   // (a step of the collector's is due)
+                movi(RAX, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(&snakehead::gc::current_heap().state.to_step)));
+                rm(0, true, 0x83, 7, RAX, 0);
+                byte(0);
+                leave_if(GE_, v.state);
+            }
+#endif
             break;
+        case V::obj: break;
+        case V::alloc: {
+            // (what lives in a register that a call may change is on the stack meanwhile, where the collector sees it too)
+            std::vector<std::pair<int, bool>> keep = {{RDI, false}, {RSI, false}};
+            const int here_ = pos[static_cast<std::size_t>(id)];
+            for (std::size_t k_ = 0; k_ < loc.size(); k_++)
+                if (loc[k_] >= 0 && from[k_] < here_ && to[k_] > here_) {
+                    const bool fl = xmm(static_cast<int>(k_));
+                    const std::pair<int, bool> one{loc[k_], fl};
+                    if ((fl || (loc[k_] >= R8 && loc[k_] <= R11)) && std::find(keep.begin(), keep.end(), one) == keep.end())
+                        keep.push_back(one);
+                }
+            const int room_ = static_cast<int>(keep.size() * 8) + ((8 + static_cast<int>(saved.size()) * 8 + frame() + static_cast<int>(keep.size()) * 8) % 16);
+            alu_i(SUB, RSP, room_);
+            for (std::size_t k_ = 0; k_ < keep.size(); k_++)
+                keep[k_].second ? storex(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8) : store(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8);
+            movi(RDI, v.imm);
+            byte(0xe8);
+            fixes.push_back({b.size(), 2, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(&h_new)), 0});
+            d32(0);
+            for (std::size_t k_ = 0; k_ < keep.size(); k_++)
+                keep[k_].second ? loadx(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8) : load(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8);
+            alu_i(ADD, RSP, room_);
+            done(id, RAX);
+            break;
+        }
         case V::size: { const int d = dst(id, RAX); load(d, g(v.a, RAX), offsetof(L, size)); alu(ADD, d, d); done(id, d); break; }
         case V::data: { const int d = dst(id, RAX); load(d, g(v.a, RAX), offsetof(L, data)); done(id, d); break; }
         case V::lde: {
@@ -1054,9 +1106,125 @@ struct X86 {
     }
     int frame() const { return slots * 8; }
 
+    // a value as its VM register or its field holds it. (By way of rax, rcx and xmm0)
+    void write_word(int raw, int base, std::int64_t at_)
+    {
+        const int v = u.same_bits(raw);
+        const T ty = val(raw).ty;
+        if (val(v).op == V::ki) {
+            const std::int64_t k = ty == T::H ? static_cast<std::int64_t>(static_cast<std::uint64_t>(val(v).imm) >> 16 | anyw::int_tag) : val(v).imm;
+            if (fits(k)) {
+                store_i(k, base, at_);
+            } else {
+                movi(RAX, k);
+                store(RAX, base, at_);
+            }
+        } else if (ty == T::F) {
+            storex(x(v, 0), base, at_);
+        } else if (ty == T::G) {
+            box_float(RAX, x(v, 0), RCX);
+            store(RAX, base, at_);
+        } else if (ty == T::H) {
+            mov(RAX, g(v, RAX));
+            box_int(RAX);
+            store(RAX, base, at_);
+        } else {
+            store(g(v, RAX), base, at_);
+        }
+    }
+
+    // tracing: an exit writes the registers and the fields of the objects to make, and leave_unit does the rest; one that
+    // makes nothing goes on in the baseline's code, but for its count
+    std::vector<std::unique_ptr<ExitRec>> exits;
+    void trace_stubs()
+    {
+        for (std::size_t i = 0; i < edges.size(); i++) {
+            bind(edges[i].label);
+            const EdgeStub e = edges[i];
+            moves(e.block, e.slot, true);
+            jump(0, u.blocks[static_cast<std::size_t>(e.block)].to[e.slot]);
+        }
+        for (const auto& [id, l] : stub) {
+            const State& s = u.states[static_cast<std::size_t>(id)];
+            bind(l);
+            exits.push_back(std::make_unique<ExitRec>());
+            ExitRec& x_ = *exits.back();
+            x_.left = static_cast<std::int32_t>(opt.side);
+            x_.loop = u.loop;
+            x_.path = s.path;
+            x_.step = s.step;
+            x_.pc = s.pc;
+            x_.counts = s.path < 0 && !s.quiet;
+            x_.frames = s.frames;
+            const auto index = [&](int v) {
+                for (std::size_t k = 0; k < s.objects.size(); k++)
+                    if (s.objects[k].id == v)
+                        return static_cast<std::uint32_t>(k);
+                why = "an object lost";
+                return std::uint32_t{0};
+            };
+            std::uint32_t words = 0;
+            for (const Kept& o : s.objects) {
+                Made m{o.cls, words, {}};
+                for (std::size_t k = 0; k < o.fields.size(); k++)
+                    if (val(o.fields[k]).op == V::obj)
+                        m.refs.push_back({static_cast<std::uint32_t>(k), index(o.fields[k])});
+                words += static_cast<std::uint32_t>(o.fields.size());
+                x_.objects.push_back(std::move(m));
+            }
+            if (words > 1024 || s.objects.size() > 256) {
+                why = "an exit of many objects";
+                return;
+            }
+            for (const auto& [r, raw] : s.regs)
+                if (val(raw).op == V::obj)
+                    x_.regs.push_back({r, index(raw)});
+                else
+                    write_word(raw, RDI, std::int64_t{r} * 8);
+            if (words != 0) {
+                movi(RDX, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(exit_words)));
+                std::int64_t at_ = 0;
+                for (const Kept& o : s.objects)
+                    for (const int f : o.fields) {
+                        if (val(f).op == V::obj)
+                            store_i(0, RDX, at_);
+                        else
+                            write_word(f, RDX, at_);
+                        at_ += 8;
+                    }
+            }
+            const FnCode::Entry e = s.frames.empty() ? u.code->entries[s.pc] : FnCode::Entry{};
+            if (s.on && s.frames.empty() && s.objects.empty() && e.at != 0) {
+                const int hot = label();
+                if (s.path >= 0) {
+                    movi(RCX, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(&x_)));
+                    rm(0, false, 0x83, 5, RCX, offsetof(ExitRec, left));
+                    byte(1);
+                    jcc(S, 1, hot);
+                }
+                if (e.t >= 0)
+                    load(RDX, RDI, std::int64_t{e.t} * 8);
+                if (e.f >= 0)
+                    loadx(0, RDI, std::int64_t{e.f} * 8);
+                restore();
+                jump(2, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(cache.base + e.at)));
+                if (s.path < 0)
+                    continue;
+                bind(hot);
+            }
+            restore();
+            movi(RDI, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(&x_)));
+            jump(2, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(&leave_unit)));
+        }
+    }
+
     // what leaves: the VM registers that are not up to date, and the pc
     void stubs()
     {
+        if (u.tracing) {
+            trace_stubs();
+            return;
+        }
         const int out = label();
         bool any = false;
         for (std::size_t i = 0; i < edges.size(); i++) {   // (before the states': an edge may lead to none)
@@ -1069,29 +1237,7 @@ struct X86 {
             const State& s = u.states[static_cast<std::size_t>(id)];
             bind(l);
             for (const auto& [r, raw] : s.regs) {
-                const int v = u.same_bits(raw);
-                const T ty = val(raw).ty;
-                const std::int64_t at_ = std::int64_t{r} * 8;
-                if (val(v).op == V::ki) {
-                    const std::int64_t k = ty == T::H ? static_cast<std::int64_t>(static_cast<std::uint64_t>(val(v).imm) >> 16 | anyw::int_tag) : val(v).imm;
-                    if (fits(k)) {
-                        store_i(k, RDI, at_);
-                    } else {
-                        movi(RAX, k);
-                        store(RAX, RDI, at_);
-                    }
-                } else if (ty == T::F) {
-                    storex(x(v, 0), RDI, at_);
-                } else if (ty == T::G) {
-                    box_float(RAX, x(v, 0), RCX);
-                    store(RAX, RDI, at_);
-                } else if (ty == T::H) {
-                    mov(RAX, g(v, RAX));
-                    box_int(RAX);
-                    store(RAX, RDI, at_);
-                } else {
-                    store(g(v, RAX), RDI, at_);
-                }
+                write_word(raw, RDI, std::int64_t{r} * 8);
             }
             const FnCode::Entry e = u.code->entries[s.pc];
             if (s.on && e.at != 0) {
@@ -1163,6 +1309,9 @@ struct X86 {
 
     bool run()
     {
+        for (const Block& k : u.blocks)
+            for (const int v : k.ins)
+                allocates |= val(v).op == V::alloc;
         intervals();
         allocate();
         room_for_frames();
@@ -1182,7 +1331,7 @@ struct X86 {
             block_at[k] = static_cast<std::int64_t>(b.size());
             for (const int v : u.blocks[k].ins) {
                 value(v);
-                stores |= ((val(v).op == V::ste || val(v).op == V::app) && val(v).sh == 0) || val(v).op == V::stf;
+                stores |= ((val(v).op == V::ste || val(v).op == V::app) && val(v).sh == 0) || (val(v).op == V::stf && val(v).sh == 0);
             }
             end_of(static_cast<int>(k));
         }
@@ -1205,12 +1354,19 @@ struct X86 {
             const auto d32_ = static_cast<std::int32_t>(d);
             std::memcpy(&b[f.at], &d32_, 4);
         }
+        if (opt.dump) {
+            std::string hex = "code:";
+            for (const unsigned char c : b)
+                hex += std::string(" ") + "0123456789abcdef"[c >> 4] + "0123456789abcdef"[c & 15];
+            snakehead::write_line(snakehead::Stream::err, hex);
+        }
         if (!put(start, b.data(), b.size())) {
             why = "no memory";
             return false;
         }
         taken(start, b.size());
         u.loop->frames = std::move(made);
+        u.loop->exits = std::move(exits);
         u.loop->at = static_cast<std::uint32_t>(start);
         u.loop->size = static_cast<std::uint32_t>(b.size());
         u.loop->stores = stores ? 1 : 0;

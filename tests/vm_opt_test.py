@@ -20,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MODES = [("1", "1"), ("1", "1,fail=2"), ("1", "3,fail=8"), ("5", "20"), ("5", "20,fail=64"), ("1", "2,nohoist"), ("1", "2,norecord"), ("1", "2,nocalls")]
+TRACE = [("1", "1,trace,side=1"), ("1", "1,trace,side=1,fail=2"), ("1", "3,trace,side=2,fail=8"), ("5", "20,trace,side=5"), ("5", "20,trace,side=3,fail=64"), ("1", "2,trace,side=3,nohoist"),
+         ("1", "2,trace,side=2,nopeel"), ("1", "2,trace,side=2,noobjects"), ("1", "2,trace,nosides")]   # (docs/design/trace-jit.md)
 INTS = ["0", "1", "-1", "2", "3", "7", "-5", "64", "1000", "2**31", "2**46", "2**47 - 1", "-(2**47)", "2**60", "2**62 - 1", "-(2**62)", "2**64"]
 FLOATS = ["0.0", "-0.0", "0.5", "-1.25", "3.0", "1e10", "1e300", "float('nan')", "float('inf')", "-1e-300"]
 
@@ -383,7 +385,7 @@ class Program:
         return "\n".join(self.out) + "\n"
 
 
-def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool) -> tuple[str, str]:
+def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool, modes: list[tuple[str, str]]) -> tuple[str, str]:
     r = random.Random(seed)
     src = tmp / f"loops_{seed}.py"
     src.write_text(list(EDGES.values())[-1 - seed].strip() + "\n" if seed < 0 else Program(r, seed % 2 == 1, seed % 4 >= 2).text())
@@ -402,7 +404,7 @@ def check(seed: int, snakehead: Path, shvm: Path, tmp: Path, lose: bool) -> tupl
     want = run("off", "")
     if want[0] == -99:
         return "slow", ""
-    for jit, opt in [("1", ""), *((j, o + ",lose" * lose) for j, o in MODES)]:
+    for jit, opt in [("1", ""), *((j, o + ",lose" * lose) for j, o in modes)]:
         got = run(jit, opt)
         if got != want:
             lines = [(x, y) for x, y in zip(want[1].splitlines(), got[1].splitlines()) if x != y][:1]
@@ -418,13 +420,14 @@ def main() -> int:
     ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--keep", type=Path)
     ap.add_argument("--lose", action="store_true", help="a test of this test: each exit leaves a register out, so most programs must differ")
+    ap.add_argument("--trace", action="store_true", help="units of recorded ways (docs/design/trace-jit.md) instead of whole loops")
     a = ap.parse_args()
     count: dict[str, int] = {}
     with tempfile.TemporaryDirectory() as t, concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         tmp = a.keep or Path(t)
         tmp.mkdir(parents=True, exist_ok=True)
         seeds = [*range(-len(EDGES), 0), *range(a.first, a.first + a.seeds)]   # (below 0: EDGES)
-        for seed, (what, why) in zip(seeds, pool.map(lambda s: check(s, a.snakehead, a.shvm, tmp, a.lose), seeds)):
+        for seed, (what, why) in zip(seeds, pool.map(lambda s: check(s, a.snakehead, a.shvm, tmp, a.lose, TRACE if a.trace else MODES), seeds)):
             count[what] = count.get(what, 0) + 1
             if (what == "differs" and not a.lose) or (what == "refused" and (seed < 0 or count[what] == 1)):
                 print(f"seed {seed}: {what}: {why}")

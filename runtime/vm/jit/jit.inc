@@ -67,9 +67,52 @@ struct Inlined {
     ResumeMode mode;
     std::uint32_t resume;        // where its caller goes on
 };
+// Tracing (trace.inc): one instruction that was run, and what came to it
+struct Step {
+    const Func* fn;
+    std::uint32_t pc;
+    std::uint32_t depth;         // the calls it is in, from the loop's own function
+    std::uint64_t seen[3];       // of its operands: 1 an int of 48 bits, 2 a float, 3 None, 4 another word, else an object's type
+};
+// A way through a loop: from its head, or from where it parts from another (the other side of that one's branch)
+struct Path {
+    int parent = -1;
+    std::uint32_t at = 0;        // the parent's step that it parts from
+    bool closes = false;         // it comes back to the head
+    std::uint32_t pc = 0, depth = 0;   // where it ends
+    std::vector<Step> steps;
+};
+struct Tree {
+    std::vector<Path> paths;     // the first: the loop's own way round
+    std::vector<std::uint8_t> kinds;   // what the function's registers held at the head: 1 an int of 48 bits, 2 a float, 3 an odd word
+    std::uint32_t top = 0;       // the registers that the functions called take, from the loop's
+    std::map<std::pair<int, std::uint32_t>, int> tried;   // the exits that no way was made of, how often
+};
+// An object that an exit makes: its fields are in exit_words from `from` on, but for those that are such objects themselves
+struct Made {
+    VClass* cls;
+    std::uint32_t from;
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> refs;   // a field, an object of the exit's
+};
+struct OptLoop;
+struct ExitRec {
+    std::int32_t left = 0;       // how often it may still be taken before its way is recorded
+    OptLoop* loop = nullptr;
+    int path = -1;               // whose branch it is the other side of (-1: a test's)
+    std::uint32_t step = 0;
+    std::uint32_t pc = 0;
+    bool counts = false;         // a test that failed, which speaks against the code
+    bool raises = false;         // an exception is pending
+    std::vector<Inlined> frames;
+    std::vector<Made> objects;
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> regs;   // a register, the object it holds
+};
+
 // A loop's head and what the optimising tier made of it
 struct OptLoop : Loop {
     std::vector<std::unique_ptr<std::vector<Inlined>>> frames;   // what its exits make
+    std::vector<std::unique_ptr<ExitRec>> exits;                 // (tracing: the same)
+    std::unique_ptr<Tree> tree;
     const Func* fn = nullptr;
     std::uint32_t pc = 0;
     std::uint32_t asked = 0;          // how often the tier was asked
@@ -1176,6 +1219,10 @@ struct Opt {
     std::uint32_t after = 0;      // the second count's rounds; 0: the tier is off
     std::uint32_t fail = 0;       // a test of the tests: every so many guards (a power of two), one fails on purpose
     bool dump = false, stats = false, hoists = true, records = true, count = false, lose = false, inlines = true;
+    bool trace = false;           // by recorded ways (trace.inc), not by whole loops
+    bool objects = true, peels = true, sides = true;
+    std::uint32_t side = 50;      // how often an exit is taken before its way is recorded
+    std::uint64_t recorded = 0, given_up = 0, ways = 0;
     std::uint32_t guards = 0;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, nanoseconds = 0;
 } opt;
@@ -2253,6 +2300,7 @@ void free_retired()
         give_back(r.second->at, r.second->size);
         for (const auto& l : r.second->loops) {
             not_assumed(l.get());
+            recorder.on = false;
             if (l->size != 0)
                 give_back(l->at, l->size);
         }

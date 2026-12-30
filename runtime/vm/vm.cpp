@@ -7797,6 +7797,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         // compiled code from here on, until an instruction it leaves to this loop: that one runs
         // below, and the next comes back here
     L_jit:
+        if (jit::recorder.on) [[unlikely]]
+            if (jit::record(fr, ip - 1, R))
+                goto L_interpret;
         if (const jit::FnCode* const code = fr->fn->jit; code == nullptr) {
             table = jump_table;   // (a frame that compiled code pushed for a function without)
         } else if (const jit::FnCode::Entry e = code->entries[static_cast<std::size_t>(ip - 1 - fr->fn->code)]; e.at != 0) {
@@ -7808,6 +7811,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             fr->ip = ip;
             if ((r & jit::raised_bit) != 0)
                 return {false, {}};
+            if (jit::recorder.on) [[unlikely]]
+                static_cast<void>(jit::record(fr, ip, R));
             ins = *ip++;
             a = opA(ins);
         }
