@@ -294,7 +294,7 @@ TEST(gc_sweep_frees_large_objects_in_slices)
     /* the next cycle (1.3 MiB of small garbage makes one due): the spares it starts with go
      * back to the system, at most two a slice */
     const std::uint64_t untaken = snakehead::gc::stats().spare_bytes / sizeof(Blob);
-    CHECK(untaken > 1000);
+    CHECK(untaken * sizeof(Blob) > 1000 * std::uint64_t{1032});   /* (nearly the MiB that they are trimmed to) */
     for (int i = 0; i < 20000; ++i) {
         void *cell = nullptr;
         CHECK(snakehead::gc::allocate(64, &cell) == Status::ok);
