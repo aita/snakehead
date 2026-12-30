@@ -3316,7 +3316,7 @@ let extra_loads = ref 0
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
-  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
+  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
@@ -3366,6 +3366,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     let as_before = Anys.kept () in
     let once_more () = as_before (); last_reach := None; last_unreached := None in
     match load_program_once ~first:(!runs = 1) ~again ~project source with
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Syntax.Memo.refuse_asked () -> go true
     | _ when lay_back None -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
     (* (what was one name for a field and a method are two in the next) *)
@@ -3983,6 +3984,7 @@ and load_program_once ~first ~again ~project source : program =
   let inferred, units = Syntax.Timing.phase "infer" (fun () ->
       Infer.run ~stubs:project.stubs ~record ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
+  if Infer.keep_cached inferred || Syntax.Memo.refuse_asked () then raise Class_consts.Load_again;
   (* the unannotated functions never called (D7) are not compiled *)
   let dropped = List.concat_map (fun (u : Infer.unit_in) ->
       List.filter_map (fun (s : A.stmt) -> match s.s with

@@ -1379,6 +1379,21 @@ let signature_text (ff : fn_fill) (fm : form) =
   let qual = String.concat "." (List.map (fun n -> Syntax.Redefined.written_name (Option.value (Const_params.written n) ~default:n)) (String.split_on_char '.' ff.qual)) in
   Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw @ (match a.kwarg with Some x -> [ "**" ^ x.name ^ ann x ] | None -> []))) ret
 
+(* The types found for the cached functions that were asked for (Syntax.Memo), whether there were any *)
+let keep_cached (r : result) =
+  let kept = ref false in
+  List.iter (fun ff -> match ff.forms with
+      | [ fm ] when Hashtbl.mem Syntax.Memo.asked (ff.fu.display, ff.fstmt.sloc) && fm.tparams = [] ->
+        let key = (ff.fu.display, ff.fstmt.sloc) in
+        let name_at (l : A.loc) = Option.map (fun (x : A.arg) -> x.A.name) (List.find_opt (fun (x : A.arg) -> x.aloc = l) (Syntax.Memo.all_params ff.fdef)) in
+        let params = List.filter_map (fun (l, t) -> Option.map (fun n -> (n, t)) (name_at l)) fm.params in
+        let ret = match fm.ret, ff.fdef.returns with Some t, _ -> Some t | None, Some e -> Some (expr_text e) | None, None -> None in
+        Option.iter (fun ret ->
+            Hashtbl.replace Syntax.Memo.found key { Syntax.Memo.params; ret; line = signature_text ff fm };
+            Hashtbl.remove Syntax.Memo.asked key; kept := true) ret
+      | _ -> ()) r.fns;
+  !kept
+
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =
   let r = written_ones r in
@@ -1388,7 +1403,8 @@ let report (r : result) =
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
         own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, Syntax.Own_member.written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, Syntax.Own_member.written (v.vtarget ^ ": " ^ v.vhint))) r.vars in
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, Syntax.Own_member.written (v.vtarget ^ ": " ^ v.vhint))) r.vars
+              @ Hashtbl.fold (fun (file, (at : A.loc)) (t : Syntax.Memo.types) acc -> (file, at.line, t.line) :: acc) Syntax.Memo.found [] in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines
