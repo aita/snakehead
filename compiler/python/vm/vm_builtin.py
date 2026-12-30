@@ -447,7 +447,10 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
                 d,
             )
         case "any_box":
-            box(g, code, line, args[0], d)
+            if b.name == "held" and is_tuple_list(base_ty(args[0].ty)) and not in_dynamic(g):
+                into(g, code, args[0], d)
+            else:
+                box(g, code, line, args[0], d)
         case "dynamic":
             dynamic(g, code, x, b.name, args, order, d)
         case "dynamic_to" if b.of is not None:
@@ -810,8 +813,8 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
                 case TNone():
                     code.abc(LOADNIL, d, 0, 0)
                     return
-                case TList() if is_tuple_list(t) and in_dynamic(g):
-                    pass  # (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed)
+                case TList() if is_tuple_list(t):
+                    pass
                 case TUnion() if not union_ok(g, x.ty):
                     raise Unsupported("this boxed as an Any in the VM", line)
                 case TUnion(ts) if in_dynamic(g) and typed_member(g, ts):

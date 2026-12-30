@@ -394,7 +394,11 @@ let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
 
 (* a set[T]: a set of dynamic code, its elements boxed (any_box) on the way in *)
 let is_set (t : ty) = match t with TSet _ | TFrozenSet _ -> true | _ -> false
-let any_box (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+let any_box (x : expr) = match base_ty x.ty with
+  | TAny -> x
+  (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
+  | TList (TTuple _ | TTupleOf _) when not (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) -> Semantic.Builtin_facts.call (Dyn "as_it_is") TAny x.loc [ x ]
+  | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
 
 (* reflect.Kind's position of a field's type (Semantic.Reflect_types.kind_names, as
    Reflect_tables.field_type gives it), and whether it may be None *)
@@ -2576,8 +2580,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* (a tuple's lists by reference: BOX's third form) *)
     | TTuple _ | TTupleOf _ when shares_lists x.ty && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
-    (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
-    | TList (TTuple _ | TTupleOf _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | TList (TTuple _ | TTupleOf _) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion ts when union_ok x.ty && List.exists (fun t -> typed_items t || lists_in_tuple t) ts && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod ->
       let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
@@ -2585,6 +2588,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | _ -> into fc x d)
+  | Dyn "as_it_is" -> into fc (arg 0) d
   (* type(x) is int, as [isinstance] and no bool where the program has no Enum whose members are ints *)
   | AnyIs (TLiteral (TInt, [])) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
     dyn "builtin:typeis" TBool [ arg 0; mk (Str "int") TStr loc ]
