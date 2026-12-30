@@ -1646,8 +1646,33 @@ std::string type_text(const Image* im, std::uint32_t t)
             t += (t.empty() ? "" : " | ") + type_text(im, x);
         return t;
     }
+    case T_GEN: return d.a != 0 ? "Iterator[" + type_text(im, d.a - 1) + "]" : "an iterator";
     case T_KIND: return d.a == 0 ? "dict" : d.a == 1 ? "set" : "frozenset";
     default: return "this type";
+    }
+}
+
+// Whether a value of type t in im is one of type u in jm, held the same way
+bool type_goes_as(const Image* im, std::uint32_t t, const Image* jm, std::uint32_t u)
+{
+    if (im == jm && t == u)
+        return true;
+    const TypeDesc &d = im->types[t], &e = jm->types[u];
+    if (d.tag != e.tag || d.items.size() != e.items.size())
+        return false;
+    switch (d.tag) {
+    case T_INT: case T_FLOAT: case T_BOOL: case T_NONE: case T_STR: case T_EXC: return true;
+    case T_CLASS: return snakehead::dyn::subclass_of(im->classrefs[d.a].desc, jm->classrefs[e.a].desc);
+    case T_LIST: return d.b == e.b && type_goes_as(im, d.a, jm, e.a);
+    case T_OPT: case T_TUPOF: return type_goes_as(im, d.a, jm, e.a);
+    case T_DICT: return type_goes_as(im, d.a, jm, e.a) && type_goes_as(im, d.b, jm, e.b);
+    case T_TUPLE:
+        for (std::size_t i = 0; i < d.items.size(); i++)
+            if (!type_goes_as(im, d.items[i], jm, e.items[i]))
+                return false;
+        return true;
+    case T_ANY: return d.a == e.a && d.items.empty();
+    default: return false;
     }
 }
 
@@ -1897,7 +1922,12 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         if (k == A_OBJ && im->loaded && w.p->type == &gen_class_gctype() && !yields_anys(w.p))
             return throw_text<TypeError>("a generator whose values have a type of the program's is not supported here in a loaded module"), false;
 #endif
-        return k == A_OBJ && w.p->type == &gen_class_gctype();
+        if (k != A_OBJ || w.p->type != &gen_class_gctype())
+            return false;
+        // (a loaded module's generator yields Anys, which typed code would read as its own values)
+        if (const Func* const g = static_cast<const GenObj*>(w.p)->fn; d.a != 0 && (g->image != im || g->ytype != d.a))
+            return g->ytype != 0 && type_goes_as(g->image, g->ytype - 1, im, d.a - 1);
+        return true;
     case T_ENUM:
         if ((d.b & 32) != 0) {   // (a Flag: its value, an int)
             if (k != A_INT)
