@@ -111,7 +111,10 @@ of `check.ml`, whose test is that the HIR stays the same.
 
 A language's rule that no node says is spelled out by its front end in nodes there are (a truncating division from a floor division and a test), and gets a node only where that costs speed or the Python text gets unreadable.
 
-**To decide by the owner:** whether H2 from outside is taken in the first version or H1 alone (H1 needs no trust, and is less work); whether "same meaning" of the Python text is CPython's, or Snakehead's where they differ (SPEC.md 8.1);
+**Decided** (2026-12-30): the first version takes H1 alone from outside. The checker finds its types and gives its errors, so nothing in it has to be trusted. `--from-hir` stays what it is, for the
+compiler's own documents; the verifier of H2 is then a test of the compiler's own passes, and H2 from outside waits.
+
+**To decide by the owner:** whether "same meaning" of the Python text is CPython's, or Snakehead's where they differ (SPEC.md 8.1);
 which source language comes first, as its rules say which of table 3's rows are needed.
 
 ## A move in stages
@@ -122,6 +125,7 @@ which source language comes first, as its rules say which of table 3's rows are 
 3. **The records**: `fast`, `mast`, `body_ast` hold the new form; the bridge goes. Measure the time here.
 4. **Use the names**: a lookup by what the lowering said. This is where the move begins to pay, and each step can be left out.
 5. **`compiler/python`**: the lowering, the replay, `check_match.py`; then the parts not ported yet, from the new form.
-6. **The verifier** on today's `Hir`, with its assumptions written down. It waits for nothing, and may come first.
-7. **H2 and H3 apart**, one kind of node after the other, each with its C++ unchanged; then the nodes for other languages' meaning, when one is chosen.
-8. Optional, each on its own merits: taking apart sugar in the lowering, `flow` on the new form.
+6. **H1 from outside**: its JSON form, read by the compiler and checked as a Python program is. After stage 2.
+7. **The verifier** on today's `Hir`, with its assumptions written down, for the compiler's own passes. It waits for nothing.
+8. **H2 and H3 apart**, one kind of node after the other, each with its C++ unchanged; then the nodes for other languages' meaning, when one is chosen.
+9. Optional, each on its own merits: taking apart sugar in the lowering, `flow` on the new form.
