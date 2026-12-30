@@ -96,8 +96,8 @@ one type; anything else that `Enum` itself gives them is anything. An
 operation on None that CPython refuses (`None.x`, `None[i]`, `None + 1`) gives nothing: the other members of the set
 decide.
 
-Not followed yet, so open by these rules: the arguments of a comparison's method (its result is followed), `with`, `match`, `*args` and `**kwargs`, a call with
-`*` or `**`, a method of a built-in type taken as a value. Section 8 has the order in which they get rules of
+Not followed yet, so open by these rules: the arguments of a comparison's method (its result is followed), `with`, `match`, a call with `*` of a
+list or of what may be anything, a `**` of what is not the function's own `**kwargs`, a method of a built-in type taken as a value. Section 8 has the order in which they get rules of
 their own.
 
 ## 4. How it meets the inference
@@ -213,6 +213,25 @@ the object that an `except` clause names (one of the program's classes below the
 exception E, which stands for those below it); `getattr` and `setattr` of a constant name, and those built-ins whose result is
 one type; `del` of an attribute.
 
+**Calls out of a table** (`Flow.call`, `Flow.call_fn`). `TABLE = {"lu": (bench_lu, 100), "sor": (bench_sor, 10, Grid)}`, then `args = TABLE[name]`
+and `run(name, *args)`: the table's items are in the sets as any container's, so one that is stored into holds what is stored, and
+one that goes where it is not followed holds anything. While it is known what it holds:
+
+- A call `f(*t)` is looked at once for each tuple that `t` may be. One that gives a function more arguments than it takes, or not all it
+  needs, is a TypeError and runs nothing, so it adds nothing.
+- `*args` of a function is a tuple of its own for each place that calls it (and each tuple spread there). What the other parameters
+  get in those calls is kept beside that tuple (`Paired`). `func(loops, *args)` in the function, or in one inside it, takes both from
+  the same call: `bench_lu` is never given `Grid`. Only while nothing binds the names again.
+- More than 16 tuples in one place, or an `*args` with a hint, are anything, as before.
+- The functions of a table have no one `Callable` that says them all. Each gets the hints of its own set: it is an `Any` in the table, and
+  a call through that converts to its types. Functions that are in no tuple keep the rule of section 4.
+
+**A name used again for something else** (`Flow.lone_values`): `args = parse(); ... args.name ...; args = TABLE[args.name]`. An
+assignment whose value only the statements after it in its block read, up to the next assignment there, is not in the name's
+set while the program is solved, and those statements read what it gave alone. It is put into the name's set at the end, which
+is what a hint is made of. Not in a `try`, nor for a name that a function inside, another module or any other binding shares. For the object of
+`x.name` and for `*x` alone, a name of several types is what the last assignment before it in the block gave, without that condition on what follows.
+
 **Tests** (`Flow.cond`). A read of a local under a test holds what the test lets through: `x is None` and
 `x is not None`; `x` alone, which is no None where it is true; `isinstance(x, C)` with a class of the program, a
 built-in type or a tuple of them, where an object of a class that is not followed may be an instance of anything;
@@ -232,6 +251,8 @@ the name itself stays whole: what is narrower is what is assigned, passed and re
   the same names; no recorded type may be outside its set. Over `tests/cases`, `tests/corpus` and the programs of
   are-we-fast-yet. A recorded run sees fewer types than the solver allows, so the test finds a flow that is
   missing and never a set that is too wide.
+- **Random programs** (`tests/flow_tables_random_test.py`): tables called through `*args`, stored into or not, and names used again in
+  random loops, branches and `try`, on the VM against CPython.
 - **Order**: the definitions of a program shuffled give the same sets.
 - **No program slower or refused**: the tests of dynamic code and of inference as they are; the count of names
   that are `Any` (`check --show-inferred`) with the pass and without it.
