@@ -59,6 +59,12 @@ class UnsupportedOperation(OSError):
 # -- the system ----------------------------------------------------------------------------
 
 
+@cpp("snakehead::unset_bytes", raises=False, allocates="allocates a bytes")
+def _room(n: int, /) -> bytes:
+    """A bytes of n bytes, for what is read from a file: what is in it before is nothing's, so the rest is cut off."""
+    ...
+
+
 @cpp("snakehead::request_collection", raises=False, allocates=None)
 def _request_collection() -> None:
     """A whole collection at the program's next safe point."""
@@ -606,7 +612,7 @@ class FileIO(RawIOBase):
         if n >= 16384 and self._waits == 0:
             left = lib.sys_size_left(self._fd)
             if left >= 16384:
-                return self._once(min(n, left + 1))   # (no room for more than there is: it is cleared first)
+                return self._once(min(n, left))   # (all there is, so that nothing is copied)
             n = min(n, 262144)
         r = lib.sys_read(self._fd, n, self._waits)
         while r == EINTR:
@@ -620,7 +626,7 @@ class FileIO(RawIOBase):
 
     def _once(self, n: int) -> bytes:
         """The same of a file on a disk, read where the bytes stay."""
-        data = bytes(n)
+        data = _room(n)
         r = lib.sys_read_to(self._fd, data, 0, n)
         while r == EINTR:
             check_signals()

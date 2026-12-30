@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="empty-body"
 """posixpath: os.path on POSIX.
 
 The code and the docstrings are CPython 3.14's Lib/posixpath.py and Lib/genericpath.py. Copyright (c) 2001 Python Software Foundation; All
@@ -11,6 +12,7 @@ users (no pwd module).
 from collections.abc import Iterable
 from errno import ELOOP, ENOENT, ENOTDIR
 
+from snakehead.pragma import cpp
 from snakehead_files import StrPath, fspath, path_error
 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
 from snakehead_osbase import AllowMissing, environ, getcwd, lstat, readlink, stat, stat_result
@@ -183,22 +185,13 @@ def expandvars(path: StrPath) -> str:
     return "".join(parts)
 
 
+@cpp("snakehead::posix_normpath", raises=False, allocates="allocates a str")
+def _normal(name: str, /) -> str: ...
+
+
 def normpath(path: StrPath) -> str:
     """Normalize path, eliminating double slashes, etc."""
-    name = fspath(path)
-    if not name:
-        return "."
-    root = splitroot(name)[1]
-    kept: list[str] = []
-    for part in name.split("/"):
-        if not part or part == ".":
-            continue
-        if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-            kept.append(part)
-        elif kept:
-            kept.pop()
-    whole = root + "/".join(kept)
-    return whole if whole else "."
+    return _normal(fspath(path))
 
 
 def abspath(path: StrPath) -> str:

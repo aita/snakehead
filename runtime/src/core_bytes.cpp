@@ -301,19 +301,61 @@ snk_piece snk_bytes_repr(char* out, size_t room, const char* s, size_t n, char q
     return r;
 }
 
+// (four bytes at a time, each digit in a byte of a word, by sums that carry into no other byte)
 void snk_bytes_hex(char* out, const char* s, size_t n)
 {
-    for (size_t i = 0; i < n; ++i) {
+    const uint64_t ones = 0x0101010101010101u;
+    size_t i = 0;
+    for (; n - i >= 4; i += 4) {
+        uint64_t x = low::load<uint8_t>(s, i) | static_cast<uint64_t>(low::load<uint8_t>(s, i + 1)) << 16
+                     | static_cast<uint64_t>(low::load<uint8_t>(s, i + 2)) << 32 | static_cast<uint64_t>(low::load<uint8_t>(s, i + 3)) << 48;
+        x = (x >> 4 | x << 8) & (ones * 15);
+        x += ones * '0' + ((x + ones * 6) >> 4 & ones) * ('a' - '0' - 10);
+        low::store_little(out, 2 * i, x);
+    }
+    for (; i < n; ++i) {
         const uint8_t b = low::load<uint8_t>(s, i);
         put(out, 2 * i, hex_digits[b >> 4]);
         put(out, 2 * i + 1, hex_digits[b & 15]);
     }
 }
 
+size_t snk_bytes_from_pairs(char* out, const char* s, size_t n)
+{
+    const uint64_t ones = 0x0101010101010101u;
+    const size_t size = n / 2;
+    size_t i = 0;
+    for (; size - i >= 4; i += 4) {
+        uint64_t x = low::load_little(s, 2 * i);
+        if ((x & ones * 0x80) != 0)
+            break;
+        const uint64_t lower = x | ones * 32;
+        const uint64_t digit = (x + ones * (0x80 - '0')) & ~(x + ones * (0x80 - '9' - 1));   // (in the top bit of each)
+        const uint64_t letter = (lower + ones * (0x80 - 'a')) & ~(lower + ones * (0x80 - 'f' - 1));
+        if (((digit | letter) & ones * 0x80) != ones * 0x80)
+            break;
+        x = (x & ones * 15) + (letter >> 7 & ones) * 9;
+        x = (x << 4 | x >> 8) & 0x00FF00FF00FF00FFu;
+        put(out, i, static_cast<char>(x));
+        put(out, i + 1, static_cast<char>(x >> 16));
+        put(out, i + 2, static_cast<char>(x >> 32));
+        put(out, i + 3, static_cast<char>(x >> 48));
+    }
+    for (; i < size; ++i) {
+        const int top = hex_value(get(s, 2 * i)), bottom = hex_value(get(s, 2 * i + 1));
+        if (top < 0 || bottom < 0)
+            break;
+        put(out, i, static_cast<char>((top << 4) | bottom));
+    }
+    return i;
+}
+
 // CPython's _PyBytes_FromHex; a character that is not ASCII is refused before any other
 snk_unhexed snk_bytes_from_hex(char* out, const char* text, size_t n)
 {
     size_t at = 0;
+    if (n % 2 == 0 && snk_bytes_from_pairs(out, text, n) == n / 2)   // (no spaces: most texts)
+        return unhexed(n / 2, SNK_OK);
     if (!snk_bytes_is_ascii(text, n)) {
         while (low::load<uint8_t>(text, at) < 0x80)
             ++at;
@@ -338,6 +380,178 @@ snk_unhexed snk_bytes_from_hex(char* out, const char* text, size_t n)
         put(out, size, static_cast<char>((top << 4) | bottom));
         ++size;
     }
+}
+
+// -- quoted-printable (CPython's Modules/binascii.c) --
+
+size_t snk_qp_decode(char* out, const char* s, size_t n, bool header)
+{
+    size_t size = 0;
+    size_t at = 0;
+    while (at < n) {
+        const char c = get(s, at);
+        if (c == '=') {
+            ++at;
+            if (at >= n)
+                break;
+            const char d = get(s, at);
+            if (d == '\n' || d == '\r') {   // a soft line break
+                while (at < n && get(s, at) != '\n')
+                    ++at;
+                if (at < n)
+                    ++at;
+            } else if (d == '=') {   // (a broken case from a broken qp)
+                put(out, size, '=');
+                ++size;
+                ++at;
+            } else {
+                const int top = hex_value(d), bottom = at + 1 < n ? hex_value(get(s, at + 1)) : -1;
+                if (top >= 0 && bottom >= 0) {
+                    put(out, size, static_cast<char>((top << 4) | bottom));
+                    at += 2;
+                } else {
+                    put(out, size, '=');
+                }
+                ++size;
+            }
+        } else {
+            put(out, size, header && c == '_' ? ' ' : c);
+            ++size;
+            ++at;
+        }
+    }
+    return size;
+}
+
+static size_t qp_quoted(char* out, size_t size, uint8_t b)
+{
+    put(out, size, '=');
+    put(out, size + 1, "0123456789ABCDEF"[b >> 4]);
+    put(out, size + 2, "0123456789ABCDEF"[b & 15]);
+    return size + 3;
+}
+static size_t qp_line_end(char* out, size_t size, bool soft, bool crlf)
+{
+    if (soft) {
+        put(out, size, '=');
+        ++size;
+    }
+    if (crlf) {
+        put(out, size, '\r');
+        ++size;
+    }
+    put(out, size, '\n');
+    return size + 1;
+}
+// Whether the byte c with `next` after it (`last`: with none) is written as =XX
+static bool qp_must_quote(uint8_t c, char next, bool last, size_t length, bool quotetabs, bool istext, bool header)
+{
+    if (c > 126 || c == '=' || (header && c == '_'))
+        return true;
+    if (c == '.' && length == 0)
+        return last || next == '\n' || next == '\r' || next == '\0';
+    if (c == '\r' || c == '\n')
+        return !istext;
+    if (c == '\t' || c == ' ')
+        return last || quotetabs;
+    return c < 33;
+}
+size_t snk_qp_encode(char* out, const char* s, size_t n, bool quotetabs, bool istext, bool header)
+{
+    const size_t longest = 76;
+    const size_t first = snk_bytes_find(s, n, "\n", 1, 0);
+    const bool crlf = first != snk_not_found && first > 0 && get(s, first - 1) == '\r';   // the line ends follow the first one's
+    size_t size = 0;
+    size_t length = 0;   // of the line under way
+    size_t at = 0;
+    while (at < n) {
+        const uint8_t c = low::load<uint8_t>(s, at);
+        const bool last = at + 1 == n;
+        const char next = last ? '\0' : get(s, at + 1);
+        if (qp_must_quote(c, next, last, length, quotetabs, istext, header)) {
+            if (length + 3 >= longest) {
+                size = qp_line_end(out, size, true, crlf);
+                length = 0;
+            }
+            size = qp_quoted(out, size, c);
+            ++at;
+            length += 3;
+        } else if (istext && (c == '\n' || (!last && c == '\r' && next == '\n'))) {
+            length = 0;
+            // protect against whitespace at the end of a line
+            if (size > 0 && (get(out, size - 1) == ' ' || get(out, size - 1) == '\t'))
+                size = qp_quoted(out, size - 1, low::load<uint8_t>(out, size - 1));
+            size = qp_line_end(out, size, false, crlf);
+            at += c == '\r' ? 2 : 1;
+        } else {
+            if (!last && next != '\n' && length + 1 >= longest) {
+                size = qp_line_end(out, size, true, crlf);
+                length = 0;
+            }
+            ++length;
+            put(out, size, header && c == ' ' ? '_' : static_cast<char>(c));
+            ++size;
+            ++at;
+        }
+    }
+    return size;
+}
+
+int64_t snk_digits(const char* s, size_t n)
+{
+    int64_t value = 0;
+    for (size_t i = 0; i < n; ++i) {
+        const char c = get(s, i);
+        if (!snk_ascii_is_digit(c))
+            return -1;
+        value = value * 10 + (c - '0');
+    }
+    return value;
+}
+
+size_t snk_posix_normpath(char* out, const char* s, size_t n)
+{
+    size_t slashes = 0;
+    while (slashes < n && get(s, slashes) == '/')
+        ++slashes;
+    const size_t root = slashes == 2 ? 2 : slashes != 0 ? 1 : 0;   // (two are a root of their own)
+    low::fill(out, '/', root);
+    size_t size = root;
+    size_t kept = root;   // what no ".." takes away: the root, or the ".." a relative path starts with
+    size_t at = slashes;
+    while (at < n) {
+        size_t end = at;
+        while (end < n && get(s, end) != '/')
+            ++end;
+        const size_t part = end - at;
+        const char* const from = low::at(s, at);
+        at = end + 1;
+        if (part == 0 || (part == 1 && get(from, 0) == '.'))
+            continue;
+        const bool up = part == 2 && get(from, 0) == '.' && get(from, 1) == '.';
+        if (up && size > kept) {
+            while (size > kept && get(out, size - 1) != '/')
+                --size;
+            if (size > root && get(out, size - 1) == '/')
+                --size;   // (the slash before it)
+            continue;
+        }
+        if (up && root != 0)
+            continue;
+        if (size > root) {
+            put(out, size, '/');
+            ++size;
+        }
+        low::copy(low::at(out, size), from, part);
+        size += part;
+        if (up)
+            kept = size;
+    }
+    if (size == 0) {
+        put(out, 0, '.');
+        size = 1;
+    }
+    return size;
 }
 
 void snk_bytes_repeat(char* out, const char* unit, size_t nu, size_t count)

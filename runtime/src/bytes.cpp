@@ -77,62 +77,6 @@ BytesObject* new_zero_bytes(std::size_t n) { return bytes_in(allocate(sizeof(Byt
 // ... whose bytes the caller writes at once, all of them
 BytesObject* new_unset_bytes(std::size_t n) { return bytes_in(allocate_text(sizeof(BytesObject) + n + 1, sizeof(BytesObject), n), n); }
 
-// The two hexadecimal digits of each byte of s into `o`: eight at a time, each in a byte of a word, by sums that carry
-// into no other byte
-void hex_digits(unsigned char* o, std::string_view s)
-{
-    constexpr std::uint64_t ones = 0x0101010101010101u;
-    std::size_t i = 0;
-    if constexpr (std::endian::native == std::endian::little)
-        for (; s.size() - i >= 4; i += 4, o += 8) {
-            std::uint32_t four;
-            std::memcpy(&four, s.data() + i, 4);
-            std::uint64_t x = four;
-            x = (x | x << 16) & 0x0000FFFF0000FFFFu;
-            x = (x | x << 8) & 0x00FF00FF00FF00FFu;
-            x = (x >> 4 | x << 8) & (ones * 15);
-            x += ones * '0' + ((x + ones * 6) >> 4 & ones) * ('a' - '0' - 10);
-            std::memcpy(o, &x, 8);
-        }
-    for (; i < s.size(); ++i) {
-        const auto b = static_cast<std::uint8_t>(s[i]);
-        *o++ = static_cast<unsigned char>("0123456789abcdef"[b >> 4]);
-        *o++ = static_cast<unsigned char>("0123456789abcdef"[b & 15]);
-    }
-}
-constexpr int digit_value(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
-// The bytes that the pairs of digits in s say, up to a pair that is none: how many
-std::size_t from_hex_digits(unsigned char* out, std::string_view s)
-{
-    constexpr std::uint64_t ones = 0x0101010101010101u;
-    const std::size_t size = s.size() / 2;
-    std::size_t n = 0;
-    if constexpr (std::endian::native == std::endian::little)
-        for (; size - n >= 4; n += 4) {
-            std::uint64_t x;
-            std::memcpy(&x, s.data() + 2 * n, 8);
-            if ((x & ones * 0x80) != 0)
-                break;
-            const std::uint64_t lower = x | ones * 32;
-            const std::uint64_t digit = (x + ones * (0x80 - '0')) & ~(x + ones * (0x80 - '9' - 1));   // (in the top bit of each)
-            const std::uint64_t letter = (lower + ones * (0x80 - 'a')) & ~(lower + ones * (0x80 - 'f' - 1));
-            if (((digit | letter) & ones * 0x80) != ones * 0x80)
-                break;
-            x = (x & ones * 15) + (letter >> 7 & ones) * 9;
-            x = (x << 4 | x >> 8) & 0x00FF00FF00FF00FFu;
-            x = (x | x >> 8) & 0x0000FFFF0000FFFFu;
-            const auto four = static_cast<std::uint32_t>(x | x >> 16);
-            std::memcpy(out + n, &four, 4);
-        }
-    for (; n < size; ++n) {
-        const int high = digit_value(s[2 * n]), low = digit_value(s[2 * n + 1]);
-        if (high < 0 || low < 0)
-            break;
-        out[n] = static_cast<unsigned char>(high << 4 | low);
-    }
-    return n;
-}
-
 // The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has (and
 // not const, as there: C code may be given one's bytes and write to them).
 using OneByte = detail::BytesConstant<2>;
@@ -606,7 +550,7 @@ std::string bytes_lower(std::string_view s)
 std::string bytes_hex(std::string_view s)
 {
     std::string out(s.size() * 2, '\0');
-    hex_digits(reinterpret_cast<unsigned char*>(out.data()), s);
+    snk_bytes_hex(out.data(), s.data(), s.size());
     return out;
 }
 
@@ -629,8 +573,6 @@ std::string bytes_translate(std::string_view s, const char* table, std::string_v
 std::string bytes_fromhex(std::string_view text)
 {
     std::string out(text.size() / 2, '\0');
-    if (text.size() % 2 == 0 && from_hex_digits(reinterpret_cast<unsigned char*>(out.data()), text) == out.size())   // (no spaces)
-        return out;
     const snk_unhexed r = snk_bytes_from_hex(out.data(), text.data(), text.size());
     switch (r.status) {
     case SNK_OK: out.resize(r.size); return out;
@@ -1165,6 +1107,8 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 #endif
 }
 
+bytes unset_bytes(const Int& n) { return n <= 0 ? bytes() : bytes::of_object(new_unset_bytes(static_cast<std::size_t>(n.value()))); }
+
 namespace binascii {
 
 namespace {
@@ -1180,21 +1124,16 @@ constexpr ValueTable base64_values = [] {
         t.of[static_cast<std::uint8_t>(base64_alphabet[i])] = i;
     return t;
 }();
-constexpr ValueTable hex_values = [] {
-    ValueTable t{};
-    for (std::uint8_t& v : t.of)
-        v = 255;
-    for (std::uint8_t i = 0; i < 16; ++i)
-        t.of[static_cast<std::uint8_t>("0123456789abcdef"[i])] = t.of[static_cast<std::uint8_t>("0123456789ABCDEF"[i])] = i;
-    return t;
-}();
 }  // namespace
+
+// (what the core writes: into a new object's own bytes)
+char* text_of(BytesObject* o) { return reinterpret_cast<char*>(o->data()); }
 
 bytes hex_text(const bytes& data)
 {
     const std::string_view s = data.view();
     BytesObject* const made = new_unset_bytes(2 * s.size());
-    hex_digits(made->data(), s);
+    snk_bytes_hex(text_of(made), s.data(), s.size());
     return bytes::of_object(made);
 }
 
@@ -1202,102 +1141,22 @@ bytes hex_data(const bytes& text)
 {
     const std::string_view s = text.view();
     BytesObject* const made = new_unset_bytes(s.size() / 2);
-    const std::size_t n = from_hex_digits(made->data(), s);
-    return n == s.size() / 2 ? bytes::of_object(made) : bytes(std::string_view(reinterpret_cast<const char*>(made->data()), n));
+    const std::size_t n = snk_bytes_from_pairs(text_of(made), s.data(), s.size());
+    return n == s.size() / 2 ? bytes::of_object(made) : bytes(std::string_view(text_of(made), n));
 }
 
-// Quoted-printable, as CPython's Modules/binascii.c has it
 bytes qp_data(const bytes& data, bool header)
 {
     const std::string_view s = data.view();
-    const std::size_t n = s.size();
-    std::string out;
-    out.reserve(n);
-    for (std::size_t at = 0; at < n;) {
-        const char c = s[at];
-        if (c == '=') {
-            if (++at >= n)
-                break;
-            const char d = s[at];
-            if (d == '\n' || d == '\r') {   // a soft line break
-                if (d != '\n')
-                    at = std::min(s.find('\n', at), n);
-                if (at < n)
-                    ++at;
-            } else if (d == '=') {   // (a broken case from a broken qp)
-                out += '=';
-                ++at;
-            } else {
-                const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(d)], low = at + 1 < n ? hex_values.of[static_cast<std::uint8_t>(s[at + 1])] : 255;
-                if ((high | low) > 15) {
-                    out += '=';
-                } else {
-                    out += static_cast<char>(high << 4 | low);
-                    at += 2;
-                }
-            }
-        } else if (header) {
-            out += c == '_' ? ' ' : c;
-            ++at;
-        } else {
-            const std::size_t end = std::min(s.find('=', at), n);
-            out.append(s, at, end - at);
-            at = end;
-        }
-    }
-    return bytes(out);
+    std::string out(s.size(), '\0');
+    return bytes(std::string_view(out.data(), snk_qp_decode(out.data(), s.data(), s.size(), header)));
 }
 
 bytes qp_text(const bytes& data, bool quotetabs, bool istext, bool header)
 {
-    constexpr std::size_t longest = 76;
     const std::string_view s = data.view();
-    const std::size_t n = s.size(), first = s.find('\n');
-    const bool crlf = first != std::string_view::npos && first > 0 && s[first - 1] == '\r';   // the line ends follow the first one's
-    std::string out;
-    out.reserve(n + n / 8 + 16);
-    std::size_t length = 0;   // of the line under way
-    const auto quoted = [&](char x) {
-        const auto b = static_cast<std::uint8_t>(x);
-        out += '=';
-        out += "0123456789ABCDEF"[b >> 4];
-        out += "0123456789ABCDEF"[b & 15];
-    };
-    const auto soft_break = [&] {
-        out += crlf ? "=\r\n" : "=\n";
-        length = 0;
-    };
-    for (std::size_t at = 0; at < n;) {
-        const auto c = static_cast<std::uint8_t>(s[at]);
-        const bool last = at + 1 == n;
-        const char next = last ? '\0' : s[at + 1];
-        if (c > 126 || c == '=' || (header && c == '_') || (c == '.' && length == 0 && (last || next == '\n' || next == '\r' || next == '\0'))
-            || (!istext && (c == '\r' || c == '\n')) || ((c == '\t' || c == ' ') && last)
-            || (c < 33 && c != '\r' && c != '\n' && (quotetabs || (c != '\t' && c != ' ')))) {
-            if (length + 3 >= longest)
-                soft_break();
-            quoted(s[at]);
-            ++at;
-            length += 3;
-        } else if (istext && (c == '\n' || (!last && c == '\r' && next == '\n'))) {
-            length = 0;
-            // protect against whitespace at the end of a line
-            if (!out.empty() && (out.back() == ' ' || out.back() == '\t')) {
-                const char x = out.back();
-                out.pop_back();
-                quoted(x);
-            }
-            out += crlf ? "\r\n" : "\n";
-            at += c == '\r' ? 2 : 1;
-        } else {
-            if (!last && next != '\n' && length + 1 >= longest)
-                soft_break();
-            ++length;
-            out += header && c == ' ' ? '_' : s[at];
-            ++at;
-        }
-    }
-    return bytes(out);
+    std::string out(snk_qp_room(s.size()), '\0');
+    return bytes(std::string_view(out.data(), snk_qp_encode(out.data(), s.data(), s.size(), quotetabs, istext, header)));
 }
 
 bytes base64_text(const bytes& data, bool newline)

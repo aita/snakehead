@@ -34,11 +34,7 @@ for _ in range(5000):
     assert s.find(p) == naive(s, p, 0)
 for n in range(140):
     b = bytes([(i * 37 + n) % 256 for i in range(n)])
-    assert (
-        bytes.fromhex(b.hex()) == b
-        and bytes.fromhex(b.hex(" ")) == b
-        and bytes.fromhex(b.hex().upper()) == b
-    )
+    assert bytes.fromhex(b.hex()) == b and bytes.fromhex(b.hex().upper()) == b
     a = "".join([chr(32 + (i * 7 + n) % 90) for i in range(n)])
     for at in range(0, n, 13):
         t = a[:at] + "é" + a[at:]

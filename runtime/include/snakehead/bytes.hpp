@@ -1175,6 +1175,9 @@ void pop_output(Int which, Int to);
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder
 SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
+// n bytes that the caller writes, all those it keeps (stdlib/io.py's reads)
+bytes unset_bytes(const Int& n);
+
 namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)
 bytes hex_text(const bytes& data);
 // the bytes of the pairs of hexadecimal digits before the first that is none

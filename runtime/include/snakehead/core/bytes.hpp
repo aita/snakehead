@@ -171,5 +171,19 @@ struct snk_unhexed {
     snk_status status;   // SNK_ERR_SYNTAX, SNK_ERR_ODD_LENGTH (the text ends inside a pair)
 };
 snk_unhexed snk_bytes_from_hex(char* out, const char* text, size_t n);
+// The pairs of digits that s starts with, a byte each into out (n / 2 bytes hold them): how many.
+size_t snk_bytes_from_pairs(char* out, const char* s, size_t n);
+
+// -- texts of a few of the standard modules -----------------------------------------------------
+
+// binascii's quoted-printable: how many bytes were written. n bytes hold what is decoded, snk_qp_room(n) what is encoded
+// (three for each byte, and three for a line's end after 24 of these).
+size_t snk_qp_decode(char* out, const char* s, size_t n, bool header);
+inline size_t snk_qp_room(size_t n) { return 3 * n + n / 8 + 8; }
+size_t snk_qp_encode(char* out, const char* s, size_t n, bool quotetabs, bool istext, bool header);
+// The value of n ASCII digits (18 at most), or -1.
+int64_t snk_digits(const char* s, size_t n);
+// posixpath.normpath() into out (n + 1 bytes hold it): its size.
+size_t snk_posix_normpath(char* out, const char* s, size_t n);
 
 }  // extern "C"

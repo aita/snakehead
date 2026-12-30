@@ -28,6 +28,7 @@
 #include "snakehead_sha_x86.h"   /* (Snakehead: README.md) */
 #define SNAKEHEAD_SHA_512
 #include "snakehead_blocks.h"
+#include "snakehead_openssl.h"
 
 #include "Hacl_Streaming_Types.h"
 
@@ -152,10 +153,12 @@ static inline void sha256_update(uint8_t *b, uint32_t *hash)
     os[i] = x;);
 }
 
+static inline void snakehead_sha256_block(void *state, const uint8_t *data) { sha256_update((uint8_t *)data, (uint32_t *)state); }
 void Hacl_Hash_SHA2_sha256_update_nblocks(uint32_t len, uint8_t *b, uint32_t *st)
 {
   uint32_t blocks = len / 64U;
   if (snakehead_sha256(st, b, blocks)) return;
+  SNAKEHEAD_OPENSSL("SHA256_Update", 32, 64, snakehead_sha256_block, st, b, blocks);
   for (uint32_t i = 0U; i < blocks; i++)
   {
     uint8_t *b0 = b;
@@ -355,9 +358,11 @@ static inline void sha512_update(uint8_t *b, uint64_t *hash)
     os[i] = x;);
 }
 
+static inline void snakehead_sha512_block(void *state, const uint8_t *data) { sha512_update((uint8_t *)data, (uint64_t *)state); }
 void Hacl_Hash_SHA2_sha512_update_nblocks(uint32_t len, uint8_t *b, uint64_t *st)
 {
   uint32_t blocks = len / 128U;
+  SNAKEHEAD_OPENSSL("SHA512_Update", 64, 128, snakehead_sha512_block, st, b, blocks);
   if (snakehead_sha512(st, b, blocks))
     return;
   for (uint32_t i = 0U; i < blocks; i++)

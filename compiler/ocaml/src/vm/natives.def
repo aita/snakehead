@@ -116,6 +116,7 @@ bytes.new = snakehead::bytes
 bytes.of_count
 bytes.of_ints
 bytes.of_view
+bytes.unset = snakehead::unset_bytes
 chr
 decimal.product = snakehead::decimal::product
 decimal.thread_number = snakehead::decimal::thread_number
@@ -464,6 +465,7 @@ str.center
 str.chars
 str.count
 str.count_at
+str.digits_at = snakehead::digits_at
 str.endswith
 str.endswith_any
 str.endswith_at
@@ -491,6 +493,7 @@ str.lstrip
 str.maketrans
 str.maketrans_d
 str.partition
+str.posix_normpath = snakehead::posix_normpath
 str.removeprefix
 str.removesuffix
 str.replace

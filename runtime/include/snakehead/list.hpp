@@ -2187,6 +2187,8 @@ private:
     {
         if constexpr (requires { s.items.stable(); }) {   // (as it is at one moment, T7)
             const auto items = s.items.stable();
+            if (this->object()->items.size() == 0)
+                this->object()->items.reserve(items.object()->items.size());
             for (const auto& x : items)
                 this->append(x);
         } else {

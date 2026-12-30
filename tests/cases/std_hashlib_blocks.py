@@ -25,3 +25,10 @@ for name in ("sha1", "sha224", "sha256", "sha384", "sha512", "md5", "sha3_224", 
 print(hashlib.sha256(b"").hexdigest(), hashlib.sha1(b"").hexdigest(), hashlib.sha256(b"abc").hexdigest())
 for size in (1, 135, 136, 137, 400):
     print(hashlib.shake_128(DATA[:size]).hexdigest(size)[-40:], hashlib.shake_256(DATA[: 3 * size]).hexdigest(size)[-40:])
+# (after a megabyte the system's OpenSSL may do the blocks: the digests stay the same)
+BIG = DATA * 13
+for name in ("sha1", "sha256", "sha384", "sha512"):
+    h = hashlib.new(name)
+    for i in range(60):
+        h.update(BIG[i:])
+    print(name, h.hexdigest(), hashlib.new(name, BIG).hexdigest()[:20])

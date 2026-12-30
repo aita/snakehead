@@ -652,6 +652,11 @@ int parse_int_base(std::string_view text, int base, std::int64_t& out);
 SNAKEHEAD_RAISES Int parse_big(std::string_view text, int base);
 }  // namespace detail
 
+// The int of the `count` ASCII digits (18 at most) at the character `at`, or -1 (stdlib/datetime.py)
+Int digits_at(const str& s, const Int& at, const Int& count);
+// os.path.normpath() of a POSIX path (stdlib/posixpath.py)
+str posix_normpath(const str& path);
+
 // ord(c)
 SNAKEHEAD_INLINE Int ord(const str& c)
 {

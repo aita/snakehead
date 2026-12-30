@@ -311,6 +311,16 @@ SNK_LOW uint64_t load_little(const void* p, size_t n)
 #endif
 }
 
+// Proposed: and back.
+SNK_LOW void store_little(void* p, size_t n, uint64_t w)
+{
+#if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    store_at<uint64_t>(p, n, byte_swap(w));
+#else
+    store_at<uint64_t>(p, n, w);
+#endif
+}
+
 // Proposed: a double as its 64 bits, and back.
 SNK_LOW uint64_t bits_of(double x) { return load_at<uint64_t>(&x, 0); }
 SNK_LOW double double_of(uint64_t bits) { return load_at<double>(&bits, 0); }

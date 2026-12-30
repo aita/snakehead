@@ -551,16 +551,17 @@ def _is_ascii_digit(c: str) -> bool:
     return c != "" and c in "0123456789"
 
 
+@cpp("snakehead::digits_at", raises=False, allocates=None)
+def _digits_at(s: str, pos: int, count: int, /) -> int:
+    """the int of the count ASCII digits at pos, or -1"""
+    ...
+
+
 def _digits(s: str, pos: int, count: int) -> int:
     """the int of the count ASCII digits at pos (CPython's C parser takes nothing else)"""
-    if pos + count > len(s):
+    value = _digits_at(s, pos, count)
+    if value < 0:
         raise ValueError("Invalid isoformat string")
-    value = 0
-    for i in range(pos, pos + count):
-        c = s[i]
-        if c not in "0123456789":
-            raise ValueError("Invalid isoformat string")
-        value = value * 10 + ord(c) - ord("0")
     return value
 
 

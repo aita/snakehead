@@ -549,6 +549,25 @@ str::str(std::string text) : o_(new_str(text)) {}
 str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
+Int digits_at(const str& s, const Int& at, const Int& count)
+{
+    const std::string_view whole = s.view();
+    const bool ascii = s.size() == Int(static_cast<std::int64_t>(whole.size()));
+    if (at < 0 || count < 0 || at + count > s.size())
+        return -1;
+    const str own = ascii ? str() : s.slice(at, at + count);
+    const std::string_view t = ascii ? whole.substr(static_cast<std::size_t>(at.value()), static_cast<std::size_t>(count.value())) : own.view();
+    return snk_digits(t.data(), t.size());
+}
+
+str posix_normpath(const str& path)
+{
+    const std::string_view s = path.view();
+    std::string out(s.size() + 1, '\0');
+    out.resize(snk_posix_normpath(out.data(), s.data(), s.size()));
+    return str(out);
+}
+
 str str::of_counted(std::string_view text, std::int64_t length) { return of_object(new_str(text, length)); }
 
 std::string detail::address_text(const void* p)
