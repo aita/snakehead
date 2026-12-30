@@ -372,7 +372,7 @@ def main() -> int:
         error("never is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints", "app.py", "--native")
         (here / "empty" / "threads.py").write_text("import threading\n\nlock = threading.Lock()\n")
         error("--native: the program imports threading, and the register VM that the tests run on has one thread", "empty/threads.py", "empty/test_one.py", "--native")
-        error("--native: the register VM that the tests run on has Python's int only", "empty/app.py", "empty/test_one.py", "--native", "--int", "64")
+        error("--native: the register VM that the tests run on has no ints of 32 bits", "empty/app.py", "empty/test_one.py", "--native", "--int", "32")
         (here / "engine.cpp").write_text("")
         (here / "snakehead.build").write_text('build(main="engine.cpp")\n')
         error("a program with a host is not tested this way yet", "app.py")
