@@ -166,6 +166,9 @@ class Asm:
         self.op(0, 8, 0xC1, digit, r)
         self.byte(n)
 
+    def shift_by_cl(self, digit: int, r: int) -> None:
+        self.op(0, 8, 0xD3, digit, r)
+
     def idiv(self, rm: int) -> None:
         """rax by rm: rax the quotient, rdx the rest."""
         self.byte(0x48)

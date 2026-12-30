@@ -454,10 +454,19 @@ class Emitter:
             self.flag(n, to)
             return
         if SHL <= kind <= LSHR:
+            how = SHL_ if kind == SHL else SHR_ if kind == LSHR else SAR_
             if f.what[a[1]] != INT:
-                raise Refused("a shift by what is not known")
+                # (by cl alone: rcx, which may hold another value, waits in r11)
+                self.move(RAX, self.source(a[0]), False)
+                self.move(RDX, self.source(a[1]), False)
+                asm.mov(R11, RCX)
+                asm.mov(RCX, RDX)
+                asm.shift_by_cl(how, RAX)
+                asm.mov(RCX, R11)
+                self.move(to, RAX, False)
+                return
             self.move(w, self.source(a[0]), False)
-            asm.shift(SHL_ if kind == SHL else SHR_ if kind == LSHR else SAR_, w, f.num[a[1]] & 63)
+            asm.shift(how, w, f.num[a[1]] & 63)
         elif kind == SDIV or kind == SREM:
             self.move(RAX, self.source(a[0]), False)
             asm.idiv(self.int_place(a[1], R11))

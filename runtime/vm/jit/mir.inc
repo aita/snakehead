@@ -59,9 +59,12 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
         static const void* const words = &ListObject<Word>::gc_type;
         return &words;
     }
+    case 6: return &loop->last;
     default:
         if (which < 100)
             return &loop->seen[which - 32];
+        if (which >= 1 << 20)
+            return &loop->fn->image->consts[static_cast<std::size_t>(which - (1 << 20))];
         return loop->fn->image->globals[static_cast<std::size_t>(which - 100)];
     }
 }
@@ -112,7 +115,10 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
             mir.dropped++;
             loop->known.clear();
             loop->learns = 0;
-            loop->asked = ++loop->tries >= mir_tries;
+            loop->asked = ++loop->tries >= mir_tries || loop->last < 0;
+            if (mir.why)
+                snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(loop->fn->name) + " at " + std::to_string(loop->pc) + ": dropped, left at "
+                                      + (loop->last < 0 ? std::to_string(-1 - loop->last) + ", which it does not have" : std::to_string(loop->last)));
             loop->left = loop->asked ? INT64_MAX : mir.after;
             return nullptr;
         }

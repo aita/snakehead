@@ -138,15 +138,14 @@ class Gen:
                 [I64, I8],
             )
         elif kind < 0.5:
-            self.emit(
-                rng.choice(["shl", "lshr", "ashr"]),
-                I64,
-                [self.pick(I64), IntConst(I64, rng.randint(0, 63))],
-                [I64],
-            )
+            by: Operand = IntConst(I64, rng.randint(0, 63))
+            if rng.random() < 0.5:
+                self.emit("and", I64, [self.pick(I64), by], [I64])
+                by = self.pool[-1]
+            self.emit(rng.choice(["shl", "lshr", "ashr"]), I64, [self.pick(I64), by], [I64])
         elif kind < 0.55:
-            by = IntConst(I64, rng.choice([2, 3, -7, 10, 1 << 32, 1 << 40]))
-            self.emit(rng.choice(["sdiv", "srem"]), I64, [self.pick(I64), by], [I64])
+            divisor = IntConst(I64, rng.choice([2, 3, -7, 10, 1 << 32, 1 << 40]))
+            self.emit(rng.choice(["sdiv", "srem"]), I64, [self.pick(I64), divisor], [I64])
         elif kind < 0.65:
             preds = ["eq", "ne", "slt", "sle", "sgt", "sge", "ult", "ule", "ugt", "uge"]
             self.emit(

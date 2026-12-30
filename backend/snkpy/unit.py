@@ -36,16 +36,17 @@ for number in [NOP, MOV, LOADK, LOADI, LOADB, ADDI, SUBI, MULI, FDIVI, MODI, BAN
     ALLOWED[number] = True
 for number in [I2F, NOT, JMP, JT, JF, LOOP, FORLT, FORGT, BOX, UNBOX, ANYIS, DYN, DYN2, CMPIF, ABSF, LLEN, LGETI, LGETF, LGETB, LGETR, LOADNIL, IS, GETF, NOTNONE]:
     ALLOWED[number] = True
-for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, LAPPEND, LSETI, LSETR, *range(LAPPENDI, LAPPENDR + 1)]:
+for number in [GETFC, SETF, SETFS, TGET, GETG, SETG, CHECK, DYNTO, LGET, LSET, LAPPEND, LSETI, LSETR, SHL, SHR, DIVI, TRUTH, *range(LAPPENDI, LAPPENDR + 1)]:
     ALLOWED[number] = True
 for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
     ALLOWED[number] = True
 
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS = range(6)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST = range(7)
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
+CONSTANT = 1 << 20  # and up: those of its constants
 MOST_SEEN = 16  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 FEW = 8  # so often a unit is begun again without an instruction that turned out not to be taken
@@ -129,7 +130,7 @@ class Unit(Front):
             pc = self.at[pc]
 
     def find_loop(self) -> None:
-        """The blocks that lead back to the head without passing it."""
+        """The blocks that lead back to the head without passing it: by a jump up, else the head is reached anew by a loop around it."""
         n = len(self.f.code)
         ways: dict[int, list[int]] = {s: [] for s in self.starts}
         for s in self.starts:
@@ -138,7 +139,7 @@ class Unit(Front):
         inside = self.reached()
         self.body = [False] * (n + 1)
         self.body[self.entry] = True
-        todo = [s for s in ways[self.entry] if inside[s]]
+        todo = [s for s in ways[self.entry] if inside[s] and s >= self.entry]
         while todo:
             s = todo.pop()
             if not self.body[s]:
@@ -185,8 +186,8 @@ class Unit(Front):
         if op == LOADK:
             k = self.f.code[pc] >> 16
             x = self.image.constants[k]
-            if not isinstance(x, (int, float)) or k not in self.image.raw and isinstance(x, int) and not -(1 << 62) <= x < 1 << 62:
-                raise Refused("a constant that is an object")
+            if k not in self.image.raw and isinstance(x, int) and not -(1 << 62) <= x < 1 << 62:
+                raise Refused("a constant that is a large int")
         if op in [GETF, GETFC] and not self.plain_class(b) or op in [SETF, SETFS] and not self.plain_class(a):
             raise Refused("a field of an object that has them elsewhere")
         if op == DYNTO:
@@ -195,6 +196,10 @@ class Unit(Front):
             return
         if op == LGET:
             self.regs[a] = K_ANY
+        elif op == SHL or op == SHR or op == DIVI or op == TRUTH:
+            self.regs[a] = K_BOOL if op == TRUTH else K_FLOAT if op == DIVI else K_SMALL
+            if op == TRUTH and self.truth_of(pc) == 0:
+                raise Refused("whether an object is true that has to be asked")
         elif op == DYN2 and self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT:
             self.regs[a] = K_ANY
         elif op == TGET:
@@ -232,6 +237,13 @@ class Unit(Front):
     def any_list(self, r: int) -> bool:
         """Whether what register r holds is taken for a list of Anys (which is then tested)."""
         return self.get(r) == K_ANY or self.type_of(r)[0] == im.LIST and self.type_of(r)[2] == 0
+
+    def truth_of(self, pc: int) -> int:
+        """TRUTH: 1: by a list's length; 2: whether there is an object; 0: another way."""
+        t = self.image.types[self.f.code[pc + 1]]
+        if t[0] == im.OPT and self.image.types[t[1]][0] == im.CLASS or t[0] == im.CLASS:
+            return 2
+        return 1 if t[0] == im.LIST else 0
 
     def plain_class(self, r: int) -> bool:
         """Whether the fields of the object in register r start where most objects' do: not an exception's or a host class's."""
@@ -395,6 +407,16 @@ class Unit(Front):
         gives = self.regs_after[a]
         if op == DYNTO:
             self.env[a] = self.env[b]
+        elif op == LOADK and gives != K_FLOAT and gives != K_ANY and self.k.mir[gives] == self.k.ref:
+            self.env[a] = self.core("load ref", [self.place(CONSTANT + n)])
+        elif op == SHL or op == SHR:
+            self.env[a] = self.tested("py::int::try_shl" if op == SHL else "py::int::try_shr", [self.read(b, self.k.int), self.read(c, self.k.int)])[0]
+        elif op == DIVI:
+            x = self.number(self.get(b), self.read(b, self.k.int), True)
+            self.env[a] = self.checked("py::float::div", [x, self.number(self.get(c), self.read(c, self.k.int), True)])
+        elif op == TRUTH:
+            x = self.op("py::list::len", [self.read(b, self.k.ref)])[0] if self.truth_of(pc) == 1 else self.as_word(b)
+            self.env[a] = self.core("set", [x, self.b.number(T_I64, 0)])
         elif op == CHECK:
             if self.get(a) != K_BOOL:
                 raise Refused("a test of what is no bool")
@@ -641,6 +663,8 @@ class Unit(Front):
                 at = self.place(FAILS)
                 left = self.core("add", [self.core("load word", [at]), m.number(T_I64, -1)])
                 self.core("store word", [m.number(T_I64, -1) if w.asks and self.recorded else left, at])
+                # (the VM asks: another code for this loop is of no use where an instruction is not taken)
+                self.core("store word", [m.number(T_I64, -1 - w.pc if w.asks else w.pc), self.place(LAST)])
             plain = self.known[w.pc]
             k = 0
             lost = self.lose

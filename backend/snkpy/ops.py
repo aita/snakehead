@@ -182,6 +182,27 @@ pub op floordiv(a: py::int, b: py::int) -> (py::int, i8) {
     return r, 0;
 }
 
+#[pure]
+pub op try_shl(a: py::int, b: py::int) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    y: i64 = reinterpret(b);
+    if ne(and(or(x, y), 1), 0) { return a, 1; }
+    if ge_u(y, 124) { return a, 1; }
+    k = ashr(y, 1);
+    r = shl(x, k);
+    if ne(ashr(r, k), x) { return a, 1; }
+    return reinterpret::<py::int>(r), 0;
+}
+
+#[pure]
+pub op try_shr(a: py::int, b: py::int) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    y: i64 = reinterpret(b);
+    if ne(and(or(x, y), 1), 0) { return a, 1; }
+    if ge_u(y, 126) { return a, 1; }
+    return reinterpret::<py::int>(and(ashr(x, ashr(y, 1)), -2)), 0;
+}
+
 // an int as a float, where that is exactly it
 #[pure]
 pub op try_exact(a: py::int) -> (f64, i8) {
