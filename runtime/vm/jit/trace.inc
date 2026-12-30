@@ -14,6 +14,7 @@
 
 const void* make_unit(Word* R, OptLoop* loop);
 std::uint64_t leave_unit(ExitRec* x);
+std::uint64_t h_tuple(std::uint32_t tref, std::uint32_t n) { return wp(new_tuple(n, tref)).u; }
 bool not_compiled_yet = false;   // (the last unit that was refused calls a function that has no code yet)
 
 // -- the translation ---------------------------------------------------------------------------------------
@@ -26,11 +27,11 @@ std::vector<int>& Unit::fields_now(int v)
     return f;
 }
 
-int Unit::new_object_of(VClass* c)
+int Unit::new_object_of(VClass* c, std::size_t n)
 {
     vals.push_back({.op = V::obj, .ty = T::W, .imm = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(c)), .block = cur});
     const int id = static_cast<int>(vals.size()) - 1;
-    const std::vector<int> none(c->fields.size(), ki(0, T::W));
+    const std::vector<int> none(n, ki(0, T::W));
     auto now_ = env.objects ? std::make_shared<Objects>(*env.objects) : std::make_shared<Objects>();
     now_->emplace(id, none);
     env.objects = std::move(now_);
@@ -45,7 +46,9 @@ int Unit::force(int v)
             return is;
     auto* const c = reinterpret_cast<VClass*>(static_cast<std::uintptr_t>(val(v).imm));
     std::vector<int> fields = env.objects->at(v);
-    const int made = put({.op = V::alloc, .ty = T::W, .imm = val(v).imm});
+    const auto tuple = shape_of_tuple.find(v);
+    const int made = tuple == shape_of_tuple.end() ? put({.op = V::alloc, .ty = T::W, .imm = val(v).imm})
+                                                   : put({.op = V::alloc, .ty = T::W, .sh = 1, .imm = static_cast<std::int64_t>(fields.size() << 32 | tuple->second)});
     auto now_ = std::make_shared<Objects>(*env.objects);
     now_->erase(v);
     for (auto& [o, f] : *now_)
@@ -145,6 +148,90 @@ void Unit::trace_return(int v)
     here = -1;
 }
 
+// Where the fields of the object in r begin: of its static type, or else of the class that came
+std::uint32_t Unit::field_place(std::uint32_t r)
+{
+    if (is_obj(reg(r)))
+        return 1;
+    if (const std::uint32_t at_ = fields_at(fn, r); at_ != 0)
+        return at_;
+    const std::uint64_t seen = now_step().seen[0];
+    if (seen <= 7)
+        return 0;
+    set(r, of_class(get(r, T::W), reinterpret_cast<const void*>(static_cast<std::uintptr_t>(seen))));
+    return reinterpret_cast<const VClass*>(static_cast<std::uintptr_t>(seen) - offsetof(VClass, gctype))->field_offset;
+}
+
+// What a store left in a field is what a load finds there, until another store
+void Unit::stored(int o, int v, std::int64_t ofs)
+{
+    if (!tracing)
+        return;
+    if (is_obj(v))   // (the store made it)
+        v = force(v);
+    const T ty = val(v).ty == T::F || val(v).ty == T::A || val(v).ty == T::W ? val(v).ty : T::none;
+    if (ty == T::none)
+        return;
+    for (const T t : {ty, ty == T::W ? T::A : ty == T::A ? T::W : ty}) {
+        const std::array<std::int64_t, 7> key = {static_cast<std::int64_t>(V::ldf) << 16 | static_cast<std::int64_t>(t) << 8, o, -1, -1, ofs, env.mem[static_cast<std::size_t>(m_field + ofs / 8)], 0};
+        if (std::vector<int>& k = known[key]; k.empty() || k.back() != v)
+            k.push_back(v);
+    }
+}
+
+// The natives that a unit may call: they call nothing of the program's. 1: any; 2: a dict's, by the dict's type
+int native_kind(Image::Native f)
+{
+    static std::map<Image::Native, int> kinds;
+    if (kinds.empty())
+        for (const auto& e : native_table) {
+            const std::string_view n = e.name;
+            const int how = n == "dict.get" || n == "dict.next_pos" || n == "dict.item_at" ? 2
+                            : n.starts_with("math.") || n.starts_with("str.") || n.starts_with("int.") || n == "random.random" || n == "random.word" ? 1 : 0;
+            if (e.fn != nullptr)
+                kinds[e.fn] = how;
+        }
+    const auto it = kinds.find(f);
+    return it != kinds.end() ? it->second : 0;
+}
+void Unit::writes_vm(std::uint32_t r)
+{
+    if (written_too[r] == 0) {
+        written_too[r] = 1;
+        redo = true;   // (the exits before took it to be as it was at the entry)
+    }
+}
+// an operand where the VM's function finds it
+void Unit::to_vm(std::uint32_t r)
+{
+    int v = reg(r);
+    if (v < 0) {   // (it is there)
+        if (v == -2)
+            refuse("a register read that holds nothing");
+        return;
+    }
+    if (is_obj(v))
+        v = force(v);
+    if (val(v).ty == T::H || val(v).ty == T::G)
+        v = as(v, T::A);
+    writes_vm(base + r);
+    put({.op = V::stvm, .c = v, .imm = base + r});
+}
+int Unit::helped(std::uint32_t pc, Helper f, int result, std::uint32_t next)
+{
+    helps.push_back({f, base, pc, fn});
+    const int s = state_of(at, before);
+    states[static_cast<std::size_t>(s)].raises = true;
+    put({.op = V::help, .imm = static_cast<std::int64_t>(helps.size()) - 1, .state = s});
+    here = -1;
+    if (result < 0)
+        return -1;
+    const auto r = static_cast<std::uint32_t>(result);
+    writes_vm(base + r);
+    loaded(r, put({.op = V::ldvm, .ty = next_type(next, r), .imm = base + r}), next);
+    return reg(r);
+}
+
 // An instruction that only a recorded way has, or that it knows more of; `lost`: the way ends at it
 bool Unit::trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t w)
 {
@@ -162,9 +249,84 @@ bool Unit::trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t
         if (!opt.objects || k->exception || k->set_slot >= 0 || k->fields.size() > 24 || k->gctype.finalize != nullptr || k->gctype.rescan)
             set(a, put({.op = V::alloc, .ty = T::W, .imm = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(k))}));
         else
-            set(a, new_object_of(k));
+            set(a, new_object_of(k, k->fields.size()));
         return true;
     }
+    case NEWTUP: {
+        init_tuple_class();
+        const std::uint32_t tref = tref_of(im, w);
+        std::vector<int> fields;
+        for (std::uint32_t k = 0; k < c; k++) {
+            const int v = reg(b + k);
+            const FieldKind how = tref < tuple_shapes.size() && k < tuple_shapes[tref].size() ? tuple_shapes[tref][k] : tref == TREF_ANY ? FK_ANY : FK_RAW;
+            fields.push_back(v >= 0 ? v : get(b + k, how == FK_ANY ? T::A : T::W));
+        }
+        if (!opt.objects || c > 24) {
+            lost = true;
+            return true;
+        }
+        const int o = new_object_of(&tuple_class, c);
+        shape_of_tuple[o] = tref;
+        fields_now(o) = fields;
+        set(a, o);
+        return true;
+    }
+    case TGET: {
+        const int o = un(V::nn, T::W, get(b, T::W));
+        if (is_obj(o))
+            loaded(a, fields_now(o)[c], next);
+        else
+            loaded(a, put({.op = V::ldf, .ty = next_type(next, a), .a = o, .imm = static_cast<std::int64_t>(tuple_class.field_offset + c * 8)}), next);
+        return true;
+    }
+    case CALLN:
+        if (is_sqrt(im, w) || native_kind(im->natives[w]) == 0)
+            return false;
+        if (native_kind(im->natives[w]) == 2) {   // (a dict's, of strs or ints)
+            if (!a_class()) {
+                lost = true;
+                return true;
+            }
+            of_class(get(a, T::W), reinterpret_cast<const void*>(static_cast<std::uintptr_t>(seen)));
+        }
+        for (std::uint32_t k = 0; k < b; k++)
+            to_vm(a + k);
+        helped(pc, &h_calln, static_cast<int>(a), next);
+        return true;
+    case DGET: case DIN: case DSET: {
+        const std::uint32_t d = op == DGET ? b : op == DIN ? c : a;
+        if (!a_class()) {
+            lost = true;
+            return true;
+        }
+        of_class(get(d, T::W), reinterpret_cast<const void*>(static_cast<std::uintptr_t>(seen)));
+        if (op == DSET)
+            to_vm(a);
+        to_vm(b);
+        to_vm(c);
+        helped(pc, op == DGET ? &h_dget : op == DIN ? &h_din : &h_dset, op == DSET ? -1 : static_cast<int>(a), next);
+        return true;
+    }
+    case EQS: case NES: case SGET: case CONCAT: case POWF: case LTS: case LES: case GTS: case GES: case STRMUL: case SIN: case FDIVF: case MODF: case POWI:
+        to_vm(b);
+        to_vm(c);
+        helped(pc, op == EQS ? &h_eqs : op == NES ? &h_nes : op == SGET ? &h_sget : op == CONCAT ? &h_concat : op == POWF ? &h_powf : &h_more, static_cast<int>(a), next);
+        return true;
+    case STRLEN: case PARSEI: case PARSEF: case FIXED:
+        to_vm(b);
+        helped(pc, op == STRLEN ? &h_strlen : &h_more, static_cast<int>(a), next);
+        return true;
+    case NEWLIST:
+        for (std::uint32_t k = 0; k < c; k++)
+            to_vm(b + k);
+        helped(pc, &h_more, static_cast<int>(a), next);
+        return true;
+    case TOSTR: case REPR:
+        if (const TypeTag t = im->types[w].tag; t != T_INT && t != T_FLOAT && t != T_BOOL && t != T_STR)
+            return false;
+        to_vm(b);
+        helped(pc, &h_more, static_cast<int>(a), next);
+        return true;
     case CALLV: {
         if (!a_class()) {
             lost = true;
@@ -342,6 +504,8 @@ Unit::Shape Unit::shape_of(std::uint64_t key, int v, std::uint8_t how, int kind)
         const std::vector<int> fields = env.objects->at(v);
         vals.push_back({.op = V::obj, .ty = T::W, .imm = val(v).imm, .block = head});
         s.obj = static_cast<int>(vals.size()) - 1;
+        if (const auto t = shape_of_tuple.find(v); t != shape_of_tuple.end())
+            shape_of_tuple[s.obj] = std::uint32_t{t->second};
         auto now_ = std::make_shared<Objects>(*env.objects);
         now_->emplace(s.obj, fields);
         for (auto& [o, f] : *now_)   // (it is this one from here on)
@@ -458,7 +622,7 @@ void Unit::match(const Shape& s, int v, std::map<int, int>& met, std::vector<int
     if (s.obj >= 0) {
         const auto it = met.find(s.obj);
         const bool taken_ = std::any_of(met.begin(), met.end(), [&](const auto& m) { return m.second == v && m.first != s.obj; });
-        if (!is_obj(v) || val(v).imm != val(s.obj).imm || taken_ || (it != met.end() ? it->second != v : s.fields.size() != env.objects->at(v).size())) {
+        if (!is_obj(v) || val(v).imm != val(s.obj).imm || shape_of_tuple.contains(v) != shape_of_tuple.contains(s.obj) || (shape_of_tuple.contains(v) && shape_of_tuple.at(v) != shape_of_tuple.at(s.obj)) || taken_ || (it != met.end() ? it->second != v : s.fields.size() != env.objects->at(v).size())) {
             real[s.key] = true;
             again = true;
             return;
@@ -637,7 +801,10 @@ bool Unit::translate_ways()
     shapes.clear();
     items.clear();
     assumes.clear();
-    again = false;
+    helps.clear();
+    shape_of_tuple.clear();
+    again = redo = false;
+    written_too.resize(width(), 0);
     top = loop->fn->nregs;
     deepest = 0;
     env = Env{};
@@ -648,6 +815,9 @@ bool Unit::translate_ways()
     const std::uint32_t head = loop->pc;
     const auto whole = [&](Env e) { return Item{0, 0, -1, 0, loop->fn, 0, head, {}, {}, std::move(e)}; };
     cur = new_block(head, -1);
+    for (std::uint32_t r = 0; r < nregs; r++)
+        if (written_too[r] != 0 && need(head, r) != dead)
+            env.r[r] = entry(r, need(head, r) == as_float ? T::F : need(head, r) == as_any ? T::A : T::W);
     if (peeled) {
         const int own = new_block(head, -1);
         blocks[0].kind = 1;
@@ -685,6 +855,10 @@ bool Unit::translate_ways()
     }
     if (again || !why.empty())
         return why.empty();
+    if (redo) {
+        again = true;
+        return true;
+    }
     for (const LoopInfo& l : loops)
         if (l.latches.empty())
             return refuse("a way that does not come back");
@@ -784,6 +958,8 @@ std::uint64_t seen_of(Word w)
     return anyw::is_int48(w) ? 1 : anyw::is_float(w) ? 2 : w.u == 0 ? 3 : w.u <= 7 || (w.u >> 48) != 0 ? 4 : static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(w.p->type));
 }
 
+std::uint64_t seen_dict(Word w) { return w.u <= 7 || is_a_dict(w.p) ? 4 : seen_of(w); }
+
 // (a function that a way goes into has to have code, for its cells: at this call, then)
 void soon(const Func* f)
 {
@@ -837,6 +1013,10 @@ bool record(Frame* fr, const std::uint32_t* ip, Word* R)
         break;
     case CALL: soon(f->image->funcrefs[ip[1]]); break;
     case CALLV: case CALLM: s.seen[0] = seen_of(R[a]); break;
+    case GETF: s.seen[0] = seen_of(R[b]); break;
+    case SETF: s.seen[0] = seen_of(R[a]); break;
+    case DGET: case DIN: case DSET: s.seen[0] = seen_dict(R[op == DGET ? b : op == DIN ? c : a]); break;
+    case CALLN: s.seen[0] = native_kind(f->image->natives[ip[1]]) == 2 ? seen_dict(R[a]) : 0; break;
     case ISINST: case ANYIS: case UNBOX: case DYNTO: s.seen[0] = seen_of(R[b]); break;
     default: break;
     }
@@ -859,11 +1039,11 @@ std::uint64_t leave_unit(ExitRec* x)
         Word fields[1024];
         Object* made[256];
         const Made& last = x->objects.back();
-        std::memcpy(fields, exit_words, (last.from + last.cls->fields.size()) * sizeof(Word));
+        std::memcpy(fields, exit_words, (last.from + last.n) * sizeof(Word));
         for (std::size_t k = 0; k < x->objects.size(); k++) {
             const Made& m = x->objects[k];
-            made[k] = new_object(m.cls);
-            std::memcpy(fields_of(made[k]), fields + m.from, m.cls->fields.size() * sizeof(Word));
+            made[k] = m.cls == &tuple_class ? new_tuple(m.n, m.tref) : new_object(m.cls);
+            std::memcpy(fields_of(made[k]), fields + m.from, m.n * sizeof(Word));
         }
         for (std::size_t k = 0; k < x->objects.size(); k++)
             for (const auto& [f, o] : x->objects[k].refs)
@@ -874,6 +1054,8 @@ std::uint64_t leave_unit(ExitRec* x)
     if (!x->frames.empty())
         make_frames(&x->frames);
     OptLoop* const loop = x->loop;
+    if (x->raises)
+        return raised() ? raised_bit | x->pc : x->pc;
     if (x->path >= 0) {
         if (--x->left < 0 && !recorder.on) {
             Tree& t = *loop->tree;

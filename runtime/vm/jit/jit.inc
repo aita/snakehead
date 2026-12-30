@@ -90,7 +90,8 @@ struct Tree {
 };
 // An object that an exit makes: its fields are in exit_words from `from` on, but for those that are such objects themselves
 struct Made {
-    VClass* cls;
+    VClass* cls;                 // (the tuples' class: one of `n` fields, and its shape)
+    std::uint32_t n, tref;
     std::uint32_t from;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> refs;   // a field, an object of the exit's
 };
@@ -102,7 +103,7 @@ struct ExitRec {
     std::uint32_t step = 0;
     std::uint32_t pc = 0;
     bool counts = false;         // a test that failed, which speaks against the code
-    bool raises = false;         // an exception is pending
+    bool raises = false;         // after a call: an exception is pending, or it did nothing
     std::vector<Inlined> frames;
     std::vector<Made> objects;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> regs;   // a register, the object it holds

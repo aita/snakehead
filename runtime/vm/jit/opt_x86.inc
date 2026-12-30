@@ -207,7 +207,7 @@ struct X86 {
                 use(i.a, at, me);
                 use(i.b, at, me);
                 use(i.c, at, me);
-                if (Unit::may_leave(i.op))
+                if (Unit::may_leave(i.op) || i.op == V::help)
                     use_state(i.state, at + 1, me);
             }
             const int end = block_to[k];
@@ -228,7 +228,7 @@ struct X86 {
     static bool nothing(V op)   // (no value of its own: a test, a store, or one that is read as what it tested)
     {
         return op == V::ki || op == V::small || op == V::nn || op == V::ltype || op == V::cls || op == V::hasbit || op == V::exact || op == V::fmov || op == V::notzero || op == V::fnotzero || op == V::ne4 || op == V::stop || op == V::ste || op == V::stf
-               || op == V::stg || op == V::app || op == V::obj;
+               || op == V::stg || op == V::app || op == V::obj || op == V::stvm || op == V::help;
     }
     void allocate()
     {
@@ -796,28 +796,43 @@ struct X86 {
             break;
         case V::obj: break;
         case V::alloc: {
-            // (what lives in a register that a call may change is on the stack meanwhile, where the collector sees it too)
-            std::vector<std::pair<int, bool>> keep = {{RDI, false}, {RSI, false}};
-            const int here_ = pos[static_cast<std::size_t>(id)];
-            for (std::size_t k_ = 0; k_ < loc.size(); k_++)
-                if (loc[k_] >= 0 && from[k_] < here_ && to[k_] > here_) {
-                    const bool fl = xmm(static_cast<int>(k_));
-                    const std::pair<int, bool> one{loc[k_], fl};
-                    if ((fl || (loc[k_] >= R8 && loc[k_] <= R11)) && std::find(keep.begin(), keep.end(), one) == keep.end())
-                        keep.push_back(one);
-                }
-            const int room_ = static_cast<int>(keep.size() * 8) + ((8 + static_cast<int>(saved.size()) * 8 + frame() + static_cast<int>(keep.size()) * 8) % 16);
-            alu_i(SUB, RSP, room_);
-            for (std::size_t k_ = 0; k_ < keep.size(); k_++)
-                keep[k_].second ? storex(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8) : store(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8);
-            movi(RDI, v.imm);
-            byte(0xe8);
-            fixes.push_back({b.size(), 2, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(&h_new)), 0});
-            d32(0);
-            for (std::size_t k_ = 0; k_ < keep.size(); k_++)
-                keep[k_].second ? loadx(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8) : load(keep[k_].first, RSP, static_cast<std::int64_t>(k_) * 8);
-            alu_i(ADD, RSP, room_);
+            if (v.sh == 1)
+                call(id, &h_tuple, [&] { movi(RDI, v.imm & 0xffffffff); movi(RSI, v.imm >> 32); });
+            else
+                call(id, &h_new, [&] { movi(RDI, v.imm); });
             done(id, RAX);
+            break;
+        }
+        case V::stvm:
+            if (val(v.c).op == V::ki && fits(val(v.c).imm))
+                store_i(val(v.c).imm, RDI, v.imm * 8);
+            else if (val(v.c).op != V::ki && xmm(v.c))
+                storex(x(v.c, 0), RDI, v.imm * 8);
+            else
+                store(g(v.c, RAX), RDI, v.imm * 8);
+            break;
+        case V::ldvm:
+            if (xmm(id)) {
+                const int d = dst(id, 0);
+                loadx(d, RDI, v.imm * 8);
+                done(id, d);
+            } else {
+                const int d = dst(id, RAX);
+                load(d, RDI, v.imm * 8);
+                done(id, d);
+            }
+            break;
+        case V::help: {
+            const Help h = u.helps[static_cast<std::size_t>(v.imm)];
+            call(id, h.f, [&] {
+                rm(0, true, 0x8d, RDI, RDI, std::int64_t{h.base} * 8);
+                movi(RSI, h.fn->code[h.pc]);
+                movi(RDX, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(h.fn->image)));
+                movi(RCX, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(h.fn->code + h.pc)));
+                movi(R8, 0);
+            });
+            test(RAX, RAX);
+            leave_if(NEq, v.state);
             break;
         }
         case V::size: { const int d = dst(id, RAX); load(d, g(v.a, RAX), offsetof(L, size)); alu(ADD, d, d); done(id, d); break; }
@@ -950,6 +965,33 @@ struct X86 {
             break;
         }
         }
+    }
+    // A call at a value's place; `args` writes the arguments, from registers as they are. The answer is in rax
+    template <class To, class Args>
+    void call(int id, To* to_, const Args& args)
+    {
+        // (what lives in a register that a call may change is on the stack meanwhile, where the collector sees it too)
+        std::vector<std::pair<int, bool>> keep = {{RDI, false}, {RSI, false}};
+        const int here_ = pos[static_cast<std::size_t>(id)];
+        for (std::size_t k = 0; k < loc.size(); k++)
+            if (loc[k] >= 0 && from[k] < here_ && to[k] > here_) {
+                const bool fl = xmm(static_cast<int>(k));
+                const std::pair<int, bool> one{loc[k], fl};
+                if ((fl || (loc[k] >= R8 && loc[k] <= R11)) && std::find(keep.begin(), keep.end(), one) == keep.end())
+                    keep.push_back(one);
+            }
+        const auto n = static_cast<int>(keep.size() * 8);
+        const int room_ = n + (8 + static_cast<int>(saved.size()) * 8 + frame() + n) % 16;
+        alu_i(SUB, RSP, room_);
+        for (std::size_t k = 0; k < keep.size(); k++)
+            keep[k].second ? storex(keep[k].first, RSP, static_cast<std::int64_t>(k) * 8) : store(keep[k].first, RSP, static_cast<std::int64_t>(k) * 8);
+        args();
+        byte(0xe8);
+        fixes.push_back({b.size(), 2, static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(to_)), 0});
+        d32(0);
+        for (std::size_t k = 0; k < keep.size(); k++)
+            keep[k].second ? loadx(keep[k].first, RSP, static_cast<std::int64_t>(k) * 8) : load(keep[k].first, RSP, static_cast<std::int64_t>(k) * 8);
+        alu_i(ADD, RSP, room_);
     }
     void set_cc(int cc, int r) { rr(0, false, 0x0f90 | cc, 0, r); }   // (r: rax, rcx or rdx)
 
@@ -1154,7 +1196,8 @@ struct X86 {
             x_.path = s.path;
             x_.step = s.step;
             x_.pc = s.pc;
-            x_.counts = s.path < 0 && !s.quiet;
+            x_.counts = s.path < 0 && !s.quiet && !s.raises;
+            x_.raises = s.raises;
             x_.frames = s.frames;
             const auto index = [&](int v) {
                 for (std::size_t k = 0; k < s.objects.size(); k++)
@@ -1165,7 +1208,7 @@ struct X86 {
             };
             std::uint32_t words = 0;
             for (const Kept& o : s.objects) {
-                Made m{o.cls, words, {}};
+                Made m{o.cls, static_cast<std::uint32_t>(o.fields.size()), o.tref, words, {}};
                 for (std::size_t k = 0; k < o.fields.size(); k++)
                     if (val(o.fields[k]).op == V::obj)
                         m.refs.push_back({static_cast<std::uint32_t>(k), index(o.fields[k])});
@@ -1311,7 +1354,7 @@ struct X86 {
     {
         for (const Block& k : u.blocks)
             for (const int v : k.ins)
-                allocates |= val(v).op == V::alloc;
+                allocates |= val(v).op == V::alloc || val(v).op == V::help;
         intervals();
         allocate();
         room_for_frames();

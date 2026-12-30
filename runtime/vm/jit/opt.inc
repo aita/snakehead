@@ -29,7 +29,9 @@ enum class V : std::uint8_t {
     fmov, bitf, fbit, boxh, boxg, boxb,
     unbh, unbg, small, nn, ltype, cls, hasbit, exact, idx, notzero, fnotzero, ne4, stop,     // tests
     size, data, lde, ste, ldf, stf, ldg, stg, ldk, app,
-    obj, alloc,                                                     // tracing: an object not made (`imm` its class), one made
+    // tracing: an object not made (`imm` its class), one made (`sh` 1: a tuple, `imm` its shape and its size); a VM register
+    // written and read, and the VM's function for an instruction in between, which works on these
+    obj, alloc, stvm, ldvm, help,
 };
 enum Cond : std::uint8_t { EQ, NE, LT, LE, GT, GE };
 inline Cond turned(Cond c) { return c == LT ? GT : c == LE ? GE : c == GT ? LT : c == GE ? LE : c; }
@@ -49,8 +51,15 @@ struct Kept {                  // an object not made, at an exit
     int id;
     VClass* cls;
     std::vector<int> fields;
+    std::uint32_t tref = 0;
+};
+struct Help {
+    Helper f;
+    std::uint32_t base, pc;    // the registers of its function, from the unit's
+    const Func* fn;
 };
 struct State {
+    bool raises = false;       // after a Help
     std::vector<Kept> objects;
     int path = -1;             // tracing: the other side of this way's branch
     std::uint32_t step = 0;
@@ -227,6 +236,10 @@ struct Unit {
     std::vector<int> level;                      // by path: the loop it closes, 0 the innermost; -1 none
     std::vector<int> lowest;                     // ... or a way that parts from it
     std::vector<int> loop_id;                    // by level
+    std::vector<Help> helps;
+    std::vector<std::uint8_t> written_too;       // by VM register: a stvm writes it, so what it held at the entry is not there
+    bool redo = false;
+    std::map<int, std::uint32_t> shape_of_tuple;
     std::map<std::uint64_t, bool> real;          // the registers that hold a made object at the head
     std::vector<std::uint64_t> through;          // by block: the loops passed on the way to it
     bool peeled = false, peeling = false, lost = false;
@@ -245,12 +258,17 @@ struct Unit {
     void trace_branch(std::int64_t yes, std::int64_t no);
     bool trace_call(const Func* f, std::uint32_t at_, std::uint32_t ret, std::uint32_t next, ResumeMode mode);
     void trace_return(int v);
+    std::uint32_t field_place(std::uint32_t r);
     bool trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t w);
     std::uint8_t came_now(std::uint32_t n) const;
     void learn(std::uint32_t r, std::uint64_t seen);
     void one_value();
     void place_blocks();
-    int new_object_of(VClass* c);
+    int new_object_of(VClass* c, std::size_t n);
+    void writes_vm(std::uint32_t r);
+    void to_vm(std::uint32_t r);
+    int helped(std::uint32_t pc, Helper f, int result, std::uint32_t next);
+    void stored(int o, int v, std::int64_t ofs);
     int force(int v);
     std::vector<int>& fields_now(int v);
     const Step& now_step() const { return way->steps[step]; }
@@ -479,7 +497,7 @@ struct Unit {
         default: return -1;
         }
     }
-    static bool pure(V op) { return op != V::alloc && op != V::obj && op != V::phi && op != V::stop && op != V::ste && op != V::stf && op != V::stg && op != V::app; }
+    static bool pure(V op) { return op != V::stvm && op != V::ldvm && op != V::help && op != V::alloc && op != V::obj && op != V::phi && op != V::stop && op != V::ste && op != V::stf && op != V::stg && op != V::app; }
 
     int put(Val v)
     {
@@ -558,7 +576,7 @@ struct Unit {
                 continue;
             }
             v = plain(v);
-            if (val(v).op == V::entry && val(v).imm == r)
+            if (val(v).op == V::entry && val(v).imm == r && (!tracing || written_too[r] == 0))
                 continue;
             s.regs.push_back({static_cast<std::uint16_t>(r), v});
         }
@@ -570,7 +588,8 @@ struct Unit {
                         std::vector<int> fields = (&held == &before ? objects_before : env.objects)->at(v);
                         for (int& f : fields)
                             f = plain(f);
-                        s.objects.push_back({v, reinterpret_cast<VClass*>(static_cast<std::uintptr_t>(val(v).imm)), std::move(fields)});
+                        const auto t = shape_of_tuple.find(v);
+                        s.objects.push_back({v, reinterpret_cast<VClass*>(static_cast<std::uintptr_t>(val(v).imm)), std::move(fields), t != shape_of_tuple.end() ? t->second : 0});
                     }
             }
         if (opt.lose && s.regs.size() > 1)   // (a test of the tests: they must find it)
@@ -1305,7 +1324,7 @@ struct Unit {
             return true;
         }
         case GETF: {
-            const std::uint32_t from = fields_at(fn, b);
+            const std::uint32_t from = tracing ? field_place(b) : fields_at(fn, b);
             if (from == 0)
                 return false;
             const int o = list(b);
@@ -1317,7 +1336,7 @@ struct Unit {
             return true;
         }
         case SETF: {
-            const std::uint32_t from = fields_at(fn, a);
+            const std::uint32_t from = tracing ? field_place(a) : fields_at(fn, a);
             if (from == 0)
                 return false;
             const int o = list(a);
@@ -1331,6 +1350,7 @@ struct Unit {
             const int v = reg(c) >= 0 && val(reg(c)).ty == T::F ? reg(c) : get(c, T::W);
             put({.op = V::stf, .a = o, .c = v, .imm = from + b * 8});
             changes(m_field + static_cast<int>((from + b * 8) / 8));
+            stored(o, v, from + b * 8);
             return true;
         }
 #if !SNAKEHEAD_VM_BORDER
@@ -1619,6 +1639,7 @@ struct Unit {
             return false;
         put({.op = V::stf, .a = o, .c = v, .imm = ofs});
         changes(m_field + static_cast<int>(ofs / 8));
+        stored(o, v, ofs);
         set(a, ki(0, T::W));
         return true;
     }
@@ -1787,7 +1808,7 @@ struct Unit {
         }
     }
     // (a test counts as used: what fails there may raise; arithmetic whose result nobody reads does not)
-    static bool root(V op) { return is_test(op) || op == V::ste || op == V::stf || op == V::stg || op == V::div || op == V::mod || op == V::shl || op == V::shr || op == V::fsqrt; }
+    static bool root(V op) { return is_test(op) || op == V::ste || op == V::stf || op == V::stg || op == V::div || op == V::mod || op == V::shl || op == V::shr || op == V::fsqrt || op == V::stvm || op == V::help; }
     void sweep()
     {
         std::vector<std::uint8_t> live(vals.size(), 0);
@@ -1834,7 +1855,7 @@ struct Unit {
             mark(val(v).a);
             mark(val(v).b);
             mark(val(v).c);
-            if (may_leave(val(v).op))
+            if (may_leave(val(v).op) || val(v).op == V::help)
                 mark_state(val(v).state);
             for (const auto& [x, s] : args[static_cast<std::size_t>(v)])
                 mark(x);
@@ -1925,7 +1946,7 @@ struct Unit {
         for (std::uint32_t r = 0; r < nregs; r++)
             if (need(loop->pc, r) == as_int && (tracing ? (loop->tree->kinds[r] & 4) != 0 : (R[r].i & 1) != 0))
                 return refuse("a big int");
-        for (int k = 0; k < 20; k++) {
+        for (int k = 0; k < 40; k++) {
             if (!(tracing ? translate_ways() : translate()))
                 return false;
             if (!again)
@@ -1946,7 +1967,7 @@ struct Unit {
     {
         static const char* const ops[] = {"phi", "entry", "ki", "kf", "add", "sub", "mul", "and", "or", "xor", "shl", "shr", "mod", "div", "neg", "abs", "fadd", "fsub", "fmul", "fdiv", "fneg", "fabs",
                                           "fsqrt", "i2f", "f2i", "h2i", "i2h", "cmpi", "cmpf", "fmov", "bitf", "fbit", "boxh", "boxg", "boxb", "unbh", "unbg", "small", "nn", "ltype", "cls", "hasbit", "exact", "idx", "notzero", "fnotzero",
-                                          "ne4", "stop", "size", "data", "lde", "ste", "ldf", "stf", "ldg", "stg", "ldk", "app", "obj", "alloc"};
+                                          "ne4", "stop", "size", "data", "lde", "ste", "ldf", "stf", "ldg", "stg", "ldk", "app", "obj", "alloc", "stvm", "ldvm", "help"};
         static const char* const types[] = {"", ":I", ":B", ":H", ":F", ":G", ":A", ":W"};
         const auto name = [&](int v) { return v < 0 ? std::string() : " v" + std::to_string(v); };
         std::string s = "loop at " + std::to_string(loop->pc) + " of " + std::string(fn->name) + (why.empty() ? "" : ", refused: " + why) + "\n";
@@ -1970,7 +1991,7 @@ struct Unit {
                 s += "\n";
                 for (const int v : x.ins) {
                     const Val& i = val(v);
-                    s += "   " + name(v) + types[static_cast<int>(i.ty)] + " = " + ops[static_cast<int>(i.op)] + name(i.a) + name(i.b) + name(i.c) + (i.op == V::ki || i.op == V::entry || i.op == V::ldf ? " #" + std::to_string(i.imm) : "");
+                    s += "   " + name(v) + types[static_cast<int>(i.ty)] + " = " + ops[static_cast<int>(i.op)] + name(i.a) + name(i.b) + name(i.c) + (i.op == V::ki || i.op == V::entry || i.op == V::ldf || i.op == V::stf || i.op == V::stvm || i.op == V::ldvm ? " #" + std::to_string(i.imm) : "");
                     if (i.state >= 0) {
                         s += "  ?" + std::to_string(states[static_cast<std::size_t>(i.state)].pc) + "{";
                         for (const auto& [r, y] : states[static_cast<std::size_t>(i.state)].regs)
