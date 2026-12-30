@@ -22,7 +22,7 @@ for kw in ({}, {"encoding": "unicode"}, {"encoding": "utf-8"}, {"encoding": "utf
 print([e.tag if isinstance(e.tag, str) else type(e.tag).__name__ for e in root.iter()], ET.tostring(one), ET.tostring(ET.Element("alone")))
 top = ET.Element("d0")
 deep = top
-for i in range(1, 100):
+for i in range(1, 40):   # (each level is a call: the stack of WebAssembly is small)
     deep = ET.SubElement(deep, "d%d" % i)
     if i % 7 == 0:
         ET.SubElement(top, "side", n=str(i))

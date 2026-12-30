@@ -296,8 +296,8 @@ void snk_h_top()
             element_3);  SNK_CHECK(23);
     dynamic_xml_written::deep = py::stored_global<Any>(py::box(dynamic_xml_written::top));
             SNK_GC();
-    for (std::int64_t i_i_1 = 1; i_i_1 < 100; ) {  SNK_GC_POLL(25);
-        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 100, 1);
+    for (std::int64_t i_i_1 = 1; i_i_1 < 40; ) {  SNK_GC_POLL(25);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 40, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
             dynamic_xml_written::i = i_i_1;
             dynamic_xml_written::snk_h_set_i = true;
@@ -540,17 +540,17 @@ void snk_h_init()
 //         "text", "encoding": "unicode"}): print(ET.tostring(root, **kw)) print([e.tag if
 //         isinstance(e.tag, str) else type(e.tag).__name__ for e in root.iter()], ET.tostring(one),
 //         ET.tostring(ET.Element("alone"))) top = ET.Element("d0") deep = top for i in range(1,
-//         100): deep = ET.SubElement(deep, "d%d" % i) if i % 7 == 0: ET.SubElement(top, "side",
-//         n=str(i)) print(len(ET.tostring(top)), ET.tostring(top)[-200:]) for tag, text, attrib in
-//         ((5, None, {}), ("a", 5, {}), ("a", None, {"k": 5}), ("a", None, {"k": None}), ("a",
-//         ["x"], {}), (b"a", None, {})): e = ET.Element(tag, attrib) e.text = text outer =
-//         ET.Element("outer") outer.append(e) for what in (e, outer): try: print(ET.tostring(what),
-//         end=" ") except Exception as x: print(type(x).__name__, x, end=" ") print() class
-//         Keeping(ET.Element): kept = [] def makeelement(self, tag, attrib):
-//         Keeping.kept.append(attrib) return ET.Element(tag, attrib) parent = Keeping("p") mine =
-//         {"a": "1"} ET.SubElement(parent, "x", mine) ET.SubElement(parent, "y")
-//         ET.SubElement(parent, "z") print([k is mine for k in Keeping.kept], len({id(k) for k in
-//         Keeping.kept}))
+//         40): # (each level is a call: the stack of WebAssembly is small) deep =
+//         ET.SubElement(deep, "d%d" % i) if i % 7 == 0: ET.SubElement(top, "side", n=str(i))
+//         print(len(ET.tostring(top)), ET.tostring(top)[-200:]) for tag, text, attrib in ((5, None,
+//         {}), ("a", 5, {}), ("a", None, {"k": 5}), ("a", None, {"k": None}), ("a", ["x"], {}),
+//         (b"a", None, {})): e = ET.Element(tag, attrib) e.text = text outer = ET.Element("outer")
+//         outer.append(e) for what in (e, outer): try: print(ET.tostring(what), end=" ") except
+//         Exception as x: print(type(x).__name__, x, end=" ") print() class Keeping(ET.Element):
+//         kept = [] def makeelement(self, tag, attrib): Keeping.kept.append(attrib) return
+//         ET.Element(tag, attrib) parent = Keeping("p") mine = {"a": "1"} ET.SubElement(parent,
+//         "x", mine) ET.SubElement(parent, "y") ET.SubElement(parent, "z") print([k is mine for k
+//         in Keeping.kept], len({id(k) for k in Keeping.kept}))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

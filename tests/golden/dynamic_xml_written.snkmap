@@ -8977,7 +8977,7 @@ g 233
 253 22 print([e.tag if isinstance(e.tag, str) else type(e.tag).__name__ for e in root.iter()], ET.tostring(one), ET.tostring(ET.Element("alone")))
 292 23 top = ET.Element("d0")
 297 24 deep = top
-299 25 for i in range(1, 100):
+299 25 for i in range(1, 40):   # (each level is a call: the stack of WebAssembly is small)
 305 26 deep = ET.SubElement(deep, "d%d" % i)
 315 27 if i % 7 == 0:
 318 28 ET.SubElement(top, "side", n=str(i))

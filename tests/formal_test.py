@@ -185,11 +185,9 @@ INTERP_GAPS = {
 # The functions the verified inference finds no type for, and what it does not know.
 UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
-    ("tests/cases/dynamic_declined_by_name.py", "A.__add__"): "its operand",
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
     ("tests/cases/dynamic_quick_loops.py", "Grid.__setitem__"): "the items of data, a list of None at first",
     ("tests/cases/dynamic_slices_unreached.py", "H.clear"): "the items of a list that nothing fills",
-    ("tests/cases/dynamic_array_types.py", "mixed"): "c and d, one array or the other of two types",
     ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
     ("tests/cases/dynamic_flow_wider.py", "Turns.__next__"): "what it goes over",
     ("tests/cases/dynamic_inplace.py", "V.__isub__"): "n",
@@ -264,7 +262,28 @@ UNTYPED = {
     **{("tests/cases/dynamic_index_methods.py", n): "an index's parameters, which what is indexed gives" for n in ('Asked.__getitem__', 'Hidden.__setitem__', 'Seen.__getitem__', 'Seen.__setitem__', 'Unpacked.__getitem__', 'anything[int]', 'anything[str]')},
     ("tests/cases/dynamic_override_stars.py", "A.label"): "end, which no call of A's own gives",
     ("tests/cases/generic_none_is_none.py", "in_closure[C | None]"): "a parameter given None or an object",
+    # (names of a few types, whose union the flow of types gives in dynamic code: docs/design/flow-types.md, 13)
+    ("tests/cases/dynamic_class_numbers.py", "Numbers.used"): "k, an int of one call and a float of another",
+    **{("tests/cases/dynamic_class_unions.py", u): "objects of a few classes"
+       for u in ("Point.__sub__", "Scaled.__rmul__", "Vector.__add__", "Vector.__sub__", "colour", "main")},
+    ("tests/cases/dynamic_int_or_float.py", "main"): "names that hold an int or a float",
+    **{("tests/cases/dynamic_int_or_float_more.py", u): "names that hold an int or a float" for u in ("half", "kind", "main")},
+    ("tests/cases/dynamic_sort_calls.py", "Rng.choice"): "an item of a list of a few types",
+    ("tests/cases/dynamic_typed_list_changes.py", "change"): "an item of a list of a few types",
+    ("tests/cases/log_dynamic.py", "main"): "an int or a float",
 }
+
+
+# Those that have a name which one call gives an int and another a float, or objects of two classes: the compiler has the union in
+# dynamic code (docs/design/flow-types.md, 13); and lambdas given where it takes any, whose result it has as Any.
+UNIONS = {
+    ("dynamic_array_types.py", "grow"), ("dynamic_base_init_unused.py", "Grid.__setitem__"), ("dynamic_class_unions.py", "Circle.__init__"),
+    ("dynamic_class_unions.py", "Late.__sub__"), ("dynamic_float_power_args.py", "power"),
+    *(("dynamic_int_or_float.py", u) for u in ("Vec.scale", "grows", "total")),
+    *(("dynamic_int_or_float_more.py", u) for u in ("first_over", "spread", "with_none")),
+    ("dynamic_text_in_order.py", "g"), ("dynamic_types_kept.py", "clamp"), ("dynamic_types_kept.py", "scaled"), ("log_dynamic.py", "work"),
+    ("dynamic_none_updates.py", "B3.go"), ("dynamic_any_hints.py", "Vec.__init__"),
+    *((f"{f}.py", "lambda (value)") for f in ("dynamic_bare_local", "dynamic_decorated_attributes", "dynamic_index_apart_scopes", "dynamic_unbound_called"))}
 
 
 # The functions the verified inference types otherwise than the compiler with their hints there: a display
@@ -314,7 +333,7 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             ("dynamic_callee_keeps.py", "Holder.__init__"), ("dynamic_flow_converted.py", "start[bool]"), ("dynamic_itertools_given.py", "raising"),
             ("dynamic_repr_holds_itself.py", "InList.__init__"), ("dynamic_repr_holds_itself.py", "Nested.__init__"),
             ("flow_none_joins.py", "Node.__init__"),
-            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
+            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)"), *UNIONS}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -972,7 +991,7 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # a list of an object, of a str and of others; a method that gives None on a path that only the split of an index takes
             ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"),
             # an empty list whose elements only the flow of types finds
-            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
+            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)"), *UNIONS}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:

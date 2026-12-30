@@ -57,6 +57,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # why inference cannot recover a hint yet ("by design": what inference writes on purpose)
 BY_DESIGN_ANY = "by design: Any is never inferred, only written (SPEC.md 3.1)"
+ANY_LOOKED_FOR = "by design: a hint of Any in dynamic code: inference writes what the name holds (docs/design/flow-types.md, 14)"
 BY_DESIGN_NARROWED = "by design: what a comprehension keeps by `is Color.RED` is a list of that Literal, narrower than the hint (as mypy has it)"
 BY_DESIGN_LITERAL = "by design: a Literal hint is narrower than the type inference gives the values passed"
 BY_DESIGN_ENUM = "by design: an enum member passed where int/str is written (IntEnum/StrEnum): inference writes the enum"
@@ -156,6 +157,19 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/yield_into_places.py::acc": GENERATOR_KINDS,
+    "tests/cases/yield_into_places.py::inner": GENERATOR_KINDS,
+    "tests/cases/yield_into_places.py::outer": GENERATOR_KINDS,
+    "tests/cases/yield_into_places.py::captured": GENERATOR_KINDS,
+    "tests/cases/yield_into_places.py::result": GENERATOR_KINDS,
+    "tests/cases/union_numbers.py::Vec.__add__": "a method that an operator of a union reaches: no call gives its operand",
+    "tests/cases/union_numbers.py::total": "a list display of ints and floats is no list[int | float] without the hint",
+    "tests/cases/union_numbers.py::half": "by design: an int given where a float is written: inference writes the union",
+    "tests/cases/dynamic_any_hints.py::Vec.__init__": ANY_LOOKED_FOR,
+    "tests/cases/dynamic_any_hints.py::Vec.dot": ANY_LOOKED_FOR,
+    "tests/cases/dynamic_any_hints.py::Vec.scaled": ANY_LOOKED_FOR,
+    "tests/cases/dynamic_any_hints.py::anything": ANY_LOOKED_FOR,
+    "tests/cases/dynamic_any_hints.py::total": ANY_LOOKED_FOR,
     "tests/cases/quick_loops.py": "Loud.__setitem__ overrides a method that the module calls: with every hint stripped its types cannot be inferred there yet (each unit recovers alone)",
     "tests/cases/override_more_forms.py::Node.visit": WIDER_OVERRIDE,
     "tests/cases/override_more_forms.py::Node.size": WIDER_OVERRIDE,
@@ -466,14 +480,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/or_and_values.py::num": NONE_CONDITION,
     "tests/cases/or_and_values.py::node": NONE_CONDITION,
     "tests/cases/or_and_values.py::name_len": NONE_CONDITION,
-    "tests/cases/dynamic_int_or_float.py::show": DYNAMIC_MODULE,
-    "tests/cases/dynamic_int_or_float.py::show_none": DYNAMIC_MODULE,
-    "tests/cases/dynamic_int_or_float.py::show_str": DYNAMIC_MODULE,
-    "tests/cases/dynamic_int_or_float.py::show_default": DYNAMIC_MODULE,
-    "tests/cases/dynamic_int_or_float.py::back": DYNAMIC_MODULE,
-    "tests/cases/dynamic_int_or_float.py::result": DYNAMIC_MODULE,
-    "tests/cases/dynamic_int_or_float.py::pair": DYNAMIC_MODULE,
-    "tests/cases/dynamic_int_or_float.py::rest": DYNAMIC_MODULE,
     "tests/cases/closure_default_captures.py::Base.go.num": NESTED_FUNCTIONS,
     "tests/cases/closure_default_captures.py::Base.texts.show": NESTED_FUNCTIONS,
     "tests/cases/closure_default_captures.py::Base.made.outer": NESTED_FUNCTIONS,

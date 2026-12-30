@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file yield_into_places.cppm yield_into_places.py
+0 67 main()
+32 9 def acc() -> Generator[int, int, None]:
+56 15 def inner() -> Generator[int, None, str]:
+79 20 def outer() -> Generator[int, None, None]:
+102 28 def show() -> int:
+111 25 def captured() -> Generator[int, int, None]:
+136 40 def show() -> str:
+145 36 def result() -> Generator[int, None, str]:
+file yield_into_places.impl.cpp yield_into_places.py
+0 67 main()
+38 11 while True:
+40 12 total = yield total
+c 29 51 9 acc
+91 16 yield 1
+101 17 return "done"
+c 81 107 15 inner
+147 22 last = yield from inner()
+c 137 163 20 outer
+189 28 def show() -> int:
+191 29 return n
+208 26 n = 0
+210 28 def show() -> int:
+212 31 while n < 30:
+215 32 n = yield show()
+223 33 print("captured", show())
+c 198 232 25 captured
+258 40 def show() -> str:
+260 41 return got
+277 38 got = ""
+279 40 def show() -> str:
+282 43 got = yield from inner()
+296 44 return show() + "!"
+c 267 302 36 result
+329 47 def main() -> None:
+333 48 g = acc()
+338 49 next(g)
+339 50 g.send(5)
+341 51 print(total, g.send(7), total)
+345 52 for v in outer():
+347 53 print("v", v)
+350 54 print(last)
+351 55 r = result()
+354 56 for v in r:
+356 57 print("r", v)
+359 58 c = captured()
+361 59 print(next(c), c.send(10), c.send(20))
+365 60 try:
+366 61 c.send(40)
+l 366 367
+368 63 print("stopped")
+l 368 369
+f 330 370 47 main
+373 5 total = 0
+376 6 last = ""
+381 5 total = 0
+400 47 def main() -> None:
+405 67 main()
