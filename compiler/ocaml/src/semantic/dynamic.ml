@@ -344,7 +344,6 @@ let fields ~cname ~may_lack ~methods annotated (body : A.stmt list) =
 (* Whether a body returns a value or yields (not looking into nested functions and classes);
    with [~only_yield], whether it yields *)
 let rec returns_value ?(only_yield = false) (body : A.stmt list) = List.exists (stmt_returns ~only_yield) body
-
 and stmt_returns ~only_yield (s : A.stmt) =
   let returns_value = returns_value ~only_yield in
   let rec yields (e : A.expr) =
@@ -370,6 +369,17 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Try (a, hs, b, c) -> returns_value a || List.exists (fun (h : A.handler) -> returns_value h.hbody) hs || returns_value b || returns_value c
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
+
+(* The result of a function without a hint for it, and the statement after its body, where it is an Any (func, for a plain function) *)
+let any_result (f : A.funcdef) =
+  let loc = { A.no_loc with line = 0 } in
+  if returns_value ~only_yield:true f.body then
+    (Some (A.mk (A.Subscript (A.mk (A.Name "Generator") loc, A.mk (A.Tuple [ any_ann loc; any_ann loc; any_ann loc ]) loc)) loc), [])
+  else if returns_value f.body then
+    (Some (any_ann loc), match List.rev f.body with
+      | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> []
+      | last :: _ -> [ { A.s = A.Return (Some (none last.sloc)); sloc = last.sloc } ])
+  else (Some (none loc), [])
 
 (* The methods that give None alone and that another class's overrides with one that gives a value (Decl.overrides
    finds them): by the module's path and the def's place. Their result is an Any, for what calls one may get the

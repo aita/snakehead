@@ -1071,7 +1071,7 @@ let dynamic_notes : (string * A.loc * string) list ref = ref []
 
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). The record [record] gives the hints inferred again. *)
-let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : unit_in list) -> ([], [])) ~(check : A.module_ list -> unit)
+let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : unit_in list) -> ([], [])) ?(stay = ref (fun (_ : exn) -> false)) ~(check : A.module_ list -> unit)
     (units : unit_in list) : result * unit_in list =
   let units = Record.strip record units in
   if not (has_gaps units) then (empty units, units)
@@ -1132,13 +1132,22 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
        any and ends, or stops at an error, is run again reusing none: the result, and the
        error, are those of a run that checked everything. So is one that settled records on its way
        (Implicit, "records settled within a run"). *)
+    (* (the trees, with the names written in that became Anys in this load: Stay) *)
+    let trees = ref (List.map (fun (u : unit_in) -> u.ast) units) and stayed = ref false in
     let rec loop n reuse =
+      let stay ex = !stay ex && begin
+          stayed := true;
+          trees := List.map (fun (u : unit_in) -> Stay.put u.path u.ast) units;
+          Implicit.starts_over := false; Implicit.runs_checked := 0;
+          Implicit.reset_all ~keep:true ();
+          true
+        end in
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
       let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
       let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
-      match (try check (List.map (fun (u : unit_in) -> u.ast) units)
+      match (try check !trees
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
       | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) reuse
       | () ->
@@ -1157,13 +1166,17 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
         Implicit.active := false;
         settled n;
         loop (n + 1) (if !Implicit.local then Implicit.reuse_enabled () else reuse)
-      | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
+      | exception Syntax.Diag.Error (l, msg) when not (again ()) ->
+        Implicit.active := false;
+        let ex = Syntax.Diag.Error (l, Implicit.reword msg) in
+        if stay ex then loop 0 false else raise ex
+      | exception Anys.Widened -> Implicit.active := false; if stay Anys.Widened then loop 0 false else raise Anys.Widened
       (* (no function of that name was under way: what checked it stopped before its end) *)
       | exception Implicit.Pending k when not (again ()) ->
         Implicit.active := false;
         let name = match String.index_opt k '(' with Some i -> String.sub k 0 i | None -> k in
         raise (Syntax.Diag.Error (A.no_loc, "cannot infer the result of " ^ Implicit.short name ^ ": add a hint"))
-      | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
+      | exception ((Class_consts.Load_again | Class_consts.Together | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
     (try loop 0 (Implicit.reuse_enabled ())
@@ -1172,6 +1185,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
        Implicit.starts_over := true; Implicit.runs_checked := 0;
        Implicit.reset_all ~keep:!Anys.trial ();
        loop 0 (Implicit.reuse_enabled ()));
+    if !stayed then raise Stay.Settled;
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)
     if Sys.getenv_opt "SNAKEHEAD_INFER_STATS" <> None then
       prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU, %d records settled within a run" !runs (List.length !Implicit.order)

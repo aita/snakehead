@@ -3455,49 +3455,51 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if blamed <> [] || later <> [] then (incr waves; if !waves > Flow.waves then raise Turned_gave_up);
       blamed <> [] || later <> []
     end in
-  let rec go again =
+  (* what is done after a load, or after a run of the inference within one (Stay) *)
+  let as_before = ref ignore in
+  let start_round () =
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     Anys.flow_blamed := []; Anys.flow_failed := false; Anys.flow_postponed := [];
     incr runs;
     (* (with the solver's hints an error seldom spreads further than its own names) *)
     Anys.coarse := !runs > (if !Flow.all_names then 60 else 30);
-    Typed_loops.dropped := false; Module_values.start_load ();
-    Late_fields.start_run (); absent_read := None; absent_ended := false;
-    let as_before = Anys.kept () in
-    let once_more () = as_before (); last_reach := None; last_unreached := None in
-    match load_program_once ~first:(!runs = 1) ~again ~project source with
-    | _ when lay_back None -> go false
-    | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
+    Typed_loops.dropped := false;
+    Late_fields.start_run ();
+    as_before := Anys.kept () in
+  let once_more () = !as_before (); last_reach := None; last_unreached := None in
+  let decide again (outcome : (program, exn) result) = match outcome with
+    | Ok _ when lay_back None -> `Load false
+    | Error ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> `Load false
     (* (what was one name for a field and a method are two in the next) *)
-    | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
-    | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
-    | exception (Module_values.Load_again | Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Module_values.again () -> go true
-    | exception Syntax.Diag.Error (l, m) when Module_values.refuse l m -> go true
-    | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> Module_values.refuse l m || any) false !Anys.failures -> go true
-    | _ when !Typed_loops.dropped -> go again
-    | _ when Late_fields.more Anys.trees -> once_more (); go false
-    | p ->
-      if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
+    | Ok _ when !Syntax.Own_member.found -> Check.same_name := None; `Load true
+    | Error (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; `Load true
+    | Error (Module_values.Load_again | Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Module_values.again () -> `Load true
+    | Error Syntax.Diag.Error (l, m) when Module_values.refuse l m -> `Load true
+    | Error Anys.Widened when List.fold_left (fun any (_, l, m, _) -> Module_values.refuse l m || any) false !Anys.failures -> `Load true
+    | Ok _ when !Typed_loops.dropped -> `Load again
+    | Ok _ when Late_fields.more Anys.trees -> once_more (); `Load false
+    | Ok p ->
+      if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; `Load false)
       (* (... and the parameters with the solver's hint that a call by name reaches, which does not convert to their type. A field
          set by its name tests the value) *)
-      else if (Anys.flow_postponed := List.filter (function Anys.Local _ -> true | _ -> false) !Anys.flow_postponed; lay_back None) then go false
-      else if !Anys.trial then (Anys.trial := false; go false)
-      else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
-      else if Whose.disproved () then go false
-      else p
-    | exception Class_consts.Load_again ->
+      else if (Anys.flow_postponed := List.filter (function Anys.Local _ -> true | _ -> false) !Anys.flow_postponed; lay_back None) then `Load false
+      else if !Anys.trial then (Anys.trial := false; `Load false)
+      else if !Anys.imports_asked then `Load false   (* (the program asks for an identity: Types.note_identity) *)
+      else if Whose.disproved () then `Load false
+      else `Pass p
+    | Error Class_consts.Load_again ->
       (* (with fewer copies other functions are called: what was reached is asked again) *)
       if !Const_params.forgotten then (Const_params.forgotten := false; Anys.trial := false; last_reach := None; last_unreached := None);
       (* (what makes slice objects is reached from now on) *)
       if Class_consts.slices_asked () then (last_reach := None; last_unreached := None);
-      go true
+      `Load true
     (* (every copy with an error goes at once) *)
-    | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> (Typed_loops.refuse l && (loop_refused l m; true)) || any) false !Anys.failures -> go again
-    | exception Syntax.Diag.Error (l, m) when Typed_loops.refuse l -> loop_refused l m; go again
-    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when !Typed_loops.dropped -> go again
-    | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
-    | exception Pools.Load_again -> forget_sources (); Hashtbl.reset kept_units; go again
-    | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
+    | Error Anys.Widened when List.fold_left (fun any (_, l, m, _) -> (Typed_loops.refuse l && (loop_refused l m; true)) || any) false !Anys.failures -> `Load again
+    | Error Syntax.Diag.Error (l, m) when Typed_loops.refuse l -> loop_refused l m; `Load again
+    | Error (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when !Typed_loops.dropped -> `Load again
+    | Error Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> `Load false
+    | Error Pools.Load_again -> forget_sources (); Hashtbl.reset kept_units; `Load again
+    | Error ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
       when not !Types.typed_rules && (Hashtbl.length Types.marked_mods > 0 || Hashtbl.fold (fun p () any -> any || not (Hashtbl.mem Anys.whole p)) Anys.some false) ->
       (match e with
        | Syntax.Diag.Error (l, m) -> Anys.fail !Syntax.Diag.file l m
@@ -3505,13 +3507,13 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
        | _ -> ());
       if Const_params.failures (List.map (fun (f, l, m, _) -> (f, l, m)) !Anys.failures) then begin
         Const_params.forgotten := false; last_reach := None; last_unreached := None;
-        go true
+        `Load true
       end else
       if Late_fields.rejects speaks (List.rev !Anys.failures)
          (* (an error that is about none of them would only come again: it is looked at now, and they are declared in the next load) *)
          || (Late_fields.more Anys.trees && (e = Anys.Widened || List.compare_length_with !Anys.failures 1 <> 0 || List.exists (fun f -> List.exists (fun x -> speaks x f) !Anys.failures) !Late_fields.found_now)) then begin
         once_more ();
-        go false
+        `Load false
       end else
       (* (where the solver has few hints the present order goes on from here: its first load is this one) *)
       let turned = !hints_wait && !Flow.solved && begin
@@ -3529,10 +3531,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         (* (it reads a name that is not there, which only dynamic code may) *)
         if !absent_ended then Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
         once_more ();
-        go false
+        `Load false
       end else
       let failures = Anys.first (List.rev !Anys.failures) in
-      if List.fold_left (fun any f -> drop_hint f || any) false failures then go false else begin
+      if List.fold_left (fun any f -> drop_hint f || any) false failures then `Load false else begin
       if !Dynamic.why then
         List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%d %s:%d:%d: Anys, for: %s" !runs f l.line (l.col + 1) m)) failures;
       (* (all of them at once: an Any of one reaches the others) *)
@@ -3546,18 +3548,39 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (the order with the solver first is given up for that: now, and not after the loads that it still takes) *)
       if !Flow.all_names && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false then raise Turned_gave_up;
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
-      ignore (lay_back None);
-      go false
+      let hints_lost = lay_back None in
+      if hints_lost || e <> Anys.Widened && (match e with Syntax.Diag.Error _ -> false | _ -> true) || !Late_fields.found_now <> [] then `Load false else `Names
       end
     (* (with every name an Any, a hint that cannot be made is left: without it types are looked for again) *)
-    | exception (Syntax.Diag.Error (l, m) as e) when not !Types.typed_rules && Hashtbl.length Anys.whole > 0 ->
+    | Error (Syntax.Diag.Error (l, m) as e) when not !Types.typed_rules && Hashtbl.length Anys.whole > 0 ->
       let f = (!Syntax.Diag.file, l, m, None) in
       if drop_hint f then begin
         let paths = Hashtbl.fold (fun p () acc -> p :: acc) Anys.whole [] in
         Anys.reset_names ();
         List.iter (fun p -> if not (Stdmods.in_dir p) then Hashtbl.replace Anys.some p ()) paths;
-        go false
-      end else raise e in
+        `Load false
+      end else `Raise
+    | Error _ -> `Raise in
+  let decided = ref None in
+  let rec go again =
+    start_round ();
+    Module_values.start_load (); absent_read := None; absent_ended := false;
+    decided := None;
+    Stay.ask := (fun e ->
+        match decide again (Error e) with
+        | `Names when Stay.may (Hashtbl.fold (fun k () l -> k :: l) Anys.added []) -> start_round (); true
+        | d -> decided := Some d; false);
+    let outcome = match load_program_once ~first:(!runs = 1) ~again ~project source with p -> Ok p | exception e -> Error e in
+    Stay.ask := (fun _ -> false);
+    match outcome with
+    (* (names were put into the trees as they were: the load that counts has them from the start) *)
+    | Error Stay.Settled -> Anys.trial := false; go false
+    | _ ->
+      match (match !decided with Some d -> d | None -> decide again outcome) with
+      | `Load again -> go again
+      | `Names -> go false
+      | `Pass p -> p
+      | `Raise -> (match outcome with Error e -> raise e | Ok _ -> assert false) in
   (* the functions without hints that nothing calls (D7) *)
   let never_called () =
     let file = !Syntax.Diag.file in
@@ -4093,10 +4116,12 @@ and load_program_once ~first ~again ~project source : program =
     | Some f -> f
     | None -> Infer.default_record ~pfile:project.pfile ~root_dir:(let _, d, _, _, _, _ = root_of source in d) in
   Infer.record_used := Some record_path;
+  Stay.start ();
+  if Hashtbl.length Anys.trees > 0 then List.iter (fun (u : Infer.unit_in) -> if Hashtbl.mem Anys.trees u.path then Stay.note u.path u.ast) units;
   Infer.record_written := Some (match !Infer.record_file with Some f -> f | None -> Infer.written_record record_path);
   let record = Infer.Record.read record_path in
   let inferred, units = Syntax.Timing.phase "infer" (fun () ->
-      Infer.run ~stubs:project.stubs ~record ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
+      Infer.run ~stubs:project.stubs ~record ~flow ~stay:Stay.ask ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
   (* the unannotated functions never called (D7) are not compiled *)
   let dropped = List.concat_map (fun (u : Infer.unit_in) ->
