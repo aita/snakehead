@@ -1,39 +1,39 @@
-# functions accepted: 89056
-# of them with opaque parts: 62460
+# functions accepted: 89023
+# of them with opaque parts: 62425
 # outside the slice: 6892
 # of them rejected for what the checker cannot see: 921
-# raise sets verified: 21163
-# raise sets given the compiler's: 67893
+# raise sets verified: 21167
+# raise sets given the compiler's: 67856
 # raise sets not verified: 0
-# frame placements verified: 71030
-# frame placements given the compiler's: 18026
+# frame placements verified: 71000
+# frame placements given the compiler's: 18023
 # frame placements not verified: 0
-# reuses in a loop verified: 49
+# reuses in a loop verified: 47
 # reuses in a loop not verified: 0
-# side-effect levels verified: 10480
+# side-effect levels verified: 10483
 # side-effect levels given the compiler's: 17397
 # side-effect levels not verified: 0
-# allocating nothing verified: 9897
+# allocating nothing verified: 9895
 # allocating nothing given the compiler's: 9792
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 6591
+# classes whose fields are set before they are read: 6595
 # functions giving integers back early: 2304
 # generic functions checked once: 2796
 # generic functions checked per instance: 376
-# functions with their int ranges verified: 50474
+# functions with their int ranges verified: 50479
 # of them given bounds by relations between values that are not proven: 1005
 # such bounds: 2642
 # functions with an assignment expression, their int ranges not checked: 937
-# int expressions with a range: 583378
-# functions with their int ranges verified, --int 64: 49329
-# functions with their int ranges verified, --int 32: 24340
+# int expressions with a range: 583416
+# functions with their int ranges verified, --int 64: 49334
+# functions with their int ranges verified, --int 32: 24345
 # programs run by the interpreter: 1041
 # of them held to their expect line: 28
-# functions inferred the same: 94000
-# of them with something to infer: 29845
-# definitions left to the compiler's inference: 229
-# programs of tests/cases: 1560
-# of them with every function in the slice and every claim verified: 658
+# functions inferred the same: 93989
+# of them with something to infer: 29828
+# definitions left to the compiler's inference: 206
+# programs of tests/cases: 1561
+# of them with every function in the slice and every claim verified: 660
 # of these with none given the compiler's word: 24
 # of these with no opaque part: 21
 tests/cases/abstract_class_methods.py: accepted 11, outside 2, raise sets 7/4, frames 11/0, levels 3/2, no allocation 5/0, ranges 5/0, generics once 1/0, run
@@ -327,6 +327,7 @@ tests/cases/dynamic_callee_keeps.py: accepted 24, outside 2, raise sets 11/13, f
 tests/cases/dynamic_canvas.py: accepted 8, outside 1, raise sets 0/8, frames 7/1, levels 0/2, ranges 7/1
 tests/cases/dynamic_chain_raises.py: accepted 19, outside 5, raise sets 3/16, frames 19/0, levels 2/1, no allocation 2/0, ranges 6/9
 tests/cases/dynamic_chained_assignment.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 2/0
+tests/cases/dynamic_class_answers.py: accepted 24, outside 0, raise sets 8/16, frames 24/0, levels 6/2, no allocation 2/0, ranges 9/0
 tests/cases/dynamic_class_as_function.py: accepted 6, outside 2, raise sets 0/6, frames 6/0, ranges 4/0
 tests/cases/dynamic_class_attributes_given.py: accepted 13, outside 0, raise sets 0/13, frames 7/6, ranges 9/0
 tests/cases/dynamic_class_attributes_over.py: accepted 29, outside 1, raise sets 17/12, frames 28/1, levels 7/4, no allocation 4/0, ranges 19/0
@@ -385,7 +386,7 @@ tests/cases/dynamic_dataclass_functions.py: accepted 177, outside 19, raise sets
 tests/cases/dynamic_dataclass_text.py: accepted 2, outside 0, raise sets 0/2, frames 1/1, ranges 1/0
 tests/cases/dynamic_declared_only.py: accepted 8, outside 0, raise sets 0/8, frames 8/0, levels 0/2, no allocation 0/2, ranges 5/0
 tests/cases/dynamic_declined_by_name.py: accepted 21, outside 0, raise sets 2/19, frames 20/1, levels 2/0, ranges 10/0
-tests/cases/dynamic_decorated_attributes.py: accepted 45, outside 0, raise sets 25/20, frames 45/0, levels 4/1, no allocation 4/1, ranges 8/0
+tests/cases/dynamic_decorated_attributes.py: accepted 43, outside 0, raise sets 24/19, frames 43/0, levels 3/1, no allocation 3/1, ranges 8/0
 tests/cases/dynamic_decorated_methods.py: accepted 32, outside 3, raise sets 9/23, frames 30/2, levels 1/0, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_decorated_names.py: accepted 12, outside 0, raise sets 4/8, frames 12/0, levels 1/0, no allocation 1/0, ranges 3/0
 tests/cases/dynamic_decorated_qualnames.py: accepted 19, outside 0, raise sets 9/10, frames 19/0, levels 2/0, no allocation 2/0, ranges 5/0
@@ -474,7 +475,7 @@ tests/cases/dynamic_free_unbound.py: accepted 6, outside 3, raise sets 3/3, fram
 tests/cases/dynamic_from_number.py: accepted 6, outside 0, raise sets 2/4, frames 6/0, levels 2/0, no allocation 2/0, ranges 2/0
 tests/cases/dynamic_frozenset_ints.py: accepted 8, outside 0, raise sets 3/5, frames 8/0, levels 1/0, ranges 4/1
 tests/cases/dynamic_function_attributes.py: accepted 21, outside 1, raise sets 1/20, frames 21/0, levels 1/4, no allocation 1/2, ranges 9/0
-tests/cases/dynamic_function_own_attributes.py: accepted 35, outside 2, raise sets 12/23, frames 35/0, levels 5/0, no allocation 5/0, ranges 8/0
+tests/cases/dynamic_function_own_attributes.py: accepted 31, outside 3, raise sets 10/21, frames 31/0, levels 4/0, no allocation 4/0, ranges 8/0
 tests/cases/dynamic_functools_wraps.py: accepted 26, outside 0, raise sets 13/13, frames 26/0, levels 5/0, no allocation 4/0, ranges 3/0
 tests/cases/dynamic_generator_as_iterator.py: accepted 9, outside 2, raise sets 0/9, frames 6/3, levels 0/2, ranges 7/0, generics once 4/0
   $init: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
@@ -492,7 +493,7 @@ tests/cases/dynamic_genexp_reads.py: accepted 80, outside 7, raise sets 24/56, f
 tests/cases/dynamic_genexp_stop.py: accepted 15, outside 0, raise sets 0/15, frames 15/0, ranges 2/0
 tests/cases/dynamic_getattr_method.py: accepted 103, outside 2, raise sets 14/89, frames 100/3, levels 13/4, no allocation 5/1, ranges 20/0
 tests/cases/dynamic_getattr_names.py: accepted 12, outside 0, raise sets 7/5, frames 12/0, levels 2/0, no allocation 1/0, ranges 4/0
-tests/cases/dynamic_getattr_special.py: accepted 58, outside 1, raise sets 4/54, frames 55/3, levels 4/2, no allocation 2/0, ranges 7/0
+tests/cases/dynamic_getattr_special.py: accepted 7, outside 0, raise sets 3/4, frames 7/0, levels 3/0, ranges 3/0
 tests/cases/dynamic_globals_read.py: accepted 9, outside 0, raise sets 0/9, frames 9/0, ranges 2/0
 tests/cases/dynamic_groupby_nan.py: accepted 11, outside 2, raise sets 4/7, frames 11/0, levels 4/0, no allocation 3/0, ranges 5/0
 tests/cases/dynamic_groupindex.py: accepted 340, outside 15, raise sets 68/272, frames 286/54, levels 46/90, no allocation 29/49, ranges 214/1, generics once 1/0

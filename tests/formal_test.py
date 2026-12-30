@@ -262,28 +262,10 @@ UNTYPED = {
     **{("tests/cases/dynamic_index_methods.py", n): "an index's parameters, which what is indexed gives" for n in ('Asked.__getitem__', 'Hidden.__setitem__', 'Seen.__getitem__', 'Seen.__setitem__', 'Unpacked.__getitem__', 'anything[int]', 'anything[str]')},
     ("tests/cases/dynamic_override_stars.py", "A.label"): "end, which no call of A's own gives",
     ("tests/cases/generic_none_is_none.py", "in_closure[C | None]"): "a parameter given None or an object",
-    # (names of a few types, whose union the flow of types gives in dynamic code: docs/design/flow-types.md, 13)
-    ("tests/cases/dynamic_class_numbers.py", "Numbers.used"): "k, an int of one call and a float of another",
-    **{("tests/cases/dynamic_class_unions.py", u): "objects of a few classes"
-       for u in ("Point.__sub__", "Scaled.__rmul__", "Vector.__add__", "Vector.__sub__", "colour", "main")},
-    ("tests/cases/dynamic_int_or_float.py", "main"): "names that hold an int or a float",
-    **{("tests/cases/dynamic_int_or_float_more.py", u): "names that hold an int or a float" for u in ("half", "kind", "main")},
-    ("tests/cases/dynamic_sort_calls.py", "Rng.choice"): "an item of a list of a few types",
-    ("tests/cases/dynamic_typed_list_changes.py", "change"): "an item of a list of a few types",
-    ("tests/cases/log_dynamic.py", "main"): "an int or a float",
+    ("tests/cases/dynamic_sort_calls.py", "Rng.choice"): "xs, a parameter that only a call through a value gives",
+    ("tests/cases/dynamic_class_unions.py", "colour"): "a tuple of ints and floats, by the hint that the flow of types gave",
+    **{("tests/cases/dynamic_int_or_float_more.py", u): "a local of the compiler's own for a union's part" for u in ("kind", "main")},
 }
-
-
-# Those that have a name which one call gives an int and another a float, or objects of two classes: the compiler has the union in
-# dynamic code (docs/design/flow-types.md, 13); and lambdas given where it takes any, whose result it has as Any.
-UNIONS = {
-    ("dynamic_array_types.py", "grow"), ("dynamic_base_init_unused.py", "Grid.__setitem__"), ("dynamic_class_unions.py", "Circle.__init__"),
-    ("dynamic_class_unions.py", "Late.__sub__"), ("dynamic_float_power_args.py", "power"),
-    *(("dynamic_int_or_float.py", u) for u in ("Vec.scale", "grows", "total")),
-    *(("dynamic_int_or_float_more.py", u) for u in ("first_over", "spread", "with_none")),
-    ("dynamic_text_in_order.py", "g"), ("dynamic_types_kept.py", "clamp"), ("dynamic_types_kept.py", "scaled"), ("log_dynamic.py", "work"),
-    ("dynamic_none_updates.py", "B3.go"), ("dynamic_any_hints.py", "Vec.__init__"),
-    *((f"{f}.py", "lambda (value)") for f in ("dynamic_bare_local", "dynamic_decorated_attributes", "dynamic_index_apart_scopes", "dynamic_unbound_called"))}
 
 
 # The functions the verified inference types otherwise than the compiler with their hints there: a display
@@ -295,7 +277,8 @@ UNIONS = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
+DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_decorated_attributes.py", "lambda (value)"), ("dynamic_unbound_called.py", "lambda (value)"),
+            ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
@@ -315,7 +298,13 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "rd")),
             *(("dynamic_struct_unset.py", u) for u in ("$ov200_f", "T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
             # (objects of several classes, or several types, whose union no hint of the program names)
-            ("dyn_exception_attributes.py", "of_the_base"), ("dynamic_union_alias.py", "g"),
+            ("dyn_exception_attributes.py", "of_the_base"),
+            ("dynamic_bare_local.py", "lambda (value)"), ("dynamic_index_apart_scopes.py", "lambda (value)"),
+            # (a list of int | float, by the hint that the flow of types gave its name; a field of None alone, an Any there; what a field
+            # that starts as None holds past an `xs +=`)
+            ("dynamic_int_or_float.py", "grows"), ("dynamic_any_hints.py", "Vec.__init__"), ("dynamic_none_updates.py", "B3.go"),
+            # (o, given a None that the flow of types saw and no call the verified inference sees)
+            ("dynamic_class_answers.py", "Point.__sub__"), ("dynamic_class_answers.py", "lambda (value)"),
             ("dynamic_import_dataclasses.py", "S.f"),   # (an abstract method's `...`, None: the compiler has its override's int)
             ("dynamic_none.py", "Box.__init__"), ("dynamic_none.py", "Item.__init__"),
             *(("dynamic_none_lists.py", u) for u in ("Cells.__init__", "Late.__init__", "Piles.__init__", "leaf")),
@@ -333,7 +322,7 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_ids.py", "obje
             ("dynamic_callee_keeps.py", "Holder.__init__"), ("dynamic_flow_converted.py", "start[bool]"), ("dynamic_itertools_given.py", "raising"),
             ("dynamic_repr_holds_itself.py", "InList.__init__"), ("dynamic_repr_holds_itself.py", "Nested.__init__"),
             ("flow_none_joins.py", "Node.__init__"),
-            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)"), *UNIONS}
+            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -982,6 +971,8 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("super_init_skipped_word_edges.py", "count"),
             # a condition's call of it is the test itself (Check.told): the one call left gives a V
             ("type_is_dynamic.py", "is_v"),
+            # an instance for each call's types, whose result the compiler has as Any
+            ("type_is_dynamic.py", "of_values[W]"),
             # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
             ("or_and_values.py", "C.__init__"),
             # an if whose branches cover every value: nothing is given past it; and a union's one base
@@ -991,7 +982,7 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # a list of an object, of a str and of others; a method that gives None on a path that only the split of an index takes
             ("dynamic_ids.py", "objects"), ("dynamic_index_apart_places.py", "matched"),
             # an empty list whose elements only the flow of types finds
-            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)"), *UNIONS}
+            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:

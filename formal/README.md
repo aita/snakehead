@@ -512,7 +512,7 @@ bridge, with which bodies a call may run; that a container has at most 2^48 item
 | a shift's count not negative | 639 of 641 | 431 of 431 | 124 of 138 |
 | a `pop()` of a list not empty | 176 of 223 | 174 of 220 | 89 of 94 |
 | an int between two bounds | 42794 of 44971 | none claimed | none claimed |
-| programs with threads, not checked | 112 of 1866 | 112 of 1852 | 98 of 1689 |
+| programs with threads, not checked | 112 of 1867 | 112 of 1853 | 98 of 1690 |
 <!-- /relations -->
 
 What it does not prove is in `tests/formal/relations_left.txt`, by program and function. A place that is proven and is no longer fails

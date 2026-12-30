@@ -604,7 +604,7 @@ counts as an operation of dynamic code does (`Shadow.is_dyn_operation`), and non
 
 **Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call, before and after in the same turns): pyperformance's chaos 4.7 to 2.5 (the solver's
 part alone: 3.4; PyPy 3.11: 6.5), its raytrace 31.8 to 25.3 (PyPy: 11). What is left in raytrace is the objects it makes and the
-roots of its functions more than its numbers; the `Point - Point` that is always a Vector is a `Vector | Point` to the solver.
+roots of its functions more than its numbers; the `Point - Point` that is always a Vector was a `Vector | Point` to the solver (section 16).
 
 Tests: `tests/cases/dynamic_int_or_float.py`, `dynamic_int_or_float_more.py`, `dynamic_class_unions.py`, `union_numbers.py`; `tests/flow/shape_keywords.py`.
 
@@ -650,3 +650,22 @@ In C++ the read of an `int | None` and of an int in a program with Enums tests t
 0.52 from run to run), are-we-fast-yet's CD 66 to 42 (PyPy: 113) and Havlak 404 to 384 (PyPy: 470 to 570); the others of both within 2%.
 
 Tests: `tests/flow/shape_below_list.py`, `tests/cases/dynamic_below_list_direct.py`, `dynamic_target_types.py`, `dynamic_unset_typed.py`.
+
+## 16. An `if` that asks an object what it is
+
+`if other.is_point():`, where each class answers with `return True` or `return False` and no more, is a test of the class. The solver
+looks at a side of such an `if` only where some object of `other`'s set gives that answer (`Flow.settled`), and at what follows
+`if x.is_point(): return ...` only where one comes past it. So `Point - Point` is a Vector where every `other` is a Point.
+
+- **What counts**: a call without arguments whose name finds in every class of the set a method of one constant, and nothing stored over
+  it: a field of the object, an attribute of the class. Another answer in reach, or a set that may hold anything, and both sides are looked at. None has no such
+  method, so it comes to neither. The set grows as the program is solved, and a side once looked at stays so.
+- **The side that nothing comes to stays in the program.** Its `return Point(...)` where the result is a Vector is read as a Vector with the test
+  that dynamic code has (`Types.never_comes`), as in a function that nothing reaches: a fault of the solver would be a TypeError, no wrong value.
+- **A number that may be None** (`int | float | None`) and is only used in arithmetic keeps that type: like the `int | float`, it is boxed in the tree
+  alone (`Flow.only_boxed`).
+
+**Measured** (2026-12-30, a cloud machine, clang 18, ms a call): pyperformance's raytrace 28.4 to 21.7 (PyPy 3.11: 9 to 11). No name of its
+inner functions is an `Any` now but the results of `baseColourAt`. What is left is written for each operation on an `int | float`: its root, and the test for an exception.
+
+Tests: `tests/flow/shape_answers.py`, `tests/cases/dynamic_class_answers.py`.
