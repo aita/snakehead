@@ -103,30 +103,36 @@ class _Groups:
         self.it = it
         self.key = key
         self.value = None
-        self.now = None
-        self.target = None
+        self.fresh = False   # value is an element that no group handed out
+        self.now = _missing
+        self.target = _missing
         # target is now's own object, no element read since: equal before == is asked (so a nan key ends)
         self.same = False
         self.id = 0
-        self.more = True
 
     def advance(self):
         value = next(self.it, _missing)
         if value is _missing:
-            self.more = False
-        else:
-            self.value = value
-            self.now = value if self.key is None else self.key(value)
-            self.same = False
+            return False
+        self.value = value
+        self.fresh = True
+        self.now = value if self.key is None else self.key(value)
+        self.same = False
+        return True
 
     def in_group(self):
-        return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
+        return self.same or self.now in (self.target,)   # (one object equals itself, and a nan one of its bits)
 
 
 def _grouper(g, id):
-    while g.id == id and g.in_group():
+    # CPython's _grouper_next: an old group stops before it reads an element
+    while g.id == id:
+        if not g.fresh and not g.advance():
+            return
+        if not g.in_group():
+            return
+        g.fresh = False
         yield g.value
-        g.advance()
 
 
 def groupby(iterable, key=None):
@@ -140,14 +146,15 @@ def groupby(iterable, key=None):
         is used for grouping.
     """
     g = _Groups(iter(iterable), key)
-    g.advance()
-    while g.more:
+    while True:
         g.id += 1
+        # the rest of the group before is passed over (before the first element there is no target)
+        while g.now is _missing or (g.target is not _missing and g.in_group()):
+            if not g.advance():
+                return
         g.target = g.now
         g.same = True
         yield (g.target, _grouper(g, g.id))
-        while g.in_group():
-            g.advance()
 
 
 def starmap(function, iterable, /):
@@ -161,6 +168,21 @@ def zip_longest(*iterables, fillvalue=None):
     the i-th element comes from the i-th iterable argument, until all the iterables are exhausted.
     """
     its = [iter(it) for it in iterables]
+    if len(its) == 2:   # (the most asked for)
+        a, b = its
+        while True:
+            x = next(a, _missing)
+            if x is _missing:
+                for y in b:
+                    yield (fillvalue, y)
+                return
+            y = next(b, _missing)
+            if y is _missing:
+                yield (x, fillvalue)
+                for x in a:
+                    yield (x, fillvalue)
+                return
+            yield (x, y)
     live = len(its)
     over = [False] * live
     while live:

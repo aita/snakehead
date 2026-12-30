@@ -227,14 +227,15 @@ def _snk_groupby_mixed[T, K: Ordered](iterable: Iterable[T], key: Callable[[T], 
 
 
 class _GroupBy[T: Ordered]:
-    """CPython's groupby object: the current value (empty once a group handed it out, CPython's
+    """CPython's groupby object: the current value (not fresh once a group handed it out, CPython's
     currvalue = NULL) and its key, the key of the group being read, and the current group's
     number (CPython's currgrouper), which a group checks so that an old group stops."""
 
     def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
         self.it = it
         self.key = key
-        self.value: list[T] = []
+        self.value: list[T] = []     # (of one item from the first element on, its place written again)
+        self.fresh = False           # value holds an element that no group handed out
         self.currkey: list[T] = []
         self.tgtkey: list[T] = []
         # tgtkey was taken from currkey and no element was read since: CPython's keys are then
@@ -243,14 +244,21 @@ class _GroupBy[T: Ordered]:
         self.id = 0
 
     def advance(self) -> bool:
-        got = _take(self.it)
-        if len(got) == 0:
-            return False
-        self.value = got
-        k = self.key
-        self.currkey = [got[0] if k is None else k(got[0])]
-        self.same = False
-        return True
+        for v in self.it:
+            if self.value:
+                self.value[0] = v
+            else:
+                self.value.append(v)
+            self.fresh = True
+            k = self.key
+            now = v if k is None else k(v)
+            if self.currkey:
+                self.currkey[0] = now
+            else:
+                self.currkey.append(now)
+            self.same = False
+            return True
+        return False
 
     def same_key(self) -> bool:
         """CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==."""
@@ -263,20 +271,23 @@ class _GroupBy[T: Ordered]:
             while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
                 if not self.advance():
                     return
-            self.tgtkey = [self.currkey[0]]
+            now = self.currkey[0]
+            if self.tgtkey:
+                self.tgtkey[0] = now
+            else:
+                self.tgtkey.append(now)
             self.same = True
-            yield (self.currkey[0], self.grouper(self.id))
+            yield (now, self.grouper(self.id))
 
     def grouper(self, id: int) -> Iterator[T]:
         """CPython's _grouper_next: an old group stops before it reads an element."""
         while self.id == id:
-            if len(self.value) == 0 and not self.advance():
+            if not self.fresh and not self.advance():
                 return
             if not self.same_key():
                 return
-            v = self.value[0]
-            self.value = []
-            yield v
+            self.fresh = False
+            yield self.value[0]
 
 
 class _GroupByKey[T, K: Ordered]:
@@ -347,17 +358,17 @@ def zip_longest[T](a: Iterable[T], b: Iterable[T], /, *, fillvalue: T | None = N
         x = fillvalue
         y = fillvalue
         if not adone:
-            got = _take(ia)
-            if len(got) == 0:
-                adone = True
-            else:
-                x = got[0]
+            adone = True
+            for v in ia:
+                adone = False
+                x = v
+                break
         if not bdone:
-            got = _take(ib)
-            if len(got) == 0:
-                bdone = True
-            else:
-                y = got[0]
+            bdone = True
+            for v in ib:
+                bdone = False
+                y = v
+                break
         if adone and bdone:
             return
         yield (x, y)
@@ -403,24 +414,39 @@ def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
     # CPython's islice_next: skip to the next position, stop at stop (-1: none)
     taken = 0
-    at = start
-    while True:
-        while taken < at:
-            skipped = _advance(it)
-            if not skipped:
-                return
-            taken += 1
-        if stop != -1 and taken >= stop:
-            return
-        found = _take(it)
-        if len(found) == 0:
+    while taken < start:
+        if not _advance(it):
             return
         taken += 1
-        old = at
-        at += step
-        if at < old or (stop != -1 and at > stop):
-            at = stop
-        yield found[0]
+    if step == 1:
+        if stop == -1:
+            for x in it:
+                yield x
+        elif taken < stop:
+            for x in it:
+                taken += 1
+                yield x
+                if taken >= stop:
+                    return
+        return
+    at = start
+    while stop == -1 or taken < stop:
+        more = False
+        for x in it:
+            taken += 1
+            old = at
+            at += step
+            if at < old or (stop != -1 and at > stop):
+                at = stop
+            yield x
+            more = True
+            break
+        if not more:
+            return
+        while taken < at:
+            if not _advance(it):
+                return
+            taken += 1
 
 
 def _advance[T](it: Iterator[T]) -> bool:
@@ -572,15 +598,33 @@ def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
     for _ in range(repeat):
         for p in given:
             pools.append(p)
-    result: list[list[T]] = [[]]
-    for pool in pools:
-        grown: list[list[T]] = []
-        for x in result:
-            for y in pool:
-                grown.append(x + [y])
-        result = grown
-    for prod in result:
-        yield _as_tuple(*prod)
+    for p in pools:
+        if not p:
+            return
+    n = len(pools)
+    if n == 2:
+        last = pools[1]
+        for x in pools[0]:
+            for y in last:
+                yield _as_tuple(x, y)
+        return
+    # an odometer, the last place the fastest
+    at = [0 for _ in range(n)]
+    result = [p[0] for p in pools]
+    while True:
+        yield _as_tuple(*result)
+        i = n - 1
+        while i >= 0:
+            pool = pools[i]
+            at[i] += 1
+            if at[i] < len(pool):
+                result[i] = pool[at[i]]
+                break
+            at[i] = 0
+            result[i] = pool[0]
+            i -= 1
+        if i < 0:
+            return
 
 
 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
@@ -639,7 +683,8 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
         return
     indices = [i for i in range(n)]
     cycles = [n - i for i in range(r)]
-    yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+    result = [pool[k] for k in range(r)]
+    yield _as_tuple(*result)
     while n:
         found = False
         for i in reversed(range(r)):
@@ -650,12 +695,15 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
                     indices[k] = indices[k + 1]
                 indices[n - 1] = moved
                 cycles[i] = n - i
+                # (result's places from i on are written below, once a place is found)
             else:
                 j = cycles[i]
                 swapped = indices[i]
                 indices[i] = indices[n - j]
                 indices[n - j] = swapped
-                yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+                for k in range(i, r):
+                    result[k] = pool[indices[k]]
+                yield _as_tuple(*result)
                 found = True
                 break
         if not found:
@@ -677,7 +725,8 @@ def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
     if r > n:
         return
     indices = [i for i in range(r)]
-    yield _as_tuple(*[pool[i] for i in indices])
+    result = [pool[i] for i in indices]
+    yield _as_tuple(*result)
     while True:
         found = -1
         for i in reversed(range(r)):
@@ -686,10 +735,12 @@ def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
                 break
         if found < 0:
             return
-        indices[found] += 1
-        for j in range(found + 1, r):
-            indices[j] = indices[j - 1] + 1
-        yield _as_tuple(*[pool[i] for i in indices])
+        v = indices[found] + 1
+        for j in range(found, r):
+            indices[j] = v
+            result[j] = pool[v]
+            v += 1
+        yield _as_tuple(*result)
 
 
 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
@@ -707,7 +758,8 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
     if n == 0 and r > 0:
         return
     indices = [0 for _ in range(r)]
-    yield _as_tuple(*[pool[i] for i in indices])
+    result = [pool[0] for _ in range(r)]
+    yield _as_tuple(*result)
     while True:
         found = -1
         for i in reversed(range(r)):
@@ -719,7 +771,8 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
         v = indices[found] + 1
         for j in range(found, r):
             indices[j] = v
-        yield _as_tuple(*[pool[i] for i in indices])
+            result[j] = pool[v]
+        yield _as_tuple(*result)
 
 
 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:

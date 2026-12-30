@@ -1923,8 +1923,12 @@ class datetime:
                     return 2
             base_compare = _same_offset(myoff, otoff)
         if base_compare:
-            a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
-            b = (other.toordinal(), other._hour, other._minute, other._second, other._microsecond)
+            # (one number for what is above the microseconds, which grows with the time)
+            a = (((self._year * 12 + self._month) * 31 + self._day) * 24 + self._hour) * 60 + self._minute
+            b = (((other._year * 12 + other._month) * 31 + other._day) * 24 + other._hour) * 60 + other._minute
+            if a == b:
+                a = self._second * _US + self._microsecond
+                b = other._second * _US + other._microsecond
             return 0 if a == b else 1 if a > b else -1
         if myoff is None or otoff is None:
             if allow_mixed:

@@ -29,7 +29,7 @@ using py::Any, py::Object, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_operator {
 
-// L341: class methodcaller:
+// L344: class methodcaller:
 // Return a callable object that calls the given method on its operand.
 // After f = methodcaller('name'), the call f(r) returns r.name().
 // After g = methodcaller('name', 'date', foo=1), the call g(r) returns
@@ -42,13 +42,13 @@ struct methodcaller : Object {
     Any _snk_kwargs{};
     Any dyn_attrs_{};
 
-    // L349: def __init__(self, name, /, *args, **kwargs):
+    // L352: def __init__(self, name, /, *args, **kwargs):
     void init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs);
 
-    // L356: def __call__(self, obj, /):
+    // L359: def __call__(self, obj, /):
     SNK_SMALL Any snk_u_ZuZucall_Zu(Any obj);
 
-    // L359: def __repr__(self):
+    // L362: def __repr__(self):
     str repr_();
 
     void trace_fields(py::Tracer& t) const;

@@ -6,22 +6,22 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-48 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
+48 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-37 229 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-42 230 """Update a wrapper function to look like the wrapped function
-47 234 if type(wrapper).__name__ == "function":
-51 235 return _function_wraps(wrapper, wrapped)
-54 236 for attr in ("__name__", "__qualname__"):
-60 237 if hasattr(wrapped, attr):
-65 238 setattr(wrapper, attr, getattr(wrapped, attr))
-74 239 wrapper.__wrapped__ = wrapped
-75 240 return wrapper
-78 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
-90 243 def wraps(wrapped, assigned=None, updated=None):
-95 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
+37 235 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+42 236 """Update a wrapper function to look like the wrapped function
+47 240 if type(wrapper).__name__ == "function":
+51 241 return _function_wraps(wrapper, wrapped)
+54 242 for attr in ("__name__", "__qualname__"):
+60 243 if hasattr(wrapped, attr):
+65 244 setattr(wrapper, attr, getattr(wrapped, attr))
+74 245 wrapper.__wrapped__ = wrapped
+75 246 return wrapper
+78 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
+90 249 def wraps(wrapped, assigned=None, updated=None):
+95 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
 g 99
-100 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
+100 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
 105 0 
 115 15 _missing = object()
 118 18 def reduce(function, iterable, initial=_missing, /):

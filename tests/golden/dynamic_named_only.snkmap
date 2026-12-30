@@ -4,27 +4,27 @@ file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
-37 341 class methodcaller:
+37 344 class methodcaller:
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 349 def __init__(self, name, /, *args, **kwargs):
-37 350 self._snk_name = name
-38 351 if not isinstance(self._snk_name, str):
-40 352 raise TypeError("method name must be a string")
-42 353 self._snk_args = args
-43 354 self._snk_kwargs = kwargs
-47 356 def __call__(self, obj, /):
-52 357 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
-62 359 def __repr__(self):
-73 360 args = [repr(self._snk_name)]
-83 361 args.extend([repr(a) for a in self._snk_args])
-94 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
-111 363 return f"operator.methodcaller({', '.join(args)})"
+30 352 def __init__(self, name, /, *args, **kwargs):
+37 353 self._snk_name = name
+38 354 if not isinstance(self._snk_name, str):
+40 355 raise TypeError("method name must be a string")
+42 356 self._snk_args = args
+43 357 self._snk_kwargs = kwargs
+47 359 def __call__(self, obj, /):
+52 360 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
+62 362 def __repr__(self):
+73 363 args = [repr(self._snk_name)]
+83 364 args.extend([repr(a) for a in self._snk_args])
+94 365 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+111 366 return f"operator.methodcaller({', '.join(args)})"
 g 145
-146 363 return f"operator.methodcaller({', '.join(args)})"
+146 366 return f"operator.methodcaller({', '.join(args)})"
 g 150
-151 363 return f"operator.methodcaller({', '.join(args)})"
+151 366 return f"operator.methodcaller({', '.join(args)})"
 g 153
-154 363 return f"operator.methodcaller({', '.join(args)})"
+154 366 return f"operator.methodcaller({', '.join(args)})"
 file dynamic_named_only.cppm dynamic_named_only.py
 29 7 class Tool:
 79 58 class Sub(Tool):

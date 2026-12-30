@@ -392,7 +392,7 @@ Int factorial(Int n)
     return r;
 }
 
-// L799: def perm(n: int, k: int | None = None, /) -> int:
+// L808: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -410,25 +410,25 @@ Int perm(Int n, Optional<Int> k)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (k == none) {
-        // L812: return factorial(n)
-        Int factorial_1 = math::factorial(n);  SNK_CHECK(812);
+        // L821: return factorial(n)
+        Int factorial_1 = math::factorial(n);  SNK_CHECK(821);
         return factorial_1;
     }
     if (n < 0) {
-        // L814: raise ValueError("n must be a non-negative integer")
+        // L823: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                814);
+                823);
     }
     if (*k < 0) {
-        // L816: raise ValueError("k must be a non-negative integer")
+        // L825: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                816);
+                825);
     }
     if (*k > n) {
         return 0;
     }
     Int r = 1;  SNK_KEEP(r);
-    // L821: for i in range(k):
+    // L830: for i in range(k):
     //           r *= n - i
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = *k;  SNK_KEEP(i_to_1); SNK_DROP(k);
@@ -463,6 +463,8 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     math::nan = tmp_2;  SNK_CHECK(47);
+
+    math::COMB_SMALL_ = py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28));
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
@@ -474,6 +476,11 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;

@@ -449,7 +449,8 @@ file math.impl.cpp ../../stdlib/math.py
 369 728 return n.bit_length()
 377 46 inf: Final = float("inf")
 385 47 nan: Final = float("nan")
-391 46 inf: Final = float("inf")
+388 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+393 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 175 607 class _Shared(Random):

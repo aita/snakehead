@@ -328,8 +328,11 @@ class attrgetter:
         for name in self._snk_attrs:
             if not isinstance(name, str):
                 raise TypeError("attribute name must be a string")
+        self._snk_name = attr if not attrs and "." not in attr else None   # (the one plain name)
 
     def __call__(self, obj, /):
+        if self._snk_name is not None:
+            return getattr(obj, self._snk_name)
         if len(self._snk_attrs) == 1:
             return _resolve(obj, self._snk_attrs[0])
         return tuple([_resolve(obj, a) for a in self._snk_attrs])

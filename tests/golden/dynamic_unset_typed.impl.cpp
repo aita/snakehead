@@ -256,10 +256,10 @@ void with_(Any b)
 {
     SNK_DEF("with_", 32, void);
 
-    str m;
-    bool is_set_m = false;
     std::int64_t w;
     bool is_set_w = false;
+    str m;
+    bool is_set_m = false;
     ::snk::io::snk_h_init();
             SNK_ROOTS(b, m, (::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) f,
                     (str) tmp_2, (str) tmp_3, (str) tmp_4);
