@@ -4264,7 +4264,9 @@ and dyn_chain fs loc xs ops =
 and compare_checked fs loc ops xs =
   let one s = [ mk_stmt s loc ] in
   List.iteri (fun k op -> match op with
-      | A.Is | A.IsNot when Types.may_be_tuple (List.nth xs k).ty && Types.may_be_tuple (List.nth xs (k + 1)).ty -> Types.note_identity ()
+      | A.Is | A.IsNot ->
+        let tuple (x : expr) = Types.may_be_tuple x.ty && !Types.holds_tuple !cur_mod x.loc in
+        if tuple (List.nth xs k) && tuple (List.nth xs (k + 1)) then Types.note_identity ()
       | _ -> ()) ops;
   match (ops, xs) with
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when Cdata_check.is_cdata x.ty || Cdata_check.is_cdata y.ty ->

@@ -3317,7 +3317,7 @@ let extra_loads = ref 0
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
-  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
+  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
@@ -3871,7 +3871,10 @@ and load_program_once ~first ~again ~project source : program =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
-    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
+    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false;
+    (* (the first load with the flow of types asks anew, of what it has not seen to be no tuple) *)
+    if !Flow.solved && not !Types.identity_solved then (Types.identity_solved := true; Types.identity_asked := false);
+    Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
     Syntax.Implicit_import.warn_unclosed ();

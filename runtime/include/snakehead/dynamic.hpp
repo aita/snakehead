@@ -514,6 +514,26 @@ bool item_from(const Any& x, std::variant<Ts...>& out)
 }
 template <BoxedValue C>
 bool item_from(const Any& x, C& out) { return any_is_object<C>(x) && (out = *boxed_value<C>(x.object()), true); }
+// ... and a tuple of such values, none of them a container: a new one, which nothing tells from the one given
+template <class T>
+struct PlainItem : std::bool_constant<OneOf<T, Int, double, bool, str, bytes, bytearray>> {};
+template <class... Ts>
+struct PlainItem<std::tuple<Ts...>> : std::bool_constant<(PlainItem<Ts>::value && ...)> {};
+template <class A, class B>
+struct PlainItem<std::pair<A, B>> : std::bool_constant<PlainItem<A>::value && PlainItem<B>::value> {};
+template <class T>
+    requires (PlainItem<T>::value && requires { std::tuple_size<T>::value; })
+bool item_from(const Any& x, T& out)
+{
+    if (x.type() != &tuple_type)   // (a NamedTuple is not one)
+        return false;
+    const list<Any> parts = list<Any>::of_object(static_cast<ListObject<Any>*>(x.object()));
+    if (parts.size().value() != static_cast<std::int64_t>(std::tuple_size_v<T>))
+        return false;
+    return [&]<std::size_t... I>(std::index_sequence<I...>) {
+        return (item_from(parts.at_now(I).value_or(Any()), std::get<I>(out)) && ...);
+    }(std::make_index_sequence<std::tuple_size_v<T>>());
+}
 // A value of typed code that something else holds, as an Any: a list by reference, a tuple a copy, its
 // items boxed the same way; a null list, tuple or dict is None
 template <bool OrNone = false, class T>

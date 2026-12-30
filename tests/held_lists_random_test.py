@@ -17,7 +17,8 @@ import sys
 
 from stored_methods_random_test import main
 
-ITEMS = {"int": ["1", "2", "30"], "str": ["'a'", "'bc'"], "float": ["0.5", "2.0"], "obj": ["Cell(1)", "Cell(5)"]}
+ITEMS = {"int": ["1", "2", "30"], "str": ["'a'", "'bc'"], "float": ["0.5", "2.0"], "obj": ["Cell(1)", "Cell(5)"],
+         "tuple": ["(1, 'a')", "(3, 'zz')", "(2, 'a')"], "nested": ["((1, 2.5), b'x')", "((0, 0.5), b'')"]}
 OTHER = ["None", "7", "'text'", "2.5", "(1, 2)", "'zz'", "Cell(9)"]
 
 HEAD = """# snakehead: dynamic
@@ -62,6 +63,9 @@ BODIES = [
     "    d = {'k': x, 'other': v}\n    d['k'].append(v)\n    return d",
     "    return x[0] if x else v",
     "    if not x:\n        return v\n    return x",
+    "    x.sort()\n    return x",
+    "    x[-1] = v\n    return x[0][0]",
+    "    return sorted(x), x[0][:1]",
     "    for i in x:\n        if i == v:\n            return i\n    return None",
 ]
 

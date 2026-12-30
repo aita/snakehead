@@ -1449,6 +1449,10 @@ let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
    all later loads), and whether this load made typed tuples into Anys because it was not known to: a new
    object each time, which nothing else shows of a tuple of plain values *)
 let identity_asked = ref false
+(* Whether what an expression at a place of a module gives may be a tuple: false where the flow of types has seen that it is none (Flow) *)
+let holds_tuple : (string -> A.loc -> bool) ref = ref (fun _ _ -> true)
+(* ... and whether the loads since it was first asked that have noted what they ask *)
+let identity_solved = ref false
 let tuples_made = ref false
 let note_identity () =
   if not !identity_asked && not (Stdmods.is_std_module !cur_mod && not (String.ends_with ~suffix:"_dyn_operator" !cur_mod)) then begin
@@ -1466,7 +1470,7 @@ let num_union = function TUnion [ TFloat; TInt ] | TUnion [ TInt; TFloat ] -> tr
 let rec plain_tuple = function
   | TTuple ts -> List.for_all plain_tuple ts
   | TTupleOf t | TOptional t -> plain_tuple t
-  | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ -> true
   | t -> num_union t
 let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
 (* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
