@@ -104,6 +104,7 @@ struct ExitRec {
     int path = -1;               // whose branch it is the other side of (-1: a test's)
     std::uint32_t step = 0;
     std::uint32_t pc = 0;
+    bool same = false;           // of another class at a step: its way begins with that instruction again
     bool counts = false;         // a test that failed, which speaks against the code
     bool raises = false;         // after a call: an exception is pending, or it did nothing
     std::vector<Inlined> frames;

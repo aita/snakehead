@@ -110,6 +110,31 @@ void Unit::trace_branch(std::int64_t yes, std::int64_t no)
     here = -1;
 }
 
+// Before an object's class is tested: where one of another class has come too, that one's way parts here, and does the
+// instruction again
+void Unit::class_fork(int v, const void* cls)
+{
+    int child = -1;
+    for (std::size_t p = 0; p < loop->tree->paths.size() && !peeling; p++)
+        if (const Path& x = loop->tree->paths[p]; x.parent == way_id && x.at == step && !x.steps.empty() && x.steps[0].pc == at && x.steps[0].fn == fn)
+            child = static_cast<int>(p);
+    if (child < 0)
+        return;
+    const int is = put({.op = V::iscls, .ty = T::B, .a = v, .imm = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(cls))});
+    Env other = env;
+    std::copy(before.begin(), before.end(), other.r.begin());
+    other.objects = objects_before;
+    const int from = cur;
+    now().kind = 2;
+    now().test = V::notzero;
+    now().ta = is;
+    items.push_back({child, 0, from, 1, fn, base, at, inside, outer, std::move(other)});
+    const int next = new_block(at, -1);
+    blocks[static_cast<std::size_t>(next)].idom = from;
+    blocks[static_cast<std::size_t>(from)].to[0] = next;
+    cur = next;
+}
+
 bool Unit::trace_call(const Func* f, std::uint32_t at_, std::uint32_t ret, std::uint32_t next, ResumeMode mode)
 {
     if (!opt.inlines || f == nullptr || inside.size() >= 30 || step + 1 >= way->steps.size())
@@ -327,6 +352,13 @@ bool Unit::trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t
         to_vm(b);
         helped(pc, &h_more, static_cast<int>(a), next);
         return true;
+    case TRUTH: {
+        const TypeTag t = im->types[w].tag;
+        if (t != T_INT && t != T_BOOL)
+            return false;
+        set(a, compare(NE, get(b, T::I), ki(0, T::I)));
+        return true;
+    }
     case CALLV: {
         if (!a_class()) {
             lost = true;
@@ -1005,7 +1037,7 @@ bool record(Frame* fr, const std::uint32_t* ip, Word* R)
             recorded(R, false, r.steps.back().pc, r.steps.back().depth, r.steps.size() - 1);
         return false;
     }
-    if (depth == 0 && f == r.loop->fn && pc == r.loop->pc && (r.parent >= 0 || !r.steps.empty())) {
+    if (depth == 0 && f == r.loop->fn && pc == r.loop->pc && ((r.parent >= 0 && !r.same) || !r.steps.empty())) {
         recorded(R, true, pc, 0, r.steps.size());
         return false;
     }
@@ -1035,7 +1067,12 @@ bool record(Frame* fr, const std::uint32_t* ip, Word* R)
             s.seen[k] = seen_of(R[b + k]);
         break;
     case CALL: soon(f->image->funcrefs[ip[1]]); break;
-    case CALLV: case CALLM: s.seen[0] = seen_of(R[a]); break;
+    case CALLV:
+        s.seen[0] = seen_of(R[a]);
+        if (s.seen[0] > 7 && ip[1] < class_of(R[a].p)->vtable.size())
+            soon(class_of(R[a].p)->vtable[ip[1]]);
+        break;
+    case CALLM: s.seen[0] = seen_of(R[a]); break;
     case GETF: s.seen[0] = seen_of(R[b]); break;
     case SETF: s.seen[0] = seen_of(R[a]); break;
     case DGET: case DIN: case DSET: s.seen[0] = seen_dict(R[op == DGET ? b : op == DIN ? c : a]); break;
@@ -1098,6 +1135,7 @@ std::uint64_t leave_unit(ExitRec* x)
                 recorder.at = x->step;
                 recorder.depth = nframes - static_cast<int>(x->frames.size());
                 recorder.pc = x->pc;
+                recorder.same = x->same;
                 recorder.on = true;
             }
         }

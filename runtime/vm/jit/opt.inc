@@ -30,8 +30,8 @@ enum class V : std::uint8_t {
     unbh, unbg, small, nn, ltype, cls, hasbit, exact, idx, notzero, fnotzero, ne4, stop,     // tests
     size, data, lde, ste, ldf, stf, ldg, stg, ldk, app,
     // tracing: an object not made (`imm` its class), one made (`sh` 1: a tuple, `imm` its shape and its size); a VM register
-    // written and read, and the VM's function for an instruction in between, which works on these
-    obj, alloc, stvm, ldvm, help,
+    // written and read, and the VM's function for an instruction in between, which works on these; whether an object is of a class
+    obj, alloc, stvm, ldvm, help, iscls,
 };
 enum Cond : std::uint8_t { EQ, NE, LT, LE, GT, GE };
 inline Cond turned(Cond c) { return c == LT ? GT : c == LE ? GE : c == GT ? LT : c == GE ? LE : c; }
@@ -61,6 +61,7 @@ struct Help {
 struct State {
     bool raises = false;       // after a Help
     std::vector<Kept> objects;
+    bool same = false;         // (or the same instruction for another class)
     int path = -1;             // tracing: the other side of this way's branch
     std::uint32_t step = 0;
     bool quiet = false;        // (a safe point's: it says nothing against the code)
@@ -118,6 +119,7 @@ struct Recorder {
     OptLoop* loop = nullptr;
     int depth = 0;                // the frames, in the loop's own function
     int parent = -1;              // for a side way
+    bool same = false;            // ... that begins at its parent's step
     std::uint32_t at = 0;
     std::uint64_t pc = 0;
     std::vector<Step> steps;
@@ -259,6 +261,7 @@ struct Unit {
     bool trace_call(const Func* f, std::uint32_t at_, std::uint32_t ret, std::uint32_t next, ResumeMode mode);
     void trace_return(int v);
     std::uint32_t field_place(std::uint32_t r);
+    void class_fork(int v, const void* cls);
     bool trace_only(std::uint32_t pc, Op op, std::uint32_t next, std::uint32_t w);
     std::uint8_t came_now(std::uint32_t n) const;
     void learn(std::uint32_t r, std::uint64_t seen);
@@ -520,6 +523,13 @@ struct Unit {
             v.state = state_of(at, before);
             states[static_cast<std::size_t>(v.state)].quiet = true;
         }
+        if (v.op == V::cls && tracing) {   // (its other classes may get ways of their own: class_fork)
+            v.state = state_of(at, before);
+            State& s = states[static_cast<std::size_t>(v.state)];
+            s.path = way_id;
+            s.step = step;
+            s.same = true;
+        }
         if (may_leave(v.op) && v.state < 0)
             v.state = state();
         vals.push_back(v);
@@ -604,6 +614,8 @@ struct Unit {
         const int s = state_of(pc, env.r);
         State& x = states[static_cast<std::size_t>(s)];
         x.on = inside.empty();
+        if (!x.on)
+            return s;
         const FnCode::Entry e = loop->fn->jit->entries[pc];
         for (const std::int16_t r : {e.t, e.f})
             if (x.on && r >= 0 && need(pc, static_cast<std::uint32_t>(r)) == dead) {
@@ -1577,6 +1589,8 @@ struct Unit {
     {
         if (is_obj(v))
             return val(v).imm + static_cast<std::int64_t>(offsetof(VClass, gctype)) == static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(cls)) ? v : -1;
+        if (tracing)
+            class_fork(v, cls);
         assumes.push_back(cls);
         return put({.op = V::cls, .ty = T::W, .a = v, .imm = static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(cls))});
     }
@@ -1967,7 +1981,7 @@ struct Unit {
     {
         static const char* const ops[] = {"phi", "entry", "ki", "kf", "add", "sub", "mul", "and", "or", "xor", "shl", "shr", "mod", "div", "neg", "abs", "fadd", "fsub", "fmul", "fdiv", "fneg", "fabs",
                                           "fsqrt", "i2f", "f2i", "h2i", "i2h", "cmpi", "cmpf", "fmov", "bitf", "fbit", "boxh", "boxg", "boxb", "unbh", "unbg", "small", "nn", "ltype", "cls", "hasbit", "exact", "idx", "notzero", "fnotzero",
-                                          "ne4", "stop", "size", "data", "lde", "ste", "ldf", "stf", "ldg", "stg", "ldk", "app", "obj", "alloc", "stvm", "ldvm", "help"};
+                                          "ne4", "stop", "size", "data", "lde", "ste", "ldf", "stf", "ldg", "stg", "ldk", "app", "obj", "alloc", "stvm", "ldvm", "help", "iscls"};
         static const char* const types[] = {"", ":I", ":B", ":H", ":F", ":G", ":A", ":W"};
         const auto name = [&](int v) { return v < 0 ? std::string() : " v" + std::to_string(v); };
         std::string s = "loop at " + std::to_string(loop->pc) + " of " + std::string(fn->name) + (why.empty() ? "" : ", refused: " + why) + "\n";

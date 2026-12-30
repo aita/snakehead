@@ -744,6 +744,24 @@ struct X86 {
             leave_if(NEq, v.state);
             break;
         }
+        case V::iscls: {
+            const int a = g(v.a, RCX), no = label(), end = label();
+            mov(RAX, a);
+            shift(5, RAX, 48);
+            jcc(NEq, 1, no);
+            alu_i(CMP, a, 7);
+            jcc(BE, 1, no);
+            movi(RAX, v.imm);
+            rm(0, true, 0x3b, RAX, a, 0);
+            jcc(NEq, 1, no);
+            movi(RAX, 2);
+            jump(1, end);
+            bind(no);
+            movi(RAX, 0);
+            bind(end);
+            done(id, RAX);
+            break;
+        }
         case V::exact:
             movi(RAX, std::int64_t{1} << 54);
             alu(ADD, RAX, g(v.a, RCX));
@@ -1198,6 +1216,7 @@ struct X86 {
             x_.pc = s.pc;
             x_.counts = s.path < 0 && !s.quiet && !s.raises;
             x_.raises = s.raises;
+            x_.same = s.same;
             x_.frames = s.frames;
             const auto index = [&](int v) {
                 for (std::size_t k = 0; k < s.objects.size(); k++)
