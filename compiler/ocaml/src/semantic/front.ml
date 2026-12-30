@@ -3290,7 +3290,7 @@ let judged_ignores (p : program) =
 (* What is known of a variable or a statement by its id: ids start again *)
 let reset_by_id () =
   Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check.default_locals;
-  Hashtbl.reset Check.flags; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
+  Hashtbl.reset Check.flags; Hashtbl.reset Check.typed_lambdas; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
   Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment
 
 let reset_generic_tables () =

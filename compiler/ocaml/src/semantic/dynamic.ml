@@ -973,7 +973,7 @@ let enums (body : A.stmt list) =
               let str = mk (A.Constant (A.Str n)) l in
               (* (the member is an object of the class, which nothing else gives the variable: _add_ gives an Any) *)
               let assign_member n l v = { A.s = A.AnnAssign (var n l, mk (A.Name c.cname) l, Some v, true); sloc = l } in
-              let make v args = assign_member n l (hook "_add_" l [ var members l; mk (A.Call (mk (A.Name member_call) l, mk (A.Name c.cname) l :: str :: v :: args, [])) l ]) in
+              let make v args = (if !init then assign else assign_member) n l (hook "_add_" l [ var members l; mk (A.Call (mk (A.Name member_call) l, mk (A.Name c.cname) l :: str :: v :: args, [])) l ]) in
               if not !init then [ make v [] ]
               else
                 (* __init__ takes a tuple's items, or the value *)

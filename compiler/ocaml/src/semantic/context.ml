@@ -549,6 +549,12 @@ let rec lookup_local fs name =
           Some v
         | None -> None)))
 
+(* What the closures around a scope have captured now, to be so again: a look at a name that is no read of it *)
+let captures_kept fs =
+  let rec around s = (s, s.captures) :: (match s.outer with Some o -> around o | None -> []) in
+  let was = around fs in
+  fun () -> List.iter (fun (s, c) -> s.captures <- c) was
+
 (* Whether a name that has no variable yet is this function's own, or that of a function around it (which assigns it below the
    closure that reads it), and so not the module's of that name. The module's top is no such function. *)
 let hidden_global fs n =

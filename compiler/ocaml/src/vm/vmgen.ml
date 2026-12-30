@@ -394,7 +394,12 @@ let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
 
 (* a set[T]: a set of dynamic code, its elements boxed (any_box) on the way in *)
 let is_set (t : ty) = match t with TSet _ | TFrozenSet _ -> true | _ -> false
-let any_box (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+(* (a list of typed tuples as it is, in dynamic code too: the set's or the dict's type says what the list holds) *)
+let as_it_is = "vm:as_it_is"
+let boxed_any (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+let any_box (x : expr) = match base_ty x.ty with
+  | TList (TTuple _ | TTupleOf _) -> Semantic.Builtin_facts.call (Dyn as_it_is) TAny x.loc [ x ]
+  | _ -> boxed_any x
 
 (* reflect.Kind's position of a field's type (Semantic.Reflect_types.kind_names, as
    Reflect_tables.field_type gives it), and whether it may be None *)
@@ -2173,7 +2178,7 @@ and ctor ?(site = -1) fc loc (c : cls) args order d =
     | _ ->
       (* its args as Anys (str(e) and repr(e) show each as CPython does): made with none, then
          set (exc.setargs) from a window of the exception and its arguments, boxed *)
-      let arr = Array.of_list (List.map any_box args) in
+      let arr = Array.of_list (List.map boxed_any args) in
       let n = Array.length arr in
       let vals = temps loc fc n in
       List.iter (fun i -> into fc arr.(i) (vals + i)) (full_order n order);
@@ -2563,6 +2568,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     match base_ty ty with
     | TNone | TAny -> into fc call d
     | _ -> into fc (Semantic.Builtin_facts.call (DynTo (ty, LRead)) ty loc [ call ]) d)
+  | Dyn op when op = as_it_is -> into fc (arg 0) d
   | AnyBox -> (
     let x = arg 0 in
     match (base_ty x.ty, x.e) with
@@ -3881,7 +3887,7 @@ and reg_local fc r ty loc =
    the class where it is hinted object *)
 and exit_class fc loc r (p : param) =
   let cls ty = { e = TypeOf (reg_local fc r (TClass Semantic.Exceptions.base_exc) loc); ty; loc } in
-  if base_ty p.pvar.vty = TAny then any_box (cls TExcType) else cls p.pvar.vty
+  if base_ty p.pvar.vty = TAny then boxed_any (cls TExcType) else cls p.pvar.vty
 
 (* __exit__ on the manager in register m: with the exception in register e as its value, and its
    type and traceback, or with None for all three. Its result into a new register. *)

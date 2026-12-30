@@ -64,13 +64,10 @@ let typed_of m n =
 (* The typed functions that such calls ask for, by module: a module that imports the other form imports theirs too, in the next
    load, where they are reached (Front.reach). Lifetime: a program *)
 let wanted : (string * string, unit) Hashtbl.t = Hashtbl.create 4
-(* ... and all functions that have a typed form and that the program's modules name: asked for together where they are many,
-   as each question is a load of the program *)
+(* All functions with a typed form that the program's modules name: asked for together, as a question is a load of the program *)
 let named : (string * string, unit) Hashtbl.t = Hashtbl.create 8
 let note_named m n = Option.iter (fun t -> Hashtbl.replace named (t, n) ()) (typed_of m n)
-let ask m n =
-  Hashtbl.replace wanted (m, n) ();
-  if Hashtbl.length wanted > 3 then Hashtbl.iter (Hashtbl.replace wanted) named
+let ask m n = Hashtbl.replace wanted (m, n) (); Hashtbl.iter (Hashtbl.replace wanted) named
 let reset () = Hashtbl.reset wanted; Hashtbl.reset named
 let typed_name m = prefix ^ "typed_" ^ m
 

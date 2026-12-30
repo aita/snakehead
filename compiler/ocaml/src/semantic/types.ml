@@ -1288,6 +1288,9 @@ let suspect () = match !into_hinted with
   | _ -> ()
 let mixed_now () = Hashtbl.length mixed_mods > 0 && not !typed_only && Hashtbl.mem mixed_mods !cur_mod
 
+(* Whether a run of the inference goes on past what it records there *)
+let runs_on () = !typed_only || mixed_now ()
+
 (* In a module with the marker, whether what an expression is worth is known only when it runs ([hinted]: but
    for operands whose types the source gives, which keep the rule of typed code): true where it is taken as
    dynamic code; one checked as an ordinary module so far is then taken again (Front.load_program) *)
@@ -1472,7 +1475,7 @@ let note_temp (v : var) (from : expr) =
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 let to_any loc (e : expr) =
   (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
-  if !typed_only && not (match e.ty with TInt | TFloat | TBool | TStr | TBytes | TNone -> true | TClass _ -> (match e.e with BoundMethod _ | TypeRef _ -> false | _ -> unboxable e.ty = None) | _ -> false) then
+  if !typed_only && not (match e.ty with TInt | TFloat | TBool | TStr | TBytes | TNone -> true | TClass _ -> (match e.e with BoundMethod _ | TypeRef _ -> false | _ -> unboxable e.ty = None && not (Dynamic.is_enum_class (match e.ty with TClass c -> c | _ -> assert false))) | _ -> false) then
     error loc "a %s made into an Any" (ty_name e.ty);
   match (e.e, !one_box) with
   | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
@@ -1776,7 +1779,7 @@ and settle loc (target : ty) (t : ty) =
            makes it do: a list of Anys) *)
         let nested = match t with TList TAny | TDict (_, TAny) | TTupleOf TAny -> mixed_now () | _ -> false in
         let t = if kind = "none" then if nested then TAny else union_ty loc [ (loc, t); (loc, TNone) ] else t in
-        if mixed_now () then begin
+        if runs_on () then begin
           (* (settled by an earlier use of this run: at what both are, as a common base class, not at the last one's type) *)
           let t = match Hashtbl.find_opt Implicit.settled_as key with
             | Some was -> (match Implicit.join was t with Some TAny | None -> t | Some j -> j)

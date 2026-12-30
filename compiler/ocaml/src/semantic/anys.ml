@@ -60,6 +60,11 @@ let unreached f =
   new_ := [];
   Fun.protect f ~finally:(fun () -> List.iter (Hashtbl.remove reached) !new_; new_ := before)
 
+(* The expressions and statements that this load checked as an ordinary module has them (Check.as_ordinary), by the file. An error
+   in one after that, that its value would be copied into an Any or one of a later pass, makes it dynamic code's from the start
+   (Display) before any name becomes an Any for it *)
+let ordinary : (string, A.loc) Hashtbl.t = Hashtbl.create 64
+
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
 type blamed = Param_at of string * A.loc | Attr of string
@@ -118,7 +123,7 @@ let ask_typed_function m n =
     imports_asked_now := true;
     raise Widened
   end
-let start_run () = forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
+let start_run () = Hashtbl.reset ordinary; forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
 
 
 (* Whether something but a def, a class or an import gives the name [n] of a module's top a value *)
@@ -647,7 +652,11 @@ let rec widen (file, (l : A.loc), (msg : string), blamed) =
             Option.map (fun (x : A.arg) -> Local (fn.path, at fn.sloc, x.name))
               (List.find_opt (fun (x : A.arg) -> at x.aloc = at l) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
           | _ -> None) (functions ()) in
-  add of_blamed || widen_at (file, l, msg)
+  let inside (o : A.loc) = at o <= at l && at l <= (o.end_line, o.end_col) in
+  let checked_so = if !upgrading then [] else
+      List.filter (fun k -> not (Hashtbl.mem names k))
+        (List.sort_uniq compare (List.filter_map (fun (o : A.loc) -> if A.constant_copy o = A.constant_copy l && inside o then Some (Display (file, at (A.written_there o))) else None) (Hashtbl.find_all ordinary file))) in
+  (checked_so <> [] && add checked_so) || add of_blamed || widen_at (file, l, msg)
 
 and no_result = "cannot infer the result of "
 and widen_at (file, (l : A.loc), (msg : string)) =
