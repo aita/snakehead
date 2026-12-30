@@ -333,8 +333,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
-  is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
-  dynamic code yet, a `TypeError` too.
+  is the int, and an int in a `list[float]` the float. A list of tuples takes a tuple whose
+  items fit; on the register VM it takes no new item from dynamic code yet, a `TypeError` too.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one given to a callback refuses the change with a
   `TypeError`.
