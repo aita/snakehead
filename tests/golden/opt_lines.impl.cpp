@@ -108,7 +108,7 @@ void one(Int k, list<Int> xs)
         //          bad(x)
         //          for x in xs
         //      ]))
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
         for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(36);
             // L37: bad(x)
             Int bad_3 = opt_lines::bad(x_5);  SNK_CHECK(37);

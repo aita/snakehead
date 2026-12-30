@@ -37,7 +37,7 @@ void _fill(Any d, Any other);
 
 export namespace snk::_dyn_collections {
 
-// L16: class DictBase:
+// L24: class DictBase:
 // What a dict subclass has of dict: the methods, on the dict held.
 struct DictBase : Object {
     static const py::GcType gc_type;
@@ -53,67 +53,67 @@ struct DictBase : Object {
     // (object.__ne__: not __eq__, which a __ne__ below overrides)
     virtual bool ne_(Any other);
 
-    // L19: def __init__(self):
+    // L27: def __init__(self):
     SNK_SMALL void init_();
 
-    // L22: def _snk_held(self):
+    // L30: def _snk_held(self):
     SNK_SMALL Any _snk_held();
 
-    // L25: def __len__(self):
+    // L33: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    // L28: def __iter__(self):
+    // L36: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L31: def __reversed__(self):
+    // L39: def __reversed__(self):
     SNK_SMALL Any snk_u_ZuZureversed_Zu();
 
-    // L34: def __contains__(self, key):
+    // L42: def __contains__(self, key):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key);
 
-    // L37: def __getitem__(self, key):
+    // L45: def __getitem__(self, key):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key);
 
-    // L40: def __missing__(self, key) -> object:
+    // L48: def __missing__(self, key) -> object:
     Any snk_u_ZuZumissing_Zu(Any key);
 
-    // L43: def __setitem__(self, key, value):
+    // L51: def __setitem__(self, key, value):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any value);
 
-    // L46: def __delitem__(self, key):
+    // L54: def __delitem__(self, key):
     SNK_SMALL void snk_u_ZuZudelitem_Zu(Any key);
 
-    // L49: def __eq__(self, other):
+    // L57: def __eq__(self, other):
     bool eq_(Any other);
 
-    // L56: def keys(self):
+    // L64: def keys(self):
     SNK_SMALL Any keys();
 
-    // L59: def values(self):
+    // L67: def values(self):
     SNK_SMALL Any values();
 
-    // L62: def items(self):
+    // L70: def items(self):
     SNK_SMALL Any items();
 
-    // L65: def get(self, key, default=None):
+    // L73: def get(self, key, default=None):
     SNK_SMALL Any get(Any key, Any default_ = Any());
 
-    // L68: def setdefault(self, key, default=None):
+    // L76: def setdefault(self, key, default=None):
     SNK_SMALL Any setdefault(Any key, Any default_ = Any());
 
-    // L71: def pop(self, key, *default):
+    // L79: def pop(self, key, *default):
     Any pop(Any key, tuple_of<Any> _dyn_default);
 
-    // L76: def popitem(self):
+    // L84: def popitem(self):
     SNK_SMALL Any popitem();
 
-    // L79: def clear(self):
+    // L87: def clear(self):
     SNK_SMALL void clear();
 
-    // L82: def update(self, /, *args, **kwds):
+    // L90: def update(self, /, *args, **kwds):
     SNK_SMALL void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L85: def _snk_merge(self, d, what, args, kwds):
+    // L93: def _snk_merge(self, d, what, args, kwds):
     void _snk_merge(Any d, Any what, Any args, Any kwds);
 
     void trace_fields(py::Tracer& t) const;
@@ -125,7 +125,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L95: def _fill(d, other):
+// L103: def _fill(d, other):
 // dict.update()'s part for its positional argument: a mapping, or (key, value) pairs
 SNK_SMALL void _fill(Any d, Any other);
 

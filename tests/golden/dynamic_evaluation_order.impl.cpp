@@ -539,7 +539,7 @@ void snk_h_top()
     py::print(tmp_12, taken_items80_24);  SNK_CHECK_GC(80);
     // L81: print(sum((x * y for x in b for y in b), tr(5, 1)))
     Int part_before_1 = dynamic_evaluation_order::tr(5, 1);  SNK_KEEP(part_before_1); SNK_CHECK(81);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -572,7 +572,7 @@ void snk_h_top()
     // L82: print(max((x for x in b), default=tr(6, 1)))
     Int part_before_1_2 = dynamic_evaluation_order::tr(6, 1);
             SNK_KEEP(part_before_1_2); SNK_CHECK(82);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     bool part_running_2 = false;
     SNK_TRY {
         Any x_2;  SNK_KEEP(x_2);

@@ -326,8 +326,8 @@ void look(Any bad)
                     Any attribute_of_5 = py::dyn::method_held(site_get_1,
                             py::load_global(threads_dynamic_shared::TABLE));
                             SNK_KEEP(attribute_of_5); SNK_CHECK(61);
-                    str value_2 = py::format("s", who, "-1");  SNK_CHECK(61);
-                    Any snk_u_1 = py::box(value_2);  SNK_KEEP(snk_u_1);
+                    str value_3 = py::format("s", who, "-1");  SNK_CHECK(61);
+                    Any snk_u_1 = py::box(value_3);  SNK_KEEP(snk_u_1);
                     Any tmp_9 = py::dyn::box_copy(list<Int>{who, 0});  SNK_CHECK(61);
                     Any attribute_value_5 = py::dyn::call(attribute_of_5, {snk_u_1, tmp_9});
                             SNK_DROP(attribute_of_5, snk_u_1); SNK_CHECK(61);
@@ -450,14 +450,14 @@ void snk_h_top()
     py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(tmp_1));  SNK_CHECK(11);
     py::store_global(threads_dynamic_shared::OBJ, py::stored_global<Thing*>(py::make<Thing>()));
     // L13: TABLE = {}
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_KEEP(tmp_2); SNK_CHECK(13);
     py::store_global(threads_dynamic_shared::TABLE, py::stored_global<Any>(tmp_2));  SNK_CHECK(13);
     // L14: KEYED = {}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_KEEP(tmp_3); SNK_CHECK(14);
     py::store_global(threads_dynamic_shared::KEYED, py::stored_global<Any>(tmp_3));  SNK_CHECK(14);
 
     // L68: NUMBERS = iter([str(i) for i in range(4000)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     const bool comp_own_1 = comp.unshared();
     for (std::int64_t i = 0; i < 4000; i++) {  SNK_GC();
@@ -469,7 +469,7 @@ void snk_h_top()
     py::store_global(threads_dynamic_shared::NUMBERS, py::stored_global<Any>(tmp_4));
             SNK_CHECK(68);
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     const bool comp_own_1_2 = comp_2.unshared();
     for (std::int64_t i_2 = 0; i_2 < 2000; i_2++) {  SNK_GC();
         comp_2.append(py::box(py::to_str(Int(i_2))), py::Asked{comp_own_1_2});  SNK_CHECK(69);
@@ -487,11 +487,11 @@ void snk_h_top()
             SNK_DROP(tmp_5); SNK_CHECK(69);
 
     threads_dynamic_shared::one_thread();  SNK_CHECK(81);
-    py::store_global(threads_dynamic_shared::bad, py::stored_global<list<Any>>(list<Any>()));
-            SNK_GC();
+    py::store_global(threads_dynamic_shared::bad,
+            py::stored_global<list<Any>>(list<Any>::to_fill()));
     py::store_global(threads_dynamic_shared::snk_h_set_bad, true);
-    py::store_global(threads_dynamic_shared::out_, py::stored_global<list<Any>>(list<Any>()));
-            SNK_GC();
+    py::store_global(threads_dynamic_shared::out_,
+            py::stored_global<list<Any>>(list<Any>::to_fill()));
     // L84: ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change,
     //         args=(2,))]
     fn<void()> _call1_1 = ::snk::threading::_call1<Any>(threads_dynamic_shared::change,

@@ -45,49 +45,49 @@ f 93 107 12 __repr__
 132 41 return hash(("key", self.n))
 f 123 137 38 __hash__
 140 43 def __eq__(self, other):
-148 44 return isinstance(other, Key) and self.n == other.n
-f 141 157 43 __eq__
-160 51 def refused(x):
-166 52 try:
-167 53 hash(x)
-l 167 168
-170 55 return f"{type(e).__name__}: {e}"
-l 169 175
-176 52 try:
-178 56 return "hashed"
-f 161 179 51 refused
-182 59 def main():
-188 60 print(same(Point(1, 2)), same(Nothing()), same(Many(1, "b", None, 2.5, (3, 4))), same(Typed(1 << 70, "n", (1, "p"))))
-216 61 print(same(Below(1, 2)), same(Renamed(-1, 2)), hash(Own(1, 2)), hash(Point(1, 2)) == hash(Below(1, 2)))
-234 62 nested = Point(Point(1, Many(1, 2, 3, 4, 5)), Below("a", Key(3)))
-243 63 print(same(nested), hash(nested) == hash(((1, (1, 2, 3, 4, 5)), ("a", Key(3)))))
-259 64 print(refused(Point(1, [])), refused(Point({}, 1)), refused(Point(Point(1, set()), 1)), refused(Point(1, Key(-1))))
-278 65 counts = {}
-279 66 for i in range(3000):
-282 67 k = Point(Point(i % 7, "k"), Below(i % 3, None))
-288 68 counts[k] = counts.get(k, 0) + 1
-297 69 print(len(counts), counts[(0, "k"), (0, None)], sum(counts.values()), Point(1, 2) in {(1, 2)}, (1, 2) in {Below(1, 2)})
-f 183 324 59 main
-327 4 import collections
-331 0 
-340 7 Point = collections.namedtuple("Point", ["x", "y"])
-343 8 Nothing = collections.namedtuple("Nothing", [])
-345 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
-350 12 class Typed(typing.NamedTuple):
-355 72 main()
-f 328 356 1 <module>
-360 4 import collections
-g 491
-492 4 import collections
-g 538
-539 4 import collections
-g 582
-583 4 import collections
-g 634
-635 4 import collections
-g 655
-656 4 import collections
-g 659
-660 4 import collections
-g 662
-663 4 import collections
+170 44 return isinstance(other, Key) and self.n == other.n
+f 141 179 43 __eq__
+182 51 def refused(x):
+188 52 try:
+189 53 hash(x)
+l 189 190
+192 55 return f"{type(e).__name__}: {e}"
+l 191 197
+198 52 try:
+200 56 return "hashed"
+f 183 201 51 refused
+204 59 def main():
+210 60 print(same(Point(1, 2)), same(Nothing()), same(Many(1, "b", None, 2.5, (3, 4))), same(Typed(1 << 70, "n", (1, "p"))))
+238 61 print(same(Below(1, 2)), same(Renamed(-1, 2)), hash(Own(1, 2)), hash(Point(1, 2)) == hash(Below(1, 2)))
+256 62 nested = Point(Point(1, Many(1, 2, 3, 4, 5)), Below("a", Key(3)))
+265 63 print(same(nested), hash(nested) == hash(((1, (1, 2, 3, 4, 5)), ("a", Key(3)))))
+281 64 print(refused(Point(1, [])), refused(Point({}, 1)), refused(Point(Point(1, set()), 1)), refused(Point(1, Key(-1))))
+300 65 counts = {}
+301 66 for i in range(3000):
+304 67 k = Point(Point(i % 7, "k"), Below(i % 3, None))
+310 68 counts[k] = counts.get(k, 0) + 1
+319 69 print(len(counts), counts[(0, "k"), (0, None)], sum(counts.values()), Point(1, 2) in {(1, 2)}, (1, 2) in {Below(1, 2)})
+f 205 346 59 main
+349 4 import collections
+353 0 
+362 7 Point = collections.namedtuple("Point", ["x", "y"])
+365 8 Nothing = collections.namedtuple("Nothing", [])
+367 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
+372 12 class Typed(typing.NamedTuple):
+377 72 main()
+f 350 378 1 <module>
+382 4 import collections
+g 513
+514 4 import collections
+g 560
+561 4 import collections
+g 604
+605 4 import collections
+g 656
+657 4 import collections
+g 677
+678 4 import collections
+g 681
+682 4 import collections
+g 684
+685 4 import collections

@@ -381,7 +381,7 @@ void run(Int seed, Int span, Int steps)
     }
             SNK_DROP(r, span);
     // L59: print(seed, trace, [len(s) for s in sets])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(sets));  SNK_KEEP(comp);
     for (set<Int> s : sets) {  SNK_KEEP(s); SNK_GC_POLL(59);
         comp.append(py::len(s));
     }

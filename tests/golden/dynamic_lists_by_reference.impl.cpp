@@ -65,7 +65,7 @@ void Q::init_(Int a)
 {
     SNK_DEF("__init__", 124, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(this, a, comp);
         comp.append(py::box(std::pair<Any, Any>{py::box(a), py::box(Int(i))}));  SNK_CHECK(125);
     }
@@ -139,7 +139,7 @@ Any back_closure_3::operator()(Any l)
     //          tuple(l),
     //          list(enumerate(l))[:2],
     //      )
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any v;
             SNK_ROOTS(l, comp, v, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
@@ -275,7 +275,7 @@ Any pairs(str xs)
 {
     SNK_DEF("pairs", 115, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::int64_t count116_31 = 0;
             SNK_ROOTS(xs, comp, (py::shadow::ErasedWide) held, (str) counted116_31,
                     (py::shadow::ErasedWide) held_2);
@@ -296,7 +296,7 @@ Any ints(Int n)
 {
     SNK_DEF("ints", 119, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     // L120: [i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;

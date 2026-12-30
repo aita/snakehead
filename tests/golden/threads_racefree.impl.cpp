@@ -328,7 +328,8 @@ void main()
         }
     }
     list<::snk::threading::Thread*> makers = comp_2;  SNK_KEEP(makers); SNK_DROP(comp_2);
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_3);
     for (list<Int> out_Zu117_13 : outs) {  SNK_KEEP(out_Zu117_13); SNK_GC_POLL(117);
         // L117: [Thread(target=consume, args=(ch, out)) for out in outs]
         fn<void()> _call2_1 = ::snk::threading::_call2<Channel*, list<Int>>(
@@ -373,7 +374,8 @@ void main()
         comp_4.append(list<Int>(), py::Asked{comp_own_1});
     }
     list<list<Int>> seen = comp_4;  SNK_KEEP(seen); SNK_DROP(comp_4);
-    list<::snk::threading::Thread*> comp_5;  SNK_KEEP(comp_5);
+    list<::snk::threading::Thread*> comp_5 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(seen));  SNK_KEEP(comp_5);
     for (list<Int> s : seen) {  SNK_KEEP(s); SNK_GC_POLL(130);
         // L130: [Thread(target=poll, args=(ready, s)) for s in seen]
         fn<void()> _call2_2 = ::snk::threading::_call2<::snk::threading::Event*, list<Int>>(

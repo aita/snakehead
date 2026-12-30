@@ -167,7 +167,7 @@ template <> inline list<Int> Calc::tripled<Int>(list<Int> xs)
     SNK_DEF("tripled", 28, list<Int>);
 
     fn<Int(Int)> g = lambda_closure_6{};
-    list<Int> comp;  SNK_ROOTS(xs, g, comp, (Int) x);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(xs, g, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(30);
         comp.append(g(x));
     }
@@ -179,7 +179,7 @@ template <> inline list<double> Calc::tripled<double>(list<double> xs)
     SNK_DEF("tripled", 28, list<double>);
 
     fn<double(double)> g = lambda_closure_7{};
-    list<double> comp;  SNK_ROOTS(xs, g, comp);
+    list<double> comp = list<double>::with_room(py::room_of(xs));  SNK_ROOTS(xs, g, comp);
     for (double x : xs) {  SNK_GC_POLL(30);
         comp.append(g(x));
     }
@@ -219,7 +219,7 @@ template <> inline list<Int> doubled<Int>(list<Int> xs)
     SNK_DEF("doubled", 10, list<Int>);
 
     fn<Int(Int)> f = lambda_closure_0{};
-    list<Int> comp;  SNK_ROOTS(xs, f, comp, (Int) x);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(12);
         comp.append(f(x));
     }
@@ -231,7 +231,7 @@ template <> inline list<double> doubled<double>(list<double> xs)
     SNK_DEF("doubled", 10, list<double>);
 
     fn<double(double)> f = lambda_closure_1{};
-    list<double> comp;  SNK_ROOTS(xs, f, comp);
+    list<double> comp = list<double>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp);
     for (double x : xs) {  SNK_GC_POLL(12);
         comp.append(f(x));
     }

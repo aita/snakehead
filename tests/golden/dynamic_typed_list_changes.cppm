@@ -225,7 +225,7 @@ template <> inline void change<Int>(Any l, Int n)
     py::print(l);  SNK_CHECK_GC(36);
     py::dyn::run(py::dyn::Op(47), "", {l, py::box(Int(1)), py::box(Int(2)), Any()});
             SNK_CHECK_GC(37);
-    py::dyn::run(py::dyn::Op(46), "", {l, py::box(Int(-1))});  SNK_CHECK_GC(38);
+    py::dyn::delitem(l, py::box(Int(-1)));  SNK_CHECK_GC(38);
     py::print(l);  SNK_CHECK_GC(39);
     py::dyn::callmethod(site_insert_1, l, {py::box(Int(-100)), py::box(n)});  SNK_CHECK_GC(40);
     py::dyn::callmethod(site_insert_2, l, {py::box(Int(100)), py::box(n)});  SNK_CHECK_GC(41);
@@ -351,7 +351,7 @@ template <> inline void change<double>(Any l, double n)
     py::print(l);  SNK_CHECK_GC(36);
     py::dyn::run(py::dyn::Op(47), "", {l, py::box(Int(1)), py::box(Int(2)), Any()});
             SNK_CHECK_GC(37);
-    py::dyn::run(py::dyn::Op(46), "", {l, py::box(Int(-1))});  SNK_CHECK_GC(38);
+    py::dyn::delitem(l, py::box(Int(-1)));  SNK_CHECK_GC(38);
     py::print(l);  SNK_CHECK_GC(39);
     py::dyn::callmethod(site_insert_1, l, {py::box(Int(-100)), py::box(n)});  SNK_CHECK_GC(40);
     py::dyn::callmethod(site_insert_2, l, {py::box(Int(100)), py::box(n)});  SNK_CHECK_GC(41);

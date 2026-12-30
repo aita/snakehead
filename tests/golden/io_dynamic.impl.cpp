@@ -137,7 +137,7 @@ void snk_h_top()
             ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, io_dynamic::place}));  SNK_DROP(read_1); SNK_CHECK_GC(25);
     // L26: print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"", "rw", "rr", "tb", "rbt", "b", "+"};  SNK_KEEP(held);
         for (str m : held) {  SNK_KEEP(m); SNK_GC_POLL(26);

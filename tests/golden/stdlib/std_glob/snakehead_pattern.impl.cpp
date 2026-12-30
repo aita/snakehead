@@ -247,9 +247,9 @@ Piece* _set(str stuff)
             }
                     SNK_DROP(item_2, item_3);
         }
-        Int k_from_1 = Int(0);
-        Int k_to_1 = py::len(chunks);
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
+        Int k_from_2 = Int(0);
+        Int k_to_2 = py::len(chunks);
+        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
                 SNK_KEEP(k_range_1);
         for (; k_range_1.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_1);
             str chunk = chunks.unchecked(k.value());  SNK_KEEP(chunk);
@@ -437,7 +437,7 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                 } else {
                     // L272: stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in
                     //         chunks])
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::with_room(py::room_of(chunks));  SNK_KEEP(comp);
                     for (str s : chunks) {  SNK_KEEP(s);
                         comp.append(s.replace("\\", "\\\\").replace("-", "\\-"));
                     }

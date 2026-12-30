@@ -76,7 +76,7 @@ list<Int> nodes(list<Node*> xs, Int k)
     }
             SNK_DROP(k);
     // L33: return [x.n for x in xs] + [kept.n]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
         comp.append(x->n);
     }

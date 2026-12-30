@@ -115,8 +115,8 @@ void snk_h_top()
     SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) held9,
             (::snk::_dyn_string::Template*) template_2, (::snk::_dyn_string::Template*) self_1,
             (Any) tmp_1, (Any) held9_2, (py::shadow::ErasedWide) held, (str) t_item_1, (str) t_1,
-            (str) held10, (str) t_2, (Any) t, (Any) tmp_2, (Any) held10_2, (str) t_3, (Any) t_4,
-            (Any) tmp_3, (Any) held10_3, (::snk::_dyn_string::Template*) template_3,
+            (str) held10, (str) t_2, (Any) t, (Any) tmp_2, (Any) held10_2, (Any) t_4, (Any) tmp_3,
+            (Any) held10_3, (::snk::_dyn_string::Template*) template_3,
             (::snk::_dyn_string::Template*) self_2, (Any) tmp_4,
             (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_5, (Any) held11,
             (::snk::_dyn_string::Template*) template_4, (Any) held11_2);
@@ -167,13 +167,12 @@ void snk_h_top()
             Any t = py::box(t_2);  SNK_KEEP(t);
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {py::box(str("a")), py::box(Int(1)), py::box(str("b")), Any()});
-                    SNK_KEEP(tmp_2); SNK_CHECK(10);
+                    SNK_KEEP(tmp_2); SNK_DROP(t_1, t_2); SNK_CHECK(10);
             Any held10_2 = dynamic_string_template::s(t, tmp_2, dict<str, Any>());
-                    SNK_KEEP(held10_2); SNK_CHECK(10);
-            str t_3 = dynamic_string_template::t;  SNK_KEEP(t_3);
+                    SNK_KEEP(held10_2); SNK_DROP(tmp_2); SNK_CHECK(10);
+            str t_3 = dynamic_string_template::t;  SNK_DROP(t);
             Any t_4 = py::box(t_3);  SNK_KEEP(t_4);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                    SNK_KEEP(tmp_3); SNK_DROP(t, t_1, t_2, t_3, tmp_2); SNK_CHECK(10);
+            Any tmp_3 = py::dyn::empty_dict();  SNK_KEEP(tmp_3); SNK_CHECK(10);
             Any held10_3 = dynamic_string_template::s(t_4, tmp_3,
                     dict<str, Any>{{"a", py::box(str("k"))}});
                     SNK_KEEP(held10_3); SNK_DROP(t_4, tmp_3); SNK_CHECK(10);

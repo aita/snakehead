@@ -23,6 +23,7 @@
 // instead of deques, a class of its own instead of StringIO; split() of a str alone.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -78,20 +79,60 @@ Any Text_::readline()
     static constinit const py::dyn::Site site_find_2{"find"};
     Any end = py::dyn::unbound();
     Any line = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) tmp_1, (Any) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) tmp_1, (Any) value_1, (Any) value_2);
     // L40: end = self.text.find("\n", self.pos)
     Any tmp_1 = py::dyn::method_there(site_find_1, this->text);  SNK_KEEP(tmp_1); SNK_CHECK(40);
     end = py::dyn::callmethod(site_find_2, tmp_1, {py::box(str("\n")), this->pos});
             SNK_KEEP(end); SNK_DROP(tmp_1); SNK_CHECK(40);
-    // L41: end = len(self.text) if end < 0 else end + 1
-    bool tmp_2 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(41);
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_2) {
-        Int tmp_3 = py::dyn::len(this->text);  SNK_CHECK(41);
-        value_1 = py::box(tmp_3);  SNK_KEEP(value_1);
-    } else {
-        Any tmp_4 = py::dyn::add(end, py::box(Int(1)));  SNK_CHECK(41);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(end, py::box(Int(0)), is_1))
+            break;
+        if (is_1) {
+            const Any text_1 = this->text;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(text_1, size_1))
+                break;
+            value_1 = py::box(Int(size_1));
+            quick_1 = true;
+            break;
+        }
+        break;
+    }
+    while (!quick_1) {
+        bool is_3 = false;
+        if (!py::dyn::quick_lt(end, py::box(Int(0)), is_3))
+            break;
+        if (is_3) {
+            const Any text_3 = this->text;
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(text_3, size_3))
+                break;
+            value_1 = py::box(Int(size_3));
+            quick_1 = true;
+            break;
+        }
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(end, py::box(Int(1)), sum_1))
+            break;
+        value_1 = sum_1;
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1);
+    if (!quick_1) {
+        bool tmp_2 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(41);
+        Any value_2;  SNK_KEEP(value_2);
+        if (tmp_2) {
+            Int tmp_3 = py::dyn::len(this->text);  SNK_CHECK(41);
+            value_2 = py::box(tmp_3);  SNK_KEEP(value_2);
+        } else {
+            Any tmp_4 = py::dyn::add(end, py::box(Int(1)));  SNK_CHECK(41);
+            value_2 = tmp_4;  SNK_KEEP(value_2);
+        }
+        value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
     }
     end = value_1;  SNK_KEEP(end); SNK_DROP(value_1);
     line = py::dyn::getslice(this->text, this->pos, end, Any());  SNK_KEEP(line); SNK_CHECK(42);
@@ -175,11 +216,11 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     this->escape = py::stored<str>(this, "\\");
     this->escapedquotes = py::stored<str>(this, "\"");
     this->state_ = py::stored<Any>(this, py::box(str(" ")));
-    this->pushback = py::stored<Any>(this, py::box(list<Any>()));
+    this->pushback = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     this->lineno = 1;
     this->debug = 0;
     this->token = py::stored<Any>(this, py::box(str("")));
-    this->filestack = py::stored<Any>(this, py::box(list<Any>()));
+    this->filestack = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     this->source = py::stored<Any>(this, Any());
     // L97: if not punctuation_chars:
     //          punctuation_chars = ''
@@ -208,7 +249,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     bool tmp_4 = py::dyn::truth(punctuation_chars);  SNK_CHECK(102);
     if (tmp_4) {
         py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("_pushback_chars")), py::box(list<Any>())});
+                {py::box(this), py::box(str("_pushback_chars")), py::box(list<Any>::to_fill())});
                 SNK_CHECK(104);
         this->wordchars = py::stored<str>(this, this->wordchars + "~-./*?=");
         // L108: t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
@@ -1206,64 +1247,42 @@ Optional<str> shlex::read_token()
                                 SNK_DROP(aug_item259_16);
                         this->state_ = py::stored<Any>(this, escapedstate);
                     } else {
-                        // L261: elif self.state in ('a', 'c'):
-                        //           if not nextchar:
-                        //               self.state = None   # end of file
-                        //               break
-                        //           elif nextchar in self.whitespace:
-                        //               if self.debug >= 2:
-                        //                   print("shlex: I see whitespace in word state")
-                        //               self.state = ' '
-                        //               if self.token or (self.posix and quoted):
-                        //                   break   # emit current token
-                        //               else:
-                        //                   continue
-                        //           elif nextchar in self.commenters:
-                        //               self.instream.readline()
-                        //               self.lineno += 1
-                        //               if self.posix:
-                        //                   self.state = ' '
-                        //                   if self.token or (self.posix and quoted):
-                        //                       break   # emit current token
-                        //                   else:
-                        //                       continue
-                        //           elif self.state == 'c':
-                        //               if nextchar in self.punctuation_chars:
-                        //                   self.token += nextchar
-                        //               else:
-                        //                   if nextchar not in self.whitespace:
-                        //                       self._pushback_chars.append(nextchar)
-                        //                   self.state = ' '
-                        //                   break
-                        //           elif self.posix and nextchar in self.quotes:
-                        //               self.state = nextchar
-                        //           elif self.posix and nextchar in self.escape:
-                        //               escapedstate = 'a'
-                        //               self.state = nextchar
-                        //           elif (nextchar in self.wordchars or nextchar in self.quotes
-                        //                 or (self.whitespace_split and
-                        //                     nextchar not in self.punctuation_chars)):
-                        //               self.token += nextchar
-                        //           else:
-                        //               if self.punctuation_chars:
-                        //                   self._pushback_chars.append(nextchar)
-                        //               else:
-                        //                   self.pushback.insert(0, nextchar)
-                        //               if self.debug >= 2:
-                        //                   print("shlex: I see punctuation in word state")
-                        //               self.state = ' '
-                        //               if self.token or (self.posix and quoted):
-                        //                   break   # emit current token
-                        //               else:
-                        //                   continue
-                        bool tmp_36 = py::dyn::eq(this->state_, py::box(str("a")));  SNK_CHECK(261);
-                        bool or_3 = tmp_36;
-                        if (!or_3) {
-                            bool tmp_37 = py::dyn::eq(this->state_, py::box(str("c")));
-                                    SNK_CHECK(261);
-                            or_3 = tmp_37;
+                        bool value_2;
+                        bool quick_3 = false;
+                        while (!quick_3) {
+                            const Any state_1 = this->state_;
+                            bool is_1 = false;
+                            if (!py::dyn::quick_eq(state_1, py::box(str("a")), is_1))
+                                break;
+                            if (is_1) {
+                                value_2 = true;
+                                quick_3 = true;
+                                break;
+                            }
+                            bool is_2 = false;
+                            if (!py::dyn::quick_eq(state_1, py::box(str("c")), is_2))
+                                break;
+                            if (is_2) {
+                                value_2 = true;
+                                quick_3 = true;
+                                break;
+                            }
+                            value_2 = false;
+                            quick_3 = true;
+                            break;
                         }
-                        if (or_3) {
+                        if (!quick_3) {
+                            bool tmp_36 = py::dyn::eq(this->state_, py::box(str("a")));
+                                    SNK_CHECK(261);
+                            bool or_3 = tmp_36;
+                            if (!or_3) {
+                                bool tmp_37 = py::dyn::eq(this->state_, py::box(str("c")));
+                                        SNK_CHECK(261);
+                                or_3 = tmp_37;
+                            }
+                            value_2 = or_3;
+                        }
+                        if (value_2) {
                             // L262: if not nextchar:
                             //           self.state = None   # end of file
                             //           break
@@ -1932,52 +1951,426 @@ str quote(str s)
     bytes tmp_1 = py::encode_named(s, "utf-8", "surrogatepass");  SNK_KEEP(tmp_1); SNK_CHECK(364);
     for (Int _dyn_c_364_4 : tmp_1) {  SNK_KEEP(_dyn_c_364_4);
         c = py::box(_dyn_c_364_4);  SNK_KEEP(c);
-        // L366: if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c
-        //         == 64 or c == 37):
-        //           safe = False
-        //           break
-        bool tmp_2 = py::dyn::le(py::box(Int(97)), c);  SNK_CHECK(366);
-        bool and_1 = tmp_2;
-        if (and_1) {
-            bool tmp_3 = py::dyn::le(c, py::box(Int(122)));  SNK_CHECK(366);
-            and_1 = tmp_3;
-        }
-        bool or_1 = and_1;
-        if (!or_1) {
-            bool tmp_4 = py::dyn::le(py::box(Int(65)), c);  SNK_CHECK(366);
-            bool and_2 = tmp_4;
-            if (and_2) {
-                bool tmp_5 = py::dyn::le(c, py::box(Int(90)));  SNK_CHECK(366);
-                and_2 = tmp_5;
+        bool value_1;
+        bool quick_1 = false;
+        while (!quick_1) {
+            bool is_1 = false;
+            if (!py::dyn::quick_le(py::box(Int(97)), c, is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_le(c, py::box(Int(122)), is_2))
+                    break;
+                if (is_2) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_3 = false;
+                if (!py::dyn::quick_le(py::box(Int(65)), c, is_3))
+                    break;
+                if (is_3) {
+                    bool is_4 = false;
+                    if (!py::dyn::quick_le(c, py::box(Int(90)), is_4))
+                        break;
+                    if (is_4) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_5 = false;
+                    if (!py::dyn::quick_le(py::box(Int(43)), c, is_5))
+                        break;
+                    if (is_5) {
+                        bool is_6 = false;
+                        if (!py::dyn::quick_le(c, py::box(Int(58)), is_6))
+                            break;
+                        if (is_6) {
+                            value_1 = false;
+                            quick_1 = true;
+                            break;
+                        }
+                        bool is_7 = false;
+                        if (!py::dyn::quick_eq(c, py::box(Int(95)), is_7))
+                            break;
+                        if (is_7) {
+                            value_1 = false;
+                            quick_1 = true;
+                            break;
+                        }
+                        bool is_8 = false;
+                        if (!py::dyn::quick_eq(c, py::box(Int(61)), is_8))
+                            break;
+                        if (is_8) {
+                            value_1 = false;
+                            quick_1 = true;
+                            break;
+                        }
+                        bool is_9 = false;
+                        if (!py::dyn::quick_eq(c, py::box(Int(64)), is_9))
+                            break;
+                        if (is_9) {
+                            value_1 = false;
+                            quick_1 = true;
+                            break;
+                        }
+                        bool is_10 = false;
+                        if (!py::dyn::quick_eq(c, py::box(Int(37)), is_10))
+                            break;
+                        if (is_10) {
+                            value_1 = false;
+                            quick_1 = true;
+                            break;
+                        }
+                        value_1 = true;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_11 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(95)), is_11))
+                        break;
+                    if (is_11) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_12 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(61)), is_12))
+                        break;
+                    if (is_12) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_13 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(64)), is_13))
+                        break;
+                    if (is_13) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_14 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(37)), is_14))
+                        break;
+                    if (is_14) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_15 = false;
+                if (!py::dyn::quick_le(py::box(Int(43)), c, is_15))
+                    break;
+                if (is_15) {
+                    bool is_16 = false;
+                    if (!py::dyn::quick_le(c, py::box(Int(58)), is_16))
+                        break;
+                    if (is_16) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_17 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(95)), is_17))
+                        break;
+                    if (is_17) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_18 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(61)), is_18))
+                        break;
+                    if (is_18) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_19 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(64)), is_19))
+                        break;
+                    if (is_19) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_20 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(37)), is_20))
+                        break;
+                    if (is_20) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_21 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(95)), is_21))
+                    break;
+                if (is_21) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_22 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(61)), is_22))
+                    break;
+                if (is_22) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_23 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(64)), is_23))
+                    break;
+                if (is_23) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_24 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(37)), is_24))
+                    break;
+                if (is_24) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = true;
+                quick_1 = true;
+                break;
             }
-            or_1 = and_2;
-        }
-        if (!or_1) {
-            bool tmp_6 = py::dyn::le(py::box(Int(43)), c);  SNK_CHECK(366);
-            bool and_3 = tmp_6;
-            if (and_3) {
-                bool tmp_7 = py::dyn::le(c, py::box(Int(58)));  SNK_CHECK(366);
-                and_3 = tmp_7;
+            bool is_25 = false;
+            if (!py::dyn::quick_le(py::box(Int(65)), c, is_25))
+                break;
+            if (is_25) {
+                bool is_26 = false;
+                if (!py::dyn::quick_le(c, py::box(Int(90)), is_26))
+                    break;
+                if (is_26) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_27 = false;
+                if (!py::dyn::quick_le(py::box(Int(43)), c, is_27))
+                    break;
+                if (is_27) {
+                    bool is_28 = false;
+                    if (!py::dyn::quick_le(c, py::box(Int(58)), is_28))
+                        break;
+                    if (is_28) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_29 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(95)), is_29))
+                        break;
+                    if (is_29) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_30 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(61)), is_30))
+                        break;
+                    if (is_30) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_31 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(64)), is_31))
+                        break;
+                    if (is_31) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    bool is_32 = false;
+                    if (!py::dyn::quick_eq(c, py::box(Int(37)), is_32))
+                        break;
+                    if (is_32) {
+                        value_1 = false;
+                        quick_1 = true;
+                        break;
+                    }
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_33 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(95)), is_33))
+                    break;
+                if (is_33) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_34 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(61)), is_34))
+                    break;
+                if (is_34) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_35 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(64)), is_35))
+                    break;
+                if (is_35) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_36 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(37)), is_36))
+                    break;
+                if (is_36) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = true;
+                quick_1 = true;
+                break;
             }
-            or_1 = and_3;
+            bool is_37 = false;
+            if (!py::dyn::quick_le(py::box(Int(43)), c, is_37))
+                break;
+            if (is_37) {
+                bool is_38 = false;
+                if (!py::dyn::quick_le(c, py::box(Int(58)), is_38))
+                    break;
+                if (is_38) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_39 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(95)), is_39))
+                    break;
+                if (is_39) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_40 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(61)), is_40))
+                    break;
+                if (is_40) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_41 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(64)), is_41))
+                    break;
+                if (is_41) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                bool is_42 = false;
+                if (!py::dyn::quick_eq(c, py::box(Int(37)), is_42))
+                    break;
+                if (is_42) {
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_43 = false;
+            if (!py::dyn::quick_eq(c, py::box(Int(95)), is_43))
+                break;
+            if (is_43) {
+                value_1 = false;
+                quick_1 = true;
+                break;
+            }
+            bool is_44 = false;
+            if (!py::dyn::quick_eq(c, py::box(Int(61)), is_44))
+                break;
+            if (is_44) {
+                value_1 = false;
+                quick_1 = true;
+                break;
+            }
+            bool is_45 = false;
+            if (!py::dyn::quick_eq(c, py::box(Int(64)), is_45))
+                break;
+            if (is_45) {
+                value_1 = false;
+                quick_1 = true;
+                break;
+            }
+            bool is_46 = false;
+            if (!py::dyn::quick_eq(c, py::box(Int(37)), is_46))
+                break;
+            if (is_46) {
+                value_1 = false;
+                quick_1 = true;
+                break;
+            }
+            value_1 = true;
+            quick_1 = true;
+            break;
         }
-        if (!or_1) {
-            bool tmp_8 = py::dyn::eq(c, py::box(Int(95)));  SNK_CHECK(366);
-            or_1 = tmp_8;
+        if (!quick_1) {
+            bool tmp_2 = py::dyn::le(py::box(Int(97)), c);  SNK_CHECK(366);
+            bool and_1 = tmp_2;
+            if (and_1) {
+                bool tmp_3 = py::dyn::le(c, py::box(Int(122)));  SNK_CHECK(366);
+                and_1 = tmp_3;
+            }
+            bool or_1 = and_1;
+            if (!or_1) {
+                bool tmp_4 = py::dyn::le(py::box(Int(65)), c);  SNK_CHECK(366);
+                bool and_2 = tmp_4;
+                if (and_2) {
+                    bool tmp_5 = py::dyn::le(c, py::box(Int(90)));  SNK_CHECK(366);
+                    and_2 = tmp_5;
+                }
+                or_1 = and_2;
+            }
+            if (!or_1) {
+                bool tmp_6 = py::dyn::le(py::box(Int(43)), c);  SNK_CHECK(366);
+                bool and_3 = tmp_6;
+                if (and_3) {
+                    bool tmp_7 = py::dyn::le(c, py::box(Int(58)));  SNK_CHECK(366);
+                    and_3 = tmp_7;
+                }
+                or_1 = and_3;
+            }
+            if (!or_1) {
+                bool tmp_8 = py::dyn::eq(c, py::box(Int(95)));  SNK_CHECK(366);
+                or_1 = tmp_8;
+            }
+            if (!or_1) {
+                bool tmp_9 = py::dyn::eq(c, py::box(Int(61)));  SNK_CHECK(366);
+                or_1 = tmp_9;
+            }
+            if (!or_1) {
+                bool tmp_10 = py::dyn::eq(c, py::box(Int(64)));  SNK_CHECK(366);
+                or_1 = tmp_10;
+            }
+            if (!or_1) {
+                bool tmp_11 = py::dyn::eq(c, py::box(Int(37)));  SNK_CHECK(366);
+                or_1 = tmp_11;
+            }
+            value_1 = !or_1;
         }
-        if (!or_1) {
-            bool tmp_9 = py::dyn::eq(c, py::box(Int(61)));  SNK_CHECK(366);
-            or_1 = tmp_9;
-        }
-        if (!or_1) {
-            bool tmp_10 = py::dyn::eq(c, py::box(Int(64)));  SNK_CHECK(366);
-            or_1 = tmp_10;
-        }
-        if (!or_1) {
-            bool tmp_11 = py::dyn::eq(c, py::box(Int(37)));  SNK_CHECK(366);
-            or_1 = tmp_11;
-        }
-        if (!or_1) {
+        if (value_1) {
             safe = py::box(false);  SNK_KEEP(safe);
             break;
         }

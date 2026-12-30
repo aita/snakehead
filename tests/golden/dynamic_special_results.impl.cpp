@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_special_results;
@@ -22,8 +23,17 @@ constexpr const char* snk_file_ = "dynamic_special_results.py";
 // L13: def __init__(self, n):
 SNK_SMALL void A::init_(Any n)
 {
-    SNK_DEF("__init__", 13, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            py::quick_store<Any>(this, this->n, n);
+            py::quick_store<Any>(this, this->i, py::box(Int(1)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 13};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = py::stored<Any>(this, n);
     this->i = py::stored<Any>(this, py::box(dynamic_special_results::pick(1)));
 }
@@ -31,8 +41,19 @@ SNK_SMALL void A::init_(Any n)
 // L17: def __len__(self):
 SNK_SMALL Int A::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 17, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(n_1, n_2))
+                break;
+            return Int(n_2);
+        }
+    }
+    static constexpr py::Function fn_{"__len__", snk_file_, 17};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L18: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(18);
     return tmp_1;

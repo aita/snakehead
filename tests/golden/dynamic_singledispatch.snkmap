@@ -9,137 +9,137 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 43 163 self.__wrapped__ = func
 46 164 self.__name__ = func.__name__
 51 165 self.registry = {object: func}
-57 166 self._snk_found = {}
-62 168 def dispatch(self, cls):
-66 169 """The implementation for a class: that registered for it, or for the nearest class above it."""
-72 170 if cls in self._snk_found:
-75 171 return self._snk_found[cls]
-78 172 best = object
-87 173 for t in self.registry:
-95 174 if t is not object and issubclass(cls, t):
-106 175 if issubclass(t, best):
-109 176 best = t
-113 177 elif not issubclass(best, t):
-118 178 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
-133 179 self._snk_found[cls] = self.registry[best]
-136 180 return self.registry[best]
-142 182 def register(self, cls, func=None):
-154 184 if not isinstance(cls, type):
-158 185 if func is None:
-161 186 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
-170 187 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
-175 188 if func is None:
-177 189 return lambda f: self.register(cls, f)
-g 182
-183 189 return lambda f: self.register(cls, f)
-187 190 self.registry[cls] = func
-188 191 self._snk_found.clear()
-189 192 return func
-193 194 def __call__(self, *args, **kw):
-204 195 if not args:
-207 196 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-213 197 return self.dispatch(type(args[0]))(*args, **kw)
-222 199 def __repr__(self):
-228 200 return repr(self.__wrapped__)
-233 189 return lambda f: self.register(cls, f)
-243 0 
-253 15 _missing = object()
-256 18 def reduce(function, iterable, initial=_missing, /):
-260 35 _kwd_mark = (object(),)
-267 0 
-g 326
-g 329
-g 332
-g 337
-g 342
+56 166 self._snk_found = {}
+61 168 def dispatch(self, cls):
+65 169 """The implementation for a class: that registered for it, or for the nearest class above it."""
+71 170 if cls in self._snk_found:
+74 171 return self._snk_found[cls]
+77 172 best = object
+86 173 for t in self.registry:
+94 174 if t is not object and issubclass(cls, t):
+105 175 if issubclass(t, best):
+108 176 best = t
+112 177 elif not issubclass(best, t):
+117 178 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
+132 179 self._snk_found[cls] = self.registry[best]
+135 180 return self.registry[best]
+141 182 def register(self, cls, func=None):
+153 184 if not isinstance(cls, type):
+157 185 if func is None:
+160 186 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
+169 187 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
+174 188 if func is None:
+176 189 return lambda f: self.register(cls, f)
+g 181
+182 189 return lambda f: self.register(cls, f)
+186 190 self.registry[cls] = func
+187 191 self._snk_found.clear()
+188 192 return func
+192 194 def __call__(self, *args, **kw):
+203 195 if not args:
+206 196 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+212 197 return self.dispatch(type(args[0]))(*args, **kw)
+221 199 def __repr__(self):
+227 200 return repr(self.__wrapped__)
+232 189 return lambda f: self.register(cls, f)
+242 0 
+252 15 _missing = object()
+255 18 def reduce(function, iterable, initial=_missing, /):
+259 35 _kwd_mark = (object(),)
+266 0 
+g 325
+g 328
+g 331
+g 336
+g 341
 file dynamic_singledispatch.cppm dynamic_singledispatch.py
-26 16 class A: pass
-35 17 class B(A): pass
-43 18 class C(B): pass
-51 33 class Sq:
-80 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-152 25 show.register(type(None), lambda x, sep=",": "none")
+27 16 class A: pass
+36 17 class B(A): pass
+44 18 class C(B): pass
+52 33 class Sq:
+81 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+153 25 show.register(type(None), lambda x, sep=",": "none")
 file dynamic_singledispatch.impl.cpp dynamic_singledispatch.py
-27 34 def __init__(self, a): self.a = a
-46 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-c 40 75 15 _genexpr_15_50_gen
-c 79 110 15 _genexpr_15_50_gen
-145 5 @singledispatch
-150 8 return f"obj {x}"
-f 146 153 5 show
-156 9 @show.register(int)
-161 10 def _(x, sep=","): return f"int {x}"
-f 157 164 9 _
-167 11 @show.register
-171 12 def _(x: str, sep=","): return f"str {x!r}"
-f 168 172 11 _
-174 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-f 175 179 15 _genexpr_15_50
-182 13 @show.register(list)
-191 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-f 183 204 13 show_seq
-207 19 @show.register(A)
-211 20 def _(x, sep=","): return "A"
-f 208 212 19 _
-215 22 @show.register(C)
-219 23 def _(x, sep=","): return "C"
-f 216 220 22 _
-223 31 @functools.singledispatch
-228 32 def area(s): raise NotImplementedError(type(s).__name__)
-f 224 231 31 area
-234 35 @area.register
-239 36 def _(s: Sq): return s.a ** 2
-f 235 242 35 _
-248 25 show.register(type(None), lambda x, sep=",": "none")
-f 249 253 25 <lambda>
-256 3 import functools
-288 0 
-298 5 @singledispatch
-g 304
-305 5 @singledispatch
-313 9 @show.register(int)
-g 323
-324 9 @show.register(int)
-330 11 @show.register
-g 340
-341 11 @show.register
-348 13 @show.register(list)
-355 14 @show.register(tuple)
-g 370
-371 14 @show.register(tuple)
-379 13 @show.register(list)
-387 19 @show.register(A)
-g 395
-396 19 @show.register(A)
-403 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
-420 22 @show.register(C)
-g 428
-429 22 @show.register(C)
-436 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
-474 25 show.register(type(None), lambda x, sep=",": "none")
-g 481
-482 25 show.register(type(None), lambda x, sep=",": "none")
-490 26 print(show(None))
-493 27 try: show()
-l 494 495
-497 28 except TypeError as e: print(e)
-l 496 499
-500 29 try: show.register(3)
-l 501 503
-505 30 except TypeError as e: print(e)
-l 504 507
-509 31 @functools.singledispatch
-g 515
-516 31 @functools.singledispatch
-522 35 @area.register
-g 530
-531 35 @area.register
-544 37 print(area(Sq(3)))
-548 38 try: area(1.5)
-l 549 550
-551 39 except NotImplementedError as e: print("no", e)
-l 551 552
-f 257 553 1 <module>
-557 3 import functools
-g 673
-674 3 import functools
+29 34 def __init__(self, a): self.a = a
+48 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+c 42 77 15 _genexpr_15_50_gen
+c 81 112 15 _genexpr_15_50_gen
+147 5 @singledispatch
+152 8 return f"obj {x}"
+f 148 155 5 show
+158 9 @show.register(int)
+163 10 def _(x, sep=","): return f"int {x}"
+f 159 166 9 _
+169 11 @show.register
+173 12 def _(x: str, sep=","): return f"str {x!r}"
+f 170 174 11 _
+176 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+f 177 181 15 _genexpr_15_50
+184 13 @show.register(list)
+193 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+f 185 206 13 show_seq
+209 19 @show.register(A)
+213 20 def _(x, sep=","): return "A"
+f 210 214 19 _
+217 22 @show.register(C)
+221 23 def _(x, sep=","): return "C"
+f 218 222 22 _
+225 31 @functools.singledispatch
+230 32 def area(s): raise NotImplementedError(type(s).__name__)
+f 226 233 31 area
+236 35 @area.register
+262 36 def _(s: Sq): return s.a ** 2
+f 237 265 35 _
+271 25 show.register(type(None), lambda x, sep=",": "none")
+f 272 276 25 <lambda>
+279 3 import functools
+311 0 
+321 5 @singledispatch
+g 327
+328 5 @singledispatch
+336 9 @show.register(int)
+g 346
+347 9 @show.register(int)
+353 11 @show.register
+g 363
+364 11 @show.register
+371 13 @show.register(list)
+378 14 @show.register(tuple)
+g 393
+394 14 @show.register(tuple)
+402 13 @show.register(list)
+410 19 @show.register(A)
+g 418
+419 19 @show.register(A)
+426 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
+443 22 @show.register(C)
+g 451
+452 22 @show.register(C)
+459 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
+497 25 show.register(type(None), lambda x, sep=",": "none")
+g 504
+505 25 show.register(type(None), lambda x, sep=",": "none")
+513 26 print(show(None))
+516 27 try: show()
+l 517 518
+520 28 except TypeError as e: print(e)
+l 519 522
+523 29 try: show.register(3)
+l 524 526
+528 30 except TypeError as e: print(e)
+l 527 530
+532 31 @functools.singledispatch
+g 538
+539 31 @functools.singledispatch
+545 35 @area.register
+g 553
+554 35 @area.register
+567 37 print(area(Sq(3)))
+571 38 try: area(1.5)
+l 572 573
+574 39 except NotImplementedError as e: print("no", e)
+l 574 575
+f 280 576 1 <module>
+580 3 import functools
+g 696
+697 3 import functools

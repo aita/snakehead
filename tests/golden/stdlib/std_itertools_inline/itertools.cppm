@@ -810,7 +810,7 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
                 SNK_LEAVE_PASS();
         indices = snk_h_comp_563_14;
         // L564: yield _as_tuple(*[pool[i] for i in indices])
-        snk_h_comp_564_21 = list<T>();
+        snk_h_comp_564_21 = list<T>::with_room(py::room_of(indices));
         snk_h_v_i_564_21_seq_1 = indices;
         snk_h_v_i_564_21_it_1 = snk_h_v_i_564_21_seq_1.begin();
         while (snk_h_v_i_564_21_it_1 != snk_h_v_i_564_21_seq_1.end()) {
@@ -874,7 +874,7 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
             }
                     SNK_LEAVE_PASS();
             // L576: yield _as_tuple(*[pool[i] for i in indices])
-            snk_h_comp_576_25 = list<T>();
+            snk_h_comp_576_25 = list<T>::with_room(py::room_of(indices));
             snk_h_v_i_576_25_seq_1 = indices;
             snk_h_v_i_576_25_it_1 = snk_h_v_i_576_25_seq_1.begin();
             while (snk_h_v_i_576_25_it_1 != snk_h_v_i_576_25_seq_1.end()) {

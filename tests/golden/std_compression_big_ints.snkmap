@@ -2191,91 +2191,91 @@ file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
 file lzma.impl.cpp ../../stdlib/lzma.py
-48 46 def __init__(self, format: int, filters: list[Any] | None) -> None:
-52 47 self._snk_format: int = format
-53 48 self._snk_filters: list[Any] | None = filters
-56 49 self._snk_stream: LZMADecompressor = LZMADecompressor(format, None, filters)
-63 51 def decompress(self, data: bytes, max_length: int) -> bytes:
-68 52 return self._snk_stream.decompress(data, max_length)
-73 54 def ended(self) -> bool:
-75 55 return self._snk_stream.eof
-79 57 def needs_input(self) -> bool:
-81 58 return self._snk_stream.needs_input
-85 60 def unused_data(self) -> bytes:
-87 61 return self._snk_stream.unused_data
-91 63 def another(self) -> Decoder:
-96 64 return _LzmaDecoder(self._snk_format, self._snk_filters)
-102 66 def follows(self, data: bytes, max_length: int) -> bytes | None:
-107 67 try:
-109 68 return self._snk_stream.decompress(data, max_length)
-l 108 111
-112 70 return None
-l 112 113
-114 67 try:
-165 83 def __init__(self, filename: str | PathLike | _BinaryBase, mode: str = "r", *, format: int | None = None, check: int = -1,
-172 127 compressor: LZMACompressor | None = None
-173 128 decoder: _LzmaDecoder | None = None
-176 129 if mode == "r" or mode == "rb":
-177 130 if check != -1:
-180 131 raise ValueError("Cannot specify an integrity check when opening a file for reading")
-185 132 if preset is not None:
-188 133 raise ValueError("Cannot specify a preset compression level when opening a file for reading")
-194 134 elif mode in ("w", "wb", "a", "ab", "x", "xb"):
-196 135 compressor = LZMACompressor(FORMAT_XZ if format is None else format, check, preset, filters)
-201 137 raise ValueError(f"Invalid mode: {mode!r}")
-206 138 super().__init__(underlying(filename, mode[:1] + "b"), not isinstance(filename, _BinaryBase))
-210 139 self._compressor: LZMACompressor | None = compressor
-211 140 if compressor is None:
-212 141 try:
-214 142 decoder = _LzmaDecoder(FORMAT_AUTO if format is None else format, filters)
-l 213 219
-220 144 self._snk_abandon()
-222 145 raise
-l 220 223
-224 146 self._snk_reader = DecompressReader(self._fp, decoder)
-229 148 self._snk_finish_when_dropped()
-234 150 def __enter__(self) -> "LZMAFile":
-240 151 if self.closed:
-243 152 raise ValueError("I/O operation on closed file.")
-246 153 return self
-250 155 def _snk_packed(self, data: bytes) -> bytes:
-255 156 return b"" if self._compressor is None else self._compressor.compress(data)
-267 158 def _snk_rest(self) -> bytes:
-272 159 return b"" if self._compressor is None else self._compressor.flush()
-287 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
-295 177 """Open an LZMA-compressed file in binary or text mode.
-298 199 text = check_text(mode, encoding, errors, newline, "'")
-305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
-310 201 if text:
-313 202 return as_text(file, encoding, errors, newline)
-323 203 return file
-335 21 import io
-339 25 from _lzma import (
-340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-341 0 
-347 21 import io
-g 428
-429 21 import io
-g 434
-435 21 import io
-g 439
-440 21 import io
+49 46 def __init__(self, format: int, filters: list[Any] | None) -> None:
+53 47 self._snk_format: int = format
+54 48 self._snk_filters: list[Any] | None = filters
+57 49 self._snk_stream: LZMADecompressor = LZMADecompressor(format, None, filters)
+64 51 def decompress(self, data: bytes, max_length: int) -> bytes:
+69 52 return self._snk_stream.decompress(data, max_length)
+74 54 def ended(self) -> bool:
+76 55 return self._snk_stream.eof
+80 57 def needs_input(self) -> bool:
+82 58 return self._snk_stream.needs_input
+86 60 def unused_data(self) -> bytes:
+88 61 return self._snk_stream.unused_data
+92 63 def another(self) -> Decoder:
+97 64 return _LzmaDecoder(self._snk_format, self._snk_filters)
+103 66 def follows(self, data: bytes, max_length: int) -> bytes | None:
+108 67 try:
+110 68 return self._snk_stream.decompress(data, max_length)
+l 109 112
+113 70 return None
+l 113 114
+115 67 try:
+166 83 def __init__(self, filename: str | PathLike | _BinaryBase, mode: str = "r", *, format: int | None = None, check: int = -1,
+173 127 compressor: LZMACompressor | None = None
+174 128 decoder: _LzmaDecoder | None = None
+177 129 if mode == "r" or mode == "rb":
+178 130 if check != -1:
+181 131 raise ValueError("Cannot specify an integrity check when opening a file for reading")
+186 132 if preset is not None:
+189 133 raise ValueError("Cannot specify a preset compression level when opening a file for reading")
+195 134 elif mode in ("w", "wb", "a", "ab", "x", "xb"):
+197 135 compressor = LZMACompressor(FORMAT_XZ if format is None else format, check, preset, filters)
+202 137 raise ValueError(f"Invalid mode: {mode!r}")
+207 138 super().__init__(underlying(filename, mode[:1] + "b"), not isinstance(filename, _BinaryBase))
+211 139 self._compressor: LZMACompressor | None = compressor
+212 140 if compressor is None:
+213 141 try:
+215 142 decoder = _LzmaDecoder(FORMAT_AUTO if format is None else format, filters)
+l 214 220
+221 144 self._snk_abandon()
+223 145 raise
+l 221 224
+225 146 self._snk_reader = DecompressReader(self._fp, decoder)
+230 148 self._snk_finish_when_dropped()
+235 150 def __enter__(self) -> "LZMAFile":
+248 151 if self.closed:
+251 152 raise ValueError("I/O operation on closed file.")
+254 153 return self
+258 155 def _snk_packed(self, data: bytes) -> bytes:
+263 156 return b"" if self._compressor is None else self._compressor.compress(data)
+275 158 def _snk_rest(self) -> bytes:
+280 159 return b"" if self._compressor is None else self._compressor.flush()
+295 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
+303 177 """Open an LZMA-compressed file in binary or text mode.
+306 199 text = check_text(mode, encoding, errors, newline, "'")
+313 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
+318 201 if text:
+321 202 return as_text(file, encoding, errors, newline)
+331 203 return file
+343 21 import io
+347 25 from _lzma import (
+348 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+349 0 
+355 21 import io
+g 436
+437 21 import io
 g 442
 443 21 import io
-g 445
-446 21 import io
-g 448
-449 21 import io
-g 451
-452 21 import io
-g 485
-486 21 import io
-g 503
-504 21 import io
-g 506
-507 21 import io
-g 510
-511 21 import io
+g 447
+448 21 import io
+g 450
+451 21 import io
+g 453
+454 21 import io
+g 456
+457 21 import io
+g 459
+460 21 import io
+g 493
+494 21 import io
+g 511
+512 21 import io
+g 514
+515 21 import io
+g 518
+519 21 import io
 file _zstd.cppm ../../stdlib/_zstd.py
 305 47 class ZstdError(Exception):
 315 160 class FrameInfo:
@@ -2529,81 +2529,81 @@ file compression.zstd.impl.cpp ../../stdlib/compression/zstd.py
 120 91 if kind == "r":
 122 92 if level is not None:
 124 93 raise TypeError("level is illegal in read mode")
-132 94 elif kind in ("w", "a", "x"):
-143 95 compressor = ZstdCompressor(level, options, zstd_dict)
-147 97 raise ValueError(f"Invalid mode: {kind!r}")
-153 98 super().__init__(underlying(file, kind + "b"), not isinstance(file, _BinaryBase))
-158 99 self._compressor: ZstdCompressor | None = compressor
-159 100 if compressor is None:
-160 101 try:
-162 102 self._snk_reader = DecompressReader(self._fp, _ZstdDecoder(zstd_dict, options))
-l 161 172
-174 104 self._snk_abandon()
-176 105 raise
-l 174 177
-179 107 self._snk_finish_when_dropped()
-184 109 def __enter__(self) -> "ZstdFile":
-190 110 if self.closed:
-193 111 raise ValueError("I/O operation on closed file.")
-196 112 return self
-200 114 def _snk_packed(self, data: bytes) -> bytes:
-205 115 return b"" if self._compressor is None else self._compressor.compress(data)
-217 117 def _snk_rest(self) -> bytes:
-223 118 c = self._compressor
-226 119 return b"" if c is None or c.last_mode == 2 else c.flush(2)
-248 122 def mode(self) -> str:
-253 123 return "wb" if self._snk_reader is None and not self.closed else "rb"
-262 125 def seek(self, offset: int, whence: int = 0) -> int:
-267 126 return self._snk_reading().seek(offset, whence)
-275 128 def flush(self, mode: int = 1) -> None:
-289 129 """Flush remaining data to the underlying stream.
-292 139 c = self._compressor
-293 140 if c is None:
-294 141 return
-297 142 self._check_not_closed()
-298 143 if mode != 1 and mode != 2:
-301 144 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
-309 145 if c.last_mode == mode:
-314 146 return
-317 147 self._fp.write(c.flush(mode))
-324 148 self._fp.flush()
-328 56 class ZstdFile(CompressedFile):
-343 163 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
-350 166 """Open a Zstandard compressed file in binary or text mode.
-353 194 text = check_text(mode, encoding, errors, newline, '"')
-360 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
-365 196 if text:
-368 197 return as_text(binary, encoding, errors, newline)
-378 198 return binary
-389 14 import io
-393 18 from _zstd import (
-394 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-395 0 
-401 14 import io
-g 484
-485 14 import io
-g 493
-494 14 import io
-g 498
-499 14 import io
-g 501
-502 14 import io
-g 504
-505 14 import io
-g 507
-508 14 import io
+128 94 elif kind in ("w", "a", "x"):
+173 95 compressor = ZstdCompressor(level, options, zstd_dict)
+177 97 raise ValueError(f"Invalid mode: {kind!r}")
+183 98 super().__init__(underlying(file, kind + "b"), not isinstance(file, _BinaryBase))
+188 99 self._compressor: ZstdCompressor | None = compressor
+189 100 if compressor is None:
+190 101 try:
+192 102 self._snk_reader = DecompressReader(self._fp, _ZstdDecoder(zstd_dict, options))
+l 191 202
+204 104 self._snk_abandon()
+206 105 raise
+l 204 207
+209 107 self._snk_finish_when_dropped()
+214 109 def __enter__(self) -> "ZstdFile":
+227 110 if self.closed:
+230 111 raise ValueError("I/O operation on closed file.")
+233 112 return self
+237 114 def _snk_packed(self, data: bytes) -> bytes:
+242 115 return b"" if self._compressor is None else self._compressor.compress(data)
+254 117 def _snk_rest(self) -> bytes:
+260 118 c = self._compressor
+263 119 return b"" if c is None or c.last_mode == 2 else c.flush(2)
+285 122 def mode(self) -> str:
+301 123 return "wb" if self._snk_reader is None and not self.closed else "rb"
+310 125 def seek(self, offset: int, whence: int = 0) -> int:
+315 126 return self._snk_reading().seek(offset, whence)
+323 128 def flush(self, mode: int = 1) -> None:
+337 129 """Flush remaining data to the underlying stream.
+340 139 c = self._compressor
+341 140 if c is None:
+342 141 return
+345 142 self._check_not_closed()
+346 143 if mode != 1 and mode != 2:
+349 144 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
+357 145 if c.last_mode == mode:
+362 146 return
+365 147 self._fp.write(c.flush(mode))
+372 148 self._fp.flush()
+376 56 class ZstdFile(CompressedFile):
+391 163 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
+398 166 """Open a Zstandard compressed file in binary or text mode.
+401 194 text = check_text(mode, encoding, errors, newline, '"')
+408 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
+413 196 if text:
+416 197 return as_text(binary, encoding, errors, newline)
+426 198 return binary
+437 14 import io
+441 18 from _zstd import (
+442 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+443 0 
+449 14 import io
+g 532
+533 14 import io
+g 541
+542 14 import io
 g 546
 547 14 import io
-g 565
-566 14 import io
-g 568
-569 14 import io
-g 572
-573 14 import io
-g 575
-576 14 import io
-g 581
-582 14 import io
+g 549
+550 14 import io
+g 552
+553 14 import io
+g 555
+556 14 import io
+g 594
+595 14 import io
+g 613
+614 14 import io
+g 616
+617 14 import io
+g 620
+621 14 import io
+g 623
+624 14 import io
+g 629
+630 14 import io
 file std_compression_big_ints.cppm std_compression_big_ints.py
 file std_compression_big_ints.impl.cpp std_compression_big_ints.py
 34 8 def one(k: int, n: int) -> None:

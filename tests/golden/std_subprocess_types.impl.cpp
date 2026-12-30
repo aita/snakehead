@@ -149,7 +149,7 @@ list<Int> sizes(list<::snk::subprocess::CompletedProcess<bytes>*> done)
 {
     SNK_DEF("sizes", 32, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(done));
     for (::snk::subprocess::CompletedProcess<bytes>* d : done) {
                 SNK_GC_WITH(done, comp, d); SNK_POLL(33);
         // L33: [len(d.stdout) for d in done]

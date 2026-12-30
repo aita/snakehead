@@ -104,8 +104,22 @@ SNK_SMALL void Names_::init_(Any names)
 // L117: def __getitem__(self, i: Any) -> Any:
 SNK_SMALL Any Names_::snk_u_ZuZugetitem_Zu(Any i)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _snk_names_1 = this->_snk_names;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(i, n_1))
+            break;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(_snk_names_1, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(n_1, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(_snk_names_1, at_1);
+        return item_1;
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
-
     // L118: return self._snk_names[i]
     Any tmp_1 = py::dyn::getitem(this->_snk_names, i);  SNK_CHECK(118);
     return tmp_1;
@@ -114,8 +128,15 @@ SNK_SMALL Any Names_::snk_u_ZuZugetitem_Zu(Any i)
 // L120: def __len__(self):
 SNK_SMALL Int Names_::snk_u_ZuZulen_Zu()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _snk_names_1 = this->_snk_names;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(_snk_names_1, size_1))
+            break;
+        return Int(size_1);
+    }
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
-
     // L121: return len(self._snk_names)
     Int tmp_1 = py::dyn::len(this->_snk_names);  SNK_CHECK(121);
     return tmp_1;
@@ -861,7 +882,7 @@ Any Calendar::_snk_weeks_of_dates(Any year, Any month)
     SNK_LIB_FRAME(Any);
 
     Any dates = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any item234_44;
     // L234: [datetime.date(y, m, d) for y, m, d in self.itermonthdays3(year, month)]
     Int tmp_1 = py::dyn::to_int(year);  SNK_CHECK(234);
@@ -889,7 +910,7 @@ Any Calendar::_snk_weeks_of_dates(Any year, Any month)
     }
             SNK_DROP(Calendar_itermonthdays3_1, month, item234_44, year); SNK_CHECK(234);
     dates = py::box(comp);  SNK_KEEP(dates); SNK_DROP(comp);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     // L235: [ dates[i:i+7] for i in range(0, len(dates), 7) ]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int tmp_6 = py::dyn::len(dates);  SNK_CHECK(235);
@@ -972,7 +993,7 @@ list<Any> Calendar::monthdays2calendar(Int year, Int month)
     Iterator<Any>* itermonthdays2_1 = itermonthdays2(year, month);  SNK_KEEP(itermonthdays2_1);
     days = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(itermonthdays2_1)});
             SNK_KEEP(days); SNK_DROP(itermonthdays2_1, month, year); SNK_CHECK(299);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     // L300: [ days[i:i+7] for i in range(0, len(days), 7) ]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int tmp_1 = py::dyn::len(days);  SNK_CHECK(300);
@@ -1016,7 +1037,7 @@ list<Any> Calendar::monthdayscalendar(Int year, Int month)
     Iterator<Any>* itermonthdays_1 = itermonthdays(year, month);  SNK_KEEP(itermonthdays_1);
     days = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(itermonthdays_1)});
             SNK_KEEP(days); SNK_DROP(itermonthdays_1, month, year); SNK_CHECK(307);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     // L308: [ days[i:i+7] for i in range(0, len(days), 7) ]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int tmp_1 = py::dyn::len(days);  SNK_CHECK(308);
@@ -1053,7 +1074,7 @@ list<Any> Calendar::yeardatescalendar(Int year, Int width)
     SNK_LIB_FRAME(list<Any>);
 
     Any months = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, year, width, months, comp, (list<Any>) comp_2, (Any) i,
                     (Any) snk_u, (Int) tmp_1, (Any) snk_u_1, (py::dyn::Loop) loop_1, (Any) tmp_3);
     for (std::int64_t m = 1; m < 13; m++) {
@@ -1063,7 +1084,7 @@ list<Any> Calendar::yeardatescalendar(Int year, Int width)
         comp.append(_snk_weeks_of_dates_1);  SNK_CHECK(317);
     }
     months = py::box(comp);  SNK_KEEP(months);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any i;  SNK_KEEP(i);
     // L318: [months[i:i+width] for i in range(0, len(months), width) ]
     Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
@@ -1088,7 +1109,7 @@ list<Any> Calendar::yeardays2calendar(Int year, Int width)
     SNK_LIB_FRAME(list<Any>);
 
     Any months = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, year, width, months, comp,
                     (list<Any>) monthdays2calendar_1, (list<Any>) comp_2, (Any) i, (Any) snk_u,
                     (Int) tmp_1, (Any) snk_u_1, (py::dyn::Loop) loop_1, (Any) tmp_3);
@@ -1099,7 +1120,7 @@ list<Any> Calendar::yeardays2calendar(Int year, Int width)
         comp.append(py::box(monthdays2calendar_1));  SNK_DROP(monthdays2calendar_1); SNK_CHECK(328);
     }
     months = py::box(comp);  SNK_KEEP(months);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any i;  SNK_KEEP(i);
     // L329: [months[i:i+width] for i in range(0, len(months), width) ]
     Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
@@ -1124,7 +1145,7 @@ list<Any> Calendar::yeardayscalendar(Int year, Int width)
     SNK_LIB_FRAME(list<Any>);
 
     Any months = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, year, width, months, comp,
                     (list<Any>) monthdayscalendar_1, (list<Any>) comp_2, (Any) i, (Any) snk_u,
                     (Int) tmp_1, (Any) snk_u_1, (py::dyn::Loop) loop_1, (Any) tmp_3);
@@ -1135,7 +1156,7 @@ list<Any> Calendar::yeardayscalendar(Int year, Int width)
         comp.append(py::box(monthdayscalendar_1));  SNK_DROP(monthdayscalendar_1); SNK_CHECK(337);
     }
     months = py::box(comp);  SNK_KEEP(months);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any i;  SNK_KEEP(i);
     // L338: [months[i:i+width] for i in range(0, len(months), width) ]
     Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
@@ -1390,19 +1411,19 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) value_1, (str) formatweekheader_1,
                     (list<Any>) yeardays2calendar_1, (Any) counted431_24,
                     (py::shadow::ErasedWide) held, (Any) tmp_7, (Any) tmp_8, (Any) snk_u,
-                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (str) value_2,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (str) value_3,
                     (fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)>) _genexpr_435_20, (Any) tmp_13,
                     (fn<Any()>) tmp_14, (Any) genexpr_435_20, (Int) tmp_15, (str) formatstring_1,
-                    (str) value_3, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_439_22,
+                    (str) value_4, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_439_22,
                     (Any) tmp_16, (Any) genexpr_439_22, (Int) tmp_17, (str) formatstring_2,
-                    (str) value_4, (list<Any>) comp, (Any) cal_2, (py::dyn::Loop) loop_1,
+                    (str) value_5, (list<Any>) comp, (Any) cal_2, (py::dyn::Loop) loop_1,
                     (Int) tmp_18, (Int) _dyn_j_445_12_from_1, (Int) _dyn_j_445_12_to_1,
                     (py::RangeLoop<true>) _dyn_j_445_12_range_1, (Int) _dyn_j_445_12_big_1,
                     (Any) _dyn_cal_447_16, (py::dyn::Loop) loop_2, (Int) tmp_21, (Any) tmp_23,
-                    (str) formatweek_1), ((str) formatstring_3, (str) value_5));
+                    (str) formatweek_1), ((str) formatstring_3, (str) value_6));
     colwidth->value = py::stored<Any>(colwidth,
             py::box(py::own::sub<1>(py::own::mul<1>(w + 1, Int(7)), Int(1))));
-    v = py::box(list<Any>());  SNK_KEEP(v);
+    v = py::box(list<Any>::to_fill());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(427);
     // L428: a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
     str tmp_1 = py::to_str(theyear);  SNK_KEEP(tmp_1); SNK_CHECK(428);
@@ -1464,8 +1485,8 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         months = py::dyn::run(py::dyn::Op(49), "range", {tmp_8, tmp_12});
                 SNK_KEEP(months); SNK_CHECK(433);
         // L434: a('\n'*l)
-        str value_2 = str("\n") * l;  SNK_KEEP(value_2); SNK_CHECK(434);
-        py::dyn::call(a, {py::box(value_2)});  SNK_CHECK(434);
+        str value_3 = str("\n") * l;  SNK_KEEP(value_3); SNK_CHECK(434);
+        py::dyn::call(a, {py::box(value_3)});  SNK_CHECK(434);
         // L435: names = (self.formatmonthname(theyear, k, colwidth, False)
         //                for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)> _genexpr_435_20 = _genexpr_435_20_closure_0{};
@@ -1482,8 +1503,8 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 SNK_KEEP(formatstring_1); SNK_CHECK(437);
         py::dyn::call(a, {py::box(formatstring_1.rstrip())});  SNK_CHECK(437);
         // L438: a('\n'*l)
-        str value_3 = str("\n") * l;  SNK_KEEP(value_3); SNK_CHECK(438);
-        py::dyn::call(a, {py::box(value_3)});  SNK_CHECK(438);
+        str value_4 = str("\n") * l;  SNK_KEEP(value_4); SNK_CHECK(438);
+        py::dyn::call(a, {py::box(value_4)});  SNK_CHECK(438);
         // L439: headers = (header for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_439_22 = _genexpr_439_22_closure_2{};
                 SNK_KEEP(_genexpr_439_22);
@@ -1497,11 +1518,11 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 SNK_KEEP(formatstring_2); SNK_CHECK(440);
         py::dyn::call(a, {py::box(formatstring_2.rstrip())});  SNK_CHECK(440);
         // L441: a('\n'*l)
-        str value_4 = str("\n") * l;  SNK_KEEP(value_4); SNK_CHECK(441);
-        py::dyn::call(a, {py::box(value_4)});  SNK_CHECK(441);
+        str value_5 = str("\n") * l;  SNK_KEEP(value_5); SNK_CHECK(441);
+        py::dyn::call(a, {py::box(value_5)});  SNK_CHECK(441);
 
         // L444: height = max(len(cal) for cal in row)
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
         bool part_running = false;
 
@@ -1531,8 +1552,8 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 SNK_KEEP(height);
                 SNK_DROP(_genexpr_435_20, _genexpr_439_22, formatstring_1, formatstring_2);
                 SNK_DROP(genexpr_435_20, genexpr_439_22, comp, snk_u, tmp_10, tmp_11, tmp_12);
-                SNK_DROP(tmp_13, tmp_14, tmp_16, tmp_7, tmp_8, tmp_9, value_2, value_3);
-                SNK_DROP(value_4); SNK_CHECK(444);
+                SNK_DROP(tmp_13, tmp_14, tmp_16, tmp_7, tmp_8, tmp_9, value_3, value_4);
+                SNK_DROP(value_5); SNK_CHECK(444);
         // L445: for j in range(height):
         //           weeks = []
         //           for cal in row:
@@ -1560,7 +1581,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
             for (; _dyn_j_445_12_range_1.next(_dyn_j_445_12_big_1); ) {
                         SNK_KEEP(_dyn_j_445_12_big_1); SNK_KEEP_MOVED(_dyn_j_445_12_range_1);
                 j = py::box(_dyn_j_445_12_big_1);  SNK_KEEP(j);
-                weeks = py::box(list<Any>());  SNK_KEEP(weeks);
+                weeks = py::box(list<Any>::to_fill());  SNK_KEEP(weeks);
                 Any _dyn_cal_447_16;  SNK_KEEP(_dyn_cal_447_16);
                 // L447: for cal in row:
                 //           if j >= len(cal):
@@ -1598,8 +1619,8 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 py::dyn::call(a, {py::box(formatstring_3.rstrip())});
                         SNK_DROP(formatstring_3); SNK_CHECK(452);
                 // L453: a('\n' * l)
-                str value_5 = str("\n") * l;  SNK_KEEP(value_5); SNK_CHECK(453);
-                py::dyn::call(a, {py::box(value_5)});  SNK_DROP(value_5); SNK_CHECK(453);
+                str value_6 = str("\n") * l;  SNK_KEEP(value_6); SNK_CHECK(453);
+                py::dyn::call(a, {py::box(value_6)});  SNK_DROP(value_6); SNK_CHECK(453);
             }
         }
     }
@@ -1831,7 +1852,7 @@ str HTMLCalendar::formatmonth(Int theyear, Int themonth, bool withyear)
             SNK_ROOTS_IN(py::ctx(), this, theyear, themonth, v, a, week, (Any) snk_u, (Any) tmp_1,
                     (str) formatmonthname_1, (str) formatweekheader_1,
                     (list<Any>) monthdays2calendar_1, (Any) _dyn_week_543_8, (str) formatweek_1);
-    v = py::box(list<Any>());  SNK_KEEP(v);
+    v = py::box(list<Any>::to_fill());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(535);
     // L536: a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
     //           self.cssclass_month))
@@ -1895,7 +1916,7 @@ str HTMLCalendar::formatyear(Int theyear, Int width)
                     (Int) part_range_at_to_1, (py::RangeLoop<true>) part_range_at_range_1,
                     (Int) part_range_at_big_1, (Int) _dyn_i_562_8, (Any) tmp_6, (Any) tmp_7,
                     (Any) _dyn_m_566_12, (py::dyn::Loop) loop_1, (str) formatmonth_1);
-    v = py::box(list<Any>());  SNK_KEEP(v);
+    v = py::box(list<Any>::to_fill());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(555);
     width = py::max_of<Int>(width, 1);  SNK_KEEP(width);
     // L557: a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
@@ -2017,7 +2038,7 @@ str HTMLCalendar::formatyearpage(Int theyear, Int width, Optional<str> css, Opti
         encoding = Optional<str>{py::some, "utf-8"};
     }
             SNK_ROOTS_IN(py::ctx(), this, theyear, width, css, encoding, v, a, (str) formatyear_1);
-    v = py::box(list<Any>());  SNK_KEEP(v);
+    v = py::box(list<Any>::to_fill());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(581);
     // L582: a('<?xml version="1.0" encoding="%s"?>\n' % encoding)
     Any tmp_1 = py::dyn::mod(py::box(str("<?xml version=\"1.0\" encoding=\"%s\"?>\n")),
@@ -2098,22 +2119,39 @@ Any _ordinal(Any year, Any month, Any day)
     Any y = py::dyn::unbound();
     Any days = py::dyn::unbound();
     Any m = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), year, month, day, y, days, m, (str) tmp_3, (Any) _monthlen_2,
-                    (str) tmp_4, (str) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_11,
-                    (Int) _dyn_m_156_4_from_1, (Int) _dyn_m_156_4_to_1,
-                    (py::RangeLoop<true>) _dyn_m_156_4_range_1, (Int) _dyn_m_156_4_big_1);
+            SNK_ROOTS_IN(py::ctx(), year, month, day, y, days, m, (Any) part_chained_0, (str) tmp_3,
+                    (Any) _monthlen_2, (str) tmp_4, (str) tmp_5, (str) tmp_6, (Any) value_2,
+                    (Any) tmp_7, (Any) tmp_9, (Any) tmp_11, (Int) _dyn_m_156_4_from_1,
+                    (Int) _dyn_m_156_4_to_1, (py::RangeLoop<true>) _dyn_m_156_4_range_1,
+                    (Int) _dyn_m_156_4_big_1);
     // L152: if not 1 <= day <= _monthlen(year, month):
     //           raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month
     //         {month} in year {year}")
-    Any part_chained_0 = py::box(Int(1));
-    bool tmp_1 = py::dyn::le(part_chained_0, day);  SNK_CHECK(152);
-    bool and_1 = tmp_1;
-    if (and_1) {
-        Any _monthlen_1 = calendar::_monthlen(year, month);  SNK_CHECK(152);
-        bool tmp_2 = py::dyn::le(day, _monthlen_1);  SNK_CHECK(152);
-        and_1 = tmp_2;
+    Any part_chained_0 = py::box(Int(1));  SNK_KEEP(part_chained_0);
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_le(part_chained_0, day, is_1))
+            break;
+        if (is_1)
+            break;
+        value_1 = false;
+        quick_1 = true;
+        break;
     }
-    bool part_chained_0_result = and_1;
+    if (!quick_1) {
+        bool tmp_1 = py::dyn::le(part_chained_0, day);  SNK_CHECK(152);
+        bool and_1 = tmp_1;
+        if (and_1) {
+            Any _monthlen_1 = calendar::_monthlen(year, month);  SNK_CHECK(152);
+            bool tmp_2 = py::dyn::le(day, _monthlen_1);  SNK_CHECK(152);
+            and_1 = tmp_2;
+        }
+        value_1 = and_1;
+    }
+            SNK_DROP(part_chained_0);
+    bool part_chained_0_result = value_1;
     if (!part_chained_0_result) {
         // L153: raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month
         //         {month} in year {year}")
@@ -2128,21 +2166,61 @@ Any _ordinal(Any year, Any month, Any day)
                 tmp_5, " in year ", tmp_6))), 153);
     }
     y = py::dyn::sub(year, py::box(Int(1)));  SNK_KEEP(y); SNK_CHECK(154);
-    // L155: days = y*365 + y//4 - y//100 + y//400 + day
-    Any tmp_7 = py::dyn::mul(y, py::box(Int(365)));  SNK_KEEP(tmp_7); SNK_CHECK(155);
-    Any tmp_8 = py::dyn::floordiv(y, py::box(Int(4)));  SNK_CHECK(155);
-    Any tmp_9 = py::dyn::add(tmp_7, tmp_8);  SNK_KEEP(tmp_9); SNK_DROP(tmp_7); SNK_CHECK(155);
-    Any tmp_10 = py::dyn::floordiv(y, py::box(Int(100)));  SNK_CHECK(155);
-    Any tmp_11 = py::dyn::sub(tmp_9, tmp_10);  SNK_KEEP(tmp_11); SNK_DROP(tmp_9); SNK_CHECK(155);
-    Any tmp_12 = py::dyn::floordiv(y, py::box(Int(400)));  SNK_DROP(y); SNK_CHECK(155);
-    Any tmp_13 = py::dyn::add(tmp_11, tmp_12);  SNK_DROP(tmp_11); SNK_CHECK(155);
-    days = py::dyn::add(tmp_13, day);  SNK_KEEP(days); SNK_DROP(day); SNK_CHECK(155);
+    Any value_2;  SNK_KEEP(value_2);
+    bool quick_2 = false;
+    while (!quick_2) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_mul(y, py::box(Int(365)), sum_1))
+            break;
+        std::int64_t n_10 = 0;
+        if (!py::dyn::quick_small(y, n_10))
+            break;
+        std::int64_t n_11 = 0;
+        if (!py::quick_floordiv(n_10, 4, n_11))
+            break;
+        Any sum_2 = {};
+        if (!py::dyn::quick_add(sum_1, py::box(Int(n_11)), sum_2))
+            break;
+        std::int64_t n_12 = 0;
+        if (!py::quick_floordiv(n_10, 100, n_12))
+            break;
+        Any sum_3 = {};
+        if (!py::dyn::quick_sub(sum_2, py::box(Int(n_12)), sum_3))
+            break;
+        std::int64_t n_13 = 0;
+        if (!py::quick_floordiv(n_10, 400, n_13))
+            break;
+        Any sum_4 = {};
+        if (!py::dyn::quick_add(sum_3, py::box(Int(n_13)), sum_4))
+            break;
+        Any sum_5 = {};
+        if (!py::dyn::quick_add(sum_4, day, sum_5))
+            break;
+        value_2 = sum_5;
+        quick_2 = true;
+        break;
+    }
+            SNK_KEEP(value_2);
+    if (!quick_2) {
+        Any tmp_7 = py::dyn::mul(y, py::box(Int(365)));  SNK_KEEP(tmp_7); SNK_CHECK(155);
+        Any tmp_8 = py::dyn::floordiv(y, py::box(Int(4)));  SNK_CHECK(155);
+        Any tmp_9 = py::dyn::add(tmp_7, tmp_8);  SNK_KEEP(tmp_9); SNK_DROP(tmp_7); SNK_CHECK(155);
+        Any tmp_10 = py::dyn::floordiv(y, py::box(Int(100)));  SNK_CHECK(155);
+        Any tmp_11 = py::dyn::sub(tmp_9, tmp_10);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_9); SNK_CHECK(155);
+        Any tmp_12 = py::dyn::floordiv(y, py::box(Int(400)));  SNK_CHECK(155);
+        Any tmp_13 = py::dyn::add(tmp_11, tmp_12);  SNK_DROP(tmp_11); SNK_CHECK(155);
+        Any tmp_14 = py::dyn::add(tmp_13, day);  SNK_CHECK(155);
+        value_2 = tmp_14;  SNK_KEEP(value_2); SNK_CHECK(155);
+    }
+            SNK_DROP(day, y);
+    days = value_2;  SNK_KEEP(days); SNK_DROP(value_2);
     // L156: for m in range(1, month):
     //           days += _monthlen(year, m)
     Int _dyn_m_156_4_from_1 = Int(1);  SNK_KEEP(_dyn_m_156_4_from_1);
-    Any tmp_14 = py::box(py::dyn::index_value(month));  SNK_DROP(month); SNK_CHECK(156);
-    Int tmp_15 = py::dyn::to_int(tmp_14);  SNK_CHECK(156);
-    Int _dyn_m_156_4_to_1 = tmp_15;  SNK_KEEP(_dyn_m_156_4_to_1);
+    Any tmp_15 = py::box(py::dyn::index_value(month));  SNK_DROP(month); SNK_CHECK(156);
+    Int tmp_16 = py::dyn::to_int(tmp_15);  SNK_CHECK(156);
+    Int _dyn_m_156_4_to_1 = tmp_16;  SNK_KEEP(_dyn_m_156_4_to_1);
     std::int64_t _dyn_m_156_4_a_1 = 0;
     std::int64_t _dyn_m_156_4_b_1 = 0;
     bool _dyn_m_156_4_cut_1 = false;
@@ -2209,8 +2287,23 @@ namespace snk::calendar {
 // L170: def _validate_month(month):
 void _validate_month(Any month)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_le(py::box(Int(1)), month, is_1))
+            break;
+        if (is_1) {
+            bool is_2 = false;
+            if (!py::dyn::quick_le(month, py::box(Int(12)), is_2))
+                break;
+            if (is_2) {
+                return;
+            }
+            break;
+        }
+        break;
+    }
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), month, (Int) tmp_3);
-
     // L171: if not 1 <= month <= 12:
     //           raise IllegalMonthError(month)
     bool tmp_1 = py::dyn::le(py::box(Int(1)), month);  SNK_CHECK(171);
@@ -2276,8 +2369,42 @@ Any _monthlen(Any year, Any month)
 // L187: def _prevmonth(year, month):
 Any _prevmonth(Any year, Any month)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::gc::step_wanted()) {
+        while (true) {
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(month, py::box(Int(1)), is_2))
+                break;
+            if (is_2) {
+                double real_5 = 0.0;
+                if (!py::dyn::quick_float(year, real_5))
+                    break;
+                const double real_6 = real_5 - static_cast<double>(1);
+                return py::box(std::pair<Any, Any>{py::box(real_6), py::box(Int(12))});
+            }
+            double real_7 = 0.0;
+            if (!py::dyn::quick_float(month, real_7))
+                break;
+            const double real_8 = real_7 - static_cast<double>(1);
+            return py::box(std::pair<Any, Any>{year, py::box(real_8)});
+        }
+        while (true) {
+            bool is_3 = false;
+            if (!py::dyn::quick_eq(month, py::box(Int(1)), is_3))
+                break;
+            if (is_3) {
+                Any sum_1 = {};
+                if (!py::dyn::quick_sub(year, py::box(Int(1)), sum_1))
+                    break;
+                return py::box(std::pair<Any, Any>{sum_1, py::box(Int(12))});
+            }
+            Any sum_2 = {};
+            if (!py::dyn::quick_sub(month, py::box(Int(1)), sum_2))
+                break;
+            return py::box(std::pair<Any, Any>{year, sum_2});
+        }
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), year, month, (Any) tmp_2, (Any) tmp_3);
-
     // L188: if month == 1:
     //           return year-1, 12
     //       else:
@@ -2298,8 +2425,42 @@ Any _prevmonth(Any year, Any month)
 // L194: def _nextmonth(year, month):
 Any _nextmonth(Any year, Any month)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::gc::step_wanted()) {
+        while (true) {
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(month, py::box(Int(12)), is_2))
+                break;
+            if (is_2) {
+                double real_5 = 0.0;
+                if (!py::dyn::quick_float(year, real_5))
+                    break;
+                const double real_6 = real_5 + static_cast<double>(1);
+                return py::box(std::pair<Any, Any>{py::box(real_6), py::box(Int(1))});
+            }
+            double real_7 = 0.0;
+            if (!py::dyn::quick_float(month, real_7))
+                break;
+            const double real_8 = real_7 + static_cast<double>(1);
+            return py::box(std::pair<Any, Any>{year, py::box(real_8)});
+        }
+        while (true) {
+            bool is_3 = false;
+            if (!py::dyn::quick_eq(month, py::box(Int(12)), is_3))
+                break;
+            if (is_3) {
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(year, py::box(Int(1)), sum_1))
+                    break;
+                return py::box(std::pair<Any, Any>{sum_1, py::box(Int(1))});
+            }
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(month, py::box(Int(1)), sum_2))
+                break;
+            return py::box(std::pair<Any, Any>{year, sum_2});
+        }
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), year, month, (Any) tmp_2, (Any) tmp_3);
-
     // L195: if month == 12:
     //           return year+1, 1
     //       else:
@@ -2324,8 +2485,49 @@ namespace snk::calendar {
 // L602: def firstweekday() -> int:
 SNK_SMALL Int firstweekday()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any c_1 = calendar::c;
+        const py::Descriptor* type_1 = c_1.type();
+        if (type_1 == &Calendar::descriptor) {
+            Calendar* const object_1 = py::dyn::as_a<Calendar>(c_1);
+            if (!py::dyn::quick_plain(object_1))
+                break;
+            std::int64_t firstweekday_1 = 0;
+            if (!py::quick_int(object_1->firstweekday, firstweekday_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mod(firstweekday_1, 7, n_1))
+                break;
+            return Int(n_1);
+        }
+        if (type_1 == &TextCalendar::descriptor) {
+            TextCalendar* const object_2 = py::dyn::as_a<TextCalendar>(c_1);
+            if (!py::dyn::quick_plain(object_2))
+                break;
+            std::int64_t firstweekday_2 = 0;
+            if (!py::quick_int(object_2->firstweekday, firstweekday_2))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_mod(firstweekday_2, 7, n_2))
+                break;
+            return Int(n_2);
+        }
+        if (type_1 == &HTMLCalendar::descriptor) {
+            HTMLCalendar* const object_3 = py::dyn::as_a<HTMLCalendar>(c_1);
+            if (!py::dyn::quick_plain(object_3))
+                break;
+            std::int64_t firstweekday_3 = 0;
+            if (!py::quick_int(object_3->firstweekday, firstweekday_3))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_mod(firstweekday_3, 7, n_3))
+                break;
+            return Int(n_3);
+        }
+        break;
+    }
     SNK_LIB_FRAME(Int);
-
     static constinit const py::dyn::Site site_getfirstweekday_1{"getfirstweekday"};
     // L603: return c.getfirstweekday()
     Any tmp_1 = py::dyn::is_a_plainly<Calendar>(calendar::c)
@@ -2338,8 +2540,58 @@ SNK_SMALL Int firstweekday()
 // L606: def setfirstweekday(firstweekday: int) -> None:
 void setfirstweekday(Int firstweekday)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t firstweekday_1 = 0;
+        if (!py::quick_int(firstweekday, firstweekday_1))
+            break;
+        std::int64_t MONDAY_1 = 0;
+        if (!py::quick_int(calendar::MONDAY, MONDAY_1))
+            break;
+        if (MONDAY_1 <= firstweekday_1) {
+            std::int64_t SUNDAY_1 = 0;
+            if (!py::quick_int(calendar::SUNDAY, SUNDAY_1))
+                break;
+            if (firstweekday_1 <= SUNDAY_1) {
+                const Any c_1 = calendar::c;
+                const py::Descriptor* type_1 = c_1.type();
+                if (type_1 == &Calendar::descriptor) {
+                    Calendar* const object_1 = py::dyn::as_a<Calendar>(c_1);
+                    if (!py::dyn::quick_plain(object_1))
+                        break;
+                    std::int64_t n_1 = 0;
+                    if (!py::quick_mod(firstweekday_1, 7, n_1))
+                        break;
+                    py::quick_store<Int>(object_1, object_1->firstweekday, Int(n_1));
+                    return;
+                }
+                if (type_1 == &TextCalendar::descriptor) {
+                    TextCalendar* const object_2 = py::dyn::as_a<TextCalendar>(c_1);
+                    if (!py::dyn::quick_plain(object_2))
+                        break;
+                    std::int64_t n_2 = 0;
+                    if (!py::quick_mod(firstweekday_1, 7, n_2))
+                        break;
+                    py::quick_store<Int>(object_2, object_2->firstweekday, Int(n_2));
+                    return;
+                }
+                if (type_1 == &HTMLCalendar::descriptor) {
+                    HTMLCalendar* const object_3 = py::dyn::as_a<HTMLCalendar>(c_1);
+                    if (!py::dyn::quick_plain(object_3))
+                        break;
+                    std::int64_t n_3 = 0;
+                    if (!py::quick_mod(firstweekday_1, 7, n_3))
+                        break;
+                    py::quick_store<Int>(object_3, object_3->firstweekday, Int(n_3));
+                    return;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    }
     SNK_LIB_FRAME(void);
-
     static constinit const py::dyn::Site site_setfirstweekday_1{"setfirstweekday"};
             SNK_ROOTS_IN(py::ctx(), firstweekday);
     if (!(calendar::MONDAY <= firstweekday && firstweekday <= calendar::SUNDAY)) {
@@ -2545,7 +2797,8 @@ Int timegm(Any tuple)
     Any seconds = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), tuple, year, month, day, hour, minute, second, days, hours,
                     minutes, seconds, (Any) tmp_1,
-                    (std::tuple<Any, Any, Any, Any, Any, Any>) values_1, (Any) tmp_3);
+                    (std::tuple<Any, Any, Any, Any, Any, Any>) values_1, (Any) tmp_3, (Any) value_2,
+                    (Any) value_3, (Any) value_4);
     // L669: year, month, day, hour, minute, second = tuple[:6]
     Any tmp_1 = py::dyn::getslice(tuple, Any(), py::box(Int(6)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(669);
@@ -2566,18 +2819,110 @@ Int timegm(Any tuple)
     Any tmp_2 = py::dyn::sub(_ordinal_1, calendar::EPOCH_ORD_);  SNK_CHECK(670);
     Any tmp_3 = py::dyn::add(tmp_2, day);  SNK_KEEP(tmp_3); SNK_DROP(day); SNK_CHECK(670);
     days = py::dyn::sub(tmp_3, py::box(Int(1)));  SNK_KEEP(days); SNK_DROP(tmp_3); SNK_CHECK(670);
-    // L671: hours = days*24 + hour
-    Any tmp_4 = py::dyn::mul(days, py::box(Int(24)));  SNK_DROP(days); SNK_CHECK(671);
-    hours = py::dyn::add(tmp_4, hour);  SNK_KEEP(hours); SNK_DROP(hour); SNK_CHECK(671);
-    // L672: minutes = hours*60 + minute
-    Any tmp_5 = py::dyn::mul(hours, py::box(Int(60)));  SNK_DROP(hours); SNK_CHECK(672);
-    minutes = py::dyn::add(tmp_5, minute);  SNK_KEEP(minutes); SNK_DROP(minute); SNK_CHECK(672);
-    // L673: seconds = minutes*60 + second
-    Any tmp_6 = py::dyn::mul(minutes, py::box(Int(60)));  SNK_DROP(minutes); SNK_CHECK(673);
-    seconds = py::dyn::add(tmp_6, second);  SNK_KEEP(seconds); SNK_CHECK(673);
+    Any value_2;  SNK_KEEP(value_2);
+    bool quick_2 = false;
+    while (!quick_2) {
+        double real_5 = 0.0;
+        if (!py::dyn::quick_float(days, real_5))
+            break;
+        const double real_6 = real_5 * static_cast<double>(24);
+        double real_7 = 0.0;
+        if (!py::dyn::quick_real(hour, real_7))
+            break;
+        const double real_8 = real_6 + real_7;
+        value_2 = py::box(real_8);
+        quick_2 = true;
+        break;
+    }
+    while (!quick_2) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_mul(days, py::box(Int(24)), sum_1))
+            break;
+        Any sum_2 = {};
+        if (!py::dyn::quick_add(sum_1, hour, sum_2))
+            break;
+        value_2 = sum_2;
+        quick_2 = true;
+        break;
+    }
+            SNK_KEEP(value_2);
+    if (!quick_2) {
+        Any tmp_4 = py::dyn::mul(days, py::box(Int(24)));  SNK_CHECK(671);
+        Any tmp_5 = py::dyn::add(tmp_4, hour);  SNK_CHECK(671);
+        value_2 = tmp_5;  SNK_KEEP(value_2); SNK_CHECK(671);
+    }
+            SNK_DROP(days, hour);
+    hours = value_2;  SNK_KEEP(hours); SNK_DROP(value_2);
+    Any value_3;  SNK_KEEP(value_3);
+    bool quick_3 = false;
+    while (!quick_3) {
+        double real_13 = 0.0;
+        if (!py::dyn::quick_float(hours, real_13))
+            break;
+        const double real_14 = real_13 * static_cast<double>(60);
+        double real_15 = 0.0;
+        if (!py::dyn::quick_real(minute, real_15))
+            break;
+        const double real_16 = real_14 + real_15;
+        value_3 = py::box(real_16);
+        quick_3 = true;
+        break;
+    }
+    while (!quick_3) {
+        Any sum_3 = {};
+        if (!py::dyn::quick_mul(hours, py::box(Int(60)), sum_3))
+            break;
+        Any sum_4 = {};
+        if (!py::dyn::quick_add(sum_3, minute, sum_4))
+            break;
+        value_3 = sum_4;
+        quick_3 = true;
+        break;
+    }
+            SNK_KEEP(value_3);
+    if (!quick_3) {
+        Any tmp_6 = py::dyn::mul(hours, py::box(Int(60)));  SNK_CHECK(672);
+        Any tmp_7 = py::dyn::add(tmp_6, minute);  SNK_CHECK(672);
+        value_3 = tmp_7;  SNK_KEEP(value_3); SNK_CHECK(672);
+    }
+            SNK_DROP(hours, minute);
+    minutes = value_3;  SNK_KEEP(minutes); SNK_DROP(value_3);
+    Any value_4;  SNK_KEEP(value_4);
+    bool quick_4 = false;
+    while (!quick_4) {
+        double real_21 = 0.0;
+        if (!py::dyn::quick_float(minutes, real_21))
+            break;
+        const double real_22 = real_21 * static_cast<double>(60);
+        double real_23 = 0.0;
+        if (!py::dyn::quick_real(second, real_23))
+            break;
+        const double real_24 = real_22 + real_23;
+        value_4 = py::box(real_24);
+        quick_4 = true;
+        break;
+    }
+    while (!quick_4) {
+        Any sum_5 = {};
+        if (!py::dyn::quick_mul(minutes, py::box(Int(60)), sum_5))
+            break;
+        Any sum_6 = {};
+        if (!py::dyn::quick_add(sum_5, second, sum_6))
+            break;
+        value_4 = sum_6;
+        quick_4 = true;
+        break;
+    }
+            SNK_KEEP(value_4);
+    if (!quick_4) {
+        Any tmp_8 = py::dyn::mul(minutes, py::box(Int(60)));  SNK_CHECK(673);
+        Any tmp_9 = py::dyn::add(tmp_8, second);  SNK_CHECK(673);
+        value_4 = tmp_9;  SNK_KEEP(value_4); SNK_CHECK(673);
+    }
+    seconds = value_4;  SNK_KEEP(seconds);
     // L674: return seconds
-    Int tmp_7 = py::dyn::to_int(seconds);  SNK_CHECK(674);
-    return tmp_7;
+    Int tmp_10 = py::dyn::to_int(seconds);  SNK_CHECK(674);
+    return tmp_10;
 }
 
 // ../../stdlib/calendar.py's top, which the initialisation runs.

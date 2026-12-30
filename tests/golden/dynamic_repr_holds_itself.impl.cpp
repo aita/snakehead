@@ -34,8 +34,8 @@ SNK_SMALL void InList::init_(Int n)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this);
-    this->items = py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+    this->n = py::stored<Int>(this, n);
+    this->items = py::stored<list<Any>>(this, list<Any>::to_fill());
 }
 
 // L11: def __repr__(self):

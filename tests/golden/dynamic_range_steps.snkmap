@@ -46,80 +46,80 @@ f 195 275 13 back
 349 30 return seen
 f 280 350 20 doubled
 353 33 def leaves(n, step):
-357 34 i = -1
-358 35 for i in range(0, n, step):
-415 36 if i == 6:
-416 37 break
-419 38 if i % 4 == 0:
-420 39 continue
-427 35 for i in range(0, n, step):
-429 36 if i == 6:
-430 37 break
-433 38 if i % 4 == 0:
-434 39 continue
-438 35 for i in range(0, n, step):
-439 41 return "ended", i
-441 42 return "left", i
-f 354 442 33 leaves
-445 45 def changed(n, step):
-449 46 out = []
-451 47 for i in range(0, n, step):
-501 48 out.append(i)
-503 49 i = 100
-504 50 n = 0
-513 47 for i in range(0, n, step):
-517 48 out.append(i)
-519 49 i = 100
-520 50 n = 0
-525 51 return out, i, n
-f 446 528 45 changed
-530 55 def say(x):
-534 56 log.append(x)
-536 57 return x
-f 531 537 55 say
-540 54 def order(log):
-544 55 def say(x):
-553 59 for i in range(say(1), say(9), say(3)):
-607 60 log.append(-i)
-618 59 for i in range(say(1), say(9), say(3)):
-620 60 log.append(-i)
-624 61 return log
-f 541 625 54 order
-628 78 def anything(a, b, step):
-635 79 out = []
-639 80 try:
-645 81 for i in range(a, b, step):
-650 82 out.append(i)
-653 83 if len(out) > 4:
-655 84 break
-l 640 659
-661 86 out.append(f"{type(e).__name__}: {e}")
-l 660 666
-667 87 return out
-f 629 668 78 anything
-671 90 def main():
-675 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
-695 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
-712 93 print(a, b, step, walk(a, b, step), back(a, b, step))
-721 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
-733 95 big = 1 << 62
-736 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
-746 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
-l 769 781
-l 782 788
-792 98 try:
-793 99 walk(0, 5, len(""))
-l 793 794
-795 101 print("ValueError:", e)
-l 795 796
-797 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
-814 103 print(anything(*args))
-g 821
-822 103 print(anything(*args))
-f 672 832 90 main
-835 106 main()
-f 836 840 1 <module>
-g 908
-909 106 main()
-g 912
-913 106 main()
+490 34 i = -1
+491 35 for i in range(0, n, step):
+548 36 if i == 6:
+549 37 break
+552 38 if i % 4 == 0:
+553 39 continue
+560 35 for i in range(0, n, step):
+562 36 if i == 6:
+563 37 break
+566 38 if i % 4 == 0:
+567 39 continue
+571 35 for i in range(0, n, step):
+572 41 return "ended", i
+574 42 return "left", i
+f 354 575 33 leaves
+578 45 def changed(n, step):
+582 46 out = []
+584 47 for i in range(0, n, step):
+634 48 out.append(i)
+636 49 i = 100
+637 50 n = 0
+646 47 for i in range(0, n, step):
+650 48 out.append(i)
+652 49 i = 100
+653 50 n = 0
+658 51 return out, i, n
+f 579 661 45 changed
+663 55 def say(x):
+667 56 log.append(x)
+669 57 return x
+f 664 670 55 say
+673 54 def order(log):
+677 55 def say(x):
+686 59 for i in range(say(1), say(9), say(3)):
+740 60 log.append(-i)
+751 59 for i in range(say(1), say(9), say(3)):
+753 60 log.append(-i)
+757 61 return log
+f 674 758 54 order
+761 78 def anything(a, b, step):
+768 79 out = []
+772 80 try:
+778 81 for i in range(a, b, step):
+783 82 out.append(i)
+786 83 if len(out) > 4:
+788 84 break
+l 773 792
+794 86 out.append(f"{type(e).__name__}: {e}")
+l 793 799
+800 87 return out
+f 762 801 78 anything
+804 90 def main():
+808 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
+828 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
+845 93 print(a, b, step, walk(a, b, step), back(a, b, step))
+854 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
+866 95 big = 1 << 62
+869 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
+879 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
+l 902 914
+l 915 921
+925 98 try:
+926 99 walk(0, 5, len(""))
+l 926 927
+928 101 print("ValueError:", e)
+l 928 929
+930 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
+947 103 print(anything(*args))
+g 954
+955 103 print(anything(*args))
+f 805 965 90 main
+968 106 main()
+f 969 973 1 <module>
+g 1041
+1042 106 main()
+g 1045
+1046 106 main()

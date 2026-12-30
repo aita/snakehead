@@ -173,7 +173,7 @@ void snk_h_top()
     }
     py::print_in_turn(held34, held34_2, boolop_5);  SNK_CHECK_GC(34);
     // L35: print([isinstance(x, p) for x in (n, y, b) for p in (Goes, Sized)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{py::box(dynamic_protocol_none_member::n),
                 py::box(dynamic_protocol_none_member::y), py::box(dynamic_protocol_none_member::b)};

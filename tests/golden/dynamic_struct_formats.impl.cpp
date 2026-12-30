@@ -103,7 +103,7 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
     SNK_DEF("many", 24, std::pair<tuple_of<Int>, Int>);
     SNK_ROOTS(data, n, (Any) tmp_1, (Any) tmp_2, (std::variant<bytes, str>) tmp_3,
             (tuple_of<Any>) part_settled, (list<Int>) comp, (Any) elt,
-            (tuple_of<Int>) part_settled_result, (tuple_of<Int>) xs, (str) value_1,
+            (tuple_of<Int>) part_settled_result, (tuple_of<Int>) xs, (str) value_2,
             (tuple_of<Any>) part_settled_2, (list<Int>) comp_2, (Any) elt_2,
             (tuple_of<Int>) part_settled_result_2, (tuple_of<Int>) ys);
 
@@ -119,7 +119,7 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
     tuple_of<Any> part_settled = ::snk::struct_::unpack(tmp_3,
             std::variant<bytearray, bytes>{std::in_place_index<1>, data.slice(0, 2 * n)});
             SNK_KEEP(part_settled); SNK_DROP(tmp_3); SNK_CHECK_GC(25);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(part_settled));  SNK_KEEP(comp);
     for (Any elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(25);
         Int tmp_4 = py::dyn::to_int(elt);  SNK_CHECK(25);
         comp.append(tmp_4);
@@ -129,12 +129,12 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
             SNK_KEEP(part_settled_result); SNK_DROP(comp); SNK_GC();
     tuple_of<Int> xs = part_settled_result;  SNK_KEEP(xs); SNK_DROP(part_settled_result);
     // L26: ys = struct.unpack(f"<{n}H", data[: 2 * n])
-    str value_1 = py::format("<", n, "H");  SNK_KEEP(value_1); SNK_CHECK_GC(26);
+    str value_2 = py::format("<", n, "H");  SNK_KEEP(value_2); SNK_CHECK_GC(26);
     tuple_of<Any> part_settled_2 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, value_1},
+            std::variant<bytes, str>{std::in_place_index<1>, value_2},
             std::variant<bytearray, bytes>{std::in_place_index<1>, data.slice(0, 2 * n)});
-            SNK_KEEP(part_settled_2); SNK_DROP(data, n, value_1); SNK_CHECK_GC(26);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+            SNK_KEEP(part_settled_2); SNK_DROP(data, n, value_2); SNK_CHECK_GC(26);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(part_settled_2));  SNK_KEEP(comp_2);
     for (Any elt_2 : part_settled_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(26);
         Int tmp_5 = py::dyn::to_int(elt_2);  SNK_CHECK(26);
         comp_2.append(tmp_5);
@@ -322,7 +322,7 @@ Any lambda_closure_2::operator()()
             std::variant<bytearray, bytes>{std::in_place_index<1>, dynamic_struct_formats::data});
             SNK_KEEP(part_settled); SNK_DROP(tmp_3); SNK_CHECK(57);
     // L57: struct.unpack("<%dH" % 3, data)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(part_settled));  SNK_KEEP(comp);
     for (Any elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(57);
         // L57: struct.unpack("<%dH" % 3, data)
         Int tmp_4 = py::dyn::to_int(elt);  SNK_CHECK(57);

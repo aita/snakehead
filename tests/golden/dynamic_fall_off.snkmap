@@ -18,37 +18,37 @@ f 31 38 29 get
 50 6 if x > 0:
 f 42 51 5 sign
 54 12 def find(xs, y):
-61 13 for i in range(len(xs)):
-71 14 if xs[i] == y:
-72 15 return i
-79 14 if xs[i] == y:
-80 15 return i
-85 13 for i in range(len(xs)):
-f 55 86 12 find
-89 18 def tried(s):
-95 19 try:
-97 20 return int(s)
-l 96 100
-102 22 print("not a number:", s)
-l 101 103
-104 19 try:
-f 90 107 18 tried
-109 35 def inner(m):
-113 36 if m:
-114 37 return n
-116 36 if m:
-f 110 117 35 inner
-120 34 def outer(n):
-124 35 def inner(m):
-127 39 return [inner(0), inner(1)]
-f 121 130 34 outer
-133 42 print(sign(2), sign(-1), sign(0))
-148 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-152 44 print(tried("12"), tried("x"))
-156 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 134 162 1 <module>
-166 42 print(sign(2), sign(-1), sign(0))
-g 213
-214 42 print(sign(2), sign(-1), sign(0))
-g 217
-218 42 print(sign(2), sign(-1), sign(0))
+96 13 for i in range(len(xs)):
+106 14 if xs[i] == y:
+107 15 return i
+114 14 if xs[i] == y:
+115 15 return i
+120 13 for i in range(len(xs)):
+f 55 121 12 find
+124 18 def tried(s):
+130 19 try:
+132 20 return int(s)
+l 131 135
+137 22 print("not a number:", s)
+l 136 138
+139 19 try:
+f 125 142 18 tried
+144 35 def inner(m):
+148 36 if m:
+149 37 return n
+151 36 if m:
+f 145 152 35 inner
+155 34 def outer(n):
+159 35 def inner(m):
+162 39 return [inner(0), inner(1)]
+f 156 165 34 outer
+168 42 print(sign(2), sign(-1), sign(0))
+183 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+187 44 print(tried("12"), tried("x"))
+191 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 169 197 1 <module>
+201 42 print(sign(2), sign(-1), sign(0))
+g 248
+249 42 print(sign(2), sign(-1), sign(0))
+g 252
+253 42 print(sign(2), sign(-1), sign(0))

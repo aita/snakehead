@@ -463,7 +463,7 @@ void narrowed_in_values()
     list<Link*> ns{lst, lst->nxt, nullptr};  SNK_KEEP(ns); SNK_DROP(lst);
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) ==
     //         1)
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(ns));  SNK_KEEP(comp);
     for (Link* n : ns) {  SNK_KEEP(n); SNK_GC_POLL(137);
         comp.append(n != none && n->v > 1);
     }

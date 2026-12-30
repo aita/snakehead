@@ -250,7 +250,8 @@ void reads(Counter* c, list<Int> out_, Int k)
             SNK_REQUIRE(out_.put(k, py::own::add<1>(tmp_1, py::small(len_of_comp)),
                     py::Asked{out_own_1}), 52);
             // L53: assert sorted([w for w in WORDS])[0] == "a"
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::with_room(py::room_of(py::load_global(threads_opt::WORDS)));
+                    SNK_KEEP(comp);
             const bool comp_own_1 = comp.unshared();
             {
                 auto held_4 = py::load_global(threads_opt::WORDS);  SNK_KEEP(held_4);

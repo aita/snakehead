@@ -39,7 +39,7 @@ Row* Row::fill(Int n)
     SNK_DEF("fill", 11, Row*);
 
     // L12: self.names = tuple([(i, None) for i in range(n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -127,7 +127,7 @@ void snk_h_top()
     Any held18 = py::dyn::run(py::dyn::Op(49), "list",
             {py::box(py::not_none(optional_tuple_as_sequence::r->names))});
             SNK_KEEP(held18); SNK_CHECK_GC(18);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     SNK_REQUIRE(py::not_none_or(optional_tuple_as_sequence::r->names,
             "'NoneType' object is not iterable"), 18);  SNK_GC();
     {

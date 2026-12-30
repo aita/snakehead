@@ -11,6 +11,7 @@
 //         call of it gives is one of these around the generator.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_coroutines;
@@ -65,8 +66,18 @@ void coroutine::snk_u_ZuZuiter_Zu()
 // L24: def _snk_go(self):
 void coroutine::_snk_go()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _snk_state_1 = this->_snk_state;
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(_snk_state_1, py::box(Int(2)), is_1))
+            break;
+        if (is_1) {
+            break;
+        }
+        return;
+    }
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
-
     // L25: if self._snk_state == 2:
     //          raise RuntimeError("cannot reuse already awaited coroutine")
     bool tmp_1 = py::dyn::eq(this->_snk_state, py::box(Int(2)));  SNK_CHECK(25);

@@ -11,6 +11,7 @@
 //         two are not alike).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -117,27 +118,39 @@ SNK_SMALL void put(Any d, Any k, Any v)
 // L41: def take(d, k):
 SNK_SMALL void take(Any d, Any k)
 {
-    SNK_DEF("take", 41, void);  SNK_ROOTS(d, k);
+    SNK_DEF("take", 41, void);
 
-    py::dyn::run(py::dyn::Op(46), "", {d, k});  SNK_DROP(d, k); SNK_CHECK_GC(42);
+    py::dyn::delitem(d, k);  SNK_CHECK_GC(42);
 }
 
 // L45: def add(d, k, v):
 SNK_SMALL void add(Any d, str k, Int v)
 {
-    SNK_DEF("add", 45, void);  SNK_ROOTS(d, k, v, (Any) aug_item46_4);
+    SNK_DEF("add", 45, void);  SNK_ROOTS(d, k, v);
 
-    Any aug_item46_4 = py::dyn::getitem(d, py::box(k));  SNK_KEEP(aug_item46_4); SNK_CHECK_GC(46);
-    aug_item46_4 = py::dyn::iadd(aug_item46_4, py::box(v));
-            SNK_KEEP(aug_item46_4); SNK_DROP(v); SNK_CHECK_GC(46);
-    py::dyn::setitem(d, py::box(k), aug_item46_4);  SNK_DROP(d, k, aug_item46_4); SNK_CHECK_GC(46);
+    py::dyn::aug_item(py::dyn::Op(50), d, py::box(k), py::box(v));
+            SNK_DROP(d, k, v); SNK_CHECK_GC(46);
 }
 
 // L49: def merge(d, other):
 SNK_SMALL Any merge(Any d, Any other)
 {
-    SNK_DEF("merge", 49, Any);  SNK_ROOTS(d, other);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(d, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(other, n_2))
+                break;
+            const std::int64_t n_3 = n_1 | n_2;
+            return py::box(Int(n_3));
+        }
+    }
+    static constexpr py::Function fn_{"merge", snk_file_, 49};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(d, other);
     d = py::dyn::arith(py::dyn::Op(61), d, other);  SNK_KEEP(d); SNK_DROP(other); SNK_CHECK_GC(50);
     return d;
 }
@@ -436,7 +449,7 @@ Any lambda_closure_6::operator()(Any d)
     SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L65: take(d, [])
-    dyn_typed_dict_changes::take(d, py::box(list<Any>()));  SNK_DROP(d); SNK_CHECK_GC(65);
+    dyn_typed_dict_changes::take(d, py::box(list<Any>::to_fill()));  SNK_DROP(d); SNK_CHECK_GC(65);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
@@ -490,7 +503,8 @@ Any lambda_closure_11::operator()(Any d)
 
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS(d, (Any) tmp_1);
     // L66: d.pop([], 1)
-    Any tmp_1 = py::dyn::callmethod(site_pop_1, d, {py::box(list<Any>()), py::box(Int(1))});
+    Any tmp_1 = py::dyn::callmethod(site_pop_1, d,
+            {py::box(list<Any>::to_fill()), py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(66);
     return tmp_1;
 }
@@ -627,7 +641,7 @@ Any lambda_closure_23::operator()(Any d)
     SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L70: put(d, [], 1)
-    dyn_typed_dict_changes::put(d, py::box(list<Any>()), py::box(Int(1)));
+    dyn_typed_dict_changes::put(d, py::box(list<Any>::to_fill()), py::box(Int(1)));
             SNK_DROP(d); SNK_CHECK_GC(70);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;

@@ -65,8 +65,22 @@ Any Numbers::all()
 // L52: def read(self):
 std::tuple<Int, Int, Int, double> Made::read()
 {
-    SNK_DEF_LEAF("read", 52, std::tuple<Int, Int, Int, double>);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _dyncls_Made_count2_1 = dynamic_class_numbers::snk_u_Zudyncls_MadeZd_count2;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(_dyncls_Made_count2_1, n_1))
+            break;
+        const Any _dyncls_Made_first_1 = dynamic_class_numbers::snk_u_Zudyncls_MadeZd_first;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(_dyncls_Made_first_1, n_2))
+            break;
+        const double real_1 = static_cast<double>(n_1);
+        const double real_2 = real_1 + 0.5;
+        return std::tuple<Int, Int, Int, double>{Int(0), Int(n_1), Int(n_2), real_2};
+    }
+    static constexpr py::Function fn_{"read", snk_file_, 52};
+    SNK_FRAME(std::tuple<Int, Int, Int, double>);
     // L53: return self.count, self.count2, self.first, self.count2 + 0.5
     Int tmp_1 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_MadeZd_count2, nullptr);
             SNK_CHECK(53);
@@ -241,7 +255,7 @@ void snk_h_top()
 
     dynamic_class_numbers::n = py::stored_global<Numbers*>(py::make<Numbers>());
     // L42: print([repr(v) for v in n.all()])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any v;  SNK_KEEP(v);
     Any all_1 = dynamic_class_numbers::n->all();  SNK_CHECK(42);
     py::dyn::Loop loop_1 = py::dyn::loop(all_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(42);

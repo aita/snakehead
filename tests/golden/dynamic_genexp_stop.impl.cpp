@@ -8,6 +8,7 @@
 // A StopIteration raised inside a generator expression of dynamic code is a RuntimeError.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_genexp_stop;
@@ -25,8 +26,21 @@ constexpr const char* snk_file_ = "dynamic_genexp_stop.py";
 // L5: def stop(x):
 SNK_SMALL Any stop(Any x)
 {
-    SNK_DEF("stop", 5, Any);  SNK_ROOTS(x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(x, py::box(Int(7)), is_1))
+                break;
+            if (is_1) {
+                return x;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"stop", snk_file_, 5};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(x);
     // L6: if x == 7:
     //         return x
     bool tmp_1 = py::dyn::eq(x, py::box(Int(7)));  SNK_CHECK_GC(6);
@@ -59,7 +73,7 @@ Any lambda_closure_0::operator()()
     SNK_DEF("<lambda>", 20, Any);
 
     // L20: sum(stop(x) for x in xs)
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bool part_running = false;  SNK_ROOTS(comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -93,7 +107,7 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 21, Any);
 
     // L21: list(stop(x) for x in xs)
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bool part_running = false;  SNK_ROOTS(comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -160,7 +174,7 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 23, Any);
 
     // L23: tuple(stop(x) for x in xs)
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bool part_running = false;  SNK_ROOTS(comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -194,7 +208,7 @@ Any lambda_closure_4::operator()()
     SNK_DEF("<lambda>", 26, Any);
 
     // L26: sorted(stop(x) for x in xs)
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bool part_running = false;  SNK_ROOTS(comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -228,7 +242,7 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 27, Any);
 
     // L27: min(stop(x) for x in xs)
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bool part_running = false;  SNK_ROOTS(comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -334,7 +348,7 @@ Any lambda_closure_8::operator()()
     SNK_DEF("<lambda>", 32, Any);
 
     // L32: max(stop(x) for x in xs)
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bool part_running = false;  SNK_ROOTS(comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -368,7 +382,7 @@ Any lambda_closure_9::operator()()
     SNK_DEF("<lambda>", 33, Any);
 
     // L33: [stop(x) for x in xs]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any x;  SNK_ROOTS(comp, x, (py::dyn::Loop) loop_1);
     // L33: [stop(x) for x in xs]
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_genexp_stop::xs);
@@ -455,7 +469,7 @@ void snk_h_top()
     Any held32 = dynamic_genexp_stop::tried(lambda_closure_8{});  SNK_KEEP(held32); SNK_CHECK(32);
     Any held33 = dynamic_genexp_stop::tried(lambda_closure_9{});  SNK_KEEP(held33); SNK_CHECK(33);
     Any held34 = dynamic_genexp_stop::tried(lambda_closure_10{});  SNK_KEEP(held34); SNK_CHECK(34);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any x;  SNK_KEEP(x);

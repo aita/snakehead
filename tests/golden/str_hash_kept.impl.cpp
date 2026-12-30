@@ -198,7 +198,7 @@ void main()
                     t.slice(py::len(t).value() - 1, py::len(t)) : true);
         }
     }
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(38);
+    d = py::dyn::empty_dict();  SNK_KEEP(d); SNK_CHECK(38);
     std::int64_t count39_16 = 0;
     {
         auto&& held_2 = str("one two three two one naïve naïve").split();

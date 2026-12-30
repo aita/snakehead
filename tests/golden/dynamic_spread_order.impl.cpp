@@ -721,7 +721,7 @@ void snk_h_top()
     Any genexpr_65_62 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_65_62); SNK_GC();
     {
         auto&& held = list<Any>{tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, genexpr_65_62,
-                py::box(list<Any>()), py::box(Int(5)), Any()};  SNK_KEEP(held); SNK_GC();
+                py::box(list<Any>::to_fill()), py::box(Int(5)), Any()};  SNK_KEEP(held); SNK_GC();
 
         for (Any xs_item_1 : held) {  SNK_KEEP(xs_item_1); SNK_GC();
             dynamic_spread_order::xs = xs_item_1;  SNK_POLL(65);

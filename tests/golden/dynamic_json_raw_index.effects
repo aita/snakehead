@@ -3,42 +3,47 @@ _part_of: noraise; may allocate: line 33 allocates a str
 _plain_end: noraise; noalloc
 _at: noraise; noalloc
 _name: noraise; may allocate: line 49 allocates a str
-ScanError.__init__: noraise; may allocate: line 57 allocates the exception's args
+_place: noraise; may allocate: line 54 allocates a str
+_is_name: noraise; noalloc
+_size: noraise; noalloc
+_room: noraise; may allocate: line 74 allocates a dict's table
+_says: noraise; may allocate: line 84 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+ScanError.__init__: noraise; may allocate: line 94 allocates the exception's args
 _hex_digit: noraise; noalloc
-Scanner.__init__: may raise UnicodeEncodeError, LookupError, ValueError, MemoryError; may allocate: line 75 allocates a bytes
-Scanner.document: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 88 calls Scanner.space, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 137)
-Scanner.value_from: may raise IndexError, ScanError, TypeError, ValueError; may allocate: line 95 calls Scanner.byte_at, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 120)
-Scanner.string_from: may raise IndexError, ScanError, ValueError; may allocate: line 98 calls Scanner.byte_at, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 120)
-Scanner.stop: may raise IndexError; may allocate: line 102 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.place: may raise IndexError; may allocate: line 106 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.byte_at: may raise IndexError; may allocate: line 120 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.slice: noraise; may allocate: line 130 allocates a str
-Scanner.space: noraise; may allocate: line 137 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.value: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 144 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.digits: noraise; may allocate: line 174 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.number: may raise ValueError, ScanError; may allocate: line 181 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.string: may raise IndexError, ScanError, ValueError; may allocate: line 216 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.key: may raise IndexError, ScanError, ValueError; may allocate: line 224 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.plain: may raise IndexError, ScanError; may allocate: line 232 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.escaped: may raise IndexError, ScanError, ValueError; may allocate: line 241 allocates a list
-Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 255 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.hex4: may raise ScanError, IndexError; may allocate: line 289 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-Scanner.array: may raise IndexError, ScanError, TypeError, ValueError; may allocate: line 301 allocates a list
-Scanner.object: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 341 allocates a dict
-$init: noraise; noalloc
+Scanner.__init__: noraise; may allocate: line 114 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.document: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 125 calls Scanner.space, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
+Scanner.value_from: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 132 calls Scanner.byte_at, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 157)
+Scanner.string_from: may raise ScanError, ValueError; may allocate: line 135 calls Scanner.byte_at, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 157)
+Scanner.stop: noraise; may allocate: line 139 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.place: noraise; may allocate: line 143 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.byte_at: noraise; may allocate: line 157 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.slice: noraise; may allocate: line 167 allocates a str
+Scanner.space: noraise; may allocate: line 174 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.value: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 181 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.digits: noraise; may allocate: line 211 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.number: may raise ValueError, ScanError; may allocate: line 218 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.string: may raise ScanError, ValueError; may allocate: line 259 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.key: may raise ScanError, ValueError, IndexError; may allocate: line 268 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.plain: may raise ScanError; may allocate: line 291 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.escaped: may raise ScanError, ValueError; may allocate: line 300 allocates a list
+Scanner.escape: may raise ScanError, ValueError; may allocate: line 314 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.hex4: may raise ScanError; may allocate: line 348 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.array: may raise ScanError, TypeError, ValueError, IndexError; may allocate: line 360 allocates a list
+Scanner.object: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 400 allocates a dict
+$init: noraise; may allocate: line 68 allocates a list
 [../../stdlib/json/decoder.py]
 JSONDecodeError.__init__: noraise; may allocate: line 41 allocates a str
 _space: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 65 allocates a str
-py_scanstring: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError, MemoryError; may allocate: line 79 runs a dynamic operation, which may do anything
+py_scanstring: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 79 runs a dynamic operation, which may do anything
 JSONObject: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 95 runs a dynamic operation, which may do anything
 JSONArray: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 176 allocates a list
 _number: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 217 runs a dynamic operation, which may do anything
 _scan_once: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 248 runs a dynamic operation, which may do anything
 JSONDecoder.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 350 runs a dynamic operation, which may do anything
-JSONDecoder.decode: may raise TypeError, UnicodeEncodeError, LookupError, ValueError, MemoryError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, JSONDecodeError, _Other, ScanError; may allocate: line 365 allocates a Scanner object (it escapes: passed to a built-in at line 367)
-JSONDecoder.scan_once: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError, MemoryError; may allocate: line 377 runs a dynamic operation, which may do anything
-JSONDecoder.raw_decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError, MemoryError; may allocate: line 404 calls JSONDecoder.scan_once, which runs a dynamic operation, which may do anything (line 377)
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError, MemoryError; may allocate: line 51 runs a dynamic operation, which may do anything
+JSONDecoder.decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, JSONDecodeError, _Other, ScanError; may allocate: line 365 allocates a Scanner object (it escapes: passed to a built-in at line 367)
+JSONDecoder.scan_once: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 377 runs a dynamic operation, which may do anything
+JSONDecoder.raw_decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 404 calls JSONDecoder.scan_once, which runs a dynamic operation, which may do anything (line 377)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 19 calls $init, which allocates a list (line 68)
 [../../stdlib/json/_encode.py]
 _put: noraise; may allocate: line 28 grows the text
 _quote: noraise; may allocate: line 33 grows the text
@@ -79,8 +84,8 @@ dump: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Zer
 dumps: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 242 runs a dynamic operation, which may do anything
 load: may raise JSONDecodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other; may allocate: line 273 makes a function value, which allocates
 loads: may raise JSONDecodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other; may allocate: line 321 runs a dynamic operation, which may do anything
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError, MemoryError; may allocate: line 112 calls $init, which runs a dynamic operation, which may do anything (line 51)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 112 calls $init, which calls $init, which allocates a list (line 68)
 [dynamic_json_raw_index.py]
-of: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other, LookupError, MemoryError, ValueError, OverflowError, JSONDecodeError; may allocate: line 10 allocates a JSONDecoder object (it escapes: passed to JSONDecoder.raw_decode, which keeps it at line 10)
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError, MemoryError; may allocate: line 5 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 51)
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError, MemoryError; may allocate: line 5 calls $init, which calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 51)
+of: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other, ValueError, OverflowError, JSONDecodeError; may allocate: line 10 allocates a JSONDecoder object (it escapes: passed to JSONDecoder.raw_decode, which keeps it at line 10)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 5 calls $init, which calls $init, which calls $init, which allocates a list (line 68)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 5 calls $init, which calls $init, which calls $init, which calls $init, which allocates a list (line 68)

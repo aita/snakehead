@@ -29,9 +29,9 @@ using py::Any, py::IndexError, py::Int, py::Object, py::dict, py::fn, py::list, 
 // L9: def __init__(self):
 SNK_SMALL void Seen::init_()
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 9, void);
 
-    this->log = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
+    this->log = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
 }
 
 // L12: def __getitem__(self, at):
@@ -220,8 +220,25 @@ SNK_SMALL void Dropped::snk_u_ZuZudelitem_Zu(Any at)
 // L88: def __getitem__(self, at):
 SNK_SMALL Any Library::snk_u_ZuZugetitem_Zu(Any at)
 {
-    SNK_DEF("__getitem__", 88, Any);  SNK_ROOTS(at, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(at, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(at, py::box(Int(2)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 88};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(at, (Any) tmp_1);
     // L89: return at * 2
     Any tmp_1 = py::dyn::mul(at, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(at); SNK_CHECK_GC(89);
     return tmp_1;
@@ -239,10 +256,10 @@ SNK_SMALL void Library::snk_u_ZuZusetitem_Zu(Any at, Any v)
 // L96: def __init__(self):
 SNK_SMALL void Added::init_()
 {
-    SNK_DEF("__init__", 96, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 96, void);
 
     // L97: self.held = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(97);
     this->held = py::stored<Any>(this, tmp_1);
 }
 
@@ -302,8 +319,26 @@ SNK_SMALL void store_any(Hidden* box, str k, double v)
 // L121: def takes(a, b):
 SNK_SMALL Any takes(Any a, Any b)
 {
-    SNK_DEF("takes", 121, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(a, b, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(a, b, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"takes", snk_file_, 121};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L122: return a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(122);
     return tmp_1;
@@ -372,7 +407,7 @@ void snk_h_top()
     dynamic_index_methods::added->snk_u_ZuZusetitem_Zu(py::box(Int(4)), aug_item138_0);
             SNK_CHECK_GC(138);
     // L139: update = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(139);
     dynamic_index_methods::update = py::stored_global<Any>(tmp_1);  SNK_CHECK(139);
     // L140: update.update(Keyed())
     Any tmp_2 = py::dyn::method_there(site_update_1, dynamic_index_methods::update);
@@ -380,7 +415,7 @@ void snk_h_top()
     py::dyn::callmethod(site_update_2, tmp_2, {py::box(py::make<Keyed>())});  SNK_CHECK_GC(140);
     // L141: print([x for x in ByInt()], ByStr()["a"], both[1, 2], both[3], both.last, both.value,
     //         kept.last, kept.value)
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(py::box(py::make<ByInt>()));
             SNK_KEEP(loop_1); SNK_CHECK_GC(141);

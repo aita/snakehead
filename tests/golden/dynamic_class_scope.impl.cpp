@@ -105,12 +105,12 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_5, (Int) A, (Any) member_value, (E*) e_3,
                     (Any) tmp_9, (Any) _add_3, (Any) tmp_10);
     dynamic_class_scope::snk_u_Zudyncls_CZd_x = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu8_8 = 0; ZuZu8_8 < 2; ZuZu8_8++) {  SNK_GC();
         comp.append(py::box(dynamic_class_scope::x));  SNK_CHECK(8);
     }
     dynamic_class_scope::snk_u_Zudyncls_CZd_y = py::stored_global<Any>(py::box(comp));  SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     // L9: [i for i in range(x)]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Any tmp_1 = py::box(py::dyn::index_value(dynamic_class_scope::snk_u_Zudyncls_CZd_x));
@@ -163,7 +163,7 @@ void snk_h_top()
     }
     Any tmp_3 = py::dyn::box_copy(comp_4);  SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
     dynamic_class_scope::snk_u_Zudyncls_CZd_s = py::stored_global<Any>(tmp_3);  SNK_CHECK(13);
-    list<Any> comp_5;  SNK_KEEP(comp_5);
+    list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     {
         auto&& held_3 = str("ab").chars();  SNK_KEEP(held_3); SNK_GC();
         for (str x : held_3) {  SNK_KEEP(x); SNK_GC_POLL(14);
@@ -175,7 +175,7 @@ void snk_h_top()
     Any result_2 = lambda_closure_3{}(dynamic_class_scope::snk_u_Zudyncls_CZd_x);
             SNK_KEEP(result_2); SNK_CHECK_GC(15);
     dynamic_class_scope::snk_u_Zudyncls_CZd_q = py::stored_global<Any>(result_2);
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     {
         auto&& held_4 = list<Any>{dynamic_class_scope::snk_u_Zudyncls_CZd_x, py::box(Int(2))};
                 SNK_KEEP(held_4); SNK_GC();
@@ -205,7 +205,7 @@ void snk_h_top()
     //          A = 1
     //          B = A + 1
     //          D = sum([A for A in (3, 4)])
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
+    Any tmp_4 = py::dyn::empty_dict();  SNK_KEEP(tmp_4); SNK_CHECK(18);
     dynamic_class_scope::snk_u_Zudyncls_EZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_4);
             SNK_CHECK(18);
     dynamic_class_scope::snk_h_set_Zudyncls_EZd_ZuZumembers_Zu = true;

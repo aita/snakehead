@@ -411,7 +411,7 @@ void main()
         }
     }
     // L144: print([v.n for v in s.items], s.top().n)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(s->items));  SNK_KEEP(comp);
     {
         auto&& held_2 = s->items;  SNK_KEEP(held_2);
         for (Version* v : held_2) {  SNK_KEEP(v); SNK_GC_POLL(144);

@@ -158,7 +158,7 @@ Any through(Any xs)
                     (std::pair<Any, Any>) items45_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (list<Any>) comp, (Any) x_2, (py::dyn::Loop) loop_2, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     Any x;  SNK_KEEP(x);
     // L43: for x in xs:
     //          out.append(x)
@@ -179,7 +179,7 @@ Any through(Any xs)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max", {xs});  SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(xs);  SNK_KEEP(loop_2); SNK_CHECK_GC(46);
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(46);
@@ -202,8 +202,8 @@ Any through(Any xs)
 Any mixed(bool k)
 {
     SNK_DEF("mixed", 49, Any);
-    SNK_ROOTS((py::array<double>) a, (py::array<Int>) b, (Any) c, (Any) d, (Any) tmp_1,
-            (Any) tmp_2);
+    SNK_ROOTS((py::array<double>) a, (py::array<Int>) b, (Any) c, (Any) d, (Any) value_1,
+            (Any) tmp_1, (Any) tmp_2);
 
     py::array<double> a = py::array_of_list<double, 'd'>(list<double>{1.0, 2.0});
             SNK_KEEP(a); SNK_CHECK_GC(50);
@@ -213,11 +213,43 @@ Any mixed(bool k)
     py::dyn::setitem(c, py::box(Int(0)), py::box(Int(5)));  SNK_CHECK_GC(54);
     c = py::dyn::arith(py::dyn::Op(52), c, py::box(Int(2)));
             SNK_KEEP(c); SNK_DROP(a, b); SNK_CHECK_GC(55);
-    // L56: return c, d, c[0], d[0], c == d
-    Any tmp_1 = py::dyn::getitem(c, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Any tmp_2 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
-    bool tmp_3 = py::dyn::eq(c, d);  SNK_CHECK(56);
-    return py::box(std::tuple<Any, Any, Any, Any, Any>{c, d, tmp_1, tmp_2, py::box(tmp_3)});
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    if (!py::gc::step_wanted()) {
+        while (!quick_1) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(c, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(c, at_1);
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(d, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(0, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(d, at_2);
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(c, d, is_1))
+                break;
+            value_1 =
+                    py::box(std::tuple<Any, Any, Any, Any, Any>{c, d, item_1, item_2,
+                    py::box(is_1)});
+            quick_1 = true;
+            break;
+        }
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        Any tmp_1 = py::dyn::getitem(c, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+        Any tmp_2 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+        bool tmp_3 = py::dyn::eq(c, d);  SNK_CHECK(56);
+        value_1 = py::box(std::tuple<Any, Any, Any, Any, Any>{c, d, tmp_1, tmp_2, py::box(tmp_3)});
+                SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    }
+    return value_1;
 }
 
 // L59: def later(code):

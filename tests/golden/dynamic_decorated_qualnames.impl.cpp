@@ -8,6 +8,7 @@
 // A decorated function's __name__, __qualname__ and repr() without hints: its own.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -66,8 +67,26 @@ namespace snk::dynamic_decorated_qualnames {
 // L10: @told def area(w, h):
 SNK_SMALL Any _decorated_area(Any w, Any h)
 {
-    SNK_DEF("area", 10, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(w, h, left_1, right_1))
+                break;
+            const double real_4 = left_1 * right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(w, h, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"area", snk_file_, 10};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L12: return w * h
     Any tmp_1 = py::dyn::mul(w, h);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     return tmp_1;
@@ -167,8 +186,26 @@ namespace snk::dynamic_decorated_qualnames {
 // L29: @names def size(w, h):
 SNK_SMALL Any _decorated_size(Any w, Any h)
 {
-    SNK_DEF("size", 29, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(w, h, left_1, right_1))
+                break;
+            const double real_4 = left_1 * right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(w, h, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"size", snk_file_, 29};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L30: return w * h
     Any tmp_1 = py::dyn::mul(w, h);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     return tmp_1;
@@ -275,7 +312,7 @@ void snk_h_top()
             SNK_KEEP(held22); SNK_CHECK(22);
     Any held22_2 = py::dyn::call(dynamic_decorated_qualnames::same, {py::box(Int(1))});
             SNK_KEEP(held22_2); SNK_CHECK_GC(22);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{dynamic_decorated_qualnames::area,
                 dynamic_decorated_qualnames::same};  SNK_KEEP(held);

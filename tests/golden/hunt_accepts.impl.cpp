@@ -171,7 +171,7 @@ void snk_h_top()
     hunt_accepts::shapes = py::stored_global<list<Shape*>>(
             list<Shape*>{py::make<Square>(), py::make<Circle>(), py::make<Square>()});
     // L73: print([s.area() for s in shapes])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::with_room(py::room_of(hunt_accepts::shapes));  SNK_KEEP(comp);
     {
         auto&& held = hunt_accepts::shapes;  SNK_KEEP(held);
         for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(73);
@@ -209,7 +209,7 @@ void snk_h_top()
             SNK_DROP(makers_1);
     py::print(result_1, result_2, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(82);
     // L83: print([f() for f in late])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(hunt_accepts::late));  SNK_KEEP(comp_3);
     {
         auto&& held_2 = hunt_accepts::late;  SNK_KEEP(held_2);
         for (fn<Int()> f_2 : held_2) {  SNK_KEEP(f_2); SNK_GC_POLL(83);

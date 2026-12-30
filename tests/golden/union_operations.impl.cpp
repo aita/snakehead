@@ -167,7 +167,7 @@ void main()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "1"},
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5}};  SNK_KEEP(keys);
     // L68: print([describe(k) for k in keys])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(keys));  SNK_KEEP(comp);
     for (std::variant<Int, str, std::monostate> k : keys) {  SNK_KEEP(k); SNK_GC_POLL(68);
         str describe_1 = union_operations::describe(k);  SNK_CHECK(68);
         comp.append(describe_1);

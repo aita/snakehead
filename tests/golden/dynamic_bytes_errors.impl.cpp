@@ -2470,7 +2470,7 @@ Any lambda_closure_188::operator()()
     static constinit const py::dyn::Site site_title_1{"title"};
     static constinit const py::dyn::Site site_hex_1{"hex"};
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (py::shadow::ErasedWide) held, (Any) f);
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]

@@ -116,11 +116,11 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 15, Any);
 
     // L15: {} in s
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    bool tmp_2 = py::dyn::is_in(tmp_1, dynamic_set_looked_for::s);  SNK_DROP(tmp_1); SNK_CHECK(15);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(15);
+    bool tmp_2 = py::dyn::is_in(tmp_1, dynamic_set_looked_for::s);  SNK_CHECK_GC(15);
     return py::box(tmp_2);
 }
 
@@ -276,8 +276,8 @@ void snk_h_top()
             SNK_KEEP(held15_4); SNK_CHECK_GC(15);
     Any tmp_40 = py::dyn::getattr(site_discard_5, dynamic_set_looked_for::s);
             SNK_KEEP(tmp_40); SNK_CHECK(15);
-    Any held15_5 = dynamic_set_looked_for::attempt(tmp_40, tuple_of<Any>{py::box(list<Any>())});
-            SNK_KEEP(held15_5); SNK_CHECK_GC(15);
+    Any held15_5 = dynamic_set_looked_for::attempt(tmp_40,
+            tuple_of<Any>{py::box(list<Any>::to_fill())});  SNK_KEEP(held15_5); SNK_CHECK_GC(15);
     Any tmp_41 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),

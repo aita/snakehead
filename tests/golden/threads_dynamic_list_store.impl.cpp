@@ -158,7 +158,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
     // L28: print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     SNK_TRY {
         for (Any c : xs) {  SNK_KEEP(c); SNK_GC_POLL(28);
             Any tmp_1 = py::dyn::getattr(site_n_1, c);  SNK_CHECK(28);

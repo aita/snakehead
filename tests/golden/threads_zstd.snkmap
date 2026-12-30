@@ -2452,12 +2452,12 @@ f 32 75 12 work
 121 31 t.join()
 123 32 whole = [zstd.decompress(frame) for frame in frames]
 133 33 print(found, len(whole), [whole.count(data) for data in DATA])
-f 79 145 23 main
-148 3 import threading
-154 5 from compression import zstd
-156 7 DATA = [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]
-170 8 found: list[bool] = [False] * 4
-172 9 lock = threading.Lock()
-176 36 main()
-f 149 177 1 <module>
-181 3 import threading
+f 79 146 23 main
+149 3 import threading
+155 5 from compression import zstd
+157 7 DATA = [f"shared words and more shared words, number {i}; ".encode() * 40 for i in range(4)]
+171 8 found: list[bool] = [False] * 4
+173 9 lock = threading.Lock()
+177 36 main()
+f 150 178 1 <module>
+182 3 import threading

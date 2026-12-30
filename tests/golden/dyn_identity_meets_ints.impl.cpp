@@ -30,8 +30,27 @@ SNK_SMALL void Node::init_(Int n)
 // L10: def __eq__(self, other):
 SNK_SMALL bool Same::eq_(Any other)
 {
-    SNK_DEF("__eq__", 10, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Node>(other)) {
+                if (!py::dyn::is_a<Node>(other))
+                    break;
+                Node* const object_1 = py::dyn::as_a<Node>(other);
+                std::int64_t n_1 = 0;
+                if (!py::quick_int(object_1->n, n_1))
+                    break;
+                if (n_1 == 1) {
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 10};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other);
     // L11: return isinstance(other, Node) and other.n == 1
@@ -61,7 +80,7 @@ void snk_h_top()
     dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_2, (Any) tmp_3, (Int) sum_of_comp, (Any) x_3,
                     (py::dyn::Loop) loop_1, (Int) sum_of_comp_2, (Any) x_4, (py::dyn::Loop) loop_2,
                     (Int) tmp_6, (py::dyn::Loop) loop_3, (Int) tmp_7, (Int) tmp_8, (Any) tmp_9,

@@ -91,7 +91,7 @@ list<Any> k(O* o, str name)
 {
     SNK_DEF("k", 15, list<Any>);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(o, name, comp, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) getattr);
     // L15: [getattr(o, name) for getattr in (lambda o, n: n,)]
     Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_2{}),

@@ -229,8 +229,8 @@ void snk_h_top()
     Any tmp_20 =
             py::box(std::tuple<Any, Any, Any, Any>{py::box(Int(1)), py::box(Int(2)),
             py::box(Int(3)), py::box(Int(4))});  SNK_KEEP(tmp_20); SNK_GC();
-    Any tmp_21 = py::box(list<Any>());  SNK_KEEP(tmp_21); SNK_GC();
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_22); SNK_CHECK_GC(19);
+    Any tmp_21 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_21); SNK_GC();
+    Any tmp_22 = py::dyn::empty_dict();  SNK_KEEP(tmp_22); SNK_CHECK(19);
     bytes dumps_2 = ::snk::pickle::dumps(
             py::box(list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_7, tmp_8, tmp_9, tmp_10,
             tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21,
@@ -382,7 +382,7 @@ void snk_h_top()
     dynamic_pickle_plain::d = py::stored_global<dict<str, Any>>(dict<str, Any>());  SNK_GC();
     dynamic_pickle_plain::d.set("self", py::box(dynamic_pickle_plain::d));  SNK_GC();
     dynamic_pickle_plain::t = py::stored_global<Any>(
-            py::box(std::tuple<Any>{py::box(list<Any>())}));  SNK_GC();
+            py::box(std::tuple<Any>{py::box(list<Any>::to_fill())}));  SNK_GC();
     // L37: t[0].append(t)
     Any tmp_41 = py::dyn::getitem(dynamic_pickle_plain::t, py::box(Int(0)));
             SNK_KEEP(tmp_41); SNK_CHECK_GC(37);
@@ -404,7 +404,7 @@ void snk_h_top()
     Any tmp_43 = py::dyn::getitem(tmp_42, py::box(Int(0)));  SNK_KEEP(tmp_43); SNK_CHECK_GC(39);
     bool tmp_44 = py::dyn::is_same(tmp_43, dynamic_pickle_plain::back);  SNK_CHECK_GC(39);
     py::print(dumps_8, dumps_9, tmp_44);  SNK_GC();
-    dynamic_pickle_plain::deep = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    dynamic_pickle_plain::deep = py::stored_global<list<Any>>(list<Any>::to_fill());
     for (std::int64_t _i_1 = 0; _i_1 < 300; _i_1++) {  SNK_GC();
         dynamic_pickle_plain::_ = _i_1;
         dynamic_pickle_plain::snk_h_set_Zu = true;

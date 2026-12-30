@@ -160,7 +160,8 @@ Any lambda_closure_8::operator()(Any self)
     SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L51: iter([])
-    Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
     return tmp_1;
 }
 
@@ -313,7 +314,7 @@ void snk_h_top()
     py::print_in_turn(held15, held15_2, held15_3, held15_4, held15_5, held15_6, held15_7, held15_8,
             held15_9, held15_10);  SNK_CHECK_GC(15);
     // L17: print([of(o) for o in (P(), Q(), R())])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<P*>{py::make<P>(), py::make<Q>(), py::make<R>()};  SNK_KEEP(held);
         for (P* o : held) {  SNK_KEEP(o); SNK_GC_POLL(17);

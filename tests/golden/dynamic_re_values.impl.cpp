@@ -418,7 +418,7 @@ Any lambda_closure_28::operator()()
     static constinit const py::dyn::Site site_finditer_1{"finditer"};
     static constinit const py::dyn::Site site_span_1{"span"};
     // L22: [m.span() for m in p.finditer("a1 b")]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any m;  SNK_ROOTS(comp, m, (Any) tmp_1, (py::dyn::Loop) loop_1);
     // L22: [m.span() for m in p.finditer("a1 b")]
     Any tmp_1 = py::dyn::callmethod(site_finditer_1, dynamic_re_values::p, {py::box(str("a1 b"))});

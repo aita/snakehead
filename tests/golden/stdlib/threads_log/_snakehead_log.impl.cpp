@@ -245,7 +245,7 @@ SNK_SMALL void Capture::init_()
 // L433: def messages(self) -> list[str]:
 list<str> Capture::messages()
 {
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(py::load(this->records)));
     const bool comp_own_1 = comp.unshared();
     for (Record* r : py::load(this->records)) {
         comp.append(py::load(r->msg), py::Asked{comp_own_1});

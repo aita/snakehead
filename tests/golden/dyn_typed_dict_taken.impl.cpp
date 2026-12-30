@@ -443,7 +443,7 @@ void main()
             py::box(str("b")), py::box(Int(2))});  SNK_KEEP(e); SNK_CHECK_GC(101);
     same = e;  SNK_KEEP(same);
     Any keys = py::dyn::callmethod(site_keys_1, e, {});  SNK_KEEP(keys); SNK_CHECK(103);
-    py::dyn::run(py::dyn::Op(46), "", {e, py::box(str("x"))});  SNK_CHECK_GC(104);
+    py::dyn::delitem(e, py::box(str("x")));  SNK_CHECK_GC(104);
     Any steps = py::dyn::iterator_of(e);  SNK_KEEP(steps); SNK_CHECK_GC(105);
     Any first = py::dyn::run(py::dyn::Op(42), "", {steps});  SNK_KEEP(first); SNK_CHECK_GC(106);
     // L107: fill(e, 2)
@@ -536,7 +536,7 @@ void main()
     }
             SNK_CHECK(124);
     // L126: print(out, [k for k in reversed(h)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     str k_2;  SNK_KEEP(k_2);
     Iterator<str>* generator_1 = py::reversed_view(h.keys_view());  SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(126);

@@ -142,7 +142,7 @@ Any Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn
     Any tmp_1 = py::box(this->name);  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::dyn::is_exactly<Node>(first) ? py::box(py::dyn::as_a<Node>(first)->name)
             : py::dyn::getattr(site_name_1, first);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any r;  SNK_KEEP(r);
     py::dyn::Loop loop_1 = py::dyn::loop(rest);  SNK_KEEP(loop_1); SNK_CHECK_GC(42);
     while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(42);
@@ -153,7 +153,7 @@ Any Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn
             SNK_KEEP(r); SNK_CHECK_GC(42);
     Any tmp_4 = py::box(comp);  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {more});  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any k;  SNK_KEEP(k);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {more});
             SNK_KEEP(tmp_6); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, rest, comp, r);
@@ -820,7 +820,7 @@ void main()
             : py::dyn::getattr(site_name_1, tmp_47);  SNK_KEEP(tmp_48); SNK_CHECK_GC(159);
     py::print(tmp_48);  SNK_CHECK_GC(159);
     // L160: print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any v;  SNK_KEEP(v);
     Any tmp_49 = py::dyn::function(fn<Any(Any)>(lambda_closure_6{}),
             []() -> const py::dyn::FuncInfo* {
@@ -852,13 +852,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_callee_keeps::box = py::stored_global<Any>(py::dyn::unbound());  SNK_ROOTS((Any) tmp_1);
+    dynamic_callee_keeps::box = py::stored_global<Any>(py::dyn::unbound());
+
     // L7: box = {}
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(7);
+    dynamic_callee_keeps::box = py::stored_global<Any>(tmp_1);  SNK_CHECK(7);
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    dynamic_callee_keeps::box = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(7);
-
-    dynamic_callee_keeps::main();  SNK_CHECK(163);
+    dynamic_callee_keeps::main();  SNK_CHECK_GC(163);
 }
 
 // The module's initialisation (dynamic_callee_keeps.py's top): it runs once, at the first import of

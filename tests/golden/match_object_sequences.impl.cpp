@@ -80,7 +80,7 @@ str shown(Any o)
                                 value_2 = tmp_3.copy();
                                         SNK_KEEP(value_2); SNK_DROP(tmp_3); SNK_GC();
                             } else {
-                                value_2 = list<Any>();  SNK_KEEP(value_2); SNK_GC();
+                                value_2 = list<Any>::to_fill();  SNK_KEEP(value_2);
                             }
                                     SNK_GC();
                             value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
@@ -110,7 +110,7 @@ str shown(Any o)
                                     value_4 = tmp_5.copy();
                                             SNK_KEEP(value_4); SNK_DROP(tmp_5); SNK_GC();
                                 } else {
-                                    value_4 = list<Any>();  SNK_KEEP(value_4); SNK_GC();
+                                    value_4 = list<Any>::to_fill();  SNK_KEEP(value_4);
                                 }
                                         SNK_GC();
                                 value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
@@ -144,7 +144,7 @@ str shown(Any o)
                                         value_6 = tmp_7.copy();
                                                 SNK_KEEP(value_6); SNK_DROP(tmp_7); SNK_GC();
                                     } else {
-                                        value_6 = list<Any>();  SNK_KEEP(value_6); SNK_GC();
+                                        value_6 = list<Any>::to_fill();  SNK_KEEP(value_6);
                                     }
                                             SNK_GC();
                                     value_5 = value_6;  SNK_KEEP(value_5); SNK_DROP(value_6);
@@ -200,8 +200,8 @@ str shown(Any o)
                                                             SNK_KEEP(value_8); SNK_DROP(tmp_11);
                                                             SNK_GC();
                                                 } else {
-                                                    value_8 = list<Any>();
-                                                            SNK_KEEP(value_8); SNK_GC();
+                                                    value_8 = list<Any>::to_fill();
+                                                            SNK_KEEP(value_8);
                                                 }
                                                         SNK_GC();
                                                 value_7 = value_8;
@@ -278,7 +278,7 @@ str kind(Any o)
                 list<Any> tmp_2 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
                 value_2 = tmp_2.copy();  SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_GC();
             } else {
-                value_2 = list<Any>();  SNK_KEEP(value_2); SNK_GC();
+                value_2 = list<Any>::to_fill();  SNK_KEEP(value_2);
             }
                     SNK_GC();
             value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
@@ -320,7 +320,7 @@ str kind(Any o)
                             SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
                     value_5 = tmp_5.copy();  SNK_KEEP(value_5); SNK_DROP(tmp_5); SNK_GC();
                 } else {
-                    value_5 = list<Any>();  SNK_KEEP(value_5); SNK_GC();
+                    value_5 = list<Any>::to_fill();  SNK_KEEP(value_5);
                 }
                         SNK_GC();
                 value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
@@ -345,7 +345,7 @@ str kind(Any o)
                                 value_7 = tmp_7.copy();
                                         SNK_KEEP(value_7); SNK_DROP(tmp_7); SNK_GC();
                             } else {
-                                value_7 = list<Any>();  SNK_KEEP(value_7); SNK_GC();
+                                value_7 = list<Any>::to_fill();  SNK_KEEP(value_7);
                             }
                                     SNK_GC();
                             value_6 = value_7;  SNK_KEEP(value_6); SNK_DROP(value_7);
@@ -392,7 +392,7 @@ str kind(Any o)
                                 SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
                         value_10 = tmp_9.copy();  SNK_KEEP(value_10); SNK_DROP(tmp_9); SNK_GC();
                     } else {
-                        value_10 = list<Any>();  SNK_KEEP(value_10); SNK_GC();
+                        value_10 = list<Any>::to_fill();  SNK_KEEP(value_10);
                     }
                             SNK_GC();
                     value_9 = value_10;  SNK_KEEP(value_9); SNK_DROP(value_10);
@@ -422,7 +422,7 @@ str kind(Any o)
                             value_12 = tmp_11.copy();
                                     SNK_KEEP(value_12); SNK_DROP(tmp_11); SNK_GC();
                         } else {
-                            value_12 = list<Any>();  SNK_KEEP(value_12); SNK_GC();
+                            value_12 = list<Any>::to_fill();  SNK_KEEP(value_12);
                         }
                                 SNK_GC();
                         value_11 = value_12;  SNK_KEEP(value_11); SNK_DROP(value_12);
@@ -464,7 +464,7 @@ str kind(Any o)
                                 value_14 = tmp_13.copy();
                                         SNK_KEEP(value_14); SNK_DROP(tmp_13); SNK_GC();
                             } else {
-                                value_14 = list<Any>();  SNK_KEEP(value_14); SNK_GC();
+                                value_14 = list<Any>::to_fill();  SNK_KEEP(value_14);
                             }
                                     SNK_GC();
                             value_13 = value_14;  SNK_KEEP(value_13); SNK_DROP(value_14);
@@ -493,7 +493,7 @@ str kind(Any o)
                                     value_16 = tmp_15.copy();
                                             SNK_KEEP(value_16); SNK_DROP(tmp_15); SNK_GC();
                                 } else {
-                                    value_16 = list<Any>();  SNK_KEEP(value_16); SNK_GC();
+                                    value_16 = list<Any>::to_fill();  SNK_KEEP(value_16);
                                 }
                                         SNK_GC();
                                 value_15 = value_16;  SNK_KEEP(value_15); SNK_DROP(value_16);
@@ -537,7 +537,7 @@ Int walk(Any x)
                 list<Any> tmp_2 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
                 value_2 = tmp_2.copy();  SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_GC();
             } else {
-                value_2 = list<Any>();  SNK_KEEP(value_2); SNK_GC();
+                value_2 = list<Any>::to_fill();  SNK_KEEP(value_2);
             }
                     SNK_GC();
             value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
@@ -564,7 +564,7 @@ Int walk(Any x)
                             SNK_KEEP(tmp_4); SNK_CHECK_GC(57);
                     value_4 = tmp_4.copy();  SNK_KEEP(value_4); SNK_DROP(tmp_4); SNK_GC();
                 } else {
-                    value_4 = list<Any>();  SNK_KEEP(value_4); SNK_GC();
+                    value_4 = list<Any>::to_fill();  SNK_KEEP(value_4);
                 }
                         SNK_GC();
                 value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
@@ -611,7 +611,7 @@ void snk_h_top()
     // L65: print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"),
     //         shown(b"ab"), shown(Other()), shown(None))
 
-    str shown_1 = match_object_sequences::shown(py::box(list<Any>()));
+    str shown_1 = match_object_sequences::shown(py::box(list<Any>::to_fill()));
             SNK_KEEP(shown_1); SNK_CHECK_GC(65);
     str shown_2 = match_object_sequences::shown(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(shown_2); SNK_CHECK_GC(65);
@@ -654,7 +654,7 @@ void snk_h_top()
             py::box(list<Any>{py::box(str("b")), py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
             py::box(Int(4))}),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
-            py::box(str("ab")), Any(), py::box(list<Any>()), py::box(std::tuple<>{}),
+            py::box(str("ab")), Any(), py::box(list<Any>::to_fill()), py::box(std::tuple<>{}),
             py::box(py::init_rooted(py::make<P>(), 3, "w")), py::box(py::make<Other>())});
             SNK_GC();
     {

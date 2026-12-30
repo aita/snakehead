@@ -150,14 +150,14 @@ void snk_h_top()
             (Any) held24, (Any) held24_2, (py::array<double>) held24_3,
             (py::shadow::ErasedWide) held, (Any) wrong_item_1, (Any) wrong_1, (Shape*) shape_2,
             (str) tmp_1, (Grid*) grid_1, (Grid*) grid_2, (std::pair<Grid*, Grid*>) values_1,
-            (Grid*) h_1, (Grid*) h_2, (Any) object53_0, (Any) aug_item53_0, (Any) snk_u_1,
-            (Grid*) h_3, (Any) snk_u_2, (Any) snk_u, (Grid*) h_4, (Any) snk_u_3, (Grid*) h_5,
-            (py::shadow::ErasedWide) held_2, (Optional<str>) bad_item_1, (Optional<str>) bad_1,
-            (Any) snk_u_4, (list<Int>) comp, (py::array<Int>) tmp_5, (Any) snk_u_5,
-            (py::shadow::ErasedWide) held_3, (std::pair<str, Any>) item61_4,
-            (std::pair<str, Any>) values_2, (Any) v_1, (str) name_1, (str) held63, (Any) v_2,
-            (Any) held63_2, (Any) v_3, (Int) held63_3, (Any) v_4, (Any) held63_4, (Any) v_5,
-            (Any) held63_5, (Any) snk_u_6, (Any) item_1, (Any) item_2, (str) tmp_6);
+            (Grid*) h_1, (Grid*) h_2, (Any) object53_0, (Any) snk_u_1, (Grid*) h_3, (Any) snk_u_2,
+            (Any) snk_u, (Grid*) h_4, (Any) snk_u_3, (Grid*) h_5, (py::shadow::ErasedWide) held_2,
+            (Optional<str>) bad_item_1, (Optional<str>) bad_1, (Any) snk_u_4, (list<Int>) comp,
+            (py::array<Int>) tmp_5, (Any) snk_u_5, (py::shadow::ErasedWide) held_3,
+            (std::pair<str, Any>) item61_4, (std::pair<str, Any>) values_2, (Any) v_1, (str) name_1,
+            (str) held63, (Any) v_2, (Any) held63_2, (Any) v_3, (Int) held63_3, (Any) v_4,
+            (Any) held63_4, (Any) v_5, (Any) held63_5, (Any) snk_u_6, (Any) item_1, (Any) item_2,
+            (str) tmp_6);
 
     py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
     static constinit const py::dyn::Site site_append_1{"append"};
@@ -223,11 +223,8 @@ void snk_h_top()
     // L53: h.data[0] += 7
     Grid* h_2 = dynamic_array::h;  SNK_KEEP(h_2);
     Any object53_0 = h_2->data;  SNK_KEEP(object53_0);
-    Any aug_item53_0 = py::dyn::getitem(object53_0, py::box(Int(0)));
-            SNK_KEEP(aug_item53_0); SNK_CHECK_GC(53);
-    aug_item53_0 = py::dyn::iadd(aug_item53_0, py::box(Int(7)));
-            SNK_KEEP(aug_item53_0); SNK_CHECK_GC(53);
-    py::dyn::setitem(object53_0, py::box(Int(0)), aug_item53_0);  SNK_CHECK_GC(53);
+    py::dyn::aug_item(py::dyn::Op(50), object53_0, py::box(Int(0)), py::box(Int(7)));
+            SNK_CHECK_GC(53);
     // L54: print(g.data, h.data, g.data == h.data, g.data < h.data)
     Any snk_u_1 = dynamic_array::g->data;  SNK_KEEP(snk_u_1);
     Grid* h_3 = dynamic_array::h;  SNK_KEEP(h_3);
@@ -306,9 +303,9 @@ void snk_h_top()
     SNK_REQUIRE(dynamic_array::kept.item("b", item_2), 64);  SNK_KEEP(item_2);
     str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {item_2}));
             SNK_KEEP(tmp_6); SNK_DROP(canvas_1, grid_1, grid_2, h_1, h_2, h_3, h_4, h_5);
-            SNK_DROP(item_1, item_2, shape_1, aug_item53_0, comp, held24_2, held24_3, held24);
-            SNK_DROP(object53_0, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_5);
-            SNK_DROP(values_1); SNK_CHECK_GC(64);
+            SNK_DROP(item_1, item_2, shape_1, comp, held24_2, held24_3, held24, object53_0);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_5, values_1);
+            SNK_CHECK_GC(64);
     py::print(snk_u_6, snk_u_7, tmp_6);  SNK_DROP(snk_u_6, tmp_6); SNK_CHECK_GC(64);
 }
 

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_abstract_values;
@@ -61,8 +62,22 @@ SNK_SMALL Any B::g()
 // L30: def make(cls):
 SNK_SMALL S* S::make()
 {
-    SNK_DEF("make", 30, S*);  SNK_ROOTS(this, (S*) new_2_S);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::gc::step_wanted()) {
+        while (true) {
+            const py::Descriptor* type_1 = py::type_of(this);
+            if (type_1 == &S::descriptor) {
+                break;
+            }
+            if (type_1 == &T::descriptor) {
+                return py::quick_made<T, &T::v>(py::box(Int(0)));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"make", snk_file_, 30};
+    SNK_FRAME(S*);
+    SNK_ENTER();  SNK_ROOTS(this, (S*) new_2_S);
     // L30: return cls()
     S* new_2_S = snk_h_new_2_S_0();  SNK_KEEP(new_2_S); SNK_CHECK_GC(30);
     return new_2_S;
@@ -100,8 +115,14 @@ SNK_SMALL Any T::g()
 // L31: class T(S):
 SNK_SMALL S* T::snk_h_new_2_S_0()
 {
-    SNK_LIB_DEF(S*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::gc::step_wanted()) {
+        while (true) {
+            return py::quick_made<T, &T::v>(py::box(Int(0)));
+        }
+    }
+    SNK_LIB_FRAME(S*);
+    SNK_ENTER();
     return py::init(py::make<T>(), py::box(Int(0)));
 }
 
@@ -213,7 +234,7 @@ void snk_h_top()
             py::stored_global<dict<str, const py::Descriptor*>>(
             dict<str, const py::Descriptor*>{{"a", &A::descriptor}, {"b", &B::descriptor}});
     // L20: print([h(k) for k in kinds.values()])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = dynamic_abstract_values::kinds.values();  SNK_KEEP(held_2); SNK_GC();
         for (const py::Descriptor* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(20);

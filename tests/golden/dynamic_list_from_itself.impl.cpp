@@ -73,7 +73,7 @@ list<Widget*> widgets(Int n)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::with_room(py::room_of(made));  SNK_KEEP(comp);
             for (Widget* w : made) {  SNK_KEEP(w); SNK_GC_POLL(17);
                 comp.append(w->number);
             }
@@ -107,24 +107,21 @@ list<Node*> nodes(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, made, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Any>) comp, (Node*) x);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(34);
+                SNK_GC_WITH(n, made, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(n, made, i_range_1, i_big_1); SNK_POLL(34);
             // L35: made.append(Node(i, [x.name for x in made]))
-            list<Any> comp;  SNK_KEEP(comp);
-            for (Node* x : made) {  SNK_KEEP(x); SNK_GC_POLL(35);
+            list<Any> comp = list<Any>::with_room(py::room_of(made));
+            for (Node* x : made) {  SNK_GC_WITH(n, made, i_range_1, i_big_1, comp, x); SNK_POLL(35);
                 comp.append(py::box(x->name));  SNK_CHECK(35);
             }
-            made.append(py::init(py::make<Node>(), i_big_1, py::box(comp)));  SNK_DROP(comp);
+            made.append(py::init(py::make<Node>(), i_big_1, py::box(comp)));
         }
-                SNK_GC();
+                SNK_GC_WITH(n, made);
     }
-    made.append(py::init(py::make<Leaf>(), n, py::box(list<Any>())));  SNK_DROP(n); SNK_GC();
+    made.append(py::init(py::make<Leaf>(), n, py::box(list<Any>::to_fill())));  SNK_GC_WITH(made);
     return made;
 }
 
@@ -175,7 +172,7 @@ Any numbers(Int n)
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
                     (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) value_2, (Any) tmp_7);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L58: for _ in range(n):
     //          xs.append(xs[-1] * 1.5 if xs else 2)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
@@ -245,7 +242,7 @@ Any halves(Int n)
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
                     (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) value_2, (Any) tmp_7);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L66: for _ in range(n):
     //          xs.append(xs[-1] / 2 if xs else 8.0)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
@@ -318,7 +315,7 @@ Any later(Int n)
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
                     (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) value_2, (Any) tmp_7);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L75: for _ in range(n):
     //          xs.append(xs[-1] - 1 if xs else 0)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
@@ -389,7 +386,7 @@ Any flags(Int n)
     Any xs = py::dyn::unbound();
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
                     (Int) _big_1, (Any) tmp_1, (Any) tmp_5);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L84: for _ in range(n):
     //          xs.append(not xs[-1] if xs else True)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
@@ -576,7 +573,7 @@ void snk_h_top()
         Int held105 = w_1->number;  SNK_KEEP(held105);
         Widget* w_2 = dynamic_list_from_itself::w;
         list<Int> held105_2 = w_2->before;  SNK_KEEP(held105_2);
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Widget* w_3 = dynamic_list_from_itself::w;  SNK_KEEP(w_3);
         {
             auto&& held = w_3->parts;  SNK_KEEP(held);

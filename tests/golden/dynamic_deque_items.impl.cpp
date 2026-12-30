@@ -66,7 +66,7 @@ bool Q_bfs::snk_h_step(Any& out)
         case 1:;  SNK_LEAVE_CHECK(27);
             // L28: for m in g.get(n, []):
             //          if m not in seen: seen.add(m); q.append(m)
-            tmp_1 = py::dyn::callmethod(site_get_1, g, {n, py::box(list<Any>())});
+            tmp_1 = py::dyn::callmethod(site_get_1, g, {n, py::box(list<Any>::to_fill())});
                     SNK_LEAVE_CHECK(28);
             loop_1 = py::dyn::loop(tmp_1);  SNK_LEAVE_CHECK(28);
             while (loop_1.next(_dyn_m_28_12)) {  SNK_GC(); SNK_LEAVE_POLL();
@@ -119,7 +119,7 @@ void Q::init_(Any it)
     Any boolop = it;  SNK_ROOTS(this, boolop, (::snk::_dyn_collections::deque*) deque_1);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(21);
     if (!tmp_1) {
-        boolop = py::box(list<Any>());  SNK_KEEP(boolop); SNK_GC();
+        boolop = py::box(list<Any>::to_fill());  SNK_KEEP(boolop); SNK_GC();
     }
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), boolop, Any());
@@ -169,7 +169,7 @@ Any f(Any d, Any x)
     bool held13_6 = py::any_is_object<::snk::_dyn_collections::deque>(d);  SNK_GC();
     py::print_in_turn(held13, held13_2, held13_3, held13_4, held13_5, held13_6);  SNK_CHECK_GC(13);
     py::dyn::setitem(d, py::box(Int(0)), py::box(Int(7)));  SNK_CHECK_GC(14);
-    py::dyn::run(py::dyn::Op(46), "", {d, py::box(Int(1))});  SNK_CHECK_GC(15);
+    py::dyn::delitem(d, py::box(Int(1)));  SNK_CHECK_GC(15);
     Any c = py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(d)
             ? py::dyn::as_a<::snk::_dyn_collections::deque>(d)->copy()
             : py::dyn::callmethod(site_copy_1, d, {});  SNK_KEEP(c); SNK_CHECK(16);

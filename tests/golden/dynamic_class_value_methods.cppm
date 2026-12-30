@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
 #include <utility>
 #include "snakehead/check.hpp"
 

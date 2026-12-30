@@ -152,7 +152,7 @@ void kinds()
     }
             SNK_DROP(sinks);
     // L40: print([r.msg for r in kept], c.n)
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(kept));  SNK_KEEP(comp);
     for (::snk::_snakehead_log::Record* r_2 : kept) {  SNK_KEEP(r_2); SNK_GC_POLL(40);
         comp.append(r_2->msg);
     }
@@ -275,7 +275,7 @@ void tees()
     }
             SNK_GC();
     // L55: print([r.msg for r in kept])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(kept));  SNK_KEEP(comp);
     for (::snk::_snakehead_log::Record* r : kept) {  SNK_KEEP(r); SNK_GC_POLL(55);
         comp.append(r->msg);
     }

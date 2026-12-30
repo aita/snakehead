@@ -212,7 +212,7 @@ void write()
     list<Any> mixed{py::box(str("Alice")), py::box(Int(30))};  SNK_KEEP(mixed); SNK_GC();
     w->writerow(py::box(mixed));  SNK_CHECK_GC(44);
     w->writerow(py::box(list<Any>{py::box(str(""))}));  SNK_CHECK_GC(45);
-    w->writerow(py::box(list<Any>()));  SNK_CHECK_GC(46);
+    w->writerow(py::box(list<Any>::to_fill()));  SNK_CHECK_GC(46);
     list<list<str>> table{list<str>{"1", "2"}, list<str>{"3", " 4 "}};
     w->writerows(table);  SNK_CHECK(48);
     {

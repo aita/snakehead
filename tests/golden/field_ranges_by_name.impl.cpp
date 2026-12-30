@@ -51,8 +51,29 @@ SNK_SMALL void Other::init_()
 // L24: def give(o, v):
 SNK_SMALL void give(Any o, Int v)
 {
-    SNK_DEF("give", 24, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t v_1 = 0;
+            if (!py::quick_int(v, v_1))
+                break;
+            const py::Descriptor* type_1 = o.type();
+            if (type_1 == &Box::descriptor) {
+                Box* const object_1 = py::dyn::as_a<Box>(o);
+                py::quick_store<Int>(object_1, object_1->given, Int(v_1));
+                return;
+            }
+            if (type_1 == &Other::descriptor) {
+                Other* const object_2 = py::dyn::as_a<Other>(o);
+                py::quick_store<Any>(object_2, object_2->given, py::box(Int(v_1)));
+                return;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"give", snk_file_, 24};
+    SNK_FRAME(void);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_given_1{"given"};  SNK_ROOTS(o, v);
     static_cast<void>(py::dyn::is_exactly<Box>(o)
             ? static_cast<void>(py::dyn::as_a<Box>(o)->given =

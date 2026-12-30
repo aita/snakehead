@@ -229,7 +229,7 @@ void main()
     Tag* tag = py::init(py::make<Tag>(), "a");  SNK_KEEP(tag);
     list<Named*> named{py::make<Named_of<Tag*>>(tag),
             py::make<Named_of<Tag*>>(py::init(py::make<Tag>(), "a"))};  SNK_KEEP(named);
-    list<S*> comp;  SNK_KEEP(comp);
+    list<S*> comp = list<S*>::with_room(py::room_of(named));  SNK_KEEP(comp);
     for (Named* n : named) {  SNK_KEEP(n); SNK_GC_POLL(115);
         comp.append(py::make<S_of<Named*>>(n));  SNK_CHECK(115);
     }

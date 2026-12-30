@@ -75,13 +75,13 @@ Int many(list<Any> vs, Int n)
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(21);
             for (Any v : vs) {  SNK_KEEP(v); SNK_GC_POLL(22);
                 // L23: total += after(v)
-                Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
+                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
                         {v, py::box(str("int | str")), py::box(&py::int_type),
                         py::box(&py::StrObject::descriptor)});  SNK_CHECK(23);
-                std::variant<Int, str> tmp_2 =
-                        py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+                std::variant<Int, str> tmp_8 =
+                        py::dyn::to_union<std::variant<Int, str>>(tmp_7, "int | str");
                         SNK_CHECK(23);
-                total = py::own::add<1>(total, dynamic_bool_in_union::after(tmp_2));
+                total = py::own::add<1>(total, dynamic_bool_in_union::after(tmp_8));
                         SNK_KEEP(total);
             }
         }

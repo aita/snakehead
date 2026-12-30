@@ -78,7 +78,7 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
     Any _ = py::dyn::unbound();  SNK_KEEP(_);
     Any e = py::dyn::unbound();  SNK_KEEP(e);
     Any other = py::dyn::unbound();  SNK_KEEP(other);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     // L9: while self.pos < len(self.tokens):
     //         t = self.tokens[self.pos]; self.pos += 1
     //         if t.startswith("{{"): out.append(("expr", t[2:-2].strip()))
@@ -163,16 +163,31 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
                             SNK_KEEP(tmp_14); SNK_CHECK(14);
                     return py::box(std::pair<Any, Any>{out_, tmp_14});
                 }
-                // L15: if w[0] == "for":
-                //          body, _ = self.parse("endfor"); out.append(("for", w[1], w[3], body))
-                //      elif w[0] == "if":
-                //          body, e = self.parse("else", "endif"); other = []
-                //          if e == "else": other, _ = self.parse("endif")
-                //          out.append(("if", w[1], body, other))
-                Any tmp_15 = py::dyn::getitem(w, py::box(Int(0)));  SNK_KEEP(tmp_15); SNK_CHECK(15);
-                bool tmp_16 = py::dyn::eq(tmp_15, py::box(str("for")));
-                        SNK_DROP(tmp_15); SNK_CHECK(15);
-                if (tmp_16) {
+                bool value_1;
+                bool quick_2 = false;
+                while (!quick_2) {
+                    std::int64_t size_1 = 0;
+                    if (!py::dyn::quick_length(w, size_1))
+                        break;
+                    std::int64_t at_1 = 0;
+                    if (!py::quick_index(0, size_1, at_1))
+                        break;
+                    const Any item_1 = py::dyn::quick_part(w, at_1);
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(item_1, py::box(str("for")), is_1))
+                        break;
+                    value_1 = is_1;
+                    quick_2 = true;
+                    break;
+                }
+                if (!quick_2) {
+                    Any tmp_15 = py::dyn::getitem(w, py::box(Int(0)));
+                            SNK_KEEP(tmp_15); SNK_CHECK(15);
+                    bool tmp_16 = py::dyn::eq(tmp_15, py::box(str("for")));
+                            SNK_DROP(tmp_15); SNK_CHECK(15);
+                    value_1 = tmp_16;  SNK_CHECK(15);
+                }
+                if (value_1) {
                     // L16: body, _ = self.parse("endfor"); out.append(("for", w[1], w[3], body))
                     Any parse_1 = parse(tuple_of<Any>{py::box(str("endfor"))});
                             SNK_KEEP(parse_1); SNK_CHECK(16);
@@ -192,15 +207,31 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
                             py::box(std::tuple<Any, Any, Any, Any>{tmp_18, tmp_19, tmp_20, body})});
                             SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_20); SNK_CHECK(16);
                 } else {
-                    // L17: elif w[0] == "if":
-                    //          body, e = self.parse("else", "endif"); other = []
-                    //          if e == "else": other, _ = self.parse("endif")
-                    //          out.append(("if", w[1], body, other))
-                    Any tmp_21 = py::dyn::getitem(w, py::box(Int(0)));
-                            SNK_KEEP(tmp_21); SNK_CHECK(17);
-                    bool tmp_22 = py::dyn::eq(tmp_21, py::box(str("if")));
-                            SNK_DROP(tmp_21); SNK_CHECK(17);
-                    if (tmp_22) {
+                    bool value_2;
+                    bool quick_4 = false;
+                    while (!quick_4) {
+                        std::int64_t size_8 = 0;
+                        if (!py::dyn::quick_length(w, size_8))
+                            break;
+                        std::int64_t at_8 = 0;
+                        if (!py::quick_index(0, size_8, at_8))
+                            break;
+                        const Any item_8 = py::dyn::quick_part(w, at_8);
+                        bool is_2 = false;
+                        if (!py::dyn::quick_eq(item_8, py::box(str("if")), is_2))
+                            break;
+                        value_2 = is_2;
+                        quick_4 = true;
+                        break;
+                    }
+                    if (!quick_4) {
+                        Any tmp_21 = py::dyn::getitem(w, py::box(Int(0)));
+                                SNK_KEEP(tmp_21); SNK_CHECK(17);
+                        bool tmp_22 = py::dyn::eq(tmp_21, py::box(str("if")));
+                                SNK_DROP(tmp_21); SNK_CHECK(17);
+                        value_2 = tmp_22;  SNK_CHECK(17);
+                    }
+                    if (value_2) {
                         // L18: body, e = self.parse("else", "endif"); other = []
                         Any parse_2 =
                                 parse(tuple_of<Any>{py::box(str("else")), py::box(str("endif"))});
@@ -210,7 +241,7 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
                                 SNK_DROP(parse_2); SNK_CHECK(18);
                         body = values_2.first;  SNK_KEEP(body);
                         e = values_2.second;  SNK_KEEP(e);
-                        other = py::box(list<Any>());  SNK_KEEP(other);
+                        other = py::box(list<Any>::to_fill());  SNK_KEEP(other);
                         // L19: if e == "else": other, _ = self.parse("endif")
                         bool tmp_23 = py::dyn::eq(e, py::box(str("else")));  SNK_CHECK(19);
                         if (tmp_23) {
@@ -261,7 +292,7 @@ Any Template::value(Any e, Any ctx)
     static constinit const py::dyn::Site site_title_1{"title"};
     Any v = py::dyn::unbound();
     Any f = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any p;
             SNK_ROOTS(this, e, ctx, v, f, comp, p, (Any) tmp_1, (py::dyn::Loop) loop_1,
                     (list<Any>) unpacked24_8, (list<Any>) filters, (Any) part, (Any) tmp_3,
@@ -360,13 +391,13 @@ Any Template::render(Any ctx, Any nodes)
     static constinit const py::dyn::Site site_join_1{"join"};
     Any res = py::dyn::unbound();
             SNK_ROOTS(this, ctx, nodes, res, (Any) n, (Any) value_1, (py::dyn::Loop) loop_1,
-                    (Any) tmp_4, (Any) tmp_9, (Any) e, (Any) tmp_11, (Any) value_2, (str) tmp_12,
+                    (Any) tmp_4, (Any) tmp_9, (Any) e, (Any) tmp_11, (Any) value_4, (str) tmp_12,
                     (Any) tmp_16, (Any) v, (Any) seq, (Any) body, (Int) count37_32,
-                    (Any) counted37_32, (Any) value_3, (py::dyn::Loop) loop_2,
+                    (Any) counted37_32, (Any) value_6, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (Any) tmp_18, (Any) tmp_19, (Any) snk_u,
                     (Any) tmp_20, (Int) tmp_24, (Any) tmp_25, (Any) c, (Any) a, (Any) b,
                     (Any) tmp_27, (str) tmp_29);
-    res = py::box(list<Any>());  SNK_KEEP(res); SNK_GC();
+    res = py::box(list<Any>::to_fill());  SNK_KEEP(res); SNK_GC();
     Any n;  SNK_KEEP(n);
     // L32: for n in self.root if nodes is None else nodes:
     //          match n:
@@ -439,9 +470,9 @@ Any Template::render(Any ctx, Any nodes)
                 Any e = py::dyn::getitem(n, py::box(Int(1)));  SNK_KEEP(e); SNK_CHECK(35);
                 Any tmp_11 = py::dyn::method_there(site_append_2, res);
                         SNK_KEEP(tmp_11); SNK_CHECK(35);
-                Any value_2 = value(e, ctx);  SNK_KEEP(value_2); SNK_DROP(e); SNK_CHECK(35);
-                str tmp_12 = py::dyn::as_str(py::dyn::str_text(value_2));
-                        SNK_KEEP(tmp_12); SNK_DROP(value_2); SNK_CHECK(35);
+                Any value_4 = value(e, ctx);  SNK_KEEP(value_4); SNK_DROP(e); SNK_CHECK(35);
+                str tmp_12 = py::dyn::as_str(py::dyn::str_text(value_4));
+                        SNK_KEEP(tmp_12); SNK_DROP(value_4); SNK_CHECK(35);
                 py::dyn::callmethod(site_append_3, tmp_11, {py::box(tmp_12)});
                         SNK_DROP(tmp_11, tmp_12); SNK_CHECK(35);
             } else {
@@ -477,8 +508,8 @@ Any Template::render(Any ctx, Any nodes)
                     // L37: for i, x in enumerate(self.value(seq, ctx)):
                     //         res.append(self.render({**ctx, v: x, "loop": {"index": i + 1}},
                     //         body))
-                    Any value_3 = value(seq, ctx);  SNK_KEEP(value_3); SNK_CHECK(37);
-                    py::dyn::Loop loop_2 = py::dyn::loop(value_3);  SNK_KEEP(loop_2); SNK_CHECK(37);
+                    Any value_6 = value(seq, ctx);  SNK_KEEP(value_6); SNK_CHECK(37);
+                    py::dyn::Loop loop_2 = py::dyn::loop(value_6);  SNK_KEEP(loop_2); SNK_CHECK(37);
                     while (loop_2.next(counted37_32)) {  SNK_KEEP(counted37_32); SNK_GC_POLL(37);
                         auto held = std::pair<Int, Any>{count37_32, counted37_32};  SNK_KEEP(held);
                         auto& [i, x] = held;
@@ -498,7 +529,7 @@ Any Template::render(Any ctx, Any nodes)
                         py::dyn::callmethod(site_append_5, tmp_18, {render_1});
                                 SNK_DROP(tmp_18); SNK_CHECK(37);
                     }
-                            SNK_DROP(body, loop_2, seq, counted37_32, v, value_3); SNK_CHECK(37);
+                            SNK_DROP(body, loop_2, seq, counted37_32, v, value_6); SNK_CHECK(37);
                 } else {
                     // L38: ("if", c, a, b)
                     bool or_4 = py::any_is_list(n);
@@ -529,8 +560,8 @@ Any Template::render(Any ctx, Any nodes)
                                 // L38: res.append(self.render(ctx, a if self.value(c, ctx) else b))
                                 Any tmp_27 = py::dyn::method_there(site_append_6, res);
                                         SNK_KEEP(tmp_27); SNK_CHECK(38);
-                                Any value_4 = value(c, ctx);  SNK_DROP(c); SNK_CHECK(38);
-                                bool tmp_28 = py::dyn::truth(value_4);  SNK_CHECK(38);
+                                Any value_8 = value(c, ctx);  SNK_DROP(c); SNK_CHECK(38);
+                                bool tmp_28 = py::dyn::truth(value_8);  SNK_CHECK(38);
                                 Any render_2 = render(ctx, tmp_28 ? a : b);
                                         SNK_DROP(a, b); SNK_CHECK(38);
                                 py::dyn::callmethod(site_append_7, tmp_27, {render_2});

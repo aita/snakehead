@@ -374,32 +374,32 @@ f 259 266 100 poll
 316 115 outs: list[list[int]] = [[], [], []]
 317 116 makers = [Thread(target=produce, args=(ch, k * 1000, 300)) for k in range(3)]
 331 117 takers = [Thread(target=consume, args=(ch, out)) for out in outs]
-342 118 for t in makers + takers:
-346 119 t.start()
-349 120 for t in makers:
-351 121 t.join()
-354 122 ch.close()
-355 123 for t in takers:
-357 124 t.join()
-360 125 got = sorted(outs[0] + outs[1] + outs[2])
-363 126 print(len(got), got[0], got[-1], sum(got))
-368 128 ready = Event()
-370 129 seen: list[list[int]] = [[] for _ in range(3)]
-376 130 ts = [Thread(target=poll, args=(ready, s)) for s in seen]
-387 131 for t in ts:
-389 132 t.start()
-392 133 print(all(t.is_alive() for t in ts), ready.is_set())
-400 134 ready.set()
-401 135 for t in ts:
-403 136 t.join()
-407 137 print(sum(len(s) for s in seen))
-f 270 414 106 main
-417 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-424 63 ACCOUNT = Account()
-428 64 COUNT = 0
-429 65 COUNT_LOCK = Lock()
-432 66 WORDS: set[str] = set()
-f 418 433 1 <module>
-437 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-453 106 def main() -> None:
-458 141 main()
+343 118 for t in makers + takers:
+347 119 t.start()
+350 120 for t in makers:
+352 121 t.join()
+355 122 ch.close()
+356 123 for t in takers:
+358 124 t.join()
+361 125 got = sorted(outs[0] + outs[1] + outs[2])
+364 126 print(len(got), got[0], got[-1], sum(got))
+369 128 ready = Event()
+371 129 seen: list[list[int]] = [[] for _ in range(3)]
+377 130 ts = [Thread(target=poll, args=(ready, s)) for s in seen]
+389 131 for t in ts:
+391 132 t.start()
+394 133 print(all(t.is_alive() for t in ts), ready.is_set())
+402 134 ready.set()
+403 135 for t in ts:
+405 136 t.join()
+409 137 print(sum(len(s) for s in seen))
+f 270 416 106 main
+419 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+426 63 ACCOUNT = Account()
+430 64 COUNT = 0
+431 65 COUNT_LOCK = Lock()
+434 66 WORDS: set[str] = set()
+f 420 435 1 <module>
+439 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+455 106 def main() -> None:
+460 141 main()

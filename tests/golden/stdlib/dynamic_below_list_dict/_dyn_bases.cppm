@@ -107,6 +107,8 @@ struct ListObject : Object {
 
     SNK_SMALL void _snk_start();
 
+    SNK_SMALL list<Any> _snk_held();
+
     SNK_SMALL str repr_();
 
     void snk_u_ZuZucopy_Zu();

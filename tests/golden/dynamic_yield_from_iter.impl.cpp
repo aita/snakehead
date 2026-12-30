@@ -656,7 +656,7 @@ void snk_h_top()
             SNK_KEEP(held66); SNK_CHECK_GC(66);
     Any held66_2 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::g});
             SNK_KEEP(held66_2); SNK_CHECK_GC(66);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(dynamic_yield_from_iter::g);
             SNK_KEEP(loop_2); SNK_CHECK_GC(66);

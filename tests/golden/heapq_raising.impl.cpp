@@ -77,7 +77,7 @@ list<str> names(list<Job*> heap)
 {
     SNK_DEF("names", 35, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(heap));
     for (Job* j : heap) {  SNK_GC_WITH(heap, comp, j); SNK_POLL(36);
         comp.append(j->name);
     }

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -31,6 +32,16 @@ SNK_SMALL Any C::go(Any n)
 // L13: def ho(self, n):
 SNK_SMALL std::pair<str, Int> D::ho(Int n)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::quick_int(n, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_add(n_1, 1, n_2))
+            break;
+        return std::pair<str, Int>{str("D"), Int(n_2)};
+    }
     return dynamic_top_lambdas::call(this, n);
 }
 
@@ -43,6 +54,16 @@ SNK_SMALL std::pair<str, Int> D::last(Int n)
 // L20: def call(o, n):
 SNK_SMALL std::pair<str, Int> call(D* o, Int n)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::quick_int(n, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_add(n_1, 1, n_2))
+            break;
+        return std::pair<str, Int>{str("D"), Int(n_2)};
+    }
     return o->last(n + 1);
 }
 

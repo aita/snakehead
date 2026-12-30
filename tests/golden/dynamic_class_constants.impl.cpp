@@ -224,7 +224,7 @@ void snk_h_top()
     Draw* draw_1 = py::init(py::make<Draw>(), 3);  SNK_KEEP(draw_1); SNK_CHECK(30);
     dynamic_class_constants::d = py::stored_global<Draw*>(draw_1);  SNK_CHECK(30);
     // L31: print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu31_6 = 0; ZuZu31_6 < 4; ) {  SNK_GC_POLL(31);
         const std::int64_t ZuZu31_6_end_1 = py::range_block_end(ZuZu31_6, 4, 1);
         for (; ZuZu31_6 < ZuZu31_6_end_1; ZuZu31_6++) {  SNK_GC();

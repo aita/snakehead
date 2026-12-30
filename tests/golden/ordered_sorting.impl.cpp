@@ -227,7 +227,7 @@ void snk_h_top()
     py::print(snk_u_3, least_2, snk_u_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(107);
     ordered_sorting::down<V*>(ordered_sorting::vs);  SNK_CHECK(108);
     // L109: print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(ordered_sorting::vs));  SNK_KEEP(comp);
     {
         auto&& held = ordered_sorting::vs;  SNK_KEEP(held);
         for (V* v : held) {  SNK_KEEP(v); SNK_GC_POLL(109);

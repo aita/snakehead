@@ -123,7 +123,7 @@ void use(Any l, Int n)
     Any held31 = py::dyn::run(py::dyn::Op(49), "list", {tmp_9});
             SNK_KEEP(held31); SNK_CHECK_GC(31);
     bool held32 = py::dyn::eq(l, l);  SNK_CHECK(32);
-    bool held33 = py::dyn::ne(l, py::box(list<Any>()));  SNK_CHECK_GC(33);
+    bool held33 = py::dyn::ne(l, py::box(list<Any>::to_fill()));  SNK_CHECK_GC(33);
     bool held34 = py::dyn::is_in(l, py::box(list<Any>{l}));  SNK_CHECK_GC(34);
     Any held35 = py::box(list<Any>{l, l});  SNK_KEEP(held35); SNK_GC();
     py::print_in_turn(held29, held30, held31, held32, held33, held34, held35);  SNK_CHECK_GC(28);
@@ -157,7 +157,7 @@ void use(Any l, Int n)
     }
             SNK_KEEP(x_2); SNK_CHECK_GC(43);
     py::print_in_turn(held38, held39, held40, held41, held42, comp);  SNK_CHECK_GC(37);
-    py::dyn::run(py::dyn::Op(46), "", {l, py::box(Int(0))});  SNK_CHECK_GC(45);
+    py::dyn::delitem(l, py::box(Int(0)));  SNK_CHECK_GC(45);
     // L46: print(l, len(l), bool(l))
     Int tmp_15 = py::dyn::len(l);  SNK_KEEP(tmp_15); SNK_CHECK(46);
     bool tmp_16 = py::dyn::truth(l);  SNK_CHECK(46);

@@ -85,7 +85,8 @@ str tag(str name, tuple_of<str> values, str sep, str prefix, str end)
     SNK_DEF("tag", 30, str);
 
     // L31: return prefix + name + sep + sep.join([v for v in values]) + end
-    list<str> comp;  SNK_ROOTS(name, values, sep, prefix, end, comp, (str) v);
+    list<str> comp = list<str>::with_room(py::room_of(values));
+            SNK_ROOTS(name, values, sep, prefix, end, comp, (str) v);
     for (str v : values) {  SNK_KEEP(v); SNK_GC_POLL(31);
         comp.append(v);
     }
@@ -229,7 +230,7 @@ list<Int> apply(fn<Int(Int)> f, list<Int> xs)
 {
     SNK_DEF("apply", 102, list<Int>);
 
-    list<Int> comp;  SNK_ROOTS(f, xs, comp, (Int) x);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(103);
         // L103: [f(x) for x in xs]
         Int result_1 = f(x);  SNK_CHECK(103);

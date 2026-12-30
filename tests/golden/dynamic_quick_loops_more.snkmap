@@ -8,52 +8,52 @@ f 30 89 8 __init__
 92 11 def __getitem__(self, i):
 100 12 if isinstance(i, tuple):
 104 13 return self.data[i[1]][i[0]]
-113 15 return self.data[i]
-116 12 if isinstance(i, tuple):
-f 93 117 11 __getitem__
-120 17 def __setitem__(self, i, v):
-128 18 if isinstance(i, tuple):
-132 19 self.data[i[1]][i[0]] = v
-139 21 self.data[i] = v
-f 121 141 17 __setitem__
-144 24 def step(a, ii, j, n):
-148 25 for jj in range(j + 1, n):
-157 26 a[ii][jj] -= a[ii][j] * a[j][jj]
-f 145 178 24 step
-181 29 def dot(x, col, val, lo, hi):
-185 30 total = 0.5
-188 31 try:
-189 32 for i in range(lo, hi):
-234 33 total += x[col[i]] * val[i]
-l 189 244
-245 35 print("IndexError", e)
-l 245 246
-247 36 return total
-f 182 248 29 dot
-251 39 r = Rows(4)
-267 40 step(r, 1, 0, 4)
-269 41 print([list(row) for row in r.data])
-280 42 r[3] = r[2]
-284 43 r[1, 2] = 7.0
-287 44 step(r, 3, 2, 4)
-288 45 step(r, 2, 2, 4)
-290 46 print([list(row) for row in r.data])
-300 47 for ii, j, n in ((1, 0, 5), (9, 0, 4), (-1, 0, 4), (1, -3, 3)):
-314 48 try:
-316 49 step(r, ii, j, n)
-l 315 321
-322 51 print("IndexError", e)
-l 322 323
-327 52 print([list(row) for row in r.data])
-339 53 x, val = array("d", [1, 2, 3]), array("d", [4, 5, 6, 7])
-350 54 for col in (array("i", [2, 0, 1]), array("b", [-1, 1, -3]), array("Q", [1, 1, 2]), array("i", [0, 5, 1]), array("Q", [0, (1 << 64) - 1])):
-370 55 print(dot(x, col, val, 0, 3), dot(x, col, val, 2, 2), dot(x, col, val, -2, 1))
-384 56 print(dot(x, array("i", [0, 1, 2, 0]), array("f", [0.1, 0.2, 0.3, 0.4]), 0, 4), dot(x, array("i", [0]), x, 1 << 70, (1 << 70) + 1))
-f 252 402 1 <module>
-406 39 r = Rows(4)
-g 451
-452 39 r = Rows(4)
-g 455
-456 39 r = Rows(4)
-g 458
-459 39 r = Rows(4)
+159 15 return self.data[i]
+162 12 if isinstance(i, tuple):
+f 93 163 11 __getitem__
+166 17 def __setitem__(self, i, v):
+174 18 if isinstance(i, tuple):
+178 19 self.data[i[1]][i[0]] = v
+185 21 self.data[i] = v
+f 167 187 17 __setitem__
+190 24 def step(a, ii, j, n):
+194 25 for jj in range(j + 1, n):
+203 26 a[ii][jj] -= a[ii][j] * a[j][jj]
+f 191 224 24 step
+227 29 def dot(x, col, val, lo, hi):
+231 30 total = 0.5
+234 31 try:
+235 32 for i in range(lo, hi):
+279 33 total += x[col[i]] * val[i]
+l 235 289
+290 35 print("IndexError", e)
+l 290 291
+292 36 return total
+f 228 293 29 dot
+296 39 r = Rows(4)
+312 40 step(r, 1, 0, 4)
+314 41 print([list(row) for row in r.data])
+325 42 r[3] = r[2]
+329 43 r[1, 2] = 7.0
+332 44 step(r, 3, 2, 4)
+333 45 step(r, 2, 2, 4)
+335 46 print([list(row) for row in r.data])
+345 47 for ii, j, n in ((1, 0, 5), (9, 0, 4), (-1, 0, 4), (1, -3, 3)):
+359 48 try:
+361 49 step(r, ii, j, n)
+l 360 366
+367 51 print("IndexError", e)
+l 367 368
+372 52 print([list(row) for row in r.data])
+384 53 x, val = array("d", [1, 2, 3]), array("d", [4, 5, 6, 7])
+395 54 for col in (array("i", [2, 0, 1]), array("b", [-1, 1, -3]), array("Q", [1, 1, 2]), array("i", [0, 5, 1]), array("Q", [0, (1 << 64) - 1])):
+415 55 print(dot(x, col, val, 0, 3), dot(x, col, val, 2, 2), dot(x, col, val, -2, 1))
+429 56 print(dot(x, array("i", [0, 1, 2, 0]), array("f", [0.1, 0.2, 0.3, 0.4]), 0, 4), dot(x, array("i", [0]), x, 1 << 70, (1 << 70) + 1))
+f 297 447 1 <module>
+451 39 r = Rows(4)
+g 496
+497 39 r = Rows(4)
+g 500
+501 39 r = Rows(4)
+g 503
+504 39 r = Rows(4)

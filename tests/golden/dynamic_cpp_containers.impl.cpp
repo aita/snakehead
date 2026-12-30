@@ -186,7 +186,7 @@ void tables()
     py::print_in_turn(held29, held29_2, held29_3, held29_4, held29_5, held29_6, held29_7, held29_8);
             SNK_CHECK_GC(29);
     py::dyn::setitem(d, py::box(str("k")), py::box(list<Any>{py::box(Int(1))}));  SNK_CHECK_GC(30);
-    py::dyn::run(py::dyn::Op(46), "", {d, Any()});  SNK_CHECK_GC(31);
+    py::dyn::delitem(d, Any());  SNK_CHECK_GC(31);
     // L32: print(d.get((9,)), d.pop(4.0), d.setdefault("z", 26), list(d), list(d.values()))
     Any held32 = py::dyn::callmethod(site_get_1, d, {py::box(std::tuple<Any>{py::box(Int(9))})});
             SNK_KEEP(held32); SNK_CHECK_GC(32);
@@ -223,7 +223,7 @@ void tables()
             {py::box(list<Any>{py::box(str("b")), py::box(str("a"))}), py::box(true)});
             SNK_KEEP(held38_5); SNK_CHECK_GC(38);
     py::print_in_turn(held38, held38_2, held38_3, held38_4, held38_5);  SNK_CHECK_GC(38);
-    counts = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(counts); SNK_CHECK_GC(39);
+    counts = py::dyn::empty_dict();  SNK_KEEP(counts); SNK_CHECK(39);
     {
         auto&& held_2 = str("a b a c b a").split();  SNK_KEEP(held_2); SNK_GC();
         for (str w : held_2) {  SNK_KEEP(w); SNK_GC_POLL(40);
@@ -389,7 +389,7 @@ void groups()
     py::print_in_turn(held64, held64_2, held64_3, held64_4, held64_5, held64_6, held64_7);
             SNK_CHECK_GC(64);
     SNK_TRY {
-        py::dyn::run(py::dyn::Op(49), "set_of", {py::box(list<Any>())});  SNK_CHECK_GC(66);
+        py::dyn::run(py::dyn::Op(49), "set_of", {py::box(list<Any>::to_fill())});  SNK_CHECK_GC(66);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(68);
     } SNK_END_TRY
@@ -508,12 +508,12 @@ void walks()
     // L89: print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w)
     //         == 2])
     str held89 = str(" ").join(words);  SNK_KEEP(held89); SNK_GC();
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::with_room(py::room_of(words));  SNK_KEEP(comp_3);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(89);
         comp_3.append(w.upper());
     }
     str held89_2 = str(",").join(comp_3);  SNK_KEEP(held89_2); SNK_DROP(comp_3); SNK_GC();
-    list<Any> comp_4;  SNK_KEEP(comp_4);
+    list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
     for (str w_2 : words) {  SNK_KEEP(w_2); SNK_POLL(89);
         if (py::len(w_2) == 2) {  SNK_GC();
             comp_4.append(py::box(w_2));  SNK_CHECK(89);

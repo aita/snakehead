@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -86,7 +87,8 @@ void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any>
 // L8: def f(i):
 SNK_SMALL str f(Int i)
 {
-    SNK_DEF("f", 8, str);  SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj, (Int) tmp_1);
+    SNK_DEF("f", 8, str);
+    SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj, (Int) tmp_1, (str) value_1);
 
     py::stack<snk_u_fZpZflocalsZgZpA> a_obj;  SNK_KEEP(a_obj);
     // L9: print("before", len(P.seen))
@@ -95,7 +97,18 @@ SNK_SMALL str f(Int i)
     py::print("before", tmp_1);  SNK_CHECK_GC(9);
     py::class_object<snk_u_fZpZflocalsZgZpA>()->_snk_init_subclass_dynamic_hook_in_function_of_P(
             py::box(i * 2), dict<str, Any>());  SNK_DROP(i); SNK_CHECK_GC(10);
-    return a_obj.make()->hi();
+    str value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        value_1 = str("hi");
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        value_1 = a_obj.make()->hi();  SNK_KEEP(value_1); SNK_GC();
+    }
+    return value_1;
 }
 
 // L14: def g(yes):
@@ -166,7 +179,7 @@ void snk_h_top()
     py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
     dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L13: print(f(1), f(2))
     str f_1 = dynamic_hook_in_function::f(1);  SNK_KEEP(f_1); SNK_CHECK(13);
     str f_2 = dynamic_hook_in_function::f(2);  SNK_CHECK(13);

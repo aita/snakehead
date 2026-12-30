@@ -130,7 +130,8 @@ void main()
             std::pair<str, Shape*>{"none", none},
             std::pair<str, Shape*>{"c", py::init(py::make<Circle>(), 3)}};  SNK_KEEP(shapes);
     // L42: print([(name, area(s)) for name, s in shapes])
-    list<std::pair<str, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<str, Int>> comp_2 = list<std::pair<str, Int>>::with_room(py::room_of(shapes));
+            SNK_KEEP(comp_2);
     for (auto held_4 : shapes) {  SNK_KEEP(held_4); SNK_GC();
         auto& [name_2, s] = held_4;  SNK_POLL(42);
         comp_2.append(std::pair<str, Int>{name_2, none_in_displays::area(s)});

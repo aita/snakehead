@@ -308,7 +308,7 @@ void show(Int i)
 
     escape_kept_operands::churn(i);  SNK_CHECK_GC(134);
     // L135: print(i, [k.n for k in KEPT], [k.name() for k in KEPT[-1:]])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(escape_kept_operands::KEPT));  SNK_KEEP(comp);
     {
         auto&& held = escape_kept_operands::KEPT;  SNK_KEEP(held);
         for (Base* k : held) {  SNK_KEEP(k); SNK_GC_POLL(135);

@@ -85,7 +85,7 @@ template <> inline list<Any> each<Int>(list<Int> xs, py::fn<Any(Any)> f)
 {
     SNK_DEF("each", 39, list<Any>);
 
-    list<Any> out_;  SNK_ROOTS(xs, f, out_, (Int) x);
+    list<Any> out_ = list<Any>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, out_, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
         // L42: out.append(f(x))
         Any result_1 = f(py::box(x));  SNK_CHECK(42);
@@ -98,7 +98,7 @@ template <> inline list<Any> each<str>(list<str> xs, py::fn<Any(Any)> f)
 {
     SNK_DEF("each", 39, list<Any>);
 
-    list<Any> out_;  SNK_ROOTS(xs, f, out_, (str) x);
+    list<Any> out_ = list<Any>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, out_, (str) x);
     for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
         // L42: out.append(f(x))
         Any result_1 = f(py::box(x));  SNK_CHECK(42);

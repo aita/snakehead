@@ -101,7 +101,7 @@ str dedent(str text)
     }
             SNK_DROP(l1);
     // L361: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(lines));  SNK_KEEP(comp_2);
     for (str ln_2 : lines) {  SNK_KEEP(ln_2);
         comp_2.append(!ln_2.isspace_() ? ln_2.slice(margin, py::len(ln_2)) : "");
     }

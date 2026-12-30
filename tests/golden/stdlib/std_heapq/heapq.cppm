@@ -786,7 +786,7 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
     }
     comp.sort_by(lambda_closure_0<T>{values, orders}, false);  SNK_DROP(orders); SNK_CHECK(167);
     list<Int> ranked = comp;  SNK_KEEP(ranked); SNK_DROP(comp);
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::with_room(py::room_of(values));  SNK_KEEP(comp_2);
     for (T ZuZu168_11 : values) {
         // L168: [float("nan") for _ in values]
         double tmp_1 = py::parse_float("nan");  SNK_CHECK(168);
@@ -818,14 +818,14 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
         }
     }
             SNK_DROP(ranked);
-    list<Int> comp_3;
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(h));
     for (Int e_2 : h) {
         comp_3.append(e_2);
     }
             SNK_DROP(h);
     list<Int> entries = comp_3;  SNK_KEEP(entries);
     entries.sort_by(lambda_closure_1<T>{rank}, reverse);  SNK_CHECK(172);
-    list<T> comp_4;
+    list<T> comp_4 = list<T>::with_room(py::room_of(entries));
     for (Int e_3 : entries) {
         // L173: [values[e] for e in entries]
         T item_2 = py::unfilled<T>();

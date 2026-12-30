@@ -592,7 +592,7 @@ void snk_h_top()
     eq_asked_more::nums = py::stored_global<list<Num*>>(
             list<Num*>{eq_asked_more::n, eq_asked_more::s, py::init(py::make<Below>(), 5)});
     // L83: print([x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(eq_asked_more::nums));  SNK_KEEP(comp);
     {
         auto&& held = eq_asked_more::nums;  SNK_KEEP(held);
         for (Num* x : held) {  SNK_KEEP(x); SNK_GC_POLL(83);

@@ -277,7 +277,7 @@ str attempt(Int k)
     }
     if (k == 10) {
         // L77: return ",".join([str(x) for x in xs])
-        list<str> comp_4;  SNK_KEEP(comp_4);
+        list<str> comp_4 = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp_4);
         for (Item* x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(77);
             str _str_1 = x_3->str_();  SNK_CHECK(77);
             comp_4.append(_str_1);

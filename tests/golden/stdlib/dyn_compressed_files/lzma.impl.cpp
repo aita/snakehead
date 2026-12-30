@@ -24,6 +24,7 @@
 // Changes: type annotations; what the file classes share is in compression/_streams.py.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -233,8 +234,15 @@ void LZMAFile::init_(
 // L150: def __enter__(self) -> "LZMAFile":
 LZMAFile* LZMAFile::enter_()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const bool _closed_1 = this->_closed;
+        if (_closed_1) {
+            break;
+        }
+        return this;
+    }
     SNK_LIB_FRAME(LZMAFile*);
-
     // L151: if self.closed:
     //           raise ValueError("I/O operation on closed file.")
     bool closed_1 = closed();  SNK_CHECK(151);

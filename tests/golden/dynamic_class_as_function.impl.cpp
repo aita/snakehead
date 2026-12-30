@@ -25,7 +25,7 @@ void V::init_(Any x)
 {
     SNK_DEF("__init__", 6, void);
 
-    list<Any> comp;  SNK_ROOTS(this, x, comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(this, x, comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp.append(py::box(py::to_str(Int(i))));  SNK_CHECK(7);
     }
@@ -41,7 +41,7 @@ V* V::operator+(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
-            SNK_ROOTS(this, o, (Any) tmp_2, (list<V*>) value_1, (list<V*>) comp, (list<V*>) more,
+            SNK_ROOTS(this, o, (Any) tmp_2, (list<V*>) value_2, (list<V*>) comp, (list<V*>) more,
                     (Any) snk_u, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (V*) v_2);
     // L11: more = [V(0) for i in range(3)] if self.x >= 0 and o.x > 0 else []
     bool tmp_1 = py::dyn::ge(this->x, py::box(Int(0)));  SNK_CHECK_GC(11);
@@ -52,7 +52,7 @@ V* V::operator+(Any o)
         bool tmp_3 = py::dyn::gt(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
         and_1 = tmp_3;
     }
-    list<V*> value_1 = py::unset<list<V*>>();  SNK_KEEP(value_1);
+    list<V*> value_2 = py::unset<list<V*>>();  SNK_KEEP(value_2);
     if (and_1) {
         list<V*> comp;  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(11);
@@ -62,11 +62,11 @@ V* V::operator+(Any o)
                 comp.append(v_1);
             }
         }
-        value_1 = comp;  SNK_KEEP(value_1); SNK_DROP(comp);
+        value_2 = comp;  SNK_KEEP(value_2); SNK_DROP(comp);
     } else {
-        value_1 = list<V*>();  SNK_KEEP(value_1); SNK_GC();
+        value_2 = list<V*>();  SNK_KEEP(value_2); SNK_GC();
     }
-    list<V*> more = value_1;  SNK_KEEP(more); SNK_DROP(value_1);
+    list<V*> more = value_2;  SNK_KEEP(more); SNK_DROP(value_2);
     // L12: return V(self.x + o.x + len(more) - len(more))
     Any snk_u = this->x;  SNK_KEEP(snk_u);
     Any tmp_4 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->x : py::dyn::getattr(site_x_2, o);
@@ -84,8 +84,23 @@ V* V::operator+(Any o)
 // L14: def __lt__(self, o):
 SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 14, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_1 = this->x;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_1 = py::dyn::as_a<V>(o);
+            const Any x_2 = object_1->x;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(x_1, x_2, is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 14};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L15: return self.x < o.x
@@ -254,7 +269,7 @@ void snk_h_top()
     Any held25_2 = py::dyn::run(py::dyn::Op(49), "max/key",
             {py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))}),
             py::box(&V::descriptor)});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any v;  SNK_KEEP(v);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "map",
             {py::box(&V::descriptor), py::box(str("ab"))});

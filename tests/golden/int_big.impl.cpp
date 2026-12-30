@@ -433,12 +433,12 @@ void ranges()
             SNK_GC();
     py::print(total);  SNK_CHECK_GC(86);
     list<Int> seen;  SNK_KEEP(seen);
-    Int i_from_2 = py::int_constant<std::int64_t{9223372036854775806}>();
-    Int i_to_2 =
+    Int i_from_3 = py::int_constant<std::int64_t{9223372036854775806}>();
+    Int i_to_3 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {2u, 0u, 8u}}; return py::bigint::constant_int(k); }());
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
+    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_3, i_to_3, 1);
             SNK_KEEP(i_range_1); SNK_GC();
     for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(90);
         seen.append(i -
@@ -448,12 +448,12 @@ void ranges()
                 }()));
     }
             SNK_GC();
-    Int i_from_3 = py::int_constant<std::int64_t{-9223372036854775807}>();
-    Int i_to_3 =
+    Int i_from_4 = py::int_constant<std::int64_t{-9223372036854775807}>();
+    Int i_to_4 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {2u, 0u, 8u}}; return py::bigint::constant_int(k); }());
-    py::RangeLoop<false> i_range_2 = py::RangeLoop<false>(i_from_3, i_to_3, -1);
+    py::RangeLoop<false> i_range_2 = py::RangeLoop<false>(i_from_4, i_to_4, -1);
             SNK_KEEP(i_range_2); SNK_GC();
     for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(92);
         seen.append(i +
@@ -463,12 +463,12 @@ void ranges()
                 }()));
     }
             SNK_GC();
-    Int i_from_4 = Int(0);
-    Int i_to_4 =
+    Int i_from_5 = Int(0);
+    Int i_to_5 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }());
-    py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_4, i_to_4,
+    py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_5, i_to_5,
             std::int64_t{4611686018427387904});  SNK_KEEP(i_range_3); SNK_GC();
     for (; i_range_3.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_3); SNK_GC_POLL(94);
         seen.append(py::rshift(i, Int(62)));

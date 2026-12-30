@@ -80,7 +80,8 @@ void work(Int turn)
 
     // L37: named: list[Named] = [*bags, *ropes]
     list<Named*> part_display;
-    list<Named*> comp;
+    list<Named*> comp = list<Named*>::with_room(
+            py::room_of(py::load_global(threads_protocol_store::bags)));
             SNK_ROOTS(turn, part_display, comp, (py::shadow::ErasedWide) held, (Bag*) elt,
                     (list<Named*>) comp_2, (py::shadow::ErasedWide) held_2, (Rope*) elt_2);
     {
@@ -90,7 +91,8 @@ void work(Int turn)
         }
     }
     part_display.extend(comp);  SNK_DROP(comp); SNK_GC();
-    list<Named*> comp_2;  SNK_KEEP(comp_2);
+    list<Named*> comp_2 = list<Named*>::with_room(
+            py::room_of(py::load_global(threads_protocol_store::ropes)));  SNK_KEEP(comp_2);
     {
         auto held_2 = py::load_global(threads_protocol_store::ropes);  SNK_KEEP(held_2);
         for (Rope* elt_2 : held_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(37);
@@ -138,7 +140,8 @@ void main()
             list<list<str>> junk = comp;  SNK_DROP(comp);
             // L48: print(len(junk), [b.unit for b in bags], [r.parts for r in ropes])
             Int snk_u = py::len(junk);  SNK_KEEP(snk_u);
-            list<str> comp_3;  SNK_KEEP(comp_3);
+            list<str> comp_3 = list<str>::with_room(
+                    py::room_of(py::load_global(threads_protocol_store::bags)));  SNK_KEEP(comp_3);
             const bool comp_own_1_3 = comp_3.unshared();
             {
                 auto held = py::load_global(threads_protocol_store::bags);  SNK_KEEP(held);
@@ -146,7 +149,8 @@ void main()
                     comp_3.append(py::load(b->unit), py::Asked{comp_own_1_3});
                 }
             }
-            list<list<Int>> comp_4;  SNK_KEEP(comp_4);
+            list<list<Int>> comp_4 = list<list<Int>>::with_room(
+                    py::room_of(py::load_global(threads_protocol_store::ropes)));  SNK_KEEP(comp_4);
             const bool comp_own_1_4 = comp_4.unshared();
             {
                 auto held_2 = py::load_global(threads_protocol_store::ropes);  SNK_KEEP(held_2);

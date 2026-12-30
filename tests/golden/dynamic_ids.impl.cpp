@@ -8,6 +8,7 @@
 //         beside it.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -158,13 +159,13 @@ Any objects()
     //         [])]
     Any tmp_1 = py::box(plain);  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::box(py::make<Plain>());  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(list<Any>());  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(list<Any>());  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
+    Any tmp_3 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::empty_dict();  SNK_KEEP(tmp_5); SNK_CHECK(16);
+    Any tmp_6 = py::dyn::empty_dict();  SNK_KEEP(tmp_6); SNK_CHECK(16);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(16);
-    Any tmp_8 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(list<Any>())});
+    Any tmp_8 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(list<Any>::to_fill())});
             SNK_KEEP(tmp_8); SNK_GC();
     Any tmp_9 = py::box(str("text of its own") * 2);  SNK_KEEP(tmp_9); SNK_GC();
     Any tmp_10 = py::box(py::bytes_literal<"bytes">() * 3);  SNK_KEEP(tmp_10); SNK_GC();
@@ -191,7 +192,8 @@ Any objects()
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(Int(1))})});
             SNK_KEEP(tmp_19); SNK_DROP(plain); SNK_CHECK_GC(17);
     fn<Iterator<Any>*(Any)> _genexpr_17_77 = _genexpr_17_77_closure_0{};  SNK_KEEP(_genexpr_17_77);
-    Any tmp_20 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_KEEP(tmp_20); SNK_CHECK_GC(17);
+    Any tmp_20 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(17);
     Iterator<Any>* result_1 = _genexpr_17_77(tmp_20);
             SNK_KEEP(result_1); SNK_DROP(_genexpr_17_77, tmp_20); SNK_CHECK_GC(17);
     Any genexpr_17_77 = py::dyn::from_iterator(result_1);
@@ -221,7 +223,7 @@ void main()
                     (Any) tmp_34, (Any) tmp_35, (fn<Any(Any)>) f, (Any) tmp_37, (Any) result_1,
                     (Any) item_4, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42);
     held = dynamic_ids::objects();  SNK_KEEP(held); SNK_CHECK_GC(21);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     // L22: [id(x) for x in held]
     py::dyn::Loop loop_1 = py::dyn::loop(held);  SNK_KEEP(loop_1); SNK_CHECK_GC(22);
@@ -234,7 +236,7 @@ void main()
     list<Any> ids = comp;  SNK_KEEP(ids);
     // L23: print([id(x) for x in held] == ids, all([isinstance(i, int) and i > 0 for i in ids]),
     //         len(set(ids)) == len(held) - 1)
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(held);  SNK_KEEP(loop_2); SNK_CHECK_GC(23);
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(23);
@@ -245,7 +247,7 @@ void main()
     Any snk_u = py::box(comp_2);  SNK_KEEP(snk_u); SNK_GC();
     bool tmp_3 = py::dyn::eq(snk_u, py::box(ids));  SNK_CHECK_GC(23);
     bool comp_3 = true;
-    list<bool> comp_4;  SNK_KEEP(comp_4);
+    list<bool> comp_4 = list<bool>::with_room(py::room_of(ids));  SNK_KEEP(comp_4);
     for (Any i : ids) {  SNK_KEEP(i); SNK_GC_POLL(23);
         bool and_1 = py::any_is_int(i);
         if (and_1) {
@@ -271,15 +273,31 @@ void main()
     Any part_chained_0 = py::dyn::id_of(tmp_8);  SNK_KEEP(part_chained_0); SNK_CHECK(24);
     Any tmp_9 = py::dyn::getitem(held, py::box(Int(14)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(24);
     Any part_chained_1 = py::dyn::id_of(tmp_9);  SNK_KEEP(part_chained_1); SNK_CHECK(24);
-    bool tmp_10 = py::dyn::eq(part_chained_0, part_chained_1);  SNK_CHECK(24);
-    bool and_2 = tmp_10;
-    if (and_2) {
-        Any tmp_11 = py::dyn::id_of(py::box(&Plain::descriptor));
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
-        bool tmp_12 = py::dyn::eq(part_chained_1, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(24);
-        and_2 = tmp_12;
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(part_chained_0, part_chained_1, is_1))
+            break;
+        if (is_1)
+            break;
+        value_1 = false;
+        quick_1 = true;
+        break;
     }
-    bool part_chained_1_result = and_2;
+            SNK_GC();
+    if (!quick_1) {
+        bool tmp_10 = py::dyn::eq(part_chained_0, part_chained_1);  SNK_CHECK(24);
+        bool and_2 = tmp_10;
+        if (and_2) {
+            Any tmp_11 = py::dyn::id_of(py::box(&Plain::descriptor));
+                    SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
+            bool tmp_12 = py::dyn::eq(part_chained_1, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(24);
+            and_2 = tmp_12;
+        }
+        value_1 = and_2;
+    }
+    bool part_chained_1_result = value_1;
     bool part_chained_0_result = part_chained_1_result;
     Any tmp_13 = py::dyn::id_of(Any());  SNK_KEEP(tmp_13); SNK_CHECK_GC(24);
     Any tmp_14 = py::dyn::id_of(Any());  SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
@@ -308,7 +326,7 @@ void main()
             SNK_KEEP(counted25_34); SNK_CHECK_GC(25);
     dict<Int, Int> by_id = comp_5;  SNK_KEEP(by_id);
     // L26: print([by_id[id(x)] for x in held])
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     Any x_4;  SNK_KEEP(x_4);
     py::dyn::Loop loop_4 = py::dyn::loop(held);  SNK_KEEP(loop_4); SNK_CHECK_GC(26);
     while (loop_4.next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(26);

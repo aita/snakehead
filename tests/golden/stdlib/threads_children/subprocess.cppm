@@ -942,7 +942,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     //         pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
     //                           how, umask, process_group)
     py::ffi::CData* a0 = py::load(this->_record);  SNK_KEEP(a0);
-    list<bytes> comp_3;  SNK_KEEP(comp_3);
+    list<bytes> comp_3 = list<bytes>::with_room(py::room_of(argv));  SNK_KEEP(comp_3);
     for (str a : argv) {  SNK_KEEP(a);
         bytes encode_path_5 = ::snk::snakehead_files::encode_path(a);  SNK_CHECK(504);
         comp_3.append(encode_path_5);

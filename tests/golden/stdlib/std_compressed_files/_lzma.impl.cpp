@@ -675,7 +675,7 @@ bytes _packed(Any spec)
     // L204: return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
     Any tmp_12 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_12); SNK_CHECK(204);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
             SNK_DROP(loop_1, counted191_19, tmp_3); SNK_CHECK(204);
@@ -709,7 +709,7 @@ bytes _packed_chain(list<Any> filters)
     // L210: return b"".join([_packed(spec) for spec in filters])
     Any tmp_1 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_1); SNK_CHECK(210);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::with_room(py::room_of(filters));  SNK_KEEP(comp);
     for (Any spec : filters) {  SNK_KEEP(spec);
         bytes _packed_1 = _lzma::_packed(spec);  SNK_KEEP(_packed_1); SNK_CHECK(210);
         comp.append(py::box(_packed_1));  SNK_DROP(_packed_1); SNK_CHECK(210);
@@ -740,9 +740,13 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
             SNK_DROP(check, format, preset); SNK_CHECK(377);
     comp = py::box(lzmacompressor_1);  SNK_KEEP(comp);
     // L378: return comp.compress(data) + comp.flush()
-    Any tmp_1 = py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
+    Any tmp_1 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
+            ? py::box(py::dyn::as_a<LZMACompressor>(comp)->compress(data))
+            : py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
             SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(378);
-    Any tmp_2 = py::dyn::callmethod(site_flush_1, comp, {});  SNK_CHECK(378);
+    Any tmp_2 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
+            ? py::box(py::dyn::as_a<LZMACompressor>(comp)->flush())
+            : py::dyn::callmethod(site_flush_1, comp, {});  SNK_CHECK(378);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(378);
     bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_CHECK(378);
     return tmp_4;

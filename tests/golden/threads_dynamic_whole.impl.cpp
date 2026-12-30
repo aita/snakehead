@@ -71,7 +71,7 @@ void main()
             (Int) sum_of_comp, (Int) b, (Int) held29_2, (Any) held29_4);
 
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
-    list<Any> xs;  SNK_KEEP(xs);
+    list<Any> xs = list<Any>::to_fill();  SNK_KEEP(xs);
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start); SNK_GC();
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
@@ -175,11 +175,11 @@ Any lambda_closure_0::operator()(Any d)
 
 Any lambda_closure_1::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 54, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 54, Any);
 
     // L54: d | {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-    Any tmp_2 = py::dyn::bit_or(d, tmp_1);  SNK_CHECK(54);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(54);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::bit_or(d, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
     return tmp_2;
 }
 
@@ -235,7 +235,7 @@ void look(Any done, Any torn)
         Int tmp_7 = py::dyn::len(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(51);
         Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8);
         Any tmp_9 = py::dyn::add(py::load_global(threads_dynamic_whole::ONES),
-                py::box(list<Any>()));  SNK_KEEP(tmp_9); SNK_CHECK(51);
+                py::box(list<Any>::to_fill()));  SNK_KEEP(tmp_9); SNK_CHECK(51);
         Int tmp_10 = py::dyn::len(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(51);
         Any tmp_11 = py::box(tmp_10);  SNK_KEEP(tmp_11);
         Any tmp_12 = py::dyn::mul(py::load_global(threads_dynamic_whole::ONES), py::box(Int(1)));
@@ -259,7 +259,7 @@ void look(Any done, Any torn)
         // L52: if any([n % 64 for n in sizes]):
         //          torn.append(sizes)
         bool comp = false;
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::with_room(py::room_of(sizes));  SNK_KEEP(comp_2);
         for (Any n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(52);
             Any tmp_23 = py::dyn::mod(n, py::box(Int(64)));  SNK_CHECK(52);
             comp_2.append(tmp_23);  SNK_CHECK(52);
@@ -350,7 +350,7 @@ void whole()
 
     ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(done); SNK_GC();
-    list<Any> torn;  SNK_KEEP(torn);
+    list<Any> torn = list<Any>::to_fill();  SNK_KEEP(torn);
     // L61: ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change,
     //         args=(done,))]
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
@@ -389,18 +389,17 @@ void whole()
 // threads_dynamic_whole.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
     ::snk::threading::snk_h_init();  SNK_GC();
     py::store_global(threads_dynamic_whole::ONES, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(py::dyn::unbound()));
 
-    py::store_global(threads_dynamic_whole::ONES, py::stored_global<Any>(py::box(list<Any>())));
-            SNK_GC();
+    py::store_global(threads_dynamic_whole::ONES,
+            py::stored_global<Any>(py::box(list<Any>::to_fill())));  SNK_GC();
     // L33: TABLE = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(tmp_1));
-            SNK_DROP(tmp_1); SNK_CHECK(33);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(33);
+    py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(tmp_1));  SNK_CHECK(33);
 
     threads_dynamic_whole::main();  SNK_CHECK(69);
     threads_dynamic_whole::whole();  SNK_CHECK(70);

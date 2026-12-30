@@ -156,7 +156,7 @@ list<Int> rotate(list<Int> xs, Int k)
 {
     SNK_DEF("rotate", 54, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (Int ZuZu55_10 : xs) {  SNK_GC_WITH(xs, k, comp); SNK_POLL(55);
         comp.append(0);
     }

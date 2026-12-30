@@ -54,8 +54,44 @@ SNK_SMALL Int Rng::randrange(Int k)
 // L18: def choice(self, xs):
 SNK_SMALL Any Rng::choice(Any xs)
 {
-    SNK_DEF("choice", 18, Any);  SNK_ROOTS(this, xs, (Int) tmp_1, (Int) randrange_1, (Any) tmp_2);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(xs, size_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(this->n, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_mul(n_1, 1103515245, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_add(n_2, 12345, n_3))
+                break;
+            std::int64_t n_4 = 0;
+            if (!py::quick_mod(n_3, std::int64_t{2147483648}, n_4))
+                break;
+            std::int64_t n_5 = 0;
+            if (!py::quick_floordiv(n_4, 65536, n_5))
+                break;
+            std::int64_t n_6 = 0;
+            if (!py::quick_mod(n_5, size_1, n_6))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(xs, size_2))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_6, size_2, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(xs, at_1);
+            py::quick_store<Int>(this, this->n, Int(n_4));
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"choice", snk_file_, 18};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, xs, (Int) tmp_1, (Int) randrange_1, (Any) tmp_2);
     // L19: return xs[self.randrange(len(xs))]
     Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     Int randrange_1 = randrange(tmp_1);  SNK_KEEP(randrange_1); SNK_CHECK(19);
@@ -108,8 +144,17 @@ bool Version::snk_u_ZuZugt_Zu(Any other)
 // L36: def __lt__(self, other):
 SNK_SMALL bool Dev::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 36, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Dev>(other))
+                break;
+            return true;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 36};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L37: return not isinstance(other, Dev) or self.n < other.n
@@ -125,8 +170,17 @@ SNK_SMALL bool Dev::snk_u_ZuZult_Zu(Any other)
 // L39: def __gt__(self, other):
 SNK_SMALL bool Dev::snk_u_ZuZugt_Zu(Any other)
 {
-    SNK_DEF("__gt__", 39, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Dev>(other))
+                break;
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__gt__", snk_file_, 39};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L40: return isinstance(other, Dev) and self.n > other.n
     bool and_1 = py::any_is_object<Dev>(other);  SNK_GC();
@@ -150,8 +204,29 @@ SNK_SMALL void Job::init_(str name, Optional<Int> pri)
 // L65: def __lt__(self, other):
 bool Job::snk_u_ZuZult_Zu(Any other)
 {
-    SNK_DEF("__lt__", 65, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any pri_1 = this->pri;
+            if (pri_1.is_none()) {
+                break;
+            }
+            if (!py::dyn::is_exactly<Job>(other))
+                break;
+            Job* const object_1 = py::dyn::as_a<Job>(other);
+            const Any pri_2 = object_1->pri;
+            if (pri_2.is_none()) {
+                break;
+            }
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(pri_1, pri_2, is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 65};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_pri_1{"pri"};
     static constinit const py::dyn::Site site_pri_2{"pri"};
@@ -387,7 +462,7 @@ void snk_h_top()
     Any tmp_13 = py::dyn::greater(tmp_11, tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(50);
     Int tmp_14 = py::dyn::attr_as<Int>(site_n_4, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(50);
     py::print("min", tmp_4, tmp_6, tmp_10, tmp_14);  SNK_CHECK_GC(50);
-    dynamic_sort_calls::heap = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    dynamic_sort_calls::heap = py::stored_global<list<Any>>(list<Any>::to_fill());
     // L52: for x in vs:
     //          heapq.heappush(heap, x)
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_sort_calls::vs);
@@ -405,7 +480,7 @@ void snk_h_top()
             SNK_KEEP(shown_3); SNK_CHECK_GC(54);
     py::print("heap", shown_3);  SNK_CHECK_GC(54);
     // L55: print("pop", shown([heapq.heappop(heap) for _ in vs]))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any ZuZu55_19;  SNK_KEEP(ZuZu55_19);
     py::dyn::Loop loop_2 = py::dyn::loop(dynamic_sort_calls::vs);
             SNK_KEEP(loop_2); SNK_CHECK_GC(55);
@@ -456,7 +531,7 @@ void snk_h_top()
                 SNK_DROP(job_7); SNK_CHECK_GC(73);
     } SNK_EXCEPT(ValueError, e) {
         // L75: print(e, [j.name for j in jobs])
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         Any j;  SNK_KEEP(j);
         py::dyn::Loop loop_3 = py::dyn::loop(dynamic_sort_calls::jobs);
                 SNK_KEEP(loop_3); SNK_CHECK_GC(75);
@@ -474,7 +549,7 @@ void snk_h_top()
         ::snk::_dyn_heapq::heappop(dynamic_sort_calls::jobs);  SNK_CHECK(77);
     } SNK_EXCEPT(ValueError, e) {
         // L79: print(e, [j.name for j in jobs])
-        list<Any> comp_3;  SNK_KEEP(comp_3);
+        list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
         Any j_2;  SNK_KEEP(j_2);
         py::dyn::Loop loop_4 = py::dyn::loop(dynamic_sort_calls::jobs);
                 SNK_KEEP(loop_4); SNK_CHECK_GC(79);
@@ -489,7 +564,7 @@ void snk_h_top()
                 SNK_DROP(print_arg1_2); SNK_CHECK_GC(79);
     } SNK_END_TRY
 
-    list<Any> comp_4;  SNK_KEEP(comp_4);
+    list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
 
     {
         auto&& held = list<Int>{5, 6, 7, 8};  SNK_KEEP(held);
@@ -507,7 +582,7 @@ void snk_h_top()
                 py::box(py::init(py::make<Grows>(), 1)));  SNK_CHECK_GC(96);
     } SNK_EXCEPT(RuntimeError, e) {
         // L98: print(e, [g.n for g in held])
-        list<Any> comp_5;  SNK_KEEP(comp_5);
+        list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
         Any g;  SNK_KEEP(g);
         py::dyn::Loop loop_5 = py::dyn::loop(dynamic_sort_calls::held);
                 SNK_KEEP(loop_5); SNK_CHECK_GC(98);
@@ -522,7 +597,7 @@ void snk_h_top()
     } SNK_END_TRY
 
     dynamic_sort_calls::rng = py::stored_global<Rng*>(py::init(py::make<Rng>(), 3));
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     for (std::int64_t ZuZu101_5 = 0; ZuZu101_5 < 200; ) {  SNK_GC_POLL(101);
         const std::int64_t ZuZu101_5_end_1 = py::range_block_end(ZuZu101_5, 200, 1);
         for (; ZuZu101_5 < ZuZu101_5_end_1; ZuZu101_5++) {  SNK_GC();
@@ -533,7 +608,7 @@ void snk_h_top()
         }
     }
     dynamic_sort_calls::xs = py::stored_global<Any>(py::box(comp_6));  SNK_GC();
-    dynamic_sort_calls::h = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    dynamic_sort_calls::h = py::stored_global<list<Any>>(list<Any>::to_fill());
     // L103: for x in xs:
     //           heapq.heappush(h, x)
     py::dyn::Loop loop_6 = py::dyn::loop(dynamic_sort_calls::xs);
@@ -583,7 +658,7 @@ void snk_h_top()
     py::print_in_turn(held112, held112_2, held112_3, held112_4, held112_5);  SNK_CHECK_GC(112);
     // L113: print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5,
     //         xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-    list<Any> comp_7;  SNK_KEEP(comp_7);
+    list<Any> comp_7 = list<Any>::to_fill();  SNK_KEEP(comp_7);
     for (std::int64_t ZuZu113_6 = 0; ZuZu113_6 < 12; ) {  SNK_GC_POLL(113);
         const std::int64_t ZuZu113_6_end_1 = py::range_block_end(ZuZu113_6, 12, 1);
         for (; ZuZu113_6 < ZuZu113_6_end_1; ZuZu113_6++) {  SNK_GC();
@@ -621,7 +696,7 @@ void snk_h_top()
     double tmp_27 = py::parse_float("nan");  SNK_CHECK_GC(124);
     dynamic_sort_calls::nan = tmp_27;  SNK_CHECK(124);
     dynamic_sort_calls::rng = py::stored_global<Rng*>(py::init(py::make<Rng>(), 5));
-    list<Any> comp_8;  SNK_KEEP(comp_8);
+    list<Any> comp_8 = list<Any>::to_fill();  SNK_KEEP(comp_8);
     for (std::int64_t ZuZu126_5 = 0; ZuZu126_5 < 40; ) {  SNK_GC_POLL(126);
         const std::int64_t ZuZu126_5_end_1 = py::range_block_end(ZuZu126_5, 40, 1);
         for (; ZuZu126_5 < ZuZu126_5_end_1; ZuZu126_5++) {  SNK_GC();
@@ -662,7 +737,7 @@ void snk_h_top()
             SNK_KEEP(tmp_31); SNK_CHECK_GC(130);
     list<std::pair<Int, Int>> snk_u_1 = tmp_31.slice(0, 30);  SNK_KEEP(snk_u_1); SNK_GC();
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(130);
-    list<Any> comp_10;  SNK_KEEP(comp_10);
+    list<Any> comp_10 = list<Any>::to_fill();  SNK_KEEP(comp_10);
     for (std::int64_t ZuZu131_5 = 0; ZuZu131_5 < 500; ) {  SNK_GC_POLL(131);
         const std::int64_t ZuZu131_5_end_1 = py::range_block_end(ZuZu131_5, 500, 1);
         for (; ZuZu131_5 < ZuZu131_5_end_1; ZuZu131_5++) {  SNK_GC();
@@ -701,7 +776,7 @@ void snk_h_top()
 
     Any c;  SNK_KEEP(c);
 
-    list<Any> comp_12;  SNK_KEEP(comp_12);
+    list<Any> comp_12 = list<Any>::to_fill();  SNK_KEEP(comp_12);
 
     Any z;  SNK_KEEP(z);
 
@@ -772,7 +847,8 @@ void snk_h_top()
     dynamic_sort_calls::ws = py::stored_global<list<C*>>(comp_13);  SNK_DROP(comp_13);
     dynamic_sort_calls::ws.sort_less(lambda_closure_1{}, true);  SNK_CHECK_GC(157);
     // L158: print([w.n for w in ws][:10], count)
-    list<Int> comp_14;  SNK_KEEP(comp_14);
+    list<Int> comp_14 = list<Int>::with_room(py::room_of(dynamic_sort_calls::ws));
+            SNK_KEEP(comp_14);
     {
         auto&& held_2 = dynamic_sort_calls::ws;  SNK_KEEP(held_2);
         for (C* w : held_2) {  SNK_KEEP(w); SNK_GC_POLL(158);
@@ -783,7 +859,8 @@ void snk_h_top()
             SNK_DROP(comp_14); SNK_CHECK_GC(158);
     dynamic_sort_calls::ws.sort_by(lambda_closure_2{}, false);  SNK_CHECK_GC(159);
     // L160: print([w.n for w in ws][:10], count)
-    list<Int> comp_15;  SNK_KEEP(comp_15);
+    list<Int> comp_15 = list<Int>::with_room(py::room_of(dynamic_sort_calls::ws));
+            SNK_KEEP(comp_15);
     {
         auto&& held_3 = dynamic_sort_calls::ws;  SNK_KEEP(held_3);
         for (C* w_2 : held_3) {  SNK_KEEP(w_2); SNK_GC_POLL(160);

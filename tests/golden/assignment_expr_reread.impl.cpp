@@ -137,7 +137,7 @@ void comps(list<Int> xs)
     auto held = std::pair<Int, Int>{0, 0};
     auto& [x, n] = held;
     // L28: print([(n := v) + n for v in xs], n)
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
             SNK_ROOTS(xs, (py::shadow::ErasedWide) held, (list<Int>) comp, (Int) v,
                     (list<Int>) comp_2, (Int) v_2, (list<Int>) comp_3,
                     (py::shadow::ErasedWide) held_2, (Int) v_3, (list<list<Int>>) comp_4,
@@ -177,7 +177,7 @@ void comps(list<Int> xs)
     for (std::int64_t ZuZu31_10 = 0; ZuZu31_10 < 2; ) {  SNK_GC_POLL(31);
         const std::int64_t ZuZu31_10_end_1 = py::range_block_end(ZuZu31_10, 2, 1);
         for (; ZuZu31_10 < ZuZu31_10_end_1; ZuZu31_10++) {  SNK_GC();
-            list<Int> comp_5;  SNK_KEEP(comp_5);
+            list<Int> comp_5 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_5);
             for (Int a : xs) {  SNK_KEEP(a); SNK_GC_POLL(31);
                 x = x + a;  SNK_KEEP(held);
                 comp_5.append(x);

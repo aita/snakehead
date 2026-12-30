@@ -297,17 +297,17 @@ void ints(list<Int> xs)
     py::print(len_of_comp, len_of_comp_2, len_of_comp_3);  SNK_CHECK_GC(26);
     // L27: print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True),
     //         sorted([x for x in xs], key=lambda x: (x % 3, -x)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Int x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(27);
         comp.append(py::own::mod<1>(x_8 * 7, Int(5)));
     }
     comp.sort(false);  SNK_GC();
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (Int x_9 : xs) {  SNK_KEEP(x_9); SNK_GC_POLL(27);
         comp_2.append(x_9 % 3);
     }
     comp_2.sort(true);  SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_3);
     for (Int x_10 : xs) {  SNK_KEEP(x_10); SNK_GC_POLL(27);
         comp_3.append(x_10);
     }
@@ -526,12 +526,12 @@ void kept(Int n)
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
             SNK_ROOTS(n, sums, last, k_from_1, k_to_1, (py::RangeLoop<true>) k_range_1,
-                    (Int) k_big_1, (Int) sum_of_comp, (Int) x_from_1, (Int) x_to_1,
+                    (Int) k_big_1, (Int) sum_of_comp, (Int) x_from_2, (Int) x_to_2,
                     (py::RangeLoop<true>) x_range_1, (Int) x_big_1, (Int) total, (Int) max_of_comp,
-                    (Int) x_from_1_2, (Int) x_to_1_2, (py::RangeLoop<true>) x_range_1_2,
-                    (Int) x_big_1_2, (Int) sum_of_comp_2, (Int) x_from_1_3, (Int) x_to_1_3,
+                    (Int) x_from_2_2, (Int) x_to_2_2, (py::RangeLoop<true>) x_range_1_2,
+                    (Int) x_big_1_2, (Int) sum_of_comp_2, (Int) x_from_2_3, (Int) x_to_2_3,
                     (py::RangeLoop<true>) x_range_1_3, (Int) x_big_1_3, (Int) sum_of_comp_3,
-                    (Int) x_4, (Int) sum_of_comp_4, (Int) x_from_1_4, (Int) x_to_1_4,
+                    (Int) x_4, (Int) sum_of_comp_4, (Int) x_from_1, (Int) x_to_1,
                     (py::RangeLoop<true>) x_range_1_4, (Int) x_big_1_4);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
@@ -541,15 +541,15 @@ void kept(Int n)
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(42);
             // L43: total = sum([(1 << 80) + x for x in range(k)])
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-            Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
-            Int x_to_1 = k_big_1;  SNK_KEEP(x_to_1);
+            Int x_from_2 = Int(0);  SNK_KEEP(x_from_2);
+            Int x_to_2 = k_big_1;  SNK_KEEP(x_to_2);
             std::int64_t x_a_1 = 0;
             std::int64_t x_b_1 = 0;
             bool x_cut_1 = false;
-            py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-                    SNK_KEEP(x_from_1, x_to_1);
+            py::range_bounds(x_from_2, x_to_2, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
+                    SNK_KEEP(x_from_2, x_to_2);
             {
-                py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
+                py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_2, x_to_2, 1);
                         SNK_KEEP(x_range_1);
                 Int x_big_1;  SNK_KEEP(x_big_1);
                 for (; x_range_1.next(x_big_1); ) {
@@ -565,15 +565,15 @@ void kept(Int n)
             // L45: most = max([(1 << 90) - x * k for x in range(k)])
             Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
             bool seen_of_comp = false;
-            Int x_from_1_2 = Int(0);  SNK_KEEP(x_from_1_2);
-            Int x_to_1_2 = k_big_1;  SNK_KEEP(x_to_1_2);
+            Int x_from_2_2 = Int(0);  SNK_KEEP(x_from_2_2);
+            Int x_to_2_2 = k_big_1;  SNK_KEEP(x_to_2_2);
             std::int64_t x_a_1_2 = 0;
             std::int64_t x_b_1_2 = 0;
             bool x_cut_1_2 = false;
-            py::range_bounds(x_from_1_2, x_to_1_2, 1, x_a_1_2, x_b_1_2, nullptr, &x_cut_1_2);
-                    SNK_KEEP(x_from_1_2, x_to_1_2);
+            py::range_bounds(x_from_2_2, x_to_2_2, 1, x_a_1_2, x_b_1_2, nullptr, &x_cut_1_2);
+                    SNK_KEEP(x_from_2_2, x_to_2_2);
             {
-                py::RangeLoop<true> x_range_1_2 = py::RangeLoop<true>(x_from_1_2, x_to_1_2, 1);
+                py::RangeLoop<true> x_range_1_2 = py::RangeLoop<true>(x_from_2_2, x_to_2_2, 1);
                         SNK_KEEP(x_range_1_2);
                 Int x_big_1_2;  SNK_KEEP(x_big_1_2);
                 for (; x_range_1_2.next(x_big_1_2); ) {
@@ -600,15 +600,15 @@ void kept(Int n)
             }
             // L48: sums.append(sum([(1 << 70) * x for x in range(k)], total) + 1)
             Int sum_of_comp_2 = total;  SNK_KEEP(sum_of_comp_2);
-            Int x_from_1_3 = Int(0);  SNK_KEEP(x_from_1_3);
-            Int x_to_1_3 = k_big_1;  SNK_KEEP(x_to_1_3);
+            Int x_from_2_3 = Int(0);  SNK_KEEP(x_from_2_3);
+            Int x_to_2_3 = k_big_1;  SNK_KEEP(x_to_2_3);
             std::int64_t x_a_1_3 = 0;
             std::int64_t x_b_1_3 = 0;
             bool x_cut_1_3 = false;
-            py::range_bounds(x_from_1_3, x_to_1_3, 1, x_a_1_3, x_b_1_3, nullptr, &x_cut_1_3);
-                    SNK_KEEP(x_from_1_3, x_to_1_3);
+            py::range_bounds(x_from_2_3, x_to_2_3, 1, x_a_1_3, x_b_1_3, nullptr, &x_cut_1_3);
+                    SNK_KEEP(x_from_2_3, x_to_2_3);
             {
-                py::RangeLoop<true> x_range_1_3 = py::RangeLoop<true>(x_from_1_3, x_to_1_3, 1);
+                py::RangeLoop<true> x_range_1_3 = py::RangeLoop<true>(x_from_2_3, x_to_2_3, 1);
                         SNK_KEEP(x_range_1_3);
                 Int x_big_1_3;  SNK_KEEP(x_big_1_3);
                 for (; x_range_1_3.next(x_big_1_3); ) {
@@ -693,15 +693,15 @@ void kept(Int n)
     double truediv_1{};
     SNK_REQUIRE(py::truediv(sum_of_comp_3, 2, truediv_1), 49);
     Int sum_of_comp_4 = 0;  SNK_KEEP(sum_of_comp_4);
-    Int x_from_1_4 = Int(0);  SNK_KEEP(x_from_1_4);
-    Int x_to_1_4 = n;  SNK_KEEP(x_to_1_4); SNK_DROP(n);
+    Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
+    Int x_to_1 = n;  SNK_KEEP(x_to_1); SNK_DROP(n);
     std::int64_t x_a_1_4 = 0;
     std::int64_t x_b_1_4 = 0;
     bool x_cut_1_4 = false;
-    py::range_bounds(x_from_1_4, x_to_1_4, 1, x_a_1_4, x_b_1_4, nullptr, &x_cut_1_4);
-            SNK_KEEP(x_from_1_4, x_to_1_4);
+    py::range_bounds(x_from_1, x_to_1, 1, x_a_1_4, x_b_1_4, nullptr, &x_cut_1_4);
+            SNK_KEEP(x_from_1, x_to_1);
     if (x_cut_1_4) {
-        py::RangeLoop<true> x_range_1_4 = py::RangeLoop<true>(x_from_1_4, x_to_1_4, 1);
+        py::RangeLoop<true> x_range_1_4 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
                 SNK_KEEP(x_range_1_4); SNK_GC();
         Int x_big_1_4;  SNK_KEEP(x_big_1_4);
         for (; x_range_1_4.next(x_big_1_4); ) {
@@ -841,7 +841,7 @@ void strs(list<str> xs)
     if (!seen_of_comp_2) {
         max_of_comp = py::list_max(list<str>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(59);
     }
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (str x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(59);
         comp.append(x_3.upper());
     }
@@ -1162,7 +1162,7 @@ void empty(list<Int> xs)
     for (Int x_5 : xs) {  SNK_POLL(102);
         len_of_comp += 1;
     }
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(102);
         comp.append(x_6);
     }
@@ -1257,7 +1257,7 @@ void nested(list<Row*> rows)
         Int widest_1 = r_4->widest();  SNK_CHECK(119);
         comp_2.set(len_of_comp, widest_1);
     }
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(rows));  SNK_KEEP(comp_3);
     for (Row* r_5 : rows) {  SNK_KEEP(r_5); SNK_GC_POLL(119);
         Int total_1 = r_5->total();  SNK_CHECK(119);
         comp_3.append(total_1);
@@ -1388,19 +1388,19 @@ void named(list<Int> xs)
     list<Int> kept3 = py::unset<list<Int>>();  SNK_KEEP(kept3);
     // L155: print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2,
     //         sum(kept3 := [x for x in xs]), kept3)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(155);
         comp.append(x_5 + 1);
     }
     kept = comp;  SNK_KEEP(kept); SNK_DROP(comp);
     Int snk_u = py::len(kept);  SNK_KEEP(snk_u);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(155);
         comp_2.append(-x_6);
     }
     kept2 = comp_2;  SNK_KEEP(kept2); SNK_DROP(comp_2);
     list<Int> snk_u_1 = py::sorted(kept2, false);  SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_3);
     for (Int x_7 : xs) {  SNK_KEEP(x_7); SNK_GC_POLL(155);
         comp_3.append(x_7);
     }

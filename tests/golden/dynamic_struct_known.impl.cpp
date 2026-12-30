@@ -571,7 +571,7 @@ std::pair<Int, tuple_of<Int>> counts(Any d, Int n)
     tuple_of<Any> part_settled3 = ::snk::struct_::unpack(
             std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_3);
             SNK_KEEP(part_settled3); SNK_CHECK(34);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(part_settled3));  SNK_KEEP(comp);
     for (Any elt : part_settled3) {  SNK_KEEP(elt); SNK_GC_POLL(34);
         Int tmp_4 = py::dyn::to_int(elt);  SNK_CHECK(34);
         comp.append(tmp_4);
@@ -601,7 +601,7 @@ std::pair<Int, tuple_of<Int>> counts(Any d, Int n)
             SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(35);
     tuple_of<Any> part_settled = ::snk::struct_::unpack(tmp_8, tmp_11);
             SNK_KEEP(part_settled); SNK_DROP(tmp_11, tmp_8); SNK_CHECK(35);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(part_settled));  SNK_KEEP(comp_2);
     for (Any elt_2 : part_settled) {  SNK_KEEP(elt_2); SNK_GC_POLL(35);
         Int tmp_12 = py::dyn::to_int(elt_2);  SNK_CHECK(35);
         comp_2.append(tmp_12);

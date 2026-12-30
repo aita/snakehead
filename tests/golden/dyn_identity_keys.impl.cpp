@@ -33,8 +33,29 @@ SNK_SMALL void Node::init_(Any n)
 // L20: def __eq__(self, other):
 SNK_SMALL bool Same::eq_(Any other)
 {
-    SNK_DEF("__eq__", 20, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<Node>(other)) {
+                if (!py::dyn::is_a<Node>(other))
+                    break;
+                Node* const object_1 = py::dyn::as_a<Node>(other);
+                const Any n_1 = object_1->n;
+                const Any n_2 = this->n;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(n_1, n_2, is_1))
+                    break;
+                if (is_1) {
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 20};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other);
     // L21: return isinstance(other, Node) and other.n == self.n
@@ -133,11 +154,11 @@ Any use(Any xs)
     SNK_DEF("use", 59, Any);
 
     Any d = py::dyn::unbound();
-            SNK_ROOTS(xs, d, (Int) count61_16, (Any) counted61_16, (py::dyn::Loop) loop_1,
+    d = py::dyn::empty_dict();  SNK_CHECK(60);
+    Int count61_16 = 0;
+    Any counted61_16;
+            SNK_ROOTS(xs, d, count61_16, counted61_16, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (str) tmp_1, (str) tmp_2);
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(60);
-    Int count61_16 = 0;  SNK_KEEP(count61_16);
-    Any counted61_16;  SNK_KEEP(counted61_16);
     // L61: for i, x in enumerate(xs):
     //          try:
     //              d[x] = i
@@ -174,13 +195,13 @@ Any churn()
     Any kept = py::dyn::unbound();
     Any index = py::dyn::unbound();
     Any more = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(kept, index, more, comp, (Any) comp_2, (Any) k_2, (py::dyn::Loop) loop_1,
                     (Any) comp_3, (Any) tmp_3, (Any) gone, (Any) k_3, (py::dyn::Loop) loop_2,
-                    (Any) k, (Any) tmp_6, (py::dyn::Loop) loop_3, (Any) tmp_7, (list<Any>) comp_5,
-                    (Any) k_4, (py::dyn::Loop) loop_4, (Any) tmp_9, (Any) tmp_12,
-                    (list<Any>) comp_6, (Any) k_5, (py::dyn::Loop) loop_5, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_19);
+                    (Any) k, (py::dyn::Loop) loop_3, (Any) tmp_7, (list<Any>) comp_5, (Any) k_4,
+                    (py::dyn::Loop) loop_4, (Any) tmp_9, (Any) tmp_12, (list<Any>) comp_6,
+                    (Any) k_5, (py::dyn::Loop) loop_5, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_19);
     for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_POLL(82);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -218,7 +239,8 @@ Any churn()
                 }
             }
             more = comp_3;  SNK_KEEP(more);
-            Any gone = py::dyn::run(py::dyn::Op(49), "set", {more});  SNK_KEEP(gone); SNK_CHECK(86);
+            Any gone = py::dyn::run(py::dyn::Op(49), "set", {more});
+                    SNK_KEEP(gone); SNK_DROP(comp_3); SNK_CHECK(86);
             // L87: assert all(k not in index for k in gone) and len(gone) == 200
             bool comp_4 = true;
             bool part_running = false;
@@ -247,6 +269,7 @@ Any churn()
                 Int tmp_5 = py::dyn::len(gone);  SNK_CHECK(87);
                 and_1 = tmp_5 == 200;
             }
+                    SNK_DROP(gone);
             if (!and_1) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(87);
             }
@@ -255,10 +278,10 @@ Any churn()
             //          del index[k]
             //          index[k] = k.n + 1000
             Any tmp_6 = py::dyn::getslice(kept, py::box(Int(i)), Any(), py::box(Int(30)));
-                    SNK_KEEP(tmp_6); SNK_CHECK(88);
+                    SNK_CHECK(88);
             py::dyn::Loop loop_3 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_3); SNK_CHECK(88);
             while (loop_3.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(88);
-                py::dyn::run(py::dyn::Op(46), "", {index, k});  SNK_CHECK(89);
+                py::dyn::delitem(index, k);  SNK_CHECK(89);
                 // L90: index[k] = k.n + 1000
                 Any tmp_7 = py::dyn::is_a<Node>(k) ? py::dyn::as_a<Node>(k)->n
                         : py::dyn::getattr(site_n_2, k);  SNK_KEEP(tmp_7); SNK_CHECK(90);
@@ -266,12 +289,12 @@ Any churn()
                         SNK_DROP(tmp_7); SNK_CHECK(90);
                 py::dyn::setitem(index, k, tmp_8);  SNK_CHECK(90);
             }
-                    SNK_DROP(gone, k, loop_3, comp_3, tmp_6); SNK_CHECK(88);
+                    SNK_DROP(k, loop_3); SNK_CHECK(88);
         }
     }
     // L91: return sum(index[k] - k.n for k in kept), [k.n for k in index][:4], len(set(index) &
     //         set(kept))
-    list<Any> comp_5;  SNK_KEEP(comp_5);
+    list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     bool part_running_2 = false;
     SNK_TRY {
         Any k_4;  SNK_KEEP(k_4);
@@ -295,7 +318,7 @@ Any churn()
     } SNK_END_TRY
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_5)});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(91);
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     Any k_5;  SNK_KEEP(k_5);
     py::dyn::Loop loop_5 = py::dyn::loop(index);  SNK_KEEP(loop_5); SNK_CHECK_GC(91);
     while (loop_5.next(k_5)) {  SNK_KEEP(k_5); SNK_GC_POLL(91);
@@ -370,7 +393,7 @@ void snk_h_top()
 
     // L55: class Color(Enum):
     //          RED = 1
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(55);
     dyn_identity_keys::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(55);
 
@@ -517,7 +540,7 @@ void snk_h_top()
     py::print_in_turn(held73, held73_2, held73_3, held73_4, held73_5, held73_6);  SNK_CHECK_GC(73);
     // L74: del d[c]
     Any d_15 = dyn_identity_keys::d;  SNK_KEEP(d_15);
-    py::dyn::run(py::dyn::Op(46), "", {d_15, dyn_identity_keys::c});  SNK_CHECK_GC(74);
+    py::dyn::delitem(d_15, dyn_identity_keys::c);  SNK_CHECK(74);
     // L75: print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
     Any d_16 = dyn_identity_keys::d;  SNK_KEEP(d_16);
     bool held75 = py::dyn::is_in(dyn_identity_keys::c, d_16);  SNK_CHECK(75);

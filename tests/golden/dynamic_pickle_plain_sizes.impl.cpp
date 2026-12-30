@@ -209,7 +209,7 @@ void snk_h_top()
     }
     // L18: print(digest(["a longer word %d" % i for i in range(4000)]), digest({"k%d" % i: [i,
     //         float(i)] for i in range(2600)}))
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 0; i_2 < 4000; i_2++) {  SNK_GC();
         Any tmp_8 = py::dyn::mod(py::box(str("a longer word %d")), py::box(Int(i_2)));
                 SNK_CHECK(18);

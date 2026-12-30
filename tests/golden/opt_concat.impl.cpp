@@ -243,7 +243,8 @@ str grown(list<str> words)
     str s = "";
     t_room = 0;
     str t = "t";
-    list<str> kept;  SNK_ROOTS(words, s, t, kept, (str) w, (str) u);
+    list<str> kept = list<str>::with_room(py::room_of(words));
+            SNK_ROOTS(words, s, t, kept, (str) w, (str) u);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
         s = py::own::append(s, s_room, w, ", ", py::to_str(py::len(s)), ";");  SNK_KEEP(s);
         t = py::own::append(t, t_room, w, ".");  SNK_KEEP(t);

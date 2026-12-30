@@ -87,7 +87,7 @@ void snk_h_top()
             dynamic_json_raw_index::snk_h_set_text = true;
             // L16: print([of(text, i) for i in (0, 1, 2, 3, 4, 5, -1, 2**62, 2**63 - 1, 2**63,
             //         2**64, 2**64 + 1, -(2**63), -(2**63) - 1, -(2**64))])
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             {
                 auto&& held_2 = list<Int>{0, 1, 2, 3, 4, 5, -1,
                         py::int_constant<std::int64_t{4611686018427387904}>(),

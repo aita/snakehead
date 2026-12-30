@@ -548,7 +548,7 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
         used.append(*altsep);
     }
     // L179: escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(used));  SNK_KEEP(comp_2);
     for (str s_2 : used) {  SNK_KEEP(s_2);
         comp_2.append(::snk::snakehead_pattern::SPECIAL.contains(s_2) ? "\\" + s_2 : s_2);
     }

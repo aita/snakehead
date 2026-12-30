@@ -43,61 +43,61 @@ f 227 264 5 bench
 271 18 """With its results kept."""
 277 19 if n in fib.cache:
 283 20 return fib.cache[n]
-291 21 fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
-310 22 return r
-f 268 311 17 fib
-314 34 def count():
-318 35 count.n += 1
-329 36 return count.n
-f 315 332 34 count
-334 46 def start(at):
-339 47 count.n, count.of = at, "outer"
-f 335 344 46 start
-347 45 def outer():
-351 46 def start(at):
-353 49 start(4)
-355 50 return count()
-f 348 357 45 outer
-360 57 def shadowed(count):
-366 58 return count.n
-f 361 368 57 shadowed
-371 71 def counted():
-375 72 return 0
-f 372 376 71 counted
-379 78 def by_import():
-383 79 from math import floor as counted
-386 81 return counted(2.5), hasattr(counted, "data")
-g 395
-396 81 return counted(2.5), hasattr(counted, "data")
-f 380 400 78 by_import
-403 84 def by_class():
-405 88 return counted.data
-413 81 return counted(2.5), hasattr(counted, "data")
-428 0 
-460 12 bench.data = None
-462 13 bench.runs = 0
-465 14 print(bench(3), bench(9))
-472 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
-480 26 try:
-481 27 fib(3)
-l 481 482
-484 29 print(e)
-l 483 486
-488 30 fib.cache = {}
-494 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-509 39 try:
-510 40 count()
-l 510 511
-513 42 print(e)
-l 512 515
-517 53 count.of = None
-520 54 print(outer(), count(), count.of, count.n)
-528 62 n = "its own"
-533 65 print(shadowed(Has()), [count() for _ in range(3)])
-551 66 for count.n in (10, 20):
-566 67 print(count())
-571 75 counted.data = 1
-573 86 data = "the class's"
-577 91 print(counted.data, by_import(), by_class(), counted.data)
-f 429 589 1 <module>
-593 0 
+290 21 fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
+326 22 return r
+f 268 327 17 fib
+330 34 def count():
+334 35 count.n += 1
+345 36 return count.n
+f 331 348 34 count
+350 46 def start(at):
+355 47 count.n, count.of = at, "outer"
+f 351 360 46 start
+363 45 def outer():
+367 46 def start(at):
+369 49 start(4)
+371 50 return count()
+f 364 373 45 outer
+376 57 def shadowed(count):
+382 58 return count.n
+f 377 384 57 shadowed
+387 71 def counted():
+391 72 return 0
+f 388 392 71 counted
+395 78 def by_import():
+399 79 from math import floor as counted
+402 81 return counted(2.5), hasattr(counted, "data")
+g 411
+412 81 return counted(2.5), hasattr(counted, "data")
+f 396 416 78 by_import
+419 84 def by_class():
+421 88 return counted.data
+429 81 return counted(2.5), hasattr(counted, "data")
+444 0 
+476 12 bench.data = None
+478 13 bench.runs = 0
+481 14 print(bench(3), bench(9))
+488 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
+496 26 try:
+497 27 fib(3)
+l 497 498
+500 29 print(e)
+l 499 502
+504 30 fib.cache = {}
+509 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+524 39 try:
+525 40 count()
+l 525 526
+528 42 print(e)
+l 527 530
+532 53 count.of = None
+535 54 print(outer(), count(), count.of, count.n)
+543 62 n = "its own"
+548 65 print(shadowed(Has()), [count() for _ in range(3)])
+566 66 for count.n in (10, 20):
+581 67 print(count())
+586 75 counted.data = 1
+588 86 data = "the class's"
+592 91 print(counted.data, by_import(), by_class(), counted.data)
+f 445 604 1 <module>
+608 0 

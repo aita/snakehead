@@ -143,7 +143,7 @@ void run()
     py::print(snk_u_5, snk_u_6, snk_u_7, ne_2);  SNK_GC();
     list<A*> xs{a, b, c};  SNK_KEEP(xs);
     // L40: print([x == A(1) for x in xs])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (A* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(40);
         comp.append(py::reflected(x, py::init(a_obj_1.make(), 1),
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }));

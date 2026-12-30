@@ -156,18 +156,18 @@ l 530 534
 542 23 @contextlib.contextmanager
 g 549
 550 23 @contextlib.contextmanager
-554 27 with sup(): raise ValueError
-l 560 562
-l 563 575
-l 559 576
-l 577 581
-582 28 with contextlib.suppress(KeyError): {}["a"]
-l 585 590
-f 336 593 1 <module>
-597 2 """@contextmanager functions and methods without hints."""
-g 680
-681 2 """@contextmanager functions and methods without hints."""
-g 683
-684 2 """@contextmanager functions and methods without hints."""
-g 686
-687 2 """@contextmanager functions and methods without hints."""
+557 27 with sup(): raise ValueError
+l 563 565
+l 566 578
+l 562 579
+l 580 584
+585 28 with contextlib.suppress(KeyError): {}["a"]
+l 588 592
+f 336 595 1 <module>
+599 2 """@contextmanager functions and methods without hints."""
+g 682
+683 2 """@contextmanager functions and methods without hints."""
+g 685
+686 2 """@contextmanager functions and methods without hints."""
+g 688
+689 2 """@contextmanager functions and methods without hints."""

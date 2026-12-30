@@ -35,8 +35,23 @@ using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 // L16: def __init__(self, name, options):
 void Field::init_(Any name, Any options)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(options, n_1))
+            break;
+        const std::int64_t n_2 = n_1 & 8;
+        const std::int64_t n_3 = n_1 & 1;
+        const std::int64_t n_4 = n_1 & 2;
+        const std::int64_t n_5 = n_1 & 16;
+        py::quick_store<Any>(this, this->name, name);
+        py::quick_store<Any>(this, this->init, py::box(n_2 != 0));
+        py::quick_store<Any>(this, this->repr, py::box(n_3 != 0));
+        py::quick_store<Any>(this, this->compare, py::box(n_4 != 0));
+        py::quick_store<Any>(this, this->kw_only, py::box(n_5 != 0));
+        return;
+    }
     SNK_LIB_FRAME(void);
-
     this->name = py::stored<Any>(this, name);
             SNK_ROOTS_IN(py::ctx(), this, options, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) tmp_7);
@@ -135,7 +150,7 @@ Any fields(Any class_or_instance)
                 py::box(str("must be called with a dataclass type or instance"))), 49);
     }
     // L50: return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int tmp_1 = py::dyn::len(found);  SNK_KEEP(tmp_1); SNK_CHECK(50);
     Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);
@@ -249,7 +264,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
         }
         // L60: return dict_factory([(name, _asdict_inner(getattr(obj, name), dict_factory)) for
         //         name in names])
-        list<Any> comp_2;  SNK_KEEP(comp_2);
+        list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         Any name_2;  SNK_KEEP(name_2);
         py::dyn::Loop loop_2 = py::dyn::loop(names);  SNK_KEEP(loop_2); SNK_CHECK_GC(60);
         while (loop_2.next(name_2)) {  SNK_KEEP(name_2); SNK_GC_POLL(60);
@@ -275,7 +290,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
         if (tmp_10) {
             // L62: return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
             Any tmp_11 = py::dyn::type_of(obj);  SNK_KEEP(tmp_11); SNK_CHECK(62);
-            list<Any> comp_3;  SNK_KEEP(comp_3);
+            list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
             Any v_2;  SNK_KEEP(v_2);
             py::dyn::Loop loop_3 = py::dyn::loop(obj);  SNK_KEEP(loop_3); SNK_CHECK_GC(62);
             while (loop_3.next(v_2)) {  SNK_KEEP(v_2); SNK_GC_POLL(62);
@@ -296,7 +311,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
                 SNK_DROP(tmp_9);
     }
     if (py::any_is_list(obj)) {
-        list<Any> comp_4;  SNK_KEEP(comp_4);
+        list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
         // L64: [_asdict_inner(v, dict_factory) for v in obj]
         list<Any> tmp_15 = py::unbox_list(obj, nullptr);  SNK_KEEP(tmp_15); SNK_CHECK_GC(64);
         for (Any v_3 : tmp_15) {  SNK_KEEP(v_3); SNK_GC_POLL(64);
@@ -314,7 +329,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
     bool tmp_16 = py::dyn::is_tuple_value(obj);  SNK_CHECK(65);
     if (tmp_16) {
         // L66: return tuple([_asdict_inner(v, dict_factory) for v in obj])
-        list<Any> comp_5;  SNK_KEEP(comp_5);
+        list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
         Any v_4;  SNK_KEEP(v_4);
         py::dyn::Loop loop_4 = py::dyn::loop(obj);  SNK_KEEP(loop_4); SNK_CHECK_GC(66);
         while (loop_4.next(v_4)) {  SNK_KEEP(v_4); SNK_GC_POLL(66);
@@ -413,7 +428,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
         // L76: return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory))
         //         for k, v in obj.items()])
         Any tmp_26 = py::dyn::type_of(obj);  SNK_KEEP(tmp_26); SNK_CHECK(76);
-        list<Any> comp_7;  SNK_KEEP(comp_7);
+        list<Any> comp_7 = list<Any>::to_fill();  SNK_KEEP(comp_7);
         Any item76_95;  SNK_KEEP(item76_95);
         Any tmp_27 = py::dyn::callmethod(site_items_3, obj, {});  SNK_CHECK(76);
         py::dyn::Loop loop_7 = py::dyn::loop(tmp_27);  SNK_KEEP(loop_7); SNK_CHECK_GC(76);
@@ -533,7 +548,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
     if (!names.is_none()) {
         // L99: return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in
         //         names])
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any name;  SNK_KEEP(name);
         py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK_GC(99);
         while (loop_1.next(name)) {  SNK_KEEP(name); SNK_GC_POLL(99);
@@ -558,7 +573,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
         if (tmp_6) {
             // L101: return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
             Any tmp_7 = py::dyn::type_of(obj);  SNK_KEEP(tmp_7); SNK_CHECK(101);
-            list<Any> comp_2;  SNK_KEEP(comp_2);
+            list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             Any v_2;  SNK_KEEP(v_2);
             py::dyn::Loop loop_2 = py::dyn::loop(obj);  SNK_KEEP(loop_2); SNK_CHECK_GC(101);
             while (loop_2.next(v_2)) {  SNK_KEEP(v_2); SNK_GC_POLL(101);
@@ -579,7 +594,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
                 SNK_DROP(tmp_5);
     }
     if (py::any_is_list(obj)) {
-        list<Any> comp_3;  SNK_KEEP(comp_3);
+        list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
         // L103: [_astuple_inner(v, tuple_factory) for v in obj]
         list<Any> tmp_11 = py::unbox_list(obj, nullptr);  SNK_KEEP(tmp_11); SNK_CHECK_GC(103);
         for (Any v_3 : tmp_11) {  SNK_KEEP(v_3); SNK_GC_POLL(103);
@@ -597,7 +612,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
     bool tmp_12 = py::dyn::is_tuple_value(obj);  SNK_CHECK(104);
     if (tmp_12) {
         // L105: return tuple([_astuple_inner(v, tuple_factory) for v in obj])
-        list<Any> comp_4;  SNK_KEEP(comp_4);
+        list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
         Any v_4;  SNK_KEEP(v_4);
         py::dyn::Loop loop_3 = py::dyn::loop(obj);  SNK_KEEP(loop_3); SNK_CHECK_GC(105);
         while (loop_3.next(v_4)) {  SNK_KEEP(v_4); SNK_GC_POLL(105);
@@ -696,7 +711,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
         // L115: return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v,
         //         tuple_factory)) for k, v in obj.items()])
         Any tmp_22 = py::dyn::type_of(obj);  SNK_KEEP(tmp_22); SNK_CHECK(115);
-        list<Any> comp_6;  SNK_KEEP(comp_6);
+        list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
         Any item115_99;  SNK_KEEP(item115_99);
         Any tmp_23 = py::dyn::callmethod(site_items_3, obj, {});  SNK_CHECK(115);
         py::dyn::Loop loop_6 = py::dyn::loop(tmp_23);  SNK_KEEP(loop_6); SNK_CHECK_GC(115);

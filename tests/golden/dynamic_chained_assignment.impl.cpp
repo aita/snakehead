@@ -38,12 +38,12 @@ void f(Any o, Int k)
     Any d = py::dyn::unbound();
     Any a = py::dyn::unbound();
             SNK_ROOTS(o, k, x, y, d, a, (Any) chained6_4, (Any) chained10_4, (Any) tmp_2,
-                    (Any) tmp_3, (Any) chained13_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8,
-                    (Any) chained17_4, (Any) b, (Any) z);
+                    (Any) chained13_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Any) chained17_4,
+                    (Any) b, (Any) z);
     Any chained6_4 = py::box(std::pair<Any, Any>{py::box(k), py::box(Int(2))});
-            SNK_KEEP(chained6_4); SNK_GC();
+            SNK_KEEP(chained6_4); SNK_DROP(k); SNK_GC();
     x = chained6_4;  SNK_KEEP(x);
-    y = chained6_4;  SNK_KEEP(y);
+    y = chained6_4;  SNK_KEEP(y); SNK_DROP(chained6_4);
     // L7: print(x is y)
     bool tmp_1 = py::dyn::is_same(x, y);  SNK_CHECK_GC(7);
     py::print(tmp_1);  SNK_GC();
@@ -52,14 +52,13 @@ void f(Any o, Int k)
     Any chained10_4 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("a"))});
             SNK_KEEP(chained10_4); SNK_GC();
     py::dyn::setattr(site_p_1, o, chained10_4);  SNK_CHECK(10);
-    py::dyn::setattr(site_q_1, o, chained10_4);  SNK_CHECK(10);
+    py::dyn::setattr(site_q_1, o, chained10_4);  SNK_DROP(chained10_4); SNK_CHECK(10);
     // L11: print(o.p is o.q)
     Any tmp_2 = py::dyn::getattr(site_p_2, o);  SNK_KEEP(tmp_2); SNK_CHECK(11);
-    Any tmp_3 = py::dyn::getattr(site_q_2, o);  SNK_KEEP(tmp_3); SNK_CHECK(11);
-    bool tmp_4 = py::dyn::is_same(tmp_2, tmp_3);  SNK_CHECK_GC(11);
+    Any tmp_3 = py::dyn::getattr(site_q_2, o);  SNK_CHECK(11);
+    bool tmp_4 = py::dyn::is_same(tmp_2, tmp_3);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     py::print(tmp_4);  SNK_GC();
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(d); SNK_DROP(k, chained10_4, chained6_4, tmp_2, tmp_3); SNK_CHECK_GC(12);
+    d = py::dyn::empty_dict();  SNK_KEEP(d); SNK_CHECK(12);
     Any chained13_4 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(2.5)});
             SNK_KEEP(chained13_4); SNK_GC();
     py::dyn::setitem(d, py::box(str("a")), chained13_4);  SNK_CHECK_GC(13);

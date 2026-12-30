@@ -37,8 +37,27 @@ SNK_SMALL void Node::init_(Any key, Any value)
 // L15: def weight(self):
 SNK_SMALL Any Leaf::weight()
 {
-    SNK_DEF("weight", 15, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any value_2 = this->value;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(value_2, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any value_3 = this->value;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(value_3, py::box(Int(2)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"weight", snk_file_, 15};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L16: return self.value * 2
     Any tmp_1 = py::dyn::mul(this->value, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     return tmp_1;
@@ -66,8 +85,25 @@ void Queue::init_(Any first, Any state_)
 // L27: def add(self, node):
 Any Queue::add(Node* node)
 {
-    SNK_DEF("add", 27, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any NO_NODE_1 = dynamic_flow_converted::NO_NODE;
+            const Any first_1 = this->first;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(NO_NODE_1, first_1, is_1))
+                break;
+            if (is_1) {
+                py::quick_store<Any>(node, node->next, NO_NODE_1);
+                py::quick_store<Any>(this, this->first, py::box(node));
+                return py::box(node);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"add", snk_file_, 27};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_next_1{"next"};
     static constinit const py::dyn::Site site_next_2{"next"};
     static constinit const py::dyn::Site site_next_3{"next"};
@@ -130,8 +166,25 @@ Any pick(Int n)
 // L61: def scale(x):
 SNK_SMALL Any scale(Any x)
 {
-    SNK_DEF("scale", 61, Any);  SNK_ROOTS(x, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(x, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(2);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x, py::box(Int(2)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 61};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(x, (Any) tmp_1);
     // L62: return x * 2
     Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(62);
     return tmp_1;
@@ -144,21 +197,54 @@ Any chain(list<Int> items)
 
     static constinit const py::dyn::Site site_next_1{"next"};
             SNK_ROOTS(items, (Any) head, (Int) counted67_16, (py::shadow::ErasedWide) held,
-                    (Any) value_1, (Any) node);
+                    (Any) value_1, (Any) value_2, (Any) node);
     Any head = Any();  SNK_KEEP(head); SNK_GC();
     std::int64_t count67_16 = 0;
     for (Int counted67_16 : items) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
         auto held = std::pair<Int, Int>{count67_16, counted67_16};  SNK_KEEP(held);
         auto& [i, x] = held;
         count67_16 += 1;
-        // L68: node = Leaf(i, x) if i % 2 else Node(i, x)
         Any value_1;  SNK_KEEP(value_1);
-        if (py::mod64(i.value(), 2) != 0) {
-            Leaf* leaf_1 = py::init(py::make<Leaf>(), py::box(i), py::box(x));  SNK_CHECK(68);
-            value_1 = py::box(leaf_1);  SNK_KEEP(value_1);
-        } else {
-            Node* node_1 = py::init(py::make<Node>(), py::box(i), py::box(x));  SNK_CHECK(68);
-            value_1 = py::box(node_1);  SNK_KEEP(value_1);
+        bool quick_1 = false;
+        if (py::quick_room(1) && !py::gc::step_wanted()) {
+            while (!quick_1) {
+                std::int64_t i_19 = 0;
+                if (!py::quick_int(i, i_19))
+                    break;
+                std::int64_t n_13 = 0;
+                if (!py::quick_mod(i_19, 2, n_13))
+                    break;
+                if (n_13 != 0) {
+                    std::int64_t x_13 = 0;
+                    if (!py::quick_int(x, x_13))
+                        break;
+                    value_1 =
+                            py::box(py::quick_made<Leaf, &Leaf::key, &Leaf::value, &Leaf::next>(
+                            py::box(Int(i_19)), py::box(Int(x_13)), Any()));
+                    quick_1 = true;
+                    break;
+                }
+                std::int64_t x_14 = 0;
+                if (!py::quick_int(x, x_14))
+                    break;
+                value_1 =
+                        py::box(py::quick_made<Node, &Node::key, &Node::value, &Node::next>(
+                        py::box(Int(i_19)), py::box(Int(x_14)), Any()));
+                quick_1 = true;
+                break;
+            }
+        }
+                SNK_KEEP(value_1);
+        if (!quick_1) {
+            Any value_2;  SNK_KEEP(value_2);
+            if (py::mod64(i.value(), 2) != 0) {
+                Leaf* leaf_1 = py::init(py::make<Leaf>(), py::box(i), py::box(x));  SNK_CHECK(68);
+                value_2 = py::box(leaf_1);  SNK_KEEP(value_2);
+            } else {
+                Node* node_13 = py::init(py::make<Node>(), py::box(i), py::box(x));  SNK_CHECK(68);
+                value_2 = py::box(node_13);  SNK_KEEP(value_2);
+            }
+            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
         }
         Any node = value_1;  SNK_KEEP(node); SNK_DROP(value_1);
         static_cast<void>(py::dyn::is_a<Node>(node)
@@ -173,8 +259,23 @@ Any chain(list<Int> items)
 // L74: def first_of(n):
 SNK_SMALL Any first_of(Any n)
 {
-    SNK_DEF("first_of", 74, Any);  SNK_ROOTS(n, (Any) value_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::gc::step_wanted()) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(n, is_1))
+                break;
+            if (is_1) {
+                return py::box(py::quick_made<Node, &Node::key, &Node::value, &Node::next>(n, n,
+                        Any()));
+            }
+            const Any NO_NODE_1 = dynamic_flow_converted::NO_NODE;
+            return NO_NODE_1;
+        }
+    }
+    static constexpr py::Function fn_{"first_of", snk_file_, 74};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n, (Any) value_1);
     // L75: return Node(n, n) if n else NO_NODE
     bool tmp_1 = py::dyn::truth(n);  SNK_CHECK_GC(75);
     Any value_1;  SNK_KEEP(value_1);

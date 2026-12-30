@@ -58,10 +58,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<J>) j_obj, (py::stack<J>) j_obj_1, (py::stack<T>) t_obj,
-            (py::stack<J>) j_obj_2, (Any) tmp_1, (E*) self_1, (Any) _dyncls_E_members_1, (E*) e_1,
-            (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (Any) _dyncls_I_members_1, (I*) i_1,
-            (Any) tmp_4, (Any) held17, (Any) held17_2, (Any) _dyncls_E_A_1, (Any) _dyncls_I_B_1,
-            (Any) held17_3, (Any) held17_4, (Any) held17_5);
+            (py::stack<J>) j_obj_2, (Any) _dyncls_E_members_1, (E*) e_1, (Any) tmp_2,
+            (Any) _dyncls_I_members_1, (I*) i_1, (Any) tmp_4, (Any) held17, (Any) held17_2,
+            (Any) _dyncls_E_A_1, (Any) _dyncls_I_B_1, (Any) held17_3, (Any) held17_4,
+            (Any) held17_5);
 
     py::stack<J> j_obj;  SNK_KEEP(j_obj);
     py::stack<J> j_obj_1;  SNK_KEEP(j_obj_1);
@@ -85,26 +85,25 @@ void snk_h_top()
     dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_B = false;
     dynamic_import_dataclasses::x = py::stored_global<Any>(py::dyn::unbound());
     // L9: class E(enum.Enum): A = 1
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(9);
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(9);
     dynamic_import_dataclasses::snk_h_set_Zudyncls_EZd_ZuZumembers_Zu = true;
-    E* self_1 = py::class_object<E>();  SNK_KEEP(self_1); SNK_GC();
+    E* self_1 = py::class_object<E>();  SNK_GC();
     Any _dyncls_E_members_1 = dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_E_members_1);
     E* e_1 = py::init_rooted(py::make<E>(), py::box(str("A")), py::box(Int(1)));
             SNK_KEEP(e_1); SNK_CHECK_GC(9);
-    Any tmp_2 = py::box(e_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    Any _add_1 = E::_add_(_dyncls_E_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(9);
+    Any tmp_2 = py::box(e_1);  SNK_KEEP(tmp_2); SNK_DROP(e_1); SNK_CHECK_GC(9);
+    Any _add_1 = E::_add_(_dyncls_E_members_1, tmp_2);
+            SNK_DROP(_dyncls_E_members_1, tmp_2); SNK_CHECK(9);
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_A = py::stored_global<Any>(_add_1);
             SNK_CHECK(9);
     dynamic_import_dataclasses::snk_h_set_Zudyncls_EZd_A = true;
     // L10: class I(enum.IntEnum): B = 2
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_3); SNK_DROP(_add_1, _dyncls_E_members_1, e_1, self_1, tmp_1, tmp_2);
-            SNK_CHECK_GC(10);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(10);
     dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(10);
+            SNK_CHECK(10);
     dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_ZuZumembers_Zu = true;
     I* self_2 = py::class_object<I>();  SNK_GC();
     Any _dyncls_I_members_1 = dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu;

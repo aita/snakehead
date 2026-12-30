@@ -2411,7 +2411,7 @@ Any _argument(std::variant<list<str>, str> cmd)
     if (cmd.index() == 1) {
         return py::box(*std::get_if<1>(&cmd));
     }
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = *std::get_if<0>(&cmd);  SNK_KEEP(held);
         for (str word : held) {  SNK_KEEP(word);

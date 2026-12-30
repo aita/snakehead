@@ -35,7 +35,7 @@ void Box::init_(Any w, Any h)
 
     this->w = py::stored<Any>(this, w);
     this->h = py::stored<Any>(this, h);
-    list<Any> comp;  SNK_ROOTS(this, w, comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(this, w, comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         // L44: [i * w for i in range(3)]
         Any tmp_1 = py::dyn::mul(py::box(Int(i)), w);  SNK_CHECK(44);
@@ -114,7 +114,7 @@ bool in_turn::snk_h_step(Any& out)
             tmp_13 = py::dyn::getslice(left, py::box(Int(1)), Any(), Any());  SNK_LEAVE_CHECK(110);
             left = tmp_13;
             // L111: yield tuple(items[i] for i in order)
-            snk_h_comp_111_19 = list<Any>();
+            snk_h_comp_111_19 = list<Any>::to_fill();
             snk_h_part_running_111_19 = false;
             SNK_TRY {
                 py::dyn::Loop loop_1 = py::dyn::loop(order);  SNK_KEEP(loop_1);
@@ -211,8 +211,39 @@ Any total(Any row)
 // L27: def scaled(x, by=RATE, times=COUNT):
 SNK_SMALL Any scaled(Any x, Any by, Int times)
 {
-    SNK_DEF("scaled", 27, Any);  SNK_ROOTS(times, (Any) tmp_1, (Any) tmp_2);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t times_2 = 0;
+            if (!py::quick_int(times, times_2))
+                break;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x, by, left_1, right_1))
+                break;
+            const double real_6 = left_1 * right_1;
+            double real_7 = 0.0;
+            if (!py::dyn::quick_exact(times_2, real_7))
+                break;
+            const double real_8 = real_6 * real_7;
+            return py::box(real_8);
+        }
+        while (true) {
+            std::int64_t times_3 = 0;
+            if (!py::quick_int(times, times_3))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x, by, sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(sum_1, py::box(Int(times_3)), sum_2))
+                break;
+            return sum_2;
+        }
+    }
+    static constexpr py::Function fn_{"scaled", snk_file_, 27};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(times, (Any) tmp_1, (Any) tmp_2);
     // L28: return x * by * times
     Any tmp_1 = py::dyn::mul(x, by);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     Any tmp_2 = py::dyn::mul(tmp_1, py::box(times));
@@ -369,7 +400,7 @@ void snk_h_top()
     Any held56_4 = py::dyn::run(py::dyn::Op(49), "sum",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(0.5)});
             SNK_KEEP(held56_4); SNK_CHECK_GC(56);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(56);
@@ -435,7 +466,7 @@ void snk_h_top()
             SNK_KEEP(held59_5); SNK_CHECK_GC(59);
     py::print_in_turn(held59, held59_2, held59_3, held59_4, held59_5);  SNK_CHECK_GC(59);
 
-    list<Any> comp_5;  SNK_KEEP(comp_5);
+    list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
 
     for (std::int64_t i_3 = 0; i_3 < 3; i_3++) {  SNK_GC();
 
@@ -443,7 +474,7 @@ void snk_h_top()
     }
 
     dynamic_types_kept::squares = py::stored_global<Any>(py::box(comp_5));  SNK_GC();
-    list<Any> comp_6;  SNK_KEEP(comp_6);
+    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     for (std::int64_t i_4 = 0; i_4 < 3; i_4++) {  SNK_GC();
         comp_6.append(py::box(py::truediv(i_4, 2)));  SNK_CHECK(63);
     }
@@ -451,7 +482,7 @@ void snk_h_top()
     // L64: print(squares, halves, [i > 0 for i in range(2)])
     Any held64 = dynamic_types_kept::squares;  SNK_KEEP(held64);
     Any held64_2 = dynamic_types_kept::halves;  SNK_KEEP(held64_2);
-    list<Any> comp_7;  SNK_KEEP(comp_7);
+    list<Any> comp_7 = list<Any>::to_fill();  SNK_KEEP(comp_7);
     for (std::int64_t i_5 = 0; i_5 < 2; i_5++) {  SNK_GC();
         comp_7.append(py::box(i_5 > 0));  SNK_CHECK(64);
     }
@@ -505,7 +536,7 @@ void snk_h_top()
         }
     }
     py::print(dynamic_types_kept::grid);  SNK_CHECK_GC(73);
-    list<Any> comp_10;  SNK_KEEP(comp_10);
+    list<Any> comp_10 = list<Any>::to_fill();  SNK_KEEP(comp_10);
     {
         auto&& held_4 = list<str>{"a", "b"};  SNK_KEEP(held_4);
         for (str n : held_4) {  SNK_KEEP(n); SNK_GC_POLL(74);
@@ -595,7 +626,7 @@ void snk_h_top()
             {dynamic_types_kept::PAIR, py::box(Int(3))});  SNK_KEEP(tmp_7); SNK_CHECK_GC(92);
     py::print(tmp_7);  SNK_CHECK_GC(92);
     // L93: print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-    list<Any> comp_11;  SNK_KEEP(comp_11);
+    list<Any> comp_11 = list<Any>::to_fill();  SNK_KEEP(comp_11);
     Any v;  SNK_KEEP(v);
     py::dyn::Loop loop_2 = py::dyn::loop(dynamic_types_kept::PAIR);
             SNK_KEEP(loop_2); SNK_CHECK_GC(93);
@@ -622,7 +653,7 @@ void snk_h_top()
     //         in PAIR))
     Any tmp_12 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_12); SNK_CHECK_GC(94);
-    list<Any> comp_12;  SNK_KEEP(comp_12);
+    list<Any> comp_12 = list<Any>::to_fill();  SNK_KEEP(comp_12);
     bool part_running = false;
     SNK_TRY {
         Any v_4;  SNK_KEEP(v_4);

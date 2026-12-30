@@ -98,7 +98,7 @@ void snk_h_top()
             dynamic_heapq_no_list::snk_h_set_bad = true;
             // L14: print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace,
             //         heapq.heappushpop)])
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any tmp_6 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_heapq::heappush>,
                     fn<void(Any, Any)>>(::snk::_dyn_heapq::heappush,
@@ -139,7 +139,7 @@ void snk_h_top()
             }
             py::print(py::box(comp));  SNK_CHECK(14);
             // L15: print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
-            list<Any> comp_2;  SNK_KEEP(comp_2);
+            list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             Any tmp_9 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_heapq::heappop>,
                     fn<Any(Any)>>(::snk::_dyn_heapq::heappop,
@@ -168,7 +168,7 @@ void snk_h_top()
             py::print(py::box(comp_2));  SNK_CHECK(15);
             // L16: print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max,
             //         heapq.heappushpop_max)])
-            list<Any> comp_3;  SNK_KEEP(comp_3);
+            list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
             Any tmp_11 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_heapq::heappush_max>,
                     fn<void(Any, Any)>>(::snk::_dyn_heapq::heappush_max,
@@ -210,7 +210,7 @@ void snk_h_top()
             }
             py::print(py::box(comp_3));  SNK_CHECK(16);
             // L17: print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
-            list<Any> comp_4;  SNK_KEEP(comp_4);
+            list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
             Any tmp_14 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_heapq::heappop_max>,
                     fn<Any(Any)>>(::snk::_dyn_heapq::heappop_max,
@@ -241,7 +241,7 @@ void snk_h_top()
             py::print(py::box(comp_4));  SNK_DROP(comp_4); SNK_CHECK(17);
         }
     }
-    dynamic_heapq_no_list::h = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    dynamic_heapq_no_list::h = py::stored_global<list<Any>>(list<Any>::to_fill());
     // L19: print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None),
     //         attempt(heapq.heappop, []))
     Any tmp_16 =
@@ -275,8 +275,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"heappop", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_18); SNK_CHECK_GC(19);
-    Any held19_4 = dynamic_heapq_no_list::attempt(tmp_18, tuple_of<Any>{py::box(list<Any>())});
-            SNK_KEEP(held19_4); SNK_CHECK_GC(19);
+    Any held19_4 = dynamic_heapq_no_list::attempt(tmp_18,
+            tuple_of<Any>{py::box(list<Any>::to_fill())});  SNK_KEEP(held19_4); SNK_CHECK_GC(19);
     py::print_in_turn(held19, held19_2, held19_3, held19_4);  SNK_CHECK_GC(19);
     dynamic_heapq_no_list::xs = py::stored_global<list<Any>>(
             list<Any>{py::box(Int(3)), py::box(1.5), py::box(Int(2))});  SNK_GC();

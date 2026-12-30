@@ -556,7 +556,7 @@ void snk_h_top()
     //               print(loop(xs))
     //           except UnboundLocalError as e:
     //               print(e)
-    Any tmp_9 = py::box(list<Any>());  SNK_KEEP(tmp_9); SNK_GC();
+    Any tmp_9 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_9); SNK_GC();
     Any tmp_10 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_10); SNK_CHECK_GC(120);
     Any tmp_11 = py::dyn::box_copy(list<Int>{3, 4});  SNK_KEEP(tmp_11); SNK_CHECK_GC(120);
     {

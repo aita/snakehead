@@ -200,8 +200,19 @@ SNK_SMALL Any _decorated_add(Any a, Any b, tuple_of<Any> _dyn_c, Any d)
 // L34: @logged(times=2) def neg(a):
 SNK_SMALL Any _decorated_neg(Any a)
 {
-    SNK_DEF("neg", 34, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(a, real_1))
+                break;
+            const double real_2 = -real_1;
+            return py::box(real_2);
+        }
+    }
+    static constexpr py::Function fn_{"neg", snk_file_, 34};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L36: return -a
     Any tmp_1 = py::dyn::neg(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     return tmp_1;
@@ -232,10 +243,10 @@ void snk_h_top()
                     (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6,
                     (str) tmp_7);
 
-    dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     // L20: registry = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(20);
     dynamic_decorated_names::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
 
     // L29: logged("> ")

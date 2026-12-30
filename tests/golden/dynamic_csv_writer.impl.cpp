@@ -160,7 +160,7 @@ Any rd(str t)
 
     // L12: return [dict(r) for r in csv.DictReader(io.StringIO(t))],
     //         list(csv.reader(t.splitlines()))
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any r;
             SNK_ROOTS(t, comp, r, (::snk::io::StringIO*) stringio_1, (Any) f,
                     (::snk::_dyn_csv::DictReader*) dictreader_1, (py::dyn::Loop) loop_1,

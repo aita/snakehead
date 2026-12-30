@@ -106,7 +106,7 @@ void main()
     id_identity::fill(below, 300);  SNK_CHECK(39);
     list<Node*> keep;  SNK_KEEP(keep);
     id_identity::fill(keep, 50);  SNK_CHECK(41);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(keep));  SNK_KEEP(comp);
     for (Node* x : keep) {  SNK_KEEP(x); SNK_GC_POLL(42);
         comp.append(py::id_of(x));
     }

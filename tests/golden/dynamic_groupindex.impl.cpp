@@ -64,8 +64,7 @@ SNK_SMALL void drop()
 {
     SNK_DEF("drop", 13, void);
 
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_groupindex::g, py::box(str("a"))});
-            SNK_CHECK_GC(13);
+    py::dyn::delitem(dynamic_groupindex::g, py::box(str("a")));  SNK_CHECK_GC(13);
 }
 
 // L17: def f(**k):
@@ -257,7 +256,7 @@ void snk_h_top()
     Any tmp_12 = py::dyn::getattr(site_groupindex_2, dynamic_groupindex::p);
             SNK_KEEP(tmp_12); SNK_CHECK(15);
     bool held15_7 = py::dyn::eq(dynamic_groupindex::g, tmp_12);  SNK_CHECK(15);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_13); SNK_CHECK_GC(15);
+    Any tmp_13 = py::dyn::empty_dict();  SNK_KEEP(tmp_13); SNK_CHECK(15);
     bool held15_8 = py::dyn::ne(dynamic_groupindex::g, tmp_13);  SNK_CHECK(15);
     bool held15_9 = py::dyn::truth(dynamic_groupindex::g);  SNK_CHECK(15);
     Any compile_2 = ::snk::_dyn_re::compile(py::box(str("x")), 0);
@@ -324,7 +323,7 @@ void snk_h_top()
     Any held20_2 = dynamic_groupindex::c;  SNK_KEEP(held20_2);
     Any held20_3 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_groupindex::g});
             SNK_KEEP(held20_3); SNK_CHECK_GC(20);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any k;  SNK_KEEP(k);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_groupindex::g);
             SNK_KEEP(loop_1); SNK_CHECK_GC(20);

@@ -98,7 +98,7 @@ Any row(Int n)
     SNK_DEF("row", 48, Any);
 
     // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;

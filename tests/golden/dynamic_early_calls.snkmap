@@ -85,7 +85,7 @@ f 409 418 89 <lambda>
 420 90 tried(lambda o: o == 1, q)
 f 421 427 90 <lambda>
 430 0 
-446 29 registry = []
+439 29 registry = []
 449 37 @register
 g 454
 455 37 @register

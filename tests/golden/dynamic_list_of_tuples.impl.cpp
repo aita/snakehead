@@ -27,7 +27,7 @@ void Q::init_(Int a)
 {
     SNK_DEF("__init__", 60, void);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(this, a, comp);
         comp.append(py::box(std::pair<Any, Any>{py::box(a), py::box(Int(i))}));  SNK_CHECK(61);
     }
@@ -50,7 +50,7 @@ Any f(Int px, Int py)
     SNK_DEF("f", 5, Any);
 
     Any spots = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     {
         auto held = list<Int>{0, 90};
         for (Int a : held) {  SNK_GC_WITH(px, py, spots, comp, held, a); SNK_POLL(6);
@@ -67,7 +67,7 @@ Any pairs(str xs)
 {
     SNK_DEF("pairs", 10, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     std::int64_t count11_31 = 0;
             SNK_ROOTS(xs, comp, (py::shadow::ErasedWide) held, (str) counted11_31,
                     (py::shadow::ErasedWide) held_2);
@@ -104,7 +104,7 @@ Any nested(double a)
 {
     SNK_DEF("nested", 20, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     for (std::int64_t ZuZu21_11 = 0; ZuZu21_11 < 2; ZuZu21_11++) {  SNK_GC_WITH(comp);
         comp.append(
                 py::box(std::tuple<Any, Any, Any>{
@@ -119,7 +119,7 @@ Any lists(Int a)
 {
     SNK_DEF("lists", 24, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(a, comp);
         comp.append(py::box(list<Any>{py::box(a), py::box(Int(i))}));  SNK_CHECK(25);
     }
@@ -131,7 +131,7 @@ Any lol(str a)
 {
     SNK_DEF("lol", 28, Any);
 
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(a, comp);
         comp.append(
                 py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(a), py::box(Int(i))}),
@@ -195,7 +195,7 @@ Any default_()
 {
     SNK_DEF("default", 48, Any);
 
-    list<Any> comp;  SNK_ROOTS(comp, (Any) tmp_1);
+    list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(comp, (Any) tmp_1);
     for (std::int64_t ZuZu49_11 = 0; ZuZu49_11 < 1; ZuZu49_11++) {  SNK_GC();
         // L49: [("a b".split(), 1) for _ in range(1)]
         Any tmp_1 = py::dyn::box_copy(str("a b").split());  SNK_KEEP(tmp_1); SNK_CHECK(49);
@@ -212,7 +212,7 @@ Any typed(Int n)
 
     Any xs = py::dyn::unbound();
     Any zs = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     // L53: [i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;

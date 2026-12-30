@@ -31,11 +31,11 @@ void Sheets::init_(dict<str, str> parts, bool early)
     SNK_DEF("__init__", 8, void);
 
     py::set_field(this, &Sheets::parts, &Sheets::fields_set_, 0) =
-            py::stored<dict<str, str>>(this, parts);  SNK_ROOTS(this);
+            py::stored<dict<str, str>>(this, parts);
     py::set_field(this, &Sheets::names, &Sheets::fields_set_, 1) =
-            py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+            py::stored<list<Any>>(this, list<Any>::to_fill());  SNK_ROOTS(this);
     if (early) {
-        get("A");  SNK_CHECK(12);
+        get("A");  SNK_CHECK_GC(12);
     }
     py::set_field(this, &Sheets::cache, &Sheets::fields_set_, 2) =
             py::stored<dict<str, str>>(this, dict<str, str>());  SNK_GC();

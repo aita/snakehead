@@ -1,55 +1,55 @@
 snakehead-sourcemap 1
 file dynamic_protocols.cppm dynamic_protocols.py
-26 8 class HasArea(Protocol):
-39 15 class Named(HasArea, Protocol):
-50 21 class Sized(typing.Protocol):
-62 28 class Sq:
-78 38 class Ex(Named):
-96 49 class Lazy(HasArea):
-104 53 class Bag(Sized):
+27 8 class HasArea(Protocol):
+40 15 class Named(HasArea, Protocol):
+51 21 class Sized(typing.Protocol):
+63 28 class Sq:
+79 38 class Ex(Named):
+97 49 class Lazy(HasArea):
+105 53 class Bag(Sized):
 file dynamic_protocols.impl.cpp dynamic_protocols.py
-24 11 def area(self): ...
-f 25 29 11 area
-32 18 def name(self, n: int = ...) -> str: ...
-f 33 37 18 name
-40 23 def size(self) -> int: ...
-43 31 def __init__(self, a):
-45 32 self.a = a
-49 34 def area(self):
-51 35 return self.a**2
-55 39 def __init__(self):
-57 40 self.sides = 1
-61 42 def area(self):
-65 43 return 0
-f 62 66 42 area
-69 45 def name(self):
-73 46 return "ex"
-f 70 74 45 name
-77 56 def __len__(self):
-79 57 return 3
-83 60 def f(x: HasArea, ys: list[HasArea] = []):
-88 61 return [y.area() for y in [x, *ys]]
-f 84 104 60 f
-107 64 def g(x: Sized) -> int:
-114 65 return x.size + len(x)
-f 108 120 64 g
-123 0 
-139 11 def area(self): ...
-143 18 def name(self, n: int = ...) -> str: ...
-147 25 def __len__(self) -> int: ...
-150 29 sides = 4
-153 54 size = 7
-157 60 def f(x: HasArea, ys: list[HasArea] = []):
-159 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
-170 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
-235 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
-f 124 244 1 <module>
-248 0 
-g 345
-g 359
-g 390
-g 394
-g 419
-g 422
-g 425
-g 444
+25 11 def area(self): ...
+f 26 30 11 area
+33 18 def name(self, n: int = ...) -> str: ...
+f 34 38 18 name
+41 23 def size(self) -> int: ...
+44 31 def __init__(self, a):
+46 32 self.a = a
+50 34 def area(self):
+52 35 return self.a**2
+56 39 def __init__(self):
+58 40 self.sides = 1
+62 42 def area(self):
+66 43 return 0
+f 63 67 42 area
+70 45 def name(self):
+74 46 return "ex"
+f 71 75 45 name
+78 56 def __len__(self):
+80 57 return 3
+84 60 def f(x: HasArea, ys: list[HasArea] = []):
+89 61 return [y.area() for y in [x, *ys]]
+f 85 105 60 f
+108 64 def g(x: Sized) -> int:
+115 65 return x.size + len(x)
+f 109 121 64 g
+124 0 
+140 11 def area(self): ...
+144 18 def name(self, n: int = ...) -> str: ...
+148 25 def __len__(self) -> int: ...
+151 29 sides = 4
+154 54 size = 7
+158 60 def f(x: HasArea, ys: list[HasArea] = []):
+160 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
+171 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
+236 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
+f 125 245 1 <module>
+249 0 
+g 346
+g 360
+g 391
+g 395
+g 420
+g 423
+g 426
+g 445

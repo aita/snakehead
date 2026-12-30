@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -39,8 +40,36 @@ SNK_SMALL Any Task::total()
 // L11: def twice(self):
 SNK_SMALL Any Task::twice()
 {
-    SNK_DEF("twice", 11, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!py::dyn::quick_plain(this))
+                break;
+            const Any n_2 = this->n;
+            if (!py::dyn::quick_plain(this))
+                break;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n_2, n_2, left_1, right_1))
+                break;
+            const double real_3 = left_1 + right_1;
+            return py::box(real_3);
+        }
+        while (true) {
+            if (!py::dyn::quick_plain(this))
+                break;
+            const Any n_3 = this->n;
+            if (!py::dyn::quick_plain(this))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(n_3, n_3, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"twice", snk_file_, 11};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_total_2{"total"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
@@ -90,8 +119,24 @@ SNK_SMALL str Chosen::quick()
 // L39: def go(self):
 SNK_SMALL Any Chosen::go()
 {
-    SNK_DEF("go", 39, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!py::dyn::quick_plain(this))
+                break;
+            const py::Descriptor* type_1 = py::type_of(this);
+            if (type_1 == &Chosen::descriptor) {
+                return py::box(str("slow"));
+            }
+            if (type_1 == &Below::descriptor) {
+                return py::box(str("below"));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 39};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(this, (Any) tmp_1);
     // L40: return self.run()
     Any tmp_1 = py::dyn::is_a_plainly<Chosen>(py::box(this))
@@ -235,8 +280,17 @@ SNK_SMALL Int Kept::total()
 // L120: def go(self):
 SNK_SMALL Any Kept::go()
 {
-    SNK_DEF("go", 120, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!py::dyn::quick_plain(this))
+                break;
+            return py::box(Int(1));
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 120};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(this, (Any) tmp_1);
     // L121: return self.total()
     Any tmp_1 = py::dyn::is_exactly_plainly<Kept>(py::box(this))
@@ -527,7 +581,7 @@ void snk_h_top()
     py::print(tmp_3);  SNK_CHECK_GC(25);
 
     // L48: print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     {
         auto&& held = list<const py::Descriptor*>{&Chosen::descriptor, &Below::descriptor};
@@ -562,7 +616,9 @@ void snk_h_top()
                     }
                             SNK_DROP(tcall_type);
 
-                    Any tmp_4 = py::dyn::callmethod(site_go_1, py::box(tcall_value), {});
+                    Any tmp_4 = py::dyn::is_a_plainly<Chosen>(py::box(tcall_value))
+                            ? static_cast<Chosen*>(tcall_value)->go()
+                            : py::dyn::callmethod(site_go_1, py::box(tcall_value), {});
                             SNK_DROP(tcall_value); SNK_CHECK(48);
                     comp.append(tmp_4);  SNK_CHECK(48);
                 }
@@ -656,7 +712,9 @@ void snk_h_top()
             SNK_KEEP(tmp_9); SNK_CHECK_GC(108);
     py::dyn::setattr(site_named_1, py::box(dynamic_replaced_methods::k), tmp_9);  SNK_CHECK_GC(108);
     // L109: print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
-    Any held109 = py::dyn::callmethod(site_go_2, py::box(dynamic_replaced_methods::k), {});
+    Any held109 = py::dyn::is_exactly_plainly<Kinds>(py::box(dynamic_replaced_methods::k))
+            ? static_cast<Kinds*>(dynamic_replaced_methods::k)->go()
+            : py::dyn::callmethod(site_go_2, py::box(dynamic_replaced_methods::k), {});
             SNK_KEEP(held109); SNK_CHECK_GC(109);
     Any held109_2 = py::dyn::callmethod(site_go_3, py::box(py::make<Kinds>()), {});
             SNK_KEEP(held109_2); SNK_CHECK_GC(109);
@@ -668,7 +726,9 @@ void snk_h_top()
     dynamic_replaced_methods::put(dynamic_replaced_methods::p, str("tot") + str("als"), 2);
             SNK_CHECK_GC(125);
     // L126: print(p.go(), p.totals)
-    Any held126 = py::dyn::callmethod(site_go_4, py::box(dynamic_replaced_methods::p), {});
+    Any held126 = py::dyn::is_exactly_plainly<Kept>(py::box(dynamic_replaced_methods::p))
+            ? static_cast<Kept*>(dynamic_replaced_methods::p)->go()
+            : py::dyn::callmethod(site_go_4, py::box(dynamic_replaced_methods::p), {});
             SNK_KEEP(held126); SNK_CHECK_GC(126);
     Any held126_2 = py::dyn::getattr(site_totals_1, py::box(dynamic_replaced_methods::p));
             SNK_KEEP(held126_2); SNK_CHECK_GC(126);
@@ -698,7 +758,8 @@ void snk_h_top()
     Any held146 = py::dyn::callmethod(site_go_5, py::box(py::make<Base>()), {});
             SNK_KEEP(held146); SNK_CHECK_GC(146);
     K2* k2_1 = py::init_rooted(py::make<K2>());  SNK_KEEP(k2_1); SNK_CHECK_GC(146);
-    Any held146_2 = py::dyn::callmethod(site_go_6, py::box(k2_1), {});
+    Any held146_2 = py::dyn::is_a_plainly<Base>(py::box(k2_1)) ? static_cast<Base*>(k2_1)->go()
+            : py::dyn::callmethod(site_go_6, py::box(k2_1), {});
             SNK_KEEP(held146_2); SNK_CHECK_GC(146);
     Any held146_3 = py::dyn::callmethod(site_go_7, py::box(py::make<K3>()), {});
             SNK_KEEP(held146_3); SNK_CHECK_GC(146);

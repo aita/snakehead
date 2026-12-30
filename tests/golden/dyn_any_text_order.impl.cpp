@@ -92,7 +92,7 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) v_item_1, (Any) held29, (A*) held29_2,
                     (Any) held29_3);
-    dyn_any_text_order::seen = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dyn_any_text_order::seen = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), 1));
     // L25: for v in (A(5), 3, "s", [A(7)], None, 2.5):

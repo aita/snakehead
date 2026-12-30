@@ -23,6 +23,7 @@ class ListObject: heap
   def __init__(iterable: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes iterable
   def _snk_own() -> list[Any]: may raise AttributeError; may allocate
   def _snk_start() -> None: may raise AttributeError; may allocate
+  def _snk_held() -> list[Any]: may raise AttributeError; noalloc
   def __repr__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
   def __copy__() -> None: may raise TypeError; noalloc
   def __len__() -> int: may raise AttributeError; noalloc
@@ -47,7 +48,7 @@ class ListObject: heap
   def append(value: Any) -> None: virtual; may raise AttributeError, TypeError; may allocate; escapes value; overridden in dynamic_below_list.M
   def extend(iterable: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes iterable
   def insert(index: Any, value: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes index, value
-  def pop(index: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes index
+  def pop(index: Any) -> Any: may raise OverflowError, AttributeError, TypeError, IndexError, KeyError, ValueError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes index
   def remove(value: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes value
   def clear() -> None: may raise AttributeError, TypeError; noalloc
   def index(value: Any, _dyn_where: tuple[Any, ...]) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes value, _dyn_where
@@ -56,4 +57,4 @@ class ListObject: heap
   def reverse() -> None: may raise AttributeError, TypeError; noalloc
   def copy() -> Any: may raise AttributeError; may allocate
 def $init() -> None: may allocate
-cpp-interface 9114129384a720e6b6618cc7bf9e657d
+cpp-interface b90fe6549616b1aa65ed5791917bc039

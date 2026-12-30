@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -53,8 +55,29 @@ SNK_SMALL void Sq::init_(Any s)
 // L23: def area(self):
 SNK_SMALL Any Sq::area()
 {
-    SNK_DEF("area", 23, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any s_1 = this->s;
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(s_1, real_1))
+                break;
+            const double square_1 = py::squared(real_1);
+            if (!py::dyn::quick_finite(square_1))
+                break;
+            return py::box(square_1);
+        }
+        while (true) {
+            const Any s_3 = this->s;
+            Any square_3 = {};
+            if (!py::dyn::quick_square(s_3, square_3))
+                break;
+            return square_3;
+        }
+    }
+    static constexpr py::Function fn_{"area", snk_file_, 23};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L23: return self.s ** 2
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->s, py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
@@ -70,8 +93,27 @@ SNK_SMALL void Ci::init_(Any r)
 // L27: def area(self):
 SNK_SMALL Any Ci::area()
 {
-    SNK_DEF("area", 27, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any r_2 = this->r;
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(r_2, real_3))
+                break;
+            const double real_4 = static_cast<double>(3) * real_3;
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any r_3 = this->r;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(py::box(Int(3)), r_3, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"area", snk_file_, 27};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L27: return 3 * self.r
     Any tmp_1 = py::dyn::mul(py::box(Int(3)), this->r);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     return tmp_1;
@@ -97,7 +139,7 @@ void T2::_snk_init_subclass_dynamic_init_subclass_of_T2(dict<str, Any> _dyn_kw)
     Any kinds = py::box(str("nK"));  SNK_KEEP(kinds); SNK_GC();
     Any given = py::box(str("10"));  SNK_KEEP(given); SNK_GC();
     Any defaults = py::box(list<Any>{Any(), Any()});  SNK_KEEP(defaults); SNK_GC();
-    Any args = py::box(list<Any>());  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(list<Any>::to_fill());  SNK_KEEP(args); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {kw});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     Any keywords = py::box(list<Any>{tmp_1});  SNK_KEEP(keywords); SNK_GC();
     Any _super_args_47_8 = ::snk::_dyn_builtins::bind_(name, names, kinds, given, defaults, args,
@@ -228,12 +270,12 @@ void snk_h_top()
     dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) n, (Any) tmp_3,
+    // L3: registry = {}
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(3);
+    dynamic_init_subclass::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(3);
+            SNK_ROOTS(tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) n, (Any) tmp_3,
                     (py::dyn::Loop) loop_1, (Any) tmp_5, (Any) tmp_7, (Any) make_1, (Any) held29,
                     (Any) make_2, (Any) held29_2, (Any) held29_3);
-    // L3: registry = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
-    dynamic_init_subclass::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(3);
     py::class_object<RA>()->_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any>());
             SNK_CHECK_GC(9);
     py::class_object<RB>()->_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any>());
@@ -244,7 +286,7 @@ void snk_h_top()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_init_subclass::registry});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
     py::print(tmp_2);  SNK_CHECK_GC(13);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_init_subclass::registry});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
@@ -260,7 +302,7 @@ void snk_h_top()
             SNK_KEEP(n); SNK_CHECK_GC(13);
     py::print(py::box(comp));  SNK_CHECK_GC(13);
     // L17: kinds = {}
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(17);
+    Any tmp_7 = py::dyn::empty_dict();  SNK_KEEP(tmp_7); SNK_CHECK(17);
     dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_7);
             SNK_CHECK(17);
     dynamic_init_subclass::snk_u_Zudyncls_SqZd_kind = py::stored_global<Any>(py::box(str("sq")));
@@ -288,7 +330,7 @@ void snk_h_top()
     py::print_in_turn(held29, held29_2, held29_3);
             SNK_DROP(held29_2, held29_3, held29); SNK_CHECK_GC(29);
     dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     dynamic_init_subclass::snk_u_Zudyncls_T1Zd_x = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
 

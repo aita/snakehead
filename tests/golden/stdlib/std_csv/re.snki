@@ -53,7 +53,7 @@ class Pattern: heap
   field _templates: dict[AnyStr, _Template[AnyStr]]
   field _nothing: list[i64]
   field _states: list[State]
-  def __init__(pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate; escapes pattern, flags, code, groups, names
+  def __init__(pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, KeyError; may allocate; escapes pattern, flags, code, groups, names
   def groupindex() -> dict[str, int]: may allocate
   def _state(string: AnyStr, pos: int, endpos: int) -> State: may raise OverflowError, MemoryError; may allocate; escapes pos, endpos
   def _left(st: State) -> None: may allocate; escapes st
@@ -85,4 +85,4 @@ def _encoded[AnyStr](like: AnyStr, s: str) -> AnyStr: may raise UnicodeEncodeErr
 const _MAXTEMPLATES: int = 512
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface b371947aca2d14e627653d45dee40834
+cpp-interface 1495ede59690f0590c78cb8c98354507

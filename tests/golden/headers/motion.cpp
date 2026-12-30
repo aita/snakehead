@@ -232,7 +232,7 @@ void tracks()
     motion::garbage(5);  SNK_CHECK_GC(62);
     // L63: print([text(t.end()) for t in laps], laps[-1].laps, text(Track().end()),
     //         text(Loop(3.0).twice()))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(laps));  SNK_KEEP(comp_2);
     for (Lap* t : laps) {  SNK_KEEP(t); SNK_GC_POLL(63);
         vectors::Vec* end_1 = py::host_call([](const auto& o, auto... a) { return o->end(a...); },
                 t);  SNK_CHECK(63);
@@ -796,7 +796,7 @@ void in_place()
             SNK_DROP(text_3, text_4, text_5, v, vec_1, vec_2); SNK_CHECK_GC(157);
     path.set(-2, aug_item157_4);  SNK_DROP(aug_item157_4);
     // L158: print([text(p) for p in path])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(path));  SNK_KEEP(comp);
     for (vectors::Vec* p : path) {  SNK_KEEP(p); SNK_GC_POLL(158);
         str text_6 = motion::text(p);  SNK_CHECK(158);
         comp.append(text_6);

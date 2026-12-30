@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -129,8 +130,19 @@ SNK_SMALL Any _snk_lambda_9_19(tuple_of<Any> _dyn_a, Any z)
 // L12: le (lambda *a, top=3: i < top)():
 SNK_SMALL Any _snk_lambda_12_7(tuple_of<Any> _dyn_a, Any top)
 {
-    SNK_DEF("<lambda>", 12, Any);  SNK_ROOTS(top);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any i_1 = dynamic_lambda_defaults::i;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(i_1, top, is_1))
+                break;
+            return py::box(is_1);
+        }
+    }
+    static constexpr py::Function fn_{"<lambda>", snk_file_, 12};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(top);
     Any a = py::box(_dyn_a);  SNK_GC();
     // L12: i < top
     bool tmp_1 = py::dyn::lt(dynamic_lambda_defaults::i, top);  SNK_DROP(top); SNK_CHECK(12);
@@ -165,7 +177,7 @@ void snk_h_top()
                     (Any) tmp_2, (Any) call_1, (Any) t_2, (Any) tmp_4, (Any) call_2,
                     (py::dyn::Loop) loop_1, (Any) t_3, (Any) tmp_5, (Any) tmp_6, (Any) x_1,
                     (Any) tmp_7, (Any) held10, (Any) x_2, (Any) tmp_8, (Any) held10_2);
-    dynamic_lambda_defaults::log = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_lambda_defaults::log = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L6: t(1)
     Any t_1 = dynamic_lambda_defaults::t(py::box(Int(1)));  SNK_KEEP(t_1); SNK_CHECK_GC(6);
     dynamic_lambda_defaults::snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k = py::stored_global<Any>(t_1);

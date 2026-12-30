@@ -79,7 +79,7 @@ void snk_h_top()
             bytearray::of_view(py::bytes_literal<"123">()));  SNK_KEEP(chunk_2); SNK_CHECK_GC(23);
     py::print(chunk_1, chunk_2, dyn_zlib_bytearray::p->buf);  SNK_CHECK_GC(23);
     // L24: print([zlib.crc32(v) for v in (b"a", bytearray(b"a"))])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{py::box(py::bytes_literal<"a">()),
                 py::box(bytearray::of_view(py::bytes_literal<"a">()))};  SNK_KEEP(held); SNK_GC();

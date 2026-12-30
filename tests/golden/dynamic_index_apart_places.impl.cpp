@@ -121,7 +121,7 @@ void snk_h_top()
             SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
     Any held30 = py::dyn::call(result_1, {});  SNK_KEEP(held30); SNK_DROP(result_1); SNK_CHECK(30);
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(30);
 

@@ -98,7 +98,7 @@ Any make(Any cls)
     Any tmp_4 = py::dyn::handed_over(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     Any snk_u_3 = py::box(str("y"));  SNK_KEEP(snk_u_3); SNK_GC();
     Any snk_u_4 = py::box(Int(4));  SNK_KEEP(snk_u_4); SNK_GC();
-    Any snk_u_5 = py::dyn::hand(py::box(list<Any>()), 100);  SNK_KEEP(snk_u_5); SNK_GC();
+    Any snk_u_5 = py::dyn::hand(py::box(list<Any>::to_fill()), 100);  SNK_KEEP(snk_u_5); SNK_GC();
     Any tmp_5 = py::dyn::box_copy(list<str>{"c"});  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
     Any snk_u_6 = py::dyn::hand(tmp_5, 100);  SNK_KEEP(snk_u_6); SNK_GC();
     Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/name,n,xs,ks",
@@ -228,7 +228,7 @@ void reads(Any o)
             SNK_KEEP(held30_3); SNK_CHECK_GC(30);
     Any held30_4 = py::dyn::run(py::dyn::Op(49), "tuple", {xs});
             SNK_KEEP(held30_4); SNK_CHECK_GC(30);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x_2;  SNK_KEEP(x_2);
     py::dyn::Loop loop_2 = py::dyn::loop(xs);  SNK_KEEP(loop_2); SNK_CHECK_GC(30);
     while (loop_2.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(30);

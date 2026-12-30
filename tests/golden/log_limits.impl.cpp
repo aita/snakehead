@@ -278,7 +278,7 @@ list<Any> nested(Int n)
 {
     SNK_DEF("nested", 42, list<Any>);
 
-    list<Any> x;
+    list<Any> x = list<Any>::to_fill();
     // L44: for _ in range(n):
     //          x = [x]
     Int _from_1 = Int(0);

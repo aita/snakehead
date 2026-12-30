@@ -200,25 +200,25 @@ file field_ranges_by_name.impl.cpp field_ranges_by_name.py
 48 21 self.given = "text"
 f 45 49 20 __init__
 52 24 def give(o, v):
-57 25 o.given = v
-f 53 63 24 give
-66 3 import copy
-83 28 boxes = [Box(), Other(), Box()]
-87 29 for o in boxes:
-93 30 give(o, 2**70)
-102 31 boxes[0].named = 2**80
-115 32 for o in boxes:
-124 33 if isinstance(o, Box):
-127 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
-151 36 print(o.given)
-162 37 c: Box = copy.copy(boxes[0])
-167 38 c.plain = 12
-169 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
-f 67 183 1 <module>
-187 3 import copy
-g 245
-246 3 import copy
-g 248
-249 3 import copy
-g 264
-265 3 import copy
+78 25 o.given = v
+f 53 84 24 give
+87 3 import copy
+104 28 boxes = [Box(), Other(), Box()]
+108 29 for o in boxes:
+114 30 give(o, 2**70)
+123 31 boxes[0].named = 2**80
+136 32 for o in boxes:
+145 33 if isinstance(o, Box):
+148 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
+172 36 print(o.given)
+183 37 c: Box = copy.copy(boxes[0])
+188 38 c.plain = 12
+190 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
+f 88 204 1 <module>
+208 3 import copy
+g 266
+267 3 import copy
+g 269
+270 3 import copy
+g 285
+286 3 import copy

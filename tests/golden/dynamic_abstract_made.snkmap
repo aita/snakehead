@@ -5,36 +5,36 @@ file abc.cppm ../../stdlib/abc.py
 70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file dynamic_abstract_made.cppm dynamic_abstract_made.py
-26 4 class Shape(abc.ABC):
-44 11 class Circle(Shape):
-62 16 class Bad(Shape): pass
+27 4 class Shape(abc.ABC):
+45 11 class Circle(Shape):
+63 16 class Bad(Shape): pass
 file dynamic_abstract_made.impl.cpp dynamic_abstract_made.py
-24 6 def area(self): ...
-f 25 30 6 area
-33 9 def name(self): ...
-f 34 39 9 name
-42 10 def describe(self): return f"{self.name} of area {self.area():.2f}"
-f 43 50 10 describe
-53 12 def __init__(self, r): self.r = r
-59 13 def area(self): return 3.14159 * self.r ** 2
-f 60 67 13 area
-70 15 def name(self): return "circle"
-76 4 class Shape(abc.ABC):
-88 16 class Bad(Shape): pass
-95 17 print(Circle(2).describe())
-98 18 try: Shape()
-l 99 107
-109 19 except TypeError as e: print(e)
-l 108 111
-112 20 try: Bad()
-l 113 121
-123 21 except TypeError as e: print(e)
-l 122 125
-f 77 126 1 <module>
-130 4 class Shape(abc.ABC):
-g 191
-192 4 class Shape(abc.ABC):
-g 214
-215 4 class Shape(abc.ABC):
-g 218
-219 4 class Shape(abc.ABC):
+25 6 def area(self): ...
+f 26 31 6 area
+34 9 def name(self): ...
+f 35 40 9 name
+43 10 def describe(self): return f"{self.name} of area {self.area():.2f}"
+f 44 51 10 describe
+54 12 def __init__(self, r): self.r = r
+60 13 def area(self): return 3.14159 * self.r ** 2
+f 61 68 13 area
+71 15 def name(self): return "circle"
+77 4 class Shape(abc.ABC):
+89 16 class Bad(Shape): pass
+96 17 print(Circle(2).describe())
+99 18 try: Shape()
+l 100 108
+110 19 except TypeError as e: print(e)
+l 109 112
+113 20 try: Bad()
+l 114 122
+124 21 except TypeError as e: print(e)
+l 123 126
+f 78 127 1 <module>
+131 4 class Shape(abc.ABC):
+g 192
+193 4 class Shape(abc.ABC):
+g 215
+216 4 class Shape(abc.ABC):
+g 219
+220 4 class Shape(abc.ABC):

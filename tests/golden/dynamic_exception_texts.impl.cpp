@@ -78,10 +78,10 @@ void t(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 36, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 36, Any);
 
     // L36: {}["z"]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(36);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("z")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     return tmp_2;
@@ -101,8 +101,8 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 38, Any);
 
     // L38: [][1]
-    Any item_1{};  SNK_ROOTS(item_1);
-    SNK_REQUIRE(list<Any>().item(1, item_1), 38);  SNK_KEEP(item_1); SNK_GC();
+    Any item_1{};
+    SNK_REQUIRE(list<Any>::to_fill().item(1, item_1), 38);
     return item_1;
 }
 

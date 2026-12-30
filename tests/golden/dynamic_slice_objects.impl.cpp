@@ -45,8 +45,19 @@ SNK_SMALL void Vec::init_(Any xs)
 // L5: def __len__(self):
 SNK_SMALL Int Vec::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 5, Int);  SNK_ROOTS(this, (Int) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any xs_1 = this->xs;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(xs_1, size_1))
+                break;
+            return Int(size_1);
+        }
+    }
+    static constexpr py::Function fn_{"__len__", snk_file_, 5};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(this, (Int) tmp_1);
     // L5: return len(self.xs)
     Int tmp_1 = py::dyn::len(this->xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     return tmp_1;
@@ -55,8 +66,28 @@ SNK_SMALL Int Vec::snk_u_ZuZulen_Zu()
 // L6: def __getitem__(self, i):
 SNK_SMALL Any Vec::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 6, Any);  SNK_ROOTS(this, i, (Any) tmp_1, (Vec*) vec_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            if (py::dyn::is_a<::snk::_dyn_slice::slice>(i))
+                break;
+            const Any xs_2 = this->xs;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(i, n_2))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(xs_2, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_2, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(xs_2, at_2);
+            return item_2;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 6};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, i, (Any) tmp_1, (Vec*) vec_1);
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
         // L8: return Vec(self.xs[i])
         Any tmp_1 = py::dyn::getitem(this->xs, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
@@ -105,18 +136,38 @@ SNK_SMALL Any S::snk_u_ZuZugetitem_Zu(Any k)
 // L36: def __init__(self):
 SNK_SMALL void Grid::init_()
 {
-    SNK_DEF("__init__", 36, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 36, void);
 
     // L36: self.d = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(36);
     this->d = py::stored<Any>(this, tmp_1);
 }
 
 // L37: def __getitem__(self, key):
 Any Grid::snk_u_ZuZugetitem_Zu(Any key)
 {
-    SNK_DEF("__getitem__", 37, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(key, size_1))
+                break;
+            if (size_1 != 2)
+                break;
+            const Any part_1 = py::dyn::quick_part(key, 0);
+            const Any part_2 = py::dyn::quick_part(key, 1);
+            if (py::dyn::is_a<::snk::_dyn_slice::slice>(part_1)) {
+                return py::box(str("slice"));
+            }
+            if (py::dyn::is_a<::snk::_dyn_slice::slice>(part_2)) {
+                return py::box(str("slice"));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 37};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(this, key, (py::shadow::ErasedWide) held, (Any) tmp_1);
     auto held = py::dyn::as_pair(py::dyn::unpacked(key, 2));
@@ -145,9 +196,9 @@ SNK_SMALL void Grid::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Any v)
 // L51: def __init__(self):
 SNK_SMALL void Log::init_()
 {
-    SNK_DEF("__init__", 51, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 51, void);
 
-    this->log = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
+    this->log = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
 }
 
 // L52: def __getitem__(self, i):
@@ -242,8 +293,25 @@ SNK_SMALL Any Echo::snk_u_ZuZugetitem_Zu(Any i)
 // L46: def get(o, i):
 SNK_SMALL Any get(Any o, Any i)
 {
-    SNK_DEF("get", 46, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(i, n_1))
+                break;
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(o, size_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, size_1, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(o, at_1);
+            return item_1;
+        }
+    }
+    static constexpr py::Function fn_{"get", snk_file_, 46};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L46: return o[i]
 
     Any tmp_1 = py::dyn::getitem(o, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
@@ -361,11 +429,12 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: {}[s]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
-    Any tmp_2 = py::dyn::getitem(tmp_1, dynamic_slice_objects::s);  SNK_CHECK(67);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(67);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_2 = py::dyn::getitem(tmp_1, dynamic_slice_objects::s);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
     return tmp_2;
 }
 
@@ -689,8 +758,7 @@ void snk_h_top()
     py::dyn::run(py::dyn::Op(49), "delslice",
             {dynamic_slice_objects::t, py::box(Int(1)), Any(), Any(),
             py::box(&::snk::_dyn_slice::slice::descriptor)});  SNK_CHECK_GC(58);
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_slice_objects::t, py::box(Int(2))});
-            SNK_CHECK_GC(58);
+    py::dyn::delitem(dynamic_slice_objects::t, py::box(Int(2)));  SNK_CHECK_GC(58);
     // L59: t[:, 1] ; t[1:2, ::3] = 5
     ::snk::_dyn_slice::slice* slice_14 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
@@ -737,7 +805,7 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
             tuple_of<Any>{py::box(Int(0)), py::box(Int(1))});  SNK_KEEP(slice_18); SNK_CHECK_GC(63);
     Any tmp_23 = py::box(slice_18);  SNK_KEEP(tmp_23); SNK_CHECK_GC(63);
-    py::dyn::run(py::dyn::Op(46), "", {xs_7, tmp_23});  SNK_CHECK_GC(63);
+    py::dyn::delitem(xs_7, tmp_23);  SNK_CHECK(63);
     Any xs_8 = dynamic_slice_objects::xs;  SNK_KEEP(xs_8);
     py::print(xs_8);  SNK_CHECK_GC(63);
     dynamic_slice_objects::b = py::stored_global<Any>(
@@ -878,7 +946,8 @@ void snk_h_top()
             SNK_KEEP(print_arg2); SNK_GC();
     bool print_arg3 = py::any_is_object<::snk::_dyn_slice::slice>(dynamic_slice_objects::s);
             SNK_GC();
-    bool print_arg4 = py::any_is_object<::snk::_dyn_slice::slice>(py::box(list<Any>()));  SNK_GC();
+    bool print_arg4 = py::any_is_object<::snk::_dyn_slice::slice>(py::box(list<Any>::to_fill()));
+            SNK_GC();
     Any tmp_42 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {dynamic_slice_objects::s, py::box(Int(1))});  SNK_KEEP(tmp_42); SNK_CHECK_GC(70);
     ::snk::_dyn_slice::slice* slice_29 =
