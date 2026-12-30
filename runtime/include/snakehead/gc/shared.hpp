@@ -662,6 +662,10 @@ inline constexpr LockWord lock_state = 3, lock_count = 4;
  * of a lent word is that thread's number, and the count is in the note: the note's lowest bits say how often the object was
  * taken back. A tracer takes a lent one by itself, as nobody uses what was lent to it while a cycle marks. */
 inline constexpr LockWord lock_lent = 3;
+/* Lent to no one thread, but open to all: a list whose elements alone are read and stored, with no lock (section 17). It
+ * is closed after every thread has come to a safe point, so a tracer, whose thread is at one, may look at it as it is. (No
+ * thread has the number: threads.cpp, owners.) */
+inline constexpr LockWord lock_open = LockWord{0x3ff} << 2 | lock_lent;
 /* (here, as a macro of lock.hpp's would not reach the module's implementation. Elsewhere no lock is lent: a call that orders the memory of
  * all threads is Linux's and Windows'.) */
 #if (defined(__linux__) || defined(_WIN32)) && (defined(__x86_64__) || defined(_M_X64) || defined(__aarch64__) || defined(_M_ARM64)) && \

@@ -41,6 +41,7 @@ namespace detail {
 // (the values of snakehead/gc/shared.hpp, whose collector takes the byte too: threads.cpp checks it)
 using LockWord = std::uint32_t;
 inline constexpr LockWord lock_free = 0, lock_held = 1, lock_waited = 2, lock_lent = 3, lock_state = 3, lock_count = 4;
+inline constexpr LockWord lock_open = snakehead::gc::lock_open;
 SNAKEHEAD_COLD void lock_wait(std::atomic<LockWord>& b) noexcept;   // threads.cpp
 // (a read without the lock that met a change: a pause that grows with the tries)
 SNAKEHEAD_COLD void read_again_after(int tries) noexcept;
@@ -102,6 +103,16 @@ SNAKEHEAD_INLINE std::atomic<LockWord>& lock_note(std::atomic<LockWord>& b) noex
 // The lock of b let go, or lent to this thread instead (threads.cpp).
 SNAKEHEAD_COLD void lend(std::atomic<LockWord>& b, LockWord counted) noexcept;
 SNAKEHEAD_COLD void unlend_alone(std::atomic<LockWord>& b) noexcept;
+// Open (docs/design/threads-gc.md section 17). A shared list of which this thread read or stored so many elements one by one, with
+// the looks at its lock, may be opened: it then shows its length to all, and an element is read and stored as of a list
+// that nobody else reaches. Whoever wants more of it (another length, all elements at one moment) finds the lock lent, as it were,
+// and closes the list first: it hides the length and waits until every thread has come to a safe point. No thread does so
+// between an element's test and its use.
+inline constexpr std::int32_t until_open_look = lends_soon ? 3 : 1024;
+inline constinit thread_local std::int32_t until_open = until_open_look;
+// b, the lock of a list, taken to open it; false: not now, or not this one. And let go, opened.
+SNAKEHEAD_COLD bool begin_opening(std::atomic<LockWord>& b) noexcept;
+SNAKEHEAD_COLD void opened(std::atomic<LockWord>& b) noexcept;
 SNAKEHEAD_INLINE bool lent_to_me([[maybe_unused]] LockWord w) noexcept
 {
 #if defined(SNAKEHEAD_LENDS_LOCKS)
@@ -110,6 +121,8 @@ SNAKEHEAD_INLINE bool lent_to_me([[maybe_unused]] LockWord w) noexcept
     return false;
 #endif
 }
+// Whether a read without the lock may count, by the word before it
+SNAKEHEAD_INLINE bool readable(LockWord w) noexcept { return (w & lock_state) == lock_free || lent_to_me(w) || w == lock_open; }
 // ThreadSanitizer knows nothing of membarrier: under it the two sides are ordered by the operations themselves.
 #if defined(__SANITIZE_THREAD__)
 #define SNAKEHEAD_LENT_ORDER std::memory_order_seq_cst

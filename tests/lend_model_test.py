@@ -195,10 +195,12 @@ def scenarios(mutant: str) -> dict[str, tuple[list[Code], int, Callable[[list[Re
     }
 
 
-def explore(threads: list[Code], changes: int, at_end: Callable[[list[Regs]], str]) -> tuple[int, str]:
-    """Every state there is: how many, and what is wrong with the first bad one ('': nothing)."""
+def explore(threads: list[Code], changes: int, at_end: Callable[[list[Regs]], str], memory: Regs | None = None) -> tuple[int, str]:
+    """Every state there is: how many, and what is wrong with the first bad one ('': nothing). (With a memory of the caller's nothing
+    is asked of a and b at the end.)"""
     labels = [{c[1]: i for i, c in enumerate(code) if c[0] == "label"} for code in threads]
-    memory = {"word": (FREE, 1), "note": 0, "in": 0, "a": 0, "b": 0, "y": 0, "asleep": ()}
+    own = memory is not None
+    memory = {"word": (FREE, 1), "note": 0, "in": 0, "a": 0, "b": 0, "y": 0, "asleep": (), **(memory or {})}
     names = list(memory)
     # (a state: each thread's place, registers, buffer and whether it is in an operation; the memory)
     start = (tuple((0, (), (), False) for _ in threads), tuple(memory.values()))
@@ -280,7 +282,7 @@ def explore(threads: list[Code], changes: int, at_end: Callable[[list[Regs]], st
             if any(t[0] != len(code) for t, code in zip(ts, threads)):
                 return len(after), "no way on"
             a, b = mem[names.index("a")], mem[names.index("b")]
-            if a != changes or b != changes:
+            if not own and (a != changes or b != changes):
                 return len(after), f"{changes} changes, and the object has {a} and {b}"
             if bad := at_end([dict(t[1]) for t in ts]):
                 return len(after), bad

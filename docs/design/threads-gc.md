@@ -1036,3 +1036,50 @@ by fields, locals, parameters and results alone: not by a container, a module va
 
 **Tested:** `tests/cases/threads_values.py`: two threads that write fields of two, three and four words, at odd and even places, and two that read them. With the pair written in two stores, or without the second look at the
 count, each run fails. ThreadSanitizer does not look into the instruction, so under it a pair goes the other way.
+
+## 17. An open list
+
+**The question.** Sections 10, 14 and 15 made a shared list's elements cheap to read and to store, and still a stand-alone `tiles` took three times as long as without threads: each read looks at the lock before
+and after, each store says that it is under way. Most of such lists are made once and never change their length again. If one knew that, nothing would be left to ask.
+
+**Built, for lists whose elements are one word, in stand-alone programs.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
+`begin_opening`):
+
+- *Open*, a shared list shows its length again (`HeapVec`, `size_`), so that an element is read, and a small int, a float or a bool stored, on the way of a list that nobody else reaches. The two are one load with
+  acquire and one store with release, as before.
+- *Whatever wants more closes it first:* another length, all elements at one moment (a copy, a slice, `in`, `==`, a sort), a store of what is an object. To them the lock's word says that it is lent
+  (`lock_open`, the number of no thread), so each comes to `take_back`: it takes the word, hides the length, and waits until every other thread has been at a safe point or is in a wait (`wait_for_uses`, the steps of
+  `wait_for_readers`). Compiled code has no safe point between the test of an index and the element's use, so after that nobody is at an element that it found while the list was open. Then the lock is
+  held as any other, and the list is as section 14 has it.
+- *Who waits is not waited for.* A thread in the middle of an operation that waits for a lock, for another's stop, or for the end of such a wait as this uses no element. It says so (`WaitsHere`), or two threads
+  that each close a list would wait for each other.
+- *A tracer* looks at an open list with no lock: its thread is at a safe point, so nobody closes the list to the end before the tracer is through. The stores that go on meanwhile put a small int in the place of one.
+
+*How often.* Closing takes some 20 microseconds, and as long as the slowest thread needs to its next safe point. So a list is opened again after five times no more, and no list is once more than one in 64 of those that
+threads asked for were closed (and eight).
+
+*What a program may see.* Nothing else than before: each element is read and stored in one piece, in the order of release and acquire, and an operation on the whole list is of one moment.
+
+**Not in a program with a host.** The host's thread may use the program's objects outside its entries (docs/hosts.md), where it comes to no safe point: whether it is at an element nobody could know. A
+measurement of what it would give, with lists that never hide their length: `tiles+alive` 27 us for 69, `pool` 4.5 for 6.2, `lcg` 50 for 60.
+
+**And the store of an element whose lock is lent** is made in place now, not in a call: `tiles+alive` of `bench/host_frames` takes 69 us a frame for 74.
+
+**Measured:** the loads of `bench/host_frames` as stand-alone programs, all data shared, against no threads, before and after (clang 18, `--release`):
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| a second thread is there, before | 1.03 | 1.28 | 3.05 | 2.92 | 1.60 |
+| after | 1.00 | 1.13 | 1.14 | 2.90 | 1.64 |
+| it has ended, before | 1.03 | 1.28 | 2.47 | 2.86 | 1.54 |
+| after | 1.00 | 1.14 | 1.14 | 2.84 | 1.24 |
+
+With nothing shared the times are the same. `churn` and `pool` make their lists longer and shorter all the time.
+
+**Tested.**
+
+- `tests/open_model_test.py` goes through every interleaving of closing a list, with the stores' buffers of x86-64, and finds each line left out.
+- `tests/cases/threads_open.py`: five threads store and read elements while others copy, sort, lengthen and shorten the same lists and close two of them crosswise. Under the sanitizers a list is opened after three
+  elements, and as often as one likes, so that every program with threads opens and closes lists all the time. Seven lines left out one by one were each found: the wait and `pop`'s test by ThreadSanitizer in
+  every run, an int that is an object by the stress mode in one of three, a list that one thread alone closes and leaves open by the release build in one run of six, who waits by the hang.
+- Not tested: ARM64.

@@ -124,6 +124,8 @@ std::atomic<LockWakeFn> g_lock_wake{nullptr};
 bool take_lock(std::atomic<LockWord> &b) noexcept
 {
     LockWord was = b.load(std::memory_order_relaxed);
+    if (was == lock_open)
+        return false;   /* (opened just now: the next look at it needs no lock) */
     if ((was & lock_state) == lock_lent) {
         /* (a tracer's, while a cycle marks: whom it is lent to has not used it so since the stop that began the cycle) */
         if (!b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed))
@@ -455,7 +457,8 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
         if (test_bit(b->traced, c))
             continue;
         std::atomic<LockWord> &lock = type->own_lock ? *detail::own_lock(o) : b->locks[c.index];
-        if (!take_lock(lock)) {
+        const bool open = lock.load(std::memory_order_acquire) == lock_open;
+        if (!open && !take_lock(lock)) {
             if (at != nullptr)
                 push_partway(&stalled, at);
             else
@@ -480,7 +483,8 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
                 push_partway(&partway, at);
             }
         }
-        drop_lock(lock);
+        if (!open)
+            drop_lock(lock);
         if (grey.chunks > own_most) {
             lock_pool(s);
             while (grey.chunks > 1)

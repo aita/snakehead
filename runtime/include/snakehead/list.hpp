@@ -216,8 +216,18 @@ struct ListObject : ContainerObject {
     void trace_fields(Tracer& t) const
     {
         for (const auto& x : items)
-            trace(t, detail::ListSlot<T>::get(x));
+            trace(t, detail::ListSlot<T>::get(traced(x)));
         items.trace_buffer(t);   // (last: HeapVec::trace_buffer)
+    }
+    // An element as a trace reads it: of an open list another thread may be storing a small int over another
+    static decltype(auto) traced(const typename detail::ListSlot<T>::type& x)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::one_word<typename detail::ListSlot<T>::type>)
+            return detail::load_word_after(x);
+        else
+#endif
+            return (x);
     }
     // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
     // slices of a time box. The block first, then the elements from `from` until max_marks
@@ -242,7 +252,7 @@ struct ListObject : ContainerObject {
                 if (i == end)
                     break;
             }
-            trace(t, detail::ListSlot<T>::get(items[i]));
+            trace(t, detail::ListSlot<T>::get(traced(items[i])));
             ++i;
             if (t.marks() - start >= max_marks)
                 break;
@@ -456,15 +466,88 @@ public:
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]] {
-            if constexpr (atomic_operations)
+            if constexpr (atomic_operations) {
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+                if (stores_open && --detail::until_open < 0) [[unlikely]]
+                    return itself().store_opening(at, std::move(value));
+                if (store_lent(at, value)) [[likely]]
+                    return true;
+#endif
                 return itself().store_shared(at, std::move(value));   // (shared, or outside)
-            else
+            } else
                 return false;
         }
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+        if (o_->items.open_to_all()) {
+            if (store_open(static_cast<std::size_t>(i), value)) [[likely]]
+                return true;
+            return itself().store_shared(at, std::move(value));
+        }
+#endif
         (void)in_place(value);
         o_->items.in_place(static_cast<std::size_t>(i)) = typename Slot::type(std::move(value));
         return true;
     }
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+    // The store of a list whose lock is lent to this thread, in place; false: nothing was done.
+    SNAKEHEAD_INLINE bool store_lent(std::int64_t at, const T& value) const
+    {
+        if constexpr (stores_open) {
+#if SNAKEHEAD_BIGINT
+            if constexpr (std::is_same_v<T, Int>)
+                if (!value.is_small()) [[unlikely]]
+                    return false;   // (an object, which is published first)
+#endif
+            if (detail::HeldLock lent{&o_->lock_word}; detail::use_lent(lent)) [[likely]] {
+                const auto n = static_cast<std::int64_t>(o_->items.size_now());
+                std::int64_t i;
+                const bool there = detail::placed(at, n, i);
+                if (there) [[likely]]
+                    o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(value));
+                detail::leave_lent(lent);
+                return there;
+            }
+        }
+        return false;
+    }
+#endif
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+    // The store of an element of an open list, in place, where neither it nor what it replaces is an object: nothing to publish, and
+    // nothing that a mark under way would miss.
+    static constexpr bool stores_open = detail::one_word<typename Slot::type> && (std::is_arithmetic_v<T> || std::is_enum_v<T> || std::is_same_v<T, Int>);
+    SNAKEHEAD_INLINE bool store_open(std::size_t i, const T& value) const
+    {
+        if constexpr (stores_open) {
+            auto& at = o_->items.in_place(i);
+#if SNAKEHEAD_BIGINT
+            if constexpr (std::is_same_v<T, Int>)
+                if (!value.is_small() || !detail::load_word_after(at).is_small()) [[unlikely]]
+                    return false;
+#endif
+            o_->items.write_item(&at, typename Slot::type(value));
+            return true;
+        } else {
+            return false;
+        }
+    }
+    // Many elements were read or stored one by one, the last of them of this list: it is opened (lock.hpp, "Open").
+    SNAKEHEAD_NOINLINE void open_sometimes() const
+    {
+        detail::until_open = detail::until_open_look;
+        if constexpr (detail::one_word<typename Slot::type>)
+            if (o_->type.may_be_shared() && o_->items.size_now() != 0 && detail::begin_opening(o_->lock_word)) {
+                o_->items.open();
+                detail::opened(o_->lock_word);
+            }
+    }
+#endif
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+    SNAKEHEAD_NOINLINE bool store_opening(std::int64_t at, T value) const
+    {
+        open_sometimes();
+        return store_element(at, std::move(value));
+    }
+#endif
     SNAKEHEAD_NOINLINE bool store_shared(std::int64_t at, T value) const
     {
         (void)stored(o_, value);   // (published before the lock is taken)
@@ -509,8 +592,17 @@ public:
             raise_index_error();
             return false;
         }
-        out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        out = Slot::get(shown_item(static_cast<std::size_t>(i)));
         return true;
+    }
+    // An element of a list that showed its length: open, perhaps, and then stored to by others at the same time
+    SNAKEHEAD_INLINE typename Slot::type shown_item(std::size_t i) const
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::one_word<typename Slot::type>)
+            return detail::load_word_after(o_->items[i]);
+#endif
+        return o_->items[i];
     }
     // xs[i][K] of tuples: item(), of the one value that is read (a list that no other thread changes)
     template <std::size_t K, class I, class P>
@@ -545,6 +637,10 @@ public:
             std::int64_t n;
             alignas(typename Slot::type) unsigned char bytes[sizeof(typename Slot::type)];
             if (read_once<true>(o_->lock_word, at, n, bytes) == Read::found) [[likely]] {
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+                if (--detail::until_open < 0) [[unlikely]]
+                    itself().open_sometimes();
+#endif
                 out = Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(bytes)));
                 return true;
             }
@@ -628,7 +724,7 @@ public:
     {
         const detail::Stamp before = detail::stamp_of(o_->lock_word, std::memory_order_acquire);
         const detail::LockWord word = detail::word_in(before);
-        if ((word & detail::lock_state) != detail::lock_free && !detail::lent_to_me(word)) [[unlikely]]
+        if (!detail::readable(word)) [[unlikely]]
             return {};
         const Seen now{false, before, o_->items.data_now(), static_cast<std::int64_t>(o_->items.size_now())};
         if (detail::stamp_of(o_->lock_word, std::memory_order_acquire) != before) [[unlikely]]
@@ -655,13 +751,17 @@ public:
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]]
             return item_seen(seen, at, out);
-        out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
+        out = Slot::get(shown_item(static_cast<std::size_t>(i)));
         return true;
     }
     SNAKEHEAD_INLINE bool item_seen(Seen& seen, std::int64_t at, T& out) const
     {
         alignas(typename Slot::type) unsigned char slot[sizeof(typename Slot::type)];
         if (read_seen(seen, at, slot)) {
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+            if (--detail::until_open < 0) [[unlikely]]
+                itself().open_sometimes();
+#endif
             out = Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(slot)));
             return true;
         }
@@ -794,7 +894,7 @@ public:
         if (!changing()) [[unlikely]]
             return unfilled<T>();
         const std::size_t n = o_->items.shown_size();
-        if (n == 0 || marked_now()) [[unlikely]]
+        if (n == 0 || o_->items.open_to_all() || marked_now()) [[unlikely]]
             return itself().pop_shared();   // (or it is empty)
         T v = Slot::get(o_->items[n - 1]);
         o_->items.pop_back_unshared();
@@ -1530,7 +1630,7 @@ public:
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
             if (i_ < o_->items.shown_size()) [[likely]] {
-                ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
+                ::new (static_cast<void*>(at_)) typename Slot::type(list(o_, detail::Adopt{}).shown_item(i_));
                 return filled_ = true;
             }
             // (shared, or at its end)
@@ -1663,7 +1763,7 @@ private:
             return Read::found;
         }
         const detail::LockWord before = lock.load(std::memory_order_acquire);
-        if ((before & detail::lock_state) != detail::lock_free && !detail::lent_to_me(before)) [[unlikely]]
+        if (!detail::readable(before)) [[unlikely]]
             return Read::not_now;
         if constexpr (!Element) {
             n = static_cast<std::int64_t>(o_->items.size_now());

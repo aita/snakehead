@@ -1818,6 +1818,8 @@ SNAKEHEAD_INLINE void write_whole(T& at, const T& v) noexcept
 // that asks whether the list is shared. An operation of a list that is not asks nothing. Its length is then
 // in behind_, 0 before, and its capacity in the block, so that size() and capacity() are right of both. Nobody
 // writes size_ and capacity_ after the promotion, which the list's one thread does before another can reach it.
+// But for an open one (docs/design/threads-gc.md section 17): it shows its length again, in size_ and behind_ both, and capacity_ is
+// still 0, which says that it is shared.
 template <class T, bool Hides = false>
 class HeapVec {
     static_assert(std::is_trivially_destructible_v<T>, "a container element has no destructor");
@@ -1840,14 +1842,41 @@ public:
     std::size_t size() const
     {
         if constexpr (hides)
-            return size_ | behind_;   // (one of them is 0)
+            return size_ | behind_;   // (one of them is 0, or they are the same)
         else
             return size_;
     }
     bool empty() const { return size() == 0; }
     // What an operation tests first: 0 of a shared list, whatever it holds.
-    SNAKEHEAD_INLINE std::size_t shown_size() const { return size_; }
-    SNAKEHEAD_INLINE bool shown_full() const { return size_ == capacity_; }
+    // (of an open one: what the block is and holds is read after it)
+    SNAKEHEAD_INLINE std::size_t shown_size() const
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (hides)
+            return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire);
+#endif
+        return size_;
+    }
+    SNAKEHEAD_INLINE bool shown_full() const { return shown_size() >= capacity_; }
+    // Whether one that shows a length does so because it is open
+    SNAKEHEAD_INLINE bool open_to_all() const
+    {
+        if constexpr (hides)
+            return capacity_ == 0;
+        else
+            return false;
+    }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    // (the lock held)
+    void open() noexcept
+    {
+        static_assert(hides);
+        if (hidden())
+            word_ref(size_).store(behind_, std::memory_order_release);
+    }
+    // Where size_ is, for the function that closes a list and knows its elements' type no more (threads.cpp)
+    static constexpr std::size_t shown_at() { return offsetof(HeapVec, size_); }
+#endif
     void hide() noexcept
     {
         if (data_ == nullptr || hidden())
@@ -1895,7 +1924,7 @@ public:
     void push_back_unshared(const T& v)
     {
         const T copy = v;
-        if (size_ == capacity_) [[unlikely]]
+        if (size_ >= capacity_) [[unlikely]]
             grow(size_ + 1);
         ::new (static_cast<void*>(data_ + size_)) T(copy);
         ++size_;
@@ -2094,9 +2123,11 @@ public:
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (hides) {
-            if (hidden())
+            if (hidden()) {
                 word_ref(behind_).store(n, std::memory_order_release);
-            else if (data_ != nullptr)   // (without a block it is 0, and a shared one's size_ is not written)
+                if (size_ != 0) [[unlikely]]   // (open when a cycle gave it back to its thread: no other reaches it)
+                    size_ = 0;
+            } else if (data_ != nullptr)   // (without a block it is 0, and a shared one's size_ is not written)
                 size_ = n;
             return;
         }
