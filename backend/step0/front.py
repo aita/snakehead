@@ -87,6 +87,9 @@ class Front:
         self.waiting: list[list[list[int]]] = []  # by block: the environments of the edges into it so far
         self.from_block: list[list[int]] = []
         self.preds: list[int] = []
+        self.ints: dict[int, int] = {}  # the constants, by their bits
+        self.floats: dict[int, int] = {}
+        self.others: dict[int, int] = {}
 
     def decode(self) -> None:
         pc = 0
@@ -337,6 +340,15 @@ class Front:
         self.cur.insts.append(v)
         return v
 
+    def constant(self, op: int, ty: int, bits: int) -> int:
+        """A constant, once for the unit: in the entry."""
+        known = self.floats if op == KF else self.ints if ty == I else self.others
+        if bits not in known:
+            v = self.u.new(op, ty, -1, -1, bits, -1)
+            self.u.blocks[0].insts.append(v)
+            known[bits] = v
+        return known[bits]
+
     def read(self, r: int, ty: int) -> int:
         v = self.env[r]
         if v < 0:
@@ -425,17 +437,17 @@ class Front:
         if op == MOV:
             v = env[b]
         elif op == LOADI:
-            v = self.add(KI, I, -1, -1, ((self.code[pc] >> 16) - 32768) * 2, -1)
+            v = self.constant(KI, I, ((self.code[pc] >> 16) - 32768) * 2)
         elif op == LOADK:
             # (the VM's table has words without types: the reader says what it is)
             w = self.kwords[self.code[pc] >> 16]
             k = self.need[self.next[pc] * self.nregs + a]
             if k == FLOAT:
-                v = self.add(KF, F, -1, -1, w, -1)
+                v = self.constant(KF, F, w)
             else:
                 if k == INT and w & 1 != 0:
                     self.u.why = "a constant that is a big int"
-                v = self.add(KI, I if k == INT else W, -1, -1, w, -1)
+                v = self.constant(KI, I if k == INT else W, w)
         elif op == MODI:
             x = self.read(b, I)
             v = self.add(PY_MASK, I, x, -1, self.u.vals[self.read(c, I)].imm - 2, self.state(pc))

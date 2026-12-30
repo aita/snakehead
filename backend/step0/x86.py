@@ -20,6 +20,7 @@ POOL = [2, 6, 8, 9, 10, 11, 3, 5, 12, 13, 14, 15]  # rbx, rbp and r12 up are the
 SAVED = [False, False, False, True, False, True, False, False, False, False, False, False, True, True, True, True]
 XPOOL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 SLOT = 100  # a place from there on is on the machine's stack
+HOME = 10000  # ... and from there on a VM register, which holds what it held at the entry
 
 # condition codes
 CC_O = 0
@@ -58,6 +59,8 @@ class X86:
         self.free: list[int] = []  # by register, 16 and up the xmms: from which place on it is free
         self.holds = [-1] * 32
         self.slots = 0
+        self.weighted = False  # who goes to the stack: the least read, by loops; else the longest
+        self.weight = [0] * n
         self.read_again = [False] * n
         self.guards = 0
         self.out: list[int] = []
@@ -70,6 +73,11 @@ class X86:
         self.stub_edge: list[int] = []
         self.stub_undo: list[int] = []  # an add or a sub that was done in place
         self.stub_at: list[int] = []
+        self.stub_locs: list[list[int]] = []  # by stub: where its state's values are (empty: `loc` says)
+        self.snap: list[int] = []
+        self.source: list[int] = []
+        self.target: list[int] = []
+        self.moved: list[int] = []
         self.relocs: list[int] = []
         self.frame = 0
         self.saved: list[int] = []
@@ -97,7 +105,10 @@ class X86:
                 for w in u.states[b.state].vals:
                     read[w] = True
             if b.end >= ICMP and b.end != LEAVE:
-                last = b.insts[-1] if len(b.insts) > 0 else -1
+                at = len(b.insts) - 1
+                while at >= 0 and (u.vals[b.insts[at]].op == KI or u.vals[b.insts[at]].op == KF):
+                    at -= 1  # (constants go from here)
+                last = b.insts[at] if at >= 0 else -1
                 for w in (b.a, b.b):
                     if w >= 0 and w != last:
                         read[w] = True
@@ -232,6 +243,36 @@ class X86:
                 if 0 <= self.start[v] < begins[n] <= self.end[v] < end:
                     self.end[v] = end
 
+        if self.weighted:
+            self.weigh(last)
+
+    def weigh(self, last: list[int]) -> None:
+        """How often each value is read or made, a loop's round counted as eight."""
+        for n, b in enumerate(self.u.blocks):
+            w = 1
+            for h in range(1, n + 1):
+                if last[h] >= n:
+                    w *= 8
+            for p in b.params:
+                self.weight[p] += w
+            for v in b.insts:
+                i = self.u.vals[v]
+                self.weight[v] += w
+                if i.a >= 0:
+                    self.weight[i.a] += w
+                if i.b >= 0:
+                    self.weight[i.b] += w
+            if b.a >= 0:
+                self.weight[b.a] += w
+            if b.b >= 0:
+                self.weight[b.b] += w
+            for v in b.args0:
+                self.weight[v] += w
+            for v in b.args1:
+                self.weight[v] += w
+        for v in range(len(self.weight)):  # (for the room it takes)
+            self.weight[v] = self.weight[v] * 1024 // (self.end[v] - self.start[v] + 1)
+
     def near(self, p: int, v: int) -> None:
         """p and v are best in one register."""
         if self.hint[v] < 0:
@@ -258,7 +299,7 @@ class X86:
             far = v
             for k in range(min(len(pool), self.regs)):
                 w = self.holds[base + pool[k]]
-                if self.end[w] > self.end[far]:
+                if self.weight[w] < self.weight[far] if self.weighted else self.end[w] > self.end[far]:
                     far = w
             slot = SLOT + self.slots
             self.slots += 1
@@ -373,7 +414,14 @@ class X86:
         self.stub_guard.append(guard)
         self.stub_edge.append(edge)
         self.stub_undo.append(-1)
+        self.stub_locs.append(self.snap)
         return -len(self.stub_state)
+
+    def at_place(self, prefix: int, wide: int, op: int, reg: int, at: int) -> None:
+        if at >= HOME:
+            self.mem(prefix, wide, op, reg, RDI, (at - HOME) * 8)
+        else:
+            self.mem(prefix, wide, op, reg, RSP, (at - SLOT) * 8)
 
     def move(self, to: int, at: int, xmm: bool) -> None:
         if to == at:
@@ -383,18 +431,18 @@ class X86:
                 self.move(1, at, True)
                 self.move(to, 1, True)
             elif at >= SLOT:
-                self.mem(0xF2, 0, 0x110, to, RSP, (at - SLOT) * 8)
+                self.at_place(0xF2, 0, 0x110, to, at)
             elif to >= SLOT:
-                self.mem(0xF2, 0, 0x111, at, RSP, (to - SLOT) * 8)
+                self.at_place(0xF2, 0, 0x111, at, to)
             else:
                 self.rr(0, 0, 0x128, to, at)
         elif at >= SLOT and to >= SLOT:
             self.move(RCX, at, False)
             self.move(to, RCX, False)
         elif at >= SLOT:
-            self.mem(0, 1, 0x8B, to, RSP, (at - SLOT) * 8)
+            self.at_place(0, 1, 0x8B, to, at)
         elif to >= SLOT:
-            self.mem(0, 1, 0x89, at, RSP, (to - SLOT) * 8)
+            self.at_place(0, 1, 0x89, at, to)
         else:
             self.rr(0, 1, 0x89, at, to)
 
@@ -550,23 +598,41 @@ class X86:
         if to >= SLOT:
             self.move(to, d, xmm)
 
-    def moves(self, to: int, args: list[int]) -> bool:
-        params = self.u.blocks[to].params
+    def edge(self, n: int, second: bool) -> None:
+        """The moves of an edge of block n: `source`, `target` and `moved`, a constant's source -1."""
+        b = self.u.blocks[n]
+        args = b.args1 if second else b.args0
+        params = self.u.blocks[b.to1 if second else b.to0].params
+        self.source.clear()
+        self.target.clear()
+        self.moved.clear()
         for k in range(len(args)):
             if self.loc[args[k]] != self.loc[params[k]]:
-                return True
-        return False
+                self.source.append(self.loc[args[k]])
+                self.target.append(self.loc[params[k]])
+                self.moved.append(args[k])
 
-    def pass_on(self, to: int, args: list[int]) -> None:
-        """The parameters of the block, all at once."""
-        params = self.u.blocks[to].params
+    def load(self, to: int, v: int) -> None:
+        """The constant v, made in place."""
+        i = self.u.vals[v]
+        if to >= SLOT:
+            self.movi(RAX, i.imm)
+            self.move(to, RAX, False)
+        elif i.ty == F:
+            self.bits(to, i.imm)
+        else:
+            self.movi(to, i.imm)
+
+    def pass_on(self, n: int, second: bool) -> None:
+        """The moves of an edge, all at once."""
+        self.edge(n, second)
         for xmm in (False, True):
             source: list[int] = []
             target: list[int] = []
-            for k in range(len(args)):
-                if (self.u.vals[args[k]].ty == F) == xmm and self.loc[args[k]] >= 0 and self.loc[args[k]] != self.loc[params[k]]:
-                    source.append(self.loc[args[k]])
-                    target.append(self.loc[params[k]])
+            for k in range(len(self.source)):
+                if self.source[k] >= 0 and (self.u.vals[self.moved[k]].ty == F) == xmm:
+                    source.append(self.source[k])
+                    target.append(self.target[k])
             while len(source) > 0:
                 k = 0
                 while k < len(source) and target[k] in source:
@@ -581,21 +647,16 @@ class X86:
                 self.move(target[k], source[k], xmm)
                 source.pop(k)
                 target.pop(k)
-        for k in range(len(args)):
-            if self.loc[args[k]] < 0:  # a constant that has no register
-                at = self.loc[params[k]]
-                if at >= SLOT:
-                    self.movi(RAX, self.u.vals[args[k]].imm)
-                    self.move(at, RAX, False)
-                else:
-                    self.movi(at, self.u.vals[args[k]].imm)
+        for k in range(len(self.source)):
+            if self.source[k] < 0:
+                self.load(self.target[k], self.moved[k])
 
     def end_of(self, n: int, b: Block) -> None:
         if b.end == LEAVE:
-            self.leave(b.state, False)
+            self.leave(b.state, False, self.snap)
             return
         if b.end == JUMP:
-            self.pass_on(b.to0, b.args0)
+            self.pass_on(n, False)
             if b.to0 != self.after[n]:
                 self.jump(-1, b.to0)
             return
@@ -606,9 +667,8 @@ class X86:
         cond = NOT[b.cond] if turned and (b.end != FCMP or b.cond < LT) else b.cond
         if turned:
             yes, no = no, yes
-        yes_args = b.args1 if turned else b.args0
-        no_args = b.args0 if turned else b.args1
-        if self.moves(yes, yes_args):
+        self.edge(n, turned)
+        if len(self.source) > 0:
             yes = self.stub(-1, False, n * 2 + (1 if turned else 0))
         if b.end == FCMP:
             x = self.reg(b.a, 0)
@@ -635,11 +695,11 @@ class X86:
                 else:
                     self.rr(0, 1, 0x39, self.reg(b.b, RCX), x)
             self.jump(ICC[cond], yes)
-        self.pass_on(no, no_args)
+        self.pass_on(n, not turned)
         if no != self.after[n]:
             self.jump(-1, no)
 
-    def leave(self, state: int, guard: bool) -> None:
+    def leave(self, state: int, guard: bool, locs: list[int]) -> None:
         """Writes what the VM's registers do not hold yet, and answers the pc."""
         s = self.u.states[state]
         n = len(s.regs)
@@ -647,13 +707,13 @@ class X86:
             n -= 1
         for k in range(n):
             v = s.vals[k]
-            at = self.loc[v]
+            at = self.loc[v] if len(locs) == 0 else locs[k]
             i = self.u.vals[v]
             if at < 0:
                 self.movi(RAX, i.imm)
                 at = RAX
             elif at >= SLOT:
-                self.mem(0, 1, 0x8B, RAX, RSP, (at - SLOT) * 8)
+                self.move(RAX, at, False)
                 at = RAX
             elif i.ty == F:
                 self.mem(0xF2, 0, 0x111, at, RDI, s.regs[k] * 8)
@@ -675,12 +735,33 @@ class X86:
             self.out.append(0x41)
         self.out.append(op | r & 7)
 
-    def emit(self) -> None:
-        u = self.u
+    # what goralloc.py, where a value's place changes on the way, does around the instructions
+
+    def begin(self, n: int) -> None:
+        pass
+
+    def place(self, v: int) -> None:
+        pass
+
+    def locate(self, v: int) -> None:
+        pass
+
+    def made(self, v: int) -> None:
+        pass
+
+    def finish(self, n: int) -> None:
+        pass
+
+    def callee_saved(self) -> list[bool]:
         used = [False] * 16
         for v in range(len(self.loc)):
-            if 0 <= self.loc[v] < 16 and u.vals[v].ty != F:
+            if 0 <= self.loc[v] < 16 and self.u.vals[v].ty != F:
                 used[self.loc[v]] = True
+        return used
+
+    def emit(self) -> None:
+        u = self.u
+        used = self.callee_saved()
         for r in range(16):
             if used[r] and SAVED[r]:
                 self.saved.append(r)
@@ -699,8 +780,12 @@ class X86:
         for n in order:
             b = u.blocks[n]
             self.block_at[n] = len(self.out)
+            self.begin(n)
             for v in b.insts:
+                self.place(v)
                 self.inst(v)
+                self.made(v)
+            self.finish(n)
             self.end_of(n, b)
         k = 0
         while k < len(self.stub_state):
@@ -709,12 +794,13 @@ class X86:
                 b = u.blocks[self.stub_edge[k] >> 1]
                 second = self.stub_edge[k] & 1 == 1
                 to = b.to1 if second else b.to0
-                self.pass_on(to, b.args1 if second else b.args0)
+                self.pass_on(self.stub_edge[k] >> 1, second)
                 self.jump(-1, to)
             else:
                 if self.stub_undo[k] >= 0:
+                    self.locate(self.stub_undo[k])
                     self.undo(self.stub_undo[k])
-                self.leave(self.stub_state[k], self.stub_guard[k])
+                self.leave(self.stub_state[k], self.stub_guard[k], self.stub_locs[k])
             k += 1
         for k in range(len(self.fix_at)):
             to = self.fix_to[k]

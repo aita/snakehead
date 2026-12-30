@@ -150,7 +150,8 @@ class Program:
 
 
 class Runner:
-    def __init__(self, shvm: str, snakehead: str) -> None:
+    def __init__(self, shvm: str, snakehead: str, more: str) -> None:
+        self.more = more
         self.shvm = shvm
         self.snakehead = snakehead
 
@@ -162,7 +163,7 @@ class Runner:
     def run(self, image: Path, jit: str, mir: str, cwd: Path) -> tuple[int, str, str, tuple[int, ...]]:
         env = dict(os.environ, SNAKEHEAD_VM_JIT=jit)
         if mir != "":
-            env["SNAKEHEAD_VM_MIR"] = mir + ",stats"
+            env["SNAKEHEAD_VM_MIR"] = mir + self.more + ",stats"
         try:
             r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=5, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
@@ -267,8 +268,9 @@ def main() -> int:
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
     ap.add_argument("--first", type=int, default=0)
+    ap.add_argument("--more", default="", help="added to each way SNAKEHEAD_VM_MIR is set: ,go")
     a = ap.parse_args()
-    t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()))
+    t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()), a.more)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         if a.what == "two":

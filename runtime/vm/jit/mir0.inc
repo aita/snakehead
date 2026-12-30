@@ -5,13 +5,13 @@
 // Here is only what the compiler is given and what is done with its answer: numbers in, bytes and places out.
 
 extern "C" [[gnu::weak]] long snkmir_compile(const std::uint32_t* code, std::size_t ncode, const std::int64_t* consts, std::size_t nconsts,
-                                             int nregs, int entry, int loop, int regs, int fail, int every, int lose, std::int64_t* out,
+                                             int nregs, int entry, int loop, int regs, int fail, int every, int flags, std::int64_t* out,
                                              std::size_t room, long* ns, int explain);
 
 struct Mir {
     std::uint32_t after = 0;   // the rounds of a loop in the baseline's code; 0: off
     int regs = 100, fail = -1, every = 1, only = -1;
-    bool dump = false, stats = false, lose = false, whole = false;
+    bool dump = false, stats = false, lose = false, whole = false, go = false, nohome = false, weight = false;
     std::uint64_t loops = 0, refused = 0, dropped = 0, bytes = 0, ns = 0, own = 0, guards = 0, left = 0, first = 0;
 } mir;
 constexpr std::size_t out_room = std::size_t{1} << 20;
@@ -38,7 +38,7 @@ const void* optimise(Word* R, Frame* fr, MirLoop* loop)
     clock_gettime(CLOCK_MONOTONIC, &t0);
     long own = 0;
     const long n = snkmir_compile(fn->code, fn->ncode, reinterpret_cast<const std::int64_t*>(fn->image->consts.data()), fn->image->consts.size(), fn->nregs,
-                                  static_cast<int>(loop->pc), mir.whole ? 0 : 1, mir.regs, mir.fail, mir.every, mir.lose ? 1 : 0, out.get(), out_room, &own, mir.dump ? 1 : 0);
+                                  static_cast<int>(loop->pc), mir.whole ? 0 : 1, mir.regs, mir.fail, mir.every, (mir.lose ? 1 : 0) | (mir.go ? 2 : 0) | (mir.nohome ? 4 : 0) | (mir.weight ? 8 : 0), out.get(), out_room, &own, mir.dump ? 1 : 0);
     if (n <= 0) {
         mir.refused++;
         return nullptr;
@@ -100,7 +100,7 @@ void print_mir_stats()
 }
 
 // SNAKEHEAD_VM_MIR: the rounds of a loop in the baseline's code before it is compiled, then any of ,stats ,dump ,whole (all that
-// is reached from the loop's head, not the loop alone) and for tests ,fail=K (that guard; -2: all) ,every=N ,regs=N ,lose
+// is reached from the loop's head, not the loop alone) ,go (registers as Go gives them: goralloc.py) ,nohome ,weight and for tests ,fail=K (that guard; -2: all) ,every=N ,regs=N ,lose
 void mir_options(const char* v)
 {
     if (v == nullptr || snkmir_compile == nullptr)
@@ -113,6 +113,9 @@ void mir_options(const char* v)
     mir.dump = std::strstr(v, "dump") != nullptr;
     mir.stats = std::strstr(v, "stats") != nullptr;
     mir.lose = std::strstr(v, "lose") != nullptr;
+    mir.go = std::strstr(v, ",go") != nullptr;
+    mir.weight = std::strstr(v, "weight") != nullptr;
+    mir.nohome = std::strstr(v, "nohome") != nullptr;
     mir.whole = std::strstr(v, "whole") != nullptr;
     mir.regs = number("regs=", 100);
     mir.fail = number("fail=", -1);

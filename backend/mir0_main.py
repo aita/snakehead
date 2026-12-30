@@ -18,6 +18,7 @@ def main() -> None:
     with open(sys.argv[1]) as f:
         lines = f.read().split("\n")
     rounds = int(sys.argv[2])
+    flags = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     for k in range(0, len(lines) - 2, 3):
         head = numbers(lines[k])
         code = numbers(lines[k + 1])
@@ -29,7 +30,7 @@ def main() -> None:
         size = 0
         for _ in range(rounds):
             t = time.perf_counter()
-            size = len(compile_unit(code, consts, head[0], head[1], True, ANY, -1, 1, False))
+            size = len(compile_unit(code, consts, head[0], head[1], True, ANY, -1, 1, flags))
             times.append((time.perf_counter() - t) * 1e6)
         first = times[0]
         times.sort()

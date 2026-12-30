@@ -18,7 +18,7 @@ static long now()
 }
 
 extern "C" [[gnu::visibility("default")]] long snkmir_compile(const std::uint32_t* code, std::size_t ncode, const std::int64_t* consts, std::size_t nconsts,
-                                                             int nregs, int entry, int loop, int regs, int fail, int every, int lose, std::int64_t* out,
+                                                             int nregs, int entry, int loop, int regs, int fail, int every, int flags, std::int64_t* out,
                                                              std::size_t room, long* ns, int explain)
 {
     static bool started = false;
@@ -54,7 +54,7 @@ extern "C" [[gnu::visibility("default")]] long snkmir_compile(const std::uint32_
             const std::string_view text = s.view();
             std::fwrite(text.data(), 1, text.size(), stderr);
         }
-        r = snk::step0::unit::compile_unit(c, k, nregs, entry, loop != 0, regs, fail, every, lose != 0);
+        r = snk::step0::unit::compile_unit(c, k, nregs, entry, loop != 0, regs, fail, every, flags);
         if (snakehead::raised())
             return;
         n = static_cast<long>(r.size().value());

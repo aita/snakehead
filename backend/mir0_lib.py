@@ -8,7 +8,7 @@ from step0.unit import compile_unit, explain
 
 def main() -> None:
     none: list[int] = []
-    if len(compile_unit(none, none, 0, 0, False, 0, -1, 1, False)) > 0:
+    if len(compile_unit(none, none, 0, 0, False, 0, -1, 1, 0)) > 0:
         print(explain(none, none, 0, 0, False))
 
 
