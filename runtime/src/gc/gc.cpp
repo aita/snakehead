@@ -359,6 +359,7 @@ struct Records {
      * free list, and allocate_slow() makes one its class's current page before it takes a new one. */
     std::vector<PageHeader *> vacant[size_classes];
     std::map<std::uintptr_t, Large> larges;
+    std::vector<std::map<std::uintptr_t, Large>::node_type> spare_nodes;  /* of ones freed: the next ones' */
     Stack grey;
     /* The barrier's log: what was stored into the heap (and what was made)
      * while the mark under way was open, not marked yet. The collector marks
@@ -1011,7 +1012,15 @@ Status allocate_large(Heap &h, std::size_t bytes, std::size_t from, std::size_t 
     const Cell c = cell_of(p);
     c.page->alloc[c.word()] |= c.bit();
     owner(h.state.id).content.store(true, std::memory_order_relaxed);
-    r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
+    if (r.spare_nodes.empty()) {
+        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
+    } else {
+        auto node = std::move(r.spare_nodes.back());
+        r.spare_nodes.pop_back();
+        node.key() = reinterpret_cast<std::uintptr_t>(p);
+        node.mapped() = Large{bytes, 0, r.sweep_number};
+        r.larges.insert(std::move(node));
+    }
     count_allocated(h, bytes);
     *out = p;
     return Status::ok;
@@ -1550,7 +1559,10 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
                 bits->local[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
             give_spare(r, reinterpret_cast<void *>(it->first), l.size);
             *freed += 1;
-            it = r.larges.erase(it);
+            if (r.spare_nodes.size() < 256)
+                r.spare_nodes.push_back(r.larges.extract(it++));
+            else
+                it = r.larges.erase(it);
         }
         if (it == r.larges.end())
             r.larges_left = false;

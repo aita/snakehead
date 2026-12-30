@@ -376,6 +376,9 @@ list<Any> to_list(const Any& a);
 tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);
 list<double> to_list_float(const Any& a);
+list<double> given_floats(const Any& x);   // list(x) as one, of any iterable
+list<Int> given_ints(const Any& x);
+list<str> given_strs(const Any& x);
 list<bool> to_list_bool(const Any& a);
 list<str> to_list_str(const Any& a);
 dict<str, Any> to_dict(const Any& a);

@@ -11904,6 +11904,31 @@ tuple_of<Any> to_tuple(const Any& a)
         return expected(a, "tuple[Any, ...]"), unfilled<tuple_of<Any>>();
     return tuple_of<Any>(list_of(a));
 }
+template <class T, class F>
+list<T> items_copy(const list<Any>& from, const char* type, F convert)
+{
+    const list<T> out = from.size() == 0 ? list<T>() : list<T>::with_room(static_cast<std::size_t>(from.size().value()));
+    for (const Any& x : from) {
+        if constexpr (std::is_same_v<T, double>)
+            if (x.type() == &float_type) [[likely]] {
+                out.append(x.float_value());
+                continue;
+            }
+        if constexpr (std::is_same_v<T, Int>)
+            if (two_small(x, x)) [[likely]] {
+                out.append(x.int_value());
+                continue;
+            }
+        bool ok = false;
+        T v = convert(x, ok);
+        if (!ok)
+            return expected(list_any(from), type), unfilled<list<T>>();
+        if (raised())   // (an int no float holds)
+            return unfilled<list<T>>();
+        out.append(v);
+    }
+    return out;
+}
 // a list of dynamic code where a list[T] is expected: a copy, each element converted
 template <class T, class F>
 list<T> list_copy(const Any& a, const char* type, F convert)
@@ -11912,17 +11937,7 @@ list<T> list_copy(const Any& a, const char* type, F convert)
         return expected(a, type), unfilled<list<T>>();
     if (Object* const same = typed_list<T>(a); same != nullptr)
         return list<T>::of_object(static_cast<ListObject<T>*>(same));
-    list<T> out;
-    for (const Any& x : list_of(a)) {
-        bool ok = false;
-        T v = convert(x, ok);
-        if (!ok)
-            return expected(a, type), unfilled<list<T>>();
-        if (raised())   // (an int no float holds)
-            return unfilled<list<T>>();
-        out.append(v);
-    }
-    return out;
+    return items_copy<T>(list_of(a), type, convert);
 }
 
 list<Int> to_list_int(const Any& a)
@@ -11933,6 +11948,18 @@ list<double> to_list_float(const Any& a)
 {
     return list_copy<double>(a, "list[float]", [](const Any& x, bool& ok) { ok = is_num(x); return ok ? to_float(x) : 0.0; });
 }
+// list(x) as a list[T]: the items of a list or a tuple from where they are
+template <class T, class F>
+list<T> items_given(const Any& x, const char* type, F convert)
+{
+    if (items_here(x) && !is_lent(x.object_unchecked()))
+        return items_copy<T>(list<Any>::of_object(static_cast<ListObject<Any>*>(x.object_unchecked())), type, convert);
+    const Any made = run(Op::Builtin, "list", {x});
+    return raised() ? unfilled<list<T>>() : list_copy<T>(made, type, convert);
+}
+list<double> given_floats(const Any& x) { return items_given<double>(x, "list[float]", [](const Any& v, bool& ok) { ok = is_num(v); return ok ? to_float(v) : 0.0; }); }
+list<Int> given_ints(const Any& x) { return items_given<Int>(x, "list[int]", [](const Any& v, bool& ok) { ok = is_intlike(v); return ok ? int_val(v) : Int(0); }); }
+list<str> given_strs(const Any& x) { return items_given<str>(x, "list[str]", [](const Any& v, bool& ok) { ok = v.kind() == Kind::Str; return ok ? str_of(v) : str(); }); }
 list<bool> to_list_bool(const Any& a)
 {
     return list_copy<bool>(a, "list[bool]", [](const Any& x, bool& ok) { ok = x.kind() == Kind::Bool; return ok && x.bool_value(); });

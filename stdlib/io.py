@@ -617,9 +617,6 @@ class FileIO(RawIOBase):
         """One read of the system's, of up to n bytes."""
         if n >= 16384 and self._waits == 0:
             left = self._size_left()
-            if n > left:   # (the file may have grown since, or its place been moved by another holder of the descriptor)
-                self._left = -1
-                left = self._size_left()
             if left >= 16384:
                 return self._once(min(n, left))   # (all there is, so that nothing is copied)
             n = min(n, 262144)
@@ -703,6 +700,8 @@ class FileIO(RawIOBase):
             raise UnsupportedOperation("File not open for reading")
         if size is None or size < 0:
             return self.readall()
+        if size > self._left >= 16384:   # (the file may have grown since, or its place been moved by another holder of the descriptor)
+            self._left = -1
         return self._take(size)
 
     def readall(self) -> bytes:

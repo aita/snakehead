@@ -520,6 +520,10 @@ let number_operation (e : expr) : expr option =
       | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _ when e.ty = TBool -> to_ spec xs
       | _ -> None in
   match e.e with
+  (* (what an Iterable[T] of typed code is given: x's items, copied once) *)
+  | Call (Builtin { bk = DynTo ((TList (TFloat | TInt | TStr) as t), _); _ }, [ { e = Call (Builtin { bk = Dyn "builtin:list"; _ }, [ x ], _); _ } ], _) when x.ty = TAny ->
+    let name = match t with TList TFloat -> "given_floats" | TList TInt -> "given_ints" | _ -> "given_strs" in
+    Some Semantic.Builtin_facts.(call_rt (runtime ~fails:true ~allocates:(Some "allocates a list") (CFunc ("snakehead::dyn::" ^ name))) e.ty e.loc [ x ])
   | Call (Builtin { bk = Dyn spec; _ }, args, _) when e.ty = TBool -> on spec args
   | Call (Builtin { bk = DynTo _; _ }, [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, x :: _, _); _ } ], _) when T.num_union e.ty -> to_ "read" [ x ]
   (* (without a float: the read tests the type itself and takes a bool as an int, as the test before it would let it pass) *)
