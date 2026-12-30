@@ -1153,7 +1153,7 @@ let box_value (x : expr) ((c : C.expr), k) =
     failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
   | TGen (t, _, _) when Dyn_conv.box_text x.ty "" = None ->
     failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
-  | TGen (TAny, TAny, _) -> C.Call (C.Id "snakehead::dyn::from_generator", [ c ])
+  | TGen (_, TAny, _) -> C.Call (C.Id "snakehead::dyn::from_generator", [ c ])
   | TIter _ | TGen _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ when is_union x.ty ->
     (* the member it holds, boxed (std::monostate is None) *)

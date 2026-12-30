@@ -278,9 +278,12 @@ bool around::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
+        end = py::dyn::unbound();
         // L96: end = yield from numbers(n)
         inner_1 = py::make<dynamic_flow_wider::numbers>(n);
     case 1:;
+        inner_1->sent = sent;
+        sent = py::none_value<decltype(sent)>();  SNK_GC();
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
@@ -302,6 +305,7 @@ bool around::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
+        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
@@ -1005,7 +1009,7 @@ void generators()
     dynamic_flow_wider::show(tuple_of<Any>{first, sent, tmp_1});  SNK_CHECK(132);
     // L133: print(list(around(2)))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::dyn::from_iterator(py::make<dynamic_flow_wider::around>(2))});
+            {py::dyn::from_generator(py::make<dynamic_flow_wider::around>(2))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(133);
     py::print(tmp_2);  SNK_CHECK_GC(133);
     Any _dyn_q_134_4;  SNK_KEEP(_dyn_q_134_4);
@@ -1569,7 +1573,7 @@ SNK_GENERATOR_TABLES(numbers, "numbers");
 
 void around::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->n);
     py::trace(t, this->end);
     py::trace(t, this->inner_1);

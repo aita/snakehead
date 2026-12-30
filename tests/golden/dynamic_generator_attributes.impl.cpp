@@ -648,7 +648,7 @@ void snk_h_top()
             SNK_DROP(held49_2, held49_3, held49_4, held49); SNK_CHECK_GC(49);
 
     dynamic_generator_attributes::bound(
-            py::dyn::from_iterator(py::make<dynamic_generator_attributes::values>()));
+            py::dyn::from_generator(py::make<dynamic_generator_attributes::values>()));
             SNK_CHECK_GC(66);
 }
 

@@ -1,0 +1,17 @@
+snakehead-interface 1
+module dynamic_enum_isinstance (dynamic_enum_isinstance.py)
+imports _enum
+class S(_enum.StrEnum): heap
+class I(_enum.IntEnum): heap
+  def __str__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, spec
+def i(n: Any) -> str: may raise RecursionError; noalloc
+def s(n: S | int | str) -> str: noalloc
+def l(n: Any) -> bool: may raise RecursionError; noalloc
+def d(n: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n
+def f(n: float | int) -> bool: noalloc
+def b[T](n: T) -> bool: may raise RecursionError; noalloc
+def e(n: Any) -> bool: may raise RecursionError; noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 174ffe0cd0393d7cc0bfe08098708971

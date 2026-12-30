@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file enum_isinstance_union.cppm enum_isinstance_union.py
+file enum_isinstance_union.impl.cpp enum_isinstance_union.py
+30 19 def i(n: K | int | str) -> str:
+32 20 return "int" if isinstance(n, int) else "no"
+36 23 def j(n: S | int | str) -> str:
+38 24 return "str" if isinstance(n, str) else "no"
+42 27 def g(n: G | int | str) -> str:
+44 28 return "int" if isinstance(n, int) else "no"
+48 31 def b(n: int | str) -> str:
+50 32 return "int" if isinstance(n, int) else "no"
+54 35 def k(n: K | str) -> str:
+56 36 return "int" if isinstance(n, int) else "no"
+60 39 def m(n: bool | str) -> str:
+64 40 if isinstance(n, int):
+65 41 return str(n + 1)
+67 42 return "no"
+f 61 68 39 m
+71 45 def v(n: K | int | str) -> int:
+73 47 case int():
+74 48 return 1
+76 50 return 2
+81 53 print(i(K.A), i(1), i("a"), j(S.A), j(1), j("a"), g(G.A), g(1), b(1), b("a"))
+97 54 print(k(K.A), k("a"), m(True), m("a"))
+106 55 print(v(K.A), v(1), v("a"))
+f 82 110 1 <module>
+114 53 print(i(K.A), i(1), i("a"), j(S.A), j(1), j("a"), g(G.A), g(1), b(1), b("a"))

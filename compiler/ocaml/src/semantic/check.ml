@@ -7404,6 +7404,11 @@ and isinstance_names fs n (m : ty) =
   match (n, m) with
   | "int", TInt | "float", TFloat | "bool", TBool | "str", TStr | "bytes", TBytes | "bytearray", TByteArray
   | "list", TList _ | "dict", TDict _ | "set", TSet _ | "frozenset", TFrozenSet _ | "tuple", (TTuple _ | TTupleOf _) -> true
+  (* a bool is an int, as a member of an IntEnum is; one of a StrEnum is a str *)
+  | "int", TBool -> true
+  | "int", TEnum { ekind = EIntEnum | EIntFlag; _ } | "str", TEnum { ekind = EStrEnum; _ } -> true
+  | "int", TClass c when Dynamic.is_enum_of "IntEnum" c -> true
+  | "str", TClass c when Dynamic.is_enum_of "StrEnum" c -> true
   | _, TClass c -> (match global_of fs n with Some (GClass d) -> d == generic_of c | _ -> false)
   | _, TEnum en -> (match global_of fs n with Some (GEnum e') -> e' == en | _ -> false)
   | _ -> false
@@ -7513,8 +7518,8 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
        (match List.nth ts k with TClass c -> may_be_hidden t.A.loc ts c | _ -> ());
        mk (IsInstance (x, k)) TBool loc
      | _ :: _ :: _ as ks ->
-       (* several instances of a generic class (Box[int] | Box[str]): any of them *)
-       if not (plain_read x) then error a.loc "isinstance() of a %s with a generic class several of its members are instances of is supported on a name or a field yet" (ty_name x.ty);
+       (* several instances of a generic class (Box[int] | Box[str]), an int and an IntEnum: any of them *)
+       if not (plain_read x) then error a.loc "isinstance() of a %s with a type that several of its members are of is supported on a name or a field yet" (ty_name x.ty);
        mk (Or (List.map (fun k -> mk (IsInstance (x, k)) TBool loc) ks)) TBool loc
      | [] ->
        (* a subclass of a member class (isinstance(v, B) of an `A | int`, B derived from A): the
@@ -16423,6 +16428,9 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
            error g.loc "yield from a generator sent %s in one sent %s is not supported yet" (ty_name s') (ty_name s)
        | TGen (_, s, _), TIter _ when s <> TNone ->
          error g.loc "yield from an Iterator in a generator sent %s: annotate the inner one Generator[Y, S, R]" (ty_name s)
+       (* (what is sent to this one, as an Any, is the inner one's: one whose result was inferred takes it as an Any too; Anys) *)
+       | (TIter _ | TGen (_, TNone, _)), TGen (_, s', _) when s' <> TNone && not (Implicit.is_placeholder s') && dynamic_now () && not (hinted_ret fs) ->
+         error loc "the result of a generator that yields from one that is sent values is not inferred: add a hint"
        | _ -> ());
       one (YieldFrom (g', bind r)))
   | A.Await w ->

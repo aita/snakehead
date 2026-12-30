@@ -3534,21 +3534,18 @@ Int py_count(const list<T>& given, const std::type_identity_t<T>& x)
 template <class T>
 SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>& x)
 {
-    if constexpr (atomic_operations && !detail::plain_key<T>) {
-        // (its __eq__ may change the list: what is at the place goes then, as CPython's list.remove does)
-        const shadow::Kept<list<T>> kept(xs);
-        const std::int64_t i = detail::first_equal(xs, 0, x);
-        if (i >= 0)
-            return xs.erase_at(i);
-    } else if constexpr (atomic_operations) {
+    if constexpr (atomic_operations) {
+        const shadow::Kept<list<T>> kept_list(xs);
         for (;;) {
             const list<T> now = xs.stable();
             const shadow::Kept<list<T>> kept(now);
             const std::int64_t i = detail::first_equal(now, 0, x);
             if (i < 0)
                 break;
-            const std::optional<T> found = now.at_now(i);
-            if (found && xs.erase_same(i, *found))
+            // (one thread's list: its __eq__ may have changed it, and what is at the place goes then, as CPython's list.remove does)
+            if (now.object() == xs.object())
+                return xs.erase_at(i);
+            if (xs.erase_same(i, now.slots()[i]))
                 return;
             // (another thread took it out meanwhile: looked for again)
         }

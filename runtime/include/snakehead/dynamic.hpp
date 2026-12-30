@@ -2174,15 +2174,19 @@ Any from_iterator(Iterator<T>* it)
 }
 
 // ... and one that takes what it is sent, an Any
-template <class R>
-Any from_generator(Generator<Any, Any, R>* g)
+template <class T, class R>
+Any from_generator(Generator<T, Any, R>* g)
 {
     if (g == nullptr)
         return Any();
-    GenAdapter<Any>* a = make<GenAdapter<Any>>(static_cast<Iterator<Any>*>(g), [](Iterator<Any>* it, const Any& v) {
-        return snakehead::send(static_cast<Generator<Any, Any, R>*>(it), v);
-    }, std::is_same_v<R, Any>);
-    return Any::of_object(&GenAdapter<Any>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
+    GenAdapter<T>* a = make<GenAdapter<T>>(static_cast<Iterator<T>*>(g), [](Iterator<T>* it, const Any& v) {
+        const T x = snakehead::send(static_cast<Generator<T, Any, R>*>(it), v);
+        if constexpr (std::is_same_v<T, Any>)
+            return x;
+        else
+            return raised() ? Any() : boxed(x);
+    }, std::is_same_v<T, Any> && std::is_same_v<R, Any>);
+    return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
 
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_generator(const Any& a);
