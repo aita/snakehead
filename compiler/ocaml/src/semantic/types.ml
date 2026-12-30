@@ -1826,7 +1826,7 @@ and settle loc (target : ty) (t : ty) =
         Implicit.set_partial key (ty_name t);
         Implicit.settled_fields key t;
         Implicit.changed key
-      | Some (Implicit.PPartial (key, kind)) when not (runs_on ()) && Implicit.nests key && Implicit.mentions_placeholder t -> (
+      | Some (Implicit.PPartial (key, kind)) when not (runs_on ()) && Implicit.nests key && Implicit.mentions_placeholder t && not (List.mem key (Implicit.waits_on t)) -> (
         match (match t with TList _ -> Some "@list" | TSet _ -> Some "@set" | TDict _ -> Some "@dict" | _ -> None) with
         | Some text -> Implicit.set_partial key (if kind = "none" then text ^ "?" else text); raise Implicit.Restart
         | None -> ())

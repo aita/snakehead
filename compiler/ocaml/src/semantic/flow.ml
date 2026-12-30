@@ -3338,7 +3338,7 @@ let candidate (k : Anys.key) =
       | Some b, _ -> (match hint_of k with
           | Some t ->
             let kind, _ = List.find (fun (_, x) -> x = b.kind) Bare_hints.kinds in
-            String.starts_with ~prefix:(kind ^ "[") t && (b.optional || not (String.ends_with ~suffix:"| None" t))
+            String.starts_with ~prefix:(kind ^ if b.str_keys then "[str," else "[") t && (b.optional || not (String.ends_with ~suffix:"| None" t))
           | None -> false))
   (* (not of a module whose every name is an Any, whatever its tree says) *)
   && (match k with
