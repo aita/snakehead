@@ -933,8 +933,7 @@ static const py::dyn::Field snk_dyn_Color_attrs_[] = {
     {"RED",
         [](Object* ) -> Any { return py::box(
         static_cast<Color*>(dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Color>(v, false);
-        if (py::raised()) return; dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
 };
 static const py::dyn::Param snk_dyn_Color_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

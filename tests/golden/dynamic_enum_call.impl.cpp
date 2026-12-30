@@ -785,18 +785,15 @@ static const py::dyn::Field snk_dyn_Colour_attrs_[] = {
     {"RED",
         [](Object* ) -> Any { return py::box(
         static_cast<Colour*>(dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Colour>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
     {"GREEN",
         [](Object* ) -> Any { return py::box(
         static_cast<Colour*>(dynamic_enum_call::snk_u_Zudyncls_ColourZd_GREEN)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Colour>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_ColourZd_GREEN = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("GREEN"); }},
     {"BLUE",
         [](Object* ) -> Any { return py::box(
         static_cast<Colour*>(dynamic_enum_call::snk_u_Zudyncls_ColourZd_BLUE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Colour>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_ColourZd_BLUE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("BLUE"); }},
 };
 static const py::dyn::Param snk_dyn_Colour_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -817,13 +814,11 @@ static const py::dyn::Field snk_dyn_Size_attrs_[] = {
     {"small",
         [](Object* ) -> Any { return py::box(
         static_cast<Size*>(dynamic_enum_call::snk_u_Zudyncls_SizeZd_small)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Size>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_SizeZd_small = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("small"); }},
     {"large",
         [](Object* ) -> Any { return py::box(
         static_cast<Size*>(dynamic_enum_call::snk_u_Zudyncls_SizeZd_large)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Size>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_SizeZd_large = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("large"); }},
 };
 static const py::dyn::Param snk_dyn_Size_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -844,13 +839,11 @@ static const py::dyn::Field snk_dyn_Word_attrs_[] = {
     {"Yes",
         [](Object* ) -> Any { return py::box(
         static_cast<Word*>(dynamic_enum_call::snk_u_Zudyncls_WordZd_Yes)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Word>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_WordZd_Yes = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("Yes"); }},
     {"No",
         [](Object* ) -> Any { return py::box(
         static_cast<Word*>(dynamic_enum_call::snk_u_Zudyncls_WordZd_No)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Word>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_WordZd_No = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("No"); }},
 };
 static const py::dyn::Param snk_dyn_Word_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -871,18 +864,15 @@ static const py::dyn::Field snk_dyn_Pair_attrs_[] = {
     {"a",
         [](Object* ) -> Any { return py::box(
         static_cast<Pair*>(dynamic_enum_call::snk_u_Zudyncls_PairZd_a)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Pair>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_PairZd_a = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("a"); }},
     {"b",
         [](Object* ) -> Any { return py::box(
         static_cast<Pair*>(dynamic_enum_call::snk_u_Zudyncls_PairZd_b)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Pair>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_PairZd_b = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("b"); }},
     {"c",
         [](Object* ) -> Any { return py::box(
         static_cast<Pair*>(dynamic_enum_call::snk_u_Zudyncls_PairZd_c)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Pair>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_PairZd_c = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("c"); }},
 };
 static const py::dyn::Param snk_dyn_Pair_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -903,13 +893,11 @@ static const py::dyn::Field snk_dyn_Mapped_attrs_[] = {
     {"x",
         [](Object* ) -> Any { return py::box(
         static_cast<Mapped*>(dynamic_enum_call::snk_u_Zudyncls_MappedZd_x)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Mapped>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_MappedZd_x = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("x"); }},
     {"y",
         [](Object* ) -> Any { return py::box(
         static_cast<Mapped*>(dynamic_enum_call::snk_u_Zudyncls_MappedZd_y)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Mapped>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_MappedZd_y = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("y"); }},
 };
 static const py::dyn::Param snk_dyn_Mapped_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -930,8 +918,7 @@ static const py::dyn::Field snk_dyn_Named_attrs_[] = {
     {"one",
         [](Object* ) -> Any { return py::box(
         static_cast<Named*>(dynamic_enum_call::snk_u_Zudyncls_NamedZd_one)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Named>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_NamedZd_one = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("one"); }},
 };
 static const py::dyn::Param snk_dyn_Named_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -974,13 +961,11 @@ static const py::dyn::Field snk_dyn_Animal_attrs_[] = {
     {"ant",
         [](Object* ) -> Any { return py::box(
         static_cast<Animal*>(dynamic_enum_call::snk_u_Zudyncls_AnimalZd_ant)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Animal>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_AnimalZd_ant = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("ant"); }},
     {"bee",
         [](Object* ) -> Any { return py::box(
         static_cast<Animal*>(dynamic_enum_call::snk_u_Zudyncls_AnimalZd_bee)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Animal>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_AnimalZd_bee = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("bee"); }},
 };
 static const py::dyn::Param snk_dyn_Animal_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -1001,18 +986,15 @@ static const py::dyn::Field snk_dyn_Tag_attrs_[] = {
     {"First",
         [](Object* ) -> Any { return py::box(
         static_cast<Tag*>(dynamic_enum_call::snk_u_Zudyncls_TagZd_First)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Tag>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_TagZd_First = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("First"); }},
     {"second",
         [](Object* ) -> Any { return py::box(
         static_cast<Tag*>(dynamic_enum_call::snk_u_Zudyncls_TagZd_second)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Tag>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_TagZd_second = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("second"); }},
     {"THIRD",
         [](Object* ) -> Any { return py::box(
         static_cast<Tag*>(dynamic_enum_call::snk_u_Zudyncls_TagZd_THIRD)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<Tag>(v, false);
-        if (py::raised()) return; dynamic_enum_call::snk_u_Zudyncls_TagZd_THIRD = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("THIRD"); }},
 };
 static const py::dyn::Param snk_dyn_Tag_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

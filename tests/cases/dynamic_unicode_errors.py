@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 # The text of a UnicodeError and an OSError that the program makes itself.
+import sys
 import traceback
 
 for a, b in [
@@ -34,7 +35,8 @@ show(UnicodeTranslateError("abc", 0, 3, "why"))
 show(OSError(2, "No such file", "a"))
 show(OSError(99999, "strange"))
 show(OSError("one"))
-show(OSError(2, "No such file", "a", None, "b"))
+if sys.platform != "win32":  # (docs/differences.md: a winerror of None)
+    show(OSError(2, "No such file", "a", None, "b"))
 for f in [
     lambda: b"a\xff".decode("ascii"),
     lambda: "a\xe9".encode("ascii"),

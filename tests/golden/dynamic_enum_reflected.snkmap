@@ -640,9 +640,9 @@ l 337 339
 l 330 340
 f 106 343 1 <module>
 347 4 import functools
-g 466
-467 4 import functools
-g 469
-470 4 import functools
-g 472
-473 4 import functools
+g 464
+465 4 import functools
+g 467
+468 4 import functools
+g 470
+471 4 import functools

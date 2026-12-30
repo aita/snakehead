@@ -787,7 +787,7 @@ f 40 138 37 main
 271 44 main()
 f 142 272 1 <module>
 276 5 from enum import Enum, IntEnum, StrEnum
-g 427
-428 5 from enum import Enum, IntEnum, StrEnum
-g 430
-431 5 from enum import Enum, IntEnum, StrEnum
+g 423
+424 5 from enum import Enum, IntEnum, StrEnum
+g 426
+427 5 from enum import Enum, IntEnum, StrEnum

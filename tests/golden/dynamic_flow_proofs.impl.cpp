@@ -695,8 +695,7 @@ static const py::dyn::Field snk_dyn_IE_attrs_[] = {
     {"A",
         [](Object* ) -> Any { return py::box(
         static_cast<IE*>(dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<IE>(v, false);
-        if (py::raised()) return; dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
 };
 static const py::dyn::Param snk_dyn_IE_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -717,8 +716,7 @@ static const py::dyn::Field snk_dyn_SE_attrs_[] = {
     {"A",
         [](Object* ) -> Any { return py::box(
         static_cast<SE*>(dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<SE>(v, false);
-        if (py::raised()) return; dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
 };
 static const py::dyn::Param snk_dyn_SE_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

@@ -88,51 +88,51 @@ inline list<std::variant<double, Int>> VALUES = list<std::variant<double, Int>>:
 // L28: def tried(f, a, b):
 Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L37: def add(a, b):
+// L39: def add(a, b):
 SNK_SMALL Any add(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L41: def sub(a, b):
+// L43: def sub(a, b):
 SNK_SMALL Any sub(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L45: def mul(a, b):
+// L47: def mul(a, b):
 SNK_SMALL Any mul(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L49: def div(a, b):
+// L51: def div(a, b):
 SNK_SMALL Any div(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L53: def floordiv(a, b):
+// L55: def floordiv(a, b):
 SNK_SMALL Any floordiv(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L57: def mod(a, b):
+// L59: def mod(a, b):
 SNK_SMALL Any mod(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L61: def compared(a, b):
+// L63: def compared(a, b):
 std::tuple<bool, bool, bool, bool, bool, bool> compared(std::variant<double, Int> a,
         std::variant<double, Int> b);
 
-// L65: def with_constants(a, b):
+// L67: def with_constants(a, b):
 std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>, double,
         double, double, bool, bool, bool, bool,
         bool> with_constants(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L69: def alone(a, b):
+// L71: def alone(a, b):
 std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>, bool,
         bool, std::variant<double, Int>, std::variant<double, Int>, Optional<Int>, Any, str, str,
         str, bool> alone(std::variant<double, Int> a, std::variant<double, Int> b);
 
-// L76: def total(n, step):
+// L78: def total(n, step):
 std::variant<double, Int> total(Int n, std::variant<double, Int> step);
 
-// L83: def grows(k):
+// L85: def grows(k):
 Any grows(Int k);
 
-// L92: def big_kept(n):
+// L94: def big_kept(n):
 std::pair<std::variant<double, Int>, Int> big_kept(Int n);
 
-// L101: def least(xs):
+// L103: def least(xs):
 Any least(Any xs);
 
-// L109: def main():
+// L111: def main():
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -148,7 +148,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L73: VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5,
+// L75: VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5,
 //         7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")] def total(n, step):
 void snk_h_start();
 

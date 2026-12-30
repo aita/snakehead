@@ -1354,8 +1354,7 @@ static const py::dyn::Field snk_dyn_snk_u_OuterZpE_attrs_[] = {
     {"A",
         [](Object* ) -> Any { return py::box(
         static_cast<snk_u_OuterZpE*>(dynamic_shadowed_builtins::snk_u_Zudyncls_OuterZpEZd_A)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<snk_u_OuterZpE>(v, false);
-        if (py::raised()) return; dynamic_shadowed_builtins::snk_u_Zudyncls_OuterZpEZd_A = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
 };
 static const py::dyn::Param snk_dyn_snk_u_OuterZpE_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -1475,8 +1474,7 @@ static const py::dyn::Field snk_dyn_E2_attrs_[] = {
     {"ONE",
         [](Object* ) -> Any { return py::box(
         static_cast<E2*>(dynamic_shadowed_builtins::snk_u_Zudyncls_E2Zd_ONE)); },
-        [](Object* , const Any& v) { const auto x = py::dyn::to_object<E2>(v, false);
-        if (py::raised()) return; dynamic_shadowed_builtins::snk_u_Zudyncls_E2Zd_ONE = x; }},
+        [](Object*, const Any&) { py::dyn::over_member("ONE"); }},
 };
 static const py::dyn::Param snk_dyn_E2_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

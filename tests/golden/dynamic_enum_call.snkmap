@@ -601,5 +601,5 @@ l 614 615
 l 616 619
 f 38 620 1 <module>
 624 4 import enum
-g 948
-949 4 import enum
+g 935
+936 4 import enum

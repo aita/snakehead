@@ -10,13 +10,11 @@
 // base's own calls find it.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module generic_base_override_bare;
 
 import snakehead;
-import queue;
 
 namespace snk::generic_base_override_bare {
 
@@ -29,45 +27,45 @@ export namespace snk::generic_base_override_bare {
 
 inline constexpr const char* snk_file_ = "generic_base_override_bare.py";
 
-// L8: class Base[T]:
+// L7: class Base[T]:
 template <class T>
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<T> xs{};
 
-    // L9: def __init__(self) -> None:
+    // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L12: def _put(self, item: T) -> None:
+    // L11: def _put(self, item: T) -> None:
     virtual void _put(T item);
 
-    // L15: def put(self, item: T) -> None:
+    // L14: def put(self, item: T) -> None:
     SNK_SMALL void put(T item);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L9: def __init__(self) -> None:
+// L8: def __init__(self) -> None:
 template <class T> SNK_SMALL void Base<T>::init_()
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
 
-    py::store(this, this->xs, py::stored<list<T>>(this, list<T>()));  SNK_GC();
+    this->xs = py::stored<list<T>>(this, list<T>());  SNK_GC();
 }
 
-// L12: def _put(self, item: T) -> None:
+// L11: def _put(self, item: T) -> None:
 template <class T> void Base<T>::_put(T item)
 {
-    py::load(this->xs).append(item);
+    this->xs.append(item);
 }
 
-// L15: def put(self, item: T) -> None:
+// L14: def put(self, item: T) -> None:
 template <class T> SNK_SMALL void Base<T>::put(T item)
 {
-    SNK_DEF("put", 15, void);  SNK_ROOTS(this);
+    SNK_DEF("put", 14, void);  SNK_ROOTS(this);
 
-    _put(item);  SNK_CHECK_GC(16);
+    _put(item);  SNK_CHECK_GC(15);
 }
 
 template <class T> void Base<T>::trace_fields(py::Tracer& t) const
@@ -81,7 +79,7 @@ template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Ba
         "__main__", py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Base<T>>};
 
-// L19: class Middle[T](Base[T]):
+// L18: class Middle[T](Base[T]):
 template <class T>
 struct Middle : Base<T> {
     static const py::GcType gc_type;
@@ -101,56 +99,56 @@ template <class T> const py::Descriptor Middle<T>::descriptor{"Middle", &Base<T>
         &Middle<T>::gc_type, "__main__", py::type_id("__main__", "Middle"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Middle<T>>, 1, py::ancestors<Base<T>>};
 
-// L23: class Numbers(Base[int]):
+// L22: class Numbers(Base[int]):
 struct Numbers : Base<Int> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L24: def _put(self, item):
+    // L23: def _put(self, item):
     SNK_SMALL void _put(Int item) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L28: class Texts(Middle[str]):
+// L27: class Texts(Middle[str]):
 struct Texts : Middle<str> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L29: def _put(self, item):
+    // L28: def _put(self, item):
     SNK_SMALL void _put(str item) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L33: class Pairs[K, V]:
+// L32: class Pairs[K, V]:
 template <class K, class V>
 struct Pairs : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L34: def shown(self, key: K, value: V) -> str:
+    // L33: def shown(self, key: K, value: V) -> str:
     virtual str shown(K key, V value);
 
-    // L37: def text(self, key: K, value: V) -> str:
+    // L36: def text(self, key: K, value: V) -> str:
     SNK_SMALL str text(K key, V value);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L34: def shown(self, key: K, value: V) -> str:
+// L33: def shown(self, key: K, value: V) -> str:
 template <class K, class V> str Pairs<K, V>::shown(K key, V value)
 {
     return "?";
 }
 
-// L37: def text(self, key: K, value: V) -> str:
+// L36: def text(self, key: K, value: V) -> str:
 template <class K, class V> SNK_SMALL str Pairs<K, V>::text(K key, V value)
 {
-    SNK_DEF("text", 37, str);  SNK_ROOTS(this, (str) shown_1);
+    SNK_DEF("text", 36, str);  SNK_ROOTS(this, (str) shown_1);
 
-    // L38: return "<" + self.shown(key, value) + ">"
-    str shown_1 = shown(key, value);  SNK_KEEP(shown_1); SNK_CHECK_GC(38);
+    // L37: return "<" + self.shown(key, value) + ">"
+    str shown_1 = shown(key, value);  SNK_KEEP(shown_1); SNK_CHECK_GC(37);
     return py::format("<", shown_1, ">");
 }
 
@@ -162,38 +160,25 @@ template <class K, class V> const py::Descriptor Pairs<K, V>::descriptor{"Pairs"
         &Pairs<K, V>::gc_type, "__main__", py::type_id("__main__", "Pairs"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Pairs<K, V>>};
 
-// L41: class Own(Pairs[str, int]):
+// L40: class Own(Pairs[str, int]):
 struct Own : Pairs<str, Int> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L42: def shown(self, key, value):
+    // L41: def shown(self, key, value):
     SNK_SMALL str shown(str key, Int value) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L46: class Queue(queue.Queue[int]):
-struct Queue : ::snk::queue::Queue<Int> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-
-    // L47: def _put(self, item):
-    SNK_SMALL void _put(Int item) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Numbers* n{};
 inline Texts* t{};
-inline Queue* q{};
 
-// Those that only the main thread touches.
-inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, n);
     py::trace(tracer, t);
-    py::trace(tracer, q);
 }
 
 // generic_base_override_bare.py's top, which the initialisation runs.
@@ -203,7 +188,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import queue class Base[T]:
+// L45: n = Numbers() n.put(1) t = Texts() t.put("a") print(n.xs, t.xs, Own().text("k", 1))
 void snk_h_start();
 
 }  // namespace snk::generic_base_override_bare
