@@ -250,8 +250,7 @@ void uses(Int x)
             " ", maybe_none::union_text_(n));  SNK_KEEP(value_1); SNK_CHECK_GC(79);
     py::print(value_1, str(maybe_none::union_text_(t)), str(maybe_none::union_repr_(t)));
             SNK_DROP(value_1); SNK_CHECK_GC(79);
-    py::print(t == Optional<str>{py::some, "text1"}, Optional<str>{py::some, "text1"} == t,
-            t != Optional<str>{py::some, "text1"}, t == Optional<str>{py::nothing});  SNK_GC();
+    py::print(t == "text1", "text1" == t, t != "text1", t == Optional<str>{py::nothing});  SNK_GC();
     if (t != none) {
         py::print("some", *t, (*t).upper(), py::len(*t));  SNK_CHECK_GC(82);
     }
@@ -263,8 +262,7 @@ void uses(Int x)
         py::print("false", maybe_none::union_text_(t));  SNK_CHECK_GC(86);
     }
             SNK_GC();
-    py::print(py::truthy(t) ? "yes" : "no",
-            t == Optional<str>{py::some, "text1"} || t == Optional<str>{py::some, "b"},
+    py::print(py::truthy(t) ? "yes" : "no", t == "text1" || t == "b",
             t != none && list<str>{"text1"}.contains(*t),
             t == none || !dict<str, Int>{{"text1", 1}}.contains(*t));  SNK_CHECK_GC(87);
     py::print(list<Optional<str>>{t, Optional<str>{py::some, "x"}},

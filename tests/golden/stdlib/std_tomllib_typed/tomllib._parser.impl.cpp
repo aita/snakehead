@@ -665,7 +665,7 @@ py::dict<str, Any> loads(str s, Any parse_float)
                         ? (py::dyn::as_a<Flags>(tmp_9)->finalize_pending() , Any())
                         : py::dyn::callmethod(site_finalize_pending_1, tmp_9, {}));
                         SNK_DROP(tmp_9); SNK_CHECK(153);
-                if (second_char == Optional<str>{py::some, "["}) {
+                if (second_char == "[") {
                     // L155: pos, header = create_list_rule(src, pos, out)
                     Any create_list_rule_1 = _parser::create_list_rule(src, pos, out_);
                             SNK_KEEP(create_list_rule_1); SNK_CHECK(155);
@@ -855,7 +855,7 @@ Any skip_comment(Any src, Any pos)
     } SNK_EXCEPT(IndexError) {
         char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
     } SNK_END_TRY
-    if (char_ == Optional<str>{py::some, "#"}) {
+    if (char_ == "#") {
         // L314: return skip_until(
         //           src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
         //       )
@@ -1373,7 +1373,7 @@ Any parse_key_value_pair(Any src, Any pos, Any parse_float)
     } SNK_EXCEPT(IndexError) {
         char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
     } SNK_END_GUARD  SNK_DROP(parse_key_1, values_1); SNK_PASS();
-    if (char_ != Optional<str>{py::some, "="}) {
+    if (char_ != "=") {
         // L415: raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
         str tmp_4 = py::dyn::to_str(src);  SNK_KEEP(tmp_4); SNK_CHECK(415);
         Int tmp_5 = py::dyn::to_int(pos);  SNK_KEEP(tmp_5); SNK_CHECK(415);
@@ -1428,7 +1428,7 @@ Any parse_key(Any src, Any pos)
         } SNK_EXCEPT(IndexError) {
             char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
         } SNK_END_TRY
-        if (char_ != Optional<str>{py::some, "."}) {
+        if (char_ != ".") {
             return py::box(std::pair<Any, Any>{pos, key});
         }
                 SNK_DROP(char_);
@@ -1497,12 +1497,12 @@ Any parse_key_part(Any src, Any pos)
         Any tmp_5 = py::dyn::getslice(src, start_pos, pos, Any());  SNK_KEEP(tmp_5); SNK_CHECK(452);
         return py::box(std::pair<Any, Any>{pos, tmp_5});
     }
-    if (char_ == Optional<str>{py::some, "'"}) {
+    if (char_ == "'") {
         // L454: return parse_literal_str(src, pos)
         Any parse_literal_str_1 = _parser::parse_literal_str(src, pos);  SNK_CHECK(454);
         return parse_literal_str_1;
     }
-    if (char_ == Optional<str>{py::some, "\""}) {
+    if (char_ == "\"") {
         // L456: return parse_one_line_basic_str(src, pos)
         Any parse_one_line_basic_str_1 = _parser::parse_one_line_basic_str(src, pos);
                 SNK_CHECK(456);
@@ -2249,7 +2249,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
         char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
     } SNK_END_TRY
 
-    if (char_ == Optional<str>{py::some, "\""}) {
+    if (char_ == "\"") {
         // L651: if src.startswith('"""', pos):
         //           return parse_multiline_str(src, pos, literal=False)
         Any tmp_4 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("\"\"\"")), pos});
@@ -2267,7 +2267,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
         return parse_one_line_basic_str_1;
     }
 
-    if (char_ == Optional<str>{py::some, "'"}) {
+    if (char_ == "'") {
         // L657: if src.startswith("'''", pos):
         //           return parse_multiline_str(src, pos, literal=True)
         Any tmp_6 = py::dyn::callmethod(site_startswith_2, src, {py::box(str("'''")), pos});
@@ -2284,7 +2284,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
         return parse_literal_str_1;
     }
 
-    if (char_ == Optional<str>{py::some, "t"}) {
+    if (char_ == "t") {
         // L663: if src.startswith("true", pos):
         //           return pos + 4, True
         Any tmp_8 = py::dyn::callmethod(site_startswith_3, src, {py::box(str("true")), pos});
@@ -2296,7 +2296,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
             return py::box(std::pair<Any, Any>{tmp_10, py::box(true)});
         }
     }
-    if (char_ == Optional<str>{py::some, "f"}) {
+    if (char_ == "f") {
         // L666: if src.startswith("false", pos):
         //           return pos + 5, False
         Any tmp_11 = py::dyn::callmethod(site_startswith_4, src, {py::box(str("false")), pos});
@@ -2309,14 +2309,14 @@ Any parse_value(Any src, Any pos, Any parse_float)
         }
     }
 
-    if (char_ == Optional<str>{py::some, "["}) {
+    if (char_ == "[") {
         // L671: return parse_array(src, pos, parse_float)
         Any parse_array_1 = _parser::parse_array(src, pos, parse_float);
                 SNK_KEEP(parse_array_1); SNK_CHECK_GC(671);
         return parse_array_1;
     }
 
-    if (char_ == Optional<str>{py::some, "{"}) {
+    if (char_ == "{") {
         // L675: return parse_inline_table(src, pos, parse_float)
         Any parse_inline_table_1 = _parser::parse_inline_table(src, pos, parse_float);
                 SNK_KEEP(parse_inline_table_1); SNK_CHECK_GC(675);

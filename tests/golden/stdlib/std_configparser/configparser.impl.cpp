@@ -1678,7 +1678,7 @@ Optional<str> RawConfigParser::get(str section, str option, bool raw, Optional<d
             (dict<str, Optional<str>>) mapping, (Optional<str>) value);
 
     if (section != this->default_section && !this->_sections.contains(section)) {
-        if (fallback == Optional<str>{py::some, configparser::UNSET_}) {
+        if (fallback == configparser::UNSET_) {
             // L642: raise NoSectionError(section)
             SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 642);
         }
@@ -1712,7 +1712,7 @@ Optional<str> RawConfigParser::get(str section, str option, bool raw, Optional<d
         }
     }
             SNK_DROP(option);
-    if (fallback == Optional<str>{py::some, configparser::UNSET_}) {
+    if (fallback == configparser::UNSET_) {
         // L655: raise NoOptionError(name, section)
         SNK_RAISE(py::init_rooted(py::make<NoOptionError>(), name, section), 655);
     }

@@ -439,8 +439,7 @@ void Parser_::process(str c)
             } else {
                 attribute_value_4 = d->snk_h_get0_quotechar();  SNK_KEEP(attribute_value_4);
             }
-            bool and_1 = Optional<str>{py::some, c} == attribute_value_4;
-                    SNK_DROP(attribute_value_4);
+            bool and_1 = c == attribute_value_4;  SNK_DROP(attribute_value_4);
             if (and_1) {
                 Int attribute_value_5;
                 if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
@@ -476,7 +475,7 @@ void Parser_::process(str c)
                     attribute_value_6 = csv::_core::snk_h_class_DialectZd_escapechar;
                             SNK_KEEP(attribute_value_6);
                 }
-                if (Optional<str>{py::some, c} == attribute_value_6) {
+                if (c == attribute_value_6) {
                     this->state_ = py::stored<Int>(this, csv::ESCAPED_CHAR_);
                 } else {
                     // L93: elif c == " " and d.skipinitialspace:
@@ -571,7 +570,7 @@ void Parser_::process(str c)
                 attribute_value_9 = csv::_core::snk_h_class_DialectZd_escapechar;
                         SNK_KEEP(attribute_value_9);
             }
-            if (Optional<str>{py::some, c} == attribute_value_9) {
+            if (c == attribute_value_9) {
                 this->state_ = py::stored<Int>(this, csv::ESCAPED_CHAR_);
             } else {
                 // L119: elif c == d.delimiter:
@@ -617,7 +616,7 @@ void Parser_::process(str c)
                 attribute_value_11 = csv::_core::snk_h_class_DialectZd_escapechar;
                         SNK_KEEP(attribute_value_11);
             }
-            if (Optional<str>{py::some, c} == attribute_value_11) {
+            if (c == attribute_value_11) {
                 this->state_ = py::stored<Int>(this, csv::ESCAPE_IN_QUOTED_FIELD_);
             } else {
                 // L129: elif c == d.quotechar and d.quoting != QUOTE_NONE:
@@ -634,8 +633,7 @@ void Parser_::process(str c)
                 } else {
                     attribute_value_12 = d->snk_h_get0_quotechar();  SNK_KEEP(attribute_value_12);
                 }
-                bool and_3 = Optional<str>{py::some, c} == attribute_value_12;
-                        SNK_DROP(attribute_value_12);
+                bool and_3 = c == attribute_value_12;  SNK_DROP(attribute_value_12);
                 if (and_3) {
                     Int attribute_value_13;
                     if (py::field_is_set(d, &csv::_core::Dialect::fields_set_, 6)) {
@@ -703,7 +701,7 @@ void Parser_::process(str c)
             } else {
                 attribute_value_16 = d->snk_h_get0_quotechar();
             }
-            and_4 = Optional<str>{py::some, c} == attribute_value_16;
+            and_4 = c == attribute_value_16;
         }
         if (and_4) {
             _add(c);  SNK_CHECK(138);
