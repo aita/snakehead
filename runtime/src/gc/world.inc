@@ -124,6 +124,16 @@ std::atomic<LockWakeFn> g_lock_wake{nullptr};
 bool take_lock(std::atomic<LockWord> &b) noexcept
 {
     LockWord was = b.load(std::memory_order_relaxed);
+    if ((was & lock_state) == lock_lent) {
+        /* (a tracer's, while a cycle marks: whom it is lent to has not used it so since the stop that began the cycle) */
+        if (!b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed))
+            return false;
+        std::atomic<LockWord> &note = lock_note(b);
+        const LockWord kept = note.load(std::memory_order_relaxed);
+        note.store(kept & note_returns, std::memory_order_relaxed);
+        b.fetch_or(count_after(kept), std::memory_order_relaxed);
+        return true;
+    }
     return (was & lock_state) == lock_free && b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed);
 }
 

@@ -468,6 +468,19 @@ public:
     SNAKEHEAD_NOINLINE bool store_shared(std::int64_t at, T value) const
     {
         (void)stored(o_, value);   // (published before the lock is taken)
+#if defined(SNAKEHEAD_LENDS_LOCKS)
+        if constexpr (detail::one_word<typename Slot::type>)
+            if (detail::HeldLock lent{&o_->lock_word}; o_->type.may_be_shared() && detail::use_lent(lent)) {
+                // (no cycle marks, and nothing here is fatal)
+                const auto n = static_cast<std::int64_t>(o_->items.size_now());
+                std::int64_t i;
+                const bool there = detail::placed(at, n, i);
+                if (there) [[likely]]
+                    o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
+                detail::leave_lent(lent);
+                return there;
+            }
+#endif
         const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i;
@@ -1548,7 +1561,7 @@ private:
             return Read::found;
         }
         const detail::LockWord before = lock.load(std::memory_order_acquire);
-        if ((before & detail::lock_state) != detail::lock_free) [[unlikely]]
+        if ((before & detail::lock_state) != detail::lock_free && !detail::lent_to_me(before)) [[unlikely]]
             return Read::not_now;
         if constexpr (!Element) {
             n = static_cast<std::int64_t>(o_->items.size_now());
@@ -1575,6 +1588,8 @@ private:
         if (detail::read_with_lock(&lock))
             return Read::not_now;
         for (int tries = 1; tries < 12; ++tries) {
+            if ((lock.load(std::memory_order_relaxed) & detail::lock_state) == detail::lock_lent)
+                return Read::not_now;   // (to another thread: taking the lock takes it back)
             detail::read_failed(&lock);
             detail::read_again_after(tries);
             if (const Read r = read_once<Element>(lock, at, n, out); r != Read::not_now) {

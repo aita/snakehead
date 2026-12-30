@@ -478,6 +478,22 @@ std::uint64_t put_bits(std::atomic<std::uint64_t> &w, std::uint64_t bits, std::m
     return w.fetch_or(bits, order);
 }
 
+/* The same of a word that nobody else writes meanwhile: which of a region's cells are promoted, scanned, or have their header after a vtable
+ * pointer. Where every store publishes (the store entry) a region's objects are promoted by its own thread, and taken back
+ * by it, or by another while it is blocked; so two plain steps do, however many threads there are. Without the store entry
+ * another region's thread may promote one as well. (Others read these words at any time, hence the release: what is said of an object is seen
+ * by whoever got it from a store that came after.) */
+std::uint64_t put_own_bits(std::atomic<std::uint64_t> &w, std::uint64_t bits) noexcept
+{
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    const std::uint64_t was = w.load(std::memory_order_relaxed);
+    w.store(was | bits, std::memory_order_release);
+    return was;
+#else
+    return put_bits(w, bits, std::memory_order_seq_cst);
+#endif
+}
+
 /* o is shared: marked for the cycle under way, and grey if this call marked it
  * (onto `direct`, the cycle's own stack, or else the calling thread's heap's
  * buffer, which the cycle takes at the boundary). */
@@ -487,7 +503,9 @@ void shade(const Object *o, detail::Stack *direct) noexcept
     Bits *b = bits_of(c.page);
     if (b == nullptr)
         return;
-    if ((put_bits(b->smark[c.word()], c.bit(), std::memory_order_acq_rel) & c.bit()) != 0)
+    /* (marked already, as most are by the end of a mark: seen without the read-modify-write) */
+    if ((b->smark[c.word()].load(std::memory_order_acquire) & c.bit()) != 0 ||
+        (put_bits(b->smark[c.word()], c.bit(), std::memory_order_acq_rel) & c.bit()) != 0)
         return;
     if (refers_to_nothing(o->type))
         return;  /* (reached, and nothing in it to trace) */
@@ -589,10 +607,10 @@ SNAKEHEAD_GC_INLINE Promotion set_promoted(const Object *o, std::uint16_t id, co
     if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(8))
         grey = (put_bits(b->smark[c.word()], c.bit(), std::memory_order_acq_rel) & c.bit()) == 0;
     if (reinterpret_cast<const char *>(o) != cell_start(c))
-        (void)put_bits(b->offset[c.word()], c.bit(), std::memory_order_acq_rel);
+        (void)put_own_bits(b->offset[c.word()], c.bit());
     else if ((b->offset[c.word()].load(std::memory_order_acquire) & c.bit()) != 0)
         b->offset[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
-    const bool won = (put_bits(b->shared[c.word()], c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
+    const bool won = (put_own_bits(b->shared[c.word()], c.bit()) & c.bit()) == 0;
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
     if (won) {
         if (o->type->on_share != nullptr)
@@ -614,6 +632,10 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
              const WalkContext *walk = nullptr) noexcept
 {
     const std::uint16_t id = e & id_mask;
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    if (detail::current->state.id != id) [[unlikely]]
+        std::abort();  /* (put_own_bits(): a region's bits are its thread's to write) */
+#endif
     const Cell c = cell_of(o);
     const auto [won, first] = set_promoted(o, id, c, ensure_bits(c.page, id));
     const bool grey = first && !refers_to_nothing(o->type);
@@ -1156,7 +1178,7 @@ void set_scanned(const Object *o) noexcept
 {
     const Cell c = cell_of(o);
     /* (release: a store that then finds the holder scanned also finds what it referred to promoted) */
-    (void)put_bits(bits_of(c.page)->scanned[c.word()], c.bit(), std::memory_order_release);
+    (void)put_own_bits(bits_of(c.page)->scanned[c.word()], c.bit());
 }
 
 /* The walk: up to max_objects promoted objects of the heap, each one's
@@ -1367,7 +1389,7 @@ bool promote_alone(Heap &h, const Object *value) noexcept
     r.promoted_bytes += bytes;
     r.uncounted_bytes += bytes;
     r.uncounted_objects += 1;
-    (void)put_bits(b->scanned[c.word()], c.bit(), std::memory_order_release);
+    (void)put_own_bits(b->scanned[c.word()], c.bit());
     return true;
 }
 

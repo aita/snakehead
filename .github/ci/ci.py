@@ -287,6 +287,7 @@ JOBS = [
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
     Job("threads-clang", TURN[1], FFI, [
         py("tests/stop_model_test.py"),
+        py("tests/lend_model_test.py"),
         py("tests/threads_alone_test.py"),
         py("tests/host_shares_test.py"),
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),

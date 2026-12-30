@@ -88,6 +88,7 @@ module;
 #include <sys/auxv.h>
 #include <sys/resource.h>   // errors.cpp: the bounds of the native stack
 #include <sys/syscall.h>
+#include <linux/membarrier.h>   // threads.cpp
 #include <unistd.h>
 #include <unwind.h>
 #elif !defined(_WIN32)

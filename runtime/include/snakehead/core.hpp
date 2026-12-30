@@ -225,6 +225,7 @@ struct Object : snakehead::gc::Object {
 // where an operation finds it with no look at its page (snakehead::gc::Type::own_lock).
 struct ContainerObject : Object {
     mutable std::atomic<detail::LockWord> lock_word{0};
+    mutable std::atomic<detail::LockWord> lock_note{0};   // (who used it last, and how often in a row: lock.hpp, "Lent")
 };
 namespace detail {
 // The container of a table, its first member (DictObject, SetObject): what a table's operations lock.

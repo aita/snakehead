@@ -900,3 +900,55 @@ SPEC.md 5.3 T8 (proposed) lets a program give up a part of T7 for single objects
   the time. Its worth is the promise that the program checks, and the classes that the walk cannot follow.
 - **Sealed** is for safety mostly: reads of a list or a dict take no lock and scale already. Elements of several words and sets still take it, and would gain.
 - **Racy** for single objects is the one with a measured gain: threads that each fill a shared list of their own pay 23 ns a store, and 2 under `--threads=racy`.
+
+## 14. A lock lent to the thread that keeps using it
+
+**The question.** With a second thread alive each change of a shared container took its lock: two atomic read-modify-writes, 15 to 20 ns
+for an operation that takes 2 to 5 without them. `tiles` of `bench/host_frames`, which stores into a list for each tile, took 4.5
+times the time of a program without threads then, and 2.1 once the second thread had ended. Most containers are changed by one
+thread for a long time, others now and then only.
+
+**Built** (`runtime/include/snakehead/lock.hpp`, "Lent"; `lend` and `take_back` in `runtime/src/threads.cpp`), for the locks that containers have in
+themselves (a list, a dict, a set, a bytearray):
+
+- *Lending.* Beside the lock's word is a second one, the note: which thread took the lock last, and how often it is still to take it in a row. After 64 times
+  the thread lets the lock go by lending it to itself: the word then has the fourth state and the thread's number, and the note keeps the count.
+- *Use.* A thread that finds its own number in the word writes the object's address into a place of its own (`LockOwner::in`), looks at
+  the word again, does the operation, and clears the place. None of it is a read-modify-write.
+- *Taking back.* Another thread that wants the lock changes the word to held, has the system order the memory of all threads
+  (`membarrier` on Linux, `FlushProcessWriteBuffers` on Windows), waits until the first thread's places do not name the object, and has the lock. Of the
+  first thread's look at the word and the other's at the places, one sees what the other wrote.
+- *Reading without the lock* (section 10) works for the thread it is lent to, as its word does not change. Another thread's read goes to the
+  lock and so takes it back; the count it then gets is one that no read has seen.
+- *While a cycle marks* nobody uses what was lent, and a tracer takes the lock with no more ado. A cycle begins and ends its marking
+  in a stop, so within no operation, as for racy's containers (section 12).
+- *What it may cost.* One call of `membarrier` took 0.3 microseconds here, and may take some more with more cores. Each time an object is taken back it is lent only after four
+  times as many uses (up to 65536), and a thread is lent another only if it took 512 locks for each that was taken back from it.
+- *Where the system has no such call* (macOS, or a Linux that refuses it) nothing is lent, and all is as before.
+
+**Nothing of T7 changes.** Who uses an object lent to it holds its lock, for every purpose: the same rule of what may be done meanwhile, and the same waiting of
+others, so also no new deadlock (what `threads-owner.md` ran into: there the owner let go only at a safe point). Nor does the order that threads see change. Of two
+threads that each change a container and then read the other's, one sees the change, since the second to look has to take something back.
+Letting a lock go with a plain store instead of an exchange would give half the gain on every system, but not keep that; it was tried and not taken.
+
+**Measured** (`bench/threads/operations.py`: one thread at work, a second alive; clang 18, `--release`, nanoseconds):
+
+| | `xs[i] = int` | `xs[i] = obj` | `append`, `pop` | `d[int] =` | `d[str] =` | `in` a set | `b[i] =` | `pairs[i][1]` |
+|---|---|---|---|---|---|---|---|---|
+| before | 19.4 | 19.5 | 20.6 | 18.4 | 21.2 | 16.5 | 16.8 | 16.2 |
+| lent | 3.7 | 4.0 | 5.4 | 7.0 | 15.3 | 5.3 | 5.2 | 5.0 |
+| racy | 2.7 | 3.3 | 1.2 | 8.3 | 20.0 | 7.4 | 2.8 | 2.8 |
+
+**A promotion without read-modify-writes.** `churn` publishes each object it makes, and three tenths of its time were the atomic operations on the page's bits. Which of a
+region's objects are promoted and scanned is written by its own thread alone, where every store publishes, so two plain steps do it (`put_own_bits`).
+
+**Tested.**
+
+- `tests/lend_model_test.py` goes through every interleaving of the lending with the stores' buffers of x86-64 in it, and finds each line left out.
+- `tests/runtime/threads_lent.cpp` has four threads take and let go of a few such locks as often as they can. Without the system's barrier, or without the wait for the
+  operation under way, it fails; without the second look at the word, or where a sleeper is forgotten (below), it does not: those two are the model's alone.
+- `tests/cases/threads_lent.py` has three threads change the same containers for long, and one look at them.
+- Under ThreadSanitizer and AddressSanitizer a lock is lent after two uses, so that every program with threads lends and takes back all the time. That found one
+  mistake that the model had no word for then: a thread that was woken in the place of all who sleep for a lock, and took it back from one that had been lent it
+  meanwhile, did not say that others still sleep.
+- Not tested: ARM64, whose looser order the model leaves out.
