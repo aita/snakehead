@@ -47,7 +47,7 @@ inline str defpath{};
 inline Optional<str> altsep = Optional<str>{std::monostate{}};
 inline str devnull{};
 
-// L44: def join(a: StrPath, *p: StrPath) -> str:
+// L46: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -55,84 +55,95 @@ inline str devnull{};
 str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
         tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p);
 
-// L61: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L90: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L92: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
 SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L96: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// L98: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
 // The tail contains anything after the root.
 std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L108: def basename(p: StrPath) -> str:
+// L110: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L114: def dirname(p: StrPath) -> str:
+// L116: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L119: def ismount(path: StrPath) -> bool:
+// L121: def ismount(path: StrPath) -> bool:
 // Test whether a path is a mount point
 bool ismount(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L134: def expanduser(path: StrPath) -> str:
+// L136: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L186: def normpath(path: StrPath) -> str:
-// Normalize path, eliminating double slashes, etc.
-str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+}  // namespace snk::posixpath
 
-// L204: def abspath(path: StrPath) -> str:
+namespace snk::posixpath {
+
+// L189: def _normal(name: str, /) -> str:
+SNK_SMALL str _normal(str name);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L192: def normpath(path: StrPath) -> str:
+// Normalize path, eliminating double slashes, etc.
+SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+
+// L197: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L212: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
+// L205: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any
 // symbolic links encountered in the path.
 str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
         std::variant<::snk::snakehead_osbase::AllowMissing*, bool> strict =
         std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<1>, false});
 
-// L313: def exists(path: StrPath | int) -> bool:
+// L306: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
-// L322: def lexists(path: StrPath) -> bool:
+// L315: def lexists(path: StrPath) -> bool:
 // Test whether a path exists.  Returns True for broken symbolic links
 bool lexists(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L331: def isfile(path: StrPath | int) -> bool:
+// L324: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
 bool isfile(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
-// L340: def isdir(s: StrPath | int) -> bool:
+// L333: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s);
 
-// L356: def islink(path: StrPath) -> bool:
+// L349: def islink(path: StrPath) -> bool:
 // Test whether a path is a symbolic link
 bool islink(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L365: def getsize(filename: StrPath | int) -> int:
+// L358: def getsize(filename: StrPath | int) -> int:
 // Return the size of a file, reported by os.stat().
 SNK_SMALL Int getsize(std::variant<::snk::snakehead_files::PathLike*, Int, str> filename);
 
-// L385: def samestat(s1: stat_result, s2: stat_result) -> bool:
+// L378: def samestat(s1: stat_result, s2: stat_result) -> bool:
 // Test whether two stat buffers reference the same file
 SNK_SMALL bool samestat(::snk::snakehead_osbase::stat_result* s1,
         ::snk::snakehead_osbase::stat_result* s2);
 
-// L395: def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
+// L388: def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
 // Test whether two pathnames reference the same actual file or directory
 //
 // This is determined by the device number and i-node number and

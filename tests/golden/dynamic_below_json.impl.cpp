@@ -231,7 +231,7 @@ void snk_h_top()
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
     ::snk::io::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(5);
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_below_json::k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_json::snk_h_set_k = false;
     dynamic_below_json::o = py::stored_global<Any>(py::dyn::unbound());

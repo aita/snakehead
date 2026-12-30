@@ -18,7 +18,6 @@
 // Changes: written in the Snakehead subset.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -29,16 +28,13 @@ import snakehead;
 namespace snk::binascii {
 
 namespace py = snakehead;
-using py::Int, py::bytearray, py::bytes, py::list;
-
-Int _hex_value(Int c);
+using py::Int, py::bytes, py::list;
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
 inline bytes HEX_{};
-inline bytes HEX_UPPER_{};
 inline bytes BASE64_{};
 inline list<Int> BASE64_VALUES_ = list<Int>::of_object(nullptr);
 inline list<Int> CRC_ = list<Int>::of_object(nullptr);
@@ -47,54 +43,36 @@ inline list<Int> CRC_ = list<Int>::of_object(nullptr);
 
 namespace snk::binascii {
 
-constexpr std::int64_t MAXLINE_ = 76;
+// L44: def _qp_data(data: bytes, header: bool, /) -> bytes:
+SNK_SMALL bytes _qp_data(bytes data, bool header);
 
-// L56: def _values(alphabet: bytes) -> list[int]:
+// L48: def _qp_text(data: bytes, quotetabs: bool, istext: bool, header: bool, /) -> bytes:
+SNK_SMALL bytes _qp_text(bytes data, bool quotetabs, bool istext, bool header);
+
+// L62: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet);
 
-// L170: def _crc_table() -> list[int]:
+// L176: def _crc_table() -> list[int]:
 list<Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L191: def a2b_qp(data: bytes, header: bool = False) -> bytes:
+// L197: def a2b_qp(data: bytes, header: bool = False) -> bytes:
 // Decode a string of qp-encoded data.
-bytes a2b_qp(bytes data, bool header = false);
+SNK_SMALL bytes a2b_qp(bytes data, bool header = false);
 
-}  // namespace snk::binascii
-
-namespace snk::binascii {
-
-// L226: def _hex_value(c: int) -> int:
-SNK_SMALL Int _hex_value(Int c);
-
-// L239: def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header:
-//         bool) -> bool:
-bool _must_quote(bytes data, Int at, Int linelen, bool quotetabs, bool istext, bool header);
-
-// L249: def _quoted(out: bytearray, c: int) -> None:
-SNK_SMALL void _quoted(bytearray out_, Int c);
-
-// L255: def _soft_break(out: bytearray, crlf: bool) -> None:
-SNK_SMALL void _soft_break(bytearray out_, bool crlf);
-
-}  // namespace snk::binascii
-
-export namespace snk::binascii {
-
-// L262: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
+// L202: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
 //         -> bytes:
 // Encode a string using quoted-printable encoding.
-bytes b2a_qp(bytes data, bool quotetabs = false, bool istext = true, bool header = false);
+SNK_SMALL bytes b2a_qp(bytes data, bool quotetabs = false, bool istext = true, bool header = false);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, HEX_);
-    py::trace(tracer, HEX_UPPER_);
     py::trace(tracer, BASE64_);
     py::trace(tracer, BASE64_VALUES_);
     py::trace(tracer, CRC_);

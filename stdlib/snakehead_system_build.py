@@ -36,6 +36,7 @@ ffibuilder.cdef("""
     int64_t sys_open_as(const char *path, int64_t flags, int64_t mode);
     int64_t sys_open_flag(int64_t which);
     int64_t sys_check(int64_t fd);
+    int64_t sys_look(int64_t fd);
     int64_t sys_close(int64_t fd);
     int64_t sys_size_left(int64_t fd);
     int64_t sys_isatty(int64_t fd);
@@ -488,6 +489,26 @@ static int64_t sys_check(int64_t fd)
     if (S_ISDIR(st.st_mode))
         return -sys_code(EISDIR);
     return !S_ISREG(st.st_mode);
+#endif
+}
+
+/* The same with a file's size: 0 for one whose read may wait, 1 and the bytes of a file on a disk */
+static int64_t sys_look(int64_t fd)
+{
+#if defined(_WIN32)
+    struct _stat64 st;
+    int r = 0;
+    SYS_QUIET(r = _fstat64((int)fd, &st));
+    if (r < 0)
+        return sys_error();
+    return (st.st_mode & _S_IFMT) != _S_IFREG ? 0 : 1 + (int64_t)st.st_size;
+#else
+    struct stat st;
+    if (fstat((int)fd, &st) < 0)
+        return sys_error();
+    if (S_ISDIR(st.st_mode))
+        return -sys_code(EISDIR);
+    return !S_ISREG(st.st_mode) ? 0 : 1 + (int64_t)st.st_size;
 #endif
 }
 

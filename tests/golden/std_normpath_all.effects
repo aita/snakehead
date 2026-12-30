@@ -1,0 +1,270 @@
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+_fits: noraise; noalloc
+_size: may raise OverflowError; noalloc
+repeat: may raise OverflowError; may allocate: line 87 is a generator, whose call allocates its frame
+product: may raise OverflowError, ValueError, IndexError; may allocate: line 508 allocates a list
+_product: may raise IndexError; may allocate: line 514 is a generator, whose call allocates its frame
+[../../stdlib/errno.py]
+$init: may raise Exception; may allocate: line 21 makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/snakehead_files.py]
+PathLike.__fspath__: noraise; noalloc
+fspath: noraise; noalloc
+taken: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError; may allocate: line 55 calls the host function sys_data, which allocates (@allocates)
+_text: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 59 makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates
+os_error: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 65 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
+encode_path: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate: line 86 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+decode_name: may raise Exception, UnicodeDecodeError, UnicodeEncodeError, LookupError, ValueError; may allocate: line 93 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/snakehead_osbase.py]
+AllowMissing.__repr__: noraise; noalloc
+Environ.__init__: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 138 allocates a dict
+Environ._key: noraise; may allocate: line 152 allocates a str
+Environ.__getitem__: may raise KeyError; may allocate: line 155 calls Environ._key, which allocates a str (line 152)
+Environ.__setitem__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 161 calls Environ._key, which allocates a str (line 152)
+Environ.__delitem__: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate: line 166 calls Environ._key, which allocates a str (line 152)
+Environ.__contains__: noraise; may allocate: line 173 calls Environ._key, which allocates a str (line 152)
+Environ.__len__: noraise; noalloc
+Environ.__iter__: noraise; may allocate: line 178 creates a generator, which allocates its frame
+Environ.__repr__: noraise; may allocate: line 183 allocates a list
+Environ.get: noraise; may allocate: line 188 calls Environ._key, which allocates a str (line 152)
+Environ.keys: noraise; may allocate: line 192 allocates a list
+Environ.values: noraise; may allocate: line 195 allocates a list
+Environ.items: noraise; may allocate: line 198 allocates a list
+Environ.copy: noraise; may allocate: line 201 allocates a dict
+Environ.setdefault: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate: line 204 calls Environ.__contains__, which calls Environ._key, which allocates a str (line 152)
+Environ.pop: may raise KeyError, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 209 calls Environ._key, which allocates a str (line 152)
+Environ.update: may raise RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 219 calls Environ.__setitem__, which calls Environ._key, which allocates a str (line 152)
+put: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 225 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+remove: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 232 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Environ___iter__: noraise; may allocate: line 178 is a generator, whose call allocates its frame
+$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 19 makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates
+[../../stdlib/posixpath.py]
+_normal: noraise; may allocate: line 189 allocates a str
+normpath: noraise; may allocate: line 194 allocates a str
+$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate: line 13 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
+[../../stdlib/zlib.py]
+_crc32: noraise; may allocate: line 96 makes an int that has no range (`def _crc32(data: bytes, value: int) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_version: noraise; may allocate: line 104 allocates a str
+crc32: noraise; may allocate: line 440 makes an int that has no range (`_crc32(data, value & 0xFFFFFFFF)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: noraise; may allocate: line 127 allocates a str
+[../../stdlib/math.py]
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+fabs: noraise; noalloc
+_frexp_mantissa: noraise; noalloc
+_frexp_exponent: noraise; noalloc
+frexp: noraise; noalloc
+_modf_fraction: noraise; noalloc
+_modf_integer: noraise; noalloc
+modf: noraise; noalloc
+isnan: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/time.py]
+time: noraise; noalloc
+time_ns: noraise; noalloc
+[../../stdlib/datetime.py]
+_local_offset: may raise Exception; may allocate: line 67 makes an int that has no range (`def _local_offset(t: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_local_name: noraise; may allocate: line 71 allocates a str
+_is_leap: noraise; noalloc
+_days_before_year: noraise; may allocate: line 81 makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates
+_days_in_month: may raise IndexError; noalloc
+_days_before_month: may raise IndexError; may allocate: line 94 makes an int that has no range (`_DAYS_BEFORE_MONTH[month]` is an element of plain int), which may be a big int, which allocates
+_ymd2ord: may raise IndexError; may allocate: line 99 calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+_ord2ymd: may raise ZeroDivisionError, IndexError; may allocate: line 109 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+_isoweek1monday: may raise IndexError; may allocate: line 131 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+_isoweek_to_gregorian: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 147 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+_check_ordinal: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 163 calls _ord2ymd, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 109)
+_check_date_fields: may raise ValueError, IndexError; noalloc
+_check_time_fields: may raise ValueError; noalloc
+_divide_and_round: may raise ZeroDivisionError; may allocate: line 196 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+_ratio: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 212 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_check_span: may raise OverflowError; noalloc
+_divided: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 230 calls _ratio, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_scaled: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 254 calls _ratio, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_class_name: noraise; may allocate: line 287 allocates a str
+_pad: may raise MemoryError, OverflowError; may allocate: line 296 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
+_number: may raise MemoryError, OverflowError; may allocate: line 306 allocates a str
+_text: may raise MemoryError, OverflowError; may allocate: line 316 calls _pad, which makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates (line 296)
+_wrap_strftime: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, Exception; may allocate: line 325 allocates a list
+_iso_week: may raise IndexError; may allocate: line 360 calls _isoweek1monday, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+_strftime: may raise IndexError, TypeError, MemoryError, OverflowError, Exception; may allocate: line 373 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+_format_time: may raise ValueError; may allocate: line 517 allocates a str
+_format_offset: may raise ZeroDivisionError; may allocate: line 532 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+_is_ascii_digit: noraise; noalloc
+_digits_at: noraise; may allocate: line 555 makes an int that has no range (`def _digits_at(s: str, pos: int, count: int, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_digits: may raise ValueError; may allocate: line 562 makes an int that has no range (`_digits_at(s, pos, count)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_find_isoformat_datetime_separator: may raise IndexError, ValueError; may allocate: line 573 allocates a str
+_parse_isoformat_date: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 606 calls _digits, which makes an int that has no range (`_digits_at(s, pos, count)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 562)
+_parse_hh_mm_ss_ff: may raise IndexError, ValueError; may allocate: line 636 allocates a list
+_parse_isoformat_time: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, TypeError; may allocate: line 680 allocates a str
+_check_finite: may raise ValueError, OverflowError; noalloc
+timedelta.__init__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 752 allocates a list
+timedelta.__repr__: noraise; may allocate: line 801 allocates a list
+timedelta.__str__: may raise ZeroDivisionError; may allocate: line 813 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+timedelta.__format__: may raise TypeError, ZeroDivisionError; may allocate: line 826 calls timedelta.__str__, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 813)
+timedelta.total_seconds: may raise OverflowError; may allocate: line 830 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.days: noraise; noalloc
+timedelta.seconds: noraise; noalloc
+timedelta.microseconds: noraise; noalloc
+timedelta.__add__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 849 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__sub__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 853 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__neg__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 857 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__pos__: noraise; noalloc
+timedelta.__abs__: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 865 calls timedelta.__neg__, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 857)
+timedelta.__mul__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 870 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__rmul__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 876 calls timedelta.__mul__, which calls _scaled, which calls _ratio, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+timedelta._to_microseconds: noraise; may allocate: line 879 makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates
+timedelta.__floordiv__: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 887 calls timedelta._floordiv_by_timedelta, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta._floordiv_by_timedelta: may raise ZeroDivisionError; may allocate: line 892 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta._floordiv_by_int: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 895 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__truediv__: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 903 calls timedelta._truediv_by_timedelta, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta._truediv_by_timedelta: may raise OverflowError, ZeroDivisionError; may allocate: line 909 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta._truediv_by_float: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 912 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta._truediv_by_int: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 915 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__mod__: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 918 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__divmod__: may raise ZeroDivisionError, ValueError, OverflowError; may allocate: line 921 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__eq__: noraise; noalloc
+timedelta.__lt__: noraise; may allocate: line 933 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__le__: noraise; may allocate: line 936 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__gt__: noraise; may allocate: line 939 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__ge__: noraise; may allocate: line 942 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timedelta.__hash__: noraise; may allocate: line 945 makes an int that has no range (`hash((self._days, self._seconds, self._microseconds))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+timedelta.__bool__: noraise; noalloc
+IsoCalendarDate.__repr__: noraise; may allocate: line 959 allocates a str
+date.__init__: may raise ValueError, IndexError; noalloc
+date.year: noraise; noalloc
+date.month: noraise; noalloc
+date.day: noraise; noalloc
+date.toordinal: may raise IndexError; may allocate: line 996 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.weekday: may raise IndexError; may allocate: line 1002 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.isoweekday: may raise IndexError; may allocate: line 1008 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.isocalendar: may raise IndexError, ZeroDivisionError; may allocate: line 1013 calls _isoweek1monday, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.fromtimestamp: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError; may allocate: line 1031 calls _floor_seconds, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+date.today: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError; may allocate: line 1040 calls date.fromtimestamp, which calls _floor_seconds, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+date.fromordinal: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 1045 calls _check_ordinal, which calls _ord2ymd, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 109)
+date.fromisoformat: may raise IndexError, ZeroDivisionError, ValueError; may allocate: line 1054 calls _parse_isoformat_date, which calls _digits, which makes an int that has no range (`_digits_at(s, pos, count)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 562)
+date.fromisocalendar: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 1066 calls _isoweek_to_gregorian, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.__repr__: noraise; may allocate: line 1072 allocates a str
+date.ctime: may raise IndexError; may allocate: line 1076 calls date.isoweekday, which calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.strftime: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, Exception; may allocate: line 1082 calls _wrap_strftime, which allocates a list (line 325)
+date.__format__: may raise MemoryError, OverflowError, ZeroDivisionError, IndexError, TypeError, Exception; may allocate: line 1086 calls date.strftime, which calls _wrap_strftime, which allocates a list (line 325)
+date.isoformat: noraise; may allocate: line 1091 allocates a str
+date.__str__: noraise; may allocate: line 1094 calls date.isoformat, which allocates a str (line 1091)
+date.replace: may raise ValueError, IndexError; may allocate: line 1099 allocates a date object (it escapes: returned at line 1099)
+date.__eq__: noraise; noalloc
+date.__le__: noraise; noalloc
+date.__lt__: noraise; noalloc
+date.__ge__: noraise; noalloc
+date.__gt__: noraise; noalloc
+date._cmp: noraise; noalloc
+date.__hash__: noraise; may allocate: line 1128 makes an int that has no range (`hash((self._year, self._month, self._day))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+date.__add__: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate: line 1133 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.__radd__: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate: line 1139 calls date.__add__, which calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date.__sub__: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 1148 calls date._sub_by_timedelta, which makes an int that has no range (`other.days` is a call's result of plain int), which may be a big int, which allocates (line 1155)
+date._sub_by_date: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 1152 calls date.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+date._sub_by_timedelta: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 1155 makes an int that has no range (`other.days` is a call's result of plain int), which may be a big int, which allocates
+_floor_seconds: may raise ValueError, OverflowError; may allocate: line 1164 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_check_utc_offset: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 1173 calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+tzinfo.__repr__: noraise; may allocate: line 1186 allocates a str
+tzinfo.tzname: may raise NotImplementedError; noalloc
+tzinfo.utcoffset: may raise NotImplementedError; noalloc
+tzinfo.dst: may raise NotImplementedError; noalloc
+tzinfo.fromutc: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError, OverflowError, IndexError; may allocate: line 1204 calls datetime.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timezone.__init__: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 1230 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+timezone.__eq__: noraise; noalloc
+timezone.__hash__: noraise; may allocate: line 1240 calls timedelta.__hash__, which makes an int that has no range (`hash((self._days, self._seconds, self._microseconds))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 945)
+timezone.__repr__: may raise ZeroDivisionError, TypeError; may allocate: line 1256 allocates a str
+timezone.__str__: may raise ZeroDivisionError; may allocate: line 1260 calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 536)
+timezone._tzname: may raise ZeroDivisionError; may allocate: line 1267 calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 536)
+timezone.utcoffset: noraise; noalloc
+timezone.tzname: may raise ZeroDivisionError; may allocate: line 1274 calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 536)
+timezone.dst: noraise; noalloc
+timezone.fromutc: may raise ValueError, IndexError, ZeroDivisionError, OverflowError; may allocate: line 1282 calls datetime.__add__, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+time.__init__: may raise ValueError; noalloc
+time.hour: noraise; noalloc
+time.minute: noraise; noalloc
+time.second: noraise; noalloc
+time.microsecond: noraise; noalloc
+time.tzinfo: noraise; noalloc
+time.fold: noraise; noalloc
+time.fromisoformat: may raise IndexError, OverflowError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1347 allocates a str
+time.__eq__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1360 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time.__le__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1364 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time.__lt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1367 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time.__ge__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1370 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time.__gt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1373 calls time._cmp, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time._cmp: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1382 calls time.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time._day_microseconds: noraise; may allocate: line 1398 makes an int that has no range (`self._hour` is a field of plain int), which may be a big int, which allocates
+time.__hash__: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate: line 1403 calls time.replace, which allocates a time object (it escapes: returned at line 1486) (line 1486)
+time._tzstr: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1413 calls time.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time.__repr__: may raise ZeroDivisionError, TypeError; may allocate: line 1417 allocates a str
+time.isoformat: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate: line 1436 calls _format_time, which allocates a str (line 517)
+time.__str__: may raise ValueError, NotImplementedError, ZeroDivisionError, TypeError; may allocate: line 1443 calls time.isoformat, which calls _format_time, which allocates a str (line 517)
+time.strftime: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1448 calls time.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time._zone: may raise NotImplementedError, ZeroDivisionError; may allocate: line 1451 calls time.tzname, which calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 536)
+time.__format__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1456 calls time.strftime, which calls _wrap_strftime, which allocates a list (line 325)
+time.utcoffset: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1466 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time.tzname: may raise NotImplementedError, ZeroDivisionError; may allocate: line 1473 calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 536)
+time.dst: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1480 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+time.replace: may raise TypeError, ValueError; may allocate: line 1486 allocates a time object (it escapes: returned at line 1486)
+_replaced_tz: may raise TypeError; noalloc
+_same_offset: noraise; noalloc
+datetime.__init__: may raise ValueError, IndexError; noalloc
+datetime.year: noraise; noalloc
+datetime.month: noraise; noalloc
+datetime.day: noraise; noalloc
+datetime.toordinal: may raise IndexError; may allocate: line 1564 calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.weekday: may raise IndexError; may allocate: line 1570 calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.isoweekday: may raise IndexError; may allocate: line 1576 calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.isocalendar: may raise IndexError, ZeroDivisionError; may allocate: line 1581 calls _isoweek1monday, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.hour: noraise; noalloc
+datetime.minute: noraise; noalloc
+datetime.second: noraise; noalloc
+datetime.microsecond: noraise; noalloc
+datetime.tzinfo: noraise; noalloc
+datetime.fold: noraise; noalloc
+datetime.fromtimestamp: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError, NotImplementedError, TypeError; may allocate: line 1631 calls _floor_seconds, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+datetime.now: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, TypeError; may allocate: line 1669 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+datetime.today: may raise ZeroDivisionError, ValueError, OverflowError, Exception, IndexError, NotImplementedError, TypeError; may allocate: line 1678 calls datetime.now, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 1669)
+datetime.fromordinal: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 1683 calls _check_ordinal, which calls _ord2ymd, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 109)
+datetime.fromisocalendar: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 1690 calls _isoweek_to_gregorian, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.combine: may raise TypeError, ValueError, IndexError; may allocate: line 1696 allocates a datetime object (it escapes: returned at line 1696)
+datetime.fromisoformat: may raise ValueError, IndexError, ZeroDivisionError, OverflowError, TypeError; may allocate: line 1705 calls _find_isoformat_datetime_separator, which allocates a str (line 573)
+datetime.date: may raise ValueError, IndexError; may allocate: line 1740 allocates a date object (it escapes: returned at line 1740)
+datetime.time: may raise ValueError; may allocate: line 1744 allocates a time object (it escapes: returned at line 1744)
+datetime.timetz: may raise ValueError; may allocate: line 1748 allocates a time object (it escapes: returned at line 1748)
+datetime.replace: may raise TypeError, ValueError, IndexError; may allocate: line 1756 allocates a datetime object (it escapes: returned at line 1756)
+datetime._local_timezone: may raise IndexError, Exception, NotImplementedError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate: line 1768 calls datetime._mktime, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.astimezone: may raise NotImplementedError, ZeroDivisionError, ValueError, IndexError, OverflowError, TypeError, Exception; may allocate: line 1788 calls datetime._mktime, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.ctime: may raise IndexError; may allocate: line 1801 calls datetime.isoweekday, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.isoformat: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate: line 1812 allocates a str
+datetime.__repr__: may raise ZeroDivisionError, TypeError; may allocate: line 1820 allocates a str
+datetime.__str__: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate: line 1835 calls datetime.isoformat, which allocates a str (line 1812)
+datetime.strftime: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1839 calls datetime.tzname, which calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 536)
+datetime.__format__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, MemoryError, OverflowError, IndexError, Exception; may allocate: line 1846 calls datetime.strftime, which calls _wrap_strftime, which allocates a list (line 325)
+datetime.timestamp: may raise OverflowError, IndexError, Exception, NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1852 calls datetime._mktime, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime._naive_seconds: may raise IndexError; may allocate: line 1861 calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime._mktime: may raise IndexError, Exception; may allocate: line 1866 calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.utcoffset: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1875 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+datetime.tzname: may raise NotImplementedError, ZeroDivisionError; may allocate: line 1882 calls timezone.tzname, which calls timezone._tzname, which calls _format_offset, which makes an int that has no range (`us` has no range), which may be a big int, which allocates (line 536)
+datetime.dst: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate: line 1889 calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+datetime.__eq__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1895 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1921)
+datetime.__le__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1899 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1921)
+datetime.__lt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1902 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1921)
+datetime.__ge__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1905 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1921)
+datetime.__gt__: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1908 calls datetime._cmp, which makes an int that has no range (`self._fold` is a field of plain int), which may be a big int, which allocates (line 1921)
+datetime._cmp: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate: line 1917 calls datetime.utcoffset, which calls _check_utc_offset, which calls timedelta._to_microseconds, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 879)
+datetime.__add__: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 1946 calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.__radd__: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 1957 calls datetime.__add__, which calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.__sub__: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, NotImplementedError, TypeError; may allocate: line 1966 calls datetime._sub_by_timedelta, which calls timedelta.__neg__, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 857)
+datetime._sub_by_timedelta: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 1970 calls timedelta.__neg__, which makes an int that has no range (`self._days` is a field of plain int), which may be a big int, which allocates (line 857)
+datetime._sub_by_datetime: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, NotImplementedError, TypeError; may allocate: line 1973 calls datetime._naive_seconds, which calls datetime.toordinal, which calls _ymd2ord, which calls _days_before_year, which makes an int that has no range (`year` is a parameter of plain int), which may be a big int, which allocates (line 81)
+datetime.__hash__: may raise TypeError, ValueError, IndexError, NotImplementedError, ZeroDivisionError; may allocate: line 1988 calls datetime.replace, which allocates a datetime object (it escapes: returned at line 1756) (line 1756)
+_from_seconds: may raise ZeroDivisionError, ValueError, IndexError; may allocate: line 2003 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+_mktime: may raise Exception; may allocate: line 2016 makes an int that has no range (`_local_offset(t)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate: line 54 allocates a list
+[std_normpath_all.py]
+$init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, ZeroDivisionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
+$start: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, ZeroDivisionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)

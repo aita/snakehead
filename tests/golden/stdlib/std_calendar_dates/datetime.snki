@@ -38,11 +38,12 @@ def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: i
 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str: may raise ValueError; may allocate; escapes hh, mm, ss, us
 def _format_offset(off: timedelta | None, sep: str) -> str: may raise ZeroDivisionError, ValueError; may allocate
 def _is_ascii_digit(c: str) -> bool: noalloc
-def _digits(s: str, pos: int, count: int) -> int: may raise ValueError, IndexError, TypeError; may allocate
+def _digits_at(s: str, pos: int, count: int) -> int: may allocate
+def _digits(s: str, pos: int, count: int) -> int: may raise ValueError; may allocate
 def _find_isoformat_datetime_separator(dtstr: str) -> int: may raise IndexError, ValueError; may allocate
-def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]: may raise ValueError, IndexError, TypeError, ZeroDivisionError; may allocate; escapes dtstr
-def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]: may raise IndexError, ValueError, TypeError; may allocate; escapes tstr
-def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]: may raise ValueError, IndexError, TypeError, OverflowError, ZeroDivisionError; may allocate; escapes tstr
+def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]: may raise ValueError, IndexError, ZeroDivisionError; may allocate; escapes dtstr
+def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]: may raise IndexError, ValueError; may allocate; escapes tstr
+def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes tstr
 def _check_finite(x: float) -> None: may raise ValueError, OverflowError; noalloc
 class timedelta: heap
   field _days: int
@@ -104,7 +105,7 @@ class date: heap
   def fromtimestamp(timestamp: float | int) -> date: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError; may allocate; escapes timestamp
   def today() -> date: may raise ValueError, OverflowError, Exception, ZeroDivisionError, IndexError; may allocate
   def fromordinal(ordinal: int) -> date: may raise ValueError, ZeroDivisionError, IndexError; may allocate; escapes ordinal
-  def fromisoformat(date_string: str) -> date: may raise IndexError, TypeError, ZeroDivisionError, ValueError; may allocate; escapes date_string
+  def fromisoformat(date_string: str) -> date: may raise IndexError, ZeroDivisionError, ValueError; may allocate; escapes date_string
   def fromisocalendar(year: int, week: int, day: int) -> date: may raise ValueError, IndexError, ZeroDivisionError; may allocate
   def __repr__() -> str: may raise ValueError; may allocate
   def ctime() -> str: may raise IndexError, ValueError; may allocate
@@ -166,7 +167,7 @@ class time: heap
   def microsecond() -> int: noalloc
   def tzinfo() -> tzinfo | None: noalloc
   def fold() -> int: noalloc
-  def fromisoformat(time_string: str) -> time: may raise IndexError, TypeError, OverflowError, ZeroDivisionError, RecursionError, AttributeError, ValueError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes time_string
+  def fromisoformat(time_string: str) -> time: may raise IndexError, OverflowError, ZeroDivisionError, RecursionError, TypeError, AttributeError, ValueError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes time_string
   def __eq__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def __le__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
   def __lt__(other: time) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError; may allocate
@@ -221,7 +222,7 @@ class datetime: heap
   def fromordinal(ordinal: int) -> datetime: may raise ValueError, ZeroDivisionError, IndexError; may allocate; escapes ordinal
   def fromisocalendar(year: int, week: int, day: int) -> datetime: may raise ValueError, IndexError, ZeroDivisionError; may allocate
   def combine(date: date, time: time, tzinfo: bool | tzinfo | None) -> datetime: may raise TypeError, ValueError, IndexError; may allocate; escapes tzinfo
-  def fromisoformat(date_string: str) -> datetime: may raise ValueError, IndexError, TypeError, ZeroDivisionError, OverflowError, RecursionError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes date_string
+  def fromisoformat(date_string: str) -> datetime: may raise ValueError, IndexError, ZeroDivisionError, OverflowError, RecursionError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes date_string
   def date() -> date: may raise ValueError, IndexError; may allocate
   def time() -> time: may raise ValueError; may allocate
   def timetz() -> time: may raise ValueError; may allocate
@@ -258,4 +259,4 @@ class datetime: heap
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime: may raise ZeroDivisionError, ValueError, IndexError; may allocate; escapes t, us, tz, fold
 def _mktime(t: int, fold: int) -> int: may raise Exception; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate
-cpp-interface 72e75fe81643afc0320b0b50a29564f1
+cpp-interface 58049013c62ed58cc258fd69cfc76c22

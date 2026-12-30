@@ -35,7 +35,6 @@ using py::Int, py::bytes, py::list;
 export namespace snk::binascii {
 
 inline bytes HEX_{};
-inline bytes HEX_UPPER_{};
 inline bytes BASE64_{};
 inline list<Int> BASE64_VALUES_ = list<Int>::of_object(nullptr);
 inline list<Int> CRC_ = list<Int>::of_object(nullptr);
@@ -44,18 +43,18 @@ inline list<Int> CRC_ = list<Int>::of_object(nullptr);
 
 namespace snk::binascii {
 
-// L56: def _values(alphabet: bytes) -> list[int]:
+// L62: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet);
 
-// L170: def _crc_table() -> list[int]:
+// L176: def _crc_table() -> list[int]:
 list<Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L183: def crc32(data: bytes, value: int = 0, /) -> int:
+// L189: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 Int crc32(bytes data, Int value = 0);
 
@@ -63,7 +62,6 @@ Int crc32(bytes data, Int value = 0);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, HEX_);
-    py::trace(tracer, HEX_UPPER_);
     py::trace(tracer, BASE64_);
     py::trace(tracer, BASE64_VALUES_);
     py::trace(tracer, CRC_);

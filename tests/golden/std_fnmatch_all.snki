@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_fnmatch_all (std_fnmatch_all.py)
+imports fnmatch itertools
+def $init() -> None: may raise OverflowError, ValueError, IndexError, KeyboardInterrupt, NameError, KeyError, AssertionError, RecursionError; may allocate
+def $start() -> None: may raise OverflowError, ValueError, IndexError, KeyboardInterrupt, NameError, KeyError, AssertionError, RecursionError; may allocate
+cpp-interface 874c17a159925633b4c319efa5d32bbe

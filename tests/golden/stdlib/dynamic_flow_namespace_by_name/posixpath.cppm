@@ -41,7 +41,7 @@ inline str defpath{};
 inline Optional<str> altsep = Optional<str>{std::monostate{}};
 inline str devnull{};
 
-// L108: def basename(p: StrPath) -> str:
+// L110: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 

@@ -120,7 +120,7 @@ constexpr std::int64_t DI4Y_ = 1461;
 
 export namespace snk::datetime {
 
-// L726: class timedelta:
+// L727: class timedelta:
 // Difference between two datetime values.
 //
 // timedelta(days=0, seconds=0, microseconds=0, milliseconds=0, minutes=0, hours=0, weeks=0)
@@ -261,7 +261,7 @@ inline constexpr py::TypeTable timedelta_table_{reflect_pool_, timedelta_members
 inline std::uint64_t hash_key(timedelta* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(timedelta* a, timedelta* b) { return py::py_eq(a, b); }
 
-// L952: class IsoCalendarDate(NamedTuple):
+// L953: class IsoCalendarDate(NamedTuple):
 struct IsoCalendarDate {
     static const py::Descriptor descriptor;
     using value_box_ = void;   // (dynamic code holds it in a snakehead::ValueBox)
@@ -269,7 +269,7 @@ struct IsoCalendarDate {
     Int week;
     Int weekday;
 
-    // L957: def __repr__(self) -> str:
+    // L958: def __repr__(self) -> str:
     SNK_SMALL str repr_() const;
 
     void trace_fields(py::Tracer& t) const;
@@ -308,7 +308,7 @@ inline std::uint64_t hash_key(const IsoCalendarDate& o) { return py::hash_key(as
 inline bool key_equal(const IsoCalendarDate& a,
         const IsoCalendarDate& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
-// L961: class date:
+// L962: class date:
 // date(year, month, day) --> date object
 struct snk_h_type_date : Object {
     static const py::GcType gc_type;
@@ -446,7 +446,7 @@ inline constexpr py::TypeTable date_table_{reflect_pool_, date_members_, date_by
 inline std::uint64_t hash_key(snk_h_type_date* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(snk_h_type_date* a, snk_h_type_date* b) { return py::py_eq(a, b); }
 
-// L1181: class tzinfo:
+// L1182: class tzinfo:
 // Abstract base class for time zone info objects.
 struct snk_h_type_tzinfo : Object {
     static const py::GcType gc_type;
@@ -481,7 +481,7 @@ inline constexpr py::TypeTable tzinfo_table_{reflect_pool_, tzinfo_members_, tzi
 #pragma GCC diagnostic pop
 #endif
 
-// L1218: class timezone(tzinfo):
+// L1219: class timezone(tzinfo):
 // Fixed offset from UTC implementation of tzinfo.
 struct timezone : snk_h_type_tzinfo {
     static const py::GcType gc_type;
@@ -543,7 +543,7 @@ inline constexpr py::TypeTable timezone_table_{reflect_pool_, timezone_members_,
 inline std::uint64_t hash_key(timezone* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(timezone* a, timezone* b) { return py::py_eq(a, b); }
 
-// L1289: class time:
+// L1290: class time:
 // time([hour[, minute[, second[, microsecond[, tzinfo]]]]]) --> a time object
 //
 // All arguments are optional. tzinfo may be None, or an instance of
@@ -693,7 +693,7 @@ inline constexpr py::TypeTable time_table_{reflect_pool_, time_members_, time_by
 inline std::uint64_t hash_key(snk_h_type_time* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(snk_h_type_time* a, snk_h_type_time* b) { return py::py_eq(a, b); }
 
-// L1514: class datetime:
+// L1515: class datetime:
 // datetime(year, month, day[, hour[, minute[, second[, microsecond[,tzinfo]]]]])
 //
 // The year, month and day arguments are required. tzinfo may be None, or an
@@ -1077,49 +1077,53 @@ str _format_offset(timedelta* off, str sep);
 // L550: def _is_ascii_digit(c: str) -> bool:
 SNK_SMALL bool _is_ascii_digit(str c);
 
-// L554: def _digits(s: str, pos: int, count: int) -> int:
+// L555: def _digits_at(s: str, pos: int, count: int, /) -> int:
+// the int of the count ASCII digits at pos, or -1
+SNK_SMALL Int _digits_at(str s, Int pos, Int count);
+
+// L560: def _digits(s: str, pos: int, count: int) -> int:
 // the int of the count ASCII digits at pos (CPython's C parser takes nothing else)
 Int _digits(str s, Int pos, Int count);
 
-// L567: def _find_isoformat_datetime_separator(dtstr: str) -> int:
+// L568: def _find_isoformat_datetime_separator(dtstr: str) -> int:
 Int _find_isoformat_datetime_separator(str dtstr);
 
-// L602: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
+// L603: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> _parse_isoformat_date(str dtstr);
 
-// L631: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
+// L632: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
 // HH[:?MM[:?SS[{.,}fff[fff]]]] as CPython's C parser reads it: the four numbers, and whether
 // something is left over (an error, but for the time before a time zone)
 std::pair<list<Int>, bool> _parse_hh_mm_ss_ff(str tstr);
 
-// L669: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo |
+// L670: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo |
 //         None, bool]:
 // (hour, minute, second, microsecond, tzinfo, the hour was 24); alone: a time with no date
 std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(str tstr,
         bool alone);
 
-// L717: def _check_finite(x: float) -> None:
+// L718: def _check_finite(x: float) -> None:
 void _check_finite(double x);
 
-// L1157: def _floor_seconds(timestamp: int | float) -> int:
+// L1158: def _floor_seconds(timestamp: int | float) -> int:
 Int _floor_seconds(std::variant<double, Int> timestamp);
 
-// L1169: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+// L1170: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
 timedelta* _check_utc_offset(timedelta* offset);
 
-// L1493: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+// L1494: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
 // replace()'s tzinfo argument: True (the default) keeps the old one
 snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::monostate> new_,
         snk_h_type_tzinfo* old);
 
-// L1504: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+// L1505: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
 SNK_SMALL bool _same_offset(timedelta* a, timedelta* b);
 
-// L2000: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+// L2001: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
 // the datetime t seconds after 1970-01-01 00:00
 datetime* _from_seconds(Int t, Int us, snk_h_type_tzinfo* tz, Int fold);
 
-// L2011: def _mktime(t: int, fold: int) -> int:
+// L2012: def _mktime(t: int, fold: int) -> int:
 // the POSIX time of the local time t seconds after 1970-01-01 00:00
 Int _mktime(Int t, Int fold);
 

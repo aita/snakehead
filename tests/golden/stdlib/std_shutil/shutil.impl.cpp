@@ -59,6 +59,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -281,6 +282,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -2574,8 +2585,8 @@ bool _destinsrc(str src, str dst)
 {
     SNK_LIB_FRAME(bool);
 
-    std::uint64_t a_room = 0;
     std::uint64_t b_room = 0;
+    std::uint64_t a_room = 0;
     a_room = 0;  SNK_ROOTS_IN(py::ctx(), src, dst, (str) a, (str) b);
     str a = ::snk::os::path::realpath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},

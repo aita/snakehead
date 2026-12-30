@@ -18,10 +18,10 @@ product: may raise OverflowError, ValueError, IndexError; may allocate: line 508
 _product: may raise IndexError; may allocate: line 514 is a generator, whose call allocates its frame
 permutations: may raise OverflowError, ValueError, IndexError; may allocate: line 555 allocates a list
 _permutations: may raise IndexError; may allocate: line 563 is a generator, whose call allocates its frame
-combinations: may raise OverflowError, ValueError, IndexError; may allocate: line 604 allocates a list
-_combinations: may raise IndexError; may allocate: line 607 is a generator, whose call allocates its frame
-combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 637 allocates a list
-_combinations_with_replacement: may raise IndexError; may allocate: line 640 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError; may allocate: line 603 allocates a list
+_combinations: may raise IndexError; may allocate: line 606 is a generator, whose call allocates its frame
+combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 636 allocates a list
+_combinations_with_replacement: may raise IndexError; may allocate: line 639 is a generator, whose call allocates its frame
 _GroupBy_groups: may raise OverflowError, ValueError, IndexError; may allocate: line 261 is a generator, whose call allocates its frame
 _GroupBy_grouper: may raise OverflowError, ValueError, IndexError; may allocate: line 276 is a generator, whose call allocates its frame
 [dynamic_itertools_steps.py]

@@ -35,7 +35,7 @@ export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
 
-// L58: def count(start=0, step=1):
+// L75: def count(start=0, step=1):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct count final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -62,7 +62,7 @@ struct count final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L66: def compress(data, selectors):
+// L83: def compress(data, selectors):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct compress final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -74,9 +74,9 @@ struct compress final : Generator<Any, Any, Any> {
     Any selectors;
     Any element;
     Any selected;
-    Any snk_h_item68_8;
-    Any _dyn_element_68_4;
-    Any _dyn_selected_68_4;
+    Any snk_h_item85_8;
+    Any _dyn_element_85_4;
+    Any _dyn_selected_85_4;
     Any tmp_1;
     Iterator<Any>* tmp_2 = nullptr;
     std::pair<Any, Any> values_1;
@@ -87,7 +87,7 @@ struct compress final : Generator<Any, Any, Any> {
 
     compress(Any data, Any selectors);
 
-    // L68: for: the body, to its next yield (false when it ends)
+    // L85: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -106,7 +106,7 @@ struct compress final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L73: def takewhile(predicate, iterable, /):
+// L90: def takewhile(predicate, iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct takewhile final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -117,7 +117,7 @@ struct takewhile final : Generator<Any, Any, Any> {
     Any predicate;
     Any iterable;
     Any element;
-    Any _dyn_element_75_4;
+    Any _dyn_element_92_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     bool tmp_3;
@@ -127,7 +127,7 @@ struct takewhile final : Generator<Any, Any, Any> {
 
     takewhile(Any predicate, Any iterable);
 
-    // L75: for: the body, to its next yield (false when it ends)
+    // L92: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -146,7 +146,7 @@ struct takewhile final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L81: def dropwhile(predicate, iterable, /):
+// L98: def dropwhile(predicate, iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct dropwhile final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -158,8 +158,8 @@ struct dropwhile final : Generator<Any, Any, Any> {
     Any iterable;
     Any it;
     Any element;
-    Any _dyn_element_85_4;
-    Any _dyn_element_89_4;
+    Any _dyn_element_102_4;
+    Any _dyn_element_106_4;
     Any tmp_1;
     Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* tmp_5 = nullptr;
@@ -174,10 +174,10 @@ struct dropwhile final : Generator<Any, Any, Any> {
 
     dropwhile(Any predicate, Any iterable);
 
-    // L85: for: the body, to its next yield (false when it ends)
+    // L102: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L89: for: the body, to its next yield (false when it ends)
+    // L106: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -196,7 +196,7 @@ struct dropwhile final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L93: def filterfalse(function, iterable, /):
+// L110: def filterfalse(function, iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct filterfalse final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -207,7 +207,7 @@ struct filterfalse final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any element;
-    Any _dyn_element_96_4;
+    Any _dyn_element_113_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any value_1;
     Any tmp_2;
@@ -218,7 +218,7 @@ struct filterfalse final : Generator<Any, Any, Any> {
 
     filterfalse(Any function, Any iterable);
 
-    // L96: for: the body, to its next yield (false when it ends)
+    // L113: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

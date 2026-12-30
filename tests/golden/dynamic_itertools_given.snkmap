@@ -81,16 +81,16 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 99 46 def _fits(n: int) -> bool:
 101 48 return -sys.maxsize - 1 <= n <= sys.maxsize
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 73 def takewhile(predicate, iterable, /):
+39 90 def takewhile(predicate, iterable, /):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 75 for element in iterable:
-42 76 if not predicate(element):
-53 77 break
-56 78 yield element
-84 74 """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
-86 75 for element in iterable:
+39 92 for element in iterable:
+42 93 if not predicate(element):
+53 94 break
+56 95 yield element
+84 91 """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
+86 92 for element in iterable:
 125 0 
-132 12 _missing = object()
+132 16 _missing = object()
 138 0 
 file dynamic_itertools_given.cppm dynamic_itertools_given.py
 27 5 class Bag:

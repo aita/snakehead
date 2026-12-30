@@ -35,8 +35,8 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::errno_::snk_h_init();  SNK_CHECK(12);
-    ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(15);
+    ::snk::errno_::snk_h_init();  SNK_CHECK(13);
+    ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(17);
 
     posixpath::curdir = py::stored_global<str>(".");
     posixpath::pardir = py::stored_global<str>("..");

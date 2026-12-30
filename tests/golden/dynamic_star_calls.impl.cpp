@@ -272,11 +272,12 @@ void snk_h_top()
                     (::snk::_dyn_functools::partial*) partial_2, (Any) held58_4, (Any) tmp_74,
                     (::snk::_dyn_functools::partial*) partial_3, (Any) snk_u_1, (Any) held58_5,
                     (::snk::_dyn_functools::partial*) partial_4, (Any) held58_6, (Any) tmp_75,
-                    (Any) held59, (Any) tmp_76, (Any) held59_2, (Any) tmp_77, (Any) tmp_78,
+                    (Any) starmap_1, (Any) held59, (Any) tmp_76, (Any) starmap_2, (Any) held59_2,
+                    (Any) tmp_77, (Any) starmap_3, (Any) tmp_78,
                     (::snk::_dyn_operator::attrgetter*) attrgetter_1, (Any) snk_u_2, (Any) held61,
-                    (::snk::_dyn_operator::attrgetter*) attrgetter_2, (Any) snk_u_3, (Any) held61_2,
-                    (::snk::_dyn_operator::attrgetter*) attrgetter_3),
-                    ((Any) snk_u_4, (Any) held61_3,
+                    (::snk::_dyn_operator::attrgetter*) attrgetter_2),
+                    ((Any) snk_u_3, (Any) held61_2,
+                    (::snk::_dyn_operator::attrgetter*) attrgetter_3, (Any) snk_u_4, (Any) held61_3,
                     (::snk::_dyn_operator::attrgetter*) attrgetter_4, (Any) h,
                     (::snk::_dyn_string::Template*) template_1, (Any) held64, (Any) tmp_79,
                     (Any) held64_2, (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held66,
@@ -802,11 +803,11 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_75); SNK_CHECK_GC(59);
-    Any held59 = py::dyn::run(py::dyn::Op(49), "list",
-            {
-            py::dyn::from_generator(py::make<::snk::_dyn_itertools::starmap>(tmp_75,
+    Any starmap_1 = ::snk::_dyn_itertools::starmap(tmp_75,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})})))});
+            py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})}));
+            SNK_KEEP(starmap_1); SNK_CHECK_GC(59);
+    Any held59 = py::dyn::run(py::dyn::Op(49), "list", {starmap_1});
             SNK_KEEP(held59); SNK_CHECK_GC(59);
     Any tmp_76 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,
@@ -820,11 +821,11 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_76); SNK_CHECK_GC(59);
-    Any held59_2 = py::dyn::run(py::dyn::Op(49), "list",
-            {
-            py::dyn::from_generator(py::make<::snk::_dyn_itertools::starmap>(tmp_76,
+    Any starmap_2 = ::snk::_dyn_itertools::starmap(tmp_76,
             py::box(list<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})})))});
+            py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})}));
+            SNK_KEEP(starmap_2); SNK_CHECK_GC(59);
+    Any held59_2 = py::dyn::run(py::dyn::Op(49), "list", {starmap_2});
             SNK_KEEP(held59_2); SNK_CHECK_GC(59);
     py::print_in_turn(held59, held59_2);  SNK_CHECK_GC(59);
     // L60: print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
@@ -839,12 +840,12 @@ void snk_h_top()
              const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
             SNK_KEEP(tmp_77); SNK_CHECK_GC(60);
-    Any tmp_78 = py::dyn::run(py::dyn::Op(49), "list",
-            {
-            py::dyn::from_generator(py::make<::snk::_dyn_itertools::starmap>(tmp_77,
+    Any starmap_3 = ::snk::_dyn_itertools::starmap(tmp_77,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}),
             py::box(std::tuple<Any, Any, Any>{py::box(Int(3)), py::box(Int(2)),
-            py::box(Int(5))})})))});  SNK_KEEP(tmp_78); SNK_CHECK_GC(60);
+            py::box(Int(5))})}));  SNK_KEEP(starmap_3); SNK_CHECK_GC(60);
+    Any tmp_78 = py::dyn::run(py::dyn::Op(49), "list", {starmap_3});
+            SNK_KEEP(tmp_78); SNK_CHECK_GC(60);
     py::print(tmp_78);  SNK_CHECK_GC(60);
     // L61: print(operator.attrgetter("x")(C(5)), operator.attrgetter("x", "y")(C(5)),
     //         operator.attrgetter("x.real")(C(5)))
@@ -898,17 +899,17 @@ void snk_h_top()
             SNK_DROP(held41_8, held41_9, held42_2, held42_3, held42_4, held42, held43_2, held43);
             SNK_DROP(held46_2, held46, held47_2, held47_3, held47, held58_2, held58_3, held58_4);
             SNK_DROP(held58_5, held58, held58_6, held59_2, held59, held61_2, held61, held61_3);
-            SNK_DROP(part_none, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, template_1, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
-            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31);
-            SNK_DROP(tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
-            SNK_DROP(tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_46, tmp_47);
-            SNK_DROP(tmp_48, tmp_49, tmp_5, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54);
-            SNK_DROP(tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_6, tmp_60, tmp_61);
-            SNK_DROP(tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68, tmp_7);
-            SNK_DROP(tmp_72, tmp_73, tmp_74, tmp_75, tmp_76, tmp_77, tmp_78, tmp_8);
-            SNK_DROP(tmp_9); SNK_CHECK_GC(64);
+            SNK_DROP(part_none, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, starmap_1, starmap_2);
+            SNK_DROP(starmap_3, template_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
+            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
+            SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36);
+            SNK_DROP(tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42, tmp_43);
+            SNK_DROP(tmp_44, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51);
+            SNK_DROP(tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59);
+            SNK_DROP(tmp_6, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66);
+            SNK_DROP(tmp_67, tmp_68, tmp_7, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76);
+            SNK_DROP(tmp_77, tmp_78, tmp_8, tmp_9); SNK_CHECK_GC(64);
     Any held64_2 = dynamic_star_calls::w->substitute(tmp_79, dict<str, Any>());
             SNK_KEEP(held64_2); SNK_DROP(tmp_79); SNK_CHECK_GC(64);
     Any held64_3 = dynamic_star_calls::w->safe_substitute(py::dyn::omitted_value(),

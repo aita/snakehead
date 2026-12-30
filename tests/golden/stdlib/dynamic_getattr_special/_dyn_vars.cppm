@@ -149,15 +149,24 @@ inline constexpr py::TypeTable ObjectDict_table_{reflect_pool_, ObjectDict_membe
 #pragma GCC diagnostic pop
 #endif
 
+inline Any _slotted{};
+inline bool snk_h_set_Zuslotted{};
+
 // L116: def attributes_to_sort(of):
 Any attributes_to_sort(Any of);
 
-// L122: def object_dict(of):
+// L125: def object_dict(of):
 Any object_dict(Any of);
 
-// L131: def object_dict_or(of, default, /):
+// L137: def object_dict_or(of, default, /):
 // getattr(of, "__dict__", default)
 SNK_SMALL Any object_dict_or(Any of, Any default_);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, _slotted);
+}
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.
 void snk_h_top();

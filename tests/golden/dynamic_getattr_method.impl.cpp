@@ -658,7 +658,7 @@ void snk_h_top()
                     (Any) a_3, (Any) a_4, (Any) a_5),
                     ((Any) held143, (Any) a_6, (Any) held143_2, (Any) b_3, (Any) held143_3,
                     (Sub*) sub_1));
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_getattr_method::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_method::r = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_method::snk_h_set_r = false;

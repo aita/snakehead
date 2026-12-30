@@ -104,7 +104,7 @@ void snk_h_top()
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     static constinit const py::dyn::Site site_name_1{"__name__"};
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_getattr_special::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_special::v = py::stored_global<Any>(py::dyn::unbound());

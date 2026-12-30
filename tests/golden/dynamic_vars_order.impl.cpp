@@ -307,7 +307,7 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (D2*) d_2, (D2*) d_3,
                     (E*) e_1, (More*) more_1, (Any) m_1, (Any) held62, (More*) more_2,
                     (Any) held62_2);
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_order::m = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_order::snk_h_set_m = false;

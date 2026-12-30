@@ -15,6 +15,7 @@ class Pattern: heap
   field _ends: bool
   field _before: str
   field _after: str
+  field _star: int
   def __init__(pattern: str, fold: bool, sep: str) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes pattern, fold, sep
   def matches(name: str) -> bool: may raise IndexError; may allocate
 def _set_end(pat: str, i: int) -> int: may raise IndexError; may allocate; escapes i
@@ -22,4 +23,4 @@ def _chunks(pat: str, i: int, j: int) -> list[str]: may raise IndexError, KeyErr
 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]: may raise IndexError, KeyError; may allocate; escapes pat, star, question_mark
 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str: may allocate; escapes parts, star_indices
 def $init() -> None: noalloc
-cpp-interface 33d2228a5b57e7a17476b94aa9a0c0d8
+cpp-interface 6492a2d49c939311d95ed8ba5e6605a0

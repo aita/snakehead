@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-59 662 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-115 667 for a, b in iterable:
-119 668 yield function(a, b)
-152 667 for a, b in iterable:
+59 661 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+115 666 for a, b in iterable:
+119 667 yield function(a, b)
+152 666 for a, b in iterable:
 file itertools.impl.cpp ../../stdlib/itertools.py
 file operator_.cppm ../../stdlib/operator.py
 41 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
@@ -50,15 +50,17 @@ g 279
 g 284
 g 289
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 160 def starmap(function, iterable, /):
+43 182 def _starred(function, iterable):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 162 for args in iterable:
-41 163 yield function(*args)
-84 161 """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
-86 162 for args in iterable:
-125 0 
-132 12 _missing = object()
-138 0 
+39 183 for args in iterable:
+41 184 yield function(*args)
+84 183 for args in iterable:
+125 21 def _starmap(function: Any, iterable: Any, /) -> Any: ...
+141 177 def starmap(function, iterable, /):
+146 179 return _starmap(function, iterable) or _starred(function, iterable)
+156 0 
+163 16 _missing = object()
+169 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 73 def max_(*args, **kwds):
@@ -263,93 +265,93 @@ f 211 231 32 tries
 233 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
 f 234 238 41 <genexpr>
 241 0 
-284 4 import functools
-285 5 import itertools
-286 7 import string
-287 0 
-293 39 xs = [1, 2, 3]
-295 40 t = (4, 5)
-299 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 306
-307 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 322
-323 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 338
-339 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 358
-359 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 373
-374 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 390
-391 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 406
-407 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-g 424
-425 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
-441 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
-g 449
-450 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
-g 468
-469 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
-g 487
-488 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
-g 505
-506 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
-518 43 print(grows(xs, *xs), xs)
-g 524
-525 43 print(grows(xs, *xs), xs)
-534 44 ys = [xs, 1]
-537 45 print(grows(*ys)[0], len(xs))
-g 543
-544 45 print(grows(*ys)[0], len(xs))
-555 46 print(C(*t).m(*t), C(*[1]).m(*xs[:2]))
-579 47 print(max(*t), min(*xs), print(*t), pow(*(2, 3)), [].append(*[1]))
-g 599
-600 47 print(max(*t), min(*xs), print(*t), pow(*(2, 3)), [].append(*[1]))
-617 48 tries(g)
-g 625
-626 48 tries(g)
-633 49 tries(g, *())
-g 641
-642 49 tries(g, *())
-648 50 tries(C, *(1, 2, 3))
-652 51 tries(f, *t, q=1)
-g 661
-662 51 tries(f, *t, q=1)
-g 672
-673 51 tries(f, *t, q=1)
-681 52 for bad in (5, None):
-693 53 try:
-695 54 f(*bad)
-g 704
-705 54 f(*bad)
-l 694 715
-716 56 print("TypeError")
-l 716 717
-721 57 p = functools.partial(g, 1, d=7)
-g 729
-730 57 p = functools.partial(g, 1, d=7)
-743 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
-g 758
-759 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
-g 777
-778 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
-797 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
-g 803
-804 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
-g 819
-820 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
-831 60 print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
-g 838
-839 60 print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
-851 61 print(operator.attrgetter("x")(C(5)), operator.attrgetter("x", "y")(C(5)), operator.attrgetter("x.real")(C(5)))
-874 62 tries(operator.attrgetter("nope"), C(5))
-882 63 w = string.Template("$a ${b} $$")
-889 64 print(w.substitute(a=1, b=2), w.substitute({"a": 3, "b": 4}), w.safe_substitute(a=1), w.get_identifiers(), w.is_valid())
-920 65 w.template = "$b $"
-924 66 print(w.is_valid(), w.safe_substitute(b=5))
-929 67 tries(w.substitute, b=5)
-f 242 933 1 <module>
-937 0 
-g 1005
-g 1009
+285 4 import functools
+286 5 import itertools
+287 7 import string
+288 0 
+294 39 xs = [1, 2, 3]
+296 40 t = (4, 5)
+300 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 307
+308 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 323
+324 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 339
+340 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 359
+360 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 374
+375 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 391
+392 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 407
+408 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 425
+426 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+442 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 450
+451 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 469
+470 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 488
+489 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 506
+507 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+519 43 print(grows(xs, *xs), xs)
+g 525
+526 43 print(grows(xs, *xs), xs)
+535 44 ys = [xs, 1]
+538 45 print(grows(*ys)[0], len(xs))
+g 544
+545 45 print(grows(*ys)[0], len(xs))
+556 46 print(C(*t).m(*t), C(*[1]).m(*xs[:2]))
+580 47 print(max(*t), min(*xs), print(*t), pow(*(2, 3)), [].append(*[1]))
+g 600
+601 47 print(max(*t), min(*xs), print(*t), pow(*(2, 3)), [].append(*[1]))
+618 48 tries(g)
+g 626
+627 48 tries(g)
+634 49 tries(g, *())
+g 642
+643 49 tries(g, *())
+649 50 tries(C, *(1, 2, 3))
+653 51 tries(f, *t, q=1)
+g 662
+663 51 tries(f, *t, q=1)
+g 673
+674 51 tries(f, *t, q=1)
+682 52 for bad in (5, None):
+694 53 try:
+696 54 f(*bad)
+g 705
+706 54 f(*bad)
+l 695 716
+717 56 print("TypeError")
+l 717 718
+722 57 p = functools.partial(g, 1, d=7)
+g 730
+731 57 p = functools.partial(g, 1, d=7)
+744 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
+g 759
+760 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
+g 778
+779 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
+798 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
+g 804
+805 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
+g 820
+821 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
+832 60 print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
+g 839
+840 60 print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
+852 61 print(operator.attrgetter("x")(C(5)), operator.attrgetter("x", "y")(C(5)), operator.attrgetter("x.real")(C(5)))
+875 62 tries(operator.attrgetter("nope"), C(5))
+883 63 w = string.Template("$a ${b} $$")
+890 64 print(w.substitute(a=1, b=2), w.substitute({"a": 3, "b": 4}), w.safe_substitute(a=1), w.get_identifiers(), w.is_valid())
+921 65 w.template = "$b $"
+925 66 print(w.is_valid(), w.safe_substitute(b=5))
+930 67 tries(w.substitute, b=5)
+f 242 934 1 <module>
+938 0 
+g 1006
+g 1010

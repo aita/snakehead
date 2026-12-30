@@ -32,7 +32,7 @@ using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Obje
 
 export namespace snk::_dyn_itertools {
 
-// L29: class chain:
+// L46: class chain:
 // Return a chain object whose .__next__() method returns elements from the
 // first iterable until it is exhausted, then elements from the next
 // iterable, until all of the iterables are exhausted.
@@ -42,9 +42,9 @@ struct chain : Object {
     Any _snk_items{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(tuple_of<Any> _dyn_iterables);
+    void init_(tuple_of<Any> _dyn_iterables);
 
-    SNK_SMALL static Any from_iterable(Any iterable);
+    static Any from_iterable(Any iterable);
 
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
@@ -59,7 +59,7 @@ inline Any _missing{};
 
 namespace snk::_dyn_itertools {
 
-// L52: def _chained(iterables):
+// L69: def _chained(iterables):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _chained final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -70,8 +70,8 @@ struct _chained final : Generator<Any, Any, Any> {
     Any iterables;
     Any it;
     Any element;
-    Any _dyn_it_53_4;
-    Any _dyn_element_54_8;
+    Any _dyn_it_70_4;
+    Any _dyn_element_71_8;
     Iterator<Any>* tmp_1 = nullptr;
     Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
@@ -83,10 +83,10 @@ struct _chained final : Generator<Any, Any, Any> {
 
     explicit _chained(Any iterables);
 
-    // L53: for: the body, to its next yield (false when it ends)
+    // L70: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L54: for: the body, to its next yield (false when it ends)
+    // L71: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -109,7 +109,7 @@ struct _chained final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_itertools {
 
-// L58: def count(start=0, step=1):
+// L75: def count(start=0, step=1):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct count final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -135,6 +135,17 @@ struct count final : Generator<Any, Any, Any> {
 
     void trace_fields(py::Tracer& t) const;
 };
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L25: def _chain(iterables: Any, /) -> Any:
+SNK_SMALL Any _chain(Any iterables);
+
+}  // namespace snk::_dyn_itertools
+
+export namespace snk::_dyn_itertools {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

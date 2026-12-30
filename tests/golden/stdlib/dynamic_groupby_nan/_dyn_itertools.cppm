@@ -30,7 +30,7 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::Generator, py::Object;
 
-// L101: class _Groups:
+// L118: class _Groups:
 struct Groups_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -63,7 +63,7 @@ inline Any _missing{};
 
 namespace snk::_dyn_itertools {
 
-// L127: def _grouper(g, id):
+// L144: def _grouper(g, id):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _grouper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -108,7 +108,7 @@ struct _grouper final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_itertools {
 
-// L138: def groupby(iterable, key=None):
+// L155: def groupby(iterable, key=None):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct groupby final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -129,7 +129,7 @@ struct groupby final : Generator<Any, Any, Any> {
     Any iterable;
     Any key;
     Any g;
-    Any snk_h_aug_item150_8;
+    Any snk_h_aug_item167_8;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;

@@ -168,64 +168,70 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 479 117 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
 482 118 d = _vars_in_any_order(of)
 485 119 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-500 122 def object_dict(of):
-506 123 if isinstance(of, type):
-511 124 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-514 125 _vars_in_any_order(of)   # (or its TypeError)
-518 126 if hasattr(type(of), "__slots__"):
-525 127 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-534 128 return ObjectDict(of)
-541 7 from _dyn_collections import DictBase
-g 604
-605 7 from _dyn_collections import DictBase
-g 607
-608 7 from _dyn_collections import DictBase
-g 610
-611 7 from _dyn_collections import DictBase
-g 613
-614 7 from _dyn_collections import DictBase
-g 616
-617 7 from _dyn_collections import DictBase
-g 619
-620 7 from _dyn_collections import DictBase
-g 622
-623 7 from _dyn_collections import DictBase
-g 625
-626 7 from _dyn_collections import DictBase
-g 628
-629 7 from _dyn_collections import DictBase
-g 631
-632 7 from _dyn_collections import DictBase
-g 634
-635 7 from _dyn_collections import DictBase
-g 637
-638 7 from _dyn_collections import DictBase
-g 641
-642 7 from _dyn_collections import DictBase
-g 644
-645 7 from _dyn_collections import DictBase
-g 647
-648 7 from _dyn_collections import DictBase
-g 650
-651 7 from _dyn_collections import DictBase
-g 653
-654 7 from _dyn_collections import DictBase
-g 656
-657 7 from _dyn_collections import DictBase
-g 659
-660 7 from _dyn_collections import DictBase
-g 662
-663 7 from _dyn_collections import DictBase
-g 665
-666 7 from _dyn_collections import DictBase
-g 670
-671 7 from _dyn_collections import DictBase
-g 674
-675 7 from _dyn_collections import DictBase
-g 677
-678 7 from _dyn_collections import DictBase
-g 680
-681 7 from _dyn_collections import DictBase
+500 125 def object_dict(of):
+506 126 if isinstance(of, type):
+516 127 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+519 128 _vars_in_any_order(of)   # (or its TypeError)
+521 129 slotted = _slotted.get(type(of))
+527 130 if slotted is None:
+529 131 _slotted[type(of)] = slotted = hasattr(type(of), "__slots__")
+544 132 if slotted:
+548 133 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+557 134 return ObjectDict(of)
+564 7 from _dyn_collections import DictBase
+569 0 
+573 122 _slotted = {}   # whether the classes seen have __slots__
+581 7 from _dyn_collections import DictBase
+g 642
+643 7 from _dyn_collections import DictBase
+g 645
+646 7 from _dyn_collections import DictBase
+g 648
+649 7 from _dyn_collections import DictBase
+g 651
+652 7 from _dyn_collections import DictBase
+g 654
+655 7 from _dyn_collections import DictBase
+g 657
+658 7 from _dyn_collections import DictBase
+g 660
+661 7 from _dyn_collections import DictBase
+g 663
+664 7 from _dyn_collections import DictBase
+g 666
+667 7 from _dyn_collections import DictBase
+g 669
+670 7 from _dyn_collections import DictBase
+g 672
+673 7 from _dyn_collections import DictBase
+g 675
+676 7 from _dyn_collections import DictBase
+g 679
+680 7 from _dyn_collections import DictBase
+g 682
+683 7 from _dyn_collections import DictBase
+g 685
+686 7 from _dyn_collections import DictBase
+g 688
+689 7 from _dyn_collections import DictBase
+g 691
+692 7 from _dyn_collections import DictBase
+g 694
+695 7 from _dyn_collections import DictBase
+g 697
+698 7 from _dyn_collections import DictBase
+g 700
+701 7 from _dyn_collections import DictBase
+g 703
+704 7 from _dyn_collections import DictBase
+g 708
+709 7 from _dyn_collections import DictBase
+g 712
+713 7 from _dyn_collections import DictBase
+g 715
+716 7 from _dyn_collections import DictBase
+g 718
+719 7 from _dyn_collections import DictBase
 file dyn_exception_order.cppm dyn_exception_order.py
 34 6 class Os(OSError):
 53 10 class Below(Os):

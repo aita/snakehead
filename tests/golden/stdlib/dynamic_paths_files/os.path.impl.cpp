@@ -242,7 +242,7 @@ SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path
         str normpath_1 = ::snk::ntpath::normpath(path);  SNK_CHECK(119);
         value_1 = normpath_1;  SNK_KEEP(value_1);
     } else {
-        str normpath_2 = ::snk::posixpath::normpath(path);  SNK_CHECK(119);
+        str normpath_2 = ::snk::posixpath::normpath(path);
         value_1 = normpath_2;  SNK_KEEP(value_1);
     }
     return value_1;

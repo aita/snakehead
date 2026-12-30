@@ -553,7 +553,7 @@ Int digits_at(const str& s, const Int& at, const Int& count)
 {
     const std::string_view whole = s.view();
     const bool ascii = s.size() == Int(static_cast<std::int64_t>(whole.size()));
-    if (at < 0 || count < 0 || at + count > s.size())
+    if (at < 0 || count < 0 || count > s.size() - at)
         return -1;
     const str own = ascii ? str() : s.slice(at, at + count);
     const std::string_view t = ascii ? whole.substr(static_cast<std::size_t>(at.value()), static_cast<std::size_t>(count.value())) : own.view();

@@ -403,7 +403,8 @@ class BufferedIOBase(_BinaryBase):
 # -- the raw file --------------------------------------------------------------------------
 
 
-def _open_path(path: str, flags: int, closefd: bool) -> int:
+def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
+    """The descriptor, and what sys_look says of it"""
     if not closefd:
         raise ValueError("Cannot use closefd=False with file name")
     name = encode_path(path)
@@ -413,20 +414,20 @@ def _open_path(path: str, flags: int, closefd: bool) -> int:
         fd = lib.sys_open(name, flags)
     if fd < 0:
         raise path_error(fd, path)
-    r = lib.sys_check(fd)
+    r = lib.sys_look(fd)
     if r < 0:
         lib.sys_close(fd)
         raise path_error(r, path)
-    return fd
+    return fd, r
 
 
-def _checked_descriptor(fd: int) -> int:
+def _checked_descriptor(fd: int) -> tuple[int, int]:
     if fd < 0:
         raise ValueError("negative file descriptor")
-    r = lib.sys_check(fd)
+    r = lib.sys_look(fd)
     if r < 0:
         raise os_error(r)
-    return fd
+    return fd, r
 
 
 def _name_of(file: str | PathLike | int) -> str | int:
@@ -478,9 +479,12 @@ class FileIO(RawIOBase):
             raise ValueError("Must have exactly one of create/read/write/append mode and at most one plus")
         self._flags = flags
         self._seekable = -1
-        fd = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
+        fd, looked = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
         # a pipe or a terminal: a read of it waits, and a Ctrl+C ends the wait
-        self._waits = lib.sys_check(fd)
+        self._waits = 1 if looked == 0 else 0
+        # how much is left to read of a file on a disk, as far as it is known here (-1: it is asked for). A guess:
+        # another may write to the file or move its position, and then a read gives less, or the next one the rest
+        self._left = looked - 1 if isinstance(name, str) and flags == _READ else -1
         self._file = ffi.gc(lib.file_new(fd, 1 if closefd else 0, self._waits), lib.file_free)
         if lib.file_crowded():
             # many are open: those the program let go of are closed by a collection, before the
@@ -577,6 +581,8 @@ class FileIO(RawIOBase):
         Note that not all file objects are seekable.
         """
         self._check_closed()
+        if offset != 0 or whence != 1:
+            self._left = -1
         r = lib.sys_seek(self._fd, offset, whence)
         if r < 0:
             raise os_error(r)
@@ -610,7 +616,10 @@ class FileIO(RawIOBase):
     def _take(self, n: int) -> bytes:
         """One read of the system's, of up to n bytes."""
         if n >= 16384 and self._waits == 0:
-            left = lib.sys_size_left(self._fd)
+            left = self._size_left()
+            if n > left:   # (the file may have grown since, or its place been moved by another holder of the descriptor)
+                self._left = -1
+                left = self._size_left()
             if left >= 16384:
                 return self._once(min(n, left))   # (all there is, so that nothing is copied)
             n = min(n, 262144)
@@ -622,7 +631,18 @@ class FileIO(RawIOBase):
             raise os_error(r)
         if self._waits != 0:
             check_signals()   # (one that came with the last bytes)
+        self._gave(r)
         return ffi.buffer(lib.sys_data(), r)[:]
+
+    def _size_left(self) -> int:
+        if self._left < 0:
+            self._left = lib.sys_size_left(self._fd)
+        return self._left
+
+    def _gave(self, n: int) -> None:
+        """A read gave n bytes."""
+        if self._left >= 0:
+            self._left = max(self._left - n, 0)
 
     def _once(self, n: int) -> bytes:
         """The same of a file on a disk, read where the bytes stay."""
@@ -633,6 +653,7 @@ class FileIO(RawIOBase):
             r = lib.sys_read_to(self._fd, data, 0, n)
         if r < 0:
             raise os_error(r)
+        self._gave(r)
         return data if r == n else data[:r]
 
     def _take_into(self, buffer: bytearray) -> int:
@@ -646,12 +667,13 @@ class FileIO(RawIOBase):
             raise os_error(r)
         if self._waits != 0:
             check_signals()
+        self._gave(r)
         ffi.memmove(buffer, lib.sys_data(), r)
         return r
 
     def _whole(self, n: int) -> bytes:
         """The next n bytes of a file on a disk, or what there is, read where they stay."""
-        data = bytes(n)
+        data = _room(n)
         at = 0
         while at < n:
             r = lib.sys_read_to(self._fd, data, at, n - at)
@@ -663,6 +685,7 @@ class FileIO(RawIOBase):
             if r == 0:
                 return data[:at]
             at += r
+            self._gave(r)
         return data
 
     def read(self, size: int | None = -1, /) -> bytes:
@@ -694,7 +717,7 @@ class FileIO(RawIOBase):
             raise UnsupportedOperation("File not open for reading")
         if self._waits != 0:
             return self._all_that_comes()
-        left = lib.sys_size_left(self._fd)
+        left = self._size_left()
         first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left + 1)
         if not first:
             return first
@@ -2830,7 +2853,7 @@ def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str
     if buffering == 0:
         return raw
     if not binary:
-        line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+        line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
         try:
             f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
         except (LookupError, ValueError):

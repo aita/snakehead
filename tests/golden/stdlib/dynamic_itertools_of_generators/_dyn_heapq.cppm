@@ -14,7 +14,8 @@
 //         under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: merge() keeps its iterators' values in the heap's entries and takes the next with a
-//         default.
+//         default; the
+// sifts are the runtime's where the heap is a list of dynamic code.
 module;
 
 #include <tuple>
@@ -50,7 +51,7 @@ export namespace snk::_dyn_heapq {
 
 inline Any _done{};
 
-// L343: def merge(*iterables, key=None, reverse=False):
+// L364: def merge(*iterables, key=None, reverse=False):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct merge final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -71,11 +72,11 @@ struct merge final : Generator<Any, Any, Any> {
     Any best;
     Any i;
     Any _;
-    Int snk_h_count354_27;
-    Any snk_h_counted354_27;
-    Any _dyn_order_354_4;
-    Any _dyn_iterable_354_4;
-    Int _dyn_i_361_8;
+    Int snk_h_count375_27;
+    Any snk_h_counted375_27;
+    Any _dyn_order_375_4;
+    Any _dyn_iterable_375_4;
+    Int _dyn_i_382_8;
     py::dyn::Loop loop_1;
     std::pair<Any, Any> values_1;
     Any tmp_1;
@@ -85,10 +86,10 @@ struct merge final : Generator<Any, Any, Any> {
     Any value_1;
     Any tmp_5;
     bool tmp_6;
-    Int _dyn_i_361_8_from_1;
+    Int _dyn_i_382_8_from_1;
     Int tmp_10;
-    Int _dyn_i_361_8_to_1;
-    py::RangeLoop<true> _dyn_i_361_8_range_1;
+    Int _dyn_i_382_8_to_1;
+    py::RangeLoop<true> _dyn_i_382_8_range_1;
     Any tmp_7;
     Any tmp_8;
     Any _entry_less_1;
@@ -119,33 +120,39 @@ struct merge final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_heapq {
 
-// L12: def _no_list(what, x):
+// L18: def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool:
+SNK_SMALL bool _heap_down(Any heap, Int startpos, Int pos, bool most);
+
+// L22: def _heap_up(heap: Any, pos: int, most: bool, /) -> bool:
+SNK_SMALL bool _heap_up(Any heap, Int pos, bool most);
+
+// L25: def _no_list(what, x):
 SNK_SMALL Any _no_list(Any what, Any x);
 
 }  // namespace snk::_dyn_heapq
 
 export namespace snk::_dyn_heapq {
 
-// L123: def nsmallest(n, iterable, key=None):
+// L140: def nsmallest(n, iterable, key=None):
 Any nsmallest(Any n, Any iterable, Any key = Any());
 
-// L257: def heapreplace_max(heap, item, /):
+// L274: def heapreplace_max(heap, item, /):
 Any heapreplace_max(Any heap, Any item);
 
-// L289: def heapify_max(x, /):
+// L306: def heapify_max(x, /):
 void heapify_max(Any x);
 
 }  // namespace snk::_dyn_heapq
 
 namespace snk::_dyn_heapq {
 
-// L298: def _siftdown_max(heap, startpos, pos):
+// L315: def _siftdown_max(heap, startpos, pos):
 void _siftdown_max(Any heap, Any startpos, Any pos);
 
-// L313: def _siftup_max(heap, pos):
+// L332: def _siftup_max(heap, pos):
 void _siftup_max(Any heap, Any pos);
 
-// L334: def _entry_less(a, b, reverse):
+// L355: def _entry_less(a, b, reverse):
 Any _entry_less(Any a, Any b, Any reverse);
 
 }  // namespace snk::_dyn_heapq

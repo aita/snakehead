@@ -11263,7 +11263,7 @@ void aug_item(Op op, Any o, Any key, Any v)
         setitem(o, key, item);
 }
 // x < y for a heap, in `r`: false where it is asked of the program's code, which may change the heap
-SNAKEHEAD_INLINE bool heap_before(const Any& x, const Any& y, bool& r)
+SNK_AT_ONCE bool heap_before(const Any& x, const Any& y, bool& r)
 {
     if (two_small(x, y)) [[likely]] {
         r = x.int_value().value() < y.int_value().value();

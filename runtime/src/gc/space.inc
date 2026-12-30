@@ -345,7 +345,7 @@ PageHeader *take_page(std::uint16_t id) noexcept
  * zero (null: no memory): a released run kept committed (take_kept();
  * cleared here, outside the lock), else a free one, else new pages.
  * *committed is how far it is committed, for release_pages(). */
-PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::uint32_t *committed) noexcept
+PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::uint32_t *committed, Gap gap) noexcept
 {
     Space &s = space();
     std::size_t index;
@@ -387,8 +387,13 @@ PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::ui
         set_entries(index, n, id);
     }
     char *p = s.base + index * page_size;
-    if (dirty != 0)
-        std::memset(p, 0, dirty);
+    if (dirty != 0) {
+        /* (what the gap has in the dirty part is left) */
+        const std::size_t from = std::min(dirty, gap.size == 0 ? dirty : detail::page_header + gap.from);
+        const std::size_t to = std::min(dirty, from + gap.size);
+        std::memset(p, 0, from);
+        std::memset(p + to, 0, dirty - to);
+    }
     return reinterpret_cast<PageHeader *>(p);
 }
 
@@ -480,7 +485,7 @@ PageHeader *take_page(std::uint16_t id) noexcept
     return static_cast<PageHeader *>(p);
 }
 
-PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::uint32_t *committed) noexcept
+PageHeader *take_run(std::size_t n, std::size_t bytes, std::uint16_t id, std::uint32_t *committed, Gap gap) noexcept
 {
     *committed = 0;
     void *p = aligned_pages(n);

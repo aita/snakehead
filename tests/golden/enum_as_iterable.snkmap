@@ -77,28 +77,28 @@ file itertools.cppm ../../stdlib/itertools.py
 832 543 i -= 1
 834 544 if i < 0:
 835 545 return
-908 607 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-975 608 n = len(pool)
-976 609 if r > n:
-977 610 return
-980 611 indices = [i for i in range(r)]
-996 612 result = [pool[i] for i in indices]
-1012 613 yield _as_tuple(*result)
-1016 614 while True:
-1017 615 found = -1
-1018 616 for i in reversed(range(r)):
-1025 617 if indices[i] != i + n - r:
-1031 618 found = i
-1032 619 break
-1035 620 if found < 0:
-1036 621 return
-1039 622 v = indices[found] + 1
-1044 623 for j in range(found, r):
-1051 624 indices[j] = v
-1056 625 result[j] = pool[v]
-1065 626 v += 1
-1067 623 for j in range(found, r):
-1069 627 yield _as_tuple(*result)
+908 606 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+975 607 n = len(pool)
+976 608 if r > n:
+977 609 return
+980 610 indices = [i for i in range(r)]
+996 611 result = [pool[i] for i in indices]
+1012 612 yield _as_tuple(*result)
+1016 613 while True:
+1017 614 found = -1
+1018 615 for i in reversed(range(r)):
+1025 616 if indices[i] != i + n - r:
+1031 617 found = i
+1032 618 break
+1035 619 if found < 0:
+1036 620 return
+1039 621 v = indices[found] + 1
+1044 622 for j in range(found, r):
+1051 623 indices[j] = v
+1056 624 result[j] = pool[v]
+1065 625 v += 1
+1067 622 for j in range(found, r):
+1069 626 yield _as_tuple(*result)
 1140 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
 1142 43 return items
 1166 321 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
@@ -132,10 +132,10 @@ file itertools.cppm ../../stdlib/itertools.py
 1275 509 for it in iterables:
 1277 510 pools.append([x for x in it])
 1286 511 return _product(pools, repeat)
-1293 597 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1299 602 if _size(r) < 0:
-1304 603 raise ValueError("r must be non-negative")
-1307 604 return _combinations([x for x in iterable], r)
+1293 596 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1299 601 if _size(r) < 0:
+1304 602 raise ValueError("r must be non-negative")
+1307 603 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 60 70 n = start
 61 71 while True:

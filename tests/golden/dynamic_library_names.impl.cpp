@@ -63,9 +63,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (list<Int>) first_1, (list<Int>) comp, (Int) elt,
             (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1, (list<str>) comp_2,
-            (str) elt_2, (Iterator<str>*) islice_2, (Iterator<str>*) generator_2, (Any) held19,
-            (Any) held19_2, (fn<Int(Int, Int)>) function, (Int) held19_3, (list<Int>) comp_3,
-            (Int) elt_3, (Iterator<Int>*) generator_3);
+            (str) elt_2, (Iterator<str>*) islice_2, (Iterator<str>*) generator_2,
+            (::snk::_dyn_itertools::chain*) chain_1, (Any) held19, (Any) held19_2,
+            (fn<Int(Int, Int)>) function, (Int) held19_3, (list<Int>) comp_3, (Int) elt_3,
+            (Iterator<Int>*) generator_3);
 
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
@@ -123,13 +124,14 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_CHECK(18);
     py::print(first_1, comp, comp_2);  SNK_CHECK_GC(18);
     // L19: print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-    Any held19 = py::dyn::run(py::dyn::Op(49), "list",
-            {
-            py::box(py::init_rooted(py::make<::snk::_dyn_itertools::chain>(),
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(str("ab"))}))});
+    ::snk::_dyn_itertools::chain* chain_1 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::chain>(),
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(str("ab"))});
+            SNK_KEEP(chain_1); SNK_CHECK_GC(19);
+    Any held19 = py::dyn::run(py::dyn::Op(49), "list", {py::box(chain_1)});
             SNK_KEEP(held19);
-            SNK_DROP(first_1, generator_1, generator_2, islice_1, islice_2, comp, comp_2, elt_2);
-            SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+            SNK_DROP(chain_1, first_1, generator_1, generator_2, islice_1, islice_2, comp, comp_2);
+            SNK_DROP(elt_2, tmp_1); SNK_CHECK_GC(19);
     Any held19_2 = py::dyn::call(dynamic_library_names::root, {py::box(Int(9))});
             SNK_KEEP(held19_2); SNK_CHECK_GC(19);
     fn<Int(Int, Int)> function = lambda_closure_0{};  SNK_KEEP(function);

@@ -1955,11 +1955,10 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     std::int64_t snk_h_v_k_570_13 = 0;
     list<T> snk_h_comp_570_13;
     list<T> result;
-    bool found;
     Int i;
+    Int j;
     Int moved;
     std::int64_t k = 0;
-    Int j;
     Int swapped;
     Int snk_h_v_i_569_13_from_1;
     Int snk_h_v_i_569_13_to_1;
@@ -1971,9 +1970,6 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     std::int64_t snk_h_v_k_570_13_a_1;
     std::int64_t snk_h_v_k_570_13_b_1;
     bool snk_h_v_k_570_13_cut_1;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<false> i_range_1;
     Int item_1;
     Int item_4;
     Int item_5;
@@ -2065,110 +2061,101 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
         state = 1;
         return true;
     case 1:;  SNK_LEAVE_PASS();
-        while (n != 0) {
-            found = false;
-            i_from_1 = py::range_last(0, r, 1);
-            i_to_1 = Int(0 - 1);
-            i_range_1 = py::RangeLoop<false>(i_from_1, i_to_1, -1);
-            for (; i_range_1.next(i); ) {
-                // L575: cycles[i] -= 1
-                item_1 = Int{};
-                if (!cycles.item(i, item_1)) {
-                    state = -1;
-                    return py::raised_out(this);
-                }
-                if (!cycles.put(i, item_1 - 1)) {
-                    state = -1;
-                    return py::raised_out(this);
-                }
-                if (cycles.unchecked(i.value()) == 0) {
-                    // L577: moved = indices[i]
-                    item_2 = Int{};
-                    if (!indices.item(i, item_2)) {
-                        state = -1;
-                        return py::raised_out(this);
-                    }
-                    moved = item_2;
-                    // L578: for k in range(i, n - 1):
-                    //           indices[k] = indices[k + 1]
-                    k_from_1 = i;
-                    k_to_1 = Int(n - 1);
-                    k_a_1 = 0;
-                    k_b_1 = 0;
-                    k_cut_1 = false;
-                    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    for (k = k_a_1; k < k_b_1 || py::range_cut(k_cut_1); k++) {
-                        // L579: indices[k] = indices[k + 1]
-                        item_3 = Int{};
-                        if (!indices.item(k + 1, item_3)) {
-                            state = -1;
-                            return py::raised_out(this);
-                        }
-                        indices.set_unchecked(k, item_3);
-                    }
-                            SNK_LEAVE_PASS();
-                    if (!indices.put(n - 1, moved)) {
-                        state = -1;
-                        return py::raised_out(this);
-                    }
-                    cycles.set_unchecked(i.value(), py::small(n - i.value()));
-                } else {
-                    j = cycles.unchecked(i.value());
-                    // L585: swapped = indices[i]
-                    item_4 = Int{};
-                    if (!indices.item(i, item_4)) {
-                        state = -1;
-                        return py::raised_out(this);
-                    }
-                    swapped = item_4;
-                    // L586: indices[i] = indices[n - j]
-                    item_5 = Int{};
-                    if (!indices.item(py::small(n) - j, item_5)) {
-                        state = -1;
-                        return py::raised_out(this);
-                    }
-                    indices.set_unchecked(i.value(), item_5);
-                    indices.set(n - j.value(), swapped);
-                    // L588: for k in range(i, r):
-                    //           result[k] = pool[indices[k]]
-                    k_from_2 = i;
-                    k_to_2 = r;
-                    k_a_2 = 0;
-                    k_b_2 = 0;
-                    k_cut_2 = false;
-                    py::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
-                    for (k = k_a_2; k < k_b_2 || py::range_cut(k_cut_2); k++) {
-                        // L589: result[k] = pool[indices[k]]
-                        item_6 = Int{};
-                        if (!indices.item(k, item_6)) {
-                            state = -1;
-                            return py::raised_out(this);
-                        }
-                        item_7 = py::unfilled<T>();
-                        if (!pool.item(item_6, item_7)) {
-                            state = -1;
-                            return py::raised_out(this);
-                        }
-                        if (!result.put(k, item_7)) {
-                            state = -1;
-                            return py::raised_out(this);
-                        }
-                                SNK_LEAVE_PASS();
-                    }
-                            SNK_LEAVE_PASS();
-                    // L590: yield _as_tuple(*result)
-                    out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(result)));
-                            SNK_KEEP(out);
-                    state = 2;
-                    return true;
-                case 2:;  SNK_LEAVE_PASS();
-                    found = true;
-                    break;
-                }
-            }
-            if (!found) {
+        if (n == 0) {
+            state = -1;
+            return false;
+        }
+        i = r - 1;
+        while (i >= 0) {
+            // L576: j = cycles[i] - 1
+            item_1 = Int{};
+            if (!cycles.item(i, item_1)) {
                 state = -1;
-                return false;
+                return py::raised_out(this);
+            }
+            j = item_1 - 1;
+            if (j == 0) {
+                // L578: moved = indices[i]
+                item_2 = Int{};
+                if (!indices.item(i, item_2)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                moved = item_2;
+                // L579: for k in range(i, n - 1):
+                //           indices[k] = indices[k + 1]
+                k_from_1 = i;
+                k_to_1 = Int(n - 1);
+                k_a_1 = 0;
+                k_b_1 = 0;
+                k_cut_1 = false;
+                py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+                for (k = k_a_1; k < k_b_1 || py::range_cut(k_cut_1); k++) {
+                    // L580: indices[k] = indices[k + 1]
+                    item_3 = Int{};
+                    if (!indices.item(k + 1, item_3)) {
+                        state = -1;
+                        return py::raised_out(this);
+                    }
+                    indices.set_unchecked(k, item_3);
+                }
+                        SNK_LEAVE_PASS();
+                if (!indices.put(n - 1, moved)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                cycles.set_unchecked(i.value(), py::small(n - i.value()));
+                i -= 1;
+            } else {
+                cycles.set_unchecked(i.value(), j);
+                // L587: swapped = indices[i]
+                item_4 = Int{};
+                if (!indices.item(i, item_4)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                swapped = item_4;
+                // L588: indices[i] = indices[n - j]
+                item_5 = Int{};
+                if (!indices.item(py::small(n) - j, item_5)) {
+                    state = -1;
+                    return py::raised_out(this);
+                }
+                indices.set_unchecked(i.value(), item_5);
+                indices.set(n - j.value(), swapped);
+                // L590: for k in range(i, r):
+                //           result[k] = pool[indices[k]]
+                k_from_2 = i;
+                k_to_2 = r;
+                k_a_2 = 0;
+                k_b_2 = 0;
+                k_cut_2 = false;
+                py::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
+                for (k = k_a_2; k < k_b_2 || py::range_cut(k_cut_2); k++) {
+                    // L591: result[k] = pool[indices[k]]
+                    item_6 = Int{};
+                    if (!indices.item(k, item_6)) {
+                        state = -1;
+                        return py::raised_out(this);
+                    }
+                    item_7 = py::unfilled<T>();
+                    if (!pool.item(item_6, item_7)) {
+                        state = -1;
+                        return py::raised_out(this);
+                    }
+                    if (!result.put(k, item_7)) {
+                        state = -1;
+                        return py::raised_out(this);
+                    }
+                            SNK_LEAVE_PASS();
+                }
+                        SNK_LEAVE_PASS();
+                // L592: yield _as_tuple(*result)
+                out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(result)));  SNK_KEEP(out);
+                state = 2;
+                return true;
+            case 2:;  SNK_LEAVE_PASS();
+                i = py::small(r.value() - 1);
             }
         }
     }
@@ -2209,11 +2196,10 @@ template <class T> void _permutations<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_v_k_570_13);
     py::trace(t, this->snk_h_comp_570_13);
     py::trace(t, this->result);
-    py::trace(t, this->found);
     py::trace(t, this->i);
+    py::trace(t, this->j);
     py::trace(t, this->moved);
     py::trace(t, this->k);
-    py::trace(t, this->j);
     py::trace(t, this->swapped);
     py::trace(t, this->snk_h_v_i_569_13_from_1);
     py::trace(t, this->snk_h_v_i_569_13_to_1);
@@ -2225,9 +2211,6 @@ template <class T> void _permutations<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_v_k_570_13_a_1);
     py::trace(t, this->snk_h_v_k_570_13_b_1);
     py::trace(t, this->snk_h_v_k_570_13_cut_1);
-    py::trace(t, this->i_from_1);
-    py::trace(t, this->i_to_1);
-    py::trace(t, this->i_range_1);
     py::trace(t, this->item_1);
     py::trace(t, this->item_4);
     py::trace(t, this->item_5);

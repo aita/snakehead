@@ -1,0 +1,10 @@
+snakehead-interface 1
+module itertools (../../stdlib/itertools.py)
+imports 
+def _as_tuple[T](items: tuple[T, ...]) -> tuple[T, ...]: noalloc; escapes items
+def _fits(n: int) -> bool: noalloc
+def _size(n: int) -> int: may raise OverflowError; noalloc; escapes n
+def repeat[T](object: T, times: int | None) -> Iterator[T]: generator; may raise OverflowError; noalloc; escapes object, times
+def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError; may allocate; escapes repeat
+def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes given, repeat
+cpp-interface 796b947fd237b89b29f3fe66b5b23087

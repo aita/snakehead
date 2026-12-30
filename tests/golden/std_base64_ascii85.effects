@@ -1,17 +1,17 @@
 [../../stdlib/binascii.py]
-_hex_text: noraise; may allocate: line 38 allocates a bytes
-_hex_data: noraise; may allocate: line 42 allocates a bytes
-_base64_text: noraise; may allocate: line 46 allocates a bytes
-_base64_data: noraise; may allocate: line 50 allocates a bytes
-_values: noraise; may allocate: line 58 allocates a list
-b2a_hex: may raise ValueError, TypeError, IndexError; may allocate: line 69 allocates a bytearray
-hexlify: may raise ValueError, TypeError, IndexError; may allocate: line 94 calls b2a_hex, which allocates a bytearray (line 69)
-a2b_hex: may raise Error; may allocate: line 101 allocates a bytes
-unhexlify: may raise Error; may allocate: line 109 calls a2b_hex, which allocates a bytes (line 101)
-b2a_base64: noraise; may allocate: line 114 allocates a bytes
-a2b_base64: may raise Error, IndexError, ValueError; may allocate: line 119 allocates a bytes
-_crc_table: noraise; may allocate: line 171 allocates a list
-$init: noraise; may allocate: line 64 calls _values, which allocates a list (line 58)
+_hex_text: noraise; may allocate: line 36 allocates a bytes
+_hex_data: noraise; may allocate: line 40 allocates a bytes
+_base64_text: noraise; may allocate: line 52 allocates a bytes
+_base64_data: noraise; may allocate: line 56 allocates a bytes
+_values: noraise; may allocate: line 64 allocates a list
+b2a_hex: may raise ValueError, TypeError, IndexError; may allocate: line 75 allocates a bytearray
+hexlify: may raise ValueError, TypeError, IndexError; may allocate: line 100 calls b2a_hex, which allocates a bytearray (line 75)
+a2b_hex: may raise Error; may allocate: line 107 allocates a bytes
+unhexlify: may raise Error; may allocate: line 115 calls a2b_hex, which allocates a bytes (line 107)
+b2a_base64: noraise; may allocate: line 120 allocates a bytes
+a2b_base64: may raise Error, IndexError, ValueError; may allocate: line 125 allocates a bytes
+_crc_table: noraise; may allocate: line 177 allocates a list
+$init: noraise; may allocate: line 70 calls _values, which allocates a list (line 64)
 [../../stdlib/base64.py]
 _swap: may raise ValueError; may allocate: line 25 allocates a list
 _plain: noraise; may allocate: line 29 allocates a bytes
@@ -38,7 +38,7 @@ z85encode: may raise MemoryError, OverflowError, IndexError, ValueError, KeyErro
 z85decode: may raise ValueError, UnicodeEncodeError, IndexError, MemoryError, OverflowError, KeyError; may allocate: line 377 calls _bytes_from_decode_data, which allocates a bytes (line 36)
 encodebytes: noraise; may allocate: line 387 calls _plain, which allocates a bytes (line 29)
 decodebytes: may raise Error, IndexError, ValueError; may allocate: line 396 calls _plain, which allocates a bytes (line 29)
-$init: may raise ValueError; may allocate: line 14 calls $init, which calls _values, which allocates a list (line 58)
+$init: may raise ValueError; may allocate: line 14 calls $init, which calls _values, which allocates a list (line 64)
 [../../stdlib/math.py]
 sqrt: may raise ValueError, OverflowError; noalloc
 exp: may raise ValueError, OverflowError; noalloc
@@ -113,5 +113,5 @@ $init: may raise ValueError, IndexError; may allocate: line 623 allocates a _Sha
 ascii85: may raise ValueError, OverflowError, IndexError, MemoryError, KeyError, UnicodeEncodeError, TypeError, UnicodeDecodeError; may allocate: line 9 calls seed, which calls _Shared.seed, which makes an int that has no range (`_entropy()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 614)
 errors: may raise TypeError, IndexError, KeyError, UnicodeEncodeError, MemoryError, OverflowError; may allocate: line 30 allocates a list
 arguments: may raise AssertionError, ValueError, UnicodeEncodeError, Error, IndexError, MemoryError, OverflowError, UnicodeDecodeError, KeyError, TypeError; may allocate: line 48 allocates a bytearray
-$init: may raise ValueError, MemoryError, OverflowError, IndexError, KeyError, UnicodeEncodeError, TypeError, UnicodeDecodeError, AssertionError, Error; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 58)
-$start: may raise ValueError, MemoryError, OverflowError, IndexError, KeyError, UnicodeEncodeError, TypeError, UnicodeDecodeError, AssertionError, Error; may allocate: line 2 calls $init, which calls $init, which calls $init, which calls _values, which allocates a list (line 58)
+$init: may raise ValueError, MemoryError, OverflowError, IndexError, KeyError, UnicodeEncodeError, TypeError, UnicodeDecodeError, AssertionError, Error; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 64)
+$start: may raise ValueError, MemoryError, OverflowError, IndexError, KeyError, UnicodeEncodeError, TypeError, UnicodeDecodeError, AssertionError, Error; may allocate: line 2 calls $init, which calls $init, which calls $init, which calls _values, which allocates a list (line 64)

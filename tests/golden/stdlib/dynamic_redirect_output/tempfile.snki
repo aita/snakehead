@@ -7,4 +7,4 @@ def _candidate_tempdir_list() -> list[str]: may raise Exception, IndexError, Run
 def _usable(directory: str) -> bool: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes directory
 def gettempdir() -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, FileNotFoundError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface a79e70c67e9e7d84d8d4026849daae4c
+cpp-interface 7b325d14d2c7fb5e67a8a47a8175a146

@@ -83,6 +83,23 @@
 #define SNAKEHEAD_GC_PREFETCH(p) static_cast<void>(p)
 #endif
 
+namespace snakehead::gc {
+namespace {
+
+/* Bytes of a cell that its caller writes at once, all of them: they are not cleared before. */
+struct Gap {
+    std::size_t from = 0, size = 0;
+};
+void clear_around(void *p, std::size_t bytes, Gap gap) noexcept
+{
+    std::memset(p, 0, gap.size == 0 ? bytes : gap.from);
+    if (gap.size != 0)
+        std::memset(static_cast<char *>(p) + gap.from + gap.size, 0, bytes - gap.from - gap.size);
+}
+
+}  // namespace
+}  // namespace snakehead::gc
+
 #include "space.inc"
 
 namespace snakehead::gc {
@@ -561,17 +578,6 @@ std::size_t run_pages_for(std::size_t bytes) noexcept
     return (page_header + bytes + page_size - 1) / page_size;
 }
 
-/* Bytes of a cell that its caller writes at once, all of them: they are not cleared before. */
-struct Gap {
-    std::size_t from = 0, size = 0;
-};
-void clear_around(void *p, std::size_t bytes, Gap gap) noexcept
-{
-    std::memset(p, 0, gap.size == 0 ? bytes : gap.from);
-    if (gap.size != 0)
-        std::memset(static_cast<char *>(p) + gap.from + gap.size, 0, bytes - gap.from - gap.size);
-}
-
 /* -- the memory of large objects --------------------------------------------------
  *
  * A cell of `bytes` bytes for a large object of the heap `id`, zeroed (null: no
@@ -583,7 +589,7 @@ void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageH
     if (bytes > medium_max) {
         const std::size_t n = run_pages_for(bytes);
         std::uint32_t committed = 0;
-        PageHeader *pg = take_run(n, page_header + bytes, id, &committed);
+        PageHeader *pg = take_run(n, page_header + bytes, id, &committed, gap);
         if (pg == nullptr)
             return nullptr;
         /* (the header's bytes are zero already, and so is the cell) */

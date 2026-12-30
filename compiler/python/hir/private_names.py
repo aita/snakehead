@@ -7,6 +7,7 @@ from __future__ import annotations
 NAMES: dict[str, str] = {
     "_bz2.BZ2Compressor": "_stream",
     "_bz2.BZ2Decompressor": "_input _stream",
+    "_snakehead_diff.Places": "_a _count _first _junk _next _now _numbers _was",
     "_snakehead_log.Capture": "_keep",
     "_snakehead_log.Logger": "_bind _name _values",
     "_snakehead_log.Record": "_holding _with_values",
@@ -99,8 +100,8 @@ NAMES: dict[str, str] = {
     ),
     "io.BytesIO": "_check _check_closed _enter _own_repr _piece _bytes _closed _held _holder _pos",
     "io.FileIO": (
-        "_all_that_comes _check_closed _end _enter _flush_pending _once _own_repr _pending _put _start_buffer _take "
-        "_take_into _whole _closed _fd _file _flags _held _holder _name _seekable _waits"
+        "_all_that_comes _check_closed _end _enter _flush_pending _gave _once _own_repr _pending _put _size_left "
+        "_start_buffer _take _take_into _whole _closed _fd _file _flags _held _holder _left _name _seekable _waits"
     ),
     "io.IOBase": "_check_closed _enter _own_repr _closed _held _holder",
     "io.RawIOBase": "_check_closed _enter _own_repr _closed _held _holder",
@@ -168,7 +169,7 @@ NAMES: dict[str, str] = {
     ),
     "snakehead_osbase.Environ": "_key _data",
     "snakehead_osbase.stat_result": "_key",
-    "snakehead_pattern.Pattern": "_after _before _ends _fold _pieces _sep",
+    "snakehead_pattern.Pattern": "_after _before _ends _fold _pieces _sep _star",
     "snakehead_rational.Rational": "_snakehead_ratio",
     "snakehead_slice.slice": "_start _step _stop",
     "string.Template": "_match _substitute",

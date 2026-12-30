@@ -13377,18 +13377,19 @@ bytes dumps(Any obj, Optional<Int> protocol, bool fix_imports)
     proto = pickle::_protocol(std::visit([](const auto& v) { return py::box(v); }, protocol));
             SNK_KEEP(proto); SNK_DROP(protocol); SNK_CHECK(1921);
     // L1922: if proto >= 4:
-    //            data = _snakehead_pickle.plain_dumps(obj, proto)
+    //            data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
     //            if data is not None:
     //                return data
     bool tmp_1 = py::dyn::ge(proto, py::box(Int(4)));  SNK_CHECK(1922);
     if (tmp_1) {
-        // L1923: data = _snakehead_pickle.plain_dumps(obj, proto)
+        // L1923: data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
         Int tmp_2 = py::dyn::to_int(proto);  SNK_CHECK(1923);
-        data = py::pickle::plain_dumps(obj, tmp_2);  SNK_KEEP(data);
+        str tmp_3 = py::dyn::to_str(pickle::_program_modules);  SNK_CHECK(1923);
+        data = py::pickle::plain_dumps(obj, tmp_2, tmp_3);  SNK_KEEP(data);
         if (!data.is_none()) {
             // L1925: return data
-            bytes tmp_3 = py::dyn::to_bytes(data);  SNK_CHECK(1925);
-            return tmp_3;
+            bytes tmp_4 = py::dyn::to_bytes(data);  SNK_CHECK(1925);
+            return tmp_4;
         }
     }
             SNK_DROP(data);
@@ -13396,8 +13397,8 @@ bytes dumps(Any obj, Optional<Int> protocol, bool fix_imports)
     Writer_* _writer_1 = py::init_rooted(_writer_obj.make(), proto, py::box(fix_imports));
             SNK_KEEP(_writer_1); SNK_DROP(proto); SNK_CHECK(1926);
     Any dump_1 = _writer_1->dump(obj);  SNK_DROP(_writer_1, obj); SNK_CHECK(1926);
-    bytes tmp_4 = py::dyn::to_bytes(dump_1);  SNK_CHECK(1926);
-    return tmp_4;
+    bytes tmp_5 = py::dyn::to_bytes(dump_1);  SNK_CHECK(1926);
+    return tmp_5;
 }
 
 // L1929: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
@@ -13412,9 +13413,10 @@ Any loads(std::variant<bytearray, bytes> data, bool fix_imports, str encoding, s
                     (Any) value_2, (Reader_*) _reader_1);
     stream = py::box(data.index() == 1 ? *std::get_if<1>(&data)
             : bytes::of_view(*std::get_if<0>(&data)));  SNK_KEEP(stream); SNK_DROP(data);
-    // L1946: plain = _snakehead_pickle.plain_loads(stream)
+    // L1946: plain = _snakehead_pickle.plain_loads(stream, _program_modules)
     bytes tmp_1 = py::dyn::to_bytes(stream);  SNK_CHECK(1946);
-    plain = py::pickle::plain_loads(tmp_1);  SNK_KEEP(plain);
+    str tmp_2 = py::dyn::to_str(pickle::_program_modules);  SNK_CHECK(1946);
+    plain = py::pickle::plain_loads(tmp_1, tmp_2);  SNK_KEEP(plain);
     Any value_1;  SNK_KEEP(value_1);
     bool quick_1 = false;
     while (!quick_1) {
@@ -13435,8 +13437,8 @@ Any loads(std::variant<bytearray, bytes> data, bool fix_imports, str encoding, s
     if (!quick_1) {
         Any value_2;  SNK_KEEP(value_2);
         if (!plain.is_none()) {
-            Any tmp_2 = py::dyn::getitem(plain, py::box(Int(0)));  SNK_CHECK(1947);
-            value_2 = tmp_2;  SNK_KEEP(value_2);
+            Any tmp_3 = py::dyn::getitem(plain, py::box(Int(0)));  SNK_CHECK(1947);
+            value_2 = tmp_3;  SNK_KEEP(value_2);
         } else {
             Reader_* _reader_1 = py::init_rooted(py::make<Reader_>(), stream, py::box(fix_imports),
                     py::box(encoding), py::box(errors));  SNK_KEEP(_reader_1); SNK_CHECK(1947);

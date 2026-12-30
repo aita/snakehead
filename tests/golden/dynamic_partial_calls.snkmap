@@ -1,0 +1,155 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+44 128 class partial:
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+38 133 def __init__(self, func, /, *args, **keywords):
+52 134 if not callable(func):
+59 135 raise TypeError("the first argument must be callable")
+62 136 if isinstance(func, partial):
+64 137 args = func.args + args
+68 138 merged = dict(func.keywords)
+72 139 merged.update(keywords)
+73 140 keywords = merged
+74 141 func = func.func
+77 142 self.func = func
+78 143 self.args = args
+79 144 self.keywords = keywords
+83 146 def __call__(self, /, *args, **keywords):
+96 147 if not self.keywords:
+106 148 func = self.func
+108 149 given = self.args + args if args else self.args
+119 150 if not keywords:
+122 151 return func(*given)
+131 152 return func(*given, **keywords)
+137 153 given = dict(self.keywords)
+139 154 given.update(keywords)
+141 155 return self.func(*self.args, *args, **given)
+152 157 def __repr__(self):
+163 158 args = [repr(self.func)]
+172 159 args.extend([repr(x) for x in self.args])
+183 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+200 161 return f"functools.partial({', '.join(args)})"
+206 0 
+216 15 _missing = object()
+219 18 def reduce(function, iterable, initial=_missing, /):
+223 35 _kwd_mark = (object(),)
+230 0 
+g 276
+g 281
+g 286
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+29 11 def abs_(x, /):
+41 12 return abs(x)
+46 73 def max_(*args, **kwds):
+55 74 return max(*args, **kwds)
+61 97 def pow_(base, exp, mod=None):
+66 98 return pow(base, exp) if mod is None else pow(base, exp, mod)
+file dynamic_partial_calls.cppm dynamic_partial_calls.py
+31 46 class Adder:
+file dynamic_partial_calls.impl.cpp dynamic_partial_calls.py
+33 47 def __init__(self, n):
+35 48 self.n = n
+39 50 def add(self, x, times=1):
+71 51 return self.n + x * times
+f 40 75 50 add
+78 53 def __call__(self, x):
+103 54 return self.n - x
+f 79 105 53 __call__
+108 8 def show(*args, **kwargs):
+119 9 return args, list(kwargs.items())
+f 109 123 8 show
+126 12 def three(a, b=2, *, c=3):
+130 13 return a, b, c
+f 127 131 12 three
+134 68 def recursive(n, again=None):
+138 69 return n if n > 50 else functools.partial(recursive, n + 1)()
+g 167
+168 69 return n if n > 50 else functools.partial(recursive, n + 1)()
+f 135 184 68 recursive
+187 5 import functools
+229 16 p = functools.partial(show, 1, 2, x=1, y=2)
+g 237
+238 16 p = functools.partial(show, 1, 2, x=1, y=2)
+249 17 print(p(), p(3), p(3, z=4), p(x=5), p(9, y=6, w=7), p(*range(3), **{"y": 0}))
+273 18 print(functools.partial(p, 8, y="new", v=1)("last", x="x"))
+287 20 functools.partial(three, 5)(),
+g 294
+295 20 functools.partial(three, 5)(),
+304 21 functools.partial(three, c=1)(4),
+g 311
+312 21 functools.partial(three, c=1)(4),
+321 22 functools.partial(three, b=7)(1, c=8),
+g 328
+329 22 functools.partial(three, b=7)(1, c=8),
+339 19 print(
+345 25 functools.partial(show, *range(12), k=1)(
+g 355
+356 25 functools.partial(show, *range(12), k=1)(
+367 26 *range(9), **{f"n{i}": i for i in range(5)}
+373 25 functools.partial(show, *range(12), k=1)(
+376 26 *range(9), **{f"n{i}": i for i in range(5)}
+377 24 print(
+378 25 functools.partial(show, *range(12), k=1)(
+384 30 functools.partial(int, base=2)("101"),
+391 31 functools.partial(pow, 2)(10),
+g 398
+399 31 functools.partial(pow, 2)(10),
+408 32 functools.partial(max, 3, key=abs)(-5),
+g 416
+417 32 functools.partial(max, 3, key=abs)(-5),
+g 427
+428 32 functools.partial(max, 3, key=abs)(-5),
+435 29 print(
+446 35 (functools.partial(three), (), {}),
+g 453
+454 35 (functools.partial(three), (), {}),
+461 34 for f, args, kwargs in [
+462 35 (functools.partial(three), (), {}),
+463 34 for f, args, kwargs in [
+467 36 (functools.partial(three, 1, 2), (3,), {}),
+g 474
+475 36 (functools.partial(three, 1, 2), (3,), {}),
+483 34 for f, args, kwargs in [
+484 36 (functools.partial(three, 1, 2), (3,), {}),
+485 34 for f, args, kwargs in [
+489 37 (functools.partial(three, 1), (), {"a": 2}),
+g 496
+497 37 (functools.partial(three, 1), (), {"a": 2}),
+505 34 for f, args, kwargs in [
+506 37 (functools.partial(three, 1), (), {"a": 2}),
+507 34 for f, args, kwargs in [
+512 38 (functools.partial(three, 1), (), {"d": 2}),
+g 519
+520 38 (functools.partial(three, 1), (), {"d": 2}),
+528 34 for f, args, kwargs in [
+529 38 (functools.partial(three, 1), (), {"d": 2}),
+530 34 for f, args, kwargs in [
+549 40 try:
+551 41 print(f(*args, **kwargs))
+l 550 559
+561 43 print(e)
+l 560 563
+567 57 a = Adder(10)
+576 59 functools.partial(a.add, times=3)(2),
+583 60 functools.partial(a)(1),
+589 61 functools.partial(Adder, 5)().n,
+596 58 print(
+598 63 q = functools.partial(show)
+g 606
+607 63 q = functools.partial(show)
+615 64 q.keywords["added"] = 1
+618 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
+g 629
+630 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
+660 72 print(recursive(0))
+f 188 663 1 <module>
+667 5 import functools
+g 711
+712 5 import functools
+g 714
+715 5 import functools
+g 718
+719 5 import functools
