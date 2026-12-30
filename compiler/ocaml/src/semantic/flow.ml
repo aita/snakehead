@@ -36,13 +36,17 @@ module S = Set.Make (struct type t = atom let compare = compare end)
 type v = Top | Of of S.t
 
 let cap = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_CAP") int_of_string_opt with Some n -> n | None -> 16   (* a set of more is anything *)
+(* ... but where it is all tuples, or all functions and classes, as the entries of a table are: then a few more *)
+let too_many s =
+  let n = S.cardinal s in
+  n > cap && (n > 4 * cap || not (S.for_all (function Tup _ -> true | _ -> false) s || S.for_all (function Fn _ | Cls _ -> true | _ -> false) s))
 let none = Of S.empty
 let one a = Of (S.singleton a)
 let of_list l = Of (S.of_list l)
 (* The members of both, taken as sets alone (join, below, is what the solving uses) *)
 let union a b = match a, b with
   | Top, _ | _, Top -> Top
-  | Of x, Of y -> if S.is_empty y then a else if S.is_empty x then b else let s = S.union x y in if S.cardinal s > cap then Top else Of s
+  | Of x, Of y -> if S.is_empty y then a else if S.is_empty x then b else let s = S.union x y in if too_many s then Top else Of s
 let atoms = function Top -> [] | Of s -> S.elements s
 let same a b = match a, b with Top, Top -> true | Of x, Of y -> S.equal x y | _ -> false
 let empty = function Of s -> S.is_empty s | Top -> false
@@ -259,7 +263,7 @@ let union a b = match a, b with
   | Of x, Of y ->
     if S.is_empty y then a else if S.is_empty x then b
     else let s = S.union x y in
-      if S.cardinal s <= cap then Of s else let s = squeeze s in if S.cardinal s > cap then Top else Of s
+      if not (too_many s) then Of s else let s = squeeze s in if too_many s then Top else Of s
 
 (* The place of a container itself, of a copy's *)
 let whole_site g = Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g
@@ -1116,7 +1120,12 @@ and own_method c x n (args : v list) : v option =
   else match static_binding c n with
     | Some ms when List.for_all (fun m -> (fn_of m).kind = Plain) ms -> Some (joins (List.map (fun m -> call_fn (inst m x) args [] ~star:false) ms))
     | Some _ -> unknown ()
-    | None -> if List.exists (fun b -> Hashtbl.mem (cls_of b).binds n || nested b n <> None) (cls_of c).mro then unknown () else None
+    | None ->
+      if List.exists (fun b -> Hashtbl.mem (cls_of b).binds n || nested b n <> None) (cls_of c).mro then unknown ()
+      else if List.mem n order_methods && List.exists (fun b -> let k = cls_of b in Hashtbl.mem Total_ordering.marked (k.cu.cname, k.cdef.cname)) (cls_of c).mro then
+        (* (functools.total_ordering makes it: it asks the first that the class has, and gives that or a bool) *)
+        Option.bind (List.find_opt (fun m -> static_binding c m <> None) order_methods) (fun m -> Option.map (fun r -> join r (one Bool)) (own_method c x m args))
+      else None
 
 (* How the class [c]'s objects answer the name [n]: what the classes of its order define, the nearest first *)
 and static_binding c n =
@@ -1216,6 +1225,7 @@ and attribute v n =
           if not_followed k n then (leave r; Top) else r
         end
       | None_ when not (special n) -> none   (* (an AttributeError) *)
+      | Fn _ | Bound _ | Bound_cls _ when n = "__name__" || n = "__qualname__" -> one Str   (* (that nothing but a str is stored into) *)
       | a -> leave_atom a; Top   (* (a method of a built-in type as a value: it may change a list as it is called) *)) (atoms v))
 
 and store v n x =
@@ -1441,6 +1451,12 @@ and method_call ctx (e : A.expr) a n (pos : v list) kw =
   | Tup (g, k), _ -> unknown (List.init k (fun i -> Item (g, i)))
   | _ -> unknown []
 
+(* What the dicts [v] hold is put into the dict [g]; false where [v] may be something else *)
+and into_dict g v = match v with
+  | Of s when S.for_all (function Dct _ -> true | _ -> false) s ->
+    S.iter (function Dct h -> add (Dkey g) (get (Dkey h)); add (Elem g) (get (Elem h)) | _ -> ()) s; true
+  | _ -> false
+
 and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
   let u = (fn_of ctx.f).u in
   let pos = if List.mem n [ "len"; "sorted"; "sum"; "list"; "tuple"; "set"; "frozenset"; "enumerate"; "reversed"; "zip"; "any"; "all"; "min"; "max"; "iter"; "map"; "filter"; "dict" ]
@@ -1531,6 +1547,20 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
   | "map" -> (match pos with f :: xs -> fresh (fun g -> Iter g) (call_value f (List.map items xs) [] ~star:false) | [] -> Top)
   | "filter" -> let xs = items (arg 1) in called (arg 0) [ xs ]; fresh (fun g -> Iter g) xs
   | "dict" when pos = [] && kw = [] -> let g = site u e.loc 0 in one (Dct g)
+  | "dict" when List.length pos <= 1 ->
+    let g = site u e.loc 0 in
+    let pairs = function
+      | Of s when S.for_all (function Lst _ | St _ | Iter _ | Tup _ -> true | _ -> false) s ->
+        (match items (Of s) with
+         | Of ts when S.for_all (function Tup (_, 2) -> true | _ -> false) ts ->
+           S.iter (function Tup (t, _) -> add (Dkey g) (get (Item (t, 0))); add (Elem g) (get (Item (t, 1))) | _ -> ()) ts; true
+         | _ -> false)
+      | _ -> false in
+    if List.for_all (fun x -> into_dict g x || pairs x) pos then begin
+      List.iter (fun (_, x) -> add (Dkey g) (one Str); add (Elem g) x) kw;
+      one (Dct g)
+    end
+    else (List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top)
   | "tuple" -> List.iter (fun x -> leave (items x)) pos; Top
   | "type" when List.length pos = 1 -> (match arg 0 with
       | Of s when not (S.is_empty s) && S.for_all (function Obj _ -> true | _ -> false) s -> Of (S.map (function Obj (c, _) -> Cls c | a -> a) s)
@@ -1570,6 +1600,7 @@ and binop (op : A.binop) l r =
         | (Int | Bool), Arr _, A.Mult -> one b
         | Lst g, Lst h, A.Add -> of_list [ Lst g; Lst h ]   (* (a new list, of either's items) *)
         | Lst g, (Int | Bool), A.Mult | (Int | Bool), Lst g, A.Mult -> one (Lst g)
+        | Dct g, Dct h, A.BitOr when made_as g = None && made_as h = None -> of_list [ Dct g; Dct h ]
         | St g, St h, (A.BitOr | A.BitAnd | A.Sub | A.BitXor) -> of_list [ St g; St h ]
         (* (a number of times that the object's __index__ gives) *)
         | ((Lst _ | Str | Bytes) as x), Obj (d, y), A.Mult | Obj (d, y), ((Lst _ | Str | Bytes) as x), A.Mult ->
@@ -1865,7 +1896,9 @@ and eval_ ctx (e : A.expr) : v =
     let g = site u e.loc 0 in
     List.iter2 (fun k x -> match k with
         | Some k -> add (Dkey g) (ev k); add (Elem g) (ev x)
-        | None -> leave (ev x); add (Dkey g) Top; add (Elem g) Top) ks vs;
+        | None ->
+          let v = ev x in
+          if not (into_dict g v) then (leave v; add (Dkey g) Top; add (Elem g) Top)) ks vs;
     one (Dct g)
   | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) ->
     (* (a generator runs later, when a test may hold no more) *)
@@ -2063,8 +2096,6 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
   | A.Attribute ({ desc = A.Name m; _ }, ("array" | "ArrayType")) when array_name ~modul:true u m && (match resolve ctx m with Builtin _ -> true | Place _ -> false) ->
     made_array ~star:(star || starred) args (pos ()) (kw ())
   | A.Name n when (match resolve ctx n with Builtin _ -> true | _ -> false) ->
-    (* (the compiler's own name of a built-in, in what it writes into a class: total_ordering's getattr(self, "__lt__")(other)) *)
-    let n = Option.value (Context.Hidden.builtin_named n) ~default:n in
     (match n, args with
        | ("getattr" | "setattr" | "hasattr" | "delattr"), _ :: { desc = A.Constant (A.Str x); _ } :: _ -> Hashtbl.replace (s ()).by_name x ()
        | _ -> ());

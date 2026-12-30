@@ -82,7 +82,8 @@ class Maker:
             elif kind < 0.82:
                 out += [f"for j{depth} in range({r.randint(0, 3)}):", "    i += 1", *self.inside(depth, True, names)]
                 if r.random() < 0.2:
-                    out += ["else:", *self.inside(depth, loop, names)]
+                    # (without a `continue` or a `break` of the loop around: such a one is compiled wrong, whatever the types)
+                    out += ["else:", *self.inside(depth, False, names)]
             elif kind < 0.88:
                 out += [f"n{depth} = 0", f"while n{depth} < {r.randint(1, 3)}:", f"    n{depth} += 1", "    i += 1", *self.inside(depth, True, names)]
             elif kind < 0.94:
@@ -123,7 +124,19 @@ class Maker:
             k = sizes[i] if r.random() < 0.85 else r.randint(0, 4)
             return "(" + ", ".join([f"f{n}_{i}", *(r.choice(VALUES) for _ in range(k))]) + ",)"
 
-        text += f"T{n} = {{" + ", ".join(f"{j}: {entry()}" for j in range(r.randint(2, 9))) + "}\n\n\n"
+        entries = [(j, entry()) for j in range(r.randint(2, 9) if r.random() < 0.9 else 20)]
+        at = r.randrange(len(entries))
+        first, rest = (", ".join(f"{j}: {e}" for j, e in part) for part in (entries[:at], entries[at:]))
+        pairs = ", ".join(f"({j}, {e})" for j, e in entries)
+        text += r.choice([
+            f"T{n} = {{{first}, {rest}}}\n" if first else f"T{n} = {{{rest}}}\n",
+            f"T{n} = {{{first}}}\nT{n}.update({{{rest}}})\n",
+            f"P{n} = {{{first}}}\nT{n} = {{**P{n}, **{{{rest}}}}}\n",
+            f"P{n} = {{{first}}}\nT{n} = P{n} | {{{rest}}}\n",
+            f"T{n} = dict([{pairs}])\n",
+            f"T{n} = dict({{{first}}})\nfor k, e in [{pairs}]:\n    T{n}[k] = e\n",
+            f"T{n} = {{}}\n\n\ndef register{n}(k, *entry):\n    T{n}[k] = entry\n    return entry[0].__name__\n\n\n" + "".join(f"print(register{n}({j}, *{e}))\n" for j, e in entries),
+        ]) + "\n\n"
         ways = ["return func(1, *args)", "def task(loops):\n        return func(loops, *args)\n\n    return task(2)", f"return again{n}(func, *args)",
                 "return func(*(1, *args))", "return func(1, *args[:1])", "if len(args) == 2:\n        args = (args[1], args[0])\n    return func(3, *args)",
                 "if name == 1:\n        func = again%d\n    return func(name, *args)" % n]

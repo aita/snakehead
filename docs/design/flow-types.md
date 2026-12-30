@@ -222,7 +222,12 @@ one that goes where it is not followed holds anything. While it is known what it
 - `*args` of a function is a tuple of its own for each place that calls it (and each tuple spread there). What the other parameters
   get in those calls is kept beside that tuple (`Paired`). `func(loops, *args)` in the function, or in one inside it, takes both from
   the same call: `bench_lu` is never given `Grid`. Only while nothing binds the names again.
-- More than 16 tuples in one place, or an `*args` with a hint, are anything, as before.
+- The table need not be one display. What counts is all that is ever put into it, wherever that is written: another name for it,
+  `Final` or not, `TABLE[k] = ...`, `update`, a function that registers entries, a loop, a comprehension, `dict(...)`, `{**a, ...}`, `a | b`.
+  It is not asked when an entry is put in: one that is stored after the calls counts for them too. `Final` and `__all__` tell nothing
+  that the sets do not (`Final` lets the contents change).
+- An entry that is a list (`[f, 1, 2]`) is one set for all its items, so `*entry` of it is anything.
+- More than 64 tuples in one place, or an `*args` with a hint, are anything.
 - The functions of a table have no one `Callable` that says them all. Each gets the hints of its own set: it is an `Any` in the table, and
   a call through that converts to its types. Functions that are in no tuple keep the rule of section 4.
 
