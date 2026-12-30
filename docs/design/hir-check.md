@@ -106,13 +106,15 @@ An estimate, from the text alone: what "can stay" was not tried.
 ## What the design has to allow
 
 The HIR is to serve translation from other languages, and rewriting into faster code that can be read as Python again. Nothing of this section is built or tried; it says
-what the form in stage 1 must not shut out. There would be three layers:
+what the form in stage 1 must not shut out. **The HIR is H1 and H2** (the owner, 2026-12-30: 「HIR は H1 と H2 にする」):
 
 | Layer | Now | Who may make it | Goes to |
 |---|---|---|---|
 | **H1**, names resolved, types not known but for hints | `H1.Tree` | a front end, of Python or another language | the checker |
-| **H2**, typed, in the language's terms | the greater part of `Hir` | the checker; a tool; a rewrite | Python text, the VM, H3 |
-| **H3**, lowered for C++ | mixed into `Hir` | the compiler alone | the C++ tree |
+| **H2**, typed, in the language's terms | the greater part of `Hir` | the checker; a tool; a rewrite | Python text, the VM, the lowering to C++ |
+
+What is for C++ alone, and is mixed into `Hir` now, is no layer of the HIR. It is **CppIR**, data of the way out to C++, between H2 and the C++ tree: the compiler alone makes it, and nothing else reads it.
+Whether it is a tree or tables is that part's own choice. The layers of the whole compiler are in `docs/design/ir-layers.md`, on the branch `claude/05-bytecode-design`.
 
 **1. It can be made from outside.** `--from-hir` reads `Hir` as JSON already ([hir-json.md](hir-json.md)), but the reader checks the form alone: keys, nodes, indexes. That the types fit is not
 looked at. So:
@@ -125,13 +127,13 @@ looked at. So:
 - An outside front end has the choice of H1, where the checker finds the types and gives the errors, or H2, where it must know them. H1 so needs a JSON form too, and places that may be of a file that is not Python.
 - No meaning by identity of nodes, by a table beside the tree, or by a name's spelling (`$init`, `Dynamic`'s made names): a document holds none of the first two. hir-json.md's "To decide", 7, 8 and 9, are the list for H2.
 
-**2. What can be written as Python is a layer of its own.** Of H2 each node has a Python text of the same meaning, perhaps with a function of the `snakehead` module (`i32(x)`). What has none belongs to H3:
+**2. What can be written as Python is a layer of its own.** Of H2 each node has a Python text of the same meaning, perhaps with a function of the `snakehead` module (`i32(x)`). What has none belongs to CppIR:
 
 - C++ names and forms (`bcpp`, `cname_`, `cpp`), `two_phase`, `raw`, site numbers; "To decide", 1, 2, 4 and 11;
 - the checker's own expansions for the sake of C++: the hidden locals of `Comp`, a comprehension as loops. H2 keeps the construct, or marks the hidden local, so that the text can be a comprehension again;
-- a rewrite says which layer it is in. One from H2 to H2 can be shown as Python; `fuse`'s runtime calls, say, are H3's.
+- a rewrite says what it gives. One from H2 to H2 can be shown as Python; `fuse`'s runtime calls, say, are CppIR's.
 
-This is the largest change to `Hir` here, and it costs the trial's best result: where the checker now makes H3's nodes directly, that part moves to a pass after it. So it is **not** in the same step as the move
+This is the largest change to `Hir` here, and it costs the trial's best result: where the checker now makes CppIR's nodes directly, that part moves behind it, into the way out to C++. So it is **not** in the same step as the move
 of `check.ml`, whose test is that the HIR stays the same.
 
 **3. The source language's meaning is in the nodes, not in the option or the reader's head.** Python's meaning stays the default, and what the checker makes from Python says it by the same nodes:
@@ -161,5 +163,5 @@ which source language comes first, as its rules say which of table 3's rows are 
    defined again, types given again with their constructors. Until then the replay gives the port the syntax tree's text, written back from H1.
 6. **H1 from outside**: its JSON form, read by the compiler and checked as a Python program is. After stage 2.
 7. **The verifier** on today's `Hir`, with its assumptions written down, for the compiler's own passes. It waits for nothing.
-8. **H2 and H3 apart**, one kind of node after the other, each with its C++ unchanged; then the nodes for other languages' meaning, when one is chosen.
+8. **CppIR out of `Hir`**, which is H2 alone then: one kind of node after the other, each with its C++ unchanged; then the nodes for other languages' meaning, when one is chosen.
 9. Optional, each on its own merits: taking apart sugar in the lowering, `flow` on the new form.
