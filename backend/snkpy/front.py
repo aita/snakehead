@@ -23,8 +23,8 @@ What is made is held in numbers (`flat.py`). `translate` gives a module in the n
 from __future__ import annotations
 
 from snkbe.bits import wrap
-from snkbe.flat import FLOAT, INT, MADE, Flat, Kit, unflatten
-from snkbe.ir import Function, Generic, Inst, Module, Value
+from snkbe.flat import FLOAT, INT, MADE, Flat, unflatten
+from snkbe.ir import Function, Generic, Module, Value
 from snkbe.layout import DataLayout
 from snkbe import shape as shapes
 from snkbe.ranges import Ranges, find_ranges
