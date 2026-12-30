@@ -425,6 +425,35 @@ SNAKEHEAD_GC_INLINE std::size_t cell_index(const PageHeader *pg, std::size_t off
     return static_cast<std::size_t>((std::uint64_t{offset} * pg->inverse) >> 32);
 }
 
+/* Whether the compiler knows n where it is inlined: it divides by it with a multiplication then, reading no memory. */
+SNAKEHEAD_GC_INLINE bool known_size([[maybe_unused]] std::size_t n) noexcept
+{
+#if defined(__GNUC__)
+    return __builtin_constant_p(n) != 0;
+#else
+    return false;
+#endif
+}
+
+/* The first `bytes` bytes of a small cell of `cell` bytes set to 0. Where the size is known only at run time and small,
+ * two words at a time up to the cell's end, which costs less than a call of memset. */
+SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell) noexcept
+{
+    if (known_size(bytes) || cell > 128) {
+        std::memset(p, 0, bytes);
+        return;
+    }
+    char *at = static_cast<char *>(p);
+    char *const end = at + cell;
+    do {
+        std::memset(at, 0, alignment);
+        at += alignment;
+#if defined(__GNUC__)
+        __asm__("" : "+r"(at));  /* (else the compiler makes it the call again) */
+#endif
+    } while (at != end);
+}
+
 /* One size class: the unused cells at the end of its current page, and the
  * cells the last sweep freed. */
 struct SizeClass {
@@ -983,11 +1012,12 @@ inline constinit thread_local std::uint64_t allocations = 0;
         return detail::allocate_slow(heap, bytes, out);
     }
     detail::PageHeader *pg = detail::page_of(p);
-    const std::size_t i = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header) / cell;
+    const auto offset = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header);
+    const std::size_t i = detail::known_size(cell) ? offset / cell : detail::cell_index(pg, offset);
     pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
     if (s.sweeping) [[unlikely]]
         detail::taken_while_sweeping(heap, pg, i);
-    std::memset(p, 0, bytes);
+    detail::clear_cell(p, bytes, cell);
     detail::count_allocated(heap, bytes);
     *out = p;
     return Status::ok;
