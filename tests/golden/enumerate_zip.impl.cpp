@@ -289,15 +289,18 @@ void start_cell()
     SNK_DEF("start_cell", 51, void);
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
+            SNK_ROOTS(n, (py::stack<py::fn_object<fn<list<Int>()>, bump_closure_0>>) bump_frame,
+                    (fn<list<Int>()>) bump, (std::pair<Int, Int>) item60_8, (list<Int>) result_1,
+                    (Iterator<Int>*) snk_u, (Iterator<std::pair<Int, Int>>*) generator_1,
+                    (py::shadow::ErasedWide) held);
+    py::stack<py::fn_object<fn<list<Int>()>, bump_closure_0>> bump_frame;  SNK_KEEP(bump_frame);
     n->value = 10;
 
-    fn<list<Int>()> bump = bump_closure_0{n};
-    std::pair<Int, Int> item60_8;
-            SNK_ROOTS(n, bump, item60_8, (list<Int>) result_1, (Iterator<Int>*) snk_u,
-                    (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held);
+    fn<list<Int>()> bump = py::in_frame(bump_frame.make(bump_closure_0{n}));  SNK_KEEP(bump);
+    std::pair<Int, Int> item60_8;  SNK_KEEP(item60_8);
+
     // L60: for i, v in enumerate(bump(), n):
     //          print(i, v)
-
     list<Int> result_1 = bump();  SNK_KEEP(result_1); SNK_DROP(bump); SNK_CHECK_GC(60);
     Iterator<Int>* snk_u = py::iter_list(result_1);  SNK_KEEP(snk_u); SNK_DROP(result_1); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_1 = py::enumerate_iter(snk_u, n->value);

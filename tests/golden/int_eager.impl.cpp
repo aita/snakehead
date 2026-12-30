@@ -301,9 +301,11 @@ Int f_closure_0::operator()()
 Int captured(Int k)
 {
     SNK_DEF("captured", 100, Int);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, f_closure_0>>) f_frame, (fn<Int()>) f);
 
+    py::stack<py::fn_object<fn<Int()>, f_closure_0>> f_frame;  SNK_KEEP(f_frame);
     Int x = int_eager::BIG * k;
-    fn<Int()> f = f_closure_0{x};  SNK_ROOTS(f);
+    fn<Int()> f = py::in_frame(f_frame.make(f_closure_0{x}));  SNK_KEEP(f);
 
     return f();
 }

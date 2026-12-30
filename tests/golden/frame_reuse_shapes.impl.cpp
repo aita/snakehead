@@ -456,11 +456,16 @@ Int closure()
     SNK_DEF("closure", 166, Int);
 
     py::Cell<Acc*>* a = py::make<py::Cell<Acc*>>();
+            SNK_ROOTS(a, (py::stack<py::fn_object<fn<Int(Int)>, step_closure_0>>) step_frame,
+                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_1>>) lambda_frame,
+                    (fn<Int(Int)>) step, (fn<Int()>) get, (Int) t, (Int) tmp_1);
+    py::stack<py::fn_object<fn<Int(Int)>, step_closure_0>> step_frame;  SNK_KEEP(step_frame);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
     a->value = py::stored<Acc*>(a, py::init(py::make<Acc>(), 1, list<Int>{1}));
 
-    fn<Int(Int)> step = step_closure_0{a};
-    fn<Int()> get = lambda_closure_1{a};
-    Int t = 0;  SNK_ROOTS(a, step, get, t, (Int) tmp_1);
+    fn<Int(Int)> step = py::in_frame(step_frame.make(step_closure_0{a}));  SNK_KEEP(step);
+    fn<Int()> get = py::in_frame(lambda_frame.make(lambda_closure_1{a}));  SNK_KEEP(get);
+    Int t = 0;  SNK_KEEP(t);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(176);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

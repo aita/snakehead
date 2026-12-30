@@ -75,9 +75,12 @@ void none_again()
     SNK_DEF("none_again", 32, void);
 
     py::Cell<Node*>* n = py::make<py::Cell<Node*>>();
+            SNK_ROOTS(n, (py::stack<py::fn_object<fn<void()>, clear_closure_0>>) clear_frame,
+                    (fn<void()>) clear);
+    py::stack<py::fn_object<fn<void()>, clear_closure_0>> clear_frame;  SNK_KEEP(clear_frame);
     n->value = py::stored<Node*>(n, py::init(py::make<Node>(), 1));
 
-    fn<void()> clear = clear_closure_0{n};  SNK_ROOTS(n, clear);
+    fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_0{n}));  SNK_KEEP(clear);
 
     if (n->value != none) {
         py::print(n->value->v);  SNK_CHECK_GC(40);
@@ -103,11 +106,14 @@ void subclass_again()
     SNK_DEF("subclass_again", 48, void);
 
     py::Cell<Node*>* m = py::make<py::Cell<Node*>>();
+            SNK_ROOTS(m, (py::stack<py::fn_object<fn<void()>, clear_closure_1>>) clear_frame,
+                    (fn<void()>) clear);
+    py::stack<py::fn_object<fn<void()>, clear_closure_1>> clear_frame;  SNK_KEEP(clear_frame);
     // L49: m: Node | None = Big(2)
     Big* big_1 = py::init(py::make<Big>(), 2);  SNK_CHECK(49);
     m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(49);
 
-    fn<void()> clear = clear_closure_1{m};  SNK_ROOTS(m, clear);
+    fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_1{m}));  SNK_KEEP(clear);
 
     if (py::is<Big>(m->value)) {
         // L56: print(m.w)
@@ -136,10 +142,13 @@ void union_again()
     SNK_DEF("union_again", 64, void);
 
     py::Cell<std::variant<Int, str>>* u = py::make<py::Cell<std::variant<Int, str>>>();
+            SNK_ROOTS(u, (py::stack<py::fn_object<fn<void()>, change_closure_2>>) change_frame,
+                    (fn<void()>) change);
+    py::stack<py::fn_object<fn<void()>, change_closure_2>> change_frame;  SNK_KEEP(change_frame);
     u->value = py::stored<std::variant<Int, str>>(u,
             std::variant<Int, str>{std::in_place_index<0>, 3});
 
-    fn<void()> change = change_closure_2{u};  SNK_ROOTS(u, change);
+    fn<void()> change = py::in_frame(change_frame.make(change_closure_2{u}));  SNK_KEEP(change);
 
     if (u->value.index() == 0) {
         // L72: print(u + 1)
@@ -162,8 +171,10 @@ void loop_before_def()
     SNK_DEF("loop_before_def", 77, void);
 
     py::Cell<Node*>* n = py::make<py::Cell<Node*>>();
+            SNK_ROOTS(n, (py::stack<py::fn_object<fn<void()>, clear_closure_3>>) clear_frame,
+                    (fn<void()>) clear);
+    py::stack<py::fn_object<fn<void()>, clear_closure_3>> clear_frame;  SNK_KEEP(clear_frame);
     n->value = py::stored<Node*>(n, py::init(py::make<Node>(), 3));
-            SNK_ROOTS(n, (fn<void()>) clear);
     if (n->value != none) {
         std::int64_t i = 0;
         while (i < 2) {  SNK_GC_POLL(81);
@@ -174,7 +185,7 @@ void loop_before_def()
             } SNK_EXCEPT(AttributeError, e) {
                 py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK(85);
             } SNK_END_TRY
-            fn<void()> clear = clear_closure_3{n};  SNK_KEEP(clear);
+            fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_3{n}));  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(89);
             i += 1;
         }
@@ -192,9 +203,12 @@ void loop_before_def_subclass()
     SNK_DEF("loop_before_def_subclass", 93, void);
 
     py::Cell<Node*>* m = py::make<py::Cell<Node*>>();
+            SNK_ROOTS(m, (py::stack<py::fn_object<fn<void()>, clear_closure_4>>) clear_frame,
+                    (fn<void()>) clear);
+    py::stack<py::fn_object<fn<void()>, clear_closure_4>> clear_frame;  SNK_KEEP(clear_frame);
     // L94: m: Node | None = Big(4)
     Big* big_1 = py::init(py::make<Big>(), 4);  SNK_CHECK(94);
-    m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(94);  SNK_ROOTS(m, (fn<void()>) clear);
+    m->value = py::stored<Node*>(m, big_1);  SNK_CHECK(94);
     if (py::is<Big>(m->value)) {
         std::int64_t i = 0;
         while (i < 2) {  SNK_GC_POLL(97);
@@ -205,7 +219,7 @@ void loop_before_def_subclass()
             } SNK_EXCEPT(AttributeError, e) {
                 py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK(101);
             } SNK_END_TRY
-            fn<void()> clear = clear_closure_4{m};  SNK_KEEP(clear);
+            fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_4{m}));  SNK_KEEP(clear);
             clear();  SNK_DROP(clear); SNK_CHECK(105);
             i += 1;
         }
@@ -228,8 +242,10 @@ void handler_before_def()
     SNK_DEF("handler_before_def", 109, void);
 
     py::Cell<AppError*>* e = py::make<py::Cell<AppError*>>();
-            SNK_ROOTS(e, (BigError*) bigerror_1, (BigError*) value_1, (fn<void()>) clear,
+            SNK_ROOTS(e, (py::stack<py::fn_object<fn<void()>, clear_closure_5>>) clear_frame,
+                    (BigError*) bigerror_1, (BigError*) value_1, (fn<void()>) clear,
                     (BigError*) value_2);
+    py::stack<py::fn_object<fn<void()>, clear_closure_5>> clear_frame;  SNK_KEEP(clear_frame);
     SNK_TRY {
         // L111: raise BigError(1)
         BigError* bigerror_1 = py::init_rooted(py::make<BigError>(), 1);
@@ -245,7 +261,7 @@ void handler_before_def()
             py::print(py::get_field(value_1, &BigError::w, &BigError::fields_set_, 0, "w"));
                     SNK_DROP(value_1); SNK_CHECK_GC(114);
 
-            fn<void()> clear = clear_closure_5{e};  SNK_KEEP(clear);
+            fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_5{e}));  SNK_KEEP(clear);
 
             clear();  SNK_DROP(clear); SNK_CHECK_GC(120);
             SNK_TRY {
@@ -280,7 +296,9 @@ void handler_loop_before_def()
     SNK_DEF("handler_loop_before_def", 129, void);
 
     py::Cell<AppError*>* e = py::make<py::Cell<AppError*>>();
-            SNK_ROOTS(e, (BigError*) bigerror_1, (BigError*) value_1, (fn<void()>) clear);
+            SNK_ROOTS(e, (py::stack<py::fn_object<fn<void()>, clear_closure_6>>) clear_frame,
+                    (BigError*) bigerror_1, (BigError*) value_1, (fn<void()>) clear);
+    py::stack<py::fn_object<fn<void()>, clear_closure_6>> clear_frame;  SNK_KEEP(clear_frame);
     SNK_TRY {
         // L131: raise BigError(3)
         BigError* bigerror_1 = py::init_rooted(py::make<BigError>(), 3);
@@ -304,7 +322,8 @@ void handler_loop_before_def()
                 } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError)) {
                     py::print("caught");
                 } SNK_END_TRY
-                fn<void()> clear = clear_closure_6{e};  SNK_KEEP(clear);
+                fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_6{e}));
+                        SNK_KEEP(clear);
                 clear();  SNK_DROP(clear); SNK_CHECK(143);
                 i += 1;
             }

@@ -17,24 +17,24 @@ l 43 47
 l 48 49
 f 33 51 10 items
 54 15 def below(self) -> list[int]:
-58 16 def g(start: int) -> Iterator[int]:
-61 20 return [x for x in g(0)] + [x for x in g(1)]
-l 69 73
-l 74 75
-l 81 85
-l 86 87
-f 55 89 15 below
-92 11 def g() -> Iterator[int]:
-f 93 97 11 g
-100 16 def g(start: int) -> Iterator[int]:
-f 101 105 16 g
-125 12 yield 1
-c 115 137 11 g_gen
-176 17 for i in range(start, self.n, 2):
-181 18 yield i
-187 19 self.n += 1
-c 167 191 16 g_gen2
-222 23 def main() -> None:
-226 24 b = Box(5)
-228 25 print(b.items(), b.below(), b.n)
-f 223 231 23 main
+63 16 def g(start: int) -> Iterator[int]:
+66 20 return [x for x in g(0)] + [x for x in g(1)]
+l 71 75
+l 76 77
+l 83 87
+l 88 89
+f 55 91 15 below
+94 11 def g() -> Iterator[int]:
+f 95 99 11 g
+102 16 def g(start: int) -> Iterator[int]:
+f 103 107 16 g
+127 12 yield 1
+c 117 139 11 g_gen
+178 17 for i in range(start, self.n, 2):
+183 18 yield i
+189 19 self.n += 1
+c 169 193 16 g_gen2
+224 23 def main() -> None:
+228 24 b = Box(5)
+230 25 print(b.items(), b.below(), b.n)
+f 225 233 23 main

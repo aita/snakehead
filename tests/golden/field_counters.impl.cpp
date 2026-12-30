@@ -202,10 +202,13 @@ Int lambda_closure_0::operator()()
 void main()
 {
     SNK_DEF("main", 100, void);
-    SNK_ROOTS((py::stack<More>) more_obj, (py::stack<Node>) node_obj, (Tally*) t, (More*) m,
-            (fn<Int()>) count, (Node*) tail, (Node*) top, (Int) visit_1, (Int) visit_2);
+    SNK_ROOTS((py::stack<More>) more_obj,
+            (py::stack<py::fn_object<fn<Int()>, lambda_closure_0>>) lambda_frame,
+            (py::stack<Node>) node_obj, (Tally*) t, (More*) m, (fn<Int()>) count, (Node*) tail,
+            (Node*) top, (Int) visit_1, (Int) visit_2);
 
     py::stack<More> more_obj;  SNK_KEEP(more_obj);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     Tally* t = py::init(py::make<Tally>());  SNK_KEEP(t);
     More* m = py::init(more_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(102);
@@ -228,7 +231,7 @@ void main()
     t->step();  SNK_CHECK(112);
     t->reset();
     field_counters::show(t);  SNK_CHECK(114);
-    fn<Int()> count = lambda_closure_0{t};  SNK_KEEP(count);
+    fn<Int()> count = py::in_frame(lambda_frame.make(lambda_closure_0{t}));  SNK_KEEP(count);
     t->up = py::counted(t->up, 1, "Tally.up");  SNK_DROP(t);
     py::print(count());  SNK_DROP(count); SNK_CHECK_GC(117);
     Node* tail = py::init(py::make<Node>(), nullptr);  SNK_KEEP(tail);

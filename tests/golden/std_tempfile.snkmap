@@ -2726,17 +2726,17 @@ l 2514 2514
 2517 498 raise
 l 2515 2519
 2524 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2528 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2530 499 _remove_tree(name, onexc=onexc)
-2535 502 def _resetperms(path: str) -> None:
-2541 503 if not os.path.islink(path):
-2545 504 os.chmod(path, 0o700)
-2555 19 import os
-2561 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2562 25 from shutil import rmtree as _remove_tree
-2565 39 _BINARY = lib.sys_open_flag(11)
-2569 44 tempdir: str | None = None
-2574 19 import os
+2534 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2537 499 _remove_tree(name, onexc=onexc)
+2542 502 def _resetperms(path: str) -> None:
+2548 503 if not os.path.islink(path):
+2552 504 os.chmod(path, 0o700)
+2562 19 import os
+2568 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2569 25 from shutil import rmtree as _remove_tree
+2572 39 _BINARY = lib.sys_open_flag(11)
+2576 44 tempdir: str | None = None
+2581 19 import os
 file std_tempfile.cppm std_tempfile.py
 file std_tempfile.impl.cpp std_tempfile.py
 37 9 def shown(path: str) -> tuple[bool, int, bool, bool]:

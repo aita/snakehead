@@ -1,0 +1,194 @@
+snakehead-sourcemap 1
+file closures_in_frame.cppm closures_in_frame.py
+0 178 test_all()
+35 7 class Node:
+50 154 self.f: Callable[[int], int] = lambda x: x
+56 157 return mapped(xs, lambda x: x + self.base)
+63 160 g = lambda x: x + k + self.base
+71 151 class Holder:
+92 139 f = lambda x: x * k
+101 138 def yielding(xs: list[int], k: int) -> Iterator[int]:
+136 28 def each[T](xs: list[T], f: Callable[[T], None]) -> None:
+140 29 for x in xs:
+141 30 f(x)
+f 137 143 28 each
+146 35 each(xs, lambda x: out.append(f(x)))
+f 156 162 35 <lambda>
+171 33 def mapped[A, B](xs: list[A], f: Callable[[A], B]) -> list[B]:
+179 34 out: list[B] = []
+180 35 each(xs, lambda x: out.append(f(x)))
+183 36 return out
+f 172 184 33 mapped
+196 62 def add(x: int) -> int:
+204 68 def more(x: int) -> int:
+216 76 f = lambda x: x + total(node)
+227 83 keep_far(lambda x: x * total(node), 3)
+238 92 def f(x: int, node: Node | None = node) -> int:
+246 98 last = f
+255 100 out.extend(mapped([1, 2], lambda x: x + k))
+266 106 f: Callable[[int], int] = lambda x: x
+273 110 f = lambda x: m - 1
+284 117 f: Callable[[int], int] = lambda x: x
+294 124 return lambda x: f(x) + i
+306 130 def see(x: int) -> None:
+317 148 return nested(n - 1, lambda x: f(x) + total(node))
+329 171 print(counted([1, 2, 3]), list(yielding([1, 2], 3)), nested(30, lambda x: x))
+file closures_in_frame.impl.cpp closures_in_frame.py
+0 178 test_all()
+26 8 def __init__(self, n: int, next: "Node | None") -> None:
+28 9 self.n = n
+29 10 self.next = next
+33 152 def __init__(self, base: int) -> None:
+37 153 self.base = base
+38 154 self.f: Callable[[int], int] = lambda x: x
+f 34 39 152 __init__
+42 156 def sums(self, xs: list[int]) -> list[int]:
+50 157 return mapped(xs, lambda x: x + self.base)
+f 43 54 156 sums
+57 159 def hold(self, k: int) -> None:
+61 160 g = lambda x: x + k + self.base
+62 161 self.f = g
+f 58 63 159 hold
+66 154 self.f: Callable[[int], int] = lambda x: x
+72 157 return mapped(xs, lambda x: x + self.base)
+78 160 g = lambda x: x + k + self.base
+83 139 f = lambda x: x * k
+102 140 for x in xs:
+108 141 yield twice(f, x)
+c 92 118 138 yielding
+145 13 def chain(n: int) -> Node | None:
+149 14 r: Node | None = None
+152 15 for i in range(n):
+163 16 r = Node(i, r)
+174 17 return r
+f 146 175 13 chain
+178 20 def total(l: Node | None) -> int:
+182 21 t = 0
+183 22 while l is not None:
+184 23 t += l.n
+185 24 l = l.next
+187 25 return t
+f 179 188 20 total
+191 42 def keep(f: Callable[[int], int]) -> None:
+195 43 kept.append(f)
+f 192 196 42 keep
+199 46 def keep_far(f: Callable[[int], int], deep: int) -> None:
+203 47 g = f
+204 48 if deep == 0:
+205 49 keep(g)
+207 51 keep_far(g, deep - 1)
+f 200 209 46 keep_far
+212 54 def twice(f: Callable[[int], int], x: int) -> int:
+217 55 return f(f(x))
+f 213 220 54 twice
+222 62 def add(x: int) -> int:
+226 63 chain(20)
+228 64 return x + total(node)
+f 223 230 62 add
+232 68 def more(x: int) -> int:
+237 69 return both(x) + twice(add, x)
+f 233 240 68 more
+243 59 def lent(n: int) -> int:
+252 60 node = chain(n)
+254 62 def add(x: int) -> int:
+256 66 both = add
+258 68 def more(x: int) -> int:
+261 71 return sum(mapped([1, 2, 3], more)) + twice(more, 1)
+f 244 266 59 lent
+268 76 f = lambda x: x + total(node)
+f 269 275 76 <lambda>
+278 74 def returned(n: int) -> Callable[[int], int]:
+283 75 node = chain(n)
+284 76 f = lambda x: x + total(node)
+286 77 print(f(0))
+288 78 return f
+f 279 289 74 returned
+291 83 keep_far(lambda x: x * total(node), 3)
+f 292 298 83 <lambda>
+301 81 def given_far(n: int) -> None:
+305 82 node = chain(n)
+306 83 keep_far(lambda x: x * total(node), 3)
+f 302 307 81 given_far
+309 92 def f(x: int, node: Node | None = node) -> int:
+314 93 return x + total(node)
+f 310 316 92 f
+318 98 last = f
+f 319 326 98 <lambda>
+328 100 out.extend(mapped([1, 2], lambda x: x + k))
+334 86 def in_a_loop(n: int) -> list[int]:
+347 87 out: list[int] = []
+348 88 last: Callable[[int], int] | None = None
+361 89 for i in range(n):
+374 90 node = chain(i)
+376 92 def f(x: int, node: Node | None = node) -> int:
+380 96 if last is not None:
+382 97 out.append(last(100))
+386 98 last = f
+390 99 k = i * 10
+392 100 out.extend(mapped([1, 2], lambda x: x + k))
+402 90 node = chain(i)
+404 92 def f(x: int, node: Node | None = node) -> int:
+408 96 if last is not None:
+410 97 out.append(last(100))
+414 98 last = f
+418 99 k = i * 10
+420 100 out.extend(mapped([1, 2], lambda x: x + k))
+427 101 return out
+f 335 428 86 in_a_loop
+430 106 f: Callable[[int], int] = lambda x: x
+435 110 f = lambda x: m - 1
+441 104 def in_a_while(n: int) -> int:
+449 105 s = 0
+450 106 f: Callable[[int], int] = lambda x: x
+456 107 while f(n) > 0:
+460 108 n -= 1
+461 109 m = n
+462 110 f = lambda x: m - 1
+464 111 s += twice(f, 3)
+467 112 return s
+f 442 468 104 in_a_while
+470 117 f: Callable[[int], int] = lambda x: x
+476 115 def grown(n: int) -> int:
+480 117 f: Callable[[int], int] = lambda x: x
+483 118 for i in range(n):
+497 119 f = added(f, i)
+509 120 return f(0)
+f 477 511 115 grown
+513 124 return lambda x: f(x) + i
+f 514 520 124 <lambda>
+523 123 def added(f: Callable[[int], int], i: int) -> Callable[[int], int]:
+527 124 return lambda x: f(x) + i
+f 524 528 123 added
+530 130 def see(x: int) -> None:
+532 132 n += x
+536 127 def counted(xs: list[int]) -> int:
+543 128 n = 0
+545 130 def see(x: int) -> None:
+547 134 each(xs, see)
+548 135 return n
+f 537 549 127 counted
+551 148 return nested(n - 1, lambda x: f(x) + total(node))
+f 552 559 148 <lambda>
+562 144 def nested(n: int, f: Callable[[int], int]) -> int:
+569 145 if n == 0:
+571 146 return f(1)
+574 147 node = chain(n)
+576 148 return nested(n - 1, lambda x: f(x) + total(node))
+f 563 579 144 nested
+581 171 print(counted([1, 2, 3]), list(yielding([1, 2], 3)), nested(30, lambda x: x))
+587 164 def test_all() -> None:
+592 165 print([lent(n) for n in range(5)])
+606 166 fs = [returned(n) for n in range(4)]
+616 167 for n in range(4):
+619 168 given_far(n)
+623 169 print([f(1) for f in fs], [f(2) for f in kept])
+639 170 print(in_a_loop(6), in_a_while(7), grown(8))
+644 171 print(counted([1, 2, 3]), list(yielding([1, 2], 3)), nested(30, lambda x: x))
+656 172 h = Holder(5)
+657 173 h.hold(2)
+659 174 print(h.sums([1, 2]), h.f(1))
+f 588 662 164 test_all
+665 39 kept: list[Callable[[int], int]] = []
+f 666 671 1 <module>
+694 164 def test_all() -> None:
+699 178 test_all()

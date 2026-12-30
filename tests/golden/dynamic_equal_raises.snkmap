@@ -72,37 +72,37 @@ f 292 301 59 <lambda>
 f 304 312 62 <lambda>
 f 315 323 62 <lambda>
 326 42 def main():
-331 43 a = [E(1), 2]
-339 44 e = E(2)
-347 46 tried(lambda: a.index(e)),
-349 47 tried(lambda: a.count(e)),
-351 48 tried(lambda: a.remove(e)),
-353 49 tried(lambda: e in a),
-355 50 tried(lambda: idx((E(1), 2), e)),
-356 45 print(
-364 53 tried(lambda: [E(1)] < [e]),
-365 54 tried(lambda: {E(1), e}),
-366 55 tried(lambda: iter(a) and e in iter(a)),
-368 56 tried(lambda: {E(1): 1}[e]),
-369 52 print(
-372 58 print(len(a), tried(lambda: [E(1)] == [e]))
-377 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
-380 61 deep = tuple_nest(80000)
-383 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-393 64 in_set == 1 or in_set == "RecursionError",
-394 63 print(
-395 64 in_set == 1 or in_set == "RecursionError",
-396 63 print(
-400 65 in_dict == 1 or in_dict == "RecursionError",
-401 63 print(
-402 65 in_dict == 1 or in_dict == "RecursionError",
-403 63 print(
-f 327 408 42 main
-411 69 main()
-f 412 416 1 <module>
-g 534
-535 69 main()
-g 538
-539 69 main()
-g 541
-542 69 main()
+360 43 a = [E(1), 2]
+364 44 e = E(2)
+372 46 tried(lambda: a.index(e)),
+375 47 tried(lambda: a.count(e)),
+378 48 tried(lambda: a.remove(e)),
+381 49 tried(lambda: e in a),
+384 50 tried(lambda: idx((E(1), 2), e)),
+387 45 print(
+395 53 tried(lambda: [E(1)] < [e]),
+398 54 tried(lambda: {E(1), e}),
+401 55 tried(lambda: iter(a) and e in iter(a)),
+404 56 tried(lambda: {E(1): 1}[e]),
+407 52 print(
+410 58 print(len(a), tried(lambda: [E(1)] == [e]))
+416 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
+419 61 deep = tuple_nest(80000)
+422 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
+434 64 in_set == 1 or in_set == "RecursionError",
+435 63 print(
+436 64 in_set == 1 or in_set == "RecursionError",
+437 63 print(
+441 65 in_dict == 1 or in_dict == "RecursionError",
+442 63 print(
+443 65 in_dict == 1 or in_dict == "RecursionError",
+444 63 print(
+f 327 449 42 main
+452 69 main()
+f 453 457 1 <module>
+g 575
+576 69 main()
+g 579
+580 69 main()
+g 582
+583 69 main()

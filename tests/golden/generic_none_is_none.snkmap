@@ -73,30 +73,30 @@ f 559 566 58 by_next
 569 68 def put(v: T) -> None:
 579 70 x = v
 588 65 def in_closure[T](y: T) -> str:
-593 66 x: T | None = None
-595 68 def put(v: T) -> None:
-597 72 a = x is None
-598 73 put(y)
-599 74 return f"{a} {x is None}"
-f 589 600 65 in_closure
-603 77 def none_of[T](*xs: T | None) -> int:
-608 78 return sum(1 for x in xs if x is None)
-f 604 615 77 none_of
-618 98 def in_field[T](a: T, b: T) -> str:
-622 99 box = Box(a)
-624 100 return f"{box.empty()} {box.put(b)} {box.put(a)}"
-f 619 628 98 in_field
-631 103 def shown[T](x: T, y: T) -> None:
-640 104 print(tested(x), matched(x), has([x]), in_list(x), in_dict(x), in_tuple(x), in_field(x, y), sep=" | ")
-652 105 print("   ", by_next(x), in_closure(x), none_of(x, y), none_of(x, None), [a is None for a in each(x)], sep=" | ")
-f 632 671 103 shown
-677 112 def through_local[T](y: T) -> T:
-679 114 x: T | None = None
-680 115 x = y
-681 116 return x
-685 127 def handed_on[T](y: T) -> str:
-690 128 return str([a is None for a in outer(y)])
-f 686 699 127 handed_on
+596 66 x: T | None = None
+598 68 def put(v: T) -> None:
+600 72 a = x is None
+601 73 put(y)
+602 74 return f"{a} {x is None}"
+f 589 603 65 in_closure
+606 77 def none_of[T](*xs: T | None) -> int:
+611 78 return sum(1 for x in xs if x is None)
+f 607 618 77 none_of
+621 98 def in_field[T](a: T, b: T) -> str:
+625 99 box = Box(a)
+627 100 return f"{box.empty()} {box.put(b)} {box.put(a)}"
+f 622 631 98 in_field
+634 103 def shown[T](x: T, y: T) -> None:
+643 104 print(tested(x), matched(x), has([x]), in_list(x), in_dict(x), in_tuple(x), in_field(x, y), sep=" | ")
+655 105 print("   ", by_next(x), in_closure(x), none_of(x, y), none_of(x, None), [a is None for a in each(x)], sep=" | ")
+f 635 674 103 shown
+680 112 def through_local[T](y: T) -> T:
+682 114 x: T | None = None
+683 115 x = y
+684 116 return x
+688 127 def handed_on[T](y: T) -> str:
+693 128 return str([a is None for a in outer(y)])
+f 689 702 127 handed_on
 file generic_none_is_none.impl.cpp generic_none_is_none.py
 27 7 def __init__(self, n: int) -> None:
 29 8 self.n = n

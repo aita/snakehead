@@ -53,15 +53,18 @@ SNK_SMALL str Derived::describe()
 void Widget::init_(Int n)
 {
     SNK_DEF("__init__", 29, void);
+    SNK_ROOTS(this, n, (py::stack<py::fn_object<fn<Int(Int)>, grow_closure_0>>) grow_frame,
+            (str) label_of_1, (fn<Int(Int)>) grow, (Int) result_1);
 
+    py::stack<py::fn_object<fn<Int(Int)>, grow_closure_0>> grow_frame;  SNK_KEEP(grow_frame);
     this->n = py::stored<Int>(this, n);
     this->label = py::stored<str>(this, "");
-    this->size = 0;  SNK_ROOTS(this, n, (str) label_of_1, (fn<Int(Int)>) grow, (Int) result_1);
+    this->size = 0;
     // L33: self.label = label_of(self)
     str label_of_1 = init_dispatch::label_of(this);  SNK_KEEP(label_of_1); SNK_CHECK_GC(33);
     this->label = py::stored<str>(this, label_of_1);  SNK_DROP(label_of_1);
 
-    fn<Int(Int)> grow = grow_closure_0{this};  SNK_KEEP(grow);
+    fn<Int(Int)> grow = py::in_frame(grow_frame.make(grow_closure_0{this}));  SNK_KEEP(grow);
 
     // L38: self.size = grow(n)
     Int result_1 = grow(n);  SNK_KEEP(result_1); SNK_DROP(grow, n); SNK_CHECK_GC(38);

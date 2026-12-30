@@ -8,66 +8,66 @@ file dynamic_except_as_closures.impl.cpp dynamic_except_as_closures.py
 28 6 return s
 f 24 30 5 rd
 33 2 def f():
-38 3 s = 5
-42 5 def rd():
-44 8 try:
-46 9 raise ValueError("s")
-l 45 47
-48 10 except ValueError as s:
-51 11 print(s, rd())
-l 49 54
-55 10 except ValueError as s:
-l 55 56
-l 48 57
-58 12 try:
-60 13 print(rd())
-l 59 62
-64 15 print(e)
-l 63 66
-f 34 67 2 f
-69 21 def up():
-73 23 s = 7
-f 70 74 21 up
-77 18 def k():
-82 19 s = 1
-85 21 def up():
-87 25 try:
-89 26 raise ValueError("s")
-l 88 90
-91 27 except ValueError as s:
-93 28 up()
-94 29 print(s)
-l 92 95
+41 3 s = 5
+44 5 def rd():
+46 8 try:
+48 9 raise ValueError("s")
+l 47 49
+50 10 except ValueError as s:
+53 11 print(s, rd())
+l 51 56
+57 10 except ValueError as s:
+l 57 58
+l 50 59
+60 12 try:
+62 13 print(rd())
+l 61 64
+66 15 print(e)
+l 65 68
+f 34 69 2 f
+71 21 def up():
+75 23 s = 7
+f 72 76 21 up
+79 18 def k():
+87 19 s = 1
+90 21 def up():
+92 25 try:
+94 26 raise ValueError("s")
+l 93 95
 96 27 except ValueError as s:
-l 96 97
-l 91 98
-99 30 try:
-101 31 print(s)
-l 100 103
-105 33 print(x)
-l 104 107
-f 78 108 18 k
-110 43 def rd():
-115 44 return repr(s)
-f 111 119 43 rd
-122 40 def m():
-127 41 s = 0
-130 43 def rd():
-132 46 for i in range(2):
-136 47 s = 10 + i
-138 48 print(rd())
-140 49 try:
-142 50 raise ValueError(i)
-l 141 143
-144 51 except ValueError as s:
-147 52 print(rd())
-l 145 149
-150 51 except ValueError as s:
-l 150 151
-l 144 152
-f 123 155 40 m
-158 36 f()
-163 37 k()
-165 55 m()
-f 159 166 1 <module>
-170 36 f()
+98 28 up()
+99 29 print(s)
+l 97 100
+101 27 except ValueError as s:
+l 101 102
+l 96 103
+104 30 try:
+106 31 print(s)
+l 105 108
+110 33 print(x)
+l 109 112
+f 80 113 18 k
+115 43 def rd():
+120 44 return repr(s)
+f 116 124 43 rd
+127 40 def m():
+135 41 s = 0
+138 43 def rd():
+140 46 for i in range(2):
+144 47 s = 10 + i
+146 48 print(rd())
+148 49 try:
+150 50 raise ValueError(i)
+l 149 151
+152 51 except ValueError as s:
+155 52 print(rd())
+l 153 157
+158 51 except ValueError as s:
+l 158 159
+l 152 160
+f 128 163 40 m
+166 36 f()
+171 37 k()
+173 55 m()
+f 167 174 1 <module>
+178 36 f()

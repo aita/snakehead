@@ -217,9 +217,11 @@ void main()
 {
     SNK_DEF("main", 84, void);
     SNK_ROOTS((py::stack<Event>) event_obj, (py::stack<Event>) event_obj_1,
-            (py::stack<Node>) node_obj, (py::stack<Holder<Any>>) holder_obj, (Event*) e,
-            (str) snk_u, (str) kind_of_1, (str) kind_of_2, (Int) tmp_1, (Node*) n, (Int) data_or_1,
-            (Int) data_or_2, (Node*) node_1, (Node*) tmp_2, (std::pair<str, Any>) pair,
+            (py::stack<Node>) node_obj,
+            (py::stack<py::fn_object<fn<void(Any)>, note_closure_1>>) note_frame,
+            (py::stack<Holder<Any>>) holder_obj, (Event*) e, (str) snk_u, (str) kind_of_1,
+            (str) kind_of_2, (Int) tmp_1, (Node*) n, (Int) data_or_1, (Int) data_or_2,
+            (Node*) node_1, (Node*) tmp_2, (std::pair<str, Any>) pair,
             (py::shadow::ErasedWide) held_2, (Int) tmp_3, (fn<str(Any)>) f, (fn<str(Any)>) g,
             (str) result_1, (str) result_2, (str) result_3, (str) result_4, (str) result_5,
             (list<str>) seen, (fn<void(Any)>) note, (Any) v, (any_features::values*) values_1,
@@ -233,6 +235,7 @@ void main()
     py::stack<Event> event_obj;  SNK_KEEP(event_obj);
     py::stack<Event> event_obj_1;  SNK_KEEP(event_obj_1);
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<py::fn_object<fn<void(Any)>, note_closure_1>> note_frame;  SNK_KEEP(note_frame);
     py::stack<Holder<Any>> holder_obj;  SNK_KEEP(holder_obj);
     Event* e = py::init_rooted(event_obj.make(), "click", py::box(Int(3)));  SNK_KEEP(e); SNK_GC();
     // L86: print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
@@ -292,7 +295,7 @@ void main()
 
     list<str> seen;  SNK_KEEP(seen);
 
-    fn<void(Any)> note = note_closure_1{seen};  SNK_KEEP(note);
+    fn<void(Any)> note = py::in_frame(note_frame.make(note_closure_1{seen}));  SNK_KEEP(note);
     Any v;  SNK_KEEP(v);
 
     any_features::values* values_1 = py::make<any_features::values>();  SNK_KEEP(values_1);

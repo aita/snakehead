@@ -1316,12 +1316,15 @@ Int shared(list<Int> xs)
     SNK_DEF("shared", 131, Int);
 
     py::Cell<Int>* total = py::make<py::Cell<Int>>();
+            SNK_ROOTS(xs, total, (py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>>) add_frame,
+                    (fn<Int(Int)>) add, (Int) sum_of_comp, (Int) x);
+    py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>> add_frame;  SNK_KEEP(add_frame);
     total->value = 1;
 
-    fn<Int(Int)> add = add_closure_1{total};
+    fn<Int(Int)> add = py::in_frame(add_frame.make(add_closure_1{total}));  SNK_KEEP(add);
 
     // L139: return sum([add(x) for x in xs], total)
-    Int sum_of_comp = 0;  SNK_ROOTS(xs, total, add, sum_of_comp, (Int) x);
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
 
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(139);
 

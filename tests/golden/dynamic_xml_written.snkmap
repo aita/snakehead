@@ -8359,594 +8359,594 @@ l 4566 4662
 4663 834 _raise_serialization_error(qname)
 l 4663 4664
 4668 798 def _namespaces(elem, default_namespace=None):
-4678 802 qnames = {None: None}
-4701 805 namespaces = {}
-4705 806 if default_namespace:
-4707 807 namespaces[default_namespace] = ""
-4710 809 def add_qname(qname):
-4733 837 for elem in _snk_elements(elem):
-4737 838 tag = elem.tag
-4739 839 if isinstance(tag, QName):
-4742 840 if tag.text not in qnames:
-4747 841 add_qname(tag.text)
-4751 842 elif isinstance(tag, str):
-4754 843 if tag not in qnames:
-4756 844 add_qname(tag)
-4761 845 elif tag is not None and tag is not Comment and tag is not PI:
-g 4769
-4770 845 elif tag is not None and tag is not Comment and tag is not PI:
-4777 846 _raise_serialization_error(tag)
-4791 847 for key, value in elem.items():
-4799 848 if isinstance(key, QName):
-4801 849 key = key.text
-4806 850 if key not in qnames:
-4808 851 add_qname(key)
-4812 852 if isinstance(value, QName) and value.text not in qnames:
-4818 853 add_qname(value.text)
-4825 854 text = elem.text
-4828 855 if isinstance(text, QName) and text.text not in qnames:
-4834 856 add_qname(text.text)
-4841 857 return qnames, namespaces
-4845 861 def _snk_plain(s: str, attribute: bool, /) -> bool: ...
-4851 864 def _snk_text(text: Any) -> str:
-4855 865 "_escape_cdata(), of a str that needs no escape at once"
-4859 866 if isinstance(text, str) and _snk_plain(text, False):
-4863 867 return text
-4868 868 escaped = _escape_cdata(text)
-4870 869 if not isinstance(escaped, str):
-4872 870 raise TypeError("write() argument must be str, not %s" % _type_name(escaped))
-4878 871 return escaped
-4882 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
-4898 874 def _snk_write(out: list[str], elem: Any, qnames: Any, namespaces: Any, short_empty_elements: Any) -> None:
-4909 876 if type(elem) is not Element:   # (its class may answer for itself)
-4914 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
-g 4919
-4920 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
-4925 879 _snk_write_plain(out, elem, qnames, namespaces, short_empty_elements)
-4934 902 key=lambda x: x[1]):  # sort on prefix
-4954 882 def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any, short_empty_elements: Any) -> None:
-4961 883 tag = elem.tag
-4969 884 text = elem.text
-4978 885 children: list[Any] = elem._snk_children
-5018 886 if tag is Comment:
-g 5024
-5025 886 if tag is Comment:
-5029 887 out.append("<!--%s-->" % text)
-5072 888 elif tag is ProcessingInstruction:
-g 5079
-5080 888 elif tag is ProcessingInstruction:
-5085 889 out.append("<?%s?>" % text)
-5092 891 name = qnames[tag]
-5093 892 if name is None:
-5096 893 if text:
-5098 894 out.append(_snk_text(text))
-5104 895 for e in children:
-5107 896 _snk_write(out, e, qnames, None, short_empty_elements)
-5113 898 out.append(f"<{name}")
-5118 899 items = elem.attrib
-5125 900 if namespaces:
-5133 901 for v, k in sorted(namespaces.items(),
-g 5142
-5143 901 for v, k in sorted(namespaces.items(),
-5156 903 if k:
-5158 904 k = ":" + k
-5161 905 out.append(" xmlns%s=\"%s\"" % (k, _escape_attrib(v)))
-5182 906 if items:
-5193 907 for k, v in items.items():
-5204 908 if isinstance(k, QName):
-5206 909 k = k.text
-5209 910 if isinstance(v, QName):
-5211 911 v = qnames[v.text]
-5218 912 elif not (isinstance(v, str) and _snk_plain(v, True)):
-5224 913 v = _escape_attrib(v)
-5229 914 out.append(f" {qnames[k]}=\"{v}\"")
-5248 915 if text or children or not short_empty_elements:
-5258 916 out.append(">")
-5261 917 if text:
-5264 918 out.append(_snk_text(text))
-5268 919 for e in children:
-5271 920 _snk_write(out, e, qnames, None, short_empty_elements)
-5277 921 out.append(f"</{name}>")
-5281 923 out.append(" />")
-5291 924 if elem.tail:
-5293 925 out.append(_snk_text(elem.tail))
-5301 928 def _snk_elements(root: Any) -> Any:
-5308 929 "root.iter(), as a list where the elements are of no class below Element"
-5310 930 found: list[Any] = []
-5315 931 if type(root) is not Element:
-5319 932 return root.iter()
-5322 933 left: list[Any] = [root]   # (those still to come, the next one last)
-5323 934 while left:
-5324 935 elem = left.pop()
-5327 936 if type(elem) is not Element:
-5331 937 return root.iter()
-5334 938 found.append(elem)
-5336 939 children: list[Any] = elem._snk_children
-5339 940 at = len(children)
-5343 941 while at > 0:
-5347 942 at -= 1
-5349 943 left.append(children[at])
-5366 944 return found
-5369 969 key=lambda x: x[1]):  # sort on prefix
-5388 947 def _serialize_xml(write, elem, qnames, namespaces,
-5409 948 short_empty_elements, **kwargs):
-5410 949 tag = elem.tag
-5418 950 text = elem.text
-5462 951 if tag is Comment:
-g 5468
-5469 951 if tag is Comment:
-5474 952 write("<!--%s-->" % text)
-5519 953 elif tag is ProcessingInstruction:
-g 5526
-5527 953 elif tag is ProcessingInstruction:
-5533 954 write("<?%s?>" % text)
-5537 956 tag = qnames[tag]
-5538 957 if tag is None:
-5541 958 if text:
-5544 959 write(_escape_cdata(text))
-5552 960 for e in elem:
-5555 961 _serialize_xml(write, e, qnames, None,
-5561 964 write("<" + tag)
-5565 965 items = list(elem.items())
-5589 966 if items or namespaces:
-5605 967 if namespaces:
-5616 968 for v, k in sorted(namespaces.items(),
-g 5625
-5626 968 for v, k in sorted(namespaces.items(),
-5639 970 if k:
-5641 971 k = ":" + k
-5648 973 k,
-5650 974 _escape_attrib(v)
-5654 972 write(" xmlns%s=\"%s\"" % (
-5655 973 k,
-5656 974 _escape_attrib(v)
-5670 976 for k, v in items:
-5678 977 if isinstance(k, QName):
-5680 978 k = k.text
-5683 979 if isinstance(v, QName):
-5685 980 v = qnames[v.text]
-5690 982 v = _escape_attrib(v)
-5694 983 write(" %s=\"%s\"" % (qnames[k], v))
-5716 984 if text or len(elem) or not short_empty_elements:
-5727 985 write(">")
-5730 986 if text:
-5733 987 write(_escape_cdata(text))
-5741 988 for e in elem:
-5745 989 _serialize_xml(write, e, qnames, None,
-5750 991 write("</" + tag + ">")
-5756 993 write(" />")
-5766 994 if elem.tail:
-5771 995 write(_escape_cdata(elem.tail))
-5779 1024 key=lambda x: x[1]):  # sort on prefix
-5798 1004 def _serialize_html(write, elem, qnames, namespaces, **kwargs):
-5821 1005 tag = elem.tag
-5830 1006 text = elem.text
-5875 1007 if tag is Comment:
-g 5881
-5882 1007 if tag is Comment:
-5887 1008 write("<!--%s-->" % _escape_cdata(text))
-5934 1009 elif tag is ProcessingInstruction:
-g 5941
-5942 1009 elif tag is ProcessingInstruction:
-5948 1010 write("<?%s?>" % _escape_cdata(text))
-5954 1012 tag = qnames[tag]
-5955 1013 if tag is None:
-5958 1014 if text:
-5961 1015 write(_escape_cdata(text))
-5968 1016 for e in elem:
-5971 1017 _serialize_html(write, e, qnames, None)
-5977 1019 write("<" + tag)
-5981 1020 items = list(elem.items())
-6006 1021 if items or namespaces:
-6022 1022 if namespaces:
-6033 1023 for v, k in sorted(namespaces.items(),
-g 6042
-6043 1023 for v, k in sorted(namespaces.items(),
-6057 1025 if k:
-6059 1026 k = ":" + k
-6066 1028 k,
-6068 1029 _escape_attrib(v)
-6072 1027 write(" xmlns%s=\"%s\"" % (
-6073 1028 k,
-6074 1029 _escape_attrib(v)
-6089 1031 for k, v in items:
-6097 1032 if isinstance(k, QName):
-6099 1033 k = k.text
-6102 1034 if isinstance(v, QName):
-6104 1035 v = qnames[v.text]
-6109 1037 v = _escape_attrib_html(v)
-6113 1039 write(" %s=\"%s\"" % (qnames[k], v))
-6126 1040 write(">")
-6127 1041 ltag = tag.lower()
-6133 1042 if text:
-6139 1043 if ltag in _CDATA_CONTENT_ELEMENTS:
-6143 1044 write(text)
-6146 1046 write(_escape_cdata(text))
-6154 1047 for e in elem:
-6157 1048 _serialize_html(write, e, qnames, None)
-6163 1049 if ltag not in HTML_EMPTY:
-6167 1050 write("</" + tag + ">")
-6181 1051 if elem.tail:
-6186 1052 write(_escape_cdata(elem.tail))
-6195 1054 def _serialize_text(write, elem):
-6202 1055 for part in elem.itertext():
-6213 1056 write(part)
-6218 1057 if elem.tail:
-6223 1058 write(elem.tail)
-6234 1069 def register_namespace(prefix, uri):
-6239 1070 """Register a namespace prefix.
-6246 1081 if re.match(r"ns\d+$", str(prefix)):
-6252 1082 raise ValueError("Prefix format reserved for internal use")
-6259 1083 for k, v in list(_namespace_map.items()):
-6274 1084 if k == uri or v == prefix:
-6282 1085 del _namespace_map[k]
-6290 1086 _namespace_map[uri] = prefix
-6300 1101 def _raise_serialization_error(text):
-6307 1103 "cannot serialize %r (type %s)" % (text, type(text).__name__)
-6308 1102 raise TypeError(
+4686 802 qnames = {None: None}
+4704 805 namespaces = {}
+4708 806 if default_namespace:
+4710 807 namespaces[default_namespace] = ""
+4713 809 def add_qname(qname):
+4737 837 for elem in _snk_elements(elem):
+4741 838 tag = elem.tag
+4743 839 if isinstance(tag, QName):
+4746 840 if tag.text not in qnames:
+4751 841 add_qname(tag.text)
+4755 842 elif isinstance(tag, str):
+4758 843 if tag not in qnames:
+4760 844 add_qname(tag)
+4765 845 elif tag is not None and tag is not Comment and tag is not PI:
+g 4773
+4774 845 elif tag is not None and tag is not Comment and tag is not PI:
+4781 846 _raise_serialization_error(tag)
+4795 847 for key, value in elem.items():
+4803 848 if isinstance(key, QName):
+4805 849 key = key.text
+4810 850 if key not in qnames:
+4812 851 add_qname(key)
+4816 852 if isinstance(value, QName) and value.text not in qnames:
+4822 853 add_qname(value.text)
+4829 854 text = elem.text
+4832 855 if isinstance(text, QName) and text.text not in qnames:
+4838 856 add_qname(text.text)
+4845 857 return qnames, namespaces
+4849 861 def _snk_plain(s: str, attribute: bool, /) -> bool: ...
+4855 864 def _snk_text(text: Any) -> str:
+4859 865 "_escape_cdata(), of a str that needs no escape at once"
+4863 866 if isinstance(text, str) and _snk_plain(text, False):
+4867 867 return text
+4872 868 escaped = _escape_cdata(text)
+4874 869 if not isinstance(escaped, str):
+4876 870 raise TypeError("write() argument must be str, not %s" % _type_name(escaped))
+4882 871 return escaped
+4886 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
+4902 874 def _snk_write(out: list[str], elem: Any, qnames: Any, namespaces: Any, short_empty_elements: Any) -> None:
+4913 876 if type(elem) is not Element:   # (its class may answer for itself)
+4918 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
+g 4923
+4924 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
+4929 879 _snk_write_plain(out, elem, qnames, namespaces, short_empty_elements)
+4938 902 key=lambda x: x[1]):  # sort on prefix
+4958 882 def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any, short_empty_elements: Any) -> None:
+4965 883 tag = elem.tag
+4973 884 text = elem.text
+4982 885 children: list[Any] = elem._snk_children
+5022 886 if tag is Comment:
+g 5028
+5029 886 if tag is Comment:
+5033 887 out.append("<!--%s-->" % text)
+5076 888 elif tag is ProcessingInstruction:
+g 5083
+5084 888 elif tag is ProcessingInstruction:
+5089 889 out.append("<?%s?>" % text)
+5096 891 name = qnames[tag]
+5097 892 if name is None:
+5100 893 if text:
+5102 894 out.append(_snk_text(text))
+5108 895 for e in children:
+5111 896 _snk_write(out, e, qnames, None, short_empty_elements)
+5117 898 out.append(f"<{name}")
+5122 899 items = elem.attrib
+5129 900 if namespaces:
+5137 901 for v, k in sorted(namespaces.items(),
+g 5146
+5147 901 for v, k in sorted(namespaces.items(),
+5160 903 if k:
+5162 904 k = ":" + k
+5165 905 out.append(" xmlns%s=\"%s\"" % (k, _escape_attrib(v)))
+5186 906 if items:
+5197 907 for k, v in items.items():
+5208 908 if isinstance(k, QName):
+5210 909 k = k.text
+5213 910 if isinstance(v, QName):
+5215 911 v = qnames[v.text]
+5222 912 elif not (isinstance(v, str) and _snk_plain(v, True)):
+5228 913 v = _escape_attrib(v)
+5233 914 out.append(f" {qnames[k]}=\"{v}\"")
+5252 915 if text or children or not short_empty_elements:
+5262 916 out.append(">")
+5265 917 if text:
+5268 918 out.append(_snk_text(text))
+5272 919 for e in children:
+5275 920 _snk_write(out, e, qnames, None, short_empty_elements)
+5281 921 out.append(f"</{name}>")
+5285 923 out.append(" />")
+5295 924 if elem.tail:
+5297 925 out.append(_snk_text(elem.tail))
+5305 928 def _snk_elements(root: Any) -> Any:
+5312 929 "root.iter(), as a list where the elements are of no class below Element"
+5314 930 found: list[Any] = []
+5319 931 if type(root) is not Element:
+5323 932 return root.iter()
+5326 933 left: list[Any] = [root]   # (those still to come, the next one last)
+5327 934 while left:
+5328 935 elem = left.pop()
+5331 936 if type(elem) is not Element:
+5335 937 return root.iter()
+5338 938 found.append(elem)
+5340 939 children: list[Any] = elem._snk_children
+5343 940 at = len(children)
+5347 941 while at > 0:
+5351 942 at -= 1
+5353 943 left.append(children[at])
+5370 944 return found
+5373 969 key=lambda x: x[1]):  # sort on prefix
+5392 947 def _serialize_xml(write, elem, qnames, namespaces,
+5413 948 short_empty_elements, **kwargs):
+5414 949 tag = elem.tag
+5422 950 text = elem.text
+5466 951 if tag is Comment:
+g 5472
+5473 951 if tag is Comment:
+5478 952 write("<!--%s-->" % text)
+5523 953 elif tag is ProcessingInstruction:
+g 5530
+5531 953 elif tag is ProcessingInstruction:
+5537 954 write("<?%s?>" % text)
+5541 956 tag = qnames[tag]
+5542 957 if tag is None:
+5545 958 if text:
+5548 959 write(_escape_cdata(text))
+5556 960 for e in elem:
+5559 961 _serialize_xml(write, e, qnames, None,
+5565 964 write("<" + tag)
+5569 965 items = list(elem.items())
+5593 966 if items or namespaces:
+5609 967 if namespaces:
+5620 968 for v, k in sorted(namespaces.items(),
+g 5629
+5630 968 for v, k in sorted(namespaces.items(),
+5643 970 if k:
+5645 971 k = ":" + k
+5652 973 k,
+5654 974 _escape_attrib(v)
+5658 972 write(" xmlns%s=\"%s\"" % (
+5659 973 k,
+5660 974 _escape_attrib(v)
+5674 976 for k, v in items:
+5682 977 if isinstance(k, QName):
+5684 978 k = k.text
+5687 979 if isinstance(v, QName):
+5689 980 v = qnames[v.text]
+5694 982 v = _escape_attrib(v)
+5698 983 write(" %s=\"%s\"" % (qnames[k], v))
+5720 984 if text or len(elem) or not short_empty_elements:
+5731 985 write(">")
+5734 986 if text:
+5737 987 write(_escape_cdata(text))
+5745 988 for e in elem:
+5749 989 _serialize_xml(write, e, qnames, None,
+5754 991 write("</" + tag + ">")
+5760 993 write(" />")
+5770 994 if elem.tail:
+5775 995 write(_escape_cdata(elem.tail))
+5783 1024 key=lambda x: x[1]):  # sort on prefix
+5802 1004 def _serialize_html(write, elem, qnames, namespaces, **kwargs):
+5825 1005 tag = elem.tag
+5834 1006 text = elem.text
+5879 1007 if tag is Comment:
+g 5885
+5886 1007 if tag is Comment:
+5891 1008 write("<!--%s-->" % _escape_cdata(text))
+5938 1009 elif tag is ProcessingInstruction:
+g 5945
+5946 1009 elif tag is ProcessingInstruction:
+5952 1010 write("<?%s?>" % _escape_cdata(text))
+5958 1012 tag = qnames[tag]
+5959 1013 if tag is None:
+5962 1014 if text:
+5965 1015 write(_escape_cdata(text))
+5972 1016 for e in elem:
+5975 1017 _serialize_html(write, e, qnames, None)
+5981 1019 write("<" + tag)
+5985 1020 items = list(elem.items())
+6010 1021 if items or namespaces:
+6026 1022 if namespaces:
+6037 1023 for v, k in sorted(namespaces.items(),
+g 6046
+6047 1023 for v, k in sorted(namespaces.items(),
+6061 1025 if k:
+6063 1026 k = ":" + k
+6070 1028 k,
+6072 1029 _escape_attrib(v)
+6076 1027 write(" xmlns%s=\"%s\"" % (
+6077 1028 k,
+6078 1029 _escape_attrib(v)
+6093 1031 for k, v in items:
+6101 1032 if isinstance(k, QName):
+6103 1033 k = k.text
+6106 1034 if isinstance(v, QName):
+6108 1035 v = qnames[v.text]
+6113 1037 v = _escape_attrib_html(v)
+6117 1039 write(" %s=\"%s\"" % (qnames[k], v))
+6130 1040 write(">")
+6131 1041 ltag = tag.lower()
+6137 1042 if text:
+6143 1043 if ltag in _CDATA_CONTENT_ELEMENTS:
+6147 1044 write(text)
+6150 1046 write(_escape_cdata(text))
+6158 1047 for e in elem:
+6161 1048 _serialize_html(write, e, qnames, None)
+6167 1049 if ltag not in HTML_EMPTY:
+6171 1050 write("</" + tag + ">")
+6185 1051 if elem.tail:
+6190 1052 write(_escape_cdata(elem.tail))
+6199 1054 def _serialize_text(write, elem):
+6206 1055 for part in elem.itertext():
+6217 1056 write(part)
+6222 1057 if elem.tail:
+6227 1058 write(elem.tail)
+6238 1069 def register_namespace(prefix, uri):
+6243 1070 """Register a namespace prefix.
+6250 1081 if re.match(r"ns\d+$", str(prefix)):
+6256 1082 raise ValueError("Prefix format reserved for internal use")
+6263 1083 for k, v in list(_namespace_map.items()):
+6278 1084 if k == uri or v == prefix:
+6286 1085 del _namespace_map[k]
+6294 1086 _namespace_map[uri] = prefix
+6304 1101 def _raise_serialization_error(text):
 6311 1103 "cannot serialize %r (type %s)" % (text, type(text).__name__)
-6315 1106 def _escape_cdata(text):
-6324 1108 try:
-6327 1112 if "&" in text:
-6330 1113 text = text.replace("&", "&amp;")
-6336 1114 if "<" in text:
-6339 1115 text = text.replace("<", "&lt;")
-6345 1116 if ">" in text:
-6348 1117 text = text.replace(">", "&gt;")
-6352 1118 return text
-l 6325 6354
-6356 1120 _raise_serialization_error(text)
-l 6355 6357
-6358 1108 try:
-6364 1122 def _escape_attrib(text):
-6377 1124 try:
-6380 1125 if "&" in text:
-6383 1126 text = text.replace("&", "&amp;")
-6389 1127 if "<" in text:
-6392 1128 text = text.replace("<", "&lt;")
-6398 1129 if ">" in text:
-6401 1130 text = text.replace(">", "&gt;")
-6407 1131 if "\"" in text:
-6410 1132 text = text.replace("\"", "&quot;")
-6416 1140 if "\r" in text:
-6419 1141 text = text.replace("\r", "&#13;")
-6425 1142 if "\n" in text:
-6428 1143 text = text.replace("\n", "&#10;")
-6434 1144 if "\t" in text:
-6437 1145 text = text.replace("\t", "&#09;")
-6441 1146 return text
-l 6378 6443
-6445 1148 _raise_serialization_error(text)
-l 6444 6446
-6447 1124 try:
-6453 1150 def _escape_attrib_html(text):
-6462 1152 try:
-6465 1153 if "&" in text:
-6468 1154 text = text.replace("&", "&amp;")
-6474 1155 if ">" in text:
-6477 1156 text = text.replace(">", "&gt;")
-6483 1157 if "\"" in text:
-6486 1158 text = text.replace("\"", "&quot;")
-6490 1159 return text
-l 6463 6492
-6494 1161 _raise_serialization_error(text)
-l 6493 6495
-6496 1152 try:
-6507 1165 def tostring(element, encoding=None, method=None, *,
-6517 1168 """Generate string representation of XML element.
-6519 1181 stream = io.StringIO() if encoding == 'unicode' else io.BytesIO()
-6536 1182 ElementTree(element).write(stream, encoding,
-6541 1187 return stream.getvalue()
-6551 1189 def tostringlist(element, encoding=None, method=None, *,
-6561 1192 return [tostring(element, encoding, method, xml_declaration=xml_declaration,
-6568 1196 def dump(elem):
-6575 1197 """Write element tree or element structure to sys.stdout.
-6579 1207 if not isinstance(elem, ElementTree):
-6581 1208 elem = ElementTree(elem)
-6586 1209 elem.write(sys.stdout, encoding="unicode")
-6593 1210 tail = elem.getroot().tail
-6601 1211 if not tail or tail[-1] != "\n":
-6610 1212 sys.stdout.write("\n")
-6616 1240 def _indent_children(elem, level):
-6632 1242 child_level = level + 1
-6639 1243 try:
-6641 1244 child_indentation = indentations[child_level]
-l 6640 6643
-6645 1246 child_indentation = indentations[level] + space
-6648 1247 indentations.append(child_indentation)
-l 6644 6654
-6658 1249 if not elem.text or not elem.text.strip():
-6668 1250 elem.text = child_indentation
-6677 1252 for child in elem:
-6684 1253 if len(child):
-6686 1254 _indent_children(child, child_level)
-6691 1255 if not child.tail or not child.tail.strip():
-6703 1256 child.tail = child_indentation
-6713 1259 if not child.tail.strip():
-6720 1260 child.tail = indentations[level]
-6731 1215 def indent(tree, space="  ", level=0):
-6737 1216 """Indent an XML document by inserting newlines and indentation space
-6740 1230 if isinstance(tree, ElementTree):
-6742 1231 tree = tree.getroot()
-6747 1232 if level < 0:
-6750 1233 raise ValueError(f"Initial indentation level must be >= 0, got {level}")
-6756 1234 if not len(tree):
-6758 1235 return
-6762 1238 indentations = ["\n" + level * space]
-6767 1240 def _indent_children(elem, level):
-6771 1262 _indent_children(tree, 0)
-6775 1269 def parse(source, parser=None):
-6780 1270 """Parse XML document into element tree.
-6782 1278 tree = ElementTree()
-6785 1279 tree.parse(source, parser)
-6789 1280 return tree
-6793 1283 def iterparse(source, events=None, parser=None) -> Any:
-6797 1284 """Incrementally parse XML document into ElementTree.
-6802 1301 pullparser = XMLPullParser(events=events, _parser=parser)
-6811 1303 if not hasattr(source, "read"):
-6816 1304 source = open(source, "rb")
-6830 1305 close_source = True
-6832 1307 close_source = False
-6836 1309 return IterParseIterator(source, pullparser, close_source)
-6849 1370 def XML(text, parser=None):
-6858 1381 if not parser:
-6861 1382 parser = XMLParser(target=TreeBuilder())
-6868 1383 parser.feed(text)
-6874 1384 return parser.close()
-6879 1387 def XMLID(text, parser=None):
-6887 1388 """Parse XML document from string constant for its IDs.
-6895 1397 if not parser:
-6898 1398 parser = XMLParser(target=TreeBuilder())
-6905 1399 parser.feed(text)
-6910 1400 tree = parser.close()
-6911 1401 ids = {}
-6917 1402 for elem in tree.iter():
-6921 1403 id = elem.get("id")
-6925 1404 if id:
-6927 1405 ids[id] = elem
-6931 1406 return tree, ids
-6936 1408 def fromstring(text, parser=None):
-6941 1410 return XML(text, parser)
-6946 1413 def fromstringlist(sequence, parser=None):
-6952 1414 """Parse XML document from sequence of string fragments.
-6957 1422 if not parser:
-6960 1423 parser = XMLParser(target=TreeBuilder())
-6970 1424 for text in sequence:
-6973 1425 parser.feed(text)
-6982 1426 return parser.close()
-6987 1708 def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
-7001 1709 """Convert XML to its C14N 2.0 serialised form.
-7003 1722 if xml_data is None and from_file is None:
-7005 1723 raise ValueError("Either 'xml_data' or 'from_file' must be provided as input")
-7008 1724 sio = None
-7009 1725 if out is None:
-7010 1726 sio = out = io.StringIO()
-7018 1728 parser = XMLParser(target=C14NWriterTarget(out.write, **options))
-7029 1730 if xml_data is not None:
-7030 1731 parser.feed(xml_data)
-7036 1732 parser.close()
-7037 1733 elif from_file is not None:
-7038 1734 parse(from_file, parser=parser)
-7043 1736 return sio.getvalue() if sio is not None else None
-7062 1739 def _looks_like_prefix_name(text):
-7067 1740 return re.match(r'^\w+:\w+$', str(text)) is not None
-7075 2004 def _escape_cdata_c14n(text):
-7085 2006 try:
-7088 2010 if '&' in text:
-7091 2011 text = text.replace('&', '&amp;')
-7097 2012 if '<' in text:
-7100 2013 text = text.replace('<', '&lt;')
-7106 2014 if '>' in text:
-7109 2015 text = text.replace('>', '&gt;')
-7115 2016 if '\r' in text:
-7118 2017 text = text.replace('\r', '&#xD;')
-7122 2018 return text
-l 7086 7124
-7126 2020 _raise_serialization_error(text)
-l 7125 7127
-7128 2006 try:
-7134 2023 def _escape_attrib_c14n(text):
-7146 2025 try:
-7149 2026 if '&' in text:
-7152 2027 text = text.replace('&', '&amp;')
-7158 2028 if '<' in text:
-7161 2029 text = text.replace('<', '&lt;')
-7167 2030 if '"' in text:
-7170 2031 text = text.replace('"', '&quot;')
-7176 2032 if '\t' in text:
-7179 2033 text = text.replace('\t', '&#x9;')
-7185 2034 if '\n' in text:
-7188 2035 text = text.replace('\n', '&#xA;')
-7194 2036 if '\r' in text:
-7197 2037 text = text.replace('\r', '&#xD;')
-7201 2038 return text
-l 7147 7203
-7205 2040 _raise_serialization_error(text)
-l 7204 7206
-7207 2025 try:
-7216 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
-7227 3 """Lightweight XML support for Python.
-7232 0 
-7253 104 VERSION = "1.3.0"
-7254 107 import re
-7256 111 from _dyn_slice import slice
-7257 112 from _dyn_xml import Events, IterParseIterator
-7258 113 from _snakehead_xml import (COMMENT, DATA, END, END_NS, NEED_MORE, PI as PI_EVENT, SKIPPED, START, START_NS, UNDEFINED_ENTITY,
-7260 118 from . import ElementPath
-7263 182 def __init__(self, tag, attrib={}, **extra):
-7268 460 def SubElement(parent, tag, attrib={}, **extra):
-7273 513 PI = ProcessingInstruction
-g 7280
-7281 513 PI = ProcessingInstruction
-7288 997 _CDATA_CONTENT_ELEMENTS = {"script", "style", "xmp", "iframe", "noembed",
-7298 1000 HTML_EMPTY = {"area", "base", "basefont", "br", "col", "embed", "frame", "hr",
-7314 1060 _serialize = {
-g 7327
-7328 1060 _serialize = {
-g 7343
-7344 1060 _serialize = {
-g 7353
-7354 1060 _serialize = {
-7373 1088 _namespace_map = {
-7388 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
-g 7392
-7400 3 """Lightweight XML support for Python.
-g 7758
-7759 3 """Lightweight XML support for Python.
-g 7764
-7765 3 """Lightweight XML support for Python.
-g 7767
-7768 3 """Lightweight XML support for Python.
-g 7770
-7771 3 """Lightweight XML support for Python.
-g 7773
-7774 3 """Lightweight XML support for Python.
-g 7776
-7777 3 """Lightweight XML support for Python.
-g 7779
-7780 3 """Lightweight XML support for Python.
-g 7782
-7783 3 """Lightweight XML support for Python.
-g 7785
-7786 3 """Lightweight XML support for Python.
-g 7788
-7789 3 """Lightweight XML support for Python.
-g 7791
-7792 3 """Lightweight XML support for Python.
-g 7794
-7795 3 """Lightweight XML support for Python.
-g 7797
-7798 3 """Lightweight XML support for Python.
+6312 1102 raise TypeError(
+6315 1103 "cannot serialize %r (type %s)" % (text, type(text).__name__)
+6319 1106 def _escape_cdata(text):
+6328 1108 try:
+6331 1112 if "&" in text:
+6334 1113 text = text.replace("&", "&amp;")
+6340 1114 if "<" in text:
+6343 1115 text = text.replace("<", "&lt;")
+6349 1116 if ">" in text:
+6352 1117 text = text.replace(">", "&gt;")
+6356 1118 return text
+l 6329 6358
+6360 1120 _raise_serialization_error(text)
+l 6359 6361
+6362 1108 try:
+6368 1122 def _escape_attrib(text):
+6381 1124 try:
+6384 1125 if "&" in text:
+6387 1126 text = text.replace("&", "&amp;")
+6393 1127 if "<" in text:
+6396 1128 text = text.replace("<", "&lt;")
+6402 1129 if ">" in text:
+6405 1130 text = text.replace(">", "&gt;")
+6411 1131 if "\"" in text:
+6414 1132 text = text.replace("\"", "&quot;")
+6420 1140 if "\r" in text:
+6423 1141 text = text.replace("\r", "&#13;")
+6429 1142 if "\n" in text:
+6432 1143 text = text.replace("\n", "&#10;")
+6438 1144 if "\t" in text:
+6441 1145 text = text.replace("\t", "&#09;")
+6445 1146 return text
+l 6382 6447
+6449 1148 _raise_serialization_error(text)
+l 6448 6450
+6451 1124 try:
+6457 1150 def _escape_attrib_html(text):
+6466 1152 try:
+6469 1153 if "&" in text:
+6472 1154 text = text.replace("&", "&amp;")
+6478 1155 if ">" in text:
+6481 1156 text = text.replace(">", "&gt;")
+6487 1157 if "\"" in text:
+6490 1158 text = text.replace("\"", "&quot;")
+6494 1159 return text
+l 6467 6496
+6498 1161 _raise_serialization_error(text)
+l 6497 6499
+6500 1152 try:
+6511 1165 def tostring(element, encoding=None, method=None, *,
+6521 1168 """Generate string representation of XML element.
+6523 1181 stream = io.StringIO() if encoding == 'unicode' else io.BytesIO()
+6540 1182 ElementTree(element).write(stream, encoding,
+6545 1187 return stream.getvalue()
+6555 1189 def tostringlist(element, encoding=None, method=None, *,
+6565 1192 return [tostring(element, encoding, method, xml_declaration=xml_declaration,
+6572 1196 def dump(elem):
+6579 1197 """Write element tree or element structure to sys.stdout.
+6583 1207 if not isinstance(elem, ElementTree):
+6585 1208 elem = ElementTree(elem)
+6590 1209 elem.write(sys.stdout, encoding="unicode")
+6597 1210 tail = elem.getroot().tail
+6605 1211 if not tail or tail[-1] != "\n":
+6614 1212 sys.stdout.write("\n")
+6620 1240 def _indent_children(elem, level):
+6636 1242 child_level = level + 1
+6643 1243 try:
+6645 1244 child_indentation = indentations[child_level]
+l 6644 6647
+6649 1246 child_indentation = indentations[level] + space
+6652 1247 indentations.append(child_indentation)
+l 6648 6658
+6662 1249 if not elem.text or not elem.text.strip():
+6672 1250 elem.text = child_indentation
+6681 1252 for child in elem:
+6688 1253 if len(child):
+6690 1254 _indent_children(child, child_level)
+6695 1255 if not child.tail or not child.tail.strip():
+6707 1256 child.tail = child_indentation
+6717 1259 if not child.tail.strip():
+6724 1260 child.tail = indentations[level]
+6735 1215 def indent(tree, space="  ", level=0):
+6741 1216 """Indent an XML document by inserting newlines and indentation space
+6744 1230 if isinstance(tree, ElementTree):
+6746 1231 tree = tree.getroot()
+6751 1232 if level < 0:
+6754 1233 raise ValueError(f"Initial indentation level must be >= 0, got {level}")
+6760 1234 if not len(tree):
+6762 1235 return
+6766 1238 indentations = ["\n" + level * space]
+6771 1240 def _indent_children(elem, level):
+6775 1262 _indent_children(tree, 0)
+6779 1269 def parse(source, parser=None):
+6784 1270 """Parse XML document into element tree.
+6786 1278 tree = ElementTree()
+6789 1279 tree.parse(source, parser)
+6793 1280 return tree
+6797 1283 def iterparse(source, events=None, parser=None) -> Any:
+6801 1284 """Incrementally parse XML document into ElementTree.
+6806 1301 pullparser = XMLPullParser(events=events, _parser=parser)
+6815 1303 if not hasattr(source, "read"):
+6820 1304 source = open(source, "rb")
+6834 1305 close_source = True
+6836 1307 close_source = False
+6840 1309 return IterParseIterator(source, pullparser, close_source)
+6853 1370 def XML(text, parser=None):
+6862 1381 if not parser:
+6865 1382 parser = XMLParser(target=TreeBuilder())
+6872 1383 parser.feed(text)
+6878 1384 return parser.close()
+6883 1387 def XMLID(text, parser=None):
+6891 1388 """Parse XML document from string constant for its IDs.
+6899 1397 if not parser:
+6902 1398 parser = XMLParser(target=TreeBuilder())
+6909 1399 parser.feed(text)
+6914 1400 tree = parser.close()
+6915 1401 ids = {}
+6921 1402 for elem in tree.iter():
+6925 1403 id = elem.get("id")
+6929 1404 if id:
+6931 1405 ids[id] = elem
+6935 1406 return tree, ids
+6940 1408 def fromstring(text, parser=None):
+6945 1410 return XML(text, parser)
+6950 1413 def fromstringlist(sequence, parser=None):
+6956 1414 """Parse XML document from sequence of string fragments.
+6961 1422 if not parser:
+6964 1423 parser = XMLParser(target=TreeBuilder())
+6974 1424 for text in sequence:
+6977 1425 parser.feed(text)
+6986 1426 return parser.close()
+6991 1708 def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
+7005 1709 """Convert XML to its C14N 2.0 serialised form.
+7007 1722 if xml_data is None and from_file is None:
+7009 1723 raise ValueError("Either 'xml_data' or 'from_file' must be provided as input")
+7012 1724 sio = None
+7013 1725 if out is None:
+7014 1726 sio = out = io.StringIO()
+7022 1728 parser = XMLParser(target=C14NWriterTarget(out.write, **options))
+7033 1730 if xml_data is not None:
+7034 1731 parser.feed(xml_data)
+7040 1732 parser.close()
+7041 1733 elif from_file is not None:
+7042 1734 parse(from_file, parser=parser)
+7047 1736 return sio.getvalue() if sio is not None else None
+7066 1739 def _looks_like_prefix_name(text):
+7071 1740 return re.match(r'^\w+:\w+$', str(text)) is not None
+7079 2004 def _escape_cdata_c14n(text):
+7089 2006 try:
+7092 2010 if '&' in text:
+7095 2011 text = text.replace('&', '&amp;')
+7101 2012 if '<' in text:
+7104 2013 text = text.replace('<', '&lt;')
+7110 2014 if '>' in text:
+7113 2015 text = text.replace('>', '&gt;')
+7119 2016 if '\r' in text:
+7122 2017 text = text.replace('\r', '&#xD;')
+7126 2018 return text
+l 7090 7128
+7130 2020 _raise_serialization_error(text)
+l 7129 7131
+7132 2006 try:
+7138 2023 def _escape_attrib_c14n(text):
+7150 2025 try:
+7153 2026 if '&' in text:
+7156 2027 text = text.replace('&', '&amp;')
+7162 2028 if '<' in text:
+7165 2029 text = text.replace('<', '&lt;')
+7171 2030 if '"' in text:
+7174 2031 text = text.replace('"', '&quot;')
+7180 2032 if '\t' in text:
+7183 2033 text = text.replace('\t', '&#x9;')
+7189 2034 if '\n' in text:
+7192 2035 text = text.replace('\n', '&#xA;')
+7198 2036 if '\r' in text:
+7201 2037 text = text.replace('\r', '&#xD;')
+7205 2038 return text
+l 7151 7207
+7209 2040 _raise_serialization_error(text)
+l 7208 7210
+7211 2025 try:
+7220 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
+7231 3 """Lightweight XML support for Python.
+7236 0 
+7257 104 VERSION = "1.3.0"
+7258 107 import re
+7260 111 from _dyn_slice import slice
+7261 112 from _dyn_xml import Events, IterParseIterator
+7262 113 from _snakehead_xml import (COMMENT, DATA, END, END_NS, NEED_MORE, PI as PI_EVENT, SKIPPED, START, START_NS, UNDEFINED_ENTITY,
+7264 118 from . import ElementPath
+7267 182 def __init__(self, tag, attrib={}, **extra):
+7272 460 def SubElement(parent, tag, attrib={}, **extra):
+7277 513 PI = ProcessingInstruction
+g 7284
+7285 513 PI = ProcessingInstruction
+7292 997 _CDATA_CONTENT_ELEMENTS = {"script", "style", "xmp", "iframe", "noembed",
+7302 1000 HTML_EMPTY = {"area", "base", "basefont", "br", "col", "embed", "frame", "hr",
+7318 1060 _serialize = {
+g 7331
+7332 1060 _serialize = {
+g 7347
+7348 1060 _serialize = {
+g 7357
+7358 1060 _serialize = {
+7377 1088 _namespace_map = {
+7392 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
+g 7396
+7404 3 """Lightweight XML support for Python.
+g 7762
+7763 3 """Lightweight XML support for Python.
+g 7768
+7769 3 """Lightweight XML support for Python.
+g 7771
+7772 3 """Lightweight XML support for Python.
+g 7774
+7775 3 """Lightweight XML support for Python.
+g 7777
+7778 3 """Lightweight XML support for Python.
+g 7780
+7781 3 """Lightweight XML support for Python.
+g 7783
+7784 3 """Lightweight XML support for Python.
+g 7786
+7787 3 """Lightweight XML support for Python.
+g 7789
+7790 3 """Lightweight XML support for Python.
+g 7792
+7793 3 """Lightweight XML support for Python.
+g 7795
+7796 3 """Lightweight XML support for Python.
+g 7798
+7799 3 """Lightweight XML support for Python.
 g 7801
 7802 3 """Lightweight XML support for Python.
-g 7807
-7808 3 """Lightweight XML support for Python.
+g 7805
+7806 3 """Lightweight XML support for Python.
 g 7811
 7812 3 """Lightweight XML support for Python.
 g 7815
 7816 3 """Lightweight XML support for Python.
-g 7818
-7819 3 """Lightweight XML support for Python.
+g 7819
+7820 3 """Lightweight XML support for Python.
 g 7822
 7823 3 """Lightweight XML support for Python.
-g 7825
-7826 3 """Lightweight XML support for Python.
-g 7828
-7829 3 """Lightweight XML support for Python.
-g 7831
-7832 3 """Lightweight XML support for Python.
-g 7836
-7837 3 """Lightweight XML support for Python.
-g 7866
-7867 3 """Lightweight XML support for Python.
+g 7826
+7827 3 """Lightweight XML support for Python.
+g 7829
+7830 3 """Lightweight XML support for Python.
+g 7832
+7833 3 """Lightweight XML support for Python.
+g 7835
+7836 3 """Lightweight XML support for Python.
+g 7840
+7841 3 """Lightweight XML support for Python.
 g 7870
 7871 3 """Lightweight XML support for Python.
-g 7873
-7874 3 """Lightweight XML support for Python.
-g 7876
-7877 3 """Lightweight XML support for Python.
-g 7879
-7880 3 """Lightweight XML support for Python.
-g 7882
-7883 3 """Lightweight XML support for Python.
-g 7885
-7886 3 """Lightweight XML support for Python.
-g 7888
-7889 3 """Lightweight XML support for Python.
-g 7891
-7892 3 """Lightweight XML support for Python.
-g 7930
-7931 3 """Lightweight XML support for Python.
-g 7936
-7937 3 """Lightweight XML support for Python.
-g 7939
-7940 3 """Lightweight XML support for Python.
-g 7942
-7943 3 """Lightweight XML support for Python.
+g 7874
+7875 3 """Lightweight XML support for Python.
+g 7877
+7878 3 """Lightweight XML support for Python.
+g 7880
+7881 3 """Lightweight XML support for Python.
+g 7883
+7884 3 """Lightweight XML support for Python.
+g 7886
+7887 3 """Lightweight XML support for Python.
+g 7889
+7890 3 """Lightweight XML support for Python.
+g 7892
+7893 3 """Lightweight XML support for Python.
+g 7895
+7896 3 """Lightweight XML support for Python.
+g 7934
+7935 3 """Lightweight XML support for Python.
+g 7940
+7941 3 """Lightweight XML support for Python.
+g 7943
+7944 3 """Lightweight XML support for Python.
 g 7946
 7947 3 """Lightweight XML support for Python.
 g 7950
 7951 3 """Lightweight XML support for Python.
 g 7954
 7955 3 """Lightweight XML support for Python.
-g 7960
-7961 3 """Lightweight XML support for Python.
+g 7958
+7959 3 """Lightweight XML support for Python.
 g 7964
 7965 3 """Lightweight XML support for Python.
-g 7969
-7970 3 """Lightweight XML support for Python.
-g 7978
-7979 3 """Lightweight XML support for Python.
-g 8006
-8007 3 """Lightweight XML support for Python.
-g 8012
-8013 3 """Lightweight XML support for Python.
-g 8015
-8016 3 """Lightweight XML support for Python.
-g 8018
-8019 3 """Lightweight XML support for Python.
-g 8021
-8022 3 """Lightweight XML support for Python.
-g 8024
-8025 3 """Lightweight XML support for Python.
-g 8079
-8080 3 """Lightweight XML support for Python.
-g 8088
-8089 3 """Lightweight XML support for Python.
-g 8091
-8092 3 """Lightweight XML support for Python.
-g 8094
-8095 3 """Lightweight XML support for Python.
-g 8097
-8098 3 """Lightweight XML support for Python.
-g 8100
-8101 3 """Lightweight XML support for Python.
-g 8103
-8104 3 """Lightweight XML support for Python.
-g 8106
-8107 3 """Lightweight XML support for Python.
+g 7968
+7969 3 """Lightweight XML support for Python.
+g 7973
+7974 3 """Lightweight XML support for Python.
+g 7982
+7983 3 """Lightweight XML support for Python.
+g 8010
+8011 3 """Lightweight XML support for Python.
+g 8016
+8017 3 """Lightweight XML support for Python.
+g 8019
+8020 3 """Lightweight XML support for Python.
+g 8022
+8023 3 """Lightweight XML support for Python.
+g 8025
+8026 3 """Lightweight XML support for Python.
+g 8028
+8029 3 """Lightweight XML support for Python.
+g 8083
+8084 3 """Lightweight XML support for Python.
+g 8092
+8093 3 """Lightweight XML support for Python.
+g 8095
+8096 3 """Lightweight XML support for Python.
+g 8098
+8099 3 """Lightweight XML support for Python.
+g 8101
+8102 3 """Lightweight XML support for Python.
+g 8104
+8105 3 """Lightweight XML support for Python.
+g 8107
+8108 3 """Lightweight XML support for Python.
 g 8110
 8111 3 """Lightweight XML support for Python.
-g 8173
-8174 3 """Lightweight XML support for Python.
-g 8179
-8180 3 """Lightweight XML support for Python.
-g 8182
-8183 3 """Lightweight XML support for Python.
-g 8185
-8186 3 """Lightweight XML support for Python.
-g 8188
-8189 3 """Lightweight XML support for Python.
-g 8191
-8192 3 """Lightweight XML support for Python.
-g 8194
-8195 3 """Lightweight XML support for Python.
-g 8197
-8198 3 """Lightweight XML support for Python.
-g 8275
-8276 3 """Lightweight XML support for Python.
-g 8287
-8288 3 """Lightweight XML support for Python.
-g 8293
-8294 3 """Lightweight XML support for Python.
-g 8296
-8297 3 """Lightweight XML support for Python.
-g 8301
-8302 3 """Lightweight XML support for Python.
-g 8304
-8305 3 """Lightweight XML support for Python.
-g 8307
-8308 3 """Lightweight XML support for Python.
-g 8310
-8311 3 """Lightweight XML support for Python.
-g 8313
-8314 3 """Lightweight XML support for Python.
-g 8318
-8319 3 """Lightweight XML support for Python.
-g 8321
-8322 3 """Lightweight XML support for Python.
-g 8324
-8325 3 """Lightweight XML support for Python.
+g 8114
+8115 3 """Lightweight XML support for Python.
+g 8177
+8178 3 """Lightweight XML support for Python.
+g 8183
+8184 3 """Lightweight XML support for Python.
+g 8186
+8187 3 """Lightweight XML support for Python.
+g 8189
+8190 3 """Lightweight XML support for Python.
+g 8192
+8193 3 """Lightweight XML support for Python.
+g 8195
+8196 3 """Lightweight XML support for Python.
+g 8198
+8199 3 """Lightweight XML support for Python.
+g 8201
+8202 3 """Lightweight XML support for Python.
+g 8279
+8280 3 """Lightweight XML support for Python.
+g 8291
+8292 3 """Lightweight XML support for Python.
+g 8297
+8298 3 """Lightweight XML support for Python.
+g 8300
+8301 3 """Lightweight XML support for Python.
+g 8305
+8306 3 """Lightweight XML support for Python.
+g 8308
+8309 3 """Lightweight XML support for Python.
+g 8311
+8312 3 """Lightweight XML support for Python.
+g 8314
+8315 3 """Lightweight XML support for Python.
+g 8317
+8318 3 """Lightweight XML support for Python.
+g 8322
+8323 3 """Lightweight XML support for Python.
+g 8325
+8326 3 """Lightweight XML support for Python.
+g 8328
+8329 3 """Lightweight XML support for Python.
 file dynamic_xml_written.cppm dynamic_xml_written.py
 34 43 class Keeping(ET.Element):
 file dynamic_xml_written.impl.cpp dynamic_xml_written.py

@@ -4671,6 +4671,14 @@ Any _namespaces(Any elem, Any default_namespace)
 
     py::Cell<Any>* qnames = py::make<py::Cell<Any>>();
     py::Cell<Any>* namespaces = py::make<py::Cell<Any>>();
+            SNK_ROOTS_IN(py::ctx(), elem, default_namespace, qnames, namespaces,
+                    (py::stack<py::fn_object<fn<void(Any)>, add_qname_closure_1>>) add_qname_frame,
+                    (Any) tag, (Any) key, (Any) value, (Any) text, (Any) tmp_1, (Any) tmp_2,
+                    (fn<void(Any)>) add_qname, (Any) _snk_elements_1, (py::dyn::Loop) loop_1,
+                    (QName*) tmp_6, (Any) item847_12, (py::dyn::Loop) loop_2,
+                    (py::shadow::ErasedWide) held, (QName*) tmp_16, (QName*) tmp_19);
+    py::stack<py::fn_object<fn<void(Any)>, add_qname_closure_1>> add_qname_frame;
+            SNK_KEEP(add_qname_frame);
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_text_1{"text"};
@@ -4679,20 +4687,15 @@ Any _namespaces(Any elem, Any default_namespace)
 
     namespaces->value = py::stored<Any>(namespaces, py::dyn::unbound());
 
-    Any tag = py::dyn::unbound();
+    Any tag = py::dyn::unbound();  SNK_KEEP(tag);
 
-    Any key = py::dyn::unbound();
+    Any key = py::dyn::unbound();  SNK_KEEP(key);
 
-    Any value = py::dyn::unbound();
+    Any value = py::dyn::unbound();  SNK_KEEP(value);
 
-    Any text = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), elem, default_namespace, qnames, namespaces, tag, key, value,
-                    text, (Any) tmp_1, (Any) tmp_2, (fn<void(Any)>) add_qname,
-                    (Any) _snk_elements_1, (py::dyn::Loop) loop_1, (QName*) tmp_6, (Any) item847_12,
-                    (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held, (QName*) tmp_16,
-                    (QName*) tmp_19);
+    Any text = py::dyn::unbound();  SNK_KEEP(text);
+
     // L802: qnames = {None: None}
-
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {Any(), Any()});
             SNK_KEEP(tmp_1); SNK_CHECK(802);
     qnames->value = py::stored<Any>(qnames, tmp_1);  SNK_CHECK(802);
@@ -4707,7 +4710,8 @@ Any _namespaces(Any elem, Any default_namespace)
         py::dyn::setitem(namespaces->value, default_namespace, py::box(str("")));  SNK_CHECK(807);
     }
 
-    fn<void(Any)> add_qname = add_qname_closure_1{namespaces, qnames, default_namespace};
+    fn<void(Any)> add_qname = py::in_frame(
+            add_qname_frame.make(add_qname_closure_1{namespaces, qnames, default_namespace}));
             SNK_KEEP(add_qname);
 
     // L837: for elem in _snk_elements(elem):

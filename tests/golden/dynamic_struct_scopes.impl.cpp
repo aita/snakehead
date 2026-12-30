@@ -262,8 +262,11 @@ Any inner_closure_1::operator()()
 Any k(str F)
 {
     SNK_DEF("k", 19, Any);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, inner_closure_1>>) inner_frame, (fn<Any()>) inner,
+            (Any) result_1);
 
-    fn<Any()> inner = inner_closure_1{F};  SNK_ROOTS(inner, (Any) result_1);
+    py::stack<py::fn_object<fn<Any()>, inner_closure_1>> inner_frame;  SNK_KEEP(inner_frame);
+    fn<Any()> inner = py::in_frame(inner_frame.make(inner_closure_1{F}));  SNK_KEEP(inner);
     // L21: return inner()
     Any result_1 = inner();  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(21);
     return result_1;

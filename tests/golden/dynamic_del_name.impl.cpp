@@ -320,12 +320,14 @@ void closed_over()
     SNK_DEF("closed_over", 68, void);
 
     py::Cell<Any>* x = py::make<py::Cell<Any>>();
-    x->value = py::stored<Any>(x, py::dyn::unbound());
-            SNK_ROOTS(x, (fn<Any()>) read, (Any) result_1, (Any) result_2, (str) print_arg0,
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<Any()>, read_closure_0>>) read_frame,
+                    (fn<Any()>) read, (Any) result_1, (Any) result_2, (str) print_arg0,
                     (Any) result_3);
+    py::stack<py::fn_object<fn<Any()>, read_closure_0>> read_frame;  SNK_KEEP(read_frame);
+    x->value = py::stored<Any>(x, py::dyn::unbound());
     x->value = py::stored<Any>(x, py::box(Int(1)));  SNK_GC();
 
-    fn<Any()> read = read_closure_0{x};  SNK_KEEP(read);
+    fn<Any()> read = py::in_frame(read_frame.make(read_closure_0{x}));  SNK_KEEP(read);
 
     // L74: print(read())
     Any result_1 = read();  SNK_KEEP(result_1); SNK_CHECK_GC(74);

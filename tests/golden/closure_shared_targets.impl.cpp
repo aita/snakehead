@@ -141,12 +141,15 @@ list<Int> seen_while_looping()
     SNK_DEF("seen_while_looping", 29, list<Int>);
 
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
-    list<Int> got;  SNK_ROOTS(i, got, (fn<Int()>) peek);
+            SNK_ROOTS(i, (py::stack<py::fn_object<fn<Int()>, peek_closure_4>>) peek_frame,
+                    (list<Int>) got, (fn<Int()>) peek);
+    py::stack<py::fn_object<fn<Int()>, peek_closure_4>> peek_frame;  SNK_KEEP(peek_frame);
+    list<Int> got;  SNK_KEEP(got);
     for (std::int64_t i_value = 0; i_value < 4; ) {  SNK_GC_POLL(31);
         const std::int64_t i_value_end_1 = py::range_block_end(i_value, 4, 1);
         for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
             i->value = py::stored<Int>(i, i_value);
-            fn<Int()> peek = peek_closure_4{i};  SNK_KEEP(peek);
+            fn<Int()> peek = py::in_frame(peek_frame.make(peek_closure_4{i}));  SNK_KEEP(peek);
             // L34: got.append(peek())
             Int result_1 = peek();  SNK_DROP(peek); SNK_CHECK(34);
             got.append(result_1);
@@ -277,7 +280,11 @@ list<Int> except_targets()
 
     py::Cell<Oops*>* e = py::make<py::Cell<Oops*>>();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
-    list<Int> got;  SNK_ROOTS(e, clause_e, got, (fn<Int()>) read);
+            SNK_ROOTS(e, clause_e,
+                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_10>>) lambda_frame,
+                    (list<Int>) got, (fn<Int()>) read);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_10>> lambda_frame;  SNK_KEEP(lambda_frame);
+    list<Int> got;  SNK_KEEP(got);
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(92);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -287,7 +294,8 @@ list<Int> except_targets()
                 e->value = py::stored<Oops*>(e, e_value);
                 clause_e->value = true;
                 SNK_TRY {
-                    fn<Int()> read = lambda_closure_10{e, clause_e};  SNK_KEEP(read);
+                    fn<Int()> read = py::in_frame(
+                            lambda_frame.make(lambda_closure_10{e, clause_e}));  SNK_KEEP(read);
                     // L97: got.append(read())
                     Int result_1 = read();  SNK_DROP(read); SNK_CHECK(97);
                     got.append(result_1);
@@ -311,8 +319,11 @@ Int counted()
     SNK_DEF("counted", 101, Int);
 
     py::Cell<Int>* total = py::make<py::Cell<Int>>();
+            SNK_ROOTS(total, (py::stack<py::fn_object<fn<void(Int)>, add_closure_11>>) add_frame,
+                    (fn<void(Int)>) add);
+    py::stack<py::fn_object<fn<void(Int)>, add_closure_11>> add_frame;  SNK_KEEP(add_frame);
     total->value = 0;
-    fn<void(Int)> add = add_closure_11{total};  SNK_ROOTS(total, add);
+    fn<void(Int)> add = py::in_frame(add_frame.make(add_closure_11{total}));  SNK_KEEP(add);
     for (std::int64_t j = 0; j < 5; j++) {  SNK_GC_POLL(106);
         add(Int(j));
         if (j == 3) {

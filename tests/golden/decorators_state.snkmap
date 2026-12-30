@@ -39,21 +39,21 @@ f 96 102 42 scaled
 104 48 @scaled
 106 51 return x + k
 110 41 def outer(k: int) -> int:
-114 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
-116 48 @scaled
-119 49 @counted
-123 48 @scaled
-128 53 return inner(1) + inner(2)
-f 111 131 41 outer
-134 56 def main() -> None:
-139 57 print(seen, one(3), two(1), two(1), outer(3))
-f 135 144 56 main
-147 6 seen: list[str] = []
-156 30 @note("a")
-161 31 @note("b")
-171 30 @note("a")
-176 36 @counted
-f 148 179 1 <module>
-183 6 seen: list[str] = []
-202 56 def main() -> None:
-207 61 main()
+122 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
+125 48 @scaled
+126 49 @counted
+130 48 @scaled
+135 53 return inner(1) + inner(2)
+f 111 138 41 outer
+141 56 def main() -> None:
+146 57 print(seen, one(3), two(1), two(1), outer(3))
+f 142 151 56 main
+154 6 seen: list[str] = []
+163 30 @note("a")
+168 31 @note("b")
+178 30 @note("a")
+183 36 @counted
+f 155 186 1 <module>
+190 6 seen: list[str] = []
+209 56 def main() -> None:
+214 61 main()

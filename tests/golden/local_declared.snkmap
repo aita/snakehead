@@ -33,10 +33,10 @@ f 67 83 30 words
 85 46 def add(k: int) -> None:
 87 48 total += k
 91 42 def closure() -> int:
-96 44 total = 1
-98 46 def add(k: int) -> None:
-100 50 add(4)
-101 51 return total
-f 92 102 42 closure
-105 54 print(pick(1), pick(5), first([1, 2, 5]), first([1]), words(), closure())
-f 106 122 1 <module>
+99 44 total = 1
+101 46 def add(k: int) -> None:
+103 50 add(4)
+104 51 return total
+f 92 105 42 closure
+108 54 print(pick(1), pick(5), first([1, 2, 5]), first([1]), words(), closure())
+f 109 125 1 <module>

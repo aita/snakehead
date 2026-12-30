@@ -226,11 +226,13 @@ Int lambda_closure_2::operator()(Int k)
 Int total(list<Int> xs, Int start)
 {
     SNK_DEF("wrapper", 41, Int);
+    SNK_ROOTS(xs, start, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_2>>) lambda_frame,
+            (Int) result, (list<str>) comp, (py::shadow::ErasedWide) held, (str) n,
+            (fn<Int(Int)>) g);
 
-    Int result = 0;
-    list<str> comp;
-            SNK_ROOTS(xs, start, result, comp, (py::shadow::ErasedWide) held, (str) n,
-                    (fn<Int(Int)>) g);
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_2>> lambda_frame;  SNK_KEEP(lambda_frame);
+    Int result = 0;  SNK_KEEP(result);
+    list<str> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(31);
@@ -238,7 +240,7 @@ Int total(list<Int> xs, Int start)
         }
     }
     list<str> names = comp;  SNK_DROP(comp);
-    fn<Int(Int)> g = lambda_closure_2{names};  SNK_KEEP(g);
+    fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_2{names}));  SNK_KEEP(g);
     SNK_TRY {
         // L34: return f(*args, **kwargs)
         Int _decorated_total_1 = decorators_wrappers::_decorated_total(xs, start);  SNK_CHECK(34);
@@ -298,11 +300,13 @@ Int lambda_closure_3::operator()(Int k)
 list<Int> squares(Int n)
 {
     SNK_DEF("wrapper", 46, list<Int>);
+    SNK_ROOTS(n, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_3>>) lambda_frame,
+            (list<Int>) result, (list<str>) comp, (py::shadow::ErasedWide) held,
+            (str) Zudecorated_n, (fn<Int(Int)>) g, (list<Int>) _decorated_squares_1);
 
-    list<Int> result = {};
-    list<str> comp;
-            SNK_ROOTS(n, result, comp, (py::shadow::ErasedWide) held, (str) Zudecorated_n,
-                    (fn<Int(Int)>) g, (list<Int>) _decorated_squares_1);
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_3>> lambda_frame;  SNK_KEEP(lambda_frame);
+    list<Int> result = {};  SNK_KEEP(result);
+    list<str> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str Zudecorated_n : held) {  SNK_KEEP(Zudecorated_n); SNK_GC_POLL(31);
@@ -310,7 +314,7 @@ list<Int> squares(Int n)
         }
     }
     list<str> names = comp;  SNK_DROP(comp);
-    fn<Int(Int)> g = lambda_closure_3{names};  SNK_KEEP(g);
+    fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_3{names}));  SNK_KEEP(g);
     SNK_TRY {
         // L34: return f(*args, **kwargs)
         list<Int> _decorated_squares_1 = decorators_wrappers::_decorated_squares(n);
@@ -395,11 +399,14 @@ Int lambda_closure_5::operator()(Int _decorated_k)
 str clash(list<Int> args, str names, Int k, Int g, Int f)
 {
     SNK_DEF("wrapper", 71, str);
+    SNK_ROOTS(args, names, k, g, f,
+            (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_5>>) lambda_frame, (str) result,
+            (list<str>) comp, (py::shadow::ErasedWide) held, (str) n, (fn<Int(Int)>) _decorated_g,
+            (str) _decorated_clash_1);
 
-    str result = {};
-    list<str> comp;
-            SNK_ROOTS(args, names, k, g, f, result, comp, (py::shadow::ErasedWide) held, (str) n,
-                    (fn<Int(Int)>) _decorated_g, (str) _decorated_clash_1);
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_5>> lambda_frame;  SNK_KEEP(lambda_frame);
+    str result = {};  SNK_KEEP(result);
+    list<str> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(31);
@@ -407,7 +414,8 @@ str clash(list<Int> args, str names, Int k, Int g, Int f)
         }
     }
     list<str> _decorated_names = comp;  SNK_DROP(comp);
-    fn<Int(Int)> _decorated_g = lambda_closure_5{_decorated_names};  SNK_KEEP(_decorated_g);
+    fn<Int(Int)> _decorated_g = py::in_frame(lambda_frame.make(lambda_closure_5{_decorated_names}));
+            SNK_KEEP(_decorated_g);
     SNK_TRY {
         // L34: return f(*args, **kwargs)
         str _decorated_clash_1 = decorators_wrappers::_decorated_clash(args, names, k, g, f);

@@ -47,12 +47,12 @@ f 174 194 41 maybe
 196 51 def get() -> int:
 198 52 return r.n * 3
 202 49 def shared() -> int:
-209 50 with Res() as r:
-214 51 def get() -> int:
-l 211 215
-217 50 with Res() as r:
-218 53 r.n = 5
-220 54 return get() + r.n
-f 203 222 49 shared
-225 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
-f 226 251 1 <module>
+211 50 with Res() as r:
+216 51 def get() -> int:
+l 213 217
+219 50 with Res() as r:
+220 53 r.n = 5
+222 54 return get() + r.n
+f 203 224 49 shared
+227 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
+f 228 253 1 <module>

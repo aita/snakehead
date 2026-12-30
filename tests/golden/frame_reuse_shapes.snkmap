@@ -141,19 +141,19 @@ f 409 431 148 targets
 f 434 446 169 step
 448 174 get: Callable[[], int] = lambda: a.n
 454 166 def closure() -> int:
-459 167 a = Acc(1, [1])
-461 169 def step(k: int) -> int:
-462 174 get: Callable[[], int] = lambda: a.n
-463 175 t = 0
-464 176 for i in range(3):
-468 177 a = Acc(a.n + step(i), [i])
-472 178 t += get()
-475 179 return t
-f 455 476 166 closure
-479 182 def main() -> None:
-488 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
-500 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
-513 185 print(list(gen(4)), closure(), peek(fresh(3)))
-f 480 524 182 main
-527 188 main()
-f 528 532 1 <module>
+464 167 a = Acc(1, [1])
+466 169 def step(k: int) -> int:
+467 174 get: Callable[[], int] = lambda: a.n
+468 175 t = 0
+469 176 for i in range(3):
+473 177 a = Acc(a.n + step(i), [i])
+477 178 t += get()
+480 179 return t
+f 455 481 166 closure
+484 182 def main() -> None:
+493 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
+505 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
+518 185 print(list(gen(4)), closure(), peek(fresh(3)))
+f 485 529 182 main
+532 188 main()
+f 533 537 1 <module>

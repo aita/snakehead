@@ -79,7 +79,11 @@ bool Assigned::exit_(const py::Descriptor* a_given, BaseException* b_arg, py::Tr
     Any c = py::box(static_cast<const Object*>(c_given));
     py::Cell<BaseException*>* b = py::make<py::Cell<BaseException*>>();
     b->value = py::shaded(b_arg);
-    fn<bool()> f = lambda_closure_1{b};  SNK_ROOTS(a, c, b, f);
+            SNK_ROOTS(a, c, b,
+                    (py::stack<py::fn_object<fn<bool()>, lambda_closure_1>>) lambda_frame,
+                    (fn<bool()>) f);
+    py::stack<py::fn_object<fn<bool()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
+    fn<bool()> f = py::in_frame(lambda_frame.make(lambda_closure_1{b}));  SNK_KEEP(f);
     py::print(f(), a.is_none());  SNK_DROP(a); SNK_GC();
     b->value = py::stored<BaseException*>(b, nullptr);  SNK_DROP(b);
     py::print(f(), c.is_none());  SNK_DROP(c, f); SNK_GC();
@@ -97,9 +101,12 @@ bool Below::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
     Any c = py::box(static_cast<const Object*>(c_given));
     py::Cell<Any>* b = py::make<py::Cell<Any>>();
     b->value = py::shaded(b_arg);
-            SNK_ROOTS(this, a, c, b, (fn<Any()>) f, (list<str>) comp, (list<str>) junk);
+            SNK_ROOTS(this, a, c, b,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+                    (fn<Any()>) f, (list<str>) comp, (list<str>) junk);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
     exit_object_parameters::show(a);  SNK_CHECK_GC(33);
-    fn<Any()> f = lambda_closure_0{b};  SNK_KEEP(f);
+    fn<Any()> f = py::in_frame(lambda_frame.make(lambda_closure_0{b}));  SNK_KEEP(f);
     exit_object_parameters::show(f());  SNK_DROP(f); SNK_CHECK_GC(35);
     a = py::box(str("changed"));  SNK_KEEP(a); SNK_GC();
     b->value = py::stored<Any>(b, py::box(py::format("b", py::len(exit_object_parameters::kept))));

@@ -75,26 +75,26 @@ f 296 352 53 global_
 379 74 return (x := 2) * 10 + (x := 3)
 f 355 385 69 inner
 388 66 def cell() -> None:
-393 67 x = 1
-395 69 def inner() -> int:
-401 76 print(inner(), x)
-403 77 x = 1
-405 78 print(x + (x := 2) + x)
-411 79 x += (x := 5)
-419 80 print([x, (x := 2), x])
-424 81 print((x := 2) * 10 + (x := 3))
-431 82 print(g(x, r=(x := 2), q=x), inner())
-f 389 438 66 cell
-440 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
-f 441 448 102 <lambda>
-451 97 def main() -> None:
-457 98 local()
-458 99 global_()
-459 100 cell()
-461 101 print(list(gen(8)))
-469 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
-471 103 print(f(3))
-f 452 473 97 main
-476 7 gx: int = 1
-502 97 def main() -> None:
-507 107 main()
+398 67 x = 1
+400 69 def inner() -> int:
+403 76 print(inner(), x)
+405 77 x = 1
+407 78 print(x + (x := 2) + x)
+413 79 x += (x := 5)
+421 80 print([x, (x := 2), x])
+426 81 print((x := 2) * 10 + (x := 3))
+433 82 print(g(x, r=(x := 2), q=x), inner())
+f 389 440 66 cell
+442 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
+f 443 450 102 <lambda>
+453 97 def main() -> None:
+459 98 local()
+460 99 global_()
+461 100 cell()
+463 101 print(list(gen(8)))
+471 102 f: Callable[[int], int] = lambda a: (b := a + 1) * b
+473 103 print(f(3))
+f 454 475 97 main
+478 7 gx: int = 1
+504 97 def main() -> None:
+509 107 main()

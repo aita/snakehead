@@ -2443,40 +2443,158 @@ Any lambda_closure_85::operator()()
 // L376: def run(box):
 void run(Box* box)
 {
-    SNK_DEF("run", 376, void);  SNK_ROOTS(box);
+    SNK_DEF("run", 376, void);
+    SNK_ROOTS(box, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_4,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_5,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_6,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_7,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_8,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_9>>) lambda_frame_9,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_10>>) lambda_frame_10,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_11>>) lambda_frame_11,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_12>>) lambda_frame_12,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_13>>) lambda_frame_13,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_14>>) lambda_frame_14,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_15>>) lambda_frame_15,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_16>>) lambda_frame_16,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_17>>) lambda_frame_17,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_18>>) lambda_frame_18,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_19>>) lambda_frame_19,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_20>>) lambda_frame_20,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_21>>) lambda_frame_21,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_22>>) lambda_frame_22,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_23>>) lambda_frame_23,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_24>>) lambda_frame_24,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_25>>) lambda_frame_25,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_26>>) lambda_frame_26,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_27>>) lambda_frame_27,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_28>>) lambda_frame_28,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_29>>) lambda_frame_29,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_30>>) lambda_frame_30,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_31>>) lambda_frame_31);
 
-    dynamic_none::tried("e0", lambda_closure_0{box});  SNK_CHECK_GC(377);
-    dynamic_none::tried("e1", lambda_closure_1{box});  SNK_CHECK(378);
-    dynamic_none::tried("e2", lambda_closure_2{box});  SNK_CHECK(379);
-    dynamic_none::tried("e3", lambda_closure_3{box});  SNK_CHECK(380);
-    dynamic_none::tried("e4", lambda_closure_4{box});  SNK_CHECK(381);
-    dynamic_none::tried("e5", lambda_closure_5{box});  SNK_CHECK(382);
-    dynamic_none::tried("e6", lambda_closure_6{box});  SNK_CHECK(383);
-    dynamic_none::tried("e7", lambda_closure_7{box});  SNK_CHECK(384);
-    dynamic_none::tried("e8", lambda_closure_8{box});  SNK_CHECK(385);
-    dynamic_none::tried("e9", lambda_closure_9{box});  SNK_CHECK(386);
-    dynamic_none::tried("e10", lambda_closure_10{box});  SNK_CHECK(387);
-    dynamic_none::tried("e11", lambda_closure_11{box});  SNK_CHECK(388);
-    dynamic_none::tried("e12", lambda_closure_12{box});  SNK_CHECK(389);
-    dynamic_none::tried("e13", lambda_closure_13{box});  SNK_CHECK(390);
-    dynamic_none::tried("e14", lambda_closure_14{box});  SNK_CHECK(391);
-    dynamic_none::tried("e15", lambda_closure_15{box});  SNK_CHECK(392);
-    dynamic_none::tried("e16", lambda_closure_16{box});  SNK_CHECK(393);
-    dynamic_none::tried("e17", lambda_closure_17{box});  SNK_CHECK(394);
-    dynamic_none::tried("e18", lambda_closure_18{box});  SNK_CHECK(395);
-    dynamic_none::tried("e19", lambda_closure_19{box});  SNK_CHECK(396);
-    dynamic_none::tried("e20", lambda_closure_20{box});  SNK_CHECK(397);
-    dynamic_none::tried("e21", lambda_closure_21{box});  SNK_CHECK(398);
-    dynamic_none::tried("e22", lambda_closure_22{box});  SNK_CHECK(399);
-    dynamic_none::tried("e23", lambda_closure_23{box});  SNK_CHECK(400);
-    dynamic_none::tried("e24", lambda_closure_24{box});  SNK_CHECK(401);
-    dynamic_none::tried("e25", lambda_closure_25{box});  SNK_CHECK(402);
-    dynamic_none::tried("e26", lambda_closure_26{box});  SNK_CHECK(403);
-    dynamic_none::tried("e27", lambda_closure_27{box});  SNK_CHECK(404);
-    dynamic_none::tried("e28", lambda_closure_28{box});  SNK_CHECK(405);
-    dynamic_none::tried("e29", lambda_closure_29{box});  SNK_CHECK(406);
-    dynamic_none::tried("e30", lambda_closure_30{box});  SNK_CHECK(407);
-    dynamic_none::tried("e31", lambda_closure_31{box});  SNK_CHECK(408);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_5;  SNK_KEEP(lambda_frame_5);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_6;  SNK_KEEP(lambda_frame_6);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_7;  SNK_KEEP(lambda_frame_7);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_8;  SNK_KEEP(lambda_frame_8);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_9>> lambda_frame_9;  SNK_KEEP(lambda_frame_9);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_10>> lambda_frame_10;
+            SNK_KEEP(lambda_frame_10);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_11>> lambda_frame_11;
+            SNK_KEEP(lambda_frame_11);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_12>> lambda_frame_12;
+            SNK_KEEP(lambda_frame_12);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_13>> lambda_frame_13;
+            SNK_KEEP(lambda_frame_13);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_14>> lambda_frame_14;
+            SNK_KEEP(lambda_frame_14);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_15>> lambda_frame_15;
+            SNK_KEEP(lambda_frame_15);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_16>> lambda_frame_16;
+            SNK_KEEP(lambda_frame_16);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_17>> lambda_frame_17;
+            SNK_KEEP(lambda_frame_17);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_18>> lambda_frame_18;
+            SNK_KEEP(lambda_frame_18);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_19>> lambda_frame_19;
+            SNK_KEEP(lambda_frame_19);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_20>> lambda_frame_20;
+            SNK_KEEP(lambda_frame_20);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_21>> lambda_frame_21;
+            SNK_KEEP(lambda_frame_21);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_22>> lambda_frame_22;
+            SNK_KEEP(lambda_frame_22);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_23>> lambda_frame_23;
+            SNK_KEEP(lambda_frame_23);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_24>> lambda_frame_24;
+            SNK_KEEP(lambda_frame_24);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_25>> lambda_frame_25;
+            SNK_KEEP(lambda_frame_25);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_26>> lambda_frame_26;
+            SNK_KEEP(lambda_frame_26);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_27>> lambda_frame_27;
+            SNK_KEEP(lambda_frame_27);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_28>> lambda_frame_28;
+            SNK_KEEP(lambda_frame_28);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_29>> lambda_frame_29;
+            SNK_KEEP(lambda_frame_29);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_30>> lambda_frame_30;
+            SNK_KEEP(lambda_frame_30);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_31>> lambda_frame_31;
+            SNK_KEEP(lambda_frame_31);
+    dynamic_none::tried("e0", py::in_frame(lambda_frame.make(lambda_closure_0{box})));
+            SNK_CHECK_GC(377);
+    dynamic_none::tried("e1", py::in_frame(lambda_frame_1.make(lambda_closure_1{box})));
+            SNK_CHECK(378);
+    dynamic_none::tried("e2", py::in_frame(lambda_frame_2.make(lambda_closure_2{box})));
+            SNK_CHECK(379);
+    dynamic_none::tried("e3", py::in_frame(lambda_frame_3.make(lambda_closure_3{box})));
+            SNK_CHECK(380);
+    dynamic_none::tried("e4", py::in_frame(lambda_frame_4.make(lambda_closure_4{box})));
+            SNK_CHECK(381);
+    dynamic_none::tried("e5", py::in_frame(lambda_frame_5.make(lambda_closure_5{box})));
+            SNK_CHECK(382);
+    dynamic_none::tried("e6", py::in_frame(lambda_frame_6.make(lambda_closure_6{box})));
+            SNK_CHECK(383);
+    dynamic_none::tried("e7", py::in_frame(lambda_frame_7.make(lambda_closure_7{box})));
+            SNK_CHECK(384);
+    dynamic_none::tried("e8", py::in_frame(lambda_frame_8.make(lambda_closure_8{box})));
+            SNK_CHECK(385);
+    dynamic_none::tried("e9", py::in_frame(lambda_frame_9.make(lambda_closure_9{box})));
+            SNK_CHECK(386);
+    dynamic_none::tried("e10", py::in_frame(lambda_frame_10.make(lambda_closure_10{box})));
+            SNK_CHECK(387);
+    dynamic_none::tried("e11", py::in_frame(lambda_frame_11.make(lambda_closure_11{box})));
+            SNK_CHECK(388);
+    dynamic_none::tried("e12", py::in_frame(lambda_frame_12.make(lambda_closure_12{box})));
+            SNK_CHECK(389);
+    dynamic_none::tried("e13", py::in_frame(lambda_frame_13.make(lambda_closure_13{box})));
+            SNK_CHECK(390);
+    dynamic_none::tried("e14", py::in_frame(lambda_frame_14.make(lambda_closure_14{box})));
+            SNK_CHECK(391);
+    dynamic_none::tried("e15", py::in_frame(lambda_frame_15.make(lambda_closure_15{box})));
+            SNK_CHECK(392);
+    dynamic_none::tried("e16", py::in_frame(lambda_frame_16.make(lambda_closure_16{box})));
+            SNK_CHECK(393);
+    dynamic_none::tried("e17", py::in_frame(lambda_frame_17.make(lambda_closure_17{box})));
+            SNK_CHECK(394);
+    dynamic_none::tried("e18", py::in_frame(lambda_frame_18.make(lambda_closure_18{box})));
+            SNK_CHECK(395);
+    dynamic_none::tried("e19", py::in_frame(lambda_frame_19.make(lambda_closure_19{box})));
+            SNK_CHECK(396);
+    dynamic_none::tried("e20", py::in_frame(lambda_frame_20.make(lambda_closure_20{box})));
+            SNK_CHECK(397);
+    dynamic_none::tried("e21", py::in_frame(lambda_frame_21.make(lambda_closure_21{box})));
+            SNK_CHECK(398);
+    dynamic_none::tried("e22", py::in_frame(lambda_frame_22.make(lambda_closure_22{box})));
+            SNK_CHECK(399);
+    dynamic_none::tried("e23", py::in_frame(lambda_frame_23.make(lambda_closure_23{box})));
+            SNK_CHECK(400);
+    dynamic_none::tried("e24", py::in_frame(lambda_frame_24.make(lambda_closure_24{box})));
+            SNK_CHECK(401);
+    dynamic_none::tried("e25", py::in_frame(lambda_frame_25.make(lambda_closure_25{box})));
+            SNK_CHECK(402);
+    dynamic_none::tried("e26", py::in_frame(lambda_frame_26.make(lambda_closure_26{box})));
+            SNK_CHECK(403);
+    dynamic_none::tried("e27", py::in_frame(lambda_frame_27.make(lambda_closure_27{box})));
+            SNK_CHECK(404);
+    dynamic_none::tried("e28", py::in_frame(lambda_frame_28.make(lambda_closure_28{box})));
+            SNK_CHECK(405);
+    dynamic_none::tried("e29", py::in_frame(lambda_frame_29.make(lambda_closure_29{box})));
+            SNK_CHECK(406);
+    dynamic_none::tried("e30", py::in_frame(lambda_frame_30.make(lambda_closure_30{box})));
+            SNK_CHECK(407);
+    dynamic_none::tried("e31", py::in_frame(lambda_frame_31.make(lambda_closure_31{box})));
+            SNK_CHECK(408);
     dynamic_none::tried("e32", lambda_closure_32{box});  SNK_CHECK(409);
     dynamic_none::tried("e33", lambda_closure_33{box});  SNK_CHECK(410);
     dynamic_none::tried("e34", lambda_closure_34{box});  SNK_CHECK(411);

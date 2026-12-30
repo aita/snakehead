@@ -241,16 +241,19 @@ Any h(bytes d, str fmt_arg)
 
     py::Cell<str>* fmt = py::make<py::Cell<str>>();
     fmt->value = py::shaded(fmt_arg);
-    Any r = py::dyn::unbound();
-    fn<Any()> g = g_closure_2{};
-    fn<Any()> w = w_closure_3{};
-    fn<void()> nn = nn_closure_4{fmt};
-    fn<str()> dd = dd_closure_6{};
-    fn<double()> ii = ii_closure_7{};
-            SNK_ROOTS(d, fmt, r, g, w, nn, dd, ii, (tuple_of<Any>) unpack_from_1, (Any) a,
-                    (Any) result_1, (Any) result_2, (str) result_3, (Any) tmp_1, (Any) tmp_2,
-                    (list<Any>) comp, (py::shadow::ErasedWide) held, (str) fmt_2, (Any) tmp_3,
-                    (fn<Any(Any)>) tmp_4, (Any) result_5);
+            SNK_ROOTS(d, fmt, (py::stack<py::fn_object<fn<void()>, nn_closure_4>>) nn_frame,
+                    (Any) r, (fn<Any()>) g, (fn<Any()>) w, (fn<void()>) nn, (fn<str()>) dd,
+                    (fn<double()>) ii, (tuple_of<Any>) unpack_from_1, (Any) a, (Any) result_1,
+                    (Any) result_2, (str) result_3, (Any) tmp_1, (Any) tmp_2, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (str) fmt_2, (Any) tmp_3, (fn<Any(Any)>) tmp_4,
+                    (Any) result_5);
+    py::stack<py::fn_object<fn<void()>, nn_closure_4>> nn_frame;  SNK_KEEP(nn_frame);
+    Any r = py::dyn::unbound();  SNK_KEEP(r);
+    fn<Any()> g = g_closure_2{};  SNK_KEEP(g);
+    fn<Any()> w = w_closure_3{};  SNK_KEEP(w);
+    fn<void()> nn = py::in_frame(nn_frame.make(nn_closure_4{fmt}));  SNK_KEEP(nn);
+    fn<str()> dd = dd_closure_6{};  SNK_KEEP(dd);
+    fn<double()> ii = ii_closure_7{};  SNK_KEEP(ii);
     // L38: a = struct.unpack_from(fmt, d)
     tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
             std::variant<bytes, str>{std::in_place_index<1>, fmt->value},

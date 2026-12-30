@@ -2652,7 +2652,29 @@ public:
     // from a closure's struct or a function: a new heap object holding it
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>
-    fn(F f) : o_(make<FnImpl<std::decay_t<F>, R, A...>>(f))
+    fn(F f)
+    {
+        using Impl = FnImpl<std::decay_t<F>, R, A...>;
+#if !defined(SNAKEHEAD_MCU)
+        // a closure that captured nothing is the same each time: one object for all, of static storage (as class_object())
+        if constexpr (std::is_empty_v<std::decay_t<F>>) {
+            alignas(Impl) static unsigned char storage[sizeof(Impl)];
+            static Impl* const object = [](F g) {
+                detail::typed_cell<Impl>(storage);
+                return detail::construct_typed<Impl>(static_cast<void*>(storage), g);
+            }(f);
+            o_ = object;
+            return;
+        }
+#endif
+        o_ = make<Impl>(f);
+    }
+    // the object that holds a closure F
+    template <class F>
+    using object_of = FnImpl<F, R, A...>;
+    // ... one made in the frame of a function that it does not outlive (in_frame)
+    template <class F>
+    explicit fn(FnImpl<F, R, A...>* o) : o_(o)
     {
     }
     R operator()(A... a) const
@@ -2668,6 +2690,15 @@ public:
 private:
     FnObject<R, A...>* o_ = nullptr;
 };
+
+template <class Fn, class F>
+using fn_object = typename Fn::template object_of<F>;
+// (`in_frame(store.make(closure))`: the compiler proved that nothing keeps it, Closure_frames)
+template <class F, class R, class... A>
+SNAKEHEAD_INLINE fn<R(A...)> in_frame(FnImpl<F, R, A...>* o)
+{
+    return fn<R(A...)>(o);
+}
 
 template <class F>
 struct detail::or_none<fn<F>> {   // (None: no function)

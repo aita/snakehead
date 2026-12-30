@@ -9,50 +9,50 @@ file nonlocal_narrowed_lazily.impl.cpp nonlocal_narrowed_lazily.py
 30 8 x = None
 31 9 return 1
 35 5 def outer(x: int | None) -> int:
-41 6 def f() -> int:
-43 11 if x is None:
-44 12 x = 10
-47 13 y = x + f()
-52 14 return y
-f 36 53 5 outer
-55 21 def f() -> int:
-57 23 x = None
-58 24 return 1
-62 20 def two(x: int | None) -> int:
-68 21 def f() -> int:
-70 26 if x is None:
-71 27 return 0
-74 28 return x + f()
-f 63 79 20 two
-81 37 def clear() -> None:
-83 39 x = None
-87 34 def f() -> int:
-92 35 x: int | None = None
-94 37 def clear() -> None:
-96 41 if x is None:
-97 42 x = 3
-100 43 clear()
-102 44 x += 1
-105 45 return x
-f 88 107 34 f
-109 51 def clear() -> None:
-111 53 x = None
-115 48 def g() -> int:
-120 49 x: int | None = None
-122 51 def clear() -> None:
-124 55 if x is None:
-125 56 x = 3
-128 57 x += 1
-131 58 clear()
-133 59 return x + 1
-f 116 135 48 g
-138 17 print(outer(None), outer(3))
-151 31 print(two(3))
-154 62 for h in [f, g]:
-163 63 try:
-165 64 print(h())
-l 164 168
-169 66 print("TypeError")
-l 169 170
-f 139 173 1 <module>
-177 17 print(outer(None), outer(3))
+44 6 def f() -> int:
+46 11 if x is None:
+47 12 x = 10
+50 13 y = x + f()
+54 14 return y
+f 36 55 5 outer
+57 21 def f() -> int:
+59 23 x = None
+60 24 return 1
+64 20 def two(x: int | None) -> int:
+73 21 def f() -> int:
+75 26 if x is None:
+76 27 return 0
+79 28 return x + f()
+f 65 83 20 two
+85 37 def clear() -> None:
+87 39 x = None
+91 34 def f() -> int:
+99 35 x: int | None = None
+101 37 def clear() -> None:
+103 41 if x is None:
+104 42 x = 3
+106 43 clear()
+108 44 x += 1
+111 45 return x
+f 92 113 34 f
+115 51 def clear() -> None:
+117 53 x = None
+121 48 def g() -> int:
+129 49 x: int | None = None
+131 51 def clear() -> None:
+133 55 if x is None:
+134 56 x = 3
+137 57 x += 1
+139 58 clear()
+141 59 return x + 1
+f 122 143 48 g
+146 17 print(outer(None), outer(3))
+159 31 print(two(3))
+162 62 for h in [f, g]:
+171 63 try:
+173 64 print(h())
+l 172 176
+177 66 print("TypeError")
+l 177 178
+f 147 181 1 <module>
+185 17 print(outer(None), outer(3))

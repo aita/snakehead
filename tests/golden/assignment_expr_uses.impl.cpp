@@ -242,10 +242,12 @@ void show_closure_0::operator()()
 void fwd()
 {
     SNK_DEF("fwd", 108, void);
+    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, show_closure_0>>) show_frame, (fn<void()>) show);
 
+    py::stack<py::fn_object<fn<void()>, show_closure_0>> show_frame;  SNK_KEEP(show_frame);
     std::int64_t n = 0;
 
-    fn<void()> show = show_closure_0{n};  SNK_ROOTS(show);
+    fn<void()> show = py::in_frame(show_frame.make(show_closure_0{n}));  SNK_KEEP(show);
 
     show();  SNK_DROP(show); SNK_CHECK_GC(114);
 }

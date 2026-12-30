@@ -38,14 +38,16 @@ Int outer(Optional<Int> x_arg)
 
     py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
     x->value = py::shaded(x_arg);
-    fn<Int()> f = f_closure_0{x};
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<Int()>, f_closure_0>>) f_frame, (fn<Int()>) f,
+                    (Int) tmp_1, (Int) result_1);
+    py::stack<py::fn_object<fn<Int()>, f_closure_0>> f_frame;  SNK_KEEP(f_frame);
+    fn<Int()> f = py::in_frame(f_frame.make(f_closure_0{x}));  SNK_KEEP(f);
 
     if (x->value == none) {
         x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, 10});
     }
     // L13: y = x + f()
     SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 13);
-            SNK_ROOTS(x, f, (Int) tmp_1, (Int) result_1);
     Int tmp_1 = *x->value;  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
     Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(13);
     Int y = tmp_1 + result_1;
@@ -65,14 +67,16 @@ Int two(Optional<Int> x_arg)
 
     py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
     x->value = py::shaded(x_arg);
-    fn<Int()> f = f_closure_1{x};
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<Int()>, f_closure_1>>) f_frame, (fn<Int()>) f,
+                    (Int) tmp_1, (Int) result_1);
+    py::stack<py::fn_object<fn<Int()>, f_closure_1>> f_frame;  SNK_KEEP(f_frame);
+    fn<Int()> f = py::in_frame(f_frame.make(f_closure_1{x}));  SNK_KEEP(f);
 
     if (x->value == none) {
         return 0;
     }
     // L28: return x + f()
     SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 28);
-            SNK_ROOTS(x, f, (Int) tmp_1, (Int) result_1);
     Int tmp_1 = *x->value;  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
     Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(28);
     return tmp_1 + result_1;
@@ -89,14 +93,16 @@ Int f()
     SNK_DEF("f", 34, Int);
 
     py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<void()>, clear_closure_2>>) clear_frame,
+                    (fn<void()>) clear);
+    py::stack<py::fn_object<fn<void()>, clear_closure_2>> clear_frame;  SNK_KEEP(clear_frame);
     x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
 
-    fn<void()> clear = clear_closure_2{x};
+    fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_2{x}));  SNK_KEEP(clear);
 
     if (x->value == none) {
         x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, 3});
     }
-            SNK_ROOTS(x, clear);
     clear();  SNK_DROP(clear); SNK_GC();
     // L44: x += 1
     SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 44);
@@ -117,16 +123,18 @@ Int g()
     SNK_DEF("g", 48, Int);
 
     py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<void()>, clear_closure_3>>) clear_frame,
+                    (fn<void()>) clear);
+    py::stack<py::fn_object<fn<void()>, clear_closure_3>> clear_frame;  SNK_KEEP(clear_frame);
     x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});
 
-    fn<void()> clear = clear_closure_3{x};
+    fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_3{x}));  SNK_KEEP(clear);
 
     if (x->value == none) {
         x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, 3});
     }
     // L57: x += 1
     SNK_REQUIRE(py::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 57);
-            SNK_ROOTS(x, clear);
     x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::some, *x->value + 1});  SNK_GC();
     clear();  SNK_DROP(clear); SNK_GC();
     // L59: return x + 1

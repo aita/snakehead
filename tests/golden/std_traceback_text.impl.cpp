@@ -115,12 +115,15 @@ Int inner_closure_0::operator()(Int x)
 Int outer()
 {
     SNK_DEF("outer", 43, Int);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>>) inner_frame,
+            (fn<Int(Int)>) inner, (Int) result_1);
 
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
     std::int64_t k = 0;
 
-    fn<Int(Int)> inner = inner_closure_0{k};  SNK_ROOTS(inner, (Int) result_1);
-    // L49: return inner(0)
+    fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));  SNK_KEEP(inner);
 
+    // L49: return inner(0)
     Int result_1 = inner(Int(0));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(49);
     return result_1;
 }

@@ -28,10 +28,13 @@ using py::Int, py::fn, py::str;
 void Lam::init_(Int n)
 {
     SNK_DEF("__init__", 11, void);
+    SNK_ROOTS(this, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>>) lambda_frame,
+            (fn<Int(Int)>) f, (Int) result_1);
 
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
     this->n = py::stored<Int>(this, n);
     this->out_ = 0;
-    fn<Int(Int)> f = lambda_closure_0{this};  SNK_ROOTS(this, f, (Int) result_1);
+    fn<Int(Int)> f = py::in_frame(lambda_frame.make(lambda_closure_0{this}));  SNK_KEEP(f);
     // L15: self.out = f(n)
     Int result_1 = f(n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(15);
     this->out_ = py::stored<Int>(this, result_1);

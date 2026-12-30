@@ -409,10 +409,17 @@ void pure()
                     (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_3,
                     (py::stack<::snk::pathlib::PureWindowsPath>) purewindowspath_obj_2,
                     (py::stack<::snk::pathlib::PureWindowsPath>) purewindowspath_obj_3,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_2>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_3>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_4>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_6>>) lambda_frame_4,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_7>>) lambda_frame_5,
                     (py::stack<::snk::pathlib::PureWindowsPath>) purewindowspath_obj_4,
                     (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_4,
-                    (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_5, (str) text,
-                    (py::shadow::ErasedWide) held, (str) text_item_1,
+                    (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_5,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_8>>) lambda_frame_6,
+                    (str) text, (py::shadow::ErasedWide) held, (str) text_item_1,
                     (py::shadow::ErasedWide) held_2, (str) text_item_2,
                     (::snk::pathlib::PurePosixPath*) p, (::snk::pathlib::PurePosixPath*) print_arg0,
                     (::snk::pathlib::PurePosixPath*) print_arg1,
@@ -446,12 +453,12 @@ void pure()
                     (::snk::pathlib::PurePosixPath*) print_arg3_3,
                     (::snk::pathlib::PurePosixPath*) print_arg4_3, (py::shadow::ErasedWide) held_3,
                     (str) name_value, (str) pattern, (py::shadow::ErasedWide) held_4,
-                    (str) pattern_item_1, (::snk::pathlib::PureWindowsPath*) purewindowspath_6,
-                    (py::shadow::ErasedWide) held_5, (str) text_item_3,
+                    (str) pattern_item_1, (::snk::pathlib::PureWindowsPath*) purewindowspath_6),
+                    ((py::shadow::ErasedWide) held_5, (str) text_item_3,
                     (py::shadow::ErasedWide) held_6, (str) pattern_item_2,
                     (::snk::pathlib::PurePosixPath*) pureposixpath_11,
-                    (::snk::pathlib::PurePosixPath*) pureposixpath_12, (str) print_arg0_4),
-                    ((str) print_arg1_4, (str) print_arg2_4,
+                    (::snk::pathlib::PurePosixPath*) pureposixpath_12, (str) print_arg0_4,
+                    (str) print_arg1_4, (str) print_arg2_4,
                     (::snk::pathlib::PurePath*) print_arg3_4,
                     (tuple_of<::snk::pathlib::PurePath*>) parents_4,
                     (tuple_of<::snk::pathlib::PurePath*>) print_arg5_2));
@@ -466,10 +473,17 @@ void pure()
             SNK_KEEP(purewindowspath_obj_2);
     py::stack<::snk::pathlib::PureWindowsPath> purewindowspath_obj_3;
             SNK_KEEP(purewindowspath_obj_3);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_2>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_3>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_4>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_6>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_7>> lambda_frame_5;  SNK_KEEP(lambda_frame_5);
     py::stack<::snk::pathlib::PureWindowsPath> purewindowspath_obj_4;
             SNK_KEEP(purewindowspath_obj_4);
     py::stack<::snk::pathlib::PurePosixPath> pureposixpath_obj_4;  SNK_KEEP(pureposixpath_obj_4);
     py::stack<::snk::pathlib::PurePosixPath> pureposixpath_obj_5;  SNK_KEEP(pureposixpath_obj_5);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame_6;  SNK_KEEP(lambda_frame_6);
     str text;  SNK_KEEP(text);
     {
         auto&& held = [] {
@@ -765,20 +779,26 @@ void pure()
     py::print(py::text_of(print_arg0_3), print_arg1_3, print_arg2_3, py::text_of(print_arg3_3),
             py::text_of(print_arg4_3));
             SNK_DROP(print_arg0_3, print_arg3_3, print_arg4_3); SNK_CHECK_GC(55);
-    std_pathlib::attempt("relative_to", lambda_closure_1{q});  SNK_CHECK(56);
-    std_pathlib::attempt("relative_to", lambda_closure_2{q});  SNK_CHECK(57);
-    std_pathlib::attempt("relative_to", lambda_closure_3{q});  SNK_CHECK(58);
+    std_pathlib::attempt("relative_to", py::in_frame(lambda_frame.make(lambda_closure_1{q})));
+            SNK_CHECK(56);
+    std_pathlib::attempt("relative_to", py::in_frame(lambda_frame_1.make(lambda_closure_2{q})));
+            SNK_CHECK(57);
+    std_pathlib::attempt("relative_to", py::in_frame(lambda_frame_2.make(lambda_closure_3{q})));
+            SNK_CHECK(58);
     {
         auto&& held_3 = list<str>{"", ".", "a/b"};  SNK_KEEP(held_3);
         for (str name_value : held_3) {  SNK_KEEP(name_value); SNK_GC_POLL(59);
             name->value = py::stored<str>(name, name_value);
-            std_pathlib::attempt("with_name", lambda_closure_4{p, name});  SNK_CHECK(60);
+            std_pathlib::attempt("with_name",
+                    py::in_frame(lambda_frame_3.make(lambda_closure_4{p, name})));  SNK_CHECK(60);
         }
     }
             SNK_DROP(name);
     std_pathlib::attempt("with_name", lambda_closure_5{});  SNK_CHECK(61);
-    std_pathlib::attempt("with_suffix", lambda_closure_6{p});  SNK_CHECK(62);
-    std_pathlib::attempt("with_stem", lambda_closure_7{p});  SNK_CHECK(63);
+    std_pathlib::attempt("with_suffix", py::in_frame(lambda_frame_4.make(lambda_closure_6{p})));
+            SNK_CHECK(62);
+    std_pathlib::attempt("with_stem", py::in_frame(lambda_frame_5.make(lambda_closure_7{p})));
+            SNK_CHECK(63);
     str pattern;  SNK_KEEP(pattern);
     {
         auto&& held_4 = [] {
@@ -886,7 +906,8 @@ void pure()
         }
     }
             SNK_DROP(pattern, text);
-    std_pathlib::attempt("match", lambda_closure_8{p});  SNK_CHECK(69);
+    std_pathlib::attempt("match", py::in_frame(lambda_frame_6.make(lambda_closure_8{p})));
+            SNK_CHECK(69);
     // L70: print(os.fspath(p), f"{p}", str(p.parents[0]), p.parents[-1], len(q.parents),
     //         q.parents[1:])
     str print_arg0_4 = ::snk::snakehead_files::fspath(
@@ -1117,6 +1138,8 @@ void files()
 {
     SNK_DEF("files", 73, void);
     SNK_ROOTS_GROUPS(((py::stack<::snk::pathlib::Path>) path_obj,
+            (py::stack<py::fn_object<fn<void()>, lambda_closure_16>>) lambda_frame,
+            (py::stack<py::fn_object<fn<str()>, lambda_closure_18>>) lambda_frame_1,
             (py::stack<::snk::pathlib::Path>) path_obj_1,
             (py::stack<::snk::pathlib::Path>) path_obj_2,
             (py::stack<::snk::pathlib::Path>) path_obj_3, (::snk::pathlib::PurePath*) _truediv_1,
@@ -1155,9 +1178,9 @@ void files()
             (Iterator<::snk::pathlib::Path*>*) iterdir_1, (list<str>) names_1, (list<str>) comp,
             (::snk::pathlib::Path*) p, (Iterator<::snk::pathlib::Path*>*) iterdir_2,
             (Iterator<::snk::pathlib::Path*>*) generator_1, (py::shadow::ErasedWide) held,
-            (str) pattern, (Iterator<::snk::pathlib::Path*>*) rglob_1, (list<str>) names_3,
-            (Iterator<::snk::pathlib::Path*>*) rglob_2),
-            ((list<str>) names_4, (Iterator<::snk::pathlib::Path*>*) rglob_3, (list<str>) names_5,
+            (str) pattern, (Iterator<::snk::pathlib::Path*>*) rglob_1),
+            ((list<str>) names_3, (Iterator<::snk::pathlib::Path*>*) rglob_2, (list<str>) names_4,
+            (Iterator<::snk::pathlib::Path*>*) rglob_3, (list<str>) names_5,
             (Iterator<::snk::pathlib::Path*>*) glob_2, (list<str>) names_6,
             (Iterator<::snk::pathlib::Path*>*) glob_3, (list<str>) names_7,
             (py::shadow::ErasedWide) held_2,
@@ -1185,9 +1208,9 @@ void files()
             (::snk::pathlib::PurePath*) _truediv_27, (::snk::pathlib::Path*) tmp_28,
             (::snk::pathlib::PurePath*) _truediv_28, (::snk::pathlib::Path*) tmp_29,
             (::snk::pathlib::PurePath*) _truediv_29, (::snk::pathlib::Path*) tmp_30,
-            (::snk::pathlib::Path*) absolute_1, (::snk::pathlib::Path*) cwd_1,
-            (::snk::pathlib::PurePath*) _truediv_30, (::snk::pathlib::Path*) tmp_31),
-            ((::snk::pathlib::Path*) resolve_1, (str) realpath_1, (::snk::pathlib::Path*) path_2,
+            (::snk::pathlib::Path*) absolute_1, (::snk::pathlib::Path*) cwd_1),
+            ((::snk::pathlib::PurePath*) _truediv_30, (::snk::pathlib::Path*) tmp_31,
+            (::snk::pathlib::Path*) resolve_1, (str) realpath_1, (::snk::pathlib::Path*) path_2,
             (::snk::pathlib::Path*) path_3, (::snk::pathlib::Path*) expanduser_1,
             (::snk::pathlib::Path*) home_1, (::snk::pathlib::Path*) path_4,
             (::snk::pathlib::Path*) expanduser_2, (str) snk_u_10, (::snk::pathlib::Path*) cwd_2,
@@ -1204,6 +1227,9 @@ void files()
             (::snk::pathlib::Path*) path_9, (str) join_1));
 
     py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_16>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_18>> lambda_frame_1;
+            SNK_KEEP(lambda_frame_1);
     py::stack<::snk::pathlib::Path> path_obj_1;  SNK_KEEP(path_obj_1);
     py::stack<::snk::pathlib::Path> path_obj_2;  SNK_KEEP(path_obj_2);
     py::stack<::snk::pathlib::Path> path_obj_3;  SNK_KEEP(path_obj_3);
@@ -1503,7 +1529,8 @@ void files()
     std_pathlib::attempt_none("mkdir", lambda_closure_14{});  SNK_CHECK(104);
     std_pathlib::ROOT->mkdir(511, false, true);  SNK_CHECK(105);
     std_pathlib::attempt_none("mkdir", lambda_closure_15{});  SNK_CHECK(106);
-    std_pathlib::attempt_none("mkdir", lambda_closure_16{a});  SNK_CHECK(107);
+    std_pathlib::attempt_none("mkdir", py::in_frame(lambda_frame.make(lambda_closure_16{a})));
+            SNK_CHECK(107);
     std_pathlib::attempt_none("unlink", lambda_closure_17{});  SNK_CHECK(108);
     // L109: (ROOT / "none").unlink(missing_ok=True)
     ::snk::pathlib::PurePath* _truediv_15 =
@@ -1651,7 +1678,8 @@ void files()
             SNK_KEEP(move_into_1); SNK_CHECK(115);
     str snk_u_6 = move_into_1->as_posix();  SNK_KEEP(snk_u_6);
     py::print(snk_u_5, snk_u_6);  SNK_CHECK_GC(115);
-    std_pathlib::attempt("copy", lambda_closure_18{d});  SNK_CHECK(116);
+    std_pathlib::attempt("copy", py::in_frame(lambda_frame_1.make(lambda_closure_18{d})));
+            SNK_CHECK(116);
     std_pathlib::attempt("copy", lambda_closure_19{});  SNK_CHECK(117);
     // L118: print(d.samefile(ROOT / "sub" / ".." / "d.txt"), d.absolute() == Path.cwd() / d,
     //         d.resolve() == Path(os.path.realpath(str(d))))

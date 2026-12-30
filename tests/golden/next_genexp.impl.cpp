@@ -145,21 +145,9 @@ void main()
     SNK_DEF("main", 38, void);
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
-    n->value = 0;
-
-    fn<bool(Int)> inc = inc_closure_0{n};
-
-    list<Int> ns{1, 2};
-    // L47: print(
-    //          next((x for x in ns if bump(x)), total),
-    //          next((x for x in ns if inc(x)), n),
-    //          total,
-    //          n,
-    //      )
-    list<Int> part_iterable = ns;
-    Int part_default = next_genexp::total;
-    list<Int> comp;
-            SNK_ROOTS(n, inc, ns, part_iterable, part_default, comp, (Int) x, (Int) part_next,
+            SNK_ROOTS(n, (py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>>) inc_frame,
+                    (fn<bool(Int)>) inc, (list<Int>) ns, (list<Int>) part_iterable,
+                    (Int) part_default, (list<Int>) comp, (Int) x, (Int) part_next,
                     (list<Int>) part_iterable_2, (Int) part_default_2, (list<Int>) comp_2,
                     (Int) x_2, (Int) part_next_2, (list<K*>) ks, (K*) held54, (K*) held54_2,
                     (Optional<std::pair<Int, Int>>) pair_1, (Optional<std::pair<Int, Int>>) pair_2,
@@ -168,6 +156,21 @@ void main()
                     (list<Int>) comp_6, (K*) k_4, (Optional<Int>) part_next_6, (Int) part_found_6,
                     (list<Int>) comp_7, (py::shadow::ErasedWide) held, (list<Int>) xs,
                     (list<Int>) comp_8, (Int) x_3);
+    py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>> inc_frame;  SNK_KEEP(inc_frame);
+    n->value = 0;
+
+    fn<bool(Int)> inc = py::in_frame(inc_frame.make(inc_closure_0{n}));  SNK_KEEP(inc);
+
+    list<Int> ns{1, 2};  SNK_KEEP(ns);
+    // L47: print(
+    //          next((x for x in ns if bump(x)), total),
+    //          next((x for x in ns if inc(x)), n),
+    //          total,
+    //          n,
+    //      )
+    list<Int> part_iterable = ns;  SNK_KEEP(part_iterable);
+    Int part_default = next_genexp::total;  SNK_KEEP(part_default);
+    list<Int> comp;  SNK_KEEP(comp);
     for (Int x : part_iterable) {  SNK_KEEP(x); SNK_GC_POLL(48);
         bool bump_1 = next_genexp::bump(x);
         if (bump_1) {

@@ -345,17 +345,22 @@ void closures()
 
     py::Cell<str>* s = py::make<py::Cell<str>>();
     py::Cell<str>* fixed = py::make<py::Cell<str>>();
+            SNK_ROOTS(s, fixed,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1,
+                    (fn<str()>) early, (str) snk_u, (fn<str()>) later, (str) snk_u_1);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
     s->value = py::stored<str>(s, "c");
-            SNK_ROOTS(s, fixed, (fn<str()>) early, (str) snk_u, (fn<str()>) later, (str) snk_u_1);
     s->value = py::stored<str>(s, s->value + "d");  SNK_GC();
-    fn<str()> early = lambda_closure_0{s};  SNK_KEEP(early);
+    fn<str()> early = py::in_frame(lambda_frame.make(lambda_closure_0{s}));  SNK_KEEP(early);
     s->value = py::stored<str>(s, s->value + "e");  SNK_GC();
     // L136: print(early(), s)
     str snk_u = early();  SNK_KEEP(snk_u); SNK_DROP(early); SNK_GC();
     py::print(snk_u, s->value);  SNK_DROP(s, snk_u); SNK_CHECK_GC(136);
     fixed->value = py::stored<str>(fixed, "g");
     fixed->value = py::stored<str>(fixed, fixed->value + "h");  SNK_GC();
-    fn<str()> later = lambda_closure_1{fixed};  SNK_KEEP(later);
+    fn<str()> later = py::in_frame(lambda_frame_1.make(lambda_closure_1{fixed}));  SNK_KEEP(later);
     // L140: print(later() + "i", fixed)
     str snk_u_1 = later() + "i";  SNK_KEEP(snk_u_1); SNK_DROP(later); SNK_GC();
     py::print(snk_u_1, fixed->value);  SNK_DROP(fixed, snk_u_1); SNK_CHECK_GC(140);

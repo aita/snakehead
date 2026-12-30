@@ -247,8 +247,12 @@ struct Holder : Object {
     template <class T> Int counted(list<T> xs)
     {
         SNK_DEF("counted", 44, Int);
+        SNK_ROOTS(this, (py::stack<py::fn_object<fn<void()>, bump_closure_2<T>>>) bump_frame,
+                (fn<void()>) bump);
 
-        fn<void()> bump = bump_closure_2<T>{this, xs};  SNK_ROOTS(this, bump);
+        py::stack<py::fn_object<fn<void()>, bump_closure_2<T>>> bump_frame;  SNK_KEEP(bump_frame);
+        fn<void()> bump = py::in_frame(bump_frame.make(bump_closure_2<T>{this, xs}));
+                SNK_KEEP(bump);
         bump();  SNK_DROP(bump); SNK_CHECK_GC(47);
         return this->n;
     }

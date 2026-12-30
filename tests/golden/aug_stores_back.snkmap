@@ -112,45 +112,45 @@ f 205 277 89 aliases
 285 155 return b"!"
 f 280 286 152 f
 289 126 def places() -> None:
-300 127 c = D()
-301 128 b = c.b
-302 129 c.b += b"cd"
-303 130 c.b *= 2
-304 131 print(b, c.b)
-305 132 d = c.d
-306 133 c.d |= {"x": 2}
-307 134 print(d, c.d)
-308 135 m = {1: bytearray(b"m")}
-311 136 x = m[1]
-315 137 m[1] += b"n"
-321 138 m[1] *= 2
-326 139 print(x, m)
-327 141 g = G
-328 142 G += b"h"
-330 143 G *= 2
-332 144 print(g, G)
-333 145 y = bytearray(b"y")
-334 146 z = y
-335 147 y += b"z"
-336 148 y *= 3
-337 149 print(z, y)
-338 150 w = bytearray(b"w")
-340 152 def f() -> bytes:
-342 157 w2 = w
-344 158 w += f()
-348 159 print(w, w2)
-349 160 print(z, y)
-350 161 ds = {1: {"a": 1}}
-353 162 q = ds[1]
-357 163 ds[1] |= {"b": 1}
-362 164 print(q, ds)
-363 165 e = q
-364 166 e |= {"c": 1}
-365 167 print(q)
-f 290 366 126 places
-369 74 main()
-375 114 aliases()
-377 123 G = bytearray(b"g")
-380 170 places()
-f 370 381 1 <module>
-385 74 main()
+303 127 c = D()
+304 128 b = c.b
+305 129 c.b += b"cd"
+306 130 c.b *= 2
+307 131 print(b, c.b)
+308 132 d = c.d
+309 133 c.d |= {"x": 2}
+310 134 print(d, c.d)
+311 135 m = {1: bytearray(b"m")}
+314 136 x = m[1]
+318 137 m[1] += b"n"
+324 138 m[1] *= 2
+329 139 print(x, m)
+330 141 g = G
+331 142 G += b"h"
+333 143 G *= 2
+335 144 print(g, G)
+336 145 y = bytearray(b"y")
+337 146 z = y
+338 147 y += b"z"
+339 148 y *= 3
+340 149 print(z, y)
+341 150 w = bytearray(b"w")
+343 152 def f() -> bytes:
+345 157 w2 = w
+347 158 w += f()
+351 159 print(w, w2)
+352 160 print(z, y)
+353 161 ds = {1: {"a": 1}}
+356 162 q = ds[1]
+360 163 ds[1] |= {"b": 1}
+365 164 print(q, ds)
+366 165 e = q
+367 166 e |= {"c": 1}
+368 167 print(q)
+f 290 369 126 places
+372 74 main()
+378 114 aliases()
+380 123 G = bytearray(b"g")
+383 170 places()
+f 373 384 1 <module>
+388 74 main()

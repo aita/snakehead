@@ -66,8 +66,11 @@ fn<Int(Int)> Counter::adder()
 void Counter::bump_all(list<Int> xs)
 {
     SNK_DEF("bump_all", 78, void);
+    SNK_ROOTS(xs, (py::stack<py::fn_object<fn<void(Int)>, bump_closure_12>>) bump_frame,
+            (fn<void(Int)>) bump, (Int) x);
 
-    fn<void(Int)> bump = bump_closure_12{this};  SNK_ROOTS(xs, bump, (Int) x);
+    py::stack<py::fn_object<fn<void(Int)>, bump_closure_12>> bump_frame;  SNK_KEEP(bump_frame);
+    fn<void(Int)> bump = py::in_frame(bump_frame.make(bump_closure_12{this}));  SNK_KEEP(bump);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(81);
         bump(x);
     }
@@ -110,8 +113,12 @@ str lambda_closure_13::operator()()
 str show_closure_14::operator()(str name)
 {
     SNK_DEF("show", 87, str);
+    SNK_ROOTS((py::stack<py::fn_object<fn<str()>, lambda_closure_13>>) lambda_frame,
+            (fn<str()>) inner, (str) result_1);
 
-    fn<str()> inner = lambda_closure_13{self_, name, prefix};  SNK_ROOTS(inner, (str) result_1);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_13>> lambda_frame;  SNK_KEEP(lambda_frame);
+    fn<str()> inner = py::in_frame(lambda_frame.make(lambda_closure_13{self_, name, prefix}));
+            SNK_KEEP(inner);
     // L89: return inner()
     str result_1 = inner();  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(89);
     return result_1;
@@ -208,8 +215,12 @@ str inner_closure_3::operator()(Int j)
 str text_closure_4::operator()(Int i)
 {
     SNK_DEF("text", 52, str);
+    SNK_ROOTS(i, (py::stack<py::fn_object<fn<str(Int)>, inner_closure_3>>) inner_frame,
+            (fn<str(Int)>) inner, (str) result_1);
 
-    fn<str(Int)> inner = inner_closure_3{sep, prefix};  SNK_ROOTS(i, inner, (str) result_1);
+    py::stack<py::fn_object<fn<str(Int)>, inner_closure_3>> inner_frame;  SNK_KEEP(inner_frame);
+    fn<str(Int)> inner = py::in_frame(inner_frame.make(inner_closure_3{sep, prefix}));
+            SNK_KEEP(inner);
     // L55: return inner(i * 10)
     str result_1 = inner(i * 10);  SNK_KEEP(result_1); SNK_DROP(i, inner); SNK_CHECK_GC(55);
     return result_1;
@@ -283,7 +294,8 @@ Int lambda_closure_10::operator()(Int x)
 void main()
 {
     SNK_DEF("main", 101, void);
-    SNK_ROOTS((py::stack<Button>) button_obj, (py::stack<Button>) button_obj_1, (fn<Int(Int)>) add5,
+    SNK_ROOTS((py::stack<py::fn_object<fn<bool(Item*)>, lambda_closure_7>>) lambda_frame,
+            (py::stack<Button>) button_obj, (py::stack<Button>) button_obj_1, (fn<Int(Int)>) add5,
             (Int) result_1, (fn<Int(Int)>) make_adder_1, (Int) result_2, (fn<Int(Int)>) tmp_1,
             (fn<Int(Int)>) tmp_2, (fn<double(double)>) half, (fn<Int(Int)>) both, (Int) result_3,
             (fn<Int(Int)>) compose_1, (Int) result_4, (list<Item*>) items, (Int) count_if_1,
@@ -292,6 +304,8 @@ void main()
             (Int) snk_u, (Int) result_8, (fn<str(str)>) label_1, (str) result_9, (fn<Int(Int)>) get,
             (Int) result_10, (Int) result_11);
 
+    py::stack<py::fn_object<fn<bool(Item*)>, lambda_closure_7>> lambda_frame;
+            SNK_KEEP(lambda_frame);
     py::stack<Button> button_obj;  SNK_KEEP(button_obj);
     py::stack<Button> button_obj_1;  SNK_KEEP(button_obj_1);
     fn<Int(Int)> add5 = closures::make_adder(5);  SNK_KEEP(add5); SNK_CHECK_GC(102);
@@ -322,7 +336,8 @@ void main()
     std::int64_t limit = 100;
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it:
     //         len(it.name) == 4))
-    Int count_if_1 = closures::count_if(items, lambda_closure_7{limit});
+    Int count_if_1 = closures::count_if(items,
+            py::in_frame(lambda_frame.make(lambda_closure_7{limit})));
             SNK_KEEP(count_if_1); SNK_CHECK(111);
     Int count_if_2 = closures::count_if(items, lambda_closure_8{});
             SNK_DROP(items); SNK_CHECK(111);

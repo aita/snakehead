@@ -87,8 +87,10 @@ template <> double Box<double>::nested()
 template <> Int Box<Int>::from_self()
 {
     SNK_DEF("from_self", 46, Int);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, lambda_closure_12>>) lambda_frame, (fn<Int()>) h);
 
-    fn<Int()> h = lambda_closure_12{this};  SNK_ROOTS(h);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_12>> lambda_frame;  SNK_KEEP(lambda_frame);
+    fn<Int()> h = py::in_frame(lambda_frame.make(lambda_closure_12{this}));  SNK_KEEP(h);
     return h();
 }
 
@@ -96,8 +98,11 @@ template <> Int Box<Int>::from_self()
 template <> double Box<double>::from_self()
 {
     SNK_DEF("from_self", 46, double);
+    SNK_ROOTS((py::stack<py::fn_object<fn<double()>, lambda_closure_13>>) lambda_frame,
+            (fn<double()>) h);
 
-    fn<double()> h = lambda_closure_13{this};  SNK_ROOTS(h);
+    py::stack<py::fn_object<fn<double()>, lambda_closure_13>> lambda_frame;  SNK_KEEP(lambda_frame);
+    fn<double()> h = py::in_frame(lambda_frame.make(lambda_closure_13{this}));  SNK_KEEP(h);
     return h();
 }
 

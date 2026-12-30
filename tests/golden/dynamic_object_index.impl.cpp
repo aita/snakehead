@@ -133,14 +133,17 @@ void main()
     SNK_DEF("main", 25, void);
 
     py::Cell<Any>* xs = py::make<py::Cell<Any>>();
-    Any a = py::dyn::unbound();
+            SNK_ROOTS(xs, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, (Any) a,
+                    (list<Int>) tmp_1, (Int) value_1, (Any) tmp_3, (Int) item_1, (Any) held29,
+                    (Int) value_2, (Any) tmp_6, (str) item_2, (str) held29_2, (Any) part_sliced,
+                    (Any) part_sliced_result, (Any) held29_3, (At*) key31_7, (Any) aug_item31_4,
+                    (Any) held32, (Any) held32_2, (Any) held32_3, (Any) part_index, (Int) value_3,
+                    (Any) tmp_9, (Int) part_index_result, (str) item_3, (str) held32_4);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
+    Any a = py::dyn::unbound();  SNK_KEEP(a);
     xs->value = py::stored<Any>(xs, py::dyn::unbound());
-            SNK_ROOTS(xs, a, (list<Int>) tmp_1, (Int) value_1, (Any) tmp_3, (Int) item_1,
-                    (Any) held29, (Int) value_2, (Any) tmp_6, (str) item_2, (str) held29_2,
-                    (Any) part_sliced, (Any) part_sliced_result, (Any) held29_3, (At*) key31_7,
-                    (Any) aug_item31_4, (Any) held32, (Any) held32_2, (Any) held32_3,
-                    (Any) part_index, (Int) value_3, (Any) tmp_9, (Int) part_index_result,
-                    (str) item_3, (str) held32_4);
     a = py::box(py::init(py::make<At>(), 1));  SNK_KEEP(a); SNK_GC();
     xs->value =
             py::stored<Any>(xs,
@@ -215,8 +218,10 @@ void main()
     str held32_4 = item_3;  SNK_KEEP(held32_4); SNK_DROP(item_3);
     py::print_in_turn(held32, held32_2, held32_3, held32_4);
             SNK_DROP(held32, held32_2, held32_3, held32_4); SNK_CHECK_GC(32);
-    dynamic_object_index::attempt(lambda_closure_0{xs});  SNK_CHECK(33);
-    dynamic_object_index::attempt(lambda_closure_1{xs});  SNK_DROP(xs); SNK_CHECK(34);
+    dynamic_object_index::attempt(py::in_frame(lambda_frame.make(lambda_closure_0{xs})));
+            SNK_CHECK(33);
+    dynamic_object_index::attempt(py::in_frame(lambda_frame_1.make(lambda_closure_1{xs})));
+            SNK_DROP(xs); SNK_CHECK(34);
     dynamic_object_index::attempt(lambda_closure_2{});  SNK_CHECK(35);
     dynamic_object_index::attempt(lambda_closure_3{});  SNK_CHECK(36);
 }

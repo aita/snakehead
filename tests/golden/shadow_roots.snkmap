@@ -236,79 +236,79 @@ f 705 726 245 local
 732 260 q = ["other"]
 f 729 733 258 swap
 736 255 def closure() -> str:
-745 256 q = fresh(10)
-748 258 def swap() -> None:
-750 262 out = ""
-752 263 for e in q:
-755 264 swap()
-756 265 churn(3)
-757 266 out += e
-762 267 return out + q[0]
-f 737 765 255 closure
-768 270 def swap_global() -> None:
-772 272 GLOBAL = ["other"]
-f 769 773 270 swap_global
-776 275 def module_var() -> str:
-783 277 GLOBAL = fresh(20)
-786 278 out = ""
-788 279 for e in GLOBAL:
-791 280 swap_global()
-792 281 churn(3)
-793 282 out += e
-796 283 return out
-f 777 797 275 module_var
-800 286 def swap_field(b: Box) -> None:
-804 287 b.items = ["other"]
-f 801 805 286 swap_field
-808 290 def field(b: Box) -> str:
-815 291 b.items = fresh(30)
-817 292 out = ""
-819 293 for e in b.items:
-822 294 swap_field(b)
-823 295 churn(3)
-824 296 out += e
-827 297 return out
-f 809 828 290 field
-831 300 def mapping() -> int:
-835 301 d = {"a" + str(i): fresh(i) for i in range(4)}
-848 302 n = 0
-850 303 for k, v in d.items():
-854 304 d = {"z": ["y"]}
-855 305 churn(3)
-857 306 n += len(k) + len(v[0])
-863 303 for k, v in d.items():
-864 307 return n
-f 832 865 300 mapping
-868 310 def text() -> str:
-874 311 s = "abc" + str(123456)
-875 312 out = ""
-877 313 for c in s:
-880 314 s = "x"
-881 315 churn(3)
-882 316 out += c
-885 317 return out
-f 869 886 310 text
-889 320 def numbered() -> str:
-896 321 q = fresh(40)
-897 322 out = ""
-899 323 for i, e in enumerate(q):
-906 324 q = ["other"]
-907 325 churn(3)
-909 326 out += e + str(i)
-913 327 return out
-f 890 914 320 numbered
-917 8 import textwrap
-933 238 GLOBAL: list[str] = []
-936 330 print(dead(100, Resource("first")))
-940 331 print(generators())
-943 332 print(withs())
-946 333 print(excepts())
-949 334 print(calls())
-952 335 print(bigints())
-955 336 print(nested(Quiet(), Mgr(), True))
-959 337 print(text_first(Quiet(), Mgr(), True))
-963 338 print(replaced())
-966 339 print(local(), closure(), module_var(), field(Box()))
-974 340 print(mapping(), text(), numbered())
-f 918 978 1 <module>
-982 8 import textwrap
+747 256 q = fresh(10)
+750 258 def swap() -> None:
+752 262 out = ""
+754 263 for e in q:
+757 264 swap()
+758 265 churn(3)
+759 266 out += e
+764 267 return out + q[0]
+f 737 767 255 closure
+770 270 def swap_global() -> None:
+774 272 GLOBAL = ["other"]
+f 771 775 270 swap_global
+778 275 def module_var() -> str:
+785 277 GLOBAL = fresh(20)
+788 278 out = ""
+790 279 for e in GLOBAL:
+793 280 swap_global()
+794 281 churn(3)
+795 282 out += e
+798 283 return out
+f 779 799 275 module_var
+802 286 def swap_field(b: Box) -> None:
+806 287 b.items = ["other"]
+f 803 807 286 swap_field
+810 290 def field(b: Box) -> str:
+817 291 b.items = fresh(30)
+819 292 out = ""
+821 293 for e in b.items:
+824 294 swap_field(b)
+825 295 churn(3)
+826 296 out += e
+829 297 return out
+f 811 830 290 field
+833 300 def mapping() -> int:
+837 301 d = {"a" + str(i): fresh(i) for i in range(4)}
+850 302 n = 0
+852 303 for k, v in d.items():
+856 304 d = {"z": ["y"]}
+857 305 churn(3)
+859 306 n += len(k) + len(v[0])
+865 303 for k, v in d.items():
+866 307 return n
+f 834 867 300 mapping
+870 310 def text() -> str:
+876 311 s = "abc" + str(123456)
+877 312 out = ""
+879 313 for c in s:
+882 314 s = "x"
+883 315 churn(3)
+884 316 out += c
+887 317 return out
+f 871 888 310 text
+891 320 def numbered() -> str:
+898 321 q = fresh(40)
+899 322 out = ""
+901 323 for i, e in enumerate(q):
+908 324 q = ["other"]
+909 325 churn(3)
+911 326 out += e + str(i)
+915 327 return out
+f 892 916 320 numbered
+919 8 import textwrap
+935 238 GLOBAL: list[str] = []
+938 330 print(dead(100, Resource("first")))
+942 331 print(generators())
+945 332 print(withs())
+948 333 print(excepts())
+951 334 print(calls())
+954 335 print(bigints())
+957 336 print(nested(Quiet(), Mgr(), True))
+961 337 print(text_first(Quiet(), Mgr(), True))
+965 338 print(replaced())
+968 339 print(local(), closure(), module_var(), field(Box()))
+976 340 print(mapping(), text(), numbered())
+f 920 980 1 <module>
+984 8 import textwrap

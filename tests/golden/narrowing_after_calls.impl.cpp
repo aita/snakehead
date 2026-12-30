@@ -414,13 +414,18 @@ Int swap2_closure_1::operator()()
 void main()
 {
     SNK_DEF("main", 147, void);
-    SNK_ROOTS((py::stack<H>) h_obj, (A*) a, (str) n1_1, (str) n1_2, (str) n2_1,
-            (py::shadow::ErasedWide) held, (str) n3_1, (str) n3_2, (H*) h, (fn<Int()>) swap,
-            (str) n4_1, (str) n4_2, (str) n5_1, (str) n5_2, (A*) r, (Iterator<Int>*) g, (Int) tmp_1,
-            (Int) tmp_2, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1, (str) n9_1,
-            (str) n9_2, (str) n9_3, (str) n10_1, (str) n10_2, (fn<Int()>) swap2);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, swap_closure_0>>) swap_frame,
+            (py::stack<H>) h_obj,
+            (py::stack<py::fn_object<fn<Int()>, swap2_closure_1>>) swap2_frame, (A*) a, (str) n1_1,
+            (str) n1_2, (str) n2_1, (py::shadow::ErasedWide) held, (str) n3_1, (str) n3_2, (H*) h,
+            (fn<Int()>) swap, (str) n4_1, (str) n4_2, (str) n5_1, (str) n5_2, (A*) r,
+            (Iterator<Int>*) g, (Int) tmp_1, (Int) tmp_2, (list<Int>) comp, (Int) elt,
+            (Iterator<Int>*) generator_1, (str) n9_1, (str) n9_2, (str) n9_3, (str) n10_1,
+            (str) n10_2, (fn<Int()>) swap2);
 
+    py::stack<py::fn_object<fn<Int()>, swap_closure_0>> swap_frame;  SNK_KEEP(swap_frame);
     py::stack<H> h_obj;  SNK_KEEP(h_obj);
+    py::stack<py::fn_object<fn<Int()>, swap2_closure_1>> swap2_frame;  SNK_KEEP(swap2_frame);
     A* a = py::init(py::make<A>(), 4);  SNK_KEEP(a);
     // L149: print(n1(a, a.clear), n1(a, a.clear))
     str n1_1 = narrowing_after_calls::n1(a, py::bind_method(a, &A::clear));
@@ -444,7 +449,7 @@ void main()
     py::print(n3_1, n3_2, n3_3);  SNK_DROP(n3_1, n3_2); SNK_CHECK_GC(153);
     H* h = py::init(py::make<H>(), py::init(py::make<B>(), 6));  SNK_KEEP(h);
 
-    fn<Int()> swap = swap_closure_0{h};  SNK_KEEP(swap);
+    fn<Int()> swap = py::in_frame(swap_frame.make(swap_closure_0{h}));  SNK_KEEP(swap);
 
     // L160: print(n4(h, swap), n4(H(A(1)), swap))
     str n4_1 = narrowing_after_calls::n4(h, swap);  SNK_KEEP(n4_1); SNK_CHECK(160);
@@ -510,7 +515,7 @@ void main()
             SNK_CHECK(170);
     py::print(n10_1, n10_2, n10_3);  SNK_DROP(n10_1, n10_2); SNK_CHECK_GC(170);
 
-    fn<Int()> swap2 = swap2_closure_1{h};  SNK_KEEP(swap2);
+    fn<Int()> swap2 = py::in_frame(swap2_frame.make(swap2_closure_1{h}));  SNK_KEEP(swap2);
 
     SNK_TRY {
         // L177: print(n4(h, swap2))

@@ -59,16 +59,16 @@ f 239 244 78 counter_of
 247 87 step: Callable[[T], T] = lambda v: f(v)
 f 256 262 87 <lambda>
 270 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
-274 85 out: list[T] = []
-277 86 for x in xs:
-278 87 step: Callable[[T], T] = lambda v: f(v)
-279 88 y = x
-282 89 for _ in range(times):
-296 90 y = step(y)
-310 91 out.append(y)
-312 92 return out
-f 271 313 84 map_with
-316 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+278 85 out: list[T] = []
+279 86 for x in xs:
+280 87 step: Callable[[T], T] = lambda v: f(v)
+281 88 y = x
+284 89 for _ in range(times):
+298 90 y = step(y)
+312 91 out.append(y)
+314 92 return out
+f 271 315 84 map_with
+318 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 0 133 main()
 29 9 def __init__(self, name: str) -> None:

@@ -54,9 +54,11 @@ void main()
     SNK_DEF("main", 20, void);
 
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
-            SNK_ROOTS(k, (py::stack<C>) c_obj, (C*) c, (list<Int>) xs, (dict<Int, Int>) d,
-                    (fn<void()>) inner, (list<Int>) acc);
+            SNK_ROOTS(k, (py::stack<C>) c_obj,
+                    (py::stack<py::fn_object<fn<void()>, inner_closure_0>>) inner_frame, (C*) c,
+                    (list<Int>) xs, (dict<Int, Int>) d, (fn<void()>) inner, (list<Int>) acc);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<py::fn_object<fn<void()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
     C* c = py::init_rooted(c_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(21);
     c->v *= std::int64_t{1099511627776};
     list<Int> xs{3, -1};  SNK_KEEP(xs);
@@ -76,7 +78,7 @@ void main()
     n *= std::int64_t{1099511627776};
     k->value = 0;
 
-    fn<void()> inner = inner_closure_0{k};  SNK_KEEP(inner);
+    fn<void()> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));  SNK_KEEP(inner);
 
     inner();  SNK_DROP(inner); SNK_GC();
     aug_mult_wide::g();

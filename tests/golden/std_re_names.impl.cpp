@@ -190,12 +190,17 @@ void g_closure_1::operator()(str Q)
 void inner(str s)
 {
     SNK_DEF("inner", 42, void);
+    SNK_ROOTS(s, (py::stack<py::fn_object<fn<void(str)>, f_closure_0>>) f_frame,
+            (py::stack<py::fn_object<fn<void(str)>, g_closure_1>>) g_frame, (str) P,
+            (fn<void(str)>) f, (fn<void(str)>) g);
 
-    str P = "a";
+    py::stack<py::fn_object<fn<void(str)>, f_closure_0>> f_frame;  SNK_KEEP(f_frame);
+    py::stack<py::fn_object<fn<void(str)>, g_closure_1>> g_frame;  SNK_KEEP(g_frame);
+    str P = "a";  SNK_KEEP(P);
 
-    fn<void(str)> f = f_closure_0{s};
+    fn<void(str)> f = py::in_frame(f_frame.make(f_closure_0{s}));  SNK_KEEP(f);
 
-    fn<void(str)> g = g_closure_1{s};  SNK_ROOTS(s, P, f, g);
+    fn<void(str)> g = py::in_frame(g_frame.make(g_closure_1{s}));  SNK_KEEP(g);
 
     f("(a)(b)");  SNK_CHECK_GC(51);
     g("(a)(b)");  SNK_DROP(f, g); SNK_CHECK_GC(52);

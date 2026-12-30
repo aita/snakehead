@@ -60,11 +60,12 @@ P* local()
     SNK_DEF("local", 22, P*);
 
     py::Cell<P*>* p = py::make<py::Cell<P*>>();
-            SNK_ROOTS(p, (fn<Int()>) change, (P*) part_replaced, (Int) x,
-                    (P*) part_replaced_result);
+            SNK_ROOTS(p, (py::stack<py::fn_object<fn<Int()>, change_closure_0>>) change_frame,
+                    (fn<Int()>) change, (P*) part_replaced, (Int) x, (P*) part_replaced_result);
+    py::stack<py::fn_object<fn<Int()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
     p->value = py::stored<P*>(p, py::init_rooted(py::make<P>(), 3, 4));  SNK_GC();
 
-    fn<Int()> change = change_closure_0{p};  SNK_KEEP(change);
+    fn<Int()> change = py::in_frame(change_frame.make(change_closure_0{p}));  SNK_KEEP(change);
 
     // L30: return replace(p, x=change())
     P* part_replaced = p->value;  SNK_KEEP(part_replaced); SNK_DROP(p);

@@ -138,13 +138,15 @@ Int turn_closure_0::operator()(Int k)
 void stepped()
 {
     SNK_DEF("stepped", 59, void);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, turn_closure_0>>) turn_frame,
+            (dict<Int, Int>) d, (fn<Int(Int)>) turn, (Int) k, (Int) tmp_1, (Int) snk_u,
+            (Int) k_item_1, (Int) k_item_2, (str) tmp_2);
 
-    dict<Int, Int> d;
+    py::stack<py::fn_object<fn<Int(Int)>, turn_closure_0>> turn_frame;  SNK_KEEP(turn_frame);
+    dict<Int, Int> d;  SNK_KEEP(d);
 
-    fn<Int(Int)> turn = turn_closure_0{d};
-    Int k;
-            SNK_ROOTS(d, turn, k, (Int) tmp_1, (Int) snk_u, (Int) k_item_1, (Int) k_item_2,
-                    (str) tmp_2);
+    fn<Int(Int)> turn = py::in_frame(turn_frame.make(turn_closure_0{d}));  SNK_KEEP(turn);
+    Int k;  SNK_KEEP(k);
 
     for (std::int64_t k_i_1 = 0; k_i_1 < 3; ) {  SNK_GC_POLL(66);
 

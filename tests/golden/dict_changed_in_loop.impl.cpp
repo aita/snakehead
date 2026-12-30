@@ -78,11 +78,12 @@ void main()
     py::Cell<dict<std::pair<Int, str>, Int>>* d =
             py::make<py::Cell<dict<std::pair<Int, str>, Int>>>();
     py::Cell<Int>* seen = py::make<py::Cell<Int>>();
-            SNK_ROOTS(act, d, seen, (fn<void()>) change, (std::pair<Int, str>) k,
-                    (py::shadow::ErasedWide) held, (std::pair<Int, str>) k_item_1,
-                    (py::shadow::ErasedWide) held_2, (std::pair<Int, str>) k_item_2, (Int) v,
-                    (py::shadow::ErasedWide) held_3, (Int) v_item_1,
-                    (py::shadow::ErasedWide) held_4,
+            SNK_ROOTS(act, d, seen,
+                    (py::stack<py::fn_object<fn<void()>, change_closure_0>>) change_frame,
+                    (fn<void()>) change, (std::pair<Int, str>) k, (py::shadow::ErasedWide) held,
+                    (std::pair<Int, str>) k_item_1, (py::shadow::ErasedWide) held_2,
+                    (std::pair<Int, str>) k_item_2, (Int) v, (py::shadow::ErasedWide) held_3,
+                    (Int) v_item_1, (py::shadow::ErasedWide) held_4,
                     (std::pair<std::pair<Int, str>, Int>) item47_24,
                     (py::shadow::ErasedWide) held_5, (std::pair<Int, str>) counted51_32,
                     (list<bool>) comp, (py::shadow::ErasedWide) held_6, (std::pair<Int, str>) k_2,
@@ -92,6 +93,7 @@ void main()
                     (Int) print_arg2, (dict<std::pair<Int, str>, Int>) print_arg4,
                     (dict<K*, Int>) o, (K*) q, (str) tmp_1, (dict<double, Int>) f,
                     (py::shadow::ErasedWide) held_10, (str) tmp_2);
+    py::stack<py::fn_object<fn<void()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
     for (std::int64_t act_value = 0; act_value < 4; ) {  SNK_GC_POLL(17);
         const std::int64_t act_value_end_1 = py::range_block_end(act_value, 4, 1);
         for (; act_value < act_value_end_1; act_value++) {  SNK_GC();
@@ -104,7 +106,8 @@ void main()
                             {std::pair<Int, str>{2, "b"}, 2}, {std::pair<Int, str>{3, "c"}, 3}});
                     seen->value = 0;
 
-                    fn<void()> change = change_closure_0{act, d, seen};  SNK_KEEP(change);
+                    fn<void()> change = py::in_frame(
+                            change_frame.make(change_closure_0{act, d, seen}));  SNK_KEEP(change);
 
                     SNK_TRY {
                         std::pair<Int, str> k;  SNK_KEEP(k);

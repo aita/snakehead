@@ -39,16 +39,16 @@ f 90 107 18 tried
 116 36 if m:
 f 110 117 35 inner
 120 34 def outer(n):
-124 35 def inner(m):
-127 39 return [inner(0), inner(1)]
-f 121 130 34 outer
-133 42 print(sign(2), sign(-1), sign(0))
-148 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-152 44 print(tried("12"), tried("x"))
-156 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 134 162 1 <module>
-166 42 print(sign(2), sign(-1), sign(0))
-g 213
-214 42 print(sign(2), sign(-1), sign(0))
-g 217
-218 42 print(sign(2), sign(-1), sign(0))
+127 35 def inner(m):
+130 39 return [inner(0), inner(1)]
+f 121 133 34 outer
+136 42 print(sign(2), sign(-1), sign(0))
+151 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+155 44 print(tried("12"), tried("x"))
+159 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 137 165 1 <module>
+169 42 print(sign(2), sign(-1), sign(0))
+g 216
+217 42 print(sign(2), sign(-1), sign(0))
+g 220
+221 42 print(sign(2), sign(-1), sign(0))

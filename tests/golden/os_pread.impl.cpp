@@ -177,9 +177,75 @@ std::variant<bytes, Int> lambda_closure_12::operator()()
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((Int) fd, (Int) write_1, (Int) lseek_2, (list<Int>) comp, (bytes) tmp_1,
-            (bytes) value_1, (bytes) big, (py::shadow::ErasedWide) held, (Optional<Int>) tmp_2);
+    SNK_ROOTS(
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_0>>) lambda_frame,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_1>>) lambda_frame_1,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_2>>) lambda_frame_2,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_3>>) lambda_frame_3,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_4>>) lambda_frame_4,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_5>>) lambda_frame_5,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_6>>) lambda_frame_6,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_7>>) lambda_frame_7,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_8>>) lambda_frame_8,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_9>>) lambda_frame_9,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_10>>) lambda_frame_10,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_11>>) lambda_frame_11,
+            (
+            py::stack<py::fn_object<fn<std::variant<bytes, Int>()>,
+            lambda_closure_12>>) lambda_frame_12, (Int) fd, (Int) write_1, (Int) lseek_2,
+            (list<Int>) comp, (bytes) tmp_1, (bytes) value_1, (bytes) big,
+            (py::shadow::ErasedWide) held, (Optional<Int>) tmp_2);
 
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_0>> lambda_frame;
+            SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_1>> lambda_frame_1;
+            SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_2>> lambda_frame_2;
+            SNK_KEEP(lambda_frame_2);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_3>> lambda_frame_3;
+            SNK_KEEP(lambda_frame_3);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_4>> lambda_frame_4;
+            SNK_KEEP(lambda_frame_4);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_5>> lambda_frame_5;
+            SNK_KEEP(lambda_frame_5);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_6>> lambda_frame_6;
+            SNK_KEEP(lambda_frame_6);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_7>> lambda_frame_7;
+            SNK_KEEP(lambda_frame_7);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_8>> lambda_frame_8;
+            SNK_KEEP(lambda_frame_8);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_9>> lambda_frame_9;
+            SNK_KEEP(lambda_frame_9);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_10>> lambda_frame_10;
+            SNK_KEEP(lambda_frame_10);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_11>> lambda_frame_11;
+            SNK_KEEP(lambda_frame_11);
+    py::stack<py::fn_object<fn<std::variant<bytes, Int>()>, lambda_closure_12>> lambda_frame_12;
+            SNK_KEEP(lambda_frame_12);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build"}, 511, true);  SNK_CHECK_GC(22);
     Int fd =
@@ -192,13 +258,19 @@ void main()
             SNK_KEEP(write_1); SNK_CHECK_GC(24);
     Int lseek_1 = ::snk::os::lseek(fd, 3, ::snk::os::SEEK_SET_);  SNK_CHECK(24);
     py::print(write_1, lseek_1);  SNK_CHECK_GC(24);
-    os_pread::shown("some", lambda_closure_0{fd});  SNK_CHECK(25);
-    os_pread::shown("past the end", lambda_closure_1{fd});  SNK_CHECK(26);
-    os_pread::shown("at the end", lambda_closure_2{fd});  SNK_CHECK(27);
-    os_pread::shown("none", lambda_closure_3{fd});  SNK_CHECK(28);
-    os_pread::shown("write", lambda_closure_4{fd});  SNK_CHECK(29);
-    os_pread::shown("write nothing", lambda_closure_5{fd});  SNK_CHECK(30);
-    os_pread::shown("write past the end", lambda_closure_6{fd});  SNK_CHECK(31);
+    os_pread::shown("some", py::in_frame(lambda_frame.make(lambda_closure_0{fd})));  SNK_CHECK(25);
+    os_pread::shown("past the end", py::in_frame(lambda_frame_1.make(lambda_closure_1{fd})));
+            SNK_CHECK(26);
+    os_pread::shown("at the end", py::in_frame(lambda_frame_2.make(lambda_closure_2{fd})));
+            SNK_CHECK(27);
+    os_pread::shown("none", py::in_frame(lambda_frame_3.make(lambda_closure_3{fd})));
+            SNK_CHECK(28);
+    os_pread::shown("write", py::in_frame(lambda_frame_4.make(lambda_closure_4{fd})));
+            SNK_CHECK(29);
+    os_pread::shown("write nothing", py::in_frame(lambda_frame_5.make(lambda_closure_5{fd})));
+            SNK_CHECK(30);
+    os_pread::shown("write past the end", py::in_frame(lambda_frame_6.make(lambda_closure_6{fd})));
+            SNK_CHECK(31);
     // L32: print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
     Int lseek_2 = ::snk::os::lseek(fd, 0, ::snk::os::SEEK_CUR_);  SNK_KEEP(lseek_2); SNK_CHECK(32);
     bytes read_1 = ::snk::os::read(fd, 100);  SNK_CHECK(32);
@@ -206,10 +278,14 @@ void main()
     // L33: print(os.pread(fd, 1 << 20, 0))
     bytes pread_1 = ::snk::os::pread(fd, 1048576, 0);  SNK_CHECK(33);
     py::print(pread_1);  SNK_GC();
-    os_pread::shown("negative length", lambda_closure_7{fd});  SNK_CHECK(34);
-    os_pread::shown("negative length of read", lambda_closure_8{fd});  SNK_CHECK(35);
-    os_pread::shown("negative offset", lambda_closure_9{fd});  SNK_CHECK(36);
-    os_pread::shown("write at a negative offset", lambda_closure_10{fd});  SNK_CHECK(37);
+    os_pread::shown("negative length", py::in_frame(lambda_frame_7.make(lambda_closure_7{fd})));
+            SNK_CHECK(34);
+    os_pread::shown("negative length of read",
+            py::in_frame(lambda_frame_8.make(lambda_closure_8{fd})));  SNK_CHECK(35);
+    os_pread::shown("negative offset", py::in_frame(lambda_frame_9.make(lambda_closure_9{fd})));
+            SNK_CHECK(36);
+    os_pread::shown("write at a negative offset",
+            py::in_frame(lambda_frame_10.make(lambda_closure_10{fd})));  SNK_CHECK(37);
     // L38: big = bytes(range(256)) * 4096
     list<Int> comp = py::range_list(0, 256, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(38);
@@ -222,8 +298,10 @@ void main()
     bool snk_u_1 = pread_2 == big;  SNK_DROP(big);
     py::print(snk_u, snk_u_1);  SNK_GC();
     ::snk::os::close(fd);  SNK_CHECK(40);
-    os_pread::shown("closed", lambda_closure_11{fd});  SNK_CHECK(41);
-    os_pread::shown("write closed", lambda_closure_12{fd});  SNK_CHECK(42);
+    os_pread::shown("closed", py::in_frame(lambda_frame_11.make(lambda_closure_11{fd})));
+            SNK_CHECK(41);
+    os_pread::shown("write closed", py::in_frame(lambda_frame_12.make(lambda_closure_12{fd})));
+            SNK_CHECK(42);
     auto held = ::snk::os::pipe();  SNK_KEEP(held);
     auto& [r, w] = held;  SNK_CHECK(43);
     SNK_TRY {

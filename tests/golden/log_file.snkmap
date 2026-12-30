@@ -2594,17 +2594,17 @@ l 1998 1998
 2001 498 raise
 l 1999 2003
 2008 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2012 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2014 499 _remove_tree(name, onexc=onexc)
-2019 502 def _resetperms(path: str) -> None:
-2025 503 if not os.path.islink(path):
-2029 504 os.chmod(path, 0o700)
-2039 19 import os
-2045 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2046 25 from shutil import rmtree as _remove_tree
-2049 39 _BINARY = lib.sys_open_flag(11)
-2053 44 tempdir: str | None = None
-2058 19 import os
+2018 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2021 499 _remove_tree(name, onexc=onexc)
+2026 502 def _resetperms(path: str) -> None:
+2032 503 if not os.path.islink(path):
+2036 504 os.chmod(path, 0o700)
+2046 19 import os
+2052 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2053 25 from shutil import rmtree as _remove_tree
+2056 39 _BINARY = lib.sys_open_flag(11)
+2060 44 tempdir: str | None = None
+2065 19 import os
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 99 129 class Record:
 139 173 class _BuiltIn:

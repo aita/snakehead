@@ -175,10 +175,12 @@ Int outer(Int n)
     SNK_DEF("outer", 60, Int);
 
     py::Cell<Int>* acc = py::make<py::Cell<Int>>();
+            SNK_ROOTS(acc, (py::stack<py::fn_object<fn<Int(Int)>, inner_closure_3>>) inner_frame,
+                    (fn<Int(Int)>) inner, (py::shadow::ErasedWide) held, (Int) i);
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_3>> inner_frame;  SNK_KEEP(inner_frame);
     acc->value = 0;
 
-    fn<Int(Int)> inner = inner_closure_3{acc, n};
-            SNK_ROOTS(acc, inner, (py::shadow::ErasedWide) held, (Int) i);
+    fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_3{acc, n}));  SNK_KEEP(inner);
 
     {
         auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
@@ -260,8 +262,11 @@ Int deep_closure_6::operator()(Int y)
 Int nested_closure_7::operator()(Int x)
 {
     SNK_DEF("nested", 132, Int);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, deep_closure_6>>) deep_frame,
+            (fn<Int(Int)>) deep, (Int) result_1);
 
-    fn<Int(Int)> deep = deep_closure_6{x};  SNK_ROOTS(deep, (Int) result_1);
+    py::stack<py::fn_object<fn<Int(Int)>, deep_closure_6>> deep_frame;  SNK_KEEP(deep_frame);
+    fn<Int(Int)> deep = py::in_frame(deep_frame.make(deep_closure_6{x}));  SNK_KEEP(deep);
     // L135: return deep(10)
     Int result_1 = deep(Int(10));  SNK_KEEP(result_1); SNK_DROP(deep); SNK_CHECK_GC(135);
     return result_1;

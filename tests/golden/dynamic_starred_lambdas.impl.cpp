@@ -26,10 +26,18 @@ constexpr const char* snk_file_ = "dynamic_starred_lambdas.py";
 Any C::m(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("m", 22, Any);
-    SNK_ROOTS(this, (Any) a, (fn<Any(tuple_of<Any>)>) _snk_lambda_22_29, (Any) result_1);
+    SNK_ROOTS(this,
+            (
+            py::stack<py::fn_object<fn<Any(tuple_of<Any>)>,
+            _snk_lambda_22_29_closure_3>>) _snk_lambda_22_29_frame, (Any) a,
+            (fn<Any(tuple_of<Any>)>) _snk_lambda_22_29, (Any) result_1);
 
+    py::stack<py::fn_object<fn<Any(tuple_of<Any>)>,
+            _snk_lambda_22_29_closure_3>> _snk_lambda_22_29_frame;
+            SNK_KEEP(_snk_lambda_22_29_frame);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    fn<Any(tuple_of<Any>)> _snk_lambda_22_29 = _snk_lambda_22_29_closure_3{this, a};
+    fn<Any(tuple_of<Any>)> _snk_lambda_22_29 =
+            py::in_frame(_snk_lambda_22_29_frame.make(_snk_lambda_22_29_closure_3{this, a}));
             SNK_KEEP(_snk_lambda_22_29); SNK_DROP(a);
     // L22: return (lambda *b: (self.n, a, b))(9)
     Any result_1 = _snk_lambda_22_29(tuple_of<Any>{py::box(Int(9))});

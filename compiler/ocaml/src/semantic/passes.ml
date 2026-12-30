@@ -6,7 +6,7 @@
       be read before they are set (Unset.classes), which the effects and the lowering read;
    2. raises and fails (Effects.raises_and_fails): what each function may raise, whether it
       may fail, which functions are recursive, which classes are made in two phases;
-   3. escapes (Escape.run): which objects live in their function's frame; it needs the
+   3. escapes (Escape.run, Closure_frames.run): which objects and closures live in their function's frame; it needs the
       recursive functions (their frame budget) and what making an object may raise;
    4. the claims and the rules on effects (Effects.claims_and_rules): an object in the frame is
       no allocation, so it needs the escapes;
@@ -588,6 +588,7 @@ let analyse_once ~trial ~again (p : program) =
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
+  Closure_frames.run p;
   if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
   let judged rule =
     let warned = !Syntax.Diag.warnings in

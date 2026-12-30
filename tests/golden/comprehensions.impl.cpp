@@ -191,7 +191,8 @@ list<Int> lambda_closure_0::operator()(Int n)
 void main()
 {
     SNK_DEF("main", 45, void);
-    SNK_ROOTS_GROUPS(((py::stack<Box>) box_obj, (list<Int>) xs, (list<Int>) comp, (Int) x_2,
+    SNK_ROOTS_GROUPS(((py::stack<py::fn_object<fn<list<Int>(Int)>, lambda_closure_0>>) lambda_frame,
+            (py::stack<Box>) box_obj, (list<Int>) xs, (list<Int>) comp, (Int) x_2,
             (Int) sum_of_comp, (Int) x_3, (Int) max_of_comp, (Int) x_4, (Int) min_of_comp,
             (Int) x_5, (Int) item_of_comp_2, (list<Int>) comp_2, (Int) x_6, (set<Int>) comp_3,
             (Int) x_7, (py::shadow::ErasedWide) held, (Int) elt, (py::shadow::ErasedWide) held_2,
@@ -206,14 +207,16 @@ void main()
             (list<Int>) comp_23, (list<Int>) row, (Int) sum_of_comp_3, (Int) v_3, (list<Int>) ws,
             (fn<list<Int>(Int)>) f, (list<Int>) result_1, (list<Int>) comp_25, (Int) g,
             (comprehensions::gen*) gen_1, (Box*) b, (list<Int>) big_1, (Int) count_1,
-            (list<Int>) comp_26, (list<P*>) comp_27),
-            ((Int) x_25, (P*) p, (list<list<Int>>) comp_28, (list<Int>) comp_29,
-            (Int) sum_of_comp_4, (py::shadow::ErasedWide) held_7, (list<Int>) r_2,
-            (list<Int>) comp_of, (Int) elt_3, (list<Iterator<Int>*>) comp_30,
-            (py::shadow::ErasedWide) held_8, (list<Int>) w, (Iterator<Int>*) generator_1,
-            (list<Int>) comp_of_2, (Int) elt_4, (list<Iterator<Int>*>) comp_31,
-            (py::shadow::ErasedWide) held_9, (list<Int>) w_2, (Iterator<Int>*) generator_2));
+            (list<Int>) comp_26), ((list<P*>) comp_27, (Int) x_25, (P*) p,
+            (list<list<Int>>) comp_28, (list<Int>) comp_29, (Int) sum_of_comp_4,
+            (py::shadow::ErasedWide) held_7, (list<Int>) r_2, (list<Int>) comp_of, (Int) elt_3,
+            (list<Iterator<Int>*>) comp_30, (py::shadow::ErasedWide) held_8, (list<Int>) w,
+            (Iterator<Int>*) generator_1, (list<Int>) comp_of_2, (Int) elt_4,
+            (list<Iterator<Int>*>) comp_31, (py::shadow::ErasedWide) held_9, (list<Int>) w_2,
+            (Iterator<Int>*) generator_2));
 
+    py::stack<py::fn_object<fn<list<Int>(Int)>, lambda_closure_0>> lambda_frame;
+            SNK_KEEP(lambda_frame);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     list<Int> xs = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -532,7 +535,7 @@ void main()
     } SNK_EXCEPT(Bad) {
         py::print("bad2");  SNK_GC();
     } SNK_END_TRY
-    fn<list<Int>(Int)> f = lambda_closure_0{ws};  SNK_KEEP(f);
+    fn<list<Int>(Int)> f = py::in_frame(lambda_frame.make(lambda_closure_0{ws}));  SNK_KEEP(f);
     // L80: print(f(2), [g for g in gen(ws)])
     list<Int> result_1 = f(Int(2));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(80);
     list<Int> comp_25;  SNK_KEEP(comp_25);

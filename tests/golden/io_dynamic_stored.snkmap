@@ -2869,31 +2869,31 @@ l 1999 1999
 2002 498 raise
 l 2000 2004
 2009 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2013 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2015 499 _remove_tree(name, onexc=onexc)
-2020 502 def _resetperms(path: str) -> None:
-2026 503 if not os.path.islink(path):
-2030 504 os.chmod(path, 0o700)
-2040 19 import os
-2046 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2047 25 from shutil import rmtree as _remove_tree
-2050 39 _BINARY = lib.sys_open_flag(11)
-2054 44 tempdir: str | None = None
-2059 19 import os
-g 2115
-2116 19 import os
-g 2119
-2120 19 import os
-g 2151
-2152 19 import os
-g 2170
-2171 19 import os
-g 2173
-2174 19 import os
-g 2176
-2177 19 import os
+2019 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2022 499 _remove_tree(name, onexc=onexc)
+2027 502 def _resetperms(path: str) -> None:
+2033 503 if not os.path.islink(path):
+2037 504 os.chmod(path, 0o700)
+2047 19 import os
+2053 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2054 25 from shutil import rmtree as _remove_tree
+2057 39 _BINARY = lib.sys_open_flag(11)
+2061 44 tempdir: str | None = None
+2066 19 import os
+g 2122
+2123 19 import os
+g 2126
+2127 19 import os
+g 2158
+2159 19 import os
+g 2177
+2178 19 import os
 g 2180
 2181 19 import os
+g 2183
+2184 19 import os
+g 2187
+2188 19 import os
 file io_dynamic_stored.cppm io_dynamic_stored.py
 29 8 class Out:
 file io_dynamic_stored.impl.cpp io_dynamic_stored.py

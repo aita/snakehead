@@ -45,23 +45,23 @@ f 125 131 45 <lambda>
 133 46 attempt(lambda: "yes" if C(-2) else "no")
 f 134 141 46 <lambda>
 144 39 def main() -> None:
-149 40 a: Any = A(-1)
-151 41 attempt(lambda: len(a))
-152 42 attempt(lambda: len(A(True)))
-153 43 attempt(lambda: float(a))
-154 44 attempt(lambda: bool(C(-1)))
-155 45 attempt(lambda: bool(C(0)))
-156 46 attempt(lambda: "yes" if C(-2) else "no")
-f 145 157 39 main
-160 49 main()
-f 161 165 1 <module>
-g 235
-236 49 main()
-g 238
-239 49 main()
-g 241
-242 49 main()
-g 261
-262 49 main()
-g 265
-266 49 main()
+154 40 a: Any = A(-1)
+156 41 attempt(lambda: len(a))
+158 42 attempt(lambda: len(A(True)))
+159 43 attempt(lambda: float(a))
+161 44 attempt(lambda: bool(C(-1)))
+162 45 attempt(lambda: bool(C(0)))
+163 46 attempt(lambda: "yes" if C(-2) else "no")
+f 145 164 39 main
+167 49 main()
+f 168 172 1 <module>
+g 242
+243 49 main()
+g 245
+246 49 main()
+g 248
+249 49 main()
+g 268
+269 49 main()
+g 272
+273 49 main()

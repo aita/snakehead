@@ -2066,9 +2066,16 @@ void onexc_closure_0::operator()(fn<void(str)> func, str path, BaseException* ex
 void _clear(str name, bool ignore_errors, bool repeated)
 {
     SNK_LIB_DEF_RECURSIVE(void);
+    SNK_ROOTS(name,
+            (
+            py::stack<py::fn_object<fn<void(fn<void(str)>, str, BaseException*)>,
+            onexc_closure_0>>) onexc_frame, (fn<void(fn<void(str)>, str, BaseException*)>) onexc);
 
+    py::stack<py::fn_object<fn<void(fn<void(str)>, str, BaseException*)>,
+            onexc_closure_0>> onexc_frame;  SNK_KEEP(onexc_frame);
     fn<void(fn<void(str)>, str, BaseException*)> onexc =
-            onexc_closure_0{repeated, ignore_errors, name};  SNK_ROOTS(name, onexc);
+            py::in_frame(onexc_frame.make(onexc_closure_0{repeated, ignore_errors, name}));
+            SNK_KEEP(onexc);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, name}, false, onexc);  SNK_DROP(name); SNK_CHECK_GC(499);
 }

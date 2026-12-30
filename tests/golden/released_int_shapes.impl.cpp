@@ -514,8 +514,11 @@ Int lambda_closure_0::operator()(Int x)
 Int lam(Int a)
 {
     SNK_DEF("lam", 100, Int);
+    SNK_ROOTS(a, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>>) lambda_frame,
+            (fn<Int(Int)>) g, (Int) result_1, (Int) tmp_1);
 
-    fn<Int(Int)> g = lambda_closure_0{a};  SNK_ROOTS(a, g, (Int) result_1, (Int) tmp_1);
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_0{a}));  SNK_KEEP(g);
     // L102: return g(a) + a * f(a) * f(a)
     Int result_1 = g(a);  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(102);
     Int f_1 = released_int_shapes::f(a);  SNK_CHECK(102);

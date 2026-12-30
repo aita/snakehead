@@ -1608,20 +1608,41 @@ Generator<str, py::NoneType, py::NoneType>* _contextmanager_captured_closure_2::
 void nested(str prefix)
 {
     SNK_DEF("nested", 108, void);
+    SNK_ROOTS(prefix,
+            (
+            py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<Int>*()>,
+            plain_closure_1>>) plain_frame,
+            (
+            py::stack<py::fn_object<fn<Generator<str, py::NoneType, py::NoneType>*(Int)>,
+            _contextmanager_captured_closure_2>>) _contextmanager_captured_frame,
+            (
+            py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)>,
+            captured_closure_3>>) captured_frame,
+            (fn<::snk::contextlib::GeneratorContextManager_<Int>*()>) plain,
+            (fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)>) captured,
+            (::snk::contextlib::GeneratorContextManager_<Int>*) result_1, (Int) p,
+            (::snk::contextlib::GeneratorContextManager_<str>*) result_2, (str) c,
+            (::snk::contextlib::GeneratorContextManager_<str>*) result_3);
 
+    py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<Int>*()>,
+            plain_closure_1>> plain_frame;  SNK_KEEP(plain_frame);
+    py::stack<py::fn_object<fn<Generator<str, py::NoneType, py::NoneType>*(Int)>,
+            _contextmanager_captured_closure_2>> _contextmanager_captured_frame;
+            SNK_KEEP(_contextmanager_captured_frame);
+    py::stack<py::fn_object<fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)>,
+            captured_closure_3>> captured_frame;  SNK_KEEP(captured_frame);
     fn<Generator<Int, py::NoneType, py::NoneType>*()> _contextmanager_plain =
             _contextmanager_plain_closure_0{};
     fn<::snk::contextlib::GeneratorContextManager_<Int>*()> plain =
-            plain_closure_1{_contextmanager_plain};
+            py::in_frame(plain_frame.make(plain_closure_1{_contextmanager_plain}));
+            SNK_KEEP(plain);
 
     fn<Generator<str, py::NoneType, py::NoneType>*(Int)> _contextmanager_captured =
-            _contextmanager_captured_closure_2{prefix};
+            py::in_frame(_contextmanager_captured_frame.make(
+            _contextmanager_captured_closure_2{prefix}));
     fn<::snk::contextlib::GeneratorContextManager_<str>*(Int)> captured =
-            captured_closure_3{_contextmanager_captured};
-            SNK_ROOTS(prefix, plain, captured,
-                    (::snk::contextlib::GeneratorContextManager_<Int>*) result_1, (Int) p,
-                    (::snk::contextlib::GeneratorContextManager_<str>*) result_2, (str) c,
-                    (::snk::contextlib::GeneratorContextManager_<str>*) result_3);
+            py::in_frame(captured_frame.make(captured_closure_3{_contextmanager_captured}));
+            SNK_KEEP(captured);
 
     // L124: with plain() as p:
     //           print(p)

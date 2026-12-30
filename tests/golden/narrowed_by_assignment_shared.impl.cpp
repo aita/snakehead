@@ -112,12 +112,14 @@ void g(C* x_arg, std::variant<Int, str> y_arg)
     x->value = py::shaded(x_arg);
     py::Cell<std::variant<Int, str>>* y = py::make<py::Cell<std::variant<Int, str>>>();
     y->value = py::shaded(y_arg);
-    fn<void()> reset = reset_closure_0{x, y};
+            SNK_ROOTS(x, y, (py::stack<py::fn_object<fn<void()>, reset_closure_0>>) reset_frame,
+                    (fn<void()>) reset, (str) show_1);
+    py::stack<py::fn_object<fn<void()>, reset_closure_0>> reset_frame;  SNK_KEEP(reset_frame);
+    fn<void()> reset = py::in_frame(reset_frame.make(reset_closure_0{x, y}));  SNK_KEEP(reset);
 
     x->value = py::stored<C*>(x, py::init(py::make<D>(), 5));
     y->value = py::stored<std::variant<Int, str>>(y,
             std::variant<Int, str>{std::in_place_index<0>, 8});
-            SNK_ROOTS(x, y, reset, (str) show_1);
     reset();  SNK_DROP(reset); SNK_GC();
     // L56: print(
     //          isinstance(x, D),

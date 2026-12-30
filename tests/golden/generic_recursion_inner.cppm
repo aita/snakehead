@@ -52,13 +52,15 @@ template <class T> void step_closure_1<T>::trace_fields(py::Tracer& t) const
 template <class T> T fold(fn<T(T, Int)> f, T acc, Int n)
 {
     SNK_DEF_RECURSIVE("fold", 5, T);
+    SNK_ROOTS(f, n, (py::stack<py::fn_object<fn<T(T, Int)>, step_closure_1<T>>>) step_frame,
+            (fn<T(T, Int)>) step, (T) result_1, (T) result_2);
 
-    fn<T(T, Int)> step = step_closure_1<T>{f};
+    py::stack<py::fn_object<fn<T(T, Int)>, step_closure_1<T>>> step_frame;  SNK_KEEP(step_frame);
+    fn<T(T, Int)> step = py::in_frame(step_frame.make(step_closure_1<T>{f}));  SNK_KEEP(step);
 
     if (n <= 0) {
         return acc;
     }
-            SNK_ROOTS(f, n, step, (T) result_1, (T) result_2);
     // L11: return step(f(acc, n), n - 1)
     T result_1 = f(acc, n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(11);
     T result_2 = step(result_1, n - 1);

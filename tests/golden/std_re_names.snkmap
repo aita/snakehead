@@ -3307,39 +3307,39 @@ f 166 175 45 f
 182 49 print(shown(re.findall(Q, s)))
 f 178 187 48 g
 190 42 def inner(s: str) -> None:
-194 43 P = "a"
-196 45 def f(P: str) -> None:
-198 48 def g(Q: str) -> None:
-200 51 f("(a)(b)")
-201 52 g("(a)(b)")
-203 53 print(shown(re.findall(P, s)))
-f 191 208 42 inner
-211 56 def loop(s: str) -> None:
-215 57 for Q in ["a", "(a)(b)"]:
-219 58 print(shown(re.findall(Q, s)))
-f 212 226 56 loop
-229 61 def star(s: str, *P: str) -> None:
-233 62 for x in P:
-235 63 print(shown(re.findall(x, s)))
-f 230 241 61 star
-244 4 import re
-258 13 Q = "a"
-260 66 param("abab", "(a)(b)")
-261 67 param("abab", "")
-262 68 default("abab", "(a)(b)")
-264 69 pattern("abab", re.compile("(a)(b)"), False)
-268 70 comp("abab")
-269 71 inner("abab")
-270 72 loop("abab")
-271 73 star("abab", "a", "(a)(b)")
-273 74 print(re.findall(Q, "aba"))
-281 75 print(re.findall(r"(?#[)(a)(b)", "ab"), re.findall(r"(?#(()a", "ab"), re.split(r"(?#()a", "bab"))
-299 77 p = re.compile(r"()\1")
-304 78 m = p.search("abcdefgh", 6, 3)
-308 79 print(m.span() if m is not None else None)
-318 80 q = re.compile(r"(x?)\1y")
-323 81 print(q.search("xxy", 1, 0), re.search(r"(a)\1", "aab"), re.search(r"(a)\1", "ab"))
-332 82 re.compile("a|(b)", re.DEBUG)
-337 83 print(re.DEBUG.value)
-f 245 338 1 <module>
-342 4 import re
+199 43 P = "a"
+201 45 def f(P: str) -> None:
+203 48 def g(Q: str) -> None:
+205 51 f("(a)(b)")
+206 52 g("(a)(b)")
+208 53 print(shown(re.findall(P, s)))
+f 191 213 42 inner
+216 56 def loop(s: str) -> None:
+220 57 for Q in ["a", "(a)(b)"]:
+224 58 print(shown(re.findall(Q, s)))
+f 217 231 56 loop
+234 61 def star(s: str, *P: str) -> None:
+238 62 for x in P:
+240 63 print(shown(re.findall(x, s)))
+f 235 246 61 star
+249 4 import re
+263 13 Q = "a"
+265 66 param("abab", "(a)(b)")
+266 67 param("abab", "")
+267 68 default("abab", "(a)(b)")
+269 69 pattern("abab", re.compile("(a)(b)"), False)
+273 70 comp("abab")
+274 71 inner("abab")
+275 72 loop("abab")
+276 73 star("abab", "a", "(a)(b)")
+278 74 print(re.findall(Q, "aba"))
+286 75 print(re.findall(r"(?#[)(a)(b)", "ab"), re.findall(r"(?#(()a", "ab"), re.split(r"(?#()a", "bab"))
+304 77 p = re.compile(r"()\1")
+309 78 m = p.search("abcdefgh", 6, 3)
+313 79 print(m.span() if m is not None else None)
+323 80 q = re.compile(r"(x?)\1y")
+328 81 print(q.search("xxy", 1, 0), re.search(r"(a)\1", "aab"), re.search(r"(a)\1", "ab"))
+337 82 re.compile("a|(b)", re.DEBUG)
+342 83 print(re.DEBUG.value)
+f 250 343 1 <module>
+347 4 import re

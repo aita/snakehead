@@ -113,12 +113,14 @@ str shared(std::variant<Int, str> v_arg)
 
     py::Cell<std::variant<Int, str>>* v = py::make<py::Cell<std::variant<Int, str>>>();
     v->value = py::shaded(v_arg);
-    fn<void()> swap = swap_closure_0{v};
+            SNK_ROOTS(v, (py::stack<py::fn_object<fn<void()>, swap_closure_0>>) swap_frame,
+                    (fn<void()>) swap);
+    py::stack<py::fn_object<fn<void()>, swap_closure_0>> swap_frame;  SNK_KEEP(swap_frame);
+    fn<void()> swap = py::in_frame(swap_frame.make(swap_closure_0{v}));  SNK_KEEP(swap);
 
     if (v->value.index() == 0) {
         return "int";
     }
-            SNK_ROOTS(v, swap);
     swap();  SNK_DROP(swap); SNK_GC();
     if (v->value.index() == 1) {
         return "str";

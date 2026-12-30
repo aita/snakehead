@@ -202,8 +202,10 @@ Int get_closure_0::operator()()
 Int shared()
 {
     SNK_DEF("shared", 49, Int);
-    SNK_ROOTS((Res*) r, (fn<Int()>) get, (py::shadow::ErasedWide) held, (Res*) r_1, (Int) tmp_1);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, get_closure_0>>) get_frame, (Res*) r,
+            (fn<Int()>) get, (py::shadow::ErasedWide) held, (Res*) r_1, (Int) tmp_1);
 
+    py::stack<py::fn_object<fn<Int()>, get_closure_0>> get_frame;  SNK_KEEP(get_frame);
     Res* r;
     fn<Int()> get;  SNK_KEEP(get);
     {
@@ -211,7 +213,7 @@ Int shared()
         py::with_(held, [&](Res* r_1) {
                     SNK_KEEP(r_1);
             r = r_1;  SNK_KEEP(r);
-            get = get_closure_0{r};  SNK_KEEP(get);
+            get = py::in_frame(get_frame.make(get_closure_0{r}));  SNK_KEEP(get);
         });
     }
             py::expect_none_left(); SNK_GC();

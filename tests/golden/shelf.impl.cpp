@@ -89,10 +89,14 @@ Int inner_closure_0::operator()(Int k)
 Int nested(Int n)
 {
     SNK_DEF("nested", 46, Int);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>>) inner_frame,
+            (fn<Int(Int)>) inner, (Int) result_1);
 
-    fn<Int(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner, (Int) result_1);
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+
+    fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));  SNK_KEEP(inner);
+
     // L52: return inner(1)
-
     Int result_1 = inner(Int(1));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(52);
     return result_1;
 }

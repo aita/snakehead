@@ -390,14 +390,16 @@ void cell()
     SNK_DEF("cell", 66, void);
 
     py::Cell<Int>* x = py::make<py::Cell<Int>>();
-    x->value = 1;
-
-    fn<Int()> inner = inner_closure_0{x};
-            SNK_ROOTS(x, inner, (Int) result_1, (Int) tmp_1, (Int) held_read80_11,
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame,
+                    (fn<Int()>) inner, (Int) result_1, (Int) tmp_1, (Int) held_read80_11,
                     (Int) bound_value80, (Int) tmp_2, (Int) bound_value81, (str) g_1,
                     (Int) result_2);
-    // L76: print(inner(), x)
+    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+    x->value = 1;
 
+    fn<Int()> inner = py::in_frame(inner_frame.make(inner_closure_0{x}));  SNK_KEEP(inner);
+
+    // L76: print(inner(), x)
     Int result_1 = inner();  SNK_KEEP(result_1); SNK_CHECK_GC(76);
     py::print(result_1, x->value);  SNK_CHECK_GC(76);
     x->value = 1;

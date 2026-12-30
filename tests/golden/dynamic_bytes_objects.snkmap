@@ -147,72 +147,72 @@ f 482 489 103 <lambda>
 491 105 t(lambda: b[Sh(b, 0)])
 f 492 499 105 <lambda>
 502 57 def main():
-508 58 for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
-535 59 print(type(x).__name__)
-538 60 t(lambda: x + R())
-539 61 t(lambda: iadd(x, R()))
-540 62 t(lambda: x * R())
-541 63 t(lambda: imul(x, R()))
-542 64 t(lambda: x < R())
-543 65 t(lambda: x * Ix(2))
-544 66 t(lambda: Ix(2) * x)
-545 67 t(lambda: imul(x, Ix(2)))
-546 68 t(lambda: x * Ix(-1))
-547 69 t(lambda: x[Ix(0)])
-550 70 for x in (b"ab", bytearray(b"ab")):
-556 71 t(lambda: Ix(97) in x)
-557 72 t(lambda: Ix(1000) in x)
-558 73 t(lambda: R() in x)
-559 74 t(lambda: x.fromhex("6162"))
-560 75 t(lambda: dict([b"kv", b"ab"]))
-561 76 t(lambda: dict([bytearray(b"kv")]))
-565 77 t(lambda: dict(["kv"]))
-566 78 t(lambda: dict([b"kvx"]))
-567 79 t(lambda: dict([3]))
-568 80 t(lambda: sum([b"a", b"b"], b""))
-569 81 t(lambda: sum([bytearray(b"a")], bytearray()))
-570 82 t(lambda: sum([b"a", b"b"]))
-571 83 t(lambda: sum(["a"], ""))
-572 84 b = bytearray(b"abcabc")
-574 85 t(lambda: b.find(b"c", Sh(b, 0)))
-575 86 b = bytearray(b"abcabc")
-577 87 t(lambda: b.count(b"c", 0, Sh(b, 6)))
-578 88 b = bytearray(b"abcabc")
-580 89 t(lambda: b.startswith(b"abc", Sh(b, 0)))
-581 90 b = bytearray(b"abcabc")
-583 91 t(lambda: b.split(b"c", Sh(b, 3)))
-584 92 b = bytearray(b"abcabc")
-586 93 t(lambda: b.replace(b"c", b"d", Sh(b, 3)))
-587 94 b = bytearray(b"abcabc")
-589 95 t(lambda: b.center(Sh(b, 10)))
-590 96 b = bytearray(b"abcabc")
-592 97 t(lambda: b.zfill(Sh(b, 10)))
-593 98 b = bytearray(b"ab\tcabc")
-595 99 t(lambda: b.expandtabs(Sh(b, 4)))
-596 100 b = bytearray(b"abcabc")
-598 101 t(lambda: b.hex(":", Sh(b, 2)))
-599 102 b = bytearray(b"abcabc")
-601 103 t(lambda: b[Sh(b, 0):])
-602 104 b = bytearray(b"abcabc")
-604 105 t(lambda: b[Sh(b, 0)])
-f 503 605 57 main
-608 108 main()
-f 609 613 1 <module>
-g 815
-816 108 main()
-g 818
-819 108 main()
-g 821
-822 108 main()
-g 824
-825 108 main()
-g 827
-828 108 main()
-g 845
-846 108 main()
-g 849
-850 108 main()
-g 871
-872 108 main()
-g 875
-876 108 main()
+576 58 for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
+600 59 print(type(x).__name__)
+603 60 t(lambda: x + R())
+605 61 t(lambda: iadd(x, R()))
+607 62 t(lambda: x * R())
+609 63 t(lambda: imul(x, R()))
+611 64 t(lambda: x < R())
+613 65 t(lambda: x * Ix(2))
+615 66 t(lambda: Ix(2) * x)
+617 67 t(lambda: imul(x, Ix(2)))
+619 68 t(lambda: x * Ix(-1))
+621 69 t(lambda: x[Ix(0)])
+625 70 for x in (b"ab", bytearray(b"ab")):
+631 71 t(lambda: Ix(97) in x)
+633 72 t(lambda: Ix(1000) in x)
+635 73 t(lambda: R() in x)
+637 74 t(lambda: x.fromhex("6162"))
+639 75 t(lambda: dict([b"kv", b"ab"]))
+640 76 t(lambda: dict([bytearray(b"kv")]))
+644 77 t(lambda: dict(["kv"]))
+645 78 t(lambda: dict([b"kvx"]))
+646 79 t(lambda: dict([3]))
+647 80 t(lambda: sum([b"a", b"b"], b""))
+648 81 t(lambda: sum([bytearray(b"a")], bytearray()))
+649 82 t(lambda: sum([b"a", b"b"]))
+650 83 t(lambda: sum(["a"], ""))
+651 84 b = bytearray(b"abcabc")
+653 85 t(lambda: b.find(b"c", Sh(b, 0)))
+655 86 b = bytearray(b"abcabc")
+657 87 t(lambda: b.count(b"c", 0, Sh(b, 6)))
+659 88 b = bytearray(b"abcabc")
+661 89 t(lambda: b.startswith(b"abc", Sh(b, 0)))
+663 90 b = bytearray(b"abcabc")
+665 91 t(lambda: b.split(b"c", Sh(b, 3)))
+667 92 b = bytearray(b"abcabc")
+669 93 t(lambda: b.replace(b"c", b"d", Sh(b, 3)))
+671 94 b = bytearray(b"abcabc")
+673 95 t(lambda: b.center(Sh(b, 10)))
+675 96 b = bytearray(b"abcabc")
+677 97 t(lambda: b.zfill(Sh(b, 10)))
+679 98 b = bytearray(b"ab\tcabc")
+681 99 t(lambda: b.expandtabs(Sh(b, 4)))
+683 100 b = bytearray(b"abcabc")
+685 101 t(lambda: b.hex(":", Sh(b, 2)))
+687 102 b = bytearray(b"abcabc")
+689 103 t(lambda: b[Sh(b, 0):])
+691 104 b = bytearray(b"abcabc")
+693 105 t(lambda: b[Sh(b, 0)])
+f 503 695 57 main
+698 108 main()
+f 699 703 1 <module>
+g 905
+906 108 main()
+g 908
+909 108 main()
+g 911
+912 108 main()
+g 914
+915 108 main()
+g 917
+918 108 main()
+g 935
+936 108 main()
+g 939
+940 108 main()
+g 961
+962 108 main()
+g 965
+966 108 main()

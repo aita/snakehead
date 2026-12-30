@@ -444,12 +444,10 @@ Any g(Any p)
 
     py::Cell<Any>* out_ = py::make<py::Cell<Any>>();
     py::Cell<Any>* q = py::make<py::Cell<Any>>();
-    static constinit const py::dyn::Site site_write_1{"write"};
-    out_->value = py::stored<Any>(out_, py::dyn::unbound());
-    q->value = py::stored<Any>(q, py::dyn::unbound());
-    Any f = py::dyn::unbound();
-            SNK_ROOTS(p, out_, q, f, (fn<void(Any, Any)>) t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
+            SNK_ROOTS(p, out_, q,
+                    (py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>>) t_frame, (Any) f,
+                    (fn<void(Any, Any)>) t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
                     (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1,
                     (Any) tmp_9, (str) tmp_10,
                     (
@@ -463,8 +461,13 @@ Any g(Any p)
                     (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33,
                     (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38,
                     (Any) tmp_39);
+    py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>> t_frame;  SNK_KEEP(t_frame);
+    static constinit const py::dyn::Site site_write_1{"write"};
+    out_->value = py::stored<Any>(out_, py::dyn::unbound());
+    q->value = py::stored<Any>(q, py::dyn::unbound());
+    Any f = py::dyn::unbound();  SNK_KEEP(f);
     out_->value = py::stored<Any>(out_, py::box(list<Any>()));  SNK_GC();
-    fn<void(Any, Any)> t = t_closure_0{out_};  SNK_KEEP(t);
+    fn<void(Any, Any)> t = py::in_frame(t_frame.make(t_closure_0{out_}));  SNK_KEEP(t);
     // L11: t("mk", lambda: os.makedirs(p))
     Any tmp_1 = py::box(str("mk"));  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_1{p}),

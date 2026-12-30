@@ -125,7 +125,9 @@ void main()
 
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2,
+            SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
+                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2,
                     (py::shadow::ErasedWide) held_2, (Any) held38, (Int) held38_3, (Any) held38_4,
                     (Any) held38_5, (Any) held38_6, (Any) held38_7, (Any) held38_9, (Any) held38_10,
                     (Any) held38_11, (Any) held38_12, (py::shadow::ErasedWide) held_3, (Any) held40,
@@ -134,6 +136,8 @@ void main()
                     (Any) tmp_12, (Any) tmp_13, (Any) held41_2, (Any) tmp_14, (Any) tmp_15,
                     (Any) held41_3, (Any) held41_4, (Any) held41_5, (Any) held41_6, (Any) tmp_16,
                     (Any) tmp_17, (Int) held42_3, (Any) held42_4);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
     auto held =
             py::dyn::as_pair(py::dyn::unpacked(
             py::box(list<Any>{py::box(&R::descriptor), py::box(&U::descriptor)}), 2));
@@ -226,8 +230,10 @@ void main()
             SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(42);
     py::print_in_turn(held42, held42_2, held42_3, held42_4);  SNK_DROP(held42_4); SNK_CHECK_GC(42);
-    dynamic_namedtuple_eq::show(lambda_closure_0{r});  SNK_CHECK(43);
-    dynamic_namedtuple_eq::show(lambda_closure_1{mk});  SNK_CHECK(44);
+    dynamic_namedtuple_eq::show(py::in_frame(lambda_frame.make(lambda_closure_0{r})));
+            SNK_CHECK(43);
+    dynamic_namedtuple_eq::show(py::in_frame(lambda_frame_1.make(lambda_closure_1{mk})));
+            SNK_CHECK(44);
 }
 
 // dynamic_namedtuple_eq.py's top, which the initialisation runs.

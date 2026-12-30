@@ -35,11 +35,13 @@ void f()
     SNK_DEF("f", 2, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
+            SNK_ROOTS(s, (py::stack<py::fn_object<fn<Any()>, rd_closure_0>>) rd_frame,
+                    (fn<Any()>) rd, (Any) result_1, (Any) result_2, (str) tmp_1);
+    py::stack<py::fn_object<fn<Any()>, rd_closure_0>> rd_frame;  SNK_KEEP(rd_frame);
     s->value = py::stored<Any>(s, py::dyn::unbound());
-            SNK_ROOTS(s, (fn<Any()>) rd, (Any) result_1, (Any) result_2, (str) tmp_1);
     s->value = py::stored<Any>(s, py::box(Int(5)));  SNK_GC();
 
-    fn<Any()> rd = rd_closure_0{s};  SNK_KEEP(rd);
+    fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_0{s}));  SNK_KEEP(rd);
 
     SNK_TRY {
         // L9: raise ValueError("s")
@@ -79,10 +81,13 @@ void k()
     SNK_DEF("k", 18, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    s->value = py::stored<Any>(s, py::dyn::unbound());  SNK_ROOTS(s, (fn<void()>) up, (str) tmp_2);
+            SNK_ROOTS(s, (py::stack<py::fn_object<fn<void()>, up_closure_1>>) up_frame,
+                    (fn<void()>) up, (str) tmp_2);
+    py::stack<py::fn_object<fn<void()>, up_closure_1>> up_frame;  SNK_KEEP(up_frame);
+    s->value = py::stored<Any>(s, py::dyn::unbound());
     s->value = py::stored<Any>(s, py::box(Int(1)));  SNK_GC();
 
-    fn<void()> up = up_closure_1{s};  SNK_KEEP(up);
+    fn<void()> up = py::in_frame(up_frame.make(up_closure_1{s}));  SNK_KEEP(up);
 
     SNK_TRY {
         // L26: raise ValueError("s")
@@ -124,10 +129,13 @@ void m()
     SNK_DEF("m", 40, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    s->value = py::stored<Any>(s, py::dyn::unbound());  SNK_ROOTS(s, (fn<str()>) rd);
+            SNK_ROOTS(s, (py::stack<py::fn_object<fn<str()>, rd_closure_2>>) rd_frame,
+                    (fn<str()>) rd);
+    py::stack<py::fn_object<fn<str()>, rd_closure_2>> rd_frame;  SNK_KEEP(rd_frame);
+    s->value = py::stored<Any>(s, py::dyn::unbound());
     s->value = py::stored<Any>(s, py::box(Int(0)));  SNK_GC();
 
-    fn<str()> rd = rd_closure_2{s};  SNK_KEEP(rd);
+    fn<str()> rd = py::in_frame(rd_frame.make(rd_closure_2{s}));  SNK_KEEP(rd);
 
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(46);
 

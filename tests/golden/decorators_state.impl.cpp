@@ -110,12 +110,19 @@ Int _decorated_inner_closure_4::operator()(Int x)
 Int outer(Int k)
 {
     SNK_DEF("outer", 41, Int);
+    SNK_ROOTS(
+            (
+            py::stack<py::fn_object<fn<fn<Int(Int)>(fn<Int(Int)>)>,
+            scaled_closure_3>>) scaled_frame, (fn<fn<Int(Int)>(fn<Int(Int)>)>) scaled,
+            (fn<Int(Int)>) snk_u_Zudecorated_innerZd_2, (fn<Int(Int)>) result_1,
+            (fn<Int(Int)>) inner, (Int) result_2, (Int) result_3);
 
-    fn<fn<Int(Int)>(fn<Int(Int)>)> scaled = scaled_closure_3{k};
+    py::stack<py::fn_object<fn<fn<Int(Int)>(fn<Int(Int)>)>, scaled_closure_3>> scaled_frame;
+            SNK_KEEP(scaled_frame);
+    fn<fn<Int(Int)>(fn<Int(Int)>)> scaled = py::in_frame(scaled_frame.make(scaled_closure_3{k}));
+            SNK_KEEP(scaled);
 
     fn<Int(Int)> _decorated_inner = _decorated_inner_closure_4{k};
-            SNK_ROOTS(scaled, (fn<Int(Int)>) snk_u_Zudecorated_innerZd_2, (fn<Int(Int)>) result_1,
-                    (fn<Int(Int)>) inner, (Int) result_2, (Int) result_3);
     fn<Int(Int)> snk_u_Zudecorated_innerZd_2 = decorators_state::counted(_decorated_inner);
             SNK_KEEP(snk_u_Zudecorated_innerZd_2); SNK_CHECK_GC(49);
 

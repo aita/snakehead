@@ -1013,9 +1013,17 @@ inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.co
 {
     const auto offset = static_cast<std::size_t>(reinterpret_cast<char *>(o) - static_cast<char *>(cell));
     if (offset != 0) {
-        const Status st = detail::note_shifted(heap, cell, offset);
-        if (st != Status::ok)
-            return st;
+#if !defined(SNAKEHEAD_GC_MINI)
+        if (detail::PageHeader *pg = detail::page_of(cell); pg->kind == detail::PageKind::small && offset == header_after_vtable) [[likely]] {
+            const std::size_t i = detail::cell_index(pg, static_cast<std::size_t>(static_cast<char *>(cell) - reinterpret_cast<char *>(pg)) - detail::page_header);
+            pg->shifted[i >> 6] |= std::uint64_t{1} << (i & 63);
+        } else
+#endif
+        {
+            const Status st = detail::note_shifted(heap, cell, offset);
+            if (st != Status::ok)
+                return st;
+        }
     }
     const Type *t = o->type;
     if (t->rescan) {

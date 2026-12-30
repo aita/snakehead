@@ -198,23 +198,24 @@ void run(Int k)
     SNK_DEF("run", 72, void);
 
     py::Cell<Optional<str>>* t = py::make<py::Cell<Optional<str>>>();
-            SNK_ROOTS(k, t, (Optional<Color>) color_1, (Optional<Color>) color_3,
-                    (Optional<Color>) color_4, (str) snk_u_1, (Optional<Color>) color_5,
-                    (str) tmp_1, (Optional<V>) val_1, (Int) snk_u_2, (Optional<V>) val_3,
-                    (str) tmp_2, (Optional<std::pair<Int, str>>) pair_1,
-                    (py::shadow::ErasedWide) held, (Optional<std::pair<Int, str>>) pair_2,
-                    (str) tmp_3, (Optional<double>) fl_1, (Optional<double>) fl_2,
-                    (Optional<double>) fl_3, (str) tmp_5, (py::fn<Int(Int)>) f, (str) tmp_6,
-                    (Optional<bool>) tested96_7, (py::fn<str()>) inner, (str) result_1,
-                    (str) kind_1, (Int) many_1, (str) kwargs_1, (str) kwargs_2, (P*) print_arg0,
-                    (Optional<str>) part_operand, (str) part_chosen, (list<str>) print_arg2,
-                    (py::fn<Optional<str>(Int)>) g, (Optional<str>) result_2,
-                    (list<Optional<str>>) comp, (Optional<str>) y, (Iterator<Optional<str>>*) tmp_7,
-                    (Iterator<Optional<str>>*) generator_1, (list<Optional<str>>) xs,
-                    (Optional<str>) value_1, (str) snk_u_5, (Int) tmp_8,
+            SNK_ROOTS(k, t, (py::stack<py::fn_object<py::fn<str()>, inner_closure_1>>) inner_frame,
+                    (Optional<Color>) color_1, (Optional<Color>) color_3, (Optional<Color>) color_4,
+                    (str) snk_u_1, (Optional<Color>) color_5, (str) tmp_1, (Optional<V>) val_1,
+                    (Int) snk_u_2, (Optional<V>) val_3, (str) tmp_2,
+                    (Optional<std::pair<Int, str>>) pair_1, (py::shadow::ErasedWide) held,
+                    (Optional<std::pair<Int, str>>) pair_2, (str) tmp_3, (Optional<double>) fl_1,
+                    (Optional<double>) fl_2, (Optional<double>) fl_3, (str) tmp_5,
+                    (py::fn<Int(Int)>) f, (str) tmp_6, (Optional<bool>) tested96_7,
+                    (py::fn<str()>) inner, (str) result_1, (str) kind_1, (Int) many_1,
+                    (str) kwargs_1, (str) kwargs_2, (P*) print_arg0, (Optional<str>) part_operand,
+                    (str) part_chosen, (list<str>) print_arg2, (py::fn<Optional<str>(Int)>) g,
+                    (Optional<str>) result_2, (list<Optional<str>>) comp, (Optional<str>) y,
+                    (Iterator<Optional<str>>*) tmp_7, (Iterator<Optional<str>>*) generator_1,
+                    (list<Optional<str>>) xs, (Optional<str>) value_1, (str) snk_u_5, (Int) tmp_8,
                     (std::pair<Optional<str>, Int>) tup, (set<Optional<str>>) s,
                     (list<Optional<str>>) comp_2, (py::shadow::ErasedWide) held_2, (Int) i,
                     (list<Optional<str>>) q, (Optional<str>) item);
+    py::stack<py::fn_object<py::fn<str()>, inner_closure_1>> inner_frame;  SNK_KEEP(inner_frame);
     SNK_TRY {
         // L74: print(color(k), color(k) == Color.RED, color(k) is None)
         Optional<Color> color_1 = maybe_none_kinds::color(k);  SNK_KEEP(color_1); SNK_CHECK(74);
@@ -314,7 +315,7 @@ void run(Int k)
     Optional<str> text_1 = maybe_none_kinds::text(k);  SNK_CHECK(98);
     t->value = py::stored<Optional<str>>(t, text_1);  SNK_CHECK(98);
 
-    py::fn<str()> inner = inner_closure_1{t};  SNK_KEEP(inner);
+    py::fn<str()> inner = py::in_frame(inner_frame.make(inner_closure_1{t}));  SNK_KEEP(inner);
 
     // L103: print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
     str result_1 = inner();  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(103);

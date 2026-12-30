@@ -540,16 +540,17 @@ Int say_closure_0::operator()(Int x)
 list<Int> order(list<Int> log)
 {
     SNK_DEF("order", 54, list<Int>);
+    SNK_ROOTS(log, (py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>>) say_frame,
+            (fn<Int(Int)>) say, (Int) result_1, (Int) part_range_start, (Int) result_2,
+            (Int) part_range_stop, (Int) result_3, (Int) part_range_step, (Int) part_range_count,
+            (Int) i, (Int) part_range_at_from_1, (Int) part_range_at_to_1,
+            (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
 
-    fn<Int(Int)> say = say_closure_0{log};
-            SNK_ROOTS(log, say, (Int) result_1, (Int) part_range_start, (Int) result_2,
-                    (Int) part_range_stop, (Int) result_3, (Int) part_range_step,
-                    (Int) part_range_count, (Int) i, (Int) part_range_at_from_1,
-                    (Int) part_range_at_to_1, (py::RangeLoop<true>) part_range_at_range_1,
-                    (Int) part_range_at_big_1);
+    py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>> say_frame;  SNK_KEEP(say_frame);
+    fn<Int(Int)> say = py::in_frame(say_frame.make(say_closure_0{log}));  SNK_KEEP(say);
+
     // L59: for i in range(say(1), say(9), say(3)):
     //          log.append(-i)
-
     Int result_1 = say(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(59);
     Int part_range_start = result_1;  SNK_KEEP(part_range_start);
 

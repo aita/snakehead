@@ -2692,17 +2692,17 @@ l 2371 2371
 2374 498 raise
 l 2372 2376
 2381 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2385 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2387 499 _remove_tree(name, onexc=onexc)
-2392 502 def _resetperms(path: str) -> None:
-2398 503 if not os.path.islink(path):
-2402 504 os.chmod(path, 0o700)
-2412 19 import os
-2418 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2419 25 from shutil import rmtree as _remove_tree
-2422 39 _BINARY = lib.sys_open_flag(11)
-2426 44 tempdir: str | None = None
-2431 19 import os
+2391 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2394 499 _remove_tree(name, onexc=onexc)
+2399 502 def _resetperms(path: str) -> None:
+2405 503 if not os.path.islink(path):
+2409 504 os.chmod(path, 0o700)
+2419 19 import os
+2425 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2426 25 from shutil import rmtree as _remove_tree
+2429 39 _BINARY = lib.sys_open_flag(11)
+2433 44 tempdir: str | None = None
+2438 19 import os
 file io_in_scope.cppm io_in_scope.py
 33 25 class Holder:
 46 31 class Outer:

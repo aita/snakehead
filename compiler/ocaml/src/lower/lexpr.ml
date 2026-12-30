@@ -1660,7 +1660,17 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
-    ([], C.Braced (Some (closure_struct f ^ template_args f.fast.type_params), self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures), KNone)
+    let struct_ = closure_struct f ^ template_args f.fast.type_params in
+    let made = C.Braced (Some struct_, self_ @ List.map (fun (v : var) -> C.Id v.cname_) f.captures) in
+    if not (Semantic.Closure_frames.in_frame ~id:(closure_struct f) f) then ([], made, KNone)
+    else begin
+      (* in its storage, declared first in the body *)
+      let store = fresh_plain fx (Semantic.Names.cpp f.name ^ "_frame") in
+      fx.frame_decls := !(fx.frame_decls)
+                        @ [ C.s (C.Decl (Printf.sprintf "snakehead::stack<snakehead::fn_object<%s, %s>>" (cty e.ty) struct_, store, C.NoInit)) ];
+      let pure target = if Shadow.enabled () then C.Lined (C.mark_pure, target) else target in
+      ([], C.Call (pure (C.Id "snakehead::in_frame"), [ C.Call (pure (C.Dot (C.Id store, "make")), [ made ]) ]), KNone)
+    end
   | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
     (* it may raise: its value in a temporary, then the check *)
     if e.ty = TNone then

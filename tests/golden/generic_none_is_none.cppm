@@ -590,11 +590,14 @@ template <class T> str in_closure(T y)
     SNK_DEF("in_closure", 65, str);
 
     py::Cell<Optional<T>>* x = py::make<py::Cell<Optional<T>>>();
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<void(T)>, put_closure_0<T>>>) put_frame,
+                    (fn<void(T)>) put);
+    py::stack<py::fn_object<fn<void(T)>, put_closure_0<T>>> put_frame;  SNK_KEEP(put_frame);
     x->value = py::stored<Optional<T>>(x, py::none_of<T>());
 
-    fn<void(T)> put = put_closure_0<T>{x};
+    fn<void(T)> put = py::in_frame(put_frame.make(put_closure_0<T>{x}));  SNK_KEEP(put);
 
-    bool a = x->value == none;  SNK_ROOTS(x, put);
+    bool a = x->value == none;
     put(y);  SNK_DROP(put); SNK_GC();
     return py::format(a, " ", x->value == none);
 }

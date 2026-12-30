@@ -355,13 +355,18 @@ Int add_closure_0::operator()(tuple_of<Int> xs, Int extra)
 void nested()
 {
     SNK_DEF("nested", 121, void);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int(tuple_of<Int>, Int)>, add_closure_0>>) add_frame,
+            (fn<Int(tuple_of<Int>, Int)>) add, (Int) result_1, (Int) result_2, (Int) result_3,
+            (Int) result_4);
 
+    py::stack<py::fn_object<fn<Int(tuple_of<Int>, Int)>, add_closure_0>> add_frame;
+            SNK_KEEP(add_frame);
     std::int64_t base = 100;
 
-    fn<Int(tuple_of<Int>, Int)> add = add_closure_0{base};
-            SNK_ROOTS(add, (Int) result_1, (Int) result_2, (Int) result_3, (Int) result_4);
-    // L127: print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
+    fn<Int(tuple_of<Int>, Int)> add = py::in_frame(add_frame.make(add_closure_0{base}));
+            SNK_KEEP(add);
 
+    // L127: print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
     Int result_1 = add(tuple_of<Int>(), Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(127);
     Int result_2 = add(tuple_of<Int>{1, 2}, Int(0));  SNK_KEEP(result_2); SNK_CHECK_GC(127);
     Int result_3 = add(tuple_of<Int>{1, 2}, Int(3));  SNK_KEEP(result_3); SNK_CHECK_GC(127);

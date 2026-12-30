@@ -44,10 +44,12 @@ void f(Int c)
     SNK_DEF("f", 2, void);
 
     py::Cell<Any>* e = py::make<py::Cell<Any>>();
-    e->value = py::stored<Any>(e, py::dyn::unbound());
-    fn<Any()> rd = rd_closure_0{e};
-            SNK_ROOTS(c, e, rd, (Any) result_1, (str) print_arg0, (Any) result_2,
+            SNK_ROOTS(c, e, (py::stack<py::fn_object<fn<Any()>, rd_closure_0>>) rd_frame,
+                    (fn<Any()>) rd, (Any) result_1, (str) print_arg0, (Any) result_2,
                     (str) print_arg0_2, (Any) result_3, (Any) result_4);
+    py::stack<py::fn_object<fn<Any()>, rd_closure_0>> rd_frame;  SNK_KEEP(rd_frame);
+    e->value = py::stored<Any>(e, py::dyn::unbound());
+    fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_0{e}));  SNK_KEEP(rd);
 
     SNK_TRY {
         // L7: print(rd())
@@ -97,12 +99,14 @@ void g()
     SNK_DEF("g", 24, void);
 
     py::Cell<Any>* e = py::make<py::Cell<Any>>();
-    e->value = py::stored<Any>(e, py::dyn::unbound());
-            SNK_ROOTS(e, (fn<Any()>) up, (Any) result_1, (Any) result_2, (str) print_arg0,
+            SNK_ROOTS(e, (py::stack<py::fn_object<fn<Any()>, up_closure_2>>) up_frame,
+                    (fn<Any()>) up, (Any) result_1, (Any) result_2, (str) print_arg0,
                     (list<Any>) comp, (str) print_arg0_2);
+    py::stack<py::fn_object<fn<Any()>, up_closure_2>> up_frame;  SNK_KEEP(up_frame);
+    e->value = py::stored<Any>(e, py::dyn::unbound());
     e->value = py::stored<Any>(e, py::box(Int(1)));  SNK_GC();
 
-    fn<Any()> up = up_closure_2{e};  SNK_KEEP(up);
+    fn<Any()> up = py::in_frame(up_frame.make(up_closure_2{e}));  SNK_KEEP(up);
 
     // L32: print(up())
     Any result_1 = up();  SNK_KEEP(result_1); SNK_CHECK_GC(32);
@@ -157,11 +161,13 @@ void h()
     SNK_DEF("h", 48, void);
 
     py::Cell<Any>* e = py::make<py::Cell<Any>>();
+            SNK_ROOTS(e, (py::stack<py::fn_object<fn<Any()>, rd_closure_3>>) rd_frame,
+                    (fn<Any()>) rd, (Any) result_1, (str) tmp_1, (Any) result_2);
+    py::stack<py::fn_object<fn<Any()>, rd_closure_3>> rd_frame;  SNK_KEEP(rd_frame);
     e->value = py::stored<Any>(e, py::dyn::unbound());
-            SNK_ROOTS(e, (fn<Any()>) rd, (Any) result_1, (str) tmp_1, (Any) result_2);
     e->value = py::stored<Any>(e, py::box(Int(5)));  SNK_GC();
 
-    fn<Any()> rd = rd_closure_3{e};  SNK_KEEP(rd);
+    fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_3{e}));  SNK_KEEP(rd);
 
     // L54: print(rd())
     Any result_1 = rd();  SNK_KEEP(result_1); SNK_CHECK_GC(54);
