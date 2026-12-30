@@ -16926,6 +16926,7 @@ and function_binding (params : param list) =
   | _ -> Instance
 
 and check_function menv (f : func) : stmt list =
+  match !Crossing.function_ with Some check -> check menv f | None ->
   with_binding (function_binding f.fsig.params) @@ fun () ->
   (* (a generator method's function: Decl gave its self the type) *)
   let of_class = match f.fsig.params with

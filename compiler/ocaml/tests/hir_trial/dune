@@ -1,0 +1,4 @@
+; TRIAL (docs/design/hir-check.md): the HIR of programs, as Check gives it and as Hir_check does, for tests/hir_trial_test.py
+(executable
+ (name hir_trial)
+ (libraries syntax hir semantic hirjson))
