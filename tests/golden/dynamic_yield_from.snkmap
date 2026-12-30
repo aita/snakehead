@@ -139,26 +139,26 @@ g 1134
 1180 71 print(use(f([1, 2, 3]), None, IndexError(1)))
 1190 72 print(use(f([1, 2]), None, None, None))
 1197 73 print(use(f({"a": 1}), None))
-1205 74 print(use(f(5)))
-1211 75 g = f(gen())
-1218 76 next(g)
-1221 77 print(g.close())
-1227 78 print(list(g))
-1237 79 for c in (It, It2):
-1250 80 print(use(outer(c()), None, None, None))
-1258 81 print(use(outer(c()), 1, KeyError(2)))
-1268 82 g = drop(c())
-1274 83 next(g)
-1277 84 g.close()
-1288 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
-1298 106 print(list(three([1, [2]])))
-1306 124 print(list(catches(bad())))
-f 1081 1312 1 <module>
-1316 0 
-g 1514
-g 1517
-g 1520
-g 1523
-g 1538
-g 1541
-g 1544
+1204 74 print(use(f(5)))
+1210 75 g = f(gen())
+1217 76 next(g)
+1220 77 print(g.close())
+1226 78 print(list(g))
+1236 79 for c in (It, It2):
+1249 80 print(use(outer(c()), None, None, None))
+1257 81 print(use(outer(c()), 1, KeyError(2)))
+1267 82 g = drop(c())
+1273 83 next(g)
+1276 84 g.close()
+1287 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
+1297 106 print(list(three([1, [2]])))
+1305 124 print(list(catches(bad())))
+f 1081 1311 1 <module>
+1315 0 
+g 1513
+g 1516
+g 1519
+g 1522
+g 1537
+g 1540
+g 1543

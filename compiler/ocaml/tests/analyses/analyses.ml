@@ -170,7 +170,12 @@ let rejected source out =
 (* The reads of dynamic code's variables that may come before an assignment, which the raise sets count. (A typed module's is
    an error, which a document whose statements are moved is not asked about.) *)
 let unbound_reads (p : program) =
-  Hashtbl.reset Semantic.Defassign.maybe_unbound;
+  (* (what it found of the documents before, by ids that another document of the program has too) *)
+  let module D = Semantic.Defassign in
+  Hashtbl.reset D.maybe_unbound;
+  List.iter Hashtbl.reset [ D.unset_reads ];
+  List.iter Hashtbl.reset [ D.maybe_free; D.unbound_first; D.closed ];
+  List.iter Hashtbl.reset [ D.unbound_by; D.unbound_globals ];
   Semantic.Passes.definite_assignment ~again:true { p with modules = List.filter (fun (m : module_) -> Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) p.modules }
 
 let restrictions (p : program) =

@@ -127,12 +127,12 @@ SNK_SMALL str Other::describe(str prefix)
 }
 
 // L62: def total(items):
-Any total(Any items)
+Int total(Any items)
 {
-    SNK_DEF("total", 62, Any);
+    SNK_DEF("total", 62, Int);
 
     static constinit const py::dyn::Site site_area_1{"area"};
-    Any n = py::dyn::unbound();  SNK_ROOTS(items, n, (Any) it, (py::dyn::Loop) loop_1);
+    Any n = py::dyn::unbound();  SNK_ROOTS(items, n, (Any) it, (py::dyn::Loop) loop_1, (Int) tmp_2);
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
     Any it;  SNK_KEEP(it);
     // L64: for it in items:
@@ -148,7 +148,9 @@ Any total(Any items)
         n = py::dyn::iadd(n, tmp_1);  SNK_KEEP(n); SNK_CHECK(65);
     }
             SNK_DROP(it, loop_1); SNK_CHECK_GC(64);
-    return n;
+    // L66: return n
+    Int tmp_2 = py::unbox_int(n, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(n); SNK_CHECK_GC(66);
+    return tmp_2;
 }
 
 // L69: def names(items):
@@ -200,14 +202,14 @@ void main()
             std::variant<Circle*, Other*, Square*>{std::in_place_index<2>, square_2},
             std::variant<Circle*, Other*, Square*>{std::in_place_index<1>, py::make<Other>()}};
             SNK_ROOTS(square_1, tmp_1, circle_1, tmp_2, dot_1, tmp_3, square_2, items, (Any) tmp_4,
-                    (Any) total_1, (list<str>) names_1, (list<Any>) comp,
+                    (Int) total_1, (list<str>) names_1, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (std::variant<Circle*, Other*, Square*>) s,
                     (Any) value_1, (Any) value_2, (Square*) square_3,
                     (list<std::variant<Square*, Int>>) mixed, (Any) tmp_6);
     // L75: print(total(items), names(items))
     Any tmp_4 = py::dyn::box_list(items, "list[Circle | Other | Square]");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(75);
-    Any total_1 = dynamic_abstract_family::total(tmp_4);  SNK_KEEP(total_1); SNK_CHECK(75);
+    Int total_1 = dynamic_abstract_family::total(tmp_4);  SNK_KEEP(total_1); SNK_CHECK(75);
     list<str> names_1 = dynamic_abstract_family::names(items);  SNK_KEEP(names_1); SNK_CHECK(75);
     py::print(total_1, names_1);  SNK_CHECK_GC(75);
     // L76: print([s.twice() for s in items[:4]])
@@ -244,7 +246,7 @@ void main()
         // L79: print(total(mixed))
         Any tmp_6 = py::dyn::box_list(mixed, "list[Square | int]");
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(79);
-        Any total_2 = dynamic_abstract_family::total(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(79);
+        Int total_2 = dynamic_abstract_family::total(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(79);
         py::print(total_2);  SNK_CHECK_GC(79);
     } SNK_EXCEPT(AttributeError, e) {
         py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(81);

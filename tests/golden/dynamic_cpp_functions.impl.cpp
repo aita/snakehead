@@ -418,13 +418,9 @@ std::pair<Int, str> lambda_closure_10::operator()(str w)
     return {py::len(w), w};
 }
 
-Any lambda_closure_11::operator()(Any v)
+Int lambda_closure_11::operator()(Int v)
 {
-    SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS((Any) tmp_1);
-
-    // L66: -v
-    Any tmp_1 = py::dyn::neg(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
-    return tmp_1;
+    return -v;
 }
 
 // L59: def keys():
@@ -432,10 +428,10 @@ void keys()
 {
     SNK_DEF("keys", 59, void);
 
-    Any nums = py::dyn::unbound();
     list<str> words{"pear", "fig", "banana", "kiwi"};
-            SNK_ROOTS(nums, words, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<str>) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (Any) tmp_9, (Any) tmp_10);
+            SNK_ROOTS(words, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<str>) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (list<Int>) nums, (Any) tmp_9,
+                    (Any) tmp_10);
     // L61: print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
     Any tmp_1 = py::dyn::box_list(words, "list[str]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 =
@@ -465,29 +461,22 @@ void keys()
             SNK_KEEP(tmp_7); SNK_CHECK_GC(62);
     str tmp_8 = py::list_max_by(words, lambda_closure_10{});  SNK_KEEP(tmp_8); SNK_CHECK_GC(62);
     py::print(tmp_7, tmp_8);  SNK_CHECK_GC(62);
-    nums = py::box(list<Any>{py::box(Int(5)), py::box(Int(-3)), py::box(Int(2)), py::box(Int(-8))});
-            SNK_KEEP(nums); SNK_GC();
+    list<Int> nums{5, -3, 2, -8};  SNK_KEEP(nums);
     // L64: nums.sort(key=abs)
-    Any tmp_9 =
+    Any tmp_9 = py::dyn::box_list(nums, "list[int]");  SNK_KEEP(tmp_9); SNK_CHECK_GC(64);
+    Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::abs_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::abs_,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 1, false}};
             static constexpr py::dyn::FuncInfo info{"<built-in>abs", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(64);
-    py::dyn::run(py::dyn::Op(36), "sort/key", {nums, tmp_9});  SNK_CHECK_GC(64);
-    py::print(nums);  SNK_CHECK_GC(65);
-    // L66: nums.sort(key=lambda v: -v, reverse=True)
-    Any tmp_10 = py::dyn::function(fn<Any(Any)>(lambda_closure_11{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"v", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"keys.<locals>.<lambda>", ps, 1}; return &info;
-            }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_10); SNK_CHECK_GC(66);
-    py::dyn::run(py::dyn::Op(36), "sort/key,reverse", {nums, tmp_10, py::box(true)});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(64);
+    py::dyn::run(py::dyn::Op(36), "sort/key", {tmp_9, tmp_10});
             SNK_DROP(tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, words); SNK_CHECK_GC(66);
+            SNK_DROP(tmp_8, tmp_9, words); SNK_CHECK_GC(64);
+    py::print(nums);  SNK_CHECK_GC(65);
+    nums.sort_by(lambda_closure_11{}, true);  SNK_CHECK_GC(66);
     py::print(nums);  SNK_DROP(nums); SNK_CHECK_GC(67);
 }
 

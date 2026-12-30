@@ -246,6 +246,16 @@ let def_time_var_read loc n =
   | None ->
     error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later
 
+(* The variables of other modules that a field's default reads, each with its file and place. Lifetime: one program's check *)
+let field_defaults : (string * A.loc * var) list ref = ref []
+(* ... one that its module sets again is refused, which is known once all are checked *)
+let check_field_defaults () =
+  List.iter (fun (file, loc, v) ->
+      if Hir.is_rebound v then begin
+        Syntax.Diag.file := file;
+        error loc "%s, a variable that its module sets again, as a field's default: not supported yet, as the field would have the value of each time (CPython's has that of the class statement): default it to None and set it in __post_init__" v.vname
+      end) (List.rev !field_defaults)
+
 (* The scope of the module's top being checked (module_init): its except clauses' `as` names are
    module variables in CPython (clause_name_read). *)
 let top_scope : fscope option ref = ref None
@@ -333,6 +343,10 @@ let stmt_call : A.expr option ref = ref None   (* the expression that is the sta
 let not_starred (e : A.expr) = match e.desc with A.Starred _ -> false | _ -> true
 
 let displays_any expected = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
+
+(* CPython's texts where None is what an item is stored into or deleted from *)
+let no_item_assignment = "'NoneType' object does not support item assignment"
+let no_item_deletion = "'NoneType' object does not support item deletion"
 
 (* What a value of type `T | Any` (Hir.TMaybe) raises for None in the arguments of a built-in
    function being checked: by the argument, as written *)
@@ -522,6 +536,11 @@ and operand_union (x : expr) = match x.ty with
   | TUnion _ | TOptional (TUnion _) -> not (num_union x.ty) && dyn_boxable [ x ]
   | _ -> false
 
+(* ... and a dict, a set or a list that an Any holds by reference (`sizes.get(k)` of a dict[int, str] and an Any) *)
+and operand_held (x : expr) = match x.ty with
+  | TDict _ | TSet _ | TFrozenSet _ | TList _ -> dynamic_now () && held_tables && held_as_it_is x
+  | _ -> false
+
 and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
   let kept = captures_kept fs and narrowed = fs.narrowed and file = !Syntax.Diag.file in
   let give_up failed = no_union := Some failed; raise failed in
@@ -533,7 +552,7 @@ and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
         | A.Call (g, _, _), A.Attribute (b, _) when g == c -> [ b ]
         | _ -> [ c ]) (W.children e) in
     let is_union (c : A.expr) = match c.desc with
-      | A.Name _ | A.Attribute _ | A.Subscript _ | A.Call _ | A.IfExp _ | A.BinOp _ -> (match check_expr fs c with x -> operand_union x | exception _ -> false)
+      | A.Name _ | A.Attribute _ | A.Subscript _ | A.Call _ | A.IfExp _ | A.BinOp _ -> (match check_expr fs c with x -> operand_union x || operand_held x | exception _ -> false)
       | _ -> false in
     match List.filter is_union operands with
     | [] -> back (); Anys.suspect := suspect; give_up failed
@@ -549,7 +568,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
   let x = match e.desc with
     | A.Name _ | A.Constant _ | A.Lambda _ -> check_expr_into fs ?expected e
     | _ -> boxed_unions fs e (fun () -> check_expr_into fs ?expected e) in
-  let x = if !boxed_operands <> [] && List.memq e !boxed_operands && (operand_union x || may_be_none x) then to_any e.loc x else x in
+  let x = if !boxed_operands <> [] && List.memq e !boxed_operands && (operand_union x || may_be_none x || operand_held x) then to_any e.loc x else x in
   match (x.e, x.ty) with
   | Call ((Func _ | Method _), _, _), TNone when mixed_now () && (match !stmt_call with Some s -> s != e | None -> true) ->
     (* the None that a call gives, as a value of dynamic code: the call, then the value *)
@@ -2566,6 +2585,13 @@ and check_name fs loc n =
       | Some (GConst k) -> mk (Const k) k.kty loc
       | Some (GVar v) when !Decl.in_def_time && v.vglobal = Some !cur_mod && Hashtbl.mem (W.module_var_names ()) n ->
         def_time_var_read loc n
+      | Some (GVar v) when !Decl.in_def_time && v.vglobal <> Some !cur_mod && !Def_defaults.checking <> None ->
+        (* (another module's, which its functions may set: read once, when the def runs) *)
+        Def_defaults.turn_out_computed ();
+        mk (Local v) v.vty loc
+      | Some (GVar v) when !Decl.in_def_time && !Decl.in_field_default && v.vglobal <> Some !cur_mod ->
+        field_defaults := (!Syntax.Diag.file, loc, v) :: !field_defaults;
+        local_expr fs v loc
       | Some (GVar v) when dynamic_now () -> mk (Local v) v.vty loc
       | Some (GVar v) -> local_expr fs v loc   (* a module variable, which a test narrows as it does a local that functions share *)
       | Some (GFunc f) when implicit_func f -> mk (FuncRef f) (inferred_func_value fs f) loc
@@ -4274,7 +4300,9 @@ and dyn_chain fs loc xs ops =
 and compare_checked fs loc ops xs =
   let one s = [ mk_stmt s loc ] in
   List.iteri (fun k op -> match op with
-      | A.Is | A.IsNot when Types.may_be_tuple (List.nth xs k).ty && Types.may_be_tuple (List.nth xs (k + 1)).ty -> Types.note_identity ()
+      | A.Is | A.IsNot ->
+        let tuple (x : expr) = Types.may_be_tuple x.ty && !Types.holds_tuple !cur_mod x.loc in
+        if tuple (List.nth xs k) && tuple (List.nth xs (k + 1)) then Types.note_identity ()
       | _ -> ()) ops;
   match (ops, xs) with
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when Cdata_check.is_cdata x.ty || Cdata_check.is_cdata y.ty ->
@@ -12424,6 +12452,8 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | A.Return (Some _) -> true
       | _ -> List.exists (List.exists gives) (W.blocks s) in
     let gives = is_gen && List.exists gives body in
+    (* (... that may reach its end gives None there) *)
+    let body = if gives && Bare_hints.falls body then body @ [ Dynamic.returns_none (List.hd (List.rev body)) ] else body in
     (* (what a `v = yield x` is given: None, or what the calls of send() give) *)
     let rec takes (s : A.stmt) = match s.s with
       | A.Assign (_, { desc = A.Yield _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _; _ }, _) -> true
@@ -13447,7 +13477,7 @@ and check_stmt_as fs (st : A.stmt) : stmt list =
   | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } as t ] ->
     none_or_plain (fun () ->
         Option.map (fun (pre, place) -> pre @ check_stmt fs { A.s = A.Delete [ place ]; sloc = loc })
-          (none_place fs loc t "'NoneType' object does not support item deletion"))
+          (none_place fs loc t no_item_deletion))
       (fun () -> del_slice fs loc v lo hi st)
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
   | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
@@ -16015,7 +16045,7 @@ and del_slice fs loc (v : A.expr) lo hi st =
 and del_item fs loc (t : A.expr) =
   let one s = [ mk_stmt s loc ] in
   none_or_plain (fun () ->
-      Option.map (fun (pre, place) -> pre @ del_item fs loc place) (none_place fs loc t "'NoneType' object does not support item deletion")) @@ fun () ->
+      Option.map (fun (pre, place) -> pre @ del_item fs loc place) (none_place fs loc t no_item_deletion)) @@ fun () ->
   match t.desc with
   | A.Subscript (dv, kx) when dynamic_now () && (check_expr fs dv).ty = TAny ->
     one (ExprStmt (dyn "delitem" TNone loc [ check_expr fs dv; as_bound (check_any fs kx) ]))
@@ -16034,7 +16064,7 @@ and del_item fs loc (t : A.expr) =
     let pre, part = sliced_by fs loc (check_expr fs dv) kx in
     pre @ check_stmt fs { A.s = A.Delete [ part ]; sloc = loc }
   | _ ->
-  match (check_expr_ fs t).e with
+  match (stored_place no_item_deletion (check_expr_ fs t)).e with
   | Call (Builtin { bk = Dyn "getitem"; _ }, [ v; k ], _) -> one (ExprStmt (dyn "delitem" TNone loc [ v; k ]))   (* (a typed list, by what may be a slice) *)
   | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->
     (* del d[m]: by its value, a KeyError above 2**63 - 1 *)
@@ -17089,7 +17119,7 @@ and none_place fs loc (target : A.expr) text =
 
 and assign_item fs loc (target : A.expr) (value : A.expr) = into_none_place fs loc target value assign_item_
 and into_none_place fs loc (target : A.expr) (value : A.expr) store =
-  none_or_plain (fun () -> Option.map (into_place fs loc value store) (none_place fs loc target "'NoneType' object does not support item assignment"))
+  none_or_plain (fun () -> Option.map (into_place fs loc value store) (none_place fs loc target no_item_assignment))
     (fun () -> store fs loc target value)
 and into_place fs loc (value : A.expr) store (pre, (place : A.expr)) =
   if is_quiet fs value then pre @ store fs loc place value
@@ -17102,6 +17132,11 @@ and into_place fs loc (value : A.expr) store (pre, (place : A.expr)) =
       | _ -> None in
     let v, first = hold_none fs loc "value" place.loc (as_bound (check_expr fs ?expected:item value)) in
     (first :: pre) @ store fs loc place (a_name v.vname value.loc)
+
+(* c[k] checked as a value, for a statement that stores into it or deletes from it: a None as [c] raises [text] there *)
+and stored_place text (t : expr) = match t.e with
+  | Index (({ e = NotNone (x, Raises _); _ } as c), k) -> { t with e = Index ({ c with e = NotNone (x, Raises text) }, k) }
+  | _ -> t
 
 and assign_item_ fs loc (target : A.expr) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
@@ -17140,7 +17175,7 @@ and assign_item_ fs loc (target : A.expr) (value : A.expr) =
        (first :: pre) @ check_stmt fs (st (A.If (a_cmp by A.Eq (a_int 1 loc) loc, [ to_ plain ], [ to_ part ])))
      | _ -> assert false)
   | _ ->
-  let t = check_expr_ fs target in
+  let t = stored_place no_item_assignment (check_expr_ fs target) in
   match t.e with
   | Call (Builtin { bk = Dyn "getitem"; _ }, [ v; k ], _) ->
     (* v[k] = x of an Any v: x first, then v, then k *)

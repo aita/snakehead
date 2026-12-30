@@ -269,11 +269,23 @@ Word hand_word(Word x, Int levels)
         snakehead::dyn::hand_list(x.p, static_cast<int>(levels.value()), nframes);
     return x;
 }
+// Whether an Any becomes an item of the type t with nothing lost: not a tuple with a container in it, which would be a copy
+bool plain_item(const Image* im, std::uint32_t t, bool inside = false)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_TUPLE: return std::all_of(d.items.begin(), d.items.end(), [&](std::uint32_t x) { return plain_item(im, x, true); });
+    case T_TUPOF: return false;
+    case T_ANY: return !inside || d.a != 0;   // (a bytes, a bytearray)
+    case T_LIST: case T_DICT: case T_OPT: case T_FUNC: case T_GEN: return !inside;
+    default: return true;
+    }
+}
 // x as an item of the typed list f, or the TypeError
 Word item_for(const FieldListW* f, Word x)
 {
     const std::uint32_t e = f->im->types[f->t].a;
-    if (f->im->types[e].tag == T_TUPLE || f->im->types[e].tag == T_TUPOF)
+    if (!plain_item(f->im, e))
         return snakehead::dyn::refuse_field_list("a change"), Word();
     if (!snakehead::dyn::changing_typed(f->of))
         return Word();
@@ -5615,6 +5627,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return x != nullptr ? *x : (n == 3 ? args[2] : wp(nullptr));
         }
         if ((name == "pop" || name == "setdefault") && (n == 2 || n == 3)) {
+            if (name == "pop" && (any_kind(args[1]) != A_OBJ || args[1].p->type != &StrObject::gc_type))   // (no key of it)
+                return n == 3 ? args[2] : (throw_key(args[1]), Word());
             const str key = key_of(args[1]);
             if (raised())
                 return Word();

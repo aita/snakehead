@@ -153,6 +153,11 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/infer_empty_for_optional.py::count": NARROWED_UNIONS,
+    "tests/cases/infer_empty_for_optional.py::first": NARROWED_UNIONS,
+    "tests/cases/infer_empty_for_optional.py::sizes": NARROWED_UNIONS,
+    "tests/cases/dynamic_any_items_optional.py::Row.__init__:self.names": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_any_items_optional.py::Row.__init__:self.table": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_any_hints.py::Vec.__init__:self.tag": ANY_LOOKED_FOR,
     "tests/cases/dynamic_generic_class.py::inside": ANY_LOOKED_FOR,
     "tests/cases/dynamic_list_narrowed.py::change": ANY_LOOKED_FOR,
@@ -176,6 +181,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/order_reflected.py": ORDER_UNHINTED,
     "tests/cases/heapq_objects_expression.py": ORDER_UNHINTED,
     "tests/cases/generic_base_override_bare.py::Base.__init__": GENERIC_CLASSES,
+    "tests/cases/dynamic_list_narrowed.py::change": DYNAMIC_MODULE,
+    "tests/cases/dynamic_list_narrowed.py::heaps:h": DYNAMIC_MODULE,
     "tests/cases/generic_base_override_bare.py::Base._put": GENERIC_CLASSES,
     "tests/cases/generic_base_override_bare.py::Pairs.shown": GENERIC_CLASSES,
     "tests/cases/generic_base_override_bare.py::Pairs.text": GENERIC_CLASSES,

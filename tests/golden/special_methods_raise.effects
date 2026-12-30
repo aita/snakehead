@@ -44,17 +44,17 @@ Named.__repr__: may raise ValueError; noalloc
 Differs.__ne__: may raise ValueError; noalloc
 Differs.__enter__: may raise ValueError; noalloc
 Differs.__exit__: may raise ValueError; noalloc
-plain: noraise; may allocate: line 283 appends to a list, which can allocate
-frozen: noraise; may allocate: line 475 appends to a list, which can allocate
+plain: may raise OverflowError; may allocate: line 283 appends to a list, which can allocate
+frozen: may raise OverflowError; may allocate: line 475 appends to a list, which can allocate
 named: noraise; may allocate: line 667 appends to a list, which can allocate
 enum: noraise; may allocate: line 750 appends to a list, which can allocate
 held: noraise; may allocate: line 813 appends to a list, which can allocate
 differs: noraise; may allocate: line 861 appends to a list, which can allocate
-main: noraise; may allocate: line 873 allocates a list
+main: may raise OverflowError; may allocate: line 873 allocates a list
 Color_str_: may raise ValueError; noalloc
 Color_repr_: may raise ValueError; noalloc
-$init: noraise; may allocate: line 884 calls main, which allocates a list (line 873)
-$start: noraise; may allocate: line 884 calls $init, which calls main, which allocates a list (line 873)
+$init: may raise OverflowError; may allocate: line 884 calls main, which allocates a list (line 873)
+$start: may raise OverflowError; may allocate: line 884 calls $init, which calls main, which allocates a list (line 873)
 lambda (line 372): may raise ValueError; noalloc
 lambda (line 442): may raise ValueError; noalloc
 lambda (line 564): may raise ValueError; noalloc

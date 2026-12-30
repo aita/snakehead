@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. A `dict[str, int]` is still
-refused there, by a `TypeError` that says so: its words have no tags, and it needs a form of its own.
+**Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. The words of a
+`dict[str, int]` have no tags there, so where an `Any` is made of one, each dict of that type is one of dynamic code in the whole image (`Vmgen.shared_dicts`); not at the prompt, nor in a program that loads images of modules, where it is a `TypeError` that says so.
 
 A `dict[str, int]`, a `set[str]`, a `frozenset[int]` that a hint gives its type, in dynamic code: read and changed there as any other, and one of dynamic code
 given to typed code. In both directions there is **one object**, as in CPython.
@@ -16,7 +16,7 @@ place, find a key, put, take. It is what `FieldList` is for a list. A copy would
 - **A key** is looked up as its equal of the table's type (`d[1.0]` in a `dict[int, str]`). One whose type does not tell (a `StrEnum`'s member) is looked for among the entries of its hash.
 - **A key that is there stays** when it is set again as an equal one, as in CPython.
 - **A value or a new key of another type** is a `TypeError`: typed code would read it as what the hint says. The rule of a list's items holds: a bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float.
-- **Only where a hint gives the type.** The type of a dict that inference found is a guess, which what dynamic code stores may prove wrong; that dict becomes one of `Any`s, as before.
+- **Only where a hint gives the type, or the flow of types proves it** (flow-types.md, 17). The type of another dict that inference found is a guess, which what dynamic code stores may prove wrong; that dict becomes one of `Any`s.
 
 ## Dynamic to typed: the one becomes the other
 

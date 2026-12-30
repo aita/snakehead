@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_frozenset_ints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::frozenset, py::list, py::set, py::str;
 
 }  // namespace snk::dynamic_frozenset_ints
 
@@ -48,8 +48,6 @@ inline Any first{};
 inline bool snk_h_set_first{};
 inline Any again{};
 inline bool snk_h_set_again{};
-inline Any s{};
-inline Any f{};
 inline Dice* d{};
 inline Int total{};
 inline Int top{};
@@ -66,12 +64,35 @@ inline Int k{};
 inline bool snk_h_set_k{};
 inline Any odd{};
 inline bool snk_h_set_odd{};
+inline set<Int> s = set<Int>::of_object(nullptr);
+inline frozenset<Int> f = frozenset<Int>(nullptr);
 
 // L15: def some(d, n, top):
 list<Int> some(Dice* d, Int n, Int top);
 
 // L19: def told(a, b):
 Any told(Any a, Any b);
+
+// L55: min(f)
+struct lambda_closure_0 {
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L55: min(s)
+struct lambda_closure_1 {
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L59: min(f - f)
+struct lambda_closure_2 {
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -80,8 +101,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, b);
     py::trace(tracer, first);
     py::trace(tracer, again);
-    py::trace(tracer, s);
-    py::trace(tracer, f);
     py::trace(tracer, d);
     py::trace(tracer, total);
     py::trace(tracer, top);
@@ -92,6 +111,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, left);
     py::trace(tracer, k);
     py::trace(tracer, odd);
+    py::trace(tracer, s);
+    py::trace(tracer, f);
 }
 
 // dynamic_frozenset_ints.py's top, which the initialisation runs.

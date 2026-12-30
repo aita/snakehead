@@ -10,6 +10,8 @@
 // both have one object, as in CPython.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -24,6 +26,30 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::dict, py::frozenset, py::list, py::set,
         py::str, py::tuple_of;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::dyn_typed_dict_taken
 
 export namespace snk::dyn_typed_dict_taken {
@@ -32,8 +58,8 @@ export namespace snk::dyn_typed_dict_taken {
 struct Names : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any names{};
-    Any tags{};
+    dict<str, Int> names{};
+    set<Int> tags{};
     Any dyn_attrs_{};
 
     // L9: def __init__(self, names: dict[str, int], tags: set[int]) -> None:
@@ -88,7 +114,14 @@ SNK_SMALL Int frozen(frozenset<Int> s);
 SNK_SMALL dict<str, Int> given_back(dict<str, Int> d);
 
 // L78: def failed(f, *args):
-Any failed(Any f, tuple_of<Any> _dyn_args);
+Optional<str> failed(Any f, tuple_of<Any> _dyn_args);
+
+// L132: iter(u) print(next(walk) in n.tags, sorted(walk)[-1]) if __name__ == "__main__":
+struct lambda_closure_0 {
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // L85: def main():
 void main();

@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::nan_elements_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::KeyError, py::ValueError, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "nan_elements_dynamic.py";
 
@@ -77,13 +77,11 @@ void snk_h_top()
     nan_elements_dynamic::snk_h_set_x = false;
     nan_elements_dynamic::d = py::stored_global<Any>(py::dyn::unbound());
     nan_elements_dynamic::snk_h_set_d = false;
-    nan_elements_dynamic::s = py::stored_global<Any>(py::dyn::unbound());
-    nan_elements_dynamic::snk_h_set_s = false;
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_x_5_0_item_1, (Any) _dyn_x_5_0_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) x_1, (Any) d_1, (Any) d_2, (Any) x_2,
-                    (Any) held8_2, (Any) d_3, (Any) x_3, (Any) held8_3, (Any) x_4, (Any) s_1,
-                    (Any) x_5, (Any) d_4, (Any) tmp_4, (Any) s_2, (Any) x_6, (Any) s_3, (Int) tmp_5,
-                    (Any) s_4);
+                    (Any) tmp_2, (Any) x_1, (Any) d_1, (Any) d_2, (Any) x_2, (Any) held8_2,
+                    (Any) d_3, (Any) x_3, (Any) held8_3, (Any) x_4, (set<double>) s_1, (Any) tmp_3,
+                    (Any) x_5, (Any) d_4, (Any) tmp_4, (set<double>) s_2, (Any) tmp_5, (Any) x_6,
+                    (set<double>) s_3, (Int) snk_u, (set<double>) s_4, (set<double>) s_5);
     // L4: n = float("nan")
 
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(4);
@@ -104,10 +102,7 @@ void snk_h_top()
                     {py::box(1.0), py::box(str("one"))});  SNK_KEEP(tmp_2); SNK_CHECK(6);
             nan_elements_dynamic::d = py::stored_global<Any>(tmp_2);  SNK_CHECK(6);
             nan_elements_dynamic::snk_h_set_d = true;
-            // L7: s = {1.0, 2.0}
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(1.0), py::box(2.0)});
-                    SNK_KEEP(tmp_3); SNK_CHECK(7);
-            nan_elements_dynamic::s = py::stored_global<Any>(tmp_3);  SNK_CHECK(7);
+            nan_elements_dynamic::s = py::stored_global<set<double>>(set<double>{1.0, 2.0});
             nan_elements_dynamic::snk_h_set_s = true;
             // L8: print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
             Any x_1 = nan_elements_dynamic::x;  SNK_KEEP(x_1);
@@ -122,45 +117,45 @@ void snk_h_top()
             Any held8_3 = py::dyn::callmethod(site_pop_1, d_3, {x_3, py::box(str("gone"))});
                     SNK_KEEP(held8_3); SNK_CHECK(8);
             Any x_4 = nan_elements_dynamic::x;  SNK_KEEP(x_4);
-            Any s_1 = nan_elements_dynamic::s;  SNK_KEEP(s_1);
-            bool held8_4 = py::dyn::is_in(x_4, s_1);  SNK_CHECK(8);
+            set<double> s_1 = nan_elements_dynamic::s;  SNK_KEEP(s_1);
+            Any tmp_3 = py::dyn::boxed(s_1);  SNK_KEEP(tmp_3); SNK_CHECK(8);
+            bool held8_4 = py::dyn::is_in(x_4, tmp_3);  SNK_CHECK(8);
             Any x_5 = nan_elements_dynamic::x;  SNK_KEEP(x_5);
             Any d_4 = nan_elements_dynamic::d;  SNK_KEEP(d_4);
             Any tmp_4 = py::dyn::callmethod(site_keys_1, d_4, {});  SNK_KEEP(tmp_4); SNK_CHECK(8);
             bool held8_5 = py::dyn::is_in(x_5, tmp_4);  SNK_CHECK(8);
             py::print_in_turn(held8, held8_2, held8_3, held8_4, held8_5);  SNK_CHECK(8);
             // L9: s.discard(x)
-            Any s_2 = nan_elements_dynamic::s;  SNK_KEEP(s_2);
+            set<double> s_2 = nan_elements_dynamic::s;  SNK_KEEP(s_2);
+            Any tmp_5 = py::dyn::boxed(s_2);  SNK_KEEP(tmp_5); SNK_CHECK(9);
             Any x_6 = nan_elements_dynamic::x;  SNK_KEEP(x_6);
-            py::dyn::callmethod(site_discard_1, s_2, {x_6});  SNK_CHECK(9);
+            py::dyn::callmethod(site_discard_1, tmp_5, {x_6});  SNK_CHECK(9);
             // L10: print(len(s), len(s & {1.0}))
-            Any s_3 = nan_elements_dynamic::s;  SNK_KEEP(s_3);
-            Int tmp_5 = py::dyn::len(s_3);  SNK_KEEP(tmp_5); SNK_CHECK(10);
-            Any s_4 = nan_elements_dynamic::s;  SNK_KEEP(s_4);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(1.0)});
-                    SNK_DROP(_dyn_x_5_0_1, d_1, d_2, d_3, d_4, s_1, s_2, s_3);
-                    SNK_DROP(held8_2, held8_3, tmp_2, tmp_3, tmp_4, x_1, x_2, x_3);
-                    SNK_DROP(x_4, x_5, x_6); SNK_CHECK(10);
-            Any tmp_7 = py::dyn::bit_and(s_4, tmp_6);  SNK_DROP(s_4); SNK_CHECK(10);
-            Int tmp_8 = py::dyn::len(tmp_7);  SNK_CHECK(10);
-            py::print(tmp_5, tmp_8);  SNK_CHECK(10);
+            set<double> s_3 = nan_elements_dynamic::s;  SNK_KEEP(s_3);
+            Int snk_u = py::len(s_3);  SNK_KEEP(snk_u);
+            set<double> s_4 = nan_elements_dynamic::s;  SNK_KEEP(s_4);
+            py::print(snk_u, py::len(s_4 & set<double>{1.0}));
             SNK_TRY {
                 // L12: print(d[x])
                 Any d_5 = nan_elements_dynamic::d;
                 Any x_7 = nan_elements_dynamic::x;
-                Any tmp_9 = py::dyn::getitem(d_5, x_7);  SNK_CHECK(12);
-                py::print(tmp_9);  SNK_CHECK(12);
+                Any tmp_6 = py::dyn::getitem(d_5, x_7);  SNK_CHECK(12);
+                py::print(tmp_6);  SNK_CHECK(12);
             } SNK_EXCEPT(KeyError, e) {
                 py::print("KeyError", py::text_of_exception(e));  SNK_CHECK(14);
             } SNK_END_TRY
             SNK_TRY {
                 // L16: s.remove(x)
-                Any s_5 = nan_elements_dynamic::s;
+                set<double> s_5 = nan_elements_dynamic::s;  SNK_KEEP(s_5);
+                Any tmp_7 = py::dyn::boxed(s_5);  SNK_DROP(s_5); SNK_CHECK(16);
                 Any x_8 = nan_elements_dynamic::x;
-                py::dyn::callmethod(site_remove_1, s_5, {x_8});  SNK_CHECK(16);
+                py::dyn::callmethod(site_remove_1, tmp_7, {x_8});  SNK_CHECK(16);
             } SNK_EXCEPT(KeyError, e) {
                 py::print("KeyError", py::text_of_exception(e));  SNK_CHECK(18);
-            } SNK_END_TRY
+            } SNK_END_GUARD
+                    SNK_DROP(_dyn_x_5_0_1, d_1, d_2, d_3, d_4, s_1, s_2, s_3);
+                    SNK_DROP(s_4, held8_2, held8_3, tmp_2, tmp_3, tmp_4, tmp_5, x_1);
+                    SNK_DROP(x_2, x_3, x_4, x_5, x_6); SNK_PASS();
         }
     }
 

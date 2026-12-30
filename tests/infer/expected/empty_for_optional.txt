@@ -1,5 +1,0 @@
-tests/infer/empty_for_optional.py:17: def main() -> None
-tests/infer/empty_for_optional.py:18: names: list[str]
-tests/infer/empty_for_optional.py:22: texts: list[str]
-tests/infer/empty_for_optional.py:24: table: dict[str, int]
-tests/infer/empty_for_optional.py:25: seen: set[int]
