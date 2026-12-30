@@ -179,4 +179,6 @@ The owner's measure: taken in if it is much faster for what it costs; 0.5 has pr
 - **For 0.5: the loop tier's way first**, on the back end that is chosen. It gives most of the speed for the least, on the most programs.
 - **Tracing as it is: not to be taken in.** Its gain is large but for programs that make small objects in hot loops, and compiling has no bound that suits a short program.
 - **What to keep of it**: the record of a round, exits that make objects, objects as values. They fit the loop unit of section 6, and are worth a second look there, after 0.5 if the time is short.
-- The benchmarks are small and chosen for this. **How often real programs are like `objects` was not measured**, and would decide it.
+- The benchmarks above are small and chosen for this. **On 32 public programs** (are-we-fast-yet and pyperformance, measured later for `bytecode-opt.md` on `claude/05-bytecode-opt`; the fastest of 5) tracing is 1.24 times as
+  fast as the JIT without hints and 1.64 times with, the loop tier 1.17 and 1.32. Tracing ranges from 0.77 (Richards and Storage with hints) to 4.2 times, the loop tier from 0.94 to 3.0. So its gain on whole
+  programs is real, and so is what it can cost; why those two get slower was not looked into.
