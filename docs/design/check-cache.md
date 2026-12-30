@@ -6,8 +6,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 kept; libraries can be built beforehand; when the C++ is generated is to be looked at.
 Marks: **measured** (here, section 2, or on the page linked), **read** (in the code at `827bbb5d`), *est.* (a guess).
 
-It builds on [separate-compilation.md](separate-compilation.md), called *SC* here, and does not repeat it: the unit (SC 3), the remedies O, S, T, G, J for what later code can undo (SC 5), inference across a border (SC 6) and the test that
-a lost fact is found (SC 11) hold as they are. New here: what exactly is kept now that the HIR is H1 and H2, libraries as something one can build, the choice of when the C++ is made, and figures.
+It builds on [separate-compilation.md](separate-compilation.md), called *SC* here, and does not repeat it: the unit (SC 3), the remedies O, S, T, G, J for what later code can undo (SC 5), and the test that
+a lost fact is found (SC 11) hold as they are. **Inference across a border (SC 6) does not**: the owner decided two language modes the same day, `snakehead` and `cpython` (`types-and-options.md` (`claude/05-types-design`), called *TO* here), and with them what a unit shows to others; sections 3, 4, 6 and 8 follow that. New here: what exactly is kept now that the HIR is H1 and H2, libraries as something one can build, the choice of when the C++ is made, and figures.
 Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `ir-layers.md` (`claude/05-bytecode-design`), and `loading.md` as it is on `claude/05-loading` (its sections 9 to 13).
 
 ## 1. In short
@@ -101,17 +101,17 @@ Five parts for each unit, in SC's files. What differs from SC 4 is in bold.
 
 | part | what | who reads it |
 |---|---|---|
-| **shape** | public names, signatures, classes, constants, variables, imports and their order (SC 4) | every user |
+| **shape** | public names, signatures, classes, constants, variables, imports and their order (SC 4), and **each module's language mode**. **Of types it holds written hints alone** (TO 8, 10.2): a `snakehead` unit's public names all have them, or its build fails; a `cpython` unit's public name without one is "no hint" | every user |
 | **bodies: H2** | the checked tree of each function and method, with an index by name, **before** the rewrites of `opt/`; for generic functions the one body over `T` | release; who specialises; the VM; later MIR |
-| **templates: H1** | only of what is typed at the use: unhinted public functions. SC has the syntax tree here; H1 has the names resolved already. Those of the module, private ones too, lead to entries of the unit, which are then in the file though not in the shape | who makes an instance |
+| **the tree: H1** | of every module, names resolved and not yet checked: it does not depend on the mode. **No templates**: nothing is typed at the use any more (section 6). It is kept for the REPL, which runs what it imports in its own mode and builds a module of the other mode again from this (TO 9); an image carries it too | the REPL; a build in the other mode |
 | **facts** | by function: edges, raises, what escapes, ...; **what the order of initialisation reads: the module variables a function reads and binds, and the imports it runs** | the final pass; release |
 | **findings** | obligations (SC 5, G), functions that failed with their error, warnings, **the types that inference found** | the final pass; `check`, the editor, `annotate` |
 
 **Inference's results** are kept in three forms, for three readers:
 
-1. as the types in the shape and in H2, which is all a user of the unit needs;
+1. as the types in H2. **Not in the shape**: a user of the unit reads written hints alone, so an edit of a body never makes a user stale. What inference found for a `cpython` unit's public names is kept with the findings, for reports and for a release build's speed;
 2. as a list of places with the hint found, what `--show-inferred`, `--emit-annotated` and an editor show (`Infer.report`), so that these need no second run;
-3. for dynamic code, which names became `Any`, and why (`Anys_report`).
+3. for `cpython` modules (dynamic code), which names are held as boxes, and why (`Anys_report`).
 
 Not kept is how inference came there (the records of its runs): a unit whose key changed is inferred from nothing. [trust-hints.md](trust-hints.md), row c of its section 5, has the finer grain, a component of functions, and can come inside a unit later.
 
@@ -142,10 +142,10 @@ Diagnostics hold places and quote the source, so they are out of the shape's dig
 | the digest of each source, and the listings of the directories where a module was looked for and **not** found | a new file can shadow one, or make an `except ImportError` untrue |
 | of each direct import, the digest of its **shape** | not its body, its places or its facts |
 | of each template or generic body that was specialised: that body's digest | SC 8 |
-| **options that change H2**: `--int`; threads (they rewrite the tree); `dynamic`, `ignore-hints`, open containers, for the modules they name; the record of inferred hints (`snakehead.hints`); the target system where it decides an import (`Implicit_import.target`); whether the program loads modules | SC 3 |
+| **what changes H2**: each module's **language mode** (TO 5.2: said in the module, or the build's default for a file that says nothing); `--int`; threads (they rewrite the tree); the target system where it decides an import (`Implicit_import.target`). `dynamic`, `ignore-hints` and open containers are no options any more but the `cpython` mode; the record `snakehead.hints` is proposed to go (TO 13), and is in the key while it exists. **Whether the program loads modules** is proposed to be in no key, a unit being built open always (TO 10.3); step 1 tries that | SC 3; TO 4, P7 |
 | the compiler: section below | |
 
-**Not in it**: toolchain, profile, collector, defines, debug information, `--small`, the rewrites' switches (they run on H2, after it), and the warnings' settings. That is the reason to end the file at H2: the usual configurations are two, with threads and without, where C++ has that number times every toolchain and profile. An option that
+**Not in it**: what is for the C++ alone (toolchain, profile, collector, defines, debug information, `--small`, the rewrites' switches, which run on H2, after it), and the options of diagnostics (`pedantic`, the warnings' settings). These are TO's three kinds: meaning, in the key; build, in the key of the objects alone; diagnostics, in none. A module's mode is its own and no configuration: a library has each module once. That is the reason to end the file at H2: the usual configurations are two, with threads and without, where C++ has that number times every toolchain and profile. An option that
 nobody has sorted into one of the two lists should fail the build of the compiler, as a constructor missing from the format's writer does; a list in a text would be forgotten.
 
 **The compiler's version.** Two cases, with two rules:
@@ -181,14 +181,14 @@ all the same, so that a reader refuses with a reason (`--explain`), and because 
 | **a generic function or class** (499 of the library's 3,394 typed functions, **measured**) | checked **once**, over `T`; one body in H2; facts name `T` ("raises what `T.__eq__` raises") | its instance's type from the shape alone, no body read for `check`. In C++ the template is in the header and clang makes the instance; release and MIR make one from H2 |
 | ... of a closed list of types (`Numeric`) | each combination, as today (`mono`) | chooses one |
 | **`Callable`, `Iterable`, `Sequence` parameters** | the variants that `Read_params` writes, all | chooses one |
-| **an unhinted public function of typed code** | the instances that the unit's own calls ask for, and H1 | another tuple of types: checked from H1, in the user's unit, kept there; its key has the body's digest (SC 6) |
-| **... of dynamic code** (49 modules of the library; 1,359 of their 1,809 functions lack a hint) | `Any` parameters, compiled once | nothing. A typed instance is release's choice |
-| **an unhinted public class** | its fields as the unit's code settles them, or an obligation | an error at the use, or a hint (SC 12.1, open) |
+| **an unhinted public function of a `snakehead` unit** | **an error of the unit's build**: what a `snakehead` unit shows outside has written hints (decided, TO 8). Inside the unit, and for private names, inference is as today | nothing |
+| **... of a `cpython` unit** (dynamic code: 49 modules of the library; 1,359 of their 1,809 functions lack a hint) | takes and gives boxes, compiled once; the shape says "no hint" | a `snakehead` user has an `Any` from it and narrows; a hinted result is tested as it comes back (TO 8). A typed instance is release's choice |
+| **an unhinted public class** | `snakehead`: its public fields need hints, as above (SC 12.1 is settled so). `cpython`: its fields take anything | nothing |
 | **special versions for speed**: copies for constants (`Const_params`), ranges, value classes, no test after a call that cannot raise | none in dev | release alone, from H2 |
 
 - **For the standard library this question is nearly empty**: its typed modules have no function without a hint, and its dynamic ones are `Any` by nature. So it can be built first, without SC 6 being settled.
-- It is a real one for users' packages without hints. The rule stays SC's: *what a program means may depend on where its units' borders are, never on the cache, the profile or the order of builds*. What is specialised for speed may differ between dev and release, what is specialised for meaning may not.
-- A library's author who wants no surprise runs `snakehead annotate`: then the shape no longer depends on a body.
+- For users' packages it is settled by the modes (TO 8): **what a program means depends neither on where its units' borders are nor on the cache, the profile or the order of builds.** SC 6's rule, that it may depend on the borders, is not needed. What is specialised for speed may differ between dev and release; nothing is specialised for meaning.
+- A `snakehead` library whose public names lack hints is told so by its build; `snakehead annotate` writes them.
 
 ## 7. When the C++ is made
 
@@ -223,7 +223,7 @@ A plain consequence for S4 of build-speed.md: the common instances (`list[int]`,
 
 ## 8. Loaded modules (`claude/05-loading`)
 
-Today a loaded module is compiled alone, as dynamic code with its hints taken off, since "the program's types are not known there" (loading.md, 9, item 2), and the image has no hash of an interface. The shape is what is missing there:
+With the modes a loaded module is in the mode it says, as any module, and its own hints are read by that mode (TO 5.2, 8); in the REPL it runs in the REPL's mode, built again from its tree where the two differ (TO 9). Today a loaded module is compiled alone, as dynamic code with its hints taken off, since "the program's types are not known there" (loading.md, 9, item 2), and the image has no hash of an interface. The shape is what is missing there:
 
 - **What the program gives out**: `snakehead build` of a program with `register=` writes, beside it, the **shapes of the registered modules**, with nothing private, no body and no facts: `app.exports` (the name is open). It is what an author of plug-ins gets from the program's author, and holds no source.
 - **`snakehead vm --module --against app.exports plug.py`** then reads the program's types:
@@ -279,11 +279,13 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work:
 6. **`check` does not compare with CPython's `ast` by default.** Step 0 as a whole goes into 0.5, not into 0.4.0.
 7. **`app.exports` in 0.5, for errors alone**: section 8's first use.
 
-**Open**, and needed before step 5: from SC, an unhinted public class (12.1) and the directory as the unit (12.2). How options are sorted, and whether a type that inference found for an unhinted public name is part of the shape, also depends on `types-and-options.md` (`claude/05-types-design`, in work).
+**Settled since by the owner's decisions in TO** (its section 12, lines 12 and 13): how options are sorted (section 4); that a type which inference found is no part of a shape (section 3); what an unhinted public function or class is across a border (section 6, and with it SC 12.1).
+
+**Open**, and needed before step 5: the directory as the unit (SC 12.2), which now also decides which names must have written hints.
 
 ## 12. What is not known
 
 - What dev programs lose with open borders. Nothing here ran one.
-- Whether the bodies of the library stay the same when a program has dynamic code: today's text has copies of functions for `Any`s there (`random`, 2.4). If they cannot be made part of the unit, dynamic programs get a configuration of their own, and the library three or four in place of two.
+- Whether the bodies of the library stay the same when a program has `cpython` modules (dynamic code): today's text has copies of functions for `Any`s there (`random`, 2.4). If they cannot be made part of the unit, dynamic programs get a configuration of their own, and the library three or four in place of two.
 - The 4,255 bodies were checked within programs that import one module each, not as open units, and the dynamic modules only where another module uses them. That none fails says that their types hold, not that no refusal of SC 5 (G) awaits.
 - Windows, MSVC and WebAssembly were not measured, nor users' packages: the programs are the tests'.
