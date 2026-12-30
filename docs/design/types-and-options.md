@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-30). A design alone: nothing here is built, and SPEC.md and the other notes are as they were. The owner asked for the handling of types to be looked at again and the options put in order,
+**Status: proposed** (2026-12-30). Sections 11 and 12, on libraries and the build, were added the same day at the owner's word. A design alone: nothing here is built, and SPEC.md and the other notes are as they were. The owner asked for the handling of types to be looked at again and the options put in order,
 judged **by how clean the design is, not by what the change costs**; so no row below is kept because it exists, and none is weighed by the work of leaving it.
 **[Decided]** marks the owner's lines of today (section 8 has them word for word); all else is **[Proposed]**.
 
@@ -67,7 +67,8 @@ program and never changes one. `dynamic`, `ignore-hints`, `open-containers`, the
 | `# snakehead: ignore[TAG]` | a line | that line |
 | `build(register=True or [...])`, `refuse=[...]` | the project file | what a host or a loaded module reaches by name; which modules a loaded one may not import |
 | `host_threads`, `host_shares` | `build(...)`, command | threads of a host; not about types, listed since the request names the host's options |
-| `host_enters` | **not found** in the code or the notes of `claude/04-next` and `claude/05-loading` | the nearest are a stub's `reenters` (SPEC.md 9.2) and the two above |
+| `host_enters` | `build(host_enters=True)`, `--host-enters` (`claude/thread-overhead`, docs/hosts.md) | that the host uses the objects of a program with threads only inside its entries and by handles; not about types |
+| `--open-exports` | the command (`claude/05-loading`, `dd95daac5`) | 2.2 row 3 only when asked for, in place of by itself |
 | `check --show-inferred`, `annotate [--diff\|--check]` | commands | show or write what inference found |
 | `threads=racy` | comment, command | no locks; changes results, not about types |
 
@@ -249,7 +250,8 @@ One rule (P4, P5): **a value is tested where it enters a hinted place from a pla
 | tag `never-called` | **gone** | such a function is compiled (5.2) |
 | `register=`, `refuse=` | stay | |
 | `host_threads`, `host_shares` | stay | not about types |
-| `host_enters` | nothing to decide | it does not exist (2.3) |
+| `host_enters` | stays | not about types; a fact about the host, as the two above |
+| `--open-exports` | **gone** | as `open-containers`: what is exported without a hint is open by the rule |
 | `--show-inferred`, `annotate` | stay | `annotate` writes no record |
 
 What is left that touches types: `hints=` and `typed`, beside `int=`, the tags and `register=`.
@@ -293,9 +295,128 @@ They fit the model: 2 and 3 are P2's first half with 5.7; 4 is P2's second half 
 7. **`snakehead.hints` goes**: what `annotate` writes binds from then on.
 8. **Fixed widths as hints** (5.5): left as a declaration that `hints=cpython` refuses, or moved to values in integers.md.
 9. **A container without a hint that enters a hinted place keeps the contract afterwards** (section 6), in place of the copy.
+10. **A library that is built beforehand is a product**, given without its source if its maker wants (11.5), against separate-compilation.md, 12.6.
+11. **When C++ is written** (11.4): for a unit by itself in dev and for the program whole in release, never when a library is only checked. And that a unit built beforehand is always built open.
+12. **Release may prove more than dev** (11.4), now that no proof can be seen: trust-hints.md, 5, forbade it.
+13. **The names** `c-libs=` and `cxx-modules` for today's `libs=` and `modules` (11.6).
 
 ## 10. What would change in SPEC.md
 
 Not changed by this note. If the above is taken: 3.1 (the baseline, the sentence on inference that rejects), 3.2 (`Any` only where written, narrow before use, dynamic code as a kind of module, "written or
 inferred"), 3.5 (joins that are errors, the record, the function never called), 8.1 items 14 and 38 and the rows of differences.md on bools, ints and lists that cross between typed and dynamic code, the option
 tables of docs/options.md and source-options.md, loading.md 13, trust-hints.md 7.
+Also, if section 11 is taken: 7.6 (the driver), separate-compilation.md 6, 10 and 12, docs/build.md's cache, loading.md 3.
+
+## 11. Libraries and the build
+
+Added at the owner's word of the same day: 「ライブラリとビルドの扱いも一緒に考えさせて」, with behind it 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく /
+C++のコードをいつ生成するかは検討」. This section is the shape: what a library is, what is kept of it, when code is made, how it is said. The mechanism (keys, files, what is checked again after an edit) is
+`claude/05-check-cache`'s `docs/design/check-cache.md`, which was not pushed when this was written and is not read here; [separate-compilation.md](separate-compilation.md) is, and most of it stands.
+
+### 11.1 Today
+
+- A program is checked whole at each build: its own modules, `stdlib/` and installed packages, from source. Kept between builds are C++ objects (`std/<module>-<key>/`, the build cache of docs/build.md), not what
+  the checker found. `.snki` is written and never read.
+- What a program means **depends on where it is cut**, in separate-compilation.md's own words (section 6 there): an unhinted public function is a template that each user specialises, an error at the user's call
+  where its body does not fit, a class that asks for a hint. That follows from 2.2 row 1: inferred types bind, so a border has to say whose inference counts.
+- A "library" is five things with five forms: the standard library (source beside the compiler), an installed package (source), a module loaded while the program runs (`.shbc`, compiled alone, with
+  `build(register=)` naming what it may reach), a C library (`libs=`, `ffi_library(...)`), a host's API (stubs).
+- "Shipping units: not planned. The cache is a cache; a package comes as source" (separate-compilation.md, 12.6).
+- `libs=` is about C libraries and `modules` about C++ modules, in a tool whose users say "library" and "module" of Python's.
+
+### 11.2 Principles
+
+- **P8. A border between units is section 6's border.** A unit shows others its hints, which are contracts, and for a name without a hint nothing but that it takes anything. So an interface is written from
+  the unit's own text, a misfit with a hint is an error at the user's place from the interface alone, and **what a program does is the same wherever it is cut**, in one unit or forty.
+- **P9. What is kept is layered by what it depends on**, and each layer has a key of exactly that:
+
+  | Layer | Holds | Depends on |
+  |---|---|---|
+  | 1. **checked** | the interface (shape, hints, which modules have `hints=cpython`, facts); the checked bodies; **every finding** with its tag, before any level is applied | the unit's sources, its imports' interfaces, the meaning options (`hints=`, `int=`, `threads=`), the compiler |
+  | 2. **image** | the VM's code | layer 1 |
+  | 3. **native** | C++ and objects | layer 1, the profile, the toolchain, the collector, the build options; in release, the program |
+
+  Diagnostics options are in no key: `typed`, `pedantic` and the tags' levels choose which stored findings are shown and which stop the build (P6). So "the results of checks, those of types too, are kept"
+  (the owner's line) is layer 1, and a library checked once answers every program and every level.
+- **P10. One form for a unit, whatever it is called**: an entry of the cache, the standard library beside the compiler, a package built beforehand and a module loaded while the program runs are the same three
+  layers. They differ in when they are bound (at the build, or as the program runs) and in who made them.
+- **P11. Inference across units is for speed alone**, so it may differ between dev and release, between a cold and a warm cache, between one cut and another: by P3 nobody can tell. The rule of trust-hints.md, 5
+  ("the types do not depend on the profile") was there to keep results equal; results are now equal without it, and release may prove more.
+
+### 11.3 The unit, and what a border costs
+
+- The unit is separate-compilation.md's (a directory with its modules; cycles joined). A library is one or more units with a name.
+- **A hinted public function**: called as it is. Nothing of its body is read by a user.
+- **An unhinted public function**: to another unit it takes boxes and gives a box, in dev. Inside its unit it is whatever inference proves for the unit's own calls, behind the same entry. In release the program
+  is seen whole from the stored bodies, and it is specialised where that pays. No error can come of either (P3), so separate-compilation.md's "ask for a hint" (its 12.1), its error at the user's call "with the
+  place in the body", and its instances as part of an interface are not needed.
+- **An unhinted public class**: its fields take anything; held as what the unit proves, widened where a user stores another value.
+- A function of a library that fails to compile for a reason that is not a type's (what the language lacks) is kept in `failed` and is an error where it is reached, as separate-compilation.md, 4, has it.
+
+### 11.4 When C++ is written
+
+The owner left this open. The proposal follows from the layers:
+
+| When | What is made | Why then |
+|---|---|---|
+| a unit is **checked** (`check`, an editor, building a library with no toolchain named) | layers 1 and 2 | they need no toolchain and are the same for every user. The VM runs layer 2: tests and development need no C++ at all |
+| a unit is first needed by a **dev** build for a toolchain | layer 3 for that unit alone, **open**: public methods virtual, unhinted public names as boxes, no fact read across the border (separate-compilation.md, 5 and 7) | it depends on nothing of the program, so it is made once and shared by every program of that toolchain and profile; a library's maker may make it beforehand for the toolchains they name |
+| a **release** build | layer 3 for the program whole, from the stored bodies | this is where whole-program proofs pay, and where it may take long |
+
+- So C++ is never written by `check`, and never for the whole program in dev.
+- **A unit built beforehand is always open**: it is not built again for "this program loads modules", "this program has a host with threads" or what else a program is. Only the meaning options that the whole
+  program must share (`int=`, `threads=racy`) give another copy, and a library says which it was built for, as an imported module's comment demands today.
+- An open unit in a release build that has only its layer 3 (no bodies given: 11.5) is linked as it is.
+
+### 11.5 How a library is given
+
+| Form | Has | Bound |
+|---|---|---|
+| **source** | the text | at the build; checked into the cache on first use |
+| **built** (one file, say `kit.snklib`) | layer 1 always; layer 2; layer 3 for the toolchains its maker chose; the source or not | at the build |
+| **loaded** (today's `.shbc`) | layer 2 and the digest of the interfaces it was checked against | as the program runs |
+
+- The standard library is the built form, made when Snakehead is (separate-compilation.md, step 3).
+- A built library **without bodies** can be used and not specialised; without source it gives tracebacks by name and line only. Whether that is offered is the owner's (section 9, 10): separate-compilation.md, 12.6,
+  said no. By P10 it costs no second form, which is the reason to propose it.
+- A loaded module is a library that is bound late: compiled against the interface of what it may reach (section 6), carrying that digest, refused at loading where it does not match. `register=` is then one
+  half of a general statement, "these units are open to what is bound later", and an interface file is what the program gives a plug-in's author.
+- A C library and a host's API stay what they are: declarations (5.5), not units.
+
+### 11.6 How a build is said
+
+The project file states three kinds of thing, one call each, and the command line overrides as today:
+
+| Call | Says | Takes |
+|---|---|---|
+| `build(...)` | the program: its first file, what it is built as, the meaning of the program, the profile's defaults, the host | `main=`, `kind=`, `pack=`, `int=`, `threads=`, `release=`, `gc=`, `register=`, `refuse=`, `host_threads=`, `host_shares=`, `host_enters=`, ... |
+| `library("kit", ...)` | a library that is made here (`sources=`, `toolchains=`, `bodies=`), or one that is used (`path=` to a source tree or a built file) | new |
+| `module("kit.io", "plugins.*", ...)` | the options of a module: `hints=`, `typed=`, `pedantic=`, `warnings=` (7.1) | in place of the lists in `dynamic=`, `open_containers=`, `ignore_hints=`, and of `warnings(...)` |
+
+- `snakehead build` with a `library(...)` that is made here builds it; a program names the libraries it uses by `paths=` as now or by `library(path=)`.
+- Two names are changed so that "library" and "module" mean Python's everywhere: **`libs=` becomes `c-libs=`** and **`modules` / `no-modules` become `cxx-modules=on|off`**.
+- `separate-methods`, `static-cxx`, `no-eager-free`, `assert-ranges`, `hash-seed=`, the profile and the machine's options are as they are; none is about types or libraries.
+
+### 11.7 Where this differs from what is written
+
+- **separate-compilation.md, 6 and 12.1**: replaced by 11.3. Its sections 3, 4, 5, 7, 8 and 9 stand, and its remedy S (specialise on the using side) becomes a matter of release alone.
+- **separate-compilation.md, 3**: "a configuration is part of every key", with `host_threads` and "whether the program loads modules" in it. With 11.4 a unit built beforehand has neither.
+- **separate-compilation.md, 12.6** and the owner's line on libraries built beforehand: 11.5.
+- **trust-hints.md, 5**: "fewer types in dev than in release: what is tested would not be what ships" is not proposed there. With P3 what ships gives the same results; what differs is speed, which a
+  release build is measured for anyway.
+- **docs/build.md, the cache, and SPEC.md 3.5**: `snakehead.hints` is one of a build's inputs. It goes (5.2).
+- **check-cache.md** was not read. Two things that it should hold to, or say why not: findings are stored before levels are applied (P9), and no key has an option of diagnostics in it.
+
+## 12. The questions of `claude/05-loading`, answered by the model
+
+That session asked five things of this design (its message of 2026-12-30), from what it built for loading.md, 13:
+
+1. **"Compiled with the inferred types" and "no `TypeError` without a hint", both**: a name whose every writer is seen is held as what is proved; one that a loaded module can write is held as what was seen so
+   far and widened when another value comes (section 6). Never refused. Its own idea, a fast path and a path for boxes, is this.
+2. **A module that cannot be made dynamic code** (it imports `Generic`): no module is made anything. The unit is the name (P2), so the fallback "compiled as before, with a note" goes with the question.
+3. **An int stored in an attribute without a hint that held floats**: stays an int (P3).
+4. **A method without hints that a loaded class overrides**: allowed. Its parameters and result are boxes at that border; a method with hints is tested where its result comes back, as now.
+5. **Finding a misfit at the border when compiling**: yes, `vm --module` is given the interface of what `register=` names (sections 6 and 11.5).
+
+Two things it found that the model calls faults, whatever else is decided: an unhinted parameter of an exported function is an `Any` in C++ and an `int`, with a `TypeError`, on the VM; and `count = 0` of an
+exported module refuses a str. Both are inference that can be seen.
