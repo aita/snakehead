@@ -1490,7 +1490,29 @@ let with_lists (t : ty) = match t with
   | TOptional t -> list_member t
   | TUnion ts -> List.exists list_member ts && List.for_all (fun t -> list_member t || t = TNone || unboxable t = None) ts
   | _ -> false
-let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty || held_tables && (match e.ty with TDict _ | TSet _ | TFrozenSet _ -> table e.ty | _ -> false)) && !contents_proved !cur_mod e.loc e.ty
+(* The dicts and sets that an Any holds so: of keys whose hash and == are not the program's own, which typed code asks at other times than
+   dynamic code (set(d) of a dict), and of values that the register VM reads by their types too *)
+let held_table (t : ty) =
+  let rec key = function
+    | TInt | TFloat | TBool | TStr | TBytes | TNone -> true
+    | TTuple ts -> List.for_all key ts
+    | TClass c | TOptional (TClass c) ->
+      let rec own (c : cls) = Dunders.find (TClass c) "__hash__" <> None || Dunders.find (TClass c) "__eq__" <> None || List.exists own c.subclasses in
+      unboxable (TClass c) = None && not c.value && not (own c)
+    | t -> num_union t in
+  let rec value t = key t || (match t with
+      | TByteArray -> true
+      | TClass c | TOptional (TClass c) -> unboxable (TClass c) = None && not c.value
+      | TTuple ts -> List.for_all (function TTuple _ as t -> value t | t -> key t || t = TByteArray) ts
+      | TList (TInt | TFloat | TBool | TStr | TBytes | TClass _ as e) -> value e
+      | t -> table_ t)
+  and table_ = function
+    | TDict (TStr, TAny) -> false
+    | TDict (k, v) -> key k && value v
+    | TSet e | TFrozenSet e -> key e
+    | _ -> false in
+  table_ t && table t
+let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty || held_tables && held_table e.ty) && !contents_proved !cur_mod e.loc e.ty
 
 (* Whether the flow of types has seen a key that is no str put into a dict that the expression at a place of a module gives, or looked for in it *)
 let other_keys : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
