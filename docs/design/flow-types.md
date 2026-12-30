@@ -612,8 +612,9 @@ Tests: `tests/cases/dynamic_int_or_float.py`, `dynamic_int_or_float_more.py`, `d
 
 In dynamic code a name whose hint is `Any` (a parameter, a result, a local, a field, a module's variable) is one without a hint to the
 inference, where the program is seen whole, is no ordinary one, and does not ask for its hints when it runs (`Bare_hints`, as a `list`
-with no arguments is). Where no type is found the name is the `Any` that it says. A container's `list[Any]` stays as it is written.
-`SNAKEHEAD_ANY_HINTS=0` is without this.
+with no arguments is). Where no type is found the name is the `Any` that it says. So are `list[Any]`, `set[Any]`,
+`tuple[Any, ...]`, `dict[str, Any]` and `dict[Any, Any]`, where the module imports `Any`: a list that is only ever given ints is a `list[int]` under each of its
+names, and one that is not stays as it is written. `SNAKEHEAD_ANY_HINTS=0` is without this.
 
 **What compiles does not change**: the program is loaded as it is written first, and its errors and warnings are those; only one that passes is
 loaded again without the hints (`Front.load_program`), and as it is written once more should that fail. So `check` of such a program takes
@@ -622,7 +623,10 @@ about twice as long (raytrace with every name an `Any`: 1.2 s, 2.2 s).
 **Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call): with `Any` for every parameter and result, pyperformance's chaos 6.9 to 2.6 and its
 raytrace 56.5 to 25.0, the figures of the programs without hints.
 
-Test: `tests/cases/dynamic_any_hints.py`.
+(2026-12-30, clang 18, a loop that adds a list's ints, and one that looks them up in a dict, ms:) hinted `list[Any]` 69.7 to 16.2 and `dict[str, Any]` 70.7 to 31.4,
+the figures of `list[int]` and `dict[str, int]`.
+
+Tests: `tests/cases/dynamic_any_hints.py`, `dynamic_any_items.py`.
 
 ## 15. What comes out of a class below `list`
 
@@ -676,14 +680,22 @@ A name of dynamic code that holds an `int` here and a `str` there was an `Any`, 
 
 - **The hint** of a set of two to four of `int`, `float`, `bool`, `str`, `bytes`, `None` and the program's classes is their union (`Flow.members_text`),
   for a name and for what a container holds: `[1, "a"]` is a `list[int | str]`, `{"a": 1, "b": "x"}` a `dict[str, int | str]`. `bool` and `int` are in no
-  union together, as `isinstance(x, int)` could not tell them apart. A class with a `__str__`, a `__repr__` or a `__format__` of its own is in
-  none with a built-in type: the runtime prints a union's member with no place for what such a method raises.
+  union together, as `isinstance(x, int)` could not tell them apart. Where a union with an object in it is
+  printed or formatted, its text is made as an `Any`'s: the runtime's text of a union has no place for what a `__str__` raises.
 - **An operation that a union has not** (`x + 1` of an `int | str`, `len(x)`, `x.upper()`, a loop) is dynamic code's, with that operand alone made an `Any` there
   (`Check.boxed_unions`): the result, or CPython's error, is as for an `Any`, and the name keeps its type. This is done where the check of an expression
   fails and one of its operands is a union; an error that no operand of it is the cause of is not looked at again by the expressions around it.
-- Containers stay out of these unions: a `list[int]` made into an `Any` would be another list.
+- **A list beside other values** is a member too, `int | list[int]`, where the solver sees everything that is put into it and all of it is of one
+  built-in type or class. An `Any` made of the union, or of such a list alone, holds that very list, by reference (`Types.held_as_it_is`): what dynamic
+  code puts into it there is among what the solver saw, so it fits (`Flow.proves`). A list that has gone where the solver does not follow stays a list
+  of `Any`s, as before. Sets, dicts and tuples stay out: the register VM reads no typed dict as an `Any` yet.
 
-`SNAKEHEAD_UNIONS=0` is without the hints. Test: `tests/cases/dynamic_few_types.py`.
+`SNAKEHEAD_UNIONS=0` is without the hints. Tests: `tests/cases/dynamic_few_types.py`, `dynamic_list_unions.py`, `dynamic_union_texts.py`, and
+`tests/held_lists_random_test.py`, random programs that hold lists under names of other types too, against CPython.
+
+**Which names lose their types for an error.** An error of a load takes the types of the names that it is about. Two kinds of errors named none, and every
+name of the module was an `Any` for them: one at a parameter's default is about that parameter now, and one about a container that would be
+copied to become an `Any` is about the names that hold that container, as the solver has them (`Flow.holders`).
 
 ## 18. What the inference fills since
 
@@ -697,6 +709,14 @@ In code without hints, dynamic or not:
   calls itself (a walk of a tree) takes the type of its other yields.
 - **A container that a call fills**: `h = []` given to a function of a `list[int]`, or to `heapq.heappush(h, x)`, is of the type that the parameter or the
   other argument has.
+
+- **An empty list, set or dict inside another**, `d[k] = []`, `d.setdefault(k, []).append(x)`, `[[] for _ in xs]`, `return []` beside a `return [x]`: each is a
+  partial type of its own (`Check.empty_part`), and a record may say "a list" before it says of what (`Check.partial_part`). `a, b = [], 0` is two
+  assignments (`Syntax.Split_empties`).
+- **Objects of several classes below one**, put into a list or a dict by several statements, as the values of a dict display, or as the two branches of a
+  conditional expression: the nearest base class. In a list also `T | None`.
+- **`functools.cache`** on a function or a method without hints: the program is loaded without the decorator first, and the types found are the hints of
+  the next load (`Syntax.Memo`).
 
 In dynamic code, a function that gives a value on some paths and reaches its end on another gives None there, as in CPython: its result is a `str | None`.
 

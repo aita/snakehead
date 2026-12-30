@@ -449,7 +449,7 @@ gives a base's `object` parameter None, an exception's class, an exception or a 
 128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict
 keyed by the arguments and by how the call gives them, as CPython's key is (`f(1)` and `f(x=1)` are
 two entries); the checker makes each call of `f` one of that lookup (`Check.memo_call`), which has
-no frame in a traceback and counts no recursion depth. The parameters are of types a dict's key can
+no frame in a traceback and counts no recursion depth. Hints may be left out: the types are found from the calls. The parameters are of types a dict's key can
 have. `f.cache_info()` and `f.cache_clear()` work, from another module too. **On a method** of a class at the
 module's top `self` is the first of the arguments, as in CPython: the class needs a `__hash__`, or no
 `__eq__` either (then an object is known by its identity), the cache is one for all the objects and keeps them alive, and
