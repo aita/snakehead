@@ -45,7 +45,7 @@ void Box::snk_h_set_level(Optional<str> value)
 {
     SNK_DEF("level", 18, void);
 
-    if (value == Optional<str>{py::some, "bad"}) {
+    if (value == "bad") {
         // L20: raise ValueError("no such level")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no such level"))), 20);
     }

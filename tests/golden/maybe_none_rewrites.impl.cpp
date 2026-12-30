@@ -112,8 +112,8 @@ void tried(Int k, Int x)
             (Optional<Int>) num_4, (str) tmp_4, (Optional<str>) text_2, (list<str>) comp,
             (Int) i_from_1_5, (Int) i_to_1_5, (py::RangeLoop<true>) i_range_1_5, (Int) i_5,
             (Optional<str>) text_3, (Optional<Int>) num_5, (Optional<str>) text_4, (str) snk_u,
-            (Int) snk_u_1, (Ver*) ver_7, (::snk::re::Match<str>*) m, (list<str>) comp_2,
-            (list<Optional<str>>) groups_1), ((Optional<str>) g));
+            (Int) snk_u_1, (Ver*) ver_7, (::snk::re::Match<str>*) m, (Optional<str>) group_1,
+            (list<str>) comp_2), ((list<Optional<str>>) groups_1, (Optional<str>) g));
 
     py::stack<Ver> ver_obj;  SNK_KEEP(ver_obj);
     py::stack<Ver> ver_obj_1;  SNK_KEEP(ver_obj_1);
@@ -336,8 +336,7 @@ void tried(Int k, Int x)
             }
             // L63: print(m.group(2) == "b", [g or "-" for g in m.groups()])
             Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-                    SNK_CHECK(63);
-            bool snk_u_2 = group_1 == Optional<str>{py::some, "b"};
+                    SNK_KEEP(group_1); SNK_CHECK(63);
             list<str> comp_2;  SNK_KEEP(comp_2);
             list<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
                     SNK_KEEP(groups_1); SNK_DROP(m); SNK_CHECK(63);
@@ -345,7 +344,7 @@ void tried(Int k, Int x)
                 comp_2.append(py::truthy(g) ? *g : "-");
             }
                     SNK_DROP(groups_1);
-            py::print(snk_u_2, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(63);
+            py::print(group_1 == "b", comp_2);  SNK_DROP(group_1, comp_2); SNK_CHECK_GC(63);
         }
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         py::print(k, x, k > 1 ? "TypeError" : "error");  SNK_CHECK_GC(65);

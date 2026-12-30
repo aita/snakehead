@@ -1166,6 +1166,7 @@ let box_value (x : expr) ((c : C.expr), k) =
    lowered, before they are), and the temporaries that hold the code point of one (tested_read) *)
 let compared_codes : unit An.Phys.t = An.Phys.create 16
 let code_temps : (string, unit) Hashtbl.t = Hashtbl.create 16
+let is_to_union = function ToUnion _ -> true | _ -> false
 let only_compared (x : expr) (with_ : expr) =
   match (x.e, with_.e) with
   | Index ({ ty = TStr; _ }, _), Str s when code_point_literal s <> None && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
@@ -2084,6 +2085,12 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       | _ -> internal "line %d: %s on a u64 (the checker gives an int comparison only)" e.loc.line (cmp_text op) in
     (pre, C.Call (C.Id ("snakehead::" ^ f), [ ca; cb ]), KNone)
   | Compare (op, a, b) ->
+    (* a str beside a union that may hold one (x == "n" of a str | None): compared as it is, no union is made of it *)
+    let a, b = match (op, a.e, b.e) with
+      | (Syntax.Ast.Eq | NotEq), ToUnion (_, ({ ty = TStr; _ } as x)), ToUnion (_, ({ ty = TStr; _ } as y)) -> (x, y)
+      | (Eq | NotEq), ToUnion (_, ({ ty = TStr; _ } as x)), e when open_optional a.ty = None && not (is_to_union e) -> (x, b)
+      | (Eq | NotEq), e, ToUnion (_, ({ ty = TStr; _ } as y)) when open_optional b.ty = None && not (is_to_union e) -> (a, y)
+      | _ -> (a, b) in
     if op = Syntax.Ast.Eq || op = NotEq then (only_compared a b; only_compared b a);
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in

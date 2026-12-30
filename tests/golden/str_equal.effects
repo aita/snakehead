@@ -1,0 +1,9 @@
+same: noraise; may allocate: line 7 allocates a list
+pairs: noraise; noalloc
+maybe: noraise; may allocate: line 15 allocates a list
+three: noraise; may allocate: line 19 allocates a list
+optionals: noraise; may allocate: line 23 allocates a list
+text: may raise MemoryError, OverflowError; may allocate: line 28 allocates a str
+literal: noraise; may allocate: line 32 allocates a list
+$init: may raise NameError, ValueError, AssertionError, KeyError, MemoryError, OverflowError; may allocate: line 36 allocates a list
+$start: may raise NameError, ValueError, AssertionError, KeyError, MemoryError, OverflowError; may allocate: line 36 calls $init, which allocates a list (line 36)

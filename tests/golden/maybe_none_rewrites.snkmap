@@ -3487,13 +3487,13 @@ f 82 94 35 text
 331 61 m = re.match(r"(a)|(b)", "b" if x > 0 else "a")
 334 62 assert m is not None
 338 63 print(m.group(2) == "b", [g or "-" for g in m.groups()])
-l 125 350
-351 65 print(k, x, "TypeError" if k > 1 else "error")
-l 351 352
-f 98 353 39 tried
-356 6 import re
-362 72 for k in range(10):
-369 73 for x in (1, -1):
-375 74 tried(k, x)
-f 357 382 1 <module>
-386 6 import re
+l 125 349
+350 65 print(k, x, "TypeError" if k > 1 else "error")
+l 350 351
+f 98 352 39 tried
+355 6 import re
+361 72 for k in range(10):
+368 73 for x in (1, -1):
+374 74 tried(k, x)
+f 356 381 1 <module>
+385 6 import re
